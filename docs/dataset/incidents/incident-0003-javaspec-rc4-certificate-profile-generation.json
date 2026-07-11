@@ -1,0 +1,114 @@
+{
+  "schemaVersion": "incident-v1",
+  "incidentId": "incident-0003-javaspec-rc4-certificate-profile-generation",
+  "provenance": {
+    "captureMode": "RAW_EVENT_STREAM",
+    "workflow": "bdd-java",
+    "agent": "spec-driven",
+    "promptVersion": "bdd-java-spec-driven-v9",
+    "toolRegistryVersion": "sha256:58f9fb4ff63c4ac748fcf030b843b8687a38b4aab2362dd8974d2b5b32f7776b",
+    "traceId": "62ed6cbf-9b08-43a0-b5ba-248e6b232246",
+    "sealedTrace": {
+      "events": "trajectory://019f50dd-38bd-7616-bb56-cd3b05585ba9/62ed6cbf-9b08-43a0-b5ba-248e6b232246/events.jsonl",
+      "metadata": "trajectory://019f50dd-38bd-7616-bb56-cd3b05585ba9/62ed6cbf-9b08-43a0-b5ba-248e6b232246/metadata.json",
+      "seal": "trajectory://019f50dd-38bd-7616-bb56-cd3b05585ba9/62ed6cbf-9b08-43a0-b5ba-248e6b232246/seal.json"
+    },
+    "initialCommit": "c9f44df8d9b6f75d4cea2621e92e82e4528460c2",
+    "initialTree": "d488bdc758c92934edf72bdaa6359e0dfe2a3de6",
+    "finalCommit": "c9f44df8d9b6f75d4cea2621e92e82e4528460c2",
+    "finalTree": "d488bdc758c92934edf72bdaa6359e0dfe2a3de6",
+    "javaspecFingerprint": "launcher=1.0.0-RC4; selectedJar=<maven-repository>/io/github/jvmspec/javaspec/1.0.0-RC4/javaspec-1.0.0-RC4.jar; jarSha256=6d0d8661156734cc6b2c652da8019d93b07c8b0a5c19092abcd5f73317de7017"
+  },
+  "task": {
+    "behavior": "Form the valid-by-construction deterministic six-field CertificateProfile aggregate with BasicConstraints(boolean ca).",
+    "requirementIds": [
+      "ADR-0001",
+      "REQ-X509-PROFILE-INTEGRITY-001-PARTIAL",
+      "REQ-X509-PROFILE-INTEGRITY-006-PARTIAL",
+      "REQ-X509-PROFILE-INTEGRITY-007-PARTIAL",
+      "REQ-X509-PROFILE-INTEGRITY-010-PARTIAL"
+    ]
+  },
+  "termination": {
+    "type": "FRAMEWORK_INCOHERENCE",
+    "suspectedOwner": "JAVASPEC",
+    "summary": "JavaSpec RC4 fixed BasicConstraints(boolean ca), but generated CertificateProfile with four wrong component names, four raw/Object accessor stubs, and uncompilable SpecSupport generic casts missing imports."
+  },
+  "generation": {
+    "productionCreationMode": "JAVASPEC_RUN_GENERATE",
+    "basicConstraints": {
+      "toolCallId": "call_aQ1BdgoggiiIgDDZDcqJ2chw|fc_027b92e012d9157f016a52b5f193908191b6f48fa0e55a85f3",
+      "command": "../bin/javaspec run --generate --compile --profile java21 --class com.magrathea.trustengine.x509.profile.BasicConstraints",
+      "outputLine": "Generated record skeleton: src/main/java/com/magrathea/trustengine/x509/profile/BasicConstraints.java",
+      "productionPath": "trust-engine-domain/src/main/java/com/magrathea/trustengine/x509/profile/BasicConstraints.java"
+    },
+    "certificateProfile": {
+      "toolCallId": "call_tKCu9fIQ07kuhU2Fc1EM8wL7|fc_027b92e012d9157f016a52b62eab688191907bebbfdc61a0d3",
+      "command": "../bin/javaspec run --generate --compile --profile java21 --class com.magrathea.trustengine.x509.profile.CertificateProfile",
+      "outputLine": "Generated record skeleton: src/main/java/com/magrathea/trustengine/x509/profile/CertificateProfile.java",
+      "productionPath": "trust-engine-domain/src/main/java/com/magrathea/trustengine/x509/profile/CertificateProfile.java"
+    }
+  },
+  "evidence": {
+    "baselineOutcome": "PASSED",
+    "basicConstraintsGenerationOutcome": "CORRECT_COMPONENT_NAME",
+    "certificateProfileGenerationOutcome": "FAILED",
+    "expectedComponentNames": [
+      "subjectTemplate",
+      "publicKeyAlgorithms",
+      "validityDays",
+      "keyUsages",
+      "extendedKeyUsages",
+      "basicConstraints"
+    ],
+    "generatedComponentNames": [
+      "subject",
+      "publicKeys",
+      "validity",
+      "keyUsages",
+      "extendedKeyUsages",
+      "constraints"
+    ],
+    "pendingStubCount": 4,
+    "missingSpecSupportGenericImports": [
+      "SubjectPublicKeyProfile",
+      "KeyUsage",
+      "ExtendedKeyUsage"
+    ],
+    "greenReached": false,
+    "generatedFilesRemoved": true,
+    "productionWorkaround": false,
+    "changedFiles": [],
+    "headAndTreeUnchanged": true
+  },
+  "admission": {
+    "decision": "ACCEPTED_INCIDENT",
+    "curationStatus": "FRAMEWORK_FAILURE",
+    "trainingEligibility": false,
+    "reason": "Legitimate sealed JavaSpec framework stop before GREEN; incident evidence only, never a numbered behavior episode or successful training view."
+  },
+  "rlEligibility": {
+    "status": "NOT_EMITTED",
+    "reason": "Incident-v1 is not an allowed RL base episode; no RL sidecar or reward evidence is emitted."
+  },
+  "artifacts": [
+    {
+      "path": "docs/dataset/artifacts/incident-0003-javaspec-rc4-certificate-profile-generation/trace-validation.json",
+      "sha256": "8cff1e42e2852bd3ff548d7d7b3af7cedcb9c20cba9113880d32dc803ecdbbaa",
+      "mediaType": "application/json",
+      "byteSize": 1149
+    },
+    {
+      "path": "docs/dataset/artifacts/incident-0003-javaspec-rc4-certificate-profile-generation/framework-evidence.json",
+      "sha256": "8e31255483e3c8f2fbe8bbc26e332e429b6e091dc35ba19435e8686998fa8761",
+      "mediaType": "application/json",
+      "byteSize": 1443
+    },
+    {
+      "path": "docs/dataset/artifacts/incident-0003-javaspec-rc4-certificate-profile-generation/resume-capsule.md",
+      "sha256": "fa121c8f90ee377b89aee4617ef6ab9cecd5b0ac69839c10ab886c3557851ea3",
+      "mediaType": "text/markdown",
+      "byteSize": 750
+    }
+  ]
+}

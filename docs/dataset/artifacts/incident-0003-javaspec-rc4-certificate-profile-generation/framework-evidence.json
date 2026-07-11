@@ -1,0 +1,48 @@
+{
+  "incidentId": "incident-0003-javaspec-rc4-certificate-profile-generation",
+  "launcherVersion": "1.0.0-RC4",
+  "launcherSha256": "6d0d8661156734cc6b2c652da8019d93b07c8b0a5c19092abcd5f73317de7017",
+  "subjects": [
+    "BasicConstraints",
+    "CertificateProfile"
+  ],
+  "basicConstraintsResult": "JavaSpec generated record BasicConstraints(boolean ca), fixing the RC3 boolean component-name defect.",
+  "expectedCertificateProfileComponents": [
+    "subjectTemplate",
+    "publicKeyAlgorithms",
+    "validityDays",
+    "keyUsages",
+    "extendedKeyUsages",
+    "basicConstraints"
+  ],
+  "generatedCertificateProfileComponents": [
+    "subject",
+    "publicKeys",
+    "validity",
+    "keyUsages",
+    "extendedKeyUsages",
+    "constraints"
+  ],
+  "pendingAccessorStubs": [
+    "Object subjectTemplate()",
+    "List publicKeyAlgorithms()",
+    "Object validityDays()",
+    "Object basicConstraints()"
+  ],
+  "missingSpecSupportGenericImports": [
+    "SubjectPublicKeyProfile",
+    "KeyUsage",
+    "ExtendedKeyUsage"
+  ],
+  "compilerOutcome": "FAILED_BEFORE_GREEN",
+  "pendingStubCount": 4,
+  "greenReached": false,
+  "productionWorkaround": false,
+  "generatedFilesRemoved": true,
+  "changedFilesAfterCleanup": [],
+  "head": "c9f44df8d9b6f75d4cea2621e92e82e4528460c2",
+  "tree": "d488bdc758c92934edf72bdaa6359e0dfe2a3de6",
+  "classification": "FRAMEWORK_INCOHERENCE",
+  "suspectedOwner": "JAVASPEC",
+  "validatedAt": "2026-07-11T21:34:21Z"
+}
