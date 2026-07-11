@@ -1,0 +1,38 @@
+{
+  "schemaVersion": "framework-evidence-v1",
+  "classification": {
+    "terminationType": "FRAMEWORK_INCOHERENCE",
+    "suspectedOwner": "JAVASPEC"
+  },
+  "commit": "ad6338089b8124982201fe61def19a10a953922a",
+  "tree": "16c5815a01f28e6da900ed9596a4a24eff7e813a",
+  "baseline": {
+    "command": "mvn -q -pl trust-engine-domain clean verify",
+    "exitCode": 1,
+    "logSha256": "7eb542bd8427309b96c6bd8af841c9573be8942385094678bd1aa6f5c0e26b59",
+    "result": "Compilation failed after clean because SubjectPublicKeyProfileSpecSupport was absent."
+  },
+  "frameworkReproducer": {
+    "command": "cd trust-engine-domain && ../bin/javaspec run --generate --compile --formatter pretty --profile java21 --report target/javaspec-baseline.json",
+    "exitCode": 1,
+    "observed": "CertificateProfileIdSpecSupport was updated, but mandatory SubjectPublicKeyProfileSpecSupport was not emitted; compilation then failed on the missing support superclass and matcher methods.",
+    "inference": "The generic matcher/reflection-based enum specification exposed no specialized inferred helper set, and run --generate incorrectly treated it as having no support work. This is the JavaSpec defect under classification, not a Maven defect."
+  },
+  "scope": {
+    "describeExecutedForKeyUsage": false,
+    "keyUsageSpecEdited": false,
+    "keyUsageProductionEdited": false,
+    "trackedChanges": []
+  },
+  "secondaryBuildScaffoldingGap": {
+    "suspectedOwner": "BUILD_ENVIRONMENT/TOOLING",
+    "causeConflated": false,
+    "evidenceSource": "Committed POM inspection corroborating the scaffolder evidence supplied in the parent handoff.",
+    "observed": [
+      "Maven adds target/generated-sources/javaspec as a test source but has no pre-test execution that generates SpecSupport before testCompile.",
+      "The JavaSpec Maven dependencies/plugin are pinned to 0.1.0-SNAPSHOT while the directly fingerprinted launcher is 1.0.0-RC1."
+    ],
+    "interpretation": "This can make clean Maven builds unable to recover support and creates version skew, but it does not explain why the direct RC1 run --generate omitted the enum support file."
+  },
+  "replayBoundary": "No source or generated support was repaired by dataset-writer."
+}

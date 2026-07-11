@@ -1,0 +1,77 @@
+{
+  "schemaVersion": "incident-v1",
+  "incidentId": "incident-0001-javaspec-enum-support-regeneration",
+  "provenance": {
+    "captureMode": "RAW_EVENT_STREAM",
+    "workflow": "bdd-java",
+    "agent": "spec-driven",
+    "promptVersion": "bdd-java-spec-driven-v8",
+    "toolRegistryVersion": "sha256:58f9fb4ff63c4ac748fcf030b843b8687a38b4aab2362dd8974d2b5b32f7776b",
+    "traceId": "d6619ade-483c-4e48-987d-d2238038033f",
+    "sealedTrace": {
+      "events": "trajectory://019f50dd-38bd-7616-bb56-cd3b05585ba9/d6619ade-483c-4e48-987d-d2238038033f/events.jsonl",
+      "metadata": "trajectory://019f50dd-38bd-7616-bb56-cd3b05585ba9/d6619ade-483c-4e48-987d-d2238038033f/metadata.json",
+      "seal": "trajectory://019f50dd-38bd-7616-bb56-cd3b05585ba9/d6619ade-483c-4e48-987d-d2238038033f/seal.json"
+    },
+    "initialCommit": "ad6338089b8124982201fe61def19a10a953922a",
+    "initialTree": "16c5815a01f28e6da900ed9596a4a24eff7e813a",
+    "finalCommit": "ad6338089b8124982201fe61def19a10a953922a",
+    "finalTree": "16c5815a01f28e6da900ed9596a4a24eff7e813a",
+    "javaspecFingerprint": "launcher=1.0.0-RC1; selectedJar=<maven-repository>/io/github/jvmspec/javaspec/1.0.0-RC1/javaspec-1.0.0-RC1.jar; jarSha256=a36f21795708fd76b85ad770e8a3ab7cd2f0a9e82619873da6fbd4eccec96a91"
+  },
+  "task": {
+    "behavior": "Create the exact nine-token case-sensitive KeyUsage enriched enum.",
+    "requirementIds": [
+      "REQ-X509-PROFILE-INTEGRITY-001",
+      "REQ-X509-PROFILE-INTEGRITY-010",
+      "REQ-X509-PROFILE-INTEGRITY-011"
+    ],
+    "decisionIds": [
+      "ADR-0001",
+      "ADR-0003"
+    ]
+  },
+  "termination": {
+    "type": "FRAMEWORK_INCOHERENCE",
+    "suspectedOwner": "JAVASPEC",
+    "summary": "After clean, JavaSpec run --generate omitted mandatory SubjectPublicKeyProfileSpecSupport for the generic matcher/reflection enum specification and compilation failed."
+  },
+  "evidence": {
+    "baselineOutcome": "FAILED",
+    "directGenerateOutcome": "FAILED",
+    "keyUsageDescribeExecuted": false,
+    "keyUsageSourceOrSpecEdits": false,
+    "changedFiles": [],
+    "secondaryGap": "Maven lacks pre-test support generation and pins 0.1.0-SNAPSHOT versus launcher 1.0.0-RC1; recorded separately from the direct JavaSpec cause."
+  },
+  "admission": {
+    "decision": "ACCEPTED_INCIDENT",
+    "curationStatus": "FRAMEWORK_FAILURE",
+    "trainingEligibility": false,
+    "reason": "The sealed RAW_EVENT_STREAM is a legitimate pre-edit JavaSpec framework stop. It is useful incident evidence but is not a successful RED/GREEN behavior episode or SFT candidate."
+  },
+  "rlEligibility": {
+    "status": "NOT_EMITTED",
+    "reason": "The installed RL V1 contract requires a base V2 executed episode under docs/dataset/raw/v2; incident-v1 is not an allowed base, so an RL sidecar would fabricate or violate the contract."
+  },
+  "artifacts": [
+    {
+      "path": "docs/dataset/artifacts/incident-0001-javaspec-enum-support-regeneration/trace-validation.json",
+      "sha256": "945e15edac34714b81db15f9af84ef8ed5708b1e698290101a858f87ec0c40a3",
+      "mediaType": "application/json",
+      "byteSize": 1418
+    },
+    {
+      "path": "docs/dataset/artifacts/incident-0001-javaspec-enum-support-regeneration/framework-evidence.json",
+      "sha256": "cc317ee9a0c5ad75166af88d3fd6768255c4dd3af730274899c08d3d59df0d7c",
+      "mediaType": "application/json",
+      "byteSize": 2219
+    },
+    {
+      "path": "docs/dataset/artifacts/incident-0001-javaspec-enum-support-regeneration/resume-capsule.md",
+      "sha256": "63809a631de5e4c2c80c82d83f33c84ef7bce764ea4c09717f5d211c85b99bac",
+      "mediaType": "text/markdown",
+      "byteSize": 1110
+    }
+  ]
+}

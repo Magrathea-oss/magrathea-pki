@@ -1,0 +1,38 @@
+{
+  "schemaVersion": "trace-validation-v1",
+  "traceId": "d6619ade-483c-4e48-987d-d2238038033f",
+  "captureMode": "RAW_EVENT_STREAM",
+  "agent": "spec-driven",
+  "promptVersion": "bdd-java-spec-driven-v8",
+  "toolRegistryFingerprint": "58f9fb4ff63c4ac748fcf030b843b8687a38b4aab2362dd8974d2b5b32f7776b",
+  "seal": {
+    "complete": true,
+    "eventCount": 143,
+    "eventCountMatched": true,
+    "hashChainValid": true,
+    "finalEventHashMatched": true,
+    "eventsSha256": "511f67434ccb547d0016ed88deb50d1373f35b7b874a450a8bb39e530c539342",
+    "eventsDigestMatched": true,
+    "metadataSha256": "d66c88f71b7e05498b0aa861bbff76e7ed60caa09ded7beba776c9592c5019c0",
+    "metadataDigestMatched": true
+  },
+  "git": {
+    "initialCommit": "ad6338089b8124982201fe61def19a10a953922a",
+    "initialTree": "16c5815a01f28e6da900ed9596a4a24eff7e813a",
+    "finalCommit": "ad6338089b8124982201fe61def19a10a953922a",
+    "finalTree": "16c5815a01f28e6da900ed9596a4a24eff7e813a",
+    "changedFiles": []
+  },
+  "launcher": {
+    "capturedBeforeBaseline": true,
+    "eventSequence": 26,
+    "version": "1.0.0-RC1",
+    "selectedJar": "<maven-repository>/io/github/jvmspec/javaspec/1.0.0-RC1/javaspec-1.0.0-RC1.jar",
+    "sha256": "a36f21795708fd76b85ad770e8a3ab7cd2f0a9e82619873da6fbd4eccec96a91"
+  },
+  "privacy": {
+    "privatePathsRetainedInDatasetArtifacts": false,
+    "secretLikeMaterialFound": false
+  },
+  "result": "PASS"
+}
