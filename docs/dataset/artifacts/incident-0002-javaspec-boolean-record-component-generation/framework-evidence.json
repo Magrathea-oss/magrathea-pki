@@ -1,0 +1,18 @@
+{
+  "incidentId": "incident-0002-javaspec-boolean-record-component-generation",
+  "launcherVersion": "1.0.0-RC3",
+  "launcherSha256": "c98549ce88c4db28848425e0f5756b63af2af283cb80cf80c3ccccbd95055101",
+  "subject": "BasicConstraints",
+  "specificationIntent": "beConstructedWith(false) and ca accessor",
+  "generatedDeclaration": "public record BasicConstraints(boolean false)",
+  "compilerFailure": "<identifier> expected",
+  "greenReached": false,
+  "productionWorkaround": false,
+  "cleanup": "Generated CertificateProfile and BasicConstraints specifications and generated production were removed.",
+  "changedFilesAfterCleanup": [],
+  "head": "9c5626ce961191669410a31d57d4bf180184d554",
+  "tree": "38eb3ebbd7fbf4a6d7a80374900e2d463dcc985f",
+  "classification": "FRAMEWORK_INCOHERENCE",
+  "suspectedOwner": "JAVASPEC",
+  "validatedAt": "2026-07-11T21:05:00Z"
+}

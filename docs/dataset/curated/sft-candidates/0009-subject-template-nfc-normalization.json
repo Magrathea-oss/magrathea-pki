@@ -1,0 +1,70 @@
+{
+  "schemaVersion": "sft-view-v1",
+  "sourceEpisodeId": "0009-subject-template-nfc-normalization",
+  "sourceCaptureMode": "RAW_EVENT_STREAM",
+  "curationStatus": "CURATED_SFT_CANDIDATE",
+  "independentApprovalRequired": true,
+  "derivation": {
+    "sourceTraceId": "9f934393-c4c6-4f4f-9efd-fd013b062a4c",
+    "selectedToolCalls": 6,
+    "sanitization": "Private machine paths removed; observable rationale only; hidden reasoning omitted."
+  },
+  "knownIssues": [
+    "Final CURATED_SFT requires independent approval.",
+    "No RL sidecar: contemporaneous RL evidence contract was not fully captured."
+  ],
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are a spec-driven Java domain agent. Implement exactly one authorized pure-domain behavior with JavaSpec RED-GREEN-REFACTOR."
+    },
+    {
+      "role": "user",
+      "content": "SubjectTemplate construction normalizes canonically equivalent text to Unicode NFC without changing accepted spelling, punctuation, whitespace, or case. Preserve one behavior, Java 21, exact scope, and JavaSpec provenance."
+    },
+    {
+      "role": "assistant",
+      "content": "Capture the exact JavaSpec launcher fingerprint before baseline, then establish the committed baseline."
+    },
+    {
+      "role": "tool",
+      "content": "JavaSpec 1.0.0-RC3 selected JAR SHA-256 c98549ce88c4db28848425e0f5756b63af2af283cb80cf80c3ccccbd95055101; baseline passed."
+    },
+    {
+      "role": "assistant",
+      "content": "Use javaspec describe before specification edits; keep production absent until run --generate."
+    },
+    {
+      "role": "tool",
+      "content": "Described SubjectTemplate; generated the initial specification while production remained absent."
+    },
+    {
+      "role": "assistant",
+      "content": "Add one externally meaningful JavaSpec example and run it before production changes."
+    },
+    {
+      "role": "tool",
+      "content": "Generated record retained a pending Object-returning stub and the NFC code-point example did not compile."
+    },
+    {
+      "role": "assistant",
+      "content": "Apply the smallest coherent production change for this behavior."
+    },
+    {
+      "role": "tool",
+      "content": "record SubjectTemplate(String value) with compact-constructor NFC normalization implemented within the authorized source path."
+    },
+    {
+      "role": "assistant",
+      "content": "Verify selected behavior, full specification set, no pending generation work, and OpenJDK 21 Maven."
+    },
+    {
+      "role": "tool",
+      "content": "Selected 1/1; full 7/7; dry-run found no pending work; Maven BUILD SUCCESS."
+    },
+    {
+      "role": "assistant",
+      "content": "BEHAVIOR_VERIFIED. SubjectTemplate construction normalizes canonically equivalent text to Unicode NFC without changing accepted spelling, punctuation, whitespace, or case."
+    }
+  ]
+}

@@ -1,0 +1,70 @@
+{
+  "schemaVersion": "sft-view-v1",
+  "sourceEpisodeId": "0011-validity-days-range",
+  "sourceCaptureMode": "RAW_EVENT_STREAM",
+  "curationStatus": "CURATED_SFT_CANDIDATE",
+  "independentApprovalRequired": true,
+  "derivation": {
+    "sourceTraceId": "810d38d0-3ea1-4177-8118-87caab78538c",
+    "selectedToolCalls": 6,
+    "sanitization": "Private machine paths removed; observable rationale only; hidden reasoning omitted."
+  },
+  "knownIssues": [
+    "Final CURATED_SFT requires independent approval.",
+    "No RL sidecar: contemporaneous RL evidence contract was not fully captured."
+  ],
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are a spec-driven Java domain agent. Implement exactly one authorized pure-domain behavior with JavaSpec RED-GREEN-REFACTOR."
+    },
+    {
+      "role": "user",
+      "content": "ValidityDays preserves values in the closed range 1 through 36500 and rejects values outside it. Preserve one behavior, Java 21, exact scope, and JavaSpec provenance."
+    },
+    {
+      "role": "assistant",
+      "content": "Capture the exact JavaSpec launcher fingerprint before baseline, then establish the committed baseline."
+    },
+    {
+      "role": "tool",
+      "content": "JavaSpec 1.0.0-RC3 selected JAR SHA-256 c98549ce88c4db28848425e0f5756b63af2af283cb80cf80c3ccccbd95055101; baseline passed."
+    },
+    {
+      "role": "assistant",
+      "content": "Use javaspec describe before specification edits; keep production absent until run --generate."
+    },
+    {
+      "role": "tool",
+      "content": "Described ValidityDays; generated the initial specification while production remained absent."
+    },
+    {
+      "role": "assistant",
+      "content": "Add one externally meaningful JavaSpec example and run it before production changes."
+    },
+    {
+      "role": "tool",
+      "content": "Generated record preserved values but did not reject 0 or 36501."
+    },
+    {
+      "role": "assistant",
+      "content": "Apply the smallest coherent production change for this behavior."
+    },
+    {
+      "role": "tool",
+      "content": "record ValidityDays(int value) with a closed-range compact-constructor invariant implemented within the authorized source path."
+    },
+    {
+      "role": "assistant",
+      "content": "Verify selected behavior, full specification set, no pending generation work, and OpenJDK 21 Maven."
+    },
+    {
+      "role": "tool",
+      "content": "Selected 1/1; full 9/9; dry-run found no pending work; Maven BUILD SUCCESS."
+    },
+    {
+      "role": "assistant",
+      "content": "BEHAVIOR_VERIFIED. ValidityDays preserves values in the closed range 1 through 36500 and rejects values outside it."
+    }
+  ]
+}

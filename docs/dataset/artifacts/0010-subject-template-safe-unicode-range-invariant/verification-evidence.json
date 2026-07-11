@@ -1,0 +1,75 @@
+{
+  "episodeId": "0010-subject-template-safe-unicode-range-invariant",
+  "commit": "d7fef78b646384dffc5f59a8749a04e7cd58642b",
+  "tree": "62752afb316825714b883be5f69056359a41b034",
+  "parent": "88b1738a2719b81ad1149aa03cc82fe6be2d64b2",
+  "changedPaths": [
+    "trust-engine-domain/src/main/java/com/magrathea/trustengine/x509/profile/SubjectTemplate.java",
+    "trust-engine-domain/src/test/java/spec/com/magrathea/trustengine/x509/profile/SubjectTemplateSpec.java"
+  ],
+  "sourceHashes": [
+    {
+      "path": "trust-engine-domain/src/main/java/com/magrathea/trustengine/x509/profile/SubjectTemplate.java",
+      "sha256": "441cecc32960f7582d90d5ad8569e251e027381b63e95c3de755dc4590d5c817",
+      "byteSize": 2025
+    },
+    {
+      "path": "trust-engine-domain/src/test/java/spec/com/magrathea/trustengine/x509/profile/SubjectTemplateSpec.java",
+      "sha256": "c1d5d5bccc1edb5cfd501da9577e18120600ce8677058c772117bb1488ff2e59",
+      "byteSize": 2425
+    }
+  ],
+  "sealedEvidence": {
+    "meaningfulRed": "The existing implementation accepted empty, oversized, control-containing, and unpaired-surrogate values.",
+    "selectedGreen": "1/1 passed, zero pending",
+    "fullGreen": "8/8 passed, zero pending",
+    "java21Maven": "BUILD SUCCESS",
+    "shape": "existing record extended with UTF-16, control, NFC, and UTF-8 byte-range validation"
+  },
+  "independentReplay": {
+    "status": "PASSED",
+    "selected": "1/1 passed",
+    "full": "8/8 passed",
+    "dryRun": "8/8 passed; no pending generation/update work",
+    "java21Maven": "PASSED",
+    "worktreeStatus": "CLEAN",
+    "launcherSha256": "c98549ce88c4db28848425e0f5756b63af2af283cb80cf80c3ccccbd95055101",
+    "temporaryLogHashes": {
+      "status.log": {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "byteSize": 0
+      },
+      "javap.log": {
+        "sha256": "69f212de8c23626d2d8187737aa5146d8a2120b0c4efedac2dc88188f99cb057",
+        "byteSize": 382
+      },
+      "dry-run.log": {
+        "sha256": "03d5c0c6b9e80b428d91a6cb910db5d4c2af4109b1bba0e5f6a684c326894e7f",
+        "byteSize": 1458
+      },
+      "full.log": {
+        "sha256": "6f510a91054a2e7c19dcce96a8fa8c9e2903d92e76e31951c4016840537e4d37",
+        "byteSize": 1383
+      },
+      "selected.log": {
+        "sha256": "22432c54ab04ce1aa80a8b5a410afe293b5c44a2379fa2fbf3bd7714b2703685",
+        "byteSize": 642
+      },
+      "maven.log": {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "byteSize": 0
+      },
+      "fingerprint.log": {
+        "sha256": "49db10e9f5ff94f6f98b344ec316419e95879dba9e445a1f1a75f70b580a956a",
+        "byteSize": 238
+      }
+    }
+  },
+  "javaVersion": "OpenJDK 21.0.11",
+  "scopeChecks": "exact two-file implementation commit; no documentation, POM, Gherkin, or dataset file in implementation commit",
+  "rlEvidence": {
+    "status": "NOT_EMITTED",
+    "reason": "No contemporaneous trace-backed RL state snapshots, objective reward evidence, privacy artifact set, and independent reward contract were captured for this slice."
+  },
+  "validatedAt": "2026-07-11T21:05:00Z"
+}

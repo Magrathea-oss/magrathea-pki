@@ -1,0 +1,475 @@
+{
+  "schemaVersion": "2.0",
+  "episodeId": "0008-extended-key-usage-vocabulary",
+  "parentEpisodeId": null,
+  "continuationId": "extended-key-usage",
+  "provenance": {
+    "captureMode": "RAW_EVENT_STREAM",
+    "promptVersion": "bdd-java-spec-driven-v9",
+    "toolRegistryVersion": "sha256:58f9fb4ff63c4ac748fcf030b843b8687a38b4aab2362dd8974d2b5b32f7776b",
+    "initialCommit": "f849bc7fff42ccaba872b40a9af255332b19e479",
+    "initialTree": "78a8711a484be7df34cf56fdd68dd9dd09c3f8b7",
+    "finalCommit": "b279c0ca029544627d25a4bfd4a1d3958733d466",
+    "finalTree": "7eb39aa563067c07b91cb72139926bbedaf5a17e",
+    "workflow": "bdd-java",
+    "agent": "spec-driven",
+    "effectiveModel": "openai-codex/gpt-5.6-sol",
+    "javaspec": {
+      "version": "1.0.0-RC3",
+      "commit": null,
+      "fingerprint": "launcher=1.0.0-RC3; selectedJar=<maven-repository>/io/github/jvmspec/javaspec/1.0.0-RC3/javaspec-1.0.0-RC3.jar; jarSha256=c98549ce88c4db28848425e0f5756b63af2af283cb80cf80c3ccccbd95055101"
+    }
+  },
+  "environment": {
+    "os": "Linux amd64",
+    "javaVersion": "OpenJDK 21.0.11",
+    "buildTool": "Apache Maven 3.9.16",
+    "repositoryStatus": "Exact implementation commit and clean detached replay verified; pre-existing untracked .ide harness artifacts were excluded.",
+    "variables": {}
+  },
+  "task": {
+    "userRequest": "ExtendedKeyUsage exposes exactly seven governed case-sensitive wire identities and exact Optional lookup.",
+    "requirements": [
+      "ADR-0001",
+      "ADR-0003",
+      "REQ-X509-PROFILE-INTEGRITY-001-PARTIAL",
+      "REQ-X509-PROFILE-INTEGRITY-010-PARTIAL",
+      "REQ-X509-PROFILE-INTEGRITY-011-PARTIAL"
+    ],
+    "requirementIds": [
+      "ADR-0001",
+      "ADR-0003",
+      "REQ-X509-PROFILE-INTEGRITY-001-PARTIAL",
+      "REQ-X509-PROFILE-INTEGRITY-010-PARTIAL",
+      "REQ-X509-PROFILE-INTEGRITY-011-PARTIAL"
+    ],
+    "scenarioIds": [],
+    "allowedFiles": [
+      "trust-engine-domain/src/main/java/com/magrathea/trustengine/x509/profile/ExtendedKeyUsage.java",
+      "trust-engine-domain/src/test/java/spec/com/magrathea/trustengine/x509/profile/ExtendedKeyUsageSpec.java",
+      "trust-engine-domain/target/** (ignored evidence/build output)",
+      "docs/dataset/** (dataset-writer only)"
+    ]
+  },
+  "admission": {
+    "decision": "ACCEPTED",
+    "reason": "Sealed spec-driven RAW_EVENT_STREAM proves one JavaSpec behavior with RC3 provenance, meaningful RED, bounded GREEN, exact commit chronology, Java 21, privacy/schema checks, and independent replay.",
+    "checks": [
+      {
+        "name": "trainingTarget",
+        "status": "PASS",
+        "evidence": "spec-driven v9 pure-domain JavaSpec behavior."
+      },
+      {
+        "name": "sealAndHashChain",
+        "status": "PASS",
+        "evidence": "238 events; complete seal and valid chain."
+      },
+      {
+        "name": "launcherProvenance",
+        "status": "PASS",
+        "evidence": "Pre-baseline RC3 selected JAR SHA-256 c98549ce88c4db28848425e0f5756b63af2af283cb80cf80c3ccccbd95055101."
+      },
+      {
+        "name": "authoringBoundary",
+        "status": "PASS",
+        "evidence": "Describe and run --generate boundaries verified; production absent at base."
+      },
+      {
+        "name": "redGreen",
+        "status": "PASS",
+        "evidence": "Generated empty enum failed the exact seven-token vocabulary expectation. Selected 1/1 and full 6/6 passed."
+      },
+      {
+        "name": "scopeCommitChronology",
+        "status": "PASS",
+        "evidence": "Commit parent and exact two authorized changed paths match."
+      },
+      {
+        "name": "java21PrivacySchemaReplay",
+        "status": "PASS",
+        "evidence": "OpenJDK 21, sanitized training view, authoritative schema, and clean detached replay pass."
+      },
+      {
+        "name": "rlContract",
+        "status": "NOT_APPLICABLE",
+        "evidence": "No RL sidecar emitted; contemporaneous RL evidence contract was not fully captured."
+      }
+    ]
+  },
+  "rawObservableEvents": [
+    {
+      "sequence": 23,
+      "timestamp": "2026-07-11T20:00:11.168Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "./bin/javaspec --launcher-fingerprint",
+        "timeout": 30
+      },
+      "result": "javaspec.launcher.version=1.0.0-RC3; javaspec.launcher.jar=<mave; javaspec.launcher.sha256=c98549ce88c4db28848425e0f5756b63af2af283cb80cf80c3ccccbd95055101",
+      "exitCode": 0,
+      "summary": "javaspec.launcher.version=1.0.0-RC3; javaspec.launcher.jar=<mave; javaspec.launcher.sha256=c98549ce88c4db28848425e0f5756b63af2af283cb80cf80c3ccccbd95055101"
+    },
+    {
+      "sequence": 64,
+      "timestamp": "2026-07-11T20:00:28.819Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "mvn -q -pl trust-engine-domain clean verify",
+        "timeout": 180
+      },
+      "result": "command completed",
+      "exitCode": 0,
+      "summary": "command completed"
+    },
+    {
+      "sequence": 86,
+      "timestamp": "2026-07-11T20:00:47.988Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "export JAVA_HOME=<java-21-home>; export PATH=\"$JAVA_HOME/bin:$PATH\"; java -version; mvn -q -pl trust-engine-domain clean verify",
+        "timeout": 180
+      },
+      "result": "command completed",
+      "exitCode": 0,
+      "summary": "command completed"
+    },
+    {
+      "sequence": 92,
+      "timestamp": "2026-07-11T20:00:59.137Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-domain && ../bin/javaspec describe com.magrathea.trustengine.x509.profile.ExtendedKeyUsage",
+        "timeout": 30
+      },
+      "result": "command completed",
+      "exitCode": 0,
+      "summary": "command completed"
+    },
+    {
+      "sequence": 107,
+      "timestamp": "2026-07-11T20:01:24.141Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-domain/src/test/java/spec/com/magrathea/trustengine/x509/profile/ExtendedKeyUsageSpec.java",
+        "change": "bounded exact replacement"
+      },
+      "result": "bounded edit completed",
+      "exitCode": 0,
+      "summary": "bounded edit completed"
+    },
+    {
+      "sequence": 125,
+      "timestamp": "2026-07-11T20:01:36.570Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-domain && ../bin/javaspec run --dry-run --compile --profile java21 --class com.magrathea.trustengine.x509.profile.ExtendedKeyUsage --example it_defines_the_exact_case_sensitive_v1_wire_vocabulary --formatter pretty --report target/extended-key-usage-pre-generation-red.json",
+        "timeout": 120
+      },
+      "result": "command completed with error",
+      "exitCode": 1,
+      "summary": "command completed with error"
+    },
+    {
+      "sequence": 131,
+      "timestamp": "2026-07-11T20:01:41.120Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-domain && ../bin/javaspec run --generate --compile --profile java21 --class com.magrathea.trustengine.x509.profile.ExtendedKeyUsage --example it_defines_the_exact_case_sensitive_v1_wire_vocabulary --formatter pretty --report target/extended-key-usage-red.json",
+        "timeout": 120
+      },
+      "result": "Generated enum skeleton: src/mai; Examples: 1 total, 0 passed, 1 failed, 0 broke; Expected equality(7) but got 0; Expected equality(7) but got 0",
+      "exitCode": 1,
+      "summary": "Generated enum skeleton: src/mai; Examples: 1 total, 0 passed, 1 failed, 0 broke; Expected equality(7) but got 0; Expected equality(7) but got 0"
+    },
+    {
+      "sequence": 149,
+      "timestamp": "2026-07-11T20:01:56.596Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-domain/src/main/java/com/magrathea/trustengine/x509/profile/ExtendedKeyUsage.java",
+        "change": "bounded exact replacement"
+      },
+      "result": "bounded edit completed",
+      "exitCode": 0,
+      "summary": "bounded edit completed"
+    },
+    {
+      "sequence": 161,
+      "timestamp": "2026-07-11T20:02:07.210Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-domain && ../bin/javaspec run --compile --profile java21 --class com.magrathea.trustengine.x509.profile.ExtendedKeyUsage --example it_defines_the_exact_case_sensitive_v1_wire_vocabulary --formatter pretty --report target/extended-key-usage-green.json",
+        "timeout": 120
+      },
+      "result": "Examples: 1 total, 1 passed, 0 failed, 0 broke",
+      "exitCode": 0,
+      "summary": "Examples: 1 total, 1 passed, 0 failed, 0 broke"
+    },
+    {
+      "sequence": 167,
+      "timestamp": "2026-07-11T20:02:15.057Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-domain && ../bin/javaspec run --compile --profile java21 --class com.magrathea.trustengine.x509.profile.ExtendedKeyUsage --formatter pretty --report target/extended-key-usage-subject.json",
+        "timeout": 120
+      },
+      "result": "Examples: 1 total, 1 passed, 0 failed, 0 broke",
+      "exitCode": 0,
+      "summary": "Examples: 1 total, 1 passed, 0 failed, 0 broke"
+    },
+    {
+      "sequence": 173,
+      "timestamp": "2026-07-11T20:02:20.313Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-domain && ../bin/javaspec run --compile --profile java21 --formatter pretty --report target/extended-key-usage-full.json",
+        "timeout": 120
+      },
+      "result": "Examples: 6 total, 6 passed, 0 failed, 0 broke",
+      "exitCode": 0,
+      "summary": "Examples: 6 total, 6 passed, 0 failed, 0 broke"
+    },
+    {
+      "sequence": 179,
+      "timestamp": "2026-07-11T20:02:30.948Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "export JAVA_HOME=<java-21-home>; export PATH=\"$JAVA_HOME/bin:$PATH\"; java -version; mvn -q -pl trust-engine-domain clean verify; printf 'maven_exit=0\\n'",
+        "timeout": 180
+      },
+      "result": "command completed",
+      "exitCode": 0,
+      "summary": "command completed"
+    },
+    {
+      "sequence": 189,
+      "timestamp": "2026-07-11T20:02:43.288Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "./bin/javaspec --launcher-fingerprint",
+        "timeout": 30
+      },
+      "result": "javaspec.launcher.version=1.0.0-RC3; javaspec.launcher.jar=<mave; javaspec.launcher.sha256=c98549ce88c4db28848425e0f5756b63af2af283cb80cf80c3ccccbd95055101",
+      "exitCode": 0,
+      "summary": "javaspec.launcher.version=1.0.0-RC3; javaspec.launcher.jar=<mave; javaspec.launcher.sha256=c98549ce88c4db28848425e0f5756b63af2af283cb80cf80c3ccccbd95055101"
+    }
+  ],
+  "patches": [
+    {
+      "path": "docs/dataset/artifacts/0008-extended-key-usage-vocabulary/worktree.patch",
+      "sha256": "5ab300e73136e59e427364428797538603c539abbb50a1ed58013c451fcdaf98",
+      "byteSize": 4378,
+      "description": "Exact base-to-implementation two-file patch."
+    }
+  ],
+  "verification": {
+    "commands": [
+      {
+        "command": "sealed pre-baseline JavaSpec RC3 launcher fingerprint",
+        "exitCode": 0,
+        "summary": "Exact selected JAR path, version, and SHA-256 captured."
+      },
+      {
+        "command": "sealed selected JavaSpec RED",
+        "exitCode": 1,
+        "summary": "Generated empty enum failed the exact seven-token vocabulary expectation."
+      },
+      {
+        "command": "sealed selected/full JavaSpec GREEN",
+        "exitCode": 0,
+        "summary": "1/1 and 6/6; zero pending."
+      },
+      {
+        "command": "sealed OpenJDK 21 Maven verification",
+        "exitCode": 0,
+        "summary": "BUILD SUCCESS."
+      },
+      {
+        "command": "independent detached-commit replay",
+        "exitCode": 0,
+        "summary": "Selected, full, dry-run, Maven, shape, hashes, and clean status passed."
+      },
+      {
+        "command": "./scripts/validate-dataset && ./scripts/validate-rl-dataset && ./scripts/validate-agent-contracts",
+        "exitCode": 0,
+        "summary": "Authoritative schemas, references, privacy, and contracts pass."
+      }
+    ],
+    "outcome": "PASSED",
+    "evidence": [
+      {
+        "path": "docs/dataset/artifacts/0008-extended-key-usage-vocabulary/trace-validation.json",
+        "sha256": "e9d98e6f394eb5ccae6ab5e90870ccc6d1facc1d1971f6639f101dfb04f57aa6",
+        "mediaType": "application/json",
+        "byteSize": 1347,
+        "description": "Seal, hash-chain, chronology, scope, and executable provenance validation."
+      },
+      {
+        "path": "docs/dataset/artifacts/0008-extended-key-usage-vocabulary/verification-evidence.json",
+        "sha256": "569dfb943029c01ed13127d11c684844cdb6cfd7aadd85bb268f97b2278b1280",
+        "mediaType": "application/json",
+        "byteSize": 3113,
+        "description": "RED/GREEN, commit, Java 21, shape, scope, and replay evidence."
+      },
+      {
+        "path": "docs/dataset/artifacts/0008-extended-key-usage-vocabulary/worktree.patch",
+        "sha256": "5ab300e73136e59e427364428797538603c539abbb50a1ed58013c451fcdaf98",
+        "mediaType": "text/x-patch",
+        "byteSize": 4378,
+        "description": "Exact base-to-implementation two-file patch."
+      },
+      {
+        "path": "docs/dataset/artifacts/0008-extended-key-usage-vocabulary/evidence-summary.md",
+        "sha256": "12d90568970af7a3ba6cc67503fffc7c3eef1a031ee6a86c51fcb91fece98b45",
+        "mediaType": "text/markdown",
+        "byteSize": 604,
+        "description": "Human-readable evidence summary."
+      },
+      {
+        "path": "docs/dataset/artifacts/0008-extended-key-usage-vocabulary/resume-capsule.md",
+        "sha256": "fbfa8d5c1dbfd57077dfc55a67acd4fb02ebe7f4ec189e3b7cf1f594fca65b5a",
+        "mediaType": "text/markdown",
+        "byteSize": 1060,
+        "description": "Compact safe-resume state."
+      }
+    ]
+  },
+  "termination": {
+    "type": "VERIFIED_SUCCESS",
+    "suspectedOwner": "SPEC_DRIVEN",
+    "summary": "ExtendedKeyUsage exposes exactly seven governed case-sensitive wire identities and exact Optional lookup."
+  },
+  "contextMetrics": {
+    "metricCollectionStatus": "PARTIAL",
+    "maximumContextTokens": null,
+    "peakContextTokens": null,
+    "totalInputTokens": 130752,
+    "cachedInputTokens": 1033216,
+    "outputTokens": 7397,
+    "uniqueSourceBytesRead": null,
+    "repeatedSourceBytesRead": null,
+    "toolOutputBytesPresentedToModel": null,
+    "compactionCount": 0,
+    "iterationCount": 47
+  },
+  "curation": {
+    "status": "CURATED_SFT_CANDIDATE",
+    "reviewers": [
+      "dataset-writer"
+    ],
+    "knownIssues": [
+      "Final CURATED_SFT requires independent approval.",
+      "No RL sidecar: contemporaneous RL evidence contract was not fully captured."
+    ],
+    "sftEligibility": {
+      "status": "CANDIDATE",
+      "reason": "One RAW_EVENT_STREAM JavaSpec behavior with complete provenance, RED/GREEN, bounded scope, schema/privacy checks, and replay."
+    },
+    "evaluationEligibility": {
+      "status": "NOT_ELIGIBLE",
+      "reason": "No independent evaluation-case approval."
+    }
+  },
+  "artifacts": [
+    {
+      "path": "docs/dataset/artifacts/0008-extended-key-usage-vocabulary/trace-validation.json",
+      "sha256": "e9d98e6f394eb5ccae6ab5e90870ccc6d1facc1d1971f6639f101dfb04f57aa6",
+      "mediaType": "application/json",
+      "byteSize": 1347,
+      "description": "Seal, hash-chain, chronology, scope, and executable provenance validation."
+    },
+    {
+      "path": "docs/dataset/artifacts/0008-extended-key-usage-vocabulary/verification-evidence.json",
+      "sha256": "569dfb943029c01ed13127d11c684844cdb6cfd7aadd85bb268f97b2278b1280",
+      "mediaType": "application/json",
+      "byteSize": 3113,
+      "description": "RED/GREEN, commit, Java 21, shape, scope, and replay evidence."
+    },
+    {
+      "path": "docs/dataset/artifacts/0008-extended-key-usage-vocabulary/worktree.patch",
+      "sha256": "5ab300e73136e59e427364428797538603c539abbb50a1ed58013c451fcdaf98",
+      "mediaType": "text/x-patch",
+      "byteSize": 4378,
+      "description": "Exact base-to-implementation two-file patch."
+    },
+    {
+      "path": "docs/dataset/artifacts/0008-extended-key-usage-vocabulary/evidence-summary.md",
+      "sha256": "12d90568970af7a3ba6cc67503fffc7c3eef1a031ee6a86c51fcb91fece98b45",
+      "mediaType": "text/markdown",
+      "byteSize": 604,
+      "description": "Human-readable evidence summary."
+    },
+    {
+      "path": "docs/dataset/artifacts/0008-extended-key-usage-vocabulary/resume-capsule.md",
+      "sha256": "fbfa8d5c1dbfd57077dfc55a67acd4fb02ebe7f4ec189e3b7cf1f594fca65b5a",
+      "mediaType": "text/markdown",
+      "byteSize": 1060,
+      "description": "Compact safe-resume state."
+    }
+  ],
+  "resumeCapsule": {
+    "currentCommit": "b279c0ca029544627d25a4bfd4a1d3958733d466",
+    "currentTree": "7eb39aa563067c07b91cb72139926bbedaf5a17e",
+    "requirementIds": [
+      "ADR-0001",
+      "ADR-0003",
+      "REQ-X509-PROFILE-INTEGRITY-001-PARTIAL",
+      "REQ-X509-PROFILE-INTEGRITY-010-PARTIAL",
+      "REQ-X509-PROFILE-INTEGRITY-011-PARTIAL"
+    ],
+    "scenarioIds": [],
+    "currentBehavior": "ExtendedKeyUsage exposes exactly seven governed case-sensitive wire identities and exact Optional lookup.",
+    "owningAgent": "spec-driven",
+    "fileHashes": [
+      {
+        "path": "trust-engine-domain/src/main/java/com/magrathea/trustengine/x509/profile/ExtendedKeyUsage.java",
+        "sha256": "7924fd4823d63268564366d136f5c0ae322aa82af695181300454c6a188633f4",
+        "byteSize": 841
+      },
+      {
+        "path": "trust-engine-domain/src/test/java/spec/com/magrathea/trustengine/x509/profile/ExtendedKeyUsageSpec.java",
+        "sha256": "bc1fb2837340a39442b3dc4587bb6b16b538a61f76b63467246d2c13e306c47b",
+        "byteSize": 2658
+      }
+    ],
+    "lastVerifiedResult": "Selected 1/1, full 6/6, no pending work, OpenJDK 21 Maven and detached replay passed.",
+    "lastFailureOrStop": null,
+    "unresolvedWork": [
+      "Any further behavior requires a separate authorized JavaSpec slice."
+    ],
+    "allowedFiles": [
+      "trust-engine-domain/src/main/java/com/magrathea/trustengine/x509/profile/ExtendedKeyUsage.java",
+      "trust-engine-domain/src/test/java/spec/com/magrathea/trustengine/x509/profile/ExtendedKeyUsageSpec.java",
+      "docs/dataset/**"
+    ],
+    "javaspecFingerprint": "launcher=1.0.0-RC3; jarSha256=c98549ce88c4db28848425e0f5756b63af2af283cb80cf80c3ccccbd95055101",
+    "nextPermittedAction": "Parent may review dataset-only artifacts; implementation continuation requires a new spec-driven slice."
+  }
+}

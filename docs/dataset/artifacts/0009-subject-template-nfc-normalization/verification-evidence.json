@@ -1,0 +1,75 @@
+{
+  "episodeId": "0009-subject-template-nfc-normalization",
+  "commit": "88b1738a2719b81ad1149aa03cc82fe6be2d64b2",
+  "tree": "9f35de46ebeed4f460328ecc6fcfddf7dacd86f7",
+  "parent": "b279c0ca029544627d25a4bfd4a1d3958733d466",
+  "changedPaths": [
+    "trust-engine-domain/src/main/java/com/magrathea/trustengine/x509/profile/SubjectTemplate.java",
+    "trust-engine-domain/src/test/java/spec/com/magrathea/trustengine/x509/profile/SubjectTemplateSpec.java"
+  ],
+  "sourceHashes": [
+    {
+      "path": "trust-engine-domain/src/main/java/com/magrathea/trustengine/x509/profile/SubjectTemplate.java",
+      "sha256": "c666840f655315a0336d6198742db656293c666d2c6dfc2eb800ae092048ab2a",
+      "byteSize": 228
+    },
+    {
+      "path": "trust-engine-domain/src/test/java/spec/com/magrathea/trustengine/x509/profile/SubjectTemplateSpec.java",
+      "sha256": "fffa4bf0f4d6a7c1c15fb708fdeab4de7b837c01ad9e280152d84640ef1894ed",
+      "byteSize": 870
+    }
+  ],
+  "sealedEvidence": {
+    "meaningfulRed": "Generated record retained a pending Object-returning stub and the NFC code-point example did not compile.",
+    "selectedGreen": "1/1 passed, zero pending",
+    "fullGreen": "7/7 passed, zero pending",
+    "java21Maven": "BUILD SUCCESS",
+    "shape": "record SubjectTemplate(String value) with compact-constructor NFC normalization"
+  },
+  "independentReplay": {
+    "status": "PASSED",
+    "selected": "1/1 passed",
+    "full": "7/7 passed",
+    "dryRun": "7/7 passed; no pending generation/update work",
+    "java21Maven": "PASSED",
+    "worktreeStatus": "CLEAN",
+    "launcherSha256": "c98549ce88c4db28848425e0f5756b63af2af283cb80cf80c3ccccbd95055101",
+    "temporaryLogHashes": {
+      "status.log": {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "byteSize": 0
+      },
+      "javap.log": {
+        "sha256": "69f212de8c23626d2d8187737aa5146d8a2120b0c4efedac2dc88188f99cb057",
+        "byteSize": 382
+      },
+      "dry-run.log": {
+        "sha256": "68865cc61cec8aa87f30ef2878950bfb86b12e602be8fbcda2374c44c04f9c79",
+        "byteSize": 1458
+      },
+      "full.log": {
+        "sha256": "0c0f6499674be1feef4865ebb25e82dfe37d5a70f2252dc3914df496c40af265",
+        "byteSize": 1383
+      },
+      "selected.log": {
+        "sha256": "0212237c15c4422afcc14e6b82d4e034c073c97eee5f02ea10d2510dfb9e3da7",
+        "byteSize": 640
+      },
+      "maven.log": {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "byteSize": 0
+      },
+      "fingerprint.log": {
+        "sha256": "49db10e9f5ff94f6f98b344ec316419e95879dba9e445a1f1a75f70b580a956a",
+        "byteSize": 238
+      }
+    }
+  },
+  "javaVersion": "OpenJDK 21.0.11",
+  "scopeChecks": "exact two-file implementation commit; no documentation, POM, Gherkin, or dataset file in implementation commit",
+  "rlEvidence": {
+    "status": "NOT_EMITTED",
+    "reason": "No contemporaneous trace-backed RL state snapshots, objective reward evidence, privacy artifact set, and independent reward contract were captured for this slice."
+  },
+  "validatedAt": "2026-07-11T21:05:00Z"
+}

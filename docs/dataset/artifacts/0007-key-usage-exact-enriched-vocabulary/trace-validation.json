@@ -1,0 +1,30 @@
+{
+  "traceId": "ebb9b0cb-4963-4d92-ac11-e74dca6108b4",
+  "captureMode": "RAW_EVENT_STREAM",
+  "agent": "spec-driven",
+  "promptVersion": "bdd-java-spec-driven-v9",
+  "sealed": true,
+  "eventCount": 317,
+  "eventsSha256": "73f5b7a482136b6cb1ddf0009fc86f5d37271d9863f3b2f583c5403c10b656d2",
+  "metadataSha256": "23b933248634ec0e986eeea807e5c98e20a52f79d15c67f6f6a142de750f2400",
+  "hashChainValid": true,
+  "toolRegistryFingerprint": "58f9fb4ff63c4ac748fcf030b843b8687a38b4aab2362dd8974d2b5b32f7776b",
+  "initialCommitMatches": true,
+  "commitParentMatches": true,
+  "changedPaths": [
+    "trust-engine-domain/src/main/java/com/magrathea/trustengine/x509/profile/KeyUsage.java",
+    "trust-engine-domain/src/test/java/spec/com/magrathea/trustengine/x509/profile/KeyUsageSpec.java"
+  ],
+  "changedPathsAuthorized": true,
+  "preBaselineLauncherFingerprintSequence": 20,
+  "launcherVersion": "1.0.0-RC3",
+  "launcherSha256": "c98549ce88c4db28848425e0f5756b63af2af283cb80cf80c3ccccbd95055101",
+  "newSubject": true,
+  "describeSequence": 122,
+  "generationSequence": 185,
+  "generationOutputPath": "trust-engine-domain/src/main/java/com/magrathea/trustengine/x509/profile/KeyUsage.java",
+  "productionAbsentAtBase": true,
+  "chronologyValid": true,
+  "privacySanitizationRequired": true,
+  "validatedAt": "2026-07-11T21:05:00Z"
+}

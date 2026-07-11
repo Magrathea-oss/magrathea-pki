@@ -1,0 +1,43 @@
+diff --git a/trust-engine-domain/src/main/java/com/magrathea/trustengine/x509/profile/ValidityDays.java b/trust-engine-domain/src/main/java/com/magrathea/trustengine/x509/profile/ValidityDays.java
+new file mode 100644
+index 0000000..7aa3623
+--- /dev/null
++++ b/trust-engine-domain/src/main/java/com/magrathea/trustengine/x509/profile/ValidityDays.java
+@@ -0,0 +1,9 @@
++package com.magrathea.trustengine.x509.profile;
++
++public record ValidityDays(int value) {
++    public ValidityDays {
++        if (value < 1 || value > 36500) {
++            throw new IllegalArgumentException("Validity days must be between 1 and 36500");
++        }
++    }
++}
+diff --git a/trust-engine-domain/src/test/java/spec/com/magrathea/trustengine/x509/profile/ValidityDaysSpec.java b/trust-engine-domain/src/test/java/spec/com/magrathea/trustengine/x509/profile/ValidityDaysSpec.java
+new file mode 100644
+index 0000000..d93467c
+--- /dev/null
++++ b/trust-engine-domain/src/test/java/spec/com/magrathea/trustengine/x509/profile/ValidityDaysSpec.java
+@@ -0,0 +1,22 @@
++package spec.com.magrathea.trustengine.x509.profile;
++
++import com.magrathea.trustengine.x509.profile.ValidityDays;
++
++public class ValidityDaysSpec extends ValidityDaysSpecSupport {
++    public void it_admits_exactly_the_certificate_profile_validity_day_range() {
++        shouldBeARecord();
++
++        beConstructedWith(1);
++        value().shouldReturn(1);
++
++        ValidityDaysSpec upperBoundary = new ValidityDaysSpec();
++        upperBoundary.beConstructedWith(36500);
++        upperBoundary.value().shouldReturn(36500);
++
++        for (int rejectedValue : new int[]{0, 36501}) {
++            ValidityDaysSpec row = new ValidityDaysSpec();
++            row.beConstructedWith(rejectedValue);
++            row.shouldThrow(IllegalArgumentException.class).duringInstantiation();
++        }
++    }
++}

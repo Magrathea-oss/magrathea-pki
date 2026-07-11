@@ -1,0 +1,469 @@
+{
+  "schemaVersion": "2.0",
+  "episodeId": "0009-subject-template-nfc-normalization",
+  "parentEpisodeId": null,
+  "continuationId": "subject-template",
+  "provenance": {
+    "captureMode": "RAW_EVENT_STREAM",
+    "promptVersion": "bdd-java-spec-driven-v9",
+    "toolRegistryVersion": "sha256:58f9fb4ff63c4ac748fcf030b843b8687a38b4aab2362dd8974d2b5b32f7776b",
+    "initialCommit": "b279c0ca029544627d25a4bfd4a1d3958733d466",
+    "initialTree": "7eb39aa563067c07b91cb72139926bbedaf5a17e",
+    "finalCommit": "88b1738a2719b81ad1149aa03cc82fe6be2d64b2",
+    "finalTree": "9f35de46ebeed4f460328ecc6fcfddf7dacd86f7",
+    "workflow": "bdd-java",
+    "agent": "spec-driven",
+    "effectiveModel": "openai-codex/gpt-5.6-sol",
+    "javaspec": {
+      "version": "1.0.0-RC3",
+      "commit": null,
+      "fingerprint": "launcher=1.0.0-RC3; selectedJar=<maven-repository>/io/github/jvmspec/javaspec/1.0.0-RC3/javaspec-1.0.0-RC3.jar; jarSha256=c98549ce88c4db28848425e0f5756b63af2af283cb80cf80c3ccccbd95055101"
+    }
+  },
+  "environment": {
+    "os": "Linux amd64",
+    "javaVersion": "OpenJDK 21.0.11",
+    "buildTool": "Apache Maven 3.9.16",
+    "repositoryStatus": "Exact implementation commit and clean detached replay verified; pre-existing untracked .ide harness artifacts were excluded.",
+    "variables": {}
+  },
+  "task": {
+    "userRequest": "SubjectTemplate construction normalizes canonically equivalent text to Unicode NFC without changing accepted spelling, punctuation, whitespace, or case.",
+    "requirements": [
+      "ADR-0001",
+      "REQ-X509-PROFILE-INTEGRITY-012-PARTIAL",
+      "REQ-X509-PROFILE-INTEGRITY-013-PARTIAL"
+    ],
+    "requirementIds": [
+      "ADR-0001",
+      "REQ-X509-PROFILE-INTEGRITY-012-PARTIAL",
+      "REQ-X509-PROFILE-INTEGRITY-013-PARTIAL"
+    ],
+    "scenarioIds": [],
+    "allowedFiles": [
+      "trust-engine-domain/src/main/java/com/magrathea/trustengine/x509/profile/SubjectTemplate.java",
+      "trust-engine-domain/src/test/java/spec/com/magrathea/trustengine/x509/profile/SubjectTemplateSpec.java",
+      "trust-engine-domain/target/** (ignored evidence/build output)",
+      "docs/dataset/** (dataset-writer only)"
+    ]
+  },
+  "admission": {
+    "decision": "ACCEPTED",
+    "reason": "Sealed spec-driven RAW_EVENT_STREAM proves one JavaSpec behavior with RC3 provenance, meaningful RED, bounded GREEN, exact commit chronology, Java 21, privacy/schema checks, and independent replay.",
+    "checks": [
+      {
+        "name": "trainingTarget",
+        "status": "PASS",
+        "evidence": "spec-driven v9 pure-domain JavaSpec behavior."
+      },
+      {
+        "name": "sealAndHashChain",
+        "status": "PASS",
+        "evidence": "271 events; complete seal and valid chain."
+      },
+      {
+        "name": "launcherProvenance",
+        "status": "PASS",
+        "evidence": "Pre-baseline RC3 selected JAR SHA-256 c98549ce88c4db28848425e0f5756b63af2af283cb80cf80c3ccccbd95055101."
+      },
+      {
+        "name": "authoringBoundary",
+        "status": "PASS",
+        "evidence": "Describe and run --generate boundaries verified; production absent at base."
+      },
+      {
+        "name": "redGreen",
+        "status": "PASS",
+        "evidence": "Generated record retained a pending Object-returning stub and the NFC code-point example did not compile. Selected 1/1 and full 7/7 passed."
+      },
+      {
+        "name": "scopeCommitChronology",
+        "status": "PASS",
+        "evidence": "Commit parent and exact two authorized changed paths match."
+      },
+      {
+        "name": "java21PrivacySchemaReplay",
+        "status": "PASS",
+        "evidence": "OpenJDK 21, sanitized training view, authoritative schema, and clean detached replay pass."
+      },
+      {
+        "name": "rlContract",
+        "status": "NOT_APPLICABLE",
+        "evidence": "No RL sidecar emitted; contemporaneous RL evidence contract was not fully captured."
+      }
+    ]
+  },
+  "rawObservableEvents": [
+    {
+      "sequence": 23,
+      "timestamp": "2026-07-11T20:04:59.861Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "../bin/javaspec --launcher-fingerprint",
+        "timeout": 30
+      },
+      "result": "command completed with error",
+      "exitCode": 1,
+      "summary": "command completed with error"
+    },
+    {
+      "sequence": 35,
+      "timestamp": "2026-07-11T20:05:06.002Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "./bin/javaspec --launcher-fingerprint",
+        "timeout": 30
+      },
+      "result": "javaspec.launcher.version=1.0.0-RC3; javaspec.launcher.jar=<mave; javaspec.launcher.sha256=c98549ce88c4db28848425e0f5756b63af2af283cb80cf80c3ccccbd95055101",
+      "exitCode": 0,
+      "summary": "javaspec.launcher.version=1.0.0-RC3; javaspec.launcher.jar=<mave; javaspec.launcher.sha256=c98549ce88c4db28848425e0f5756b63af2af283cb80cf80c3ccccbd95055101"
+    },
+    {
+      "sequence": 83,
+      "timestamp": "2026-07-11T20:05:25.831Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-domain && ../bin/javaspec run --compile --formatter progress --profile java21 --report target/javaspec-baseline.json",
+        "timeout": 120
+      },
+      "result": "Examples: 6 total, 6 passed, 0 failed, 0 broke",
+      "exitCode": 0,
+      "summary": "Examples: 6 total, 6 passed, 0 failed, 0 broke"
+    },
+    {
+      "sequence": 89,
+      "timestamp": "2026-07-11T20:05:30.063Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "mvn -q -pl trust-engine-domain clean verify",
+        "timeout": 180
+      },
+      "result": "command completed",
+      "exitCode": 0,
+      "summary": "command completed"
+    },
+    {
+      "sequence": 107,
+      "timestamp": "2026-07-11T20:05:48.342Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "JAVA_HOME=<java-21-home> PATH=<java-21-home>/bin:$PATH mvn -q -pl trust-engine-domain clean verify",
+        "timeout": 180
+      },
+      "result": "command completed",
+      "exitCode": 0,
+      "summary": "command completed"
+    },
+    {
+      "sequence": 113,
+      "timestamp": "2026-07-11T20:05:56.476Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-domain && ../bin/javaspec describe com.magrathea.trustengine.x509.profile.SubjectTemplate --profile java21",
+        "timeout": 30
+      },
+      "result": "command completed with error",
+      "exitCode": 1,
+      "summary": "command completed with error"
+    },
+    {
+      "sequence": 119,
+      "timestamp": "2026-07-11T20:06:02.051Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-domain && ../bin/javaspec describe com.magrathea.trustengine.x509.profile.SubjectTemplate",
+        "timeout": 30
+      },
+      "result": "command completed",
+      "exitCode": 0,
+      "summary": "command completed"
+    },
+    {
+      "sequence": 142,
+      "timestamp": "2026-07-11T20:14:15.318Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-domain/src/test/java/spec/com/magrathea/trustengine/x509/profile/SubjectTemplateSpec.java",
+        "change": "bounded exact replacement"
+      },
+      "result": "bounded edit completed",
+      "exitCode": 0,
+      "summary": "bounded edit completed"
+    },
+    {
+      "sequence": 154,
+      "timestamp": "2026-07-11T20:14:27.345Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-domain && ../bin/javaspec run --dry-run --compile --formatter pretty --profile java21 --class com.magrathea.trustengine.x509.profile.SubjectTemplate --example it_normalizes_canonically_equivalent_text_to_nfc_without_other_changes --report target/javaspec-subject-template-red.json",
+        "timeout": 120
+      },
+      "result": "command completed with error",
+      "exitCode": 1,
+      "summary": "command completed with error"
+    },
+    {
+      "sequence": 160,
+      "timestamp": "2026-07-11T20:14:34.003Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-domain && ../bin/javaspec run --generate --compile --stop-on-failure --formatter pretty --profile java21 --class com.magrathea.trustengine.x509.profile.SubjectTemplate --example it_normalizes_canonically_equivalent_text_to_nfc_without_other_changes --report target/javaspec-subject-template-generated-red.json",
+        "timeout": 120
+      },
+      "result": "Generated record skeleton: src/mai; Pending stubs: 1 (impleme; Compilation failed:",
+      "exitCode": 1,
+      "summary": "Generated record skeleton: src/mai; Pending stubs: 1 (impleme; Compilation failed:"
+    },
+    {
+      "sequence": 178,
+      "timestamp": "2026-07-11T20:15:01.326Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-domain/src/main/java/com/magrathea/trustengine/x509/profile/SubjectTemplate.java",
+        "change": "bounded exact replacement"
+      },
+      "result": "bounded edit completed",
+      "exitCode": 0,
+      "summary": "bounded edit completed"
+    },
+    {
+      "sequence": 190,
+      "timestamp": "2026-07-11T20:15:14.425Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-domain && ../bin/javaspec run --generate --compile --stop-on-failure --formatter pretty --profile java21 --class com.magrathea.trustengine.x509.profile.SubjectTemplate --example it_normalizes_canonically_equivalent_text_to_nfc_without_other_changes --report target/javaspec-subject-template-green.json",
+        "timeout": 120
+      },
+      "result": "Examples: 1 total, 1 passed, 0 failed, 0 broke",
+      "exitCode": 0,
+      "summary": "Examples: 1 total, 1 passed, 0 failed, 0 broke"
+    },
+    {
+      "sequence": 196,
+      "timestamp": "2026-07-11T20:15:20.573Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-domain && ../bin/javaspec run --compile --formatter progress --profile java21 --report target/javaspec-full-green.json",
+        "timeout": 120
+      },
+      "result": "Examples: 7 total, 7 passed, 0 failed, 0 broke",
+      "exitCode": 0,
+      "summary": "Examples: 7 total, 7 passed, 0 failed, 0 broke"
+    }
+  ],
+  "patches": [
+    {
+      "path": "docs/dataset/artifacts/0009-subject-template-nfc-normalization/worktree.patch",
+      "sha256": "2d8221e7d5da40ced6f012ca7a0a59c8e562c336453579d1ed723fea5dcf79e6",
+      "byteSize": 1909,
+      "description": "Exact base-to-implementation two-file patch."
+    }
+  ],
+  "verification": {
+    "commands": [
+      {
+        "command": "sealed pre-baseline JavaSpec RC3 launcher fingerprint",
+        "exitCode": 0,
+        "summary": "Exact selected JAR path, version, and SHA-256 captured."
+      },
+      {
+        "command": "sealed selected JavaSpec RED",
+        "exitCode": 1,
+        "summary": "Generated record retained a pending Object-returning stub and the NFC code-point example did not compile."
+      },
+      {
+        "command": "sealed selected/full JavaSpec GREEN",
+        "exitCode": 0,
+        "summary": "1/1 and 7/7; zero pending."
+      },
+      {
+        "command": "sealed OpenJDK 21 Maven verification",
+        "exitCode": 0,
+        "summary": "BUILD SUCCESS."
+      },
+      {
+        "command": "independent detached-commit replay",
+        "exitCode": 0,
+        "summary": "Selected, full, dry-run, Maven, shape, hashes, and clean status passed."
+      },
+      {
+        "command": "./scripts/validate-dataset && ./scripts/validate-rl-dataset && ./scripts/validate-agent-contracts",
+        "exitCode": 0,
+        "summary": "Authoritative schemas, references, privacy, and contracts pass."
+      }
+    ],
+    "outcome": "PASSED",
+    "evidence": [
+      {
+        "path": "docs/dataset/artifacts/0009-subject-template-nfc-normalization/trace-validation.json",
+        "sha256": "b25c7032453c3663671cc9928c0225bc53ee9157b3d98feb363fbb5230f32aaf",
+        "mediaType": "application/json",
+        "byteSize": 1345,
+        "description": "Seal, hash-chain, chronology, scope, and executable provenance validation."
+      },
+      {
+        "path": "docs/dataset/artifacts/0009-subject-template-nfc-normalization/verification-evidence.json",
+        "sha256": "54746d39df68bef236a741d8eae5d1447e3fcb8bea949d0966ff9188b4dad6ea",
+        "mediaType": "application/json",
+        "byteSize": 3121,
+        "description": "RED/GREEN, commit, Java 21, shape, scope, and replay evidence."
+      },
+      {
+        "path": "docs/dataset/artifacts/0009-subject-template-nfc-normalization/worktree.patch",
+        "sha256": "2d8221e7d5da40ced6f012ca7a0a59c8e562c336453579d1ed723fea5dcf79e6",
+        "mediaType": "text/x-patch",
+        "byteSize": 1909,
+        "description": "Exact base-to-implementation two-file patch."
+      },
+      {
+        "path": "docs/dataset/artifacts/0009-subject-template-nfc-normalization/evidence-summary.md",
+        "sha256": "35c372117b4c5b28ac452eb36d64aa3ca6d64d1dff38313e96fa3d9c61fe579d",
+        "mediaType": "text/markdown",
+        "byteSize": 641,
+        "description": "Human-readable evidence summary."
+      },
+      {
+        "path": "docs/dataset/artifacts/0009-subject-template-nfc-normalization/resume-capsule.md",
+        "sha256": "9f79b187cfe4b3fafb46f277e514a47ed0abe48482f2d75d5e0322ac0c6d5448",
+        "mediaType": "text/markdown",
+        "byteSize": 1060,
+        "description": "Compact safe-resume state."
+      }
+    ]
+  },
+  "termination": {
+    "type": "VERIFIED_SUCCESS",
+    "suspectedOwner": "SPEC_DRIVEN",
+    "summary": "SubjectTemplate construction normalizes canonically equivalent text to Unicode NFC without changing accepted spelling, punctuation, whitespace, or case."
+  },
+  "contextMetrics": {
+    "metricCollectionStatus": "PARTIAL",
+    "maximumContextTokens": null,
+    "peakContextTokens": null,
+    "totalInputTokens": 121254,
+    "cachedInputTokens": 1073152,
+    "outputTokens": 9763,
+    "uniqueSourceBytesRead": null,
+    "repeatedSourceBytesRead": null,
+    "toolOutputBytesPresentedToModel": null,
+    "compactionCount": 0,
+    "iterationCount": 53
+  },
+  "curation": {
+    "status": "CURATED_SFT_CANDIDATE",
+    "reviewers": [
+      "dataset-writer"
+    ],
+    "knownIssues": [
+      "Final CURATED_SFT requires independent approval.",
+      "No RL sidecar: contemporaneous RL evidence contract was not fully captured."
+    ],
+    "sftEligibility": {
+      "status": "CANDIDATE",
+      "reason": "One RAW_EVENT_STREAM JavaSpec behavior with complete provenance, RED/GREEN, bounded scope, schema/privacy checks, and replay."
+    },
+    "evaluationEligibility": {
+      "status": "NOT_ELIGIBLE",
+      "reason": "No independent evaluation-case approval."
+    }
+  },
+  "artifacts": [
+    {
+      "path": "docs/dataset/artifacts/0009-subject-template-nfc-normalization/trace-validation.json",
+      "sha256": "b25c7032453c3663671cc9928c0225bc53ee9157b3d98feb363fbb5230f32aaf",
+      "mediaType": "application/json",
+      "byteSize": 1345,
+      "description": "Seal, hash-chain, chronology, scope, and executable provenance validation."
+    },
+    {
+      "path": "docs/dataset/artifacts/0009-subject-template-nfc-normalization/verification-evidence.json",
+      "sha256": "54746d39df68bef236a741d8eae5d1447e3fcb8bea949d0966ff9188b4dad6ea",
+      "mediaType": "application/json",
+      "byteSize": 3121,
+      "description": "RED/GREEN, commit, Java 21, shape, scope, and replay evidence."
+    },
+    {
+      "path": "docs/dataset/artifacts/0009-subject-template-nfc-normalization/worktree.patch",
+      "sha256": "2d8221e7d5da40ced6f012ca7a0a59c8e562c336453579d1ed723fea5dcf79e6",
+      "mediaType": "text/x-patch",
+      "byteSize": 1909,
+      "description": "Exact base-to-implementation two-file patch."
+    },
+    {
+      "path": "docs/dataset/artifacts/0009-subject-template-nfc-normalization/evidence-summary.md",
+      "sha256": "35c372117b4c5b28ac452eb36d64aa3ca6d64d1dff38313e96fa3d9c61fe579d",
+      "mediaType": "text/markdown",
+      "byteSize": 641,
+      "description": "Human-readable evidence summary."
+    },
+    {
+      "path": "docs/dataset/artifacts/0009-subject-template-nfc-normalization/resume-capsule.md",
+      "sha256": "9f79b187cfe4b3fafb46f277e514a47ed0abe48482f2d75d5e0322ac0c6d5448",
+      "mediaType": "text/markdown",
+      "byteSize": 1060,
+      "description": "Compact safe-resume state."
+    }
+  ],
+  "resumeCapsule": {
+    "currentCommit": "88b1738a2719b81ad1149aa03cc82fe6be2d64b2",
+    "currentTree": "9f35de46ebeed4f460328ecc6fcfddf7dacd86f7",
+    "requirementIds": [
+      "ADR-0001",
+      "REQ-X509-PROFILE-INTEGRITY-012-PARTIAL",
+      "REQ-X509-PROFILE-INTEGRITY-013-PARTIAL"
+    ],
+    "scenarioIds": [],
+    "currentBehavior": "SubjectTemplate construction normalizes canonically equivalent text to Unicode NFC without changing accepted spelling, punctuation, whitespace, or case.",
+    "owningAgent": "spec-driven",
+    "fileHashes": [
+      {
+        "path": "trust-engine-domain/src/main/java/com/magrathea/trustengine/x509/profile/SubjectTemplate.java",
+        "sha256": "c666840f655315a0336d6198742db656293c666d2c6dfc2eb800ae092048ab2a",
+        "byteSize": 228
+      },
+      {
+        "path": "trust-engine-domain/src/test/java/spec/com/magrathea/trustengine/x509/profile/SubjectTemplateSpec.java",
+        "sha256": "fffa4bf0f4d6a7c1c15fb708fdeab4de7b837c01ad9e280152d84640ef1894ed",
+        "byteSize": 870
+      }
+    ],
+    "lastVerifiedResult": "Selected 1/1, full 7/7, no pending work, OpenJDK 21 Maven and detached replay passed.",
+    "lastFailureOrStop": null,
+    "unresolvedWork": [
+      "Any further behavior requires a separate authorized JavaSpec slice."
+    ],
+    "allowedFiles": [
+      "trust-engine-domain/src/main/java/com/magrathea/trustengine/x509/profile/SubjectTemplate.java",
+      "trust-engine-domain/src/test/java/spec/com/magrathea/trustengine/x509/profile/SubjectTemplateSpec.java",
+      "docs/dataset/**"
+    ],
+    "javaspecFingerprint": "launcher=1.0.0-RC3; jarSha256=c98549ce88c4db28848425e0f5756b63af2af283cb80cf80c3ccccbd95055101",
+    "nextPermittedAction": "Parent may review dataset-only artifacts; implementation continuation requires a new spec-driven slice."
+  }
+}

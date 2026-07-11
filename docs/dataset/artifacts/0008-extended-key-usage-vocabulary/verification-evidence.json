@@ -1,0 +1,75 @@
+{
+  "episodeId": "0008-extended-key-usage-vocabulary",
+  "commit": "b279c0ca029544627d25a4bfd4a1d3958733d466",
+  "tree": "7eb39aa563067c07b91cb72139926bbedaf5a17e",
+  "parent": "f849bc7fff42ccaba872b40a9af255332b19e479",
+  "changedPaths": [
+    "trust-engine-domain/src/main/java/com/magrathea/trustengine/x509/profile/ExtendedKeyUsage.java",
+    "trust-engine-domain/src/test/java/spec/com/magrathea/trustengine/x509/profile/ExtendedKeyUsageSpec.java"
+  ],
+  "sourceHashes": [
+    {
+      "path": "trust-engine-domain/src/main/java/com/magrathea/trustengine/x509/profile/ExtendedKeyUsage.java",
+      "sha256": "7924fd4823d63268564366d136f5c0ae322aa82af695181300454c6a188633f4",
+      "byteSize": 841
+    },
+    {
+      "path": "trust-engine-domain/src/test/java/spec/com/magrathea/trustengine/x509/profile/ExtendedKeyUsageSpec.java",
+      "sha256": "bc1fb2837340a39442b3dc4587bb6b16b538a61f76b63467246d2c13e306c47b",
+      "byteSize": 2658
+    }
+  ],
+  "sealedEvidence": {
+    "meaningfulRed": "Generated empty enum failed the exact seven-token vocabulary expectation.",
+    "selectedGreen": "1/1 passed, zero pending",
+    "fullGreen": "6/6 passed, zero pending",
+    "java21Maven": "BUILD SUCCESS",
+    "shape": "enum with seven constants, private final wireToken, public accessor, and public static Optional lookup"
+  },
+  "independentReplay": {
+    "status": "PASSED",
+    "selected": "1/1 passed",
+    "full": "6/6 passed",
+    "dryRun": "6/6 passed; no pending generation/update work",
+    "java21Maven": "PASSED",
+    "worktreeStatus": "CLEAN",
+    "launcherSha256": "c98549ce88c4db28848425e0f5756b63af2af283cb80cf80c3ccccbd95055101",
+    "temporaryLogHashes": {
+      "status.log": {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "byteSize": 0
+      },
+      "javap.log": {
+        "sha256": "895c2ce639895258da05594994658750d283ed5827ba9257f0e8af953d0b3eb1",
+        "byteSize": 1194
+      },
+      "dry-run.log": {
+        "sha256": "74143f632ca2d5f0a7ec69c1e024f148ded1e66fef1bc9400a8084afc2c2cf25",
+        "byteSize": 1202
+      },
+      "full.log": {
+        "sha256": "77e11277e9a1e682285279eec12c301884590a58c8777f91f1d9ce2c9ce22de6",
+        "byteSize": 1145
+      },
+      "selected.log": {
+        "sha256": "70aeeafa17627b7da2c61a4a02a25758610513daae17d23facb03daa58fc7821",
+        "byteSize": 609
+      },
+      "maven.log": {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "byteSize": 0
+      },
+      "fingerprint.log": {
+        "sha256": "49db10e9f5ff94f6f98b344ec316419e95879dba9e445a1f1a75f70b580a956a",
+        "byteSize": 238
+      }
+    }
+  },
+  "javaVersion": "OpenJDK 21.0.11",
+  "scopeChecks": "exact two-file implementation commit; no documentation, POM, Gherkin, or dataset file in implementation commit",
+  "rlEvidence": {
+    "status": "NOT_EMITTED",
+    "reason": "No contemporaneous trace-backed RL state snapshots, objective reward evidence, privacy artifact set, and independent reward contract were captured for this slice."
+  },
+  "validatedAt": "2026-07-11T21:05:00Z"
+}

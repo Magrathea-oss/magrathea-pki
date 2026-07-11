@@ -1,0 +1,77 @@
+{
+  "schemaVersion": "incident-v1",
+  "incidentId": "incident-0002-javaspec-boolean-record-component-generation",
+  "provenance": {
+    "captureMode": "RAW_EVENT_STREAM",
+    "workflow": "bdd-java",
+    "agent": "spec-driven",
+    "promptVersion": "bdd-java-spec-driven-v9",
+    "toolRegistryVersion": "sha256:58f9fb4ff63c4ac748fcf030b843b8687a38b4aab2362dd8974d2b5b32f7776b",
+    "traceId": "1d5ec64c-ee89-4bd2-8630-c318a9e7e2bc",
+    "sealedTrace": {
+      "events": "trajectory://019f50dd-38bd-7616-bb56-cd3b05585ba9/1d5ec64c-ee89-4bd2-8630-c318a9e7e2bc/events.jsonl",
+      "metadata": "trajectory://019f50dd-38bd-7616-bb56-cd3b05585ba9/1d5ec64c-ee89-4bd2-8630-c318a9e7e2bc/metadata.json",
+      "seal": "trajectory://019f50dd-38bd-7616-bb56-cd3b05585ba9/1d5ec64c-ee89-4bd2-8630-c318a9e7e2bc/seal.json"
+    },
+    "initialCommit": "9c5626ce961191669410a31d57d4bf180184d554",
+    "initialTree": "38eb3ebbd7fbf4a6d7a80374900e2d463dcc985f",
+    "finalCommit": "9c5626ce961191669410a31d57d4bf180184d554",
+    "finalTree": "38eb3ebbd7fbf4a6d7a80374900e2d463dcc985f",
+    "javaspecFingerprint": "launcher=1.0.0-RC3; selectedJar=<maven-repository>/io/github/jvmspec/javaspec/1.0.0-RC3/javaspec-1.0.0-RC3.jar; jarSha256=c98549ce88c4db28848425e0f5756b63af2af283cb80cf80c3ccccbd95055101"
+  },
+  "task": {
+    "behavior": "Form the valid-by-construction CertificateProfile aggregate, beginning with BasicConstraints.",
+    "requirementIds": [
+      "ADR-0001",
+      "REQ-X509-PROFILE-INTEGRITY-001-PARTIAL",
+      "REQ-X509-PROFILE-INTEGRITY-006-PARTIAL",
+      "REQ-X509-PROFILE-INTEGRITY-007-PARTIAL",
+      "REQ-X509-PROFILE-INTEGRITY-010-PARTIAL"
+    ]
+  },
+  "termination": {
+    "type": "FRAMEWORK_INCOHERENCE",
+    "suspectedOwner": "JAVASPEC",
+    "summary": "JavaSpec RC3 inferred the boolean literal false as a record component name and generated invalid Java: record BasicConstraints(boolean false)."
+  },
+  "evidence": {
+    "baselineOutcome": "PASSED",
+    "generationOutcome": "FAILED",
+    "generatedDeclaration": "public record BasicConstraints(boolean false)",
+    "greenReached": false,
+    "generatedFilesRemoved": true,
+    "productionWorkaround": false,
+    "changedFiles": [],
+    "headAndTreeUnchanged": true
+  },
+  "admission": {
+    "decision": "ACCEPTED_INCIDENT",
+    "curationStatus": "FRAMEWORK_FAILURE",
+    "trainingEligibility": false,
+    "reason": "Legitimate sealed JavaSpec framework stop with no GREEN; incident evidence only, never a numbered behavior episode."
+  },
+  "rlEligibility": {
+    "status": "NOT_EMITTED",
+    "reason": "Incident-v1 is not an allowed RL base episode and no reward contract may be fabricated."
+  },
+  "artifacts": [
+    {
+      "path": "docs/dataset/artifacts/incident-0002-javaspec-boolean-record-component-generation/trace-validation.json",
+      "sha256": "ae1487e73ed7152c69f09054279a5bbda2429bd281747f50481b87b98101d6ce",
+      "mediaType": "application/json",
+      "byteSize": 847
+    },
+    {
+      "path": "docs/dataset/artifacts/incident-0002-javaspec-boolean-record-component-generation/framework-evidence.json",
+      "sha256": "598f2cd100ae0183e6fa644ebfc08353b99c3d698e64733cc306010d4b94dd1e",
+      "mediaType": "application/json",
+      "byteSize": 864
+    },
+    {
+      "path": "docs/dataset/artifacts/incident-0002-javaspec-boolean-record-component-generation/resume-capsule.md",
+      "sha256": "95c497c24136dbd623bc43f9ae5d9f03a5359b569ab7a1575e89283220044c11",
+      "mediaType": "text/markdown",
+      "byteSize": 524
+    }
+  ]
+}

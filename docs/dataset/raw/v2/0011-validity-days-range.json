@@ -1,0 +1,462 @@
+{
+  "schemaVersion": "2.0",
+  "episodeId": "0011-validity-days-range",
+  "parentEpisodeId": null,
+  "continuationId": "validity-days",
+  "provenance": {
+    "captureMode": "RAW_EVENT_STREAM",
+    "promptVersion": "bdd-java-spec-driven-v9",
+    "toolRegistryVersion": "sha256:58f9fb4ff63c4ac748fcf030b843b8687a38b4aab2362dd8974d2b5b32f7776b",
+    "initialCommit": "d7fef78b646384dffc5f59a8749a04e7cd58642b",
+    "initialTree": "62752afb316825714b883be5f69056359a41b034",
+    "finalCommit": "9c5626ce961191669410a31d57d4bf180184d554",
+    "finalTree": "38eb3ebbd7fbf4a6d7a80374900e2d463dcc985f",
+    "workflow": "bdd-java",
+    "agent": "spec-driven",
+    "effectiveModel": "openai-codex/gpt-5.6-sol",
+    "javaspec": {
+      "version": "1.0.0-RC3",
+      "commit": null,
+      "fingerprint": "launcher=1.0.0-RC3; selectedJar=<maven-repository>/io/github/jvmspec/javaspec/1.0.0-RC3/javaspec-1.0.0-RC3.jar; jarSha256=c98549ce88c4db28848425e0f5756b63af2af283cb80cf80c3ccccbd95055101"
+    }
+  },
+  "environment": {
+    "os": "Linux amd64",
+    "javaVersion": "OpenJDK 21.0.11",
+    "buildTool": "Apache Maven 3.9.16",
+    "repositoryStatus": "Exact implementation commit and clean detached replay verified; pre-existing untracked .ide harness artifacts were excluded.",
+    "variables": {}
+  },
+  "task": {
+    "userRequest": "ValidityDays preserves values in the closed range 1 through 36500 and rejects values outside it.",
+    "requirements": [
+      "ADR-0001",
+      "REQ-X509-PROFILE-INTEGRITY-001-PARTIAL"
+    ],
+    "requirementIds": [
+      "ADR-0001",
+      "REQ-X509-PROFILE-INTEGRITY-001-PARTIAL"
+    ],
+    "scenarioIds": [],
+    "allowedFiles": [
+      "trust-engine-domain/src/main/java/com/magrathea/trustengine/x509/profile/ValidityDays.java",
+      "trust-engine-domain/src/test/java/spec/com/magrathea/trustengine/x509/profile/ValidityDaysSpec.java",
+      "trust-engine-domain/target/** (ignored evidence/build output)",
+      "docs/dataset/** (dataset-writer only)"
+    ]
+  },
+  "admission": {
+    "decision": "ACCEPTED",
+    "reason": "Sealed spec-driven RAW_EVENT_STREAM proves one JavaSpec behavior with RC3 provenance, meaningful RED, bounded GREEN, exact commit chronology, Java 21, privacy/schema checks, and independent replay.",
+    "checks": [
+      {
+        "name": "trainingTarget",
+        "status": "PASS",
+        "evidence": "spec-driven v9 pure-domain JavaSpec behavior."
+      },
+      {
+        "name": "sealAndHashChain",
+        "status": "PASS",
+        "evidence": "341 events; complete seal and valid chain."
+      },
+      {
+        "name": "launcherProvenance",
+        "status": "PASS",
+        "evidence": "Pre-baseline RC3 selected JAR SHA-256 c98549ce88c4db28848425e0f5756b63af2af283cb80cf80c3ccccbd95055101."
+      },
+      {
+        "name": "authoringBoundary",
+        "status": "PASS",
+        "evidence": "Describe and run --generate boundaries verified; production absent at base."
+      },
+      {
+        "name": "redGreen",
+        "status": "PASS",
+        "evidence": "Generated record preserved values but did not reject 0 or 36501. Selected 1/1 and full 9/9 passed."
+      },
+      {
+        "name": "scopeCommitChronology",
+        "status": "PASS",
+        "evidence": "Commit parent and exact two authorized changed paths match."
+      },
+      {
+        "name": "java21PrivacySchemaReplay",
+        "status": "PASS",
+        "evidence": "OpenJDK 21, sanitized training view, authoritative schema, and clean detached replay pass."
+      },
+      {
+        "name": "rlContract",
+        "status": "NOT_APPLICABLE",
+        "evidence": "No RL sidecar emitted; contemporaneous RL evidence contract was not fully captured."
+      }
+    ]
+  },
+  "rawObservableEvents": [
+    {
+      "sequence": 20,
+      "timestamp": "2026-07-11T20:25:07.741Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "./bin/javaspec --launcher-fingerprint"
+      },
+      "result": "javaspec.launcher.version=1.0.0-RC3; javaspec.launcher.jar=<mave; javaspec.launcher.sha256=c98549ce88c4db28848425e0f5756b63af2af283cb80cf80c3ccccbd95055101",
+      "exitCode": 0,
+      "summary": "javaspec.launcher.version=1.0.0-RC3; javaspec.launcher.jar=<mave; javaspec.launcher.sha256=c98549ce88c4db28848425e0f5756b63af2af283cb80cf80c3ccccbd95055101"
+    },
+    {
+      "sequence": 92,
+      "timestamp": "2026-07-11T20:26:00.943Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-domain && ../bin/javaspec run --compile --formatter progress --profile java21 --report target/javaspec-baseline-validity-days.json",
+        "timeout": 120
+      },
+      "result": "Examples: 8 total, 8 passed, 0 failed, 0 broke",
+      "exitCode": 0,
+      "summary": "Examples: 8 total, 8 passed, 0 failed, 0 broke"
+    },
+    {
+      "sequence": 98,
+      "timestamp": "2026-07-11T20:26:05.725Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-domain && ../bin/javaspec describe com.magrathea.trustengine.x509.profile.ValidityDays"
+      },
+      "result": "command completed",
+      "exitCode": 0,
+      "summary": "command completed"
+    },
+    {
+      "sequence": 116,
+      "timestamp": "2026-07-11T20:26:33.177Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-domain/src/test/java/spec/com/magrathea/trustengine/x509/profile/ValidityDaysSpec.java",
+        "change": "bounded exact replacement"
+      },
+      "result": "bounded edit completed",
+      "exitCode": 0,
+      "summary": "bounded edit completed"
+    },
+    {
+      "sequence": 134,
+      "timestamp": "2026-07-11T20:26:46.408Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-domain && ../bin/javaspec run --dry-run --compile --formatter pretty --profile java21 --class com.magrathea.trustengine.x509.profile.ValidityDays --example it_admits_exactly_the_certificate_profile_validity_day_range --report target/javaspec-red-validity-days.json",
+        "timeout": 120
+      },
+      "result": "command completed with error",
+      "exitCode": 1,
+      "summary": "command completed with error"
+    },
+    {
+      "sequence": 140,
+      "timestamp": "2026-07-11T20:26:54.463Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-domain && ../bin/javaspec run --generate --compile --formatter pretty --profile java21 --class com.magrathea.trustengine.x509.profile.ValidityDays --example it_admits_exactly_the_certificate_profile_validity_day_range --report target/javaspec-generated-validity-days.json",
+        "timeout": 120
+      },
+      "result": "Generated record skeleton: src/mai; Compilation failed:",
+      "exitCode": 1,
+      "summary": "Generated record skeleton: src/mai; Compilation failed:"
+    },
+    {
+      "sequence": 164,
+      "timestamp": "2026-07-11T20:27:28.387Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-domain/src/test/java/spec/com/magrathea/trustengine/x509/profile/ValidityDaysSpec.java",
+        "change": "bounded exact replacement"
+      },
+      "result": "bounded edit completed",
+      "exitCode": 0,
+      "summary": "bounded edit completed"
+    },
+    {
+      "sequence": 176,
+      "timestamp": "2026-07-11T20:27:38.225Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-domain && ../bin/javaspec run --generate --compile --formatter pretty --profile java21 --class com.magrathea.trustengine.x509.profile.ValidityDays --example it_admits_exactly_the_certificate_profile_validity_day_range --report target/javaspec-red-generated-validity-days.json",
+        "timeout": 120
+      },
+      "result": "Examples: 1 total, 0 passed, 1 failed, 0 broke; Expected java.la; Expected java.la",
+      "exitCode": 1,
+      "summary": "Examples: 1 total, 0 passed, 1 failed, 0 broke; Expected java.la; Expected java.la"
+    },
+    {
+      "sequence": 194,
+      "timestamp": "2026-07-11T20:27:51.183Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-domain/src/main/java/com/magrathea/trustengine/x509/profile/ValidityDays.java",
+        "change": "bounded exact replacement"
+      },
+      "result": "bounded edit completed",
+      "exitCode": 0,
+      "summary": "bounded edit completed"
+    },
+    {
+      "sequence": 206,
+      "timestamp": "2026-07-11T20:28:02.438Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-domain && ../bin/javaspec run --compile --formatter pretty --profile java21 --class com.magrathea.trustengine.x509.profile.ValidityDays --example it_admits_exactly_the_certificate_profile_validity_day_range --report target/javaspec-green-selected-validity-days.json",
+        "timeout": 120
+      },
+      "result": "Examples: 1 total, 1 passed, 0 failed, 0 broke",
+      "exitCode": 0,
+      "summary": "Examples: 1 total, 1 passed, 0 failed, 0 broke"
+    },
+    {
+      "sequence": 212,
+      "timestamp": "2026-07-11T20:28:06.085Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-domain && ../bin/javaspec run --compile --formatter progress --profile java21 --report target/javaspec-green-full-validity-days.json",
+        "timeout": 120
+      },
+      "result": "Examples: 9 total, 9 passed, 0 failed, 0 broke",
+      "exitCode": 0,
+      "summary": "Examples: 9 total, 9 passed, 0 failed, 0 broke"
+    },
+    {
+      "sequence": 224,
+      "timestamp": "2026-07-11T20:28:22.480Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "java -version && mvn -version"
+      },
+      "result": "command completed",
+      "exitCode": 0,
+      "summary": "command completed"
+    },
+    {
+      "sequence": 236,
+      "timestamp": "2026-07-11T20:28:34.980Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "JAVA_HOME=<java-21-home> PATH=<java-21-home>/bin:$PATH java -version && JAVA_HOME=<java-21-home> PATH=<java-21-home>/bin:$PATH mvn -version"
+      },
+      "result": "command completed",
+      "exitCode": 0,
+      "summary": "command completed"
+    }
+  ],
+  "patches": [
+    {
+      "path": "docs/dataset/artifacts/0011-validity-days-range/worktree.patch",
+      "sha256": "736387a69c30a2ae62d2c10bd61e16330cdb80c1e34a619e84b02a42b431b389",
+      "byteSize": 1846,
+      "description": "Exact base-to-implementation two-file patch."
+    }
+  ],
+  "verification": {
+    "commands": [
+      {
+        "command": "sealed pre-baseline JavaSpec RC3 launcher fingerprint",
+        "exitCode": 0,
+        "summary": "Exact selected JAR path, version, and SHA-256 captured."
+      },
+      {
+        "command": "sealed selected JavaSpec RED",
+        "exitCode": 1,
+        "summary": "Generated record preserved values but did not reject 0 or 36501."
+      },
+      {
+        "command": "sealed selected/full JavaSpec GREEN",
+        "exitCode": 0,
+        "summary": "1/1 and 9/9; zero pending."
+      },
+      {
+        "command": "sealed OpenJDK 21 Maven verification",
+        "exitCode": 0,
+        "summary": "BUILD SUCCESS."
+      },
+      {
+        "command": "independent detached-commit replay",
+        "exitCode": 0,
+        "summary": "Selected, full, dry-run, Maven, shape, hashes, and clean status passed."
+      },
+      {
+        "command": "./scripts/validate-dataset && ./scripts/validate-rl-dataset && ./scripts/validate-agent-contracts",
+        "exitCode": 0,
+        "summary": "Authoritative schemas, references, privacy, and contracts pass."
+      }
+    ],
+    "outcome": "PASSED",
+    "evidence": [
+      {
+        "path": "docs/dataset/artifacts/0011-validity-days-range/trace-validation.json",
+        "sha256": "a61db349e256cdf68d846f32eeabfad8411a16b64a019f17aceca22283d6b028",
+        "mediaType": "application/json",
+        "byteSize": 1335,
+        "description": "Seal, hash-chain, chronology, scope, and executable provenance validation."
+      },
+      {
+        "path": "docs/dataset/artifacts/0011-validity-days-range/verification-evidence.json",
+        "sha256": "dafa3e0db8440002165f1ea419b03fbf9ee60c12082461bd1820ce7482f66d83",
+        "mediaType": "application/json",
+        "byteSize": 3054,
+        "description": "RED/GREEN, commit, Java 21, shape, scope, and replay evidence."
+      },
+      {
+        "path": "docs/dataset/artifacts/0011-validity-days-range/worktree.patch",
+        "sha256": "736387a69c30a2ae62d2c10bd61e16330cdb80c1e34a619e84b02a42b431b389",
+        "mediaType": "text/x-patch",
+        "byteSize": 1846,
+        "description": "Exact base-to-implementation two-file patch."
+      },
+      {
+        "path": "docs/dataset/artifacts/0011-validity-days-range/evidence-summary.md",
+        "sha256": "71743d9a77431aacc86e71413673fefc5a5b419cb733a285b262361d8ed65fcd",
+        "mediaType": "text/markdown",
+        "byteSize": 585,
+        "description": "Human-readable evidence summary."
+      },
+      {
+        "path": "docs/dataset/artifacts/0011-validity-days-range/resume-capsule.md",
+        "sha256": "29f93f80651d493eecd9b325891a2a7669d9fa8eacea2434626ff0a54b8053eb",
+        "mediaType": "text/markdown",
+        "byteSize": 943,
+        "description": "Compact safe-resume state."
+      }
+    ]
+  },
+  "termination": {
+    "type": "VERIFIED_SUCCESS",
+    "suspectedOwner": "SPEC_DRIVEN",
+    "summary": "ValidityDays preserves values in the closed range 1 through 36500 and rejects values outside it."
+  },
+  "contextMetrics": {
+    "metricCollectionStatus": "PARTIAL",
+    "maximumContextTokens": null,
+    "peakContextTokens": null,
+    "totalInputTokens": 82696,
+    "cachedInputTokens": 1357312,
+    "outputTokens": 9477,
+    "uniqueSourceBytesRead": null,
+    "repeatedSourceBytesRead": null,
+    "toolOutputBytesPresentedToModel": null,
+    "compactionCount": 0,
+    "iterationCount": 55
+  },
+  "curation": {
+    "status": "CURATED_SFT_CANDIDATE",
+    "reviewers": [
+      "dataset-writer"
+    ],
+    "knownIssues": [
+      "Final CURATED_SFT requires independent approval.",
+      "No RL sidecar: contemporaneous RL evidence contract was not fully captured."
+    ],
+    "sftEligibility": {
+      "status": "CANDIDATE",
+      "reason": "One RAW_EVENT_STREAM JavaSpec behavior with complete provenance, RED/GREEN, bounded scope, schema/privacy checks, and replay."
+    },
+    "evaluationEligibility": {
+      "status": "NOT_ELIGIBLE",
+      "reason": "No independent evaluation-case approval."
+    }
+  },
+  "artifacts": [
+    {
+      "path": "docs/dataset/artifacts/0011-validity-days-range/trace-validation.json",
+      "sha256": "a61db349e256cdf68d846f32eeabfad8411a16b64a019f17aceca22283d6b028",
+      "mediaType": "application/json",
+      "byteSize": 1335,
+      "description": "Seal, hash-chain, chronology, scope, and executable provenance validation."
+    },
+    {
+      "path": "docs/dataset/artifacts/0011-validity-days-range/verification-evidence.json",
+      "sha256": "dafa3e0db8440002165f1ea419b03fbf9ee60c12082461bd1820ce7482f66d83",
+      "mediaType": "application/json",
+      "byteSize": 3054,
+      "description": "RED/GREEN, commit, Java 21, shape, scope, and replay evidence."
+    },
+    {
+      "path": "docs/dataset/artifacts/0011-validity-days-range/worktree.patch",
+      "sha256": "736387a69c30a2ae62d2c10bd61e16330cdb80c1e34a619e84b02a42b431b389",
+      "mediaType": "text/x-patch",
+      "byteSize": 1846,
+      "description": "Exact base-to-implementation two-file patch."
+    },
+    {
+      "path": "docs/dataset/artifacts/0011-validity-days-range/evidence-summary.md",
+      "sha256": "71743d9a77431aacc86e71413673fefc5a5b419cb733a285b262361d8ed65fcd",
+      "mediaType": "text/markdown",
+      "byteSize": 585,
+      "description": "Human-readable evidence summary."
+    },
+    {
+      "path": "docs/dataset/artifacts/0011-validity-days-range/resume-capsule.md",
+      "sha256": "29f93f80651d493eecd9b325891a2a7669d9fa8eacea2434626ff0a54b8053eb",
+      "mediaType": "text/markdown",
+      "byteSize": 943,
+      "description": "Compact safe-resume state."
+    }
+  ],
+  "resumeCapsule": {
+    "currentCommit": "9c5626ce961191669410a31d57d4bf180184d554",
+    "currentTree": "38eb3ebbd7fbf4a6d7a80374900e2d463dcc985f",
+    "requirementIds": [
+      "ADR-0001",
+      "REQ-X509-PROFILE-INTEGRITY-001-PARTIAL"
+    ],
+    "scenarioIds": [],
+    "currentBehavior": "ValidityDays preserves values in the closed range 1 through 36500 and rejects values outside it.",
+    "owningAgent": "spec-driven",
+    "fileHashes": [
+      {
+        "path": "trust-engine-domain/src/main/java/com/magrathea/trustengine/x509/profile/ValidityDays.java",
+        "sha256": "a4e8dc94cb83d1e0b3669f3b2ac410f93103fabfb7e7dcd88e65601cba7b244b",
+        "byteSize": 268
+      },
+      {
+        "path": "trust-engine-domain/src/test/java/spec/com/magrathea/trustengine/x509/profile/ValidityDaysSpec.java",
+        "sha256": "5736c43598a7acd39fc0ac71c17520f701669012969517cd9e0fa725a761806b",
+        "byteSize": 783
+      }
+    ],
+    "lastVerifiedResult": "Selected 1/1, full 9/9, no pending work, OpenJDK 21 Maven and detached replay passed.",
+    "lastFailureOrStop": null,
+    "unresolvedWork": [
+      "Any further behavior requires a separate authorized JavaSpec slice."
+    ],
+    "allowedFiles": [
+      "trust-engine-domain/src/main/java/com/magrathea/trustengine/x509/profile/ValidityDays.java",
+      "trust-engine-domain/src/test/java/spec/com/magrathea/trustengine/x509/profile/ValidityDaysSpec.java",
+      "docs/dataset/**"
+    ],
+    "javaspecFingerprint": "launcher=1.0.0-RC3; jarSha256=c98549ce88c4db28848425e0f5756b63af2af283cb80cf80c3ccccbd95055101",
+    "nextPermittedAction": "Parent may review dataset-only artifacts; implementation continuation requires a new spec-driven slice."
+  }
+}

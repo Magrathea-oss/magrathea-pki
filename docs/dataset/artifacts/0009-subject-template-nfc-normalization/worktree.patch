@@ -1,0 +1,41 @@
+diff --git a/trust-engine-domain/src/main/java/com/magrathea/trustengine/x509/profile/SubjectTemplate.java b/trust-engine-domain/src/main/java/com/magrathea/trustengine/x509/profile/SubjectTemplate.java
+new file mode 100644
+index 0000000..da41219
+--- /dev/null
++++ b/trust-engine-domain/src/main/java/com/magrathea/trustengine/x509/profile/SubjectTemplate.java
+@@ -0,0 +1,9 @@
++package com.magrathea.trustengine.x509.profile;
++
++import java.text.Normalizer;
++
++public record SubjectTemplate(String value) {
++    public SubjectTemplate {
++        value = Normalizer.normalize(value, Normalizer.Form.NFC);
++    }
++}
+diff --git a/trust-engine-domain/src/test/java/spec/com/magrathea/trustengine/x509/profile/SubjectTemplateSpec.java b/trust-engine-domain/src/test/java/spec/com/magrathea/trustengine/x509/profile/SubjectTemplateSpec.java
+new file mode 100644
+index 0000000..669e5b4
+--- /dev/null
++++ b/trust-engine-domain/src/test/java/spec/com/magrathea/trustengine/x509/profile/SubjectTemplateSpec.java
+@@ -0,0 +1,20 @@
++package spec.com.magrathea.trustengine.x509.profile;
++
++import com.magrathea.trustengine.x509.profile.SubjectTemplate;
++
++public class SubjectTemplateSpec extends SubjectTemplateSpecSupport {
++    public void it_normalizes_canonically_equivalent_text_to_nfc_without_other_changes() {
++        String composed = "CN=Café,O=Example PKI";
++        String decomposed = "CN=Cafe\u0301,O=Example PKI";
++        String baseline = "CN=${commonName}, O=Example PKI";
++
++        shouldBeARecord();
++        beConstructedWith(decomposed);
++
++        value().shouldReturn(composed);
++        shouldEqual(new SubjectTemplate(composed), new SubjectTemplate(decomposed));
++        shouldEqual(new SubjectTemplate(decomposed).value().codePoints().boxed().toList(),
++                composed.codePoints().boxed().toList());
++        shouldEqual(new SubjectTemplate(baseline).value(), baseline);
++    }
++}

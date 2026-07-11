@@ -1,0 +1,3 @@
+# Evidence summary — 0008-extended-key-usage-vocabulary
+
+Accepted one-behavior `spec-driven` RAW_EVENT_STREAM episode. JavaSpec RC3 provenance was captured before baseline. Describe preceded the first specification edit and run --generate first created production. Meaningful RED: Generated empty enum failed the exact seven-token vocabulary expectation. GREEN: selected 1/1 and full 6/6. Exact two-file commit chronology, Java 21 Maven, no-pending check, schema/privacy controls, and independent replay passed. RL sidecar was not emitted because its contemporaneous evidence contract was not present.

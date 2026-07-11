@@ -1,0 +1,102 @@
+diff --git a/trust-engine-domain/src/main/java/com/magrathea/trustengine/x509/profile/ExtendedKeyUsage.java b/trust-engine-domain/src/main/java/com/magrathea/trustengine/x509/profile/ExtendedKeyUsage.java
+new file mode 100644
+index 0000000..1881fbe
+--- /dev/null
++++ b/trust-engine-domain/src/main/java/com/magrathea/trustengine/x509/profile/ExtendedKeyUsage.java
+@@ -0,0 +1,32 @@
++package com.magrathea.trustengine.x509.profile;
++
++import java.util.Optional;
++
++public enum ExtendedKeyUsage {
++    serverAuth("serverAuth"),
++    clientAuth("clientAuth"),
++    codeSigning("codeSigning"),
++    emailProtection("emailProtection"),
++    timeStamping("timeStamping"),
++    ocspSigning("ocspSigning"),
++    anyExtendedKeyUsage("anyExtendedKeyUsage");
++
++    private final String wireToken;
++
++    private ExtendedKeyUsage(String wireToken) {
++        this.wireToken = wireToken;
++    }
++
++    public String wireToken() {
++        return wireToken;
++    }
++
++    public static Optional<ExtendedKeyUsage> findByWireToken(String wireToken) {
++        for (ExtendedKeyUsage usage : values()) {
++            if (usage.wireToken.equals(wireToken)) {
++                return Optional.of(usage);
++            }
++        }
++        return Optional.empty();
++    }
++}
+diff --git a/trust-engine-domain/src/test/java/spec/com/magrathea/trustengine/x509/profile/ExtendedKeyUsageSpec.java b/trust-engine-domain/src/test/java/spec/com/magrathea/trustengine/x509/profile/ExtendedKeyUsageSpec.java
+new file mode 100644
+index 0000000..2d9ecc0
+--- /dev/null
++++ b/trust-engine-domain/src/test/java/spec/com/magrathea/trustengine/x509/profile/ExtendedKeyUsageSpec.java
+@@ -0,0 +1,58 @@
++package spec.com.magrathea.trustengine.x509.profile;
++
++import com.magrathea.trustengine.x509.profile.ExtendedKeyUsage;
++
++import java.lang.reflect.Constructor;
++import java.lang.reflect.Field;
++import java.lang.reflect.Method;
++import java.lang.reflect.Modifier;
++import java.util.Map;
++import java.util.Optional;
++
++public class ExtendedKeyUsageSpec extends ExtendedKeyUsageSpecSupport {
++    public void it_defines_the_exact_case_sensitive_v1_wire_vocabulary() throws Exception {
++        shouldBeAnEnum();
++
++        Map<String, String> expectedWireTokens = Map.of(
++                "serverAuth", "serverAuth",
++                "clientAuth", "clientAuth",
++                "codeSigning", "codeSigning",
++                "emailProtection", "emailProtection",
++                "timeStamping", "timeStamping",
++                "ocspSigning", "ocspSigning",
++                "anyExtendedKeyUsage", "anyExtendedKeyUsage");
++
++        shouldEqual(ExtendedKeyUsage.values().length, expectedWireTokens.size());
++        for (String name : expectedWireTokens.keySet()) {
++            shouldEqual(ExtendedKeyUsage.valueOf(name).name(), name);
++        }
++
++        Field field = ExtendedKeyUsage.class.getDeclaredField("wireToken");
++        shouldEqual(field.getType(), String.class);
++        shouldEqual(field.getModifiers(), Modifier.PRIVATE | Modifier.FINAL);
++
++        Constructor<?>[] constructors = ExtendedKeyUsage.class.getDeclaredConstructors();
++        shouldEqual(constructors.length, 1);
++        shouldEqual(constructors[0].getModifiers(), Modifier.PRIVATE);
++
++        Method accessor = ExtendedKeyUsage.class.getDeclaredMethod("wireToken");
++        shouldEqual(accessor.getReturnType(), String.class);
++        shouldEqual(accessor.getModifiers(), Modifier.PUBLIC);
++
++        Method finder = ExtendedKeyUsage.class.getDeclaredMethod("findByWireToken", String.class);
++        shouldEqual(finder.getReturnType(), Optional.class);
++        shouldEqual(finder.getModifiers(), Modifier.PUBLIC | Modifier.STATIC);
++
++        for (ExtendedKeyUsage usage : ExtendedKeyUsage.values()) {
++            String wireToken = (String) accessor.invoke(usage);
++            shouldEqual(wireToken, expectedWireTokens.get(usage.name()));
++            shouldEqual(finder.invoke(null, wireToken), Optional.of(usage));
++        }
++
++        shouldEqual(finder.invoke(null, "ServerAuth"), Optional.empty());
++        shouldEqual(finder.invoke(null, " serverAuth"), Optional.empty());
++        shouldEqual(finder.invoke(null, "serverAuth "), Optional.empty());
++        shouldEqual(finder.invoke(null, "unknown"), Optional.empty());
++        shouldEqual(finder.invoke(null, new Object[]{null}), Optional.empty());
++    }
++}

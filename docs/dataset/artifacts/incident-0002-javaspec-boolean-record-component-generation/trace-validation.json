@@ -1,0 +1,19 @@
+{
+  "traceId": "1d5ec64c-ee89-4bd2-8630-c318a9e7e2bc",
+  "captureMode": "RAW_EVENT_STREAM",
+  "agent": "spec-driven",
+  "promptVersion": "bdd-java-spec-driven-v9",
+  "sealed": true,
+  "eventCount": 224,
+  "eventsSha256": "dbd9e187ce3d80e5484aa00ce1119468ec7e750434d55840fa000d2421bc8fdf",
+  "metadataSha256": "ce1c1920b5e652c5a54dc08df46b590ba24f63db823eb15b514f4219da01c89a",
+  "hashChainValid": true,
+  "toolRegistryFingerprint": "58f9fb4ff63c4ac748fcf030b843b8687a38b4aab2362dd8974d2b5b32f7776b",
+  "initialCommit": "9c5626ce961191669410a31d57d4bf180184d554",
+  "initialTree": "38eb3ebbd7fbf4a6d7a80374900e2d463dcc985f",
+  "finalCommit": "9c5626ce961191669410a31d57d4bf180184d554",
+  "finalTree": "38eb3ebbd7fbf4a6d7a80374900e2d463dcc985f",
+  "headAndTreeUnchanged": true,
+  "generationSequence": 167,
+  "validatedAt": "2026-07-11T21:05:00Z"
+}

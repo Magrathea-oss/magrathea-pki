@@ -1,0 +1,75 @@
+{
+  "episodeId": "0011-validity-days-range",
+  "commit": "9c5626ce961191669410a31d57d4bf180184d554",
+  "tree": "38eb3ebbd7fbf4a6d7a80374900e2d463dcc985f",
+  "parent": "d7fef78b646384dffc5f59a8749a04e7cd58642b",
+  "changedPaths": [
+    "trust-engine-domain/src/main/java/com/magrathea/trustengine/x509/profile/ValidityDays.java",
+    "trust-engine-domain/src/test/java/spec/com/magrathea/trustengine/x509/profile/ValidityDaysSpec.java"
+  ],
+  "sourceHashes": [
+    {
+      "path": "trust-engine-domain/src/main/java/com/magrathea/trustengine/x509/profile/ValidityDays.java",
+      "sha256": "a4e8dc94cb83d1e0b3669f3b2ac410f93103fabfb7e7dcd88e65601cba7b244b",
+      "byteSize": 268
+    },
+    {
+      "path": "trust-engine-domain/src/test/java/spec/com/magrathea/trustengine/x509/profile/ValidityDaysSpec.java",
+      "sha256": "5736c43598a7acd39fc0ac71c17520f701669012969517cd9e0fa725a761806b",
+      "byteSize": 783
+    }
+  ],
+  "sealedEvidence": {
+    "meaningfulRed": "Generated record preserved values but did not reject 0 or 36501.",
+    "selectedGreen": "1/1 passed, zero pending",
+    "fullGreen": "9/9 passed, zero pending",
+    "java21Maven": "BUILD SUCCESS",
+    "shape": "record ValidityDays(int value) with a closed-range compact-constructor invariant"
+  },
+  "independentReplay": {
+    "status": "PASSED",
+    "selected": "1/1 passed",
+    "full": "9/9 passed",
+    "dryRun": "9/9 passed; no pending generation/update work",
+    "java21Maven": "PASSED",
+    "worktreeStatus": "CLEAN",
+    "launcherSha256": "c98549ce88c4db28848425e0f5756b63af2af283cb80cf80c3ccccbd95055101",
+    "temporaryLogHashes": {
+      "status.log": {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "byteSize": 0
+      },
+      "javap.log": {
+        "sha256": "1375e35762b7a3a69ab0481404256b93836e6a9c84299ca51d7238c8ff9cfb35",
+        "byteSize": 347
+      },
+      "dry-run.log": {
+        "sha256": "2a51387daa9ec3087898dbc13288959d5325e33ad1dd49e1315b8384d6863593",
+        "byteSize": 1705
+      },
+      "full.log": {
+        "sha256": "5d59c91db3e19d8beefefb0337070bcc8823acd86cf4d6c983929c41c5b52cc6",
+        "byteSize": 1611
+      },
+      "selected.log": {
+        "sha256": "8dae26c9ea9b34fbbc5e5e1ac765fc1dc82994e6d054b4d7c2b1e68c64e7a9e3",
+        "byteSize": 608
+      },
+      "maven.log": {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "byteSize": 0
+      },
+      "fingerprint.log": {
+        "sha256": "49db10e9f5ff94f6f98b344ec316419e95879dba9e445a1f1a75f70b580a956a",
+        "byteSize": 238
+      }
+    }
+  },
+  "javaVersion": "OpenJDK 21.0.11",
+  "scopeChecks": "exact two-file implementation commit; no documentation, POM, Gherkin, or dataset file in implementation commit",
+  "rlEvidence": {
+    "status": "NOT_EMITTED",
+    "reason": "No contemporaneous trace-backed RL state snapshots, objective reward evidence, privacy artifact set, and independent reward contract were captured for this slice."
+  },
+  "validatedAt": "2026-07-11T21:05:00Z"
+}
