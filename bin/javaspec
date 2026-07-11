@@ -1,9 +1,8 @@
 #!/usr/bin/env bash
-# javaspec launcher for the magrathea-pki project.
+# javaspec 1.0.0-RC3 launcher for the magrathea-pki project.
 #
-# Runs the javaspec CLI inside the project build container, mounting the
-# current working directory as /work and the local Maven repository so the
-# upstream bin/javaspec launcher resolves the installed jar.
+# Runs the locally installed immutable CLI artifact inside the project build
+# container while mounting the current working directory as /work.
 #
 # Usage (from the module you want to operate on):
 #   cd trust-engine-domain
@@ -11,28 +10,41 @@
 #   ../bin/javaspec run --generate --compile
 set -euo pipefail
 
-image="localhost/magrathea-build:fedora42"
-javaspec_repo="${JAVASPEC_REPO:-${HOME}/workspace/javaspec}"
-launcher="${javaspec_repo}/bin/javaspec"
-pom="${javaspec_repo}/pom.xml"
+readonly image="localhost/magrathea-build:fedora42"
+readonly version="1.0.0-RC3"
+readonly artifact="javaspec-${version}.jar"
+readonly jar="${HOME}/.m2/repository/io/github/jvmspec/javaspec/${version}/${artifact}"
 
-if [ ! -f "${launcher}" ]; then
-  printf 'javaspec: upstream launcher not found at %s\n' "${launcher}" >&2
-  printf 'Set JAVASPEC_REPO to the javaspec repository root.\n' >&2
+if [ ! -f "${jar}" ]; then
+  printf 'javaspec: %s is not installed at %s\n' "${version}" "${jar}" >&2
+  printf 'Install the JavaSpec %s artifacts into the local Maven repository first.\n' "${version}" >&2
   exit 1
 fi
 
-if [ ! -f "${pom}" ]; then
-  printf 'javaspec: upstream root POM not found at %s\n' "${pom}" >&2
-  printf 'Set JAVASPEC_REPO to the javaspec repository root.\n' >&2
-  exit 1
+if [ "${1:-}" = "--launcher-version" ]; then
+  printf '%s\n' "${version}"
+  exit 0
+fi
+
+if [ "${1:-}" = "--launcher-fingerprint" ]; then
+  if command -v sha256sum >/dev/null 2>&1; then
+    jar_sha256="$(sha256sum "${jar}" | awk '{print $1}')"
+  elif command -v shasum >/dev/null 2>&1; then
+    jar_sha256="$(shasum -a 256 "${jar}" | awk '{print $1}')"
+  else
+    printf 'javaspec: SHA-256 utility not found (requires sha256sum or shasum).\n' >&2
+    exit 1
+  fi
+  printf 'javaspec.launcher.version=%s\n' "${version}"
+  printf 'javaspec.launcher.jar=%s\n' "${jar}"
+  printf 'javaspec.launcher.sha256=%s\n' "${jar_sha256}"
+  exit 0
 fi
 
 exec podman run --rm \
   -v "$(pwd)":/work \
-  -v "${HOME}/.m2/repository":/root/.m2/repository \
-  -v "${launcher}":/opt/javaspec/bin/javaspec:ro \
-  -v "${pom}":/opt/javaspec/pom.xml:ro \
+  -v "${HOME}/.m2/repository":/root/.m2/repository:ro \
+  -v "${jar}":"/opt/javaspec/${artifact}":ro \
   -w /work \
   "${image}" \
-  /opt/javaspec/bin/javaspec "$@"
+  java -jar "/opt/javaspec/${artifact}" "$@"

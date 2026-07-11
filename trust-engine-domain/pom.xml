@@ -51,32 +51,21 @@
     <build>
         <plugins>
             <plugin>
-                <groupId>org.codehaus.mojo</groupId>
-                <artifactId>build-helper-maven-plugin</artifactId>
-                <version>3.6.0</version>
-                <executions>
-                    <execution>
-                        <id>add-javaspec-generated-test-sources</id>
-                        <phase>generate-test-sources</phase>
-                        <goals>
-                            <goal>add-test-source</goal>
-                        </goals>
-                        <configuration>
-                            <sources>
-                                <source>target/generated-sources/javaspec</source>
-                            </sources>
-                        </configuration>
-                    </execution>
-                </executions>
-            </plugin>
-            <plugin>
                 <groupId>io.github.jvmspec</groupId>
                 <artifactId>javaspec-maven-plugin</artifactId>
-                <version>0.1.0-SNAPSHOT</version>
+                <version>${javaspec.version}</version>
                 <configuration>
                     <specDir>src/test/java</specDir>
+                    <profile>java21</profile>
                 </configuration>
                 <executions>
+                    <execution>
+                        <id>generate-javaspec-support</id>
+                        <phase>generate-test-sources</phase>
+                        <goals>
+                            <goal>generate</goal>
+                        </goals>
+                    </execution>
                     <execution>
                         <id>javaspec-verify</id>
                         <phase>verify</phase>
