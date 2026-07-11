@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# javaspec 1.0.0-RC3 launcher for the magrathea-pki project.
+# javaspec 1.0.0-RC4 launcher for the magrathea-pki project.
 #
 # Runs the locally installed immutable CLI artifact inside the project build
 # container while mounting the current working directory as /work.
@@ -11,7 +11,7 @@
 set -euo pipefail
 
 readonly image="localhost/magrathea-build:fedora42"
-readonly version="1.0.0-RC3"
+readonly version="1.0.0-RC4"
 readonly artifact="javaspec-${version}.jar"
 readonly jar="${HOME}/.m2/repository/io/github/jvmspec/javaspec/${version}/${artifact}"
 
