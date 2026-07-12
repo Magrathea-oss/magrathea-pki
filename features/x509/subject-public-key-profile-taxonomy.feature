@@ -54,7 +54,7 @@ Feature: Stable X.509 subject public-key profile wire identities
       | SSH algorithm              |
       | content-hash algorithm     |
 
-  @functional-requirement @non-functional-requirement @not-implemented @req-x509-subject-public-key-profile-004
+  @functional-requirement @non-functional-requirement @implemented-and-validated @req-x509-subject-public-key-profile-004
   Scenario: Rename the Java taxonomy without changing CertificateProfile v1 identity
     Given the normative CertificateProfile v1 golden fixture has subject public-key profile tokens "EC_P256" and "RSA_3072"
     And its approved profile ID is "x509-profile-v1-sha256-d40ed2a8c1f61164e3f540e7623608c9a8797a7ad1a657d4dffbb661cd1999ee"
