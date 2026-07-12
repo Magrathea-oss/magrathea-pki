@@ -84,7 +84,7 @@ Feature: Content-addressed YAML certificate profile integrity
     Then both canonical models contain "extendedKeyUsages" as an empty set and "basicConstraints.ca" as false
     And both profiles produce identical canonical JSON, SHA-256 digests, and profile IDs
 
-  @functional-requirement @non-functional-requirement @not-implemented @req-x509-profile-integrity-007
+  @functional-requirement @non-functional-requirement @implemented-and-validated @req-x509-profile-integrity-007
   Scenario: Preserve identity when unordered set members are reordered
     Given the trusted expected profile ID for "profiles/x509/tls-server-baseline.yaml" is "x509-profile-v1-sha256-d40ed2a8c1f61164e3f540e7623608c9a8797a7ad1a657d4dffbb661cd1999ee"
     And the admitted YAML profile has the approved TLS server baseline content with "publicKeyAlgorithms" ordered as "RSA_3072,EC_P256"
