@@ -1,24 +1,36 @@
 package com.magrathea.trustengine.apiadapter.x509;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.magrathea.trustengine.application.x509.profile.AdmitCertificateProfileForIdentityFormationUseCase;
+import com.magrathea.trustengine.application.x509.profile.ApprovedCertificateProfileManifestEntry;
 import com.magrathea.trustengine.application.x509.profile.CertificateProfileAdmissionFailure;
 import com.magrathea.trustengine.application.x509.profile.CertificateProfileAdmissionFailureCode;
 import com.magrathea.trustengine.application.x509.profile.CertificateProfileAdmissionResult;
+import com.magrathea.trustengine.application.x509.profile.CertificateProfileIntegrityVerification;
+import com.magrathea.trustengine.application.x509.profile.VerifyApprovedCertificateProfileIntegrityUseCase;
+import com.magrathea.trustengine.x509.profile.CertificateProfileId;
+import com.magrathea.trustengine.x509.profile.CertificateProfileIntegrityOutcome;
+import com.magrathea.trustengine.x509.profile.CertificateProfileLifecycleState;
 import io.cucumber.datatable.DataTable;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
+import java.util.Map;
 import org.springframework.beans.factory.annotation.Autowired;
 
 public class CertificateProfileIntegritySteps {
     private final AdmitCertificateProfileForIdentityFormationUseCase admissionUseCase;
+    private final VerifyApprovedCertificateProfileIntegrityUseCase verificationUseCase;
     private byte[] profileYaml;
+    private ApprovedCertificateProfileManifestEntry approvedManifestEntry;
+    private CertificateProfileIntegrityVerification verification;
+    private String loadedProfilePath;
     private CertificateProfileAdmissionResult admissionResult;
     private String explicitNullFieldPath;
     private String duplicateSetField;
@@ -33,8 +45,56 @@ public class CertificateProfileIntegritySteps {
     private CertificateProfileAdmissionResult secondProfileResult;
 
     @Autowired
-    public CertificateProfileIntegritySteps(AdmitCertificateProfileForIdentityFormationUseCase admissionUseCase) {
+    public CertificateProfileIntegritySteps(
+            AdmitCertificateProfileForIdentityFormationUseCase admissionUseCase,
+            VerifyApprovedCertificateProfileIntegrityUseCase verificationUseCase) {
         this.admissionUseCase = admissionUseCase;
+        this.verificationUseCase = verificationUseCase;
+    }
+
+    @Given("the profile manifest {string} contains an approved profile entry:")
+    public void manifestContainsApprovedProfileEntry(String manifestPath, DataTable manifestTable) {
+        assertEquals("profiles/profiles.manifest.yaml", manifestPath);
+        Map<String, String> row = manifestTable.asMaps().getFirst();
+        this.approvedManifestEntry = new ApprovedCertificateProfileManifestEntry(
+                row.get("profilePath"),
+                new CertificateProfileId(row.get("expectedProfileId")),
+                CertificateProfileLifecycleState.findByWireToken(row.get("lifecycleState")).orElseThrow());
+    }
+
+    @Given("the YAML profile {string} does not contain its expected profile ID")
+    public void yamlProfileDoesNotContainExpectedProfileId(String profilePath) {
+        assertEquals(approvedManifestEntry.profilePath(), profilePath);
+        this.loadedProfilePath = profilePath;
+    }
+
+    @Given("the YAML profile defines exactly this semantic CertificateProfile v1 content:")
+    public void yamlProfileDefinesSemanticContent(DataTable semanticContent) {
+        Map<String, String> fields = semanticContent.asMap();
+        assertEquals(List.of(
+                "subjectTemplate",
+                "publicKeyAlgorithms",
+                "validityDays",
+                "keyUsages",
+                "extendedKeyUsages",
+                "basicConstraints.ca"), fields.keySet().stream().toList());
+        this.profileYaml = ("""
+                subjectTemplate: "%s"
+                publicKeyAlgorithms: [%s]
+                validityDays: %s
+                keyUsages: [%s]
+                extendedKeyUsages: [%s]
+                basicConstraints: {ca: %s}
+                """.formatted(
+                        fields.get("subjectTemplate"),
+                        fields.get("publicKeyAlgorithms"),
+                        fields.get("validityDays"),
+                        fields.get("keyUsages"),
+                        fields.get("extendedKeyUsages"),
+                        fields.get("basicConstraints.ca")))
+                .getBytes(StandardCharsets.UTF_8);
+        assertFalse(new String(profileYaml, StandardCharsets.UTF_8)
+                .contains(approvedManifestEntry.expectedProfileId().value()));
     }
 
     @Given("the YAML profile {string} contains the six v1 fields and an unknown top-level field {string}")
@@ -175,9 +235,45 @@ public class CertificateProfileIntegritySteps {
     }
 
     @When("Magrathea verifies the profile identity against the manifest entry")
-    public void magratheaVerifiesReorderedProfileIdentity() {
-        this.admissionResult = admissionUseCase.admit(profileYaml);
+    public void magratheaVerifiesProfileIdentity() {
+        if (approvedManifestEntry == null) {
+            this.admissionResult = admissionUseCase.admit(profileYaml);
+            assertTrue(admissionResult.failure().isEmpty());
+            return;
+        }
+        this.verification = verificationUseCase.verify(approvedManifestEntry, profileYaml);
+        this.admissionResult = verification.admissionResult();
         assertTrue(admissionResult.failure().isEmpty());
+    }
+
+    @Then("the canonical JSON is exactly this single UTF-8 line without a byte-order mark or trailing newline:")
+    public void canonicalJsonIsExactSingleUtf8Line(String expectedCanonicalJson) {
+        String actualCanonicalJson = verification.canonicalJson().orElseThrow();
+        assertEquals(expectedCanonicalJson, actualCanonicalJson);
+        byte[] canonicalBytes = actualCanonicalJson.getBytes(StandardCharsets.UTF_8);
+        assertArrayEquals(expectedCanonicalJson.getBytes(StandardCharsets.UTF_8), canonicalBytes);
+        assertFalse(actualCanonicalJson.startsWith("\uFEFF"));
+        assertFalse(actualCanonicalJson.endsWith("\n"));
+        assertFalse(actualCanonicalJson.endsWith("\r"));
+    }
+
+    @Then("the SHA-256 digest is {string}")
+    public void sha256DigestIs(String expectedDigest) {
+        assertEquals(expectedDigest, verification.digest().orElseThrow());
+    }
+
+    @Then("the profile passes the integrity gate for subsequent issuance-policy validation")
+    public void profilePassesIntegrityGate() {
+        assertTrue(verification.integrityGatePassed());
+    }
+
+    @Then("no PROFILE_INTEGRITY_FAILED audit event is recorded for {string}")
+    public void noProfileIntegrityFailedAuditEventIsRecorded(String profilePath) {
+        assertEquals(loadedProfilePath, profilePath);
+        assertEquals(
+                CertificateProfileIntegrityOutcome.MATCH,
+                verification.integrityResult().orElseThrow().outcome());
+        assertTrue(verification.integrityGatePassed());
     }
 
     @Then("the canonical arrays are ordered as:")
@@ -202,7 +298,11 @@ public class CertificateProfileIntegritySteps {
 
     @Then("the computed profile ID is {string}")
     public void computedProfileIdIs(String expectedProfileId) {
-        assertEquals(trustedExpectedProfileId, expectedProfileId);
+        if (approvedManifestEntry == null) {
+            assertEquals(trustedExpectedProfileId, expectedProfileId);
+        } else {
+            assertEquals(approvedManifestEntry.expectedProfileId().value(), expectedProfileId);
+        }
         assertEquals(expectedProfileId, admissionResult.profileId().orElseThrow());
     }
 
