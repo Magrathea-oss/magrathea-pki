@@ -4,12 +4,22 @@ import com.magrathea.trustengine.application.x509.profile.CertificateProfileAdmi
 import com.magrathea.trustengine.application.x509.profile.CertificateProfileAdmissionFailureCode;
 import com.magrathea.trustengine.application.x509.profile.CertificateProfileAdmissionResult;
 import com.magrathea.trustengine.application.x509.profile.CertificateProfileYamlAdmissionPort;
+import com.magrathea.trustengine.x509.profile.BasicConstraints;
+import com.magrathea.trustengine.x509.profile.CertificateProfile;
+import com.magrathea.trustengine.x509.profile.CertificateProfileIdentity;
 import com.magrathea.trustengine.x509.profile.ExtendedKeyUsage;
 import com.magrathea.trustengine.x509.profile.KeyUsage;
 import com.magrathea.trustengine.x509.profile.SubjectPublicKeyProfile;
+import com.magrathea.trustengine.x509.profile.SubjectTemplate;
+import com.magrathea.trustengine.x509.profile.ValidityDays;
 import java.io.ByteArrayInputStream;
+import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
+import java.util.function.Function;
 import java.util.function.Predicate;
 import org.snakeyaml.engine.v2.api.LoadSettings;
 import org.snakeyaml.engine.v2.api.lowlevel.Compose;
@@ -77,8 +87,9 @@ public final class SnakeYamlCertificateProfileAdmissionAdapter implements Certif
             rejectExplicitNulls(root);
             rejectDuplicateSetMembers(root);
             rejectUnknownEnumTokens(root);
-            throw new AdmissionRejected(
-                    CertificateProfileAdmissionFailureCode.PROFILE_MAPPING_NOT_AVAILABLE, "CertificateProfile");
+            CertificateProfile certificateProfile = mapCertificateProfile(root);
+            CertificateProfileIdentity identity = certificateProfile.identity();
+            return CertificateProfileAdmissionResult.admitted(certificateProfile, identity);
         } catch (AdmissionRejected rejection) {
             return rejected(rejection.code, rejection.fieldName);
         } catch (RuntimeException parserFailure) {
@@ -199,7 +210,7 @@ public final class SnakeYamlCertificateProfileAdmissionAdapter implements Certif
                 throw new AdmissionRejected(CertificateProfileAdmissionFailureCode.INVALID_YAML, fieldName);
             }
             for (Node member : members.getValue()) {
-                if (!(member instanceof ScalarNode scalar)) {
+                if (!(member instanceof ScalarNode scalar) || !Tag.STR.equals(member.getTag())) {
                     throw new AdmissionRejected(CertificateProfileAdmissionFailureCode.INVALID_YAML, fieldName);
                 }
                 if (!knownToken.test(scalar.getValue())) {
@@ -218,6 +229,92 @@ public final class SnakeYamlCertificateProfileAdmissionAdapter implements Certif
             case "extendedKeyUsages" -> token -> ExtendedKeyUsage.findByWireToken(token).isPresent();
             default -> null;
         };
+    }
+
+    private CertificateProfile mapCertificateProfile(Node root) {
+        Map<String, Node> fields = fieldsOf((MappingNode) root);
+        SubjectTemplate subjectTemplate = new SubjectTemplate(
+                requiredScalar(fields, "subjectTemplate", Tag.STR).getValue());
+        List<SubjectPublicKeyProfile> publicKeyAlgorithms = requiredEnumSequence(
+                fields, "publicKeyAlgorithms", SubjectPublicKeyProfile::findByWireToken);
+        ValidityDays validityDays = new ValidityDays(Integer.parseInt(
+                requiredScalar(fields, "validityDays", Tag.INT).getValue()));
+        List<KeyUsage> keyUsages = requiredEnumSequence(
+                fields, "keyUsages", KeyUsage::findByWireToken);
+        List<ExtendedKeyUsage> extendedKeyUsages = fields.containsKey("extendedKeyUsages")
+                ? requiredEnumSequence(fields, "extendedKeyUsages", ExtendedKeyUsage::findByWireToken)
+                : List.of();
+        BasicConstraints basicConstraints = mapBasicConstraints(fields.get("basicConstraints"));
+        return new CertificateProfile(
+                subjectTemplate,
+                publicKeyAlgorithms,
+                validityDays,
+                keyUsages,
+                extendedKeyUsages,
+                basicConstraints);
+    }
+
+    private Map<String, Node> fieldsOf(MappingNode mapping) {
+        Map<String, Node> fields = new HashMap<>();
+        for (NodeTuple pair : mapping.getValue()) {
+            fields.put(((ScalarNode) pair.getKeyNode()).getValue(), pair.getValueNode());
+        }
+        return fields;
+    }
+
+    private ScalarNode requiredScalar(Map<String, Node> fields, String fieldName, Tag requiredTag) {
+        Node value = fields.get(fieldName);
+        if (!(value instanceof ScalarNode scalar) || !requiredTag.equals(value.getTag())) {
+            throw new AdmissionRejected(CertificateProfileAdmissionFailureCode.INVALID_YAML, fieldName);
+        }
+        return scalar;
+    }
+
+    private <T> List<T> requiredEnumSequence(
+            Map<String, Node> fields,
+            String fieldName,
+            Function<String, Optional<T>> finder) {
+        Node value = fields.get(fieldName);
+        if (!(value instanceof SequenceNode sequence) || !Tag.SEQ.equals(value.getTag())) {
+            throw new AdmissionRejected(CertificateProfileAdmissionFailureCode.INVALID_YAML, fieldName);
+        }
+        return sequence.getValue().stream()
+                .map(member -> mapEnumMember(fieldName, member, finder))
+                .toList();
+    }
+
+    private <T> T mapEnumMember(
+            String fieldName,
+            Node member,
+            Function<String, Optional<T>> finder) {
+        if (!(member instanceof ScalarNode scalar) || !Tag.STR.equals(member.getTag())) {
+            throw new AdmissionRejected(CertificateProfileAdmissionFailureCode.INVALID_YAML, fieldName);
+        }
+        return finder.apply(scalar.getValue()).orElseThrow(() -> new AdmissionRejected(
+                CertificateProfileAdmissionFailureCode.UNKNOWN_ENUM_TOKEN,
+                fieldName + "[" + scalar.getValue() + "]"));
+    }
+
+    private BasicConstraints mapBasicConstraints(Node value) {
+        if (value == null) {
+            return new BasicConstraints(false);
+        }
+        if (!(value instanceof MappingNode constraints) || !Tag.MAP.equals(value.getTag())) {
+            throw new AdmissionRejected(CertificateProfileAdmissionFailureCode.INVALID_YAML, "basicConstraints");
+        }
+        Map<String, Node> fields = fieldsOf(constraints);
+        for (String fieldName : fields.keySet()) {
+            if (!fieldName.equals("ca")) {
+                throw new AdmissionRejected(
+                        CertificateProfileAdmissionFailureCode.UNKNOWN_FIELD,
+                        "basicConstraints." + fieldName);
+            }
+        }
+        if (!fields.containsKey("ca")) {
+            return new BasicConstraints(false);
+        }
+        String certificateAuthority = requiredScalar(fields, "ca", Tag.BOOL).getValue();
+        return new BasicConstraints(Boolean.parseBoolean(certificateAuthority));
     }
 
     private void rejectExplicitNulls(Node root) {

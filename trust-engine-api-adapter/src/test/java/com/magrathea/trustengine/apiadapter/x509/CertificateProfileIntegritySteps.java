@@ -23,6 +23,10 @@ public class CertificateProfileIntegritySteps {
     private String duplicateSetMember;
     private String enumTokenField;
     private String enumToken;
+    private byte[] profileWithAbsentOptionalFieldsYaml;
+    private byte[] profileWithExplicitDefaultsYaml;
+    private CertificateProfileAdmissionResult absentOptionalFieldsResult;
+    private CertificateProfileAdmissionResult explicitDefaultsResult;
 
     @Autowired
     public CertificateProfileIntegritySteps(AdmitCertificateProfileForIdentityFormationUseCase admissionUseCase) {
@@ -138,6 +142,59 @@ public class CertificateProfileIntegritySteps {
                 basicConstraints: {ca: false}
                 """.formatted(publicKeyAlgorithms, keyUsages, extendedKeyUsages))
                 .getBytes(StandardCharsets.UTF_8);
+    }
+
+    @Given("one admitted YAML profile omits {string} and {string}")
+    public void oneProfileOmitsOptionalFields(String extendedKeyUsages, String basicConstraints) {
+        assertEquals("extendedKeyUsages", extendedKeyUsages);
+        assertEquals("basicConstraints", basicConstraints);
+        this.profileWithAbsentOptionalFieldsYaml = """
+                subjectTemplate: "CN=${commonName},O=Example PKI"
+                publicKeyAlgorithms: [EC_P256, RSA_3072]
+                validityDays: 397
+                keyUsages: [digitalSignature, keyEncipherment]
+                """.getBytes(StandardCharsets.UTF_8);
+    }
+
+    @Given("another otherwise identical admitted YAML profile contains {string} and {string}")
+    public void anotherProfileContainsExplicitDefaults(String extendedKeyUsages, String basicConstraints) {
+        assertEquals("extendedKeyUsages: []", extendedKeyUsages);
+        assertEquals("basicConstraints: {ca: false}", basicConstraints);
+        this.profileWithExplicitDefaultsYaml = """
+                subjectTemplate: "CN=${commonName},O=Example PKI"
+                publicKeyAlgorithms: [EC_P256, RSA_3072]
+                validityDays: 397
+                keyUsages: [digitalSignature, keyEncipherment]
+                extendedKeyUsages: []
+                basicConstraints: {ca: false}
+                """.getBytes(StandardCharsets.UTF_8);
+    }
+
+    @When("Magrathea forms the identity of each profile")
+    public void magratheaFormsTheIdentityOfEachProfile() {
+        this.absentOptionalFieldsResult = admissionUseCase.admit(profileWithAbsentOptionalFieldsYaml);
+        this.explicitDefaultsResult = admissionUseCase.admit(profileWithExplicitDefaultsYaml);
+    }
+
+    @Then("both canonical models contain {string} as an empty set and {string} as false")
+    public void bothCanonicalModelsContainExpandedDefaults(String extendedKeyUsages, String certificateAuthority) {
+        assertEquals("extendedKeyUsages", extendedKeyUsages);
+        assertEquals("basicConstraints.ca", certificateAuthority);
+        var absentProfile = absentOptionalFieldsResult.certificateProfile().orElseThrow();
+        var explicitProfile = explicitDefaultsResult.certificateProfile().orElseThrow();
+        assertTrue(absentProfile.extendedKeyUsages().isEmpty());
+        assertTrue(explicitProfile.extendedKeyUsages().isEmpty());
+        assertFalse(absentProfile.basicConstraints().ca());
+        assertFalse(explicitProfile.basicConstraints().ca());
+    }
+
+    @Then("both profiles produce identical canonical JSON, SHA-256 digests, and profile IDs")
+    public void bothProfilesProduceIdenticalIdentities() {
+        assertEquals(absentOptionalFieldsResult.identity(), explicitDefaultsResult.identity());
+        assertTrue(absentOptionalFieldsResult.failure().isEmpty());
+        assertTrue(explicitDefaultsResult.failure().isEmpty());
+        assertFalse(absentOptionalFieldsResult.integrityGatePassed());
+        assertFalse(explicitDefaultsResult.integrityGatePassed());
     }
 
     @When("Magrathea admits the YAML profile for identity formation")
