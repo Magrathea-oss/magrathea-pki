@@ -97,7 +97,7 @@ Feature: Content-addressed YAML certificate profile integrity
       | extendedKeyUsages   | serverAuth                                |
     And the computed profile ID is "x509-profile-v1-sha256-d40ed2a8c1f61164e3f540e7623608c9a8797a7ad1a657d4dffbb661cd1999ee"
 
-  @functional-requirement @not-implemented @req-x509-profile-integrity-008
+  @functional-requirement @implemented-and-validated @req-x509-profile-integrity-008
   Scenario Outline: Reject explicit null values before default expansion
     Given an otherwise valid YAML profile explicitly sets "<fieldPath>" to null
     When Magrathea admits the YAML profile for identity formation
