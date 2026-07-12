@@ -29,7 +29,7 @@ Feature: Harden restricted plaintext KMS key custody
     Then startup is refused with a configuration error identifying the missing plaintext-custody acknowledgement
     And no plaintext custody directory or key file is created
 
-  @functional-requirement @non-functional-requirement @not-implemented @REQ-KMS-PLAINTEXT-CUSTODY-002
+  @functional-requirement @non-functional-requirement @implemented-and-validated @REQ-KMS-PLAINTEXT-CUSTODY-002
   Scenario: Refuse acknowledged plaintext custody when active custody constraints prohibit it
     Given active KMS custody constraints prohibit plaintext private-key material
     And the KMS configuration explicitly selects PlainFileKeyStoreAdapter
