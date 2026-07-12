@@ -40,19 +40,19 @@ Feature: Stable X.509 subject public-key profile wire identities
       | "RSA_3072\t" |
 
   @functional-requirement @not-implemented @req-x509-subject-public-key-profile-003
-  Scenario Outline: Prevent a subject public-key profile from standing in for another algorithm role
-    Given "EC_P256" identifies an X.509 subject public-key profile
-    When a caller supplies that subject public-key profile as a value in the "<otherTaxonomy>" taxonomy
-    Then the value is rejected before the governed operation is formed
-    And no implicit cross-taxonomy conversion is performed
-
-    Examples:
-      | otherTaxonomy              |
-      | X.509 issuer signature suite |
-      | KMS or provider mechanism  |
+  Scenario: Keep the subject public-key profile nominally isolated
+    Given SubjectPublicKeyProfile identifies only X.509 SPKI identity
+    When its public API and declared data are inspected
+    Then SubjectPublicKeyProfile has no universal Algorithm abstraction
+    And it exposes no implicit conversion API to any of these roles:
+      | role                       |
+      | X.509 issuer signature     |
+      | KMS mechanism              |
       | CVC algorithm              |
       | SSH algorithm              |
       | content-hash algorithm     |
+    And it contains only stable X.509 SPKI identity
+    And any future mapping is an explicit named anti-corruption layer owned by the target interaction
 
   @functional-requirement @non-functional-requirement @implemented-and-validated @req-x509-subject-public-key-profile-004
   Scenario: Rename the Java taxonomy without changing CertificateProfile v1 identity
