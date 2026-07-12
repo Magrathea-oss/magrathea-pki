@@ -9,7 +9,7 @@ Feature: Harden restricted plaintext KMS key custody
   Rules:
   - PlainFileKeyStoreAdapter remains a restricted development or bootstrap option and is never an implicit default
   - Selecting plaintext custody requires a separate explicit acknowledgement that private keys are stored unencrypted
-  - Regulated assurance profiles cannot select plaintext custody, even when the plaintext acknowledgement is present
+  - Active KMS custody constraints that prohibit plaintext private-key material refuse PlainFileKeyStoreAdapter, even when the plaintext acknowledgement is present
   - A handle collision never replaces or modifies an existing key and causes publication to continue with a fresh handle; collision handling has no domain-level retry-count policy
   - KEY_CREATED is recorded only for the handle that is successfully and durably published
   - Publication uses an exclusively created temporary file in the custody directory, writes the complete PKCS#8 value, fsyncs the file, atomically publishes without replacement, and fsyncs the custody directory before the key can become visible or generation can succeed
@@ -30,19 +30,13 @@ Feature: Harden restricted plaintext KMS key custody
     And no plaintext custody directory or key file is created
 
   @functional-requirement @non-functional-requirement @not-implemented @REQ-KMS-PLAINTEXT-CUSTODY-002
-  Scenario Outline: Regulated assurance profiles cannot select plaintext custody
-    Given assurance profile "<profile>" is configured
+  Scenario: Refuse acknowledged plaintext custody when active custody constraints prohibit it
+    Given active KMS custody constraints prohibit plaintext private-key material
     And the KMS configuration explicitly selects PlainFileKeyStoreAdapter
     And the configuration acknowledges that private keys will be stored unencrypted
     When the KMS validates its startup configuration
-    Then startup is refused because plaintext custody is prohibited for assurance profile "<profile>"
+    Then selecting PlainFileKeyStoreAdapter is refused before creating custody artifacts
     And no plaintext custody directory or key file is created
-
-    Examples:
-      | profile          |
-      | REGULATED        |
-      | PUBLIC_TRUST_CA  |
-      | QUALIFIED_CA_KEY |
 
   @functional-requirement @non-functional-requirement @implemented-not-e2e-validated @REQ-KMS-PLAINTEXT-CUSTODY-003
   Scenario: Retry publication with a fresh handle after a collision
