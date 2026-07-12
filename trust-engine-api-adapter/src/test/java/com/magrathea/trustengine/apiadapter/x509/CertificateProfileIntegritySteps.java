@@ -19,6 +19,8 @@ public class CertificateProfileIntegritySteps {
     private byte[] profileYaml;
     private CertificateProfileAdmissionResult admissionResult;
     private String explicitNullFieldPath;
+    private String duplicateSetField;
+    private String duplicateSetMember;
 
     @Autowired
     public CertificateProfileIntegritySteps(AdmitCertificateProfileForIdentityFormationUseCase admissionUseCase) {
@@ -88,6 +90,30 @@ public class CertificateProfileIntegritySteps {
                 """.formatted(duplicateKey)).getBytes(StandardCharsets.UTF_8);
     }
 
+    @Given("an otherwise valid YAML profile contains {string} twice in {string}")
+    public void profileContainsDuplicateSetMember(String member, String field) {
+        this.duplicateSetField = field;
+        this.duplicateSetMember = member;
+        String publicKeyAlgorithms = field.equals("publicKeyAlgorithms")
+                ? "[%s, %s, RSA_3072]".formatted(member, member)
+                : "[EC_P256, RSA_3072]";
+        String keyUsages = field.equals("keyUsages")
+                ? "[%s, %s, keyEncipherment]".formatted(member, member)
+                : "[digitalSignature, keyEncipherment]";
+        String extendedKeyUsages = field.equals("extendedKeyUsages")
+                ? "[%s, %s]".formatted(member, member)
+                : "[serverAuth]";
+        this.profileYaml = ("""
+                subjectTemplate: "CN=${commonName},O=Example PKI"
+                publicKeyAlgorithms: %s
+                validityDays: 397
+                keyUsages: %s
+                extendedKeyUsages: %s
+                basicConstraints: {ca: false}
+                """.formatted(publicKeyAlgorithms, keyUsages, extendedKeyUsages))
+                .getBytes(StandardCharsets.UTF_8);
+    }
+
     @When("Magrathea admits the YAML profile for identity formation")
     public void magratheaAdmitsTheYamlProfileForIdentityFormation() {
         this.admissionResult = admissionUseCase.admit(profileYaml);
@@ -119,6 +145,20 @@ public class CertificateProfileIntegritySteps {
         CertificateProfileAdmissionFailure failure = admissionResult.failure().orElseThrow();
         assertEquals(CertificateProfileAdmissionFailureCode.DUPLICATE_MAPPING_KEY, failure.code());
         assertEquals("mapping-key", failure.fieldName());
+    }
+
+    @Then("schema admission fails because {string} must be duplicate-free")
+    public void schemaAdmissionFailsForDuplicateSetMember(String field) {
+        CertificateProfileAdmissionFailure failure = admissionResult.failure().orElseThrow();
+        assertEquals(duplicateSetField, field);
+        assertEquals("DUPLICATE_SET_MEMBER", failure.code().name());
+        assertEquals(field + "[" + duplicateSetMember + "]", failure.fieldName());
+    }
+
+    @Then("the duplicate is not silently removed or hashed")
+    public void duplicateIsNotSilentlyRemovedOrHashed() {
+        assertTrue(admissionResult.failure().isPresent());
+        noIdentityOutputIsProduced();
     }
 
     @Then("no CertificateProfile model, canonical JSON, digest, or profile ID is produced")

@@ -43,6 +43,8 @@ public final class SnakeYamlCertificateProfileAdmissionAdapter implements Certif
             "keyUsages",
             "extendedKeyUsages",
             "basicConstraints");
+    private static final Set<String> DUPLICATE_FREE_SET_FIELDS = Set.of(
+            "publicKeyAlgorithms", "keyUsages", "extendedKeyUsages");
 
     private final LoadSettings settings = LoadSettings.builder()
             .setLabel("CertificateProfile v1")
@@ -69,6 +71,7 @@ public final class SnakeYamlCertificateProfileAdmissionAdapter implements Certif
             inspectComposedNode(root, 1, new NodeCounter());
             rejectUnknownTopLevelFields(root);
             rejectExplicitNulls(root);
+            rejectDuplicateSetMembers(root);
             throw new AdmissionRejected(
                     CertificateProfileAdmissionFailureCode.PROFILE_MAPPING_NOT_AVAILABLE, "CertificateProfile");
         } catch (AdmissionRejected rejection) {
@@ -153,6 +156,28 @@ public final class SnakeYamlCertificateProfileAdmissionAdapter implements Certif
             }
             if (!V1_FIELDS.contains(key.getValue())) {
                 throw new AdmissionRejected(CertificateProfileAdmissionFailureCode.UNKNOWN_FIELD, key.getValue());
+            }
+        }
+    }
+
+    private void rejectDuplicateSetMembers(Node root) {
+        MappingNode profile = (MappingNode) root;
+        for (NodeTuple pair : profile.getValue()) {
+            String fieldName = ((ScalarNode) pair.getKeyNode()).getValue();
+            if (!DUPLICATE_FREE_SET_FIELDS.contains(fieldName)
+                    || !(pair.getValueNode() instanceof SequenceNode members)) {
+                continue;
+            }
+            Set<String> identities = new HashSet<>();
+            for (Node member : members.getValue()) {
+                if (!(member instanceof ScalarNode scalar)) {
+                    throw new AdmissionRejected(CertificateProfileAdmissionFailureCode.INVALID_YAML, fieldName);
+                }
+                if (!identities.add(scalar.getValue())) {
+                    throw new AdmissionRejected(
+                            CertificateProfileAdmissionFailureCode.DUPLICATE_SET_MEMBER,
+                            fieldName + "[" + scalar.getValue() + "]");
+                }
             }
         }
     }
