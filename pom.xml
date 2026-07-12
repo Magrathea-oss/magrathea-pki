@@ -29,6 +29,9 @@
         <!-- Bouncy Castle -->
         <bouncycastle.version>1.80</bouncycastle.version>
 
+        <!-- YAML -->
+        <snakeyaml-engine.version>3.0.1</snakeyaml-engine.version>
+
         <!-- Testing -->
         <cucumber.version>7.34.4</cucumber.version>
         <javaspec.version>1.0.0-RC4-dev-4a140c9</javaspec.version>
@@ -59,6 +62,13 @@
                 <groupId>org.bouncycastle</groupId>
                 <artifactId>bcprov-jdk18on</artifactId>
                 <version>${bouncycastle.version}</version>
+            </dependency>
+
+            <!-- YAML -->
+            <dependency>
+                <groupId>org.snakeyaml</groupId>
+                <artifactId>snakeyaml-engine</artifactId>
+                <version>${snakeyaml-engine.version}</version>
             </dependency>
 
             <!-- Cucumber -->
