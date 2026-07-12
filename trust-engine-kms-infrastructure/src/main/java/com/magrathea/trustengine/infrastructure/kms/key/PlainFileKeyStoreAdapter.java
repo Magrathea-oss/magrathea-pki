@@ -20,6 +20,7 @@ import java.security.KeyPairGenerator;
 import java.security.SecureRandom;
 import java.security.spec.ECGenParameterSpec;
 import java.util.Base64;
+import java.util.Objects;
 import java.util.Set;
 
 /**
@@ -38,10 +39,15 @@ public final class PlainFileKeyStoreAdapter implements KeyCustodyPort {
 
     private final Path custodyDirectory;
     private final SecureRandom secureRandom;
+    private final OpaqueHandleTokenGenerator handleTokenGenerator;
 
-    private PlainFileKeyStoreAdapter(Path custodyDirectory, SecureRandom secureRandom) {
+    private PlainFileKeyStoreAdapter(
+            Path custodyDirectory,
+            SecureRandom secureRandom,
+            OpaqueHandleTokenGenerator handleTokenGenerator) {
         this.custodyDirectory = custodyDirectory.toAbsolutePath().normalize();
         this.secureRandom = secureRandom;
+        this.handleTokenGenerator = Objects.requireNonNull(handleTokenGenerator, "handleTokenGenerator");
         prepareRestrictedDirectory();
     }
 
@@ -55,7 +61,29 @@ public final class PlainFileKeyStoreAdapter implements KeyCustodyPort {
      */
     public static PlainFileKeyStoreAdapter selected(PlainFileKeyStoreConfiguration configuration) {
         configuration.validateForStartup();
-        return new PlainFileKeyStoreAdapter(configuration.custodyDirectory(), new SecureRandom());
+        SecureRandom secureRandom = new SecureRandom();
+        return new PlainFileKeyStoreAdapter(
+                configuration.custodyDirectory(),
+                secureRandom,
+                () -> nextCSPRNGHandleToken(secureRandom));
+    }
+
+    /**
+     * Initializes the adapter with deterministic handle control for acceptance validation only.
+     *
+     * <p>Key-pair generation remains CSPRNG-backed. Production selection must use
+     * {@link #selected(PlainFileKeyStoreConfiguration)}.</p>
+     *
+     * @param configuration selected adapter configuration
+     * @param handleTokenGenerator acceptance-controlled token source
+     * @return initialized restricted plaintext custody adapter
+     */
+    public static PlainFileKeyStoreAdapter selectedForAcceptance(
+            PlainFileKeyStoreConfiguration configuration,
+            OpaqueHandleTokenGenerator handleTokenGenerator) {
+        configuration.validateForStartup();
+        return new PlainFileKeyStoreAdapter(
+                configuration.custodyDirectory(), new SecureRandom(), handleTokenGenerator);
     }
 
     @Override
@@ -87,9 +115,13 @@ public final class PlainFileKeyStoreAdapter implements KeyCustodyPort {
     }
 
     private KeyHandle nextHandle() {
+        return new KeyHandle(handleTokenGenerator.nextToken());
+    }
+
+    private static String nextCSPRNGHandleToken(SecureRandom secureRandom) {
         byte[] entropy = new byte[16];
         secureRandom.nextBytes(entropy);
-        return new KeyHandle(Base64.getUrlEncoder().withoutPadding().encodeToString(entropy));
+        return Base64.getUrlEncoder().withoutPadding().encodeToString(entropy);
     }
 
     private void publishExclusively(KeyHandle handle, byte[] privateKey) throws IOException {
