@@ -45,11 +45,14 @@ Run routine repository and dataset-owned checks from the repository root:
 ```bash
 ./scripts/validate-dataset
 ./scripts/validate-rl-dataset
-./scripts/validate-agent-contracts
+MULTI_AGENT_SKILL_ROOT="${MULTI_AGENT_SKILL_DIR:-$HOME/.pi/agent/skills/multi-agent}"
+python3 "$MULTI_AGENT_SKILL_ROOT/enforcement/packs/pi-java-multiagent/validators/validate-agent-contracts.py" \
+  --root "$MULTI_AGENT_SKILL_ROOT" \
+  --project-root "$PWD"
 python3 docs/dataset/scripts/validate-audit-corrections.py
 ```
 
-`./scripts/validate-agent-contracts` is a compatibility wrapper. The authoritative validator is installed by `pi-java-multiagent` at `enforcement/packs/pi-java-multiagent/validators/validate-agent-contracts.py`; the project retains the wrapper so immutable historical episode commands remain replayable.
+The installed `pi-java-multiagent` validator above is the current agent-contract validation entry point. Immutable raw episodes retain their originally observed `./scripts/validate-agent-contracts` commands as historical evidence; those observations are not current replay instructions.
 
 When the sealed trajectory store is available, also run:
 
