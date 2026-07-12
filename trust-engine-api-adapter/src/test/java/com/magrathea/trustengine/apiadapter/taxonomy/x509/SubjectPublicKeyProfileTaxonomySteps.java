@@ -148,6 +148,90 @@ public class SubjectPublicKeyProfileTaxonomySteps {
                 admissionResult.failure().orElseThrow().fieldName());
     }
 
+    @Given("SubjectPublicKeyProfile identifies only X.509 SPKI identity")
+    public void subjectPublicKeyProfileIdentifiesOnlyX509SpkiIdentity() {
+        inspectedProfile = SubjectPublicKeyProfile.EC_P256;
+        assertTrue(SubjectPublicKeyProfile.class.isEnum());
+        assertEquals("com.magrathea.trustengine.x509.profile", SubjectPublicKeyProfile.class.getPackageName());
+        assertEquals("EC_P256", inspectedProfile.wireToken());
+    }
+
+    @When("its public API and declared data are inspected")
+    public void publicApiAndDeclaredDataAreInspected() throws IllegalAccessException {
+        declaredDataIsInspected();
+    }
+
+    @Then("SubjectPublicKeyProfile has no universal Algorithm abstraction")
+    public void subjectPublicKeyProfileHasNoUniversalAlgorithmAbstraction() {
+        assertEquals(Enum.class, SubjectPublicKeyProfile.class.getSuperclass());
+        assertTrue(Arrays.stream(SubjectPublicKeyProfile.class.getInterfaces())
+                .map(Class::getSimpleName)
+                .map(SubjectPublicKeyProfileTaxonomySteps::normalize)
+                .noneMatch(name -> name.contains("algorithm")));
+    }
+
+    @Then("it exposes no implicit conversion API to any of these roles:")
+    public void exposesNoImplicitConversionApi(DataTable roles) {
+        assertEquals(
+                List.of(
+                        "X.509 issuer signature",
+                        "KMS key or signing scheme",
+                        "CVC algorithm",
+                        "SSH algorithm",
+                        "content-hash algorithm"),
+                roles.asMaps().stream().map(row -> row.get("role")).toList());
+
+        Set<String> forbiddenRoleTerms = Set.of(
+                "issuer", "signature", "kms", "signing", "scheme", "cvc", "ssh", "contenthash", "digest");
+        Set<String> declaredConversionVocabulary = new java.util.LinkedHashSet<>();
+        for (Field field : SubjectPublicKeyProfile.class.getDeclaredFields()) {
+            if (!field.isSynthetic()) {
+                declaredConversionVocabulary.add(normalize(field.getName()));
+                declaredConversionVocabulary.add(normalize(field.getGenericType().getTypeName()));
+            }
+        }
+        for (Method method : declaredApiMethods) {
+            declaredConversionVocabulary.add(normalize(method.getName()));
+            declaredConversionVocabulary.add(normalize(method.getGenericReturnType().getTypeName()));
+            Arrays.stream(method.getGenericParameterTypes())
+                    .map(java.lang.reflect.Type::getTypeName)
+                    .map(SubjectPublicKeyProfileTaxonomySteps::normalize)
+                    .forEach(declaredConversionVocabulary::add);
+        }
+
+        for (String forbiddenRoleTerm : forbiddenRoleTerms) {
+            assertTrue(
+                    declaredConversionVocabulary.stream().noneMatch(name -> name.contains(forbiddenRoleTerm)),
+                    () -> "Unexpected cross-taxonomy role '" + forbiddenRoleTerm + "' in "
+                            + declaredConversionVocabulary);
+        }
+    }
+
+    @Then("it contains only stable X.509 SPKI identity")
+    public void containsOnlyStableX509SpkiIdentity() throws NoSuchFieldException {
+        assertEquals(Map.of("wireToken", inspectedProfile.wireToken()), declaredInstanceData);
+        Field field = SubjectPublicKeyProfile.class.getDeclaredField("wireToken");
+        assertEquals(String.class, field.getType());
+        assertTrue(Modifier.isPrivate(field.getModifiers()));
+        assertTrue(Modifier.isFinal(field.getModifiers()));
+        assertFalse(Modifier.isStatic(field.getModifiers()));
+    }
+
+    @Then("any future mapping is an explicit named anti-corruption layer owned by the target interaction")
+    public void futureMappingUsesExplicitNamedAntiCorruptionLayer() throws IOException {
+        String architectureDecision = Files.readString(repositoryRoot().resolve(
+                "docs/adr/0006-separate-kms-and-certificate-contexts-from-product-deployment.md"));
+        assertTrue(architectureDecision.contains(
+                "Each context owns its protocol language, certificate or credential semantics, policies, workflows, "
+                        + "and lifecycle rules."));
+        assertTrue(architectureDecision.contains(
+                "Each certificate context maps its protocol-specific semantics to KMS contracts through an explicit "
+                        + "anti-corruption layer (ACL)."));
+        assertTrue(architectureDecision.contains(
+                "The dependency direction is from each certificate context toward KMS; KMS never depends on a "
+                        + "certificate context."));
+    }
+
     @Then("serialization uses the wire token rather than the Java enum name or ordinal")
     public void serializationUsesWireTokenRatherThanEnumIdentity() throws IllegalAccessException {
         SubjectPublicKeyProfile value = SubjectPublicKeyProfile.EC_P256;
@@ -326,11 +410,7 @@ public class SubjectPublicKeyProfileTaxonomySteps {
                 .noneMatch(this::mentionsPolicyOrEvidenceType));
         assertTrue(declaredApiMethods.stream().noneMatch(this::mentionsPolicyOrEvidenceType));
 
-        Path repositoryRoot = Path.of(System.getProperty("user.dir")).toAbsolutePath().normalize();
-        if (!Files.isDirectory(repositoryRoot.resolve("docs/adr"))) {
-            repositoryRoot = repositoryRoot.getParent();
-        }
-        assertTrue(repositoryRoot != null && Files.isDirectory(repositoryRoot.resolve("docs/adr")));
+        Path repositoryRoot = repositoryRoot();
         String taxonomyDecision = Files.readString(repositoryRoot.resolve(
                 "docs/adr/0003-use-enriched-enums-for-stable-algorithm-wire-identities.md"));
         String deploymentPolicyDecision = Files.readString(repositoryRoot.resolve(
@@ -342,6 +422,15 @@ public class SubjectPublicKeyProfileTaxonomySteps {
                 "Policy admission and evaluation occur outside CertificateProfile v1 identity."));
         assertTrue(deploymentPolicyDecision.contains(
                 "Implementation status: planned and not implemented."));
+    }
+
+    private static Path repositoryRoot() {
+        Path repositoryRoot = Path.of(System.getProperty("user.dir")).toAbsolutePath().normalize();
+        if (!Files.isDirectory(repositoryRoot.resolve("docs/adr"))) {
+            repositoryRoot = repositoryRoot.getParent();
+        }
+        assertTrue(repositoryRoot != null && Files.isDirectory(repositoryRoot.resolve("docs/adr")));
+        return repositoryRoot;
     }
 
     private static boolean isCompilerEnumApi(Method method) {
