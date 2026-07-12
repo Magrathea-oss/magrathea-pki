@@ -1,0 +1,167 @@
+package com.magrathea.trustengine.infrastructure.x509.profile;
+
+import com.magrathea.trustengine.application.x509.profile.CertificateProfileAdmissionFailure;
+import com.magrathea.trustengine.application.x509.profile.CertificateProfileAdmissionFailureCode;
+import com.magrathea.trustengine.application.x509.profile.CertificateProfileAdmissionResult;
+import com.magrathea.trustengine.application.x509.profile.CertificateProfileYamlAdmissionPort;
+import java.io.ByteArrayInputStream;
+import java.util.Set;
+import org.snakeyaml.engine.v2.api.LoadSettings;
+import org.snakeyaml.engine.v2.api.lowlevel.Compose;
+import org.snakeyaml.engine.v2.api.lowlevel.Parse;
+import org.snakeyaml.engine.v2.events.Event;
+import org.snakeyaml.engine.v2.events.NodeEvent;
+import org.snakeyaml.engine.v2.events.ScalarEvent;
+import org.snakeyaml.engine.v2.nodes.MappingNode;
+import org.snakeyaml.engine.v2.nodes.Node;
+import org.snakeyaml.engine.v2.nodes.NodeTuple;
+import org.snakeyaml.engine.v2.nodes.ScalarNode;
+import org.snakeyaml.engine.v2.nodes.SequenceNode;
+import org.snakeyaml.engine.v2.schema.JsonSchema;
+
+/**
+ * SnakeYAML Engine 3.0.1 outbound adapter for bounded CertificateProfile YAML admission.
+ *
+ * <p>The event and composition passes receive fresh streams over the same retained byte array,
+ * as required by ADR 0005.
+ */
+public final class SnakeYamlCertificateProfileAdmissionAdapter implements CertificateProfileYamlAdmissionPort {
+    private static final int MAX_INPUT_BYTES = 64 * 1024;
+    private static final int MAX_CODE_POINTS = 64 * 1024;
+    private static final int MAX_DEPTH = 16;
+    private static final int MAX_EVENTS = 1024;
+    private static final int MAX_NODES = 1024;
+    private static final int MAX_SEQUENCE_MEMBERS = 256;
+    private static final int MAX_MAPPING_PAIRS = 128;
+    private static final int MAX_SCALAR_CODE_POINTS = 16 * 1024;
+    private static final Set<String> V1_FIELDS = Set.of(
+            "subjectTemplate",
+            "publicKeyAlgorithms",
+            "validityDays",
+            "keyUsages",
+            "extendedKeyUsages",
+            "basicConstraints");
+
+    private final LoadSettings settings = LoadSettings.builder()
+            .setLabel("CertificateProfile v1")
+            .setSchema(new JsonSchema())
+            .setAllowDuplicateKeys(false)
+            .setAllowRecursiveKeys(false)
+            .setAllowNonScalarKeys(false)
+            .setMaxAliasesForCollections(0)
+            .setCodePointLimit(MAX_CODE_POINTS)
+            .build();
+
+    @Override
+    public CertificateProfileAdmissionResult admit(byte[] retainedYamlBytes) {
+        if (retainedYamlBytes.length > MAX_INPUT_BYTES) {
+            return rejected(CertificateProfileAdmissionFailureCode.RESOURCE_LIMIT_EXCEEDED, "input");
+        }
+
+        try {
+            preflight(retainedYamlBytes);
+            Node root = new Compose(settings)
+                    .composeInputStream(new ByteArrayInputStream(retainedYamlBytes))
+                    .orElseThrow(() -> new AdmissionRejected(
+                            CertificateProfileAdmissionFailureCode.INVALID_YAML, "document"));
+            inspectComposedNode(root, 1, new NodeCounter());
+            rejectUnknownTopLevelFields(root);
+            throw new AdmissionRejected(
+                    CertificateProfileAdmissionFailureCode.PROFILE_MAPPING_NOT_AVAILABLE, "CertificateProfile");
+        } catch (AdmissionRejected rejection) {
+            return rejected(rejection.code, rejection.fieldName);
+        } catch (RuntimeException parserFailure) {
+            return rejected(CertificateProfileAdmissionFailureCode.INVALID_YAML, "document");
+        }
+    }
+
+    private void preflight(byte[] retainedYamlBytes) {
+        int eventCount = 0;
+        int documentCount = 0;
+        int depth = 0;
+        for (Event event : new Parse(settings).parseInputStream(new ByteArrayInputStream(retainedYamlBytes))) {
+            if (++eventCount > MAX_EVENTS) {
+                throw new AdmissionRejected(CertificateProfileAdmissionFailureCode.RESOURCE_LIMIT_EXCEEDED, "events");
+            }
+            if (event instanceof NodeEvent nodeEvent && nodeEvent.getAnchor().isPresent()) {
+                throw new AdmissionRejected(CertificateProfileAdmissionFailureCode.INVALID_YAML, "anchor");
+            }
+            if (event instanceof ScalarEvent scalar
+                    && scalar.getValue().codePointCount(0, scalar.getValue().length()) > MAX_SCALAR_CODE_POINTS) {
+                throw new AdmissionRejected(CertificateProfileAdmissionFailureCode.RESOURCE_LIMIT_EXCEEDED, "scalar");
+            }
+            switch (event.getEventId()) {
+                case Alias -> throw new AdmissionRejected(CertificateProfileAdmissionFailureCode.INVALID_YAML, "alias");
+                case DocumentStart -> documentCount++;
+                case MappingStart, SequenceStart -> {
+                    if (++depth > MAX_DEPTH) {
+                        throw new AdmissionRejected(CertificateProfileAdmissionFailureCode.RESOURCE_LIMIT_EXCEEDED, "depth");
+                    }
+                }
+                case MappingEnd, SequenceEnd -> depth--;
+                default -> {
+                }
+            }
+        }
+        if (documentCount != 1) {
+            throw new AdmissionRejected(CertificateProfileAdmissionFailureCode.INVALID_YAML, "document-count");
+        }
+    }
+
+    private void inspectComposedNode(Node node, int depth, NodeCounter counter) {
+        if (depth > MAX_DEPTH || ++counter.value > MAX_NODES) {
+            throw new AdmissionRejected(CertificateProfileAdmissionFailureCode.RESOURCE_LIMIT_EXCEEDED, "structure");
+        }
+        if (node instanceof ScalarNode scalar) {
+            if (scalar.getValue().codePointCount(0, scalar.getValue().length()) > MAX_SCALAR_CODE_POINTS) {
+                throw new AdmissionRejected(CertificateProfileAdmissionFailureCode.RESOURCE_LIMIT_EXCEEDED, "scalar");
+            }
+        } else if (node instanceof SequenceNode sequence) {
+            if (sequence.getValue().size() > MAX_SEQUENCE_MEMBERS) {
+                throw new AdmissionRejected(CertificateProfileAdmissionFailureCode.RESOURCE_LIMIT_EXCEEDED, "sequence");
+            }
+            sequence.getValue().forEach(child -> inspectComposedNode(child, depth + 1, counter));
+        } else if (node instanceof MappingNode mapping) {
+            if (mapping.getValue().size() > MAX_MAPPING_PAIRS) {
+                throw new AdmissionRejected(CertificateProfileAdmissionFailureCode.RESOURCE_LIMIT_EXCEEDED, "mapping");
+            }
+            for (NodeTuple pair : mapping.getValue()) {
+                inspectComposedNode(pair.getKeyNode(), depth + 1, counter);
+                inspectComposedNode(pair.getValueNode(), depth + 1, counter);
+            }
+        }
+    }
+
+    private void rejectUnknownTopLevelFields(Node root) {
+        if (!(root instanceof MappingNode mapping)) {
+            throw new AdmissionRejected(CertificateProfileAdmissionFailureCode.INVALID_YAML, "document");
+        }
+        for (NodeTuple pair : mapping.getValue()) {
+            if (!(pair.getKeyNode() instanceof ScalarNode key)) {
+                throw new AdmissionRejected(CertificateProfileAdmissionFailureCode.INVALID_YAML, "field-name");
+            }
+            if (!V1_FIELDS.contains(key.getValue())) {
+                throw new AdmissionRejected(CertificateProfileAdmissionFailureCode.UNKNOWN_FIELD, key.getValue());
+            }
+        }
+    }
+
+    private CertificateProfileAdmissionResult rejected(
+            CertificateProfileAdmissionFailureCode code, String fieldName) {
+        return CertificateProfileAdmissionResult.rejected(new CertificateProfileAdmissionFailure(code, fieldName));
+    }
+
+    private static final class NodeCounter {
+        private int value;
+    }
+
+    private static final class AdmissionRejected extends RuntimeException {
+        private final CertificateProfileAdmissionFailureCode code;
+        private final String fieldName;
+
+        private AdmissionRejected(CertificateProfileAdmissionFailureCode code, String fieldName) {
+            this.code = code;
+            this.fieldName = fieldName;
+        }
+    }
+}
