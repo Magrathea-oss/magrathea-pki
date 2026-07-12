@@ -39,14 +39,22 @@ public final class PlainFileKeyStoreAdapter implements KeyCustodyPort {
     private final Path custodyDirectory;
     private final SecureRandom secureRandom;
 
-    public PlainFileKeyStoreAdapter(Path custodyDirectory) {
-        this(custodyDirectory, new SecureRandom());
-    }
-
-    PlainFileKeyStoreAdapter(Path custodyDirectory, SecureRandom secureRandom) {
+    private PlainFileKeyStoreAdapter(Path custodyDirectory, SecureRandom secureRandom) {
         this.custodyDirectory = custodyDirectory.toAbsolutePath().normalize();
         this.secureRandom = secureRandom;
         prepareRestrictedDirectory();
+    }
+
+    /**
+     * Validates an explicit restricted plaintext custody selection before initializing storage.
+     *
+     * @param configuration selected adapter configuration
+     * @return initialized restricted plaintext custody adapter
+     * @throws PlaintextCustodyConfigurationFailure when plaintext storage is not acknowledged
+     */
+    public static PlainFileKeyStoreAdapter selected(PlainFileKeyStoreConfiguration configuration) {
+        configuration.validateForStartup();
+        return new PlainFileKeyStoreAdapter(configuration.custodyDirectory(), new SecureRandom());
     }
 
     @Override

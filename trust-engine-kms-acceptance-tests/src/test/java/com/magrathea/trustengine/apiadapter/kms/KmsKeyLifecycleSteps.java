@@ -12,6 +12,8 @@ import com.magrathea.trustengine.application.kms.key.GenerateKeyUseCase;
 import com.magrathea.trustengine.application.kms.key.KeyAuditEvent;
 import com.magrathea.trustengine.application.kms.key.KeyAuditEventType;
 import com.magrathea.trustengine.apiadapter.kms.KmsKeyLifecycleCucumberConfiguration.RecordingKeyAuditPort;
+import com.magrathea.trustengine.infrastructure.kms.key.PlainFileKeyStoreAdapter;
+import com.magrathea.trustengine.infrastructure.kms.key.PlainFileKeyStoreConfiguration;
 import com.magrathea.trustengine.kms.key.KeyLifecycleState;
 import com.magrathea.trustengine.kms.key.KeyOrigin;
 import com.magrathea.trustengine.kms.key.KmsKeyAlgorithm;
@@ -32,32 +34,32 @@ import java.security.PublicKey;
 import java.security.interfaces.ECPublicKey;
 import java.security.spec.PKCS8EncodedKeySpec;
 import java.security.spec.X509EncodedKeySpec;
+import java.time.Clock;
 import java.time.Instant;
 import java.util.Arrays;
 import java.util.Base64;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 
 public class KmsKeyLifecycleSteps {
     private static final Instant EXPECTED_CREATED_AT = Instant.parse("2026-02-03T04:05:06Z");
 
-    private final GenerateKeyUseCase useCase;
     private final RecordingKeyAuditPort auditPort;
-    private final Path custodyDirectory;
+    private final Clock kmsClock;
+    private final Path custodyDirectory = Path.of(
+            System.getProperty("java.io.tmpdir"), "magrathea-restricted-plain-key-custody-" + UUID.randomUUID());
+    private GenerateKeyUseCase useCase;
     private String caller;
     private boolean restrictedAdapterSelected;
     private boolean noComplianceClaim;
     private GenerateKeyResult result;
     private Path storedPrivateKey;
 
-    public KmsKeyLifecycleSteps(
-            GenerateKeyUseCase useCase,
-            RecordingKeyAuditPort auditPort,
-            Path restrictedPlainFileCustodyDirectory) {
-        this.useCase = useCase;
+    public KmsKeyLifecycleSteps(RecordingKeyAuditPort auditPort, Clock kmsClock) {
         this.auditPort = auditPort;
-        this.custodyDirectory = restrictedPlainFileCustodyDirectory;
+        this.kmsClock = kmsClock;
     }
 
     @Given("caller {string} is authenticated to KMS")
@@ -68,6 +70,8 @@ public class KmsKeyLifecycleSteps {
     @And("PlainFileKeyStoreAdapter is explicitly selected for a development or bootstrap environment")
     public void restrictedAdapterIsSelected() {
         restrictedAdapterSelected = true;
+        PlainFileKeyStoreConfiguration configuration = new PlainFileKeyStoreConfiguration(custodyDirectory, true);
+        useCase = new GenerateKeyUseCase(PlainFileKeyStoreAdapter.selected(configuration), auditPort, kmsClock);
     }
 
     @And("that environment makes no regulated-production custody or compliance claim")

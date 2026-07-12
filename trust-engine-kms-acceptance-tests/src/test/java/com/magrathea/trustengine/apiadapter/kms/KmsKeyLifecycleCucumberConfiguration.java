@@ -1,13 +1,8 @@
 package com.magrathea.trustengine.apiadapter.kms;
 
-import com.magrathea.trustengine.application.kms.key.GenerateKeyUseCase;
 import com.magrathea.trustengine.application.kms.key.KeyAuditEvent;
 import com.magrathea.trustengine.application.kms.key.KeyAuditPort;
-import com.magrathea.trustengine.infrastructure.kms.key.PlainFileKeyStoreAdapter;
 import io.cucumber.spring.CucumberContextConfiguration;
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
@@ -28,26 +23,8 @@ public class KmsKeyLifecycleCucumberConfiguration {
         }
 
         @Bean
-        Path restrictedPlainFileCustodyDirectory() throws IOException {
-            return Files.createTempDirectory("magrathea-restricted-plain-key-custody-");
-        }
-
-        @Bean
-        PlainFileKeyStoreAdapter plainFileKeyStoreAdapter(Path restrictedPlainFileCustodyDirectory) {
-            return new PlainFileKeyStoreAdapter(restrictedPlainFileCustodyDirectory);
-        }
-
-        @Bean
         RecordingKeyAuditPort keyAuditPort() {
             return new RecordingKeyAuditPort();
-        }
-
-        @Bean
-        GenerateKeyUseCase generateKeyUseCase(
-                PlainFileKeyStoreAdapter custodyPort,
-                RecordingKeyAuditPort auditPort,
-                Clock kmsClock) {
-            return new GenerateKeyUseCase(custodyPort, auditPort, kmsClock);
         }
     }
 
