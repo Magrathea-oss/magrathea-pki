@@ -4,13 +4,13 @@
 
 Accepted as an architectural decision.
 
-Implementation status: planned and not implemented. This ADR does not assert that the taxonomy, enriched enums, rename, policy enforcement, or standards-profile validation exists in production.
+Implementation status: the X.509 profile enriched enums are implemented in the pure domain. `SubjectPublicKeyProfile`, `KeyUsage`, and `ExtendedKeyUsage` carry explicit immutable wire tokens and exact lookup behavior, and certificate-profile canonicalization serializes those tokens. The separate issuer-signature, KMS/provider, CVC, SSH, and content-hash taxonomies, application parsing, deployment-policy enforcement, and standards-profile validation are not established by this evidence.
 
 ## Context
 
 PKI algorithm names are not one interchangeable vocabulary. A subject public-key encoding, a certificate issuer signature, a provider mechanism, a CVC algorithm, an SSH algorithm, and a content hash have different semantics and often different wire identifiers and parameter rules. Combining them into a flat `Algorithm` or `PublicKeyAlgorithm` type would permit invalid combinations and obscure protocol boundaries.
 
-The current [`PublicKeyAlgorithm`](../../trust-engine-domain/src/main/java/com/magrathea/trustengine/x509/profile/PublicKeyAlgorithm.java) is a bare Java enum containing `EC_P256` and `RSA_3072`. Its current [JavaSpec specification](../../trust-engine-domain/src/test/java/spec/com/magrathea/trustengine/x509/profile/PublicKeyAlgorithmSpec.java) derives the vocabulary from `Enum.name()`. In CertificateProfile v1, those two case-sensitive strings are normative wire tokens under [ADR 0001](0001-use-content-addressed-yaml-for-certificate-profiles.md) and the [profile-integrity requirements](../../features/x509/certificate-profile-integrity.feature).
+The pure domain now uses [`SubjectPublicKeyProfile`](../../trust-engine-domain/src/main/java/com/magrathea/trustengine/x509/profile/SubjectPublicKeyProfile.java), an enriched Java enum containing `EC_P256` and `RSA_3072` with explicit immutable wire tokens and exact case-sensitive lookup. CertificateProfile v1 retains those two normative wire tokens under [ADR 0001](0001-use-content-addressed-yaml-for-certificate-profiles.md), `REQ-X509-SUBJECT-PUBLIC-KEY-PROFILE-001`, `REQ-X509-SUBJECT-PUBLIC-KEY-PROFILE-002`, and the [profile-integrity requirements](../../features/x509/certificate-profile-integrity.feature). This domain evidence does not implement a YAML reader or complete either Gherkin scenario.
 
 Primary-source profiles materially diverge. The following examples are scoped to the cited editions, reviewed on 2026-07-11, and must not be generalized into one timeless allow-list:
 
@@ -40,7 +40,7 @@ Define separate closed taxonomies for at least:
 
 A value from one taxonomy is not implicitly admissible in another. Key-agreement-only schemes, post-quantum or hybrid schemes, and future protocol families must enter the taxonomy appropriate to their actual semantics rather than being added to a generic public-key union.
 
-Rename the Java type `PublicKeyAlgorithm` to `SubjectPublicKeyProfile` as planned implementation work because the latter states the X.509 SPKI role more accurately. The rename must preserve the CertificateProfile v1 YAML field name `publicKeyAlgorithms` and the exact wire tokens `EC_P256` and `RSA_3072`. It must not change the normative canonical JSON bytes, golden SHA-256 digest, or profile ID in ADR 0001:
+Use the implemented Java type name `SubjectPublicKeyProfile` because it states the X.509 SPKI role more accurately than the former `PublicKeyAlgorithm`. The rename preserves the CertificateProfile v1 model/YAML field name `publicKeyAlgorithms` and the exact wire tokens `EC_P256` and `RSA_3072`. Pure-domain canonicalization evidence preserves the normative canonical JSON bytes, golden SHA-256 digest, and profile ID in ADR 0001:
 
 ```text
 d40ed2a8c1f61164e3f540e7623608c9a8797a7ad1a657d4dffbb661cd1999ee
@@ -53,7 +53,7 @@ Use records or narrowly scoped sealed parameter types only when an algorithm ide
 
 All domain implementation slices arising from this ADR must use JavaSpec RED–GREEN–REFACTOR discipline and trace to approved executable requirements or architecture decisions. JavaSpec can express exact enum vocabularies and ordinary enriched-enum behavior, but its observed RC1 generation model cannot coherently generate heterogeneous top-level sealed permittees. Such a mismatch must produce an explicit `FRAMEWORK_INCOHERENCE` typed stop with suspected owner `JAVASPEC`, not a production-design workaround.
 
-Implementation traces and passing tests are not automatically reinforcement-learning evidence. Dataset capture and acceptance remain independently owned and gated. Existing relevant episodes may be raw event streams or curated SFT candidates, but no current data is claimed to be RL-ready. RL readiness requires an independently defined reward contract, state/action evidence, partition controls, hidden verification, and any required preference alternatives.
+Implementation traces and passing tests are not automatically training-data approval. Dataset capture and acceptance remain independently owned and gated. The raw evidence for the relevant domain behaviors is retained. Two previously derived RL views—episodes `0005-public-key-algorithm-explicit-wire-token` and `0006-public-key-algorithm-find-by-wire-token`—are quarantined because their shared full trajectory-boundary artifacts leak later actions and observations into earlier states. The quarantine preserves the raw evidence while making those temporally leaking derived views inadmissible.
 
 ## Consequences
 
@@ -80,8 +80,22 @@ Putting standards approval and transition metadata in enums was rejected because
 ## Evidence
 
 * [ADR 0001 — Use content-addressed YAML for certificate profiles](0001-use-content-addressed-yaml-for-certificate-profiles.md)
+* [`REQ-X509-SUBJECT-PUBLIC-KEY-PROFILE-001` through `005`](../../features/x509/subject-public-key-profile-taxonomy.feature)
 * [CertificateProfile v1 executable requirements](../../features/x509/certificate-profile-integrity.feature)
-* [Current `PublicKeyAlgorithm`](../../trust-engine-domain/src/main/java/com/magrathea/trustengine/x509/profile/PublicKeyAlgorithm.java) and [JavaSpec specification](../../trust-engine-domain/src/test/java/spec/com/magrathea/trustengine/x509/profile/PublicKeyAlgorithmSpec.java)
+* [`SubjectPublicKeyProfile`](../../trust-engine-domain/src/main/java/com/magrathea/trustengine/x509/profile/SubjectPublicKeyProfile.java) and its [JavaSpec specification](../../trust-engine-domain/src/test/java/spec/com/magrathea/trustengine/x509/profile/SubjectPublicKeyProfileSpec.java)
+* [`KeyUsage`](../../trust-engine-domain/src/main/java/com/magrathea/trustengine/x509/profile/KeyUsage.java) and [`ExtendedKeyUsage`](../../trust-engine-domain/src/main/java/com/magrathea/trustengine/x509/profile/ExtendedKeyUsage.java)
+* [`CertificateProfile` canonical serialization](../../trust-engine-domain/src/main/java/com/magrathea/trustengine/x509/profile/CertificateProfile.java)
+* [Dataset classification and quarantine status](../dataset/README.md)
+
+The source and JavaSpec evidence provides pure-domain coverage for enriched identities, exact token lookup, the rename, and canonical serialization. It does not complete the Gherkin scenarios, which remain tagged `@not-implemented`, and it does not establish YAML admission, cross-taxonomy application rejection, or deployment-policy enforcement.
+
+## Related Requirements
+
+* `REQ-X509-SUBJECT-PUBLIC-KEY-PROFILE-001` — partial pure-domain evidence; no complete scenario claim.
+* `REQ-X509-SUBJECT-PUBLIC-KEY-PROFILE-002` — exact enum lookup exists, but YAML reader rejection is not implemented.
+* `REQ-X509-SUBJECT-PUBLIC-KEY-PROFILE-003` — separate Java type evidence only; no complete governed-operation scenario claim.
+* `REQ-X509-SUBJECT-PUBLIC-KEY-PROFILE-004` — rename and pure-domain canonical identity evidence exist; no complete Gherkin scenario claim.
+* `REQ-X509-SUBJECT-PUBLIC-KEY-PROFILE-005` — enum shape contains intrinsic identity only; deployment-policy behavior remains separate.
 
 ## Related ADRs
 

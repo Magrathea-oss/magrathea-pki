@@ -4,7 +4,7 @@
 
 Accepted as an architectural direction.
 
-Implementation status: not implemented. No Git event-store adapter, event streams, CQRS projectors, or read models exist yet.
+Implementation status: partially implemented in the pure domain only. Immutable types now represent the certificate-profile lifecycle states and the registration event envelope required by `REQ-X509-PROFILE-LIFECYCLE-001`. Application orchestration, persistence, Git integration, publication, CQRS projection, read models, and replay remain absent.
 
 ## Context
 
@@ -27,6 +27,8 @@ Use CQRS to separate the governed write/source side from the read side:
 * later read models may be projected into PostgreSQL, OpenSearch, key-value caches, or other query-optimized stores if query complexity, latency, or operational scale grows.
 
 Keep the Event Sourcing path open by recording profile lifecycle changes as structured event envelopes and by designing projections to be replayable from the Git-backed source.
+
+The current pure-domain implementation provides `CertificateProfileLifecycleState`, `CertificateProfileLifecycleEventType`, `CertificateProfileRegisteredPayload`, and `CertificateProfileLifecycleEventEnvelope`. The records are immutable, enforce required typed registration-envelope data, and preserve the structured fields defined by this ADR. They do not record an event, choose an event identifier or timestamp, orchestrate registration, place an event in a stream, persist it, or publish it.
 
 The Git adapter belongs to the infrastructure layer behind application/domain ports. Application use cases must depend on ports, not on Git APIs, repository layouts, or JGit/CLI details. A later standard database or event-store adapter must be able to replace the Git-backed adapter without changing domain behavior.
 
@@ -75,22 +77,36 @@ Negative consequences and trade-offs:
 * If protected refs, signatures, or repository governance are weak, Git's hash-linked history alone is insufficient to prevent or detect all relevant attacks.
 * The design is intentionally non-conventional and may need more documentation and operator training than a standard database-backed registry.
 
-## Anti-fake / Implementation Status
+## Implementation Status
 
-This ADR records an architectural direction and design decision only.
+The immutable pure-domain lifecycle registration types are implemented and covered by JavaSpec evidence. This is partial domain evidence for `REQ-X509-PROFILE-LIFECYCLE-001`; it does not complete the Gherkin scenario, which remains tagged `@not-implemented`.
 
-Current implementation support is absent:
+Current support remains absent beyond that domain representation:
 
+* no application use case orchestrates lifecycle registration or creates the envelope inputs;
 * no Git-backed event-store adapter exists;
 * no Git stream/ref/path layout is implemented;
-* no certificate-profile lifecycle event envelope is implemented;
 * no expected-head / CAS write path is implemented;
 * no signed commit/tag publication workflow is implemented;
+* no profile artifact or manifest publication workflow is implemented;
 * no CQRS projectors or read models exist;
-* no PostgreSQL/OpenSearch/cache projection exists;
-* no replay validation exists.
+* no PostgreSQL/OpenSearch/cache projection exists; and
+* no persistence, publication, or replay validation exists.
 
-Do not claim runtime support for Git-backed profile lifecycle, Event Sourcing, or CQRS read models until executable requirements, implementation, and validation evidence exist.
+Do not claim runtime support for Git-backed profile lifecycle, Event Sourcing, publication, or CQRS read models until the corresponding application and infrastructure behavior has executable validation evidence.
+
+## Evidence
+
+* [`REQ-X509-PROFILE-LIFECYCLE-001` — governed lifecycle registration envelope](../../features/x509/certificate-profile-lifecycle.feature)
+* [`CertificateProfileLifecycleEventEnvelope`](../../trust-engine-domain/src/main/java/com/magrathea/trustengine/x509/profile/CertificateProfileLifecycleEventEnvelope.java)
+* [`CertificateProfileRegisteredPayload`](../../trust-engine-domain/src/main/java/com/magrathea/trustengine/x509/profile/CertificateProfileRegisteredPayload.java)
+* [`CertificateProfileLifecycleEventType`](../../trust-engine-domain/src/main/java/com/magrathea/trustengine/x509/profile/CertificateProfileLifecycleEventType.java)
+* [`CertificateProfileLifecycleState`](../../trust-engine-domain/src/main/java/com/magrathea/trustengine/x509/profile/CertificateProfileLifecycleState.java)
+* [JavaSpec registration-envelope specification](../../trust-engine-domain/src/test/java/spec/com/magrathea/trustengine/x509/profile/CertificateProfileLifecycleEventEnvelopeSpec.java)
+
+## Related Requirements
+
+* `REQ-X509-PROFILE-LIFECYCLE-001` — partial pure-domain evidence only; no completed application scenario is claimed.
 
 ## Open Follow-up Decisions
 

@@ -68,15 +68,19 @@ Status: confirmed design with limited domain evidence; no new C4 component diagr
 
 | Protocol-specific algorithm taxonomies
 | confirmed design / partially implementation-informed
-| Keep X.509 subject SPKI profiles, issuer signature suites, provider mechanisms, CVC, SSH, and content hashes type-separated. Current code contains only the bare two-value `PublicKeyAlgorithm`; enriched wire-token data and the remaining taxonomies are planned under ADR 0003.
+| Keep X.509 subject SPKI profiles, issuer signature suites, provider mechanisms, CVC, SSH, and content hashes type-separated. The pure domain implements enriched `SubjectPublicKeyProfile`, `KeyUsage`, and `ExtendedKeyUsage` enums with exact wire-token lookup and canonical serialization. The remaining role and protocol taxonomies and their application/policy enforcement are planned under ADR 0003.
 
 | CertificateProfile identity
 | confirmed design / partially implementation-informed
-| Form and validate the stable CertificateProfile v1 identity independently of mutable deployment policy. Current accepted evidence covers the identifier value/grammar slices only, not profile formation.
+| Form and compare the stable CertificateProfile v1 identity independently of mutable deployment policy. The pure domain implements immutable six-field profile formation, canonical sets/defaults, exact canonical JSON bytes, golden SHA-256 derivation, complete ID grammar, and typed comparison. YAML admission, trusted-reference reading, audit evidence, issuance-policy validation, and application flows remain absent.
 
 | Deployment-policy admission and evaluator
 | confirmed design / not implemented
 | Strictly admit immutable policy snapshots, resolve exact taxonomy tokens and compiled validator IDs, evaluate at an explicit instant against immutable evidence, fail closed, and bind audit evidence under ADR 0004.
+
+| Profile lifecycle registration envelope
+| confirmed design / partial pure-domain implementation
+| Immutable lifecycle-state, event-type, registration-payload, and ten-field event-envelope types represent a profile registration change. Event creation/orchestration, stream persistence, Git governance, publication, projections, and replay remain absent.
 
 | Governed publication and active snapshot set
 | confirmed design / not implemented

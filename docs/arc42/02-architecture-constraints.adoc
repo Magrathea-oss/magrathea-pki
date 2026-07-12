@@ -37,16 +37,16 @@ Status: implementation-informed, with confirmed product constraints and the Spri
 | Architecture and implementation decisions must consider FIPS, eIDAS, ETSI, and Common Criteria expectations.
 
 | CertificateProfile v1 identity contract
-| confirmed / not implemented
-| Every v1 identity implementation must follow the normative six-field admission, normalization, RFC 8785 JCS, SHA-256, and whole-string identifier contract in link:../adr/0001-use-content-addressed-yaml-for-certificate-profiles.md[ADR 0001]. Identity-affecting changes require a new namespace; identity formation must remain separate from fail-closed issuance-policy validation.
+| confirmed / partially implementation-informed
+| Every v1 identity implementation must follow the normative six-field admission, normalization, RFC 8785 JCS, SHA-256, and whole-string identifier contract in link:../adr/0001-use-content-addressed-yaml-for-certificate-profiles.md[ADR 0001]. Pure-domain types now cover valid-by-construction profile formation, exact canonical JSON bytes, golden SHA-256 identity, and typed ID comparison. YAML admission, trusted-reference reading, audit emission, issuance-policy validation, and application behavior remain absent.
 
 | Git-backed governed profile event store guardrails
-| confirmed design / not implemented
-| link:../adr/0002-use-git-backed-governed-event-store-for-certificate-profile-lifecycle.md[ADR 0002] permits Git only as a governed, low-throughput source for certificate profile registry/lifecycle events and immutable artifact/manifest publication. It forbids secrets in Git, force-pushed event streams, uncontrolled stream merges, and use of Git as a runtime issuance database, high-volume event store, consensus ledger, or query engine. Git integration must remain replaceable infrastructure behind ports.
+| confirmed design / partial pure-domain implementation
+| link:../adr/0002-use-git-backed-governed-event-store-for-certificate-profile-lifecycle.md[ADR 0002] permits Git only as a governed, low-throughput source for certificate profile registry/lifecycle events and immutable artifact/manifest publication. Immutable lifecycle states and a typed registration-event envelope now exist. Application orchestration, persistence, Git integration, publication, projections, and replay remain absent.
 
 | Protocol-specific algorithm taxonomies and stable wire identities
 | confirmed design / partially implementation-informed
-| link:../adr/0003-use-enriched-enums-for-stable-algorithm-wire-identities.md[ADR 0003] requires separate closed taxonomies for X.509 subject SPKI profiles, X.509 issuer signature suites, provider mechanisms, CVC, SSH, and content hashes. Serialized identity must use explicit immutable case-sensitive wire tokens, never enum ordinals or Java names. The current bare `PublicKeyAlgorithm` vocabulary is only `EC_P256` and `RSA_3072`; enriched metadata, protocol-role types, parsing, and the planned `SubjectPublicKeyProfile` rename are not implemented.
+| link:../adr/0003-use-enriched-enums-for-stable-algorithm-wire-identities.md[ADR 0003] requires separate closed taxonomies for X.509 subject SPKI profiles, X.509 issuer signature suites, provider mechanisms, CVC, SSH, and content hashes. The pure domain now implements enriched `SubjectPublicKeyProfile`, `KeyUsage`, and `ExtendedKeyUsage` enums with immutable case-sensitive wire tokens and exact lookup; canonical profile JSON serializes those tokens. Other protocol-role taxonomies, YAML/application parsing, and deployment-policy enforcement remain absent.
 
 | Governed deployment-policy snapshots
 | confirmed design / not implemented
@@ -127,5 +127,5 @@ Status: implementation-informed, with confirmed product constraints and the Spri
 
 | Implementation depth
 | implementation-informed
-| The bootstrap entry point exists. Accepted replacement episodes 0001–0003 prove that `CertificateProfileId` preserves a canonical supplied value and rejects leading whitespace and explicit null under the complete v1 grammar. Episode 0004 proves only that the bare `PublicKeyAlgorithm` enum has exactly the case-sensitive tokens `EC_P256` and `RSA_3072`, without declaration-order semantics. No complete feature scenario is implemented: enriched wire-token metadata, exact token parsing, the `SubjectPublicKeyProfile` rename, separate role taxonomies, policy YAML/schema/canonical identity, validator catalog/evaluator, evidence, publication, reload, and all remaining profile identity/application behavior are absent.
+| The X.509 pure-domain JavaSpec suite is GREEN at 16/16 behaviors. Implemented evidence includes complete profile-ID grammar, enriched X.509 profile enums and exact lookup, subject normalization and bounded validity, immutable six-field profile formation with canonical sets/defaults, exact canonical JSON, golden SHA-256 identity, typed integrity comparison, lifecycle states, and an immutable typed registration-event envelope. This remains partial domain evidence: all acceptance/application scenarios remain `@not-implemented`, and YAML admission/readers, manifests, audit emission, issuance policy, application orchestration, adapters, persistence, publication, policy evaluation, and runtime integration are absent.
 |===

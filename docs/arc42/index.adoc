@@ -1,6 +1,6 @@
 = Magrathea PKI ARC42 Documentation
 
-Status: active documentation set. Chapter 1 is confirmed; later chapters distinguish confirmed, planned, implementation-informed, blocked, and needs-review content.
+Status: active documentation set. Chapter 1 is confirmed; later chapters distinguish confirmed, planned, implementation-informed, blocked, and needs-review content. Current X.509 evidence is partial-domain only: JavaSpec is GREEN at 16/16, while acceptance/application, YAML/manifest/audit, persistence/publication, and all complete Gherkin scenarios remain unimplemented.
 
 == Chapters
 
@@ -40,7 +40,7 @@ Status: active documentation set. Chapter 1 is confirmed; later chapters disting
 | actionable after scenario selection
 | Choose the first implemented KMS or X.509 scenario slice and ask c4model to model it.
 
-| X.509/CVC/SSH executable requirements
+| Broader X.509/CVC/SSH executable requirements
 | actionable
-| Add feature coverage according to the roadmap.
+| Existing X.509 profile integrity, lifecycle envelope, taxonomy, and deployment-policy requirements remain incomplete at scenario level. Add issuance/revocation/validation, CVC, and SSH coverage according to the roadmap.
 |===

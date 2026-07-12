@@ -131,7 +131,11 @@ The lifecycle states remain:
 * `revoked`;
 * `archived`.
 
-These statements define required and intended behavior; they do not claim that profile parsing, canonicalization, manifest verification, audit emission, lifecycle enforcement, or issuance has been implemented or semantically validated.
+### Implementation evidence boundary (2026-07-12)
+
+The X.509 pure-domain JavaSpec suite is GREEN at 16/16 behaviors. The verified domain evidence covers immutable six-field profile formation with canonical sets and defaults, exact canonical JSON, the golden SHA-256 digest and namespaced identity, enforcement of the complete untrimmed profile-ID grammar, and typed expected-versus-computed ID comparison. This evidence partially informs `REQ-X509-PROFILE-INTEGRITY-001`, `REQ-X509-PROFILE-INTEGRITY-003`, `REQ-X509-PROFILE-INTEGRITY-006`, `REQ-X509-PROFILE-INTEGRITY-007`, `REQ-X509-PROFILE-INTEGRITY-010`, `REQ-X509-PROFILE-INTEGRITY-012`, `REQ-X509-PROFILE-INTEGRITY-013`, and `REQ-X509-PROFILE-INTEGRITY-014` in [`features/x509/certificate-profile-integrity.feature`](../../features/x509/certificate-profile-integrity.feature).
+
+This is partial pure-domain evidence, not complete profile-integrity behavior. Strict YAML parsing, schema admission, and readers remain absent, including syntax-level handling of native scalar types, unknown fields, duplicate YAML keys or members, aliases, anchors, merge keys, tags, and multiple documents. Trusted-reference and manifest loading and verification, mismatch audit emission, lifecycle application and enforcement, application orchestration, adapters, and issuance-policy validation or issuance behavior also remain absent. All mapped Gherkin scenarios, `REQ-X509-PROFILE-INTEGRITY-001` through `REQ-X509-PROFILE-INTEGRITY-014`, remain `@not-implemented`.
 
 ## Consequences
 

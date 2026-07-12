@@ -67,7 +67,7 @@ Secrets, cryptographic provider configuration, HSM credentials, TPM provisioning
 
 == 8.8 Configuration Integrity and Tamper-evident Profile Storage
 
-Status: confirmed decision / not implemented, with one implementation-informed value-preservation slice.
+Status: confirmed decision / partially implementation-informed pure domain.
 
 link:../adr/0001-use-content-addressed-yaml-for-certificate-profiles.md[ADR 0001] is normative for the `x509-profile-v1-sha256` identity namespace. X.509 certificate profiles are immutable, content-addressed YAML resources, and identity is derived from the admitted semantic model rather than raw YAML bytes.
 
@@ -96,11 +96,11 @@ Expected IDs are stored separately in `profiles/profiles.manifest.yaml` or anoth
 
 Lifecycle states are `draft`, `active`, `deprecated`, `revoked`, and `archived`. The first release does not require manifest signatures, but the trust/distribution model remains an open security decision.
 
-Anti-fake status: accepted replacement episodes 0001–0003 prove only that the current `CertificateProfileId` record preserves an admitted canonical value and rejects leading whitespace and explicit null under the complete v1 grammar. This is implementation evidence for domain invariants, not complete support for `REQ-X509-PROFILE-INTEGRITY-014`, whose scenario outline includes additional malformed values and reader behavior. No CertificateProfile model, YAML admission, defaulting, normalization, JCS serialization, hashing, manifest comparison, audit emission, or application/adapter behavior is implemented; all profile-integrity scenarios remain `@not-implemented`.
+Anti-fake status: the 16/16 GREEN JavaSpec behaviors now provide pure-domain evidence for the complete profile-ID grammar, subject-template normalization/range, bounded validity, immutable six-field profile formation, default expansion and canonical set ordering, exact canonical JSON bytes, golden SHA-256 identity, and typed identity comparison. This partially informs `REQ-X509-PROFILE-INTEGRITY-001`, `003`, `006`, `007`, `010`, `012`, `013`, and `014`, but does not complete any Gherkin scenario. YAML syntax/schema admission, aliases and duplicate-key rejection, trusted-reference readers/manifests, mismatch audit emission, issuance-policy validation, and application/adapter behavior remain absent; all profile-integrity scenarios remain `@not-implemented`.
 
 == 8.9 Governed Profile Lifecycle Event Store and CQRS Projections
 
-Status: confirmed design / not implemented.
+Status: confirmed design / partial pure-domain implementation.
 
 link:../adr/0002-use-git-backed-governed-event-store-for-certificate-profile-lifecycle.md[ADR 0002] chooses Git as a governed, low-throughput event store/source for certificate profile registry/lifecycle events and immutable profile artifact/manifest publication. The rationale is Git's Merkle DAG and hash-linked history, which can provide Bitcoin-like tamper-evidence properties when protected refs, signatures, and operational governance are enforced.
 
@@ -114,11 +114,11 @@ This concept is intentionally bounded:
 
 Required stream and publication controls are protected refs with no force-push, signed commits or tags for published/activatable profile states, expected-head / compare-and-swap writes for concurrency, one aggregate stream per ref/path or an equivalent deterministic ordering rule, and no uncontrolled merges in event streams.
 
-Profile lifecycle events are planned to use a structured event envelope containing `eventId`, `aggregateId`, `aggregateVersion`, `eventType`, `occurredAt`, `actor`, `causationId`, `correlationId`, `schemaVersion`, and `payload`. `features/x509/certificate-profile-lifecycle.feature` maps this requirement for `UC-X509-PROFILE`. No lifecycle-envelope domain or runtime behavior is currently implemented.
+Profile lifecycle events use a structured event envelope containing `eventId`, `aggregateId`, `aggregateVersion`, `eventType`, `occurredAt`, `actor`, `causationId`, `correlationId`, `schemaVersion`, and `payload`. The pure domain now implements immutable lifecycle-state and registration-envelope types with required typed data, providing partial evidence for `REQ-X509-PROFILE-LIFECYCLE-001`. It does not create identifiers or timestamps, orchestrate registration, persist an event, publish artifacts, or complete the `@not-implemented` scenario.
 
 CQRS read models must be idempotent and replayable. Simple Git-derived reads or caches may be sufficient first; PostgreSQL, OpenSearch, cache projections, or a dedicated event store remain later options if query complexity, latency, or operational scale requires them. The Git adapter belongs to infrastructure behind ports so it can be replaced without changing domain behavior.
 
-Anti-fake status: no implemented Git event-store adapter, event streams, remaining event-envelope fields, projectors, read models, CAS write path, signed-commit publication workflow, replay validation, or standard database/search/cache projections exist yet.
+Anti-fake status: no implemented application orchestration, Git event-store adapter, event streams, projectors, read models, CAS write path, signed-commit publication workflow, replay validation, or standard database/search/cache projections exist.
 
 == 8.10 Stable Algorithm Identity and Protocol Taxonomies
 
@@ -126,9 +126,9 @@ Status: confirmed decision / partially implementation-informed.
 
 link:../adr/0003-use-enriched-enums-for-stable-algorithm-wire-identities.md[ADR 0003] separates intrinsic algorithm identities by protocol role. X.509 subject SPKI profiles, X.509 issuer signature suites, provider mechanisms, CVC algorithms, SSH algorithms, and content hashes are distinct closed taxonomies; no implicit cross-taxonomy conversion is permitted. Exact, immutable, case-sensitive `wireToken` values are the serialized/persisted identity. Enum ordinals and Java constant names are never wire or storage identities.
 
-Only stable intrinsic facts belong in these types. Deployment permission, standards edition, transition dates, jurisdiction, provider/module state, certification, and compliance evidence are mutable policy/evidence facts and are excluded. CertificateProfile v1 retains the field `publicKeyAlgorithms` and tokens `EC_P256` and `RSA_3072`; the planned Java rename to `SubjectPublicKeyProfile` must not change its golden canonical bytes, digest, or profile ID.
+Only stable intrinsic facts belong in these types. Deployment permission, standards edition, transition dates, jurisdiction, provider/module state, certification, and compliance evidence are mutable policy/evidence facts and are excluded. CertificateProfile v1 retains the field `publicKeyAlgorithms` and tokens `EC_P256` and `RSA_3072`; the implemented Java rename to `SubjectPublicKeyProfile` preserves its golden canonical bytes, digest, and profile ID.
 
-Anti-fake status: replacement episode 0004 verifies only that the current bare `PublicKeyAlgorithm` enum has exactly `EC_P256` and `RSA_3072`, case-sensitively and without declaration-order semantics. It does not provide explicit `wireToken` data, serialization/parsing, the rename, separate role taxonomies, enriched metadata, or policy admission. Requirements `REQ-X509-SUBJECT-PUBLIC-KEY-PROFILE-001` through `005` remain `@not-implemented`.
+Anti-fake status: the pure domain implements enriched `SubjectPublicKeyProfile`, `KeyUsage`, and `ExtendedKeyUsage` enums with explicit immutable wire tokens and exact lookup, plus canonical serialization of those tokens. This is partial evidence for `REQ-X509-SUBJECT-PUBLIC-KEY-PROFILE-001` through `005`; YAML/application parsing, other role taxonomies, cross-taxonomy use-case rejection, and deployment-policy integration remain absent. All five scenarios remain `@not-implemented`.
 
 == 8.11 Governed Deployment Policy and Evidence
 
@@ -149,7 +149,7 @@ Status: confirmed with implementation-informed tooling caveats.
 * Gherkin feature files are the executable plan.
 * Multiple validation modes must reuse the same feature text.
 * Adapter behavior is validated through Cucumber.
-* Java domain/application behavior follows JavaSpec red-green-refactor discipline.
-* JavaSpec 1.0.0-RC1 can express current record/enum examples, but its observed generation model cannot coherently generate heterogeneous top-level sealed permittees. Such a case requires a `FRAMEWORK_INCOHERENCE` typed stop owned by JavaSpec, not a production-model workaround.
-* Passing tests and captured traces are not automatically reinforcement-learning evidence. Episodes 0001–0004 are accepted raw records and curated SFT candidates, with evaluation eligibility marked `NOT_ELIGIBLE`; none is claimed RL-ready. RL readiness requires a separately approved reward contract, state/action evidence, partition controls, hidden verification, and required preference alternatives.
+* Pure domain behavior follows JavaSpec red-green-refactor discipline; the current X.509 suite is GREEN at 16/16 behaviors.
+* JavaSpec can express the current record/enriched-enum model. A future justified model/tool mismatch must produce a typed stop rather than distort production design.
+* Passing tests and captured traces are not automatically training-data approval. The 17 raw V2 episodes retain behavior-verification evidence, while all prior SFT candidate derivations are quarantined. Both prior RL views are quarantined for temporal leakage from shared full trajectory-boundary artifacts; the raw evidence is retained.
 * Generated project artifacts are written in English.

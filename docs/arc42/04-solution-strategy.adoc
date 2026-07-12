@@ -34,7 +34,7 @@ The product roadmap is:
 . CVC second;
 . SSH third.
 
-Current executable requirements cover X.509 profile integrity, lifecycle event-envelope metadata, subject-public-key profile taxonomy, governed deployment-policy snapshots, and KMS. Complete behavior scenarios remain `@not-implemented`; the four unresolved deployment-policy decision scenarios are `@placeholder`. Accepted replacement episodes 0001–0003 prove `CertificateProfileId` value preservation, complete-grammar rejection of leading whitespace, and explicit-null rejection. Episode 0004 proves only the exact two-token `PublicKeyAlgorithm` vocabulary (`EC_P256`, `RSA_3072`) without declaration-order semantics. The six-field profile model, YAML admission/canonicalization/hashing, enriched algorithm metadata and parsing, rename to `SubjectPublicKeyProfile`, protocol-role taxonomies, deployment-policy schema/evaluator, lifecycle envelopes, and application behavior remain unimplemented. Broader X.509, CVC, and SSH feature coverage is still missing.
+Current executable requirements cover X.509 profile integrity, lifecycle event-envelope metadata, subject-public-key profile taxonomy, governed deployment-policy snapshots, and KMS. Complete behavior scenarios remain `@not-implemented`; the four unresolved deployment-policy decision scenarios are `@placeholder`. The X.509 pure-domain JavaSpec suite is GREEN at 16/16 and now covers immutable profile/value types, enriched X.509 profile enums, canonical profile construction and JSON, golden SHA-256 identity, typed integrity comparison, lifecycle vocabulary, and a typed registration envelope. This is partial domain evidence only: YAML admission, trusted manifests, audit emission, issuance policy, application use cases, adapters, persistence/publication, deployment-policy behavior, and complete scenario validation remain absent. Broader X.509, CVC, and SSH feature coverage is still missing.
 
 == 4.4 Technology Strategy
 
@@ -55,12 +55,12 @@ Current executable requirements cover X.509 profile integrity, lifecycle event-e
 | Application ports and adapters should support reactive flows where required by WebFlux and operational scalability.
 
 | Certificate profile registry/lifecycle source
-| confirmed design / not implemented
-| link:../adr/0002-use-git-backed-governed-event-store-for-certificate-profile-lifecycle.md[ADR 0002] chooses a Git-backed governed event store as the low-throughput source for certificate profile registry/lifecycle events and immutable profile artifact/manifest publication. CQRS keeps reads replaceable: simple Git-derived reads/caches may be used first, while PostgreSQL, OpenSearch, cache projections, or a dedicated event store remain available later. `features/x509/certificate-profile-lifecycle.feature` records the event-envelope requirement. No lifecycle-envelope domain implementation, Git event-store adapter, projectors, read models, CAS, signed commits, replay, or runtime support exists yet.
+| confirmed design / partial pure-domain implementation
+| link:../adr/0002-use-git-backed-governed-event-store-for-certificate-profile-lifecycle.md[ADR 0002] chooses a governed Git source for low-throughput registry/lifecycle history and immutable publication. Immutable lifecycle-state, registration-payload, event-type, and event-envelope domain types now provide partial evidence for `REQ-X509-PROFILE-LIFECYCLE-001`. No application orchestration, Git adapter, persistence, projectors, read models, CAS, signed publication, replay, or runtime support exists.
 
 | Algorithm identity
 | confirmed design / partially implementation-informed
-| link:../adr/0003-use-enriched-enums-for-stable-algorithm-wire-identities.md[ADR 0003] separates intrinsic protocol taxonomies and makes explicit wire tokens—not Java names or ordinals—the serialized identity. The current bare enum implements only the v1 two-token vocabulary; enriched metadata, role-specific types, exact parser, and rename are planned.
+| link:../adr/0003-use-enriched-enums-for-stable-algorithm-wire-identities.md[ADR 0003] separates intrinsic protocol taxonomies and makes explicit wire tokens—not Java names or ordinals—the serialized identity. Enriched `SubjectPublicKeyProfile`, `KeyUsage`, and `ExtendedKeyUsage` enums, exact lookup, the Java rename, and canonical token serialization now exist in the pure domain. Other protocol-role taxonomies, YAML/application parsing, cross-taxonomy use-case rejection, and policy enforcement remain absent.
 
 | Deployment policy
 | confirmed design / not implemented

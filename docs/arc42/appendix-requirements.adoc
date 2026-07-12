@@ -2,7 +2,7 @@
 
 Status: implementation-informed from current Gherkin under `features/x509` and `features/kms`, with anti-fake implementation status.
 
-Current complete behavior scenarios are tagged `@not-implemented`; deployment-policy requirements `REQ-X509-DEPLOYMENT-POLICY-013` through `016` are explicitly `@placeholder` because prerequisite decisions are unresolved. Accepted replacement episodes 0001–0003 prove only `CertificateProfileId` canonical-value preservation, leading-whitespace rejection, and explicit-null rejection under its complete v1 grammar. Episode 0004 proves only the exact bare `PublicKeyAlgorithm` vocabulary `EC_P256` and `RSA_3072`, without declaration-order semantics. No accepted slice satisfies a complete feature scenario. The discarded historical 33-behavior corpus is not current evidence.
+Current complete behavior scenarios are tagged `@not-implemented`; deployment-policy requirements `REQ-X509-DEPLOYMENT-POLICY-013` through `016` are explicitly `@placeholder` because prerequisite decisions are unresolved. The X.509 pure-domain JavaSpec suite is GREEN at 16/16 behaviors, covering profile/value invariants, enriched X.509 profile enums, canonical profile construction and identity, typed integrity comparison, lifecycle states, and a typed registration envelope. This is partial domain evidence only: no accepted slice completes a Gherkin scenario, application use case, YAML/manifest/audit behavior, persistence/publication path, or adapter flow.
 
 == A.1 Documentation Ownership and Status
 
@@ -38,8 +38,8 @@ Use cases, orchestration, Cucumber validation, and adapters belong to `story-dri
 
 | X.509 CA
 | first
-| Four feature files under `features/x509`; ADRs 0001 through 0004.
-| 36 scenario declarations: 32 `@not-implemented` and 4 deployment-policy `@placeholder`. Episodes 0001–0004 provide partial domain evidence only; no complete scenario is validated.
+| Four feature files under `features/x509`; ADRs 0001 through 0004; 16/16 GREEN pure-domain JavaSpec behaviors.
+| 36 scenario declarations: 32 `@not-implemented` and 4 deployment-policy `@placeholder`. Domain evidence is partial; no complete scenario is validated.
 
 | CVC CA
 | later
@@ -74,12 +74,12 @@ Use cases, orchestration, Cucumber validation, and adapters belong to `story-dri
 | X.509 Certificate Profile Lifecycle
 | `features/x509/certificate-profile-lifecycle.feature`
 | 1
-| `@not-implemented`; `REQ-X509-PROFILE-LIFECYCLE-001`. No lifecycle-envelope domain or use-case implementation exists.
+| `@not-implemented`; `REQ-X509-PROFILE-LIFECYCLE-001`. Immutable lifecycle and registration-envelope domain types exist; orchestration, persistence, publication, and scenario validation are absent.
 
 | X.509 Subject Public-Key Profile Taxonomy
 | `features/x509/subject-public-key-profile-taxonomy.feature`
 | 5
-| `@not-implemented`; `REQ-X509-SUBJECT-PUBLIC-KEY-PROFILE-001` through `005`. Episode 0004 is partial vocabulary evidence only.
+| `@not-implemented`; `REQ-X509-SUBJECT-PUBLIC-KEY-PROFILE-001` through `005`. Enriched-enum, exact-lookup, rename, and canonical-serialization domain evidence is partial only.
 
 | X.509 Deployment-Policy Snapshots
 | `features/x509/deployment-policy-snapshots.feature`
@@ -189,14 +189,14 @@ end note
 | [[UC-X509-PROFILE-INTEGRITY]]`UC-X509-PROFILE-INTEGRITY`
 | Registration Authority Operator
 | Establish deterministic CertificateProfile v1 identity and compare it with a trusted expected ID before separate issuance-policy validation.
-| requirements exist / not implemented
-| `features/x509/certificate-profile-integrity.feature`; link:../adr/0001-use-content-addressed-yaml-for-certificate-profiles.md[ADR 0001]. Episodes 0001–0003 provide partial identifier invariant evidence only.
+| requirements exist / partial pure-domain evidence / scenario not implemented
+| `features/x509/certificate-profile-integrity.feature`; link:../adr/0001-use-content-addressed-yaml-for-certificate-profiles.md[ADR 0001]. JavaSpec evidence covers domain identity behavior, not YAML/application acceptance.
 
 | [[UC-X509-ALGORITHM-TAXONOMY]]`UC-X509-ALGORITHM-TAXONOMY`
 | PKI platform maintainer
 | Maintain protocol-specific intrinsic algorithm identities with stable explicit wire tokens without changing existing CertificateProfile v1 identity.
-| requirements exist / not implemented
-| `features/x509/subject-public-key-profile-taxonomy.feature`; link:../adr/0003-use-enriched-enums-for-stable-algorithm-wire-identities.md[ADR 0003]. Episode 0004 is partial bare-vocabulary evidence.
+| requirements exist / partial pure-domain evidence / scenarios not implemented
+| `features/x509/subject-public-key-profile-taxonomy.feature`; link:../adr/0003-use-enriched-enums-for-stable-algorithm-wire-identities.md[ADR 0003]. Enriched enums and canonical token serialization exist; application acceptance does not.
 
 | [[UC-X509-DEPLOYMENT-POLICY]]`UC-X509-DEPLOYMENT-POLICY`
 | PKI deployment operator
@@ -262,17 +262,17 @@ end note
 | <<UC-X509-PROFILE,UC-X509-PROFILE>>
 | `features/x509/certificate-profile-lifecycle.feature`
 | `REQ-X509-PROFILE-LIFECYCLE-001`
-| Gherkin-only / `@not-implemented`; no event-envelope or persistence behavior implemented.
+| Gherkin and JavaSpec-informed / `@not-implemented`; immutable envelope domain types exist, but orchestration, persistence, publication, and scenario validation do not.
 
 | <<UC-X509-PROFILE-INTEGRITY,UC-X509-PROFILE-INTEGRITY>>
 | `features/x509/certificate-profile-integrity.feature`
 | `REQ-X509-PROFILE-INTEGRITY-001` through `014`
-| Gherkin and ADR-informed / `@not-implemented`; episodes 0001–0003 are partial domain evidence, not complete scenario support.
+| Gherkin, ADR, and JavaSpec-informed / `@not-implemented`; 16/16 suite evidence is partial domain evidence, not complete scenario support.
 
 | <<UC-X509-ALGORITHM-TAXONOMY,UC-X509-ALGORITHM-TAXONOMY>>
 | `features/x509/subject-public-key-profile-taxonomy.feature`
 | `REQ-X509-SUBJECT-PUBLIC-KEY-PROFILE-001` through `005`
-| Gherkin and ADR-informed / `@not-implemented`; episode 0004 is partial bare-vocabulary evidence only.
+| Gherkin, ADR, and JavaSpec-informed / `@not-implemented`; enriched-enum evidence is partial domain evidence only.
 
 | <<UC-X509-DEPLOYMENT-POLICY,UC-X509-DEPLOYMENT-POLICY>>
 | `features/x509/deployment-policy-snapshots.feature`
@@ -326,7 +326,7 @@ Normative architecture source: link:../adr/0001-use-content-addressed-yaml-for-c
 | `REQ-X509-PROFILE-INTEGRITY-001`
 | <<UC-X509-PROFILE-INTEGRITY,UC-X509-PROFILE-INTEGRITY>>
 | functional and non-functional
-| `@not-implemented`; episodes 0001–0003 cover identifier value/grammar/null invariants only and do not implement this scenario.
+| `@not-implemented`; pure-domain JavaSpec reproduces the golden canonical bytes, digest, and ID, but YAML admission and scenario validation are absent.
 
 | Reject a semantically changed TLS server baseline profile
 | `REQ-X509-PROFILE-INTEGRITY-002`
@@ -356,13 +356,13 @@ Normative architecture source: link:../adr/0001-use-content-addressed-yaml-for-c
 | `REQ-X509-PROFILE-INTEGRITY-006`
 | <<UC-X509-PROFILE-INTEGRITY,UC-X509-PROFILE-INTEGRITY>>
 | functional and non-functional
-| `@not-implemented`
+| `@not-implemented`; pure-domain constructors verify default equivalence, but YAML absence/explicit-default admission is not validated.
 
 | Preserve identity when unordered set members are reordered
 | `REQ-X509-PROFILE-INTEGRITY-007`
 | <<UC-X509-PROFILE-INTEGRITY,UC-X509-PROFILE-INTEGRITY>>
 | functional and non-functional
-| `@not-implemented`
+| `@not-implemented`; pure-domain profile construction verifies canonical set ordering and immutability, but YAML/application validation is absent.
 
 | Reject explicit null values before default expansion
 | `REQ-X509-PROFILE-INTEGRITY-008`
@@ -380,7 +380,7 @@ Normative architecture source: link:../adr/0001-use-content-addressed-yaml-for-c
 | `REQ-X509-PROFILE-INTEGRITY-010`
 | <<UC-X509-PROFILE-INTEGRITY,UC-X509-PROFILE-INTEGRITY>>
 | functional
-| `@not-implemented`; scenario outline
+| `@not-implemented`; pure-domain construction rejects duplicate typed members, but YAML duplicate admission and scenario validation are absent.
 
 | Reject unknown or miscased enum tokens
 | `REQ-X509-PROFILE-INTEGRITY-011`
@@ -392,22 +392,22 @@ Normative architecture source: link:../adr/0001-use-content-addressed-yaml-for-c
 | `REQ-X509-PROFILE-INTEGRITY-012`
 | <<UC-X509-PROFILE-INTEGRITY,UC-X509-PROFILE-INTEGRITY>>
 | functional and non-functional
-| `@not-implemented`
+| `@not-implemented`; pure-domain `SubjectTemplate` verifies NFC normalization, but YAML/application validation is absent.
 
 | Preserve significant subject-template case and whitespace in identity
 | `REQ-X509-PROFILE-INTEGRITY-013`
 | <<UC-X509-PROFILE-INTEGRITY,UC-X509-PROFILE-INTEGRITY>>
 | functional and non-functional
-| `@not-implemented`; scenario outline
+| `@not-implemented`; pure-domain subject/profile identity behavior preserves admitted significant content, but scenario-level YAML comparison is absent.
 
 | Reject a malformed expected profile ID without trimming or comparison
 | `REQ-X509-PROFILE-INTEGRITY-014`
 | <<UC-X509-PROFILE-INTEGRITY,UC-X509-PROFILE-INTEGRITY>>
 | functional
-| `@not-implemented`; episodes 0001–0003 prove preservation plus leading-whitespace and explicit-null rejection, but not all malformed examples or reader behavior
+| `@not-implemented`; pure-domain `CertificateProfileId` verifies the complete untrimmed grammar, but the trusted-reference reader/application path is absent
 |===
 
-Implementation evidence boundary: the current `CertificateProfileId` record enforces the complete v1 regex and accepted episodes 0001–0003 verify canonical-value preservation, leading-whitespace rejection, and explicit-null rejection. This does not complete the scenario outline. No six-field `CertificateProfile`, YAML reader/admission rules, normalization, canonical JSON, hash derivation, trusted-manifest comparison, audit event, or use case is implemented.
+Implementation evidence boundary: the 16/16 GREEN JavaSpec suite covers the complete ID regex; enriched profile enums; normalized/bounded value types; immutable six-field profile formation, defaults, duplicate rejection, and canonical ordering; exact canonical JSON; golden SHA-256 identity; and typed ID comparison. It does not implement YAML syntax/schema admission, aliases/duplicate-key handling, trusted-manifest reading, mismatch audit emission, issuance-policy validation, or any application use case. Every profile-integrity scenario remains `@not-implemented`.
 
 === A.6.2 Certificate Profile Lifecycle
 
@@ -421,10 +421,10 @@ Source: `features/x509/certificate-profile-lifecycle.feature`.
 | `REQ-X509-PROFILE-LIFECYCLE-001`
 | <<UC-X509-PROFILE,UC-X509-PROFILE>>
 | functional
-| `@not-implemented`; no lifecycle-envelope domain or use-case behavior exists
+| `@not-implemented`; immutable lifecycle-state, event-type, registration-payload, and envelope domain types exist, but no application use case or scenario validation exists
 |===
 
-The requirement covers a structured envelope with `eventId`, `aggregateId`, `aggregateVersion`, `eventType`, `occurredAt`, `actor`, `causationId`, `correlationId`, `schemaVersion`, and `payload`, without secrets. Persistence, stream layout, CAS writes, signed publication, projections, replay, and runtime Git integration are explicitly outside this scenario and remain not implemented.
+The pure domain implements the structured envelope fields `eventId`, `aggregateId`, `aggregateVersion`, `eventType`, `occurredAt`, `actor`, `causationId`, `correlationId`, `schemaVersion`, and typed registration `payload`. This is partial evidence for `REQ-X509-PROFILE-LIFECYCLE-001`, not scenario completion. Envelope-input creation, application orchestration, persistence, stream layout, CAS writes, signed publication, projections, replay, and runtime Git integration remain absent.
 
 === A.6.3 Subject Public-Key Profile Taxonomy
 
@@ -440,34 +440,34 @@ Normative architecture source: link:../adr/0003-use-enriched-enums-for-stable-al
 | `REQ-X509-SUBJECT-PUBLIC-KEY-PROFILE-001`
 | <<UC-X509-ALGORITHM-TAXONOMY,UC-X509-ALGORITHM-TAXONOMY>>
 | functional and non-functional
-| `@not-implemented`; episode 0004 proves only the exact bare enum vocabulary. Explicit `wireToken` data and serialization are absent.
+| `@not-implemented`; enriched `SubjectPublicKeyProfile` wire tokens and canonical serialization exist in the pure domain, but YAML/application acceptance is absent.
 
 | Reject a subject public-key profile token unless it matches exactly
 | `REQ-X509-SUBJECT-PUBLIC-KEY-PROFILE-002`
 | <<UC-X509-ALGORITHM-TAXONOMY,UC-X509-ALGORITHM-TAXONOMY>>
 | functional
-| `@not-implemented`; scenario outline; no profile-token parser exists.
+| `@not-implemented`; exact pure-domain lookup rejects miscased and padded tokens, but no YAML/application parser or scenario validation exists.
 
 | Prevent a subject public-key profile from standing in for another algorithm role
 | `REQ-X509-SUBJECT-PUBLIC-KEY-PROFILE-003`
 | <<UC-X509-ALGORITHM-TAXONOMY,UC-X509-ALGORITHM-TAXONOMY>>
 | functional
-| `@not-implemented`; scenario outline; other role taxonomies are absent.
+| `@not-implemented`; the subject-profile Java type is distinct, but other role taxonomies and cross-taxonomy application rejection are absent.
 
 | Rename the Java taxonomy without changing CertificateProfile v1 identity
 | `REQ-X509-SUBJECT-PUBLIC-KEY-PROFILE-004`
 | <<UC-X509-ALGORITHM-TAXONOMY,UC-X509-ALGORITHM-TAXONOMY>>
 | functional and non-functional
-| `@not-implemented`; `PublicKeyAlgorithm` has not been renamed and golden identity compatibility is not validated.
+| `@not-implemented`; the Java type is renamed to `SubjectPublicKeyProfile` and pure-domain golden identity is preserved, but complete YAML/application compatibility is not validated.
 
 | Keep mutable deployment assertions out of the algorithm enum
 | `REQ-X509-SUBJECT-PUBLIC-KEY-PROFILE-005`
 | <<UC-X509-ALGORITHM-TAXONOMY,UC-X509-ALGORITHM-TAXONOMY>>
 | functional and non-functional
-| `@not-implemented`; current bare enum has no mutable metadata, but no enriched shape or separate policy/evidence path exists to complete the scenario.
+| `@not-implemented`; implemented enriched enums contain intrinsic identity only, but no application or deployment-policy scenario validates the boundary.
 |===
 
-Implementation evidence boundary: episode 0004 verifies only the complete case-sensitive set `{EC_P256, RSA_3072}` without declaration-order semantics. It does not prove enriched metadata, explicit serialization identity, parsing, protocol-role separation, rename compatibility, or deployment-policy integration.
+Implementation evidence boundary: JavaSpec verifies the complete `SubjectPublicKeyProfile` vocabulary, explicit immutable wire tokens, exact lookup, Java rename, intrinsic-only enum shape, and canonical profile serialization with unchanged golden identity. `KeyUsage` and `ExtendedKeyUsage` are likewise enriched. This does not provide YAML/application parsing, all protocol-role taxonomies, cross-taxonomy use-case rejection, deployment-policy integration, or complete scenario support.
 
 === A.6.4 Governed Deployment-Policy Snapshots
 
@@ -614,16 +614,16 @@ All entries below are declared functional requirements and remain `@not-implemen
 | Status | Gap
 
 | actionable
-| Implement CertificateProfile v1 incrementally against `REQ-X509-PROFILE-INTEGRITY-001` through `014`. Episodes 0001–0003 cover only canonical-value preservation, leading-whitespace rejection, and explicit-null rejection; remaining grammar examples and the complete identity/integrity mechanism are absent.
+| Complete CertificateProfile v1 acceptance/application behavior against `REQ-X509-PROFILE-INTEGRITY-001` through `014`. Pure-domain identity behavior is GREEN; strict YAML/schema admission, trusted manifest reading/comparison, mismatch audit evidence, issuance-policy separation, application orchestration, and adapters remain absent.
 
 | actionable
-| Implement `REQ-X509-SUBJECT-PUBLIC-KEY-PROFILE-001` through `005`. Episode 0004's bare vocabulary does not provide enriched wire tokens, parsing/serialization, role separation, rename compatibility, or policy separation.
+| Complete `REQ-X509-SUBJECT-PUBLIC-KEY-PROFILE-001` through `005` beyond enriched-enum domain evidence: YAML/application parsing, remaining role taxonomies where required, cross-taxonomy use-case rejection, deployment-policy separation, and scenario validation remain absent.
 
 | blocked / needs-review
 | Resolve deployment-policy placeholders `REQ-X509-DEPLOYMENT-POLICY-013` through `016` before implementing dependent identity, publication, recovery, evidence, catalog, or named-policy behavior. Requirements `001` through `012` remain not implemented.
 
 | actionable
-| Implement `REQ-X509-PROFILE-LIFECYCLE-001` before claiming lifecycle-envelope support. Define additional lifecycle requirements separately from persistence decisions.
+| Complete `REQ-X509-PROFILE-LIFECYCLE-001` beyond immutable envelope domain types: application orchestration and scenario validation remain absent. Define persistence/publication requirements separately.
 
 | actionable
 | Add executable coverage for `UC-X509-ISSUE`, `UC-X509-REVOKE`, and `UC-X509-VALIDATE`; identity success must not substitute for issuance-policy requirements.

@@ -18,10 +18,10 @@ Status: implementation-informed and needs-review.
 | Implement one coherent requirement slice at a time and resolve placeholders through human/ADR review; retain anti-fake status until semantic validation passes.
 | bdd-java-planner / spec-driven / story-driven / product and security owners
 
-| CertificateProfile v1 contract not implemented
+| CertificateProfile v1 acceptance/application pipeline incomplete
 | risk / confirmed design / partial domain evidence
-| link:../adr/0001-use-content-addressed-yaml-for-certificate-profiles.md[ADR 0001] fixes the six-field schema, strict admission, normalization, JCS bytes, SHA-256 identity, ID grammar, and identity/issuance-policy boundary. Episodes 0001–0003 prove canonical identifier preservation, leading-whitespace rejection, and explicit-null rejection only; they do not complete `REQ-X509-PROFILE-INTEGRITY-014` or the profile pipeline. The discarded 33-behavior corpus is not support evidence.
-| Complete the remaining grammar/reader examples and implement the normative pipeline incrementally against requirements `001` through `014`. Do not claim parsing, canonicalization, hashing, manifest comparison, audit emission, or issuance eligibility before corresponding validation is GREEN.
+| The 16/16 GREEN pure-domain behaviors cover immutable profile/value types, canonical sets/defaults, exact canonical JSON, golden SHA-256 identity, complete ID grammar, and typed comparison. They do not provide YAML/schema admission, trusted-reference reading, mismatch audit emission, issuance-policy validation, or application/adapter behavior, and no Gherkin scenario is complete.
+| Implement the remaining YAML, manifest, audit, policy-boundary, and application slices against exact requirements `REQ-X509-PROFILE-INTEGRITY-001` through `014`; retain `@not-implemented` until scenario validation passes.
 | security architect / spec-driven / story-driven
 
 | Manifest signing and trusted distribution unresolved
@@ -43,9 +43,9 @@ Status: implementation-informed and needs-review.
 | security architect / product owner / story-driven
 
 | Git-backed profile lifecycle event store not implemented
-| risk / confirmed design
-| link:../adr/0002-use-git-backed-governed-event-store-for-certificate-profile-lifecycle.md[ADR 0002] chooses a governed low-throughput Git source, but no lifecycle-envelope domain behavior, Git adapter, protected stream layout, signed publication, expected-head/CAS path, projector, read model, replay validation, or runtime integration exists.
-| Complete the lifecycle envelope requirement and define stream layout, trust controls, event schema, and projection/replay validation before claiming support.
+| risk / confirmed design / partial domain evidence
+| Immutable lifecycle states and the typed registration-event envelope now exist, but no application orchestration, Git adapter, protected stream layout, signed publication, expected-head/CAS path, projector, read model, replay validation, or runtime integration exists.
+| Complete `REQ-X509-PROFILE-LIFECYCLE-001` at application/scenario level and define stream layout, trust controls, persistence, publication, and projection/replay validation before claiming runtime support.
 | security architect / story-driven / adr-writer
 
 | All observed KMS scenarios are `@not-implemented`
@@ -54,10 +54,10 @@ Status: implementation-informed and needs-review.
 | Keep implementation status explicit until semantic validation passes.
 | story-driven / spec-driven
 
-| Algorithm taxonomy implementation lags ADR 0003
+| Algorithm taxonomy implementation remains partial
 | risk / partial domain evidence
-| Episode 0004 proves only the bare exact `EC_P256`/`RSA_3072` vocabulary. Depending on Java enum names, mixing protocol roles, or adding deployment assertions to enums would violate stable-wire and boundary rules; the rename could accidentally alter CertificateProfile v1 identity.
-| Implement explicit wire tokens, exact parsing/serialization, role-specific taxonomies, mutable-assertion exclusion, and golden-byte rename compatibility against requirements `001`–`005`.
+| Enriched X.509 profile enums, exact lookup, the `SubjectPublicKeyProfile` rename, and canonical wire-token serialization are implemented. Other protocol-role taxonomies, YAML/application parsing, cross-taxonomy use-case rejection, and deployment-policy enforcement remain absent.
+| Complete scenario-level behavior for `REQ-X509-SUBJECT-PUBLIC-KEY-PROFILE-001` through `005` without treating pure-domain evidence as acceptance support.
 | PKI architect / spec-driven / story-driven
 
 | Deployment-policy trust and runtime model not implemented
@@ -66,16 +66,16 @@ Status: implementation-informed and needs-review.
 | Resolve placeholders before implementation, threat-model publication/evaluator supply chains, and deliver requirement slices without treating Git or content hashes as trust/freshness proofs.
 | security architect / operations / compliance officer / product owner
 
-| JavaSpec RC1 modeling limitation
-| technical risk
-| JavaSpec 1.0.0-RC1's observed generator cannot coherently generate heterogeneous top-level sealed permittees. Tooling pressure could distort the production model or lead to false completion.
-| Use enriched enums or narrow structured types where architecturally appropriate; if a justified sealed model hits the limitation, stop with `FRAMEWORK_INCOHERENCE` assigned to JavaSpec rather than work around it in production design.
+| JavaSpec/tooling model mismatch
+| residual technical risk
+| The current record/enriched-enum X.509 model is GREEN at 16/16 after typed record-accessor reconciliation. Future justified domain shapes may still expose generator limitations.
+| Preserve typed-stop discipline for future tool/model incoherence rather than distort production design.
 | spec-driven / JavaSpec owner
 
-| Dataset evidence could be overstated as RL-ready
+| Quarantined derived training views could be reused incorrectly
 | governance risk
-| Episodes 0001–0004 are accepted raw records and curated SFT candidates, but evaluation eligibility is `NOT_ELIGIBLE`. Passing behavior/replay gates do not provide an RL reward contract, hidden evaluation, partition controls, state/action evidence, or preference alternatives.
-| Preserve independent dataset ownership and make no RL-readiness claim until those gates are separately defined and approved.
+| All 17 raw V2 episodes retain behavior-verification evidence, but prior SFT candidate derivations are quarantined. Both prior RL views are quarantined because shared full trajectory-boundary artifacts leak later actions and observations into earlier states; raw evidence is retained.
+| Keep quarantined SFT/RL derivatives promotion-blocked and use the manifest's effective classification rather than historical status embedded in immutable raw records.
 | dataset-writer / evaluation owner
 
 | Broad compliance targets without scoped certification strategy
@@ -114,10 +114,10 @@ Status: implementation-informed and needs-review.
 | Keep status markers and update C4 after implementation slices.
 | c4model / arc42
 
-| Minimal production implementation
-| debt
-| Beyond the bootstrap scaffold, accepted X.509 domain evidence is limited to episodes 0001–0003 for `CertificateProfileId` preservation/grammar/null behavior and episode 0004 for the exact bare `PublicKeyAlgorithm` two-token vocabulary. Enrichment, rename, policy YAML/evaluator, and every complete feature scenario remain unimplemented.
-| Continue requirement-traced RED/GREEN slices before claiming broader production behavior.
+| Domain-only implementation depth
+| debt / implementation-informed
+| The X.509 pure domain is GREEN at 16/16 behaviors, including profile canonical identity, enriched enums, integrity comparison, lifecycle vocabulary, and registration-envelope types. Acceptance/application, YAML/manifest/audit, adapters, persistence/publication, policy evaluation, and every complete feature scenario remain unimplemented.
+| Continue requirement-traced story/application slices and preserve the distinction between partial domain evidence and supported scenarios.
 | spec-driven / story-driven
 |===
 
@@ -128,7 +128,7 @@ Status: implementation-informed and needs-review.
 | Status | Review Point
 
 | needs-review
-| Confirm the next X.509 implementation priority among remaining profile identity behavior, subject-public-key-profile enrichment/rename, lifecycle envelope behavior, deployment-policy foundations after placeholders resolve, and missing issuance/revocation/validation coverage.
+| Confirm the next X.509 application/acceptance priority among YAML profile admission and trusted-manifest/audit behavior, lifecycle registration orchestration/persistence, deployment-policy foundations after placeholders resolve, and missing issuance/revocation/validation coverage.
 
 | needs-review
 | Confirm compliance scope and whether certification is a product goal or design-alignment target; do not infer certification from taxonomy values or policy decisions.
@@ -160,6 +160,6 @@ Status: implementation-informed and needs-review.
 | Parent POM uses Spring Boot 4.1.0 with Java 21, with platform dependency versions managed by Spring Boot.
 
 | CertificateProfile v1 identity ambiguity
-| resolved as design / not implemented
-| ADR 0001 dated 2026-07-11 normatively defines schema admission, normalization, canonical serialization, hashing, ID grammar, golden fixture, compatibility, and the identity-versus-issuance boundary. Requirements `REQ-X509-PROFILE-INTEGRITY-001` through `014` make the contract executable in intent; all remain `@not-implemented`.
+| resolved as design / partial pure-domain implementation
+| ADR 0001 defines schema admission, normalization, canonical serialization, hashing, ID grammar, golden fixture, compatibility, and the identity-versus-issuance boundary. The pure-domain identity portion is GREEN; all requirements `REQ-X509-PROFILE-INTEGRITY-001` through `014` remain `@not-implemented` at scenario level.
 |===
