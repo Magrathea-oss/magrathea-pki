@@ -1,64 +1,81 @@
 = 7. Deployment View
 
-Status: blocked/planned. No confirmed deployment topology exists yet.
+Status: confirmed design / planned implementation. C4 deployment views exist in `../c4/workspace.dsl`; no target product assembly is implemented or deployed.
 
-== 7.1 Deployment Scope
+== 7.1 Deployment Principles
 
-Deployment View maps C4 containers to runtime nodes and physical or virtual placement. It does not redefine C2 containers.
+Deployment maps C4 containers to runtime nodes and does not redefine C2 boundaries.
 
-Current confirmed rule:
+* The initial PKI+KMS server deployment co-locates KMS, X.509, SSH, and CVC in the `server-api` runtime.
+* KMS remains independently deployable for the standalone KMS family.
+* A future split may operate the same four bounded contexts in separate runtimes. This changes topology, not C2 or dependency direction.
+* Generic HSM and TPM devices are reached only through KMS-internal adapters.
+* The encrypted Software Key Store is the default custody store.
+* `server-api` and `server-web` require Alpine-based Docker images.
 
-* HSM and TPM capabilities are inside the solution boundary when product-owned or product-managed.
-* Physical HSM/TPM placement belongs in this chapter once deployment decisions exist.
+See C4 views `InitialPkiKmsDeployment` and `FutureSplitPkiKmsDeployment`.
 
-== 7.2 Current Deployment Evidence
+== 7.2 Delivery Variants
+
+[cols="1,1,3",options="header"]
+|===
+| Variant | Status | Deployment responsibility
+
+| `server-api`
+| confirmed design / planned
+| Headless remote API assembly for either standalone KMS or PKI+KMS. In the initial PKI+KMS topology it co-locates all four contexts. Requires an Alpine-based Docker image.
+
+| `server-web`
+| confirmed design / planned
+| Serves the shared web UI, whose backend operations call `server-api`. Requires a separate Alpine-based Docker image.
+
+| `client-gui`
+| confirmed design / planned
+| Desktop shell embedding the shared web UI and calling a remote `server-api`; it does not host local trust contexts.
+
+| `desktop-gui`
+| confirmed design / planned
+| Self-contained shell embedding the shared UI, local API, and applicable local contexts. PKI+KMS supports disconnected root CA and CVC administration.
+|===
+
+The offline baseline transfers certificate requests into and certificates out of the offline environment. Automated removable-media detection and transfer orchestration are deferred placeholders.
+
+== 7.3 Custody Placement
+
+[cols="1,1,3",options="header"]
+|===
+| Node or store | Status | Placement rule
+
+| Encrypted Software Key Store
+| planned default
+| Durable encrypted storage associated with KMS and accessed only through `SoftwareKeyStoreAdapter`.
+
+| Generic HSM
+| planned optional
+| External cryptographic device accessed only through KMS `PKCS11Adapter`. Connectivity and operational controls remain undecided.
+
+| Generic TPM
+| planned optional
+| Device-bound cryptographic device accessed only through KMS `TPMAdapter`. Provisioning and node binding remain undecided.
+|===
+
+== 7.4 Current Deployment Evidence and Gap
 
 [cols="1,1,3",options="header"]
 |===
 | Evidence | Status | Notes
 
-| Maven scaffold
-| implementation-informed
-| Existing modules can produce Java artifacts, but Maven modules are not deployment nodes or C4 containers.
+| Current Maven scaffold
+| implementation-informed / target mismatch
+| Broad layer modules and `bootstrap-application` exist, but there are no target KMS/X.509/SSH/CVC context assemblies or two-family/four-variant product assemblies.
 
-| Bootstrap application
-| implementation-informed
-| `bootstrap-application` is the current Spring Boot composition root.
-
-| Dockerfile
-| implementation-informed/needs-review
-| A repository Dockerfile exists, but no confirmed product deployment topology has been documented.
+| Current repository Dockerfile
+| implementation-informed / not target evidence
+| Its existence does not prove either required Alpine `server-api` or `server-web` image, nor a validated product deployment.
 
 | Spring Boot platform
 | implementation-informed
-| Current scaffold builds against Spring Boot 4.1.0 and Java 21. Runtime deployment topology remains undecided.
+| The current scaffold builds on Java 21 and Spring Boot 4.1.0. No target deployment or e2e validation is claimed.
 |===
 
-== 7.3 Deployment Profiles to Decide
-
-[cols="1,1,3",options="header"]
-|===
-| Profile | Status | Open Decision
-
-| Software key custody
-| planned
-| Runtime node, storage, secrets, and cryptographic provider configuration are not yet decided.
-
-| HSM-backed custody
-| planned
-| HSM device placement, connectivity, vendor/API, PKCS#11 details, and operational controls are not yet decided.
-
-| TPM-backed attestation
-| planned
-| TPM physical placement, attestation roots, provisioning, and node binding are not yet decided.
-
-| Operator access
-| needs-review
-| Admin UI/API/CLI deployment and authentication boundary are not yet specified.
-|===
-
-== 7.4 C4 Deployment View Gap
-
-Status: blocked.
-
-No deployment view is present in `docs/c4/workspace.dsl`. c4model should add it after deployment nodes, runtime packaging, and HSM/TPM physical placement are confirmed.
+Open deployment decisions include authentication boundaries, network protocols for a future split, secret injection, storage lifecycle, backup/recovery, device connectivity, and desktop hardening.

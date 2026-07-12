@@ -22,7 +22,7 @@ Status: confirmed priorities with planned and implementation-informed validation
 
 | 4
 | Modularity
-| Keep X.509, CVC, SSH, custody, policy, and audit concerns independently evolvable.
+| Keep KMS, X.509, CVC, and SSH independently evolvable and prevent certificate/device coupling across the KMS boundary.
 
 | 5
 | Testability
@@ -130,9 +130,29 @@ Status: confirmed priorities with planned and implementation-informed validation
 | `REQ-X509-DEPLOYMENT-POLICY-013` through `016`; these are `@placeholder`, not executable support claims.
 
 | Modularity
-| X.509, CVC, and SSH maintain separate protocol-specific models.
-| confirmed architectural constraint
-| Chapter 1 and C4 container model.
+| KMS, X.509, CVC, and SSH remain separate C2 bounded contexts in both co-located and split deployments; each certificate context uses an ACL and KMS has no certificate-type dependency.
+| confirmed architectural constraint / planned validation
+| ADR 0006 and C4 container/deployment views. No assembly-level conformance test exists.
+
+| Security / Modularity
+| No certificate context or delivery variant can reach the Software Key Store, HSM, or TPM except through provider-neutral KMS contracts and the corresponding internal KMS adapter.
+| confirmed architectural constraint / planned validation
+| ADR 0006. Default software and optional hardware paths are not implemented.
+
+| Operability / Portability
+| Both product families provide `server-api` and `server-web` as validated Alpine-based Docker images.
+| confirmed constraint / planned
+| Assemblies, images, and container validation do not exist yet.
+
+| Usability / Security
+| The shared UI behaves consistently when served by `server-web`, embedded by remote `client-gui`, or hosted with local contexts by `desktop-gui`, without confusing remote and local trust boundaries.
+| planned
+| No shared UI or GUI shell exists.
+
+| Security / Offline operability
+| A disconnected PKI+KMS desktop imports a certificate request and exports the resulting certificate with validated format, authorization, and audit evidence.
+| planned / needs executable requirement
+| Baseline is approved; exact formats and ceremony controls are open. Removable-media automation is deferred.
 
 | Testability
 | Feature text is reused across validation modes instead of duplicated.
@@ -162,7 +182,10 @@ Status: confirmed priorities with planned and implementation-informed validation
 | Status | Gap
 
 | actionable
-| Define measurable security acceptance criteria for custody boundaries and operator authorization.
+| Define measurable security acceptance criteria for KMS-only custody boundaries, provider adapters, and operator authorization.
+
+| actionable
+| Add product-assembly, Alpine-image, shared-UI, local/remote boundary, and offline request/certificate exchange scenarios before claiming delivery support.
 
 | actionable
 | Define audit retention, tamper-evidence, and evidence-export requirements.

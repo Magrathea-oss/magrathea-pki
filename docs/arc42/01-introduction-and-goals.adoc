@@ -2,34 +2,21 @@
 
 == 1.1 Requirements Overview
 
-Magrathea PKI is a product for building and operating public-key infrastructure and trust-management capabilities.
+Magrathea provides two initial trust-product families: a standalone KMS and PKI+KMS. Each family is planned in `server-api`, `server-web`, `client-gui`, and `desktop-gui` delivery variants.
 
-The product supports protocol-specific PKI domains without collapsing them into a generic certificate model:
+KMS is the foundational upstream bounded context and owns provider-neutral key-lifecycle and signing contracts. The PKI+KMS family adds three separate downstream bounded contexts without collapsing their protocol models:
 
 * X.509 certificate authority and lifecycle capabilities;
 * CVC certificate capabilities;
 * SSH certificate capabilities.
 
-The delivery roadmap starts with X.509, then adds CVC, then SSH.
+The protocol delivery roadmap starts with X.509, then adds CVC, then SSH. Each certificate context maps its protocol semantics to KMS through an explicit anti-corruption layer; KMS does not depend on certificate types.
 
-Magrathea PKI supports multiple key custody and trust profiles:
+Encrypted software key custody is the default. Generic HSM and TPM devices are optional custody integrations reached only through KMS. They are not bounded contexts.
 
-* software-based key custody;
-* optional HSM-backed key custody;
-* optional TPM-backed trust and attestation profiles.
+The shared web UI is served by `server-web`, embedded by `client-gui` for remote `server-api` access, and embedded with local APIs and contexts by `desktop-gui`. The desktop variant supports disconnected/offline root CA and CVC administration. The initial offline baseline exchanges certificate requests and certificates; removable-media automation is deferred.
 
-When HSM or TPM capabilities are product-owned or product-managed, they are inside the Magrathea PKI solution boundary. Their physical placement is described in the Deployment View.
-
-The architecture follows DDD and BDD-first development. C4 containers represent deployable bounded contexts, not packaging artifacts.
-
-Shared kernels provide common capabilities where appropriate:
-
-* Shared PKI Kernel;
-* Crypto/Key Custody Kernel;
-* Policy Kernel;
-* Audit Kernel.
-
-Compliance targets include FIPS, eIDAS, ETSI, and Common Criteria.
+The architecture follows DDD and BDD-first development. C4 containers distinguish bounded contexts, delivery variants, and data-store/device dependencies; deployment co-location does not change bounded-context boundaries. Compliance targets include FIPS, eIDAS, ETSI, and Common Criteria.
 
 == 1.2 Quality Goals
 
@@ -47,7 +34,7 @@ Compliance targets include FIPS, eIDAS, ETSI, and Common Criteria.
 | Auditability: provide reliable evidence for security, compliance, and operational review.
 
 | 4
-| Modularity: keep X.509, CVC, SSH, custody, policy, and audit concerns independently evolvable.
+| Modularity: keep KMS, X.509, CVC, and SSH independently evolvable while centralizing all key-custody integrations behind KMS.
 
 | 5
 | Testability: validate requirements through BDD-first executable specifications and focused implementation tests.
@@ -63,7 +50,7 @@ Compliance targets include FIPS, eIDAS, ETSI, and Common Criteria.
 | Stakeholder | Expectations
 
 | Product owner
-| Delivers a commercially useful PKI product with a clear roadmap and extensible trust capabilities.
+| Delivers commercially useful standalone KMS and PKI+KMS products with consistent server, web, remote-client, and local-desktop variants.
 
 | Security architect
 | Ensures strong key protection, policy enforcement, and secure trust boundaries.
@@ -75,7 +62,10 @@ Compliance targets include FIPS, eIDAS, ETSI, and Common Criteria.
 | Performs registration and identity-verification workflows reliably and traceably.
 
 | CA operator
-| Operates certification authority workflows securely and according to policy.
+| Operates certification authority workflows securely and according to policy, including disconnected root CA and CVC administration where required.
+
+| KMS operator
+| Administers key lifecycle, custody policy, and permitted cryptographic operations through the provider-neutral KMS boundary.
 
 | Compliance officer
 | Verifies evidence for FIPS, eIDAS, ETSI, Common Criteria, and internal controls.

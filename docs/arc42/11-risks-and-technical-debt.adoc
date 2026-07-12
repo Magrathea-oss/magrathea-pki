@@ -90,11 +90,11 @@ Status: implementation-informed and needs-review.
 | Define edition- and deployment-scoped compliance goals, evidence issuers/retention, concrete evaluated configurations, and target assurance levels.
 | product owner / security architect / compliance officer
 
-| Key custody profile details unresolved
-| risk
-| Software, HSM, and TPM profiles affect security boundaries, deployment, and testing.
-| Write ADRs for custody boundaries and supported provider profiles.
-| security architect / adr-writer
+| KMS custody controls incomplete
+| risk / partially resolved design
+| ADR 0006 fixes KMS as the only custody boundary, encrypted software custody as default, and generic HSM/TPM access through KMS-internal adapters. Export rules, secrets, authorization, provisioning, connectivity, and failure behavior remain undefined and unimplemented.
+| Add executable requirements and follow-up decisions for these controls without introducing direct certificate-to-device access.
+| security architect / product owner
 
 | Audit immutability design not specified
 | risk
@@ -104,19 +104,25 @@ Status: implementation-informed and needs-review.
 
 | ADR coverage incomplete
 | debt
-| Algorithm taxonomy, deployment-policy boundaries, and strict CertificateProfile YAML admission now have ADRs 0003/0004/0005, but platform, bounded-context, custody, broader audit, and concrete compliance decisions remain incomplete. ADR 0004 also requires follow-up identity, trust, recovery, evidence, and catalog decisions.
+| ADR 0006 now records bounded contexts, custody boundary, products, variants, deployment direction, and Alpine packaging. Platform, detailed custody controls, broader audit, authentication, offline ceremony, and concrete compliance decisions remain incomplete. ADR 0004 also requires follow-up identity, trust, recovery, evidence, and catalog decisions.
 | Continue the ADR set without duplicating ADR bodies in ARC42.
 | adr-writer / arc42
 
-| No deployment view
-| gap
-| HSM/TPM placement, runtime topology, and operator access boundaries remain unclear.
-| Confirm deployment profiles and ask c4model to add a deployment view.
-| c4model / operations
+| Product matrix and scaffold mismatch
+| debt / implementation-informed
+| Current broad layer modules and `bootstrap-application` do not express target KMS/X.509/SSH/CVC context assemblies or the two product families across four variants. Documentation could be mistaken for available products.
+| Define requirement-traced module/assembly migration and retain planned status until each assembly is semantically validated.
+| bdd-java-planner / scaffolder / product owner
+
+| Offline exchange under-specified
+| security and operability risk
+| Request-in/certificate-out is approved, but formats, ceremony, malware controls, transfer authorization, audit evidence, and desktop hardening are not defined. Automated removable-media behavior is only a placeholder.
+| Approve executable offline workflows before implementation; do not infer automation from desktop support.
+| product owner / security architect / operations
 
 | C4 model ahead of implementation
 | risk
-| C4 containers and KMS components are planned design elements, not confirmed production implementations.
+| C4 bounded contexts, delivery variants, devices, KMS components, and deployment views are approved design elements, not confirmed production implementations.
 | Keep status markers and update C4 after implementation slices.
 | c4model / arc42
 
@@ -146,7 +152,10 @@ Status: implementation-informed and needs-review.
 | Approve deployment-policy canonical identity, signing/trust distribution, monotonic recovery and break-glass, evidence schemas/retention, validator compatibility, and first named editions (`REQ-X509-DEPLOYMENT-POLICY-013`–`016`).
 
 | needs-review
-| Confirm supported HSM/TPM vendors, interfaces, and operational ownership model.
+| Confirm generic HSM/TPM interface profiles, connectivity, provisioning, and operational ownership without introducing provider names into product architecture.
+
+| needs-review
+| Confirm offline certificate-request/certificate formats, ceremony controls, desktop hardening, and the criteria for later removable-media automation.
 
 | needs-review
 | Confirm the first-release trust and distribution model for `profiles/profiles.manifest.yaml` and whether unsigned manifests are acceptable in each environment.
@@ -163,6 +172,10 @@ Status: implementation-informed and needs-review.
 [cols="1,1,3",options="header"]
 |===
 | Item | Status | Evidence
+
+| KMS-root bounded-context and deployment direction
+| resolved as design / planned implementation
+| ADR 0006 and the C4 model fix the four context boundaries, KMS-only custody integration, product families/variants, initial co-location, future split, offline baseline, and Alpine server packaging.
 
 | Spring Boot 3.4.4 scaffold vs Spring Boot 4 LTS target
 | resolved/implementation-informed

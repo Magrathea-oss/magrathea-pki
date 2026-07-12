@@ -76,13 +76,17 @@ Requirements `REQ-X509-SUBJECT-PUBLIC-KEY-PROFILE-001`, `002`, `004`, and `005` 
 | implemented and semantically validated in-process; not e2e
 | Future production edge -> manifest parser/content loader -> implemented application use cases and SnakeYAML adapter -> implemented domain identity/comparison -> future audit delivery on mismatch -> separate future issuance-policy engine on match.
 
-| Generate a key
+| Generate a key with default software custody
 | planned
-| KMS client/API or CLI adapter -> KMS Key Service -> Policy Service -> custody backend -> Audit Service.
+| Delivery adapter -> KMS Key Service -> Policy Service -> provider-neutral KMS contract -> `SoftwareKeyStoreAdapter` -> Encrypted Software Key Store -> Audit Service.
 
-| Sign a digest
+| Sign for a certificate context
 | planned
-| KMS client/API or CLI adapter -> KMS Signing Service -> Policy Service -> key repository/custody backend -> Audit Service.
+| X.509, SSH, or CVC use case -> context-owned ACL -> provider-neutral KMS signing contract -> Policy Service -> selected KMS custody adapter -> Audit Service. No certificate type enters KMS.
+
+| Sign with optional hardware custody
+| planned
+| KMS Signing Service -> Policy Service -> provider-neutral contract -> `PKCS11Adapter` -> generic HSM, or `TPMAdapter` -> generic TPM. Hardware is never accessed directly by certificate or delivery contexts.
 
 | Encrypt/decrypt data
 | planned
@@ -95,6 +99,14 @@ Requirements `REQ-X509-SUBJECT-PUBLIC-KEY-PROFILE-001`, `002`, `004`, and `005` 
 | Audit immutability violation
 | planned
 | External actor or adapter request -> Audit Service rejects modification/deletion attempt.
+
+| Remote shared UI
+| planned
+| Browser via `server-web`, or embedded `client-gui`, loads the shared UI -> remote `server-api` -> selected product contexts.
+
+| Local/offline administration
+| planned
+| PKI+KMS `desktop-gui` embeds shared UI -> local API -> local certificate context ACL -> local KMS. Certificate requests enter and certificates leave the offline environment; removable-media automation is deferred.
 |===
 
 == 6.6 Runtime View Gaps
@@ -113,7 +125,10 @@ Requirements `REQ-X509-SUBJECT-PUBLIC-KEY-PROFILE-001`, `002`, `004`, and `005` 
 | Implement and validate the missing production manifest/content-loading, audit-delivery, and external-exposure edges without changing the typed application boundary.
 
 | blocked
-| A deployed integrity-to-issuance flow cannot be modeled as implemented until issuance-policy and deployment decisions exist.
+| A deployed integrity-to-issuance flow cannot be modeled as implemented until issuance policy and target product assemblies exist.
+
+| actionable
+| Define executable requirements for remote UI, self-contained desktop operation, offline request/certificate exchange, and the two-family/four-variant assembly matrix before claiming runtime support.
 
 | needs-review
 | Operator authentication, authorization, and approval workflows are not yet specified.

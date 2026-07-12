@@ -6,10 +6,20 @@ Status: confirmed/planned terms from Chapter 1, repository policy, C4 model, and
 |===
 | Term | Status | Definition | Source / Scope
 
-| Magrathea PKI
+| Magrathea trust products
 | confirmed
-| Product for building and operating PKI and trust-management capabilities.
-| Chapter 1
+| Product platform with standalone KMS and PKI+KMS families.
+| Chapter 1, ADR 0006
+
+| Standalone KMS
+| confirmed design / planned
+| Product family containing KMS without X.509, SSH, or CVC contexts.
+| ADR 0006
+
+| PKI+KMS
+| confirmed design / planned
+| Product family containing separate KMS, X.509, SSH, and CVC contexts; initial co-location does not collapse them.
+| ADR 0006
 
 | X.509 CA
 | confirmed/planned
@@ -27,19 +37,34 @@ Status: confirmed/planned terms from Chapter 1, repository policy, C4 model, and
 | Chapter 1, C4
 
 | KMS
-| planned / feature-informed
-| Key Management Service bounded context for key lifecycle, signing, encryption, policy enforcement, audit, and custody backend selection.
-| C4, `features/kms`
+| confirmed design / feature-informed / planned implementation
+| Foundational upstream, standalone-capable bounded context that owns provider-neutral key lifecycle, signing, encryption, policy, audit, and custody contracts; it has no certificate-type dependency.
+| ADR 0006, C4, `features/kms`
 
-| HSM Key Custody
-| confirmed/planned
-| Product-owned or product-managed HSM-backed custody and cryptographic operation bounded context.
-| Chapter 1, C4
+| Anti-corruption layer (ACL)
+| confirmed design / planned
+| Certificate-context-owned translation from X.509, SSH, or CVC semantics to provider-neutral KMS contracts.
+| ADR 0006
 
-| TPM Attestation
-| confirmed/planned
-| Product-owned or product-managed TPM-backed trust, attestation, and key sealing bounded context.
-| Chapter 1, C4
+| Encrypted Software Key Store
+| confirmed design / planned default
+| Encrypted-at-rest data-store container accessed only by KMS `SoftwareKeyStoreAdapter`.
+| ADR 0006, C4
+
+| HSM
+| confirmed design / planned optional
+| Generic hardware security device container accessed only by KMS `PKCS11Adapter`; not a bounded context.
+| ADR 0006, C4
+
+| TPM
+| confirmed design / planned optional
+| Generic trusted platform device container accessed only by KMS `TPMAdapter`; not a bounded context.
+| ADR 0006, C4
+
+| Delivery variant
+| confirmed design / planned
+| One of `server-api`, `server-web`, `client-gui`, or `desktop-gui`, available as a target assembly for each product family.
+| ADR 0006
 
 | Shared PKI Kernel
 | confirmed/planned
@@ -162,7 +187,10 @@ Status: confirmed/planned terms from Chapter 1, repository policy, C4 model, and
 | Which product personas and integration modes are required?
 
 | Software key custody
-| Which cryptographic provider, storage, wrapping, and rotation rules apply?
+| Which encryption, wrapping, storage, backup, and rotation rules apply to the default Software Key Store?
+
+| Offline exchange
+| Which certificate-request/certificate formats, ceremony controls, transfer validation, and audit evidence are required? Removable-media automation is deferred.
 
 | Approval
 | Which actor grants approval, how is it authenticated, and how long is it valid?

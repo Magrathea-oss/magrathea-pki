@@ -6,7 +6,7 @@ C4 reference: `../c4/workspace.dsl`, view `SystemContext`.
 
 == 3.1 Business Context
 
-Magrathea PKI is a product-owned PKI trust engine. Its confirmed roadmap starts with X.509, then CVC, then SSH.
+Magrathea is a trust-product platform delivered as either standalone KMS or PKI+KMS. The PKI protocol roadmap starts with X.509, then CVC, then SSH; that roadmap does not postpone their separate C2 boundaries.
 
 Executable use-case details are intentionally not duplicated in this chapter. The use-case overview diagram, stable use-case IDs, and use-case-to-Gherkin mapping are maintained in `appendix-requirements.adoc`.
 
@@ -14,9 +14,13 @@ Executable use-case details are intentionally not duplicated in this chapter. Th
 |===
 | Neighbor | Type | Relationship
 
-| PKI Consumer
+| Trust Service Consumer
 | Person / consuming system role
-| Uses Magrathea PKI capabilities for certificates, signatures, encryption, key custody, or attestation.
+| Uses standalone KMS or PKI+KMS capabilities for keys, cryptographic operations, or protocol-specific certificates.
+
+| KMS Operator
+| Person
+| Administers key lifecycle, custody policy, and permitted cryptographic operations.
 
 | Registration Authority Operator
 | Person
@@ -33,21 +37,22 @@ Executable use-case details are intentionally not duplicated in this chapter. Th
 
 == 3.2 System Boundary
 
-Inside the Magrathea PKI solution boundary, when product-owned or product-managed:
+Inside the Magrathea product boundary:
 
-* X.509 CA bounded context;
-* CVC CA bounded context;
-* SSH CA bounded context;
-* KMS bounded context;
-* HSM Key Custody bounded context;
-* TPM Attestation bounded context;
-* shared kernels for PKI, crypto/key custody, policy, and audit concerns.
+* standalone-capable upstream KMS bounded context;
+* separate downstream X.509 CA, CVC CA, and SSH CA bounded contexts in PKI+KMS;
+* delivery variants `server-api`, `server-web`, `client-gui`, and `desktop-gui`;
+* the shared web UI and local desktop runtime where selected;
+* KMS-internal custody adapters.
+
+The encrypted Software Key Store, generic HSM, and generic TPM are modeled as product-associated data-store/device containers, not business bounded contexts. Only KMS accesses them.
 
 Outside the current confirmed system boundary:
 
-* physical deployment nodes and physical placement of HSM/TPM devices, which belong to Chapter 7;
-* customer-owned systems that call Magrathea PKI;
+* customer-owned systems that call Magrathea;
 * external identity providers, ticketing systems, SIEM systems, or regulatory portals, unless later confirmed by requirements or ADRs.
+
+Physical placement and co-location are described in Chapter 7 rather than redefining this business context.
 
 == 3.3 Technical Context
 
@@ -55,25 +60,29 @@ Outside the current confirmed system boundary:
 |===
 | Interface | Status | Notes
 
-| HTTPS API
+| Product API
 | planned
-| C4 currently shows HTTPS for consumer and operator interactions. Concrete API contracts are not yet documented.
+| `server-api` exposes the selected product family's remote API. Concrete contracts and authentication remain unspecified.
 
-| CLI
-| implementation-informed/planned
-| A CLI adapter Maven module exists. Operator command behavior is not yet described by executable scenarios.
-
-| Internal bounded-context APIs
+| Shared web UI
 | planned
-| X.509, CVC, and SSH CA contexts use KMS signing and key references through internal APIs or ports.
+| `server-web` serves it to browsers; `client-gui` embeds it and calls a remote `server-api`; `desktop-gui` embeds it with a local API and local contexts.
 
-| HSM integration
-| planned
-| HSM Key Custody is inside the solution boundary when product-owned or product-managed. Concrete PKCS#11/vendor/API details require later ADRs or deployment decisions.
+| Internal bounded-context contracts
+| confirmed design / planned
+| X.509, CVC, and SSH map their protocol semantics through explicit ACLs to KMS-owned provider-neutral key/signing contracts. KMS has no certificate-type dependency.
 
-| TPM integration
-| planned
-| TPM Attestation is inside the solution boundary when product-owned or product-managed. TPM device placement and trust roots require later deployment decisions.
+| Offline certificate exchange
+| planned baseline
+| Disconnected PKI+KMS desktop operation accepts certificate requests and exports certificates. Format details and removable-media automation are deferred.
+
+| Software key-store integration
+| planned default
+| KMS reaches encrypted software-held key material only through `SoftwareKeyStoreAdapter`.
+
+| HSM and TPM integration
+| planned optional
+| KMS reaches generic devices only through its internal `PKCS11Adapter` and `TPMAdapter`. Device selection, connectivity, provisioning, and operational controls remain open.
 
 | Audit evidence export
 | needs-review
@@ -93,5 +102,11 @@ Outside the current confirmed system boundary:
 | Are external SIEM, audit archive, or evidence-submission systems in scope?
 
 | needs-review
-| Which HSM and TPM devices or vendor APIs are target deployment profiles?
+| Which generic HSM/TPM interface profiles, connectivity, provisioning, and operational controls are required?
+
+| needs-review
+| What exact certificate-request and certificate formats are permitted for offline exchange?
+
+| deferred
+| Should removable-media detection and transfer orchestration be automated after the baseline manual exchange is validated?
 |===

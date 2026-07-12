@@ -29,6 +29,10 @@ ADR bodies are owned by adr-writer and are not generated in this chapter. This c
 | link:../adr/0005-use-bounded-two-pass-snakeyaml-admission-for-certificate-profiles.md[ADR 0005 — Use bounded two-pass SnakeYAML admission for CertificateProfile v1]
 | Accepted / implementation-informed
 | CertificateProfile v1 admission uses the direct SnakeYAML Engine 3.0.1 adapter with bounded event preflight and JsonSchema Node composition over the same retained byte array, followed by explicit closed-schema mapping. The validated feature exercises the required admission and identity behavior; Jackson databinding is not the trust boundary. Production source loading remains outside this adapter.
+
+| link:../adr/0006-separate-kms-and-certificate-contexts-from-product-deployment.md[ADR 0006 — Separate KMS and certificate bounded contexts from product deployment]
+| Accepted / planned
+| KMS is foundational and standalone-capable; X.509, SSH, and CVC remain separate downstream contexts with ACLs. Custody devices are KMS-only dependencies. The ADR fixes both product families, four delivery variants, initial co-location/future split, offline baseline, and Alpine server-image constraint. Current Maven modules and product assemblies do not yet implement this target.
 |===
 
 == 9.2 Decisions That Need ADRs
@@ -37,17 +41,13 @@ ADR bodies are owned by adr-writer and are not generated in this chapter. This c
 |===
 | Decision Area | Status | Reason
 
-| Bounded-context model
-| actionable
-| X.509 CA, CVC CA, SSH CA, KMS, HSM Key Custody, and TPM Attestation should be recorded as a durable architecture decision.
-
 | Spring Boot 4 LTS platform baseline and dependency management
 | actionable
 | The scaffold now uses Spring Boot 4.1.0 on Java 21; an ADR should record the platform baseline and Boot-managed Reactor/R2DBC dependency policy.
 
-| Key custody and cryptographic boundary rules
-| actionable
-| Software, HSM, and TPM profiles affect security, compliance, deployment, and testing.
+| Detailed key custody and cryptographic controls
+| partially addressed / actionable
+| ADR 0006 fixes the KMS-only provider boundary, default encrypted Software Key Store, and optional generic HSM/TPM adapter paths. Key export, secret handling, provisioning, authorization, device connectivity, and failure policy still need requirements or decisions.
 
 | Audit immutability and evidence model
 | actionable

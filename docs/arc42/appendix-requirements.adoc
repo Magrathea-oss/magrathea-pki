@@ -55,14 +55,19 @@ Use cases, orchestration, Cucumber validation, and adapters belong to `story-dri
 | planned / not implemented
 
 | KMS
-| supporting capability
-| Five feature files under `features/kms`.
+| foundational upstream / standalone-capable
+| Five feature files under `features/kms`; ADR 0006 records the context boundary.
 | Requirements exist; all observed scenarios are `@not-implemented`.
 
-| HSM Key Custody / TPM Attestation
-| supporting capability
-| HSM appears in KMS policy requirements; no dedicated custody or TPM features.
+| Software Key Store / HSM / TPM custody paths
+| KMS integrations
+| HSM appears in KMS policy requirements; no dedicated adapter, software-store, HSM, or TPM feature coverage exists. These are stores/devices behind KMS, not bounded contexts.
 | planned / not implemented
+
+| Product families and delivery variants
+| initial target
+| ADR 0006 defines standalone KMS and PKI+KMS across `server-api`, `server-web`, `client-gui`, and `desktop-gui`; no Gherkin covers assemblies, Alpine images, shared UI, or offline exchange.
+| confirmed architecture / requirements absent / not implemented
 |===
 
 [cols="2,2,1,2",options="header"]
@@ -636,7 +641,9 @@ All entries below are declared functional requirements and remain `@not-implemen
 | Add CVC and SSH requirements when those roadmap phases begin.
 
 | actionable
-| Add dedicated HSM custody, TPM attestation, and audit-review requirements.
+| Add KMS-owned Software Key Store, HSM adapter, TPM adapter, and audit-review requirements; do not model HSM or TPM as bounded contexts.
+
+| Add executable requirements for both product families, all four delivery variants, Alpine server images, shared UI reuse, local/remote trust boundaries, and baseline offline request/certificate exchange. Keep removable-media automation as a placeholder until approved.
 
 | needs-review
 | Define compliance evidence, operator authentication, observability, deployment, trusted-manifest distribution, and external evidence export requirements.

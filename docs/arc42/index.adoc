@@ -1,6 +1,6 @@
 = Magrathea PKI ARC42 Documentation
 
-Status: active documentation set. Chapter 1 is confirmed; later chapters distinguish confirmed, planned, implementation-informed, blocked, and needs-review content. Certificate Profile Integrity is validated across all 14 requirements (25 Cucumber scenarios/123 steps), lifecycle envelope creation is validated (1 scenario), and taxonomy requirements `001`, `002`, `004`, and `005` are validated (8 scenarios/41 steps). Taxonomy `003` remains blocked/not implemented, and deployment policy remains not implemented/placeholders. Full Maven verify is GREEN. None of this is deployed e2e evidence.
+Status: active documentation set. The KMS-root context map, product families, delivery variants, custody boundary, and deployment direction are user-confirmed design recorded by ADR 0006 and C4; implementation remains planned. Chapter 1 is confirmed; later chapters distinguish confirmed, planned, implementation-informed, blocked, and needs-review content. Certificate Profile Integrity is validated across all 14 requirements (25 Cucumber scenarios/123 steps), lifecycle envelope creation is validated (1 scenario), and taxonomy requirements `001`, `002`, `004`, and `005` are validated (8 scenarios/41 steps). Taxonomy `003` remains blocked/not implemented, and deployment policy remains not implemented/placeholders. Full Maven verify is GREEN. None of this is deployed e2e evidence.
 
 == Chapters
 
@@ -20,7 +20,7 @@ Status: active documentation set. Chapter 1 is confirmed; later chapters disting
 
 == Related Architecture Models
 
-* `../c4/workspace.dsl` — C4 System Context, Container view, and KMS Component view.
+* `../c4/workspace.dsl` — C1 System Context; C2 PKI+KMS and standalone KMS views; KMS C3; initial co-located and future split Deployment views.
 
 == Current Documentation Gaps
 
@@ -28,13 +28,13 @@ Status: active documentation set. Chapter 1 is confirmed; later chapters disting
 |===
 | Gap | Status | Next Action
 
-| ADR set
+| ADR follow-ups
 | actionable
-| Ask adr-writer to create ADRs for bounded contexts, Spring Boot 4 platform baseline, key custody, policy, audit, and compliance evidence.
+| ADR 0006 resolves the high-level context, custody, product, and deployment decisions. Add focused decisions for the platform baseline, detailed custody controls, authentication, offline ceremony, broader audit, and compliance evidence.
 
-| Deployment View
-| blocked
-| Confirm deployment nodes, packaging, and HSM/TPM physical placement; then ask c4model to add a deployment view.
+| Product assemblies and deployment validation
+| actionable / implementation gap
+| Current Maven modules do not match the target context/product assemblies. Required Alpine server images, GUI variants, offline desktop flow, and initial/future deployment topologies are designed but not implemented or e2e validated.
 
 | Runtime/Dynamic Views
 | actionable

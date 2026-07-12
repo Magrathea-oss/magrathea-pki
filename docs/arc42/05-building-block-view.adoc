@@ -4,35 +4,39 @@ Status: planned and implementation-informed. C4 source: `../c4/workspace.dsl`.
 
 == 5.1 Whitebox Overall System
 
-The C2 Container view models deployable, independently releasable, or intentionally extractable bounded contexts. It does not model Maven modules, JARs, WARs, Docker images, or shared kernels as containers.
+The C2 views distinguish bounded contexts, delivery variants, and data-store/device dependencies. Maven modules, JARs, and Docker images are not C2 containers. KMS, X.509, CVC, and SSH remain separate bounded contexts even when one runtime co-locates them.
 
 [cols="1,1,3",options="header"]
 |===
 | Building Block | Status | Responsibility
 
+| KMS
+| confirmed design / feature-informed / standalone-capable
+| Foundational upstream bounded context owning provider-neutral key lifecycle, signing, encryption, policy, audit, and custody selection. It must not depend on certificate types.
+
 | X.509 CA
-| planned
-| X.509 certificate issuance, CA hierarchy, revocation, and lifecycle operations. Roadmap phase 1.
+| partially implementation-informed
+| Separate downstream context for X.509 profiles, issuance, hierarchy, revocation, and lifecycle. Its ACL maps X.509 semantics to KMS contracts.
 
 | CVC CA
 | planned
-| Card Verifiable Certificate issuance and lifecycle operations. Roadmap phase 2.
+| Separate downstream context for Card Verifiable Certificate semantics, issuance, and lifecycle. Its ACL maps CVC semantics to KMS contracts.
 
 | SSH CA
 | planned
-| SSH certificate issuance and lifecycle operations. Roadmap phase 3.
+| Separate downstream context for SSH certificate semantics and lifecycle. Its ACL maps SSH semantics to KMS contracts.
 
-| KMS
-| planned / feature-informed
-| Key lifecycle, signing, encryption, policy enforcement, audit, and custody backend selection. Current feature/scaffold focus.
+| `server-api`, `server-web`, `client-gui`, `desktop-gui`
+| planned delivery variants
+| Expose or host the selected standalone KMS or PKI+KMS family. They delegate to contexts and own no domain rules.
 
-| HSM Key Custody
-| planned
-| Product-owned or product-managed HSM-backed key custody and cryptographic operation delegation.
+| Encrypted Software Key Store
+| planned default data store
+| Encrypted-at-rest software custody reached only through KMS.
 
-| TPM Attestation
-| planned
-| Product-owned or product-managed TPM-backed identity, attestation, and key sealing profiles.
+| HSM / TPM
+| planned optional devices
+| Generic device containers reached only through KMS. They are not bounded contexts.
 |===
 
 == 5.2 Shared Kernels
@@ -126,9 +130,21 @@ Status: planned and feature-informed. The existing C4 workspace includes a KMS C
 
 | Key Repository
 | Persists key metadata, lifecycle state, custody references, and audit lookup data.
+
+| Provider-Neutral Key and Signing Contracts
+| KMS-owned ports for custody and cryptographic operations without X.509, SSH, or CVC types.
+
+| `SoftwareKeyStoreAdapter`
+| Default outbound KMS adapter to the encrypted Software Key Store.
+
+| `PKCS11Adapter`
+| Internal outbound KMS adapter to a generic HSM.
+
+| `TPMAdapter`
+| Internal outbound KMS adapter to a generic TPM.
 |===
 
-These components are C4 design elements, not confirmed production implementations.
+These components are C4 design elements, not confirmed production implementations. No certificate context or delivery variant may access a custody store/device except through KMS.
 
 == 5.5 Current Scaffold Mapping
 
@@ -143,4 +159,4 @@ The current Maven scaffold contains:
 * `trust-engine-cli-adapter`;
 * `bootstrap-application`.
 
-This scaffold is a layered implementation structure and must not be treated as the C2 container model. Certificate Profile Integrity spans `trust-engine-domain`, `trust-engine-application`, `trust-engine-infrastructure`, and Cucumber integration under `trust-engine-api-adapter` tests. Lifecycle-envelope orchestration spans domain and application code with Cucumber test wiring; taxonomy acceptance reuses domain/infrastructure behavior through Cucumber test glue. Test placement does not establish a production API endpoint. `trust-engine-admin-adapter` and `trust-engine-test-support` are expected by repository policy but are not present yet.
+This scaffold is a layered implementation structure and must not be treated as the C2 model. It does not yet match the target KMS, X.509, SSH, and CVC context modules, nor does it provide the standalone KMS and PKI+KMS assemblies across four delivery variants. Certificate Profile Integrity spans current layer modules and Cucumber test wiring; that placement does not establish a production API or product assembly. `trust-engine-admin-adapter` and `trust-engine-test-support` are expected by repository policy but are not present yet.

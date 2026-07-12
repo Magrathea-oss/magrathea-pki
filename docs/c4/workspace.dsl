@@ -1,81 +1,253 @@
-workspace "Magrathea PKI - Trust Engine" "Designed C4 architecture for the Magrathea PKI product and its trust-engine bounded contexts." {
+workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for the standalone KMS and PKI+KMS product families. Planned elements are not claims of implemented or deployed capability." {
 
   model {
-    // People shown at C1/C2 level. Detailed permissions are intentionally outside this diagram.
-    consumer = person "PKI Consumer" "Application or service that consumes PKI capabilities for certificates, signatures, encryption, key custody, or attestation."
+    consumer = person "Trust Service Consumer" "Application or service that uses key management, signing, encryption, or certificate capabilities."
     raOperator = person "Registration Authority Operator" "Validates certificate requests and registration evidence before issuance."
-    caOperator = person "Certificate Authority Operator" "Operates CA lifecycle, issuance policies, revocation, and protocol-specific CA administration."
-    complianceOfficer = person "Compliance Officer" "Reviews policy conformance, audit evidence, and regulated operation of the PKI product."
+    caOperator = person "Certificate Authority Operator" "Administers protocol-specific certificate authorities and their lifecycle."
+    kmsOperator = person "KMS Operator" "Administers keys, custody policy, and permitted cryptographic operations."
+    complianceOfficer = person "Compliance Officer" "Reviews policy conformance and audit evidence."
 
-    magrathea = softwareSystem "Magrathea PKI" "Product-owned PKI trust engine. Roadmap: X.509 first, then CVC, then SSH; KMS features/scaffold exist first." {
-      // C2 containers are deployable or intentionally extractable bounded contexts.
-      // They are not Maven modules, JARs, WARs, Docker images, or shared kernels.
-      // Target service technology is Java 21, Spring Boot 4 LTS, and Spring Reactive/WebFlux.
-
-      x509Ca = container "X.509 CA" "Roadmap phase 1 bounded context for X.509 certificate issuance, CA hierarchy, revocation, and lifecycle operations." "Java 21, Spring Boot 4 LTS, Spring Reactive/WebFlux (target)"
-
-      cvcCa = container "CVC CA" "Roadmap phase 2 bounded context for Card Verifiable Certificate issuance and lifecycle operations." "Java 21, Spring Boot 4 LTS, Spring Reactive/WebFlux (target)"
-
-      sshCa = container "SSH CA" "Roadmap phase 3 bounded context for SSH certificate issuance and lifecycle operations." "Java 21, Spring Boot 4 LTS, Spring Reactive/WebFlux (target)"
-
-      kms = container "KMS" "Bounded context for key lifecycle, signing, encryption, policy enforcement, audit, and custody backend selection. Current feature/scaffold focus." "Java 21, Spring Boot 4 LTS, Spring Reactive/WebFlux (target)" {
-        keyService = component "Key Service" "Coordinates key generation, import, destruction, and lifecycle transitions."
-        signingService = component "Signing Service" "Coordinates digest signing and signature verification with asymmetric keys."
-        encryptionService = component "Encryption Service" "Coordinates plaintext encryption and ciphertext decryption with symmetric keys."
-        policyService = component "Policy Service" "Evaluates allowed usages, custody backend constraints, approvals, and key operation policy."
-        auditService = component "Audit Service" "Records append-only audit evidence for key operations and administrative decisions."
-        keyRepository = component "Key Repository" "Persists key metadata, lifecycle state, custody references, and audit lookup data."
+    magrathea = softwareSystem "Magrathea Trust Products" "Product-owned trust platform delivered as a standalone KMS product family or as a PKI+KMS product family. Delivery variants are server-api, server-web, client-gui, and desktop-gui." {
+      tags "Designed"
+      properties {
+        "Architecture status" "Designed; implementation evidence is partial and deployment is planned"
+        "Product families" "Standalone KMS; PKI+KMS"
       }
 
-      hsmKeyCustody = container "HSM Key Custody" "Bounded context for product-owned or product-managed HSM-backed key custody and cryptographic operation delegation. Physical HSM placement belongs to the Deployment View." "Java 21, Spring Boot 4 LTS, Spring Reactive/WebFlux (target)"
+      serverApi = container "server-api" "Planned headless server delivery variant. Exposes product APIs and delegates to the selected local bounded contexts; it contains no domain rules." "Java 21 / Spring Boot 4 (planned)" {
+        tags "DeliveryVariant", "Planned"
+      }
 
-      tpmAttestation = container "TPM Attestation" "Bounded context for product-owned or product-managed TPM-backed identity, attestation, and key sealing profiles. Physical TPM placement belongs to the Deployment View." "Java 21, Spring Boot 4 LTS, Spring Reactive/WebFlux (target)"
+      serverWeb = container "server-web" "Planned server delivery variant that serves the shared web UI. The browser-hosted UI calls server-api; server-web does not own trust-domain behavior." "Web server and shared web UI (planned)" {
+        tags "DeliveryVariant", "Planned"
+      }
+
+      clientGui = container "client-gui" "Planned client delivery variant that embeds the shared web UI in a desktop shell and calls a remote server-api." "Desktop webview shell (planned)" {
+        tags "DeliveryVariant", "Planned"
+      }
+
+      desktopGui = container "desktop-gui" "Planned self-contained desktop delivery variant that embeds the shared web UI, a local API, and selected local trust contexts. Intended for disconnected operation, root CA ceremonies, and CVC administration." "Desktop application with embedded local runtime (planned)" {
+        tags "DeliveryVariant", "Planned"
+      }
+
+      kms = container "KMS" "Foundational upstream bounded context for provider-neutral key lifecycle, signing, encryption, policy, audit, and custody selection. Standalone-capable and independent of X.509, SSH, and CVC types. KMS features exist, but observed scenarios are not implemented." "Java 21 / Spring Boot 4 (designed)" {
+        tags "BoundedContext", "Foundational", "Planned"
+        properties {
+          "Product families" "Standalone KMS; PKI+KMS"
+          "Dependency rule" "Must not depend on certificate protocol types"
+          "Evidence" "Feature-informed design; no implemented KMS scenario evidence"
+        }
+
+        keyService = component "Key Service" "Coordinates provider-neutral key generation, import, lookup, destruction, and lifecycle transitions." "Application/domain component (planned)" {
+          tags "Planned"
+        }
+        signingService = component "Signing Service" "Coordinates provider-neutral digest signing and signature verification." "Application/domain component (planned)" {
+          tags "Planned"
+        }
+        encryptionService = component "Encryption Service" "Coordinates provider-neutral plaintext encryption and ciphertext decryption." "Application/domain component (planned)" {
+          tags "Planned"
+        }
+        policyService = component "Policy Service" "Evaluates permitted usages, custody constraints, approvals, and operation policy before cryptographic use." "Domain component (planned)" {
+          tags "Planned"
+        }
+        auditService = component "Audit Service" "Records append-only evidence for key operations and administrative decisions." "Application/domain component (planned)" {
+          tags "Planned"
+        }
+        keyRepository = component "Key Metadata Repository" "Persists key metadata, lifecycle state, custody references, and audit lookup data; persistence technology is undecided." "Outbound port (planned)" {
+          tags "Planned"
+        }
+        cryptoProviderPort = component "Provider-Neutral Key and Signing Contracts" "KMS-owned contracts for key custody and cryptographic operations. They expose no certificate-protocol types." "Outbound ports (planned)" {
+          tags "Contract", "Planned"
+        }
+        softwareKeyStoreAdapter = component "SoftwareKeyStoreAdapter" "Default KMS custody adapter for encrypted software-held key material." "Outbound adapter (planned)" {
+          tags "Adapter", "Default", "Planned"
+        }
+        pkcs11Adapter = component "PKCS11Adapter" "KMS-internal adapter from provider-neutral contracts to a generic HSM interface." "Outbound adapter (planned)" {
+          tags "Adapter", "Planned"
+        }
+        tpmAdapter = component "TPMAdapter" "KMS-internal adapter from provider-neutral contracts to a generic TPM interface." "Outbound adapter (planned)" {
+          tags "Adapter", "Planned"
+        }
+      }
+
+      x509Ca = container "X.509 CA" "Separate downstream bounded context for X.509 certificate profiles, issuance, hierarchy, revocation, and lifecycle. Maps X.509 semantics to provider-neutral KMS contracts through an explicit anti-corruption layer. Partial domain and in-process validation evidence exists; a deployed CA does not." "Java 21 / Spring Boot 4 (partially implemented design)" {
+        tags "BoundedContext", "ProtocolContext", "Partial"
+        properties {
+          "KMS integration" "Explicit X.509 anti-corruption layer"
+          "Evidence" "Partial X.509 domain/application behavior; issuance, deployment, and e2e capability absent"
+        }
+      }
+
+      sshCa = container "SSH CA" "Separate downstream bounded context for SSH certificate semantics and lifecycle. Maps SSH semantics to provider-neutral KMS contracts through an explicit anti-corruption layer. Planned; no executable SSH requirements were observed." "Java 21 / Spring Boot 4 (planned)" {
+        tags "BoundedContext", "ProtocolContext", "Planned"
+        properties {
+          "KMS integration" "Explicit SSH anti-corruption layer"
+        }
+      }
+
+      cvcCa = container "CVC CA" "Separate downstream bounded context for Card Verifiable Certificate semantics, issuance, and lifecycle. Maps CVC semantics to provider-neutral KMS contracts through an explicit anti-corruption layer. Planned; no executable CVC requirements were observed." "Java 21 / Spring Boot 4 (planned)" {
+        tags "BoundedContext", "ProtocolContext", "Planned"
+        properties {
+          "KMS integration" "Explicit CVC anti-corruption layer"
+        }
+      }
+
+      softwareKeyStore = container "Encrypted Software Key Store" "Default encrypted-at-rest data store for software-held key material. Access is exclusively through SoftwareKeyStoreAdapter inside KMS." "Encrypted data store (planned)" {
+        tags "ContainerDb", "DataStore", "Default", "Planned"
+      }
+
+      hsm = container "HSM" "Generic hardware security device for non-exportable key custody and cryptographic operations. Accessible only through PKCS11Adapter inside KMS." "Cryptographic device (planned)" {
+        tags "ContainerDb", "Device", "Optional", "Planned"
+      }
+
+      tpm = container "TPM" "Generic trusted platform device for device-bound keys, sealing, and supported cryptographic operations. Accessible only through TPMAdapter inside KMS." "Cryptographic device (planned)" {
+        tags "ContainerDb", "Device", "Optional", "Planned"
+      }
     }
 
-    // C3 relationships for KMS are defined at the most specific currently modeled level.
-    consumer -> keyService "generates, imports, destroys, and queries keys" "HTTPS"
-    consumer -> signingService "requests signatures and verifies signatures" "HTTPS"
-    consumer -> encryptionService "encrypts plaintext and decrypts ciphertext" "HTTPS"
-    caOperator -> policyService "configures key usage and custody policies" "CLI/HTTPS"
-    complianceOfficer -> auditService "reviews key operation audit evidence" "CLI/HTTPS"
+    consumer -> serverApi "uses remote trust APIs" "HTTPS"
+    consumer -> clientGui "uses the remote client application"
+    consumer -> desktopGui "uses local or disconnected trust capabilities"
+    raOperator -> serverWeb "uses the shared web UI for registration workflows" "HTTPS"
+    caOperator -> serverWeb "uses the shared web UI for CA administration" "HTTPS"
+    caOperator -> desktopGui "performs disconnected root CA or CVC administration"
+    kmsOperator -> serverApi "administers KMS capabilities" "HTTPS"
+    kmsOperator -> desktopGui "administers a local KMS"
+    complianceOfficer -> serverWeb "reviews policy and audit evidence" "HTTPS"
+
+    serverWeb -> serverApi "serves a shared web UI that invokes remote APIs" "HTTPS"
+    clientGui -> serverApi "embedded shared web UI invokes remote APIs" "HTTPS"
+    serverApi -> kms "delegates standalone or PKI+KMS operations" "In-process port or internal API"
+    serverApi -> x509Ca "delegates X.509 operations" "In-process port or internal API"
+    serverApi -> sshCa "delegates SSH operations" "In-process port or internal API"
+    serverApi -> cvcCa "delegates CVC operations" "In-process port or internal API"
+    desktopGui -> kms "hosts and invokes the local KMS" "Local in-process API"
+    desktopGui -> x509Ca "hosts and invokes the local X.509 context" "Local in-process API"
+    desktopGui -> sshCa "can host and invoke the local SSH context" "Local in-process API"
+    desktopGui -> cvcCa "hosts and invokes the local CVC context for administration" "Local in-process API"
+
+    x509Ca -> kms "maps X.509 key and signing semantics through an explicit anti-corruption layer" "Provider-neutral internal contract"
+    sshCa -> kms "maps SSH key and signing semantics through an explicit anti-corruption layer" "Provider-neutral internal contract"
+    cvcCa -> kms "maps CVC key and signing semantics through an explicit anti-corruption layer" "Provider-neutral internal contract"
+
+    consumer -> keyService "manages keys through an exposed delivery adapter"
+    consumer -> signingService "requests provider-neutral signing or verification through an exposed delivery adapter"
+    consumer -> encryptionService "requests provider-neutral encryption or decryption through an exposed delivery adapter"
+    kmsOperator -> policyService "configures key usage and custody policy through an exposed delivery adapter"
+    complianceOfficer -> auditService "reviews key-operation evidence through an exposed delivery adapter"
 
     keyService -> policyService "checks lifecycle and custody policy"
     signingService -> policyService "checks signing policy"
     encryptionService -> policyService "checks encryption policy"
-    keyService -> keyRepository "stores and loads key state and custody references"
-    signingService -> keyRepository "loads signing key references"
-    encryptionService -> keyRepository "loads encryption key references"
+    keyService -> keyRepository "stores and loads key metadata and custody references"
+    signingService -> keyRepository "loads signing-key metadata and custody references"
+    encryptionService -> keyRepository "loads encryption-key metadata and custody references"
+    keyService -> cryptoProviderPort "uses provider-neutral key contracts"
+    signingService -> cryptoProviderPort "uses provider-neutral signing contracts"
+    encryptionService -> cryptoProviderPort "uses provider-neutral encryption contracts"
+    cryptoProviderPort -> softwareKeyStoreAdapter "selects the default software custody implementation"
+    cryptoProviderPort -> pkcs11Adapter "selects HSM custody when policy requires it"
+    cryptoProviderPort -> tpmAdapter "selects TPM custody when policy requires it"
+    softwareKeyStoreAdapter -> softwareKeyStore "stores and loads encrypted key material" "Local secure storage contract"
+    pkcs11Adapter -> hsm "performs HSM-backed key and cryptographic operations" "Generic PKCS #11 interface"
+    tpmAdapter -> tpm "performs device-bound key and cryptographic operations" "Generic TPM interface"
 
-    // C2 relationships for bounded contexts without component detail yet.
-    raOperator -> x509Ca "submits and validates X.509 registration evidence" "HTTPS"
-    caOperator -> x509Ca "operates X.509 CA lifecycle, issuance, and revocation" "CLI/HTTPS"
-    caOperator -> cvcCa "operates CVC CA lifecycle and issuance" "CLI/HTTPS"
-    caOperator -> sshCa "operates SSH CA lifecycle and issuance" "CLI/HTTPS"
-    complianceOfficer -> x509Ca "reviews certificate lifecycle audit evidence" "CLI/HTTPS"
-    complianceOfficer -> cvcCa "reviews CVC lifecycle audit evidence" "CLI/HTTPS"
-    complianceOfficer -> sshCa "reviews SSH lifecycle audit evidence" "CLI/HTTPS"
+    deploymentEnvironment "Initial PKI+KMS" {
+      deploymentNode "Server Host" "Planned host for the initial server delivery." "Compute host" {
+        deploymentNode "server-api Alpine Docker deployment" "Planned Alpine-based Docker deployment. Co-location is a deployment choice and does not collapse bounded contexts." "Docker container on Alpine Linux (planned)" {
+          containerInstance serverApi
+          containerInstance kms
+          containerInstance x509Ca
+          containerInstance sshCa
+          containerInstance cvcCa
+        }
+        deploymentNode "server-web Alpine Docker deployment" "Planned Alpine-based Docker deployment serving the shared web UI." "Docker container on Alpine Linux (planned)" {
+          containerInstance serverWeb
+        }
+        deploymentNode "Encrypted durable storage" "Planned durable storage mounted for the default software custody profile." "Encrypted volume (planned)" {
+          containerInstance softwareKeyStore
+        }
+      }
+      deploymentNode "Optional HSM device" "Generic optional cryptographic device attached only through KMS." "Device (planned)" {
+        containerInstance hsm
+      }
+      deploymentNode "Optional TPM device" "Generic optional trusted platform device attached only through KMS." "Device (planned)" {
+        containerInstance tpm
+      }
+    }
 
-    x509Ca -> kms "uses issuer key references and signing operations" "Internal API"
-    cvcCa -> kms "uses issuer key references and signing operations" "Internal API"
-    sshCa -> kms "uses issuer key references and signing operations" "Internal API"
-    kms -> hsmKeyCustody "delegates HSM-backed key custody and cryptographic operations" "Internal ports/adapters"
-    x509Ca -> tpmAttestation "uses hardware-backed attestation evidence when policy requires it" "Internal API"
-    cvcCa -> tpmAttestation "uses hardware-backed attestation evidence when policy requires it" "Internal API"
-    sshCa -> tpmAttestation "uses hardware-backed attestation evidence when policy requires it" "Internal API"
+    deploymentEnvironment "Future Split PKI+KMS" {
+      deploymentNode "Server Platform" "Planned future server platform; exact orchestration and network topology are undecided." "Compute platform (planned)" {
+        deploymentNode "server-api Alpine Docker deployment" "Planned API edge deployment." "Docker container on Alpine Linux (planned)" {
+          containerInstance serverApi
+        }
+        deploymentNode "server-web Alpine Docker deployment" "Planned shared web UI deployment." "Docker container on Alpine Linux (planned)" {
+          containerInstance serverWeb
+        }
+        deploymentNode "KMS runtime" "Future independently deployable KMS runtime." "Runtime deployment (planned)" {
+          containerInstance kms
+        }
+        deploymentNode "X.509 runtime" "Future independently deployable X.509 runtime." "Runtime deployment (planned)" {
+          containerInstance x509Ca
+        }
+        deploymentNode "SSH runtime" "Future independently deployable SSH runtime." "Runtime deployment (planned)" {
+          containerInstance sshCa
+        }
+        deploymentNode "CVC runtime" "Future independently deployable CVC runtime." "Runtime deployment (planned)" {
+          containerInstance cvcCa
+        }
+        deploymentNode "Encrypted durable storage" "Future durable storage for the default software custody profile." "Encrypted volume (planned)" {
+          containerInstance softwareKeyStore
+        }
+      }
+      deploymentNode "Optional HSM device" "Generic optional cryptographic device attached only through KMS." "Device (planned)" {
+        containerInstance hsm
+      }
+      deploymentNode "Optional TPM device" "Generic optional trusted platform device attached only through KMS." "Device (planned)" {
+        containerInstance tpm
+      }
+    }
   }
 
   views {
-    systemContext magrathea "SystemContext" "C1 System Context for Magrathea PKI." {
+    systemContext magrathea "SystemContext" "C1 context for the Magrathea standalone KMS and PKI+KMS product families. Internal delivery variants and bounded contexts are intentionally hidden." {
       include *
       autoLayout lr
     }
 
-    container magrathea "Containers" "C2 Container view: deployable or intentionally extractable bounded contexts, not build or deployment artifacts." {
+    container magrathea "PkiKmsContainers" "C2 PKI+KMS product-family view. X.509, SSH, CVC, and KMS are separate bounded contexts regardless of initial co-location." {
       include *
       autoLayout lr
     }
 
-    component kms "KmsComponents" "C3 Component view for the KMS bounded context. Other bounded contexts do not have C3 views until their design and implementation slices exist." {
+    container magrathea "StandaloneKmsContainers" "C2 standalone KMS product-family view with all delivery variants and KMS-owned custody choices." {
+      include consumer
+      include kmsOperator
+      include complianceOfficer
+      include serverApi
+      include serverWeb
+      include clientGui
+      include desktopGui
+      include kms
+      include softwareKeyStore
+      include hsm
+      include tpm
+      autoLayout lr
+    }
+
+    component kms "KmsComponents" "C3 KMS component view. Provider adapters are internal to KMS; HSM and TPM access cannot bypass KMS. All components are planned unless implementation evidence is added later." {
+      include *
+      autoLayout lr
+    }
+
+    deployment magrathea "Initial PKI+KMS" "InitialPkiKmsDeployment" {
+      description "Initial planned PKI+KMS deployment: all four bounded contexts are co-located in server-api without changing C2 boundaries."
+      include *
+      autoLayout lr
+    }
+
+    deployment magrathea "Future Split PKI+KMS" "FutureSplitPkiKmsDeployment" {
+      description "Future planned PKI+KMS deployment: the same C2 bounded contexts are split across runtimes."
       include *
       autoLayout lr
     }
@@ -83,6 +255,23 @@ workspace "Magrathea PKI - Trust Engine" "Designed C4 architecture for the Magra
     styles {
       element "Person" {
         shape person
+      }
+      element "ContainerDb" {
+        shape cylinder
+      }
+      element "Device" {
+        shape hexagon
+      }
+      element "Planned" {
+        opacity 70
+      }
+      element "Partial" {
+        background #f5a623
+        color #000000
+      }
+      element "Foundational" {
+        background #1168bd
+        color #ffffff
       }
     }
   }
