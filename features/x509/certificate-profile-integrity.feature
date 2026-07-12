@@ -60,7 +60,7 @@ Feature: Content-addressed YAML certificate profile integrity
     And the computed profile ID is "x509-profile-v1-sha256-d40ed2a8c1f61164e3f540e7623608c9a8797a7ad1a657d4dffbb661cd1999ee"
     And the profile passes the integrity gate for subsequent issuance-policy validation
 
-  @functional-requirement @not-implemented @req-x509-profile-integrity-004
+  @functional-requirement @implemented-and-validated @req-x509-profile-integrity-004
   Scenario: Reject an unknown profile field before identity formation
     Given the YAML profile "profiles/x509/tls-server-baseline.yaml" contains the six v1 fields and an unknown top-level field "allowWildcardInternalNames"
     When Magrathea admits the YAML profile for identity formation
