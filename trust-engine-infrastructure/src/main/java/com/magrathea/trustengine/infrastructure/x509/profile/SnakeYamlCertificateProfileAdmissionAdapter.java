@@ -4,9 +4,13 @@ import com.magrathea.trustengine.application.x509.profile.CertificateProfileAdmi
 import com.magrathea.trustengine.application.x509.profile.CertificateProfileAdmissionFailureCode;
 import com.magrathea.trustengine.application.x509.profile.CertificateProfileAdmissionResult;
 import com.magrathea.trustengine.application.x509.profile.CertificateProfileYamlAdmissionPort;
+import com.magrathea.trustengine.x509.profile.ExtendedKeyUsage;
+import com.magrathea.trustengine.x509.profile.KeyUsage;
+import com.magrathea.trustengine.x509.profile.SubjectPublicKeyProfile;
 import java.io.ByteArrayInputStream;
 import java.util.HashSet;
 import java.util.Set;
+import java.util.function.Predicate;
 import org.snakeyaml.engine.v2.api.LoadSettings;
 import org.snakeyaml.engine.v2.api.lowlevel.Compose;
 import org.snakeyaml.engine.v2.api.lowlevel.Parse;
@@ -72,6 +76,7 @@ public final class SnakeYamlCertificateProfileAdmissionAdapter implements Certif
             rejectUnknownTopLevelFields(root);
             rejectExplicitNulls(root);
             rejectDuplicateSetMembers(root);
+            rejectUnknownEnumTokens(root);
             throw new AdmissionRejected(
                     CertificateProfileAdmissionFailureCode.PROFILE_MAPPING_NOT_AVAILABLE, "CertificateProfile");
         } catch (AdmissionRejected rejection) {
@@ -180,6 +185,39 @@ public final class SnakeYamlCertificateProfileAdmissionAdapter implements Certif
                 }
             }
         }
+    }
+
+    private void rejectUnknownEnumTokens(Node root) {
+        MappingNode profile = (MappingNode) root;
+        for (NodeTuple pair : profile.getValue()) {
+            String fieldName = ((ScalarNode) pair.getKeyNode()).getValue();
+            Predicate<String> knownToken = tokenFinder(fieldName);
+            if (knownToken == null) {
+                continue;
+            }
+            if (!(pair.getValueNode() instanceof SequenceNode members)) {
+                throw new AdmissionRejected(CertificateProfileAdmissionFailureCode.INVALID_YAML, fieldName);
+            }
+            for (Node member : members.getValue()) {
+                if (!(member instanceof ScalarNode scalar)) {
+                    throw new AdmissionRejected(CertificateProfileAdmissionFailureCode.INVALID_YAML, fieldName);
+                }
+                if (!knownToken.test(scalar.getValue())) {
+                    throw new AdmissionRejected(
+                            CertificateProfileAdmissionFailureCode.UNKNOWN_ENUM_TOKEN,
+                            fieldName + "[" + scalar.getValue() + "]");
+                }
+            }
+        }
+    }
+
+    private Predicate<String> tokenFinder(String fieldName) {
+        return switch (fieldName) {
+            case "publicKeyAlgorithms" -> token -> SubjectPublicKeyProfile.findByWireToken(token).isPresent();
+            case "keyUsages" -> token -> KeyUsage.findByWireToken(token).isPresent();
+            case "extendedKeyUsages" -> token -> ExtendedKeyUsage.findByWireToken(token).isPresent();
+            default -> null;
+        };
     }
 
     private void rejectExplicitNulls(Node root) {

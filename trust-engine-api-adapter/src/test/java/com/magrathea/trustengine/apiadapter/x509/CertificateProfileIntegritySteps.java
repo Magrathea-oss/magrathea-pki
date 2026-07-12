@@ -21,6 +21,8 @@ public class CertificateProfileIntegritySteps {
     private String explicitNullFieldPath;
     private String duplicateSetField;
     private String duplicateSetMember;
+    private String enumTokenField;
+    private String enumToken;
 
     @Autowired
     public CertificateProfileIntegritySteps(AdmitCertificateProfileForIdentityFormationUseCase admissionUseCase) {
@@ -114,6 +116,30 @@ public class CertificateProfileIntegritySteps {
                 .getBytes(StandardCharsets.UTF_8);
     }
 
+    @Given("an otherwise valid YAML profile contains enum token {string} in {string}")
+    public void profileContainsEnumTokenInField(String token, String field) {
+        this.enumTokenField = field;
+        this.enumToken = token;
+        String publicKeyAlgorithms = field.equals("publicKeyAlgorithms")
+                ? "[%s, EC_P256]".formatted(token)
+                : "[EC_P256, RSA_3072]";
+        String keyUsages = field.equals("keyUsages")
+                ? "[%s, keyEncipherment]".formatted(token)
+                : "[digitalSignature, keyEncipherment]";
+        String extendedKeyUsages = field.equals("extendedKeyUsages")
+                ? "[%s]".formatted(token)
+                : "[serverAuth]";
+        this.profileYaml = ("""
+                subjectTemplate: "CN=${commonName},O=Example PKI"
+                publicKeyAlgorithms: %s
+                validityDays: 397
+                keyUsages: %s
+                extendedKeyUsages: %s
+                basicConstraints: {ca: false}
+                """.formatted(publicKeyAlgorithms, keyUsages, extendedKeyUsages))
+                .getBytes(StandardCharsets.UTF_8);
+    }
+
     @When("Magrathea admits the YAML profile for identity formation")
     public void magratheaAdmitsTheYamlProfileForIdentityFormation() {
         this.admissionResult = admissionUseCase.admit(profileYaml);
@@ -153,6 +179,15 @@ public class CertificateProfileIntegritySteps {
         assertEquals(duplicateSetField, field);
         assertEquals("DUPLICATE_SET_MEMBER", failure.code().name());
         assertEquals(field + "[" + duplicateSetMember + "]", failure.fieldName());
+    }
+
+    @Then("schema admission fails because {string} is not in the closed case-sensitive vocabulary for {string}")
+    public void schemaAdmissionFailsForUnknownEnumToken(String token, String field) {
+        CertificateProfileAdmissionFailure failure = admissionResult.failure().orElseThrow();
+        assertEquals(enumToken, token);
+        assertEquals(enumTokenField, field);
+        assertEquals("UNKNOWN_ENUM_TOKEN", failure.code().name());
+        assertEquals(field + "[" + token + "]", failure.fieldName());
     }
 
     @Then("the duplicate is not silently removed or hashed")
