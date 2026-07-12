@@ -68,7 +68,7 @@ Feature: Content-addressed YAML certificate profile integrity
     And no CertificateProfile model, canonical JSON, digest, or profile ID is produced
     And the profile cannot pass the integrity gate
 
-  @functional-requirement @not-implemented @req-x509-profile-integrity-005
+  @functional-requirement @implemented-and-validated @req-x509-profile-integrity-005
   Scenario: Reject YAML aliases before identity formation
     Given the YAML profile "profiles/x509/tls-server-baseline.yaml" uses an anchor and alias to reuse a profile value
     When Magrathea admits the YAML profile for identity formation
