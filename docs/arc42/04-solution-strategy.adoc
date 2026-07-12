@@ -22,7 +22,7 @@ Magrathea uses DDD and explicit dependency direction to keep protocol and custod
 * KMS is the foundational upstream bounded context and can be delivered standalone.
 * X.509 CA, CVC CA, and SSH CA are separate downstream bounded contexts from the first C2 model onward.
 * Each certificate context translates through an explicit anti-corruption layer to KMS-owned provider-neutral key/signing contracts; KMS never imports certificate types.
-* Encrypted software custody is the default. Generic HSM and TPM devices are optional integrations reached only through KMS-internal adapters; they are not bounded contexts.
+* Custody remains provider-neutral: an explicitly restricted plaintext filesystem adapter enables initial development/bootstrap key generation; portable encrypted software custody remains planned; generic HSM and TPM devices are reached only through KMS-internal adapters and are not bounded contexts.
 * Co-location is a deployment choice and never collapses the four bounded contexts.
 
 == 4.3 Roadmap Strategy
@@ -87,7 +87,7 @@ Current executable requirements cover X.509 profile integrity, lifecycle event-e
 | Quality | Architectural Response
 
 | Security
-| Centralize all encrypted software, HSM, and TPM custody behind provider-neutral KMS contracts and enforce policy before cryptographic use.
+| Centralize plaintext bootstrap, encrypted software, HSM, and TPM custody behind provider-neutral KMS contracts. Forbid plaintext custody for regulated/public-trust/qualified CA keys, and require applicable validated hardware/module plus operational controls rather than inferring compliance from algorithms or PKCS#11 support.
 
 | Correctness
 | Preserve protocol-specific bounded contexts and algorithm-role taxonomies; use stable explicit wire identities and deterministic profile/policy identities.
@@ -109,6 +109,6 @@ Current executable requirements cover X.509 profile integrity, lifecycle event-e
 
 Status: implementation-informed.
 
-Existing strategy decisions are indexed in chapter 9. In particular, link:../adr/0006-separate-kms-and-certificate-contexts-from-product-deployment.md[ADR 0006] fixes the KMS-root context map, custody-device boundary, product families, delivery variants, offline baseline, and planned Alpine server packaging. ADRs 0001 through 0005 retain their profile identity, lifecycle, taxonomy, policy, and YAML-admission decisions.
+Existing strategy decisions are indexed in chapter 9. link:../adr/0006-separate-kms-and-certificate-contexts-from-product-deployment.md[ADR 0006] fixes the KMS-root context map, custody-device boundary, product families, delivery variants, offline baseline, and planned Alpine server packaging. link:../adr/0007-sequence-kms-custody-adapters-by-assurance-profile.md[ADR 0007] refines custody sequencing by allowing restricted plaintext bootstrap before encrypted software custody while requiring assurance-profile-specific validated hardware/module and controls where applicable. ADRs 0001 through 0005 retain their profile identity, lifecycle, taxonomy, policy, and YAML-admission decisions.
 
 Follow-up ADRs are still required for the Spring Boot platform policy, broader audit storage, concrete authentication and authorization, detailed offline exchange, and the unresolved publication trust, recovery, evidence, and validator-catalog details listed by ADR 0004.

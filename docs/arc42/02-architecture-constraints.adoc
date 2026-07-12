@@ -24,9 +24,9 @@ Status: implementation-informed, with confirmed product constraints and the Spri
 | confirmed
 | X.509, CVC, and SSH certificate concepts must not be collapsed into one generic certificate model or leak into provider-neutral KMS contracts.
 
-| KMS-only custody access
+| KMS-only, provider-neutral custody access
 | confirmed
-| The encrypted Software Key Store, generic HSM, and generic TPM are C2 data-store/device containers, not bounded contexts. All access is through `SoftwareKeyStoreAdapter`, `PKCS11Adapter`, or `TPMAdapter` inside KMS; no certificate context or delivery adapter may bypass KMS.
+| Plain filesystem, encrypted software, generic HSM, and generic TPM custody are C2 data-store/device containers, not bounded contexts. Access is only through KMS-internal adapters behind provider-neutral contracts; no consumer, certificate context, or delivery adapter may bypass KMS or observe file, slot, mechanism, device, or vendor details.
 
 | Product and delivery matrix
 | confirmed/planned
@@ -40,9 +40,9 @@ Status: implementation-informed, with confirmed product constraints and the Spri
 | confirmed/planned
 | PKI+KMS `desktop-gui` supports disconnected root CA and CVC administration. Baseline exchange is certificate requests into and certificates out of the offline environment; removable-media automation remains a placeholder.
 
-| Compliance targets
+| Assurance-profile custody
 | confirmed
-| Architecture and implementation decisions must consider FIPS, eIDAS, ETSI, and Common Criteria expectations.
+| `PlainFileKeyStoreAdapter` is restricted to development/bootstrap and is non-compliant and not production-approved for regulated, public-trust, or qualified-CA private keys. Profiles subject to those custody requirements must select an appropriately validated HSM, QSCD, cryptographic module, or applicable combination plus required operational controls and evidence. Algorithms and PKCS#11 interoperability alone establish no certification or compliance.
 
 | CertificateProfile v1 identity contract
 | confirmed / partially implementation-informed

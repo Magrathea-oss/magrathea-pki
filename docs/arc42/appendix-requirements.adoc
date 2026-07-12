@@ -56,12 +56,12 @@ Use cases, orchestration, Cucumber validation, and adapters belong to `story-dri
 
 | KMS
 | foundational upstream / standalone-capable
-| Five feature files under `features/kms`; ADR 0006 records the context boundary; `trust-engine-kms-domain` verifies four provider-neutral vocabulary behaviors.
-| All acceptance scenarios are `@not-implemented`; no key material is generated. Production generation is blocked on human decisions for handle format, master-key/unseal handling, encrypted envelope, durability, audit evidence, and authorization.
+| Five feature files under `features/kms`; ADR 0006 records the context boundary; ADR 0007 permits restricted plaintext development/bootstrap sequencing; `trust-engine-kms-domain` verifies four provider-neutral vocabulary behaviors.
+| All acceptance scenarios are `@not-implemented`; no key material is generated. Encrypted software custody no longer blocks initial restricted key-generation behavior, which still needs executable opaque-handle, non-disclosure, authorization, audit, lifecycle, durability, and failure semantics.
 
-| Software Key Store / HSM / TPM custody paths
+| Plain / encrypted software, HSM, and TPM custody paths
 | KMS integrations
-| HSM appears in KMS policy requirements; no dedicated adapter, software-store, HSM, or TPM feature coverage exists. These are stores/devices behind KMS, not bounded contexts.
+| HSM appears in KMS policy requirements; no dedicated adapter, software-store, HSM, or TPM feature coverage exists. These are stores/devices behind provider-neutral KMS contracts, not bounded contexts. `PlainFileKeyStoreAdapter` is restricted to development/bootstrap; applicable regulated/public-trust/qualified profiles require validated hardware/module and operational controls, not algorithms or PKCS#11 alone.
 | planned / not implemented
 
 | Product families and delivery variants

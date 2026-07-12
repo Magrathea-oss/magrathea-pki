@@ -135,9 +135,19 @@ Status: confirmed priorities with planned and implementation-informed validation
 | ADR 0006 and C4 container/deployment views. No assembly-level conformance test exists.
 
 | Security / Modularity
-| No certificate context or delivery variant can reach the Software Key Store, HSM, or TPM except through provider-neutral KMS contracts and the corresponding internal KMS adapter.
+| No consumer, certificate context, or delivery variant can reach or identify plaintext/encrypted software custody, HSM, or TPM except through provider-neutral KMS contracts and the corresponding internal KMS adapter.
 | confirmed architectural constraint / planned validation
-| ADR 0006. Default software and optional hardware paths are not implemented.
+| ADRs 0006 and 0007. Custody paths are not implemented.
+
+| Security / Assurance
+| A production profile for regulated, public-trust, or qualified-CA private keys rejects `PlainFileKeyStoreAdapter` and requires an applicable validated HSM/QSCD/module, evaluated configuration, operational controls, and retained evidence; algorithm or PKCS#11 support alone cannot satisfy the profile.
+| confirmed design / needs executable scenarios
+| ADR 0007. No adapter, validated deployment profile, ceremony, or compliance evidence exists.
+
+| Security / Delivery safety
+| Development/bootstrap configuration identifies plaintext custody as restricted and cannot silently select it for a production profile.
+| confirmed design / needs executable scenario
+| ADR 0007. `PlainFileKeyStoreAdapter` is planned and not implemented.
 
 | Operability / Portability
 | Both product families provide `server-api` and `server-web` as validated Alpine-based Docker images.
@@ -181,8 +191,8 @@ Status: confirmed priorities with planned and implementation-informed validation
 |===
 | Status | Gap
 
-| blocked / needs-review
-| Define measurable security acceptance criteria for KMS-only custody boundaries and approve the production key-generation security model: key-handle format, master-key/unseal handling, encrypted envelope, durability, audit evidence, and authorization. The four KMS vocabulary behaviors do not generate key material or complete acceptance requirements.
+| actionable / needs-review
+| Define measurable acceptance criteria for initial restricted KMS generation: opaque handles, private-key non-disclosure, explicit bootstrap-only selection, authorization, audit, lifecycle, durability, and failure semantics. Encrypted software custody is no longer a blocker for that slice. Separately approve its master-key/unseal, envelope, recovery, and rotation model and define assurance-profile-specific validated hardware/module and operational-control evidence.
 
 | actionable / blocked remainder
 | Implement and validate product-delivery requirements `001`–`008` before claiming delivery support; resolve placeholder requirements `009`–`010` before implementing offline exchange or removable-media automation.

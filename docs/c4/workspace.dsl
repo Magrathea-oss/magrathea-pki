@@ -59,10 +59,13 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
         cryptoProviderPort = component "Provider-Neutral Key and Signing Contracts" "KMS-owned contracts for key custody and cryptographic operations. They expose no certificate-protocol types." "Outbound ports (planned)" {
           tags "Contract", "Planned"
         }
-        softwareKeyStoreAdapter = component "SoftwareKeyStoreAdapter" "Default KMS custody adapter for encrypted software-held key material." "Outbound adapter (planned)" {
-          tags "Adapter", "Default", "Planned"
+        plainFileKeyStoreAdapter = component "PlainFileKeyStoreAdapter" "Initial development/bootstrap custody adapter for plaintext file-held key material. Non-compliant and not production-approved for regulated, public-trust, or qualified-CA private keys." "Outbound adapter (planned, restricted assurance profile)" {
+          tags "Adapter", "Restricted", "Planned"
         }
-        pkcs11Adapter = component "PKCS11Adapter" "KMS-internal adapter from provider-neutral contracts to a generic HSM interface." "Outbound adapter (planned)" {
+        encryptedSoftwareKeyStoreAdapter = component "EncryptedSoftwareKeyStoreAdapter" "Planned portable software custody adapter for encrypted software-held key material; it is distinct from the initial plaintext development/bootstrap adapter." "Outbound adapter (planned)" {
+          tags "Adapter", "Planned"
+        }
+        pkcs11Adapter = component "PKCS11Adapter" "KMS-internal adapter from provider-neutral contracts to a generic HSM interface. Nitrokey is the initial integration target, without a vendor-wide support, certification, or compliance claim." "Outbound adapter (planned)" {
           tags "Adapter", "Planned"
         }
         tpmAdapter = component "TPMAdapter" "KMS-internal adapter from provider-neutral contracts to a generic TPM interface." "Outbound adapter (planned)" {
@@ -92,11 +95,15 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
         }
       }
 
-      softwareKeyStore = container "Encrypted Software Key Store" "Default encrypted-at-rest data store for software-held key material. Access is exclusively through SoftwareKeyStoreAdapter inside KMS." "Encrypted data store (planned)" {
-        tags "ContainerDb", "DataStore", "Default", "Planned"
+      plainFileKeyStore = container "Plain File Key Store" "Initial development/bootstrap data store for plaintext software-held key material. Non-compliant and not production-approved for regulated, public-trust, or qualified-CA private keys; accessible only through PlainFileKeyStoreAdapter inside KMS." "Plaintext file data store (planned, restricted assurance profile)" {
+        tags "ContainerDb", "DataStore", "Restricted", "Planned"
       }
 
-      hsm = container "HSM" "Generic hardware security device for non-exportable key custody and cryptographic operations. Accessible only through PKCS11Adapter inside KMS." "Cryptographic device (planned)" {
+      encryptedSoftwareKeyStore = container "Encrypted Software Key Store" "Planned portable software-backed production target for encrypted-at-rest key material. Its planned status is not a production approval or compliance claim; access is exclusively through EncryptedSoftwareKeyStoreAdapter inside KMS." "Encrypted data store (planned)" {
+        tags "ContainerDb", "DataStore", "Planned"
+      }
+
+      hsm = container "HSM" "Generic hardware security device for non-exportable key custody and cryptographic operations. Accessible only through PKCS11Adapter inside KMS. Nitrokey is the initial integration target, not the adapter identity or evidence of certification or compliance." "Cryptographic device (planned)" {
         tags "ContainerDb", "Device", "Optional", "Planned"
       }
 
@@ -145,15 +152,17 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
     keyService -> cryptoProviderPort "uses provider-neutral key contracts"
     signingService -> cryptoProviderPort "uses provider-neutral signing contracts"
     encryptionService -> cryptoProviderPort "uses provider-neutral encryption contracts"
-    cryptoProviderPort -> softwareKeyStoreAdapter "selects the default software custody implementation"
+    cryptoProviderPort -> plainFileKeyStoreAdapter "selects restricted plaintext custody only for development/bootstrap profiles"
+    cryptoProviderPort -> encryptedSoftwareKeyStoreAdapter "selects planned encrypted software custody"
     cryptoProviderPort -> pkcs11Adapter "selects HSM custody when policy requires it"
     cryptoProviderPort -> tpmAdapter "selects TPM custody when policy requires it"
-    softwareKeyStoreAdapter -> softwareKeyStore "stores and loads encrypted key material" "Local secure storage contract"
-    pkcs11Adapter -> hsm "performs HSM-backed key and cryptographic operations" "Generic PKCS #11 interface"
+    plainFileKeyStoreAdapter -> plainFileKeyStore "stores and loads plaintext key material for development/bootstrap only" "Restricted local file storage contract"
+    encryptedSoftwareKeyStoreAdapter -> encryptedSoftwareKeyStore "stores and loads encrypted key material" "Local encrypted storage contract (planned)"
+    pkcs11Adapter -> hsm "performs HSM-backed key and cryptographic operations; Nitrokey is the initial integration target" "Generic PKCS #11 interface"
     tpmAdapter -> tpm "performs device-bound key and cryptographic operations" "Generic TPM interface"
 
-    deploymentEnvironment "Initial PKI+KMS" {
-      deploymentNode "Server Host" "Planned host for the initial server delivery." "Compute host" {
+    deploymentEnvironment "Initial Development/Bootstrap PKI+KMS" {
+      deploymentNode "Server Host" "Planned host for the initial development/bootstrap delivery; this environment is not a regulated-CA production profile." "Compute host" {
         deploymentNode "server-api Alpine Docker deployment" "Planned Alpine-based Docker deployment. Co-location is a deployment choice and does not collapse bounded contexts." "Docker container on Alpine Linux (planned)" {
           containerInstance serverApi
           containerInstance kms
@@ -164,8 +173,8 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
         deploymentNode "server-web Alpine Docker deployment" "Planned Alpine-based Docker deployment serving the shared web UI." "Docker container on Alpine Linux (planned)" {
           containerInstance serverWeb
         }
-        deploymentNode "Encrypted durable storage" "Planned durable storage mounted for the default software custody profile." "Encrypted volume (planned)" {
-          containerInstance softwareKeyStore
+        deploymentNode "Restricted plaintext storage" "Initial development/bootstrap storage for PlainFileKeyStoreAdapter. Non-compliant and not production-approved for regulated, public-trust, or qualified-CA private keys." "Plain filesystem storage (planned, restricted)" {
+          containerInstance plainFileKeyStore
         }
       }
       deploymentNode "Optional HSM device" "Generic optional cryptographic device attached only through KMS." "Device (planned)" {
@@ -196,8 +205,8 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
         deploymentNode "CVC runtime" "Future independently deployable CVC runtime." "Runtime deployment (planned)" {
           containerInstance cvcCa
         }
-        deploymentNode "Encrypted durable storage" "Future durable storage for the default software custody profile." "Encrypted volume (planned)" {
-          containerInstance softwareKeyStore
+        deploymentNode "Encrypted durable storage" "Future durable storage for the planned portable encrypted software custody profile; deployment here is not itself a compliance approval." "Encrypted volume (planned)" {
+          containerInstance encryptedSoftwareKeyStore
         }
       }
       deploymentNode "Optional HSM device" "Generic optional cryptographic device attached only through KMS." "Device (planned)" {
@@ -229,7 +238,8 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
       include clientGui
       include desktopGui
       include kms
-      include softwareKeyStore
+      include plainFileKeyStore
+      include encryptedSoftwareKeyStore
       include hsm
       include tpm
       autoLayout lr
@@ -240,8 +250,8 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
       autoLayout lr
     }
 
-    deployment magrathea "Initial PKI+KMS" "InitialPkiKmsDeployment" {
-      description "Initial planned PKI+KMS deployment: all four bounded contexts are co-located in server-api without changing C2 boundaries."
+    deployment magrathea "Initial Development/Bootstrap PKI+KMS" "InitialPkiKmsDeployment" {
+      description "Initial planned development/bootstrap PKI+KMS deployment: all four bounded contexts are co-located in server-api without changing C2 boundaries, and plaintext custody is explicitly restricted from regulated-CA production use."
       include *
       autoLayout lr
     }
@@ -268,6 +278,10 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
       element "Partial" {
         background #f5a623
         color #000000
+      }
+      element "Restricted" {
+        background #b71c1c
+        color #ffffff
       }
       element "Foundational" {
         background #1168bd

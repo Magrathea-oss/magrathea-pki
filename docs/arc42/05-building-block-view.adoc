@@ -30,13 +30,17 @@ The C2 views distinguish bounded contexts, delivery variants, and data-store/dev
 | planned delivery variants
 | Expose or host the selected standalone KMS or PKI+KMS family. They delegate to contexts and own no domain rules.
 
+| Plain File Key Store
+| planned restricted data store
+| Initial development/bootstrap plaintext custody reached only through KMS. It is non-compliant and not production-approved for regulated, public-trust, or qualified-CA private keys.
+
 | Encrypted Software Key Store
-| planned default data store
-| Encrypted-at-rest software custody reached only through KMS.
+| planned portable production target
+| Distinct encrypted-at-rest software custody reached only through KMS; it is not a blocker for initial restricted key-generation behavior.
 
 | HSM / TPM
 | planned optional devices
-| Generic device containers reached only through KMS. They are not bounded contexts.
+| Generic device containers reached only through KMS. They are not bounded contexts; device connectivity alone is not certification or compliance evidence.
 |===
 
 == 5.2 Shared Kernels
@@ -134,17 +138,20 @@ Status: planned and feature-informed, with a limited pure-domain vocabulary base
 | Provider-Neutral Key and Signing Contracts
 | KMS-owned ports for custody and cryptographic operations without X.509, SSH, or CVC types.
 
-| `SoftwareKeyStoreAdapter`
-| Default outbound KMS adapter to the encrypted Software Key Store.
+| `PlainFileKeyStoreAdapter`
+| Restricted development/bootstrap outbound adapter to the Plain File Key Store. It must never be silently selected by a production profile.
+
+| `EncryptedSoftwareKeyStoreAdapter`
+| Planned portable software-custody outbound adapter to the Encrypted Software Key Store.
 
 | `PKCS11Adapter`
-| Internal outbound KMS adapter to a generic HSM.
+| Internal generic outbound KMS adapter to an HSM. Nitrokey is the initial integration target, not the adapter identity or evidence of certification, compliance, endorsement, or broad vendor support.
 
 | `TPMAdapter`
 | Internal outbound KMS adapter to a generic TPM.
 |===
 
-These components are C4 design elements, not confirmed production implementations. No certificate context or delivery variant may access a custody store/device except through KMS. KMS acceptance scenarios remain `@not-implemented`, and no key material is generated. Production generation must wait for human decisions on key-handle format, master-key/unseal handling, encrypted envelope structure, durability, audit evidence, and authorization.
+These components are C4 design elements, not confirmed production implementations. No certificate context or delivery variant may access a custody store/device except through KMS, and provider details must not enter consumer contracts. KMS acceptance scenarios remain `@not-implemented`, and no key material is generated. ADR 0007 allows initial development/bootstrap generation before encrypted software custody exists, but does not waive opaque-handle, non-disclosure, authorization, audit, lifecycle, durability, or failure requirements. Production software custody still needs its encryption/unseal/recovery controls; applicable regulated/public-trust/qualified profiles require validated hardware/module and operational-control evidence.
 
 == 5.5 Current Scaffold Mapping
 

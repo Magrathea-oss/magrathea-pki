@@ -74,9 +74,9 @@ All five requirements `REQ-X509-SUBJECT-PUBLIC-KEY-PROFILE-001` through `005` ar
 | implemented and semantically validated in-process; not e2e
 | Future production edge -> manifest parser/content loader -> implemented application use cases and SnakeYAML adapter -> implemented domain identity/comparison -> future audit delivery on mismatch -> separate future issuance-policy engine on match.
 
-| Generate a key with default software custody
-| blocked / not implemented
-| The KMS domain currently verifies only `EC_P256`, `SIGN`, `ENABLED`, and `GENERATED` vocabulary values; no key material is generated. Before this planned flow can exist, humans must decide the key-handle format, master-key/unseal handling, encrypted envelope, durability, audit evidence, and authorization.
+| Generate a key with restricted bootstrap custody
+| planned / not implemented
+| Initial development/bootstrap behavior may use `PlainFileKeyStoreAdapter` behind the provider-neutral KMS contract under ADR 0007. It is non-compliant and not production-approved for regulated, public-trust, or qualified-CA private keys. Encrypted software custody is planned but no longer blocks this initial behavior; no key material is currently generated.
 
 | Sign for a certificate context
 | planned
@@ -122,8 +122,8 @@ All five requirements `REQ-X509-SUBJECT-PUBLIC-KEY-PROFILE-001` through `005` ar
 | blocked
 | A deployed integrity-to-issuance flow cannot be modeled as implemented until issuance policy and target product assemblies exist.
 
-| blocked / needs-review
-| Do not model production KMS key generation until human security owners decide the key-handle format, master-key/unseal process, encrypted envelope, durability, audit evidence, and authorization.
+| actionable / needs-review
+| Initial restricted key-generation behavior may proceed without encrypted software custody, but still needs executable behavior for opaque handles, non-disclosure, authorization, audit, lifecycle, durability, and failures. Production software custody still needs master-key/unseal, encrypted-envelope, recovery, and rotation decisions; regulated/public-trust/qualified profiles additionally need applicable validated hardware/module and operational-control evidence.
 
 | actionable / blocked remainder
 | Implement and validate product-delivery requirements `001`–`008` before claiming runtime support. Resolve placeholder requirements `009`–`010` before implementing offline exchange or removable-media automation.

@@ -50,8 +50,8 @@ Status: implementation-informed and needs-review.
 
 | KMS acceptance remains `@not-implemented`
 | risk / limited pure-domain baseline
-| `trust-engine-kms-domain` verifies exactly four provider-neutral vocabulary behaviors: `KmsKeyAlgorithm.EC_P256`, `KmsKeyUsage.SIGN`, `KeyLifecycleState.ENABLED`, and `KeyOrigin.GENERATED`. No key material is generated, and documentation could overstate this as KMS product support.
-| Keep acceptance status explicit. Do not implement production generation until humans decide key-handle format, master-key/unseal handling, encrypted envelope structure, durability, audit evidence, and authorization.
+| `trust-engine-kms-domain` verifies exactly four provider-neutral vocabulary behaviors: `KmsKeyAlgorithm.EC_P256`, `KmsKeyUsage.SIGN`, `KeyLifecycleState.ENABLED`, and `KeyOrigin.GENERATED`. No key material is generated. ADR 0007 permits an initial restricted plaintext bootstrap adapter, which could be misreported as production custody.
+| Keep acceptance and restricted-assurance status explicit. Specify and validate opaque handles, non-disclosure, bootstrap-only selection, authorization, audit, lifecycle, durability, and failures. Do not imply that initial generation, algorithms, or PKCS#11 interoperability establishes production or compliance support.
 | security architect / product owner / spec-driven / story-driven
 
 | Deployment-policy trust and runtime model not implemented
@@ -80,9 +80,9 @@ Status: implementation-informed and needs-review.
 
 | KMS custody controls incomplete
 | risk / partially resolved design
-| ADR 0006 fixes KMS as the only custody boundary, encrypted software custody as default, and generic HSM/TPM access through KMS-internal adapters. Export rules, secrets, authorization, provisioning, connectivity, and failure behavior remain undefined and unimplemented.
-| Add executable requirements and follow-up decisions for these controls without introducing direct certificate-to-device access.
-| security architect / product owner
+| ADR 0007 resolves sequencing but not implementation: plaintext bootstrap is restricted; encrypted software custody remains planned; generic PKCS#11/HSM and TPM paths remain KMS-internal. Export rules, secrets, authorization, encryption/unseal/recovery, provisioning, connectivity, failure behavior, and profile-specific validated configurations/operational controls remain undefined and unimplemented.
+| Add executable requirements and follow-up decisions without introducing provider details into consumers. Enforce that regulated/public-trust/qualified profiles cannot select plaintext custody and cannot infer compliance from algorithms, PKCS#11, or a device name.
+| security architect / product owner / compliance officer
 
 | Audit immutability design not specified
 | risk
@@ -92,7 +92,7 @@ Status: implementation-informed and needs-review.
 
 | ADR coverage incomplete
 | debt
-| ADR 0006 now records bounded contexts, custody boundary, products, variants, deployment direction, and Alpine packaging. Platform, detailed custody controls, broader audit, authentication, offline ceremony, and concrete compliance decisions remain incomplete. ADR 0004 also requires follow-up identity, trust, recovery, evidence, and catalog decisions.
+| ADRs 0006 and 0007 now record bounded contexts, provider-neutral custody boundary, custody sequencing/assurance profiles, products, variants, deployment direction, and Alpine packaging. Platform, detailed encrypted-custody controls, broader audit, authentication, offline ceremony, and concrete profile-specific compliance decisions remain incomplete. ADR 0004 also requires follow-up identity, trust, recovery, evidence, and catalog decisions.
 | Continue the ADR set without duplicating ADR bodies in ARC42.
 | adr-writer / arc42
 
@@ -134,13 +134,13 @@ Status: implementation-informed and needs-review.
 | Confirm compliance scope and whether certification is a product goal or design-alignment target; do not infer certification from taxonomy values or policy decisions.
 
 | needs-review
-| Approve the KMS production key-generation security model: key-handle format, master-key/unseal handling, encrypted envelope structure, durability, audit evidence, and authorization. The four verified vocabulary values are not generation support.
+| Approve the remaining KMS controls: initial restricted generation needs opaque handle/non-disclosure, explicit bootstrap-only selection, authorization, audit, lifecycle, durability, and failure requirements; production encrypted software custody needs master-key/unseal, envelope, recovery, and rotation design.
 
 | needs-review
 | Approve deployment-policy canonical identity, signing/trust distribution, monotonic recovery and break-glass, evidence schemas/retention, validator compatibility, and first named editions (`REQ-X509-DEPLOYMENT-POLICY-013`–`016`).
 
 | needs-review
-| Confirm generic HSM/TPM interface profiles, connectivity, provisioning, and operational ownership without introducing provider names into product architecture.
+| Define each target regulated/public-trust/qualified assurance profile: applicable validated HSM/QSCD/module and evaluated configuration, required ceremonies/role separation/backup/audit/incident controls, evidence and ownership. Keep `PKCS11Adapter` generic; Nitrokey remains only the initial integration target.
 
 | needs-review
 | Confirm offline certificate-request/certificate formats, ceremony controls, desktop hardening, and the criteria for later removable-media automation.
@@ -164,6 +164,10 @@ Status: implementation-informed and needs-review.
 | KMS-root bounded-context and deployment direction
 | resolved as design / planned implementation
 | ADR 0006 and the C4 model fix the four context boundaries, KMS-only custody integration, product families/variants, initial co-location, future split, offline baseline, and Alpine server packaging.
+
+| Initial KMS custody sequencing
+| resolved as design / planned implementation
+| ADR 0007 permits restricted plaintext development/bootstrap custody before encrypted software custody, preserves provider neutrality, keeps `PKCS11Adapter` generic with Nitrokey as the initial target, and rejects compliance claims based on algorithms or PKCS#11 alone.
 
 | Spring Boot 3.4.4 scaffold vs Spring Boot 4 LTS target
 | resolved/implementation-informed

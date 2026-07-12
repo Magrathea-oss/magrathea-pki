@@ -33,6 +33,10 @@ ADR bodies are owned by adr-writer and are not generated in this chapter. This c
 | link:../adr/0006-separate-kms-and-certificate-contexts-from-product-deployment.md[ADR 0006 — Separate KMS and certificate bounded contexts from product deployment]
 | Accepted / partially implementation-informed
 | KMS is foundational and standalone-capable; X.509, SSH, and CVC remain separate downstream contexts with ACLs. Custody devices are KMS-only dependencies. The reactor now contains the byte-identically extracted X.509 context-layer modules and the initial `trust-engine-kms-domain` module; generic bootstrap/empty old modules were removed. Product families, delivery variants, key generation, and deployment remain unimplemented.
+
+| link:../adr/0007-sequence-kms-custody-adapters-by-assurance-profile.md[ADR 0007 — Sequence KMS custody adapters by assurance profile]
+| Accepted / not implemented
+| Allows restricted `PlainFileKeyStoreAdapter` development/bootstrap behavior before planned encrypted software custody, preserves provider-neutral contracts, keeps `PKCS11Adapter` generic with Nitrokey as the initial integration target, and requires applicable validated hardware/module plus operational controls rather than inferring compliance from algorithms or PKCS#11.
 |===
 
 == 9.2 Decisions That Need ADRs
@@ -46,8 +50,8 @@ ADR bodies are owned by adr-writer and are not generated in this chapter. This c
 | The scaffold now uses Spring Boot 4.1.0 on Java 21; an ADR should record the platform baseline and Boot-managed Reactor/R2DBC dependency policy.
 
 | Detailed key custody and cryptographic controls
-| partially addressed / blocked on human decisions
-| ADR 0006 fixes the KMS-only provider boundary, default encrypted Software Key Store, and optional generic HSM/TPM adapter paths. Before production key generation, humans must decide key-handle format, master-key/unseal handling, encrypted envelope structure, durability, audit evidence, and authorization. Key export, provisioning, device connectivity, and failure policy also need requirements or decisions.
+| partially addressed / actionable with blocked production remainder
+| ADR 0007 permits initial restricted plaintext bootstrap and removes encrypted software custody as a blocker for initial key generation. Opaque handles, non-disclosure, authorization, audit, lifecycle, durability, and failure behavior still need executable specification. Production software custody needs master-key/unseal, encrypted-envelope, recovery, and rotation decisions; regulated/public-trust/qualified profiles need scoped validated-device/module and operational-control decisions.
 
 | Audit immutability and evidence model
 | actionable
@@ -63,7 +67,7 @@ ADR bodies are owned by adr-writer and are not generated in this chapter. This c
 
 | Compliance evidence strategy
 | partially addressed / needs follow-up
-| ADRs 0003 and 0004 prohibit certification-by-token and require edition-/deployment-/evidence-scoped decisions. Concrete target scopes, assurance levels, evidence issuers, retention, and certification goals remain unresolved.
+| ADRs 0003, 0004, and 0007 prohibit certification-by-token, algorithm, adapter name, or PKCS#11 connectivity and require profile-/edition-/deployment-/evidence-scoped decisions. Concrete target scopes, assurance levels, validated modules/configurations, operational controls, evidence issuers/retention, and certification goals remain unresolved.
 
 | X.509 profile canonicalization and trusted reference distribution
 | partially addressed / needs follow-up

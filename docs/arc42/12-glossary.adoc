@@ -46,15 +46,25 @@ Status: confirmed/planned terms from Chapter 1, repository policy, C4 model, and
 | Certificate-context-owned translation from X.509, SSH, or CVC semantics to provider-neutral KMS contracts.
 | ADR 0006
 
+| Plain File Key Store
+| confirmed design / planned restricted bootstrap
+| Plaintext file data store accessed only through KMS `PlainFileKeyStoreAdapter` for development/bootstrap. It is non-compliant and not production-approved for regulated, public-trust, or qualified-CA private keys.
+| ADR 0007, C4
+
 | Encrypted Software Key Store
-| confirmed design / planned default
-| Encrypted-at-rest data-store container accessed only by KMS `SoftwareKeyStoreAdapter`.
-| ADR 0006, C4
+| confirmed design / planned portable production target
+| Distinct encrypted-at-rest data-store container accessed only by KMS `EncryptedSoftwareKeyStoreAdapter`; its absence does not block initial restricted key generation.
+| ADR 0007, C4
 
 | HSM
-| confirmed design / planned optional
-| Generic hardware security device container accessed only by KMS `PKCS11Adapter`; not a bounded context.
-| ADR 0006, C4
+| confirmed design / planned assurance-profile custody
+| Generic hardware security device container accessed only by KMS `PKCS11Adapter`; not a bounded context. PKCS#11 connectivity or algorithms do not establish validation or compliance.
+| ADRs 0006 and 0007, C4
+
+| QSCD
+| confirmed compliance concept / profile-dependent
+| Qualified signature creation device status applicable only when supported by the relevant validated device/module, evaluated configuration, operational controls, and evidence; never inferred from an adapter or algorithm.
+| ADR 0007
 
 | TPM
 | confirmed design / planned optional
@@ -173,8 +183,8 @@ Status: confirmed/planned terms from Chapter 1, repository policy, C4 model, and
 
 | Backend type
 | feature-informed
-| Required or available custody/crypto backend, currently described in requirements as `HSM` or `SOFTWARE`.
-| `key-policy.feature`
+| Provider-neutral custody/crypto policy category, currently described in requirements as `HSM` or `SOFTWARE`. It must not reveal adapter, file, slot, mechanism, device, or vendor details and is not itself an assurance claim.
+| `key-policy.feature`, ADR 0007
 
 | Audit event
 | feature-informed
@@ -206,8 +216,8 @@ Status: confirmed/planned terms from Chapter 1, repository policy, C4 model, and
 | External customer
 | Which product personas and integration modes are required?
 
-| Software key custody
-| Which encryption, wrapping, storage, backup, and rotation rules apply to the default Software Key Store?
+| Encrypted software key custody
+| Which encryption, wrapping, master-key/unseal, storage, backup/recovery, and rotation rules apply to the planned portable production path?
 
 | Offline exchange
 | Which certificate-request/certificate formats, ceremony controls, transfer validation, and audit evidence are required? Removable-media automation is deferred.

@@ -8,13 +8,18 @@ Status: confirmed/planned.
 
 Magrathea must protect keys, trust decisions, certificate lifecycle operations, and administrative access. KMS is the sole custody boundary and owns provider-neutral key/signing contracts. Certificate contexts translate protocol semantics through their ACLs and never access custody implementations directly.
 
-The target custody paths are:
+The custody paths are:
 
-* encrypted Software Key Store through `SoftwareKeyStoreAdapter` as the default;
-* generic HSM through KMS-internal `PKCS11Adapter` as optional hardware custody;
-* generic TPM through KMS-internal `TPMAdapter` as optional device-bound custody.
+* restricted plaintext filesystem custody through `PlainFileKeyStoreAdapter` for development/bootstrap only;
+* planned portable encrypted software custody through `EncryptedSoftwareKeyStoreAdapter`;
+* generic HSM custody through KMS-internal `PKCS11Adapter`, with Nitrokey as the initial integration target rather than the adapter identity;
+* generic TPM custody through KMS-internal `TPMAdapter` as optional device-bound custody.
 
-HSM and TPM are devices, not bounded contexts. `trust-engine-kms-domain` currently verifies only four provider-neutral vocabulary values—`KmsKeyAlgorithm.EC_P256`, `KmsKeyUsage.SIGN`, `KeyLifecycleState.ENABLED`, and `KeyOrigin.GENERATED`. It does not generate key material or complete a KMS acceptance scenario. Production generation remains blocked until human security owners decide key-handle format, master-key/unseal handling, encrypted envelope structure, durability, audit evidence, and authorization. Key export rules, device provisioning, credentials, failure modes, and other custody controls also require executable requirements and follow-up decisions.
+Provider details—including file formats, PKCS#11 slots/mechanisms, device identifiers, and vendor details—must remain behind KMS contracts. `PlainFileKeyStoreAdapter` is non-compliant and not production-approved for regulated, public-trust, or qualified-CA private keys. Encrypted software custody remains planned but no longer blocks initial restricted key-generation behavior.
+
+PKCS#11 connectivity, hardware selection, algorithms, and key sizes do not by themselves establish certification, QSCD status, public-trust suitability, or regulatory compliance. An applicable assurance profile must require an appropriately validated HSM, QSCD, cryptographic module, or combination, its evaluated configuration, and operational controls such as ceremonies, role separation, authorization, backup/recovery rules, audit, lifecycle management, incident handling, and retained evidence.
+
+HSM and TPM are devices, not bounded contexts. `trust-engine-kms-domain` currently verifies only four provider-neutral vocabulary values—`KmsKeyAlgorithm.EC_P256`, `KmsKeyUsage.SIGN`, `KeyLifecycleState.ENABLED`, and `KeyOrigin.GENERATED`. It does not generate key material or complete a KMS acceptance scenario. Initial implementation still needs executable behavior for opaque handles, private-key non-disclosure, authorization, audit, lifecycle, durability, and failures. Production software custody additionally needs master-key/unseal, encrypted-envelope, recovery, and rotation decisions.
 
 == 8.2 Policy Enforcement
 
@@ -67,7 +72,7 @@ The architecture needs diagnostics and operational visibility, especially for cu
 
 Status: needs-review.
 
-Secrets, encrypted software-store keys, cryptographic provider configuration, HSM credentials, TPM provisioning data, and policy configuration require explicit handling. KMS owns these integration boundaries; certificate contexts must not receive provider credentials. No concrete secret-distribution mechanism is documented yet.
+Plaintext bootstrap path restrictions, encrypted software-store keys, cryptographic provider configuration, HSM credentials, TPM provisioning data, and policy configuration require explicit handling. KMS owns these integration boundaries; consumers and certificate contexts must not receive provider details or credentials. No concrete secret-distribution mechanism is documented yet.
 
 == 8.8 Product UI and Offline Trust Boundaries
 

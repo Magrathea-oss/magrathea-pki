@@ -9,8 +9,8 @@ Deployment maps C4 containers to runtime nodes and does not redefine C2 boundari
 * The initial PKI+KMS server deployment co-locates KMS, X.509, SSH, and CVC in the `server-api` runtime.
 * KMS remains independently deployable for the standalone KMS family.
 * A future split may operate the same four bounded contexts in separate runtimes. This changes topology, not C2 or dependency direction.
-* Generic HSM and TPM devices are reached only through KMS-internal adapters.
-* The encrypted Software Key Store is the default custody store.
+* Plain filesystem, encrypted software, generic HSM, and generic TPM custody are reached only through KMS-internal adapters behind provider-neutral contracts.
+* The initial development/bootstrap profile may use restricted plaintext custody. Encrypted software custody remains the planned portable software production target; applicable regulated/public-trust/qualified profiles require validated hardware/module custody and operational controls.
 * `server-api` and `server-web` require Alpine-based Docker images.
 
 See C4 views `InitialPkiKmsDeployment` and `FutureSplitPkiKmsDeployment`.
@@ -46,13 +46,17 @@ The offline baseline transfers certificate requests into and certificates out of
 |===
 | Node or store | Status | Placement rule
 
+| Plain File Key Store
+| planned restricted bootstrap
+| Plain filesystem storage accessed only through `PlainFileKeyStoreAdapter`. It is non-compliant and not production-approved for regulated, public-trust, or qualified-CA private keys and must not be silently selected in production.
+
 | Encrypted Software Key Store
-| planned default
-| Durable encrypted storage associated with KMS and accessed only through `SoftwareKeyStoreAdapter`.
+| planned portable production target
+| Durable encrypted storage associated with KMS and accessed only through `EncryptedSoftwareKeyStoreAdapter`. It is distinct from and need not precede initial restricted key generation.
 
 | Generic HSM
-| planned optional
-| External cryptographic device accessed only through KMS `PKCS11Adapter`. Connectivity and operational controls remain undecided.
+| planned; required where the applicable assurance profile demands it
+| External device accessed only through generic KMS `PKCS11Adapter`. Nitrokey is the initial integration target. PKCS#11 interoperability alone makes no certification or compliance claim; regulated/public-trust/qualified deployment profiles require an applicable validated HSM/QSCD/module, evaluated configuration, operational controls, and evidence.
 
 | Generic TPM
 | planned optional
@@ -78,4 +82,4 @@ The offline baseline transfers certificate requests into and certificates out of
 | The current scaffold builds on Java 21 and Spring Boot 4.1.0. No target deployment or e2e validation is claimed.
 |===
 
-Open deployment decisions include authentication boundaries, network protocols for a future split, secret injection, storage lifecycle, backup/recovery, device connectivity, and desktop hardening.
+Open deployment decisions include authentication boundaries, network protocols for a future split, secret injection, encrypted-store lifecycle and backup/recovery, assurance-profile-specific validated device/module selection and ceremonies, device connectivity, and desktop hardening.
