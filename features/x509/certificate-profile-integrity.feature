@@ -145,7 +145,7 @@ Feature: Content-addressed YAML certificate profile integrity
       | keyUsages           | DigitalSignature  |
       | extendedKeyUsages   | OCSP_SIGNING      |
 
-  @functional-requirement @non-functional-requirement @not-implemented @req-x509-profile-integrity-012
+  @functional-requirement @non-functional-requirement @implemented-and-validated @req-x509-profile-integrity-012
   Scenario: Normalize canonically equivalent subject templates to NFC
     Given one admitted profile has subject template "CN=Café,O=Example PKI" using U+00E9
     And another otherwise identical admitted profile has subject template "CN=Café,O=Example PKI" using U+0065 followed by U+0301
