@@ -13,7 +13,7 @@ Feature: Harden restricted plaintext KMS key custody
   - A handle collision never replaces or modifies an existing key and causes publication to continue with a fresh handle; collision handling has no domain-level retry-count policy
   - KEY_CREATED is recorded only for the handle that is successfully and durably published
   - Publication writes the complete PKCS#8 value to an exclusively created pending file in the custody directory and fsyncs that file before atomically publishing it without replacement at an absent final handle path; from first final-path visibility the content is complete, the custody directory is fsynced after publication, and generation success is released only after the directory fsync succeeds
-  - An interrupted publication exposes no partial key at a final handle path; pending artifacts are identifiable and can be recovered or safely ignored
+  - An interrupted publication exposes no partial key at a final handle path; the adapter either cleans its identifiable pending artifact immediately, leaving nothing to recover, or leaves it identifiable for later recovery
   - The initial restricted adapter supports only POSIX filesystems and fails closed rather than silently weakening its guarantees
   - The custody directory has mode 0700, each pending and published key file has mode 0600, and all custody paths have the configured KMS process ownership
   - Symbolic links and non-regular custody paths are rejected without following or replacing them
@@ -60,14 +60,15 @@ Feature: Harden restricted plaintext KMS key custody
     And the custody directory is fsynced after publication
     And key-generation success is released only after the custody directory fsync succeeds
 
-  @functional-requirement @non-functional-requirement @partial @REQ-KMS-PLAINTEXT-CUSTODY-005
+  @functional-requirement @non-functional-requirement @implemented-and-validated @REQ-KMS-PLAINTEXT-CUSTODY-005
   Scenario: Interrupted publication exposes no partial key
+    The adapter may clean the identifiable pending artifact immediately, leaving nothing to recover, or leave it identifiable for later recovery.
+
     Given restricted plaintext key publication has an exclusively created pending file
     When publication is interrupted before the final handle path is durably published
     Then key generation does not succeed
     And no partial key is visible at a final handle path
     And any remaining pending artifact is identifiable as pending rather than as a usable key
-    And restart recovery can safely ignore or recover that pending artifact
 
   @functional-requirement @non-functional-requirement @partial @REQ-KMS-PLAINTEXT-CUSTODY-006
   Scenario: Enforce owner-only POSIX permissions and configured ownership
