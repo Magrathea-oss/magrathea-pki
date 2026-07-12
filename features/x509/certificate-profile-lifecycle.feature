@@ -1,4 +1,4 @@
-@x509 @certificate-profile @lifecycle @governance @event-envelope @adr-0002 @not-implemented @uc-x509-profile
+@x509 @certificate-profile @lifecycle @governance @event-envelope @adr-0002 @uc-x509-profile
 Feature: Governed X.509 certificate profile lifecycle events
 
   Business Need:
@@ -12,7 +12,7 @@ Feature: Governed X.509 certificate profile lifecycle events
   - Persistence, stream layout, compare-and-swap writes, signed commits, publication, projectors, read models, replay, and runtime support are outside this requirement
   - Lifecycle event envelopes never contain secrets in metadata or payload
 
-  @functional-requirement @not-implemented @req-x509-profile-lifecycle-001
+  @functional-requirement @implemented-and-validated @req-x509-profile-lifecycle-001
   Scenario: Register a certificate profile lifecycle change as a structured event envelope
     Given a Registration Authority Operator "ra-operator@example.test" is registering the lifecycle of certificate profile aggregate "x509-profile/tls-server-baseline"
     And the lifecycle change has these envelope inputs:
