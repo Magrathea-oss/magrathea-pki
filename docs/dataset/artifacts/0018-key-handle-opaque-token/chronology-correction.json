@@ -1,0 +1,25 @@
+{
+  "schemaVersion": "dataset-evidence-correction-v1",
+  "episodeId": "0018-key-handle-opaque-token",
+  "status": "SUPERSEDING_CORRECTION",
+  "curatorDecision": "CORRECTION_REQUESTED",
+  "curatorTraceId": "c858b309-ec1d-4529-a45e-4727b8ca5b84",
+  "sourceTraceId": "971a5897-240f-4c99-bfab-b40caf9ff7cf",
+  "sourceEventsSha256": "ef64cabff6239c3d509ebbd87bf38d529a9bd320a1834c3e09e65fcdf0b132e9",
+  "correction": {
+    "toolExecutionStartSequence": 105,
+    "incorrectToolExecutionEndSequence": 106,
+    "correctToolExecutionEndSequence": 108,
+    "toolCallId": "call_DtCxhl4aG4bHZD6VUbvmO1HH|fc_086897b6c58409c1016a540256cfb08197bca21ae51f8cbb9c",
+    "toolName": "bash",
+    "command": "test ! -e trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyHandle.java && echo 'production remains absent after describe'",
+    "result": "production remains absent after describe",
+    "reason": "Sealed sequence 106 is the concurrent KeyHandleSpec.java read end. Sealed sequence 108 is the bash end with the same toolCallId as start sequence 105."
+  },
+  "effectiveCurationState": "BEHAVIOR_VERIFIED",
+  "sftViewStatus": "QUARANTINED",
+  "sftEligibility": "NOT_ELIGIBLE_CURRENTLY",
+  "rlEmitted": false,
+  "evaluationEmitted": false,
+  "curatorRereviewRequired": true
+}

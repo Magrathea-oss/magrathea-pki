@@ -165,7 +165,7 @@ def main() -> int:
         entry = by_id.get(episode_id, {})
         require(entry.get("effectiveCurationStatus") == "BEHAVIOR_VERIFIED", f"{episode_id}: effective curation must stop at BEHAVIOR_VERIFIED")
         require(entry.get("promotionBlocked") is True, f"{episode_id}: promotion block missing")
-        require(entry.get("sftEligibility", {}).get("status") == "NEEDS_HUMAN_REVIEW", f"{episode_id}: SFT eligibility not stopped")
+        require(entry.get("sftEligibility", {}).get("status") in {"NEEDS_HUMAN_REVIEW", "NOT_ELIGIBLE_CURRENTLY"}, f"{episode_id}: SFT eligibility not stopped")
         derived_ref = entry.get("derivedSftView", {})
         require(derived_ref.get("status") == "QUARANTINED", f"{episode_id}: manifest SFT view is not quarantined")
         local_ref(derived_ref, f"{episode_id} derived SFT view")

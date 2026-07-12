@@ -11,8 +11,9 @@
   },
   "knownIssues": [
     "The first post-generation run was BROKEN by same-spec construction sequencing; a specification-only correction preceded the meaningful invariant RED and every production edit.",
-    "Final CURATED_SFT requires independent dataset-curator approval.",
-    "No RL sidecar or evaluation case was emitted."
+    "Curator trace c858b309-ec1d-4529-a45e-4727b8ca5b84 found that the source V2 production-absence observation was linked to concurrent read end sequence 106 instead of matching bash end sequence 108; the source V2 and its references were corrected.",
+    "This compressed view has generic prose rather than structured trace-faithful tool calls and represents separately sourced detached replay as if it were an implementation-trace tool observation. It remains quarantined and currently ineligible.",
+    "No RL sidecar or evaluation case was emitted; curator re-review is required."
   ],
   "messages": [
     {
@@ -61,9 +62,10 @@
     }
   ],
   "previousCurationStatus": "CURATED_SFT_CANDIDATE",
+  "effectiveCurationStatus": "BEHAVIOR_VERIFIED",
   "quarantine": {
     "promotionBlocked": true,
-    "reason": "This compressed view is not independently proven as a faithful structured replay of every selected sealed assistant tool call, observation, and bounded patch. The disclosed construction-fixture detour also requires curator assessment. Human re-derivation review is required; no omitted calls or patch content may be fabricated.",
+    "reason": "This compressed view is not a faithful structured replay of selected sealed assistant tool calls, observations, and bounded patches, and its detached-replay statement is separately sourced rather than an implementation-trace observation. The V2 chronology linkage was corrected separately, but this view remains currently ineligible. Human re-derivation and independent curator re-review are required; no omitted calls or patch content may be fabricated.",
     "disposition": "NEEDS_HUMAN_REVIEW"
   }
 }

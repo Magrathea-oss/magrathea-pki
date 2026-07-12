@@ -195,7 +195,7 @@
       "summary": "Prove production remains absent after describe."
     },
     {
-      "sequence": 106,
+      "sequence": 108,
       "timestamp": "2026-07-12T21:08:39.133Z",
       "eventType": "tool_observation",
       "actor": "spec-driven",
@@ -205,7 +205,7 @@
       },
       "result": "production remains absent after describe",
       "exitCode": 0,
-      "summary": "production remains absent after describe"
+      "summary": "Corrected linkage: bash end sequence 108 matches bash start sequence 105 by exact sealed toolCallId; sequence 106 is a concurrent read end."
     },
     {
       "sequence": 148,
@@ -633,16 +633,16 @@
     "evidence": [
       {
         "path": "docs/dataset/artifacts/0018-key-handle-opaque-token/trace-validation.json",
-        "sha256": "e082058206740b03a523e0f1340bc59b449c1b0da1562860a614f5efe7b78912",
+        "sha256": "789f728d112ba07ec41c650f5beee3bee62647315284abd1d6c3c8091a411459",
         "mediaType": "application/json",
-        "byteSize": 2198,
+        "byteSize": 3049,
         "description": "Seal, hash-chain, tool-pair, provenance, chronology, and scope validation."
       },
       {
         "path": "docs/dataset/artifacts/0018-key-handle-opaque-token/verification-evidence.json",
-        "sha256": "1663c2d1c900de24adaa286334d9b58eb839ac37c8fe965f173bee0b1476973f",
+        "sha256": "35dfcc2fd8898b72d205907ac9364261e55bcbdc9b55b1fa41aaf1aa1778b2e1",
         "mediaType": "application/json",
-        "byteSize": 3608,
+        "byteSize": 4386,
         "description": "RED/GREEN, correction quality, replay, scope, hashes, and qualification evidence."
       },
       {
@@ -654,17 +654,24 @@
       },
       {
         "path": "docs/dataset/artifacts/0018-key-handle-opaque-token/evidence-summary.md",
-        "sha256": "38496f7a2402890ba3b5ca377a50a4522ee0e552b536272a4935c3bcaf018c59",
+        "sha256": "6d3f838d3b86590bfe896b59ecd0859bf6d1e8708f7d9b731e2ff9daa06e4893",
         "mediaType": "text/markdown",
-        "byteSize": 972,
+        "byteSize": 1447,
         "description": "Human-readable evidence summary."
       },
       {
         "path": "docs/dataset/artifacts/0018-key-handle-opaque-token/resume-capsule.md",
-        "sha256": "6c20d6bc7d96659e96abaf15876ec58701ee6d8409ad53848d745c26ac5e1d87",
+        "sha256": "d2e52f6c8cc5d3600e08810aa9ac7501aeaff35f5d8831fb5b16a76b01f83826",
         "mediaType": "text/markdown",
-        "byteSize": 1214,
+        "byteSize": 1619,
         "description": "Compact safe-resume state."
+      },
+      {
+        "path": "docs/dataset/artifacts/0018-key-handle-opaque-token/chronology-correction.json",
+        "sha256": "7aef895886eaab96c2243476d161736492574da83eb9002b265688d071f7c900",
+        "mediaType": "application/json",
+        "byteSize": 1285,
+        "description": "Explicit curator-requested superseding correction for the sequence 105/108 production-absence tool pair."
       }
     ]
   },
@@ -687,18 +694,20 @@
     "iterationCount": 41
   },
   "curation": {
-    "status": "CURATED_SFT_CANDIDATE",
+    "status": "BEHAVIOR_VERIFIED",
     "reviewers": [
-      "dataset-writer"
+      "dataset-writer",
+      "dataset-curator:c858b309-ec1d-4529-a45e-4727b8ca5b84"
     ],
     "knownIssues": [
       "The first post-generation execution was BROKEN by invalid same-spec construction sequencing; a specification-only correction preceded the meaningful null-invariant RED and all production edits.",
-      "Final CURATED_SFT, RL, preference, or evaluation status requires independent dataset-curator approval.",
-      "No derived SFT messages view or RL sidecar was emitted; faithful derivation and temporal-bounds review remain separate curator-gated work."
+      "Curator-requested chronology correction applied: production-absence bash start sequence 105 pairs with bash end sequence 108 by exact toolCallId; sequence 106 is a concurrent read end.",
+      "The compressed SFT view remains quarantined because it is not structured or trace-faithful and conflates separately sourced detached replay with implementation-trace observations.",
+      "No RL or evaluation artifact was emitted; independent dataset-curator re-review is required."
     ],
     "sftEligibility": {
-      "status": "CANDIDATE",
-      "reason": "One RAW_EVENT_STREAM JavaSpec behavior with complete provenance, structured tool-call/observation pairs, causal RED/GREEN, bounded scope, privacy/schema checks, and exact replay; disclosed reasoning detour requires curator assessment."
+      "status": "NOT_ELIGIBLE_CURRENTLY",
+      "reason": "Behavior remains verified, but the existing compressed SFT view is quarantined and not a faithful structured derivation. Corrected raw chronology and provenance require independent curator re-review before any later derivation decision."
     },
     "evaluationEligibility": {
       "status": "NOT_ELIGIBLE",
@@ -708,16 +717,16 @@
   "artifacts": [
     {
       "path": "docs/dataset/artifacts/0018-key-handle-opaque-token/trace-validation.json",
-      "sha256": "e082058206740b03a523e0f1340bc59b449c1b0da1562860a614f5efe7b78912",
+      "sha256": "789f728d112ba07ec41c650f5beee3bee62647315284abd1d6c3c8091a411459",
       "mediaType": "application/json",
-      "byteSize": 2198,
+      "byteSize": 3049,
       "description": "Seal, hash-chain, tool-pair, provenance, chronology, and scope validation."
     },
     {
       "path": "docs/dataset/artifacts/0018-key-handle-opaque-token/verification-evidence.json",
-      "sha256": "1663c2d1c900de24adaa286334d9b58eb839ac37c8fe965f173bee0b1476973f",
+      "sha256": "35dfcc2fd8898b72d205907ac9364261e55bcbdc9b55b1fa41aaf1aa1778b2e1",
       "mediaType": "application/json",
-      "byteSize": 3608,
+      "byteSize": 4386,
       "description": "RED/GREEN, correction quality, replay, scope, hashes, and qualification evidence."
     },
     {
@@ -729,17 +738,24 @@
     },
     {
       "path": "docs/dataset/artifacts/0018-key-handle-opaque-token/evidence-summary.md",
-      "sha256": "38496f7a2402890ba3b5ca377a50a4522ee0e552b536272a4935c3bcaf018c59",
+      "sha256": "6d3f838d3b86590bfe896b59ecd0859bf6d1e8708f7d9b731e2ff9daa06e4893",
       "mediaType": "text/markdown",
-      "byteSize": 972,
+      "byteSize": 1447,
       "description": "Human-readable evidence summary."
     },
     {
       "path": "docs/dataset/artifacts/0018-key-handle-opaque-token/resume-capsule.md",
-      "sha256": "6c20d6bc7d96659e96abaf15876ec58701ee6d8409ad53848d745c26ac5e1d87",
+      "sha256": "d2e52f6c8cc5d3600e08810aa9ac7501aeaff35f5d8831fb5b16a76b01f83826",
       "mediaType": "text/markdown",
-      "byteSize": 1214,
+      "byteSize": 1619,
       "description": "Compact safe-resume state."
+    },
+    {
+      "path": "docs/dataset/artifacts/0018-key-handle-opaque-token/chronology-correction.json",
+      "sha256": "7aef895886eaab96c2243476d161736492574da83eb9002b265688d071f7c900",
+      "mediaType": "application/json",
+      "byteSize": 1285,
+      "description": "Explicit curator-requested superseding correction for the sequence 105/108 production-absence tool pair."
     }
   ],
   "resumeCapsule": {
@@ -767,7 +783,8 @@
     "lastVerifiedResult": "Selected 1/1, full KMS 5/5, zero pending/stubs, OpenJDK 21 Maven and detached replay passed.",
     "lastFailureOrStop": "Before GREEN, the generated skeleton failed the null-invariant expectation after a specification-only construction-fixture correction.",
     "unresolvedWork": [
-      "Independent dataset-curator review is required before any final training/evaluation status.",
+      "Independent dataset-curator re-review of the corrected chronology and provenance is required.",
+      "The compressed SFT view remains quarantined and currently ineligible; no RL or evaluation artifact exists.",
       "Any further domain behavior requires a separate authorized JavaSpec slice."
     ],
     "allowedFiles": [
@@ -776,6 +793,6 @@
       "docs/dataset/**"
     ],
     "javaspecFingerprint": "launcher=1.0.0-RC4-dev-4a140c9; jarSha256=09d4270b13c761d76ac27b876b4d883dace290477b3314ffbded008e97c84ba6",
-    "nextPermittedAction": "Parent requests read-only independent dataset-curator review; implementation continuation requires a new spec-driven slice."
+    "nextPermittedAction": "Parent requests read-only independent dataset-curator re-review of the corrected dataset commit; implementation continuation requires a new spec-driven slice."
   }
 }

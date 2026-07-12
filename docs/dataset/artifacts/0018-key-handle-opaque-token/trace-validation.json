@@ -13,6 +13,13 @@
     "hashChainValid": true,
     "finalEventHash": "2848ceae5d5ec04e1f2f5d8a64ecdd7b323253bd691103562d80f569e2d98e31",
     "toolPairsComplete": true,
+    "productionAbsencePair": {
+      "toolExecutionStartSequence": 105,
+      "toolExecutionEndSequence": 108,
+      "toolCallId": "call_DtCxhl4aG4bHZD6VUbvmO1HH|fc_086897b6c58409c1016a540256cfb08197bca21ae51f8cbb9c",
+      "toolName": "bash",
+      "result": "production remains absent after describe"
+    },
     "assistantToolCalls": 59,
     "toolExecutionStarts": 59,
     "toolExecutionEnds": 59,
@@ -37,7 +44,15 @@
     "changedPathsAuthorized": true,
     "privatePathExcludedFromTrainingView": true
   },
+  "correctionProvenance": {
+    "curatorDecision": "CORRECTION_REQUESTED",
+    "curatorTraceId": "c858b309-ec1d-4529-a45e-4727b8ca5b84",
+    "correctionArtifact": "docs/dataset/artifacts/0018-key-handle-opaque-token/chronology-correction.json",
+    "supersededObservationSequence": 106,
+    "correctedObservationSequence": 108
+  },
   "notes": [
+    "The raw V2 production-absence observation was corrected from sealed sequence 106, a concurrent KeyHandleSpec.java read end, to sequence 108, the bash end with the same toolCallId as start sequence 105.",
     "The seal patch is null because the implementation agent committed both files before sealing; the independently generated base-to-final patch is recorded as worktree.patch.",
     "Pre-existing untracked .ide harness files existed at both boundaries and were outside implementation scope."
   ]

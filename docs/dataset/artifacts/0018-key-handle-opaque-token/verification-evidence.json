@@ -6,6 +6,7 @@
   "chronology": [
     {"sequence": 92, "phase": "BASELINE", "result": "JavaSpec 4/4 passed."},
     {"sequence": 98, "phase": "DESCRIBE", "result": "JavaSpec created KeyHandleSpec and no production class."},
+    {"sequence": 108, "phase": "PRODUCTION_ABSENCE", "result": "The bash end matching start sequence 105 by toolCallId proved production remained absent after describe; sealed sequence 106 is a concurrent read end and is not this observation."},
     {"sequence": 149, "phase": "SPEC_EDIT", "result": "One externally meaningful example replaced the generated initialization example."},
     {"sequence": 167, "phase": "STRUCTURAL_RED", "result": "Exit 1; JavaSpec identified the missing KeyHandle record and wrote no production."},
     {"sequence": 179, "phase": "GENERATE_AND_FIRST_RED", "result": "JavaSpec generated the exact record skeleton; the example was BROKEN because the initial same-spec construction sequencing made the null expectation invalid."},
@@ -16,6 +17,15 @@
     {"sequence": 242, "phase": "FULL_GREEN", "result": "5/5 passed, zero pending."},
     {"sequence": 254, "phase": "MODULE_GREEN", "result": "Maven verify passed; five tests, zero failures/errors/skips."}
   ],
+  "chronologyCorrection": {
+    "status": "CORRECTED",
+    "curatorTraceId": "c858b309-ec1d-4529-a45e-4727b8ca5b84",
+    "sourceTraceId": "971a5897-240f-4c99-bfab-b40caf9ff7cf",
+    "toolExecutionStartSequence": 105,
+    "supersededObservationSequence": 106,
+    "toolExecutionEndSequence": 108,
+    "toolCallId": "call_DtCxhl4aG4bHZD6VUbvmO1HH|fc_086897b6c58409c1016a540256cfb08197bca21ae51f8cbb9c"
+  },
   "intermediateConstructionCorrection": {
     "classification": "MODEL_REASONING_CORRECTION_WITHIN_RED_PHASE",
     "qualityImpact": "DISCLOSED_NON_BLOCKING",
@@ -46,9 +56,12 @@
     "specWeakened": false,
     "pendingStubs": false,
     "manualInitialProductionCreation": false,
-    "sftCandidate": true,
+    "effectiveCurationState": "BEHAVIOR_VERIFIED",
+    "currentSftEligible": false,
+    "sftViewQuarantined": true,
     "rlSidecarEmitted": false,
     "evaluationApproved": false,
-    "independentCurationRequired": true
+    "independentCurationRequired": true,
+    "curatorRereviewRequired": true
   }
 }
