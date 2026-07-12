@@ -13,7 +13,7 @@ Feature: Stable X.509 subject public-key profile wire identities
   - Parsing compares the complete wire token and never trims or folds case
   - Algorithm enums contain only stable intrinsic identity facts, never deployment policy, dates, approval state, or compliance evidence
 
-  @functional-requirement @non-functional-requirement @not-implemented @req-x509-subject-public-key-profile-001
+  @functional-requirement @non-functional-requirement @implemented-and-validated @req-x509-subject-public-key-profile-001
   Scenario: Preserve the existing subject public-key profile wire vocabulary
     Given the closed X.509 subject public-key profile taxonomy
     When its enriched-enum values are inspected
