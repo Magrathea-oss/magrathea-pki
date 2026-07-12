@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project xmlns="http://maven.apache.org/POM/4.0.0"
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
 
     <parent>
@@ -11,66 +11,66 @@
         <relativePath>../pom.xml</relativePath>
     </parent>
 
-    <artifactId>trust-engine-api-adapter</artifactId>
+    <artifactId>trust-engine-x509-acceptance-tests</artifactId>
     <packaging>jar</packaging>
 
-    <name>Trust Engine API Adapter</name>
-    <description>Trust Engine API Adapter — Reactive HTTP handlers, routers, and DTOs for the REST API</description>
+    <name>Trust Engine X.509 Acceptance Tests</name>
+    <description>Cucumber acceptance tests for the X.509 certificate context</description>
 
     <dependencies>
-        <!-- Application layer (port interfaces and use-case orchestration) -->
         <dependency>
             <groupId>com.magrathea</groupId>
-            <artifactId>trust-engine-application</artifactId>
-        </dependency>
-
-        <!-- Spring Boot WebFlux -->
-        <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-webflux</artifactId>
-        </dependency>
-
-        <!-- Test dependencies -->
-        <dependency>
-            <groupId>com.magrathea</groupId>
-            <artifactId>trust-engine-infrastructure</artifactId>
+            <artifactId>trust-engine-x509-domain</artifactId>
             <scope>test</scope>
         </dependency>
-
+        <dependency>
+            <groupId>com.magrathea</groupId>
+            <artifactId>trust-engine-x509-application</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>com.magrathea</groupId>
+            <artifactId>trust-engine-x509-infrastructure</artifactId>
+            <scope>test</scope>
+        </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-test</artifactId>
             <scope>test</scope>
         </dependency>
-
         <dependency>
             <groupId>io.cucumber</groupId>
             <artifactId>cucumber-java</artifactId>
             <scope>test</scope>
         </dependency>
-
         <dependency>
             <groupId>io.cucumber</groupId>
             <artifactId>cucumber-spring</artifactId>
             <scope>test</scope>
         </dependency>
-
         <dependency>
             <groupId>io.cucumber</groupId>
             <artifactId>cucumber-junit-platform-engine</artifactId>
             <scope>test</scope>
         </dependency>
-
-        <dependency>
-            <groupId>org.junit.jupiter</groupId>
-            <artifactId>junit-jupiter</artifactId>
-            <scope>test</scope>
-        </dependency>
-
         <dependency>
             <groupId>org.junit.platform</groupId>
             <artifactId>junit-platform-suite</artifactId>
             <scope>test</scope>
         </dependency>
     </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <configuration>
+                    <includes>
+                        <include>**/*CucumberTest.java</include>
+                    </includes>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
 </project>

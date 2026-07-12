@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project xmlns="http://maven.apache.org/POM/4.0.0"
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
 
     <parent>
@@ -11,26 +11,13 @@
         <relativePath>../pom.xml</relativePath>
     </parent>
 
-    <artifactId>trust-engine-domain</artifactId>
+    <artifactId>trust-engine-x509-domain</artifactId>
     <packaging>jar</packaging>
 
-    <name>Trust Engine Domain</name>
-    <description>Magrathea PKI Trust Engine — Domain layer: pure Java, zero-runtime-dependency core</description>
+    <name>Trust Engine X.509 Domain</name>
+    <description>Pure Java domain model for the X.509 certificate context</description>
 
     <dependencies>
-        <!-- Bouncy Castle — provided scope for algorithm constants only -->
-        <dependency>
-            <groupId>org.bouncycastle</groupId>
-            <artifactId>bcpkix-jdk18on</artifactId>
-            <scope>provided</scope>
-        </dependency>
-        <dependency>
-            <groupId>org.bouncycastle</groupId>
-            <artifactId>bcprov-jdk18on</artifactId>
-            <scope>provided</scope>
-        </dependency>
-
-        <!-- Test dependencies -->
         <dependency>
             <groupId>io.github.jvmspec</groupId>
             <artifactId>javaspec</artifactId>
@@ -81,8 +68,6 @@
                 <configuration>
                     <includes>
                         <include>**/*Spec.java</include>
-                        <include>**/*Test.java</include>
-                        <include>**/*Tests.java</include>
                     </includes>
                     <properties>
                         <property>

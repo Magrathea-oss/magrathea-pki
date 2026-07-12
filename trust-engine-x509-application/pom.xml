@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project xmlns="http://maven.apache.org/POM/4.0.0"
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
 
     <parent>
@@ -11,20 +11,16 @@
         <relativePath>../pom.xml</relativePath>
     </parent>
 
-    <artifactId>trust-engine-application</artifactId>
+    <artifactId>trust-engine-x509-application</artifactId>
     <packaging>jar</packaging>
 
-    <name>trust-engine-application</name>
-    <description>Trust Engine Application — Reactive port interfaces and use-case orchestration</description>
+    <name>Trust Engine X.509 Application</name>
+    <description>Use cases and ports for the X.509 certificate context</description>
 
     <dependencies>
         <dependency>
             <groupId>com.magrathea</groupId>
-            <artifactId>trust-engine-domain</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>io.projectreactor</groupId>
-            <artifactId>reactor-core</artifactId>
+            <artifactId>trust-engine-x509-domain</artifactId>
         </dependency>
     </dependencies>
 </project>

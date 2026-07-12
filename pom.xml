@@ -9,9 +9,9 @@
     <version>1.0.0-SNAPSHOT</version>
     <packaging>pom</packaging>
 
-    <name>trust-engine</name>
-    <description>Magrathea PKI Trust Engine — Reactive certificate validation, KMS, HSM, and TPM management</description>
-    <url>https://github.com/magrathea/trust-engine</url>
+    <name>Magrathea PKI Trust Engine</name>
+    <description>X.509 certificate profile domain, use cases, infrastructure, and acceptance validation</description>
+    <url>https://github.com/Magrathea-oss/magrathea-pki</url>
 
     <parent>
         <groupId>org.springframework.boot</groupId>
@@ -26,9 +26,6 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
 
-        <!-- Bouncy Castle -->
-        <bouncycastle.version>1.80</bouncycastle.version>
-
         <!-- YAML -->
         <snakeyaml-engine.version>3.0.1</snakeyaml-engine.version>
 
@@ -37,33 +34,17 @@
         <javaspec.version>1.0.0-RC4-dev-4a140c9</javaspec.version>
         <jacoco.version>0.8.12</jacoco.version>
 
-        <!-- CLI -->
-        <picocli.version>4.7.7</picocli.version>
     </properties>
 
     <modules>
-        <module>trust-engine-domain</module>
-        <module>trust-engine-application</module>
-        <module>trust-engine-infrastructure</module>
-        <module>trust-engine-api-adapter</module>
-        <module>trust-engine-cli-adapter</module>
-        <module>bootstrap-application</module>
+        <module>trust-engine-x509-domain</module>
+        <module>trust-engine-x509-application</module>
+        <module>trust-engine-x509-infrastructure</module>
+        <module>trust-engine-x509-acceptance-tests</module>
     </modules>
 
     <dependencyManagement>
         <dependencies>
-            <!-- Bouncy Castle -->
-            <dependency>
-                <groupId>org.bouncycastle</groupId>
-                <artifactId>bcpkix-jdk18on</artifactId>
-                <version>${bouncycastle.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>org.bouncycastle</groupId>
-                <artifactId>bcprov-jdk18on</artifactId>
-                <version>${bouncycastle.version}</version>
-            </dependency>
-
             <!-- YAML -->
             <dependency>
                 <groupId>org.snakeyaml</groupId>
@@ -105,37 +86,26 @@
                 <scope>test</scope>
             </dependency>
 
-            <!-- Picocli -->
-            <dependency>
-                <groupId>info.picocli</groupId>
-                <artifactId>picocli</artifactId>
-                <version>${picocli.version}</version>
-            </dependency>
 
-            <!-- Internal module dependencies -->
+            <!-- Internal X.509 context module dependencies -->
             <dependency>
                 <groupId>com.magrathea</groupId>
-                <artifactId>trust-engine-domain</artifactId>
+                <artifactId>trust-engine-x509-domain</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
                 <groupId>com.magrathea</groupId>
-                <artifactId>trust-engine-application</artifactId>
+                <artifactId>trust-engine-x509-application</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
                 <groupId>com.magrathea</groupId>
-                <artifactId>trust-engine-infrastructure</artifactId>
+                <artifactId>trust-engine-x509-infrastructure</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
                 <groupId>com.magrathea</groupId>
-                <artifactId>trust-engine-api-adapter</artifactId>
-                <version>${project.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>com.magrathea</groupId>
-                <artifactId>trust-engine-cli-adapter</artifactId>
+                <artifactId>trust-engine-x509-acceptance-tests</artifactId>
                 <version>${project.version}</version>
             </dependency>
         </dependencies>
@@ -167,76 +137,4 @@
         </plugins>
     </build>
 
-    <profiles>
-        <!-- Dev profile: software backend, H2, no hardware -->
-        <profile>
-            <id>dev</id>
-            <activation>
-                <activeByDefault>true</activeByDefault>
-            </activation>
-            <dependencies>
-                <dependency>
-                    <groupId>io.r2dbc</groupId>
-                    <artifactId>r2dbc-h2</artifactId>
-                    <scope>runtime</scope>
-                </dependency>
-            </dependencies>
-            <dependencyManagement>
-                <dependencies>
-                    <dependency>
-                        <groupId>com.magrathea</groupId>
-                        <artifactId>trust-engine-infrastructure</artifactId>
-                        <version>${project.version}</version>
-                        <classifier>software</classifier>
-                    </dependency>
-                </dependencies>
-            </dependencyManagement>
-        </profile>
-
-        <!-- HSM profile: PKCS#11 -->
-        <profile>
-            <id>hsm</id>
-            <dependencies>
-                <!-- PKCS#11 wrapper -->
-                <dependency>
-                    <groupId>org.cryptoki</groupId>
-                    <artifactId>cryptoki-java</artifactId>
-                    <version>1.0.0</version>
-                </dependency>
-            </dependencies>
-            <dependencyManagement>
-                <dependencies>
-                    <dependency>
-                        <groupId>com.magrathea</groupId>
-                        <artifactId>trust-engine-infrastructure</artifactId>
-                        <version>${project.version}</version>
-                        <classifier>pkcs11</classifier>
-                    </dependency>
-                </dependencies>
-            </dependencyManagement>
-        </profile>
-
-        <!-- TPM profile: TPM 2.0 simulator -->
-        <profile>
-            <id>tpm</id>
-            <dependencies>
-                <!-- TPM 2.0 TSS -->
-                <dependency>
-                    <groupId>com.github.tpm2-tss</groupId>
-                    <artifactId>tpm2-tss</artifactId>
-                    <version>1.0.0</version>
-                </dependency>
-            </dependencies>
-            <dependencyManagement>
-                <dependencies>
-                    <dependency>
-                        <groupId>com.magrathea</groupId>
-                        <artifactId>trust-engine-infrastructure</artifactId>
-                        <version>${project.version}</version>
-                        <classifier>tpm2</classifier>
-                    </dependency>
-                </dependencies>
-            </dependencyManagement>
-        </profile>
-    </profiles>
 </project>
