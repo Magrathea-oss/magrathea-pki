@@ -1,0 +1,26 @@
+package com.magrathea.trustengine.kms.key;
+
+import java.util.Optional;
+
+public enum KeyLifecycleState {
+    ENABLED("ENABLED");
+
+    private final String wireToken;
+
+    private KeyLifecycleState(String wireToken) {
+        this.wireToken = wireToken;
+    }
+
+    public String wireToken() {
+        return wireToken;
+    }
+
+    public static Optional<KeyLifecycleState> findByWireToken(String wireToken) {
+        for (KeyLifecycleState state : values()) {
+            if (state.wireToken.equals(wireToken)) {
+                return Optional.of(state);
+            }
+        }
+        return Optional.empty();
+    }
+}
