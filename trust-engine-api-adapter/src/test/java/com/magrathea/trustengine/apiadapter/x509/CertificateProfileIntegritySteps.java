@@ -18,6 +18,7 @@ public class CertificateProfileIntegritySteps {
     private final AdmitCertificateProfileForIdentityFormationUseCase admissionUseCase;
     private byte[] profileYaml;
     private CertificateProfileAdmissionResult admissionResult;
+    private String explicitNullFieldPath;
 
     @Autowired
     public CertificateProfileIntegritySteps(AdmitCertificateProfileForIdentityFormationUseCase admissionUseCase) {
@@ -47,6 +48,31 @@ public class CertificateProfileIntegritySteps {
                 extendedKeyUsages: *algorithms
                 basicConstraints: {ca: false}
                 """.getBytes(StandardCharsets.UTF_8);
+    }
+
+    @Given("an otherwise valid YAML profile explicitly sets {string} to null")
+    public void profileExplicitlySetsFieldToNull(String fieldPath) {
+        this.explicitNullFieldPath = fieldPath;
+        this.profileYaml = switch (fieldPath) {
+            case "subjectTemplate" -> validProfileYaml("null", "[serverAuth]", "false");
+            case "extendedKeyUsages" -> validProfileYaml(
+                    "\"CN=${commonName},O=Example PKI\"", "null", "false");
+            case "basicConstraints.ca" -> validProfileYaml(
+                    "\"CN=${commonName},O=Example PKI\"", "[serverAuth]", "null");
+            default -> throw new IllegalArgumentException("Unsupported explicit-null field path: " + fieldPath);
+        };
+    }
+
+    private byte[] validProfileYaml(String subjectTemplate, String extendedKeyUsages, String certificateAuthority) {
+        return ("""
+                subjectTemplate: %s
+                publicKeyAlgorithms: [EC_P256, RSA_3072]
+                validityDays: 397
+                keyUsages: [digitalSignature, keyEncipherment]
+                extendedKeyUsages: %s
+                basicConstraints: {ca: %s}
+                """.formatted(subjectTemplate, extendedKeyUsages, certificateAuthority))
+                .getBytes(StandardCharsets.UTF_8);
     }
 
     @Given("an otherwise valid YAML profile declares the {string} mapping key twice")
@@ -79,6 +105,13 @@ public class CertificateProfileIntegritySteps {
         CertificateProfileAdmissionFailure failure = admissionResult.failure().orElseThrow();
         assertEquals(CertificateProfileAdmissionFailureCode.INVALID_YAML, failure.code());
         assertEquals("anchor", failure.fieldName());
+    }
+
+    @Then("schema admission fails because explicit null is not an absent optional value")
+    public void schemaAdmissionFailsForExplicitNull() {
+        CertificateProfileAdmissionFailure failure = admissionResult.failure().orElseThrow();
+        assertEquals(CertificateProfileAdmissionFailureCode.EXPLICIT_NULL, failure.code());
+        assertEquals(explicitNullFieldPath, failure.fieldName());
     }
 
     @Then("YAML admission fails because duplicate mapping keys are not allowed")

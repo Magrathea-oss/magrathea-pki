@@ -18,6 +18,7 @@ import org.snakeyaml.engine.v2.nodes.Node;
 import org.snakeyaml.engine.v2.nodes.NodeTuple;
 import org.snakeyaml.engine.v2.nodes.ScalarNode;
 import org.snakeyaml.engine.v2.nodes.SequenceNode;
+import org.snakeyaml.engine.v2.nodes.Tag;
 import org.snakeyaml.engine.v2.schema.JsonSchema;
 
 /**
@@ -67,6 +68,7 @@ public final class SnakeYamlCertificateProfileAdmissionAdapter implements Certif
                             CertificateProfileAdmissionFailureCode.INVALID_YAML, "document"));
             inspectComposedNode(root, 1, new NodeCounter());
             rejectUnknownTopLevelFields(root);
+            rejectExplicitNulls(root);
             throw new AdmissionRejected(
                     CertificateProfileAdmissionFailureCode.PROFILE_MAPPING_NOT_AVAILABLE, "CertificateProfile");
         } catch (AdmissionRejected rejection) {
@@ -151,6 +153,31 @@ public final class SnakeYamlCertificateProfileAdmissionAdapter implements Certif
             }
             if (!V1_FIELDS.contains(key.getValue())) {
                 throw new AdmissionRejected(CertificateProfileAdmissionFailureCode.UNKNOWN_FIELD, key.getValue());
+            }
+        }
+    }
+
+    private void rejectExplicitNulls(Node root) {
+        MappingNode profile = (MappingNode) root;
+        for (NodeTuple pair : profile.getValue()) {
+            String fieldName = ((ScalarNode) pair.getKeyNode()).getValue();
+            if ((fieldName.equals("subjectTemplate") || fieldName.equals("extendedKeyUsages"))
+                    && Tag.NULL.equals(pair.getValueNode().getTag())) {
+                throw new AdmissionRejected(CertificateProfileAdmissionFailureCode.EXPLICIT_NULL, fieldName);
+            }
+            if (fieldName.equals("basicConstraints") && pair.getValueNode() instanceof MappingNode constraints) {
+                rejectExplicitNullCertificateAuthority(constraints);
+            }
+        }
+    }
+
+    private void rejectExplicitNullCertificateAuthority(MappingNode constraints) {
+        for (NodeTuple pair : constraints.getValue()) {
+            if (pair.getKeyNode() instanceof ScalarNode key
+                    && key.getValue().equals("ca")
+                    && Tag.NULL.equals(pair.getValueNode().getTag())) {
+                throw new AdmissionRejected(
+                        CertificateProfileAdmissionFailureCode.EXPLICIT_NULL, "basicConstraints.ca");
             }
         }
     }
