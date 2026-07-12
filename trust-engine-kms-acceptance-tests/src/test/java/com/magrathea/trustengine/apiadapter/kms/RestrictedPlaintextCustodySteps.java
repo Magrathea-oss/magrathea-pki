@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.magrathea.trustengine.application.kms.key.GenerateKeyCommand;
@@ -13,6 +14,9 @@ import com.magrathea.trustengine.application.kms.key.KeyAuditEvent;
 import com.magrathea.trustengine.application.kms.key.KeyAuditEventType;
 import com.magrathea.trustengine.application.kms.key.PlaintextPrivateKeyCustodyConstraint;
 import com.magrathea.trustengine.apiadapter.kms.KmsKeyLifecycleCucumberConfiguration.RecordingKeyAuditPort;
+import com.magrathea.trustengine.infrastructure.kms.key.CustodyPublicationDurability;
+import com.magrathea.trustengine.infrastructure.kms.key.FileChannelCustodyPublicationDurability;
+import com.magrathea.trustengine.infrastructure.kms.key.KeyCustodyFailure;
 import com.magrathea.trustengine.infrastructure.kms.key.OpaqueHandleTokenGenerator;
 import com.magrathea.trustengine.infrastructure.kms.key.PlainFileKeyStoreAdapter;
 import com.magrathea.trustengine.infrastructure.kms.key.PlainFileKeyStoreConfiguration;
@@ -29,6 +33,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.attribute.BasicFileAttributes;
 import java.time.Clock;
+import java.util.ArrayList;
 import java.util.Base64;
 import java.util.List;
 import java.util.Set;
@@ -39,6 +44,8 @@ public class RestrictedPlaintextCustodySteps {
     private static final String ACKNOWLEDGEMENT_CONFIGURATION_KEY =
             "magrathea.kms.plain-file.acknowledge-unencrypted-private-keys";
     private static final String FRESH_HANDLE = "AQIDBAUGBwgJCgsMDQ4PEA";
+    private static final String PUBLICATION_HANDLE = "ERITFBUWFxgZGhscHR4fIA";
+    private static final String FAILED_PUBLICATION_HANDLE = "ISIjJCUmJygpKissLS4vMA";
     private static final byte[] OCCUPIED_KEY_BYTES =
             "pre-existing-custody-value".getBytes(java.nio.charset.StandardCharsets.UTF_8);
 
@@ -58,6 +65,9 @@ public class RestrictedPlaintextCustodySteps {
     private OpaqueHandleTokenGenerator deterministicHandleTokenGenerator;
     private int auditEventCountBeforeGeneration;
     private GenerateKeyResult generationResult;
+    private final List<String> publicationSequence = new ArrayList<>();
+    private ObservingCustodyPublicationDurability observingDurability;
+    private Path failedCustodyDirectory;
 
     public RestrictedPlaintextCustodySteps(RecordingKeyAuditPort auditPort, Clock kmsClock) {
         this.auditPort = auditPort;
@@ -215,14 +225,219 @@ public class RestrictedPlaintextCustodySteps {
         return auditPort.events().subList(auditEventCountBeforeGeneration, auditPort.events().size());
     }
 
+    @Given("an authenticated caller is generating an EC_P256 signing key with restricted plaintext custody")
+    public void authenticatedCallerIsGeneratingWithRestrictedCustody() {
+        deterministicHandleTokenGenerator = () -> PUBLICATION_HANDLE;
+        auditEventCountBeforeGeneration = auditPort.events().size();
+    }
+
+    @Given("a custody observer checks final handle paths throughout publication")
+    public void observeCustodyPublication() {
+        observingDurability = new ObservingCustodyPublicationDurability(
+                new FileChannelCustodyPublicationDurability(), publicationSequence);
+    }
+
+    @When("the adapter completes the required custody publication sequence")
+    public void completeCustodyPublicationSequence() {
+        PlainFileKeyStoreConfiguration configuration = new PlainFileKeyStoreConfiguration(
+                custodyDirectory, true, PlaintextPrivateKeyCustodyConstraint.PERMITTED);
+        PlainFileKeyStoreAdapter adapter = PlainFileKeyStoreAdapter.selectedForAcceptance(
+                configuration, deterministicHandleTokenGenerator, observingDurability);
+        GenerateKeyUseCase useCase = new GenerateKeyUseCase(adapter, auditPort, kmsClock);
+        generationResult = useCase.generate(new GenerateKeyCommand(
+                "certificate-service",
+                KmsKeyAlgorithm.EC_P256,
+                Set.of(KmsKeyUsage.SIGN),
+                "durable-publication-signing-key"));
+        publicationSequence.add("GENERATION_SUCCESS_RELEASED");
+    }
+
+    @Then("the complete PKCS#{int} value is written to a pending file and that file is fsynced before publication")
+    public void completePkcs8IsForcedBeforePublication(int encodingVersion) {
+        assertEquals(8, encodingVersion);
+        assertTrue(observingDurability.pendingWasExclusivelyCreatedEmpty());
+        assertArrayEquals(observingDurability.completeContent(), observingDurability.forcedPendingContent());
+        assertTrue(precedes("PENDING_FILE_FORCED", "FINAL_PATH_PUBLISHED"));
+    }
+
+    @Then("the pending file is atomically published at an absent final handle path without replacing any existing path")
+    public void pendingIsPublishedWithoutReplacement() {
+        assertTrue(observingDurability.finalPathWasAbsent());
+        assertEquals(custodyDirectory.resolve(PUBLICATION_HANDLE + ".pk8"), observingDurability.finalPath());
+        assertFalse(Files.exists(observingDurability.pendingPath()));
+    }
+
+    @Then("from the first visibility of the final handle path, it contains the complete PKCS#{int} value")
+    public void firstFinalVisibilityContainsCompletePkcs8(int encodingVersion) {
+        assertEquals(8, encodingVersion);
+        assertArrayEquals(observingDurability.completeContent(), observingDurability.firstVisibleFinalContent());
+        assertArrayEquals(observingDurability.completeContent(), readBytes(observingDurability.finalPath()));
+    }
+
+    @Then("the custody directory is fsynced after publication")
+    public void custodyDirectoryIsForcedAfterPublication() {
+        assertTrue(precedes("FINAL_PATH_PUBLISHED", "CUSTODY_DIRECTORY_FORCED"));
+        assertEquals(custodyDirectory.toAbsolutePath().normalize(), observingDurability.forcedDirectory());
+    }
+
+    @Then("key-generation success is released only after the custody directory fsync succeeds")
+    public void successIsReleasedOnlyAfterDirectoryForce() {
+        assertNotNull(generationResult);
+        assertEquals(PUBLICATION_HANDLE, generationResult.keyHandle().token());
+        assertTrue(precedes("CUSTODY_DIRECTORY_FORCED", "GENERATION_SUCCESS_RELEASED"));
+        assertEquals(1, scenarioAuditEvents().size());
+        verifyDirectoryForceFailurePreventsSuccess();
+    }
+
+    private void verifyDirectoryForceFailurePreventsSuccess() {
+        failedCustodyDirectory = custodyDirectory.resolveSibling(custodyDirectory.getFileName() + "-force-failure");
+        PlainFileKeyStoreConfiguration configuration = new PlainFileKeyStoreConfiguration(
+                failedCustodyDirectory, true, PlaintextPrivateKeyCustodyConstraint.PERMITTED);
+        CustodyPublicationDurability faultingDurability = new DirectoryForceFailingDurability(
+                new FileChannelCustodyPublicationDurability());
+        PlainFileKeyStoreAdapter adapter = PlainFileKeyStoreAdapter.selectedForAcceptance(
+                configuration, () -> FAILED_PUBLICATION_HANDLE, faultingDurability);
+        GenerateKeyUseCase useCase = new GenerateKeyUseCase(adapter, auditPort, kmsClock);
+        int eventsBeforeFailure = auditPort.events().size();
+
+        assertThrows(KeyCustodyFailure.class, () -> useCase.generate(new GenerateKeyCommand(
+                "certificate-service",
+                KmsKeyAlgorithm.EC_P256,
+                Set.of(KmsKeyUsage.SIGN),
+                "directory-force-failure-signing-key")));
+        assertEquals(eventsBeforeFailure, auditPort.events().size(), "failure must prevent success-side audit release");
+        assertTrue(Files.isRegularFile(failedCustodyDirectory.resolve(FAILED_PUBLICATION_HANDLE + ".pk8")));
+    }
+
+    private boolean precedes(String earlier, String later) {
+        int earlierIndex = publicationSequence.indexOf(earlier);
+        int laterIndex = publicationSequence.indexOf(later);
+        return earlierIndex >= 0 && laterIndex > earlierIndex;
+    }
+
+    private static byte[] readBytes(Path path) {
+        try {
+            return Files.readAllBytes(path);
+        } catch (IOException failure) {
+            throw new AssertionError("Cannot read observed custody path", failure);
+        }
+    }
+
     @After
     public void removeUnexpectedCustodyArtifacts() throws IOException {
-        if (Files.exists(custodyDirectory)) {
-            try (var files = Files.walk(custodyDirectory)) {
+        deleteRecursively(custodyDirectory);
+        if (failedCustodyDirectory != null) {
+            deleteRecursively(failedCustodyDirectory);
+        }
+    }
+
+    private static void deleteRecursively(Path directory) throws IOException {
+        if (Files.exists(directory)) {
+            try (var files = Files.walk(directory)) {
                 for (Path path : files.sorted((left, right) -> right.compareTo(left)).toList()) {
                     Files.deleteIfExists(path);
                 }
             }
+        }
+    }
+
+    private static final class ObservingCustodyPublicationDurability implements CustodyPublicationDurability {
+        private final CustodyPublicationDurability delegate;
+        private final List<String> sequence;
+        private Path pendingPath;
+        private Path finalPath;
+        private Path forcedDirectory;
+        private byte[] completeContent;
+        private byte[] forcedPendingContent;
+        private byte[] firstVisibleFinalContent;
+        private boolean pendingWasExclusivelyCreatedEmpty;
+        private boolean finalPathWasAbsent;
+
+        private ObservingCustodyPublicationDurability(
+                CustodyPublicationDurability delegate, List<String> sequence) {
+            this.delegate = delegate;
+            this.sequence = sequence;
+        }
+
+        @Override
+        public void writeAndForce(Path pending, byte[] content) throws IOException {
+            pendingPath = pending;
+            pendingWasExclusivelyCreatedEmpty = Files.isRegularFile(pending) && Files.size(pending) == 0L;
+            completeContent = content.clone();
+            delegate.writeAndForce(pending, content);
+            forcedPendingContent = Files.readAllBytes(pending);
+            sequence.add("PENDING_FILE_FORCED");
+        }
+
+        @Override
+        public void publishAtomicallyWithoutReplacement(Path pending, Path destination) throws IOException {
+            finalPath = destination;
+            finalPathWasAbsent = Files.notExists(destination);
+            delegate.publishAtomicallyWithoutReplacement(pending, destination);
+            firstVisibleFinalContent = Files.readAllBytes(destination);
+            sequence.add("FINAL_PATH_PUBLISHED");
+        }
+
+        @Override
+        public void forceDirectory(Path directory) throws IOException {
+            delegate.forceDirectory(directory);
+            forcedDirectory = directory;
+            sequence.add("CUSTODY_DIRECTORY_FORCED");
+        }
+
+        private boolean pendingWasExclusivelyCreatedEmpty() {
+            return pendingWasExclusivelyCreatedEmpty;
+        }
+
+        private boolean finalPathWasAbsent() {
+            return finalPathWasAbsent;
+        }
+
+        private Path pendingPath() {
+            return pendingPath;
+        }
+
+        private Path finalPath() {
+            return finalPath;
+        }
+
+        private Path forcedDirectory() {
+            return forcedDirectory;
+        }
+
+        private byte[] completeContent() {
+            return completeContent.clone();
+        }
+
+        private byte[] forcedPendingContent() {
+            return forcedPendingContent.clone();
+        }
+
+        private byte[] firstVisibleFinalContent() {
+            return firstVisibleFinalContent.clone();
+        }
+    }
+
+    private static final class DirectoryForceFailingDurability implements CustodyPublicationDurability {
+        private final CustodyPublicationDurability delegate;
+
+        private DirectoryForceFailingDurability(CustodyPublicationDurability delegate) {
+            this.delegate = delegate;
+        }
+
+        @Override
+        public void writeAndForce(Path pending, byte[] completeContent) throws IOException {
+            delegate.writeAndForce(pending, completeContent);
+        }
+
+        @Override
+        public void publishAtomicallyWithoutReplacement(Path pending, Path destination) throws IOException {
+            delegate.publishAtomicallyWithoutReplacement(pending, destination);
+        }
+
+        @Override
+        public void forceDirectory(Path directory) throws IOException {
+            throw new IOException("Acceptance-injected custody-directory fsync failure");
         }
     }
 }

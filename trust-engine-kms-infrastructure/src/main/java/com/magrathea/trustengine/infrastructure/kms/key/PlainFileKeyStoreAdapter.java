@@ -5,12 +5,10 @@ import com.magrathea.trustengine.application.kms.key.KeyCustodyPort;
 import com.magrathea.trustengine.kms.key.KeyHandle;
 import com.magrathea.trustengine.kms.key.KmsKeyAlgorithm;
 import java.io.IOException;
-import java.io.OutputStream;
 import java.nio.file.FileAlreadyExistsException;
 import java.nio.file.Files;
 import java.nio.file.LinkOption;
 import java.nio.file.Path;
-import java.nio.file.StandardOpenOption;
 import java.nio.file.attribute.FileAttribute;
 import java.nio.file.attribute.PosixFilePermission;
 import java.nio.file.attribute.PosixFilePermissions;
@@ -40,14 +38,17 @@ public final class PlainFileKeyStoreAdapter implements KeyCustodyPort {
     private final Path custodyDirectory;
     private final SecureRandom secureRandom;
     private final OpaqueHandleTokenGenerator handleTokenGenerator;
+    private final CustodyPublicationDurability publicationDurability;
 
     private PlainFileKeyStoreAdapter(
             Path custodyDirectory,
             SecureRandom secureRandom,
-            OpaqueHandleTokenGenerator handleTokenGenerator) {
+            OpaqueHandleTokenGenerator handleTokenGenerator,
+            CustodyPublicationDurability publicationDurability) {
         this.custodyDirectory = custodyDirectory.toAbsolutePath().normalize();
         this.secureRandom = secureRandom;
         this.handleTokenGenerator = Objects.requireNonNull(handleTokenGenerator, "handleTokenGenerator");
+        this.publicationDurability = Objects.requireNonNull(publicationDurability, "publicationDurability");
         prepareRestrictedDirectory();
     }
 
@@ -65,7 +66,8 @@ public final class PlainFileKeyStoreAdapter implements KeyCustodyPort {
         return new PlainFileKeyStoreAdapter(
                 configuration.custodyDirectory(),
                 secureRandom,
-                () -> nextCSPRNGHandleToken(secureRandom));
+                () -> nextCSPRNGHandleToken(secureRandom),
+                new FileChannelCustodyPublicationDurability());
     }
 
     /**
@@ -82,8 +84,28 @@ public final class PlainFileKeyStoreAdapter implements KeyCustodyPort {
             PlainFileKeyStoreConfiguration configuration,
             OpaqueHandleTokenGenerator handleTokenGenerator) {
         configuration.validateForStartup();
+        return selectedForAcceptance(
+                configuration, handleTokenGenerator, new FileChannelCustodyPublicationDurability());
+    }
+
+    /**
+     * Initializes the adapter with acceptance-controlled infrastructure dependencies.
+     *
+     * @param configuration selected adapter configuration
+     * @param handleTokenGenerator acceptance-controlled token source
+     * @param publicationDurability filesystem durability implementation or observing decorator
+     * @return initialized restricted plaintext custody adapter
+     */
+    public static PlainFileKeyStoreAdapter selectedForAcceptance(
+            PlainFileKeyStoreConfiguration configuration,
+            OpaqueHandleTokenGenerator handleTokenGenerator,
+            CustodyPublicationDurability publicationDurability) {
+        configuration.validateForStartup();
         return new PlainFileKeyStoreAdapter(
-                configuration.custodyDirectory(), new SecureRandom(), handleTokenGenerator);
+                configuration.custodyDirectory(),
+                new SecureRandom(),
+                handleTokenGenerator,
+                publicationDurability);
     }
 
     @Override
@@ -129,16 +151,9 @@ public final class PlainFileKeyStoreAdapter implements KeyCustodyPort {
         Path pending = createRestrictedPendingFile();
         boolean published = false;
         try {
-            try (OutputStream output = Files.newOutputStream(
-                    pending, StandardOpenOption.WRITE, StandardOpenOption.TRUNCATE_EXISTING)) {
-                output.write(privateKey);
-            }
-            try {
-                Files.createLink(destination, pending);
-                Files.delete(pending);
-            } catch (UnsupportedOperationException unsupportedHardLinks) {
-                Files.move(pending, destination);
-            }
+            publicationDurability.writeAndForce(pending, privateKey);
+            publicationDurability.publishAtomicallyWithoutReplacement(pending, destination);
+            publicationDurability.forceDirectory(custodyDirectory);
             published = true;
         } finally {
             if (!published) {
