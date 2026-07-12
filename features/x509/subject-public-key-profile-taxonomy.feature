@@ -24,7 +24,7 @@ Feature: Stable X.509 subject public-key profile wire identities
     And each value exposes its wire token as explicit immutable data
     And serialization uses the wire token rather than the Java enum name or ordinal
 
-  @functional-requirement @not-implemented @req-x509-subject-public-key-profile-002
+  @functional-requirement @implemented-and-validated @req-x509-subject-public-key-profile-002
   Scenario Outline: Reject a subject public-key profile token unless it matches exactly
     Given the closed X.509 subject public-key profile wire-token vocabulary contains "EC_P256" and "RSA_3072"
     When a CertificateProfile v1 reader parses the YAML string scalar <yamlScalar>
