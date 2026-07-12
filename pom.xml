@@ -37,6 +37,7 @@
     </properties>
 
     <modules>
+        <module>trust-engine-kms-domain</module>
         <module>trust-engine-x509-domain</module>
         <module>trust-engine-x509-application</module>
         <module>trust-engine-x509-infrastructure</module>
@@ -86,6 +87,13 @@
                 <scope>test</scope>
             </dependency>
 
+
+            <!-- Internal KMS context module dependencies -->
+            <dependency>
+                <groupId>com.magrathea</groupId>
+                <artifactId>trust-engine-kms-domain</artifactId>
+                <version>${project.version}</version>
+            </dependency>
 
             <!-- Internal X.509 context module dependencies -->
             <dependency>
