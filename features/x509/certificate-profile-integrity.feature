@@ -131,7 +131,7 @@ Feature: Content-addressed YAML certificate profile integrity
       | keyUsages           | digitalSignature   |
       | extendedKeyUsages   | serverAuth         |
 
-  @functional-requirement @not-implemented @req-x509-profile-integrity-011
+  @functional-requirement @implemented-and-validated @req-x509-profile-integrity-011
   Scenario Outline: Reject unknown or miscased enum tokens
     Given an otherwise valid YAML profile contains enum token "<token>" in "<field>"
     When Magrathea admits the YAML profile for identity formation
