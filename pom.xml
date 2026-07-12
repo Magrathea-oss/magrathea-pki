@@ -34,6 +34,9 @@
         <javaspec.version>1.0.0-RC4-dev-4a140c9</javaspec.version>
         <jacoco.version>0.8.12</jacoco.version>
 
+        <!-- Security audit -->
+        <dependency-check.version>12.2.2</dependency-check.version>
+
     </properties>
 
     <modules>
@@ -120,6 +123,38 @@
     </dependencyManagement>
 
     <profiles>
+        <profile>
+            <id>security-audit</id>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.owasp</groupId>
+                        <artifactId>dependency-check-maven</artifactId>
+                        <version>${dependency-check.version}</version>
+                        <inherited>false</inherited>
+                        <configuration>
+                            <formats>
+                                <format>HTML</format>
+                                <format>JSON</format>
+                            </formats>
+                            <outputDirectory>${maven.multiModuleProjectDirectory}/target/security-audit</outputDirectory>
+                            <skipTestScope>false</skipTestScope>
+                            <nvdApiKeyEnvironmentVariable>NVD_API_KEY</nvdApiKeyEnvironmentVariable>
+                        </configuration>
+                        <executions>
+                            <execution>
+                                <id>reactor-dependency-check</id>
+                                <phase>verify</phase>
+                                <goals>
+                                    <goal>aggregate</goal>
+                                </goals>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+
         <profile>
             <id>coverage</id>
             <modules>
