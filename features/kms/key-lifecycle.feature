@@ -15,7 +15,7 @@ Feature: KMS Key Lifecycle Management
   - Generated-key metadata records the algorithm, plural allowed usages, label, ENABLED state, GENERATED origin, and createdAt timestamp
   - Successful key generation records a KEY_CREATED audit event with the caller identity and KeyHandle
 
-  @functional-requirement @not-implemented @REQ-KMS-KEY-LIFECYCLE-001
+  @functional-requirement @implemented-and-validated @REQ-KMS-KEY-LIFECYCLE-001
   Scenario: Generate an EC P-256 signing key with restricted bootstrap custody
     Given caller "certificate-service" is authenticated to KMS
     And PlainFileKeyStoreAdapter is explicitly selected for a development or bootstrap environment
