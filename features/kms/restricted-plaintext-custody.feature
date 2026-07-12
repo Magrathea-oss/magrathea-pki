@@ -12,7 +12,7 @@ Feature: Harden restricted plaintext KMS key custody
   - Active KMS custody constraints that prohibit plaintext private-key material refuse PlainFileKeyStoreAdapter, even when the plaintext acknowledgement is present
   - A handle collision never replaces or modifies an existing key and causes publication to continue with a fresh handle; collision handling has no domain-level retry-count policy
   - KEY_CREATED is recorded only for the handle that is successfully and durably published
-  - Publication uses an exclusively created temporary file in the custody directory, writes the complete PKCS#8 value, fsyncs the file, atomically publishes without replacement, and fsyncs the custody directory before the key can become visible or generation can succeed
+  - Publication writes the complete PKCS#8 value to an exclusively created pending file in the custody directory and fsyncs that file before atomically publishing it without replacement at an absent final handle path; from first final-path visibility the content is complete, the custody directory is fsynced after publication, and generation success is released only after the directory fsync succeeds
   - An interrupted publication exposes no partial key at a final handle path; pending artifacts are identifiable and can be recovered or safely ignored
   - The initial restricted adapter supports only POSIX filesystems and fails closed rather than silently weakening its guarantees
   - The custody directory has mode 0700, each pending and published key file has mode 0600, and all custody paths have the configured KMS process ownership
@@ -50,13 +50,15 @@ Feature: Harden restricted plaintext KMS key custody
     And exactly one KEY_CREATED event identifies the freshly published handle
 
   @functional-requirement @non-functional-requirement @partial @REQ-KMS-PLAINTEXT-CUSTODY-004
-  Scenario: Make a key visible only after complete durable publication
+  Scenario: Publish a complete key before releasing durable generation success
     Given an authenticated caller is generating an EC_P256 signing key with restricted plaintext custody
     And a custody observer checks final handle paths throughout publication
     When the adapter completes the required custody publication sequence
-    Then no final handle path is visible before the complete PKCS#8 value and its directory entry are durable
-    And the first visible final handle path contains the complete PKCS#8 value
-    And key generation succeeds only after the published file and custody directory have been fsynced
+    Then the complete PKCS#8 value is written to a pending file and that file is fsynced before publication
+    And the pending file is atomically published at an absent final handle path without replacing any existing path
+    And from the first visibility of the final handle path, it contains the complete PKCS#8 value
+    And the custody directory is fsynced after publication
+    And key-generation success is released only after the custody directory fsync succeeds
 
   @functional-requirement @non-functional-requirement @partial @REQ-KMS-PLAINTEXT-CUSTODY-005
   Scenario: Interrupted publication exposes no partial key
