@@ -1,3 +1,4 @@
+@kms @key-encryption @adr-0006
 Feature: KMS Key Encryption and Decryption
 
   Ability:
@@ -11,7 +12,7 @@ Feature: KMS Key Encryption and Decryption
   - A key without ENCRYPT_DECRYPT usage denies the encrypt operation
   - Decryption with a different key than the one used for encryption fails
 
-  @functional-requirement @not-implemented
+  @functional-requirement @not-implemented @needs-review @REQ-KMS-ENCRYPTION-001
   Scenario: Encrypt plaintext with a symmetric key
     Given a key exists with algorithm AES_256_GCM and usage ENCRYPT_DECRYPT
     And the client has plaintext "hello-world"
@@ -20,7 +21,7 @@ Feature: KMS Key Encryption and Decryption
     And the ciphertext is not equal to the plaintext
     And the ciphertext is non-empty
 
-  @functional-requirement @not-implemented
+  @functional-requirement @not-implemented @needs-review @REQ-KMS-ENCRYPTION-002
   Scenario: Decrypt ciphertext with the same key
     Given a key exists with algorithm AES_256_GCM and usage ENCRYPT_DECRYPT
     And the client has plaintext "hello-world"
@@ -28,7 +29,7 @@ Feature: KMS Key Encryption and Decryption
     When the client decrypts the ciphertext using the key's KeyHandle
     Then the KMS returns the original plaintext "hello-world"
 
-  @functional-requirement @not-implemented
+  @functional-requirement @not-implemented @needs-review @REQ-KMS-ENCRYPTION-003
   Scenario: Encrypt denied for key without ENCRYPT_DECRYPT usage
     Given a key exists with algorithm EC_P256 and usage SIGN
     And the client has plaintext "hello-world"
@@ -36,7 +37,7 @@ Feature: KMS Key Encryption and Decryption
     Then the KMS returns a policy denial error
     And the error message indicates the key usage does not permit encryption
 
-  @functional-requirement @not-implemented
+  @functional-requirement @not-implemented @needs-review @REQ-KMS-ENCRYPTION-004
   Scenario: Decrypt with wrong key fails
     Given two keys exist:
       | KeyHandle | algorithm   | usage             | label                   |

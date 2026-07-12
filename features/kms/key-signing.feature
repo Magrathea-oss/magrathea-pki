@@ -1,3 +1,4 @@
+@kms @key-signing @adr-0006
 Feature: KMS Key Signing and Signature Verification
 
   Ability:
@@ -11,7 +12,7 @@ Feature: KMS Key Signing and Signature Verification
   - A key without SIGN usage denies the sign operation
   - Verification with a different key than the one used for signing fails
 
-  @functional-requirement @not-implemented
+  @functional-requirement @not-implemented @needs-review @REQ-KMS-SIGNING-001
   Scenario: Sign a digest with an asymmetric key
     Given a key exists with algorithm EC_P256 and usage SIGN
     And the client has a digest of "hello-world"
@@ -19,7 +20,7 @@ Feature: KMS Key Signing and Signature Verification
     Then the KMS returns a signature
     And the signature is non-empty
 
-  @functional-requirement @not-implemented
+  @functional-requirement @not-implemented @needs-review @REQ-KMS-SIGNING-002
   Scenario: Verify a signature against a digest
     Given a key exists with algorithm EC_P256 and usage SIGN
     And the client has a digest of "hello-world"
@@ -27,7 +28,7 @@ Feature: KMS Key Signing and Signature Verification
     When the client verifies the signature against the digest using the key's KeyHandle
     Then the verification result is VALID
 
-  @functional-requirement @not-implemented
+  @functional-requirement @not-implemented @needs-review @REQ-KMS-SIGNING-003
   Scenario: Sign operation denied for key without SIGN usage
     Given a key exists with algorithm AES_256_GCM and usage ENCRYPT_DECRYPT
     And the client has a digest of "hello-world"
@@ -35,7 +36,7 @@ Feature: KMS Key Signing and Signature Verification
     Then the KMS returns a policy denial error
     And the error message indicates the key usage does not permit signing
 
-  @functional-requirement @not-implemented
+  @functional-requirement @not-implemented @needs-review @REQ-KMS-SIGNING-004
   Scenario: Verify with wrong key fails
     Given two keys exist:
       | KeyHandle | algorithm | usage | label          |

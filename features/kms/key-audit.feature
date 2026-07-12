@@ -1,3 +1,4 @@
+@kms @key-audit @adr-0006
 Feature: KMS Audit Trail for Key Operations
 
   Business Need:
@@ -10,7 +11,7 @@ Feature: KMS Audit Trail for Key Operations
   - Audit events include the KeyHandle, operation type, timestamp, and identity
   - Audit events are append-only and cannot be modified or deleted after creation
 
-  @functional-requirement @not-implemented
+  @functional-requirement @not-implemented @needs-review @REQ-KMS-KEY-AUDIT-001
   Scenario: Key creation generates KEY_CREATED event
     Given the audit log is empty
     When a key is generated with algorithm EC_P256 and usage SIGN
@@ -18,7 +19,7 @@ Feature: KMS Audit Trail for Key Operations
     And the event includes the new KeyHandle
     And the event includes the algorithm and usage
 
-  @functional-requirement @not-implemented
+  @functional-requirement @not-implemented @needs-review @REQ-KMS-KEY-AUDIT-002
   Scenario: Key signing generates KEY_USED_FOR_SIGN event
     Given a key exists with algorithm EC_P256 and usage SIGN
     And the audit log contains the KEY_CREATED event for the key
@@ -27,7 +28,7 @@ Feature: KMS Audit Trail for Key Operations
     And the event includes the key's KeyHandle
     And the event includes the digest identifier
 
-  @functional-requirement @not-implemented
+  @functional-requirement @not-implemented @REQ-KMS-KEY-AUDIT-003
   Scenario: Key destruction generates KEY_DESTROYED event
     Given a key exists with label "code-signing-key" and KeyHandle KH-001
     And the audit log contains the KEY_CREATED event for the key
@@ -36,7 +37,7 @@ Feature: KMS Audit Trail for Key Operations
     And the event includes the key's KeyHandle
     And the event timestamp is after the KEY_CREATED event timestamp
 
-  @functional-requirement @not-implemented
+  @functional-requirement @not-implemented @needs-review @REQ-KMS-KEY-AUDIT-004
   Scenario: Policy denial generates POLICY_DENIED_OPERATION event
     Given a key exists with algorithm AES_256_GCM and usage ENCRYPT_DECRYPT
     And the key policy allows only SIGN operations
@@ -47,7 +48,7 @@ Feature: KMS Audit Trail for Key Operations
     And the event includes the denied operation type "ENCRYPT"
     And the event includes the policy rule that was violated
 
-  @functional-requirement @not-implemented
+  @functional-requirement @not-implemented @REQ-KMS-KEY-AUDIT-005
   Scenario: Audit events are append-only and immutable
     Given the audit log contains events for a key's lifecycle
     When an external actor attempts to delete or modify an existing audit event
