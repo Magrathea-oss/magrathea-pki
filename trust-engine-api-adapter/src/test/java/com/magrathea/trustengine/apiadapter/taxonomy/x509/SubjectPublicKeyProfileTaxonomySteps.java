@@ -1,7 +1,9 @@
 package com.magrathea.trustengine.apiadapter.taxonomy.x509;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.magrathea.trustengine.application.x509.profile.AdmitCertificateProfileForIdentityFormationUseCase;
@@ -30,12 +32,21 @@ import java.util.stream.Collectors;
 import org.springframework.beans.factory.annotation.Autowired;
 
 public class SubjectPublicKeyProfileTaxonomySteps {
+    private static final String GOLDEN_CANONICAL_JSON =
+            "{\"basicConstraints\":{\"ca\":false},\"extendedKeyUsages\":[\"serverAuth\"],"
+                    + "\"keyUsages\":[\"digitalSignature\",\"keyEncipherment\"],"
+                    + "\"publicKeyAlgorithms\":[\"EC_P256\",\"RSA_3072\"],"
+                    + "\"subjectTemplate\":\"CN=${commonName},O=Example PKI\",\"validityDays\":397}";
+
     private final AdmitCertificateProfileForIdentityFormationUseCase admissionUseCase;
     private List<SubjectPublicKeyProfile> values;
     private Field wireTokenField;
     private Map<SubjectPublicKeyProfile, String> inspectedWireTokens;
     private String parsedToken;
     private CertificateProfileAdmissionResult admissionResult;
+    private byte[] goldenFixtureYaml;
+    private List<String> goldenWireTokens;
+    private String approvedProfileId;
 
     @Autowired
     public SubjectPublicKeyProfileTaxonomySteps(
@@ -157,5 +168,95 @@ public class SubjectPublicKeyProfileTaxonomySteps {
             wireTokenField.set(value, originalWireToken);
         }
         assertEquals(originalWireToken, value.wireToken());
+    }
+
+    @Given("the normative CertificateProfile v1 golden fixture has subject public-key profile tokens {string} and {string}")
+    public void goldenFixtureHasSubjectPublicKeyProfileTokens(String firstToken, String secondToken) {
+        goldenWireTokens = List.of(firstToken, secondToken);
+        goldenFixtureYaml = """
+                subjectTemplate: "CN=${commonName},O=Example PKI"
+                publicKeyAlgorithms: [EC_P256, RSA_3072]
+                validityDays: 397
+                keyUsages: [digitalSignature, keyEncipherment]
+                extendedKeyUsages: [serverAuth]
+                basicConstraints: {ca: false}
+                """.getBytes(StandardCharsets.UTF_8);
+
+        assertEquals(List.of("EC_P256", "RSA_3072"), goldenWireTokens);
+        assertTrue(new String(goldenFixtureYaml, StandardCharsets.UTF_8)
+                .contains("publicKeyAlgorithms: [" + firstToken + ", " + secondToken + "]"));
+    }
+
+    @Given("its approved profile ID is {string}")
+    public void approvedProfileIdIs(String profileId) {
+        approvedProfileId = profileId;
+        assertEquals(
+                "x509-profile-v1-sha256-d40ed2a8c1f61164e3f540e7623608c9a8797a7ad1a657d4dffbb661cd1999ee",
+                approvedProfileId);
+    }
+
+    @When("the Java type {string} is renamed to {string}")
+    public void javaTypeIsRenamed(String legacyTypeName, String renamedTypeName) {
+        assertEquals("PublicKeyAlgorithm", legacyTypeName);
+        assertEquals(renamedTypeName, SubjectPublicKeyProfile.class.getSimpleName());
+        assertThrows(
+                ClassNotFoundException.class,
+                () -> Class.forName(SubjectPublicKeyProfile.class.getPackageName() + "." + legacyTypeName));
+        assertEquals(SubjectPublicKeyProfile.class, CertificateProfile.class.getRecordComponents()[1].getGenericType()
+                instanceof java.lang.reflect.ParameterizedType parameterizedType
+                        ? parameterizedType.getActualTypeArguments()[0]
+                        : null);
+    }
+
+    @When("the golden fixture identity is formed using the renamed type")
+    public void goldenFixtureIdentityIsFormedUsingRenamedType() {
+        admissionResult = admissionUseCase.admit(goldenFixtureYaml);
+        CertificateProfile profile = admissionResult.certificateProfile().orElseThrow();
+        assertTrue(admissionResult.failure().isEmpty());
+        assertEquals(
+                List.of(SubjectPublicKeyProfile.EC_P256, SubjectPublicKeyProfile.RSA_3072),
+                profile.publicKeyAlgorithms());
+        assertTrue(profile.publicKeyAlgorithms().stream()
+                .allMatch(value -> value.getClass().equals(SubjectPublicKeyProfile.class)));
+    }
+
+    @Then("the YAML field remains {string}")
+    public void yamlFieldRemains(String expectedFieldName) {
+        assertEquals("publicKeyAlgorithms", expectedFieldName);
+        String yaml = new String(goldenFixtureYaml, StandardCharsets.UTF_8);
+        assertEquals(1, yaml.lines().filter(line -> line.startsWith(expectedFieldName + ":")).count());
+        assertFalse(yaml.contains("subjectPublicKeyProfiles:"));
+    }
+
+    @Then("both wire tokens remain unchanged")
+    public void bothWireTokensRemainUnchanged() {
+        List<String> admittedWireTokens = admissionResult.certificateProfile().orElseThrow()
+                .publicKeyAlgorithms().stream()
+                .map(SubjectPublicKeyProfile::wireToken)
+                .toList();
+        assertEquals(goldenWireTokens, admittedWireTokens);
+    }
+
+    @Then("the canonical bytes are byte-for-byte equal to the approved CertificateProfile v1 golden bytes")
+    public void canonicalBytesEqualApprovedGoldenBytes() {
+        byte[] approvedGoldenBytes = GOLDEN_CANONICAL_JSON.getBytes(StandardCharsets.UTF_8);
+        assertArrayEquals(
+                approvedGoldenBytes,
+                admissionResult.certificateProfile().orElseThrow().canonicalJson());
+        assertArrayEquals(
+                approvedGoldenBytes,
+                admissionResult.canonicalJson().orElseThrow().getBytes(StandardCharsets.UTF_8));
+    }
+
+    @Then("the SHA-{int} digest remains {string}")
+    public void shaDigestRemains(int digestBits, String expectedDigest) {
+        assertEquals(256, digestBits);
+        assertEquals(expectedDigest, admissionResult.digest().orElseThrow());
+    }
+
+    @Then("the profile ID remains {string}")
+    public void profileIdRemains(String expectedProfileId) {
+        assertEquals(approvedProfileId, expectedProfileId);
+        assertEquals(expectedProfileId, admissionResult.profileId().orElseThrow());
     }
 }
