@@ -14,20 +14,20 @@ Status: implementation-informed and needs-review.
 
 | Partial X.509 feature coverage
 | risk
-| X.509 now has profile-integrity requirements `001`–`014`, one lifecycle-envelope requirement, subject-public-key-profile requirements `001`–`005`, and deployment-policy requirements `001`–`016`. Complete behavior scenarios are `@not-implemented`, while deployment-policy `013`–`016` are unresolved `@placeholder` decisions. Profile management beyond the envelope, issuance, revocation, and validation scenarios remain missing.
-| Implement one coherent requirement slice at a time and resolve placeholders through human/ADR review; retain anti-fake status until semantic validation passes.
+| X.509 has validated profile-integrity requirements `001`–`014`, one unimplemented lifecycle-envelope requirement, unimplemented subject-public-key-profile requirements `001`–`005`, and deployment-policy requirements `001`–`016` (`013`–`016` remain unresolved `@placeholder` decisions). Profile management beyond the envelope, issuance, revocation, and validation scenarios remain missing.
+| Preserve the validated integrity boundary while implementing other coherent requirement slices; resolve placeholders through human/ADR review and retain anti-fake status for incomplete areas.
 | bdd-java-planner / spec-driven / story-driven / product and security owners
 
-| CertificateProfile v1 acceptance/application pipeline incomplete
-| risk / confirmed design / partial domain evidence
-| The 16/16 GREEN pure-domain behaviors cover immutable profile/value types, canonical sets/defaults, exact canonical JSON, golden SHA-256 identity, complete ID grammar, and typed comparison. ADR 0005 approves the admission architecture, but no parser preflight, Node composition, closed-schema mapper, resource enforcement, trusted-reference reading, mismatch audit emission, issuance-policy validation, or application/adapter behavior exists, and no Gherkin scenario is complete.
-| Implement the remaining YAML, manifest, audit, policy-boundary, and application slices against ADRs 0001/0005 and exact requirements `REQ-X509-PROFILE-INTEGRITY-001` through `014`; retain `@not-implemented` until scenario validation passes.
-| security architect / spec-driven / story-driven
+| CertificateProfile v1 production integration incomplete
+| residual integration risk
+| All 14 integrity requirements are implemented and semantically validated in-process. Direct SnakeYAML admission, application use cases/ports, typed manifest-entry comparison, and mismatch audit-event creation exist. Cucumber supplies already-loaded entries and fixture bytes; production manifest parsing/content loading, audit persistence/delivery, external exposure, issuance policy, and e2e deployment do not.
+| Implement and separately validate each production edge without moving rules into adapters or treating integrity success as issuance approval; retain explicit non-e2e status until deployed validation passes.
+| security architect / story-driven / operations
 
-| Strict YAML resource and two-pass behavior not yet validated
-| implementation risk / accepted planned bounds
-| The approved same-byte-array event-preflight and Node-composition design depends on stable SnakeYAML Engine 3.0.1 event, tag, duplicate-key, composition, and counting behavior. The initial 64 KiB byte/code-point, depth 16, 1024 event/node, 256 sequence-member, 128 mapping-pair, and 16 Ki scalar limits have not yet been exercised at boundaries. Incorrect counting, source re-reading, or library changes could create denial-of-service or admission inconsistencies.
-| Implement fresh streams over one retained immutable byte array; test every inclusive boundary and forbidden construct; enforce limits at the earliest reliable layer and repeat applicable checks after composition/mapping; review parser behavior before every version change. Do not use Jackson databinding as the trust boundary.
+| Strict YAML resource-bound regression risk
+| residual implementation risk
+| The direct SnakeYAML Engine 3.0.1 adapter implements same-byte-array event preflight, Node composition, closed-schema mapping, and approved limits. Parser/library changes or incorrect boundary counting could still create denial-of-service or admission inconsistencies.
+| Preserve fresh streams over one retained immutable byte array, keep forbidden constructs and inclusive bounds under executable validation, and review parser behavior before every version change. Do not use Jackson databinding as the trust boundary.
 | security architect / story-driven
 
 | Manifest signing and trusted distribution unresolved
@@ -120,11 +120,11 @@ Status: implementation-informed and needs-review.
 | Keep status markers and update C4 after implementation slices.
 | c4model / arc42
 
-| Domain-only implementation depth
+| Uneven implementation depth beyond Profile Integrity
 | debt / implementation-informed
-| The X.509 pure domain is GREEN at 16/16 behaviors, including profile canonical identity, enriched enums, integrity comparison, lifecycle vocabulary, and registration-envelope types. Acceptance/application, YAML/manifest/audit, adapters, persistence/publication, policy evaluation, and every complete feature scenario remain unimplemented.
-| Continue requirement-traced story/application slices and preserve the distinction between partial domain evidence and supported scenarios.
-| spec-driven / story-driven
+| Certificate Profile Integrity is validated across domain, application, and the direct YAML adapter, but lifecycle, algorithm-taxonomy acceptance, deployment policy, persistence/publication, issuance, and external runtime integrations remain incomplete. The integrity feature itself still lacks production edge adapters and e2e deployment.
+| Continue requirement-traced slices and preserve the distinction among in-process semantic validation, production adapter completion, and deployed e2e support.
+| bdd-java-planner / spec-driven / story-driven / operations
 |===
 
 == 11.1 Human Review Points
@@ -134,7 +134,7 @@ Status: implementation-informed and needs-review.
 | Status | Review Point
 
 | needs-review
-| Confirm the next X.509 application/acceptance priority among YAML profile admission and trusted-manifest/audit behavior, lifecycle registration orchestration/persistence, deployment-policy foundations after placeholders resolve, and missing issuance/revocation/validation coverage.
+| Confirm the next X.509 priority among production manifest/content-loader and audit-delivery adapters, lifecycle registration orchestration/persistence, deployment-policy foundations after placeholders resolve, and missing issuance/revocation/validation coverage.
 
 | needs-review
 | Confirm compliance scope and whether certification is a product goal or design-alignment target; do not infer certification from taxonomy values or policy decisions.
@@ -166,10 +166,10 @@ Status: implementation-informed and needs-review.
 | Parent POM uses Spring Boot 4.1.0 with Java 21, with platform dependency versions managed by Spring Boot.
 
 | CertificateProfile v1 identity ambiguity
-| resolved as design / partial pure-domain implementation
-| ADR 0001 defines schema admission, normalization, canonical serialization, hashing, ID grammar, golden fixture, compatibility, and the identity-versus-issuance boundary. The pure-domain identity portion is GREEN; all requirements `REQ-X509-PROFILE-INTEGRITY-001` through `014` remain `@not-implemented` at scenario level.
+| resolved / implementation-informed
+| ADR 0001 defines schema admission, normalization, canonical serialization, hashing, ID grammar, golden fixture, compatibility, and the identity-versus-issuance boundary. Requirements `REQ-X509-PROFILE-INTEGRITY-001` through `014` are now `@implemented-and-validated` in-process.
 
 | CertificateProfile v1 YAML admission technology and trust boundary
-| resolved as design / planned and not implemented
-| ADR 0005 selects direct SnakeYAML Engine 3.0.1, same-byte-array bounded event preflight and `JsonSchema` Node composition, explicit closed-schema mapping, rejection ownership, and initial engineering bounds. It excludes Jackson databinding from this trust boundary; implementation and boundary validation remain open.
+| resolved / implementation-informed
+| ADR 0005's direct SnakeYAML Engine 3.0.1 adapter, same-byte-array bounded event preflight and `JsonSchema` Node composition, explicit closed-schema mapping, rejection ownership, and engineering bounds are implemented and feature-validated. Production source loading and e2e deployment remain outside this resolved trust-boundary slice.
 |===

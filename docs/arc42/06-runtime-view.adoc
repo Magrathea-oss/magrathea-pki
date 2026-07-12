@@ -1,24 +1,58 @@
 = 6. Runtime View
 
-Status: planned. No C4 dynamic/runtime view exists yet.
+Status: implementation-informed for the in-process Certificate Profile Integrity flow; planned elsewhere. No C4 dynamic/runtime view exists yet.
 
-Runtime views should be added by c4model after the project chooses the first scenario slices to visualize.
+== 6.1 Validated Certificate Profile Integrity Runtime
 
-== 6.1 Current Runtime Evidence
+All requirements `REQ-X509-PROFILE-INTEGRITY-001` through `014` are `@implemented-and-validated`. Cucumber passes 25/25 scenarios and 123/123 steps, the domain JavaSpec suite passes 16/16, and full Maven verify is GREEN.
 
-Existing Gherkin requirements cover X.509 profile integrity, lifecycle event-envelope metadata, subject-public-key profile taxonomy, governed deployment-policy snapshots, and KMS. Complete behavior scenarios are `@not-implemented`; deployment-policy requirements `013` through `016` are `@placeholder`. The X.509 pure-domain JavaSpec suite is GREEN at 16/16 and covers profile formation/canonical identity, enriched enum behavior, typed integrity comparison, lifecycle states, and a registration-event envelope. These are in-process domain operations, not an implemented runtime flow.
+The validated admission and comparison path is:
 
-There is no implemented application runtime flow. YAML admission, manifest loading, audit emission, issuance-policy validation, lifecycle orchestration, Git persistence/publication, adapters, and use cases remain absent. Therefore the flows below are requirement-informed plans, not implemented runtime behavior.
+[source,text]
+----
+already-loaded typed manifest entry + retained YAML bytes
+-> Certificate Profile Integrity application use case
+-> CertificateProfileYamlAdmissionPort
+-> direct SnakeYAML Engine adapter
+   -> bounded event preflight over a fresh stream
+   -> JsonSchema Node composition over a second fresh stream of the same bytes
+   -> explicit closed-schema mapping
+-> CertificateProfile domain identity (canonical JSON -> SHA-256 -> profile ID)
+-> expected/computed ID comparison
+-> result; on mismatch, create PROFILE_INTEGRITY_FAILED event through the audit port
+----
 
-== 6.2 Candidate Runtime Scenarios
+For raw already-parsed manifest fields, `ValidateApprovedCertificateProfileManifestEntryUseCase` first constructs the expected `CertificateProfileId`. Malformed untrimmed IDs return a typed failure before lifecycle conversion, content loading, YAML admission, hashing, or comparison. Valid fields are converted to an `ApprovedCertificateProfileManifestEntry`; only then is `CertificateProfileContentLoaderPort` invoked and verification delegated.
+
+== 6.2 Validation Boundary
+
+This is in-process semantic validation, not production e2e validation. Cucumber wiring supplies:
+
+* typed, already-loaded manifest entries or raw already-parsed manifest field values;
+* profile YAML fixture bytes assembled in test glue;
+* a spy content loader for the early-rejection scenario;
+* fixed actor/time providers and an in-memory spy audit port.
+
+The following runtime edges remain absent:
+
+* a production parser for `profiles/profiles.manifest.yaml`;
+* a filesystem or Git content-loader adapter;
+* audit persistence, delivery, or export;
+* HTTP or CLI exposure;
+* the separate fail-closed issuance-policy engine;
+* deployed end-to-end wiring.
+
+A matching profile ID therefore permits only progression to a future issuance-policy gate; it does not authorize certificate issuance.
+
+== 6.3 Other Candidate Runtime Scenarios
 
 [cols="1,1,3",options="header"]
 |===
 | Scenario | Status | Planned Interaction Level
 
-| Verify certificate profile integrity before issuance
-| planned / not implemented
-| Registration Authority or issuance adapter -> X.509 profile-integrity use case -> YAML parser/schema validation -> canonical `CertificateProfile` model/hash comparison -> manifest lookup -> Audit Service on rejection. Current implementation does not provide this use case yet.
+| Verify certificate profile integrity before issuance policy
+| implemented and semantically validated in-process; not e2e
+| Future production edge -> manifest parser/content loader -> implemented application use cases and SnakeYAML adapter -> implemented domain identity/comparison -> future audit delivery on mismatch -> separate future issuance-policy engine on match.
 
 | Generate a key
 | planned
@@ -41,17 +75,20 @@ There is no implemented application runtime flow. YAML admission, manifest loadi
 | External actor or adapter request -> Audit Service rejects modification/deletion attempt.
 |===
 
-== 6.3 Runtime View Gaps
+== 6.4 Runtime View Gaps
 
 [cols="1,3",options="header"]
 |===
 | Status | Gap
 
 | actionable
-| Select the first implemented X.509 profile-integrity or KMS scenario slice and ask c4model to create a dynamic view.
+| Ask c4model to add a dynamic view for the validated in-process Certificate Profile Integrity interaction when diagram-level detail is desired.
+
+| actionable
+| Implement and validate the missing production manifest/content-loading, audit-delivery, and external-exposure edges without changing the typed application boundary.
 
 | blocked
-| Broader X.509, CVC, and SSH runtime flows need executable requirements before they should be modeled.
+| A deployed integrity-to-issuance flow cannot be modeled as implemented until issuance-policy and deployment decisions exist.
 
 | needs-review
 | Operator authentication, authorization, and approval workflows are not yet specified.

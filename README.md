@@ -1,6 +1,6 @@
 # Magrathea PKI
 
-Magrathea PKI is a BDD-first Java trust-engine project. X.509 pure-domain behavior is currently verified by JavaSpec (16/16), but this does not establish application or acceptance-scenario support. Gherkin scenarios remain explicitly tagged with their declared implementation status.
+Magrathea PKI is a BDD-first Java trust-engine project. The complete Certificate Profile Integrity feature is implemented and semantically validated: all 14 requirements are `@implemented-and-validated`, Cucumber passes 25/25 scenarios and 123/123 steps, the domain JavaSpec suite passes 16/16, and the full Maven reactor verifies successfully. Other Gherkin features retain their explicit declared implementation status.
 
 ## Architecture
 
@@ -8,4 +8,4 @@ Magrathea PKI is a BDD-first Java trust-engine project. X.509 pure-domain behavi
 - [C4 System Context and architecture model](docs/c4/workspace.dsl)
 - [Executable requirements catalogue](docs/arc42/appendix-requirements.adoc)
 
-Current implementation boundary: X.509 immutable profile/value types, enriched profile enums, canonical profile identity, typed integrity comparison, lifecycle states, and a registration-event envelope exist in the pure domain. YAML and manifest handling, audit emission, application use cases, adapters, persistence, publication, and deployment-policy runtime behavior remain absent.
+Current implementation boundary: CertificateProfile v1 includes pure-domain identity behavior, application use cases and ports, direct bounded SnakeYAML Engine admission, integrity comparison, and mismatch audit-event creation. Cucumber integration supplies already-loaded typed manifest entries and in-memory fixture bytes. A production manifest YAML parser, filesystem/Git content-loader adapter, audit persistence/delivery adapter, HTTP/CLI exposure, issuance-policy engine, and end-to-end deployment remain absent.

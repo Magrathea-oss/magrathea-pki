@@ -1,6 +1,6 @@
 = 8. Cross-cutting Concepts
 
-Status: planned with limited implementation evidence.
+Status: planned with implementation evidence for Certificate Profile Integrity.
 
 == 8.1 Security and Key Custody
 
@@ -27,7 +27,9 @@ KMS feature files require policy checks for:
 
 == 8.3 Auditability
 
-Status: planned and feature-informed.
+Status: planned and partially implementation-informed.
+
+The Certificate Profile Integrity application flow creates a typed `PROFILE_INTEGRITY_FAILED` event on an expected/computed ID mismatch and sends it through `CertificateProfileIntegrityFailureAuditPort`. Cucumber validates the event content with an in-memory spy. No production audit persistence, delivery, retention, export, or tamper-evidence adapter exists.
 
 KMS feature files require audit events for key creation, signing, destruction, policy denial, and audit immutability violations. Audit events must be append-only and include key handle, operation type, timestamp, and identity where applicable.
 
@@ -35,7 +37,7 @@ Audit storage, retention, export, tamper evidence, and compliance evidence packa
 
 == 8.4 Validation and Error Handling
 
-Status: planned.
+Status: planned and implementation-informed for Certificate Profile Integrity.
 
 Errors must preserve security and correctness. Requirement-informed examples include:
 
@@ -105,7 +107,9 @@ Expected IDs are stored separately in `profiles/profiles.manifest.yaml` or anoth
 
 Lifecycle states are `draft`, `active`, `deprecated`, `revoked`, and `archived`. The first release does not require manifest signatures, but the trust/distribution model remains an open security decision.
 
-Anti-fake status: the 16/16 GREEN JavaSpec behaviors now provide pure-domain evidence for the complete profile-ID grammar, subject-template normalization/range, bounded validity, immutable six-field profile formation, default expansion and canonical set ordering, exact canonical JSON bytes, golden SHA-256 identity, and typed identity comparison. This partially informs `REQ-X509-PROFILE-INTEGRITY-001`, `003`, `006`, `007`, `010`, `012`, `013`, and `014`, but does not complete any Gherkin scenario. ADR 0005 approves only the planned admission architecture: no direct parser dependency, event preflight, Node composition, explicit mapper, resource-limit enforcement, trusted-reference reader/manifest, mismatch audit emission, issuance-policy validation, or application/adapter behavior is implemented. All profile-integrity scenarios remain `@not-implemented`.
+Implementation status: all requirements `REQ-X509-PROFILE-INTEGRITY-001` through `014` are `@implemented-and-validated`. The direct SnakeYAML Engine 3.0.1 adapter performs bounded event preflight and `JsonSchema` Node composition over fresh streams backed by the same retained byte array, followed by explicit closed-schema mapping. Application use cases and ports implement admission, expected-ID validation, content-loading delegation, identity comparison, and mismatch audit-event creation. Validation evidence is Cucumber 25/25 scenarios and 123/123 steps, JavaSpec 16/16, and full Maven verify GREEN.
+
+Anti-fake boundary: Cucumber uses typed already-loaded manifest entries or raw already-parsed fields, fixture YAML bytes, and spy ports. The implementation does not include a production manifest YAML parser, filesystem/Git content loader, audit persistence/delivery, HTTP/CLI exposure, issuance-policy engine, or deployed e2e flow. Integrity success is only eligibility to proceed to that separate future policy gate.
 
 == 8.9 Governed Profile Lifecycle Event Store and CQRS Projections
 
@@ -157,7 +161,7 @@ Status: confirmed with implementation-informed tooling caveats.
 
 * Gherkin feature files are the executable plan.
 * Multiple validation modes must reuse the same feature text.
-* Adapter behavior is validated through Cucumber.
+* Adapter and application behavior is validated through Cucumber. Certificate Profile Integrity is GREEN at 25/25 scenarios and 123/123 steps, using in-process test wiring rather than deployed e2e edges.
 * Pure domain behavior follows JavaSpec red-green-refactor discipline; the current X.509 suite is GREEN at 16/16 behaviors.
 * JavaSpec can express the current record/enriched-enum model. A future justified model/tool mismatch must produce a typed stop rather than distort production design.
 * Passing tests and captured traces are not automatically training-data approval. The 17 raw V2 episodes retain behavior-verification evidence, while all prior SFT candidate derivations are quarantined. Both prior RL views are quarantined for temporal leakage from shared full trajectory-boundary artifacts; the raw evidence is retained.

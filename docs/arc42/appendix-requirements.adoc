@@ -2,7 +2,7 @@
 
 Status: implementation-informed from current Gherkin under `features/x509` and `features/kms`, with anti-fake implementation status.
 
-Current complete behavior scenarios are tagged `@not-implemented`; deployment-policy requirements `REQ-X509-DEPLOYMENT-POLICY-013` through `016` are explicitly `@placeholder` because prerequisite decisions are unresolved. The X.509 pure-domain JavaSpec suite is GREEN at 16/16 behaviors, covering profile/value invariants, enriched X.509 profile enums, canonical profile construction and identity, typed integrity comparison, lifecycle states, and a typed registration envelope. This is partial domain evidence only: no accepted slice completes a Gherkin scenario, application use case, YAML/manifest/audit behavior, persistence/publication path, or adapter flow.
+Certificate Profile Integrity requirements `REQ-X509-PROFILE-INTEGRITY-001` through `014` are `@implemented-and-validated`: Cucumber passes 25/25 scenarios and 123/123 steps, domain JavaSpec passes 16/16, and full Maven verify is GREEN. This is in-process semantic validation, not deployed e2e support. Production manifest parsing/content loading, audit delivery, HTTP/CLI exposure, issuance policy, and deployment remain absent. Other complete behavior scenarios remain `@not-implemented`; deployment-policy requirements `013` through `016` remain `@placeholder`.
 
 == A.1 Documentation Ownership and Status
 
@@ -17,6 +17,9 @@ This appendix owns the executable use-case catalogue, PlantUML use-case overview
 
 | implementation-informed
 | Backed by current repository evidence such as Gherkin, source, specifications, or accepted dataset evidence.
+
+| implemented and validated
+| Semantically validated by executable scenarios; this corresponds to `@implemented-and-validated`. It does not imply deployed e2e validation unless that mode is explicitly evidenced.
 
 | not implemented
 | Must not be reported as supported behavior; this corresponds to `@not-implemented`.
@@ -38,8 +41,8 @@ Use cases, orchestration, Cucumber validation, and adapters belong to `story-dri
 
 | X.509 CA
 | first
-| Four feature files under `features/x509`; ADRs 0001 through 0004; 16/16 GREEN pure-domain JavaSpec behaviors.
-| 36 scenario declarations: 32 `@not-implemented` and 4 deployment-policy `@placeholder`. Domain evidence is partial; no complete scenario is validated.
+| Four feature files under `features/x509`; ADRs 0001 through 0005; Certificate Profile Integrity Cucumber 25/25 scenarios and 123/123 steps; 16/16 GREEN domain JavaSpec behaviors; full Maven verify GREEN.
+| 36 scenario declarations: 14 `@implemented-and-validated`, 18 `@not-implemented`, and 4 deployment-policy `@placeholder`.
 
 | CVC CA
 | later
@@ -69,7 +72,7 @@ Use cases, orchestration, Cucumber validation, and adapters belong to `story-dri
 | X.509 Certificate Profile Integrity
 | `features/x509/certificate-profile-integrity.feature`
 | 14
-| `@not-implemented`; requirements `REQ-X509-PROFILE-INTEGRITY-001` through `014`. No complete scenario is implemented or semantically validated.
+| `@implemented-and-validated`; requirements `REQ-X509-PROFILE-INTEGRITY-001` through `014`. Cucumber expands the 14 declarations to 25 executed scenarios with 123 steps; all pass. Validation is in-process, not deployed e2e.
 
 | X.509 Certificate Profile Lifecycle
 | `features/x509/certificate-profile-lifecycle.feature`
@@ -168,7 +171,8 @@ UC_CUSTODY_CONFIG .> UC_AUDIT_REVIEW : <<records evidence>>
 
 note bottom
   X.509 is first; CVC and SSH are planned later.
-  Complete behavior scenarios are @not-implemented.
+  Certificate Profile Integrity is @implemented-and-validated in-process.
+  Other complete behavior scenarios are @not-implemented.
   Four deployment-policy decision scenarios are @placeholder.
 end note
 @enduml
@@ -189,8 +193,8 @@ end note
 | [[UC-X509-PROFILE-INTEGRITY]]`UC-X509-PROFILE-INTEGRITY`
 | Registration Authority Operator
 | Establish deterministic CertificateProfile v1 identity and compare it with a trusted expected ID before separate issuance-policy validation.
-| requirements exist / partial pure-domain evidence / scenario not implemented
-| `features/x509/certificate-profile-integrity.feature`; link:../adr/0001-use-content-addressed-yaml-for-certificate-profiles.md[ADR 0001]. JavaSpec evidence covers domain identity behavior, not YAML/application acceptance.
+| implemented and validated in-process / not e2e
+| `features/x509/certificate-profile-integrity.feature`; link:../adr/0001-use-content-addressed-yaml-for-certificate-profiles.md[ADR 0001]; link:../adr/0005-use-bounded-two-pass-snakeyaml-admission-for-certificate-profiles.md[ADR 0005].
 
 | [[UC-X509-ALGORITHM-TAXONOMY]]`UC-X509-ALGORITHM-TAXONOMY`
 | PKI platform maintainer
@@ -267,7 +271,7 @@ end note
 | <<UC-X509-PROFILE-INTEGRITY,UC-X509-PROFILE-INTEGRITY>>
 | `features/x509/certificate-profile-integrity.feature`
 | `REQ-X509-PROFILE-INTEGRITY-001` through `014`
-| Gherkin, ADR, and JavaSpec-informed / `@not-implemented`; 16/16 suite evidence is partial domain evidence, not complete scenario support.
+| `@implemented-and-validated`; Cucumber 25/25 scenarios and 123/123 steps, JavaSpec 16/16, full Maven verify GREEN. In-process validation uses typed already-loaded manifest entries and fixture bytes; production edge adapters and e2e deployment are absent.
 
 | <<UC-X509-ALGORITHM-TAXONOMY,UC-X509-ALGORITHM-TAXONOMY>>
 | `features/x509/subject-public-key-profile-taxonomy.feature`
@@ -326,88 +330,88 @@ Normative architecture source: link:../adr/0001-use-content-addressed-yaml-for-c
 | `REQ-X509-PROFILE-INTEGRITY-001`
 | <<UC-X509-PROFILE-INTEGRITY,UC-X509-PROFILE-INTEGRITY>>
 | functional and non-functional
-| `@not-implemented`; pure-domain JavaSpec reproduces the golden canonical bytes, digest, and ID, but YAML admission and scenario validation are absent.
+| `@implemented-and-validated`; golden YAML admission, canonical bytes, digest, typed manifest-entry comparison, and integrity-gate result are Cucumber-validated.
 
 | Reject a semantically changed TLS server baseline profile
 | `REQ-X509-PROFILE-INTEGRITY-002`
 | <<UC-X509-PROFILE-INTEGRITY,UC-X509-PROFILE-INTEGRITY>>
 | functional
-| `@not-implemented`
+| `@implemented-and-validated`; mismatch rejection and typed audit-event creation are validated through a spy audit port.
 
 | Preserve identity across non-semantic YAML representation changes
 | `REQ-X509-PROFILE-INTEGRITY-003`
 | <<UC-X509-PROFILE-INTEGRITY,UC-X509-PROFILE-INTEGRITY>>
 | functional and non-functional
-| `@not-implemented`
+| `@implemented-and-validated`
 
 | Reject an unknown profile field before identity formation
 | `REQ-X509-PROFILE-INTEGRITY-004`
 | <<UC-X509-PROFILE-INTEGRITY,UC-X509-PROFILE-INTEGRITY>>
 | functional
-| `@not-implemented`
+| `@implemented-and-validated`
 
 | Reject YAML aliases before identity formation
 | `REQ-X509-PROFILE-INTEGRITY-005`
 | <<UC-X509-PROFILE-INTEGRITY,UC-X509-PROFILE-INTEGRITY>>
 | functional
-| `@not-implemented`
+| `@implemented-and-validated`
 
 | Expand absent optional fields to the same identity as explicit defaults
 | `REQ-X509-PROFILE-INTEGRITY-006`
 | <<UC-X509-PROFILE-INTEGRITY,UC-X509-PROFILE-INTEGRITY>>
 | functional and non-functional
-| `@not-implemented`; pure-domain constructors verify default equivalence, but YAML absence/explicit-default admission is not validated.
+| `@implemented-and-validated`
 
 | Preserve identity when unordered set members are reordered
 | `REQ-X509-PROFILE-INTEGRITY-007`
 | <<UC-X509-PROFILE-INTEGRITY,UC-X509-PROFILE-INTEGRITY>>
 | functional and non-functional
-| `@not-implemented`; pure-domain profile construction verifies canonical set ordering and immutability, but YAML/application validation is absent.
+| `@implemented-and-validated`
 
 | Reject explicit null values before default expansion
 | `REQ-X509-PROFILE-INTEGRITY-008`
 | <<UC-X509-PROFILE-INTEGRITY,UC-X509-PROFILE-INTEGRITY>>
 | functional
-| `@not-implemented`; scenario outline
+| `@implemented-and-validated`; scenario outline
 
 | Reject duplicate YAML mapping keys before identity formation
 | `REQ-X509-PROFILE-INTEGRITY-009`
 | <<UC-X509-PROFILE-INTEGRITY,UC-X509-PROFILE-INTEGRITY>>
 | functional
-| `@not-implemented`
+| `@implemented-and-validated`
 
 | Reject duplicate members in unordered sets
 | `REQ-X509-PROFILE-INTEGRITY-010`
 | <<UC-X509-PROFILE-INTEGRITY,UC-X509-PROFILE-INTEGRITY>>
 | functional
-| `@not-implemented`; pure-domain construction rejects duplicate typed members, but YAML duplicate admission and scenario validation are absent.
+| `@implemented-and-validated`; scenario outline
 
 | Reject unknown or miscased enum tokens
 | `REQ-X509-PROFILE-INTEGRITY-011`
 | <<UC-X509-PROFILE-INTEGRITY,UC-X509-PROFILE-INTEGRITY>>
 | functional
-| `@not-implemented`; scenario outline
+| `@implemented-and-validated`; scenario outline
 
 | Normalize canonically equivalent subject templates to NFC
 | `REQ-X509-PROFILE-INTEGRITY-012`
 | <<UC-X509-PROFILE-INTEGRITY,UC-X509-PROFILE-INTEGRITY>>
 | functional and non-functional
-| `@not-implemented`; pure-domain `SubjectTemplate` verifies NFC normalization, but YAML/application validation is absent.
+| `@implemented-and-validated`
 
 | Preserve significant subject-template case and whitespace in identity
 | `REQ-X509-PROFILE-INTEGRITY-013`
 | <<UC-X509-PROFILE-INTEGRITY,UC-X509-PROFILE-INTEGRITY>>
 | functional and non-functional
-| `@not-implemented`; pure-domain subject/profile identity behavior preserves admitted significant content, but scenario-level YAML comparison is absent.
+| `@implemented-and-validated`; scenario outline
 
 | Reject a malformed expected profile ID without trimming or comparison
 | `REQ-X509-PROFILE-INTEGRITY-014`
 | <<UC-X509-PROFILE-INTEGRITY,UC-X509-PROFILE-INTEGRITY>>
 | functional
-| `@not-implemented`; pure-domain `CertificateProfileId` verifies the complete untrimmed grammar, but the trusted-reference reader/application path is absent
+| `@implemented-and-validated`; raw already-parsed manifest fields are rejected before content loading; scenario outline
 |===
 
-Implementation evidence boundary: the 16/16 GREEN JavaSpec suite covers the complete ID regex; enriched profile enums; normalized/bounded value types; immutable six-field profile formation, defaults, duplicate rejection, and canonical ordering; exact canonical JSON; golden SHA-256 identity; and typed ID comparison. It does not implement YAML syntax/schema admission, aliases/duplicate-key handling, trusted-manifest reading, mismatch audit emission, issuance-policy validation, or any application use case. Every profile-integrity scenario remains `@not-implemented`.
+Implementation evidence boundary: all 14 requirement declarations, expanded to 25 Cucumber scenarios and 123 steps, are `@implemented-and-validated`; JavaSpec remains GREEN at 16/16 and full Maven verify is GREEN. Implemented production code includes application use cases/ports and the direct bounded SnakeYAML Engine adapter. Cucumber uses typed already-loaded manifest entries or raw already-parsed fields, YAML fixture bytes, and spy content-loader/audit ports. A production manifest parser, filesystem/Git content-loader adapter, audit persistence/delivery adapter, HTTP/CLI exposure, issuance-policy engine, and deployed e2e path remain absent.
 
 === A.6.2 Certificate Profile Lifecycle
 
@@ -614,7 +618,7 @@ All entries below are declared functional requirements and remain `@not-implemen
 | Status | Gap
 
 | actionable
-| Complete CertificateProfile v1 acceptance/application behavior against `REQ-X509-PROFILE-INTEGRITY-001` through `014`. Pure-domain identity behavior is GREEN; strict YAML/schema admission, trusted manifest reading/comparison, mismatch audit evidence, issuance-policy separation, application orchestration, and adapters remain absent.
+| Complete the production integration edges around validated Certificate Profile Integrity: manifest YAML parsing, filesystem/Git content loading, audit persistence/delivery, approved HTTP/CLI exposure, separate issuance-policy integration, and deployed e2e validation.
 
 | actionable
 | Complete `REQ-X509-SUBJECT-PUBLIC-KEY-PROFILE-001` through `005` beyond enriched-enum domain evidence: YAML/application parsing, remaining role taxonomies where required, cross-taxonomy use-case rejection, deployment-policy separation, and scenario validation remain absent.

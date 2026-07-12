@@ -12,7 +12,7 @@ ADR bodies are owned by adr-writer and are not generated in this chapter. This c
 
 | link:../adr/0001-use-content-addressed-yaml-for-certificate-profiles.md[ADR 0001 — Use content-addressed YAML for certificate profiles]
 | Accepted / partially implementation-informed
-| Pure-domain evidence now covers immutable six-field profile formation, canonical sets/defaults, exact canonical JSON, golden SHA-256 identity, whole-string ID grammar, and typed comparison. YAML admission/readers, trusted manifests, audit emission, issuance-policy validation, and scenario completion remain absent.
+| CertificateProfile v1 identity, application orchestration, bounded YAML admission, expected-ID comparison, and mismatch audit-event creation are implemented and validated for `REQ-X509-PROFILE-INTEGRITY-001` through `014`. Production manifest/content loading, audit delivery, issuance-policy validation, and e2e deployment remain absent.
 
 | link:../adr/0002-use-git-backed-governed-event-store-for-certificate-profile-lifecycle.md[ADR 0002 — Use a Git-backed governed event store for certificate profile registry lifecycle]
 | Accepted / partial pure-domain implementation
@@ -27,8 +27,8 @@ ADR bodies are owned by adr-writer and are not generated in this chapter. This c
 | Strict immutable YAML snapshots select known taxonomy tokens and closed compiled validators. Explicit-time, immutable-evidence evaluation is deterministic and fail-closed; signed publication, trusted distribution, rollback protection, atomic reload, and audit binding are required outside CertificateProfile v1 identity. Follow-up identity, trust, recovery, evidence, and catalog decisions remain open.
 
 | link:../adr/0005-use-bounded-two-pass-snakeyaml-admission-for-certificate-profiles.md[ADR 0005 — Use bounded two-pass SnakeYAML admission for CertificateProfile v1]
-| Accepted / planned / not implemented
-| CertificateProfile v1 admission uses a direct SnakeYAML Engine 3.0.1 dependency, bounded event preflight and JsonSchema Node composition over the same retained byte array, followed by explicit closed-schema mapping. Parser and admission rejection responsibilities and initial resource bounds are fixed for implementation validation; Jackson databinding is not the trust boundary.
+| Accepted / implementation-informed
+| CertificateProfile v1 admission uses the direct SnakeYAML Engine 3.0.1 adapter with bounded event preflight and JsonSchema Node composition over the same retained byte array, followed by explicit closed-schema mapping. The validated feature exercises the required admission and identity behavior; Jackson databinding is not the trust boundary. Production source loading remains outside this adapter.
 |===
 
 == 9.2 Decisions That Need ADRs

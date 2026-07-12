@@ -1,6 +1,6 @@
 = Magrathea PKI ARC42 Documentation
 
-Status: active documentation set. Chapter 1 is confirmed; later chapters distinguish confirmed, planned, implementation-informed, blocked, and needs-review content. Current X.509 evidence is partial-domain only: JavaSpec is GREEN at 16/16, while acceptance/application, YAML/manifest/audit, persistence/publication, and all complete Gherkin scenarios remain unimplemented.
+Status: active documentation set. Chapter 1 is confirmed; later chapters distinguish confirmed, planned, implementation-informed, blocked, and needs-review content. Certificate Profile Integrity is implementation-informed and validated across all 14 requirements (Cucumber 25/25 scenarios and 123/123 steps; JavaSpec 16/16; full Maven verify GREEN). This is not end-to-end deployment evidence: production manifest/content loading, audit delivery, external exposure, issuance policy, and deployment remain absent.
 
 == Chapters
 
@@ -37,10 +37,10 @@ Status: active documentation set. Chapter 1 is confirmed; later chapters disting
 | Confirm deployment nodes, packaging, and HSM/TPM physical placement; then ask c4model to add a deployment view.
 
 | Runtime/Dynamic Views
-| actionable after scenario selection
-| Choose the first implemented KMS or X.509 scenario slice and ask c4model to model it.
+| actionable
+| Ask c4model to add a Certificate Profile Integrity dynamic view when diagram-level runtime detail is desired; Chapter 6 currently records the validated in-process flow and its non-e2e boundary.
 
 | Broader X.509/CVC/SSH executable requirements
 | actionable
-| Existing X.509 profile integrity, lifecycle envelope, taxonomy, and deployment-policy requirements remain incomplete at scenario level. Add issuance/revocation/validation, CVC, and SSH coverage according to the roadmap.
+| Certificate Profile Integrity is complete at scenario level. Lifecycle envelope, taxonomy, deployment policy, issuance/revocation/validation, CVC, and SSH coverage remain incomplete or missing according to the roadmap.
 |===
