@@ -29,6 +29,16 @@ import java.util.Map;
 import org.springframework.beans.factory.annotation.Autowired;
 
 public class CertificateProfileIntegritySteps {
+    private static final String TLS_SERVER_BASELINE_PATH =
+            "profiles/x509/tls-server-baseline.yaml";
+    private static final String TLS_SERVER_BASELINE_PROFILE_ID =
+            "x509-profile-v1-sha256-d40ed2a8c1f61164e3f540e7623608c9a8797a7ad1a657d4dffbb661cd1999ee";
+    private static final String TLS_SERVER_BASELINE_CANONICAL_JSON =
+            "{\"basicConstraints\":{\"ca\":false},\"extendedKeyUsages\":[\"serverAuth\"],"
+                    + "\"keyUsages\":[\"digitalSignature\",\"keyEncipherment\"],"
+                    + "\"publicKeyAlgorithms\":[\"EC_P256\",\"RSA_3072\"],"
+                    + "\"subjectTemplate\":\"CN=${commonName},O=Example PKI\",\"validityDays\":397}";
+
     private final AdmitCertificateProfileForIdentityFormationUseCase admissionUseCase;
     private final VerifyApprovedCertificateProfileIntegrityUseCase verificationUseCase;
     private final ValidateApprovedCertificateProfileManifestEntryUseCase manifestEntryValidationUseCase;
@@ -224,8 +234,47 @@ public class CertificateProfileIntegritySteps {
 
     @Given("the trusted expected profile ID for {string} is {string}")
     public void trustedExpectedProfileIdForPath(String profilePath, String expectedProfileId) {
-        assertEquals("profiles/x509/tls-server-baseline.yaml", profilePath);
+        assertEquals(TLS_SERVER_BASELINE_PATH, profilePath);
+        assertEquals(TLS_SERVER_BASELINE_PROFILE_ID, expectedProfileId);
         this.trustedExpectedProfileId = expectedProfileId;
+        this.approvedManifestEntry = new ApprovedCertificateProfileManifestEntry(
+                profilePath,
+                new CertificateProfileId(expectedProfileId),
+                CertificateProfileLifecycleState.active);
+    }
+
+    @Given("the YAML profile differs from the approved TLS server baseline only by comments, indentation, blank lines, quoting style, and mapping-field order")
+    public void yamlProfileHasRepresentationOnlyChanges() {
+        this.profileYaml = """
+                # Representation-only variant of the approved TLS server baseline.
+                validityDays: 397
+                basicConstraints:
+                    ca: false
+                keyUsages:
+                    - 'digitalSignature'
+                    - "keyEncipherment"
+
+                subjectTemplate: 'CN=${commonName},O=Example PKI'
+                extendedKeyUsages:
+                  - "serverAuth"
+                publicKeyAlgorithms:
+                    - 'EC_P256'
+                    - RSA_3072
+                # Mapping order, scalar style, whitespace, and comments are non-semantic.
+                """.getBytes(StandardCharsets.UTF_8);
+    }
+
+    @Given("its admitted six-field CertificateProfile model is semantically equal to the approved TLS server baseline")
+    public void admittedProfileIsSemanticallyEqualToApprovedBaseline() {
+        CertificateProfileAdmissionResult variedRepresentation = admissionUseCase.admit(profileYaml);
+        CertificateProfileAdmissionResult approvedBaseline = admissionUseCase.admit(validProfileYaml(
+                "\"CN=${commonName},O=Example PKI\"", "[serverAuth]", "false"));
+
+        assertTrue(variedRepresentation.failure().isEmpty());
+        assertTrue(approvedBaseline.failure().isEmpty());
+        assertEquals(
+                approvedBaseline.certificateProfile().orElseThrow(),
+                variedRepresentation.certificateProfile().orElseThrow());
     }
 
     @Given("the admitted YAML profile has the approved TLS server baseline content with {string} ordered as {string}")
@@ -269,6 +318,11 @@ public class CertificateProfileIntegritySteps {
         assertFalse(actualCanonicalJson.startsWith("\uFEFF"));
         assertFalse(actualCanonicalJson.endsWith("\n"));
         assertFalse(actualCanonicalJson.endsWith("\r"));
+    }
+
+    @Then("the canonical JSON equals the normative TLS server baseline canonical JSON")
+    public void canonicalJsonEqualsNormativeTlsServerBaselineCanonicalJson() {
+        canonicalJsonIsExactSingleUtf8Line(TLS_SERVER_BASELINE_CANONICAL_JSON);
     }
 
     @Then("the SHA-256 digest is {string}")
