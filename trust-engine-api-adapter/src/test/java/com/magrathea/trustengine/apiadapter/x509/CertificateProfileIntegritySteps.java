@@ -49,6 +49,19 @@ public class CertificateProfileIntegritySteps {
                 """.getBytes(StandardCharsets.UTF_8);
     }
 
+    @Given("an otherwise valid YAML profile declares the {string} mapping key twice")
+    public void profileDeclaresMappingKeyTwice(String duplicateKey) {
+        this.profileYaml = ("""
+                subjectTemplate: "CN=${commonName},O=Example PKI"
+                publicKeyAlgorithms: [EC_P256, RSA_3072]
+                validityDays: 397
+                %s: 825
+                keyUsages: [digitalSignature, keyEncipherment]
+                extendedKeyUsages: [serverAuth]
+                basicConstraints: {ca: false}
+                """.formatted(duplicateKey)).getBytes(StandardCharsets.UTF_8);
+    }
+
     @When("Magrathea admits the YAML profile for identity formation")
     public void magratheaAdmitsTheYamlProfileForIdentityFormation() {
         this.admissionResult = admissionUseCase.admit(profileYaml);
@@ -68,12 +81,20 @@ public class CertificateProfileIntegritySteps {
         assertEquals("anchor", failure.fieldName());
     }
 
+    @Then("YAML admission fails because duplicate mapping keys are not allowed")
+    public void yamlAdmissionFailsForDuplicateMappingKey() {
+        CertificateProfileAdmissionFailure failure = admissionResult.failure().orElseThrow();
+        assertEquals(CertificateProfileAdmissionFailureCode.DUPLICATE_MAPPING_KEY, failure.code());
+        assertEquals("mapping-key", failure.fieldName());
+    }
+
     @Then("no CertificateProfile model, canonical JSON, digest, or profile ID is produced")
     public void noIdentityOutputIsProduced() {
         assertTrue(admissionResult.certificateProfile().isEmpty());
         assertTrue(admissionResult.canonicalJson().isEmpty());
         assertTrue(admissionResult.digest().isEmpty());
         assertTrue(admissionResult.profileId().isEmpty());
+        assertFalse(admissionResult.integrityGatePassed());
     }
 
     @Then("the profile cannot pass the integrity gate")

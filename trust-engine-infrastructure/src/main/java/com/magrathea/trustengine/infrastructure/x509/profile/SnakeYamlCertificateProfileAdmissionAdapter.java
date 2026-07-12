@@ -5,6 +5,7 @@ import com.magrathea.trustengine.application.x509.profile.CertificateProfileAdmi
 import com.magrathea.trustengine.application.x509.profile.CertificateProfileAdmissionResult;
 import com.magrathea.trustengine.application.x509.profile.CertificateProfileYamlAdmissionPort;
 import java.io.ByteArrayInputStream;
+import java.util.HashSet;
 import java.util.Set;
 import org.snakeyaml.engine.v2.api.LoadSettings;
 import org.snakeyaml.engine.v2.api.lowlevel.Compose;
@@ -125,8 +126,16 @@ public final class SnakeYamlCertificateProfileAdmissionAdapter implements Certif
             if (mapping.getValue().size() > MAX_MAPPING_PAIRS) {
                 throw new AdmissionRejected(CertificateProfileAdmissionFailureCode.RESOURCE_LIMIT_EXCEEDED, "mapping");
             }
+            Set<String> keys = new HashSet<>();
             for (NodeTuple pair : mapping.getValue()) {
-                inspectComposedNode(pair.getKeyNode(), depth + 1, counter);
+                if (!(pair.getKeyNode() instanceof ScalarNode key)) {
+                    throw new AdmissionRejected(CertificateProfileAdmissionFailureCode.INVALID_YAML, "mapping-key");
+                }
+                if (!keys.add(key.getValue())) {
+                    throw new AdmissionRejected(
+                            CertificateProfileAdmissionFailureCode.DUPLICATE_MAPPING_KEY, "mapping-key");
+                }
+                inspectComposedNode(key, depth + 1, counter);
                 inspectComposedNode(pair.getValueNode(), depth + 1, counter);
             }
         }
