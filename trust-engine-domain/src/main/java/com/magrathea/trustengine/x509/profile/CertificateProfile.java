@@ -63,6 +63,11 @@ public record CertificateProfile(
         return json.toString().getBytes(StandardCharsets.UTF_8);
     }
 
+    public CertificateProfileIdentity identity() {
+        return CertificateProfileIdentity.derivedFrom(
+                new String(canonicalJson(), StandardCharsets.UTF_8));
+    }
+
     private static <T> void appendJsonArray(
             StringBuilder json, List<T> values, Function<T, String> wireToken) {
         json.append('[');
