@@ -41,7 +41,7 @@ Feature: Content-addressed YAML certificate profile integrity
     And the profile passes the integrity gate for subsequent issuance-policy validation
     And no PROFILE_INTEGRITY_FAILED audit event is recorded for "profiles/x509/tls-server-baseline.yaml"
 
-  @functional-requirement @not-implemented @req-x509-profile-integrity-002
+  @functional-requirement @implemented-and-validated @req-x509-profile-integrity-002
   Scenario: Reject a semantically changed TLS server baseline profile
     Given the trusted expected profile ID for "profiles/x509/tls-server-baseline.yaml" is "x509-profile-v1-sha256-d40ed2a8c1f61164e3f540e7623608c9a8797a7ad1a657d4dffbb661cd1999ee"
     And the admitted YAML profile has the approved six-field TLS server baseline content except that "validityDays" is 825 instead of 397
