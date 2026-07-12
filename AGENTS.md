@@ -94,28 +94,26 @@ Missing documentation is reported with statuses:
 
 ## Bounded Contexts
 
-This project follows a domain-centric layered architecture:
+KMS is the foundational upstream bounded context. X.509, SSH, and CVC are separate downstream bounded contexts and map protocol-specific intent to provider-neutral KMS contracts through explicit anti-corruption layers. KMS never depends on certificate-protocol types.
+
+Current behavior-backed X.509 modules:
 
 ```
-trust-engine-domain
-trust-engine-application
-trust-engine-infrastructure
-trust-engine-api-adapter
-trust-engine-admin-adapter
-trust-engine-cli-adapter
-trust-engine-test-support
+trust-engine-x509-domain
+trust-engine-x509-application
+trust-engine-x509-infrastructure
+trust-engine-x509-acceptance-tests
 ```
 
-Sub-domains (within the trust-engine umbrella):
+Planned context module families are introduced only with real behavior:
 
 ```
-trust-engine-x509
-trust-engine-cvc
-trust-engine-ssh
-trust-engine-kms
-trust-engine-hsm
-trust-engine-tpm
+trust-engine-kms-*
+trust-engine-cvc-*
+trust-engine-ssh-*
 ```
+
+HSM and TPM are not bounded contexts. `PKCS11Adapter` and `TPMAdapter` are internal KMS infrastructure components; generic HSM and TPM devices are modeled as ContainerDb elements and are accessible only through KMS.
 
 ## Ownership by Layer
 
