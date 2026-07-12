@@ -8,10 +8,12 @@ import com.magrathea.trustengine.application.x509.profile.AdmitCertificateProfil
 import com.magrathea.trustengine.application.x509.profile.CertificateProfileAdmissionFailure;
 import com.magrathea.trustengine.application.x509.profile.CertificateProfileAdmissionFailureCode;
 import com.magrathea.trustengine.application.x509.profile.CertificateProfileAdmissionResult;
+import io.cucumber.datatable.DataTable;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import java.nio.charset.StandardCharsets;
+import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 
 public class CertificateProfileIntegritySteps {
@@ -23,6 +25,8 @@ public class CertificateProfileIntegritySteps {
     private String duplicateSetMember;
     private String enumTokenField;
     private String enumToken;
+    private String trustedExpectedProfileId;
+    private String reorderedPublicKeyAlgorithms;
     private byte[] profileWithAbsentOptionalFieldsYaml;
     private byte[] profileWithExplicitDefaultsYaml;
     private CertificateProfileAdmissionResult absentOptionalFieldsResult;
@@ -142,6 +146,64 @@ public class CertificateProfileIntegritySteps {
                 basicConstraints: {ca: false}
                 """.formatted(publicKeyAlgorithms, keyUsages, extendedKeyUsages))
                 .getBytes(StandardCharsets.UTF_8);
+    }
+
+    @Given("the trusted expected profile ID for {string} is {string}")
+    public void trustedExpectedProfileIdForPath(String profilePath, String expectedProfileId) {
+        assertEquals("profiles/x509/tls-server-baseline.yaml", profilePath);
+        this.trustedExpectedProfileId = expectedProfileId;
+    }
+
+    @Given("the admitted YAML profile has the approved TLS server baseline content with {string} ordered as {string}")
+    public void baselineProfileHasReorderedPublicKeyAlgorithms(String field, String orderedMembers) {
+        assertEquals("publicKeyAlgorithms", field);
+        this.reorderedPublicKeyAlgorithms = orderedMembers;
+    }
+
+    @Given("its {string} are ordered as {string}")
+    public void profileHasReorderedKeyUsages(String field, String orderedMembers) {
+        assertEquals("keyUsages", field);
+        this.profileYaml = ("""
+                subjectTemplate: "CN=${commonName},O=Example PKI"
+                publicKeyAlgorithms: [%s]
+                validityDays: 397
+                keyUsages: [%s]
+                extendedKeyUsages: [serverAuth]
+                basicConstraints: {ca: false}
+                """.formatted(reorderedPublicKeyAlgorithms, orderedMembers))
+                .getBytes(StandardCharsets.UTF_8);
+    }
+
+    @When("Magrathea verifies the profile identity against the manifest entry")
+    public void magratheaVerifiesReorderedProfileIdentity() {
+        this.admissionResult = admissionUseCase.admit(profileYaml);
+        assertTrue(admissionResult.failure().isEmpty());
+    }
+
+    @Then("the canonical arrays are ordered as:")
+    public void canonicalArraysAreOrderedAs(DataTable expectedArrays) {
+        var profile = admissionResult.certificateProfile().orElseThrow();
+        List<List<String>> actualArrays = List.of(
+                List.of("field", "canonical members"),
+                List.of("publicKeyAlgorithms", profile.publicKeyAlgorithms().stream()
+                        .map(value -> value.wireToken())
+                        .reduce((left, right) -> left + "," + right)
+                        .orElse("")),
+                List.of("keyUsages", profile.keyUsages().stream()
+                        .map(value -> value.wireToken())
+                        .reduce((left, right) -> left + "," + right)
+                        .orElse("")),
+                List.of("extendedKeyUsages", profile.extendedKeyUsages().stream()
+                        .map(value -> value.wireToken())
+                        .reduce((left, right) -> left + "," + right)
+                        .orElse("")));
+        assertEquals(expectedArrays.cells(), actualArrays);
+    }
+
+    @Then("the computed profile ID is {string}")
+    public void computedProfileIdIs(String expectedProfileId) {
+        assertEquals(trustedExpectedProfileId, expectedProfileId);
+        assertEquals(expectedProfileId, admissionResult.profileId().orElseThrow());
     }
 
     @Given("one admitted YAML profile omits {string} and {string}")
