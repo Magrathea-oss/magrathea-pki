@@ -27,10 +27,10 @@ public class CertificateProfileIntegritySteps {
     private String enumToken;
     private String trustedExpectedProfileId;
     private String reorderedPublicKeyAlgorithms;
-    private byte[] profileWithAbsentOptionalFieldsYaml;
-    private byte[] profileWithExplicitDefaultsYaml;
-    private CertificateProfileAdmissionResult absentOptionalFieldsResult;
-    private CertificateProfileAdmissionResult explicitDefaultsResult;
+    private byte[] firstProfileYaml;
+    private byte[] secondProfileYaml;
+    private CertificateProfileAdmissionResult firstProfileResult;
+    private CertificateProfileAdmissionResult secondProfileResult;
 
     @Autowired
     public CertificateProfileIntegritySteps(AdmitCertificateProfileForIdentityFormationUseCase admissionUseCase) {
@@ -210,7 +210,7 @@ public class CertificateProfileIntegritySteps {
     public void oneProfileOmitsOptionalFields(String extendedKeyUsages, String basicConstraints) {
         assertEquals("extendedKeyUsages", extendedKeyUsages);
         assertEquals("basicConstraints", basicConstraints);
-        this.profileWithAbsentOptionalFieldsYaml = """
+        this.firstProfileYaml = """
                 subjectTemplate: "CN=${commonName},O=Example PKI"
                 publicKeyAlgorithms: [EC_P256, RSA_3072]
                 validityDays: 397
@@ -222,7 +222,7 @@ public class CertificateProfileIntegritySteps {
     public void anotherProfileContainsExplicitDefaults(String extendedKeyUsages, String basicConstraints) {
         assertEquals("extendedKeyUsages: []", extendedKeyUsages);
         assertEquals("basicConstraints: {ca: false}", basicConstraints);
-        this.profileWithExplicitDefaultsYaml = """
+        this.secondProfileYaml = """
                 subjectTemplate: "CN=${commonName},O=Example PKI"
                 publicKeyAlgorithms: [EC_P256, RSA_3072]
                 validityDays: 397
@@ -232,31 +232,58 @@ public class CertificateProfileIntegritySteps {
                 """.getBytes(StandardCharsets.UTF_8);
     }
 
+    @Given("one admitted profile has subject template {string} using U+00E9")
+    public void oneProfileHasComposedSubjectTemplate(String subjectTemplate) {
+        assertEquals("CN=Café,O=Example PKI", subjectTemplate);
+        this.firstProfileYaml = validProfileYaml(
+                "\"CN=Café,O=Example PKI\"", "[serverAuth]", "false");
+    }
+
+    @Given("another otherwise identical admitted profile has subject template {string} using U+0065 followed by U+0301")
+    public void anotherProfileHasDecomposedSubjectTemplate(String subjectTemplate) {
+        assertEquals("CN=Café,O=Example PKI", subjectTemplate);
+        this.secondProfileYaml = validProfileYaml(
+                "\"CN=Café,O=Example PKI\"", "[serverAuth]", "false");
+    }
+
     @When("Magrathea forms the identity of each profile")
     public void magratheaFormsTheIdentityOfEachProfile() {
-        this.absentOptionalFieldsResult = admissionUseCase.admit(profileWithAbsentOptionalFieldsYaml);
-        this.explicitDefaultsResult = admissionUseCase.admit(profileWithExplicitDefaultsYaml);
+        this.firstProfileResult = admissionUseCase.admit(firstProfileYaml);
+        this.secondProfileResult = admissionUseCase.admit(secondProfileYaml);
     }
 
     @Then("both canonical models contain {string} as an empty set and {string} as false")
     public void bothCanonicalModelsContainExpandedDefaults(String extendedKeyUsages, String certificateAuthority) {
         assertEquals("extendedKeyUsages", extendedKeyUsages);
         assertEquals("basicConstraints.ca", certificateAuthority);
-        var absentProfile = absentOptionalFieldsResult.certificateProfile().orElseThrow();
-        var explicitProfile = explicitDefaultsResult.certificateProfile().orElseThrow();
+        var absentProfile = firstProfileResult.certificateProfile().orElseThrow();
+        var explicitProfile = secondProfileResult.certificateProfile().orElseThrow();
         assertTrue(absentProfile.extendedKeyUsages().isEmpty());
         assertTrue(explicitProfile.extendedKeyUsages().isEmpty());
         assertFalse(absentProfile.basicConstraints().ca());
         assertFalse(explicitProfile.basicConstraints().ca());
     }
 
+    @Then("both canonical models contain the NFC subject template {string}")
+    public void bothCanonicalModelsContainNfcSubjectTemplate(String expectedSubjectTemplate) {
+        assertEquals("CN=Café,O=Example PKI", expectedSubjectTemplate);
+        var firstProfile = firstProfileResult.certificateProfile().orElseThrow();
+        var secondProfile = secondProfileResult.certificateProfile().orElseThrow();
+        assertEquals(expectedSubjectTemplate, firstProfile.subjectTemplate().value());
+        assertEquals(expectedSubjectTemplate, secondProfile.subjectTemplate().value());
+        assertEquals(firstProfile, secondProfile);
+    }
+
     @Then("both profiles produce identical canonical JSON, SHA-256 digests, and profile IDs")
     public void bothProfilesProduceIdenticalIdentities() {
-        assertEquals(absentOptionalFieldsResult.identity(), explicitDefaultsResult.identity());
-        assertTrue(absentOptionalFieldsResult.failure().isEmpty());
-        assertTrue(explicitDefaultsResult.failure().isEmpty());
-        assertFalse(absentOptionalFieldsResult.integrityGatePassed());
-        assertFalse(explicitDefaultsResult.integrityGatePassed());
+        assertTrue(firstProfileResult.failure().isEmpty());
+        assertTrue(secondProfileResult.failure().isEmpty());
+        assertEquals(firstProfileResult.canonicalJson(), secondProfileResult.canonicalJson());
+        assertEquals(firstProfileResult.digest(), secondProfileResult.digest());
+        assertEquals(firstProfileResult.profileId(), secondProfileResult.profileId());
+        assertEquals(firstProfileResult.identity(), secondProfileResult.identity());
+        assertFalse(firstProfileResult.integrityGatePassed());
+        assertFalse(secondProfileResult.integrityGatePassed());
     }
 
     @When("Magrathea admits the YAML profile for identity formation")
