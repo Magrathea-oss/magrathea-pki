@@ -110,7 +110,7 @@ Feature: Content-addressed YAML certificate profile integrity
       | extendedKeyUsages       |
       | basicConstraints.ca     |
 
-  @functional-requirement @not-implemented @req-x509-profile-integrity-009
+  @functional-requirement @implemented-and-validated @req-x509-profile-integrity-009
   Scenario: Reject duplicate YAML mapping keys before identity formation
     Given an otherwise valid YAML profile declares the "validityDays" mapping key twice
     When Magrathea admits the YAML profile for identity formation
