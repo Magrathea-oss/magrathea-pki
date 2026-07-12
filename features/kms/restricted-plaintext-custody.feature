@@ -49,7 +49,7 @@ Feature: Harden restricted plaintext KMS key custody
     And no KEY_CREATED event exists for the collided publication attempt
     And exactly one KEY_CREATED event identifies the freshly published handle
 
-  @functional-requirement @non-functional-requirement @partial @REQ-KMS-PLAINTEXT-CUSTODY-004
+  @functional-requirement @non-functional-requirement @implemented-and-validated @REQ-KMS-PLAINTEXT-CUSTODY-004
   Scenario: Publish a complete key before releasing durable generation success
     Given an authenticated caller is generating an EC_P256 signing key with restricted plaintext custody
     And a custody observer checks final handle paths throughout publication
