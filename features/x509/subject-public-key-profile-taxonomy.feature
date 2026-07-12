@@ -39,7 +39,7 @@ Feature: Stable X.509 subject public-key profile wire identities
       | "EC_P256 "   |
       | "RSA_3072\t" |
 
-  @functional-requirement @not-implemented @req-x509-subject-public-key-profile-003
+  @functional-requirement @implemented-and-validated @req-x509-subject-public-key-profile-003
   Scenario: Keep the subject public-key profile nominally isolated
     Given SubjectPublicKeyProfile identifies only X.509 SPKI identity
     When its public API and declared data are inspected
