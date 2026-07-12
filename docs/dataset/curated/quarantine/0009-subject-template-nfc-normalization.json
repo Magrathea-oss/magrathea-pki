@@ -2,7 +2,7 @@
   "schemaVersion": "sft-view-v1",
   "sourceEpisodeId": "0009-subject-template-nfc-normalization",
   "sourceCaptureMode": "RAW_EVENT_STREAM",
-  "curationStatus": "CURATED_SFT_CANDIDATE",
+  "curationStatus": "QUARANTINED",
   "independentApprovalRequired": true,
   "derivation": {
     "sourceTraceId": "9f934393-c4c6-4f4f-9efd-fd013b062a4c",
@@ -66,5 +66,11 @@
       "role": "assistant",
       "content": "BEHAVIOR_VERIFIED. SubjectTemplate construction normalizes canonically equivalent text to Unicode NFC without changing accepted spelling, punctuation, whitespace, or case."
     }
-  ]
+  ],
+  "previousCurationStatus": "CURATED_SFT_CANDIDATE",
+  "quarantine": {
+    "promotionBlocked": true,
+    "reason": "Audit found that this compressed derived view is not proven to be a faithful structured replay of the sealed assistant tool calls, observations, and bounded patch/action. Human re-derivation review is required; no missing calls or patch content may be fabricated.",
+    "disposition": "NEEDS_HUMAN_REVIEW"
+  }
 }

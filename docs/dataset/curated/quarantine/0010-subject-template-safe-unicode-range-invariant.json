@@ -1,12 +1,12 @@
 {
   "schemaVersion": "sft-view-v1",
-  "sourceEpisodeId": "0008-extended-key-usage-vocabulary",
+  "sourceEpisodeId": "0010-subject-template-safe-unicode-range-invariant",
   "sourceCaptureMode": "RAW_EVENT_STREAM",
-  "curationStatus": "CURATED_SFT_CANDIDATE",
+  "curationStatus": "QUARANTINED",
   "independentApprovalRequired": true,
   "derivation": {
-    "sourceTraceId": "4a0bcf21-2e66-4a03-b2c4-b35eeae8aefb",
-    "selectedToolCalls": 6,
+    "sourceTraceId": "41fe9a4f-1f3b-4446-8e46-4553a71023db",
+    "selectedToolCalls": 5,
     "sanitization": "Private machine paths removed; observable rationale only; hidden reasoning omitted."
   },
   "knownIssues": [
@@ -20,7 +20,7 @@
     },
     {
       "role": "user",
-      "content": "ExtendedKeyUsage exposes exactly seven governed case-sensitive wire identities and exact Optional lookup. Preserve one behavior, Java 21, exact scope, and JavaSpec provenance."
+      "content": "SubjectTemplate admits only well-formed, control-free Unicode whose NFC UTF-8 representation contains 1 through 1024 bytes. Preserve one behavior, Java 21, exact scope, and JavaSpec provenance."
     },
     {
       "role": "assistant",
@@ -32,19 +32,11 @@
     },
     {
       "role": "assistant",
-      "content": "Use javaspec describe before specification edits; keep production absent until run --generate."
-    },
-    {
-      "role": "tool",
-      "content": "Described ExtendedKeyUsage; generated the initial specification while production remained absent."
-    },
-    {
-      "role": "assistant",
       "content": "Add one externally meaningful JavaSpec example and run it before production changes."
     },
     {
       "role": "tool",
-      "content": "Generated empty enum failed the exact seven-token vocabulary expectation."
+      "content": "The existing implementation accepted empty, oversized, control-containing, and unpaired-surrogate values."
     },
     {
       "role": "assistant",
@@ -52,7 +44,7 @@
     },
     {
       "role": "tool",
-      "content": "enum with seven constants, private final wireToken, public accessor, and public static Optional lookup implemented within the authorized source path."
+      "content": "existing record extended with UTF-16, control, NFC, and UTF-8 byte-range validation implemented within the authorized source path."
     },
     {
       "role": "assistant",
@@ -60,11 +52,17 @@
     },
     {
       "role": "tool",
-      "content": "Selected 1/1; full 6/6; dry-run found no pending work; Maven BUILD SUCCESS."
+      "content": "Selected 1/1; full 8/8; dry-run found no pending work; Maven BUILD SUCCESS."
     },
     {
       "role": "assistant",
-      "content": "BEHAVIOR_VERIFIED. ExtendedKeyUsage exposes exactly seven governed case-sensitive wire identities and exact Optional lookup."
+      "content": "BEHAVIOR_VERIFIED. SubjectTemplate admits only well-formed, control-free Unicode whose NFC UTF-8 representation contains 1 through 1024 bytes."
     }
-  ]
+  ],
+  "previousCurationStatus": "CURATED_SFT_CANDIDATE",
+  "quarantine": {
+    "promotionBlocked": true,
+    "reason": "Audit found that this compressed derived view is not proven to be a faithful structured replay of the sealed assistant tool calls, observations, and bounded patch/action. Human re-derivation review is required; no missing calls or patch content may be fabricated.",
+    "disposition": "NEEDS_HUMAN_REVIEW"
+  }
 }

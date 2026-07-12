@@ -1,12 +1,12 @@
 {
   "schemaVersion": "sft-view-v1",
-  "sourceEpisodeId": "0016-certificate-profile-lifecycle-state",
+  "sourceEpisodeId": "0017-certificate-profile-registration-event-envelope",
   "sourceCaptureMode": "RAW_EVENT_STREAM",
-  "curationStatus": "CURATED_SFT_CANDIDATE",
+  "curationStatus": "QUARANTINED",
   "independentApprovalRequired": true,
   "derivation": {
-    "sourceTraceId": "cb534e8c-43e3-416a-b9c5-1e375a4b4d86",
-    "selectedToolCalls": 13,
+    "sourceTraceId": "c9df37b7-1254-49f0-bcb7-eb2eaf111465",
+    "selectedToolCalls": 15,
     "sanitization": "Private machine paths removed; observable rationale only; hidden reasoning omitted."
   },
   "knownIssues": [
@@ -20,7 +20,7 @@
     },
     {
       "role": "user",
-      "content": "CertificateProfileLifecycleState defines exact lowercase wire tokens and exact case-sensitive lookup. Preserve one behavior, Java 21, exact scope, and JavaSpec provenance."
+      "content": "A registered certificate profile is represented by one immutable typed lifecycle event envelope with validated payload and metadata. Preserve one behavior, Java 21, exact scope, and JavaSpec provenance."
     },
     {
       "role": "assistant",
@@ -36,7 +36,7 @@
     },
     {
       "role": "tool",
-      "content": "Command exited with code 1"
+      "content": "Dry-run found pending generation/update work; no files were written."
     },
     {
       "role": "assistant",
@@ -44,11 +44,17 @@
     },
     {
       "role": "tool",
-      "content": "Selected 1/1; full 15/15; zero pending/stubs; OpenJDK 21 Maven passed."
+      "content": "Selected 1/1; full 16/16; zero pending/stubs; OpenJDK 21 Maven passed."
     },
     {
       "role": "assistant",
-      "content": "BEHAVIOR_VERIFIED. CertificateProfileLifecycleState defines exact lowercase wire tokens and exact case-sensitive lookup."
+      "content": "BEHAVIOR_VERIFIED. A registered certificate profile is represented by one immutable typed lifecycle event envelope with validated payload and metadata."
     }
-  ]
+  ],
+  "previousCurationStatus": "CURATED_SFT_CANDIDATE",
+  "quarantine": {
+    "promotionBlocked": true,
+    "reason": "Audit found that this compressed derived view is not proven to be a faithful structured replay of the sealed assistant tool calls, observations, and bounded patch/action. Human re-derivation review is required; no missing calls or patch content may be fabricated.",
+    "disposition": "NEEDS_HUMAN_REVIEW"
+  }
 }

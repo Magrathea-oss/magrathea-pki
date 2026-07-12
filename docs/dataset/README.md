@@ -1,96 +1,58 @@
-# Magrathea PKI Dataset
+# Magrathea PKI JavaSpec Dataset
 
-This directory contains the infrastructure for the replacement Magrathea PKI javaspec training corpus.
+This directory retains the replacement Magrathea PKI JavaSpec corpus and its audit history.
 
-## Corpus reset
+## Current classification
 
-The previous corpus was intentionally discarded after domain quality regressions. Dataset episode numbering restarts at `0001`. No discarded episode, derived training view, incident, or preservation artifact remains part of the replacement corpus.
+- `raw/v2/` contains 17 immutable structured episode records derived from sealed `spec-driven` raw event streams.
+- All 17 behaviors remain `BEHAVIOR_VERIFIED`, but **none is currently an SFT candidate**.
+- The former candidate views are retained under `curated/quarantine/` with promotion blocked. They are compressed derivations that have not been proven faithful enough to the sealed assistant tool calls, observations, bounded patch/action, and RED/GREEN chronology.
+- No final `CURATED_SFT`, preference, or evaluation record exists.
+- Both RL sidecars are under `rl/v1/quarantine/`. Their shared full `trajectory-boundaries.json` artifacts disclose later actions and observations when referenced from earlier states.
+- Incident `incident-0002-javaspec-boolean-record-component-generation` is quarantined because its original derived cleanup claim contradicted its sealed final worktree. Its trace ended with three untracked slice files even though HEAD and the committed tree were unchanged.
+
+Historical `CURATED_SFT_CANDIDATE` values inside immutable raw V2 records are preserved as recorded facts. `manifest.jsonl` distinguishes `recordedCurationStatus` from the current `effectiveCurationStatus`, sets `promotionBlocked`, and points to quarantined derived views. It is the mutable classification and correction index; it does not rewrite sealed history.
 
 ## Admission policy
 
-Only episodes meeting all of the following conditions may be admitted:
+A numbered episode requires a sealed `RAW_EVENT_STREAM` from `spec-driven`, chronological JavaSpec RED/GREEN evidence, executable launcher provenance, bounded domain-only changes, and schema/hash validation. A passing behavior establishes behavior verification only. SFT promotion additionally requires a faithful structured view containing actual assistant tool names and arguments, linked observations, bounded patch/action evidence, and RED/GREEN chronology; missing details must never be fabricated.
 
-- the trajectory is a sealed `RAW_EVENT_STREAM` captured directly from the `spec-driven` agent;
-- chronological javaspec RED/GREEN evidence and required provenance are complete;
-- for a new subject, the trace captures `javaspec describe <fully.qualified.Subject>` before the first specification or production-type edit;
-- for a continuation slice of an already described subject, `javaspec describe` is not repeated.
-
-Reconstructed summaries, story-driven or Cucumber-only work, unsealed traces, and traces without executable javaspec provenance are not dataset episodes.
+Canonical requirement IDs never use an invented `-PARTIAL` suffix. Where immutable records contain that historical spelling, the manifest supplies `requirementReferenceCorrection.canonicalRequirementIds` and separately classifies coverage as `PARTIAL_DOMAIN_EVIDENCE`.
 
 ## Layout
 
-- `manifest.jsonl` — replacement-corpus manifest; initially empty.
-- `raw/v2/` — authoritative sealed raw episodes.
-- `curated/sft-candidates/` — mechanically eligible candidate views pending independent approval.
-- `curated/sft/` — independently approved SFT views.
-- `evaluation/` — approved evaluation cases.
-- `incidents/` — eligible incident records when admission policy permits retaining them.
+- `manifest.jsonl` — mutable corpus classification, portable trace references, and correction index.
+- `raw/v2/` — immutable authoritative structured episodes.
+- `artifacts/` — retained evidence plus non-destructive superseding corrections.
+- `curated/sft-candidates/` — active candidates; intentionally empty.
+- `curated/quarantine/` — retained prior derived views, not promotion-eligible.
+- `curated/sft/` — independently approved SFT views; empty.
+- `incidents/` — incident records, including explicit quarantine disposition.
+- `rl/v1/sidecars/` — admitted RL sidecars; intentionally empty.
+- `rl/v1/quarantine/` — the two retained, inadmissible RL sidecars.
 
-Empty dataset directories are retained with `.gitkeep` sentinels.
+Portable sealed-trace references use `trajectory://<relative-path>`. Manifest entries for episodes `0001`–`0011` and incidents `0001`–`0003` include events, metadata, and seal SHA-256 digests and byte sizes. Routine validation does not depend on a private machine path. Optional trace validation resolves these URIs against `MULTI_AGENT_TRAJECTORY_DIR` (default `~/.pi/agent/trajectories`).
 
-## Reinforcement-learning sidecars
+## Validation
 
-RL evidence is additive. It never edits, replaces, reclassifies, or infers new
-facts for a V2 episode or its SFT view. Episodes `0001`–`0004` remain accepted
-`RAW_EVENT_STREAM` records and `CURATED_SFT_CANDIDATE` views, with their existing
-classifications unchanged. They are **not retroactively RL-ready**: their traces
-do not contain the independently approved state/action/reward and partition
-evidence required by the RL contract. No reward, preference, hidden-evaluation,
-or alternative-execution data has been fabricated for them. The prior no-edit
-capability audit is not an RL episode.
-
-Future RL records are sidecars under `rl/v1/`:
-
-- `sidecars/` — admitted sidecars that reference one sealed V2 episode and its
-  events, metadata, and seal by SHA-256;
-- `quarantine/` — schema-valid or diagnosable records that are not admitted;
-- `artifacts/` — retained sidecar evidence such as deterministic verifier output;
-- `preferences/` — retained evidence for preference groups. A preference group
-  is admissible only when every alternative is a distinct, genuinely executed,
-  sealed trajectory; generated or hypothetical alternatives are forbidden.
-
-A sidecar records ordered state/action/observation steps and exact environment,
-tool-registry, Git, and pre-baseline javaspec-launcher provenance. Task outcome,
-environment outcome, and agent-policy outcome are evaluated separately. Typed
-stops are retained; `FRAMEWORK_INCOHERENCE` is attributed to `JAVASPEC` by the
-schema. Reward events may be deterministic, human-produced, or independently
-AI-produced, but always carry producer/version/evidence provenance and a
-separate approval. The implementation agent (`spec-driven`) is not an allowed
-reward producer, approver, policy evaluator, partition authority, or admission
-decider, and a producer cannot approve its own reward.
-
-Privacy controls cover secrets, private machine paths, training/evaluation
-leakage, explicit redactions, and protection of hidden evaluation. Partitioning
-uses stable group keys and `SHA256_GROUP_MODULO` version 1: SHA-256 of UTF-8
-`seed + NUL + sorted group keys joined by U+001F`, interpreted from its first
-eight bytes modulo 100, assigns buckets 0–79 to train, 80–89 to evaluation, and
-90–99 to holdout. The validator recomputes the assignment and rejects a group
-observed in multiple splits. External sealed-trace artifacts use
-`trajectory://<relative-path>` references, resolved against
-`MULTI_AGENT_TRAJECTORY_DIR` (default `~/.pi/agent/trajectories`), so sidecars do
-not persist private absolute paths.
-
-The retained RL directories are intentionally empty. Infrastructure readiness
-means a future independently evidenced sidecar can be validated; it does not
-mean that an RL episode, reward, preference, or evaluation case currently
-exists.
-
-## Episode schemas and validation
-
-The authoritative schemas are installed with the bdd-java agent pack at:
+The workflow schemas remain authoritative and external to this repository:
 
 - `~/.pi/agent/skills/multi-agent/schemas/bdd-java-episode-v2.schema.json`
 - `~/.pi/agent/skills/multi-agent/schemas/bdd-java-rl-episode-v1.schema.json`
 
-The project does not own or maintain divergent schema copies. Set
-`BDD_JAVA_EPISODE_SCHEMA` or `BDD_JAVA_RL_EPISODE_SCHEMA` when the authoritative
-agent pack is installed elsewhere.
-
-Validate the retained dataset infrastructure and agent contracts from the
-repository root:
+Run routine repository and dataset-owned checks from the repository root:
 
 ```bash
 ./scripts/validate-dataset
 ./scripts/validate-rl-dataset
 ./scripts/validate-agent-contracts
+python3 docs/dataset/scripts/validate-audit-corrections.py
 ```
+
+When the sealed trajectory store is available, also run:
+
+```bash
+python3 docs/dataset/scripts/validate-audit-corrections.py --sealed-traces
+```
+
+The optional audit verifies trace digest/size/seal equality and exact assistant tool-call / execution-start / execution-end pairing. Episode `0005` must prove `45/45/45` with identical tool-call ID sets.

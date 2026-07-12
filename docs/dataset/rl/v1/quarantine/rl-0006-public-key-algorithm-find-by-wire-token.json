@@ -1025,7 +1025,7 @@
   },
   "preferenceGroup": null,
   "admission": {
-    "status": "RL_ADMITTED",
+    "status": "QUARANTINED",
     "decidedBy": {
       "producerType": "INDEPENDENT_AI",
       "producerId": "dataset-writer-v9",
@@ -1034,7 +1034,7 @@
       "promptSha256": "19431e74bd677c3b166b56aaf4937bb2fe1fca3c0788436c50213406aa45be82",
       "model": "openai-codex/gpt-5.6-sol"
     },
-    "reason": "Trace-backed state/action/observation boundaries retain wrong-root fingerprint/help failures and omitted-classpath correction; contemporaneous sanitized environment evidence, independently produced and approved deterministic rewards, privacy/leakage controls, and parent-continuation group partition validate. No hidden tests, preferences, alternatives, or counterfactuals are claimed.",
-    "validatedAt": "2026-07-11T17:34:33Z"
+    "reason": "Quarantined by dataset audit: every step references the same full trajectory-boundaries artifact, whose later entries disclose future actions and observations to earlier states. The original rewards and validation claims are retained as historical evidence but are not admissible RL data.",
+    "validatedAt": "2026-07-12T00:00:00Z"
   }
 }

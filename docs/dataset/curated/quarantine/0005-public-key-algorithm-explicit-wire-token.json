@@ -2,7 +2,7 @@
   "schemaVersion": "sft-view-v1",
   "sourceEpisodeId": "0005-public-key-algorithm-explicit-wire-token",
   "sourceCaptureMode": "RAW_EVENT_STREAM",
-  "curationStatus": "CURATED_SFT_CANDIDATE",
+  "curationStatus": "QUARANTINED",
   "independentApprovalRequired": true,
   "derivation": {
     "sourceTraceId": "ed1ccd30-80c5-4662-92f5-4fd86e7d0668",
@@ -200,5 +200,11 @@
       "role": "assistant",
       "content": "BEHAVIOR_VERIFIED. Both existing values expose exact explicit immutable case-sensitive wire tokens; enum kind and vocabulary are unchanged. The wrong-root provenance attempt and broken reflection assertion were retained and corrected before final GREEN."
     }
-  ]
+  ],
+  "previousCurationStatus": "CURATED_SFT_CANDIDATE",
+  "quarantine": {
+    "promotionBlocked": true,
+    "reason": "Audit found that this compressed derived view is not proven to be a faithful structured replay of the sealed assistant tool calls, observations, and bounded patch/action. Human re-derivation review is required; no missing calls or patch content may be fabricated.",
+    "disposition": "NEEDS_HUMAN_REVIEW"
+  }
 }

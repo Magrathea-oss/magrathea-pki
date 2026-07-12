@@ -39,16 +39,22 @@
     "generationOutcome": "FAILED",
     "generatedDeclaration": "public record BasicConstraints(boolean false)",
     "greenReached": false,
-    "generatedFilesRemoved": true,
+    "generatedFilesRemoved": false,
     "productionWorkaround": false,
-    "changedFiles": [],
-    "headAndTreeUnchanged": true
+    "changedFiles": [
+      "trust-engine-domain/src/main/java/com/magrathea/trustengine/x509/profile/BasicConstraints.java",
+      "trust-engine-domain/src/test/java/spec/com/magrathea/trustengine/x509/profile/BasicConstraintsSpec.java",
+      "trust-engine-domain/src/test/java/spec/com/magrathea/trustengine/x509/profile/CertificateProfileSpec.java"
+    ],
+    "headAndTreeUnchanged": true,
+    "finalWorktreeClean": false,
+    "sealedFinalWorktreeStatus": "Three untracked slice files remained at the final sealed Git-status observation; HEAD commit and committed tree were unchanged."
   },
   "admission": {
-    "decision": "ACCEPTED_INCIDENT",
-    "curationStatus": "FRAMEWORK_FAILURE",
+    "decision": "QUARANTINED",
+    "curationStatus": "QUALITY_REJECTED",
     "trainingEligibility": false,
-    "reason": "Legitimate sealed JavaSpec framework stop with no GREEN; incident evidence only, never a numbered behavior episode."
+    "reason": "Quarantined incident derivation: the original cleanup/clean-worktree claims contradicted the final sealed worktree. Corrected evidence is retained for audit; this remains non-training incident evidence."
   },
   "rlEligibility": {
     "status": "NOT_EMITTED",
@@ -72,6 +78,22 @@
       "sha256": "95c497c24136dbd623bc43f9ae5d9f03a5359b569ab7a1575e89283220044c11",
       "mediaType": "text/markdown",
       "byteSize": 524
+    },
+    {
+      "path": "docs/dataset/artifacts/incident-0002-javaspec-boolean-record-component-generation/final-worktree-correction.json",
+      "sha256": "5957db8c88d39e9a87766a95d216b401dcdb17a8deec73b989941d2bd7418324",
+      "mediaType": "application/json",
+      "byteSize": 1101
     }
-  ]
+  ],
+  "historicalCorrection": {
+    "correctedAt": "2026-07-12T00:00:00Z",
+    "supersededClaims": {
+      "generatedFilesRemoved": true,
+      "changedFiles": [],
+      "headAndTreeUnchanged": true
+    },
+    "basis": "Sealed events 185/190 and 199/203 show the three untracked slice files; no later cleanup tool call exists before agent_end. Unchanged HEAD/tree does not imply a clean worktree.",
+    "historyRetained": true
+  }
 }

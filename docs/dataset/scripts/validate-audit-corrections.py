@@ -1,0 +1,240 @@
+#!/usr/bin/env python3
+"""Validate dataset audit corrections without requiring machine-local trajectories.
+
+Pass --sealed-traces to additionally resolve trajectory:// references from
+MULTI_AGENT_TRAJECTORY_DIR (default: ~/.pi/agent/trajectories), verify their
+hashes/sizes/seals, and validate assistant/tool start/end pairing.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[3]
+DATASET = ROOT / "docs/dataset"
+TRAJECTORY_ROOT = Path(os.environ.get("MULTI_AGENT_TRAJECTORY_DIR", Path.home() / ".pi/agent/trajectories"))
+failures: list[str] = []
+
+
+def require(condition: bool, message: str) -> None:
+    if not condition:
+        failures.append(message)
+
+
+def digest(path: Path) -> str:
+    h = hashlib.sha256()
+    with path.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(65536), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def load(path: Path):
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        failures.append(f"cannot load {path.relative_to(ROOT)}: {exc}")
+        return {}
+
+
+def local_ref(ref: dict, owner: str) -> None:
+    raw = ref.get("path")
+    require(isinstance(raw, str) and raw.startswith("docs/dataset/"), f"{owner}: invalid local path {raw!r}")
+    if not isinstance(raw, str):
+        return
+    path = ROOT / raw
+    require(path.is_file(), f"{owner}: missing {raw}")
+    if path.is_file():
+        require(ref.get("sha256") == digest(path), f"{owner}: SHA-256 mismatch {raw}")
+        require(ref.get("byteSize") == path.stat().st_size, f"{owner}: size mismatch {raw}")
+
+
+def trace_ref(ref: dict, owner: str, audit: bool) -> Path | None:
+    raw = ref.get("path")
+    require(isinstance(raw, str) and raw.startswith("trajectory://"), f"{owner}: non-portable trace URI {raw!r}")
+    require(isinstance(ref.get("sha256"), str) and len(ref["sha256"]) == 64, f"{owner}: missing trace SHA-256")
+    require(isinstance(ref.get("byteSize"), int) and ref["byteSize"] > 0, f"{owner}: missing trace size")
+    if not audit or not isinstance(raw, str) or not raw.startswith("trajectory://"):
+        return None
+    path = TRAJECTORY_ROOT / raw.removeprefix("trajectory://")
+    require(path.is_file(), f"{owner}: unavailable trace {raw}")
+    if path.is_file():
+        require(digest(path) == ref.get("sha256"), f"{owner}: trace SHA-256 mismatch {raw}")
+        require(path.stat().st_size == ref.get("byteSize"), f"{owner}: trace size mismatch {raw}")
+        return path
+    return None
+
+
+def audit_event_pairs(events_path: Path, owner: str) -> tuple[int, int, int]:
+    starts: dict[str, dict] = {}
+    ends: dict[str, dict] = {}
+    assistant_calls: dict[str, dict] = {}
+    for number, line in enumerate(events_path.read_text(encoding="utf-8").splitlines(), 1):
+        try:
+            event = json.loads(line).get("event", {})
+        except json.JSONDecodeError as exc:
+            failures.append(f"{owner}: invalid event line {number}: {exc}")
+            continue
+        kind = event.get("type")
+        call_id = event.get("toolCallId")
+        if kind == "tool_execution_start" and call_id:
+            require(call_id not in starts, f"{owner}: duplicate tool start {call_id}")
+            starts[call_id] = event
+        elif kind == "tool_execution_end" and call_id:
+            require(call_id not in ends, f"{owner}: duplicate tool end {call_id}")
+            ends[call_id] = event
+        if kind in {"message_end", "turn_end"}:
+            message = event.get("message", {})
+            if message.get("role") == "assistant":
+                for item in message.get("content", []):
+                    if item.get("type") == "toolCall" and item.get("id"):
+                        assistant_calls[item["id"]] = item
+    require(set(starts) == set(ends), f"{owner}: assistant/start/end tool IDs differ (start/end)")
+    require(set(starts) == set(assistant_calls), f"{owner}: assistant/start/end tool IDs differ (assistant/start)")
+    for call_id in set(starts) & set(ends):
+        require(starts[call_id].get("toolName") == ends[call_id].get("toolName"), f"{owner}: tool name mismatch {call_id}")
+    return len(assistant_calls), len(starts), len(ends)
+
+
+def has_sft_tool_structure(view: dict) -> bool:
+    """Require linked structured calls/observations and explicit patch + RED/GREEN actions."""
+    messages = view.get("messages", [])
+    call_ids: set[str] = set()
+    observations: set[str] = set()
+    searchable = json.dumps(messages).lower()
+    for message in messages:
+        if message.get("role") == "assistant":
+            for call in message.get("tool_calls", []):
+                fn = call.get("function", {})
+                try:
+                    json.loads(fn.get("arguments", ""))
+                except (TypeError, json.JSONDecodeError):
+                    return False
+                if not call.get("id") or not fn.get("name"):
+                    return False
+                call_ids.add(call["id"])
+        elif message.get("role") == "tool":
+            if not message.get("tool_call_id"):
+                return False
+            observations.add(message["tool_call_id"])
+    return bool(call_ids) and call_ids == observations and "red" in searchable and "green" in searchable and ("patch" in searchable or '"name": "edit"' in searchable)
+
+
+def validate_quarantined_sft_view(path: Path) -> None:
+    view = load(path)
+    require(view.get("curationStatus") == "QUARANTINED", f"{path.name}: quarantined SFT view status mismatch")
+    require(view.get("quarantine", {}).get("promotionBlocked") is True, f"{path.name}: SFT promotion not blocked")
+    require(view.get("quarantine", {}).get("disposition") == "NEEDS_HUMAN_REVIEW", f"{path.name}: human-review disposition missing")
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--sealed-traces", action="store_true", help="resolve and audit external sealed trajectories")
+    args = parser.parse_args()
+
+    entries = [json.loads(line) for line in (DATASET / "manifest.jsonl").read_text(encoding="utf-8").splitlines() if line.strip()]
+    by_id = {entry.get("episodeId") or entry.get("incidentId"): entry for entry in entries}
+
+    active_views = sorted((DATASET / "curated/sft-candidates").glob("*.json"))
+    for path in active_views:
+        require(has_sft_tool_structure(load(path)), f"{path.name}: active SFT view lacks faithful structured tool/observation/patch/RED/GREEN evidence")
+    require(not active_views, "active SFT candidate directory must remain empty until independent re-derivation review")
+    quarantined_views = sorted((DATASET / "curated/quarantine").glob("*.json"))
+    require(len(quarantined_views) == 17, f"expected 17 quarantined SFT views, found {len(quarantined_views)}")
+    for path in quarantined_views:
+        validate_quarantined_sft_view(path)
+
+    require(not list((DATASET / "rl/v1/sidecars").glob("*.json")), "active RL sidecar directory must be empty")
+    rl_quarantine = sorted((DATASET / "rl/v1/quarantine").glob("*.json"))
+    require(len(rl_quarantine) == 2, f"expected two quarantined RL sidecars, found {len(rl_quarantine)}")
+    for path in rl_quarantine:
+        sidecar = load(path)
+        require(sidecar.get("admission", {}).get("status") == "QUARANTINED", f"{path.name}: RL admission not quarantined")
+        snapshots = [step.get("state", {}).get("snapshot", {}).get("path") for step in sidecar.get("steps", [])]
+        observations = [step.get("observation", {}).get("artifact", {}).get("path") for step in sidecar.get("steps", [])]
+        shared = {value for value in snapshots if value and snapshots.count(value) > 1}
+        leaked = any(value in shared for value in observations)
+        require(leaked, f"{path.name}: quarantine reason lacks reproducible shared-boundaries leakage")
+        require("future" in sidecar.get("admission", {}).get("reason", "").lower(), f"{path.name}: quarantine reason must identify future-state leakage")
+
+    raw = {load(path).get("episodeId"): load(path) for path in sorted((DATASET / "raw/v2").glob("*.json"))}
+    for episode_id, episode in raw.items():
+        entry = by_id.get(episode_id, {})
+        require(entry.get("effectiveCurationStatus") == "BEHAVIOR_VERIFIED", f"{episode_id}: effective curation must stop at BEHAVIOR_VERIFIED")
+        require(entry.get("promotionBlocked") is True, f"{episode_id}: promotion block missing")
+        require(entry.get("sftEligibility", {}).get("status") == "NEEDS_HUMAN_REVIEW", f"{episode_id}: SFT eligibility not stopped")
+        derived_ref = entry.get("derivedSftView", {})
+        require(derived_ref.get("status") == "QUARANTINED", f"{episode_id}: manifest SFT view is not quarantined")
+        local_ref(derived_ref, f"{episode_id} derived SFT view")
+        rl_ref = entry.get("rlSidecar", {})
+        if rl_ref.get("path"):
+            local_ref(rl_ref, f"{episode_id} RL sidecar")
+            require(rl_ref.get("status") == "QUARANTINED", f"{episode_id}: referenced RL sidecar is not quarantined")
+        family = entry.get("continuationFamily")
+        child_families = {item.get("continuationId") for item in raw.values() if item.get("parentEpisodeId") == episode_id and item.get("continuationId")}
+        expected_families = child_families or {episode.get("continuationId") or episode_id}
+        require(family in expected_families, f"{episode_id}: continuation-family mismatch")
+        parent = episode.get("parentEpisodeId")
+        if parent:
+            require(parent in raw, f"{episode_id}: missing parent {parent}")
+            require(by_id.get(parent, {}).get("continuationFamily") == family, f"{episode_id}: parent outside continuation family")
+        correction = entry.get("requirementReferenceCorrection", {})
+        for requirement_id in correction.get("canonicalRequirementIds", []):
+            require(not requirement_id.endswith("-PARTIAL"), f"{episode_id}: invented -PARTIAL requirement remains canonical")
+        if any(value.endswith("-PARTIAL") for value in episode.get("task", {}).get("requirementIds", [])):
+            require(correction.get("coverage") == "PARTIAL_DOMAIN_EVIDENCE", f"{episode_id}: partial coverage correction missing")
+
+        # Local patch/artifact references must agree exactly wherever repeated.
+        refs: dict[str, set[tuple[str, int]]] = {}
+        all_refs = episode.get("artifacts", []) + episode.get("patches", []) + episode.get("verification", {}).get("evidence", [])
+        for ref in all_refs:
+            local_ref(ref, episode_id)
+            refs.setdefault(ref.get("path", ""), set()).add((ref.get("sha256"), ref.get("byteSize")))
+        for path, values in refs.items():
+            require(len(values) == 1, f"{episode_id}: cross-reference hash/size disagreement for {path}")
+
+    incident = load(DATASET / "incidents/incident-0002-javaspec-boolean-record-component-generation.json")
+    evidence = incident.get("evidence", {})
+    require(incident.get("admission", {}).get("decision") == "QUARANTINED", "incident-0002 must be quarantined")
+    require(evidence.get("generatedFilesRemoved") is False, "incident-0002 must not claim generated files were removed")
+    require(evidence.get("headAndTreeUnchanged") is True, "incident-0002 commit/tree fact must be retained")
+    require(evidence.get("finalWorktreeClean") is False, "incident-0002 final worktree must be dirty")
+    require(len(evidence.get("changedFiles", [])) == 3, "incident-0002 must list three final untracked slice files")
+
+    required_trace_ids = [f"{number:04d}" for number in range(1, 12)] + ["incident-0001", "incident-0002", "incident-0003"]
+    for prefix in required_trace_ids:
+        matches = [entry for key, entry in by_id.items() if key and key.startswith(prefix)]
+        require(len(matches) == 1, f"{prefix}: expected one manifest entry")
+        if not matches:
+            continue
+        entry = matches[0]
+        trace = entry.get("sealedTraceArtifacts", {})
+        resolved = {name: trace_ref(trace.get(name, {}), entry.get("path", prefix), args.sealed_traces) for name in ("events", "metadata", "seal")}
+        if args.sealed_traces and all(resolved.values()):
+            seal = load(resolved["seal"])
+            require(seal.get("complete") is True, f"{prefix}: seal incomplete")
+            require(seal.get("eventsSha256") == trace["events"].get("sha256"), f"{prefix}: seal/events digest mismatch")
+            require(seal.get("metadataSha256") == trace["metadata"].get("sha256"), f"{prefix}: seal/metadata digest mismatch")
+            counts = audit_event_pairs(resolved["events"], prefix)
+            if prefix == "0005":
+                require(counts == (45, 45, 45), f"episode 0005 tool proof is not 45/45/45: {counts}")
+
+    correction = load(DATASET / "artifacts/0005-public-key-algorithm-explicit-wire-token/tool-pair-correction.json")
+    require(correction.get("assistantToolCalls") == correction.get("toolExecutionStarts") == correction.get("toolExecutionEnds") == 45,
+            "episode 0005 local correction must report direct 45/45/45 proof")
+
+    if failures:
+        print("validate-audit-corrections: FAIL")
+        for failure in sorted(set(failures)):
+            print(f"- {failure}")
+        return 1
+    print("validate-audit-corrections: PASS")
+    print(f"raw={len(raw)} sft_quarantined={len(quarantined_views)} rl_quarantined={len(rl_quarantine)} sealed_trace_audit={args.sealed_traces}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -1,11 +1,11 @@
 {
   "schemaVersion": "sft-view-v1",
-  "sourceEpisodeId": "0011-validity-days-range",
+  "sourceEpisodeId": "0008-extended-key-usage-vocabulary",
   "sourceCaptureMode": "RAW_EVENT_STREAM",
-  "curationStatus": "CURATED_SFT_CANDIDATE",
+  "curationStatus": "QUARANTINED",
   "independentApprovalRequired": true,
   "derivation": {
-    "sourceTraceId": "810d38d0-3ea1-4177-8118-87caab78538c",
+    "sourceTraceId": "4a0bcf21-2e66-4a03-b2c4-b35eeae8aefb",
     "selectedToolCalls": 6,
     "sanitization": "Private machine paths removed; observable rationale only; hidden reasoning omitted."
   },
@@ -20,7 +20,7 @@
     },
     {
       "role": "user",
-      "content": "ValidityDays preserves values in the closed range 1 through 36500 and rejects values outside it. Preserve one behavior, Java 21, exact scope, and JavaSpec provenance."
+      "content": "ExtendedKeyUsage exposes exactly seven governed case-sensitive wire identities and exact Optional lookup. Preserve one behavior, Java 21, exact scope, and JavaSpec provenance."
     },
     {
       "role": "assistant",
@@ -36,7 +36,7 @@
     },
     {
       "role": "tool",
-      "content": "Described ValidityDays; generated the initial specification while production remained absent."
+      "content": "Described ExtendedKeyUsage; generated the initial specification while production remained absent."
     },
     {
       "role": "assistant",
@@ -44,7 +44,7 @@
     },
     {
       "role": "tool",
-      "content": "Generated record preserved values but did not reject 0 or 36501."
+      "content": "Generated empty enum failed the exact seven-token vocabulary expectation."
     },
     {
       "role": "assistant",
@@ -52,7 +52,7 @@
     },
     {
       "role": "tool",
-      "content": "record ValidityDays(int value) with a closed-range compact-constructor invariant implemented within the authorized source path."
+      "content": "enum with seven constants, private final wireToken, public accessor, and public static Optional lookup implemented within the authorized source path."
     },
     {
       "role": "assistant",
@@ -60,11 +60,17 @@
     },
     {
       "role": "tool",
-      "content": "Selected 1/1; full 9/9; dry-run found no pending work; Maven BUILD SUCCESS."
+      "content": "Selected 1/1; full 6/6; dry-run found no pending work; Maven BUILD SUCCESS."
     },
     {
       "role": "assistant",
-      "content": "BEHAVIOR_VERIFIED. ValidityDays preserves values in the closed range 1 through 36500 and rejects values outside it."
+      "content": "BEHAVIOR_VERIFIED. ExtendedKeyUsage exposes exactly seven governed case-sensitive wire identities and exact Optional lookup."
     }
-  ]
+  ],
+  "previousCurationStatus": "CURATED_SFT_CANDIDATE",
+  "quarantine": {
+    "promotionBlocked": true,
+    "reason": "Audit found that this compressed derived view is not proven to be a faithful structured replay of the sealed assistant tool calls, observations, and bounded patch/action. Human re-derivation review is required; no missing calls or patch content may be fabricated.",
+    "disposition": "NEEDS_HUMAN_REVIEW"
+  }
 }

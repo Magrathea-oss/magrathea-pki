@@ -1,12 +1,12 @@
 {
   "schemaVersion": "sft-view-v1",
-  "sourceEpisodeId": "0010-subject-template-safe-unicode-range-invariant",
+  "sourceEpisodeId": "0011-validity-days-range",
   "sourceCaptureMode": "RAW_EVENT_STREAM",
-  "curationStatus": "CURATED_SFT_CANDIDATE",
+  "curationStatus": "QUARANTINED",
   "independentApprovalRequired": true,
   "derivation": {
-    "sourceTraceId": "41fe9a4f-1f3b-4446-8e46-4553a71023db",
-    "selectedToolCalls": 5,
+    "sourceTraceId": "810d38d0-3ea1-4177-8118-87caab78538c",
+    "selectedToolCalls": 6,
     "sanitization": "Private machine paths removed; observable rationale only; hidden reasoning omitted."
   },
   "knownIssues": [
@@ -20,7 +20,7 @@
     },
     {
       "role": "user",
-      "content": "SubjectTemplate admits only well-formed, control-free Unicode whose NFC UTF-8 representation contains 1 through 1024 bytes. Preserve one behavior, Java 21, exact scope, and JavaSpec provenance."
+      "content": "ValidityDays preserves values in the closed range 1 through 36500 and rejects values outside it. Preserve one behavior, Java 21, exact scope, and JavaSpec provenance."
     },
     {
       "role": "assistant",
@@ -32,11 +32,19 @@
     },
     {
       "role": "assistant",
+      "content": "Use javaspec describe before specification edits; keep production absent until run --generate."
+    },
+    {
+      "role": "tool",
+      "content": "Described ValidityDays; generated the initial specification while production remained absent."
+    },
+    {
+      "role": "assistant",
       "content": "Add one externally meaningful JavaSpec example and run it before production changes."
     },
     {
       "role": "tool",
-      "content": "The existing implementation accepted empty, oversized, control-containing, and unpaired-surrogate values."
+      "content": "Generated record preserved values but did not reject 0 or 36501."
     },
     {
       "role": "assistant",
@@ -44,7 +52,7 @@
     },
     {
       "role": "tool",
-      "content": "existing record extended with UTF-16, control, NFC, and UTF-8 byte-range validation implemented within the authorized source path."
+      "content": "record ValidityDays(int value) with a closed-range compact-constructor invariant implemented within the authorized source path."
     },
     {
       "role": "assistant",
@@ -52,11 +60,17 @@
     },
     {
       "role": "tool",
-      "content": "Selected 1/1; full 8/8; dry-run found no pending work; Maven BUILD SUCCESS."
+      "content": "Selected 1/1; full 9/9; dry-run found no pending work; Maven BUILD SUCCESS."
     },
     {
       "role": "assistant",
-      "content": "BEHAVIOR_VERIFIED. SubjectTemplate admits only well-formed, control-free Unicode whose NFC UTF-8 representation contains 1 through 1024 bytes."
+      "content": "BEHAVIOR_VERIFIED. ValidityDays preserves values in the closed range 1 through 36500 and rejects values outside it."
     }
-  ]
+  ],
+  "previousCurationStatus": "CURATED_SFT_CANDIDATE",
+  "quarantine": {
+    "promotionBlocked": true,
+    "reason": "Audit found that this compressed derived view is not proven to be a faithful structured replay of the sealed assistant tool calls, observations, and bounded patch/action. Human re-derivation review is required; no missing calls or patch content may be fabricated.",
+    "disposition": "NEEDS_HUMAN_REVIEW"
+  }
 }

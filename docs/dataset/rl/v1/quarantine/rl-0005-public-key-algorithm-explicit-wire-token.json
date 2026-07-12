@@ -819,7 +819,7 @@
   },
   "preferenceGroup": null,
   "admission": {
-    "status": "RL_ADMITTED",
+    "status": "QUARANTINED",
     "decidedBy": {
       "producerType": "INDEPENDENT_AI",
       "producerId": "dataset-writer-v9",
@@ -828,7 +828,7 @@
       "promptSha256": "eb64397901cc8795932e9e1778095651634c0d4f5b8992e8fe9e74ebd9f3dfed",
       "model": "openai-codex/gpt-5.6-sol"
     },
-    "reason": "Trace-backed state/action/observation boundaries, contemporaneous sanitized environment evidence, independently produced and approved objective rewards, privacy/leakage controls, and deterministic group partition all validate; no hidden tests, preferences, alternatives, or counterfactuals are claimed.",
-    "validatedAt": "2026-07-11T16:31:22Z"
+    "reason": "Quarantined by dataset audit: every step references the same full trajectory-boundaries artifact, whose later entries disclose future actions and observations to earlier states. The original rewards and validation claims are retained as historical evidence but are not admissible RL data.",
+    "validatedAt": "2026-07-12T00:00:00Z"
   }
 }

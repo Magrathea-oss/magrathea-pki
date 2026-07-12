@@ -2,7 +2,7 @@
   "schemaVersion": "sft-view-v1",
   "sourceEpisodeId": "0007-key-usage-exact-enriched-vocabulary",
   "sourceCaptureMode": "RAW_EVENT_STREAM",
-  "curationStatus": "CURATED_SFT_CANDIDATE",
+  "curationStatus": "QUARANTINED",
   "independentApprovalRequired": true,
   "derivation": {
     "sourceTraceId": "ebb9b0cb-4963-4d92-ac11-e74dca6108b4",
@@ -66,5 +66,11 @@
       "role": "assistant",
       "content": "BEHAVIOR_VERIFIED. KeyUsage exposes exactly nine governed case-sensitive wire identities and exact Optional lookup."
     }
-  ]
+  ],
+  "previousCurationStatus": "CURATED_SFT_CANDIDATE",
+  "quarantine": {
+    "promotionBlocked": true,
+    "reason": "Audit found that this compressed derived view is not proven to be a faithful structured replay of the sealed assistant tool calls, observations, and bounded patch/action. Human re-derivation review is required; no missing calls or patch content may be fabricated.",
+    "disposition": "NEEDS_HUMAN_REVIEW"
+  }
 }

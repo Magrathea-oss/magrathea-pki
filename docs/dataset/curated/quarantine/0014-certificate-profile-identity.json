@@ -2,7 +2,7 @@
   "schemaVersion": "sft-view-v1",
   "sourceEpisodeId": "0014-certificate-profile-identity",
   "sourceCaptureMode": "RAW_EVENT_STREAM",
-  "curationStatus": "CURATED_SFT_CANDIDATE",
+  "curationStatus": "QUARANTINED",
   "independentApprovalRequired": true,
   "derivation": {
     "sourceTraceId": "ed5b951c-a00b-4347-8fbe-783ce36757b4",
@@ -50,5 +50,11 @@
       "role": "assistant",
       "content": "BEHAVIOR_VERIFIED. CertificateProfile derives an immutable SHA-256 identity from its canonical JSON bytes with the exact lowercase digest and profile ID."
     }
-  ]
+  ],
+  "previousCurationStatus": "CURATED_SFT_CANDIDATE",
+  "quarantine": {
+    "promotionBlocked": true,
+    "reason": "Audit found that this compressed derived view is not proven to be a faithful structured replay of the sealed assistant tool calls, observations, and bounded patch/action. Human re-derivation review is required; no missing calls or patch content may be fabricated.",
+    "disposition": "NEEDS_HUMAN_REVIEW"
+  }
 }

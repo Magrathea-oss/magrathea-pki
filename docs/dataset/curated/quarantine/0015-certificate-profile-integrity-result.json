@@ -2,7 +2,7 @@
   "schemaVersion": "sft-view-v1",
   "sourceEpisodeId": "0015-certificate-profile-integrity-result",
   "sourceCaptureMode": "RAW_EVENT_STREAM",
-  "curationStatus": "CURATED_SFT_CANDIDATE",
+  "curationStatus": "QUARANTINED",
   "independentApprovalRequired": true,
   "derivation": {
     "sourceTraceId": "64c82077-252a-4e7e-b618-1e14e202a305",
@@ -50,5 +50,11 @@
       "role": "assistant",
       "content": "BEHAVIOR_VERIFIED. Certificate profile IDs compare as a typed immutable integrity result retaining expected and computed IDs."
     }
-  ]
+  ],
+  "previousCurationStatus": "CURATED_SFT_CANDIDATE",
+  "quarantine": {
+    "promotionBlocked": true,
+    "reason": "Audit found that this compressed derived view is not proven to be a faithful structured replay of the sealed assistant tool calls, observations, and bounded patch/action. Human re-derivation review is required; no missing calls or patch content may be fabricated.",
+    "disposition": "NEEDS_HUMAN_REVIEW"
+  }
 }

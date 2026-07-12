@@ -2,7 +2,7 @@
   "schemaVersion": "sft-view-v1",
   "sourceEpisodeId": "0006-public-key-algorithm-find-by-wire-token",
   "sourceCaptureMode": "RAW_EVENT_STREAM",
-  "curationStatus": "CURATED_SFT_CANDIDATE",
+  "curationStatus": "QUARANTINED",
   "independentApprovalRequired": true,
   "derivation": {
     "sourceTraceId": "b8408537-b9e1-4405-9a74-1e0443d50900",
@@ -258,5 +258,11 @@
       "role": "assistant",
       "content": "BEHAVIOR_VERIFIED. Exact EC_P256 matches, lowercase ec_p256 does not, explicit wireToken is compared without case folding, and vocabulary is preserved. This is partial requirement coverage only."
     }
-  ]
+  ],
+  "previousCurationStatus": "CURATED_SFT_CANDIDATE",
+  "quarantine": {
+    "promotionBlocked": true,
+    "reason": "Audit found that this compressed derived view is not proven to be a faithful structured replay of the sealed assistant tool calls, observations, and bounded patch/action. Human re-derivation review is required; no missing calls or patch content may be fabricated.",
+    "disposition": "NEEDS_HUMAN_REVIEW"
+  }
 }

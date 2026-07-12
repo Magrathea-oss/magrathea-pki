@@ -1,0 +1,22 @@
+{
+  "schemaVersion": "dataset-correction-v1",
+  "episodeId": "0005-public-key-algorithm-explicit-wire-token",
+  "classification": "EVIDENCE_CORRECTION",
+  "supersedes": {
+    "path": "docs/dataset/artifacts/0005-public-key-algorithm-explicit-wire-token/trace-validation.json",
+    "jsonPointer": "/checks/toolPairsComplete",
+    "recordedValue": false
+  },
+  "directSealedTraceProof": {
+    "eventsUri": "trajectory://019f50dd-38bd-7616-bb56-cd3b05585ba9/ed1ccd30-80c5-4662-92f5-4fd86e7d0668/events.jsonl",
+    "eventsSha256": "9295a72a627eac947d5cd963af712db30eb68858f9edd8173ea08053bf686e82"
+  },
+  "assistantToolCalls": 45,
+  "toolExecutionStarts": 45,
+  "toolExecutionEnds": 45,
+  "matchedToolCallIds": 45,
+  "toolNamesMatch": true,
+  "toolPairsComplete": true,
+  "method": "Count unique assistant toolCall IDs in assistant message_end/turn_end events and require exact set equality with tool_execution_start and tool_execution_end IDs; require equal tool names for every matched ID.",
+  "correctedAt": "2026-07-12T00:00:00Z"
+}
