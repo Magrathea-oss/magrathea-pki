@@ -1,6 +1,6 @@
 = 8. Cross-cutting Concepts
 
-Status: planned with implementation evidence for Certificate Profile Integrity.
+Status: planned with implementation evidence for Certificate Profile Integrity and restricted KMS key generation.
 
 == 8.1 Security and Key Custody
 
@@ -19,7 +19,7 @@ Provider details—including file formats, PKCS#11 slots/mechanisms, device iden
 
 PKCS#11 connectivity, hardware selection, algorithms, and key sizes do not by themselves establish certification, QSCD status, public-trust suitability, or regulatory compliance. An applicable assurance profile must require an appropriately validated HSM, QSCD, cryptographic module, or combination, its evaluated configuration, and operational controls such as ceremonies, role separation, authorization, backup/recovery rules, audit, lifecycle management, incident handling, and retained evidence.
 
-HSM and TPM are devices, not bounded contexts. `trust-engine-kms-domain` currently verifies only four provider-neutral vocabulary values—`KmsKeyAlgorithm.EC_P256`, `KmsKeyUsage.SIGN`, `KeyLifecycleState.ENABLED`, and `KeyOrigin.GENERATED`. It does not generate key material or complete a KMS acceptance scenario. Initial implementation still needs executable behavior for opaque handles, private-key non-disclosure, authorization, audit, lifecycle, durability, and failures. Production software custody additionally needs master-key/unseal, encrypted-envelope, recovery, and rotation decisions.
+HSM and TPM are devices, not bounded contexts. The implemented restricted path generates actual EC P-256 key pairs through `PlainFileKeyStoreAdapter`, uses a 128-bit CSPRNG base64url opaque handle, stores unencrypted PKCS#8 with owner-only permissions, and exposes only DER SubjectPublicKeyInfo plus provider-neutral metadata. `GenerateKeyUseCase` depends on `KeyCustodyPort`, `KeyAuditPort`, and an injected `Clock`; commands and results expose no provider detail. This validates one development/bootstrap scenario, not production custody. Authentication/authorization adapters, durable audit, encrypted software custody, HSM/PKCS#11, TPM, fsync/crash durability, and server/API exposure remain absent. Production software custody additionally needs master-key/unseal, encrypted-envelope, recovery, and rotation decisions.
 
 == 8.2 Policy Enforcement
 
@@ -38,13 +38,13 @@ Status: planned and partially implementation-informed.
 
 The Certificate Profile Integrity application flow creates a typed `PROFILE_INTEGRITY_FAILED` event on an expected/computed ID mismatch and sends it through `CertificateProfileIntegrityFailureAuditPort`. Cucumber validates the event content with an in-memory spy. No production audit persistence, delivery, retention, export, or tamper-evidence adapter exists.
 
-KMS feature files require audit events for key creation, signing, destruction, policy denial, and audit immutability violations. Audit events must be append-only and include key handle, operation type, timestamp, and identity where applicable.
+For `REQ-KMS-KEY-LIFECYCLE-001`, `GenerateKeyUseCase` emits `KEY_CREATED` through `KeyAuditPort` with the generated handle, injected-clock timestamp, and caller identity. Cucumber validates it through a recording acceptance-test spy only. There is no production/durable KMS audit adapter, append-only store, delivery, retention, export, or tamper evidence.
 
-Audit storage, retention, export, tamper evidence, and compliance evidence packaging are not yet specified.
+Other KMS feature files require audit events for signing, destruction, policy denial, and audit immutability violations; those scenarios remain not implemented. Audit storage, retention, export, tamper evidence, and compliance evidence packaging are not yet specified.
 
 == 8.4 Validation and Error Handling
 
-Status: planned and implementation-informed for Certificate Profile Integrity.
+Status: planned and implementation-informed for Certificate Profile Integrity and restricted KMS key generation.
 
 Errors must preserve security and correctness. Requirement-informed examples include:
 
@@ -54,13 +54,13 @@ Errors must preserve security and correctness. Requirement-informed examples inc
 * decryption failure with the wrong key;
 * invalid verification result with the wrong signing key.
 
-Concrete error contracts are not yet defined.
+The restricted adapter maps generation, encoding, permission, and publication failures to `KeyCustodyFailure` and retries opaque-handle collisions. Broader concrete error contracts and crash-recovery semantics are not yet defined.
 
 == 8.5 Persistence and Transaction Boundaries
 
 Status: needs-review.
 
-The C4 KMS component view includes a Key Repository design element, but persistence technology, transaction boundaries, and audit immutability storage are not yet decided.
+The restricted adapter publishes one plaintext PKCS#8 file by an exclusive hard-link operation and deletes its temporary file; this provides collision-safe publication but no fsync or crash-durability guarantee. The C4 Key Repository remains planned, and metadata persistence, transaction boundaries, recovery, encrypted custody, and audit immutability storage are not decided.
 
 == 8.6 Observability and Operability
 
@@ -176,8 +176,9 @@ Status: confirmed with implementation-informed tooling caveats.
 
 * Gherkin feature files are the executable plan.
 * Multiple validation modes must reuse the same feature text.
-* Adapter and application behavior is validated through Cucumber. Certificate Profile Integrity is GREEN at 25 scenarios/123 steps, lifecycle envelope creation at 1 scenario, and all five taxonomy requirements at 9 scenarios/47 steps; the implemented-only suite is GREEN at 35 scenarios/178 steps using in-process test wiring rather than deployed e2e edges.
-* Pure domain behavior follows JavaSpec red-green-refactor discipline; the current X.509 suite is GREEN at 16/16 behaviors, and the KMS domain baseline verifies exactly four vocabulary behaviors.
+* Adapter and application behavior is validated through Cucumber. Certificate Profile Integrity is GREEN at 25 scenarios/123 steps, lifecycle envelope creation at 1 scenario, all five taxonomy requirements at 9 scenarios/47 steps, and restricted KMS generation at 1 scenario/11 steps; the implemented-only suite is GREEN at 36 scenarios/189 steps using in-process test wiring rather than deployed e2e edges.
+* Pure domain behavior follows JavaSpec red-green-refactor discipline; the current X.509 suite is GREEN at 16/16 behaviors, and KMS JavaSpec is GREEN at 6/6 behaviors.
+* Coverage evidence for the restricted KMS slice reports 100% line coverage in `trust-engine-kms-application` and 63.4% line / 50% branch coverage in `trust-engine-kms-infrastructure`. Coverage is test evidence, not a production-assurance claim.
 * JavaSpec can express the current record/enriched-enum model. A future justified model/tool mismatch must produce a typed stop rather than distort production design.
 * Passing tests and captured traces are not automatically training-data approval. The 17 raw V2 episodes retain behavior-verification evidence, while all prior SFT candidate derivations are quarantined. Both prior RL views are quarantined for temporal leakage from shared full trajectory-boundary artifacts; the raw evidence is retained.
 * Generated project artifacts are written in English.

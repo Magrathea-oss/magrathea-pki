@@ -30,16 +30,21 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
         tags "DeliveryVariant", "Planned"
       }
 
-      kms = container "KMS" "Foundational upstream bounded context for provider-neutral key lifecycle, signing, encryption, policy, audit, and custody selection. Standalone-capable and independent of X.509, SSH, and CVC types. KMS features exist, but observed scenarios are not implemented." "Java 21 / Spring Boot 4 (designed)" {
-        tags "BoundedContext", "Foundational", "Planned"
+      kms = container "KMS" "Foundational upstream bounded context for provider-neutral key lifecycle, signing, encryption, policy, audit, and custody selection. Standalone-capable and independent of X.509, SSH, and CVC types. REQ-KMS-KEY-LIFECYCLE-001 has an implemented restricted key-generation acceptance flow; other KMS capabilities remain planned." "Java 21 (partially implemented; no server runtime)" {
+        tags "BoundedContext", "Foundational", "Partial"
         properties {
           "Product families" "Standalone KMS; PKI+KMS"
           "Dependency rule" "Must not depend on certificate protocol types"
-          "Evidence" "Feature-informed design; no implemented KMS scenario evidence"
+          "Evidence" "Implemented and acceptance-validated restricted EC P-256 key-generation flow for REQ-KMS-KEY-LIFECYCLE-001"
+          "Absent capability" "No deployment, inbound server/API, authentication, durable audit, encrypted custody, HSM integration, or crash durability"
         }
 
-        keyService = component "Key Service" "Coordinates provider-neutral key generation, import, lookup, destruction, and lifecycle transitions." "Application/domain component (planned)" {
-          tags "Planned"
+        keyService = component "GenerateKeyUseCase" "Implemented application use case for REQ-KMS-KEY-LIFECYCLE-001. It coordinates provider-neutral key generation, builds ENABLED/GENERATED metadata using an injected Clock, records KEY_CREATED through KeyAuditPort, and returns only an opaque KeyHandle, DER SubjectPublicKeyInfo, and metadata." "Java 21 application component (implemented restricted generation slice)" {
+          tags "Implemented"
+          properties {
+            "Evidence" "Commit 727aa685; validated acceptance flow for EC P-256 generation"
+            "Boundary" "No inbound server/API or authentication implementation is claimed"
+          }
         }
         signingService = component "Signing Service" "Coordinates provider-neutral digest signing and signature verification." "Application/domain component (planned)" {
           tags "Planned"
@@ -50,17 +55,30 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
         policyService = component "Policy Service" "Evaluates permitted usages, custody constraints, approvals, and operation policy before cryptographic use." "Domain component (planned)" {
           tags "Planned"
         }
-        auditService = component "Audit Service" "Records append-only evidence for key operations and administrative decisions." "Application/domain component (planned)" {
+        auditService = component "Audit Service" "Planned durable audit capability; no production adapter or durable audit sink is implemented by REQ-KMS-KEY-LIFECYCLE-001." "Application/domain component (planned)" {
           tags "Planned"
         }
         keyRepository = component "Key Metadata Repository" "Persists key metadata, lifecycle state, custody references, and audit lookup data; persistence technology is undecided." "Outbound port (planned)" {
           tags "Planned"
         }
-        cryptoProviderPort = component "Provider-Neutral Key and Signing Contracts" "KMS-owned contracts for key custody and cryptographic operations. They expose no certificate-protocol types." "Outbound ports (planned)" {
+        keyCustodyPort = component "KeyCustodyPort" "Implemented provider-neutral application port for generating a key while retaining private material behind the custody boundary. It exposes KMS algorithm vocabulary and returns an opaque handle plus DER SubjectPublicKeyInfo." "Java application outbound port (implemented)" {
+          tags "Contract", "Implemented"
+        }
+        keyAuditPort = component "KeyAuditPort" "Implemented application port for recording KEY_CREATED with the opaque KeyHandle and caller identity supplied to the use case. The validated adapter is test-only and in-memory; durable audit is not implemented." "Java application outbound port (implemented; no production adapter)" {
+          tags "Contract", "Implemented"
+        }
+        clock = component "Clock" "Injected time source used by GenerateKeyUseCase to set key metadata createdAt. The validated acceptance runtime uses a fixed Clock." "java.time.Clock (implemented dependency)" {
+          tags "Contract", "Implemented"
+        }
+        cryptoOperationPorts = component "Provider-Neutral Signing and Encryption Contracts" "Planned KMS-owned contracts for signing and encryption operations. They expose no certificate-protocol types." "Outbound ports (planned)" {
           tags "Contract", "Planned"
         }
-        plainFileKeyStoreAdapter = component "PlainFileKeyStoreAdapter" "Initial development/bootstrap custody adapter for plaintext file-held key material. Non-compliant and not production-approved for regulated, public-trust, or qualified-CA private keys." "Outbound adapter (planned, restricted assurance profile)" {
-          tags "Adapter", "Restricted", "Planned"
+        plainFileKeyStoreAdapter = component "PlainFileKeyStoreAdapter" "Implemented restricted development/bootstrap KeyCustodyPort adapter. It generates EC P-256 keys, creates an opaque handle from exactly 16 bytes (128 bits) of CSPRNG output encoded as unpadded base64url, stores unencrypted PKCS#8 private-key bytes with owner-only permissions, and returns the public key as DER SubjectPublicKeyInfo. It is non-compliant and not production-approved for regulated, public-trust, or qualified-CA private keys." "Java 21 outbound adapter (implemented, restricted plaintext assurance profile)" {
+          tags "Adapter", "Restricted", "Implemented"
+          properties {
+            "Durability" "Exclusive publication and collision retry are implemented; crash durability is not claimed"
+            "Custody format" "Unencrypted PKCS#8 plaintext"
+          }
         }
         encryptedSoftwareKeyStoreAdapter = component "EncryptedSoftwareKeyStoreAdapter" "Planned portable software custody adapter for encrypted software-held key material; it is distinct from the initial plaintext development/bootstrap adapter." "Outbound adapter (planned)" {
           tags "Adapter", "Planned"
@@ -95,8 +113,8 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
         }
       }
 
-      plainFileKeyStore = container "Plain File Key Store" "Initial development/bootstrap data store for plaintext software-held key material. Non-compliant and not production-approved for regulated, public-trust, or qualified-CA private keys; accessible only through PlainFileKeyStoreAdapter inside KMS." "Plaintext file data store (planned, restricted assurance profile)" {
-        tags "ContainerDb", "DataStore", "Restricted", "Planned"
+      plainFileKeyStore = container "Plain File Key Store" "Restricted development/bootstrap filesystem directory written by PlainFileKeyStoreAdapter during acceptance execution. It contains unencrypted PKCS#8 private-key files under opaque-handle filenames. This is implementation evidence, not a deployed storage claim, and it is non-compliant and not production-approved for regulated, public-trust, or qualified-CA private keys." "Local filesystem directory (implemented in acceptance, restricted; not deployed)" {
+        tags "ContainerDb", "DataStore", "Restricted", "Implemented"
       }
 
       encryptedSoftwareKeyStore = container "Encrypted Software Key Store" "Planned portable software-backed production target for encrypted-at-rest key material. Its planned status is not a production approval or compliance claim; access is exclusively through EncryptedSoftwareKeyStoreAdapter inside KMS." "Encrypted data store (planned)" {
@@ -137,26 +155,26 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
     sshCa -> kms "maps SSH key and signing semantics through an explicit anti-corruption layer" "Provider-neutral internal contract"
     cvcCa -> kms "maps CVC key and signing semantics through an explicit anti-corruption layer" "Provider-neutral internal contract"
 
-    consumer -> keyService "manages keys through an exposed delivery adapter"
     consumer -> signingService "requests provider-neutral signing or verification through an exposed delivery adapter"
     consumer -> encryptionService "requests provider-neutral encryption or decryption through an exposed delivery adapter"
     kmsOperator -> policyService "configures key usage and custody policy through an exposed delivery adapter"
     complianceOfficer -> auditService "reviews key-operation evidence through an exposed delivery adapter"
 
-    keyService -> policyService "checks lifecycle and custody policy"
     signingService -> policyService "checks signing policy"
     encryptionService -> policyService "checks encryption policy"
-    keyService -> keyRepository "stores and loads key metadata and custody references"
     signingService -> keyRepository "loads signing-key metadata and custody references"
     encryptionService -> keyRepository "loads encryption-key metadata and custody references"
-    keyService -> cryptoProviderPort "uses provider-neutral key contracts"
-    signingService -> cryptoProviderPort "uses provider-neutral signing contracts"
-    encryptionService -> cryptoProviderPort "uses provider-neutral encryption contracts"
-    cryptoProviderPort -> plainFileKeyStoreAdapter "selects restricted plaintext custody only for development/bootstrap profiles"
-    cryptoProviderPort -> encryptedSoftwareKeyStoreAdapter "selects planned encrypted software custody"
-    cryptoProviderPort -> pkcs11Adapter "selects HSM custody when policy requires it"
-    cryptoProviderPort -> tpmAdapter "selects TPM custody when policy requires it"
-    plainFileKeyStoreAdapter -> plainFileKeyStore "stores and loads plaintext key material for development/bootstrap only" "Restricted local file storage contract"
+    keyService -> keyCustodyPort "depends on the provider-neutral key generation and custody contract"
+    plainFileKeyStoreAdapter -> keyCustodyPort "implements the restricted bootstrap/development custody contract"
+    keyService -> plainFileKeyStoreAdapter "invokes the explicitly selected implementation through KeyCustodyPort"
+    keyService -> clock "obtains the metadata creation instant"
+    keyService -> keyAuditPort "records KEY_CREATED after successful custody; no durable sink is implemented"
+    signingService -> cryptoOperationPorts "uses provider-neutral signing contracts"
+    encryptionService -> cryptoOperationPorts "uses provider-neutral encryption contracts"
+    cryptoOperationPorts -> encryptedSoftwareKeyStoreAdapter "selects planned encrypted software custody"
+    cryptoOperationPorts -> pkcs11Adapter "selects HSM custody when policy requires it"
+    cryptoOperationPorts -> tpmAdapter "selects TPM custody when policy requires it"
+    plainFileKeyStoreAdapter -> plainFileKeyStore "stores unencrypted PKCS#8 private-key bytes under opaque-handle filenames for development/bootstrap only" "Restricted local filesystem access"
     encryptedSoftwareKeyStoreAdapter -> encryptedSoftwareKeyStore "stores and loads encrypted key material" "Local encrypted storage contract (planned)"
     pkcs11Adapter -> hsm "performs HSM-backed key and cryptographic operations; Nitrokey is the initial integration target" "Generic PKCS #11 interface"
     tpmAdapter -> tpm "performs device-bound key and cryptographic operations" "Generic TPM interface"
@@ -245,8 +263,16 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
       autoLayout lr
     }
 
-    component kms "KmsComponents" "C3 KMS component view. Provider adapters are internal to KMS; HSM and TPM access cannot bypass KMS. All components are planned unless implementation evidence is added later." {
+    component kms "KmsComponents" "C3 KMS component view. REQ-KMS-KEY-LIFECYCLE-001 provides an implemented restricted generation slice through provider-neutral application ports; other displayed capabilities remain planned. There is no implemented inbound server/API, authentication, durable audit, encrypted custody, HSM integration, or crash-durability claim." {
       include *
+      autoLayout lr
+    }
+
+    dynamic kms "KmsRestrictedKeyGenerationRuntime" "Validated REQ-KMS-KEY-LIFECYCLE-001 application flow for explicitly selected restricted plaintext development/bootstrap custody. The flow begins inside GenerateKeyUseCase because no inbound server/API or authentication implementation is evidenced." {
+      keyService -> plainFileKeyStoreAdapter "1. Invokes the explicitly selected KeyCustodyPort implementation to generate an EC P-256 key pair"
+      plainFileKeyStoreAdapter -> plainFileKeyStore "2. Publishes unencrypted PKCS#8 private-key bytes under an opaque-handle filename with owner-only permissions, then returns the opaque KeyHandle and DER SubjectPublicKeyInfo without private material"
+      keyService -> clock "3. Reads the creation instant for ENABLED/GENERATED metadata"
+      keyService -> keyAuditPort "4. Records KEY_CREATED with the handle and supplied caller identity; no durable audit sink is implemented"
       autoLayout lr
     }
 

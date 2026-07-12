@@ -32,11 +32,11 @@ ADR bodies are owned by adr-writer and are not generated in this chapter. This c
 
 | link:../adr/0006-separate-kms-and-certificate-contexts-from-product-deployment.md[ADR 0006 — Separate KMS and certificate bounded contexts from product deployment]
 | Accepted / partially implementation-informed
-| KMS is foundational and standalone-capable; X.509, SSH, and CVC remain separate downstream contexts with ACLs. Custody devices are KMS-only dependencies. The reactor now contains the byte-identically extracted X.509 context-layer modules and the initial `trust-engine-kms-domain` module; generic bootstrap/empty old modules were removed. Product families, delivery variants, key generation, and deployment remain unimplemented.
+| KMS is foundational and standalone-capable; X.509, SSH, and CVC remain separate downstream contexts with ACLs. Custody devices are KMS-only dependencies. The reactor contains X.509 and KMS context-layer modules. `REQ-KMS-KEY-LIFECYCLE-001` validates restricted generation behind provider-neutral contracts; product families, delivery variants, production custody/exposure, and deployment remain unimplemented.
 
 | link:../adr/0007-sequence-kms-custody-adapters-by-assurance-profile.md[ADR 0007 — Sequence KMS custody adapters by assurance profile]
-| Accepted / not implemented
-| Allows restricted `PlainFileKeyStoreAdapter` development/bootstrap behavior before planned encrypted software custody, preserves provider-neutral contracts, keeps `PKCS11Adapter` generic with Nitrokey as the initial integration target, and requires applicable validated hardware/module plus operational controls rather than inferring compliance from algorithms or PKCS#11.
+| Accepted / partially implementation-informed
+| The restricted `PlainFileKeyStoreAdapter` generation path is implemented for development/bootstrap behind provider-neutral contracts. Encrypted software custody and generic `PKCS11Adapter`/Nitrokey integration remain planned. The adapter is non-compliant for regulated CA custody; algorithms, filesystem controls, or PKCS#11 cannot establish assurance.
 |===
 
 == 9.2 Decisions That Need ADRs
@@ -51,7 +51,7 @@ ADR bodies are owned by adr-writer and are not generated in this chapter. This c
 
 | Detailed key custody and cryptographic controls
 | partially addressed / actionable with blocked production remainder
-| ADR 0007 permits initial restricted plaintext bootstrap and removes encrypted software custody as a blocker for initial key generation. Opaque handles, non-disclosure, authorization, audit, lifecycle, durability, and failure behavior still need executable specification. Production software custody needs master-key/unseal, encrypted-envelope, recovery, and rotation decisions; regulated/public-trust/qualified profiles need scoped validated-device/module and operational-control decisions.
+| ADR 0007 permits initial restricted plaintext bootstrap. `REQ-KMS-KEY-LIFECYCLE-001` validates an opaque 128-bit handle, non-disclosure, metadata, and an audit-port call. Authentication/authorization, durable audit, remaining lifecycle/failure behavior, fsync/crash durability, and production software custody master-key/unseal/encrypted-envelope/recovery/rotation still need specification and decisions; regulated/public-trust/qualified profiles need scoped validated-device/module and operational-control decisions.
 
 | Audit immutability and evidence model
 | actionable

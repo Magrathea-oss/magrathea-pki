@@ -11,8 +11,8 @@ The C2 views distinguish bounded contexts, delivery variants, and data-store/dev
 | Building Block | Status | Responsibility
 
 | KMS
-| confirmed design / pure-domain baseline / standalone-capable
-| Foundational upstream bounded context owning provider-neutral key lifecycle, signing, encryption, policy, audit, and custody selection. It must not depend on certificate types. `trust-engine-kms-domain` currently verifies only four vocabulary behaviors: algorithm `EC_P256`, usage `SIGN`, lifecycle state `ENABLED`, and origin `GENERATED`; it generates no key material and completes no KMS acceptance scenario.
+| confirmed design / implementation-informed / standalone-capable
+| Foundational upstream bounded context owning provider-neutral key lifecycle, signing, encryption, policy, audit, and custody selection. It must not depend on certificate types. `REQ-KMS-KEY-LIFECYCLE-001` now validates restricted EC P-256 key generation through provider-neutral application contracts and a development/bootstrap filesystem adapter. The remaining KMS lifecycle, signing, encryption, policy, and audit scenarios are not implemented.
 
 | X.509 CA
 | partially implementation-informed
@@ -31,8 +31,8 @@ The C2 views distinguish bounded contexts, delivery variants, and data-store/dev
 | Expose or host the selected standalone KMS or PKI+KMS family. They delegate to contexts and own no domain rules.
 
 | Plain File Key Store
-| planned restricted data store
-| Initial development/bootstrap plaintext custody reached only through KMS. It is non-compliant and not production-approved for regulated, public-trust, or qualified-CA private keys.
+| implemented restricted data store
+| Initial development/bootstrap plaintext PKCS#8 custody reached only through KMS `PlainFileKeyStoreAdapter`. It is non-compliant and not production-approved for regulated, public-trust, or qualified-CA private keys; no encryption-at-rest or crash-durability claim is made.
 
 | Encrypted Software Key Store
 | planned portable production target
@@ -111,14 +111,14 @@ These responsibilities preserve the boundary among CertificateProfile identity, 
 
 == 5.4 KMS Component View
 
-Status: planned and feature-informed, with a limited pure-domain vocabulary baseline. The existing C4 workspace includes a KMS C3 component view; the four verified `trust-engine-kms-domain` enum behaviors do not imply implemented C3 components or key generation.
+Status: implementation-informed for the restricted generation slice and planned elsewhere. The C4 KMS C3 view and dynamic view reflect `REQ-KMS-KEY-LIFECYCLE-001`; they do not turn planned services or adapters into implemented capabilities.
 
 [cols="1,3",options="header"]
 |===
 | Component | Responsibility
 
-| Key Service
-| Coordinates key generation, import, destruction, metadata lookup, and lifecycle transitions.
+| `GenerateKeyUseCase` / Key Service
+| Implemented orchestration for restricted EC P-256 generation. It depends on provider-neutral `KeyCustodyPort` and `KeyAuditPort`, uses an injected `Clock`, returns metadata plus DER SubjectPublicKeyInfo, and never returns private key material. Import, lookup, disable, destroy, and other lifecycle behavior remain planned.
 
 | Signing Service
 | Coordinates digest signing and signature verification with asymmetric keys.
@@ -135,11 +135,11 @@ Status: planned and feature-informed, with a limited pure-domain vocabulary base
 | Key Repository
 | Persists key metadata, lifecycle state, custody references, and audit lookup data.
 
-| Provider-Neutral Key and Signing Contracts
-| KMS-owned ports for custody and cryptographic operations without X.509, SSH, or CVC types.
+| Provider-neutral contracts
+| Implemented `KeyCustodyPort` and `KeyAuditPort` keep filesystem/provider details outside application commands and results. Signing and encryption contracts remain planned. No X.509, SSH, or CVC types enter KMS.
 
 | `PlainFileKeyStoreAdapter`
-| Restricted development/bootstrap outbound adapter to the Plain File Key Store. It must never be silently selected by a production profile.
+| Implemented restricted development/bootstrap `KeyCustodyPort` adapter. It generates actual EC P-256 key pairs, derives a 128-bit CSPRNG base64url opaque handle, publishes plaintext PKCS#8 private-key bytes under owner-only permissions with collision retry, and returns DER SubjectPublicKeyInfo. It must never be silently selected by a production profile and is not encrypted or crash-durable custody.
 
 | `EncryptedSoftwareKeyStoreAdapter`
 | Planned portable software-custody outbound adapter to the Encrypted Software Key Store.
@@ -151,7 +151,7 @@ Status: planned and feature-informed, with a limited pure-domain vocabulary base
 | Internal outbound KMS adapter to a generic TPM.
 |===
 
-These components are C4 design elements, not confirmed production implementations. No certificate context or delivery variant may access a custody store/device except through KMS, and provider details must not enter consumer contracts. KMS acceptance scenarios remain `@not-implemented`, and no key material is generated. ADR 0007 allows initial development/bootstrap generation before encrypted software custody exists, but does not waive opaque-handle, non-disclosure, authorization, audit, lifecycle, durability, or failure requirements. Production software custody still needs its encryption/unseal/recovery controls; applicable regulated/public-trust/qualified profiles require validated hardware/module and operational-control evidence.
+Only the restricted generation path is implemented; the other displayed components remain design elements. No certificate context or delivery variant may access a custody store/device except through KMS, and provider details must not enter consumer contracts. ADR 0007's boundary is unchanged: plaintext PKCS#8 custody is development/bootstrap only and non-compliant for regulated, public-trust, or qualified-CA keys. The accepted scenario proves an opaque handle, private-key non-disclosure, metadata, and an audit-port call, but no authentication adapter, durable audit sink, encrypted store, HSM/TPM integration, server/API, fsync, or crash durability. Production software custody still needs encryption/unseal/recovery controls; regulated profiles need applicable validated hardware/module and operational-control evidence.
 
 == 5.5 Current Scaffold Mapping
 
@@ -160,9 +160,12 @@ Status: implementation-informed.
 The current Maven scaffold contains:
 
 * `trust-engine-kms-domain`;
+* `trust-engine-kms-application`;
+* `trust-engine-kms-infrastructure`;
+* `trust-engine-kms-acceptance-tests`;
 * `trust-engine-x509-domain`;
 * `trust-engine-x509-application`;
 * `trust-engine-x509-infrastructure`;
 * `trust-engine-x509-acceptance-tests`.
 
-The X.509 layer sources and tests were moved byte-identically into the context-specific modules; the generic bootstrap and empty old layer/adapter modules were removed. This mapping reflects the implemented KMS and X.509 context boundaries but must not be confused with the C2 model or with product completion. The KMS module contains only four pure-domain vocabulary behaviors. The X.509 modules contain the validated domain, use cases, direct YAML adapter, and Cucumber wiring. No standalone KMS or PKI+KMS assembly, delivery variant, SSH/CVC module family, production API, GUI, or deployable end-to-end product exists.
+The X.509 layer sources and tests were moved byte-identically into context-specific modules; the generic bootstrap and empty old layer/adapter modules were removed. KMS now has domain, application, infrastructure, and acceptance-test modules for one restricted generation scenario. This mapping reflects context boundaries but must not be confused with C2 or product completion. No standalone KMS or PKI+KMS assembly, delivery variant, SSH/CVC module family, production API, GUI, or deployable end-to-end product exists.

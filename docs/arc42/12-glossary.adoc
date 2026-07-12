@@ -37,9 +37,9 @@ Status: confirmed/planned terms from Chapter 1, repository policy, C4 model, and
 | Chapter 1, C4
 
 | KMS
-| confirmed design / pure-domain baseline / planned runtime
-| Foundational upstream, standalone-capable bounded context that owns provider-neutral key lifecycle, signing, encryption, policy, audit, and custody contracts; it has no certificate-type dependency. `trust-engine-kms-domain` verifies four vocabulary behaviors but no key generation or KMS acceptance scenario.
-| ADR 0006, C4, `features/kms`, KMS JavaSpec evidence
+| confirmed design / partially implemented runtime
+| Foundational upstream, standalone-capable bounded context that owns provider-neutral key lifecycle, signing, encryption, policy, audit, and custody contracts; it has no certificate-type dependency. One restricted EC P-256 generation scenario is implemented and validated; broader lifecycle and cryptographic operations remain planned.
+| ADRs 0006 and 0007, C4, `REQ-KMS-KEY-LIFECYCLE-001`
 
 | Anti-corruption layer (ACL)
 | confirmed design / planned
@@ -47,9 +47,9 @@ Status: confirmed/planned terms from Chapter 1, repository policy, C4 model, and
 | ADR 0006
 
 | Plain File Key Store
-| confirmed design / planned restricted bootstrap
-| Plaintext file data store accessed only through KMS `PlainFileKeyStoreAdapter` for development/bootstrap. It is non-compliant and not production-approved for regulated, public-trust, or qualified-CA private keys.
-| ADR 0007, C4
+| confirmed design / implemented restricted bootstrap
+| Plaintext PKCS#8 file data store accessed only through KMS `PlainFileKeyStoreAdapter` for development/bootstrap. The adapter uses owner-only permissions and exclusive publication, but it is unencrypted, not crash-durable, non-compliant, and not production-approved for regulated, public-trust, or qualified-CA private keys.
+| ADR 0007, C4, `REQ-KMS-KEY-LIFECYCLE-001`
 
 | Encrypted Software Key Store
 | confirmed design / planned portable production target
@@ -148,7 +148,7 @@ Status: confirmed/planned terms from Chapter 1, repository policy, C4 model, and
 
 | KMS key algorithm
 | implementation-informed / minimal vocabulary
-| Provider-neutral KMS key algorithm identity. Only `KmsKeyAlgorithm.EC_P256` is currently verified; it is not a provider mechanism and does not prove key generation.
+| Provider-neutral KMS key algorithm identity. `KmsKeyAlgorithm.EC_P256` is verified and the restricted adapter generates an actual EC P-256 key pair; it is not a provider mechanism or production-assurance claim.
 | `trust-engine-kms-domain`, JavaSpec evidence
 
 | KMS key usage
@@ -163,13 +163,13 @@ Status: confirmed/planned terms from Chapter 1, repository policy, C4 model, and
 
 | KMS key origin
 | implementation-informed / minimal vocabulary
-| Provider-neutral origin vocabulary. Only `KeyOrigin.GENERATED` is currently verified; no key material generation exists.
+| Provider-neutral origin vocabulary. `KeyOrigin.GENERATED` is verified and used in metadata returned by the restricted generation flow.
 | `trust-engine-kms-domain`, JavaSpec evidence
 
 | KeyHandle
-| feature-informed / needs-review
-| Identifier returned by a future KMS generation path to reference a key and retrieve metadata or perform permitted operations. Its format is a human security decision blocking production generation.
-| `key-lifecycle.feature`
+| implementation-informed
+| Provider-neutral opaque key reference. The restricted adapter currently derives it from 16 CSPRNG bytes and unpadded base64url encoding (128 bits) and uses it as the plaintext PKCS#8 filename; consumers receive no path or provider detail. Production persistence and lifecycle semantics remain unresolved.
+| `REQ-KMS-KEY-LIFECYCLE-001`, KMS source and Cucumber evidence
 
 | Key metadata
 | feature-informed
@@ -186,10 +186,20 @@ Status: confirmed/planned terms from Chapter 1, repository policy, C4 model, and
 | Provider-neutral custody/crypto policy category, currently described in requirements as `HSM` or `SOFTWARE`. It must not reveal adapter, file, slot, mechanism, device, or vendor details and is not itself an assurance claim.
 | `key-policy.feature`, ADR 0007
 
+| SubjectPublicKeyInfo (SPKI)
+| implementation-informed
+| Standard DER-encoded public-key structure returned by restricted asymmetric generation. It contains public key material only; the PKCS#8 private key remains inside the restricted custody adapter.
+| `REQ-KMS-KEY-LIFECYCLE-001`
+
+| Audit port
+| implementation-informed / non-durable
+| Provider-neutral `KeyAuditPort` invoked by `GenerateKeyUseCase` for `KEY_CREATED`. Current acceptance wiring is a recording spy only; no durable audit sink exists.
+| `REQ-KMS-KEY-LIFECYCLE-001`
+
 | Audit event
-| feature-informed
-| Append-only record of a key operation, policy denial, or audit-related failure.
-| `key-audit.feature`
+| feature-informed / partially implementation-informed
+| Record of a key operation, policy denial, or audit-related failure. `KEY_CREATED` is currently emitted to an acceptance-spy port; append-only durable storage remains planned.
+| `key-audit.feature`, `REQ-KMS-KEY-LIFECYCLE-001`
 
 | RA Operator
 | confirmed

@@ -1,6 +1,6 @@
 = 6. Runtime View
 
-Status: implementation-informed for the in-process Certificate Profile Integrity, lifecycle-envelope, and complete taxonomy flows; planned elsewhere. No C4 dynamic/runtime view exists yet.
+Status: implementation-informed for the in-process Certificate Profile Integrity, lifecycle-envelope, taxonomy, and restricted KMS key-generation flows; planned elsewhere. The C4 workspace now contains a dynamic view for restricted KMS generation.
 
 == 6.1 Validated Certificate Profile Integrity Runtime
 
@@ -64,7 +64,29 @@ The use case creates the typed event ID and UTC occurrence time and preserves th
 
 All five requirements `REQ-X509-SUBJECT-PUBLIC-KEY-PROFILE-001` through `005` are `@implemented-and-validated` (9 Cucumber scenarios and 47 steps). They validate the closed `EC_P256`/`RSA_3072` vocabulary, complete case-sensitive parsing without trimming, governed rejection when a KMS key/signing scheme is supplied where an X.509 subject public-key profile is required, Java-rename-compatible CertificateProfile v1 identity, and exclusion of mutable deployment assertions from the intrinsic enum. Provider-specific mechanisms remain infrastructure details outside the KMS domain vocabulary.
 
-== 6.5 Other Candidate Runtime Scenarios
+== 6.5 Validated Restricted KMS Key-Generation Runtime
+
+`REQ-KMS-KEY-LIFECYCLE-001` is `@implemented-and-validated`. The selected Cucumber run passes 1/1 scenario and 11/11 steps; the full implemented-only reactor run passes 36/36 scenarios and 189/189 steps. The interaction is:
+
+[source,text]
+----
+Cucumber caller/test boundary
+-> GenerateKeyUseCase
+   -> provider-neutral KeyCustodyPort
+      -> explicitly selected PlainFileKeyStoreAdapter
+         -> generate actual EC P-256 key pair
+         -> generate 16 random bytes with SecureRandom
+         -> encode a 128-bit opaque base64url handle
+         -> exclusively publish plaintext PKCS#8 under owner-only permissions
+         -> return KeyHandle + DER SubjectPublicKeyInfo
+   -> injected Clock for createdAt
+   -> KeyAuditPort records KEY_CREATED with supplied caller identity
+-> metadata + DER SubjectPublicKeyInfo; no private key in response
+----
+
+This is an in-process acceptance path, not an exposed KMS. Authentication is a Gherkin precondition and caller identity is supplied to the use case; no authentication/authorization adapter or inbound server/API exists. `KeyAuditPort` is wired only to an acceptance-test recording spy, so no durable audit is claimed. Exclusive hard-link publication and collision retry do not establish fsync or crash durability. Private keys are plaintext PKCS#8: no encrypted store, HSM/PKCS#11, or TPM path is implemented.
+
+== 6.6 Other Candidate Runtime Scenarios
 
 [cols="1,1,3",options="header"]
 |===
@@ -73,10 +95,6 @@ All five requirements `REQ-X509-SUBJECT-PUBLIC-KEY-PROFILE-001` through `005` ar
 | Verify certificate profile integrity before issuance policy
 | implemented and semantically validated in-process; not e2e
 | Future production edge -> manifest parser/content loader -> implemented application use cases and SnakeYAML adapter -> implemented domain identity/comparison -> future audit delivery on mismatch -> separate future issuance-policy engine on match.
-
-| Generate a key with restricted bootstrap custody
-| planned / not implemented
-| Initial development/bootstrap behavior may use `PlainFileKeyStoreAdapter` behind the provider-neutral KMS contract under ADR 0007. It is non-compliant and not production-approved for regulated, public-trust, or qualified-CA private keys. Encrypted software custody is planned but no longer blocks this initial behavior; no key material is currently generated.
 
 | Sign for a certificate context
 | planned
@@ -107,7 +125,7 @@ All five requirements `REQ-X509-SUBJECT-PUBLIC-KEY-PROFILE-001` through `005` ar
 | PKI+KMS `desktop-gui` embeds shared UI -> local API -> local certificate context ACL -> local KMS. Certificate requests enter and certificates leave the offline environment; removable-media automation is deferred.
 |===
 
-== 6.6 Runtime View Gaps
+== 6.7 Runtime View Gaps
 
 [cols="1,3",options="header"]
 |===
@@ -123,7 +141,7 @@ All five requirements `REQ-X509-SUBJECT-PUBLIC-KEY-PROFILE-001` through `005` ar
 | A deployed integrity-to-issuance flow cannot be modeled as implemented until issuance policy and target product assemblies exist.
 
 | actionable / needs-review
-| Initial restricted key-generation behavior may proceed without encrypted software custody, but still needs executable behavior for opaque handles, non-disclosure, authorization, audit, lifecycle, durability, and failures. Production software custody still needs master-key/unseal, encrypted-envelope, recovery, and rotation decisions; regulated/public-trust/qualified profiles additionally need applicable validated hardware/module and operational-control evidence.
+| Restricted generation now validates opaque handles, non-disclosure, metadata, and invocation of an audit port. Production use still requires authentication/authorization, durable audit, encrypted custody, fsync/crash durability and recovery/failure behavior. Regulated/public-trust/qualified profiles additionally need applicable validated hardware/module and operational-control evidence.
 
 | actionable / blocked remainder
 | Implement and validate product-delivery requirements `001`–`008` before claiming runtime support. Resolve placeholder requirements `009`–`010` before implementing offline exchange or removable-media automation.

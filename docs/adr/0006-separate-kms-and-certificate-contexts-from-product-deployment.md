@@ -4,7 +4,7 @@
 
 Accepted as an architectural decision.
 
-Implementation status: partially implemented at module and pure-domain foundations only. X.509 is mapped to `trust-engine-x509-domain`, `trust-engine-x509-application`, `trust-engine-x509-infrastructure`, and `trust-engine-x509-acceptance-tests`. The pure `trust-engine-kms-domain` baseline has exactly four verified JavaSpec behaviors: `KmsKeyAlgorithm.EC_P256`, `KmsKeyUsage.SIGN`, `KeyLifecycleState.ENABLED`, and `KeyOrigin.GENERATED`. KMS acceptance remains `@not-implemented`, and no key material generation exists. SSH and CVC module families remain absent. Product delivery remains planned, not implemented, or placeholder-only: no product assembly, shared web UI, GUI shell, local desktop runtime, encrypted software key store, hardware integration, offline exchange workflow, or Alpine container image is claimed to exist.
+Implementation status: partially implemented. X.509 is mapped to `trust-engine-x509-domain`, `trust-engine-x509-application`, `trust-engine-x509-infrastructure`, and `trust-engine-x509-acceptance-tests`. KMS is mapped to `trust-engine-kms-domain`, `trust-engine-kms-application`, `trust-engine-kms-infrastructure`, and `trust-engine-kms-acceptance-tests`; KMS JavaSpec is GREEN at 6/6. `REQ-KMS-KEY-LIFECYCLE-001` is `@implemented-and-validated` for actual restricted development/bootstrap EC P-256 generation behind provider-neutral contracts, with 1/1 Cucumber scenario and 11/11 steps passing. Under ADR 0007 this narrow plaintext PKCS#8 custody path and acceptance-test audit spy provide no production assurance or compliance inference, and all remaining KMS scenarios are `@not-implemented`. SSH and CVC module families remain absent. No product assembly, shared web UI, GUI shell, local desktop runtime, server or externally exposed API, authentication adapter, durable audit, encrypted or HSM-backed custody, offline exchange workflow, Alpine container image, or deployed end-to-end path is claimed to exist.
 
 ## Context
 
@@ -62,16 +62,9 @@ The `server-api` and `server-web` variants require Alpine-based Docker images fo
 
 Commit `c6702cd` completed the X.509 Maven extraction and removed the obsolete broad layer-module scaffold. The `trust-engine-x509-domain`, `trust-engine-x509-application`, `trust-engine-x509-infrastructure`, and `trust-engine-x509-acceptance-tests` source trees are byte-identical across that commit, so this is extraction-only evidence and does not claim new X.509 behavior. The implemented-only X.509 Cucumber suite remains GREEN at 35/35 scenarios and 178/178 steps, including taxonomy at 9/9 scenarios and 47/47 steps; X.509 JavaSpec remains GREEN at 16/16.
 
-The separate `trust-engine-kms-domain` module establishes only four pure-domain vocabulary behaviors: algorithm `EC_P256`, usage `SIGN`, lifecycle state `ENABLED`, and origin `GENERATED`. Those values do not create keys, allocate handles, store metadata, generate or protect private key material, authorize operations, or emit audit evidence. Every KMS acceptance scenario remains `@not-implemented`.
+The four KMS modules provide a partial implementation: KMS JavaSpec is GREEN at 6/6, and `REQ-KMS-KEY-LIFECYCLE-001` passes 1/1 Cucumber scenario and 11/11 steps. The restricted development/bootstrap path performs actual EC P-256 generation through provider-neutral `KeyCustodyPort` and `KeyAuditPort` contracts, allocates an opaque handle from 16 bytes (128 bits) of CSPRNG entropy encoded as unpadded base64url, and returns only the public key as DER SubjectPublicKeyInfo. `GenerateKeyUseCase` uses an injected `Clock` and audit port, while acceptance validation observes the key-created event through an acceptance-test audit spy.
 
-Production KMS key generation is blocked on human security decisions covering:
-
-* the opaque key-handle format and identifier lifecycle;
-* master-key custody, startup unseal, recovery, and rotation;
-* the encrypted key-material envelope and associated metadata/integrity binding; and
-* durability, audit, authentication, authorization, and failure semantics.
-
-No production key-generation behavior or Software Key Store may be claimed before those decisions are approved and expressed as executable requirements.
+All remaining KMS scenarios remain `@not-implemented`. Under ADR 0007, the restricted plaintext PKCS#8 custody path and acceptance-test audit spy are not production assurance or compliance evidence. Production blockers remain authentication and authorization, durable audit, encrypted custody, HSM-backed custody, a server or externally exposed API, fsync and crash recovery, and the remaining key lifecycle and failure semantics.
 
 ## Consequences
 
@@ -89,7 +82,7 @@ Maintaining two product families across four delivery variants creates an assemb
 
 The request/certificate offline exchange baseline supports deliberate transfer without prematurely defining media automation. Operators will need documented manual controls until a later decision and executable requirements approve an automated workflow.
 
-The X.509 context module family and KMS domain foundation now make part of the bounded-context decomposition explicit. Remaining module decomposition and product assembly work must preserve layer ownership while introducing only behavior-backed SSH, CVC, KMS application/infrastructure, and delivery modules. The eight initial family/variant combinations remain planned or placeholder-only and are not product availability claims.
+The X.509 and KMS context module families now make part of the bounded-context decomposition explicit, and one restricted KMS generation behavior exists. The SSH and CVC context module families, remaining KMS behavior, product assemblies, and delivery modules remain as future work; they must preserve layer ownership and be introduced only when behavior-backed. The eight initial family/variant combinations remain planned or placeholder-only and are not product availability claims.
 
 ## Alternatives Considered
 
@@ -108,9 +101,11 @@ Defining automated removable-media handling now was deferred because only reques
 ## Evidence
 
 * [C4 architecture model](../c4/workspace.dsl) records the approved context, component, product-family, delivery-variant, and deployment topology.
-* The repository's root [`pom.xml`](../../pom.xml) maps the current `trust-engine-x509-*` family and `trust-engine-kms-domain` foundation; it is not evidence that target product assemblies exist.
-* [`KmsKeyAlgorithm`](../../trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KmsKeyAlgorithm.java), [`KmsKeyUsage`](../../trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KmsKeyUsage.java), [`KeyLifecycleState`](../../trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyLifecycleState.java), and [`KeyOrigin`](../../trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyOrigin.java) provide the exactly four verified KMS pure-domain behaviors.
-* [KMS key lifecycle requirements](../../features/kms/key-lifecycle.feature) remain `@not-implemented` and do not evidence key material generation.
+* The repository's root [`pom.xml`](../../pom.xml) maps the current `trust-engine-x509-*` and `trust-engine-kms-*` domain, application, infrastructure, and acceptance-test module families; it is not evidence that target product assemblies exist.
+* KMS JavaSpec is GREEN at 6/6 across [`KmsKeyAlgorithm`](../../trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KmsKeyAlgorithm.java), [`KmsKeyUsage`](../../trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KmsKeyUsage.java), [`KeyLifecycleState`](../../trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyLifecycleState.java), [`KeyOrigin`](../../trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyOrigin.java), [`KeyHandle`](../../trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyHandle.java), and [`KeyMetadata`](../../trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java).
+* [`REQ-KMS-KEY-LIFECYCLE-001`](../../features/kms/key-lifecycle.feature) is `@implemented-and-validated`: its [provider-neutral generation use case](../../trust-engine-kms-application/src/main/java/com/magrathea/trustengine/application/kms/key/GenerateKeyUseCase.java), restricted [`PlainFileKeyStoreAdapter`](../../trust-engine-kms-infrastructure/src/main/java/com/magrathea/trustengine/infrastructure/kms/key/PlainFileKeyStoreAdapter.java), and [acceptance boundary](../../trust-engine-kms-acceptance-tests/src/test/java/com/magrathea/trustengine/apiadapter/kms/KmsKeyLifecycleSteps.java) pass 1/1 scenario and 11/11 steps. All remaining KMS scenarios remain `@not-implemented`.
+* [ADR 0007](0007-sequence-kms-custody-adapters-by-assurance-profile.md) defines this implementation as restricted development/bootstrap plaintext PKCS#8 custody. It is not production assurance or compliance evidence and does not establish durable audit, authentication, a server or externally exposed API, encrypted or HSM-backed custody, or deployed end-to-end behavior.
+* The implemented-only full reactor is GREEN at 36/36 Cucumber scenarios and 189/189 steps. The X.509-only 35/35-scenario and 178/178-step subset remains accurate.
 
 ## Related ADRs
 

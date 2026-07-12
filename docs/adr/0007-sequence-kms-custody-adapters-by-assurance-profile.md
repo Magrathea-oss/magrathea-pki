@@ -4,7 +4,9 @@
 
 Accepted as an architectural decision.
 
-Implementation status: not implemented. `PlainFileKeyStoreAdapter`, encrypted software custody, `PKCS11Adapter`, and the Nitrokey integration do not exist as validated production behavior in this repository. KMS acceptance scenarios remain `@not-implemented`, and no key-generation implementation or compliance evidence is claimed.
+Implementation status: partially implemented. `REQ-KMS-KEY-LIFECYCLE-001` is `@implemented-and-validated`. `PlainFileKeyStoreAdapter` implements restricted development/bootstrap plaintext PKCS#8 EC P-256 generation behind provider-neutral application contracts. It generates opaque handles from 128 bits of CSPRNG entropy encoded with base64url and returns only the public key as DER SubjectPublicKeyInfo. The application path uses an injected `Clock` and `KeyAuditPort`; the current audit adapter is an acceptance-test spy only.
+
+This implementation remains non-compliant and is not approved for regulated, public-trust, or qualified-CA custody. It provides no encrypted storage, HSM or PKCS#11 integration, durable audit, API or server, authentication adapter, fsync or crash durability, or compliance claim. All other KMS requirements remain `@not-implemented`.
 
 ## Context
 
@@ -69,13 +71,15 @@ Treating PKCS#11 interoperability or supported algorithms as proof of certificat
 ## Evidence
 
 * [ADR 0006 — Separate KMS and certificate bounded contexts from product deployment](0006-separate-kms-and-certificate-contexts-from-product-deployment.md) establishes the provider-neutral KMS custody boundary and generic hardware-adapter model. This ADR refines its custody implementation sequence without superseding its bounded-context or dependency decisions.
-* [KMS key lifecycle requirements](../../features/kms/key-lifecycle.feature) require provider-neutral contracts, opaque handles, no private-key disclosure, metadata, and audit, but remain `@not-implemented`.
+* [KMS key lifecycle requirements](../../features/kms/key-lifecycle.feature) mark `REQ-KMS-KEY-LIFECYCLE-001` as `@implemented-and-validated`; the remaining KMS lifecycle requirements remain `@not-implemented`.
+* Commit `bbaaa29` scaffolds the KMS lifecycle modules. Commit `727aa685` implements and validates the restricted EC P-256 generation path through provider-neutral application contracts, including 128-bit CSPRNG base64url opaque handles, plaintext PKCS#8 custody, DER SubjectPublicKeyInfo-only responses, an injected `Clock`, and `KeyAuditPort`. Its audit adapter is an acceptance-test spy, not durable audit infrastructure. Commit `9502c56` records the requirement's `@implemented-and-validated` status.
 * [Product delivery requirements](../../features/platform/product-delivery-variants.feature) require custody adapters to remain internal to KMS and remain `@not-implemented` or `@placeholder`.
 * [C4 architecture model](../c4/workspace.dsl) records the planned provider-neutral KMS contracts, the restricted `PlainFileKeyStoreAdapter`, the distinct planned `EncryptedSoftwareKeyStoreAdapter`, and the generic `PKCS11Adapter`; it is design evidence, not implementation or compliance evidence.
 
 ## Related Requirements
 
-* `REQ-KMS-KEY-LIFECYCLE-001` — `@not-implemented`; initial provider-neutral software-backed key generation.
+* `REQ-KMS-KEY-LIFECYCLE-001` — `@implemented-and-validated`; restricted development/bootstrap EC P-256 generation through provider-neutral contracts.
+* Remaining KMS lifecycle requirements — `@not-implemented`.
 * `req-platform-product-delivery-002` — `@not-implemented`; KMS-internal custody integrations.
 
 ## Related ADRs

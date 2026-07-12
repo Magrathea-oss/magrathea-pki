@@ -2,7 +2,7 @@
 
 Status: implementation-informed from current Gherkin under `features/x509`, `features/kms`, and `features/platform`, with anti-fake implementation status.
 
-Certificate Profile Integrity requirements `REQ-X509-PROFILE-INTEGRITY-001` through `014` are `@implemented-and-validated` (Cucumber 25/25 scenarios and 123/123 steps). Lifecycle requirement `REQ-X509-PROFILE-LIFECYCLE-001` is validated at the application envelope boundary (1/1 scenario). All five taxonomy requirements `REQ-X509-SUBJECT-PUBLIC-KEY-PROFILE-001` through `005` are validated (9 scenarios and 47 steps). The implemented-only Cucumber suite passes 35/35 scenarios and 178/178 steps in total, X.509 JavaSpec passes 16/16, and full Maven verify is GREEN. This is in-process semantic validation, not deployed e2e support. `trust-engine-kms-domain` separately verifies only four pure-domain vocabulary behaviors (`EC_P256`, `SIGN`, `ENABLED`, `GENERATED`); all KMS acceptance scenarios remain `@not-implemented`, and no key material is generated. Persistence/publication/Git integration for lifecycle, production integrity edges, public APIs, issuance policy, deployment, and product delivery remain absent. Deployment-policy requirements `001` through `012` remain `@not-implemented`; `013` through `016` remain `@placeholder`. Product-delivery requirements `001` through `008` remain `@not-implemented`; `009` and `010` remain `@placeholder`.
+Certificate Profile Integrity requirements `REQ-X509-PROFILE-INTEGRITY-001` through `014` are `@implemented-and-validated` (Cucumber 25/25 scenarios and 123/123 steps). Lifecycle requirement `REQ-X509-PROFILE-LIFECYCLE-001` is validated at the application envelope boundary (1/1 scenario), and all five taxonomy requirements are validated (9 scenarios/47 steps). Restricted generation requirement `REQ-KMS-KEY-LIFECYCLE-001` is also `@implemented-and-validated` (selected Cucumber 1/1 scenario and 11/11 steps). The implemented-only full reactor run passes 36/36 scenarios and 189/189 steps; X.509 JavaSpec passes 16/16, KMS JavaSpec passes 6/6, and full Maven verify is GREEN. KMS application line coverage is 100%; infrastructure coverage is 63.4% line / 50% branch. This is in-process semantic validation, not deployed e2e or production-custody support. Remaining KMS scenarios are `@not-implemented`. Persistence/publication/Git integration for X.509 lifecycle, production integrity edges, public APIs, issuance policy, durable KMS audit, authentication, encrypted/HSM custody, deployment, and product delivery remain absent. Deployment-policy requirements `001` through `012` remain `@not-implemented`; `013` through `016` remain `@placeholder`. Product-delivery requirements `001` through `008` remain `@not-implemented`; `009` and `010` remain `@placeholder`.
 
 == A.1 Documentation Ownership and Status
 
@@ -56,13 +56,13 @@ Use cases, orchestration, Cucumber validation, and adapters belong to `story-dri
 
 | KMS
 | foundational upstream / standalone-capable
-| Five feature files under `features/kms`; ADR 0006 records the context boundary; ADR 0007 permits restricted plaintext development/bootstrap sequencing; `trust-engine-kms-domain` verifies four provider-neutral vocabulary behaviors.
-| All acceptance scenarios are `@not-implemented`; no key material is generated. Encrypted software custody no longer blocks initial restricted key-generation behavior, which still needs executable opaque-handle, non-disclosure, authorization, audit, lifecycle, durability, and failure semantics.
+| Five feature files under `features/kms`; ADRs 0006 and 0007; KMS domain/application/infrastructure/acceptance modules; selected Cucumber 1 scenario/11 steps; KMS JavaSpec 6/6.
+| `REQ-KMS-KEY-LIFECYCLE-001` is implemented and validated for restricted EC P-256 development/bootstrap generation. The other 24 KMS scenario declarations remain `@not-implemented`.
 
 | Plain / encrypted software, HSM, and TPM custody paths
 | KMS integrations
-| HSM appears in KMS policy requirements; no dedicated adapter, software-store, HSM, or TPM feature coverage exists. These are stores/devices behind provider-neutral KMS contracts, not bounded contexts. `PlainFileKeyStoreAdapter` is restricted to development/bootstrap; applicable regulated/public-trust/qualified profiles require validated hardware/module and operational controls, not algorithms or PKCS#11 alone.
-| planned / not implemented
+| `PlainFileKeyStoreAdapter` now implements restricted plaintext PKCS#8 development/bootstrap custody behind `KeyCustodyPort`. Encrypted software, HSM/PKCS#11, and TPM adapters remain absent. Stores/devices remain behind provider-neutral KMS contracts, not bounded contexts.
+| restricted plaintext adapter implemented; production custody paths not implemented
 
 | Product families and delivery variants
 | initial target
@@ -97,7 +97,7 @@ Use cases, orchestration, Cucumber validation, and adapters belong to `story-dri
 | KMS Key Lifecycle Management
 | `features/kms/key-lifecycle.feature`
 | 7
-| `@not-implemented`
+| `REQ-KMS-KEY-LIFECYCLE-001` is `@implemented-and-validated` (1 scenario/11 steps); `002`–`007` are `@not-implemented`.
 
 | KMS Signing and Verification
 | `features/kms/key-signing.feature`
@@ -185,7 +185,7 @@ note bottom
   X.509 is first; CVC and SSH are planned later.
   Profile Integrity, the lifecycle envelope, and all five taxonomy declarations are @implemented-and-validated in-process.
   Deployment policy remains @not-implemented with four @placeholder decisions.
-  KMS acceptance and product delivery remain @not-implemented or @placeholder.
+  Restricted KMS generation is @implemented-and-validated; other KMS and product delivery remain @not-implemented or @placeholder.
 end note
 @enduml
 ----
@@ -241,8 +241,8 @@ end note
 | [[UC-KMS-KEY-LIFECYCLE]]`UC-KMS-KEY-LIFECYCLE`
 | KMS Administrator
 | Generate, import, inspect, disable, and destroy keys.
-| requirements exist / not implemented
-| `features/kms/key-lifecycle.feature`.
+| restricted EC P-256 generation implemented and validated; remaining lifecycle behavior not implemented
+| `features/kms/key-lifecycle.feature`; link:../adr/0007-sequence-kms-custody-adapters-by-assurance-profile.md[ADR 0007].
 
 | [[UC-KMS-SIGN]]`UC-KMS-SIGN`
 | PKI Consumer
@@ -308,8 +308,8 @@ end note
 
 | <<UC-KMS-KEY-LIFECYCLE,UC-KMS-KEY-LIFECYCLE>>
 | `features/kms/key-lifecycle.feature`
-| 7 lifecycle scenarios
-| `@not-implemented`
+| `REQ-KMS-KEY-LIFECYCLE-001` through `007`
+| `001`: `@implemented-and-validated` (1 scenario/11 steps); `002`–`007`: `@not-implemented`.
 
 | <<UC-KMS-SIGN,UC-KMS-SIGN>>
 | `features/kms/key-signing.feature`
@@ -607,7 +607,7 @@ Implementation evidence boundary: no deployment-policy schema, canonicalizer, ID
 
 == A.7 KMS Scenario Catalogue
 
-All entries below are declared functional requirements and remain `@not-implemented`. The separate `trust-engine-kms-domain` baseline verifies only `KmsKeyAlgorithm.EC_P256`, `KmsKeyUsage.SIGN`, `KeyLifecycleState.ENABLED`, and `KeyOrigin.GENERATED`; these four JavaSpec behaviors do not generate key material or complete any scenario. Production key generation is blocked pending human security decisions on key-handle format, master-key/unseal handling, encrypted envelope structure, durability, audit evidence, and authorization.
+`REQ-KMS-KEY-LIFECYCLE-001` is `@implemented-and-validated`; the other 24 KMS scenario declarations remain `@not-implemented`. The validated slice uses provider-neutral `GenerateKeyUseCase`, `KeyCustodyPort`, and `KeyAuditPort`, an injected `Clock`, and explicitly selected `PlainFileKeyStoreAdapter`. It generates an actual EC P-256 pair, derives an opaque handle from 16 CSPRNG bytes encoded as unpadded base64url, stores plaintext PKCS#8 under owner-only permissions with exclusive publication/collision retry, and returns DER SubjectPublicKeyInfo plus metadata without private material. Audit is an acceptance-test spy only. No inbound server/API, authentication/authorization adapter, durable audit, encrypted store, HSM/PKCS#11, TPM, fsync, crash durability, or regulated-production compliance is evidenced.
 
 [cols="2,2,2",options="header"]
 |===
@@ -615,7 +615,7 @@ All entries below are declared functional requirements and remain `@not-implemen
 
 | `features/kms/key-lifecycle.feature`
 | <<UC-KMS-KEY-LIFECYCLE,UC-KMS-KEY-LIFECYCLE>>
-| Generate a signing key; Generate an encryption key; Import an existing key; List all keys; Read key metadata by KeyHandle; Disable a key prevents its use; Destroy a key removes it permanently.
+| `001` Generate an EC P-256 signing key with restricted bootstrap custody — `@implemented-and-validated` (1 scenario/11 steps). `002` Generate an encryption key; `003` Import; `004` List; `005` Read metadata; `006` Disable; `007` Destroy — `@not-implemented`.
 
 | `features/kms/key-signing.feature`
 | <<UC-KMS-SIGN,UC-KMS-SIGN>>
@@ -703,7 +703,7 @@ Source: `features/platform/product-delivery-variants.feature`. These scenarios d
 | Complete the production integration edges around validated Certificate Profile Integrity: manifest YAML parsing, filesystem/Git content loading, audit persistence/delivery, approved HTTP/CLI exposure, separate issuance-policy integration, and deployed e2e validation.
 
 | blocked / needs-review
-| Resolve the production KMS key-generation security decisions: key-handle format, master-key/unseal handling, encrypted envelope structure, durability, audit evidence, and authorization. Do not infer generation support from the four verified vocabulary behaviors.
+| Restricted KMS generation resolves the initial handle format and validates non-disclosure, metadata, and an audit-port call. Production still requires authentication/authorization, durable audit, encrypted custody master-key/unseal/envelope controls, fsync/crash durability and recovery, remaining lifecycle/failure semantics, and assurance-profile evidence. Do not infer production support from the restricted adapter or coverage.
 
 | blocked / needs-review
 | Resolve deployment-policy placeholders `REQ-X509-DEPLOYMENT-POLICY-013` through `016` before implementing dependent identity, publication, recovery, evidence, catalog, or named-policy behavior. Requirements `001` through `012` remain not implemented.

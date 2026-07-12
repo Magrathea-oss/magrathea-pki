@@ -54,15 +54,20 @@ Status: confirmed priorities with planned and implementation-informed validation
 | planned
 | `features/kms/key-encryption.feature`, `@not-implemented`.
 
+| Security / Correctness
+| Restricted generation returns an opaque handle and DER SubjectPublicKeyInfo without private material while recording `KEY_CREATED` through the audit port.
+| implemented and validated in-process
+| `REQ-KMS-KEY-LIFECYCLE-001`; plaintext PKCS#8 bootstrap custody and acceptance-spy audit are not production assurance.
+
 | Correctness
 | Destroyed key handles become invalid for future operations.
 | planned
-| `features/kms/key-lifecycle.feature`, `@not-implemented`.
+| `REQ-KMS-KEY-LIFECYCLE-007`, `@not-implemented`.
 
 | Auditability
 | Key creation, signing, destruction, and policy denial create audit events.
-| planned
-| `features/kms/key-audit.feature`, `@not-implemented`.
+| partially implemented in-process
+| `REQ-KMS-KEY-LIFECYCLE-001` validates `KEY_CREATED` through an acceptance-spy port; signing, destruction, policy denial, and durable append-only audit remain `@not-implemented`.
 
 | Auditability
 | Audit events are append-only and cannot be modified or deleted.
@@ -147,7 +152,7 @@ Status: confirmed priorities with planned and implementation-informed validation
 | Security / Delivery safety
 | Development/bootstrap configuration identifies plaintext custody as restricted and cannot silently select it for a production profile.
 | confirmed design / needs executable scenario
-| ADR 0007. `PlainFileKeyStoreAdapter` is planned and not implemented.
+| ADR 0007 and `REQ-KMS-KEY-LIFECYCLE-001`. `PlainFileKeyStoreAdapter` is implemented only for restricted development/bootstrap plaintext PKCS#8 custody; production-profile rejection is still a configuration/assembly gap.
 
 | Operability / Portability
 | Both product families provide `server-api` and `server-web` as validated Alpine-based Docker images.
@@ -172,7 +177,7 @@ Status: confirmed priorities with planned and implementation-informed validation
 | Testability
 | Full Maven reactor verification succeeds on the Java 21 / Spring Boot 4.1.0 baseline.
 | implementation-informed
-| Full Maven `verify` is GREEN. Cucumber passes integrity 25 scenarios/123 steps, lifecycle 1 scenario, and taxonomy 9 scenarios/47 steps, for 35 scenarios/178 steps overall. X.509 JavaSpec is GREEN at 16/16, and KMS JavaSpec verifies four pure-domain vocabulary behaviors.
+| Full Maven `verify` is GREEN. Cucumber passes integrity 25 scenarios/123 steps, X.509 lifecycle 1 scenario, taxonomy 9 scenarios/47 steps, and restricted KMS generation 1 scenario/11 steps, for 36 scenarios/189 steps overall. X.509 JavaSpec is GREEN at 16/16 and KMS JavaSpec at 6/6. KMS application line coverage is 100%; infrastructure coverage is 63.4% line / 50% branch.
 
 | Operability
 | Platform dependency versions are managed by Spring Boot rather than explicit Reactor/R2DBC overrides.
@@ -192,7 +197,7 @@ Status: confirmed priorities with planned and implementation-informed validation
 | Status | Gap
 
 | actionable / needs-review
-| Define measurable acceptance criteria for initial restricted KMS generation: opaque handles, private-key non-disclosure, explicit bootstrap-only selection, authorization, audit, lifecycle, durability, and failure semantics. Encrypted software custody is no longer a blocker for that slice. Separately approve its master-key/unseal, envelope, recovery, and rotation model and define assurance-profile-specific validated hardware/module and operational-control evidence.
+| Restricted generation now validates a 128-bit opaque handle, private-key non-disclosure, explicit bootstrap selection, metadata, and an audit-port call. Define measurable production criteria for real authentication/authorization, durable audit, fsync/crash durability and recovery, remaining lifecycle/failure semantics, encrypted custody master-key/unseal/envelope/rotation, and assurance-profile-specific validated hardware/module and operational-control evidence.
 
 | actionable / blocked remainder
 | Implement and validate product-delivery requirements `001`–`008` before claiming delivery support; resolve placeholder requirements `009`–`010` before implementing offline exchange or removable-media automation.

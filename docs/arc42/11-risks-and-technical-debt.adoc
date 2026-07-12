@@ -48,11 +48,11 @@ Status: implementation-informed and needs-review.
 | Treat envelope validation as complete but define stream layout, trust controls, persistence, publication, and projection/replay requirements before claiming event-store or runtime support.
 | security architect / story-driven / adr-writer
 
-| KMS acceptance remains `@not-implemented`
-| risk / limited pure-domain baseline
-| `trust-engine-kms-domain` verifies exactly four provider-neutral vocabulary behaviors: `KmsKeyAlgorithm.EC_P256`, `KmsKeyUsage.SIGN`, `KeyLifecycleState.ENABLED`, and `KeyOrigin.GENERATED`. No key material is generated. ADR 0007 permits an initial restricted plaintext bootstrap adapter, which could be misreported as production custody.
-| Keep acceptance and restricted-assurance status explicit. Specify and validate opaque handles, non-disclosure, bootstrap-only selection, authorization, audit, lifecycle, durability, and failures. Do not imply that initial generation, algorithms, or PKCS#11 interoperability establishes production or compliance support.
-| security architect / product owner / spec-driven / story-driven
+| Restricted KMS generation could be overstated as production custody
+| security risk / implementation-informed
+| `REQ-KMS-KEY-LIFECYCLE-001` validates actual EC P-256 generation, a 128-bit CSPRNG base64url opaque handle, DER SPKI-only response, metadata, and a `KEY_CREATED` audit-port call. The implemented `PlainFileKeyStoreAdapter` stores plaintext PKCS#8 and is restricted to development/bootstrap. Audit is an acceptance spy only; authentication/authorization adapters, durable audit, encryption, HSM/TPM, server/API exposure, fsync, and crash durability are absent.
+| Keep ADR 0007 restrictions explicit in configuration and reporting. Never select this adapter for regulated, public-trust, or qualified-CA custody. Add separate requirements and validation for each missing production control; do not infer assurance from P-256, filesystem permissions, or test coverage.
+| security architect / product owner / story-driven / operations
 
 | Deployment-policy trust and runtime model not implemented
 | high-impact risk / confirmed design
@@ -79,9 +79,9 @@ Status: implementation-informed and needs-review.
 | product owner / security architect / compliance officer
 
 | KMS custody controls incomplete
-| risk / partially resolved design
-| ADR 0007 resolves sequencing but not implementation: plaintext bootstrap is restricted; encrypted software custody remains planned; generic PKCS#11/HSM and TPM paths remain KMS-internal. Export rules, secrets, authorization, encryption/unseal/recovery, provisioning, connectivity, failure behavior, and profile-specific validated configurations/operational controls remain undefined and unimplemented.
-| Add executable requirements and follow-up decisions without introducing provider details into consumers. Enforce that regulated/public-trust/qualified profiles cannot select plaintext custody and cannot infer compliance from algorithms, PKCS#11, or a device name.
+| risk / partially implemented
+| ADR 0007 sequencing is now evidenced by one restricted plaintext generation slice behind provider-neutral contracts. Encrypted software custody and generic PKCS#11/HSM and TPM paths remain planned. Authentication/authorization, secrets, encryption/unseal/recovery, provisioning, durable audit, fsync/crash recovery, external exposure, and profile-specific validated configurations/operational controls remain undefined or unimplemented.
+| Add executable requirements and follow-up decisions without introducing provider details into consumers. Enforce that regulated/public-trust/qualified profiles cannot select plaintext custody and cannot infer compliance from algorithms, PKCS#11, filesystem permissions, coverage, or a device name.
 | security architect / product owner / compliance officer
 
 | Audit immutability design not specified
@@ -110,14 +110,14 @@ Status: implementation-informed and needs-review.
 
 | C4 model ahead of implementation
 | risk
-| C4 bounded contexts, delivery variants, devices, KMS components, and deployment views are approved design elements, not confirmed production implementations.
-| Keep status markers and update C4 after implementation slices.
+| C4 bounded contexts, delivery variants, devices, and deployment views are approved design elements, not confirmed production implementations. The KMS C3/dynamic views now distinguish the implemented restricted generation components from planned capabilities.
+| Keep status markers and update C4 after implementation slices without promoting planned edges.
 | c4model / arc42
 
 | Uneven implementation depth beyond Profile Integrity
 | debt / implementation-informed
-| Integrity is validated across domain, application, and direct YAML admission; lifecycle envelope creation and all five taxonomy requirements are also validated in-process. Deployment policy, lifecycle persistence/publication, issuance, KMS acceptance/key generation, product delivery, and external runtime integrations remain incomplete. Integrity still lacks production edge adapters and e2e deployment.
-| Continue requirement-traced slices and preserve the distinction among validated domain/envelope/taxonomy behavior, production adapter completion, and deployed e2e support.
+| Integrity is validated across domain, application, and direct YAML admission; lifecycle envelope creation, all five taxonomy requirements, and one restricted KMS generation scenario are validated in-process. Deployment policy, lifecycle persistence/publication, issuance, remaining KMS behavior, product delivery, and external runtime integrations remain incomplete. Integrity and KMS both lack production edge adapters and e2e deployment.
+| Continue requirement-traced slices and preserve the distinction among validated in-process behavior, production adapter completion, production custody, and deployed e2e support.
 | bdd-java-planner / spec-driven / story-driven / operations
 |===
 
@@ -134,7 +134,7 @@ Status: implementation-informed and needs-review.
 | Confirm compliance scope and whether certification is a product goal or design-alignment target; do not infer certification from taxonomy values or policy decisions.
 
 | needs-review
-| Approve the remaining KMS controls: initial restricted generation needs opaque handle/non-disclosure, explicit bootstrap-only selection, authorization, audit, lifecycle, durability, and failure requirements; production encrypted software custody needs master-key/unseal, envelope, recovery, and rotation design.
+| Approve the remaining KMS controls. Restricted generation now validates opaque handle/non-disclosure, explicit bootstrap selection, metadata, and an audit-port call; it still needs real authentication/authorization, durable audit, fsync/crash durability and recovery, and broader lifecycle/failure requirements. Production encrypted software custody needs master-key/unseal, envelope, recovery, and rotation design.
 
 | needs-review
 | Approve deployment-policy canonical identity, signing/trust distribution, monotonic recovery and break-glass, evidence schemas/retention, validator compatibility, and first named editions (`REQ-X509-DEPLOYMENT-POLICY-013`–`016`).
@@ -166,8 +166,8 @@ Status: implementation-informed and needs-review.
 | ADR 0006 and the C4 model fix the four context boundaries, KMS-only custody integration, product families/variants, initial co-location, future split, offline baseline, and Alpine server packaging.
 
 | Initial KMS custody sequencing
-| resolved as design / planned implementation
-| ADR 0007 permits restricted plaintext development/bootstrap custody before encrypted software custody, preserves provider neutrality, keeps `PKCS11Adapter` generic with Nitrokey as the initial target, and rejects compliance claims based on algorithms or PKCS#11 alone.
+| resolved as design / partially implemented
+| ADR 0007 permits restricted plaintext development/bootstrap custody before encrypted software custody. `REQ-KMS-KEY-LIFECYCLE-001` now implements that narrow path behind provider-neutral contracts while preserving non-compliance for regulated CA custody. `PKCS11Adapter`, encrypted custody, and production controls remain planned.
 
 | Spring Boot 3.4.4 scaffold vs Spring Boot 4 LTS target
 | resolved/implementation-informed
