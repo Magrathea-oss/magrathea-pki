@@ -31,7 +31,7 @@ trust-engine:
     password: changeit
 
 ---
-# HSM profile — PKCS#11 Nitrokey
+# HSM profile — PKCS#11
 spring:
   profiles: hsm
 
