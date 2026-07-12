@@ -38,7 +38,7 @@ Feature: Harden restricted plaintext KMS key custody
     Then selecting PlainFileKeyStoreAdapter is refused before creating custody artifacts
     And no plaintext custody directory or key file is created
 
-  @functional-requirement @non-functional-requirement @implemented-not-e2e-validated @REQ-KMS-PLAINTEXT-CUSTODY-003
+  @functional-requirement @non-functional-requirement @implemented-and-validated @REQ-KMS-PLAINTEXT-CUSTODY-003
   Scenario: Retry publication with a fresh handle after a collision
     Given restricted plaintext custody already contains a key at handle "occupied-handle"
     And the next generated handle would be "occupied-handle"
