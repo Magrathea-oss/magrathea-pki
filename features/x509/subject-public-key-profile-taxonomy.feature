@@ -66,7 +66,7 @@ Feature: Stable X.509 subject public-key profile wire identities
     And the SHA-256 digest remains "d40ed2a8c1f61164e3f540e7623608c9a8797a7ad1a657d4dffbb661cd1999ee"
     And the profile ID remains "x509-profile-v1-sha256-d40ed2a8c1f61164e3f540e7623608c9a8797a7ad1a657d4dffbb661cd1999ee"
 
-  @functional-requirement @non-functional-requirement @not-implemented @req-x509-subject-public-key-profile-005
+  @functional-requirement @non-functional-requirement @implemented-and-validated @req-x509-subject-public-key-profile-005
   Scenario: Keep mutable deployment assertions out of the algorithm enum
     Given an enriched-enum value identifies an X.509 subject public-key profile
     When its declared data is inspected
