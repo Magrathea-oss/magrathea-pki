@@ -37,6 +37,18 @@ public class CertificateProfileIntegritySteps {
                 """.formatted(unknownField)).getBytes(StandardCharsets.UTF_8);
     }
 
+    @Given("the YAML profile {string} uses an anchor and alias to reuse a profile value")
+    public void profileUsesAnchorAndAlias(String profilePath) {
+        this.profileYaml = """
+                subjectTemplate: "CN=${commonName},O=Example PKI"
+                publicKeyAlgorithms: &algorithms [EC_P256, RSA_3072]
+                validityDays: 397
+                keyUsages: [digitalSignature, keyEncipherment]
+                extendedKeyUsages: *algorithms
+                basicConstraints: {ca: false}
+                """.getBytes(StandardCharsets.UTF_8);
+    }
+
     @When("Magrathea admits the YAML profile for identity formation")
     public void magratheaAdmitsTheYamlProfileForIdentityFormation() {
         this.admissionResult = admissionUseCase.admit(profileYaml);
@@ -47,6 +59,13 @@ public class CertificateProfileIntegritySteps {
         CertificateProfileAdmissionFailure failure = admissionResult.failure().orElseThrow();
         assertEquals(CertificateProfileAdmissionFailureCode.UNKNOWN_FIELD, failure.code());
         assertEquals(unknownField, failure.fieldName());
+    }
+
+    @Then("schema admission fails because YAML anchors and aliases are not allowed")
+    public void schemaAdmissionFailsForAnchorOrAlias() {
+        CertificateProfileAdmissionFailure failure = admissionResult.failure().orElseThrow();
+        assertEquals(CertificateProfileAdmissionFailureCode.INVALID_YAML, failure.code());
+        assertEquals("anchor", failure.fieldName());
     }
 
     @Then("no CertificateProfile model, canonical JSON, digest, or profile ID is produced")
