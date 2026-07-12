@@ -145,14 +145,14 @@ Status: confirmed priorities with planned and implementation-informed validation
 | ADRs 0006 and 0007. Custody paths are not implemented.
 
 | Security / Assurance
-| A production profile for regulated, public-trust, or qualified-CA private keys rejects `PlainFileKeyStoreAdapter` and requires an applicable validated HSM/QSCD/module, evaluated configuration, operational controls, and retained evidence; algorithm or PKCS#11 support alone cannot satisfy the profile.
-| confirmed design / needs executable scenarios
-| ADR 0007 and `REQ-KMS-PLAINTEXT-CUSTODY-002`. No regulated-profile validator, validated deployment profile, ceremony, or compliance evidence exists.
+| An active provider-neutral custody constraint set to `PROHIBITED` refuses an acknowledged `PlainFileKeyStoreAdapter` before filesystem creation.
+| implemented and validated in-process
+| `REQ-KMS-PLAINTEXT-CUSTODY-002`; `PlaintextPrivateKeyCustodyConstraint` has only `PERMITTED`/`PROHIBITED`. Named assurance-profile tokens were rejected as ambiguous. This does not establish applicability, certification, production approval, or governed YAML selection.
 
 | Security / Delivery safety
-| Development/bootstrap configuration identifies plaintext custody as restricted and cannot silently select it for a production profile.
-| implementation-informed / adapter configuration validated
-| ADR 0007 and `REQ-KMS-PLAINTEXT-CUSTODY-001`. Typed configuration requires explicit acknowledgement before filesystem initialization; omission raises a typed failure and creates no directory or key. This is not server-startup or deployed-endpoint evidence because no assembly exists. Production-profile rejection remains an unimplemented configuration/assembly gap.
+| Development/bootstrap configuration identifies plaintext custody as restricted, requires explicit acknowledgement, and obeys the active provider-neutral plaintext-custody constraint.
+| implementation-informed / startup configuration validated
+| ADR 0007 and `REQ-KMS-PLAINTEXT-CUSTODY-001`/`002`. Missing acknowledgement or `PROHIBITED` raises a typed failure before creating a directory or key. This is not deployed-endpoint evidence because no assembly exists. Applicability and certification evidence plus governed policy/YAML selection remain future work.
 
 | Operability / Portability
 | Both product families provide `server-api` and `server-web` as validated Alpine-based Docker images.
@@ -177,7 +177,7 @@ Status: confirmed priorities with planned and implementation-informed validation
 | Testability
 | Full Maven reactor verification succeeds on the Java 21 / Spring Boot 4.1.0 baseline.
 | implementation-informed
-| Full Maven `verify` is GREEN. Cucumber passes integrity 25 scenarios/123 steps, X.509 lifecycle 1 scenario, taxonomy 9 scenarios/47 steps, restricted KMS generation 1 scenario/11 steps, and plaintext-custody acknowledgement validation 1 scenario/7 steps, for 37 scenarios/196 steps overall. X.509 JavaSpec is GREEN at 16/16 and KMS JavaSpec at 6/6. KMS application line coverage is 100%; infrastructure coverage is 67.90% line / 58.33% branch, including validator and failure paths.
+| Full Maven `verify` is GREEN. Cucumber passes integrity 25 scenarios/123 steps, X.509 lifecycle 1 scenario, taxonomy 9 scenarios/47 steps, restricted KMS generation 1 scenario/12 steps, and restricted plaintext-custody startup validation 2 scenarios/15 steps, for 38 scenarios/205 steps overall. The KMS acceptance suite passes 3 scenarios. X.509 JavaSpec is GREEN at 16/16 and KMS JavaSpec at 6/6. KMS application line coverage is 100%; infrastructure coverage is 72.04% line / 64.29% branch, including validator and failure paths.
 
 | Operability
 | Platform dependency versions are managed by Spring Boot rather than explicit Reactor/R2DBC overrides.
@@ -197,7 +197,7 @@ Status: confirmed priorities with planned and implementation-informed validation
 | Status | Gap
 
 | actionable / needs-review
-| Restricted generation validates a 128-bit opaque handle, private-key non-disclosure, metadata, and an audit-port call; typed adapter configuration now validates explicit plaintext acknowledgement before storage initialization. Regulated-profile prohibition remains unimplemented. Define measurable production criteria for real authentication/authorization, durable audit, fsync/crash durability and recovery, remaining lifecycle/failure semantics, encrypted custody master-key/unseal/envelope/rotation, and assurance-profile-specific validated hardware/module and operational-control evidence.
+| Restricted generation validates a 128-bit opaque handle, private-key non-disclosure, metadata, and an audit-port call; typed startup configuration validates explicit plaintext acknowledgement and refuses an acknowledged adapter when `PlaintextPrivateKeyCustodyConstraint` is `PROHIBITED`, before storage initialization. Define governed policy/YAML selection and applicability/certification evidence, plus measurable production criteria for real authentication/authorization, durable audit, fsync/crash durability and recovery, remaining lifecycle/failure semantics, encrypted custody master-key/unseal/envelope/rotation, and assurance-profile-specific validated hardware/module and operational-control evidence.
 
 | actionable / blocked remainder
 | Implement and validate product-delivery requirements `001`–`008` before claiming delivery support; resolve placeholder requirements `009`–`010` before implementing offline exchange or removable-media automation.

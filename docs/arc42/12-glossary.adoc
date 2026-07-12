@@ -48,8 +48,13 @@ Status: confirmed/planned terms from Chapter 1, repository policy, C4 model, and
 
 | Plain File Key Store
 | confirmed design / implemented restricted bootstrap
-| Plaintext PKCS#8 file data store accessed only through KMS `PlainFileKeyStoreAdapter` for development/bootstrap. The adapter uses owner-only permissions and exclusive publication, but it is unencrypted, not crash-durable, non-compliant, and not production-approved for regulated, public-trust, or qualified-CA private keys.
-| ADR 0007, C4, `REQ-KMS-KEY-LIFECYCLE-001`
+| Plaintext PKCS#8 file data store accessed only through KMS `PlainFileKeyStoreAdapter` for development/bootstrap. Startup configuration requires acknowledgement and refuses the adapter before filesystem creation when the provider-neutral plaintext-custody constraint is `PROHIBITED`. The adapter uses owner-only permissions and exclusive publication, but it is unencrypted, not crash-durable, non-compliant, and not production-approved.
+| ADR 0007, C4, `REQ-KMS-KEY-LIFECYCLE-001`, `REQ-KMS-PLAINTEXT-CUSTODY-001`/`002`
+
+| Plaintext private-key custody constraint
+| implementation-informed
+| Trusted provider-neutral startup constraint with values `PERMITTED` and `PROHIBITED`. `PROHIBITED` refuses an acknowledged `PlainFileKeyStoreAdapter` before filesystem creation. It neither names an assurance profile nor asserts policy applicability, certification, or compliance; named assurance-profile tokens were rejected as ambiguous.
+| `PlaintextPrivateKeyCustodyConstraint`, `REQ-KMS-PLAINTEXT-CUSTODY-002`
 
 | Encrypted Software Key Store
 | confirmed design / planned portable production target

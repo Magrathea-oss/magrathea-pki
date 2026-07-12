@@ -111,7 +111,7 @@ These responsibilities preserve the boundary among CertificateProfile identity, 
 
 == 5.4 KMS Component View
 
-Status: implementation-informed for the restricted generation slice and planned elsewhere. The C4 KMS C3 view and dynamic view reflect `REQ-KMS-KEY-LIFECYCLE-001`; they do not turn planned services or adapters into implemented capabilities.
+Status: implementation-informed for restricted generation and plaintext-custody startup validation, and planned elsewhere. The C4 KMS C3 view and dynamic view reflect `REQ-KMS-KEY-LIFECYCLE-001` and `REQ-KMS-PLAINTEXT-CUSTODY-001`/`002`; they do not turn planned services or adapters into implemented capabilities.
 
 [cols="1,3",options="header"]
 |===
@@ -139,7 +139,7 @@ Status: implementation-informed for the restricted generation slice and planned 
 | Implemented `KeyCustodyPort` and `KeyAuditPort` keep filesystem/provider details outside application commands and results. Signing and encryption contracts remain planned. No X.509, SSH, or CVC types enter KMS.
 
 | `PlainFileKeyStoreAdapter`
-| Implemented restricted development/bootstrap `KeyCustodyPort` adapter. Public construction requires typed `PlainFileKeyStoreConfiguration` with explicit acknowledgement before filesystem initialization; missing acknowledgement raises typed `PlaintextCustodyConfigurationFailure` and creates no custody directory or key. It generates actual EC P-256 key pairs, derives a 128-bit CSPRNG base64url opaque handle, publishes plaintext PKCS#8 private-key bytes under owner-only permissions with collision retry, and returns DER SubjectPublicKeyInfo. This is adapter configuration validation, not a deployed startup endpoint; no server assembly exists, regulated-profile prohibition remains unimplemented, and custody is neither encrypted nor crash-durable.
+| Implemented restricted development/bootstrap `KeyCustodyPort` adapter. Public construction requires typed `PlainFileKeyStoreConfiguration` with explicit acknowledgement and provider-neutral `PlaintextPrivateKeyCustodyConstraint` before filesystem initialization. Missing acknowledgement or `PROHIBITED` raises typed `PlaintextCustodyConfigurationFailure` and creates no custody directory or key; `PERMITTED` allows acknowledged initialization. It generates actual EC P-256 key pairs, derives a 128-bit CSPRNG base64url opaque handle, publishes plaintext PKCS#8 private-key bytes under owner-only permissions with collision retry, and returns DER SubjectPublicKeyInfo. This is startup-configuration validation, not a deployed startup endpoint; no server assembly exists, and custody is neither encrypted nor crash-durable.
 
 | `EncryptedSoftwareKeyStoreAdapter`
 | Planned portable software-custody outbound adapter to the Encrypted Software Key Store.
@@ -151,7 +151,7 @@ Status: implementation-informed for the restricted generation slice and planned 
 | Internal outbound KMS adapter to a generic TPM.
 |===
 
-Only the restricted generation path is implemented; the other displayed components remain design elements. No certificate context or delivery variant may access a custody store/device except through KMS, and provider details must not enter consumer contracts. ADR 0007's boundary is unchanged: plaintext PKCS#8 custody is development/bootstrap only and non-compliant for regulated, public-trust, or qualified-CA keys. The accepted scenarios prove an opaque handle, private-key non-disclosure, metadata, an audit-port call, and refusal before filesystem initialization when typed plaintext acknowledgement is missing. They do not prove regulated-profile rejection, and there is no authentication adapter, durable audit sink, encrypted store, HSM/TPM integration, server/API or assembly, fsync, or crash durability. Production software custody still needs encryption/unseal/recovery controls; regulated profiles need applicable validated hardware/module and operational-control evidence.
+Only the restricted generation path is implemented; the other displayed components remain design elements. No certificate context or delivery variant may access a custody store/device except through KMS, and provider details must not enter consumer contracts. ADR 0007's boundary is unchanged: plaintext PKCS#8 custody is development/bootstrap only and non-compliant for regulated, public-trust, or qualified-CA keys. The accepted scenarios prove an opaque handle, private-key non-disclosure, metadata, an audit-port call, and refusal before filesystem initialization when typed plaintext acknowledgement is missing or when an acknowledged adapter receives `PlaintextPrivateKeyCustodyConstraint.PROHIBITED`. Named assurance-profile tokens were rejected as ambiguous: this constraint does not determine policy applicability or assert certification. Governed YAML selection and applicable validated hardware/module and operational-control evidence remain future work. There is no authentication adapter, durable audit sink, encrypted store, HSM/TPM integration, server/API or assembly, fsync, or crash durability. Production software custody still needs encryption/unseal/recovery controls.
 
 == 5.5 Current Scaffold Mapping
 

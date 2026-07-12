@@ -66,7 +66,7 @@ All five requirements `REQ-X509-SUBJECT-PUBLIC-KEY-PROFILE-001` through `005` ar
 
 == 6.5 Validated Restricted KMS Key-Generation Runtime
 
-`REQ-KMS-KEY-LIFECYCLE-001` is `@implemented-and-validated`. The selected Cucumber run passes 1/1 scenario and 11/11 steps; the full implemented-only reactor run passes 37/37 scenarios and 196/196 steps. The interaction is:
+`REQ-KMS-KEY-LIFECYCLE-001` is `@implemented-and-validated`. The selected Cucumber run passes 1/1 scenario and 12/12 steps; the KMS acceptance suite passes 3 scenarios, and the full implemented-only reactor run passes 38/38 scenarios and 205/205 steps. The interaction is:
 
 [source,text]
 ----
@@ -84,7 +84,7 @@ Cucumber caller/test boundary
 -> metadata + DER SubjectPublicKeyInfo; no private key in response
 ----
 
-Separately, `REQ-KMS-PLAINTEXT-CUSTODY-001` passes 1 scenario/7 steps for adapter configuration validation: typed `PlainFileKeyStoreConfiguration` must acknowledge unencrypted private keys before `PlainFileKeyStoreAdapter` initializes filesystem storage; omission raises typed `PlaintextCustodyConfigurationFailure` and creates no directory or key. This is not a deployed startup flow or endpoint, because no server assembly exists. Regulated-profile prohibition remains unimplemented.
+Separately, `REQ-KMS-PLAINTEXT-CUSTODY-001`/`002` pass 2 scenarios/15 steps for startup-configuration validation. Typed `PlainFileKeyStoreConfiguration` must acknowledge unencrypted private keys and carry provider-neutral `PlaintextPrivateKeyCustodyConstraint`; missing acknowledgement or `PROHIBITED` raises typed `PlaintextCustodyConfigurationFailure` before `PlainFileKeyStoreAdapter` creates its filesystem directory or a key, while `PERMITTED` allows acknowledged initialization. Named assurance-profile tokens were rejected as ambiguous. This is not a deployed startup flow or endpoint because no server assembly exists, and it does not determine policy applicability or certification; governed YAML selection and evidence evaluation remain future work.
 
 The generation interaction is an in-process acceptance path, not an exposed KMS. Authentication is a Gherkin precondition and caller identity is supplied to the use case; no authentication/authorization adapter or inbound server/API exists. `KeyAuditPort` is wired only to an acceptance-test recording spy, so no durable audit is claimed. Exclusive hard-link publication and collision retry do not establish fsync or crash durability. Private keys are plaintext PKCS#8: no encrypted store, HSM/PKCS#11, or TPM path is implemented.
 
