@@ -21,7 +21,7 @@ Feature: Harden restricted plaintext KMS key custody
   - Key-generation success requires a durably committed KEY_CREATED audit/outbox record
   - If durable audit recording fails after custody publication, the proposed controlled state is QUARANTINED: the key is not returned, discoverable as usable, or permitted for cryptographic operations
 
-  @functional-requirement @non-functional-requirement @not-implemented @REQ-KMS-PLAINTEXT-CUSTODY-001
+  @functional-requirement @non-functional-requirement @implemented-and-validated @REQ-KMS-PLAINTEXT-CUSTODY-001
   Scenario: Refuse startup when restricted plaintext custody lacks explicit acknowledgement
     Given the KMS configuration explicitly selects PlainFileKeyStoreAdapter
     And the configuration does not acknowledge that private keys will be stored unencrypted
