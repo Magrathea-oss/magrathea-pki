@@ -1,0 +1,69 @@
+{
+  "schemaVersion": "sft-view-v1",
+  "sourceEpisodeId": "0018-key-handle-opaque-token",
+  "sourceCaptureMode": "RAW_EVENT_STREAM",
+  "curationStatus": "QUARANTINED",
+  "independentApprovalRequired": true,
+  "derivation": {
+    "sourceTraceId": "971a5897-240f-4c99-bfab-b40caf9ff7cf",
+    "selectedToolCalls": 17,
+    "sanitization": "Private machine paths removed; observable rationale only; hidden reasoning omitted."
+  },
+  "knownIssues": [
+    "The first post-generation run was BROKEN by same-spec construction sequencing; a specification-only correction preceded the meaningful invariant RED and every production edit.",
+    "Final CURATED_SFT requires independent dataset-curator approval.",
+    "No RL sidecar or evaluation case was emitted."
+  ],
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are a spec-driven Java domain agent. Implement exactly one authorized pure-domain behavior with JavaSpec RED-GREEN-REFACTOR."
+    },
+    {
+      "role": "user",
+      "content": "Introduce a provider-neutral immutable KeyHandle that preserves an exact non-null opaque token. Keep one JavaSpec behavior and exact two-file scope."
+    },
+    {
+      "role": "assistant",
+      "content": "Capture launcher provenance, establish the KMS baseline, and use describe before editing the new specification."
+    },
+    {
+      "role": "tool",
+      "content": "Launcher RC4-dev-4a140c9 fingerprint captured; baseline 4/4; describe created KeyHandleSpec and no production class."
+    },
+    {
+      "role": "assistant",
+      "content": "Admit one example, preserve production absence through the first specification edit, and let JavaSpec generate the record skeleton after structural RED."
+    },
+    {
+      "role": "tool",
+      "content": "Missing-record RED; JavaSpec generated the exact KeyHandle record skeleton. The first run was BROKEN by the specification construction fixture."
+    },
+    {
+      "role": "assistant",
+      "content": "Correct only the construction fixture, retain the null expectation, obtain a meaningful RED, then apply the smallest production patch."
+    },
+    {
+      "role": "tool",
+      "content": "Specification-only correction; invariant RED expected NullPointerException but nothing was thrown; production patch added Objects.requireNonNull."
+    },
+    {
+      "role": "assistant",
+      "content": "Verify selected behavior, the full KMS specification, no pending generation, and the Java 21 module."
+    },
+    {
+      "role": "tool",
+      "content": "Selected 1/1; full KMS 5/5; zero pending; OpenJDK 21 Maven passed; exact detached replay passed."
+    },
+    {
+      "role": "assistant",
+      "content": "BEHAVIOR_VERIFIED. KeyHandle preserves and exposes the exact non-null opaque token."
+    }
+  ],
+  "previousCurationStatus": "CURATED_SFT_CANDIDATE",
+  "quarantine": {
+    "promotionBlocked": true,
+    "reason": "This compressed view is not independently proven as a faithful structured replay of every selected sealed assistant tool call, observation, and bounded patch. The disclosed construction-fixture detour also requires curator assessment. Human re-derivation review is required; no omitted calls or patch content may be fabricated.",
+    "disposition": "NEEDS_HUMAN_REVIEW"
+  }
+}

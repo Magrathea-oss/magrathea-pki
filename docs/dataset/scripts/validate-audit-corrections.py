@@ -143,7 +143,7 @@ def main() -> int:
         require(has_sft_tool_structure(load(path)), f"{path.name}: active SFT view lacks faithful structured tool/observation/patch/RED/GREEN evidence")
     require(not active_views, "active SFT candidate directory must remain empty until independent re-derivation review")
     quarantined_views = sorted((DATASET / "curated/quarantine").glob("*.json"))
-    require(len(quarantined_views) == 17, f"expected 17 quarantined SFT views, found {len(quarantined_views)}")
+    require(len(quarantined_views) == 18, f"expected 18 quarantined SFT views, found {len(quarantined_views)}")
     for path in quarantined_views:
         validate_quarantined_sft_view(path)
 

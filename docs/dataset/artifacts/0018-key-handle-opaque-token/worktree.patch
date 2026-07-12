@@ -1,0 +1,39 @@
+diff --git a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyHandle.java b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyHandle.java
+new file mode 100644
+index 0000000..004af98
+--- /dev/null
++++ b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyHandle.java
+@@ -0,0 +1,9 @@
++package com.magrathea.trustengine.kms.key;
++
++import java.util.Objects;
++
++public record KeyHandle(String token) {
++    public KeyHandle {
++        Objects.requireNonNull(token, "token must not be null");
++    }
++}
+diff --git a/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyHandleSpec.java b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyHandleSpec.java
+new file mode 100644
+index 0000000..b7ddac9
+--- /dev/null
++++ b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyHandleSpec.java
+@@ -0,0 +1,18 @@
++package spec.com.magrathea.trustengine.kms.key;
++
++import com.magrathea.trustengine.kms.key.KeyHandle;
++
++public class KeyHandleSpec extends KeyHandleSpecSupport {
++    public void it_preserves_a_non_null_opaque_token() {
++        String opaqueToken = "custody-internal:key/7f31";
++
++        shouldBeARecord();
++        beConstructedWith(opaqueToken);
++
++        token().shouldReturn(opaqueToken);
++
++        KeyHandleSpec nullHandle = new KeyHandleSpec();
++        nullHandle.beConstructedWith((String) null);
++        nullHandle.shouldThrow(NullPointerException.class).duringInstantiation();
++    }
++}

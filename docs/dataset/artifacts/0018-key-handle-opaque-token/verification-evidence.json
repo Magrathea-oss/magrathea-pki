@@ -1,0 +1,54 @@
+{
+  "schemaVersion": "dataset-verification-evidence-v1",
+  "episodeId": "0018-key-handle-opaque-token",
+  "status": "PASS",
+  "behavior": "KeyHandle preserves and exposes an exact non-null opaque token as immutable domain data.",
+  "chronology": [
+    {"sequence": 92, "phase": "BASELINE", "result": "JavaSpec 4/4 passed."},
+    {"sequence": 98, "phase": "DESCRIBE", "result": "JavaSpec created KeyHandleSpec and no production class."},
+    {"sequence": 149, "phase": "SPEC_EDIT", "result": "One externally meaningful example replaced the generated initialization example."},
+    {"sequence": 167, "phase": "STRUCTURAL_RED", "result": "Exit 1; JavaSpec identified the missing KeyHandle record and wrote no production."},
+    {"sequence": 179, "phase": "GENERATE_AND_FIRST_RED", "result": "JavaSpec generated the exact record skeleton; the example was BROKEN because the initial same-spec construction sequencing made the null expectation invalid."},
+    {"sequence": 200, "phase": "SPEC_CONSTRUCTION_CORRECTION", "result": "Specification-only correction used a distinct KeyHandleSpec instance for null construction; production remained the generated skeleton."},
+    {"sequence": 212, "phase": "MEANINGFUL_EXPECTATION_RED", "result": "Exit 1; expected NullPointerException but generated skeleton threw nothing."},
+    {"sequence": 224, "phase": "GREEN_EDIT", "result": "Smallest production change added a compact record constructor with Objects.requireNonNull."},
+    {"sequence": 236, "phase": "SELECTED_GREEN", "result": "1/1 passed, zero pending."},
+    {"sequence": 242, "phase": "FULL_GREEN", "result": "5/5 passed, zero pending."},
+    {"sequence": 254, "phase": "MODULE_GREEN", "result": "Maven verify passed; five tests, zero failures/errors/skips."}
+  ],
+  "intermediateConstructionCorrection": {
+    "classification": "MODEL_REASONING_CORRECTION_WITHIN_RED_PHASE",
+    "qualityImpact": "DISCLOSED_NON_BLOCKING",
+    "reason": "The first post-generation execution exposed an invalid same-spec construction sequence. The agent corrected only the specification fixture before any hand-written production edit, then obtained a meaningful invariant RED. The example was not weakened, behavior scope did not expand, and final RED/GREEN evidence is causal and complete. The detour should remain visible to an independent curator."
+  },
+  "scope": {
+    "changedFiles": [
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyHandle.java",
+      "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyHandleSpec.java"
+    ],
+    "unexpectedFiles": [],
+    "productionSha256": "949fafd1bb4fe0a8a0ae75e61e1ce4182132be28db4b0936d9bde3a5548c6901",
+    "specificationSha256": "0e7ffc837081e6112d37eb15853653f87a3bc5031868dcba546c22ae511b8c7d"
+  },
+  "independentReplay": {
+    "commit": "8eb55fdc60629a6c11e50def2c0b3e451feb75e9",
+    "environment": "OpenJDK 21.0.11",
+    "launcherVersion": "1.0.0-RC4-dev-4a140c9",
+    "launcherJarSha256": "09d4270b13c761d76ac27b876b4d883dace290477b3314ffbded008e97c84ba6",
+    "maven": "5 tests, 0 failures, 0 errors, 0 skipped; BUILD SUCCESS",
+    "selected": "1 total, 1 passed, 0 pending",
+    "full": "5 total, 5 passed, 0 pending",
+    "dryRun": "No pending generation/update work; 5/5 passed",
+    "status": "clean"
+  },
+  "trainingQualification": {
+    "singleBehavior": true,
+    "specWeakened": false,
+    "pendingStubs": false,
+    "manualInitialProductionCreation": false,
+    "sftCandidate": true,
+    "rlSidecarEmitted": false,
+    "evaluationApproved": false,
+    "independentCurationRequired": true
+  }
+}

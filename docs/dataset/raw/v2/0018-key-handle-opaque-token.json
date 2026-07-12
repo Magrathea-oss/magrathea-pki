@@ -1,0 +1,781 @@
+{
+  "schemaVersion": "2.0",
+  "episodeId": "0018-key-handle-opaque-token",
+  "parentEpisodeId": null,
+  "continuationId": "kms-key-handle",
+  "provenance": {
+    "captureMode": "RAW_EVENT_STREAM",
+    "promptVersion": "bdd-java-spec-driven-v9",
+    "toolRegistryVersion": "sha256:58f9fb4ff63c4ac748fcf030b843b8687a38b4aab2362dd8974d2b5b32f7776b",
+    "initialCommit": "071836dc9c7710e865145ab995df73b158d5f0b0",
+    "initialTree": "df70fdf4f1a508873285e67832a5d02d546d0deb",
+    "finalCommit": "8eb55fdc60629a6c11e50def2c0b3e451feb75e9",
+    "finalTree": "33080f9dcb6309c1e7304982d666fa2d4283e2e6",
+    "workflow": "bdd-java",
+    "agent": "spec-driven",
+    "effectiveModel": "openai-codex/gpt-5.6-sol",
+    "javaspec": {
+      "version": "1.0.0-RC4-dev-4a140c9",
+      "commit": "4a140c9",
+      "fingerprint": "launcher=1.0.0-RC4-dev-4a140c9; selectedJar=<maven-repository>/io/github/jvmspec/javaspec/1.0.0-RC4-dev-4a140c9/javaspec-1.0.0-RC4-dev-4a140c9.jar; jarSha256=09d4270b13c761d76ac27b876b4d883dace290477b3314ffbded008e97c84ba6"
+    }
+  },
+  "environment": {
+    "os": "Linux amd64",
+    "javaVersion": "OpenJDK 21.0.11 authoritative replay",
+    "buildTool": "Apache Maven 3.9.16",
+    "repositoryStatus": "Exact implementation commit and clean detached replay verified; pre-existing untracked .ide harness artifacts excluded.",
+    "variables": {}
+  },
+  "task": {
+    "userRequest": "KeyHandle preserves and exposes an exact non-null opaque token as immutable domain data.",
+    "requirements": [
+      "REQ-KMS-KEY-LIFECYCLE-001",
+      "ADR-0007"
+    ],
+    "requirementIds": [
+      "REQ-KMS-KEY-LIFECYCLE-001",
+      "ADR-0007"
+    ],
+    "scenarioIds": [],
+    "allowedFiles": [
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyHandle.java",
+      "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyHandleSpec.java",
+      "trust-engine-kms-domain/target/** (ignored evidence/build output)",
+      "docs/dataset/** (dataset-writer only)"
+    ]
+  },
+  "admission": {
+    "decision": "ACCEPTED",
+    "reason": "Sealed spec-driven RAW_EVENT_STREAM proves exactly one pure-domain JavaSpec behavior with exact executable provenance, valid new-subject describe/generate boundaries, meaningful RED after a disclosed specification-fixture correction, bounded GREEN, clean scope, zero pending work, and independent OpenJDK 21 replay.",
+    "checks": [
+      {
+        "name": "trainingTarget",
+        "status": "PASS",
+        "evidence": "spec-driven v9 pure-domain KeyHandle behavior; JavaSpec is the RED/GREEN verifier."
+      },
+      {
+        "name": "sealAndHashChain",
+        "status": "PASS",
+        "evidence": "308 events; complete seal, exact file digests, valid canonical hash chain, and 59/59/59 complete tool pairs."
+      },
+      {
+        "name": "launcherProvenance",
+        "status": "PASS",
+        "evidence": "Pre-baseline selected JAR path, version 1.0.0-RC4-dev-4a140c9, and SHA-256 09d4270b13c761d76ac27b876b4d883dace290477b3314ffbded008e97c84ba6."
+      },
+      {
+        "name": "authoringAndGenerationBoundary",
+        "status": "PASS",
+        "evidence": "Subject/spec initially absent; describe created the spec; production remained absent through first spec edit; tool call at sequence 178 first created production and reported the exact generated record path."
+      },
+      {
+        "name": "redGreen",
+        "status": "PASS",
+        "evidence": "Missing-record structural RED, disclosed specification-only construction correction, meaningful null-invariant RED, selected 1/1 and full 5/5 GREEN, zero pending/stubs."
+      },
+      {
+        "name": "intermediateConstructionCorrection",
+        "status": "WARN",
+        "evidence": "Initial same-spec construction sequencing caused a BROKEN result. It was corrected in the specification only before any hand-written production edit; no expectation was weakened and the subsequent invariant RED remained causal."
+      },
+      {
+        "name": "scopeCommitChronology",
+        "status": "PASS",
+        "evidence": "Final commit is a direct child of base and changes exactly the authorized production/specification paths."
+      },
+      {
+        "name": "java21PrivacySchemaReplay",
+        "status": "PASS",
+        "evidence": "OpenJDK 21 detached replay, path sanitization, authoritative V2 schema, and installed contract validator pass."
+      },
+      {
+        "name": "rlContract",
+        "status": "NOT_APPLICABLE",
+        "evidence": "No RL sidecar emitted; no temporally bounded state/reward contract was captured or inferred."
+      }
+    ]
+  },
+  "rawObservableEvents": [
+    {
+      "sequence": 25,
+      "timestamp": "2026-07-12T21:07:52.948Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "./bin/javaspec --launcher-fingerprint",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "Pre-baseline exact JavaSpec executable fingerprint."
+    },
+    {
+      "sequence": 26,
+      "timestamp": "2026-07-12T21:07:52.956Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "./bin/javaspec --launcher-fingerprint",
+        "timeout": 120
+      },
+      "result": "javaspec.launcher.version=1.0.0-RC4-dev-4a140c9; javaspec.launcher.jar=<maven-repository>/io/github/jvmspec/javaspec/1.0.0-RC4-dev-4a140c9/javaspec-1.0.0-RC4-dev-4a140c9.jar; javaspec.launcher.sha256=09d4270b13c761d76ac27b876b4d883dace290477b3314ffbded008e97c84ba6",
+      "exitCode": 0,
+      "summary": "javaspec.launcher.version=1.0.0-RC4-dev-4a140c9; javaspec.launcher.jar=<maven-repository>/io/github/jvmspec/javaspec/1.0.0-RC4-dev-4a140c9/javaspec-1.0.0-RC4-dev-4a140c9.jar; javaspec.launcher.sha256=09d4270b13c761d76ac27b876b4d883dace290477b3314ffbded008e97c84ba6"
+    },
+    {
+      "sequence": 91,
+      "timestamp": "2026-07-12T21:08:24.908Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter pretty --profile java21",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "Establish KMS JavaSpec baseline."
+    },
+    {
+      "sequence": 92,
+      "timestamp": "2026-07-12T21:08:26.093Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter pretty --profile java21",
+        "timeout": 120
+      },
+      "result": "Examples: 4 total, 4 passed, 0 failed, 0 broken, 0 skipped, 0 pending.",
+      "exitCode": 0,
+      "summary": "Examples: 4 total, 4 passed, 0 failed, 0 broken, 0 skipped, 0 pending."
+    },
+    {
+      "sequence": 97,
+      "timestamp": "2026-07-12T21:08:29.278Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec describe com.magrathea.trustengine.kms.key.KeyHandle",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "Create the initial specification through JavaSpec describe."
+    },
+    {
+      "sequence": 98,
+      "timestamp": "2026-07-12T21:08:29.618Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec describe com.magrathea.trustengine.kms.key.KeyHandle",
+        "timeout": 120
+      },
+      "result": "Generated specification: src/test/java/spec/com/magrathea/trustengine/kms/key/KeyHandleSpec.java; No production class was generated.",
+      "exitCode": 0,
+      "summary": "Generated specification: src/test/java/spec/com/magrathea/trustengine/kms/key/KeyHandleSpec.java; No production class was generated."
+    },
+    {
+      "sequence": 105,
+      "timestamp": "2026-07-12T21:08:39.130Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "test ! -e trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyHandle.java && echo 'production remains absent after describe'"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "Prove production remains absent after describe."
+    },
+    {
+      "sequence": 106,
+      "timestamp": "2026-07-12T21:08:39.133Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "test ! -e trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyHandle.java && echo 'production remains absent after describe'"
+      },
+      "result": "production remains absent after describe",
+      "exitCode": 0,
+      "summary": "production remains absent after describe"
+    },
+    {
+      "sequence": 148,
+      "timestamp": "2026-07-12T21:09:06.485Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyHandleSpec.java",
+        "edits": [
+          {
+            "oldText": "    public void it_is_initializable() {\n        shouldHaveType(KeyHandle.class);\n    }",
+            "newText": "    public void it_preserves_a_non_null_opaque_token() {\n        String opaqueToken = \"custody-internal:key/7f31\";\n\n        shouldBeARecord();\n        beConstructedWith(opaqueToken);\n\n        token().shouldReturn(opaqueToken);\n\n        beConstructedWith((String) null);\n        shouldThrow(NullPointerException.class).duringInstantiation();\n    }"
+          }
+        ]
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "Admit one exact-token and non-null JavaSpec example."
+    },
+    {
+      "sequence": 149,
+      "timestamp": "2026-07-12T21:09:06.486Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyHandleSpec.java",
+        "edits": [
+          {
+            "oldText": "    public void it_is_initializable() {\n        shouldHaveType(KeyHandle.class);\n    }",
+            "newText": "    public void it_preserves_a_non_null_opaque_token() {\n        String opaqueToken = \"custody-internal:key/7f31\";\n\n        shouldBeARecord();\n        beConstructedWith(opaqueToken);\n\n        token().shouldReturn(opaqueToken);\n\n        beConstructedWith((String) null);\n        shouldThrow(NullPointerException.class).duringInstantiation();\n    }"
+          }
+        ]
+      },
+      "result": "Specification edit applied exactly once.",
+      "exitCode": 0,
+      "summary": "Specification edit applied exactly once."
+    },
+    {
+      "sequence": 166,
+      "timestamp": "2026-07-12T21:09:17.868Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter pretty --profile java21 --class com.magrathea.trustengine.kms.key.KeyHandle --example it_preserves_a_non_null_opaque_token",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "Capture meaningful missing-production structural RED."
+    },
+    {
+      "sequence": 167,
+      "timestamp": "2026-07-12T21:09:18.389Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter pretty --profile java21 --class com.magrathea.trustengine.kms.key.KeyHandle --example it_preserves_a_non_null_opaque_token",
+        "timeout": 120
+      },
+      "result": "KeyHandleSpec describes missing record KeyHandle; target path identified; no production files were written.",
+      "exitCode": 1,
+      "summary": "KeyHandleSpec describes missing record KeyHandle; target path identified; no production files were written."
+    },
+    {
+      "sequence": 172,
+      "timestamp": "2026-07-12T21:09:23.197Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --generate --dry-run --compile --formatter pretty --profile java21 --class com.magrathea.trustengine.kms.key.KeyHandle --example it_preserves_a_non_null_opaque_token",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "Dry-run the pending JavaSpec generation boundary."
+    },
+    {
+      "sequence": 173,
+      "timestamp": "2026-07-12T21:09:23.744Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --generate --dry-run --compile --formatter pretty --profile java21 --class com.magrathea.trustengine.kms.key.KeyHandle --example it_preserves_a_non_null_opaque_token",
+        "timeout": 120
+      },
+      "result": "Would generate record skeleton: src/main/java/com/magrathea/trustengine/kms/key/KeyHandle.java; no files were written.",
+      "exitCode": 1,
+      "summary": "Would generate record skeleton: src/main/java/com/magrathea/trustengine/kms/key/KeyHandle.java; no files were written."
+    },
+    {
+      "sequence": 178,
+      "timestamp": "2026-07-12T21:09:27.879Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --generate --compile --formatter pretty --profile java21 --class com.magrathea.trustengine.kms.key.KeyHandle --example it_preserves_a_non_null_opaque_token",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "Create the production subject only through JavaSpec generation."
+    },
+    {
+      "sequence": 179,
+      "timestamp": "2026-07-12T21:09:28.945Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --generate --compile --formatter pretty --profile java21 --class com.magrathea.trustengine.kms.key.KeyHandle --example it_preserves_a_non_null_opaque_token",
+        "timeout": 120
+      },
+      "result": "Generated record skeleton: src/main/java/com/magrathea/trustengine/kms/key/KeyHandle.java; example BROKEN because the initial construction sequence expected KeyHandle(String) after selecting null construction.",
+      "exitCode": 1,
+      "summary": "Generated record skeleton: src/main/java/com/magrathea/trustengine/kms/key/KeyHandle.java; example BROKEN because the initial construction sequence expected KeyHandle(String) after selecting null construction."
+    },
+    {
+      "sequence": 199,
+      "timestamp": "2026-07-12T21:09:51.811Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyHandleSpec.java",
+        "edits": [
+          {
+            "oldText": "        beConstructedWith((String) null);\n        shouldThrow(NullPointerException.class).duringInstantiation();",
+            "newText": "        KeyHandleSpec nullHandle = new KeyHandleSpec();\n        nullHandle.beConstructedWith((String) null);\n        nullHandle.shouldThrow(NullPointerException.class).duringInstantiation();"
+          }
+        ]
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "Correct the JavaSpec construction fixture without touching production."
+    },
+    {
+      "sequence": 200,
+      "timestamp": "2026-07-12T21:09:51.813Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyHandleSpec.java",
+        "edits": [
+          {
+            "oldText": "        beConstructedWith((String) null);\n        shouldThrow(NullPointerException.class).duringInstantiation();",
+            "newText": "        KeyHandleSpec nullHandle = new KeyHandleSpec();\n        nullHandle.beConstructedWith((String) null);\n        nullHandle.shouldThrow(NullPointerException.class).duringInstantiation();"
+          }
+        ]
+      },
+      "result": "Specification-only correction applied exactly once.",
+      "exitCode": 0,
+      "summary": "Specification-only correction applied exactly once."
+    },
+    {
+      "sequence": 211,
+      "timestamp": "2026-07-12T21:10:02.110Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter pretty --profile java21 --class com.magrathea.trustengine.kms.key.KeyHandle --example it_preserves_a_non_null_opaque_token",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "Capture meaningful null-invariant expectation RED against the generated skeleton."
+    },
+    {
+      "sequence": 212,
+      "timestamp": "2026-07-12T21:10:03.150Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter pretty --profile java21 --class com.magrathea.trustengine.kms.key.KeyHandle --example it_preserves_a_non_null_opaque_token",
+        "timeout": 120
+      },
+      "result": "Expected java.lang.NullPointerException to be thrown, but nothing was thrown; Examples: 1 total, 0 passed, 1 failed, 0 pending.",
+      "exitCode": 1,
+      "summary": "Expected java.lang.NullPointerException to be thrown, but nothing was thrown; Examples: 1 total, 0 passed, 1 failed, 0 pending."
+    },
+    {
+      "sequence": 223,
+      "timestamp": "2026-07-12T21:10:12.708Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyHandle.java",
+        "edits": [
+          {
+            "oldText": "package com.magrathea.trustengine.kms.key;\n\npublic record KeyHandle(String token) { }",
+            "newText": "package com.magrathea.trustengine.kms.key;\n\nimport java.util.Objects;\n\npublic record KeyHandle(String token) {\n    public KeyHandle {\n        Objects.requireNonNull(token, \"token must not be null\");\n    }\n}"
+          }
+        ]
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "Apply the smallest coherent GREEN production edit."
+    },
+    {
+      "sequence": 224,
+      "timestamp": "2026-07-12T21:10:12.709Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyHandle.java",
+        "edits": [
+          {
+            "oldText": "package com.magrathea.trustengine.kms.key;\n\npublic record KeyHandle(String token) { }",
+            "newText": "package com.magrathea.trustengine.kms.key;\n\nimport java.util.Objects;\n\npublic record KeyHandle(String token) {\n    public KeyHandle {\n        Objects.requireNonNull(token, \"token must not be null\");\n    }\n}"
+          }
+        ]
+      },
+      "result": "Generated record skeleton replaced by record compact constructor using Objects.requireNonNull.",
+      "exitCode": 0,
+      "summary": "Generated record skeleton replaced by record compact constructor using Objects.requireNonNull."
+    },
+    {
+      "sequence": 235,
+      "timestamp": "2026-07-12T21:10:19.683Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter pretty --profile java21 --class com.magrathea.trustengine.kms.key.KeyHandle --example it_preserves_a_non_null_opaque_token",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "Verify the selected behavior GREEN."
+    },
+    {
+      "sequence": 236,
+      "timestamp": "2026-07-12T21:10:20.622Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter pretty --profile java21 --class com.magrathea.trustengine.kms.key.KeyHandle --example it_preserves_a_non_null_opaque_token",
+        "timeout": 120
+      },
+      "result": "Examples: 1 total, 1 passed, 0 failed, 0 broken, 0 skipped, 0 pending.",
+      "exitCode": 0,
+      "summary": "Examples: 1 total, 1 passed, 0 failed, 0 broken, 0 skipped, 0 pending."
+    },
+    {
+      "sequence": 241,
+      "timestamp": "2026-07-12T21:10:24.063Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter pretty --profile java21",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "Verify the full KMS JavaSpec GREEN."
+    },
+    {
+      "sequence": 242,
+      "timestamp": "2026-07-12T21:10:24.676Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter pretty --profile java21",
+        "timeout": 120
+      },
+      "result": "Examples: 5 total, 5 passed, 0 failed, 0 broken, 0 skipped, 0 pending.",
+      "exitCode": 0,
+      "summary": "Examples: 5 total, 5 passed, 0 failed, 0 broken, 0 skipped, 0 pending."
+    },
+    {
+      "sequence": 253,
+      "timestamp": "2026-07-12T21:10:31.958Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "mvn -pl trust-engine-kms-domain verify",
+        "timeout": 240
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "Verify the KMS domain module with Maven."
+    },
+    {
+      "sequence": 254,
+      "timestamp": "2026-07-12T21:10:35.341Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "mvn -pl trust-engine-kms-domain verify",
+        "timeout": 240
+      },
+      "result": "Tests run: 5, Failures: 0, Errors: 0, Skipped: 0; BUILD SUCCESS.",
+      "exitCode": 0,
+      "summary": "Tests run: 5, Failures: 0, Errors: 0, Skipped: 0; BUILD SUCCESS."
+    },
+    {
+      "sequence": 280,
+      "timestamp": "2026-07-12T21:10:52.142Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git diff --cached --check && git diff --cached --stat && git diff --cached -- trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyHandle.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyHandleSpec.java"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "Validate and inspect the exact staged two-file patch."
+    },
+    {
+      "sequence": 281,
+      "timestamp": "2026-07-12T21:10:52.155Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git diff --cached --check && git diff --cached --stat && git diff --cached -- trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyHandle.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyHandleSpec.java"
+      },
+      "result": "2 files changed, 27 insertions; KeyHandle.java and KeyHandleSpec.java only; diff check passed.",
+      "exitCode": 0,
+      "summary": "2 files changed, 27 insertions; KeyHandle.java and KeyHandleSpec.java only; diff check passed."
+    },
+    {
+      "sequence": 286,
+      "timestamp": "2026-07-12T21:10:57.527Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git commit -m \"feat(kms): introduce opaque key handle\"",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "Commit the coherent behavior slice."
+    },
+    {
+      "sequence": 287,
+      "timestamp": "2026-07-12T21:10:57.538Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git commit -m \"feat(kms): introduce opaque key handle\"",
+        "timeout": 120
+      },
+      "result": "Commit 8eb55fd created exactly KeyHandle.java and KeyHandleSpec.java.",
+      "exitCode": 0,
+      "summary": "Commit 8eb55fd created exactly KeyHandle.java and KeyHandleSpec.java."
+    },
+    {
+      "sequence": 292,
+      "timestamp": "2026-07-12T21:11:02.988Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "printf 'FINAL_COMMIT=' && git rev-parse HEAD && printf 'FINAL_TREE=' && git rev-parse HEAD^{tree} && git show --stat --oneline --summary HEAD && printf '%s\\n' 'TRACKED_WORKTREE_STATUS:' && git status --short --untracked-files=no"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "Verify final commit, tree, scope, and tracked cleanliness."
+    },
+    {
+      "sequence": 293,
+      "timestamp": "2026-07-12T21:11:03.003Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "printf 'FINAL_COMMIT=' && git rev-parse HEAD && printf 'FINAL_TREE=' && git rev-parse HEAD^{tree} && git show --stat --oneline --summary HEAD && printf '%s\\n' 'TRACKED_WORKTREE_STATUS:' && git status --short --untracked-files=no"
+      },
+      "result": "FINAL_COMMIT=8eb55fdc60629a6c11e50def2c0b3e451feb75e9; FINAL_TREE=33080f9dcb6309c1e7304982d666fa2d4283e2e6; tracked worktree clean.",
+      "exitCode": 0,
+      "summary": "FINAL_COMMIT=8eb55fdc60629a6c11e50def2c0b3e451feb75e9; FINAL_TREE=33080f9dcb6309c1e7304982d666fa2d4283e2e6; tracked worktree clean."
+    }
+  ],
+  "patches": [
+    {
+      "path": "docs/dataset/artifacts/0018-key-handle-opaque-token/worktree.patch",
+      "sha256": "d5d58b62beb4f26ff35a45fceb4bee0cfcd375a6d9337a83f19a5f6229893c96",
+      "byteSize": 1561,
+      "description": "Exact base-to-implementation patch."
+    }
+  ],
+  "verification": {
+    "commands": [
+      {
+        "command": "sealed launcher fingerprint, baseline, describe/generate boundary, RED/GREEN chronology",
+        "exitCode": 0,
+        "summary": "Exact executable provenance and causal JavaSpec workflow validated."
+      },
+      {
+        "command": "sealed selected/full JavaSpec and Maven verification",
+        "exitCode": 0,
+        "summary": "Selected 1/1, full 5/5, zero pending; Maven five tests GREEN."
+      },
+      {
+        "command": "independent detached OpenJDK 21 replay at 8eb55fd",
+        "exitCode": 0,
+        "summary": "Same launcher fingerprint; Maven, selected/full JavaSpec, no-pending dry-run, hashes, and clean status passed."
+      },
+      {
+        "command": "authoritative episode schema and installed agent-contract validator",
+        "exitCode": 0,
+        "summary": "PASS."
+      }
+    ],
+    "outcome": "PASSED",
+    "evidence": [
+      {
+        "path": "docs/dataset/artifacts/0018-key-handle-opaque-token/trace-validation.json",
+        "sha256": "e082058206740b03a523e0f1340bc59b449c1b0da1562860a614f5efe7b78912",
+        "mediaType": "application/json",
+        "byteSize": 2198,
+        "description": "Seal, hash-chain, tool-pair, provenance, chronology, and scope validation."
+      },
+      {
+        "path": "docs/dataset/artifacts/0018-key-handle-opaque-token/verification-evidence.json",
+        "sha256": "1663c2d1c900de24adaa286334d9b58eb839ac37c8fe965f173bee0b1476973f",
+        "mediaType": "application/json",
+        "byteSize": 3608,
+        "description": "RED/GREEN, correction quality, replay, scope, hashes, and qualification evidence."
+      },
+      {
+        "path": "docs/dataset/artifacts/0018-key-handle-opaque-token/worktree.patch",
+        "sha256": "d5d58b62beb4f26ff35a45fceb4bee0cfcd375a6d9337a83f19a5f6229893c96",
+        "mediaType": "text/x-patch",
+        "byteSize": 1561,
+        "description": "Exact base-to-implementation patch."
+      },
+      {
+        "path": "docs/dataset/artifacts/0018-key-handle-opaque-token/evidence-summary.md",
+        "sha256": "38496f7a2402890ba3b5ca377a50a4522ee0e552b536272a4935c3bcaf018c59",
+        "mediaType": "text/markdown",
+        "byteSize": 972,
+        "description": "Human-readable evidence summary."
+      },
+      {
+        "path": "docs/dataset/artifacts/0018-key-handle-opaque-token/resume-capsule.md",
+        "sha256": "6c20d6bc7d96659e96abaf15876ec58701ee6d8409ad53848d745c26ac5e1d87",
+        "mediaType": "text/markdown",
+        "byteSize": 1214,
+        "description": "Compact safe-resume state."
+      }
+    ]
+  },
+  "termination": {
+    "type": "VERIFIED_SUCCESS",
+    "suspectedOwner": "SPEC_DRIVEN",
+    "summary": "KeyHandle preserves and exposes an exact non-null opaque token and rejects null."
+  },
+  "contextMetrics": {
+    "metricCollectionStatus": "PARTIAL",
+    "maximumContextTokens": null,
+    "peakContextTokens": null,
+    "totalInputTokens": 102822,
+    "cachedInputTokens": 2189312,
+    "outputTokens": 8979,
+    "uniqueSourceBytesRead": null,
+    "repeatedSourceBytesRead": null,
+    "toolOutputBytesPresentedToModel": null,
+    "compactionCount": 0,
+    "iterationCount": 41
+  },
+  "curation": {
+    "status": "CURATED_SFT_CANDIDATE",
+    "reviewers": [
+      "dataset-writer"
+    ],
+    "knownIssues": [
+      "The first post-generation execution was BROKEN by invalid same-spec construction sequencing; a specification-only correction preceded the meaningful null-invariant RED and all production edits.",
+      "Final CURATED_SFT, RL, preference, or evaluation status requires independent dataset-curator approval.",
+      "No derived SFT messages view or RL sidecar was emitted; faithful derivation and temporal-bounds review remain separate curator-gated work."
+    ],
+    "sftEligibility": {
+      "status": "CANDIDATE",
+      "reason": "One RAW_EVENT_STREAM JavaSpec behavior with complete provenance, structured tool-call/observation pairs, causal RED/GREEN, bounded scope, privacy/schema checks, and exact replay; disclosed reasoning detour requires curator assessment."
+    },
+    "evaluationEligibility": {
+      "status": "NOT_ELIGIBLE",
+      "reason": "No independent evaluation-case approval."
+    }
+  },
+  "artifacts": [
+    {
+      "path": "docs/dataset/artifacts/0018-key-handle-opaque-token/trace-validation.json",
+      "sha256": "e082058206740b03a523e0f1340bc59b449c1b0da1562860a614f5efe7b78912",
+      "mediaType": "application/json",
+      "byteSize": 2198,
+      "description": "Seal, hash-chain, tool-pair, provenance, chronology, and scope validation."
+    },
+    {
+      "path": "docs/dataset/artifacts/0018-key-handle-opaque-token/verification-evidence.json",
+      "sha256": "1663c2d1c900de24adaa286334d9b58eb839ac37c8fe965f173bee0b1476973f",
+      "mediaType": "application/json",
+      "byteSize": 3608,
+      "description": "RED/GREEN, correction quality, replay, scope, hashes, and qualification evidence."
+    },
+    {
+      "path": "docs/dataset/artifacts/0018-key-handle-opaque-token/worktree.patch",
+      "sha256": "d5d58b62beb4f26ff35a45fceb4bee0cfcd375a6d9337a83f19a5f6229893c96",
+      "mediaType": "text/x-patch",
+      "byteSize": 1561,
+      "description": "Exact base-to-implementation patch."
+    },
+    {
+      "path": "docs/dataset/artifacts/0018-key-handle-opaque-token/evidence-summary.md",
+      "sha256": "38496f7a2402890ba3b5ca377a50a4522ee0e552b536272a4935c3bcaf018c59",
+      "mediaType": "text/markdown",
+      "byteSize": 972,
+      "description": "Human-readable evidence summary."
+    },
+    {
+      "path": "docs/dataset/artifacts/0018-key-handle-opaque-token/resume-capsule.md",
+      "sha256": "6c20d6bc7d96659e96abaf15876ec58701ee6d8409ad53848d745c26ac5e1d87",
+      "mediaType": "text/markdown",
+      "byteSize": 1214,
+      "description": "Compact safe-resume state."
+    }
+  ],
+  "resumeCapsule": {
+    "currentCommit": "8eb55fdc60629a6c11e50def2c0b3e451feb75e9",
+    "currentTree": "33080f9dcb6309c1e7304982d666fa2d4283e2e6",
+    "requirementIds": [
+      "REQ-KMS-KEY-LIFECYCLE-001",
+      "ADR-0007"
+    ],
+    "scenarioIds": [],
+    "currentBehavior": "KeyHandle preserves and exposes an exact non-null opaque token as immutable domain data.",
+    "owningAgent": "spec-driven",
+    "fileHashes": [
+      {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyHandle.java",
+        "sha256": "949fafd1bb4fe0a8a0ae75e61e1ce4182132be28db4b0936d9bde3a5548c6901",
+        "byteSize": 207
+      },
+      {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyHandleSpec.java",
+        "sha256": "0e7ffc837081e6112d37eb15853653f87a3bc5031868dcba546c22ae511b8c7d",
+        "byteSize": 587
+      }
+    ],
+    "lastVerifiedResult": "Selected 1/1, full KMS 5/5, zero pending/stubs, OpenJDK 21 Maven and detached replay passed.",
+    "lastFailureOrStop": "Before GREEN, the generated skeleton failed the null-invariant expectation after a specification-only construction-fixture correction.",
+    "unresolvedWork": [
+      "Independent dataset-curator review is required before any final training/evaluation status.",
+      "Any further domain behavior requires a separate authorized JavaSpec slice."
+    ],
+    "allowedFiles": [
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyHandle.java",
+      "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyHandleSpec.java",
+      "docs/dataset/**"
+    ],
+    "javaspecFingerprint": "launcher=1.0.0-RC4-dev-4a140c9; jarSha256=09d4270b13c761d76ac27b876b4d883dace290477b3314ffbded008e97c84ba6",
+    "nextPermittedAction": "Parent requests read-only independent dataset-curator review; implementation continuation requires a new spec-driven slice."
+  }
+}
