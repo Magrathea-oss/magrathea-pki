@@ -153,7 +153,7 @@ Feature: Content-addressed YAML certificate profile integrity
     Then both canonical models contain the NFC subject template "CN=Café,O=Example PKI"
     And both profiles produce identical canonical JSON, SHA-256 digests, and profile IDs
 
-  @functional-requirement @non-functional-requirement @not-implemented @req-x509-profile-integrity-013
+  @functional-requirement @non-functional-requirement @implemented-and-validated @req-x509-profile-integrity-013
   Scenario Outline: Preserve significant subject-template case and whitespace in identity
     Given the trusted TLS server baseline profile ID is "x509-profile-v1-sha256-d40ed2a8c1f61164e3f540e7623608c9a8797a7ad1a657d4dffbb661cd1999ee"
     And an otherwise identical admitted profile uses subject template "<subjectTemplate>"
