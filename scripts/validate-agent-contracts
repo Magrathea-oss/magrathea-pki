@@ -9,6 +9,7 @@ AGENTS = {
     'spec-driven': SKILL / 'agents/spec-driven.md',
     'story-driven': SKILL / 'agents/story-driven.md',
     'dataset-writer': SKILL / 'agents/dataset-writer.md',
+    'dataset-curator': SKILL / 'agents/dataset-curator.md',
 }
 WORKFLOW = SKILL / 'workflows/bdd-java.md'
 REGISTRY = SKILL / 'enforcement/packs/pi-java-multiagent/capability-registry.json'
@@ -44,11 +45,16 @@ require('independent dataset recorder' in agent_text['dataset-writer'], 'dataset
 require('must never directly alter implementation source' in agent_text['dataset-writer'], 'dataset-writer source-modification prohibition missing')
 require('CURATED_SFT' in agent_text['dataset-writer'], 'dataset-writer curation language missing')
 require('sealed trace path' in agent_text['dataset-writer'], 'dataset-writer sealed-trace requirement missing')
+require('independent, read-only curation gate' in agent_text['dataset-curator'], 'dataset-curator independent role missing')
+require('Project writes are forbidden' in agent_text['dataset-curator'], 'dataset-curator read-only rule missing')
+require('temporally bounded per-step artifacts' in agent_text['dataset-curator'], 'dataset-curator temporal leakage rule missing')
 
 wf = text(WORKFLOW)
-require('agent: story-driven' in wf and 'agent: dataset-writer' in wf, 'bdd-java workflow missing implementation/dataset agents')
+require('agent: story-driven' in wf and 'agent: dataset-writer' in wf and 'agent: dataset-curator' in wf, 'bdd-java workflow missing implementation/dataset agents')
 require(wf.count('agent: dataset-writer') == 1, 'dataset-writer should be a direct planner child exactly once in bdd-java')
-require('dataset-writer (validates sealed spec-driven javaspec trajectories only)' in wf, 'bdd-java sealed spec-driven javaspec routing missing')
+require(wf.count('agent: dataset-curator') == 1, 'dataset-curator should be a direct planner child exactly once in bdd-java')
+require('dataset-writer (records and derives from sealed spec-driven trajectories only)' in wf, 'bdd-java sealed spec-driven javaspec routing missing')
+require('dataset-curator (independent read-only SFT/RL/evaluation gate)' in wf, 'bdd-java independent curation routing missing')
 
 registry = json.loads(text(REGISTRY) or '{}')
 rules = registry.get('fileRules', [])
@@ -58,6 +64,7 @@ require(any(r.get('pattern') == 'docs/agent-workflow/artifacts/**' and r.get('ow
 agents_md = text(ROOT / 'AGENTS.md')
 require('semantic atomicity' in agents_md, 'AGENTS.md semantic atomicity missing')
 require('dataset-writer' in agents_md, 'AGENTS.md dataset-writer ownership missing')
+require('dataset-curator' in agents_md, 'AGENTS.md dataset-curator ownership missing')
 require('Typed Stops and Handoffs' in agents_md, 'AGENTS.md typed stops section missing')
 require('exactly one method body' not in agents_md.lower(), 'AGENTS.md contains obsolete one-method-body language')
 

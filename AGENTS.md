@@ -131,9 +131,11 @@ trust-engine-tpm
 
 ## Dataset Ownership
 
-- `dataset-writer` independently records, validates, classifies, and externalizes trajectories from `spec-driven` and `story-driven`.
-- Implementation agents do not author, approve, or repair their own raw dataset records.
+- `dataset-writer` independently records and validates sealed `spec-driven` JavaSpec trajectories. `story-driven` and Cucumber trajectories are never dataset inputs.
+- `dataset-curator` is a separate read-only gate for SFT, RL, preference, incident-evaluation, and partition decisions. It never repairs the artifacts it reviews; correction requests return through the planner to `dataset-writer`.
+- Implementation agents do not author, approve, or repair their own raw dataset records, and `dataset-writer` does not approve its own derived training views.
 - Dataset episodes are not automatically positive training data because tests passed. `BEHAVIOR_VERIFIED`, `CURATED_SFT_CANDIDATE`, and `CURATED_SFT` are separate curation states.
+- SFT tool observations require preceding structured assistant tool calls with real bounded arguments. RL state artifacts must be temporally bounded and must not expose later actions, patches, observations, rewards, or terminal results.
 - The previous domain-training corpus was explicitly discarded after quality regressions. Dataset numbering restarts at `0001`; only newly captured, sealed, javaspec-guided episodes may enter the replacement corpus.
 
 ## Typed Stops and Handoffs
