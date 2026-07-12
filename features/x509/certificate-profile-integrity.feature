@@ -76,7 +76,7 @@ Feature: Content-addressed YAML certificate profile integrity
     And no CertificateProfile model, canonical JSON, digest, or profile ID is produced
     And the profile cannot pass the integrity gate
 
-  @functional-requirement @non-functional-requirement @not-implemented @req-x509-profile-integrity-006
+  @functional-requirement @non-functional-requirement @implemented-and-validated @req-x509-profile-integrity-006
   Scenario: Expand absent optional fields to the same identity as explicit defaults
     Given one admitted YAML profile omits "extendedKeyUsages" and "basicConstraints"
     And another otherwise identical admitted YAML profile contains "extendedKeyUsages: []" and "basicConstraints: {ca: false}"
