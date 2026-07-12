@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.magrathea.trustengine.application.x509.profile.AdmitCertificateProfileForIdentityFormationUseCase;
@@ -12,6 +13,8 @@ import com.magrathea.trustengine.application.x509.profile.ApprovedCertificatePro
 import com.magrathea.trustengine.application.x509.profile.CertificateProfileAdmissionFailure;
 import com.magrathea.trustengine.application.x509.profile.CertificateProfileAdmissionFailureCode;
 import com.magrathea.trustengine.application.x509.profile.CertificateProfileAdmissionResult;
+import com.magrathea.trustengine.application.x509.profile.CertificateProfileIntegrityFailureAuditEvent;
+import com.magrathea.trustengine.application.x509.profile.CertificateProfileIntegrityFailureReason;
 import com.magrathea.trustengine.application.x509.profile.CertificateProfileIntegrityVerification;
 import com.magrathea.trustengine.application.x509.profile.ValidateApprovedCertificateProfileManifestEntryUseCase;
 import com.magrathea.trustengine.application.x509.profile.VerifyApprovedCertificateProfileIntegrityUseCase;
@@ -24,6 +27,7 @@ import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import java.nio.charset.StandardCharsets;
 import java.text.Normalizer;
+import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -43,6 +47,7 @@ public class CertificateProfileIntegritySteps {
     private final VerifyApprovedCertificateProfileIntegrityUseCase verificationUseCase;
     private final ValidateApprovedCertificateProfileManifestEntryUseCase manifestEntryValidationUseCase;
     private final CucumberSpringContextConfiguration.SpyCertificateProfileContentLoader contentLoader;
+    private final CucumberSpringContextConfiguration.SpyCertificateProfileIntegrityFailureAuditPort auditPort;
     private byte[] profileYaml;
     private ApprovedCertificateProfileManifestEntry approvedManifestEntry;
     private CertificateProfileIntegrityVerification verification;
@@ -69,11 +74,13 @@ public class CertificateProfileIntegritySteps {
             AdmitCertificateProfileForIdentityFormationUseCase admissionUseCase,
             VerifyApprovedCertificateProfileIntegrityUseCase verificationUseCase,
             ValidateApprovedCertificateProfileManifestEntryUseCase manifestEntryValidationUseCase,
-            CucumberSpringContextConfiguration.SpyCertificateProfileContentLoader contentLoader) {
+            CucumberSpringContextConfiguration.SpyCertificateProfileContentLoader contentLoader,
+            CucumberSpringContextConfiguration.SpyCertificateProfileIntegrityFailureAuditPort auditPort) {
         this.admissionUseCase = admissionUseCase;
         this.verificationUseCase = verificationUseCase;
         this.manifestEntryValidationUseCase = manifestEntryValidationUseCase;
         this.contentLoader = contentLoader;
+        this.auditPort = auditPort;
     }
 
     @Given("the profile manifest {string} contains an approved profile entry:")
@@ -243,6 +250,21 @@ public class CertificateProfileIntegritySteps {
                 CertificateProfileLifecycleState.active);
     }
 
+    @Given("the admitted YAML profile has the approved six-field TLS server baseline content except that {string} is {int} instead of {int}")
+    public void admittedProfileHasChangedIntegerField(String field, int changedValue, int approvedValue) {
+        assertEquals("validityDays", field);
+        assertEquals(825, changedValue);
+        assertEquals(397, approvedValue);
+        this.profileYaml = ("""
+                subjectTemplate: "CN=${commonName},O=Example PKI"
+                publicKeyAlgorithms: [EC_P256, RSA_3072]
+                validityDays: %d
+                keyUsages: [digitalSignature, keyEncipherment]
+                extendedKeyUsages: [serverAuth]
+                basicConstraints: {ca: false}
+                """.formatted(changedValue)).getBytes(StandardCharsets.UTF_8);
+    }
+
     @Given("the YAML profile differs from the approved TLS server baseline only by comments, indentation, blank lines, quoting style, and mapping-field order")
     public void yamlProfileHasRepresentationOnlyChanges() {
         this.profileYaml = """
@@ -299,6 +321,7 @@ public class CertificateProfileIntegritySteps {
 
     @When("Magrathea verifies the profile identity against the manifest entry")
     public void magratheaVerifiesProfileIdentity() {
+        auditPort.reset();
         if (approvedManifestEntry == null) {
             this.admissionResult = admissionUseCase.admit(profileYaml);
             assertTrue(admissionResult.failure().isEmpty());
@@ -342,6 +365,7 @@ public class CertificateProfileIntegritySteps {
                 CertificateProfileIntegrityOutcome.MATCH,
                 verification.integrityResult().orElseThrow().outcome());
         assertTrue(verification.integrityGatePassed());
+        assertTrue(auditPort.events().isEmpty());
     }
 
     @Then("the canonical arrays are ordered as:")
@@ -471,6 +495,7 @@ public class CertificateProfileIntegritySteps {
 
     @When("Magrathea verifies the profile identity against the trusted TLS server baseline profile ID")
     public void magratheaVerifiesAgainstTrustedTlsServerBaselineProfileId() {
+        auditPort.reset();
         this.verification = verificationUseCase.verify(approvedManifestEntry, profileYaml);
         this.admissionResult = verification.admissionResult();
         assertTrue(admissionResult.failure().isEmpty());
@@ -489,6 +514,61 @@ public class CertificateProfileIntegritySteps {
                         + "\"subjectTemplate\":\"%s\",\"validityDays\":397}"
                                 .formatted(expectedSubjectTemplate),
                 verification.canonicalJson().orElseThrow());
+    }
+
+    @Then("the computed profile ID differs from {string}")
+    public void computedProfileIdDiffersFrom(String expectedProfileId) {
+        var integrityResult = verification.integrityResult().orElseThrow();
+        assertEquals(expectedProfileId, integrityResult.expectedProfileId().value());
+        assertNotEquals(integrityResult.expectedProfileId(), integrityResult.computedProfileId());
+        assertEquals(CertificateProfileIntegrityOutcome.PROFILE_ID_MISMATCH, integrityResult.outcome());
+    }
+
+    @Then("the profile is rejected for certificate issuance")
+    public void profileIsRejectedForCertificateIssuance() {
+        assertFalse(verification.integrityGatePassed());
+    }
+
+    @Then("a PROFILE_INTEGRITY_FAILED audit event records the profile path, expected profile ID, computed profile ID, actor or system identity, timestamp, and mismatch reason")
+    public void completeProfileIntegrityFailureAuditEventIsRecorded() {
+        assertEquals(1, auditPort.events().size());
+        CertificateProfileIntegrityFailureAuditEvent event = auditPort.events().getFirst();
+        assertEquals(TLS_SERVER_BASELINE_PATH, event.profilePath());
+        assertEquals(approvedManifestEntry.expectedProfileId(), event.expectedProfileId());
+        assertEquals(
+                verification.integrityResult().orElseThrow().computedProfileId(),
+                event.computedProfileId());
+        assertEquals("system:certificate-profile-integrity-verifier", event.actorOrSystemIdentity());
+        assertEquals(Instant.parse("2026-07-12T10:15:30Z"), event.timestamp());
+        assertEquals(CertificateProfileIntegrityFailureReason.PROFILE_ID_MISMATCH, event.reason());
+        assertEquals(CertificateProfileIntegrityOutcome.PROFILE_ID_MISMATCH, event.outcome());
+        assertThrows(IllegalArgumentException.class, () ->
+                new CertificateProfileIntegrityFailureAuditEvent(
+                        event.profilePath(),
+                        event.expectedProfileId(),
+                        event.computedProfileId(),
+                        event.actorOrSystemIdentity(),
+                        event.timestamp(),
+                        event.reason(),
+                        CertificateProfileIntegrityOutcome.MATCH));
+        assertThrows(NullPointerException.class, () ->
+                new CertificateProfileIntegrityFailureAuditEvent(
+                        event.profilePath(),
+                        event.expectedProfileId(),
+                        event.computedProfileId(),
+                        event.actorOrSystemIdentity(),
+                        event.timestamp(),
+                        null,
+                        event.outcome()));
+        assertThrows(IllegalArgumentException.class, () ->
+                new CertificateProfileIntegrityFailureAuditEvent(
+                        event.profilePath(),
+                        event.expectedProfileId(),
+                        event.expectedProfileId(),
+                        event.actorOrSystemIdentity(),
+                        event.timestamp(),
+                        event.reason(),
+                        event.outcome()));
     }
 
     @Then("the computed profile ID differs from the trusted TLS server baseline profile ID")
