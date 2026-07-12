@@ -50,7 +50,7 @@ Feature: Content-addressed YAML certificate profile integrity
     And the profile is rejected for certificate issuance
     And a PROFILE_INTEGRITY_FAILED audit event records the profile path, expected profile ID, computed profile ID, actor or system identity, timestamp, and mismatch reason
 
-  @functional-requirement @non-functional-requirement @not-implemented @req-x509-profile-integrity-003
+  @functional-requirement @non-functional-requirement @implemented-and-validated @req-x509-profile-integrity-003
   Scenario: Preserve identity across non-semantic YAML representation changes
     Given the trusted expected profile ID for "profiles/x509/tls-server-baseline.yaml" is "x509-profile-v1-sha256-d40ed2a8c1f61164e3f540e7623608c9a8797a7ad1a657d4dffbb661cd1999ee"
     And the YAML profile differs from the approved TLS server baseline only by comments, indentation, blank lines, quoting style, and mapping-field order
