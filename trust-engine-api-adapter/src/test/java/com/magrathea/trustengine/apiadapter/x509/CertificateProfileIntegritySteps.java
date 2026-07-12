@@ -8,10 +8,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.magrathea.trustengine.application.x509.profile.AdmitCertificateProfileForIdentityFormationUseCase;
 import com.magrathea.trustengine.application.x509.profile.ApprovedCertificateProfileManifestEntry;
+import com.magrathea.trustengine.application.x509.profile.ApprovedCertificateProfileManifestEntryValidationResult;
 import com.magrathea.trustengine.application.x509.profile.CertificateProfileAdmissionFailure;
 import com.magrathea.trustengine.application.x509.profile.CertificateProfileAdmissionFailureCode;
 import com.magrathea.trustengine.application.x509.profile.CertificateProfileAdmissionResult;
 import com.magrathea.trustengine.application.x509.profile.CertificateProfileIntegrityVerification;
+import com.magrathea.trustengine.application.x509.profile.ValidateApprovedCertificateProfileManifestEntryUseCase;
 import com.magrathea.trustengine.application.x509.profile.VerifyApprovedCertificateProfileIntegrityUseCase;
 import com.magrathea.trustengine.x509.profile.CertificateProfileId;
 import com.magrathea.trustengine.x509.profile.CertificateProfileIntegrityOutcome;
@@ -29,6 +31,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 public class CertificateProfileIntegritySteps {
     private final AdmitCertificateProfileForIdentityFormationUseCase admissionUseCase;
     private final VerifyApprovedCertificateProfileIntegrityUseCase verificationUseCase;
+    private final ValidateApprovedCertificateProfileManifestEntryUseCase manifestEntryValidationUseCase;
+    private final CucumberSpringContextConfiguration.SpyCertificateProfileContentLoader contentLoader;
     private byte[] profileYaml;
     private ApprovedCertificateProfileManifestEntry approvedManifestEntry;
     private CertificateProfileIntegrityVerification verification;
@@ -46,13 +50,20 @@ public class CertificateProfileIntegritySteps {
     private CertificateProfileAdmissionResult firstProfileResult;
     private CertificateProfileAdmissionResult secondProfileResult;
     private String suppliedSubjectTemplate;
+    private String rawManifestProfilePath;
+    private String rawExpectedProfileId;
+    private ApprovedCertificateProfileManifestEntryValidationResult manifestEntryValidationResult;
 
     @Autowired
     public CertificateProfileIntegritySteps(
             AdmitCertificateProfileForIdentityFormationUseCase admissionUseCase,
-            VerifyApprovedCertificateProfileIntegrityUseCase verificationUseCase) {
+            VerifyApprovedCertificateProfileIntegrityUseCase verificationUseCase,
+            ValidateApprovedCertificateProfileManifestEntryUseCase manifestEntryValidationUseCase,
+            CucumberSpringContextConfiguration.SpyCertificateProfileContentLoader contentLoader) {
         this.admissionUseCase = admissionUseCase;
         this.verificationUseCase = verificationUseCase;
+        this.manifestEntryValidationUseCase = manifestEntryValidationUseCase;
+        this.contentLoader = contentLoader;
     }
 
     @Given("the profile manifest {string} contains an approved profile entry:")
@@ -506,5 +517,31 @@ public class CertificateProfileIntegritySteps {
     @Then("the profile cannot pass the integrity gate")
     public void profileCannotPassIntegrityGate() {
         assertFalse(admissionResult.integrityGatePassed());
+    }
+
+    @Given("the manifest entry for {string} contains expected profile ID {string}")
+    public void manifestEntryContainsExpectedProfileId(String profilePath, String expectedProfileId) {
+        this.rawManifestProfilePath = profilePath;
+        this.rawExpectedProfileId = expectedProfileId;
+        assertEquals(0, contentLoader.loadCount());
+    }
+
+    @When("Magrathea validates the expected profile ID")
+    public void magratheaValidatesExpectedProfileId() {
+        this.manifestEntryValidationResult = manifestEntryValidationUseCase.validate(
+                rawManifestProfilePath, rawExpectedProfileId, "active");
+    }
+
+    @Then("the manifest entry is rejected because the value does not match the complete v1 profile-ID grammar")
+    public void manifestEntryIsRejectedForMalformedExpectedProfileId() {
+        assertEquals(
+                ApprovedCertificateProfileManifestEntryValidationResult.Status.MALFORMED_EXPECTED_PROFILE_ID,
+                manifestEntryValidationResult.status());
+    }
+
+    @Then("the profile is not loaded, hashed, or compared with the malformed expected profile ID")
+    public void malformedExpectedProfileIdStopsBeforeProfileProcessing() {
+        assertEquals(0, contentLoader.loadCount());
+        assertTrue(manifestEntryValidationResult.verification().isEmpty());
     }
 }
