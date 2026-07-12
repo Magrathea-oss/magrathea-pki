@@ -4,7 +4,7 @@
 
 Accepted as an architectural decision.
 
-Implementation status: planned and not implemented. No strict YAML reader, event preflight, composed-node admission, resource-limit enforcement, or application integration is claimed to exist. All scenarios in the linked Gherkin requirements remain `@not-implemented`.
+Implementation status: implemented and validated for CertificateProfile v1 at the in-process X.509 boundary. The direct SnakeYAML Engine adapter performs bounded event preflight and `JsonSchema` Node composition over fresh streams backed by the same retained immutable bytes, followed by explicit closed-schema mapping. Application use cases and ports integrate admission with identity formation and integrity verification. This is not deployed e2e evidence.
 
 ## Context
 
@@ -82,7 +82,9 @@ Jackson databinding is neither the trust-boundary YAML parser nor the Certificat
 
 ### Implementation and requirement boundary
 
-This ADR approves an architecture before implementation. It does not establish production behavior or semantic validation evidence. The existing pure-domain profile and identity behavior does not prove YAML admission. All linked Gherkin scenario statuses must remain `@not-implemented` until the production admission path exists and the corresponding semantic validation passes.
+The production admission path exists in `trust-engine-x509-infrastructure` and is integrated through ports and use cases in `trust-engine-x509-application`. All `REQ-X509-PROFILE-INTEGRITY-001` through `014` requirements are `@implemented-and-validated` through 25/25 Cucumber scenarios and 123/123 steps. All `REQ-X509-SUBJECT-PUBLIC-KEY-PROFILE-001` through `005` requirements are also `@implemented-and-validated`; the taxonomy suite passes 9/9 scenarios and 47/47 steps.
+
+The overall implemented-only X.509 Cucumber suite passes 35/35 scenarios and 178/178 steps, and the X.509 JavaSpec suite remains GREEN at 16/16. Validation is in-process. Production manifest YAML parsing, filesystem or Git profile loading, audit persistence and delivery, HTTP or CLI exposure, issuance-policy integration, and deployed e2e wiring remain absent.
 
 ## Consequences
 
@@ -113,6 +115,11 @@ Mapping composed nodes through reflection-based bean binding was rejected becaus
 * [ADR 0001 — Use content-addressed YAML for certificate profiles](0001-use-content-addressed-yaml-for-certificate-profiles.md)
 * [CertificateProfile v1 integrity requirements](../../features/x509/certificate-profile-integrity.feature)
 * [Subject public-key profile taxonomy requirements](../../features/x509/subject-public-key-profile-taxonomy.feature)
+* [`SnakeYamlCertificateProfileAdmissionAdapter`](../../trust-engine-x509-infrastructure/src/main/java/com/magrathea/trustengine/infrastructure/x509/profile/SnakeYamlCertificateProfileAdmissionAdapter.java)
+* [`AdmitCertificateProfileForIdentityFormationUseCase`](../../trust-engine-x509-application/src/main/java/com/magrathea/trustengine/application/x509/profile/AdmitCertificateProfileForIdentityFormationUseCase.java)
+* [X.509 integrity acceptance steps](../../trust-engine-x509-acceptance-tests/src/test/java/com/magrathea/trustengine/apiadapter/x509/CertificateProfileIntegritySteps.java)
+
+Commit `c6702cd` completed the X.509 Maven-module extraction while preserving byte-identical X.509 domain, application, infrastructure, and acceptance-test `src` trees.
 
 ## Related Requirements
 

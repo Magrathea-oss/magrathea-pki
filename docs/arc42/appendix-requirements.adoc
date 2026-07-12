@@ -1,8 +1,8 @@
 = Appendix: Requirements
 
-Status: implementation-informed from current Gherkin under `features/x509` and `features/kms`, with anti-fake implementation status.
+Status: implementation-informed from current Gherkin under `features/x509`, `features/kms`, and `features/platform`, with anti-fake implementation status.
 
-Certificate Profile Integrity requirements `REQ-X509-PROFILE-INTEGRITY-001` through `014` are `@implemented-and-validated` (Cucumber 25/25 scenarios and 123/123 steps). Lifecycle requirement `REQ-X509-PROFILE-LIFECYCLE-001` is validated at the application envelope boundary (1/1 scenario). Taxonomy requirements `REQ-X509-SUBJECT-PUBLIC-KEY-PROFILE-001`, `002`, `004`, and `005` are validated (8 scenarios and 41 steps); `003` remains `@not-implemented`, blocked by `SPECIFICATION_AMBIGUITY` / `MISSING_DOMAIN_BEHAVIOR`. The implemented-only Cucumber suite passes 34/34 scenarios and 172/172 steps in total, and full Maven verify is GREEN. This is in-process semantic validation, not deployed e2e support. Persistence/publication/Git integration for lifecycle, production integrity edges, public APIs, issuance policy, and deployment remain absent. Deployment-policy requirements `001` through `012` remain `@not-implemented`; `013` through `016` remain `@placeholder`.
+Certificate Profile Integrity requirements `REQ-X509-PROFILE-INTEGRITY-001` through `014` are `@implemented-and-validated` (Cucumber 25/25 scenarios and 123/123 steps). Lifecycle requirement `REQ-X509-PROFILE-LIFECYCLE-001` is validated at the application envelope boundary (1/1 scenario). All five taxonomy requirements `REQ-X509-SUBJECT-PUBLIC-KEY-PROFILE-001` through `005` are validated (9 scenarios and 47 steps). The implemented-only Cucumber suite passes 35/35 scenarios and 178/178 steps in total, X.509 JavaSpec passes 16/16, and full Maven verify is GREEN. This is in-process semantic validation, not deployed e2e support. `trust-engine-kms-domain` separately verifies only four pure-domain vocabulary behaviors (`EC_P256`, `SIGN`, `ENABLED`, `GENERATED`); all KMS acceptance scenarios remain `@not-implemented`, and no key material is generated. Persistence/publication/Git integration for lifecycle, production integrity edges, public APIs, issuance policy, deployment, and product delivery remain absent. Deployment-policy requirements `001` through `012` remain `@not-implemented`; `013` through `016` remain `@placeholder`. Product-delivery requirements `001` through `008` remain `@not-implemented`; `009` and `010` remain `@placeholder`.
 
 == A.1 Documentation Ownership and Status
 
@@ -41,8 +41,8 @@ Use cases, orchestration, Cucumber validation, and adapters belong to `story-dri
 
 | X.509 CA
 | first
-| Four feature files under `features/x509`; ADRs 0001 through 0005; validated Cucumber evidence for integrity (25 scenarios/123 steps), lifecycle (1 scenario), and taxonomy requirements `001`, `002`, `004`, and `005` (8 scenarios/41 steps); full Maven verify GREEN.
-| 36 scenario declarations: 19 `@implemented-and-validated`, 13 `@not-implemented`, and 4 deployment-policy `@placeholder`.
+| Four feature files under `features/x509`; ADRs 0001 through 0005; validated Cucumber evidence for integrity (25 scenarios/123 steps), lifecycle (1 scenario), and all five taxonomy requirements (9 scenarios/47 steps); full Maven verify GREEN.
+| 36 scenario declarations: 20 `@implemented-and-validated`, 12 `@not-implemented`, and 4 deployment-policy `@placeholder`.
 
 | CVC CA
 | later
@@ -56,8 +56,8 @@ Use cases, orchestration, Cucumber validation, and adapters belong to `story-dri
 
 | KMS
 | foundational upstream / standalone-capable
-| Five feature files under `features/kms`; ADR 0006 records the context boundary.
-| Requirements exist; all observed scenarios are `@not-implemented`.
+| Five feature files under `features/kms`; ADR 0006 records the context boundary; `trust-engine-kms-domain` verifies four provider-neutral vocabulary behaviors.
+| All acceptance scenarios are `@not-implemented`; no key material is generated. Production generation is blocked on human decisions for handle format, master-key/unseal handling, encrypted envelope, durability, audit evidence, and authorization.
 
 | Software Key Store / HSM / TPM custody paths
 | KMS integrations
@@ -66,8 +66,8 @@ Use cases, orchestration, Cucumber validation, and adapters belong to `story-dri
 
 | Product families and delivery variants
 | initial target
-| ADR 0006 defines standalone KMS and PKI+KMS across `server-api`, `server-web`, `client-gui`, and `desktop-gui`; no Gherkin covers assemblies, Alpine images, shared UI, or offline exchange.
-| confirmed architecture / requirements absent / not implemented
+| ADR 0006 defines standalone KMS and PKI+KMS across `server-api`, `server-web`, `client-gui`, and `desktop-gui`; `features/platform/product-delivery-variants.feature` covers assemblies, Alpine images, shared UI, local/remote boundaries, and offline exchange.
+| Requirements `001`–`008` are `@not-implemented`; `009`–`010` are `@placeholder`.
 |===
 
 [cols="2,2,1,2",options="header"]
@@ -87,7 +87,7 @@ Use cases, orchestration, Cucumber validation, and adapters belong to `story-dri
 | X.509 Subject Public-Key Profile Taxonomy
 | `features/x509/subject-public-key-profile-taxonomy.feature`
 | 5
-| `001`, `002`, `004`, and `005` are `@implemented-and-validated` (8 scenarios/41 steps). `003` is `@not-implemented`, blocked by unresolved specification and missing domain behavior for the other five taxonomies/operations.
+| All five requirements are `@implemented-and-validated` (9 scenarios/47 steps), including governed cross-taxonomy rejection in rewritten requirement `003`.
 
 | X.509 Deployment-Policy Snapshots
 | `features/x509/deployment-policy-snapshots.feature`
@@ -118,6 +118,11 @@ Use cases, orchestration, Cucumber validation, and adapters belong to `story-dri
 | `features/kms/key-audit.feature`
 | 5
 | `@not-implemented`
+
+| Product Delivery Variants
+| `features/platform/product-delivery-variants.feature`
+| 10
+| `001`–`008` are `@not-implemented`; `009`–`010` are `@placeholder`.
 |===
 
 == A.3 Use Case Overview
@@ -151,6 +156,7 @@ rectangle "Magrathea PKI Trust Engine" {
   usecase "UC-KMS-ENCRYPT\nEncrypt and decrypt with KMS key" as UC_KMS_ENCRYPT
   usecase "UC-AUDIT-REVIEW\nReview audit evidence" as UC_AUDIT_REVIEW
   usecase "UC-CUSTODY-CONFIG\nConfigure key policy and custody" as UC_CUSTODY_CONFIG
+  usecase "UC-PLATFORM-DELIVERY\nAssemble product delivery variants" as UC_PLATFORM_DELIVERY
 }
 
 RA --> UC_X509_PROFILE
@@ -164,6 +170,7 @@ Consumer --> UC_KMS_SIGN
 Consumer --> UC_KMS_ENCRYPT
 KMSAdmin --> UC_KMS_KEY_LIFECYCLE
 KMSAdmin --> UC_CUSTODY_CONFIG
+Maintainer --> UC_PLATFORM_DELIVERY
 Compliance --> UC_AUDIT_REVIEW
 
 UC_X509_ISSUE .> UC_X509_PROFILE : <<uses>>
@@ -176,9 +183,9 @@ UC_CUSTODY_CONFIG .> UC_AUDIT_REVIEW : <<records evidence>>
 
 note bottom
   X.509 is first; CVC and SSH are planned later.
-  Profile Integrity and the lifecycle envelope are @implemented-and-validated in-process.
-  Four of five taxonomy declarations are validated; cross-taxonomy rejection is blocked.
+  Profile Integrity, the lifecycle envelope, and all five taxonomy declarations are @implemented-and-validated in-process.
   Deployment policy remains @not-implemented with four @placeholder decisions.
+  KMS acceptance and product delivery remain @not-implemented or @placeholder.
 end note
 @enduml
 ----
@@ -204,8 +211,8 @@ end note
 | [[UC-X509-ALGORITHM-TAXONOMY]]`UC-X509-ALGORITHM-TAXONOMY`
 | PKI platform maintainer
 | Maintain protocol-specific intrinsic algorithm identities with stable explicit wire tokens without changing existing CertificateProfile v1 identity.
-| requirements `001`, `002`, `004`, and `005` implemented and validated; `003` blocked / not implemented
-| `features/x509/subject-public-key-profile-taxonomy.feature`; link:../adr/0003-use-enriched-enums-for-stable-algorithm-wire-identities.md[ADR 0003]. Architecture analysis supports the boundary and blocker classification but is contextual knowledge, not a repository artifact.
+| all five requirements implemented and validated (9 scenarios/47 steps)
+| `features/x509/subject-public-key-profile-taxonomy.feature`; link:../adr/0003-use-enriched-enums-for-stable-algorithm-wire-identities.md[ADR 0003]. Requirement `003` validates the KMS key/signing-scheme boundary while provider mechanisms remain infrastructure-only.
 
 | [[UC-X509-DEPLOYMENT-POLICY]]`UC-X509-DEPLOYMENT-POLICY`
 | PKI deployment operator
@@ -260,6 +267,12 @@ end note
 | Configure usage, backend, and approval policy.
 | requirements exist / not implemented
 | `features/kms/key-policy.feature`.
+
+| [[UC-PLATFORM-DELIVERY]]`UC-PLATFORM-DELIVERY`
+| PKI platform maintainer
+| Assemble the two product families across the approved delivery variants without collapsing context or custody boundaries.
+| requirements `001`–`008` not implemented; `009`–`010` placeholders
+| `features/platform/product-delivery-variants.feature`; link:../adr/0006-separate-kms-and-certificate-contexts-from-product-deployment.md[ADR 0006].
 |===
 
 == A.5 Use Case to Gherkin Mapping
@@ -281,7 +294,7 @@ end note
 | <<UC-X509-ALGORITHM-TAXONOMY,UC-X509-ALGORITHM-TAXONOMY>>
 | `features/x509/subject-public-key-profile-taxonomy.feature`
 | `REQ-X509-SUBJECT-PUBLIC-KEY-PROFILE-001` through `005`
-| `001`, `002`, `004`, and `005`: `@implemented-and-validated` (8 scenarios/41 steps). `003`: `@not-implemented`, blocked by `SPECIFICATION_AMBIGUITY` / `MISSING_DOMAIN_BEHAVIOR`; five other vocabularies and governed operations require human approval.
+| All five are `@implemented-and-validated` (9 scenarios/47 steps); `003` validates governed rejection of a KMS key/signing scheme at the X.509 subject-profile boundary.
 
 | <<UC-X509-DEPLOYMENT-POLICY,UC-X509-DEPLOYMENT-POLICY>>
 | `features/x509/deployment-policy-snapshots.feature`
@@ -317,6 +330,11 @@ end note
 | `features/kms/key-audit.feature`
 | 5 audit-production/immutability scenarios
 | `@not-implemented`; no complete review workflow.
+
+| <<UC-PLATFORM-DELIVERY,UC-PLATFORM-DELIVERY>>
+| `features/platform/product-delivery-variants.feature`
+| `REQ-PLATFORM-PRODUCT-DELIVERY-001` through `010`
+| `001`–`008`: `@not-implemented`; `009`–`010`: `@placeholder`; no product assembly or delivery behavior exists.
 |===
 
 == A.6 X.509 Scenario Catalogue
@@ -439,7 +457,7 @@ The validated boundary creates the structured fields `eventId`, `aggregateId`, `
 
 Source: `features/x509/subject-public-key-profile-taxonomy.feature`.
 
-Normative architecture source: link:../adr/0003-use-enriched-enums-for-stable-algorithm-wire-identities.md[ADR 0003]. These requirements preserve protocol boundaries: an X.509 subject SPKI profile is not an issuer signature suite, provider mechanism, CVC algorithm, SSH algorithm, or content hash. Explicit wire tokens—not Java names or ordinals—are the persisted identity.
+Normative architecture source: link:../adr/0003-use-enriched-enums-for-stable-algorithm-wire-identities.md[ADR 0003]. These requirements preserve protocol boundaries: an X.509 subject SPKI profile is not an issuer signature suite, KMS key/signing scheme, provider mechanism, CVC algorithm, SSH algorithm, or content hash. Provider mechanisms remain infrastructure-only. Explicit wire tokens—not Java names or ordinals—are the persisted identity.
 
 [cols="2,1,1,1,2",options="header"]
 |===
@@ -461,7 +479,7 @@ Normative architecture source: link:../adr/0003-use-enriched-enums-for-stable-al
 | `REQ-X509-SUBJECT-PUBLIC-KEY-PROFILE-003`
 | <<UC-X509-ALGORITHM-TAXONOMY,UC-X509-ALGORITHM-TAXONOMY>>
 | functional
-| `@not-implemented`; blocked by `SPECIFICATION_AMBIGUITY` / `MISSING_DOMAIN_BEHAVIOR`. The X.509 issuer-signature, KMS/provider, CVC, SSH, and content-hash vocabularies and governed operations are not approved.
+| `@implemented-and-validated`; rejects a KMS key/signing scheme where an X.509 subject public-key profile is required, without exposing provider mechanisms as domain vocabulary.
 
 | Rename the Java taxonomy without changing CertificateProfile v1 identity
 | `REQ-X509-SUBJECT-PUBLIC-KEY-PROFILE-004`
@@ -476,7 +494,7 @@ Normative architecture source: link:../adr/0003-use-enriched-enums-for-stable-al
 | `@implemented-and-validated`; validates that the enum contains only intrinsic identity and excludes mutable deployment assertions.
 |===
 
-Implementation evidence boundary: requirements `001`, `002`, `004`, and `005` expand to 8 Cucumber scenarios and 41 steps; all pass. Together with JavaSpec and the existing strict YAML adapter, they validate vocabulary, exact token parsing, rename-compatible golden identity, and the intrinsic-only enum boundary. ADR 0003 is the repository's normative architecture decision; supporting architecture analysis informed this status without being claimed as a project artifact. Requirement `003` cannot be completed safely until humans approve the other five role vocabularies and the governed operations that reject cross-taxonomy use. Deployment-policy integration remains absent.
+Implementation evidence boundary: all five requirements expand to 9 Cucumber scenarios and 47 steps; all pass. Together with JavaSpec and the existing strict YAML adapter, they validate vocabulary, exact token parsing, governed cross-taxonomy rejection, rename-compatible golden identity, and the intrinsic-only enum boundary. ADR 0003 is the repository's normative architecture decision. Deployment-policy integration remains absent.
 
 === A.6.4 Governed Deployment-Policy Snapshots
 
@@ -589,7 +607,7 @@ Implementation evidence boundary: no deployment-policy schema, canonicalizer, ID
 
 == A.7 KMS Scenario Catalogue
 
-All entries below are declared functional requirements and remain `@not-implemented`.
+All entries below are declared functional requirements and remain `@not-implemented`. The separate `trust-engine-kms-domain` baseline verifies only `KmsKeyAlgorithm.EC_P256`, `KmsKeyUsage.SIGN`, `KeyLifecycleState.ENABLED`, and `KeyOrigin.GENERATED`; these four JavaSpec behaviors do not generate key material or complete any scenario. Production key generation is blocked pending human security decisions on key-handle format, master-key/unseal handling, encrypted envelope structure, durability, audit evidence, and authorization.
 
 [cols="2,2,2",options="header"]
 |===
@@ -616,7 +634,66 @@ All entries below are declared functional requirements and remain `@not-implemen
 | Key creation generates KEY_CREATED event; Key signing generates KEY_USED_FOR_SIGN event; Key destruction generates KEY_DESTROYED event; Policy denial generates POLICY_DENIED_OPERATION event; Audit events are append-only and immutable.
 |===
 
-== A.8 Requirement Gaps
+== A.8 Product Delivery Scenario Catalogue
+
+Source: `features/platform/product-delivery-variants.feature`. These scenarios describe approved target architecture and do not establish an implemented product assembly.
+
+[cols="2,1,1,2",options="header"]
+|===
+| Scenario | Requirement ID | Classification | Declared Status
+
+| Co-locate separate contexts only in the initial Deployment View
+| `REQ-PLATFORM-PRODUCT-DELIVERY-001`
+| functional and non-functional
+| `@not-implemented`
+
+| Keep generic key-storage integrations inside KMS
+| `REQ-PLATFORM-PRODUCT-DELIVERY-002`
+| functional and non-functional
+| `@not-implemented`
+
+| Assemble two distinct product families
+| `REQ-PLATFORM-PRODUCT-DELIVERY-003`
+| functional
+| `@not-implemented`
+
+| Provide every approved delivery variant for each product family
+| `REQ-PLATFORM-PRODUCT-DELIVERY-004`
+| functional and non-functional
+| `@not-implemented`; scenario outline
+
+| Package each server variant as an Alpine Docker image
+| `REQ-PLATFORM-PRODUCT-DELIVERY-005`
+| non-functional
+| `@not-implemented`; scenario outline
+
+| Serve the shared web UI from server-web
+| `REQ-PLATFORM-PRODUCT-DELIVERY-006`
+| functional
+| `@not-implemented`
+
+| Call a remote API from client-gui
+| `REQ-PLATFORM-PRODUCT-DELIVERY-007`
+| functional and non-functional
+| `@not-implemented`
+
+| Run root CA and CVC administration locally in desktop-gui
+| `REQ-PLATFORM-PRODUCT-DELIVERY-008`
+| functional and non-functional
+| `@not-implemented`
+
+| Define the offline request and certificate exchange
+| `REQ-PLATFORM-PRODUCT-DELIVERY-009`
+| functional and non-functional
+| `@placeholder`
+
+| Define removable-media exchange automation
+| `REQ-PLATFORM-PRODUCT-DELIVERY-010`
+| functional and non-functional
+| `@placeholder`
+|===
+
+== A.9 Requirement Gaps
 
 [cols="1,3",options="header"]
 |===
@@ -626,7 +703,7 @@ All entries below are declared functional requirements and remain `@not-implemen
 | Complete the production integration edges around validated Certificate Profile Integrity: manifest YAML parsing, filesystem/Git content loading, audit persistence/delivery, approved HTTP/CLI exposure, separate issuance-policy integration, and deployed e2e validation.
 
 | blocked / needs-review
-| Resolve `REQ-X509-SUBJECT-PUBLIC-KEY-PROFILE-003`: approve the X.509 issuer-signature, KMS/provider, CVC, SSH, and content-hash vocabularies and the governed operations that enforce rejection. Current typed stop is `SPECIFICATION_AMBIGUITY` / `MISSING_DOMAIN_BEHAVIOR`; do not invent these semantics.
+| Resolve the production KMS key-generation security decisions: key-handle format, master-key/unseal handling, encrypted envelope structure, durability, audit evidence, and authorization. Do not infer generation support from the four verified vocabulary behaviors.
 
 | blocked / needs-review
 | Resolve deployment-policy placeholders `REQ-X509-DEPLOYMENT-POLICY-013` through `016` before implementing dependent identity, publication, recovery, evidence, catalog, or named-policy behavior. Requirements `001` through `012` remain not implemented.
@@ -643,7 +720,8 @@ All entries below are declared functional requirements and remain `@not-implemen
 | actionable
 | Add KMS-owned Software Key Store, HSM adapter, TPM adapter, and audit-review requirements; do not model HSM or TPM as bounded contexts.
 
-| Add executable requirements for both product families, all four delivery variants, Alpine server images, shared UI reuse, local/remote trust boundaries, and baseline offline request/certificate exchange. Keep removable-media automation as a placeholder until approved.
+| actionable
+| Implement and validate the existing product-delivery requirements without claiming support from architecture or scaffolding alone. Requirements `001`–`008` remain `@not-implemented`; `009`–`010` remain `@placeholder`, including deferred removable-media automation.
 
 | needs-review
 | Define compliance evidence, operator authentication, observability, deployment, trusted-manifest distribution, and external evidence export requirements.

@@ -1,6 +1,6 @@
 = 6. Runtime View
 
-Status: implementation-informed for the in-process Certificate Profile Integrity, lifecycle-envelope, and approved taxonomy flows; planned elsewhere. No C4 dynamic/runtime view exists yet.
+Status: implementation-informed for the in-process Certificate Profile Integrity, lifecycle-envelope, and complete taxonomy flows; planned elsewhere. No C4 dynamic/runtime view exists yet.
 
 == 6.1 Validated Certificate Profile Integrity Runtime
 
@@ -62,9 +62,7 @@ The use case creates the typed event ID and UTC occurrence time and preserves th
 
 == 6.4 Validated Subject Public-Key Taxonomy Runtime
 
-Requirements `REQ-X509-SUBJECT-PUBLIC-KEY-PROFILE-001`, `002`, `004`, and `005` are `@implemented-and-validated` (8 Cucumber scenarios and 41 steps). They validate the closed `EC_P256`/`RSA_3072` vocabulary, complete case-sensitive parsing without trimming, Java-rename-compatible CertificateProfile v1 identity, and exclusion of mutable deployment assertions from the intrinsic enum.
-
-`REQ-X509-SUBJECT-PUBLIC-KEY-PROFILE-003` remains `@not-implemented`, blocked by `SPECIFICATION_AMBIGUITY` / `MISSING_DOMAIN_BEHAVIOR`. The other five vocabularies—X.509 issuer signature suite, KMS/provider mechanism, CVC algorithm, SSH algorithm, and content-hash algorithm—and the operations that would reject cross-taxonomy use have not been approved. Human decisions are required before a non-speculative runtime interaction can be implemented or documented.
+All five requirements `REQ-X509-SUBJECT-PUBLIC-KEY-PROFILE-001` through `005` are `@implemented-and-validated` (9 Cucumber scenarios and 47 steps). They validate the closed `EC_P256`/`RSA_3072` vocabulary, complete case-sensitive parsing without trimming, governed rejection when a KMS key/signing scheme is supplied where an X.509 subject public-key profile is required, Java-rename-compatible CertificateProfile v1 identity, and exclusion of mutable deployment assertions from the intrinsic enum. Provider-specific mechanisms remain infrastructure details outside the KMS domain vocabulary.
 
 == 6.5 Other Candidate Runtime Scenarios
 
@@ -77,8 +75,8 @@ Requirements `REQ-X509-SUBJECT-PUBLIC-KEY-PROFILE-001`, `002`, `004`, and `005` 
 | Future production edge -> manifest parser/content loader -> implemented application use cases and SnakeYAML adapter -> implemented domain identity/comparison -> future audit delivery on mismatch -> separate future issuance-policy engine on match.
 
 | Generate a key with default software custody
-| planned
-| Delivery adapter -> KMS Key Service -> Policy Service -> provider-neutral KMS contract -> `SoftwareKeyStoreAdapter` -> Encrypted Software Key Store -> Audit Service.
+| blocked / not implemented
+| The KMS domain currently verifies only `EC_P256`, `SIGN`, `ENABLED`, and `GENERATED` vocabulary values; no key material is generated. Before this planned flow can exist, humans must decide the key-handle format, master-key/unseal handling, encrypted envelope, durability, audit evidence, and authorization.
 
 | Sign for a certificate context
 | planned
@@ -118,17 +116,17 @@ Requirements `REQ-X509-SUBJECT-PUBLIC-KEY-PROFILE-001`, `002`, `004`, and `005` 
 | actionable
 | Ask c4model to add dynamic views for the validated in-process Certificate Profile Integrity and lifecycle-envelope interactions when diagram-level detail is desired.
 
-| blocked / needs-review
-| Do not model taxonomy requirement `003` as implemented until humans approve the five missing role vocabularies and the governed operations that enforce cross-taxonomy rejection.
-
 | actionable
 | Implement and validate the missing production manifest/content-loading, audit-delivery, and external-exposure edges without changing the typed application boundary.
 
 | blocked
 | A deployed integrity-to-issuance flow cannot be modeled as implemented until issuance policy and target product assemblies exist.
 
-| actionable
-| Define executable requirements for remote UI, self-contained desktop operation, offline request/certificate exchange, and the two-family/four-variant assembly matrix before claiming runtime support.
+| blocked / needs-review
+| Do not model production KMS key generation until human security owners decide the key-handle format, master-key/unseal process, encrypted envelope, durability, audit evidence, and authorization.
+
+| actionable / blocked remainder
+| Implement and validate product-delivery requirements `001`–`008` before claiming runtime support. Resolve placeholder requirements `009`–`010` before implementing offline exchange or removable-media automation.
 
 | needs-review
 | Operator authentication, authorization, and approval workflows are not yet specified.

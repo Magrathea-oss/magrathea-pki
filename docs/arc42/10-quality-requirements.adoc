@@ -105,9 +105,9 @@ Status: confirmed priorities with planned and implementation-informed validation
 | `REQ-X509-SUBJECT-PUBLIC-KEY-PROFILE-001`, `002`, and `004`; Cucumber validates explicit wire tokens, exact parsing, and rename-compatible golden identity.
 
 | Modularity / Correctness
-| Subject SPKI profiles cannot stand in for issuer signature suites, provider mechanisms, CVC, SSH, or content hashes; mutable deployment assertions remain outside intrinsic algorithm identities.
-| partially validated / blocked remainder
-| `REQ-X509-SUBJECT-PUBLIC-KEY-PROFILE-005` validates the intrinsic-only boundary. Requirement `003` remains not implemented because five other vocabularies/operations require human approval; ADR 0003.
+| Subject SPKI profiles cannot stand in for issuer signature suites, KMS key/signing schemes, provider mechanisms, CVC, SSH, or content hashes; mutable deployment assertions remain outside intrinsic algorithm identities.
+| implemented and validated in-process
+| `REQ-X509-SUBJECT-PUBLIC-KEY-PROFILE-003` and `005` validate governed cross-taxonomy rejection and the intrinsic-only boundary; all five taxonomy requirements pass 9 scenarios/47 steps. Provider mechanisms remain infrastructure-only details; ADR 0003.
 
 | Security / Determinism
 | Policy admission rejects unknown/miscased tokens, incompatible validators, open-ended executable content, and ambiguous YAML; evaluation uses an explicit instant, no implicit clock, and no network, and fails closed for unusable policy or evidence.
@@ -162,7 +162,7 @@ Status: confirmed priorities with planned and implementation-informed validation
 | Testability
 | Full Maven reactor verification succeeds on the Java 21 / Spring Boot 4.1.0 baseline.
 | implementation-informed
-| Full Maven `verify` is GREEN. Cucumber passes integrity 25 scenarios/123 steps, lifecycle 1 scenario, and implemented taxonomy 8 scenarios/41 steps.
+| Full Maven `verify` is GREEN. Cucumber passes integrity 25 scenarios/123 steps, lifecycle 1 scenario, and taxonomy 9 scenarios/47 steps, for 35 scenarios/178 steps overall. X.509 JavaSpec is GREEN at 16/16, and KMS JavaSpec verifies four pure-domain vocabulary behaviors.
 
 | Operability
 | Platform dependency versions are managed by Spring Boot rather than explicit Reactor/R2DBC overrides.
@@ -181,20 +181,17 @@ Status: confirmed priorities with planned and implementation-informed validation
 |===
 | Status | Gap
 
-| actionable
-| Define measurable security acceptance criteria for KMS-only custody boundaries, provider adapters, and operator authorization.
+| blocked / needs-review
+| Define measurable security acceptance criteria for KMS-only custody boundaries and approve the production key-generation security model: key-handle format, master-key/unseal handling, encrypted envelope, durability, audit evidence, and authorization. The four KMS vocabulary behaviors do not generate key material or complete acceptance requirements.
 
-| actionable
-| Add product-assembly, Alpine-image, shared-UI, local/remote boundary, and offline request/certificate exchange scenarios before claiming delivery support.
+| actionable / blocked remainder
+| Implement and validate product-delivery requirements `001`–`008` before claiming delivery support; resolve placeholder requirements `009`–`010` before implementing offline exchange or removable-media automation.
 
 | actionable
 | Define audit retention, tamper-evidence, and evidence-export requirements.
 
 | actionable
 | Complete the production edges around validated `UC-X509-PROFILE-INTEGRITY`: parse the manifest YAML, load profile content from the chosen filesystem/Git source, persist/deliver mismatch audit evidence, expose the use case through approved HTTP/CLI adapters, and integrate a separate fail-closed issuance-policy engine. Do not label this e2e until deployed validation exists.
-
-| blocked / needs-review
-| Resolve taxonomy requirement `003` by approving the five missing role vocabularies and governed operation boundaries. The current typed stop is `SPECIFICATION_AMBIGUITY` / `MISSING_DOMAIN_BEHAVIOR`; requirements `001`, `002`, `004`, and `005` are already validated.
 
 | needs-review / blocked
 | Resolve deployment-policy placeholders `013` through `016`: canonical identity fixtures, publication trust/distribution, monotonic recovery and break-glass, evidence schemas/retention, catalog compatibility, and first named policy editions.

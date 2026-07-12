@@ -4,13 +4,13 @@
 
 Accepted as an architectural decision.
 
-Implementation status: the X.509 profile enriched enums are implemented in the pure domain. `SubjectPublicKeyProfile`, `KeyUsage`, and `ExtendedKeyUsage` carry explicit immutable wire tokens and exact lookup behavior, and certificate-profile canonicalization serializes those tokens. The separate issuer-signature, KMS/provider, CVC, SSH, and content-hash taxonomies, application parsing, deployment-policy enforcement, and standards-profile validation are not established by this evidence.
+Implementation status: the X.509 profile enriched enums and subject-public-key taxonomy acceptance boundary are implemented and validated. `SubjectPublicKeyProfile`, `KeyUsage`, and `ExtendedKeyUsage` carry explicit immutable wire tokens, application parsing preserves exact lookup behavior, and certificate-profile canonicalization serializes those tokens. All five taxonomy requirements are `@implemented-and-validated` through 9/9 Cucumber scenarios and 47/47 steps. The KMS pure-domain module separately has exactly four verified JavaSpec behaviors: `KmsKeyAlgorithm.EC_P256`, `KmsKeyUsage.SIGN`, `KeyLifecycleState.ENABLED`, and `KeyOrigin.GENERATED`. Issuer-signature, CVC, SSH, content-hash, deployment-policy, and standards-profile behavior are not established by this evidence.
 
 ## Context
 
 PKI algorithm names are not one interchangeable vocabulary. A subject public-key encoding, a certificate issuer signature, a provider mechanism, a CVC algorithm, an SSH algorithm, and a content hash have different semantics and often different wire identifiers and parameter rules. Combining them into a flat `Algorithm` or `PublicKeyAlgorithm` type would permit invalid combinations and obscure protocol boundaries.
 
-The pure domain now uses [`SubjectPublicKeyProfile`](../../trust-engine-domain/src/main/java/com/magrathea/trustengine/x509/profile/SubjectPublicKeyProfile.java), an enriched Java enum containing `EC_P256` and `RSA_3072` with explicit immutable wire tokens and exact case-sensitive lookup. CertificateProfile v1 retains those two normative wire tokens under [ADR 0001](0001-use-content-addressed-yaml-for-certificate-profiles.md), `REQ-X509-SUBJECT-PUBLIC-KEY-PROFILE-001`, `REQ-X509-SUBJECT-PUBLIC-KEY-PROFILE-002`, and the [profile-integrity requirements](../../features/x509/certificate-profile-integrity.feature). This domain evidence does not implement a YAML reader or complete either Gherkin scenario.
+The pure domain now uses [`SubjectPublicKeyProfile`](../../trust-engine-x509-domain/src/main/java/com/magrathea/trustengine/x509/profile/SubjectPublicKeyProfile.java), an enriched Java enum containing `EC_P256` and `RSA_3072` with explicit immutable wire tokens and exact case-sensitive lookup. CertificateProfile v1 retains those two normative wire tokens under [ADR 0001](0001-use-content-addressed-yaml-for-certificate-profiles.md), `REQ-X509-SUBJECT-PUBLIC-KEY-PROFILE-001`, `REQ-X509-SUBJECT-PUBLIC-KEY-PROFILE-002`, and the [profile-integrity requirements](../../features/x509/certificate-profile-integrity.feature). The bounded YAML reader and application taxonomy boundary now provide scenario-level validation.
 
 Primary-source profiles materially diverge. The following examples are scoped to the cited editions, reviewed on 2026-07-11, and must not be generalized into one timeless allow-list:
 
@@ -33,7 +33,7 @@ Define separate closed taxonomies for at least:
 
 1. X.509 subject SubjectPublicKeyInfo (SPKI) profiles;
 2. X.509 issuer signature suites, including their required `AlgorithmIdentifier` and parameter semantics;
-3. KMS/provider mechanisms and capabilities;
+3. KMS key and signing schemes, with provider mechanisms confined to KMS infrastructure;
 4. CVC algorithms;
 5. SSH key and signature algorithms; and
 6. content-hashing algorithms used for content addressing or other non-signature purposes.
@@ -82,20 +82,24 @@ Putting standards approval and transition metadata in enums was rejected because
 * [ADR 0001 — Use content-addressed YAML for certificate profiles](0001-use-content-addressed-yaml-for-certificate-profiles.md)
 * [`REQ-X509-SUBJECT-PUBLIC-KEY-PROFILE-001` through `005`](../../features/x509/subject-public-key-profile-taxonomy.feature)
 * [CertificateProfile v1 executable requirements](../../features/x509/certificate-profile-integrity.feature)
-* [`SubjectPublicKeyProfile`](../../trust-engine-domain/src/main/java/com/magrathea/trustengine/x509/profile/SubjectPublicKeyProfile.java) and its [JavaSpec specification](../../trust-engine-domain/src/test/java/spec/com/magrathea/trustengine/x509/profile/SubjectPublicKeyProfileSpec.java)
-* [`KeyUsage`](../../trust-engine-domain/src/main/java/com/magrathea/trustengine/x509/profile/KeyUsage.java) and [`ExtendedKeyUsage`](../../trust-engine-domain/src/main/java/com/magrathea/trustengine/x509/profile/ExtendedKeyUsage.java)
-* [`CertificateProfile` canonical serialization](../../trust-engine-domain/src/main/java/com/magrathea/trustengine/x509/profile/CertificateProfile.java)
+* [`SubjectPublicKeyProfile`](../../trust-engine-x509-domain/src/main/java/com/magrathea/trustengine/x509/profile/SubjectPublicKeyProfile.java) and its [JavaSpec specification](../../trust-engine-x509-domain/src/test/java/spec/com/magrathea/trustengine/x509/profile/SubjectPublicKeyProfileSpec.java)
+* [`KeyUsage`](../../trust-engine-x509-domain/src/main/java/com/magrathea/trustengine/x509/profile/KeyUsage.java) and [`ExtendedKeyUsage`](../../trust-engine-x509-domain/src/main/java/com/magrathea/trustengine/x509/profile/ExtendedKeyUsage.java)
+* [`CertificateProfile` canonical serialization](../../trust-engine-x509-domain/src/main/java/com/magrathea/trustengine/x509/profile/CertificateProfile.java)
+* [Taxonomy acceptance steps](../../trust-engine-x509-acceptance-tests/src/test/java/com/magrathea/trustengine/apiadapter/taxonomy/x509/SubjectPublicKeyProfileTaxonomySteps.java)
+* [`KmsKeyAlgorithm`](../../trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KmsKeyAlgorithm.java), [`KmsKeyUsage`](../../trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KmsKeyUsage.java), [`KeyLifecycleState`](../../trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyLifecycleState.java), and [`KeyOrigin`](../../trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyOrigin.java)
 * [Dataset classification and quarantine status](../dataset/README.md)
 
-The source and JavaSpec evidence provides pure-domain coverage for enriched identities, exact token lookup, the rename, and canonical serialization. It does not complete the Gherkin scenarios, which remain tagged `@not-implemented`, and it does not establish YAML admission, cross-taxonomy application rejection, or deployment-policy enforcement.
+The X.509 taxonomy is `@implemented-and-validated` at 9/9 Cucumber scenarios and 47/47 steps. The overall implemented-only X.509 suite passes 35/35 scenarios and 178/178 steps; X.509 JavaSpec remains GREEN at 16/16. Commit `c6702cd` changed only Maven extraction for the X.509 module family; the domain, application, infrastructure, and acceptance-test `src` trees are byte-identical across it.
+
+The KMS evidence is deliberately narrower: exactly four pure-domain JavaSpec behaviors establish only the initial values `EC_P256`, `SIGN`, `ENABLED`, and `GENERATED`. KMS acceptance requirements remain `@not-implemented`, and no key material generation exists.
 
 ## Related Requirements
 
-* `REQ-X509-SUBJECT-PUBLIC-KEY-PROFILE-001` — partial pure-domain evidence; no complete scenario claim.
-* `REQ-X509-SUBJECT-PUBLIC-KEY-PROFILE-002` — exact enum lookup exists, but YAML reader rejection is not implemented.
-* `REQ-X509-SUBJECT-PUBLIC-KEY-PROFILE-003` — separate Java type evidence only; no complete governed-operation scenario claim.
-* `REQ-X509-SUBJECT-PUBLIC-KEY-PROFILE-004` — rename and pure-domain canonical identity evidence exist; no complete Gherkin scenario claim.
-* `REQ-X509-SUBJECT-PUBLIC-KEY-PROFILE-005` — enum shape contains intrinsic identity only; deployment-policy behavior remains separate.
+* `REQ-X509-SUBJECT-PUBLIC-KEY-PROFILE-001` — `@implemented-and-validated`.
+* `REQ-X509-SUBJECT-PUBLIC-KEY-PROFILE-002` — `@implemented-and-validated`.
+* `REQ-X509-SUBJECT-PUBLIC-KEY-PROFILE-003` — `@implemented-and-validated`; the scenario validates nominal isolation among the approved role-specific Java types without treating provider mechanisms as domain vocabulary.
+* `REQ-X509-SUBJECT-PUBLIC-KEY-PROFILE-004` — `@implemented-and-validated`.
+* `REQ-X509-SUBJECT-PUBLIC-KEY-PROFILE-005` — `@implemented-and-validated`; deployment-policy behavior remains separate.
 
 ## Related ADRs
 

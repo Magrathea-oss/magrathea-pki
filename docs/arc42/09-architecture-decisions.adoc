@@ -19,8 +19,8 @@ ADR bodies are owned by adr-writer and are not generated in this chapter. This c
 | Typed application orchestration now creates the lifecycle registration envelope using injected ID/time dependencies; `REQ-X509-PROFILE-LIFECYCLE-001` passes 1/1 Cucumber scenario. Persistence, Git integration, publication, projectors/read models, and replay remain absent.
 
 | link:../adr/0003-use-enriched-enums-for-stable-algorithm-wire-identities.md[ADR 0003 — Use enriched enums for stable algorithm wire identities]
-| Accepted / implementation-informed with blocked remainder
-| Requirements `001`, `002`, `004`, and `005` validate stable subject-profile wire identities, exact parsing, rename-compatible identity, and intrinsic-only enum data. Requirement `003` remains blocked/not implemented because the other five role vocabularies and governed operations are not approved; policy enforcement remains absent.
+| Accepted / implementation-informed
+| All five taxonomy requirements validate stable subject-profile wire identities, exact parsing, governed cross-taxonomy rejection, rename-compatible identity, and intrinsic-only enum data (9 Cucumber scenarios/47 steps). Provider mechanisms remain infrastructure-only details; deployment-policy enforcement remains absent.
 
 | link:../adr/0004-use-governed-content-addressed-yaml-deployment-policy-snapshots.md[ADR 0004 — Use governed content-addressed YAML deployment-policy snapshots]
 | Accepted / not implemented
@@ -31,8 +31,8 @@ ADR bodies are owned by adr-writer and are not generated in this chapter. This c
 | CertificateProfile v1 admission uses the direct SnakeYAML Engine 3.0.1 adapter with bounded event preflight and JsonSchema Node composition over the same retained byte array, followed by explicit closed-schema mapping. The validated feature exercises the required admission and identity behavior; Jackson databinding is not the trust boundary. Production source loading remains outside this adapter.
 
 | link:../adr/0006-separate-kms-and-certificate-contexts-from-product-deployment.md[ADR 0006 — Separate KMS and certificate bounded contexts from product deployment]
-| Accepted / planned
-| KMS is foundational and standalone-capable; X.509, SSH, and CVC remain separate downstream contexts with ACLs. Custody devices are KMS-only dependencies. The ADR fixes both product families, four delivery variants, initial co-location/future split, offline baseline, and Alpine server-image constraint. Current Maven modules and product assemblies do not yet implement this target.
+| Accepted / partially implementation-informed
+| KMS is foundational and standalone-capable; X.509, SSH, and CVC remain separate downstream contexts with ACLs. Custody devices are KMS-only dependencies. The reactor now contains the byte-identically extracted X.509 context-layer modules and the initial `trust-engine-kms-domain` module; generic bootstrap/empty old modules were removed. Product families, delivery variants, key generation, and deployment remain unimplemented.
 |===
 
 == 9.2 Decisions That Need ADRs
@@ -46,8 +46,8 @@ ADR bodies are owned by adr-writer and are not generated in this chapter. This c
 | The scaffold now uses Spring Boot 4.1.0 on Java 21; an ADR should record the platform baseline and Boot-managed Reactor/R2DBC dependency policy.
 
 | Detailed key custody and cryptographic controls
-| partially addressed / actionable
-| ADR 0006 fixes the KMS-only provider boundary, default encrypted Software Key Store, and optional generic HSM/TPM adapter paths. Key export, secret handling, provisioning, authorization, device connectivity, and failure policy still need requirements or decisions.
+| partially addressed / blocked on human decisions
+| ADR 0006 fixes the KMS-only provider boundary, default encrypted Software Key Store, and optional generic HSM/TPM adapter paths. Before production key generation, humans must decide key-handle format, master-key/unseal handling, encrypted envelope structure, durability, audit evidence, and authorization. Key export, provisioning, device connectivity, and failure policy also need requirements or decisions.
 
 | Audit immutability and evidence model
 | actionable

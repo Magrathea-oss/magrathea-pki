@@ -53,8 +53,8 @@ Status: implementation-informed, with confirmed product constraints and the Spri
 | link:../adr/0002-use-git-backed-governed-event-store-for-certificate-profile-lifecycle.md[ADR 0002] permits Git only as a governed, low-throughput source for certificate profile registry/lifecycle events and immutable artifact/manifest publication. Typed application orchestration creates the validated registration envelope using injected ID/time dependencies. Persistence, Git integration, publication, projections, and replay remain absent.
 
 | Protocol-specific algorithm taxonomies and stable wire identities
-| confirmed design / implementation-informed with blocked remainder
-| link:../adr/0003-use-enriched-enums-for-stable-algorithm-wire-identities.md[ADR 0003] requires separate closed taxonomies for X.509 subject SPKI profiles, X.509 issuer signature suites, provider mechanisms, CVC, SSH, and content hashes. Requirements `001`, `002`, `004`, and `005` validate the subject-profile vocabulary, exact parsing, rename-compatible identity, and intrinsic-only data. Requirement `003` remains blocked until humans approve the other five vocabularies and governed operations; deployment-policy enforcement remains absent.
+| confirmed design / implementation-informed
+| link:../adr/0003-use-enriched-enums-for-stable-algorithm-wire-identities.md[ADR 0003] requires separate closed taxonomies for X.509 subject SPKI profiles, X.509 issuer signature suites, KMS key/signing schemes, provider mechanisms, CVC, SSH, and content hashes. All five taxonomy requirements validate the subject-profile vocabulary, exact parsing, governed cross-taxonomy rejection, rename-compatible identity, and intrinsic-only data (9 Cucumber scenarios/47 steps); deployment-policy enforcement remains absent.
 
 | Governed deployment-policy snapshots
 | confirmed design / not implemented
@@ -85,7 +85,7 @@ Status: implementation-informed, with confirmed product constraints and the Spri
 
 | Anti-fake completion rule
 | confirmed
-| Support status must be explicit. Current complete behavior scenarios are tagged `@not-implemented`; deployment-policy requirements `013` through `016` are explicitly `@placeholder`. Neither status may be reported as supported behavior, and accepted domain slices do not by themselves complete a feature scenario.
+| Support status must be explicit. KMS acceptance and incomplete X.509 deployment-policy/product-delivery behavior remain tagged `@not-implemented`; deployment-policy requirements `013` through `016` and product-delivery requirements `009` through `010` are explicitly `@placeholder`. Neither status may be reported as supported behavior, and accepted domain slices do not by themselves complete a feature scenario.
 
 | English generated artifacts
 | confirmed
@@ -118,22 +118,18 @@ Status: implementation-informed, with confirmed product constraints and the Spri
 | Item | Status | Constraint or Gap
 
 | Current Maven scaffold
-| implementation-informed / target mismatch
-| Broad modules exist for domain, application, infrastructure, API adapter, CLI adapter, and bootstrap application. They do not yet match the target KMS/X.509/SSH/CVC context modules or the eight product-family/delivery assemblies.
+| implementation-informed / context-layer mapping established
+| The reactor contains `trust-engine-kms-domain` and `trust-engine-x509-domain`, `trust-engine-x509-application`, `trust-engine-x509-infrastructure`, and `trust-engine-x509-acceptance-tests`. X.509 moves were byte-identical, and generic bootstrap/empty old modules were removed. Product assemblies, delivery variants, and planned SSH/CVC module families remain absent.
 
 | Spring Boot platform baseline
 | confirmed/implementation-informed
 | Root `pom.xml` uses Spring Boot 4.1.0 with Java 21. The explicit Reactor BOM override was removed so Boot manages Reactor; explicit `r2dbc-h2` version management was removed and runtime scope is set where needed. Cucumber is 7.34.4 and Picocli is 4.7.7.
 
-| Missing intended modules
-| implementation-informed
-| `trust-engine-admin-adapter` and `trust-engine-test-support` are expected by repository policy but are not present yet.
-
 | Feature coverage
 | implementation-informed
-| Existing feature files cover X.509 profile integrity, profile lifecycle event-envelope metadata, subject-public-key profile taxonomy, deployment-policy snapshots, and KMS. Broader X.509 management, issuance, revocation, validation, CVC, SSH, hardware-custody integration, product assemblies, GUIs, and offline exchange are not yet represented as executable features.
+| Existing feature files cover X.509 profile integrity, profile lifecycle event-envelope metadata, subject-public-key profile taxonomy, deployment-policy snapshots, KMS, and product delivery variants. Broader X.509 management, issuance, revocation, validation, CVC, SSH, and hardware-custody integration remain missing; product-delivery scenarios exist but remain `@not-implemented` or `@placeholder`.
 
 | Implementation depth
 | implementation-informed
-| The X.509 pure-domain JavaSpec suite is GREEN at 16/16 behaviors. Certificate Profile Integrity requirements `001` through `014` are additionally `@implemented-and-validated` through 25/25 Cucumber scenarios and 123/123 steps, with full Maven verify GREEN. Implemented evidence includes bounded direct SnakeYAML admission, application use cases and ports, typed already-loaded manifest-entry validation, content-loader and mismatch-audit ports, and audit-event creation. Production manifest parsing, filesystem/Git loading, audit persistence/delivery, external exposure, issuance policy, and e2e deployment remain absent; unrelated feature statuses are unchanged.
+| The X.509 pure-domain JavaSpec suite is GREEN at 16/16 behaviors. Certificate Profile Integrity requirements `001` through `014`, lifecycle envelope `001`, and all five taxonomy requirements are `@implemented-and-validated`; the implemented-only Cucumber suite is GREEN at 35/35 scenarios and 178/178 steps. Implemented evidence includes bounded direct SnakeYAML admission, application use cases and ports, typed already-loaded manifest-entry validation, content-loader and mismatch-audit ports, audit-event creation, and governed cross-taxonomy rejection. `trust-engine-kms-domain` verifies four pure-domain vocabulary behaviors (`EC_P256`, `SIGN`, `ENABLED`, `GENERATED`), but KMS acceptance remains `@not-implemented` and no key material is generated. Production manifest loading, audit delivery, external exposure, issuance policy, KMS generation, product delivery, and e2e deployment remain absent.
 |===

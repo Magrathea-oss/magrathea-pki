@@ -14,7 +14,7 @@ The target custody paths are:
 * generic HSM through KMS-internal `PKCS11Adapter` as optional hardware custody;
 * generic TPM through KMS-internal `TPMAdapter` as optional device-bound custody.
 
-HSM and TPM are devices, not bounded contexts. Key export rules, device provisioning, credentials, failure modes, and authorization still require executable requirements and follow-up decisions.
+HSM and TPM are devices, not bounded contexts. `trust-engine-kms-domain` currently verifies only four provider-neutral vocabulary values—`KmsKeyAlgorithm.EC_P256`, `KmsKeyUsage.SIGN`, `KeyLifecycleState.ENABLED`, and `KeyOrigin.GENERATED`. It does not generate key material or complete a KMS acceptance scenario. Production generation remains blocked until human security owners decide key-handle format, master-key/unseal handling, encrypted envelope structure, durability, audit evidence, and authorization. Key export rules, device provisioning, credentials, failure modes, and other custody controls also require executable requirements and follow-up decisions.
 
 == 8.2 Policy Enforcement
 
@@ -141,17 +141,17 @@ Profile lifecycle events use a structured event envelope containing `eventId`, `
 
 CQRS read models must be idempotent and replayable. Simple Git-derived reads or caches may be sufficient first; PostgreSQL, OpenSearch, cache projections, or a dedicated event store remain later options if query complexity, latency, or operational scale requires them. The Git adapter belongs to infrastructure behind ports so it can be replaced without changing domain behavior.
 
-Anti-fake status: no implemented application orchestration, Git event-store adapter, event streams, projectors, read models, CAS write path, signed-commit publication workflow, replay validation, or standard database/search/cache projections exist.
+Anti-fake status: envelope-creation application orchestration exists, but no persistence port, Git event-store adapter, event streams, projectors, read models, CAS write path, signed-commit publication workflow, replay validation, or standard database/search/cache projections exist.
 
 == 8.11 Stable Algorithm Identity and Protocol Taxonomies
 
-Status: confirmed decision / implementation-informed with blocked remainder.
+Status: confirmed decision / implementation-informed.
 
-link:../adr/0003-use-enriched-enums-for-stable-algorithm-wire-identities.md[ADR 0003] separates intrinsic algorithm identities by protocol role. X.509 subject SPKI profiles, X.509 issuer signature suites, provider mechanisms, CVC algorithms, SSH algorithms, and content hashes are distinct closed taxonomies; no implicit cross-taxonomy conversion is permitted. Exact, immutable, case-sensitive `wireToken` values are the serialized/persisted identity. Enum ordinals and Java constant names are never wire or storage identities.
+link:../adr/0003-use-enriched-enums-for-stable-algorithm-wire-identities.md[ADR 0003] separates intrinsic algorithm identities by protocol role. X.509 subject SPKI profiles, X.509 issuer signature suites, KMS key/signing schemes, provider mechanisms, CVC algorithms, SSH algorithms, and content hashes are distinct closed taxonomies; no implicit cross-taxonomy conversion is permitted. Exact, immutable, case-sensitive `wireToken` values are the serialized/persisted identity. Enum ordinals and Java constant names are never wire or storage identities.
 
 Only stable intrinsic facts belong in these types. Deployment permission, standards edition, transition dates, jurisdiction, provider/module state, certification, and compliance evidence are mutable policy/evidence facts and are excluded. CertificateProfile v1 retains the field `publicKeyAlgorithms` and tokens `EC_P256` and `RSA_3072`; the implemented Java rename to `SubjectPublicKeyProfile` preserves its golden canonical bytes, digest, and profile ID.
 
-Anti-fake status: requirements `REQ-X509-SUBJECT-PUBLIC-KEY-PROFILE-001`, `002`, `004`, and `005` are `@implemented-and-validated` (8 Cucumber scenarios/41 steps), covering vocabulary, exact parsing, rename-compatible identity, and intrinsic-only enum data. Requirement `003` remains `@not-implemented`, blocked by `SPECIFICATION_AMBIGUITY` / `MISSING_DOMAIN_BEHAVIOR`: the other five role vocabularies and governed operations are not approved. Deployment-policy integration remains absent.
+Anti-fake status: all five requirements `REQ-X509-SUBJECT-PUBLIC-KEY-PROFILE-001` through `005` are `@implemented-and-validated` (9 Cucumber scenarios/47 steps), covering vocabulary, exact parsing, governed rejection of a KMS key/signing scheme at an X.509 subject-profile boundary, rename-compatible identity, and intrinsic-only enum data. Provider mechanisms remain infrastructure-only details. Deployment-policy integration remains absent.
 
 == 8.12 Governed Deployment Policy and Evidence
 
@@ -171,8 +171,8 @@ Status: confirmed with implementation-informed tooling caveats.
 
 * Gherkin feature files are the executable plan.
 * Multiple validation modes must reuse the same feature text.
-* Adapter and application behavior is validated through Cucumber. Certificate Profile Integrity is GREEN at 25 scenarios/123 steps, lifecycle envelope creation at 1 scenario, and the implemented taxonomy slice at 8 scenarios/41 steps, using in-process test wiring rather than deployed e2e edges.
-* Pure domain behavior follows JavaSpec red-green-refactor discipline; the current X.509 suite is GREEN at 16/16 behaviors.
+* Adapter and application behavior is validated through Cucumber. Certificate Profile Integrity is GREEN at 25 scenarios/123 steps, lifecycle envelope creation at 1 scenario, and all five taxonomy requirements at 9 scenarios/47 steps; the implemented-only suite is GREEN at 35 scenarios/178 steps using in-process test wiring rather than deployed e2e edges.
+* Pure domain behavior follows JavaSpec red-green-refactor discipline; the current X.509 suite is GREEN at 16/16 behaviors, and the KMS domain baseline verifies exactly four vocabulary behaviors.
 * JavaSpec can express the current record/enriched-enum model. A future justified model/tool mismatch must produce a typed stop rather than distort production design.
 * Passing tests and captured traces are not automatically training-data approval. The 17 raw V2 episodes retain behavior-verification evidence, while all prior SFT candidate derivations are quarantined. Both prior RL views are quarantined for temporal leakage from shared full trajectory-boundary artifacts; the raw evidence is retained.
 * Generated project artifacts are written in English.

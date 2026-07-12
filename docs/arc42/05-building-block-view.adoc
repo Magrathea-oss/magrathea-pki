@@ -11,8 +11,8 @@ The C2 views distinguish bounded contexts, delivery variants, and data-store/dev
 | Building Block | Status | Responsibility
 
 | KMS
-| confirmed design / feature-informed / standalone-capable
-| Foundational upstream bounded context owning provider-neutral key lifecycle, signing, encryption, policy, audit, and custody selection. It must not depend on certificate types.
+| confirmed design / pure-domain baseline / standalone-capable
+| Foundational upstream bounded context owning provider-neutral key lifecycle, signing, encryption, policy, audit, and custody selection. It must not depend on certificate types. `trust-engine-kms-domain` currently verifies only four vocabulary behaviors: algorithm `EC_P256`, usage `SIGN`, lifecycle state `ENABLED`, and origin `GENERATED`; it generates no key material and completes no KMS acceptance scenario.
 
 | X.509 CA
 | partially implementation-informed
@@ -64,15 +64,15 @@ Shared kernels are not C4 containers.
 
 == 5.3 X.509 Architecture Building Blocks
 
-Status: confirmed design with implementation evidence for Certificate Profile Integrity, the lifecycle envelope use case, and the approved subject-public-key taxonomy slice; no new C4 component diagram is asserted.
+Status: confirmed design with implementation evidence for Certificate Profile Integrity, the lifecycle envelope use case, and all five subject-public-key taxonomy requirements; no new C4 component diagram is asserted.
 
 [cols="1,1,3",options="header"]
 |===
 | Building Block | Status | Responsibility
 
 | Protocol-specific algorithm taxonomies
-| confirmed design / implementation-informed with one blocked requirement
-| Keep X.509 subject SPKI profiles, issuer signature suites, provider mechanisms, CVC, SSH, and content hashes type-separated under link:../adr/0003-use-enriched-enums-for-stable-algorithm-wire-identities.md[ADR 0003]. Requirements `001`, `002`, `004`, and `005` validate the `SubjectPublicKeyProfile` vocabulary, exact parsing through the existing YAML boundary, rename-compatible CertificateProfile v1 identity, and intrinsic-only enum shape (8 Cucumber scenarios, 41 steps). Requirement `003` remains `@not-implemented`: the issuer-signature, KMS/provider, CVC, SSH, and content-hash vocabularies and governed-operation boundaries are not approved or implemented.
+| confirmed design / implementation-informed
+| Keep X.509 subject SPKI profiles, issuer signature suites, KMS key/signing schemes, provider mechanisms, CVC, SSH, and content hashes type-separated under link:../adr/0003-use-enriched-enums-for-stable-algorithm-wire-identities.md[ADR 0003]. All five requirements validate the `SubjectPublicKeyProfile` vocabulary, exact parsing through the existing YAML boundary, governed cross-taxonomy rejection, rename-compatible CertificateProfile v1 identity, and intrinsic-only enum shape (9 Cucumber scenarios, 47 steps). Provider mechanisms remain infrastructure details rather than KMS domain vocabulary.
 
 | CertificateProfile identity domain
 | confirmed design / implementation-informed
@@ -107,7 +107,7 @@ These responsibilities preserve the boundary among CertificateProfile identity, 
 
 == 5.4 KMS Component View
 
-Status: planned and feature-informed. The existing C4 workspace includes a KMS C3 component view; new X.509 requirements do not imply implemented C3 components.
+Status: planned and feature-informed, with a limited pure-domain vocabulary baseline. The existing C4 workspace includes a KMS C3 component view; the four verified `trust-engine-kms-domain` enum behaviors do not imply implemented C3 components or key generation.
 
 [cols="1,3",options="header"]
 |===
@@ -144,7 +144,7 @@ Status: planned and feature-informed. The existing C4 workspace includes a KMS C
 | Internal outbound KMS adapter to a generic TPM.
 |===
 
-These components are C4 design elements, not confirmed production implementations. No certificate context or delivery variant may access a custody store/device except through KMS.
+These components are C4 design elements, not confirmed production implementations. No certificate context or delivery variant may access a custody store/device except through KMS. KMS acceptance scenarios remain `@not-implemented`, and no key material is generated. Production generation must wait for human decisions on key-handle format, master-key/unseal handling, encrypted envelope structure, durability, audit evidence, and authorization.
 
 == 5.5 Current Scaffold Mapping
 
@@ -152,11 +152,10 @@ Status: implementation-informed.
 
 The current Maven scaffold contains:
 
-* `trust-engine-domain`;
-* `trust-engine-application`;
-* `trust-engine-infrastructure`;
-* `trust-engine-api-adapter`;
-* `trust-engine-cli-adapter`;
-* `bootstrap-application`.
+* `trust-engine-kms-domain`;
+* `trust-engine-x509-domain`;
+* `trust-engine-x509-application`;
+* `trust-engine-x509-infrastructure`;
+* `trust-engine-x509-acceptance-tests`.
 
-This scaffold is a layered implementation structure and must not be treated as the C2 model. It does not yet match the target KMS, X.509, SSH, and CVC context modules, nor does it provide the standalone KMS and PKI+KMS assemblies across four delivery variants. Certificate Profile Integrity spans current layer modules and Cucumber test wiring; that placement does not establish a production API or product assembly. `trust-engine-admin-adapter` and `trust-engine-test-support` are expected by repository policy but are not present yet.
+The X.509 layer sources and tests were moved byte-identically into the context-specific modules; the generic bootstrap and empty old layer/adapter modules were removed. This mapping reflects the implemented KMS and X.509 context boundaries but must not be confused with the C2 model or with product completion. The KMS module contains only four pure-domain vocabulary behaviors. The X.509 modules contain the validated domain, use cases, direct YAML adapter, and Cucumber wiring. No standalone KMS or PKI+KMS assembly, delivery variant, SSH/CVC module family, production API, GUI, or deployable end-to-end product exists.

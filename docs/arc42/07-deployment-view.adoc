@@ -66,8 +66,8 @@ The offline baseline transfers certificate requests into and certificates out of
 | Evidence | Status | Notes
 
 | Current Maven scaffold
-| implementation-informed / target mismatch
-| Broad layer modules and `bootstrap-application` exist, but there are no target KMS/X.509/SSH/CVC context assemblies or two-family/four-variant product assemblies.
+| implementation-informed / context layers only
+| The reactor contains the extracted X.509 domain/application/infrastructure/acceptance modules and the initial KMS domain module; generic bootstrap/empty old modules were removed. These are not deployable product assemblies. No standalone KMS or PKI+KMS assembly, SSH/CVC module family, or two-family/four-variant product deployment exists.
 
 | Current repository Dockerfile
 | implementation-informed / not target evidence

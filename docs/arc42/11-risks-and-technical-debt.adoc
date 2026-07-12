@@ -6,16 +6,10 @@ Status: implementation-informed and needs-review.
 |===
 | Item | Status | Impact | Mitigation / Next Action | Owner
 
-| Missing `trust-engine-admin-adapter` and `trust-engine-test-support`
-| debt
-| Repository policy describes modules that the scaffold does not yet contain.
-| Decide whether to add modules or update policy; do not assume they exist.
-| bdd-java-scaffolder
-
 | Partial X.509 feature coverage
 | risk
-| X.509 has validated profile-integrity requirements `001`–`014`, lifecycle-envelope requirement `001`, and taxonomy requirements `001`, `002`, `004`, and `005`. Taxonomy `003` remains blocked/not implemented; deployment-policy `001`–`012` remain not implemented and `013`–`016` remain unresolved placeholders. Profile management beyond envelope creation, issuance, revocation, and validation scenarios remain missing.
-| Preserve each validated boundary; require human decisions for taxonomy `003` and deployment-policy placeholders, and retain anti-fake status for incomplete areas.
+| X.509 has validated profile-integrity requirements `001`–`014`, lifecycle-envelope requirement `001`, and all five taxonomy requirements (35 Cucumber scenarios/178 steps overall). Deployment-policy `001`–`012` remain not implemented and `013`–`016` remain unresolved placeholders. Profile management beyond envelope creation, issuance, revocation, and validation scenarios remain missing.
+| Preserve each validated boundary; require human decisions for deployment-policy placeholders, and retain anti-fake status for incomplete areas.
 | bdd-java-planner / spec-driven / story-driven / product and security owners
 
 | CertificateProfile v1 production integration incomplete
@@ -54,17 +48,11 @@ Status: implementation-informed and needs-review.
 | Treat envelope validation as complete but define stream layout, trust controls, persistence, publication, and projection/replay requirements before claiming event-store or runtime support.
 | security architect / story-driven / adr-writer
 
-| All observed KMS scenarios are `@not-implemented`
-| risk
-| Documentation could overstate current product support.
-| Keep implementation status explicit until semantic validation passes.
-| story-driven / spec-driven
-
-| Cross-taxonomy rejection is specification-blocked
-| high-impact requirements risk / needs-review
-| Taxonomy requirements `001`, `002`, `004`, and `005` are implemented and validated (8 Cucumber scenarios/41 steps). Requirement `003` remains `@not-implemented` with `SPECIFICATION_AMBIGUITY` / `MISSING_DOMAIN_BEHAVIOR`: the X.509 issuer-signature, KMS/provider, CVC, SSH, and content-hash vocabularies and governed operations are not approved. Guessing them could encode unsafe protocol equivalence or rejection behavior.
-| Human owners must approve the five vocabularies and operation boundaries under ADR 0003 before implementation; keep `003` excluded from implemented-only validation until then.
-| PKI architect / spec-driven / story-driven
+| KMS acceptance remains `@not-implemented`
+| risk / limited pure-domain baseline
+| `trust-engine-kms-domain` verifies exactly four provider-neutral vocabulary behaviors: `KmsKeyAlgorithm.EC_P256`, `KmsKeyUsage.SIGN`, `KeyLifecycleState.ENABLED`, and `KeyOrigin.GENERATED`. No key material is generated, and documentation could overstate this as KMS product support.
+| Keep acceptance status explicit. Do not implement production generation until humans decide key-handle format, master-key/unseal handling, encrypted envelope structure, durability, audit evidence, and authorization.
+| security architect / product owner / spec-driven / story-driven
 
 | Deployment-policy trust and runtime model not implemented
 | high-impact risk / confirmed design
@@ -108,10 +96,10 @@ Status: implementation-informed and needs-review.
 | Continue the ADR set without duplicating ADR bodies in ARC42.
 | adr-writer / arc42
 
-| Product matrix and scaffold mismatch
+| Product assemblies remain absent after context extraction
 | debt / implementation-informed
-| Current broad layer modules and `bootstrap-application` do not express target KMS/X.509/SSH/CVC context assemblies or the two product families across four variants. Documentation could be mistaken for available products.
-| Define requirement-traced module/assembly migration and retain planned status until each assembly is semantically validated.
+| The reactor now contains the byte-identically extracted X.509 domain/application/infrastructure/acceptance modules and the initial KMS domain module; generic bootstrap/empty old modules were removed. It still does not provide standalone KMS or PKI+KMS assemblies across four variants, SSH/CVC module families, images, or GUIs. Documentation could mistake context layering for available products.
+| Continue requirement-traced assembly work and retain `@not-implemented`/`@placeholder` status until each delivery scenario is semantically validated.
 | bdd-java-planner / scaffolder / product owner
 
 | Offline exchange under-specified
@@ -128,8 +116,8 @@ Status: implementation-informed and needs-review.
 
 | Uneven implementation depth beyond Profile Integrity
 | debt / implementation-informed
-| Integrity is validated across domain, application, and direct YAML admission; lifecycle envelope creation and four taxonomy requirements are also validated in-process. Taxonomy `003`, deployment policy, lifecycle persistence/publication, issuance, and external runtime integrations remain incomplete. Integrity still lacks production edge adapters and e2e deployment.
-| Continue requirement-traced slices and preserve the distinction among validated envelope/taxonomy behavior, production adapter completion, and deployed e2e support.
+| Integrity is validated across domain, application, and direct YAML admission; lifecycle envelope creation and all five taxonomy requirements are also validated in-process. Deployment policy, lifecycle persistence/publication, issuance, KMS acceptance/key generation, product delivery, and external runtime integrations remain incomplete. Integrity still lacks production edge adapters and e2e deployment.
+| Continue requirement-traced slices and preserve the distinction among validated domain/envelope/taxonomy behavior, production adapter completion, and deployed e2e support.
 | bdd-java-planner / spec-driven / story-driven / operations
 |===
 
@@ -146,7 +134,7 @@ Status: implementation-informed and needs-review.
 | Confirm compliance scope and whether certification is a product goal or design-alignment target; do not infer certification from taxonomy values or policy decisions.
 
 | needs-review
-| Approve the X.509 issuer-signature, KMS/provider, CVC, SSH, and content-hash vocabularies plus governed operation boundaries needed by taxonomy requirement `003`; ADR 0003 defines separation but not these concrete models.
+| Approve the KMS production key-generation security model: key-handle format, master-key/unseal handling, encrypted envelope structure, durability, audit evidence, and authorization. The four verified vocabulary values are not generation support.
 
 | needs-review
 | Approve deployment-policy canonical identity, signing/trust distribution, monotonic recovery and break-glass, evidence schemas/retention, validator compatibility, and first named editions (`REQ-X509-DEPLOYMENT-POLICY-013`–`016`).
@@ -188,4 +176,12 @@ Status: implementation-informed and needs-review.
 | CertificateProfile v1 YAML admission technology and trust boundary
 | resolved / implementation-informed
 | ADR 0005's direct SnakeYAML Engine 3.0.1 adapter, same-byte-array bounded event preflight and `JsonSchema` Node composition, explicit closed-schema mapping, rejection ownership, and engineering bounds are implemented and feature-validated. Production source loading and e2e deployment remain outside this resolved trust-boundary slice.
+
+| X.509 context module extraction
+| resolved / implementation-informed
+| X.509 sources and tests were moved byte-identically into `trust-engine-x509-domain`, `trust-engine-x509-application`, `trust-engine-x509-infrastructure`, and `trust-engine-x509-acceptance-tests`; generic bootstrap/empty old modules were removed. JavaSpec remains 16/16 and Cucumber 35 scenarios/178 steps.
+
+| X.509 taxonomy requirement `003`
+| resolved / implementation-informed
+| The requirement now uses the correct KMS key/signing-scheme vocabulary, keeps provider mechanisms infrastructure-only, and validates governed cross-taxonomy rejection. All five taxonomy requirements pass 9 scenarios/47 steps.
 |===

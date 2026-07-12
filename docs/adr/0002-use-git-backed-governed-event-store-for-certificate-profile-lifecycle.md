@@ -4,7 +4,7 @@
 
 Accepted as an architectural direction.
 
-Implementation status: partially implemented in the pure domain only. Immutable types now represent the certificate-profile lifecycle states and the registration event envelope required by `REQ-X509-PROFILE-LIFECYCLE-001`. Application orchestration, persistence, Git integration, publication, CQRS projection, read models, and replay remain absent.
+Implementation status: the registration-envelope boundary is implemented and validated in the X.509 domain and application modules. Immutable domain types represent the lifecycle states and event envelope, and application orchestration creates the envelope through injected event-ID and time dependencies. `REQ-X509-PROFILE-LIFECYCLE-001` passes 1/1 Cucumber scenario. Persistence, Git integration, publication, CQRS projection, read models, and replay remain absent.
 
 ## Context
 
@@ -28,7 +28,7 @@ Use CQRS to separate the governed write/source side from the read side:
 
 Keep the Event Sourcing path open by recording profile lifecycle changes as structured event envelopes and by designing projections to be replayable from the Git-backed source.
 
-The current pure-domain implementation provides `CertificateProfileLifecycleState`, `CertificateProfileLifecycleEventType`, `CertificateProfileRegisteredPayload`, and `CertificateProfileLifecycleEventEnvelope`. The records are immutable, enforce required typed registration-envelope data, and preserve the structured fields defined by this ADR. They do not record an event, choose an event identifier or timestamp, orchestrate registration, place an event in a stream, persist it, or publish it.
+The current pure-domain implementation provides `CertificateProfileLifecycleState`, `CertificateProfileLifecycleEventType`, `CertificateProfileRegisteredPayload`, and `CertificateProfileLifecycleEventEnvelope`. The records are immutable, enforce required typed registration-envelope data, and preserve the structured fields defined by this ADR. `RegisterCertificateProfileLifecycleChangeUseCase` orchestrates envelope creation from a typed command through an injected `CertificateProfileLifecycleEventIdGeneratorPort` and `Clock`. It does not place the event in a stream, persist it, or publish it.
 
 The Git adapter belongs to the infrastructure layer behind application/domain ports. Application use cases must depend on ports, not on Git APIs, repository layouts, or JGit/CLI details. A later standard database or event-store adapter must be able to replace the Git-backed adapter without changing domain behavior.
 
@@ -79,11 +79,11 @@ Negative consequences and trade-offs:
 
 ## Implementation Status
 
-The immutable pure-domain lifecycle registration types are implemented and covered by JavaSpec evidence. This is partial domain evidence for `REQ-X509-PROFILE-LIFECYCLE-001`; it does not complete the Gherkin scenario, which remains tagged `@not-implemented`.
+The immutable pure-domain lifecycle registration types and application envelope-creation use case are implemented. `REQ-X509-PROFILE-LIFECYCLE-001` is `@implemented-and-validated` and passes 1/1 Cucumber scenario. The overall implemented-only X.509 suite passes 35/35 scenarios and 178/178 steps, while the X.509 pure-domain JavaSpec suite remains GREEN at 16/16.
 
-Current support remains absent beyond that domain representation:
+Current support remains absent beyond the validated envelope boundary:
 
-* no application use case orchestrates lifecycle registration or creates the envelope inputs;
+* no application use case persists or publishes lifecycle events;
 * no Git-backed event-store adapter exists;
 * no Git stream/ref/path layout is implemented;
 * no expected-head / CAS write path is implemented;
@@ -98,15 +98,19 @@ Do not claim runtime support for Git-backed profile lifecycle, Event Sourcing, p
 ## Evidence
 
 * [`REQ-X509-PROFILE-LIFECYCLE-001` — governed lifecycle registration envelope](../../features/x509/certificate-profile-lifecycle.feature)
-* [`CertificateProfileLifecycleEventEnvelope`](../../trust-engine-domain/src/main/java/com/magrathea/trustengine/x509/profile/CertificateProfileLifecycleEventEnvelope.java)
-* [`CertificateProfileRegisteredPayload`](../../trust-engine-domain/src/main/java/com/magrathea/trustengine/x509/profile/CertificateProfileRegisteredPayload.java)
-* [`CertificateProfileLifecycleEventType`](../../trust-engine-domain/src/main/java/com/magrathea/trustengine/x509/profile/CertificateProfileLifecycleEventType.java)
-* [`CertificateProfileLifecycleState`](../../trust-engine-domain/src/main/java/com/magrathea/trustengine/x509/profile/CertificateProfileLifecycleState.java)
-* [JavaSpec registration-envelope specification](../../trust-engine-domain/src/test/java/spec/com/magrathea/trustengine/x509/profile/CertificateProfileLifecycleEventEnvelopeSpec.java)
+* [`CertificateProfileLifecycleEventEnvelope`](../../trust-engine-x509-domain/src/main/java/com/magrathea/trustengine/x509/profile/CertificateProfileLifecycleEventEnvelope.java)
+* [`CertificateProfileRegisteredPayload`](../../trust-engine-x509-domain/src/main/java/com/magrathea/trustengine/x509/profile/CertificateProfileRegisteredPayload.java)
+* [`CertificateProfileLifecycleEventType`](../../trust-engine-x509-domain/src/main/java/com/magrathea/trustengine/x509/profile/CertificateProfileLifecycleEventType.java)
+* [`CertificateProfileLifecycleState`](../../trust-engine-x509-domain/src/main/java/com/magrathea/trustengine/x509/profile/CertificateProfileLifecycleState.java)
+* [`RegisterCertificateProfileLifecycleChangeUseCase`](../../trust-engine-x509-application/src/main/java/com/magrathea/trustengine/application/x509/profile/RegisterCertificateProfileLifecycleChangeUseCase.java)
+* [JavaSpec registration-envelope specification](../../trust-engine-x509-domain/src/test/java/spec/com/magrathea/trustengine/x509/profile/CertificateProfileLifecycleEventEnvelopeSpec.java)
+* [Cucumber lifecycle acceptance test](../../trust-engine-x509-acceptance-tests/src/test/java/com/magrathea/trustengine/apiadapter/x509/X509CertificateProfileLifecycleCucumberTest.java)
+
+Commit `c6702cd` completed the X.509 Maven extraction without changing the bytes of the X.509 domain, application, infrastructure, or acceptance-test `src` trees.
 
 ## Related Requirements
 
-* `REQ-X509-PROFILE-LIFECYCLE-001` — partial pure-domain evidence only; no completed application scenario is claimed.
+* `REQ-X509-PROFILE-LIFECYCLE-001` — `@implemented-and-validated` at the application envelope-creation boundary; persistence, publication, and Git behavior are outside this validated scenario and remain absent.
 
 ## Open Follow-up Decisions
 

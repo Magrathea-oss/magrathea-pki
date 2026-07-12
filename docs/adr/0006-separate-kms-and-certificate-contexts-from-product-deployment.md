@@ -4,7 +4,7 @@
 
 Accepted as an architectural decision.
 
-Implementation status: planned. The current Maven scaffold uses broad `trust-engine-*` layer modules and a `bootstrap-application`; it does not yet provide the target KMS, X.509, SSH, and CVC context modules or the standalone KMS and PKI+KMS delivery assemblies described here. No product assembly, shared web UI, GUI shell, local desktop runtime, encrypted software key store, hardware integration, offline exchange workflow, or Alpine container image is claimed to exist.
+Implementation status: partially implemented at module and pure-domain foundations only. X.509 is mapped to `trust-engine-x509-domain`, `trust-engine-x509-application`, `trust-engine-x509-infrastructure`, and `trust-engine-x509-acceptance-tests`. The pure `trust-engine-kms-domain` baseline has exactly four verified JavaSpec behaviors: `KmsKeyAlgorithm.EC_P256`, `KmsKeyUsage.SIGN`, `KeyLifecycleState.ENABLED`, and `KeyOrigin.GENERATED`. KMS acceptance remains `@not-implemented`, and no key material generation exists. SSH and CVC module families remain absent. Product delivery remains planned, not implemented, or placeholder-only: no product assembly, shared web UI, GUI shell, local desktop runtime, encrypted software key store, hardware integration, offline exchange workflow, or Alpine container image is claimed to exist.
 
 ## Context
 
@@ -58,6 +58,21 @@ The initial PKI+KMS deployment co-locates KMS, X.509, SSH, and CVC. This co-loca
 
 The `server-api` and `server-web` variants require Alpine-based Docker images for both product families. This is a target packaging constraint. Image definitions, assembled applications, and validation remain planned until the corresponding product assemblies exist.
 
+### Current implementation and security boundary
+
+Commit `c6702cd` completed the X.509 Maven extraction and removed the obsolete broad layer-module scaffold. The `trust-engine-x509-domain`, `trust-engine-x509-application`, `trust-engine-x509-infrastructure`, and `trust-engine-x509-acceptance-tests` source trees are byte-identical across that commit, so this is extraction-only evidence and does not claim new X.509 behavior. The implemented-only X.509 Cucumber suite remains GREEN at 35/35 scenarios and 178/178 steps, including taxonomy at 9/9 scenarios and 47/47 steps; X.509 JavaSpec remains GREEN at 16/16.
+
+The separate `trust-engine-kms-domain` module establishes only four pure-domain vocabulary behaviors: algorithm `EC_P256`, usage `SIGN`, lifecycle state `ENABLED`, and origin `GENERATED`. Those values do not create keys, allocate handles, store metadata, generate or protect private key material, authorize operations, or emit audit evidence. Every KMS acceptance scenario remains `@not-implemented`.
+
+Production KMS key generation is blocked on human security decisions covering:
+
+* the opaque key-handle format and identifier lifecycle;
+* master-key custody, startup unseal, recovery, and rotation;
+* the encrypted key-material envelope and associated metadata/integrity binding; and
+* durability, audit, authentication, authorization, and failure semantics.
+
+No production key-generation behavior or Software Key Store may be claimed before those decisions are approved and expressed as executable requirements.
+
 ## Consequences
 
 KMS can evolve and be delivered independently, while every certificate protocol retains its own model and language. Protocol changes remain in their owning context and explicit ACL rather than leaking into provider-neutral key-management contracts.
@@ -74,7 +89,7 @@ Maintaining two product families across four delivery variants creates an assemb
 
 The request/certificate offline exchange baseline supports deliberate transfer without prematurely defining media automation. Operators will need documented manual controls until a later decision and executable requirements approve an automated workflow.
 
-The existing broad layer-oriented Maven modules are transitional relative to this target. Module decomposition and product assembly work must preserve layer ownership while making the four bounded contexts and eight initial family/variant combinations explicit; this ADR does not itself authorize or claim those scaffold changes.
+The X.509 context module family and KMS domain foundation now make part of the bounded-context decomposition explicit. Remaining module decomposition and product assembly work must preserve layer ownership while introducing only behavior-backed SSH, CVC, KMS application/infrastructure, and delivery modules. The eight initial family/variant combinations remain planned or placeholder-only and are not product availability claims.
 
 ## Alternatives Considered
 
@@ -93,7 +108,9 @@ Defining automated removable-media handling now was deferred because only reques
 ## Evidence
 
 * [C4 architecture model](../c4/workspace.dsl) records the approved context, component, product-family, delivery-variant, and deployment topology.
-* The repository's current root [`pom.xml`](../../pom.xml) and existing `trust-engine-*` module POMs evidence the scaffold mismatch described in the implementation status; they are not evidence that the target assemblies exist.
+* The repository's root [`pom.xml`](../../pom.xml) maps the current `trust-engine-x509-*` family and `trust-engine-kms-domain` foundation; it is not evidence that target product assemblies exist.
+* [`KmsKeyAlgorithm`](../../trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KmsKeyAlgorithm.java), [`KmsKeyUsage`](../../trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KmsKeyUsage.java), [`KeyLifecycleState`](../../trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyLifecycleState.java), and [`KeyOrigin`](../../trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyOrigin.java) provide the exactly four verified KMS pure-domain behaviors.
+* [KMS key lifecycle requirements](../../features/kms/key-lifecycle.feature) remain `@not-implemented` and do not evidence key material generation.
 
 ## Related ADRs
 

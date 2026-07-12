@@ -1,6 +1,6 @@
 = Magrathea PKI ARC42 Documentation
 
-Status: active documentation set. The KMS-root context map, product families, delivery variants, custody boundary, and deployment direction are user-confirmed design recorded by ADR 0006 and C4; implementation remains planned. Chapter 1 is confirmed; later chapters distinguish confirmed, planned, implementation-informed, blocked, and needs-review content. Certificate Profile Integrity is validated across all 14 requirements (25 Cucumber scenarios/123 steps), lifecycle envelope creation is validated (1 scenario), and taxonomy requirements `001`, `002`, `004`, and `005` are validated (8 scenarios/41 steps). Taxonomy `003` remains blocked/not implemented, and deployment policy remains not implemented/placeholders. Full Maven verify is GREEN. None of this is deployed e2e evidence.
+Status: active documentation set. The KMS-root context map, product families, delivery variants, custody boundary, and deployment direction are user-confirmed design recorded by ADR 0006 and C4. Chapter 1 is confirmed; later chapters distinguish confirmed, planned, implementation-informed, blocked, and needs-review content. The Maven reactor now expresses the X.509 context layers and initial KMS domain boundary. Certificate Profile Integrity is validated across all 14 requirements (25 Cucumber scenarios/123 steps), lifecycle envelope creation is validated (1 scenario), and all five taxonomy requirements are validated (9 scenarios/47 steps); the implemented-only Cucumber suite passes 35 scenarios/178 steps. X.509 JavaSpec remains GREEN at 16/16. KMS JavaSpec verifies four pure-domain vocabulary behaviors, but KMS acceptance, key generation, deployment policy, and product delivery remain not implemented/placeholders. None of this is deployed e2e evidence.
 
 == Chapters
 
@@ -34,7 +34,7 @@ Status: active documentation set. The KMS-root context map, product families, de
 
 | Product assemblies and deployment validation
 | actionable / implementation gap
-| Current Maven modules do not match the target context/product assemblies. Required Alpine server images, GUI variants, offline desktop flow, and initial/future deployment topologies are designed but not implemented or e2e validated.
+| Context-specific X.509 modules and the initial KMS domain module now exist, but standalone KMS and PKI+KMS assemblies do not. Required Alpine server images, GUI variants, offline desktop flow, and initial/future deployment topologies remain `@not-implemented` or `@placeholder` and are not e2e validated.
 
 | Runtime/Dynamic Views
 | actionable
@@ -42,5 +42,9 @@ Status: active documentation set. The KMS-root context map, product families, de
 
 | Broader X.509/CVC/SSH executable requirements
 | actionable
-| Certificate Profile Integrity, lifecycle envelope creation, and four taxonomy requirements are complete at scenario level. Taxonomy `003` is blocked pending human decisions; deployment policy, lifecycle persistence/publication, issuance/revocation/validation, CVC, and SSH remain incomplete or missing.
+| Certificate Profile Integrity, lifecycle envelope creation, and all five taxonomy requirements are complete at scenario level. Deployment policy, lifecycle persistence/publication, issuance/revocation/validation, CVC, and SSH remain incomplete or missing.
+
+| Production KMS key generation
+| blocked / needs-review
+| The KMS domain baseline verifies `EC_P256`, `SIGN`, `ENABLED`, and `GENERATED`, but generates no key material. Human security decisions are required for handle format, master-key/unseal handling, encrypted envelopes, durability, audit evidence, and authorization before production implementation.
 |===

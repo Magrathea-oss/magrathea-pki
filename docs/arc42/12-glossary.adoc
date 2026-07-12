@@ -37,9 +37,9 @@ Status: confirmed/planned terms from Chapter 1, repository policy, C4 model, and
 | Chapter 1, C4
 
 | KMS
-| confirmed design / feature-informed / planned implementation
-| Foundational upstream, standalone-capable bounded context that owns provider-neutral key lifecycle, signing, encryption, policy, audit, and custody contracts; it has no certificate-type dependency.
-| ADR 0006, C4, `features/kms`
+| confirmed design / pure-domain baseline / planned runtime
+| Foundational upstream, standalone-capable bounded context that owns provider-neutral key lifecycle, signing, encryption, policy, audit, and custody contracts; it has no certificate-type dependency. `trust-engine-kms-domain` verifies four vocabulary behaviors but no key generation or KMS acceptance scenario.
+| ADR 0006, C4, `features/kms`, KMS JavaSpec evidence
 
 | Anti-corruption layer (ACL)
 | confirmed design / planned
@@ -93,7 +93,7 @@ Status: confirmed/planned terms from Chapter 1, repository policy, C4 model, and
 
 | Subject public-key profile
 | confirmed design / implementation-informed
-| Intrinsic X.509 SubjectPublicKeyInfo role identity. Validated behavior fixes exact wire tokens `EC_P256` and `RSA_3072`, case-sensitive parsing, rename-compatible identity, and intrinsic-only data. Cross-taxonomy use remains blocked pending approval of five other role vocabularies/operations.
+| Intrinsic X.509 SubjectPublicKeyInfo role identity. Validated behavior fixes exact wire tokens `EC_P256` and `RSA_3072`, case-sensitive parsing, governed rejection of KMS key/signing schemes, rename-compatible identity, and intrinsic-only data.
 | ADR 0003, `REQ-X509-SUBJECT-PUBLIC-KEY-PROFILE-001` through `005`, Cucumber and JavaSpec evidence
 
 | Wire token
@@ -136,9 +136,29 @@ Status: confirmed/planned terms from Chapter 1, repository policy, C4 model, and
 | Signed manifest and monotonic namespace state used to authorize activation and reject stale, revoked, expired, or conflicting policy publication; a content hash or Git history alone is not freshness proof.
 | ADR 0004, `REQ-X509-DEPLOYMENT-POLICY-009` through `011`
 
+| KMS key algorithm
+| implementation-informed / minimal vocabulary
+| Provider-neutral KMS key algorithm identity. Only `KmsKeyAlgorithm.EC_P256` is currently verified; it is not a provider mechanism and does not prove key generation.
+| `trust-engine-kms-domain`, JavaSpec evidence
+
+| KMS key usage
+| implementation-informed / minimal vocabulary
+| Provider-neutral permitted-operation vocabulary. Only `KmsKeyUsage.SIGN` is currently verified.
+| `trust-engine-kms-domain`, JavaSpec evidence
+
+| KMS key lifecycle state
+| implementation-informed / minimal vocabulary
+| Provider-neutral lifecycle vocabulary. Only `KeyLifecycleState.ENABLED` is currently verified.
+| `trust-engine-kms-domain`, JavaSpec evidence
+
+| KMS key origin
+| implementation-informed / minimal vocabulary
+| Provider-neutral origin vocabulary. Only `KeyOrigin.GENERATED` is currently verified; no key material generation exists.
+| `trust-engine-kms-domain`, JavaSpec evidence
+
 | KeyHandle
-| feature-informed
-| Identifier returned by KMS to reference a key and retrieve metadata or perform permitted operations.
+| feature-informed / needs-review
+| Identifier returned by a future KMS generation path to reference a key and retrieve metadata or perform permitted operations. Its format is a human security decision blocking production generation.
 | `key-lifecycle.feature`
 
 | Key metadata
