@@ -9,6 +9,7 @@ import com.magrathea.trustengine.x509.profile.SubjectTemplate;
 import com.magrathea.trustengine.x509.profile.ValidityDays;
 
 import java.lang.reflect.RecordComponent;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -97,6 +98,41 @@ public class CertificateProfileSpec extends CertificateProfileSpecSupport {
         shouldEqual(isImmutable(immutableProfile.publicKeyAlgorithms()), true);
         shouldEqual(isImmutable(immutableProfile.keyUsages()), true);
         shouldEqual(isImmutable(immutableProfile.extendedKeyUsages()), true);
+    }
+
+    public void it_serializes_the_six_field_profile_as_exact_jcs_utf8_bytes() {
+        CertificateProfile baseline = new CertificateProfile(
+                new SubjectTemplate("CN=${commonName},O=Example PKI"),
+                List.of(SubjectPublicKeyProfile.RSA_3072, SubjectPublicKeyProfile.EC_P256),
+                new ValidityDays(397),
+                List.of(KeyUsage.keyEncipherment, KeyUsage.digitalSignature),
+                List.of(ExtendedKeyUsage.serverAuth),
+                new BasicConstraints(false));
+        String expectedBaseline = "{\"basicConstraints\":{\"ca\":false},"
+                + "\"extendedKeyUsages\":[\"serverAuth\"],"
+                + "\"keyUsages\":[\"digitalSignature\",\"keyEncipherment\"],"
+                + "\"publicKeyAlgorithms\":[\"EC_P256\",\"RSA_3072\"],"
+                + "\"subjectTemplate\":\"CN=${commonName},O=Example PKI\","
+                + "\"validityDays\":397}";
+
+        shouldEqual(Arrays.equals(baseline.canonicalJson(),
+                expectedBaseline.getBytes(StandardCharsets.UTF_8)), true);
+
+        String significantSubject = "CN=\"Café\\Root" + Character.toString(0x2028)
+                + ",O=Example PKI";
+        CertificateProfile escaped = new CertificateProfile(
+                new SubjectTemplate(significantSubject),
+                List.of(SubjectPublicKeyProfile.EC_P256),
+                new ValidityDays(1),
+                List.of(KeyUsage.digitalSignature));
+        String expectedEscaped = "{\"basicConstraints\":{\"ca\":false},"
+                + "\"extendedKeyUsages\":[],\"keyUsages\":[\"digitalSignature\"],"
+                + "\"publicKeyAlgorithms\":[\"EC_P256\"],"
+                + "\"subjectTemplate\":\"CN=\\\"Café\\\\Root"
+                + Character.toString(0x2028) + ",O=Example PKI\",\"validityDays\":1}";
+
+        shouldEqual(Arrays.equals(escaped.canonicalJson(),
+                expectedEscaped.getBytes(StandardCharsets.UTF_8)), true);
     }
 
     private static boolean rejects(Runnable construction) {
