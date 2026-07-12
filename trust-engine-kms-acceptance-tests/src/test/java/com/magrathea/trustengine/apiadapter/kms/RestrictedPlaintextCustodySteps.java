@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -46,6 +47,7 @@ public class RestrictedPlaintextCustodySteps {
     private static final String FRESH_HANDLE = "AQIDBAUGBwgJCgsMDQ4PEA";
     private static final String PUBLICATION_HANDLE = "ERITFBUWFxgZGhscHR4fIA";
     private static final String FAILED_PUBLICATION_HANDLE = "ISIjJCUmJygpKissLS4vMA";
+    private static final String INTERRUPTED_PUBLICATION_HANDLE = "MTIzNDU2Nzg5Ojs8PT4_QA";
     private static final byte[] OCCUPIED_KEY_BYTES =
             "pre-existing-custody-value".getBytes(java.nio.charset.StandardCharsets.UTF_8);
 
@@ -68,6 +70,8 @@ public class RestrictedPlaintextCustodySteps {
     private final List<String> publicationSequence = new ArrayList<>();
     private ObservingCustodyPublicationDurability observingDurability;
     private Path failedCustodyDirectory;
+    private WriteThenInterruptDurability interruptedDurability;
+    private KeyCustodyFailure interruptedGenerationFailure;
 
     public RestrictedPlaintextCustodySteps(RecordingKeyAuditPort auditPort, Clock kmsClock) {
         this.auditPort = auditPort;
@@ -309,6 +313,64 @@ public class RestrictedPlaintextCustodySteps {
         assertTrue(Files.isRegularFile(failedCustodyDirectory.resolve(FAILED_PUBLICATION_HANDLE + ".pk8")));
     }
 
+    @Given("restricted plaintext key publication has an exclusively created pending file")
+    public void configureInterruptionAfterPendingFileForce() {
+        deterministicHandleTokenGenerator = () -> INTERRUPTED_PUBLICATION_HANDLE;
+        auditEventCountBeforeGeneration = auditPort.events().size();
+        interruptedDurability = new WriteThenInterruptDurability(
+                new FileChannelCustodyPublicationDurability());
+    }
+
+    @When("publication is interrupted before the final handle path is durably published")
+    public void interruptBeforeFinalPublication() {
+        PlainFileKeyStoreConfiguration configuration = new PlainFileKeyStoreConfiguration(
+                custodyDirectory, true, PlaintextPrivateKeyCustodyConstraint.PERMITTED);
+        PlainFileKeyStoreAdapter adapter = PlainFileKeyStoreAdapter.selectedForAcceptance(
+                configuration, deterministicHandleTokenGenerator, interruptedDurability);
+        GenerateKeyUseCase useCase = new GenerateKeyUseCase(adapter, auditPort, kmsClock);
+
+        interruptedGenerationFailure = assertThrows(KeyCustodyFailure.class, () -> useCase.generate(
+                new GenerateKeyCommand(
+                        "certificate-service",
+                        KmsKeyAlgorithm.EC_P256,
+                        Set.of(KmsKeyUsage.SIGN),
+                        "interrupted-publication-signing-key")));
+    }
+
+    @Then("key generation does not succeed")
+    public void interruptedGenerationDoesNotSucceed() {
+        assertNotNull(interruptedGenerationFailure);
+        assertTrue(interruptedGenerationFailure.getCause() instanceof IOException);
+        assertEquals(auditEventCountBeforeGeneration, auditPort.events().size(),
+                "an interrupted publication must release neither success nor KEY_CREATED");
+        assertNull(generationResult, "an interrupted publication must not return a success response");
+    }
+
+    @Then("no partial key is visible at a final handle path")
+    public void noPartialKeyIsVisibleAtFinalPath() {
+        assertTrue(interruptedDurability.pendingWasForcedBeforeInterruption());
+        assertFalse(interruptedDurability.publicationWasAttempted());
+        assertFalse(Files.exists(custodyDirectory.resolve(INTERRUPTED_PUBLICATION_HANDLE + ".pk8")));
+    }
+
+    @Then("any remaining pending artifact is identifiable as pending rather than as a usable key")
+    public void pendingArtifactIsNonFinalAndCleaned() {
+        String pendingName = interruptedDurability.pendingPath().getFileName().toString();
+        assertTrue(pendingName.startsWith(".pending-key-"));
+        assertTrue(pendingName.endsWith(".pk8"));
+        assertFalse(pendingName.equals(INTERRUPTED_PUBLICATION_HANDLE + ".pk8"));
+        assertFalse(Files.exists(interruptedDurability.pendingPath()),
+                "the interrupted pending artifact should be cleaned immediately");
+    }
+
+    @Then("restart recovery can safely ignore or recover that pending artifact")
+    public void restartHasNoInterruptedArtifactToRecover() throws IOException {
+        try (var files = Files.list(custodyDirectory)) {
+            assertEquals(0L, files.count(),
+                    "immediate cleanup must leave neither a final key nor a pending artifact for restart");
+        }
+    }
+
     private boolean precedes(String earlier, String later) {
         int earlierIndex = publicationSequence.indexOf(earlier);
         int laterIndex = publicationSequence.indexOf(later);
@@ -415,6 +477,51 @@ public class RestrictedPlaintextCustodySteps {
 
         private byte[] firstVisibleFinalContent() {
             return firstVisibleFinalContent.clone();
+        }
+    }
+
+    private static final class WriteThenInterruptDurability implements CustodyPublicationDurability {
+        private final CustodyPublicationDurability delegate;
+        private Path pendingPath;
+        private boolean pendingWasForcedBeforeInterruption;
+        private boolean publicationWasAttempted;
+
+        private WriteThenInterruptDurability(CustodyPublicationDurability delegate) {
+            this.delegate = delegate;
+        }
+
+        @Override
+        public void writeAndForce(Path pending, byte[] completeContent) throws IOException {
+            pendingPath = pending;
+            assertTrue(Files.isRegularFile(pending));
+            assertEquals(0L, Files.size(pending), "the pending path must be exclusively created empty");
+            delegate.writeAndForce(pending, completeContent);
+            assertArrayEquals(completeContent, Files.readAllBytes(pending));
+            pendingWasForcedBeforeInterruption = true;
+            throw new IOException("Acceptance-injected interruption after pending-file fsync");
+        }
+
+        @Override
+        public void publishAtomicallyWithoutReplacement(Path pending, Path destination) {
+            publicationWasAttempted = true;
+            throw new AssertionError("final publication must not be attempted after interruption");
+        }
+
+        @Override
+        public void forceDirectory(Path directory) {
+            throw new AssertionError("directory force must not follow an interrupted pending write");
+        }
+
+        private Path pendingPath() {
+            return pendingPath;
+        }
+
+        private boolean pendingWasForcedBeforeInterruption() {
+            return pendingWasForcedBeforeInterruption;
+        }
+
+        private boolean publicationWasAttempted() {
+            return publicationWasAttempted;
         }
     }
 
