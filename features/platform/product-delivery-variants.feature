@@ -1,4 +1,4 @@
-@platform @product-delivery @deployment @adr-0006
+@platform @product-delivery @deployment @adr-0006 @adr-0007
 Feature: Approved product families and delivery variants
 
   Business Need:
@@ -8,7 +8,10 @@ Feature: Approved product families and delivery variants
 
   Rules:
   - KMS, X.509, SSH, and CVC remain separate C2 bounded contexts even when initially co-located
-  - Generic hardware access remains internal to KMS, with the software store as the default path
+  - Every custody adapter remains internal to the provider-neutral KMS boundary
+  - PlainFileKeyStoreAdapter is restricted to explicit development and bootstrap selection and makes no regulated-production compliance claim
+  - Encrypted software custody remains a planned portable software path
+  - PKCS11Adapter is the provider-neutral HSM path, but adapter support alone makes no certification or compliance claim
   - Standalone KMS and PKI+KMS are separate product families
   - Browser, remote client, and self-contained desktop delivery reuse one shared web UI
   - Offline automation is not a supported capability until its exchange and security protocol is approved
@@ -22,13 +25,17 @@ Feature: Approved product families and delivery variants
     And a later service split changes deployment topology without redefining those C2 boundaries
 
   @functional-requirement @non-functional-requirement @not-implemented @req-platform-product-delivery-002
-  Scenario: Keep generic key-storage integrations inside KMS
+  Scenario: Keep assurance-specific key-storage integrations inside KMS
     Given KMS owns the provider-neutral key-storage boundary
-    When the available key-storage paths are assembled
-    Then SoftwareKeyStoreAdapter connects KMS to the encrypted Software Key Store as the default path
-    And PKCS11Adapter remains an internal KMS component connected to a generic HSM ContainerDb
+    When the planned key-storage paths are assembled
+    Then PlainFileKeyStoreAdapter is available only through explicit development or bootstrap configuration
+    And PlainFileKeyStoreAdapter is not presented as encrypted custody or as suitable for regulated, public-trust, or qualified CA private keys
+    And EncryptedSoftwareKeyStoreAdapter remains a separate planned software-custody path
+    And PKCS11Adapter remains the provider-neutral internal KMS path to a generic HSM ContainerDb
+    And PKCS11Adapter support alone makes no certification, regulatory-compliance, public-trust, qualified-signature, QSCD, or HSM-validation claim
+    And a regulated, public-trust, or qualified profile requires the applicable validated HSM, QSCD, cryptographic module, operational controls, and evidence
     And TPMAdapter remains an internal KMS component connected to a generic TPM ContainerDb
-    And no certificate context or delivery variant accesses either ContainerDb without going through KMS
+    And no certificate context or delivery variant accesses a custody adapter or either ContainerDb without going through KMS
 
   @functional-requirement @not-implemented @req-platform-product-delivery-003
   Scenario: Assemble two distinct product families

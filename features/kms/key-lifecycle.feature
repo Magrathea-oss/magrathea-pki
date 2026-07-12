@@ -1,4 +1,4 @@
-@kms @key-lifecycle @adr-0006
+@kms @key-lifecycle @adr-0006 @adr-0007
 Feature: KMS Key Lifecycle Management
 
   Business Need:
@@ -8,16 +8,18 @@ Feature: KMS Key Lifecycle Management
 
   Rules:
   - KMS key-generation contracts are provider-neutral and do not expose custody-provider details
-  - The encrypted Software Key Store is the default custody path
+  - PlainFileKeyStoreAdapter is restricted to explicitly selected development and bootstrap use and makes no regulated-production compliance claim
+  - Encrypted software custody remains a planned, separate adapter path and is not required for the initial restricted key-generation slice
   - A KeyHandle is opaque to KMS consumers and does not reveal where or how private key material is held
   - A generated asymmetric key returns its public key as DER SubjectPublicKeyInfo but never returns its private key
   - Generated-key metadata records the algorithm, plural allowed usages, label, ENABLED state, GENERATED origin, and createdAt timestamp
   - Successful key generation records a KEY_CREATED audit event with the caller identity and KeyHandle
 
   @functional-requirement @not-implemented @REQ-KMS-KEY-LIFECYCLE-001
-  Scenario: Generate an EC P-256 signing key in the default software key store
+  Scenario: Generate an EC P-256 signing key with restricted bootstrap custody
     Given caller "certificate-service" is authenticated to KMS
-    And the encrypted Software Key Store is the default KMS custody path
+    And PlainFileKeyStoreAdapter is explicitly selected for a development or bootstrap environment
+    And that environment makes no regulated-production custody or compliance claim
     When the caller requests key generation with:
       | algorithm | EC_P256           |
       | usages    | SIGN              |
