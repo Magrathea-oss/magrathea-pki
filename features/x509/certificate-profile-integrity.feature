@@ -117,7 +117,7 @@ Feature: Content-addressed YAML certificate profile integrity
     Then YAML admission fails because duplicate mapping keys are not allowed
     And no CertificateProfile model, canonical JSON, digest, or profile ID is produced
 
-  @functional-requirement @not-implemented @req-x509-profile-integrity-010
+  @functional-requirement @implemented-and-validated @req-x509-profile-integrity-010
   Scenario Outline: Reject duplicate members in unordered sets
     Given an otherwise valid YAML profile contains "<member>" twice in "<field>"
     When Magrathea admits the YAML profile for identity formation
