@@ -1,15 +1,57 @@
 package com.magrathea.trustengine.infrastructure.kms.key;
 
-/** Typed startup refusal caused by unsafe restricted plaintext custody configuration. */
-public final class PlaintextCustodyConfigurationFailure extends RuntimeException {
-    private final String configurationKey;
+import com.magrathea.trustengine.application.kms.key.PlaintextPrivateKeyCustodyConstraint;
 
-    public PlaintextCustodyConfigurationFailure(String configurationKey, String message) {
+/** Typed startup refusal caused by unsafe restricted plaintext custody configuration or policy. */
+public final class PlaintextCustodyConfigurationFailure extends RuntimeException {
+    public enum Reason {
+        ACKNOWLEDGEMENT_REQUIRED,
+        PLAINTEXT_PRIVATE_KEY_CUSTODY_PROHIBITED
+    }
+
+    private final Reason reason;
+    private final String configurationKey;
+    private final PlaintextPrivateKeyCustodyConstraint custodyConstraint;
+
+    private PlaintextCustodyConfigurationFailure(
+            Reason reason,
+            String configurationKey,
+            PlaintextPrivateKeyCustodyConstraint custodyConstraint,
+            String message) {
         super(message);
+        this.reason = reason;
         this.configurationKey = configurationKey;
+        this.custodyConstraint = custodyConstraint;
+    }
+
+    static PlaintextCustodyConfigurationFailure missingAcknowledgement(String configurationKey) {
+        return new PlaintextCustodyConfigurationFailure(
+                Reason.ACKNOWLEDGEMENT_REQUIRED,
+                configurationKey,
+                null,
+                "Restricted plaintext custody requires explicit acknowledgement via configuration key '"
+                        + configurationKey + "'");
+    }
+
+    static PlaintextCustodyConfigurationFailure prohibitedBy(
+            PlaintextPrivateKeyCustodyConstraint custodyConstraint) {
+        return new PlaintextCustodyConfigurationFailure(
+                Reason.PLAINTEXT_PRIVATE_KEY_CUSTODY_PROHIBITED,
+                null,
+                custodyConstraint,
+                "Active custody constraint sets plaintext private-key custody to " + custodyConstraint
+                        + "; PlainFileKeyStoreAdapter is refused");
+    }
+
+    public Reason reason() {
+        return reason;
     }
 
     public String configurationKey() {
         return configurationKey;
+    }
+
+    public PlaintextPrivateKeyCustodyConstraint custodyConstraint() {
+        return custodyConstraint;
     }
 }

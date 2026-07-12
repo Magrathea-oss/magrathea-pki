@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.magrathea.trustengine.application.kms.key.PlaintextPrivateKeyCustodyConstraint;
 import com.magrathea.trustengine.infrastructure.kms.key.PlainFileKeyStoreAdapter;
 import com.magrathea.trustengine.infrastructure.kms.key.PlainFileKeyStoreConfiguration;
 import com.magrathea.trustengine.infrastructure.kms.key.PlaintextCustodyConfigurationFailure;
@@ -26,7 +27,13 @@ public class RestrictedPlaintextCustodySteps {
             System.getProperty("java.io.tmpdir"), "magrathea-unacknowledged-plain-key-custody-" + UUID.randomUUID());
     private boolean adapterSelected;
     private boolean plaintextAcknowledged;
+    private boolean plaintextPrivateKeyCustodyProhibited;
     private PlaintextCustodyConfigurationFailure startupFailure;
+
+    @Given("active KMS custody constraints prohibit plaintext private-key material")
+    public void prohibitPlaintextPrivateKeyMaterial() {
+        plaintextPrivateKeyCustodyProhibited = true;
+    }
 
     @Given("the KMS configuration explicitly selects PlainFileKeyStoreAdapter")
     public void explicitlySelectPlainFileKeyStoreAdapter() {
@@ -38,12 +45,19 @@ public class RestrictedPlaintextCustodySteps {
         plaintextAcknowledged = false;
     }
 
+    @And("the configuration acknowledges that private keys will be stored unencrypted")
+    public void acknowledgePlaintextPrivateKeys() {
+        plaintextAcknowledged = true;
+    }
+
     @When("the KMS validates its startup configuration")
     public void validateStartupConfiguration() {
         assertTrue(adapterSelected);
-        assertFalse(plaintextAcknowledged);
+        PlaintextPrivateKeyCustodyConstraint constraint = plaintextPrivateKeyCustodyProhibited
+                ? PlaintextPrivateKeyCustodyConstraint.PROHIBITED
+                : PlaintextPrivateKeyCustodyConstraint.PERMITTED;
         PlainFileKeyStoreConfiguration configuration =
-                new PlainFileKeyStoreConfiguration(custodyDirectory, plaintextAcknowledged);
+                new PlainFileKeyStoreConfiguration(custodyDirectory, plaintextAcknowledged, constraint);
         try {
             PlainFileKeyStoreAdapter.selected(configuration);
         } catch (PlaintextCustodyConfigurationFailure failure) {
@@ -56,6 +70,17 @@ public class RestrictedPlaintextCustodySteps {
         assertNotNull(startupFailure, "startup must refuse an unacknowledged plaintext custody adapter");
         assertEquals(ACKNOWLEDGEMENT_CONFIGURATION_KEY, startupFailure.configurationKey());
         assertTrue(startupFailure.getMessage().contains(ACKNOWLEDGEMENT_CONFIGURATION_KEY));
+    }
+
+    @Then("selecting PlainFileKeyStoreAdapter is refused before creating custody artifacts")
+    public void prohibitedPlaintextCustodyIsRefused() {
+        assertNotNull(startupFailure, "startup must refuse plaintext custody prohibited by an active constraint");
+        assertEquals(
+                PlaintextCustodyConfigurationFailure.Reason.PLAINTEXT_PRIVATE_KEY_CUSTODY_PROHIBITED,
+                startupFailure.reason());
+        assertEquals(PlaintextPrivateKeyCustodyConstraint.PROHIBITED, startupFailure.custodyConstraint());
+        assertTrue(startupFailure.getMessage().contains("PROHIBITED"));
+        assertTrue(startupFailure.getMessage().contains("plaintext private-key custody"));
     }
 
     @And("no plaintext custody directory or key file is created")

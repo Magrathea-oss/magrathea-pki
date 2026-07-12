@@ -50,7 +50,8 @@ public final class PlainFileKeyStoreAdapter implements KeyCustodyPort {
      *
      * @param configuration selected adapter configuration
      * @return initialized restricted plaintext custody adapter
-     * @throws PlaintextCustodyConfigurationFailure when plaintext storage is not acknowledged
+     * @throws PlaintextCustodyConfigurationFailure when plaintext storage is not acknowledged or
+     *         an active custody constraint prohibits plaintext private-key custody
      */
     public static PlainFileKeyStoreAdapter selected(PlainFileKeyStoreConfiguration configuration) {
         configuration.validateForStartup();

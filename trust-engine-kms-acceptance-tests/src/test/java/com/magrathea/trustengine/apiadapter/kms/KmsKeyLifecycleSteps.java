@@ -11,6 +11,7 @@ import com.magrathea.trustengine.application.kms.key.GenerateKeyResult;
 import com.magrathea.trustengine.application.kms.key.GenerateKeyUseCase;
 import com.magrathea.trustengine.application.kms.key.KeyAuditEvent;
 import com.magrathea.trustengine.application.kms.key.KeyAuditEventType;
+import com.magrathea.trustengine.application.kms.key.PlaintextPrivateKeyCustodyConstraint;
 import com.magrathea.trustengine.apiadapter.kms.KmsKeyLifecycleCucumberConfiguration.RecordingKeyAuditPort;
 import com.magrathea.trustengine.infrastructure.kms.key.PlainFileKeyStoreAdapter;
 import com.magrathea.trustengine.infrastructure.kms.key.PlainFileKeyStoreConfiguration;
@@ -70,7 +71,8 @@ public class KmsKeyLifecycleSteps {
     @And("PlainFileKeyStoreAdapter is explicitly selected for a development or bootstrap environment")
     public void restrictedAdapterIsSelected() {
         restrictedAdapterSelected = true;
-        PlainFileKeyStoreConfiguration configuration = new PlainFileKeyStoreConfiguration(custodyDirectory, true);
+        PlainFileKeyStoreConfiguration configuration = new PlainFileKeyStoreConfiguration(
+                custodyDirectory, true, PlaintextPrivateKeyCustodyConstraint.PERMITTED);
         useCase = new GenerateKeyUseCase(PlainFileKeyStoreAdapter.selected(configuration), auditPort, kmsClock);
     }
 
