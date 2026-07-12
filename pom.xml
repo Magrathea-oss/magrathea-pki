@@ -193,7 +193,7 @@
             </dependencyManagement>
         </profile>
 
-        <!-- HSM profile: PKCS#11 Nitrokey -->
+        <!-- HSM profile: PKCS#11 -->
         <profile>
             <id>hsm</id>
             <dependencies>
