@@ -113,7 +113,7 @@ Anti-fake boundary: Cucumber uses typed already-loaded manifest entries or raw a
 
 == 8.9 Governed Profile Lifecycle Event Store and CQRS Projections
 
-Status: confirmed design / partial pure-domain implementation.
+Status: confirmed design / validated envelope boundary.
 
 link:../adr/0002-use-git-backed-governed-event-store-for-certificate-profile-lifecycle.md[ADR 0002] chooses Git as a governed, low-throughput event store/source for certificate profile registry/lifecycle events and immutable profile artifact/manifest publication. The rationale is Git's Merkle DAG and hash-linked history, which can provide Bitcoin-like tamper-evidence properties when protected refs, signatures, and operational governance are enforced.
 
@@ -127,7 +127,7 @@ This concept is intentionally bounded:
 
 Required stream and publication controls are protected refs with no force-push, signed commits or tags for published/activatable profile states, expected-head / compare-and-swap writes for concurrency, one aggregate stream per ref/path or an equivalent deterministic ordering rule, and no uncontrolled merges in event streams.
 
-Profile lifecycle events use a structured event envelope containing `eventId`, `aggregateId`, `aggregateVersion`, `eventType`, `occurredAt`, `actor`, `causationId`, `correlationId`, `schemaVersion`, and `payload`. The pure domain now implements immutable lifecycle-state and registration-envelope types with required typed data, providing partial evidence for `REQ-X509-PROFILE-LIFECYCLE-001`. It does not create identifiers or timestamps, orchestrate registration, persist an event, publish artifacts, or complete the `@not-implemented` scenario.
+Profile lifecycle events use a structured event envelope containing `eventId`, `aggregateId`, `aggregateVersion`, `eventType`, `occurredAt`, `actor`, `causationId`, `correlationId`, `schemaVersion`, and `payload`. `RegisterCertificateProfileLifecycleChangeUseCase` creates that envelope from a typed command using injected event-ID and `Clock` dependencies; `REQ-X509-PROFILE-LIFECYCLE-001` is validated by 1/1 Cucumber scenario. It does not persist an event, publish artifacts, or integrate with Git.
 
 CQRS read models must be idempotent and replayable. Simple Git-derived reads or caches may be sufficient first; PostgreSQL, OpenSearch, cache projections, or a dedicated event store remain later options if query complexity, latency, or operational scale requires them. The Git adapter belongs to infrastructure behind ports so it can be replaced without changing domain behavior.
 
@@ -135,13 +135,13 @@ Anti-fake status: no implemented application orchestration, Git event-store adap
 
 == 8.10 Stable Algorithm Identity and Protocol Taxonomies
 
-Status: confirmed decision / partially implementation-informed.
+Status: confirmed decision / implementation-informed with blocked remainder.
 
 link:../adr/0003-use-enriched-enums-for-stable-algorithm-wire-identities.md[ADR 0003] separates intrinsic algorithm identities by protocol role. X.509 subject SPKI profiles, X.509 issuer signature suites, provider mechanisms, CVC algorithms, SSH algorithms, and content hashes are distinct closed taxonomies; no implicit cross-taxonomy conversion is permitted. Exact, immutable, case-sensitive `wireToken` values are the serialized/persisted identity. Enum ordinals and Java constant names are never wire or storage identities.
 
 Only stable intrinsic facts belong in these types. Deployment permission, standards edition, transition dates, jurisdiction, provider/module state, certification, and compliance evidence are mutable policy/evidence facts and are excluded. CertificateProfile v1 retains the field `publicKeyAlgorithms` and tokens `EC_P256` and `RSA_3072`; the implemented Java rename to `SubjectPublicKeyProfile` preserves its golden canonical bytes, digest, and profile ID.
 
-Anti-fake status: the pure domain implements enriched `SubjectPublicKeyProfile`, `KeyUsage`, and `ExtendedKeyUsage` enums with explicit immutable wire tokens and exact lookup, plus canonical serialization of those tokens. This is partial evidence for `REQ-X509-SUBJECT-PUBLIC-KEY-PROFILE-001` through `005`; YAML/application parsing, other role taxonomies, cross-taxonomy use-case rejection, and deployment-policy integration remain absent. All five scenarios remain `@not-implemented`.
+Anti-fake status: requirements `REQ-X509-SUBJECT-PUBLIC-KEY-PROFILE-001`, `002`, `004`, and `005` are `@implemented-and-validated` (8 Cucumber scenarios/41 steps), covering vocabulary, exact parsing, rename-compatible identity, and intrinsic-only enum data. Requirement `003` remains `@not-implemented`, blocked by `SPECIFICATION_AMBIGUITY` / `MISSING_DOMAIN_BEHAVIOR`: the other five role vocabularies and governed operations are not approved. Deployment-policy integration remains absent.
 
 == 8.11 Governed Deployment Policy and Evidence
 
@@ -161,7 +161,7 @@ Status: confirmed with implementation-informed tooling caveats.
 
 * Gherkin feature files are the executable plan.
 * Multiple validation modes must reuse the same feature text.
-* Adapter and application behavior is validated through Cucumber. Certificate Profile Integrity is GREEN at 25/25 scenarios and 123/123 steps, using in-process test wiring rather than deployed e2e edges.
+* Adapter and application behavior is validated through Cucumber. Certificate Profile Integrity is GREEN at 25 scenarios/123 steps, lifecycle envelope creation at 1 scenario, and the implemented taxonomy slice at 8 scenarios/41 steps, using in-process test wiring rather than deployed e2e edges.
 * Pure domain behavior follows JavaSpec red-green-refactor discipline; the current X.509 suite is GREEN at 16/16 behaviors.
 * JavaSpec can express the current record/enriched-enum model. A future justified model/tool mismatch must produce a typed stop rather than distort production design.
 * Passing tests and captured traces are not automatically training-data approval. The 17 raw V2 episodes retain behavior-verification evidence, while all prior SFT candidate derivations are quarantined. Both prior RL views are quarantined for temporal leakage from shared full trajectory-boundary artifacts; the raw evidence is retained.

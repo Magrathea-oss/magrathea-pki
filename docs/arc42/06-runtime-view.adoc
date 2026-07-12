@@ -1,6 +1,6 @@
 = 6. Runtime View
 
-Status: implementation-informed for the in-process Certificate Profile Integrity flow; planned elsewhere. No C4 dynamic/runtime view exists yet.
+Status: implementation-informed for the in-process Certificate Profile Integrity, lifecycle-envelope, and approved taxonomy flows; planned elsewhere. No C4 dynamic/runtime view exists yet.
 
 == 6.1 Validated Certificate Profile Integrity Runtime
 
@@ -44,7 +44,29 @@ The following runtime edges remain absent:
 
 A matching profile ID therefore permits only progression to a future issuance-policy gate; it does not authorize certificate issuance.
 
-== 6.3 Other Candidate Runtime Scenarios
+== 6.3 Validated Lifecycle Envelope Runtime
+
+`REQ-X509-PROFILE-LIFECYCLE-001` is `@implemented-and-validated` (Cucumber 1/1 scenario). The in-process interaction is:
+
+[source,text]
+----
+Registration Authority Operator inputs
+-> Cucumber adapter/test boundary
+-> RegisterCertificateProfileLifecycleChangeUseCase
+   -> CertificateProfileLifecycleEventIdGeneratorPort
+   -> injected java.time.Clock
+-> immutable CertificateProfileLifecycleEventEnvelope
+----
+
+The use case creates the typed event ID and UTC occurrence time and preserves the command's aggregate, actor, causation, correlation, schema, and structured payload data. It has no persistence port, publication path, projector, read model, replay support, or Git integration. Validation therefore proves envelope construction only.
+
+== 6.4 Validated Subject Public-Key Taxonomy Runtime
+
+Requirements `REQ-X509-SUBJECT-PUBLIC-KEY-PROFILE-001`, `002`, `004`, and `005` are `@implemented-and-validated` (8 Cucumber scenarios and 41 steps). They validate the closed `EC_P256`/`RSA_3072` vocabulary, complete case-sensitive parsing without trimming, Java-rename-compatible CertificateProfile v1 identity, and exclusion of mutable deployment assertions from the intrinsic enum.
+
+`REQ-X509-SUBJECT-PUBLIC-KEY-PROFILE-003` remains `@not-implemented`, blocked by `SPECIFICATION_AMBIGUITY` / `MISSING_DOMAIN_BEHAVIOR`. The other five vocabularies—X.509 issuer signature suite, KMS/provider mechanism, CVC algorithm, SSH algorithm, and content-hash algorithm—and the operations that would reject cross-taxonomy use have not been approved. Human decisions are required before a non-speculative runtime interaction can be implemented or documented.
+
+== 6.5 Other Candidate Runtime Scenarios
 
 [cols="1,1,3",options="header"]
 |===
@@ -75,14 +97,17 @@ A matching profile ID therefore permits only progression to a future issuance-po
 | External actor or adapter request -> Audit Service rejects modification/deletion attempt.
 |===
 
-== 6.4 Runtime View Gaps
+== 6.6 Runtime View Gaps
 
 [cols="1,3",options="header"]
 |===
 | Status | Gap
 
 | actionable
-| Ask c4model to add a dynamic view for the validated in-process Certificate Profile Integrity interaction when diagram-level detail is desired.
+| Ask c4model to add dynamic views for the validated in-process Certificate Profile Integrity and lifecycle-envelope interactions when diagram-level detail is desired.
+
+| blocked / needs-review
+| Do not model taxonomy requirement `003` as implemented until humans approve the five missing role vocabularies and the governed operations that enforce cross-taxonomy rejection.
 
 | actionable
 | Implement and validate the missing production manifest/content-loading, audit-delivery, and external-exposure edges without changing the typed application boundary.

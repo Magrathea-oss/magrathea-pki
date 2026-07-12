@@ -67,14 +67,14 @@ Status: confirmed/planned terms from Chapter 1, repository policy, C4 model, and
 | ADR 0003, `subject-public-key-profile-taxonomy.feature`
 
 | Subject public-key profile
-| confirmed design / partially implementation-informed
-| Intrinsic X.509 SubjectPublicKeyInfo role identity. The pure domain implements the enriched `SubjectPublicKeyProfile` enum with exact wire tokens `EC_P256` and `RSA_3072` and case-sensitive lookup.
-| ADR 0003, `REQ-X509-SUBJECT-PUBLIC-KEY-PROFILE-001` through `005`, JavaSpec evidence
+| confirmed design / implementation-informed
+| Intrinsic X.509 SubjectPublicKeyInfo role identity. Validated behavior fixes exact wire tokens `EC_P256` and `RSA_3072`, case-sensitive parsing, rename-compatible identity, and intrinsic-only data. Cross-taxonomy use remains blocked pending approval of five other role vocabularies/operations.
+| ADR 0003, `REQ-X509-SUBJECT-PUBLIC-KEY-PROFILE-001` through `005`, Cucumber and JavaSpec evidence
 
 | Wire token
-| confirmed design / partially implementation-informed
-| Explicit immutable case-sensitive protocol/storage identity of an enriched-enum value, independent of Java enum name and ordinal. Implemented X.509 profile enums expose and canonically serialize wire tokens; a token does not establish deployment eligibility.
-| ADR 0003, JavaSpec evidence
+| confirmed design / implementation-informed
+| Explicit immutable case-sensitive protocol/storage identity of an enriched-enum value, independent of Java enum name and ordinal. Validated X.509 subject-profile behavior exposes, parses, and canonically serializes wire tokens; a token does not establish deployment eligibility.
+| ADR 0003, Cucumber and JavaSpec evidence
 
 | Intrinsic algorithm fact
 | confirmed design
@@ -102,9 +102,9 @@ Status: confirmed/planned terms from Chapter 1, repository policy, C4 model, and
 | ADR 0004, `REQ-X509-DEPLOYMENT-POLICY-005`
 
 | Profile lifecycle event envelope
-| confirmed design / partial pure-domain implementation
-| Immutable typed representation of a certificate-profile registration change with event identity, aggregate/version, event type, occurrence time, actor, causation/correlation, schema version, and payload. It does not itself persist or publish the event.
-| ADR 0002, `REQ-X509-PROFILE-LIFECYCLE-001`
+| implementation-informed / validated in-process
+| Immutable typed representation of a certificate-profile registration change with event identity, aggregate/version, event type, occurrence time, actor, causation/correlation, schema version, and payload. An application use case creates it using injected ID/time dependencies; it does not persist or publish the event.
+| ADR 0002, `REQ-X509-PROFILE-LIFECYCLE-001`, Cucumber evidence
 
 | Governed publication state
 | confirmed design / not implemented

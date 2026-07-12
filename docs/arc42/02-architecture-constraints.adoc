@@ -41,12 +41,12 @@ Status: implementation-informed, with confirmed product constraints and the Spri
 | Every v1 identity implementation must follow the normative six-field admission, normalization, RFC 8785 JCS, SHA-256, and whole-string identifier contract in link:../adr/0001-use-content-addressed-yaml-for-certificate-profiles.md[ADR 0001]. Pure-domain identity, bounded YAML admission, application use cases/ports, typed expected-reference comparison, and mismatch audit-event creation are implemented and scenario-validated. Production trusted-manifest parsing/content loading, audit delivery, and issuance-policy validation remain absent.
 
 | Git-backed governed profile event store guardrails
-| confirmed design / partial pure-domain implementation
-| link:../adr/0002-use-git-backed-governed-event-store-for-certificate-profile-lifecycle.md[ADR 0002] permits Git only as a governed, low-throughput source for certificate profile registry/lifecycle events and immutable artifact/manifest publication. Immutable lifecycle states and a typed registration-event envelope now exist. Application orchestration, persistence, Git integration, publication, projections, and replay remain absent.
+| confirmed design / validated envelope boundary
+| link:../adr/0002-use-git-backed-governed-event-store-for-certificate-profile-lifecycle.md[ADR 0002] permits Git only as a governed, low-throughput source for certificate profile registry/lifecycle events and immutable artifact/manifest publication. Typed application orchestration creates the validated registration envelope using injected ID/time dependencies. Persistence, Git integration, publication, projections, and replay remain absent.
 
 | Protocol-specific algorithm taxonomies and stable wire identities
-| confirmed design / partially implementation-informed
-| link:../adr/0003-use-enriched-enums-for-stable-algorithm-wire-identities.md[ADR 0003] requires separate closed taxonomies for X.509 subject SPKI profiles, X.509 issuer signature suites, provider mechanisms, CVC, SSH, and content hashes. The pure domain now implements enriched `SubjectPublicKeyProfile`, `KeyUsage`, and `ExtendedKeyUsage` enums with immutable case-sensitive wire tokens and exact lookup; canonical profile JSON serializes those tokens. Other protocol-role taxonomies, YAML/application parsing, and deployment-policy enforcement remain absent.
+| confirmed design / implementation-informed with blocked remainder
+| link:../adr/0003-use-enriched-enums-for-stable-algorithm-wire-identities.md[ADR 0003] requires separate closed taxonomies for X.509 subject SPKI profiles, X.509 issuer signature suites, provider mechanisms, CVC, SSH, and content hashes. Requirements `001`, `002`, `004`, and `005` validate the subject-profile vocabulary, exact parsing, rename-compatible identity, and intrinsic-only data. Requirement `003` remains blocked until humans approve the other five vocabularies and governed operations; deployment-policy enforcement remains absent.
 
 | Governed deployment-policy snapshots
 | confirmed design / not implemented

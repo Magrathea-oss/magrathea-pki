@@ -15,12 +15,12 @@ ADR bodies are owned by adr-writer and are not generated in this chapter. This c
 | CertificateProfile v1 identity, application orchestration, bounded YAML admission, expected-ID comparison, and mismatch audit-event creation are implemented and validated for `REQ-X509-PROFILE-INTEGRITY-001` through `014`. Production manifest/content loading, audit delivery, issuance-policy validation, and e2e deployment remain absent.
 
 | link:../adr/0002-use-git-backed-governed-event-store-for-certificate-profile-lifecycle.md[ADR 0002 — Use a Git-backed governed event store for certificate profile registry lifecycle]
-| Accepted / partial pure-domain implementation
-| Immutable lifecycle states and typed registration-envelope domain types now exist for `REQ-X509-PROFILE-LIFECYCLE-001`. Application orchestration, persistence, Git integration, publication, projectors/read models, and replay remain absent.
+| Accepted / validated envelope boundary
+| Typed application orchestration now creates the lifecycle registration envelope using injected ID/time dependencies; `REQ-X509-PROFILE-LIFECYCLE-001` passes 1/1 Cucumber scenario. Persistence, Git integration, publication, projectors/read models, and replay remain absent.
 
 | link:../adr/0003-use-enriched-enums-for-stable-algorithm-wire-identities.md[ADR 0003 — Use enriched enums for stable algorithm wire identities]
-| Accepted / partially implementation-informed
-| The pure domain implements enriched `SubjectPublicKeyProfile`, `KeyUsage`, and `ExtendedKeyUsage` enums, exact wire-token lookup, the Java rename, and canonical token serialization without changing CertificateProfile v1 identity. Other protocol-role taxonomies, YAML/application parsing, and policy enforcement remain absent.
+| Accepted / implementation-informed with blocked remainder
+| Requirements `001`, `002`, `004`, and `005` validate stable subject-profile wire identities, exact parsing, rename-compatible identity, and intrinsic-only enum data. Requirement `003` remains blocked/not implemented because the other five role vocabularies and governed operations are not approved; policy enforcement remains absent.
 
 | link:../adr/0004-use-governed-content-addressed-yaml-deployment-policy-snapshots.md[ADR 0004 — Use governed content-addressed YAML deployment-policy snapshots]
 | Accepted / not implemented

@@ -2,7 +2,7 @@
 
 Status: implementation-informed from current Gherkin under `features/x509` and `features/kms`, with anti-fake implementation status.
 
-Certificate Profile Integrity requirements `REQ-X509-PROFILE-INTEGRITY-001` through `014` are `@implemented-and-validated`: Cucumber passes 25/25 scenarios and 123/123 steps, domain JavaSpec passes 16/16, and full Maven verify is GREEN. This is in-process semantic validation, not deployed e2e support. Production manifest parsing/content loading, audit delivery, HTTP/CLI exposure, issuance policy, and deployment remain absent. Other complete behavior scenarios remain `@not-implemented`; deployment-policy requirements `013` through `016` remain `@placeholder`.
+Certificate Profile Integrity requirements `REQ-X509-PROFILE-INTEGRITY-001` through `014` are `@implemented-and-validated` (Cucumber 25/25 scenarios and 123/123 steps). Lifecycle requirement `REQ-X509-PROFILE-LIFECYCLE-001` is validated at the application envelope boundary (1/1 scenario). Taxonomy requirements `REQ-X509-SUBJECT-PUBLIC-KEY-PROFILE-001`, `002`, `004`, and `005` are validated (8 scenarios and 41 steps); `003` remains `@not-implemented`, blocked by `SPECIFICATION_AMBIGUITY` / `MISSING_DOMAIN_BEHAVIOR`. The implemented-only Cucumber suite passes 34/34 scenarios and 172/172 steps in total, and full Maven verify is GREEN. This is in-process semantic validation, not deployed e2e support. Persistence/publication/Git integration for lifecycle, production integrity edges, public APIs, issuance policy, and deployment remain absent. Deployment-policy requirements `001` through `012` remain `@not-implemented`; `013` through `016` remain `@placeholder`.
 
 == A.1 Documentation Ownership and Status
 
@@ -41,8 +41,8 @@ Use cases, orchestration, Cucumber validation, and adapters belong to `story-dri
 
 | X.509 CA
 | first
-| Four feature files under `features/x509`; ADRs 0001 through 0005; Certificate Profile Integrity Cucumber 25/25 scenarios and 123/123 steps; 16/16 GREEN domain JavaSpec behaviors; full Maven verify GREEN.
-| 36 scenario declarations: 14 `@implemented-and-validated`, 18 `@not-implemented`, and 4 deployment-policy `@placeholder`.
+| Four feature files under `features/x509`; ADRs 0001 through 0005; validated Cucumber evidence for integrity (25 scenarios/123 steps), lifecycle (1 scenario), and taxonomy requirements `001`, `002`, `004`, and `005` (8 scenarios/41 steps); full Maven verify GREEN.
+| 36 scenario declarations: 19 `@implemented-and-validated`, 13 `@not-implemented`, and 4 deployment-policy `@placeholder`.
 
 | CVC CA
 | later
@@ -77,12 +77,12 @@ Use cases, orchestration, Cucumber validation, and adapters belong to `story-dri
 | X.509 Certificate Profile Lifecycle
 | `features/x509/certificate-profile-lifecycle.feature`
 | 1
-| `@not-implemented`; `REQ-X509-PROFILE-LIFECYCLE-001`. Immutable lifecycle and registration-envelope domain types exist; orchestration, persistence, publication, and scenario validation are absent.
+| `@implemented-and-validated`; `REQ-X509-PROFILE-LIFECYCLE-001`. Cucumber passes 1/1 scenario. The application use case creates the envelope through injected ID-generator and `Clock` ports; persistence, publication, and Git integration are absent.
 
 | X.509 Subject Public-Key Profile Taxonomy
 | `features/x509/subject-public-key-profile-taxonomy.feature`
 | 5
-| `@not-implemented`; `REQ-X509-SUBJECT-PUBLIC-KEY-PROFILE-001` through `005`. Enriched-enum, exact-lookup, rename, and canonical-serialization domain evidence is partial only.
+| `001`, `002`, `004`, and `005` are `@implemented-and-validated` (8 scenarios/41 steps). `003` is `@not-implemented`, blocked by unresolved specification and missing domain behavior for the other five taxonomies/operations.
 
 | X.509 Deployment-Policy Snapshots
 | `features/x509/deployment-policy-snapshots.feature`
@@ -171,9 +171,9 @@ UC_CUSTODY_CONFIG .> UC_AUDIT_REVIEW : <<records evidence>>
 
 note bottom
   X.509 is first; CVC and SSH are planned later.
-  Certificate Profile Integrity is @implemented-and-validated in-process.
-  Other complete behavior scenarios are @not-implemented.
-  Four deployment-policy decision scenarios are @placeholder.
+  Profile Integrity and the lifecycle envelope are @implemented-and-validated in-process.
+  Four of five taxonomy declarations are validated; cross-taxonomy rejection is blocked.
+  Deployment policy remains @not-implemented with four @placeholder decisions.
 end note
 @enduml
 ----
@@ -187,7 +187,7 @@ end note
 | [[UC-X509-PROFILE]]`UC-X509-PROFILE`
 | Registration Authority Operator
 | Govern X.509 certificate profiles and lifecycle changes.
-| requirements exist / not implemented
+| envelope creation implemented and validated in-process; persistence/publication absent
 | `features/x509/certificate-profile-lifecycle.feature`; link:../adr/0002-use-git-backed-governed-event-store-for-certificate-profile-lifecycle.md[ADR 0002].
 
 | [[UC-X509-PROFILE-INTEGRITY]]`UC-X509-PROFILE-INTEGRITY`
@@ -199,8 +199,8 @@ end note
 | [[UC-X509-ALGORITHM-TAXONOMY]]`UC-X509-ALGORITHM-TAXONOMY`
 | PKI platform maintainer
 | Maintain protocol-specific intrinsic algorithm identities with stable explicit wire tokens without changing existing CertificateProfile v1 identity.
-| requirements exist / partial pure-domain evidence / scenarios not implemented
-| `features/x509/subject-public-key-profile-taxonomy.feature`; link:../adr/0003-use-enriched-enums-for-stable-algorithm-wire-identities.md[ADR 0003]. Enriched enums and canonical token serialization exist; application acceptance does not.
+| requirements `001`, `002`, `004`, and `005` implemented and validated; `003` blocked / not implemented
+| `features/x509/subject-public-key-profile-taxonomy.feature`; link:../adr/0003-use-enriched-enums-for-stable-algorithm-wire-identities.md[ADR 0003]. Architecture analysis supports the boundary and blocker classification but is contextual knowledge, not a repository artifact.
 
 | [[UC-X509-DEPLOYMENT-POLICY]]`UC-X509-DEPLOYMENT-POLICY`
 | PKI deployment operator
@@ -266,7 +266,7 @@ end note
 | <<UC-X509-PROFILE,UC-X509-PROFILE>>
 | `features/x509/certificate-profile-lifecycle.feature`
 | `REQ-X509-PROFILE-LIFECYCLE-001`
-| Gherkin and JavaSpec-informed / `@not-implemented`; immutable envelope domain types exist, but orchestration, persistence, publication, and scenario validation do not.
+| `@implemented-and-validated`; Cucumber 1/1. Typed application orchestration creates the envelope with injected ID and time dependencies. Persistence, publication, and Git integration are outside this requirement and absent.
 
 | <<UC-X509-PROFILE-INTEGRITY,UC-X509-PROFILE-INTEGRITY>>
 | `features/x509/certificate-profile-integrity.feature`
@@ -276,7 +276,7 @@ end note
 | <<UC-X509-ALGORITHM-TAXONOMY,UC-X509-ALGORITHM-TAXONOMY>>
 | `features/x509/subject-public-key-profile-taxonomy.feature`
 | `REQ-X509-SUBJECT-PUBLIC-KEY-PROFILE-001` through `005`
-| Gherkin, ADR, and JavaSpec-informed / `@not-implemented`; enriched-enum evidence is partial domain evidence only.
+| `001`, `002`, `004`, and `005`: `@implemented-and-validated` (8 scenarios/41 steps). `003`: `@not-implemented`, blocked by `SPECIFICATION_AMBIGUITY` / `MISSING_DOMAIN_BEHAVIOR`; five other vocabularies and governed operations require human approval.
 
 | <<UC-X509-DEPLOYMENT-POLICY,UC-X509-DEPLOYMENT-POLICY>>
 | `features/x509/deployment-policy-snapshots.feature`
@@ -425,10 +425,10 @@ Source: `features/x509/certificate-profile-lifecycle.feature`.
 | `REQ-X509-PROFILE-LIFECYCLE-001`
 | <<UC-X509-PROFILE,UC-X509-PROFILE>>
 | functional
-| `@not-implemented`; immutable lifecycle-state, event-type, registration-payload, and envelope domain types exist, but no application use case or scenario validation exists
+| `@implemented-and-validated`; Cucumber passes 1/1 scenario. `RegisterCertificateProfileLifecycleChangeUseCase` forms the envelope using a typed command, `CertificateProfileLifecycleEventIdGeneratorPort`, and injected `Clock`.
 |===
 
-The pure domain implements the structured envelope fields `eventId`, `aggregateId`, `aggregateVersion`, `eventType`, `occurredAt`, `actor`, `causationId`, `correlationId`, `schemaVersion`, and typed registration `payload`. This is partial evidence for `REQ-X509-PROFILE-LIFECYCLE-001`, not scenario completion. Envelope-input creation, application orchestration, persistence, stream layout, CAS writes, signed publication, projections, replay, and runtime Git integration remain absent.
+The validated boundary creates the structured fields `eventId`, `aggregateId`, `aggregateVersion`, `eventType`, `occurredAt`, `actor`, `causationId`, `correlationId`, `schemaVersion`, and typed registration `payload`. It does not assert persistence, stream layout, CAS writes, signed publication, projections, replay, or runtime Git integration; all remain absent.
 
 === A.6.3 Subject Public-Key Profile Taxonomy
 
@@ -444,34 +444,34 @@ Normative architecture source: link:../adr/0003-use-enriched-enums-for-stable-al
 | `REQ-X509-SUBJECT-PUBLIC-KEY-PROFILE-001`
 | <<UC-X509-ALGORITHM-TAXONOMY,UC-X509-ALGORITHM-TAXONOMY>>
 | functional and non-functional
-| `@not-implemented`; enriched `SubjectPublicKeyProfile` wire tokens and canonical serialization exist in the pure domain, but YAML/application acceptance is absent.
+| `@implemented-and-validated`; validates the complete vocabulary, immutable explicit tokens, and wire-token serialization.
 
 | Reject a subject public-key profile token unless it matches exactly
 | `REQ-X509-SUBJECT-PUBLIC-KEY-PROFILE-002`
 | <<UC-X509-ALGORITHM-TAXONOMY,UC-X509-ALGORITHM-TAXONOMY>>
 | functional
-| `@not-implemented`; exact pure-domain lookup rejects miscased and padded tokens, but no YAML/application parser or scenario validation exists.
+| `@implemented-and-validated`; the five outline examples validate complete case-sensitive parsing without trimming or folding.
 
 | Prevent a subject public-key profile from standing in for another algorithm role
 | `REQ-X509-SUBJECT-PUBLIC-KEY-PROFILE-003`
 | <<UC-X509-ALGORITHM-TAXONOMY,UC-X509-ALGORITHM-TAXONOMY>>
 | functional
-| `@not-implemented`; the subject-profile Java type is distinct, but other role taxonomies and cross-taxonomy application rejection are absent.
+| `@not-implemented`; blocked by `SPECIFICATION_AMBIGUITY` / `MISSING_DOMAIN_BEHAVIOR`. The X.509 issuer-signature, KMS/provider, CVC, SSH, and content-hash vocabularies and governed operations are not approved.
 
 | Rename the Java taxonomy without changing CertificateProfile v1 identity
 | `REQ-X509-SUBJECT-PUBLIC-KEY-PROFILE-004`
 | <<UC-X509-ALGORITHM-TAXONOMY,UC-X509-ALGORITHM-TAXONOMY>>
 | functional and non-functional
-| `@not-implemented`; the Java type is renamed to `SubjectPublicKeyProfile` and pure-domain golden identity is preserved, but complete YAML/application compatibility is not validated.
+| `@implemented-and-validated`; validates the Java rename, unchanged YAML field/tokens, canonical bytes, digest, and profile ID.
 
 | Keep mutable deployment assertions out of the algorithm enum
 | `REQ-X509-SUBJECT-PUBLIC-KEY-PROFILE-005`
 | <<UC-X509-ALGORITHM-TAXONOMY,UC-X509-ALGORITHM-TAXONOMY>>
 | functional and non-functional
-| `@not-implemented`; implemented enriched enums contain intrinsic identity only, but no application or deployment-policy scenario validates the boundary.
+| `@implemented-and-validated`; validates that the enum contains only intrinsic identity and excludes mutable deployment assertions.
 |===
 
-Implementation evidence boundary: JavaSpec verifies the complete `SubjectPublicKeyProfile` vocabulary, explicit immutable wire tokens, exact lookup, Java rename, intrinsic-only enum shape, and canonical profile serialization with unchanged golden identity. `KeyUsage` and `ExtendedKeyUsage` are likewise enriched. This does not provide YAML/application parsing, all protocol-role taxonomies, cross-taxonomy use-case rejection, deployment-policy integration, or complete scenario support.
+Implementation evidence boundary: requirements `001`, `002`, `004`, and `005` expand to 8 Cucumber scenarios and 41 steps; all pass. Together with JavaSpec and the existing strict YAML adapter, they validate vocabulary, exact token parsing, rename-compatible golden identity, and the intrinsic-only enum boundary. ADR 0003 is the repository's normative architecture decision; supporting architecture analysis informed this status without being claimed as a project artifact. Requirement `003` cannot be completed safely until humans approve the other five role vocabularies and the governed operations that reject cross-taxonomy use. Deployment-policy integration remains absent.
 
 === A.6.4 Governed Deployment-Policy Snapshots
 
@@ -620,14 +620,14 @@ All entries below are declared functional requirements and remain `@not-implemen
 | actionable
 | Complete the production integration edges around validated Certificate Profile Integrity: manifest YAML parsing, filesystem/Git content loading, audit persistence/delivery, approved HTTP/CLI exposure, separate issuance-policy integration, and deployed e2e validation.
 
-| actionable
-| Complete `REQ-X509-SUBJECT-PUBLIC-KEY-PROFILE-001` through `005` beyond enriched-enum domain evidence: YAML/application parsing, remaining role taxonomies where required, cross-taxonomy use-case rejection, deployment-policy separation, and scenario validation remain absent.
+| blocked / needs-review
+| Resolve `REQ-X509-SUBJECT-PUBLIC-KEY-PROFILE-003`: approve the X.509 issuer-signature, KMS/provider, CVC, SSH, and content-hash vocabularies and the governed operations that enforce rejection. Current typed stop is `SPECIFICATION_AMBIGUITY` / `MISSING_DOMAIN_BEHAVIOR`; do not invent these semantics.
 
 | blocked / needs-review
 | Resolve deployment-policy placeholders `REQ-X509-DEPLOYMENT-POLICY-013` through `016` before implementing dependent identity, publication, recovery, evidence, catalog, or named-policy behavior. Requirements `001` through `012` remain not implemented.
 
 | actionable
-| Complete `REQ-X509-PROFILE-LIFECYCLE-001` beyond immutable envelope domain types: application orchestration and scenario validation remain absent. Define persistence/publication requirements separately.
+| Define and implement lifecycle persistence/publication as separate requirements if desired. `REQ-X509-PROFILE-LIFECYCLE-001` validates envelope creation only and intentionally makes no persistence, publication, or Git claim.
 
 | actionable
 | Add executable coverage for `UC-X509-ISSUE`, `UC-X509-REVOKE`, and `UC-X509-VALIDATE`; identity success must not substitute for issuance-policy requirements.

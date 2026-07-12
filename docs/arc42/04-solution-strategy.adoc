@@ -34,7 +34,7 @@ The product roadmap is:
 . CVC second;
 . SSH third.
 
-Current executable requirements cover X.509 profile integrity, lifecycle event-envelope metadata, subject-public-key profile taxonomy, governed deployment-policy snapshots, and KMS. Certificate Profile Integrity requirements `001` through `014` are `@implemented-and-validated`: Cucumber passes 25/25 scenarios and 123/123 steps, the X.509 domain JavaSpec suite passes 16/16, and full Maven verify is GREEN. The implementation follows the domain/application/port/adapter strategy with direct bounded SnakeYAML Engine admission. Validation is in-process rather than e2e: Cucumber supplies typed already-loaded manifest entries and fixture bytes, while production manifest parsing, filesystem/Git loading, audit delivery, HTTP/CLI exposure, issuance policy, and deployment remain absent. Other complete behavior scenarios remain `@not-implemented`; four deployment-policy decision scenarios remain `@placeholder`. Broader X.509, CVC, and SSH feature coverage is still missing.
+Current executable requirements cover X.509 profile integrity, lifecycle event-envelope metadata, subject-public-key profile taxonomy, governed deployment-policy snapshots, and KMS. Profile Integrity `001`–`014` is validated (25 Cucumber scenarios/123 steps), lifecycle envelope `001` is validated (1 scenario), and taxonomy `001`, `002`, `004`, and `005` is validated (8 scenarios/41 steps); full Maven verify is GREEN. Taxonomy `003` remains blocked by specification ambiguity and missing domain behavior for five unapproved role vocabularies/operations. Validation is in-process rather than e2e. Lifecycle persistence/publication/Git, production integrity edges, public APIs, issuance policy, deployment policy, and deployment remain absent; deployment-policy `013`–`016` remain placeholders.
 
 == 4.4 Technology Strategy
 
@@ -55,12 +55,12 @@ Current executable requirements cover X.509 profile integrity, lifecycle event-e
 | Application ports and adapters should support reactive flows where required by WebFlux and operational scalability.
 
 | Certificate profile registry/lifecycle source
-| confirmed design / partial pure-domain implementation
-| link:../adr/0002-use-git-backed-governed-event-store-for-certificate-profile-lifecycle.md[ADR 0002] chooses a governed Git source for low-throughput registry/lifecycle history and immutable publication. Immutable lifecycle-state, registration-payload, event-type, and event-envelope domain types now provide partial evidence for `REQ-X509-PROFILE-LIFECYCLE-001`. No application orchestration, Git adapter, persistence, projectors, read models, CAS, signed publication, replay, or runtime support exists.
+| confirmed design / validated envelope boundary
+| link:../adr/0002-use-git-backed-governed-event-store-for-certificate-profile-lifecycle.md[ADR 0002] chooses a governed Git source for low-throughput registry/lifecycle history and immutable publication. A typed application use case creates the registration envelope using injected ID and time dependencies; `REQ-X509-PROFILE-LIFECYCLE-001` passes 1/1 scenario. No Git adapter, persistence, projectors, read models, CAS, signed publication, replay, or runtime support exists.
 
 | Algorithm identity
-| confirmed design / partially implementation-informed
-| link:../adr/0003-use-enriched-enums-for-stable-algorithm-wire-identities.md[ADR 0003] separates intrinsic protocol taxonomies and makes explicit wire tokens—not Java names or ordinals—the serialized identity. Enriched `SubjectPublicKeyProfile`, `KeyUsage`, and `ExtendedKeyUsage` enums, exact lookup, the Java rename, and canonical token serialization now exist in the pure domain. Other protocol-role taxonomies, YAML/application parsing, cross-taxonomy use-case rejection, and policy enforcement remain absent.
+| confirmed design / implementation-informed with blocked remainder
+| link:../adr/0003-use-enriched-enums-for-stable-algorithm-wire-identities.md[ADR 0003] separates intrinsic protocol taxonomies and makes explicit wire tokens—not Java names or ordinals—the serialized identity. Taxonomy requirements `001`, `002`, `004`, and `005` validate vocabulary, exact parsing, rename-compatible identity, and intrinsic-only data. Requirement `003` is blocked: five other role vocabularies and the governed operations that reject cross-taxonomy values require human approval.
 
 | Deployment policy
 | confirmed design / not implemented

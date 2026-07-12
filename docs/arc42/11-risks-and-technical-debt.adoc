@@ -14,8 +14,8 @@ Status: implementation-informed and needs-review.
 
 | Partial X.509 feature coverage
 | risk
-| X.509 has validated profile-integrity requirements `001`–`014`, one unimplemented lifecycle-envelope requirement, unimplemented subject-public-key-profile requirements `001`–`005`, and deployment-policy requirements `001`–`016` (`013`–`016` remain unresolved `@placeholder` decisions). Profile management beyond the envelope, issuance, revocation, and validation scenarios remain missing.
-| Preserve the validated integrity boundary while implementing other coherent requirement slices; resolve placeholders through human/ADR review and retain anti-fake status for incomplete areas.
+| X.509 has validated profile-integrity requirements `001`–`014`, lifecycle-envelope requirement `001`, and taxonomy requirements `001`, `002`, `004`, and `005`. Taxonomy `003` remains blocked/not implemented; deployment-policy `001`–`012` remain not implemented and `013`–`016` remain unresolved placeholders. Profile management beyond envelope creation, issuance, revocation, and validation scenarios remain missing.
+| Preserve each validated boundary; require human decisions for taxonomy `003` and deployment-policy placeholders, and retain anti-fake status for incomplete areas.
 | bdd-java-planner / spec-driven / story-driven / product and security owners
 
 | CertificateProfile v1 production integration incomplete
@@ -49,9 +49,9 @@ Status: implementation-informed and needs-review.
 | security architect / product owner / story-driven
 
 | Git-backed profile lifecycle event store not implemented
-| risk / confirmed design / partial domain evidence
-| Immutable lifecycle states and the typed registration-event envelope now exist, but no application orchestration, Git adapter, protected stream layout, signed publication, expected-head/CAS path, projector, read model, replay validation, or runtime integration exists.
-| Complete `REQ-X509-PROFILE-LIFECYCLE-001` at application/scenario level and define stream layout, trust controls, persistence, publication, and projection/replay validation before claiming runtime support.
+| risk / confirmed design / validated envelope boundary
+| The typed application use case now creates lifecycle registration envelopes using injected event-ID and `Clock` dependencies, and `REQ-X509-PROFILE-LIFECYCLE-001` passes 1/1 Cucumber scenario. No persistence port, Git adapter, protected stream layout, signed publication, expected-head/CAS path, projector, read model, replay validation, or runtime integration exists.
+| Treat envelope validation as complete but define stream layout, trust controls, persistence, publication, and projection/replay requirements before claiming event-store or runtime support.
 | security architect / story-driven / adr-writer
 
 | All observed KMS scenarios are `@not-implemented`
@@ -60,10 +60,10 @@ Status: implementation-informed and needs-review.
 | Keep implementation status explicit until semantic validation passes.
 | story-driven / spec-driven
 
-| Algorithm taxonomy implementation remains partial
-| risk / partial domain evidence
-| Enriched X.509 profile enums, exact lookup, the `SubjectPublicKeyProfile` rename, and canonical wire-token serialization are implemented. Other protocol-role taxonomies, YAML/application parsing, cross-taxonomy use-case rejection, and deployment-policy enforcement remain absent.
-| Complete scenario-level behavior for `REQ-X509-SUBJECT-PUBLIC-KEY-PROFILE-001` through `005` without treating pure-domain evidence as acceptance support.
+| Cross-taxonomy rejection is specification-blocked
+| high-impact requirements risk / needs-review
+| Taxonomy requirements `001`, `002`, `004`, and `005` are implemented and validated (8 Cucumber scenarios/41 steps). Requirement `003` remains `@not-implemented` with `SPECIFICATION_AMBIGUITY` / `MISSING_DOMAIN_BEHAVIOR`: the X.509 issuer-signature, KMS/provider, CVC, SSH, and content-hash vocabularies and governed operations are not approved. Guessing them could encode unsafe protocol equivalence or rejection behavior.
+| Human owners must approve the five vocabularies and operation boundaries under ADR 0003 before implementation; keep `003` excluded from implemented-only validation until then.
 | PKI architect / spec-driven / story-driven
 
 | Deployment-policy trust and runtime model not implemented
@@ -122,8 +122,8 @@ Status: implementation-informed and needs-review.
 
 | Uneven implementation depth beyond Profile Integrity
 | debt / implementation-informed
-| Certificate Profile Integrity is validated across domain, application, and the direct YAML adapter, but lifecycle, algorithm-taxonomy acceptance, deployment policy, persistence/publication, issuance, and external runtime integrations remain incomplete. The integrity feature itself still lacks production edge adapters and e2e deployment.
-| Continue requirement-traced slices and preserve the distinction among in-process semantic validation, production adapter completion, and deployed e2e support.
+| Integrity is validated across domain, application, and direct YAML admission; lifecycle envelope creation and four taxonomy requirements are also validated in-process. Taxonomy `003`, deployment policy, lifecycle persistence/publication, issuance, and external runtime integrations remain incomplete. Integrity still lacks production edge adapters and e2e deployment.
+| Continue requirement-traced slices and preserve the distinction among validated envelope/taxonomy behavior, production adapter completion, and deployed e2e support.
 | bdd-java-planner / spec-driven / story-driven / operations
 |===
 
@@ -134,10 +134,13 @@ Status: implementation-informed and needs-review.
 | Status | Review Point
 
 | needs-review
-| Confirm the next X.509 priority among production manifest/content-loader and audit-delivery adapters, lifecycle registration orchestration/persistence, deployment-policy foundations after placeholders resolve, and missing issuance/revocation/validation coverage.
+| Confirm the next X.509 priority among production manifest/content-loader and audit-delivery adapters, lifecycle persistence/publication, deployment-policy foundations after placeholders resolve, and missing issuance/revocation/validation coverage.
 
 | needs-review
 | Confirm compliance scope and whether certification is a product goal or design-alignment target; do not infer certification from taxonomy values or policy decisions.
+
+| needs-review
+| Approve the X.509 issuer-signature, KMS/provider, CVC, SSH, and content-hash vocabularies plus governed operation boundaries needed by taxonomy requirement `003`; ADR 0003 defines separation but not these concrete models.
 
 | needs-review
 | Approve deployment-policy canonical identity, signing/trust distribution, monotonic recovery and break-glass, evidence schemas/retention, validator compatibility, and first named editions (`REQ-X509-DEPLOYMENT-POLICY-013`–`016`).
@@ -152,7 +155,7 @@ Status: implementation-informed and needs-review.
 | Confirm exact lifecycle edge cases for `draft`, `active`, `deprecated`, `revoked`, and `archived` profiles, including alias movement and issuance restrictions.
 
 | needs-review
-| Confirm the Git-backed profile lifecycle stream layout, protected-ref/no-force-push controls, signed publication model, expected-head/CAS behavior, event-envelope schema, and CQRS projection/replay validation approach before implementation support is claimed.
+| Confirm the Git-backed profile lifecycle stream layout, protected-ref/no-force-push controls, signed publication model, expected-head/CAS behavior, and CQRS projection/replay validation approach before persistence/runtime support is claimed. The event-envelope creation contract itself is validated.
 |===
 
 == 11.2 Recently Resolved Items

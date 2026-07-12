@@ -101,13 +101,13 @@ Status: confirmed priorities with planned and implementation-informed validation
 
 | Correctness / Compatibility
 | X.509 subject-public-key profile values expose explicit stable case-sensitive wire tokens; Java renaming cannot change CertificateProfile v1 canonical bytes, digest, profile ID, or YAML field/token vocabulary.
-| partially implementation-informed; scenarios not implemented
-| `REQ-X509-SUBJECT-PUBLIC-KEY-PROFILE-001`, `002`, and `004`; pure-domain JavaSpec verifies enriched wire tokens, exact lookup, the rename, and golden canonical identity. YAML/application parsing and complete scenario validation remain absent.
+| implemented and validated in-process
+| `REQ-X509-SUBJECT-PUBLIC-KEY-PROFILE-001`, `002`, and `004`; Cucumber validates explicit wire tokens, exact parsing, and rename-compatible golden identity.
 
 | Modularity / Correctness
 | Subject SPKI profiles cannot stand in for issuer signature suites, provider mechanisms, CVC, SSH, or content hashes; mutable deployment assertions remain outside intrinsic algorithm identities.
-| planned / not implemented
-| `REQ-X509-SUBJECT-PUBLIC-KEY-PROFILE-003` and `005`; ADR 0003.
+| partially validated / blocked remainder
+| `REQ-X509-SUBJECT-PUBLIC-KEY-PROFILE-005` validates the intrinsic-only boundary. Requirement `003` remains not implemented because five other vocabularies/operations require human approval; ADR 0003.
 
 | Security / Determinism
 | Policy admission rejects unknown/miscased tokens, incompatible validators, open-ended executable content, and ambiguous YAML; evaluation uses an explicit instant, no implicit clock, and no network, and fails closed for unusable policy or evidence.
@@ -142,7 +142,7 @@ Status: confirmed priorities with planned and implementation-informed validation
 | Testability
 | Full Maven reactor verification succeeds on the Java 21 / Spring Boot 4.1.0 baseline.
 | implementation-informed
-| Full Maven `verify` is GREEN for the completed Certificate Profile Integrity sync; Cucumber passes 25/25 scenarios and 123/123 steps, and domain JavaSpec passes 16/16.
+| Full Maven `verify` is GREEN. Cucumber passes integrity 25 scenarios/123 steps, lifecycle 1 scenario, and implemented taxonomy 8 scenarios/41 steps.
 
 | Operability
 | Platform dependency versions are managed by Spring Boot rather than explicit Reactor/R2DBC overrides.
@@ -170,8 +170,8 @@ Status: confirmed priorities with planned and implementation-informed validation
 | actionable
 | Complete the production edges around validated `UC-X509-PROFILE-INTEGRITY`: parse the manifest YAML, load profile content from the chosen filesystem/Git source, persist/deliver mismatch audit evidence, expose the use case through approved HTTP/CLI adapters, and integrate a separate fail-closed issuance-policy engine. Do not label this e2e until deployed validation exists.
 
-| actionable
-| Complete `REQ-X509-SUBJECT-PUBLIC-KEY-PROFILE-001` through `005` beyond enriched-enum domain evidence: add YAML/application parsing, cross-taxonomy use-case rejection, remaining role taxonomies where required, and scenario-level validation.
+| blocked / needs-review
+| Resolve taxonomy requirement `003` by approving the five missing role vocabularies and governed operation boundaries. The current typed stop is `SPECIFICATION_AMBIGUITY` / `MISSING_DOMAIN_BEHAVIOR`; requirements `001`, `002`, `004`, and `005` are already validated.
 
 | needs-review / blocked
 | Resolve deployment-policy placeholders `013` through `016`: canonical identity fixtures, publication trust/distribution, monotonic recovery and break-glass, evidence schemas/retention, catalog compatibility, and first named policy editions.

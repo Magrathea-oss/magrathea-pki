@@ -1,6 +1,6 @@
 = Magrathea PKI ARC42 Documentation
 
-Status: active documentation set. Chapter 1 is confirmed; later chapters distinguish confirmed, planned, implementation-informed, blocked, and needs-review content. Certificate Profile Integrity is implementation-informed and validated across all 14 requirements (Cucumber 25/25 scenarios and 123/123 steps; JavaSpec 16/16; full Maven verify GREEN). This is not end-to-end deployment evidence: production manifest/content loading, audit delivery, external exposure, issuance policy, and deployment remain absent.
+Status: active documentation set. Chapter 1 is confirmed; later chapters distinguish confirmed, planned, implementation-informed, blocked, and needs-review content. Certificate Profile Integrity is validated across all 14 requirements (25 Cucumber scenarios/123 steps), lifecycle envelope creation is validated (1 scenario), and taxonomy requirements `001`, `002`, `004`, and `005` are validated (8 scenarios/41 steps). Taxonomy `003` remains blocked/not implemented, and deployment policy remains not implemented/placeholders. Full Maven verify is GREEN. None of this is deployed e2e evidence.
 
 == Chapters
 
@@ -42,5 +42,5 @@ Status: active documentation set. Chapter 1 is confirmed; later chapters disting
 
 | Broader X.509/CVC/SSH executable requirements
 | actionable
-| Certificate Profile Integrity is complete at scenario level. Lifecycle envelope, taxonomy, deployment policy, issuance/revocation/validation, CVC, and SSH coverage remain incomplete or missing according to the roadmap.
+| Certificate Profile Integrity, lifecycle envelope creation, and four taxonomy requirements are complete at scenario level. Taxonomy `003` is blocked pending human decisions; deployment policy, lifecycle persistence/publication, issuance/revocation/validation, CVC, and SSH remain incomplete or missing.
 |===

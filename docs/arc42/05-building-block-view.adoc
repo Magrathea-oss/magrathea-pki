@@ -60,15 +60,15 @@ Shared kernels are not C4 containers.
 
 == 5.3 X.509 Architecture Building Blocks
 
-Status: confirmed design with implementation evidence for Certificate Profile Integrity; no new C4 component diagram is asserted.
+Status: confirmed design with implementation evidence for Certificate Profile Integrity, the lifecycle envelope use case, and the approved subject-public-key taxonomy slice; no new C4 component diagram is asserted.
 
 [cols="1,1,3",options="header"]
 |===
 | Building Block | Status | Responsibility
 
 | Protocol-specific algorithm taxonomies
-| confirmed design / partially implementation-informed
-| Keep X.509 subject SPKI profiles, issuer signature suites, provider mechanisms, CVC, SSH, and content hashes type-separated. The pure domain implements enriched `SubjectPublicKeyProfile`, `KeyUsage`, and `ExtendedKeyUsage` enums with exact wire-token lookup and canonical serialization. The remaining role and protocol taxonomies and their application/policy enforcement are planned under ADR 0003.
+| confirmed design / implementation-informed with one blocked requirement
+| Keep X.509 subject SPKI profiles, issuer signature suites, provider mechanisms, CVC, SSH, and content hashes type-separated under link:../adr/0003-use-enriched-enums-for-stable-algorithm-wire-identities.md[ADR 0003]. Requirements `001`, `002`, `004`, and `005` validate the `SubjectPublicKeyProfile` vocabulary, exact parsing through the existing YAML boundary, rename-compatible CertificateProfile v1 identity, and intrinsic-only enum shape (8 Cucumber scenarios, 41 steps). Requirement `003` remains `@not-implemented`: the issuer-signature, KMS/provider, CVC, SSH, and content-hash vocabularies and governed-operation boundaries are not approved or implemented.
 
 | CertificateProfile identity domain
 | confirmed design / implementation-informed
@@ -91,8 +91,8 @@ Status: confirmed design with implementation evidence for Certificate Profile In
 | Strictly admit immutable policy snapshots, resolve exact taxonomy tokens and compiled validator IDs, evaluate at an explicit instant against immutable evidence, fail closed, and bind audit evidence under ADR 0004.
 
 | Profile lifecycle registration envelope
-| confirmed design / partial pure-domain implementation
-| Immutable lifecycle-state, event-type, registration-payload, and ten-field event-envelope types represent a profile registration change. Event creation/orchestration, stream persistence, Git governance, publication, projections, and replay remain absent.
+| implementation-informed / validated in-process
+| `RegisterCertificateProfileLifecycleChangeUseCase` accepts a typed command and creates the immutable ten-field registration envelope using injected `CertificateProfileLifecycleEventIdGeneratorPort` and `Clock` dependencies. `REQ-X509-PROFILE-LIFECYCLE-001` passes 1/1 Cucumber scenario. Persistence, Git integration, publication, projections, and replay remain absent.
 
 | Governed publication and active snapshot set
 | confirmed design / not implemented
@@ -143,4 +143,4 @@ The current Maven scaffold contains:
 * `trust-engine-cli-adapter`;
 * `bootstrap-application`.
 
-This scaffold is a layered implementation structure and must not be treated as the C2 container model. Certificate Profile Integrity currently spans `trust-engine-domain`, `trust-engine-application`, `trust-engine-infrastructure`, and Cucumber integration under `trust-engine-api-adapter` tests; that test location does not establish a production API endpoint. `trust-engine-admin-adapter` and `trust-engine-test-support` are expected by repository policy but are not present yet.
+This scaffold is a layered implementation structure and must not be treated as the C2 container model. Certificate Profile Integrity spans `trust-engine-domain`, `trust-engine-application`, `trust-engine-infrastructure`, and Cucumber integration under `trust-engine-api-adapter` tests. Lifecycle-envelope orchestration spans domain and application code with Cucumber test wiring; taxonomy acceptance reuses domain/infrastructure behavior through Cucumber test glue. Test placement does not establish a production API endpoint. `trust-engine-admin-adapter` and `trust-engine-test-support` are expected by repository policy but are not present yet.
