@@ -18,7 +18,7 @@ Feature: Content-addressed YAML certificate profile integrity
   - Profile identity formation does not establish semantic eligibility or authorization for certificate issuance
   - The first release does not require manifest signatures
 
-  @functional-requirement @non-functional-requirement @not-implemented @req-x509-profile-integrity-001
+  @functional-requirement @non-functional-requirement @implemented-and-validated @req-x509-profile-integrity-001
   Scenario: Reproduce the approved TLS server baseline profile identity
     Given the profile manifest "profiles/profiles.manifest.yaml" contains an approved profile entry:
       | profilePath                            | expectedProfileId                                                        | lifecycleState |
