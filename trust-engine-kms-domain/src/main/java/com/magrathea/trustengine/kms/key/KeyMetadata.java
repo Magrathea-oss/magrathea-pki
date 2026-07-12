@@ -1,0 +1,17 @@
+package com.magrathea.trustengine.kms.key;
+
+import java.time.Instant;
+import java.util.Set;
+
+public record KeyMetadata(
+        KmsKeyAlgorithm algorithm,
+        Set<KmsKeyUsage> usages,
+        String label,
+        KeyLifecycleState state,
+        KeyOrigin origin,
+        Instant createdAt
+) {
+    public KeyMetadata {
+        usages = Set.copyOf(usages);
+    }
+}
