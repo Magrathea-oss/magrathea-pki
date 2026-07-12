@@ -47,7 +47,7 @@ Feature: Stable X.509 subject public-key profile wire identities
     And it exposes no implicit conversion API to any of these roles:
       | role                       |
       | X.509 issuer signature     |
-      | KMS mechanism              |
+      | KMS key or signing scheme  |
       | CVC algorithm              |
       | SSH algorithm              |
       | content-hash algorithm     |
