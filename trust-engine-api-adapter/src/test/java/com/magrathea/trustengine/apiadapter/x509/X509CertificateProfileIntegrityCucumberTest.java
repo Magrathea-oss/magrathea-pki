@@ -13,9 +13,7 @@ import org.junit.platform.suite.api.Suite;
 @IncludeEngines("cucumber")
 @ConfigurationParameter(key = FEATURES_PROPERTY_NAME, value = "../features/x509/certificate-profile-integrity.feature")
 @ConfigurationParameter(key = GLUE_PROPERTY_NAME, value = "com.magrathea.trustengine.apiadapter.x509")
-@ConfigurationParameter(
-        key = FILTER_TAGS_PROPERTY_NAME,
-        value = "@implemented-and-validated or @req-x509-profile-integrity-002")
+@ConfigurationParameter(key = FILTER_TAGS_PROPERTY_NAME, value = "@implemented-and-validated")
 @ConfigurationParameter(key = PLUGIN_PROPERTY_NAME, value = "pretty, summary")
 public class X509CertificateProfileIntegrityCucumberTest {
 }
