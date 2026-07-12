@@ -50,8 +50,8 @@ Status: implementation-informed and needs-review.
 
 | Restricted KMS generation could be overstated as production custody
 | security risk / implementation-informed
-| `REQ-KMS-KEY-LIFECYCLE-001` validates actual EC P-256 generation, a 128-bit CSPRNG base64url opaque handle, DER SPKI-only response, metadata, and a `KEY_CREATED` audit-port call. The implemented `PlainFileKeyStoreAdapter` stores plaintext PKCS#8 and is restricted to development/bootstrap. Audit is an acceptance spy only; authentication/authorization adapters, durable audit, encryption, HSM/TPM, server/API exposure, fsync, and crash durability are absent.
-| Keep ADR 0007 restrictions explicit in configuration and reporting. Never select this adapter for regulated, public-trust, or qualified-CA custody. Add separate requirements and validation for each missing production control; do not infer assurance from P-256, filesystem permissions, or test coverage.
+| `REQ-KMS-KEY-LIFECYCLE-001` validates actual EC P-256 generation, a 128-bit CSPRNG base64url opaque handle, DER SPKI-only response, metadata, and a `KEY_CREATED` audit-port call. The implemented `PlainFileKeyStoreAdapter` stores plaintext PKCS#8 and is restricted to development/bootstrap. Typed configuration now refuses missing plaintext acknowledgement before filesystem initialization and creates no directory or key, but regulated-profile prohibition remains unimplemented. This is adapter validation; no server assembly or deployed startup endpoint exists. Audit is an acceptance spy only; authentication/authorization adapters, durable audit, encryption, HSM/TPM, server/API exposure, fsync, and crash durability are absent.
+| Keep ADR 0007 restrictions explicit in configuration and reporting. Preserve the implemented acknowledgement fail-closed path, and implement the separate regulated-profile prohibition before any assembly can select this adapter. Never select it for regulated, public-trust, or qualified-CA custody. Add separate requirements and validation for each missing production control; do not infer assurance from P-256, filesystem permissions, or test coverage.
 | security architect / product owner / story-driven / operations
 
 | Deployment-policy trust and runtime model not implemented
@@ -80,8 +80,8 @@ Status: implementation-informed and needs-review.
 
 | KMS custody controls incomplete
 | risk / partially implemented
-| ADR 0007 sequencing is now evidenced by one restricted plaintext generation slice behind provider-neutral contracts. Encrypted software custody and generic PKCS#11/HSM and TPM paths remain planned. Authentication/authorization, secrets, encryption/unseal/recovery, provisioning, durable audit, fsync/crash recovery, external exposure, and profile-specific validated configurations/operational controls remain undefined or unimplemented.
-| Add executable requirements and follow-up decisions without introducing provider details into consumers. Enforce that regulated/public-trust/qualified profiles cannot select plaintext custody and cannot infer compliance from algorithms, PKCS#11, filesystem permissions, coverage, or a device name.
+| ADR 0007 sequencing is now evidenced by restricted plaintext generation behind provider-neutral contracts and typed acknowledgement validation before adapter filesystem initialization. Encrypted software custody and generic PKCS#11/HSM and TPM paths remain planned. Authentication/authorization, secrets, encryption/unseal/recovery, provisioning, durable audit, fsync/crash recovery, external exposure, and profile-specific validated configurations/operational controls remain undefined or unimplemented.
+| Add executable requirements and follow-up decisions without introducing provider details into consumers. Implement and validate that regulated/public-trust/qualified profiles cannot select plaintext custody and cannot infer compliance from algorithms, PKCS#11, filesystem permissions, coverage, or a device name.
 | security architect / product owner / compliance officer
 
 | Audit immutability design not specified

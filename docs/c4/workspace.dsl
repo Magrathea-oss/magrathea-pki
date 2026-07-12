@@ -30,7 +30,7 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
         tags "DeliveryVariant", "Planned"
       }
 
-      kms = container "KMS" "Foundational upstream bounded context for provider-neutral key lifecycle, signing, encryption, policy, audit, and custody selection. Standalone-capable and independent of X.509, SSH, and CVC types. REQ-KMS-KEY-LIFECYCLE-001 has an implemented restricted key-generation acceptance flow; other KMS capabilities remain planned." "Java 21 (partially implemented; no server runtime)" {
+      kms = container "KMS" "Foundational upstream bounded context for provider-neutral key lifecycle, signing, encryption, policy, audit, and custody selection. Standalone-capable and independent of X.509, SSH, and CVC types. REQ-KMS-KEY-LIFECYCLE-001 has an implemented restricted key-generation acceptance flow, and REQ-KMS-PLAINTEXT-CUSTODY-001 has implemented adapter configuration validation; other KMS capabilities remain planned." "Java 21 (partially implemented; no server runtime)" {
         tags "BoundedContext", "Foundational", "Partial"
         properties {
           "Product families" "Standalone KMS; PKI+KMS"
@@ -73,9 +73,11 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
         cryptoOperationPorts = component "Provider-Neutral Signing and Encryption Contracts" "Planned KMS-owned contracts for signing and encryption operations. They expose no certificate-protocol types." "Outbound ports (planned)" {
           tags "Contract", "Planned"
         }
-        plainFileKeyStoreAdapter = component "PlainFileKeyStoreAdapter" "Implemented restricted development/bootstrap KeyCustodyPort adapter. It generates EC P-256 keys, creates an opaque handle from exactly 16 bytes (128 bits) of CSPRNG output encoded as unpadded base64url, stores unencrypted PKCS#8 private-key bytes with owner-only permissions, and returns the public key as DER SubjectPublicKeyInfo. It is non-compliant and not production-approved for regulated, public-trust, or qualified-CA private keys." "Java 21 outbound adapter (implemented, restricted plaintext assurance profile)" {
+        plainFileKeyStoreAdapter = component "PlainFileKeyStoreAdapter" "Implemented restricted development/bootstrap KeyCustodyPort adapter. Public construction requires a typed PlainFileKeyStoreConfiguration whose explicit plaintext acknowledgement is validated before filesystem initialization; a missing acknowledgement throws typed PlaintextCustodyConfigurationFailure and creates no custody directory or key. It generates EC P-256 keys, creates an opaque handle from exactly 16 bytes (128 bits) of CSPRNG output encoded as unpadded base64url, stores unencrypted PKCS#8 private-key bytes with owner-only permissions, and returns the public key as DER SubjectPublicKeyInfo. It is non-compliant and not production-approved for regulated, public-trust, or qualified-CA private keys." "Java 21 outbound adapter (implemented, restricted plaintext assurance profile)" {
           tags "Adapter", "Restricted", "Implemented"
           properties {
+            "Configuration evidence" "REQ-KMS-PLAINTEXT-CUSTODY-001; commits 2595f0ce and 935f2d1; adapter-level validation only, with no server assembly or deployed startup endpoint"
+            "Unimplemented prohibition" "Regulated, public-trust CA, and qualified-CA assurance profiles are not yet programmatically prohibited from selecting this adapter"
             "Durability" "Exclusive publication and collision retry are implemented; crash durability is not claimed"
             "Custody format" "Unencrypted PKCS#8 plaintext"
           }
@@ -263,7 +265,7 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
       autoLayout lr
     }
 
-    component kms "KmsComponents" "C3 KMS component view. REQ-KMS-KEY-LIFECYCLE-001 provides an implemented restricted generation slice through provider-neutral application ports; other displayed capabilities remain planned. There is no implemented inbound server/API, authentication, durable audit, encrypted custody, HSM integration, or crash-durability claim." {
+    component kms "KmsComponents" "C3 KMS component view. REQ-KMS-KEY-LIFECYCLE-001 provides an implemented restricted generation slice through provider-neutral application ports, and REQ-KMS-PLAINTEXT-CUSTODY-001 validates acknowledged PlainFileKeyStoreAdapter configuration before filesystem initialization. This is adapter configuration validation, not server startup behavior; other displayed capabilities remain planned. There is no implemented server assembly, inbound server/API, authentication, regulated-profile prohibition, durable audit, encrypted custody, HSM integration, or crash-durability claim." {
       include *
       autoLayout lr
     }
