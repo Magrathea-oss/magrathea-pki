@@ -25,6 +25,10 @@ ADR bodies are owned by adr-writer and are not generated in this chapter. This c
 | link:../adr/0004-use-governed-content-addressed-yaml-deployment-policy-snapshots.md[ADR 0004 — Use governed content-addressed YAML deployment-policy snapshots]
 | Accepted / not implemented
 | Strict immutable YAML snapshots select known taxonomy tokens and closed compiled validators. Explicit-time, immutable-evidence evaluation is deterministic and fail-closed; signed publication, trusted distribution, rollback protection, atomic reload, and audit binding are required outside CertificateProfile v1 identity. Follow-up identity, trust, recovery, evidence, and catalog decisions remain open.
+
+| link:../adr/0005-use-bounded-two-pass-snakeyaml-admission-for-certificate-profiles.md[ADR 0005 — Use bounded two-pass SnakeYAML admission for CertificateProfile v1]
+| Accepted / planned / not implemented
+| CertificateProfile v1 admission uses a direct SnakeYAML Engine 3.0.1 dependency, bounded event preflight and JsonSchema Node composition over the same retained byte array, followed by explicit closed-schema mapping. Parser and admission rejection responsibilities and initial resource bounds are fixed for implementation validation; Jackson databinding is not the trust boundary.
 |===
 
 == 9.2 Decisions That Need ADRs

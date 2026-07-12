@@ -20,9 +20,15 @@ Status: implementation-informed and needs-review.
 
 | CertificateProfile v1 acceptance/application pipeline incomplete
 | risk / confirmed design / partial domain evidence
-| The 16/16 GREEN pure-domain behaviors cover immutable profile/value types, canonical sets/defaults, exact canonical JSON, golden SHA-256 identity, complete ID grammar, and typed comparison. They do not provide YAML/schema admission, trusted-reference reading, mismatch audit emission, issuance-policy validation, or application/adapter behavior, and no Gherkin scenario is complete.
-| Implement the remaining YAML, manifest, audit, policy-boundary, and application slices against exact requirements `REQ-X509-PROFILE-INTEGRITY-001` through `014`; retain `@not-implemented` until scenario validation passes.
+| The 16/16 GREEN pure-domain behaviors cover immutable profile/value types, canonical sets/defaults, exact canonical JSON, golden SHA-256 identity, complete ID grammar, and typed comparison. ADR 0005 approves the admission architecture, but no parser preflight, Node composition, closed-schema mapper, resource enforcement, trusted-reference reading, mismatch audit emission, issuance-policy validation, or application/adapter behavior exists, and no Gherkin scenario is complete.
+| Implement the remaining YAML, manifest, audit, policy-boundary, and application slices against ADRs 0001/0005 and exact requirements `REQ-X509-PROFILE-INTEGRITY-001` through `014`; retain `@not-implemented` until scenario validation passes.
 | security architect / spec-driven / story-driven
+
+| Strict YAML resource and two-pass behavior not yet validated
+| implementation risk / accepted planned bounds
+| The approved same-byte-array event-preflight and Node-composition design depends on stable SnakeYAML Engine 3.0.1 event, tag, duplicate-key, composition, and counting behavior. The initial 64 KiB byte/code-point, depth 16, 1024 event/node, 256 sequence-member, 128 mapping-pair, and 16 Ki scalar limits have not yet been exercised at boundaries. Incorrect counting, source re-reading, or library changes could create denial-of-service or admission inconsistencies.
+| Implement fresh streams over one retained immutable byte array; test every inclusive boundary and forbidden construct; enforce limits at the earliest reliable layer and repeat applicable checks after composition/mapping; review parser behavior before every version change. Do not use Jackson databinding as the trust boundary.
+| security architect / story-driven
 
 | Manifest signing and trusted distribution unresolved
 | risk
@@ -98,7 +104,7 @@ Status: implementation-informed and needs-review.
 
 | ADR coverage incomplete
 | debt
-| Algorithm taxonomy and deployment-policy boundaries now have ADRs 0003/0004, but platform, bounded-context, custody, broader audit, and concrete compliance decisions remain incomplete. ADR 0004 also requires follow-up identity, trust, recovery, evidence, and catalog decisions.
+| Algorithm taxonomy, deployment-policy boundaries, and strict CertificateProfile YAML admission now have ADRs 0003/0004/0005, but platform, bounded-context, custody, broader audit, and concrete compliance decisions remain incomplete. ADR 0004 also requires follow-up identity, trust, recovery, evidence, and catalog decisions.
 | Continue the ADR set without duplicating ADR bodies in ARC42.
 | adr-writer / arc42
 
@@ -162,4 +168,8 @@ Status: implementation-informed and needs-review.
 | CertificateProfile v1 identity ambiguity
 | resolved as design / partial pure-domain implementation
 | ADR 0001 defines schema admission, normalization, canonical serialization, hashing, ID grammar, golden fixture, compatibility, and the identity-versus-issuance boundary. The pure-domain identity portion is GREEN; all requirements `REQ-X509-PROFILE-INTEGRITY-001` through `014` remain `@not-implemented` at scenario level.
+
+| CertificateProfile v1 YAML admission technology and trust boundary
+| resolved as design / planned and not implemented
+| ADR 0005 selects direct SnakeYAML Engine 3.0.1, same-byte-array bounded event preflight and `JsonSchema` Node composition, explicit closed-schema mapping, rejection ownership, and initial engineering bounds. It excludes Jackson databinding from this trust boundary; implementation and boundary validation remain open.
 |===
