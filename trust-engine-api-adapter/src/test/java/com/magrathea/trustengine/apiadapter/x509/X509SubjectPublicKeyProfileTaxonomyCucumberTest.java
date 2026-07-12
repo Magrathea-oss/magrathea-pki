@@ -15,7 +15,7 @@ import org.junit.platform.suite.api.Suite;
 @ConfigurationParameter(key = GLUE_PROPERTY_NAME, value = "com.magrathea.trustengine.apiadapter.taxonomy.x509")
 @ConfigurationParameter(
         key = FILTER_TAGS_PROPERTY_NAME,
-        value = "@implemented-and-validated or @req-x509-subject-public-key-profile-004")
+        value = "@implemented-and-validated or @req-x509-subject-public-key-profile-005")
 @ConfigurationParameter(key = PLUGIN_PROPERTY_NAME, value = "pretty, summary")
 public class X509SubjectPublicKeyProfileTaxonomyCucumberTest {
 }

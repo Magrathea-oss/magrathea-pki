@@ -19,9 +19,13 @@ import io.cucumber.datatable.DataTable;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
+import java.io.IOException;
 import java.lang.reflect.Field;
+import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -47,6 +51,9 @@ public class SubjectPublicKeyProfileTaxonomySteps {
     private byte[] goldenFixtureYaml;
     private List<String> goldenWireTokens;
     private String approvedProfileId;
+    private SubjectPublicKeyProfile inspectedProfile;
+    private Map<String, Object> declaredInstanceData;
+    private List<Method> declaredApiMethods;
 
     @Autowired
     public SubjectPublicKeyProfileTaxonomySteps(
@@ -258,5 +265,126 @@ public class SubjectPublicKeyProfileTaxonomySteps {
     public void profileIdRemains(String expectedProfileId) {
         assertEquals(approvedProfileId, expectedProfileId);
         assertEquals(expectedProfileId, admissionResult.profileId().orElseThrow());
+    }
+
+    @Given("an enriched-enum value identifies an X.509 subject public-key profile")
+    public void enrichedEnumValueIdentifiesSubjectPublicKeyProfile() {
+        inspectedProfile = SubjectPublicKeyProfile.EC_P256;
+        assertTrue(SubjectPublicKeyProfile.class.isEnum());
+        assertEquals("EC_P256", inspectedProfile.wireToken());
+    }
+
+    @When("its declared data is inspected")
+    public void declaredDataIsInspected() throws IllegalAccessException {
+        declaredInstanceData = new LinkedHashMap<>();
+        for (Field field : SubjectPublicKeyProfile.class.getDeclaredFields()) {
+            if (!Modifier.isStatic(field.getModifiers()) && !field.isSynthetic()) {
+                assertTrue(field.trySetAccessible());
+                declaredInstanceData.put(field.getName(), field.get(inspectedProfile));
+            }
+        }
+        declaredApiMethods = Arrays.stream(SubjectPublicKeyProfile.class.getDeclaredMethods())
+                .filter(method -> Modifier.isPublic(method.getModifiers()))
+                .filter(method -> !method.isSynthetic() && !method.isBridge())
+                .filter(method -> !isCompilerEnumApi(method))
+                .toList();
+
+        assertEquals(inspectedProfile.wireToken(), declaredInstanceData.get("wireToken"));
+        assertTrue(declaredApiMethods.stream().map(Method::getName).anyMatch("wireToken"::equals));
+        assertTrue(declaredApiMethods.stream().map(Method::getName).anyMatch("findByWireToken"::equals));
+    }
+
+    @Then("it contains no approval or deployment-permission flag")
+    public void containsNoApprovalOrDeploymentPermissionFlag() {
+        assertNoDeclaredPolicyTerms("approval", "approved", "deployment", "permission", "permitted", "allowed");
+    }
+
+    @Then("it contains no deprecation, transition, or security-horizon date")
+    public void containsNoLifecycleOrSecurityHorizonDate() {
+        assertNoDeclaredPolicyTerms(
+                "deprecation", "deprecated", "transition", "securityhorizon", "horizon", "effectivedate",
+                "expirydate", "expirationdate");
+    }
+
+    @Then("it contains no standards-edition or jurisdiction assertion")
+    public void containsNoStandardsEditionOrJurisdictionAssertion() {
+        assertNoDeclaredPolicyTerms("standard", "edition", "jurisdiction");
+    }
+
+    @Then("it contains no provider, module, configuration, certification, or compliance-evidence state")
+    public void containsNoProviderOrComplianceEvidenceState() {
+        assertNoDeclaredPolicyTerms(
+                "provider", "module", "configuration", "config", "certification", "certified", "compliance",
+                "evidence");
+    }
+
+    @Then("those mutable assertions can only be supplied through a separate governed deployment-policy and evidence decision")
+    public void mutableAssertionsUseSeparateGovernedPolicyBoundary() throws IOException {
+        assertEquals("com.magrathea.trustengine.x509.profile", SubjectPublicKeyProfile.class.getPackageName());
+        assertTrue(declaredInstanceData.values().stream()
+                .map(Object::getClass)
+                .noneMatch(this::mentionsPolicyOrEvidenceType));
+        assertTrue(declaredApiMethods.stream().noneMatch(this::mentionsPolicyOrEvidenceType));
+
+        Path repositoryRoot = Path.of(System.getProperty("user.dir")).toAbsolutePath().normalize();
+        if (!Files.isDirectory(repositoryRoot.resolve("docs/adr"))) {
+            repositoryRoot = repositoryRoot.getParent();
+        }
+        assertTrue(repositoryRoot != null && Files.isDirectory(repositoryRoot.resolve("docs/adr")));
+        String taxonomyDecision = Files.readString(repositoryRoot.resolve(
+                "docs/adr/0003-use-enriched-enums-for-stable-algorithm-wire-identities.md"));
+        String deploymentPolicyDecision = Files.readString(repositoryRoot.resolve(
+                "docs/adr/0004-use-governed-content-addressed-yaml-deployment-policy-snapshots.md"));
+
+        assertTrue(taxonomyDecision.contains(
+                "belong outside intrinsic identities under [ADR 0004]"));
+        assertTrue(deploymentPolicyDecision.contains(
+                "Policy admission and evaluation occur outside CertificateProfile v1 identity."));
+        assertTrue(deploymentPolicyDecision.contains(
+                "Implementation status: planned and not implemented."));
+    }
+
+    private static boolean isCompilerEnumApi(Method method) {
+        return method.getName().equals("values")
+                || (method.getName().equals("valueOf")
+                        && Arrays.equals(method.getParameterTypes(), new Class<?>[] {String.class}));
+    }
+
+    private void assertNoDeclaredPolicyTerms(String... forbiddenTerms) {
+        Set<String> declaredVocabulary = new java.util.LinkedHashSet<>();
+        declaredInstanceData.forEach((name, value) -> {
+            declaredVocabulary.add(normalize(name));
+            declaredVocabulary.add(normalize(value.getClass().getSimpleName()));
+            declaredVocabulary.add(normalize(String.valueOf(value)));
+        });
+        for (Method method : declaredApiMethods) {
+            declaredVocabulary.add(normalize(method.getName()));
+            declaredVocabulary.add(normalize(method.getReturnType().getSimpleName()));
+            Arrays.stream(method.getParameterTypes())
+                    .map(Class::getSimpleName)
+                    .map(SubjectPublicKeyProfileTaxonomySteps::normalize)
+                    .forEach(declaredVocabulary::add);
+        }
+
+        for (String forbiddenTerm : forbiddenTerms) {
+            String normalizedTerm = normalize(forbiddenTerm);
+            assertTrue(
+                    declaredVocabulary.stream().noneMatch(value -> value.contains(normalizedTerm)),
+                    () -> "Unexpected mutable policy term '" + forbiddenTerm + "' in " + declaredVocabulary);
+        }
+    }
+
+    private boolean mentionsPolicyOrEvidenceType(Method method) {
+        return mentionsPolicyOrEvidenceType(method.getReturnType())
+                || Arrays.stream(method.getParameterTypes()).anyMatch(this::mentionsPolicyOrEvidenceType);
+    }
+
+    private boolean mentionsPolicyOrEvidenceType(Class<?> type) {
+        String typeIdentity = normalize(type.getName());
+        return typeIdentity.contains("deploymentpolicy") || typeIdentity.contains("evidence");
+    }
+
+    private static String normalize(String value) {
+        return value.replaceAll("[^A-Za-z0-9]", "").toLowerCase(Locale.ROOT);
     }
 }
