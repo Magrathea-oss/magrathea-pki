@@ -41,6 +41,9 @@
 
     <modules>
         <module>trust-engine-kms-domain</module>
+        <module>trust-engine-kms-application</module>
+        <module>trust-engine-kms-infrastructure</module>
+        <module>trust-engine-kms-acceptance-tests</module>
         <module>trust-engine-x509-domain</module>
         <module>trust-engine-x509-application</module>
         <module>trust-engine-x509-infrastructure</module>
@@ -95,6 +98,21 @@
             <dependency>
                 <groupId>com.magrathea</groupId>
                 <artifactId>trust-engine-kms-domain</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.magrathea</groupId>
+                <artifactId>trust-engine-kms-application</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.magrathea</groupId>
+                <artifactId>trust-engine-kms-infrastructure</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.magrathea</groupId>
+                <artifactId>trust-engine-kms-acceptance-tests</artifactId>
                 <version>${project.version}</version>
             </dependency>
 
