@@ -167,7 +167,7 @@ Feature: Content-addressed YAML certificate profile integrity
       | CN=${commonName},o=Example PKI        |
       | CN=${commonName}, O=Example PKI       |
 
-  @functional-requirement @not-implemented @req-x509-profile-integrity-014
+  @functional-requirement @implemented-and-validated @req-x509-profile-integrity-014
   Scenario Outline: Reject a malformed expected profile ID without trimming or comparison
     Given the manifest entry for "profiles/x509/tls-server-baseline.yaml" contains expected profile ID "<expectedProfileId>"
     When Magrathea validates the expected profile ID
