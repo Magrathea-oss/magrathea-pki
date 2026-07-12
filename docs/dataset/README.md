@@ -49,6 +49,8 @@ Run routine repository and dataset-owned checks from the repository root:
 python3 docs/dataset/scripts/validate-audit-corrections.py
 ```
 
+`./scripts/validate-agent-contracts` is a compatibility wrapper. The authoritative validator is installed by `pi-java-multiagent` at `enforcement/packs/pi-java-multiagent/validators/validate-agent-contracts.py`; the project retains the wrapper so immutable historical episode commands remain replayable.
+
 When the sealed trajectory store is available, also run:
 
 ```bash
