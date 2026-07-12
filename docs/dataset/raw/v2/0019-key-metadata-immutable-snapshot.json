@@ -1,0 +1,754 @@
+{
+  "schemaVersion": "2.0",
+  "episodeId": "0019-key-metadata-immutable-snapshot",
+  "parentEpisodeId": null,
+  "continuationId": "kms-key-metadata",
+  "provenance": {
+    "captureMode": "RAW_EVENT_STREAM",
+    "promptVersion": "bdd-java-spec-driven-v9",
+    "toolRegistryVersion": "sha256:58f9fb4ff63c4ac748fcf030b843b8687a38b4aab2362dd8974d2b5b32f7776b",
+    "initialCommit": "f25f6cb51ff170cc54b36a9d0f1fb7eda06dd773",
+    "initialTree": "be0e0cd1106ef1ec0f0aba0a66d4d06614f41783",
+    "finalCommit": "cbda4c2b3c317114bf30e4f943ae801c2bfb5d69",
+    "finalTree": "9983c30464bf5d9a147dae54c4a8654f3733009d",
+    "workflow": "bdd-java",
+    "agent": "spec-driven",
+    "effectiveModel": "openai-codex/gpt-5.6-sol",
+    "javaspec": {
+      "version": "1.0.0-RC4-dev-4a140c9",
+      "commit": "4a140c9",
+      "fingerprint": "launcher=1.0.0-RC4-dev-4a140c9; selectedJar=<maven-repository>/io/github/jvmspec/javaspec/1.0.0-RC4-dev-4a140c9/javaspec-1.0.0-RC4-dev-4a140c9.jar; jarSha256=09d4270b13c761d76ac27b876b4d883dace290477b3314ffbded008e97c84ba6"
+    }
+  },
+  "environment": {
+    "os": "Linux amd64",
+    "javaVersion": "OpenJDK 21.0.11",
+    "buildTool": "Apache Maven 3.9.16",
+    "repositoryStatus": "Exact implementation commit replayed; pre-existing untracked .ide harness artifacts excluded.",
+    "variables": {}
+  },
+  "task": {
+    "userRequest": "KeyMetadata is an immutable generated-key snapshot preserving algorithm, plural usages, label, state, origin, and createdAt against caller mutation; KeyHandle remains separate.",
+    "requirements": [
+      "REQ-KMS-KEY-LIFECYCLE-001",
+      "ADR-0007"
+    ],
+    "requirementIds": [
+      "REQ-KMS-KEY-LIFECYCLE-001",
+      "ADR-0007"
+    ],
+    "scenarioIds": [],
+    "allowedFiles": [
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java",
+      "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyMetadataSpec.java",
+      "trust-engine-kms-domain/target/** (ignored evidence/build output)",
+      "docs/dataset/** (dataset-writer only)"
+    ]
+  },
+  "admission": {
+    "decision": "ACCEPTED",
+    "reason": "Sealed spec-driven RAW_EVENT_STREAM proves exactly one pure-domain JavaSpec behavior with exact executable provenance, valid describe/generate boundaries, meaningful structural RED, disclosed lazy-construction fixture correction, minimal Set.copyOf GREEN, exact scope, and zero-pending selected/full/module GREEN.",
+    "checks": [
+      {
+        "name": "trainingTarget",
+        "status": "PASS",
+        "evidence": "spec-driven v9 pure-domain KeyMetadata behavior; JavaSpec is the RED/GREEN verifier."
+      },
+      {
+        "name": "sealAndHashChain",
+        "status": "PASS",
+        "evidence": "434 events; complete seal, exact file digests, valid canonical hash chain, and 71/71/71 complete exact-toolCallId pairs."
+      },
+      {
+        "name": "launcherProvenance",
+        "status": "PASS",
+        "evidence": "Pre-baseline selected JAR, version 1.0.0-RC4-dev-4a140c9, and required SHA-256."
+      },
+      {
+        "name": "authoringAndGenerationBoundary",
+        "status": "PASS",
+        "evidence": "Subject/spec absent; describe created spec only; production remained absent through first spec edit; sequences 241/242 first created production with exact Generated record skeleton output."
+      },
+      {
+        "name": "redGreen",
+        "status": "PASS",
+        "evidence": "Meaningful missing-record RED; generated-stub failure; minimal production edit; selected 1/1, full 6/6, zero pending."
+      },
+      {
+        "name": "lazyConstructionCorrection",
+        "status": "WARN",
+        "evidence": "After production edit, caller mutation occurred before lazy construction. Specification-only ordering correction materialized the subject without weakening or changing the snapshot expectation."
+      },
+      {
+        "name": "scopeCommitChronology",
+        "status": "PASS",
+        "evidence": "Final commit is direct child of base and changes exactly the authorized production/specification paths; KeyHandle remains separate."
+      },
+      {
+        "name": "schemaContractsPrivacyReplay",
+        "status": "PASS",
+        "evidence": "Authoritative V2 schema, installed contract validator, sanitized private paths, selected/full/module replay passed."
+      },
+      {
+        "name": "rlContract",
+        "status": "NOT_APPLICABLE",
+        "evidence": "No RL sidecar emitted; no temporally bounded state/reward contract captured or inferred."
+      }
+    ]
+  },
+  "rawObservableEvents": [
+    {
+      "sequence": 25,
+      "timestamp": "2026-07-12T21:35:42.194Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "./bin/javaspec --launcher-fingerprint",
+        "timeout": 30
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "Pre-baseline exact JavaSpec executable fingerprint. Exact toolCallId: call_3KTpVLox1mC8y8H2oTZTCNR2|fc_045b268c61a6d0fd016a5408adbc488191a2a75a5153a9d99a"
+    },
+    {
+      "sequence": 26,
+      "timestamp": "2026-07-12T21:35:42.201Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "./bin/javaspec --launcher-fingerprint",
+        "timeout": 30
+      },
+      "result": "Launcher version, exact selected JAR, and SHA-256 captured.",
+      "exitCode": 0,
+      "summary": "Launcher version, exact selected JAR, and SHA-256 captured. Paired by exact toolCallId: call_3KTpVLox1mC8y8H2oTZTCNR2|fc_045b268c61a6d0fd016a5408adbc488191a2a75a5153a9d99a"
+    },
+    {
+      "sequence": 157,
+      "timestamp": "2026-07-12T21:36:46.644Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter progress --report target/javaspec-baseline.json",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "Establish successful Java 21 KMS JavaSpec baseline. Exact toolCallId: call_1VhPVvMlCDDfN4tr2V8mLbu5|fc_045b268c61a6d0fd016a5408ed618c8191a778496396192ca5"
+    },
+    {
+      "sequence": 158,
+      "timestamp": "2026-07-12T21:36:47.375Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter progress --report target/javaspec-baseline.json",
+        "timeout": 120
+      },
+      "result": "Examples: 5 total, 5 passed, 0 failed, 0 broken, 0 skipped, 0 pending.",
+      "exitCode": 0,
+      "summary": "Examples: 5 total, 5 passed, 0 failed, 0 broken, 0 skipped, 0 pending. Paired by exact toolCallId: call_1VhPVvMlCDDfN4tr2V8mLbu5|fc_045b268c61a6d0fd016a5408ed618c8191a778496396192ca5"
+    },
+    {
+      "sequence": 163,
+      "timestamp": "2026-07-12T21:36:50.274Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "test ! -e trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java && test ! -e trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyMetadataSpec.java"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "Prove new subject and specification are initially absent. Exact toolCallId: call_2zj8VPlDM2NudiZqjAFHoNN5|fc_045b268c61a6d0fd016a5408f15bb0819191bb8d281c106f27"
+    },
+    {
+      "sequence": 164,
+      "timestamp": "2026-07-12T21:36:50.274Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "test ! -e trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java && test ! -e trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyMetadataSpec.java"
+      },
+      "result": "Both KeyMetadata production and specification paths were absent.",
+      "exitCode": 0,
+      "summary": "Both KeyMetadata production and specification paths were absent. Paired by exact toolCallId: call_2zj8VPlDM2NudiZqjAFHoNN5|fc_045b268c61a6d0fd016a5408f15bb0819191bb8d281c106f27"
+    },
+    {
+      "sequence": 169,
+      "timestamp": "2026-07-12T21:36:53.503Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec describe com.magrathea.trustengine.kms.key.KeyMetadata",
+        "timeout": 30
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "Create the initial specification through JavaSpec describe. Exact toolCallId: call_Zy5HfGAOFITlwvRm6oMlHnXF|fc_045b268c61a6d0fd016a5408f4ac108191a35533e4b13ccf33"
+    },
+    {
+      "sequence": 170,
+      "timestamp": "2026-07-12T21:36:53.898Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec describe com.magrathea.trustengine.kms.key.KeyMetadata",
+        "timeout": 30
+      },
+      "result": "Generated KeyMetadataSpec.java; no production class was generated.",
+      "exitCode": 0,
+      "summary": "Generated KeyMetadataSpec.java; no production class was generated. Paired by exact toolCallId: call_Zy5HfGAOFITlwvRm6oMlHnXF|fc_045b268c61a6d0fd016a5408f4ac108191a35533e4b13ccf33"
+    },
+    {
+      "sequence": 199,
+      "timestamp": "2026-07-12T21:37:26.643Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyMetadataSpec.java",
+        "edits": [
+          {
+            "oldText": "import com.magrathea.trustengine.kms.key.KeyMetadata;\n\npublic class KeyMetadataSpec extends KeyMetadataSpecSupport {\n    public void it_is_initializable() {\n        shouldHaveType(KeyMetadata.class);\n    }\n}\n",
+            "newText": "import com.magrathea.trustengine.kms.key.KeyLifecycleState;\nimport com.magrathea.trustengine.kms.key.KeyMetadata;\nimport com.magrathea.trustengine.kms.key.KeyOrigin;\nimport com.magrathea.trustengine.kms.key.KmsKeyAlgorithm;\nimport com.magrathea.trustengine.kms.key.KmsKeyUsage;\n\nimport java.time.Instant;\nimport java.util.HashSet;\nimport java.util.Set;\n\npublic class KeyMetadataSpec extends KeyMetadataSpecSupport {\n    public void it_preserves_generated_key_metadata_as_an_immutable_snapshot() {\n        KmsKeyAlgorithm algorithm = KmsKeyAlgorithm.EC_P256;\n        Set<KmsKeyUsage> suppliedUsages = new HashSet<>(Set.of(KmsKeyUsage.SIGN));\n        String label = \"code-signing-key\";\n        KeyLifecycleState state = KeyLifecycleState.ENABLED;\n        KeyOrigin origin = KeyOrigin.GENERATED;\n        Instant createdAt = Instant.parse(\"2026-07-12T12:00:00Z\");\n\n        shouldBeARecord();\n        beConstructedWith(algorithm, suppliedUsages, label, state, origin, createdAt);\n        suppliedUsages.clear();\n\n        algorithm().shouldReturn(algorithm);\n        usages().shouldReturn(Set.of(KmsKeyUsage.SIGN));\n        label().shouldReturn(label);\n        state().shouldReturn(state);\n        origin().shouldReturn(origin);\n        createdAt().shouldReturn(createdAt);\n    }\n}\n"
+          }
+        ]
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "Admit exactly one immutable KeyMetadata snapshot example. Exact toolCallId: call_4vO5eCrlTVI2Sd8wghY5y4Qg|fc_045b268c61a6d0fd016a54091344408191b1d0ac45127a483c"
+    },
+    {
+      "sequence": 200,
+      "timestamp": "2026-07-12T21:37:26.647Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyMetadataSpec.java",
+        "edits": [
+          {
+            "oldText": "import com.magrathea.trustengine.kms.key.KeyMetadata;\n\npublic class KeyMetadataSpec extends KeyMetadataSpecSupport {\n    public void it_is_initializable() {\n        shouldHaveType(KeyMetadata.class);\n    }\n}\n",
+            "newText": "import com.magrathea.trustengine.kms.key.KeyLifecycleState;\nimport com.magrathea.trustengine.kms.key.KeyMetadata;\nimport com.magrathea.trustengine.kms.key.KeyOrigin;\nimport com.magrathea.trustengine.kms.key.KmsKeyAlgorithm;\nimport com.magrathea.trustengine.kms.key.KmsKeyUsage;\n\nimport java.time.Instant;\nimport java.util.HashSet;\nimport java.util.Set;\n\npublic class KeyMetadataSpec extends KeyMetadataSpecSupport {\n    public void it_preserves_generated_key_metadata_as_an_immutable_snapshot() {\n        KmsKeyAlgorithm algorithm = KmsKeyAlgorithm.EC_P256;\n        Set<KmsKeyUsage> suppliedUsages = new HashSet<>(Set.of(KmsKeyUsage.SIGN));\n        String label = \"code-signing-key\";\n        KeyLifecycleState state = KeyLifecycleState.ENABLED;\n        KeyOrigin origin = KeyOrigin.GENERATED;\n        Instant createdAt = Instant.parse(\"2026-07-12T12:00:00Z\");\n\n        shouldBeARecord();\n        beConstructedWith(algorithm, suppliedUsages, label, state, origin, createdAt);\n        suppliedUsages.clear();\n\n        algorithm().shouldReturn(algorithm);\n        usages().shouldReturn(Set.of(KmsKeyUsage.SIGN));\n        label().shouldReturn(label);\n        state().shouldReturn(state);\n        origin().shouldReturn(origin);\n        createdAt().shouldReturn(createdAt);\n    }\n}\n"
+          }
+        ]
+      },
+      "result": "Specification edit applied exactly once.",
+      "exitCode": 0,
+      "summary": "Specification edit applied exactly once. Paired by exact toolCallId: call_4vO5eCrlTVI2Sd8wghY5y4Qg|fc_045b268c61a6d0fd016a54091344408191b1d0ac45127a483c"
+    },
+    {
+      "sequence": 229,
+      "timestamp": "2026-07-12T21:37:46.541Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --dry-run --profile java21 --class com.magrathea.trustengine.kms.key.KeyMetadata --example it_preserves_generated_key_metadata_as_an_immutable_snapshot --formatter pretty --report target/key-metadata-red.json",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "Capture meaningful missing-record structural RED without writing production. Exact toolCallId: call_mgNQoGjATfympWm1jLId9rRT|fc_045b268c61a6d0fd016a54092993608191baa2b9ac177d9c3c"
+    },
+    {
+      "sequence": 230,
+      "timestamp": "2026-07-12T21:37:47.089Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --dry-run --profile java21 --class com.magrathea.trustengine.kms.key.KeyMetadata --example it_preserves_generated_key_metadata_as_an_immutable_snapshot --formatter pretty --report target/key-metadata-red.json",
+        "timeout": 120
+      },
+      "result": "Missing record; exact target skeleton identified; dry-run wrote no files.",
+      "exitCode": 1,
+      "summary": "Missing record; exact target skeleton identified; dry-run wrote no files. Paired by exact toolCallId: call_mgNQoGjATfympWm1jLId9rRT|fc_045b268c61a6d0fd016a54092993608191baa2b9ac177d9c3c"
+    },
+    {
+      "sequence": 241,
+      "timestamp": "2026-07-12T21:37:53.741Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --generate --compile --profile java21 --class com.magrathea.trustengine.kms.key.KeyMetadata --example it_preserves_generated_key_metadata_as_an_immutable_snapshot --stop-on-failure --formatter pretty --report target/key-metadata-generation.json",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "Create the production subject only through JavaSpec generation. Exact toolCallId: call_aGLUp3gAAAZeojO7HlMv0TsH|fc_045b268c61a6d0fd016a540930c21c8191adb9e654d3d48235"
+    },
+    {
+      "sequence": 242,
+      "timestamp": "2026-07-12T21:37:54.989Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --generate --compile --profile java21 --class com.magrathea.trustengine.kms.key.KeyMetadata --example it_preserves_generated_key_metadata_as_an_immutable_snapshot --stop-on-failure --formatter pretty --report target/key-metadata-generation.json",
+        "timeout": 120
+      },
+      "result": "Generated record skeleton: src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java; accessor failed and one generated stub remained.",
+      "exitCode": 1,
+      "summary": "Generated record skeleton: src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java; accessor failed and one generated stub remained. Paired by exact toolCallId: call_aGLUp3gAAAZeojO7HlMv0TsH|fc_045b268c61a6d0fd016a540930c21c8191adb9e654d3d48235"
+    },
+    {
+      "sequence": 265,
+      "timestamp": "2026-07-12T21:38:36.402Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java",
+        "edits": [
+          {
+            "oldText": "public record KeyMetadata(KmsKeyAlgorithm algorithm, Set<KmsKeyUsage> suppliedUsages, String label, KeyLifecycleState state, KeyOrigin origin, Instant createdAt) {\n    public java.util.Set usages() {\n        // javaspec:stub\n        return null;\n    }\n}\n",
+            "newText": "public record KeyMetadata(\n        KmsKeyAlgorithm algorithm,\n        Set<KmsKeyUsage> usages,\n        String label,\n        KeyLifecycleState state,\n        KeyOrigin origin,\n        Instant createdAt\n) {\n    public KeyMetadata {\n        usages = Set.copyOf(usages);\n    }\n}\n"
+          }
+        ]
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "Apply the smallest coherent GREEN production edit to the generated skeleton. Exact toolCallId: call_DFfPt1tunI8aE0wAnoIv7A8n|fc_045b268c61a6d0fd016a540958f084819192ae702507634bf0"
+    },
+    {
+      "sequence": 266,
+      "timestamp": "2026-07-12T21:38:36.403Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java",
+        "edits": [
+          {
+            "oldText": "public record KeyMetadata(KmsKeyAlgorithm algorithm, Set<KmsKeyUsage> suppliedUsages, String label, KeyLifecycleState state, KeyOrigin origin, Instant createdAt) {\n    public java.util.Set usages() {\n        // javaspec:stub\n        return null;\n    }\n}\n",
+            "newText": "public record KeyMetadata(\n        KmsKeyAlgorithm algorithm,\n        Set<KmsKeyUsage> usages,\n        String label,\n        KeyLifecycleState state,\n        KeyOrigin origin,\n        Instant createdAt\n) {\n    public KeyMetadata {\n        usages = Set.copyOf(usages);\n    }\n}\n"
+          }
+        ]
+      },
+      "result": "Component normalized to usages; stub removed; compact constructor snapshots usages with Set.copyOf.",
+      "exitCode": 0,
+      "summary": "Component normalized to usages; stub removed; compact constructor snapshots usages with Set.copyOf. Paired by exact toolCallId: call_DFfPt1tunI8aE0wAnoIv7A8n|fc_045b268c61a6d0fd016a540958f084819192ae702507634bf0"
+    },
+    {
+      "sequence": 289,
+      "timestamp": "2026-07-12T21:38:52.013Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --class com.magrathea.trustengine.kms.key.KeyMetadata --example it_preserves_generated_key_metadata_as_an_immutable_snapshot --stop-on-failure --formatter pretty --report target/key-metadata-green.json",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "Run the selected example after the production edit. Exact toolCallId: call_PyiCabe6Ss2L2dPOw5eoGR1F|fc_045b268c61a6d0fd016a54096a5b6481918da42be80010f9e9"
+    },
+    {
+      "sequence": 290,
+      "timestamp": "2026-07-12T21:38:52.966Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --class com.magrathea.trustengine.kms.key.KeyMetadata --example it_preserves_generated_key_metadata_as_an_immutable_snapshot --stop-on-failure --formatter pretty --report target/key-metadata-green.json",
+        "timeout": 120
+      },
+      "result": "FAILED: expected [SIGN] but got []; construction was still lazy when the caller set was cleared.",
+      "exitCode": 1,
+      "summary": "FAILED: expected [SIGN] but got []; construction was still lazy when the caller set was cleared. Paired by exact toolCallId: call_PyiCabe6Ss2L2dPOw5eoGR1F|fc_045b268c61a6d0fd016a54096a5b6481918da42be80010f9e9"
+    },
+    {
+      "sequence": 301,
+      "timestamp": "2026-07-12T21:39:05.232Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyMetadataSpec.java",
+        "edits": [
+          {
+            "oldText": "        beConstructedWith(algorithm, suppliedUsages, label, state, origin, createdAt);\n        suppliedUsages.clear();\n\n        algorithm().shouldReturn(algorithm);\n        usages().shouldReturn(Set.of(KmsKeyUsage.SIGN));\n",
+            "newText": "        beConstructedWith(algorithm, suppliedUsages, label, state, origin, createdAt);\n        algorithm().shouldReturn(algorithm);\n\n        suppliedUsages.clear();\n\n        usages().shouldReturn(Set.of(KmsKeyUsage.SIGN));\n"
+          }
+        ]
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "Correct JavaSpec lazy-construction timing in the specification only. Exact toolCallId: call_l0rAgWB7xHHVoKykfwNmwWNY|fc_045b268c61a6d0fd016a5409762c548191bf0c802518c8cf1f"
+    },
+    {
+      "sequence": 302,
+      "timestamp": "2026-07-12T21:39:05.232Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyMetadataSpec.java",
+        "edits": [
+          {
+            "oldText": "        beConstructedWith(algorithm, suppliedUsages, label, state, origin, createdAt);\n        suppliedUsages.clear();\n\n        algorithm().shouldReturn(algorithm);\n        usages().shouldReturn(Set.of(KmsKeyUsage.SIGN));\n",
+            "newText": "        beConstructedWith(algorithm, suppliedUsages, label, state, origin, createdAt);\n        algorithm().shouldReturn(algorithm);\n\n        suppliedUsages.clear();\n\n        usages().shouldReturn(Set.of(KmsKeyUsage.SIGN));\n"
+          }
+        ]
+      },
+      "result": "Moved the existing algorithm accessor assertion before caller mutation; snapshot expectation unchanged.",
+      "exitCode": 0,
+      "summary": "Moved the existing algorithm accessor assertion before caller mutation; snapshot expectation unchanged. Paired by exact toolCallId: call_l0rAgWB7xHHVoKykfwNmwWNY|fc_045b268c61a6d0fd016a5409762c548191bf0c802518c8cf1f"
+    },
+    {
+      "sequence": 325,
+      "timestamp": "2026-07-12T21:39:15.252Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --class com.magrathea.trustengine.kms.key.KeyMetadata --example it_preserves_generated_key_metadata_as_an_immutable_snapshot --stop-on-failure --formatter pretty --report target/key-metadata-green.json",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "Verify selected behavior GREEN after the fixture-ordering correction. Exact toolCallId: call_DGgioDJAQdRr4tkjB9b00zhx|fc_045b268c61a6d0fd016a540981d78881918183de8452aebba5"
+    },
+    {
+      "sequence": 326,
+      "timestamp": "2026-07-12T21:39:16.370Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --class com.magrathea.trustengine.kms.key.KeyMetadata --example it_preserves_generated_key_metadata_as_an_immutable_snapshot --stop-on-failure --formatter pretty --report target/key-metadata-green.json",
+        "timeout": 120
+      },
+      "result": "Examples: 1 total, 1 passed, 0 failed, 0 broken, 0 skipped, 0 pending.",
+      "exitCode": 0,
+      "summary": "Examples: 1 total, 1 passed, 0 failed, 0 broken, 0 skipped, 0 pending. Paired by exact toolCallId: call_DGgioDJAQdRr4tkjB9b00zhx|fc_045b268c61a6d0fd016a540981d78881918183de8452aebba5"
+    },
+    {
+      "sequence": 337,
+      "timestamp": "2026-07-12T21:39:27.822Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter progress --report target/javaspec-full.json",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "Verify full KMS JavaSpec GREEN. Exact toolCallId: call_y5RBaEmhBrTJOskRkAUfrk58|fc_045b268c61a6d0fd016a54098edfc0819188d4a5511801a95d"
+    },
+    {
+      "sequence": 338,
+      "timestamp": "2026-07-12T21:39:28.513Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter progress --report target/javaspec-full.json",
+        "timeout": 120
+      },
+      "result": "Examples: 6 total, 6 passed, 0 failed, 0 broken, 0 skipped, 0 pending.",
+      "exitCode": 0,
+      "summary": "Examples: 6 total, 6 passed, 0 failed, 0 broken, 0 skipped, 0 pending. Paired by exact toolCallId: call_y5RBaEmhBrTJOskRkAUfrk58|fc_045b268c61a6d0fd016a54098edfc0819188d4a5511801a95d"
+    },
+    {
+      "sequence": 355,
+      "timestamp": "2026-07-12T21:39:40.183Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "mvn -pl trust-engine-kms-domain verify -DskipTests=false",
+        "timeout": 240
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "Verify the KMS domain module. Exact toolCallId: call_CoEiAj5y8zDf3gi124nM0Onc|fc_045b268c61a6d0fd016a54099be67c8191824300d6bbe407ca"
+    },
+    {
+      "sequence": 356,
+      "timestamp": "2026-07-12T21:39:43.887Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "mvn -pl trust-engine-kms-domain verify -DskipTests=false",
+        "timeout": 240
+      },
+      "result": "Tests 6/6 and JavaSpec 6/6; zero pending; BUILD SUCCESS.",
+      "exitCode": 0,
+      "summary": "Tests 6/6 and JavaSpec 6/6; zero pending; BUILD SUCCESS. Paired by exact toolCallId: call_CoEiAj5y8zDf3gi124nM0Onc|fc_045b268c61a6d0fd016a54099be67c8191824300d6bbe407ca"
+    },
+    {
+      "sequence": 361,
+      "timestamp": "2026-07-12T21:39:47.940Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "sha256sum trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyMetadataSpec.java"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "Capture exact final source hashes. Exact toolCallId: call_z6pvh4M4kutiDOXFddOaXevD|fc_045b268c61a6d0fd016a5409a350948191a40c7de786c3ce46"
+    },
+    {
+      "sequence": 362,
+      "timestamp": "2026-07-12T21:39:47.941Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "sha256sum trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyMetadataSpec.java"
+      },
+      "result": "KeyMetadata.java 059131da...; KeyMetadataSpec.java ec57332c...",
+      "exitCode": 0,
+      "summary": "KeyMetadata.java 059131da...; KeyMetadataSpec.java ec57332c... Paired by exact toolCallId: call_z6pvh4M4kutiDOXFddOaXevD|fc_045b268c61a6d0fd016a5409a350948191a40c7de786c3ce46"
+    },
+    {
+      "sequence": 397,
+      "timestamp": "2026-07-12T21:40:07.171Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git commit -m \"Add immutable KMS key metadata snapshot\"",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "Commit the coherent two-file behavior slice. Exact toolCallId: call_BacItT1hOcwqX27GOMUNxizv|fc_045b268c61a6d0fd016a5409b67ad081919afc2cdb15a68183"
+    },
+    {
+      "sequence": 398,
+      "timestamp": "2026-07-12T21:40:07.179Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git commit -m \"Add immutable KMS key metadata snapshot\"",
+        "timeout": 120
+      },
+      "result": "Commit cbda4c2 created exactly KeyMetadata.java and KeyMetadataSpec.java.",
+      "exitCode": 0,
+      "summary": "Commit cbda4c2 created exactly KeyMetadata.java and KeyMetadataSpec.java. Paired by exact toolCallId: call_BacItT1hOcwqX27GOMUNxizv|fc_045b268c61a6d0fd016a5409b67ad081919afc2cdb15a68183"
+    },
+    {
+      "sequence": 403,
+      "timestamp": "2026-07-12T21:40:09.141Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git rev-parse HEAD HEAD^{tree}"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "Verify final commit and tree. Exact toolCallId: call_pfT5zkzcYC1Fs6sCetAuDtUI|fc_045b268c61a6d0fd016a5409b8ca908191a76d932f1f208b61"
+    },
+    {
+      "sequence": 404,
+      "timestamp": "2026-07-12T21:40:09.142Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git rev-parse HEAD HEAD^{tree}"
+      },
+      "result": "Final commit cbda4c2b3c317114bf30e4f943ae801c2bfb5d69; tree 9983c30464bf5d9a147dae54c4a8654f3733009d.",
+      "exitCode": 0,
+      "summary": "Final commit cbda4c2b3c317114bf30e4f943ae801c2bfb5d69; tree 9983c30464bf5d9a147dae54c4a8654f3733009d. Paired by exact toolCallId: call_pfT5zkzcYC1Fs6sCetAuDtUI|fc_045b268c61a6d0fd016a5409b8ca908191a76d932f1f208b61"
+    }
+  ],
+  "patches": [
+    {
+      "path": "docs/dataset/artifacts/0019-key-metadata-immutable-snapshot/worktree.patch",
+      "sha256": "2d72fd66b46d208b21b73b0523d4c19e92b8de4025c79a7fed02a90f1c1ccaec",
+      "byteSize": 2499,
+      "description": "Exact implementation commit patch."
+    }
+  ],
+  "verification": {
+    "commands": [
+      {
+        "command": "sealed launcher, baseline, describe/generate, RED/GREEN chronology",
+        "exitCode": 0,
+        "summary": "Exact provenance and causal JavaSpec workflow validated by exact toolCallId pairs."
+      },
+      {
+        "command": "sealed selected/full JavaSpec and Maven module verification",
+        "exitCode": 0,
+        "summary": "Selected 1/1, full 6/6, module 6/6, zero pending, BUILD SUCCESS."
+      },
+      {
+        "command": "independent final-commit selected/full JavaSpec and Maven replay",
+        "exitCode": 0,
+        "summary": "Launcher matched; selected/full/module replay passed."
+      },
+      {
+        "command": "authoritative V2 schema and installed agent-contract validator",
+        "exitCode": 0,
+        "summary": "PASS."
+      }
+    ],
+    "outcome": "PASSED",
+    "evidence": [
+      {
+        "path": "docs/dataset/artifacts/0019-key-metadata-immutable-snapshot/trace-validation.json",
+        "sha256": "e289034bb240ab1c4ce93c53929ec22f331c588dd479ce425325af2a3b4996e1",
+        "mediaType": "application/json",
+        "byteSize": 6126,
+        "description": "Seal, hash-chain, exact toolCallId pairing, provenance, chronology, and scope validation."
+      },
+      {
+        "path": "docs/dataset/artifacts/0019-key-metadata-immutable-snapshot/verification-evidence.json",
+        "sha256": "51b9b58e7415db981e4168da4ef86de1eaad5770cb8be8f592a3709723b68e82",
+        "mediaType": "application/json",
+        "byteSize": 3337,
+        "description": "RED/GREEN, lazy-construction correction, scope, replay, and file-hash evidence."
+      },
+      {
+        "path": "docs/dataset/artifacts/0019-key-metadata-immutable-snapshot/worktree.patch",
+        "sha256": "2d72fd66b46d208b21b73b0523d4c19e92b8de4025c79a7fed02a90f1c1ccaec",
+        "mediaType": "text/x-patch",
+        "byteSize": 2499,
+        "description": "Exact implementation commit patch."
+      },
+      {
+        "path": "docs/dataset/artifacts/0019-key-metadata-immutable-snapshot/evidence-summary.md",
+        "sha256": "e13a96fa2f6f760665d5377623db5ba1d36367df87da9b4f49ba06fec7f31aff",
+        "mediaType": "text/markdown",
+        "byteSize": 1721,
+        "description": "Human-readable evidence summary."
+      },
+      {
+        "path": "docs/dataset/artifacts/0019-key-metadata-immutable-snapshot/resume-capsule.md",
+        "sha256": "eb3f80442072e88c39ac34220b0a250044f0f7e3221e0350440bd017809eb212",
+        "mediaType": "text/markdown",
+        "byteSize": 1486,
+        "description": "Compact safe-resume state."
+      }
+    ]
+  },
+  "termination": {
+    "type": "VERIFIED_SUCCESS",
+    "suspectedOwner": "SPEC_DRIVEN",
+    "summary": "KeyMetadata is an immutable snapshot of generated-key metadata and defends usages against caller mutation; KeyHandle stays separate."
+  },
+  "contextMetrics": {
+    "metricCollectionStatus": "PARTIAL",
+    "maximumContextTokens": null,
+    "peakContextTokens": null,
+    "totalInputTokens": 129587,
+    "cachedInputTokens": 1572352,
+    "outputTokens": 10847,
+    "uniqueSourceBytesRead": null,
+    "repeatedSourceBytesRead": null,
+    "toolOutputBytesPresentedToModel": null,
+    "compactionCount": 0,
+    "iterationCount": 71
+  },
+  "curation": {
+    "status": "BEHAVIOR_VERIFIED",
+    "reviewers": [
+      "dataset-writer"
+    ],
+    "knownIssues": [
+      "The first post-production execution failed because JavaSpec lazily constructed the subject after the caller set had already been cleared; a specification-only ordering correction materialized it before mutation without weakening the snapshot expectation.",
+      "The structured derived SFT view is quarantined pending independent dataset-curator review; dataset-writer did not self-promote it.",
+      "No RL, preference, or evaluation artifact was emitted."
+    ],
+    "sftEligibility": {
+      "status": "NEEDS_HUMAN_REVIEW",
+      "reason": "Raw behavior is verified and a structured quarantine candidate exists, but final candidate/promotion decisions require independent dataset-curator review."
+    },
+    "evaluationEligibility": {
+      "status": "NOT_ELIGIBLE",
+      "reason": "No independent evaluation-case approval."
+    }
+  },
+  "artifacts": [
+    {
+      "path": "docs/dataset/artifacts/0019-key-metadata-immutable-snapshot/trace-validation.json",
+      "sha256": "e289034bb240ab1c4ce93c53929ec22f331c588dd479ce425325af2a3b4996e1",
+      "mediaType": "application/json",
+      "byteSize": 6126,
+      "description": "Seal, hash-chain, exact toolCallId pairing, provenance, chronology, and scope validation."
+    },
+    {
+      "path": "docs/dataset/artifacts/0019-key-metadata-immutable-snapshot/verification-evidence.json",
+      "sha256": "51b9b58e7415db981e4168da4ef86de1eaad5770cb8be8f592a3709723b68e82",
+      "mediaType": "application/json",
+      "byteSize": 3337,
+      "description": "RED/GREEN, lazy-construction correction, scope, replay, and file-hash evidence."
+    },
+    {
+      "path": "docs/dataset/artifacts/0019-key-metadata-immutable-snapshot/worktree.patch",
+      "sha256": "2d72fd66b46d208b21b73b0523d4c19e92b8de4025c79a7fed02a90f1c1ccaec",
+      "mediaType": "text/x-patch",
+      "byteSize": 2499,
+      "description": "Exact implementation commit patch."
+    },
+    {
+      "path": "docs/dataset/artifacts/0019-key-metadata-immutable-snapshot/evidence-summary.md",
+      "sha256": "e13a96fa2f6f760665d5377623db5ba1d36367df87da9b4f49ba06fec7f31aff",
+      "mediaType": "text/markdown",
+      "byteSize": 1721,
+      "description": "Human-readable evidence summary."
+    },
+    {
+      "path": "docs/dataset/artifacts/0019-key-metadata-immutable-snapshot/resume-capsule.md",
+      "sha256": "eb3f80442072e88c39ac34220b0a250044f0f7e3221e0350440bd017809eb212",
+      "mediaType": "text/markdown",
+      "byteSize": 1486,
+      "description": "Compact safe-resume state."
+    }
+  ],
+  "resumeCapsule": {
+    "currentCommit": "cbda4c2b3c317114bf30e4f943ae801c2bfb5d69",
+    "currentTree": "9983c30464bf5d9a147dae54c4a8654f3733009d",
+    "requirementIds": [
+      "REQ-KMS-KEY-LIFECYCLE-001",
+      "ADR-0007"
+    ],
+    "scenarioIds": [],
+    "currentBehavior": "KeyMetadata preserves algorithm, plural usages, label, state, origin, and createdAt as an immutable snapshot; KeyHandle remains separate.",
+    "owningAgent": "spec-driven",
+    "fileHashes": [
+      {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java",
+        "sha256": "059131dae57604aad64cc63a274ac25513d34ee7d831aca32321b33eda6f3093",
+        "byteSize": 369
+      },
+      {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyMetadataSpec.java",
+        "sha256": "ec57332c44e1db25ab4b5c9009c6461056f4b0a80d133650495963a9d6f2152f",
+        "byteSize": 1326
+      }
+    ],
+    "lastVerifiedResult": "Selected 1/1, full KMS 6/6, module six tests and JavaSpec 6/6, zero pending, BUILD SUCCESS.",
+    "lastFailureOrStop": "Post-production selected run got [] because caller mutation preceded lazy subject construction; specification-only ordering correction fixed fixture timing.",
+    "unresolvedWork": [
+      "Independent dataset-curator review of episode and quarantined structured SFT candidate.",
+      "No RL, preference, or evaluation artifact exists.",
+      "Any additional behavior requires a new authorized spec-driven slice."
+    ],
+    "allowedFiles": [
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java",
+      "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyMetadataSpec.java",
+      "docs/dataset/**"
+    ],
+    "javaspecFingerprint": "launcher=1.0.0-RC4-dev-4a140c9; jarSha256=09d4270b13c761d76ac27b876b4d883dace290477b3314ffbded008e97c84ba6",
+    "nextPermittedAction": "Parent requests read-only independent dataset-curator review of episode 0019 and its quarantined structured derived view."
+  }
+}

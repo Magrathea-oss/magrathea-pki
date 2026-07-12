@@ -1,0 +1,98 @@
+{
+  "schemaVersion": "dataset-verification-evidence-v1",
+  "episodeId": "0019-key-metadata-immutable-snapshot",
+  "status": "PASS",
+  "behavior": "KeyMetadata preserves algorithm, plural usages, label, state, origin, and createdAt as an immutable snapshot while KeyHandle remains separate.",
+  "chronology": {
+    "baseline": {
+      "sequences": [
+        157,
+        158
+      ],
+      "result": "5/5 passed, zero pending"
+    },
+    "describe": {
+      "sequences": [
+        169,
+        170
+      ],
+      "result": "Generated KeyMetadataSpec; no production class generated"
+    },
+    "firstSpecEdit": {
+      "sequences": [
+        199,
+        200
+      ],
+      "result": "One immutable-snapshot example admitted"
+    },
+    "meaningfulRed": {
+      "sequences": [
+        229,
+        230
+      ],
+      "result": "Missing-record structural RED; dry-run identified exact record skeleton and wrote no production"
+    },
+    "generation": {
+      "sequences": [
+        241,
+        242
+      ],
+      "toolCallId": "call_aGLUp3gAAAZeojO7HlMv0TsH|fc_045b268c61a6d0fd016a540930c21c8191adb9e654d3d48235",
+      "productionCreationMode": "JAVASPEC_RUN_GENERATE",
+      "result": "Exact KeyMetadata.java skeleton generated; snapshot accessor failed and one generated stub remained"
+    },
+    "productionChange": {
+      "sequences": [
+        265,
+        266
+      ],
+      "result": "Generated skeleton completed with usages record component and Set.copyOf(usages); no unrelated validation"
+    },
+    "lazyConstructionCorrection": {
+      "failedRunSequences": [
+        289,
+        290
+      ],
+      "correctionSequences": [
+        301,
+        302
+      ],
+      "result": "Failure got [] because supplied set was cleared before lazy construction. Specification reordered an existing accessor assertion before clear to materialize the subject; immutable-snapshot assertion remained unchanged."
+    },
+    "green": {
+      "selectedSequences": [
+        325,
+        326
+      ],
+      "fullSequences": [
+        337,
+        338
+      ],
+      "moduleSequences": [
+        355,
+        356
+      ],
+      "result": "Selected 1/1, full KMS 6/6, module six tests and JavaSpec 6/6, zero pending, BUILD SUCCESS"
+    }
+  },
+  "scope": {
+    "base": "f25f6cb51ff170cc54b36a9d0f1fb7eda06dd773",
+    "final": "cbda4c2b3c317114bf30e4f943ae801c2bfb5d69",
+    "directChild": true,
+    "changedPaths": [
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java",
+      "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyMetadataSpec.java"
+    ],
+    "keyHandleSeparate": true
+  },
+  "fileHashes": {
+    "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java": "059131dae57604aad64cc63a274ac25513d34ee7d831aca32321b33eda6f3093",
+    "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyMetadataSpec.java": "ec57332c44e1db25ab4b5c9009c6461056f4b0a80d133650495963a9d6f2152f"
+  },
+  "independentValidation": [
+    "Exact base/final Git ancestry and two-path diff verified.",
+    "Selected and full JavaSpec replay at final commit passed with launcher fingerprint match.",
+    "Maven module replay passed six tests and JavaSpec 6/6 with zero pending.",
+    "Installed agent-contract validator passed."
+  ]
+}

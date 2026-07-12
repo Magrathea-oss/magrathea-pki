@@ -1,0 +1,159 @@
+{
+  "schemaVersion": "dataset-trace-validation-v1",
+  "episodeId": "0019-key-metadata-immutable-snapshot",
+  "traceId": "5feb6f9a-7843-45cf-bbdb-c30588b27a04",
+  "captureMode": "RAW_EVENT_STREAM",
+  "status": "PASS",
+  "checks": {
+    "sealComplete": true,
+    "exitCode": 0,
+    "eventCount": 434,
+    "eventsSha256": "e23d228a8200b91b3d00b2cffa7c1cfeb9463a78dc2fd680ab7e8ea90c8c208c",
+    "metadataSha256": "823a470fdc4e82b0c77f774bab055616f7311e43eee82d09d132e6db3d5d0c01",
+    "hashChainValid": true,
+    "finalEventHash": "71ba24795ea34a27adbc1993863a147eb30b830b982f140659a394efae597691",
+    "toolPairsComplete": true,
+    "assistantToolCalls": 71,
+    "toolExecutionStarts": 71,
+    "toolExecutionEnds": 71,
+    "agent": "spec-driven",
+    "promptVersion": "bdd-java-spec-driven-v9",
+    "workflow": "bdd-java",
+    "toolRegistryFingerprint": "58f9fb4ff63c4ac748fcf030b843b8687a38b4aab2362dd8974d2b5b32f7776b",
+    "initialCommit": "f25f6cb51ff170cc54b36a9d0f1fb7eda06dd773",
+    "initialTree": "be0e0cd1106ef1ec0f0aba0a66d4d06614f41783",
+    "finalCommit": "cbda4c2b3c317114bf30e4f943ae801c2bfb5d69",
+    "finalTree": "9983c30464bf5d9a147dae54c4a8654f3733009d",
+    "commitParentMatchesBase": true,
+    "launcherFingerprintPreBaseline": true,
+    "launcherVersion": "1.0.0-RC4-dev-4a140c9",
+    "launcherJarSha256": "09d4270b13c761d76ac27b876b4d883dace290477b3314ffbded008e97c84ba6",
+    "newSubjectInitiallyAbsent": true,
+    "describeBeforeSpecEdit": true,
+    "productionAbsentThroughFirstSpecEdit": true,
+    "productionCreationMode": "JAVASPEC_RUN_GENERATE",
+    "generationToolCallId": "call_aGLUp3gAAAZeojO7HlMv0TsH|fc_045b268c61a6d0fd016a540930c21c8191adb9e654d3d48235",
+    "generationOutput": "Generated record skeleton: src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java",
+    "changedPathsAuthorized": true,
+    "privatePathExcludedFromTrainingView": true
+  },
+  "exactToolPairChronology": [
+    {
+      "purpose": "fingerprint",
+      "startSequence": 25,
+      "endSequence": 26,
+      "toolCallId": "call_3KTpVLox1mC8y8H2oTZTCNR2|fc_045b268c61a6d0fd016a5408adbc488191a2a75a5153a9d99a",
+      "toolName": "bash"
+    },
+    {
+      "purpose": "baseline",
+      "startSequence": 157,
+      "endSequence": 158,
+      "toolCallId": "call_1VhPVvMlCDDfN4tr2V8mLbu5|fc_045b268c61a6d0fd016a5408ed618c8191a778496396192ca5",
+      "toolName": "bash"
+    },
+    {
+      "purpose": "absence",
+      "startSequence": 163,
+      "endSequence": 164,
+      "toolCallId": "call_2zj8VPlDM2NudiZqjAFHoNN5|fc_045b268c61a6d0fd016a5408f15bb0819191bb8d281c106f27",
+      "toolName": "bash"
+    },
+    {
+      "purpose": "describe",
+      "startSequence": 169,
+      "endSequence": 170,
+      "toolCallId": "call_Zy5HfGAOFITlwvRm6oMlHnXF|fc_045b268c61a6d0fd016a5408f4ac108191a35533e4b13ccf33",
+      "toolName": "bash"
+    },
+    {
+      "purpose": "specEdit",
+      "startSequence": 199,
+      "endSequence": 200,
+      "toolCallId": "call_4vO5eCrlTVI2Sd8wghY5y4Qg|fc_045b268c61a6d0fd016a54091344408191b1d0ac45127a483c",
+      "toolName": "edit"
+    },
+    {
+      "purpose": "red",
+      "startSequence": 229,
+      "endSequence": 230,
+      "toolCallId": "call_mgNQoGjATfympWm1jLId9rRT|fc_045b268c61a6d0fd016a54092993608191baa2b9ac177d9c3c",
+      "toolName": "bash"
+    },
+    {
+      "purpose": "generate",
+      "startSequence": 241,
+      "endSequence": 242,
+      "toolCallId": "call_aGLUp3gAAAZeojO7HlMv0TsH|fc_045b268c61a6d0fd016a540930c21c8191adb9e654d3d48235",
+      "toolName": "bash"
+    },
+    {
+      "purpose": "productionEdit",
+      "startSequence": 265,
+      "endSequence": 266,
+      "toolCallId": "call_DFfPt1tunI8aE0wAnoIv7A8n|fc_045b268c61a6d0fd016a540958f084819192ae702507634bf0",
+      "toolName": "edit"
+    },
+    {
+      "purpose": "lazyRed",
+      "startSequence": 289,
+      "endSequence": 290,
+      "toolCallId": "call_PyiCabe6Ss2L2dPOw5eoGR1F|fc_045b268c61a6d0fd016a54096a5b6481918da42be80010f9e9",
+      "toolName": "bash"
+    },
+    {
+      "purpose": "specCorrection",
+      "startSequence": 301,
+      "endSequence": 302,
+      "toolCallId": "call_l0rAgWB7xHHVoKykfwNmwWNY|fc_045b268c61a6d0fd016a5409762c548191bf0c802518c8cf1f",
+      "toolName": "edit"
+    },
+    {
+      "purpose": "selected",
+      "startSequence": 325,
+      "endSequence": 326,
+      "toolCallId": "call_DGgioDJAQdRr4tkjB9b00zhx|fc_045b268c61a6d0fd016a540981d78881918183de8452aebba5",
+      "toolName": "bash"
+    },
+    {
+      "purpose": "full",
+      "startSequence": 337,
+      "endSequence": 338,
+      "toolCallId": "call_y5RBaEmhBrTJOskRkAUfrk58|fc_045b268c61a6d0fd016a54098edfc0819188d4a5511801a95d",
+      "toolName": "bash"
+    },
+    {
+      "purpose": "module",
+      "startSequence": 355,
+      "endSequence": 356,
+      "toolCallId": "call_CoEiAj5y8zDf3gi124nM0Onc|fc_045b268c61a6d0fd016a54099be67c8191824300d6bbe407ca",
+      "toolName": "bash"
+    },
+    {
+      "purpose": "hashes",
+      "startSequence": 361,
+      "endSequence": 362,
+      "toolCallId": "call_z6pvh4M4kutiDOXFddOaXevD|fc_045b268c61a6d0fd016a5409a350948191a40c7de786c3ce46",
+      "toolName": "bash"
+    },
+    {
+      "purpose": "commit",
+      "startSequence": 397,
+      "endSequence": 398,
+      "toolCallId": "call_BacItT1hOcwqX27GOMUNxizv|fc_045b268c61a6d0fd016a5409b67ad081919afc2cdb15a68183",
+      "toolName": "bash"
+    },
+    {
+      "purpose": "final",
+      "startSequence": 403,
+      "endSequence": 404,
+      "toolCallId": "call_pfT5zkzcYC1Fs6sCetAuDtUI|fc_045b268c61a6d0fd016a5409b8ca908191a76d932f1f208b61",
+      "toolName": "bash"
+    }
+  ],
+  "notes": [
+    "Every recorded observation is linked to its tool start by exact sealed toolCallId, not by adjacency.",
+    "The post-production failure at sequences 289/290 occurred because JavaSpec constructs lazily; the specification-only ordering correction at 301/302 materialized the subject before caller mutation and did not weaken the snapshot expectation.",
+    "The seal patch is null because the implementation agent committed both files before sealing; worktree.patch is independently generated from the exact implementation commit."
+  ]
+}

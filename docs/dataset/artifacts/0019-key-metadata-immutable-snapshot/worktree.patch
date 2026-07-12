@@ -1,0 +1,63 @@
+diff --git a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java
+new file mode 100644
+index 0000000..13a2463
+--- /dev/null
++++ b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java
+@@ -0,0 +1,17 @@
++package com.magrathea.trustengine.kms.key;
++
++import java.time.Instant;
++import java.util.Set;
++
++public record KeyMetadata(
++        KmsKeyAlgorithm algorithm,
++        Set<KmsKeyUsage> usages,
++        String label,
++        KeyLifecycleState state,
++        KeyOrigin origin,
++        Instant createdAt
++) {
++    public KeyMetadata {
++        usages = Set.copyOf(usages);
++    }
++}
+diff --git a/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyMetadataSpec.java b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyMetadataSpec.java
+new file mode 100644
+index 0000000..1a369d3
+--- /dev/null
++++ b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyMetadataSpec.java
+@@ -0,0 +1,34 @@
++package spec.com.magrathea.trustengine.kms.key;
++
++import com.magrathea.trustengine.kms.key.KeyLifecycleState;
++import com.magrathea.trustengine.kms.key.KeyMetadata;
++import com.magrathea.trustengine.kms.key.KeyOrigin;
++import com.magrathea.trustengine.kms.key.KmsKeyAlgorithm;
++import com.magrathea.trustengine.kms.key.KmsKeyUsage;
++
++import java.time.Instant;
++import java.util.HashSet;
++import java.util.Set;
++
++public class KeyMetadataSpec extends KeyMetadataSpecSupport {
++    public void it_preserves_generated_key_metadata_as_an_immutable_snapshot() {
++        KmsKeyAlgorithm algorithm = KmsKeyAlgorithm.EC_P256;
++        Set<KmsKeyUsage> suppliedUsages = new HashSet<>(Set.of(KmsKeyUsage.SIGN));
++        String label = "code-signing-key";
++        KeyLifecycleState state = KeyLifecycleState.ENABLED;
++        KeyOrigin origin = KeyOrigin.GENERATED;
++        Instant createdAt = Instant.parse("2026-07-12T12:00:00Z");
++
++        shouldBeARecord();
++        beConstructedWith(algorithm, suppliedUsages, label, state, origin, createdAt);
++        algorithm().shouldReturn(algorithm);
++
++        suppliedUsages.clear();
++
++        usages().shouldReturn(Set.of(KmsKeyUsage.SIGN));
++        label().shouldReturn(label);
++        state().shouldReturn(state);
++        origin().shouldReturn(origin);
++        createdAt().shouldReturn(createdAt);
++    }
++}

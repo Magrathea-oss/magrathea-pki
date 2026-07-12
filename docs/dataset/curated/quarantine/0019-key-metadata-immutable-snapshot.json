@@ -1,0 +1,39 @@
+{
+  "schemaVersion": "sft-view-v1",
+  "sourceEpisodeId": "0019-key-metadata-immutable-snapshot",
+  "sourceCaptureMode": "RAW_EVENT_STREAM",
+  "curationStatus": "QUARANTINED",
+  "independentApprovalRequired": true,
+  "derivation": {
+    "sourceTraceId": "5feb6f9a-7843-45cf-bbdb-c30588b27a04",
+    "format": "structured-tool-call-candidate",
+    "sanitization": "Private machine paths replaced; hidden reasoning omitted; tool calls retain bounded real arguments."
+  },
+  "knownIssues": [
+    "The first execution after the production edit failed because JavaSpec construction was lazy; a specification-only ordering correction materialized the subject before caller mutation without weakening the snapshot expectation.",
+    "This dataset-writer output is not independently curated and cannot self-promote to CURATED_SFT.",
+    "No RL state/reward sidecar, preference pair, or evaluation case was emitted."
+  ],
+  "messages": [
+    {"role":"system","content":"You are a spec-driven Java domain agent. Implement exactly one authorized pure-domain behavior using JavaSpec RED-GREEN-REFACTOR."},
+    {"role":"user","content":"Introduce KeyMetadata as an immutable snapshot preserving algorithm, plural usages, label, state, origin, and createdAt; defend against caller mutation and keep KeyHandle separate."},
+    {"role":"assistant","content":"Capture the exact launcher fingerprint and establish the Java 21 KMS baseline before authoring."},
+    {"role":"assistant","tool_calls":[{"id":"fingerprint","type":"function","function":{"name":"bash","arguments":"{\"command\":\"./bin/javaspec --launcher-fingerprint\",\"timeout\":30}"}}]},
+    {"role":"tool","tool_call_id":"fingerprint","content":"Launcher 1.0.0-RC4-dev-4a140c9; selected JAR sanitized; SHA-256 09d4270b13c761d76ac27b876b4d883dace290477b3314ffbded008e97c84ba6."},
+    {"role":"assistant","tool_calls":[{"id":"describe","type":"function","function":{"name":"bash","arguments":"{\"command\":\"cd trust-engine-kms-domain && ../bin/javaspec describe com.magrathea.trustengine.kms.key.KeyMetadata\",\"timeout\":30}"}}]},
+    {"role":"tool","tool_call_id":"describe","content":"Generated specification KeyMetadataSpec.java; no production class was generated."},
+    {"role":"assistant","content":"Admit one immutable-snapshot example, then obtain the missing-record RED before generation."},
+    {"role":"assistant","tool_calls":[{"id":"red","type":"function","function":{"name":"bash","arguments":"{\"command\":\"cd trust-engine-kms-domain && ../bin/javaspec run --compile --dry-run --profile java21 --class com.magrathea.trustengine.kms.key.KeyMetadata --example it_preserves_generated_key_metadata_as_an_immutable_snapshot --formatter pretty --report target/key-metadata-red.json\",\"timeout\":120}"}}]},
+    {"role":"tool","tool_call_id":"red","content":"Missing record KeyMetadata; would generate the exact target skeleton; no files written."},
+    {"role":"assistant","tool_calls":[{"id":"generate","type":"function","function":{"name":"bash","arguments":"{\"command\":\"cd trust-engine-kms-domain && ../bin/javaspec run --generate --compile --profile java21 --class com.magrathea.trustengine.kms.key.KeyMetadata --example it_preserves_generated_key_metadata_as_an_immutable_snapshot --stop-on-failure --formatter pretty --report target/key-metadata-generation.json\",\"timeout\":120}"}}]},
+    {"role":"tool","tool_call_id":"generate","content":"Generated record skeleton at the exact production path; snapshot accessor failed and one generated stub remained."},
+    {"role":"assistant","content":"Complete only the generated record component and immutable collection snapshot with Set.copyOf."},
+    {"role":"assistant","tool_calls":[{"id":"selected","type":"function","function":{"name":"bash","arguments":"{\"command\":\"cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --class com.magrathea.trustengine.kms.key.KeyMetadata --example it_preserves_generated_key_metadata_as_an_immutable_snapshot --stop-on-failure --formatter pretty --report target/key-metadata-green.json\",\"timeout\":120}"}}]},
+    {"role":"tool","tool_call_id":"selected","content":"Initial run failed: expected [SIGN], got []; JavaSpec had not materialized the subject before caller mutation."},
+    {"role":"assistant","content":"Correct only fixture ordering by materializing the subject through an existing accessor assertion before mutation; retain the immutable-snapshot expectation."},
+    {"role":"assistant","tool_calls":[{"id":"green","type":"function","function":{"name":"bash","arguments":"{\"command\":\"cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --class com.magrathea.trustengine.kms.key.KeyMetadata --example it_preserves_generated_key_metadata_as_an_immutable_snapshot --stop-on-failure --formatter pretty --report target/key-metadata-green.json\",\"timeout\":120}"}}]},
+    {"role":"tool","tool_call_id":"green","content":"Selected 1/1 passed, zero pending; subsequent full KMS and module verification passed 6/6."},
+    {"role":"assistant","content":"BEHAVIOR_VERIFIED. Final training promotion requires independent dataset-curator review."}
+  ],
+  "quarantine": {"promotionBlocked":true,"reason":"Dataset-writer cannot independently approve its derived view; curator must verify trace-faithful selection, exact edit representation, privacy, and one-behavior quality.","disposition":"NEEDS_HUMAN_REVIEW"}
+}
