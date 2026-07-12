@@ -1,0 +1,69 @@
+{
+  "schemaVersion": "verification-evidence-v1",
+  "episodeId": "0014-certificate-profile-identity",
+  "behavior": "CertificateProfile derives an immutable SHA-256 identity from its canonical JSON bytes with the exact lowercase digest and profile ID.",
+  "launcher": {
+    "version": "1.0.0-RC4-dev-4a140c9",
+    "selectedJar": "<maven-repository>/io/github/jvmspec/javaspec/1.0.0-RC4-dev-4a140c9/javaspec-1.0.0-RC4-dev-4a140c9.jar",
+    "sha256": "09d4270b13c761d76ac27b876b4d883dace290477b3314ffbded008e97c84ba6",
+    "capturedBeforeBaseline": true
+  },
+  "productionCreation": {
+    "mode": "JAVASPEC_RUN_GENERATE",
+    "events": [
+      {
+        "sequence": 200,
+        "toolCallId": "call_S9uvRKAwJCnCgwtw5RKUFOxA|fc_0a8057e921f0fa48016a5339897920819188e1fb98ac0f58ad",
+        "command": "cd trust-engine-domain && ../bin/javaspec run --generate --compile --formatter pretty --profile java21 --class com.magrathea.trustengine.x509.profile.CertificateProfileIdentity --example it_is_the_immutable_golden_identity_derived_by_a_certificate_profile --report target/javaspec-identity-generated-red.json",
+        "outputLines": [
+          "Generated record skeleton: src/main/java/com/magrathea/trustengine/x509/profile/CertificateProfileIdentity.java"
+        ],
+        "productionPaths": [
+          "trust-engine-domain/src/main/java/com/magrathea/trustengine/x509/profile/CertificateProfileIdentity.java"
+        ]
+      }
+    ]
+  },
+  "commit": {
+    "base": "c5248d4b3b2ed2b023381eaa548dadc00d81b9dc",
+    "final": "6aae8b1671b2fb7c4cf10d0bac79cbfd5cbcbf99",
+    "parentMatches": true,
+    "baseTree": "f9ab91e355818b584914b2f755073d3caa76c809",
+    "finalTree": "61e84f6b9773f1ab765d7a53ad47b25512419eec"
+  },
+  "sealedVerification": {
+    "meaningfulRed": true,
+    "selectedGreen": "1/1",
+    "fullGreen": "13/13",
+    "zeroPending": true,
+    "javaProfile": "java21",
+    "zeroStubs": true
+  },
+  "independentReplay": {
+    "mavenJava21": "PASS",
+    "fullJavaSpec": "13/13 PASS",
+    "dryRun": "no pending generation/update work",
+    "commitClean": "PASS"
+  },
+  "changedFiles": [
+    {
+      "path": "trust-engine-domain/src/main/java/com/magrathea/trustengine/x509/profile/CertificateProfile.java",
+      "sha256": "bd78778a543b3468b0ef78fb4184c2bcbbe0d070114399e398b2d91b1db62dd3",
+      "byteSize": 6096
+    },
+    {
+      "path": "trust-engine-domain/src/main/java/com/magrathea/trustengine/x509/profile/CertificateProfileIdentity.java",
+      "sha256": "1cca66f5e97bcef321413731477d9f46906fa192d857d9650a7f23c8bd943503",
+      "byteSize": 1732
+    },
+    {
+      "path": "trust-engine-domain/src/test/java/spec/com/magrathea/trustengine/x509/profile/CertificateProfileIdentitySpec.java",
+      "sha256": "8e5933c8d4423b3235ea93c1ba53f97f13d58788fafcf8d2008de384be859828",
+      "byteSize": 2278
+    }
+  ],
+  "rlEvidence": {
+    "status": "NOT_QUALIFIED",
+    "reason": "No contemporaneous deterministic reward, state snapshot, independent reward approval, privacy-control, and partition evidence contract was captured; no RL evidence was inferred."
+  }
+}

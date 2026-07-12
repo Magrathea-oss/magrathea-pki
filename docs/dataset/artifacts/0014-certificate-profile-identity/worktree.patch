@@ -1,0 +1,113 @@
+diff --git a/trust-engine-domain/src/main/java/com/magrathea/trustengine/x509/profile/CertificateProfile.java b/trust-engine-domain/src/main/java/com/magrathea/trustengine/x509/profile/CertificateProfile.java
+index f75f983..693f0c3 100644
+--- a/trust-engine-domain/src/main/java/com/magrathea/trustengine/x509/profile/CertificateProfile.java
++++ b/trust-engine-domain/src/main/java/com/magrathea/trustengine/x509/profile/CertificateProfile.java
+@@ -63,6 +63,11 @@ public record CertificateProfile(
+         return json.toString().getBytes(StandardCharsets.UTF_8);
+     }
+ 
++    public CertificateProfileIdentity identity() {
++        return CertificateProfileIdentity.derivedFrom(
++                new String(canonicalJson(), StandardCharsets.UTF_8));
++    }
++
+     private static <T> void appendJsonArray(
+             StringBuilder json, List<T> values, Function<T, String> wireToken) {
+         json.append('[');
+diff --git a/trust-engine-domain/src/main/java/com/magrathea/trustengine/x509/profile/CertificateProfileIdentity.java b/trust-engine-domain/src/main/java/com/magrathea/trustengine/x509/profile/CertificateProfileIdentity.java
+new file mode 100644
+index 0000000..cfba395
+--- /dev/null
++++ b/trust-engine-domain/src/main/java/com/magrathea/trustengine/x509/profile/CertificateProfileIdentity.java
+@@ -0,0 +1,41 @@
++package com.magrathea.trustengine.x509.profile;
++
++import java.nio.charset.StandardCharsets;
++import java.security.MessageDigest;
++import java.security.NoSuchAlgorithmException;
++import java.util.HexFormat;
++
++public record CertificateProfileIdentity(
++        String canonicalJson,
++        String sha256DigestHex,
++        CertificateProfileId certificateProfileId) {
++    private static final String ID_PREFIX = "x509-profile-v1-sha256-";
++
++    public CertificateProfileIdentity {
++        if (canonicalJson == null || sha256DigestHex == null || certificateProfileId == null) {
++            throw new IllegalArgumentException("Certificate profile identity fields must not be null");
++        }
++        String derivedDigest = sha256Hex(canonicalJson);
++        if (!sha256DigestHex.equals(derivedDigest)
++                || !certificateProfileId.value().equals(ID_PREFIX + derivedDigest)) {
++            throw new IllegalArgumentException(
++                    "Certificate profile identity must match its canonical JSON");
++        }
++    }
++
++    static CertificateProfileIdentity derivedFrom(String canonicalJson) {
++        String digest = sha256Hex(canonicalJson);
++        return new CertificateProfileIdentity(
++                canonicalJson, digest, new CertificateProfileId(ID_PREFIX + digest));
++    }
++
++    private static String sha256Hex(String canonicalJson) {
++        try {
++            byte[] digest = MessageDigest.getInstance("SHA-256")
++                    .digest(canonicalJson.getBytes(StandardCharsets.UTF_8));
++            return HexFormat.of().formatHex(digest);
++        } catch (NoSuchAlgorithmException impossible) {
++            throw new IllegalStateException("SHA-256 is required by the Java platform", impossible);
++        }
++    }
++}
+diff --git a/trust-engine-domain/src/test/java/spec/com/magrathea/trustengine/x509/profile/CertificateProfileIdentitySpec.java b/trust-engine-domain/src/test/java/spec/com/magrathea/trustengine/x509/profile/CertificateProfileIdentitySpec.java
+new file mode 100644
+index 0000000..1693dbc
+--- /dev/null
++++ b/trust-engine-domain/src/test/java/spec/com/magrathea/trustengine/x509/profile/CertificateProfileIdentitySpec.java
+@@ -0,0 +1,44 @@
++package spec.com.magrathea.trustengine.x509.profile;
++
++import com.magrathea.trustengine.x509.profile.BasicConstraints;
++import com.magrathea.trustengine.x509.profile.CertificateProfile;
++import com.magrathea.trustengine.x509.profile.CertificateProfileId;
++import com.magrathea.trustengine.x509.profile.CertificateProfileIdentity;
++import com.magrathea.trustengine.x509.profile.ExtendedKeyUsage;
++import com.magrathea.trustengine.x509.profile.KeyUsage;
++import com.magrathea.trustengine.x509.profile.SubjectPublicKeyProfile;
++import com.magrathea.trustengine.x509.profile.SubjectTemplate;
++import com.magrathea.trustengine.x509.profile.ValidityDays;
++
++import java.util.List;
++
++public class CertificateProfileIdentitySpec extends CertificateProfileIdentitySpecSupport {
++    public void it_is_the_immutable_golden_identity_derived_by_a_certificate_profile() {
++        String canonicalJson = "{\"basicConstraints\":{\"ca\":false},"
++                + "\"extendedKeyUsages\":[\"serverAuth\"],"
++                + "\"keyUsages\":[\"digitalSignature\",\"keyEncipherment\"],"
++                + "\"publicKeyAlgorithms\":[\"EC_P256\",\"RSA_3072\"],"
++                + "\"subjectTemplate\":\"CN=${commonName},O=Example PKI\","
++                + "\"validityDays\":397}";
++        String digest = "d40ed2a8c1f61164e3f540e7623608c9a8797a7ad1a657d4dffbb661cd1999ee";
++        CertificateProfileId profileId = new CertificateProfileId(
++                "x509-profile-v1-sha256-" + digest);
++
++        shouldBeARecord();
++        beConstructedWith(canonicalJson, digest, profileId);
++        canonicalJson().shouldReturn(canonicalJson);
++        sha256DigestHex().shouldReturn(digest);
++        certificateProfileId().shouldReturn(profileId);
++
++        CertificateProfile profile = new CertificateProfile(
++                new SubjectTemplate("CN=${commonName},O=Example PKI"),
++                List.of(SubjectPublicKeyProfile.RSA_3072, SubjectPublicKeyProfile.EC_P256),
++                new ValidityDays(397),
++                List.of(KeyUsage.keyEncipherment, KeyUsage.digitalSignature),
++                List.of(ExtendedKeyUsage.serverAuth),
++                new BasicConstraints(false));
++
++        shouldEqual(profile.identity(),
++                new CertificateProfileIdentity(canonicalJson, digest, profileId));
++    }
++}

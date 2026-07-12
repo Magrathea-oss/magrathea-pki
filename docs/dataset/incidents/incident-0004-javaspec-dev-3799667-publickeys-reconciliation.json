@@ -1,0 +1,80 @@
+{
+  "schemaVersion": "incident-v1",
+  "incidentId": "incident-0004-javaspec-dev-3799667-publickeys-reconciliation",
+  "provenance": {
+    "captureMode": "RAW_EVENT_STREAM",
+    "workflow": "bdd-java",
+    "agent": "spec-driven",
+    "promptVersion": "bdd-java-spec-driven-v9",
+    "toolRegistryVersion": "sha256:58f9fb4ff63c4ac748fcf030b843b8687a38b4aab2362dd8974d2b5b32f7776b",
+    "traceId": "875d1148-e201-4081-9aea-a68bcd657ab3",
+    "sealedTrace": {
+      "events": "trajectory://019f50dd-38bd-7616-bb56-cd3b05585ba9/875d1148-e201-4081-9aea-a68bcd657ab3/events.jsonl",
+      "metadata": "trajectory://019f50dd-38bd-7616-bb56-cd3b05585ba9/875d1148-e201-4081-9aea-a68bcd657ab3/metadata.json",
+      "seal": "trajectory://019f50dd-38bd-7616-bb56-cd3b05585ba9/875d1148-e201-4081-9aea-a68bcd657ab3/seal.json"
+    },
+    "initialCommit": "90c51a3e42d46fef48b46352168440a77eaba6e3",
+    "initialTree": "7881a9f1d5deafee16ca7dd575385dbdc8cd4941",
+    "finalCommit": "90c51a3e42d46fef48b46352168440a77eaba6e3",
+    "finalTree": "7881a9f1d5deafee16ca7dd575385dbdc8cd4941",
+    "javaspecFingerprint": "launcher=1.0.0-RC4-dev-3799667; selectedJar=<maven-repository>/io/github/jvmspec/javaspec/1.0.0-RC4-dev-3799667/javaspec-1.0.0-RC4-dev-3799667.jar; jarSha256=0b5acefd9441f7edc02d62a2e35d8588e68f9fa581ef0e67068b7d6424c2a7a1"
+  },
+  "task": {
+    "behavior": "Retry exact six-field CertificateProfile generation after accessor reconciliation changes.",
+    "requirementIds": [
+      "ADR-0001",
+      "REQ-X509-PROFILE-INTEGRITY-001-PARTIAL",
+      "REQ-X509-PROFILE-INTEGRITY-006-PARTIAL",
+      "REQ-X509-PROFILE-INTEGRITY-007-PARTIAL",
+      "REQ-X509-PROFILE-INTEGRITY-010-PARTIAL"
+    ]
+  },
+  "termination": {
+    "type": "FRAMEWORK_INCOHERENCE",
+    "suspectedOwner": "JAVASPEC",
+    "summary": "Five of six accessors reconciled, but generated CertificateProfile retained publicKeys instead of publicKeyAlgorithms and one raw duplicate/pending stub."
+  },
+  "evidence": {
+    "baselineOutcome": "PASSED",
+    "genericConstructorTypesPreserved": true,
+    "reconciledAccessorCount": 5,
+    "expectedComponent": "publicKeyAlgorithms",
+    "generatedComponent": "publicKeys",
+    "pendingStubCount": 1,
+    "greenReached": false,
+    "generatedFilesRemoved": true,
+    "productionWorkaround": false,
+    "changedFiles": [],
+    "headAndTreeUnchanged": true
+  },
+  "admission": {
+    "decision": "ACCEPTED_INCIDENT",
+    "curationStatus": "FRAMEWORK_FAILURE",
+    "trainingEligibility": false,
+    "reason": "Legitimate sealed JavaSpec framework stop before GREEN; incident evidence only, never a numbered behavior episode or training view."
+  },
+  "rlEligibility": {
+    "status": "NOT_EMITTED",
+    "reason": "Incident-v1 is not an allowed RL base episode; no reward evidence is emitted."
+  },
+  "artifacts": [
+    {
+      "path": "docs/dataset/artifacts/incident-0004-javaspec-dev-3799667-publickeys-reconciliation/trace-validation.json",
+      "sha256": "47ddf020d0c4a4c9f7756dbcef3a2568c99e2c392f7cdb6d3a788a745b73d93d",
+      "mediaType": "application/json",
+      "byteSize": 1128
+    },
+    {
+      "path": "docs/dataset/artifacts/incident-0004-javaspec-dev-3799667-publickeys-reconciliation/framework-evidence.json",
+      "sha256": "e0e11f06f444f61e01246a893580a93805f20c9fd573a1e1f18f411aeb41396e",
+      "mediaType": "application/json",
+      "byteSize": 751
+    },
+    {
+      "path": "docs/dataset/artifacts/incident-0004-javaspec-dev-3799667-publickeys-reconciliation/resume-capsule.md",
+      "sha256": "1aa8a7607195834685894975ad10dcf2c40cde0a525ea2c075f69ab534f9f8fa",
+      "mediaType": "text/markdown",
+      "byteSize": 415
+    }
+  ]
+}

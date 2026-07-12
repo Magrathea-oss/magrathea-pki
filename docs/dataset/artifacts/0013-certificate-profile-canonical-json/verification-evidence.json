@@ -1,0 +1,52 @@
+{
+  "schemaVersion": "verification-evidence-v1",
+  "episodeId": "0013-certificate-profile-canonical-json",
+  "behavior": "CertificateProfile serializes its fixed six-field model as exact deterministic RFC 8785 JCS UTF-8 bytes.",
+  "launcher": {
+    "version": "1.0.0-RC4-dev-4a140c9",
+    "selectedJar": "<maven-repository>/io/github/jvmspec/javaspec/1.0.0-RC4-dev-4a140c9/javaspec-1.0.0-RC4-dev-4a140c9.jar",
+    "sha256": "09d4270b13c761d76ac27b876b4d883dace290477b3314ffbded008e97c84ba6",
+    "capturedBeforeBaseline": true
+  },
+  "productionCreation": {
+    "mode": "CONTINUATION_EXISTING_SUBJECT",
+    "events": []
+  },
+  "commit": {
+    "base": "25817148f7b48905c05ab8e211453a8963f39345",
+    "final": "c5248d4b3b2ed2b023381eaa548dadc00d81b9dc",
+    "parentMatches": true,
+    "baseTree": "59f85415dafa9cf98ed02952b3238c50d625e0a3",
+    "finalTree": "f9ab91e355818b584914b2f755073d3caa76c809"
+  },
+  "sealedVerification": {
+    "meaningfulRed": true,
+    "selectedGreen": "1/1",
+    "fullGreen": "12/12",
+    "zeroPending": true,
+    "javaProfile": "java21",
+    "zeroStubs": true
+  },
+  "independentReplay": {
+    "mavenJava21": "PASS",
+    "fullJavaSpec": "12/12 PASS",
+    "dryRun": "no pending generation/update work",
+    "commitClean": "PASS"
+  },
+  "changedFiles": [
+    {
+      "path": "trust-engine-domain/src/main/java/com/magrathea/trustengine/x509/profile/CertificateProfile.java",
+      "sha256": "98bc8d2d6681223ed3e99e8768b815120b79a6f260a2301cae78a10d716bd349",
+      "byteSize": 5913
+    },
+    {
+      "path": "trust-engine-domain/src/test/java/spec/com/magrathea/trustengine/x509/profile/CertificateProfileSpec.java",
+      "sha256": "b3770af18d2a17b22c4826b12b5d9f6ec5e084894e59c022021feb7b16146419",
+      "byteSize": 8698
+    }
+  ],
+  "rlEvidence": {
+    "status": "NOT_QUALIFIED",
+    "reason": "No contemporaneous deterministic reward, state snapshot, independent reward approval, privacy-control, and partition evidence contract was captured; no RL evidence was inferred."
+  }
+}

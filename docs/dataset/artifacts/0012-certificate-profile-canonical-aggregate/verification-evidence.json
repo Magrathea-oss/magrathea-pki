@@ -1,0 +1,85 @@
+{
+  "schemaVersion": "verification-evidence-v1",
+  "episodeId": "0012-certificate-profile-canonical-aggregate",
+  "behavior": "CertificateProfile forms a valid-by-construction deterministic six-field aggregate with canonical immutable collections.",
+  "launcher": {
+    "version": "1.0.0-RC4-dev-4a140c9",
+    "selectedJar": "<maven-repository>/io/github/jvmspec/javaspec/1.0.0-RC4-dev-4a140c9/javaspec-1.0.0-RC4-dev-4a140c9.jar",
+    "sha256": "09d4270b13c761d76ac27b876b4d883dace290477b3314ffbded008e97c84ba6",
+    "capturedBeforeBaseline": true
+  },
+  "productionCreation": {
+    "mode": "JAVASPEC_RUN_GENERATE",
+    "events": [
+      {
+        "sequence": 128,
+        "toolCallId": "call_ju084TaSPDiV2Lcg95FbcMCM|fc_0247cd0495ed33f1016a5336fe0f1c81919702e0a6a52312f9",
+        "command": "cd trust-engine-domain && ../bin/javaspec run --generate --compile --profile java21 --formatter pretty --class com.magrathea.trustengine.x509.profile.BasicConstraints --report target/javaspec-basic-green.json",
+        "outputLines": [
+          "Generated record skeleton: src/main/java/com/magrathea/trustengine/x509/profile/BasicConstraints.java"
+        ],
+        "productionPaths": [
+          "trust-engine-domain/src/main/java/com/magrathea/trustengine/x509/profile/BasicConstraints.java"
+        ]
+      },
+      {
+        "sequence": 176,
+        "toolCallId": "call_Nk6eFpQw8HB9RnVY5PBzhmhB|fc_0247cd0495ed33f1016a5337371b008191bac32d8ee020852e",
+        "command": "cd trust-engine-domain && ../bin/javaspec run --generate --compile --profile java21 --formatter pretty --class com.magrathea.trustengine.x509.profile.CertificateProfile --report target/javaspec-profile-generation.json",
+        "outputLines": [
+          "Generated record skeleton: src/main/java/com/magrathea/trustengine/x509/profile/CertificateProfile.java"
+        ],
+        "productionPaths": [
+          "trust-engine-domain/src/main/java/com/magrathea/trustengine/x509/profile/CertificateProfile.java"
+        ]
+      }
+    ]
+  },
+  "commit": {
+    "base": "9234e65dfb5cb89d952119792fd0ad49f2ab2737",
+    "final": "25817148f7b48905c05ab8e211453a8963f39345",
+    "parentMatches": true,
+    "baseTree": "e9d7eec766871fd4dd68e5324caff1cbcd7e2518",
+    "finalTree": "59f85415dafa9cf98ed02952b3238c50d625e0a3"
+  },
+  "sealedVerification": {
+    "meaningfulRed": true,
+    "selectedGreen": "1/1",
+    "fullGreen": "11/11",
+    "zeroPending": true,
+    "javaProfile": "java21",
+    "zeroStubs": true
+  },
+  "independentReplay": {
+    "mavenJava21": "PASS",
+    "fullJavaSpec": "11/11 PASS",
+    "dryRun": "no pending generation/update work",
+    "commitClean": "PASS"
+  },
+  "changedFiles": [
+    {
+      "path": "trust-engine-domain/src/main/java/com/magrathea/trustengine/x509/profile/BasicConstraints.java",
+      "sha256": "8fda619172691d2611dfc07cc655056d3cf7218a3db08dc3b9a0419234aa7fb3",
+      "byteSize": 96
+    },
+    {
+      "path": "trust-engine-domain/src/main/java/com/magrathea/trustengine/x509/profile/CertificateProfile.java",
+      "sha256": "a739c8500f503d9bd32d3e330c9165f5b07eb99de7b6d2b3cae26a940492455c",
+      "byteSize": 3605
+    },
+    {
+      "path": "trust-engine-domain/src/test/java/spec/com/magrathea/trustengine/x509/profile/BasicConstraintsSpec.java",
+      "sha256": "99779ab70b90c638ec6c385e611dc6e792a5b3fd8c2ebfee527fbbf6fa6a83f5",
+      "byteSize": 360
+    },
+    {
+      "path": "trust-engine-domain/src/test/java/spec/com/magrathea/trustengine/x509/profile/CertificateProfileSpec.java",
+      "sha256": "922f28abd69f7572c55fb8d4b0830a1ac5c52e214602fce649eebd9844de06b1",
+      "byteSize": 6702
+    }
+  ],
+  "rlEvidence": {
+    "status": "NOT_QUALIFIED",
+    "reason": "No contemporaneous deterministic reward, state snapshot, independent reward approval, privacy-control, and partition evidence contract was captured; no RL evidence was inferred."
+  }
+}

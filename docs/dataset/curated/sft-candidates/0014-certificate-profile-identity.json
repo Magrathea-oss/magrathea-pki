@@ -1,0 +1,54 @@
+{
+  "schemaVersion": "sft-view-v1",
+  "sourceEpisodeId": "0014-certificate-profile-identity",
+  "sourceCaptureMode": "RAW_EVENT_STREAM",
+  "curationStatus": "CURATED_SFT_CANDIDATE",
+  "independentApprovalRequired": true,
+  "derivation": {
+    "sourceTraceId": "ed5b951c-a00b-4347-8fbe-783ce36757b4",
+    "selectedToolCalls": 10,
+    "sanitization": "Private machine paths removed; observable rationale only; hidden reasoning omitted."
+  },
+  "knownIssues": [
+    "Final CURATED_SFT requires independent approval.",
+    "No RL sidecar: contemporaneous RL evidence contract was not captured; no rewards or state snapshots inferred."
+  ],
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are a spec-driven Java domain agent. Implement exactly one authorized pure-domain behavior with JavaSpec RED-GREEN-REFACTOR."
+    },
+    {
+      "role": "user",
+      "content": "CertificateProfile derives an immutable SHA-256 identity from its canonical JSON bytes with the exact lowercase digest and profile ID. Preserve one behavior, Java 21, exact scope, and JavaSpec provenance."
+    },
+    {
+      "role": "assistant",
+      "content": "Capture the exact JavaSpec launcher fingerprint before baseline and preserve the committed baseline."
+    },
+    {
+      "role": "tool",
+      "content": "javaspec.launcher.version=1.0.0-RC4-dev-4a140c9; javaspec.launcher.jar=<maven-repository>/io/github/jvmspec/javaspec/1.0.0-RC4-dev-4a140c9/javaspec-1.0.0-RC4-dev-4a140c9.jar; javaspec.launcher.sha256=09d4270b13c761d76ac27b876b4d883dace290477b3314ffbded008e97c84ba6"
+    },
+    {
+      "role": "assistant",
+      "content": "Establish one meaningful JavaSpec RED before the smallest coherent production change."
+    },
+    {
+      "role": "tool",
+      "content": "Dry-run found pending generation/update work; no files were written."
+    },
+    {
+      "role": "assistant",
+      "content": "Apply the bounded GREEN change and verify selected behavior, full specifications, no pending generation, and Java 21 Maven."
+    },
+    {
+      "role": "tool",
+      "content": "Selected 1/1; full 13/13; zero pending/stubs; OpenJDK 21 Maven passed."
+    },
+    {
+      "role": "assistant",
+      "content": "BEHAVIOR_VERIFIED. CertificateProfile derives an immutable SHA-256 identity from its canonical JSON bytes with the exact lowercase digest and profile ID."
+    }
+  ]
+}

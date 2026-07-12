@@ -1,0 +1,64 @@
+{
+  "schemaVersion": "verification-evidence-v1",
+  "episodeId": "0016-certificate-profile-lifecycle-state",
+  "behavior": "CertificateProfileLifecycleState defines exact lowercase wire tokens and exact case-sensitive lookup.",
+  "launcher": {
+    "version": "1.0.0-RC4-dev-4a140c9",
+    "selectedJar": "<maven-repository>/io/github/jvmspec/javaspec/1.0.0-RC4-dev-4a140c9/javaspec-1.0.0-RC4-dev-4a140c9.jar",
+    "sha256": "09d4270b13c761d76ac27b876b4d883dace290477b3314ffbded008e97c84ba6",
+    "capturedBeforeBaseline": true
+  },
+  "productionCreation": {
+    "mode": "JAVASPEC_RUN_GENERATE",
+    "events": [
+      {
+        "sequence": 128,
+        "toolCallId": "call_yntPkCFe3nG1zNL55qeDT4Gx|fc_06d81ecbfd1c143c016a533c7674fc81918ae8d529cd45e99f",
+        "command": "cd trust-engine-domain && ../bin/javaspec run --generate --compile --formatter pretty --profile java21 --class com.magrathea.trustengine.x509.profile.CertificateProfileLifecycleState --example it_defines_the_exact_case_sensitive_lifecycle_wire_vocabulary",
+        "outputLines": [
+          "Generated enum skeleton: src/main/java/com/magrathea/trustengine/x509/profile/CertificateProfileLifecycleState.java"
+        ],
+        "productionPaths": [
+          "trust-engine-domain/src/main/java/com/magrathea/trustengine/x509/profile/CertificateProfileLifecycleState.java"
+        ]
+      }
+    ]
+  },
+  "commit": {
+    "base": "4e65135d19fc0a83f147cd8fcbf9774771912820",
+    "final": "8dba14613c12c322aa8dee2184cbf30990f1d28b",
+    "parentMatches": true,
+    "baseTree": "1792772e32191d23a8b43a971fd6f225183256ce",
+    "finalTree": "da938c8d0118e1e710d418ff7074dbde0a456d85"
+  },
+  "sealedVerification": {
+    "meaningfulRed": true,
+    "selectedGreen": "1/1",
+    "fullGreen": "15/15",
+    "zeroPending": true,
+    "javaProfile": "java21",
+    "zeroStubs": true
+  },
+  "independentReplay": {
+    "mavenJava21": "PASS",
+    "fullJavaSpec": "15/15 PASS",
+    "dryRun": "no pending generation/update work",
+    "commitClean": "PASS"
+  },
+  "changedFiles": [
+    {
+      "path": "trust-engine-domain/src/main/java/com/magrathea/trustengine/x509/profile/CertificateProfileLifecycleState.java",
+      "sha256": "1e4a6f639a67b8a37506c67663bfc41f6468422516555fc2cda3789512cff6d6",
+      "byteSize": 781
+    },
+    {
+      "path": "trust-engine-domain/src/test/java/spec/com/magrathea/trustengine/x509/profile/CertificateProfileLifecycleStateSpec.java",
+      "sha256": "a90edc830f72d09ea4bb1eec6cfe6f4a2dac470781908dea05006d149e262502",
+      "byteSize": 2776
+    }
+  ],
+  "rlEvidence": {
+    "status": "NOT_QUALIFIED",
+    "reason": "No contemporaneous deterministic reward, state snapshot, independent reward approval, privacy-control, and partition evidence contract was captured; no RL evidence was inferred."
+  }
+}

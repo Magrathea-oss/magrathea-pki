@@ -1,0 +1,412 @@
+{
+  "schemaVersion": "2.0",
+  "episodeId": "0014-certificate-profile-identity",
+  "parentEpisodeId": null,
+  "continuationId": "certificate-profile",
+  "provenance": {
+    "captureMode": "RAW_EVENT_STREAM",
+    "promptVersion": "bdd-java-spec-driven-v9",
+    "toolRegistryVersion": "sha256:58f9fb4ff63c4ac748fcf030b843b8687a38b4aab2362dd8974d2b5b32f7776b",
+    "initialCommit": "c5248d4b3b2ed2b023381eaa548dadc00d81b9dc",
+    "initialTree": "f9ab91e355818b584914b2f755073d3caa76c809",
+    "finalCommit": "6aae8b1671b2fb7c4cf10d0bac79cbfd5cbcbf99",
+    "finalTree": "61e84f6b9773f1ab765d7a53ad47b25512419eec",
+    "workflow": "bdd-java",
+    "agent": "spec-driven",
+    "effectiveModel": "openai-codex/gpt-5.6-sol",
+    "javaspec": {
+      "version": "1.0.0-RC4-dev-4a140c9",
+      "commit": "4a140c9",
+      "fingerprint": "launcher=1.0.0-RC4-dev-4a140c9; selectedJar=<maven-repository>/io/github/jvmspec/javaspec/1.0.0-RC4-dev-4a140c9/javaspec-1.0.0-RC4-dev-4a140c9.jar; jarSha256=09d4270b13c761d76ac27b876b4d883dace290477b3314ffbded008e97c84ba6"
+    }
+  },
+  "environment": {
+    "os": "Linux amd64",
+    "javaVersion": "OpenJDK 21.0.11 authoritative replay",
+    "buildTool": "Apache Maven 3.9.16",
+    "repositoryStatus": "Exact implementation commit and clean detached replay verified; pre-existing untracked .ide harness artifacts excluded.",
+    "variables": {}
+  },
+  "task": {
+    "userRequest": "CertificateProfile derives an immutable SHA-256 identity from its canonical JSON bytes with the exact lowercase digest and profile ID.",
+    "requirements": [
+      "ADR-0001",
+      "REQ-X509-PROFILE-INTEGRITY-001-PARTIAL"
+    ],
+    "requirementIds": [
+      "ADR-0001",
+      "REQ-X509-PROFILE-INTEGRITY-001-PARTIAL"
+    ],
+    "scenarioIds": [],
+    "allowedFiles": [
+      "trust-engine-domain/src/main/java/com/magrathea/trustengine/x509/profile/CertificateProfile.java",
+      "trust-engine-domain/src/main/java/com/magrathea/trustengine/x509/profile/CertificateProfileIdentity.java",
+      "trust-engine-domain/src/test/java/spec/com/magrathea/trustengine/x509/profile/CertificateProfileIdentitySpec.java",
+      "trust-engine-domain/target/** (ignored evidence/build output)",
+      "docs/dataset/** (dataset-writer only)"
+    ]
+  },
+  "admission": {
+    "decision": "ACCEPTED",
+    "reason": "Sealed spec-driven RAW_EVENT_STREAM proves exactly one pure-domain JavaSpec behavior with pre-baseline executable provenance, meaningful RED, bounded GREEN, exact commit chronology, Java 21, zero stubs, privacy/schema checks, and independent replay.",
+    "checks": [
+      {
+        "name": "trainingTarget",
+        "status": "PASS",
+        "evidence": "spec-driven v9 pure-domain JavaSpec behavior."
+      },
+      {
+        "name": "sealAndHashChain",
+        "status": "PASS",
+        "evidence": "317 events; complete seal, exact SHA-256, and valid links."
+      },
+      {
+        "name": "launcherProvenance",
+        "status": "PASS",
+        "evidence": "Pre-baseline 1.0.0-RC4-dev-4a140c9 selected JAR SHA-256 09d4270b13c761d76ac27b876b4d883dace290477b3314ffbded008e97c84ba6."
+      },
+      {
+        "name": "authoringAndGenerationBoundary",
+        "status": "PASS",
+        "evidence": "New subjects were described before specification edits; production creation is trace-visible JavaSpec run --generate. Continuation subjects were not redundantly described."
+      },
+      {
+        "name": "redGreen",
+        "status": "PASS",
+        "evidence": "Meaningful RED followed by selected 1/1 and full 13/13 GREEN with zero pending/stubs."
+      },
+      {
+        "name": "scopeCommitChronology",
+        "status": "PASS",
+        "evidence": "Commit parent and authorized pure-domain paths match the sealed trajectory and exact patch."
+      },
+      {
+        "name": "java21PrivacySchemaReplay",
+        "status": "PASS",
+        "evidence": "OpenJDK 21, sanitized training view, authoritative V2 schema, and detached replay pass."
+      },
+      {
+        "name": "rlContract",
+        "status": "NOT_APPLICABLE",
+        "evidence": "No RL sidecar emitted; no contemporaneous RL evidence contract, rewards, or state snapshots were inferred."
+      }
+    ]
+  },
+  "rawObservableEvents": [
+    {
+      "sequence": 38,
+      "timestamp": "2026-07-12T06:49:35.843Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-domain && ../bin/javaspec --launcher-fingerprint"
+      },
+      "result": "javaspec.launcher.version=1.0.0-RC4-dev-4a140c9; javaspec.launcher.jar=<maven-repository>/io/github/jvmspec/javaspec/1.0.0-RC4-dev-4a140c9/javaspec-1.0.0-RC4-dev-4a140c9.jar; javaspec.launcher.sha256=09d4270b13c761d76ac27b876b4d883dace290477b3314ffbded008e97c84ba6",
+      "exitCode": 0,
+      "summary": "javaspec.launcher.version=1.0.0-RC4-dev-4a140c9; javaspec.launcher.jar=<maven-repository>/io/github/jvmspec/javaspec/1.0.0-RC4-dev-4a140c9/javaspec-1.0.0-RC4-dev-4a140c9.jar; javaspec.launcher.sha256=09d4270b13c761d76ac27b876b4d883dace290477b3314ffbded008e97c84ba6"
+    },
+    {
+      "sequence": 116,
+      "timestamp": "2026-07-12T06:50:26.733Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-domain && ../bin/javaspec run --compile --formatter progress --profile java21 --report target/javaspec-baseline.json"
+      },
+      "result": "Examples: 12 total, 12 passed, 0 failed, 0 broken, 0 skipped, 0 pending.",
+      "exitCode": 0,
+      "summary": "Examples: 12 total, 12 passed, 0 failed, 0 broken, 0 skipped, 0 pending."
+    },
+    {
+      "sequence": 122,
+      "timestamp": "2026-07-12T06:50:33.619Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "mvn -q -pl trust-engine-domain -am test"
+      },
+      "result": "[Showing lines 71842-72395 of 72395 (50.0KB limit). Full output: /tmp/pi-bash-2c7a53d275fa8e53.log]",
+      "exitCode": 0,
+      "summary": "[Showing lines 71842-72395 of 72395 (50.0KB limit). Full output: /tmp/pi-bash-2c7a53d275fa8e53.log]"
+    },
+    {
+      "sequence": 140,
+      "timestamp": "2026-07-12T06:50:49.170Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "JAVA_HOME=<java-21-home> PATH=<java-21-home>/bin:$PATH mvn -q -pl trust-engine-domain -am clean test && printf 'Java 21 clean Maven baseline passed\\n'"
+      },
+      "result": "Java 21 clean Maven baseline passed",
+      "exitCode": 0,
+      "summary": "Java 21 clean Maven baseline passed"
+    },
+    {
+      "sequence": 146,
+      "timestamp": "2026-07-12T06:50:53.619Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-domain && ../bin/javaspec describe com.magrathea.trustengine.x509.profile.CertificateProfileIdentity"
+      },
+      "result": "Generated specification: src/test/java/spec/com/magrathea/trustengine/x509/profile/CertificateProfileIdentitySpec.java; No production class was generated. Run `javaspec run` to continue the PHPSpec-style workflow.",
+      "exitCode": 0,
+      "summary": "Generated specification: src/test/java/spec/com/magrathea/trustengine/x509/profile/CertificateProfileIdentitySpec.java; No production class was generated. Run `javaspec run` to continue the PHPSpec-style workflow."
+    },
+    {
+      "sequence": 194,
+      "timestamp": "2026-07-12T06:51:48.727Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-domain && ../bin/javaspec run --dry-run --compile --formatter pretty --profile java21 --class com.magrathea.trustengine.x509.profile.CertificateProfileIdentity --example it_is_the_immutable_golden_identity_derived_by_a_certificate_profile --report target/javaspec-identity-red.json"
+      },
+      "result": "Dry-run found pending generation/update work; no files were written.",
+      "exitCode": 1,
+      "summary": "Dry-run found pending generation/update work; no files were written."
+    },
+    {
+      "sequence": 200,
+      "timestamp": "2026-07-12T06:51:59.576Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-domain && ../bin/javaspec run --generate --compile --formatter pretty --profile java21 --class com.magrathea.trustengine.x509.profile.CertificateProfileIdentity --example it_is_the_immutable_golden_identity_derived_by_a_certificate_profile --report target/javaspec-identity-generated-red.json"
+      },
+      "result": "Generated record skeleton: src/main/java/com/magrathea/trustengine/x509/profile/CertificateProfileIdentity.java; Compilation failed:",
+      "exitCode": 1,
+      "summary": "Generated record skeleton: src/main/java/com/magrathea/trustengine/x509/profile/CertificateProfileIdentity.java; Compilation failed:"
+    },
+    {
+      "sequence": 248,
+      "timestamp": "2026-07-12T06:53:19.865Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-domain && ../bin/javaspec run --compile --formatter pretty --profile java21 --class com.magrathea.trustengine.x509.profile.CertificateProfileIdentity --example it_is_the_immutable_golden_identity_derived_by_a_certificate_profile --report target/javaspec-identity-green.json"
+      },
+      "result": "Examples: 1 total, 1 passed, 0 failed, 0 broken, 0 skipped, 0 pending.",
+      "exitCode": 0,
+      "summary": "Examples: 1 total, 1 passed, 0 failed, 0 broken, 0 skipped, 0 pending."
+    },
+    {
+      "sequence": 254,
+      "timestamp": "2026-07-12T06:53:24.932Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-domain && ../bin/javaspec run --compile --formatter progress --profile java21 --report target/javaspec-full-green.json"
+      },
+      "result": "Examples: 13 total, 13 passed, 0 failed, 0 broken, 0 skipped, 0 pending.",
+      "exitCode": 0,
+      "summary": "Examples: 13 total, 13 passed, 0 failed, 0 broken, 0 skipped, 0 pending."
+    },
+    {
+      "sequence": 260,
+      "timestamp": "2026-07-12T06:53:34.571Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "JAVA_HOME=<java-21-home> PATH=<java-21-home>/bin:$PATH mvn -q -pl trust-engine-domain -am clean test && printf 'Java 21 clean Maven verification passed\\n'"
+      },
+      "result": "Java 21 clean Maven verification passed",
+      "exitCode": 0,
+      "summary": "Java 21 clean Maven verification passed"
+    }
+  ],
+  "patches": [
+    {
+      "path": "docs/dataset/artifacts/0014-certificate-profile-identity/worktree.patch",
+      "sha256": "00f8990b4e35b22fd2e58ada42f28f87d813c1ee7a8393d3b5ef8c6cdc8fa507",
+      "byteSize": 5860,
+      "description": "Exact base-to-implementation patch."
+    }
+  ],
+  "verification": {
+    "commands": [
+      {
+        "command": "sealed pre-baseline JavaSpec launcher fingerprint",
+        "exitCode": 0,
+        "summary": "Exact selected JAR path, version, and SHA-256 captured."
+      },
+      {
+        "command": "sealed JavaSpec RED then selected/full GREEN",
+        "exitCode": 0,
+        "summary": "Meaningful RED; selected 1/1; full 13/13; zero pending/stubs."
+      },
+      {
+        "command": "sealed and independent OpenJDK 21 Maven verification",
+        "exitCode": 0,
+        "summary": "PASS."
+      },
+      {
+        "command": "independent detached-commit replay",
+        "exitCode": 0,
+        "summary": "Full 13/13, no-pending dry-run, Maven, hashes, and clean status passed."
+      }
+    ],
+    "outcome": "PASSED",
+    "evidence": [
+      {
+        "path": "docs/dataset/artifacts/0014-certificate-profile-identity/trace-validation.json",
+        "sha256": "51476c551f26c2afb6b3a9e38ed20e7d509fd8aacf0fae771de2698957a838ae",
+        "mediaType": "application/json",
+        "byteSize": 1465,
+        "description": "Seal, hash-chain, provenance, chronology, and scope validation."
+      },
+      {
+        "path": "docs/dataset/artifacts/0014-certificate-profile-identity/verification-evidence.json",
+        "sha256": "b9c80c82d92f4f7715bda043c235336bcaa11683073af192a32145826ee6bcb2",
+        "mediaType": "application/json",
+        "byteSize": 3078,
+        "description": "RED/GREEN, Java 21, replay, scope, hashes, and RL qualification evidence."
+      },
+      {
+        "path": "docs/dataset/artifacts/0014-certificate-profile-identity/worktree.patch",
+        "sha256": "00f8990b4e35b22fd2e58ada42f28f87d813c1ee7a8393d3b5ef8c6cdc8fa507",
+        "mediaType": "text/x-patch",
+        "byteSize": 5860,
+        "description": "Exact base-to-implementation patch."
+      },
+      {
+        "path": "docs/dataset/artifacts/0014-certificate-profile-identity/evidence-summary.md",
+        "sha256": "cec4b2f977850c8f4d6a854f314d43897544d72b554c71b7a316deb8297221ff",
+        "mediaType": "text/markdown",
+        "byteSize": 668,
+        "description": "Human-readable evidence summary."
+      },
+      {
+        "path": "docs/dataset/artifacts/0014-certificate-profile-identity/resume-capsule.md",
+        "sha256": "831856d03b39813b361afcba662aae95559f8da38e6c4a460bb97d5e8851ea39",
+        "mediaType": "text/markdown",
+        "byteSize": 740,
+        "description": "Compact safe-resume state."
+      }
+    ]
+  },
+  "termination": {
+    "type": "VERIFIED_SUCCESS",
+    "suspectedOwner": "SPEC_DRIVEN",
+    "summary": "CertificateProfile derives an immutable SHA-256 identity from its canonical JSON bytes with the exact lowercase digest and profile ID."
+  },
+  "contextMetrics": {
+    "metricCollectionStatus": "PARTIAL",
+    "maximumContextTokens": null,
+    "peakContextTokens": null,
+    "totalInputTokens": 86692,
+    "cachedInputTokens": 1862656,
+    "outputTokens": 10589,
+    "uniqueSourceBytesRead": null,
+    "repeatedSourceBytesRead": null,
+    "toolOutputBytesPresentedToModel": null,
+    "compactionCount": 0,
+    "iterationCount": 52
+  },
+  "curation": {
+    "status": "CURATED_SFT_CANDIDATE",
+    "reviewers": [
+      "dataset-writer"
+    ],
+    "knownIssues": [
+      "Final CURATED_SFT requires independent approval.",
+      "No RL sidecar: contemporaneous RL evidence contract was not captured; no rewards or state snapshots inferred."
+    ],
+    "sftEligibility": {
+      "status": "CANDIDATE",
+      "reason": "One RAW_EVENT_STREAM JavaSpec behavior with complete provenance, RED/GREEN, bounded scope, schema/privacy checks, and replay."
+    },
+    "evaluationEligibility": {
+      "status": "NOT_ELIGIBLE",
+      "reason": "No independent evaluation-case approval."
+    }
+  },
+  "artifacts": [
+    {
+      "path": "docs/dataset/artifacts/0014-certificate-profile-identity/trace-validation.json",
+      "sha256": "51476c551f26c2afb6b3a9e38ed20e7d509fd8aacf0fae771de2698957a838ae",
+      "mediaType": "application/json",
+      "byteSize": 1465,
+      "description": "Seal, hash-chain, provenance, chronology, and scope validation."
+    },
+    {
+      "path": "docs/dataset/artifacts/0014-certificate-profile-identity/verification-evidence.json",
+      "sha256": "b9c80c82d92f4f7715bda043c235336bcaa11683073af192a32145826ee6bcb2",
+      "mediaType": "application/json",
+      "byteSize": 3078,
+      "description": "RED/GREEN, Java 21, replay, scope, hashes, and RL qualification evidence."
+    },
+    {
+      "path": "docs/dataset/artifacts/0014-certificate-profile-identity/worktree.patch",
+      "sha256": "00f8990b4e35b22fd2e58ada42f28f87d813c1ee7a8393d3b5ef8c6cdc8fa507",
+      "mediaType": "text/x-patch",
+      "byteSize": 5860,
+      "description": "Exact base-to-implementation patch."
+    },
+    {
+      "path": "docs/dataset/artifacts/0014-certificate-profile-identity/evidence-summary.md",
+      "sha256": "cec4b2f977850c8f4d6a854f314d43897544d72b554c71b7a316deb8297221ff",
+      "mediaType": "text/markdown",
+      "byteSize": 668,
+      "description": "Human-readable evidence summary."
+    },
+    {
+      "path": "docs/dataset/artifacts/0014-certificate-profile-identity/resume-capsule.md",
+      "sha256": "831856d03b39813b361afcba662aae95559f8da38e6c4a460bb97d5e8851ea39",
+      "mediaType": "text/markdown",
+      "byteSize": 740,
+      "description": "Compact safe-resume state."
+    }
+  ],
+  "resumeCapsule": {
+    "currentCommit": "6aae8b1671b2fb7c4cf10d0bac79cbfd5cbcbf99",
+    "currentTree": "61e84f6b9773f1ab765d7a53ad47b25512419eec",
+    "requirementIds": [
+      "ADR-0001",
+      "REQ-X509-PROFILE-INTEGRITY-001-PARTIAL"
+    ],
+    "scenarioIds": [],
+    "currentBehavior": "CertificateProfile derives an immutable SHA-256 identity from its canonical JSON bytes with the exact lowercase digest and profile ID.",
+    "owningAgent": "spec-driven",
+    "fileHashes": [
+      {
+        "path": "trust-engine-domain/src/main/java/com/magrathea/trustengine/x509/profile/CertificateProfile.java",
+        "sha256": "bd78778a543b3468b0ef78fb4184c2bcbbe0d070114399e398b2d91b1db62dd3",
+        "byteSize": 6096
+      },
+      {
+        "path": "trust-engine-domain/src/main/java/com/magrathea/trustengine/x509/profile/CertificateProfileIdentity.java",
+        "sha256": "1cca66f5e97bcef321413731477d9f46906fa192d857d9650a7f23c8bd943503",
+        "byteSize": 1732
+      },
+      {
+        "path": "trust-engine-domain/src/test/java/spec/com/magrathea/trustengine/x509/profile/CertificateProfileIdentitySpec.java",
+        "sha256": "8e5933c8d4423b3235ea93c1ba53f97f13d58788fafcf8d2008de384be859828",
+        "byteSize": 2278
+      }
+    ],
+    "lastVerifiedResult": "Selected 1/1, full 13/13, zero pending/stubs, OpenJDK 21 Maven and detached replay passed.",
+    "lastFailureOrStop": null,
+    "unresolvedWork": [
+      "Final CURATED_SFT requires independent approval.",
+      "Any further behavior requires a separate authorized JavaSpec slice."
+    ],
+    "allowedFiles": [
+      "trust-engine-domain/src/main/java/com/magrathea/trustengine/x509/profile/CertificateProfile.java",
+      "trust-engine-domain/src/main/java/com/magrathea/trustengine/x509/profile/CertificateProfileIdentity.java",
+      "trust-engine-domain/src/test/java/spec/com/magrathea/trustengine/x509/profile/CertificateProfileIdentitySpec.java",
+      "docs/dataset/**"
+    ],
+    "javaspecFingerprint": "launcher=1.0.0-RC4-dev-4a140c9; jarSha256=09d4270b13c761d76ac27b876b4d883dace290477b3314ffbded008e97c84ba6",
+    "nextPermittedAction": "Parent may review dataset-only artifacts; implementation continuation requires a new spec-driven slice."
+  }
+}

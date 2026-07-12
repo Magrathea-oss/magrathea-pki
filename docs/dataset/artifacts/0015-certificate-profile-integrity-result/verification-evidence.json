@@ -1,0 +1,71 @@
+{
+  "schemaVersion": "verification-evidence-v1",
+  "episodeId": "0015-certificate-profile-integrity-result",
+  "behavior": "Certificate profile IDs compare as a typed immutable integrity result retaining expected and computed IDs.",
+  "launcher": {
+    "version": "1.0.0-RC4-dev-4a140c9",
+    "selectedJar": "<maven-repository>/io/github/jvmspec/javaspec/1.0.0-RC4-dev-4a140c9/javaspec-1.0.0-RC4-dev-4a140c9.jar",
+    "sha256": "09d4270b13c761d76ac27b876b4d883dace290477b3314ffbded008e97c84ba6",
+    "capturedBeforeBaseline": true
+  },
+  "productionCreation": {
+    "mode": "JAVASPEC_RUN_GENERATE",
+    "events": [
+      {
+        "sequence": 236,
+        "toolCallId": "call_8Vs1HaG9Crry0Couwsi25c7n|fc_053af1f08960af5e016a533b3eaf648191b8c3cb7655aeda31",
+        "command": "cd trust-engine-domain && ../bin/javaspec run --generate --profile java21 --formatter pretty --report target/javaspec-generation-integrity.json",
+        "outputLines": [
+          "Generated class skeleton: src/main/java/com/magrathea/trustengine/x509/profile/CertificateProfileIntegrityOutcome.java",
+          "Generated record skeleton: src/main/java/com/magrathea/trustengine/x509/profile/CertificateProfileIntegrityResult.java"
+        ],
+        "productionPaths": [
+          "trust-engine-domain/src/main/java/com/magrathea/trustengine/x509/profile/CertificateProfileIntegrityOutcome.java",
+          "trust-engine-domain/src/main/java/com/magrathea/trustengine/x509/profile/CertificateProfileIntegrityResult.java"
+        ]
+      }
+    ]
+  },
+  "commit": {
+    "base": "6aae8b1671b2fb7c4cf10d0bac79cbfd5cbcbf99",
+    "final": "4e65135d19fc0a83f147cd8fcbf9774771912820",
+    "parentMatches": true,
+    "baseTree": "61e84f6b9773f1ab765d7a53ad47b25512419eec",
+    "finalTree": "1792772e32191d23a8b43a971fd6f225183256ce"
+  },
+  "sealedVerification": {
+    "meaningfulRed": true,
+    "selectedGreen": "1/1",
+    "fullGreen": "14/14",
+    "zeroPending": true,
+    "javaProfile": "java21",
+    "zeroStubs": true
+  },
+  "independentReplay": {
+    "mavenJava21": "PASS",
+    "fullJavaSpec": "14/14 PASS",
+    "dryRun": "no pending generation/update work",
+    "commitClean": "PASS"
+  },
+  "changedFiles": [
+    {
+      "path": "trust-engine-domain/src/main/java/com/magrathea/trustengine/x509/profile/CertificateProfileIntegrityOutcome.java",
+      "sha256": "ed8a281f46c4b57ea5888a66b4cc30a311b987f8ac11b24a30d25eb1840f4b55",
+      "byteSize": 135
+    },
+    {
+      "path": "trust-engine-domain/src/main/java/com/magrathea/trustengine/x509/profile/CertificateProfileIntegrityResult.java",
+      "sha256": "b4f20c13c86e25c95916583359b2989a11a6c0b90b64fcb9d59903acfaeeae8d",
+      "byteSize": 1021
+    },
+    {
+      "path": "trust-engine-domain/src/test/java/spec/com/magrathea/trustengine/x509/profile/CertificateProfileIntegrityResultSpec.java",
+      "sha256": "7c6d13f91b1824a8a8a0c068c620b15681bc8fb8b584361057b5042cbe686dd8",
+      "byteSize": 2513
+    }
+  ],
+  "rlEvidence": {
+    "status": "NOT_QUALIFIED",
+    "reason": "No contemporaneous deterministic reward, state snapshot, independent reward approval, privacy-control, and partition evidence contract was captured; no RL evidence was inferred."
+  }
+}

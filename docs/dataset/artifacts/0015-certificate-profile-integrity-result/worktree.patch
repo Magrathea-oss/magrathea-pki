@@ -1,0 +1,98 @@
+diff --git a/trust-engine-domain/src/main/java/com/magrathea/trustengine/x509/profile/CertificateProfileIntegrityOutcome.java b/trust-engine-domain/src/main/java/com/magrathea/trustengine/x509/profile/CertificateProfileIntegrityOutcome.java
+new file mode 100644
+index 0000000..dddca26
+--- /dev/null
++++ b/trust-engine-domain/src/main/java/com/magrathea/trustengine/x509/profile/CertificateProfileIntegrityOutcome.java
+@@ -0,0 +1,6 @@
++package com.magrathea.trustengine.x509.profile;
++
++public enum CertificateProfileIntegrityOutcome {
++    MATCH,
++    PROFILE_ID_MISMATCH
++}
+diff --git a/trust-engine-domain/src/main/java/com/magrathea/trustengine/x509/profile/CertificateProfileIntegrityResult.java b/trust-engine-domain/src/main/java/com/magrathea/trustengine/x509/profile/CertificateProfileIntegrityResult.java
+new file mode 100644
+index 0000000..099dab0
+--- /dev/null
++++ b/trust-engine-domain/src/main/java/com/magrathea/trustengine/x509/profile/CertificateProfileIntegrityResult.java
+@@ -0,0 +1,28 @@
++package com.magrathea.trustengine.x509.profile;
++
++public record CertificateProfileIntegrityResult(
++        CertificateProfileId expectedProfileId,
++        CertificateProfileId computedProfileId) {
++
++    public CertificateProfileIntegrityResult {
++        if (expectedProfileId == null || computedProfileId == null) {
++            throw new IllegalArgumentException("Certificate profile integrity IDs must not be null");
++        }
++    }
++
++    public static CertificateProfileIntegrityResult compare(
++            CertificateProfileId expectedProfileId,
++            CertificateProfileId computedProfileId) {
++        return new CertificateProfileIntegrityResult(expectedProfileId, computedProfileId);
++    }
++
++    public boolean matches() {
++        return expectedProfileId.equals(computedProfileId);
++    }
++
++    public CertificateProfileIntegrityOutcome outcome() {
++        return matches()
++                ? CertificateProfileIntegrityOutcome.MATCH
++                : CertificateProfileIntegrityOutcome.PROFILE_ID_MISMATCH;
++    }
++}
+diff --git a/trust-engine-domain/src/test/java/spec/com/magrathea/trustengine/x509/profile/CertificateProfileIntegrityResultSpec.java b/trust-engine-domain/src/test/java/spec/com/magrathea/trustengine/x509/profile/CertificateProfileIntegrityResultSpec.java
+new file mode 100644
+index 0000000..b4a63e6
+--- /dev/null
++++ b/trust-engine-domain/src/test/java/spec/com/magrathea/trustengine/x509/profile/CertificateProfileIntegrityResultSpec.java
+@@ -0,0 +1,46 @@
++package spec.com.magrathea.trustengine.x509.profile;
++
++import com.magrathea.trustengine.x509.profile.CertificateProfileId;
++import com.magrathea.trustengine.x509.profile.CertificateProfileIntegrityOutcome;
++import com.magrathea.trustengine.x509.profile.CertificateProfileIntegrityResult;
++
++import java.util.List;
++
++public class CertificateProfileIntegrityResultSpec extends CertificateProfileIntegrityResultSpecSupport {
++    public void it_compares_profile_ids_as_a_stable_typed_integrity_result() {
++        CertificateProfileId expectedProfileId = new CertificateProfileId(
++                "x509-profile-v1-sha256-" + "a".repeat(64));
++        CertificateProfileId computedProfileId = new CertificateProfileId(
++                "x509-profile-v1-sha256-" + "a".repeat(64));
++        CertificateProfileId mismatchingProfileId = new CertificateProfileId(
++                "x509-profile-v1-sha256-" + "b".repeat(64));
++
++        shouldBeARecord();
++        beConstructedWith(expectedProfileId, computedProfileId);
++        expectedProfileId().shouldReturn(expectedProfileId);
++        computedProfileId().shouldReturn(computedProfileId);
++        shouldEqual(List.of(CertificateProfileIntegrityOutcome.values()), List.of(
++                CertificateProfileIntegrityOutcome.MATCH,
++                CertificateProfileIntegrityOutcome.PROFILE_ID_MISMATCH));
++
++        CertificateProfileIntegrityResult match =
++                CertificateProfileIntegrityResult.compare(expectedProfileId, computedProfileId);
++        shouldEqual(match.matches(), true);
++        shouldEqual(match.outcome(), CertificateProfileIntegrityOutcome.MATCH);
++
++        CertificateProfileIntegrityResult mismatch =
++                CertificateProfileIntegrityResult.compare(expectedProfileId, mismatchingProfileId);
++        shouldEqual(mismatch.matches(), false);
++        shouldEqual(mismatch.outcome(), CertificateProfileIntegrityOutcome.PROFILE_ID_MISMATCH);
++        shouldEqual(mismatch.expectedProfileId(), expectedProfileId);
++        shouldEqual(mismatch.computedProfileId(), mismatchingProfileId);
++
++        var nullExpected = new CertificateProfileIntegrityResultSpec();
++        nullExpected.beConstructedWith(null, mismatchingProfileId);
++        nullExpected.shouldThrow(IllegalArgumentException.class).duringInstantiation();
++
++        var nullComputed = new CertificateProfileIntegrityResultSpec();
++        nullComputed.beConstructedWith(expectedProfileId, null);
++        nullComputed.shouldThrow(IllegalArgumentException.class).duringInstantiation();
++    }
++}

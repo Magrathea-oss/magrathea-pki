@@ -1,0 +1,25 @@
+{
+  "schemaVersion": "trace-validation-v1",
+  "traceId": "698459b1-027f-4e44-81dc-12d534e2daa6",
+  "captureMode": "RAW_EVENT_STREAM",
+  "trajectory": "trajectory://019f50dd-38bd-7616-bb56-cd3b05585ba9/698459b1-027f-4e44-81dc-12d534e2daa6/events.jsonl",
+  "eventsSha256": "319cf4b322e80a6d276e28eb4467231b0e9b949f68bf5ff4b10d9fa97cd3097e",
+  "metadataSha256": "af2548da55d4d0c7ac224493d0cece472fe3e2d04c02eccff43116081b025842",
+  "sealSha256": "12a3c82b0f0e00e2b93f32b9885e13694abc08290df38f94c0b386b36afa781f",
+  "eventCount": 206,
+  "complete": true,
+  "finalEventHash": "3c231b8ed5a8490bfcff79807d9833ecd8b8e3170d3212ca5963788e6598bd3d",
+  "hashChainLinks": "PASS",
+  "agent": "spec-driven",
+  "promptVersion": "bdd-java-spec-driven-v9",
+  "toolRegistryFingerprint": "58f9fb4ff63c4ac748fcf030b843b8687a38b4aab2362dd8974d2b5b32f7776b",
+  "initialCommit": "25817148f7b48905c05ab8e211453a8963f39345",
+  "initialTree": "59f85415dafa9cf98ed02952b3238c50d625e0a3",
+  "finalCommit": "c5248d4b3b2ed2b023381eaa548dadc00d81b9dc",
+  "finalTree": "f9ab91e355818b584914b2f755073d3caa76c809",
+  "scopePaths": [
+    "trust-engine-domain/src/main/java/com/magrathea/trustengine/x509/profile/CertificateProfile.java",
+    "trust-engine-domain/src/test/java/spec/com/magrathea/trustengine/x509/profile/CertificateProfileSpec.java"
+  ],
+  "chronology": "PASS"
+}

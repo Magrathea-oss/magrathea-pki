@@ -1,0 +1,22 @@
+{
+  "schemaVersion": "trace-validation-v1",
+  "traceId": "875d1148-e201-4081-9aea-a68bcd657ab3",
+  "captureMode": "RAW_EVENT_STREAM",
+  "trajectory": "trajectory://019f50dd-38bd-7616-bb56-cd3b05585ba9/875d1148-e201-4081-9aea-a68bcd657ab3/events.jsonl",
+  "eventsSha256": "ad35825753d9b4cdf9dcb73a0752a260c6677048c76de94ea2d2413d8c174e96",
+  "metadataSha256": "6581bc8b3c1f3c60a552bae266aa321aa1b31d7d8adb6ad3d4be5a7d74be7800",
+  "sealSha256": "b06163e78e48ec202b126b34c743779850996c19f906ff5c374928f7caf0a75e",
+  "eventCount": 331,
+  "complete": true,
+  "finalEventHash": "f6cb0629c859dc1ed78db1553fe9fa047b3992a32b1c421946ff5d967db43d8b",
+  "hashChainLinks": "PASS",
+  "agent": "spec-driven",
+  "promptVersion": "bdd-java-spec-driven-v9",
+  "toolRegistryFingerprint": "58f9fb4ff63c4ac748fcf030b843b8687a38b4aab2362dd8974d2b5b32f7776b",
+  "initialCommit": "90c51a3e42d46fef48b46352168440a77eaba6e3",
+  "initialTree": "7881a9f1d5deafee16ca7dd575385dbdc8cd4941",
+  "finalCommit": "90c51a3e42d46fef48b46352168440a77eaba6e3",
+  "finalTree": "7881a9f1d5deafee16ca7dd575385dbdc8cd4941",
+  "changedFiles": [],
+  "chronology": "PASS"
+}

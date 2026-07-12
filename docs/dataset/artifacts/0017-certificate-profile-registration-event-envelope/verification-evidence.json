@@ -1,0 +1,88 @@
+{
+  "schemaVersion": "verification-evidence-v1",
+  "episodeId": "0017-certificate-profile-registration-event-envelope",
+  "behavior": "A registered certificate profile is represented by one immutable typed lifecycle event envelope with validated payload and metadata.",
+  "launcher": {
+    "version": "1.0.0-RC4-dev-4a140c9",
+    "selectedJar": "<maven-repository>/io/github/jvmspec/javaspec/1.0.0-RC4-dev-4a140c9/javaspec-1.0.0-RC4-dev-4a140c9.jar",
+    "sha256": "09d4270b13c761d76ac27b876b4d883dace290477b3314ffbded008e97c84ba6",
+    "capturedBeforeBaseline": true
+  },
+  "productionCreation": {
+    "mode": "JAVASPEC_RUN_GENERATE",
+    "events": [
+      {
+        "sequence": 158,
+        "toolCallId": "call_nXYaYIvwj4nWXIQtk51ZYiRc|fc_0310565bde4a05a5016a533dbde2d88191ac5e272b032d8c04",
+        "command": "cd trust-engine-domain && ../bin/javaspec run --generate --compile --formatter pretty --profile java21",
+        "outputLines": [
+          "Generated class skeleton: src/main/java/com/magrathea/trustengine/x509/profile/CertificateProfileLifecycleEventEnvelope.java",
+          "Generated class skeleton: src/main/java/com/magrathea/trustengine/x509/profile/CertificateProfileLifecycleEventType.java",
+          "Generated class skeleton: src/main/java/com/magrathea/trustengine/x509/profile/CertificateProfileRegisteredPayload.java"
+        ],
+        "productionPaths": [
+          "trust-engine-domain/src/main/java/com/magrathea/trustengine/x509/profile/CertificateProfileLifecycleEventEnvelope.java",
+          "trust-engine-domain/src/main/java/com/magrathea/trustengine/x509/profile/CertificateProfileLifecycleEventType.java",
+          "trust-engine-domain/src/main/java/com/magrathea/trustengine/x509/profile/CertificateProfileRegisteredPayload.java"
+        ]
+      }
+    ]
+  },
+  "commit": {
+    "base": "8dba14613c12c322aa8dee2184cbf30990f1d28b",
+    "final": "6b9bf2f9d0860092512d5efd2c1c2a0023ef7c15",
+    "parentMatches": true,
+    "baseTree": "da938c8d0118e1e710d418ff7074dbde0a456d85",
+    "finalTree": "be77e19b14c6f0fff58390bd044d1845dff28610"
+  },
+  "sealedVerification": {
+    "meaningfulRed": true,
+    "selectedGreen": "1/1",
+    "fullGreen": "16/16",
+    "zeroPending": true,
+    "javaProfile": "java21",
+    "zeroStubs": true
+  },
+  "independentReplay": {
+    "mavenJava21": "PASS",
+    "fullJavaSpec": "16/16 PASS",
+    "dryRun": "no pending generation/update work",
+    "commitClean": "PASS"
+  },
+  "changedFiles": [
+    {
+      "path": "trust-engine-domain/src/main/java/com/magrathea/trustengine/x509/profile/CertificateProfileLifecycleEventEnvelope.java",
+      "sha256": "f9c47d08d303f06eea691a9ad312688d55aaaf234b34fd6ac0c60754cd769f53",
+      "byteSize": 1474
+    },
+    {
+      "path": "trust-engine-domain/src/main/java/com/magrathea/trustengine/x509/profile/CertificateProfileLifecycleEventType.java",
+      "sha256": "2a3c30348494555cacb2efd8a86e7ecc9e50b9d78273a884e7d36e9f906a1dcd",
+      "byteSize": 386
+    },
+    {
+      "path": "trust-engine-domain/src/main/java/com/magrathea/trustengine/x509/profile/CertificateProfileRegisteredPayload.java",
+      "sha256": "ae1c17ebb205d56b85d42a4da1886b824385b32aaf05e414d4d0bb4168fd0260",
+      "byteSize": 817
+    },
+    {
+      "path": "trust-engine-domain/src/test/java/spec/com/magrathea/trustengine/x509/profile/CertificateProfileLifecycleEventEnvelopeSpec.java",
+      "sha256": "cc8dc7583d304331e577776c4eb01f73bae8ac8563435a340f8c2fbd536d3e4d",
+      "byteSize": 11213
+    },
+    {
+      "path": "trust-engine-domain/src/test/java/spec/com/magrathea/trustengine/x509/profile/CertificateProfileLifecycleEventTypeSpec.java",
+      "sha256": "55fd93932ad0022ed7bde18bc856c6a75ff93926177f7071a587006afdc7b47d",
+      "byteSize": 168
+    },
+    {
+      "path": "trust-engine-domain/src/test/java/spec/com/magrathea/trustengine/x509/profile/CertificateProfileRegisteredPayloadSpec.java",
+      "sha256": "8ec73024565a56b9221a45db4d4bca1dc8a9e42d379da9e23fbcecdbf4ea210d",
+      "byteSize": 166
+    }
+  ],
+  "rlEvidence": {
+    "status": "NOT_QUALIFIED",
+    "reason": "No contemporaneous deterministic reward, state snapshot, independent reward approval, privacy-control, and partition evidence contract was captured; no RL evidence was inferred."
+  }
+}

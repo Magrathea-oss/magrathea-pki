@@ -1,0 +1,20 @@
+{
+  "schemaVersion": "framework-evidence-v1",
+  "incidentId": "incident-0004-javaspec-dev-3799667-publickeys-reconciliation",
+  "javaspec": {
+    "version": "1.0.0-RC4-dev-3799667",
+    "sha256": "0b5acefd9441f7edc02d62a2e35d8588e68f9fa581ef0e67068b7d6424c2a7a1",
+    "capturedBeforeBaseline": true
+  },
+  "behavior": "Retry six-field CertificateProfile generation after accessor reconciliation fix.",
+  "result": "FRAMEWORK_INCOHERENCE",
+  "reconciledAccessors": 5,
+  "remainingWrongComponent": "publicKeys",
+  "expectedComponent": "publicKeyAlgorithms",
+  "pendingStubCount": 1,
+  "genericConstructorTypesPreserved": true,
+  "sourceChangesAfterCleanup": [],
+  "greenReached": false,
+  "productionWorkaround": false,
+  "headAndTreeUnchanged": true
+}
