@@ -3,6 +3,7 @@ package com.magrathea.trustengine.apiadapter.x509;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.magrathea.trustengine.application.x509.profile.AdmitCertificateProfileForIdentityFormationUseCase;
@@ -20,6 +21,7 @@ import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import java.nio.charset.StandardCharsets;
+import java.text.Normalizer;
 import java.util.List;
 import java.util.Map;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -43,6 +45,7 @@ public class CertificateProfileIntegritySteps {
     private byte[] secondProfileYaml;
     private CertificateProfileAdmissionResult firstProfileResult;
     private CertificateProfileAdmissionResult secondProfileResult;
+    private String suppliedSubjectTemplate;
 
     @Autowired
     public CertificateProfileIntegritySteps(
@@ -384,6 +387,55 @@ public class CertificateProfileIntegritySteps {
         assertEquals(firstProfileResult.identity(), secondProfileResult.identity());
         assertFalse(firstProfileResult.integrityGatePassed());
         assertFalse(secondProfileResult.integrityGatePassed());
+    }
+
+    @Given("the trusted TLS server baseline profile ID is {string}")
+    public void trustedTlsServerBaselineProfileIdIs(String expectedProfileId) {
+        this.approvedManifestEntry = new ApprovedCertificateProfileManifestEntry(
+                "profiles/x509/tls-server-baseline.yaml",
+                new CertificateProfileId(expectedProfileId),
+                CertificateProfileLifecycleState.active);
+    }
+
+    @Given("an otherwise identical admitted profile uses subject template {string}")
+    public void otherwiseIdenticalProfileUsesSubjectTemplate(String subjectTemplate) {
+        this.suppliedSubjectTemplate = subjectTemplate;
+        this.profileYaml = validProfileYaml(
+                "\"" + subjectTemplate + "\"", "[serverAuth]", "false");
+    }
+
+    @When("Magrathea verifies the profile identity against the trusted TLS server baseline profile ID")
+    public void magratheaVerifiesAgainstTrustedTlsServerBaselineProfileId() {
+        this.verification = verificationUseCase.verify(approvedManifestEntry, profileYaml);
+        this.admissionResult = verification.admissionResult();
+        assertTrue(admissionResult.failure().isEmpty());
+    }
+
+    @Then("the canonical JSON preserves the subject template exactly after NFC normalization")
+    public void canonicalJsonPreservesSubjectTemplateAfterNfcNormalization() {
+        String expectedSubjectTemplate = Normalizer.normalize(suppliedSubjectTemplate, Normalizer.Form.NFC);
+        assertEquals(
+                expectedSubjectTemplate,
+                admissionResult.certificateProfile().orElseThrow().subjectTemplate().value());
+        assertEquals(
+                "{\"basicConstraints\":{\"ca\":false},\"extendedKeyUsages\":[\"serverAuth\"],"
+                        + "\"keyUsages\":[\"digitalSignature\",\"keyEncipherment\"],"
+                        + "\"publicKeyAlgorithms\":[\"EC_P256\",\"RSA_3072\"],"
+                        + "\"subjectTemplate\":\"%s\",\"validityDays\":397}"
+                                .formatted(expectedSubjectTemplate),
+                verification.canonicalJson().orElseThrow());
+    }
+
+    @Then("the computed profile ID differs from the trusted TLS server baseline profile ID")
+    public void computedProfileIdDiffersFromTrustedTlsServerBaselineProfileId() {
+        var integrityResult = verification.integrityResult().orElseThrow();
+        assertNotEquals(approvedManifestEntry.expectedProfileId(), integrityResult.computedProfileId());
+        assertEquals(CertificateProfileIntegrityOutcome.PROFILE_ID_MISMATCH, integrityResult.outcome());
+    }
+
+    @Then("the profile is rejected by the integrity gate")
+    public void profileIsRejectedByIntegrityGate() {
+        assertFalse(verification.integrityGatePassed());
     }
 
     @When("Magrathea admits the YAML profile for identity formation")
