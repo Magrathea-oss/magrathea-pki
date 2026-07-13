@@ -3,45 +3,84 @@ Feature: KMS Key Signing and Signature Verification
 
   Ability:
   As a KMS consumer
-  I want to sign digests with asymmetric keys and verify signatures
-  So that data integrity and authenticity can be ensured
+  I want to sign content and verify signatures through provider-neutral operations
+  So that signature semantics do not depend on a custody provider
 
   Rules:
-  - A key with SIGN usage can sign a digest and produce a signature
-  - A signature can be verified against a digest using the corresponding public key
-  - A key without SIGN usage denies the sign operation
-  - Verification with a different key than the one used for signing fails
+  - The primary signing operation is signContent; it accepts content, not a caller-supplied digest
+  - For an EC_P256 key, SHA-256-with-ECDSA hashes the content exactly once with SHA-256 before ECDSA signing
+  - Content-signing adapters use a combined hash-and-sign operation: CKM_ECDSA_SHA256 for PKCS #11 or SHA256withECDSA for JCA
+  - ECDSA signatures cross the KMS boundary as DER ECDSA-Sig-Value values containing r and s
+  - Provider mechanism names and provider-native signature encodings are not exposed to KMS consumers
+  - Signing requires SIGN in the key's effective allowed usages
+  - Signing requires a lifecycle state that permits cryptographic use; only ENABLED currently does
+  - verifyContent applies the same SHA-256-with-ECDSA scheme to the original content
+  - A completed cryptographic mismatch returns INVALID; malformed input and authorization, usage, lifecycle, or availability failures are typed errors
+  - signPrehashed is a separate future operation with an explicit digest algorithm and exact digest-length binding
+  - Prehashed-signing adapters use a raw ECDSA operation: CKM_ECDSA for PKCS #11 or NONEwithECDSA for JCA
+  - signPrehashed never hashes the supplied digest again and never passes it to a combined hash-and-sign operation
 
-  @functional-requirement @not-implemented @needs-review @REQ-KMS-SIGNING-001
-  Scenario: Sign a digest with an asymmetric key
-    Given a key exists with algorithm EC_P256 and usage SIGN
-    And the client has a digest of "hello-world"
-    When the client signs the digest using the key's KeyHandle
-    Then the KMS returns a signature
-    And the signature is non-empty
+  @functional-requirement @not-implemented @REQ-KMS-SIGNING-001
+  Scenario: Sign content once with an EC P-256 signing key
+    Given an ENABLED key exists with algorithm EC_P256 and usages SIGN
+    And the client content is the UTF-8 bytes of "hello-world"
+    When the client calls signContent using the key's KeyHandle and SHA-256-with-ECDSA
+    Then the KMS returns a DER-encoded ECDSA-Sig-Value containing r and s
+    And verification of that signature against the original content and corresponding public key using SHA-256-with-ECDSA is VALID
 
-  @functional-requirement @not-implemented @needs-review @REQ-KMS-SIGNING-002
-  Scenario: Verify a signature against a digest
-    Given a key exists with algorithm EC_P256 and usage SIGN
-    And the client has a digest of "hello-world"
-    And a valid signature for the digest exists from the key
-    When the client verifies the signature against the digest using the key's KeyHandle
+  @functional-requirement @not-implemented @REQ-KMS-SIGNING-002
+  Scenario: Verify a content signature with the corresponding key
+    Given an ENABLED key exists with algorithm EC_P256 and usages SIGN
+    And the client has the UTF-8 content bytes of "hello-world"
+    And a DER ECDSA signature returned by signContent for that content and key
+    When the client calls verifyContent with the signature, content, key's KeyHandle, and SHA-256-with-ECDSA
     Then the verification result is VALID
 
-  @functional-requirement @not-implemented @needs-review @REQ-KMS-SIGNING-003
-  Scenario: Sign operation denied for key without SIGN usage
-    Given a key exists with algorithm AES_256_GCM and usage ENCRYPT_DECRYPT
-    And the client has a digest of "hello-world"
-    When the client attempts to sign the digest using the key's KeyHandle
-    Then the KMS returns a policy denial error
-    And the error message indicates the key usage does not permit signing
+  @functional-requirement @not-implemented @REQ-KMS-SIGNING-003
+  Scenario: Sign content denied when SIGN usage is absent
+    Given an ENABLED EC_P256 key is available to the signing use case
+    And the key's effective allowed usages do not contain SIGN
+    And the client content is the UTF-8 bytes of "hello-world"
+    When the client attempts to call signContent using the key's KeyHandle and SHA-256-with-ECDSA
+    Then the KMS returns a typed key-usage denial
+    And no signing provider operation is attempted
 
-  @functional-requirement @not-implemented @needs-review @REQ-KMS-SIGNING-004
-  Scenario: Verify with wrong key fails
-    Given two keys exist:
-      | KeyHandle | algorithm | usage | label          |
-      | KH-001    | EC_P256   | SIGN  | "signing-key-1" |
-      | KH-002    | EC_P256   | SIGN  | "signing-key-2" |
-    And a signature exists for digest "hello-world" signed by KH-001
-    When the client verifies the signature against the digest using KH-002
+  @functional-requirement @not-implemented @REQ-KMS-SIGNING-004
+  Scenario: Verify content signature with a different key
+    Given two different ENABLED EC_P256 keys exist with usages SIGN
+    And the client has the UTF-8 content bytes of "hello-world"
+    And a DER ECDSA signature returned by signContent for that content using the first key's KeyHandle
+    When the client calls verifyContent with the signature, content, second key's KeyHandle, and SHA-256-with-ECDSA
     Then the verification result is INVALID
+
+  @functional-requirement @not-implemented @REQ-KMS-SIGNING-005
+  Scenario Outline: Sign content denied when lifecycle does not permit cryptographic use
+    Given an EC_P256 key with usages SIGN is in lifecycle state <state>
+    And the client content is the UTF-8 bytes of "hello-world"
+    When the client attempts to call signContent using the key's KeyHandle and SHA-256-with-ECDSA
+    Then the KMS returns a typed key-lifecycle denial for state <state>
+    And no signing provider operation is attempted
+
+    Examples:
+      | state         |
+      | PENDING_AUDIT |
+      | DISABLED      |
+      | DESTROYING    |
+
+  @functional-requirement @future-capability @not-implemented @REQ-KMS-SIGNING-006
+  Scenario: Sign an explicitly bound SHA-256 digest without hashing it again
+    Given an ENABLED key exists with algorithm EC_P256 and usages SIGN
+    And the client has the SHA-256 digest of the UTF-8 bytes of "hello-world"
+    And the supplied digest is exactly 32 bytes
+    When the client calls signPrehashed with the key's KeyHandle, SHA-256-with-ECDSA, digest algorithm SHA-256, and the digest
+    Then the KMS signs the supplied digest without hashing it again
+    And the KMS returns a DER-encoded ECDSA-Sig-Value containing r and s
+    And verification against the original content and corresponding public key using SHA-256-with-ECDSA is VALID
+
+  @functional-requirement @future-capability @not-implemented @REQ-KMS-SIGNING-007
+  Scenario: Reject a SHA-256 prehashed request with the wrong digest length
+    Given an ENABLED key exists with algorithm EC_P256 and usages SIGN
+    And the client supplies 31 digest bytes labelled with digest algorithm SHA-256
+    When the client attempts to call signPrehashed with the key's KeyHandle, SHA-256-with-ECDSA, digest algorithm SHA-256, and the digest
+    Then the KMS returns a typed invalid-digest-length error requiring exactly 32 bytes
+    And no signing provider operation is attempted
