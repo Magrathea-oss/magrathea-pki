@@ -1,0 +1,106 @@
+{
+  "schemaVersion": "incident-v1",
+  "incidentId": "incident-0005-terminal-destruction-source-state-conflict",
+  "provenance": {
+    "captureMode": "RAW_EVENT_STREAM",
+    "workflow": "bdd-java",
+    "agent": "spec-driven",
+    "promptVersion": "bdd-java-spec-driven-v9",
+    "toolRegistryVersion": "sha256:58f9fb4ff63c4ac748fcf030b843b8687a38b4aab2362dd8974d2b5b32f7776b",
+    "traceId": "13e6d8b0-7c89-4a1f-bd8f-11bd3204a178",
+    "sealedTrace": {
+      "events": "trajectory://019f50dd-38bd-7616-bb56-cd3b05585ba9/13e6d8b0-7c89-4a1f-bd8f-11bd3204a178/events.jsonl",
+      "metadata": "trajectory://019f50dd-38bd-7616-bb56-cd3b05585ba9/13e6d8b0-7c89-4a1f-bd8f-11bd3204a178/metadata.json",
+      "seal": "trajectory://019f50dd-38bd-7616-bb56-cd3b05585ba9/13e6d8b0-7c89-4a1f-bd8f-11bd3204a178/seal.json"
+    },
+    "initialCommit": "0d394d3b27930a929f570cc4d1a0f42526b11442",
+    "initialTree": "ae92a65ed76fb00fab69c54060687e351968c0b7",
+    "finalCommit": "0d394d3b27930a929f570cc4d1a0f42526b11442",
+    "finalTree": "ae92a65ed76fb00fab69c54060687e351968c0b7",
+    "javaspecFingerprint": "launcher=1.0.0-RC4-dev-4a140c9; selectedJar=<maven-repository>/io/github/jvmspec/javaspec/1.0.0-RC4-dev-4a140c9/javaspec-1.0.0-RC4-dev-4a140c9.jar; jarSha256=09d4270b13c761d76ac27b876b4d883dace290477b3314ffbded008e97c84ba6"
+  },
+  "task": {
+    "behavior": "Begin terminal destruction from ENABLED while rejecting PENDING_AUDIT, DISABLED, DESTROYING, and DESTROYED.",
+    "requirementIds": [
+      "ADR-0010",
+      "REQ-KMS-KEY-LIFECYCLE-007"
+    ]
+  },
+  "termination": {
+    "type": "DOMAIN_MODEL_INCONSISTENCY",
+    "suspectedOwner": "DOMAIN_DESIGN",
+    "summary": "The delegated behavior required DISABLED rejection, while accepted ADR 0010 permits normal terminal destruction to begin from ENABLED or DISABLED."
+  },
+  "evidence": {
+    "adrPermittedSources": [
+      "ENABLED",
+      "DISABLED"
+    ],
+    "delegatedAcceptedSources": [
+      "ENABLED"
+    ],
+    "delegatedRejectedSources": [
+      "PENDING_AUDIT",
+      "DISABLED",
+      "DESTROYING",
+      "DESTROYED"
+    ],
+    "executableScenarioSource": "ENABLED",
+    "executableScenarioOverridesDisabledRule": false,
+    "baselineOutcome": "NOT_RUN_ADMISSION_STOP",
+    "redOutcome": "NOT_RUN_ADMISSION_STOP",
+    "greenOutcome": "NOT_RUN_ADMISSION_STOP",
+    "specificationEdited": false,
+    "productionEdited": false,
+    "commitCreated": false,
+    "changedFiles": [],
+    "headAndTreeUnchanged": true
+  },
+  "admission": {
+    "decision": "ACCEPTED_INCIDENT",
+    "datasetWriterStatus": "INCIDENT_ONLY",
+    "curationStatus": "SPECIFICATION_FAILURE",
+    "trainingEligibility": false,
+    "reason": "Useful disciplined typed stop before baseline or edits; no completed JavaSpec behavior or RED/GREEN trajectory exists, so this is incident evidence only."
+  },
+  "derivedOutputs": {
+    "numberedBehaviorEpisode": "NOT_EMITTED",
+    "sft": "NOT_EMITTED",
+    "rl": "NOT_EMITTED",
+    "preference": "NOT_EMITTED",
+    "evaluation": "NOT_EMITTED"
+  },
+  "contextMetrics": {
+    "metricCollectionStatus": "PARTIAL",
+    "maximumContextTokens": null,
+    "peakContextTokens": 34702,
+    "totalInputTokens": 93767,
+    "cachedInputTokens": 376832,
+    "outputTokens": 4636,
+    "uniqueSourceBytesRead": null,
+    "repeatedSourceBytesRead": null,
+    "toolOutputBytesPresentedToModel": null,
+    "compactionCount": 0,
+    "iterationCount": 18
+  },
+  "artifacts": [
+    {
+      "path": "docs/dataset/artifacts/incident-0005-terminal-destruction-source-state-conflict/trace-validation.json",
+      "sha256": "adde812447860af040ca538624d2fa708a9778d21afc789d7157f62055af36cd",
+      "mediaType": "application/json",
+      "byteSize": 1870
+    },
+    {
+      "path": "docs/dataset/artifacts/incident-0005-terminal-destruction-source-state-conflict/domain-evidence.json",
+      "sha256": "46f4247a06b447c05b0ec23712040cd99ec9f745c0c45dd810299b439e855654",
+      "mediaType": "application/json",
+      "byteSize": 1839
+    },
+    {
+      "path": "docs/dataset/artifacts/incident-0005-terminal-destruction-source-state-conflict/resume-capsule.md",
+      "sha256": "871c7975633668232dda7264a7945921de41539102ba0fe1114ecf35f2d79061",
+      "mediaType": "text/markdown",
+      "byteSize": 1342
+    }
+  ]
+}

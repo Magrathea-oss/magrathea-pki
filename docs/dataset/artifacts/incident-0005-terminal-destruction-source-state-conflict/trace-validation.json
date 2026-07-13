@@ -1,0 +1,44 @@
+{
+  "schemaVersion": "trace-validation-v1",
+  "traceId": "13e6d8b0-7c89-4a1f-bd8f-11bd3204a178",
+  "captureMode": "RAW_EVENT_STREAM",
+  "trajectory": "trajectory://019f50dd-38bd-7616-bb56-cd3b05585ba9/13e6d8b0-7c89-4a1f-bd8f-11bd3204a178/events.jsonl",
+  "eventsSha256": "24ea39fc2472ac19e675ba77fe5804173dd455264038fa2075a32f4f4bca6aec",
+  "metadataSha256": "ebdc05b7c38dce7543f70b10d8736a548621cd865b8766cc1592a6a3084427d5",
+  "sealSha256": "0c7ca720a564bed64697f154d772351be21596f2b60efb6538978419e5b2ea70",
+  "eventCount": 113,
+  "complete": true,
+  "exitCode": 0,
+  "finalEventHash": "13f3a15b29ea84690ce035d0af79182cc018f0ee101add286a757fa8d43bc83e",
+  "hashChainLinks": "PASS",
+  "toolPairing": {
+    "assistantToolCalls": 17,
+    "toolExecutionStarts": 17,
+    "toolExecutionEnds": 17,
+    "idSetsMatch": true,
+    "toolErrors": 0
+  },
+  "agent": "spec-driven",
+  "promptVersion": "bdd-java-spec-driven-v9",
+  "toolRegistryFingerprint": "58f9fb4ff63c4ac748fcf030b843b8687a38b4aab2362dd8974d2b5b32f7776b",
+  "launcherFingerprint": {
+    "version": "1.0.0-RC4-dev-4a140c9",
+    "selectedJar": "<maven-repository>/io/github/jvmspec/javaspec/1.0.0-RC4-dev-4a140c9/javaspec-1.0.0-RC4-dev-4a140c9.jar",
+    "sha256": "09d4270b13c761d76ac27b876b4d883dace290477b3314ffbded008e97c84ba6",
+    "capturedBeforeBaseline": true
+  },
+  "initialCommit": "0d394d3b27930a929f570cc4d1a0f42526b11442",
+  "initialTree": "ae92a65ed76fb00fab69c54060687e351968c0b7",
+  "finalCommit": "0d394d3b27930a929f570cc4d1a0f42526b11442",
+  "finalTree": "ae92a65ed76fb00fab69c54060687e351968c0b7",
+  "changedFiles": [],
+  "chronology": "PASS",
+  "stopBoundary": {
+    "baseline": "NOT_RUN_ADMISSION_STOP",
+    "specificationEdit": "NOT_PERFORMED",
+    "productionEdit": "NOT_PERFORMED",
+    "red": "NOT_RUN_ADMISSION_STOP",
+    "green": "NOT_RUN_ADMISSION_STOP",
+    "commit": "NOT_CREATED"
+  }
+}

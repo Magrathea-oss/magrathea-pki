@@ -1,0 +1,46 @@
+{
+  "schemaVersion": "domain-evidence-v1",
+  "incidentId": "incident-0005-terminal-destruction-source-state-conflict",
+  "requirementIds": [
+    "ADR-0010",
+    "REQ-KMS-KEY-LIFECYCLE-007"
+  ],
+  "requestedBehavior": {
+    "targetState": "DESTROYING",
+    "acceptedSources": [
+      "ENABLED"
+    ],
+    "rejectedSources": [
+      "PENDING_AUDIT",
+      "DISABLED",
+      "DESTROYING",
+      "DESTROYED"
+    ]
+  },
+  "authoritativeDecision": {
+    "path": "docs/adr/0010-establish-terminal-provider-neutral-kms-key-destruction.md",
+    "sha256": "ac861059bbeebc6310a96c7fc557a051e08b857802f1f01343381c89c310579a",
+    "rule": "Normal client destruction may begin from a permitted live source state, initially ENABLED or DISABLED."
+  },
+  "executableRequirement": {
+    "path": "features/kms/key-lifecycle.feature",
+    "sha256": "0f257aee0d61f37723b791721acc472c5d606e9e15bc20fd039b1a0db9b378b8",
+    "scenarioSourceState": "ENABLED",
+    "overridesDisabledSourceRule": false
+  },
+  "currentDomainHashes": {
+    "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyLifecycleState.java": "7e9a547c7f23fd2aceba87407cf34f7e095680144c2f71328b4a3b1c162f46e4",
+    "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyLifecycleTransitionRejectedException.java": "d2957101ba5367da58814688d2103eb64f6e34f1355d3fb404a291918268571b",
+    "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyLifecycleStateSpec.java": "75d8e5eb42b2b2dc00c65900fdce0405e3587f1f1d1ecb2fea96a11ef7803c80"
+  },
+  "result": "DOMAIN_MODEL_INCONSISTENCY",
+  "admittedBehavior": "NONE",
+  "baselineRun": false,
+  "specificationEdited": false,
+  "productionEdited": false,
+  "redReached": false,
+  "greenReached": false,
+  "commitCreated": false,
+  "changedFiles": [],
+  "headAndTreeUnchanged": true
+}

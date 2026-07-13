@@ -254,7 +254,38 @@ def main() -> int:
     require(evidence.get("finalWorktreeClean") is False, "incident-0002 final worktree must be dirty")
     require(len(evidence.get("changedFiles", [])) == 3, "incident-0002 must list three final untracked slice files")
 
-    required_trace_ids = [f"{number:04d}" for number in range(1, 12)] + ["incident-0001", "incident-0002", "incident-0003"]
+    incident_0005_id = "incident-0005-terminal-destruction-source-state-conflict"
+    incident_0005 = load(DATASET / f"incidents/{incident_0005_id}.json")
+    incident_0005_entry = by_id.get(incident_0005_id, {})
+    local_ref(incident_0005_entry, "incident-0005 record")
+    require(incident_0005.get("termination", {}).get("type") == "DOMAIN_MODEL_INCONSISTENCY",
+            "incident-0005 termination mismatch")
+    require(incident_0005.get("admission", {}).get("decision") == "ACCEPTED_INCIDENT",
+            "incident-0005 must be accepted as incident-only evidence")
+    require(incident_0005.get("admission", {}).get("datasetWriterStatus") == "INCIDENT_ONLY",
+            "incident-0005 dataset-writer status mismatch")
+    require(incident_0005.get("admission", {}).get("trainingEligibility") is False,
+            "incident-0005 must not be training eligible")
+    require(incident_0005.get("evidence", {}).get("baselineOutcome") == "NOT_RUN_ADMISSION_STOP",
+            "incident-0005 must retain the pre-baseline stop boundary")
+    require(incident_0005.get("evidence", {}).get("changedFiles") == [],
+            "incident-0005 must not contain implementation changes")
+    require(incident_0005.get("derivedOutputs") == {
+        "numberedBehaviorEpisode": "NOT_EMITTED",
+        "sft": "NOT_EMITTED",
+        "rl": "NOT_EMITTED",
+        "preference": "NOT_EMITTED",
+        "evaluation": "NOT_EMITTED",
+    }, "incident-0005 emitted an unauthorized derived output")
+    for artifact_ref in incident_0005.get("artifacts", []):
+        local_ref(artifact_ref, "incident-0005 artifact")
+
+    required_trace_ids = [f"{number:04d}" for number in range(1, 12)] + [
+        "incident-0001",
+        "incident-0002",
+        "incident-0003",
+        "incident-0005",
+    ]
     for prefix in required_trace_ids:
         matches = [entry for key, entry in by_id.items() if key and key.startswith(prefix)]
         require(len(matches) == 1, f"{prefix}: expected one manifest entry")
@@ -271,6 +302,10 @@ def main() -> int:
             counts = audit_event_pairs(resolved["events"], prefix)
             if prefix == "0005":
                 require(counts == (45, 45, 45), f"episode 0005 tool proof is not 45/45/45: {counts}")
+            if prefix == "incident-0005":
+                audit_event_chain(resolved["events"], seal, prefix)
+                require(seal.get("exitCode") == 0, "incident-0005 sealed process did not exit successfully")
+                require(counts == (17, 17, 17), f"incident-0005 tool proof is not 17/17/17: {counts}")
 
     correction = load(DATASET / "artifacts/0005-public-key-algorithm-explicit-wire-token/tool-pair-correction.json")
     require(correction.get("assistantToolCalls") == correction.get("toolExecutionStarts") == correction.get("toolExecutionEnds") == 45,
