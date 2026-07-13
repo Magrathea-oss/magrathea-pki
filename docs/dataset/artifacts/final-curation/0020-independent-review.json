@@ -1,0 +1,77 @@
+{
+  "schemaVersion": "independent-sft-review-v1",
+  "episodeId": "0020-pending-audit-lifecycle-identity",
+  "decision": "CURATED_SFT",
+  "reviewer": "dataset-curator",
+  "reviewedAt": "2026-07-13",
+  "curatorProvenance": {
+    "decision": "APPROVED",
+    "decisionTraceId": "343fad50-4b16-49ec-b7a5-757f996a66e9",
+    "reviewedRepositoryHead": "79592234b39939f37d64c99c68061b80cfb8d706",
+    "promptVersion": "bdd-java-dataset-curator-v1",
+    "captureMode": "RAW_EVENT_STREAM",
+    "sealedTrace": {
+      "events": {
+        "path": "trajectory://019f50dd-38bd-7616-bb56-cd3b05585ba9/343fad50-4b16-49ec-b7a5-757f996a66e9/events.jsonl",
+        "sha256": "852beb002d23ecbf927d39b6cd70c457de612245e4ae379289a2e3650ea9685f",
+        "mediaType": "application/x-ndjson",
+        "byteSize": 1040511
+      },
+      "metadata": {
+        "path": "trajectory://019f50dd-38bd-7616-bb56-cd3b05585ba9/343fad50-4b16-49ec-b7a5-757f996a66e9/metadata.json",
+        "sha256": "a114240496d9998d6313122d7eac93044825a6cb5c96581707ded23e736633d9",
+        "mediaType": "application/json",
+        "byteSize": 56605
+      },
+      "seal": {
+        "path": "trajectory://019f50dd-38bd-7616-bb56-cd3b05585ba9/343fad50-4b16-49ec-b7a5-757f996a66e9/seal.json",
+        "sha256": "7e9a3dfcfb7afb5152bfd588e51c0771441587a3952d75b144a812bb2eef7d70",
+        "mediaType": "application/json",
+        "byteSize": 111585
+      }
+    }
+  },
+  "sourceCaptureMode": "RAW_EVENT_STREAM",
+  "rawCurationStatus": "BEHAVIOR_VERIFIED",
+  "curationStatus": "CURATED_SFT",
+  "partitionFamily": "kms-key-lifecycle-state",
+  "sourceEpisode": {
+    "path": "docs/dataset/raw/v2/0020-pending-audit-lifecycle-identity.json",
+    "sha256": "96bb93bc780a607a9f6eec066826895cb8af3a66049565c3646cbaccaa53b239",
+    "byteSize": 31258,
+    "unchanged": true
+  },
+  "reviewedArtifact": {
+    "path": "docs/dataset/curated/quarantine/0020-pending-audit-lifecycle-identity.json",
+    "sha256": "7cbc805e4dca57e12d39df8dbdc6b29f3464cbbbdd605e8826c7f7125741d065",
+    "byteSize": 9778,
+    "statusAtReview": "QUARANTINED"
+  },
+  "approvedExport": {
+    "path": "docs/dataset/curated/sft/0020-pending-audit-lifecycle-identity.json",
+    "sha256": "7cbc805e4dca57e12d39df8dbdc6b29f3464cbbbdd605e8826c7f7125741d065",
+    "byteSize": 9778,
+    "byteIdenticalToReviewedArtifact": true
+  },
+  "checks": {
+    "rawByteImmutability": "PASS",
+    "reviewedArtifactHash": "PASS",
+    "exactExportByteEquality": "PASS",
+    "structuredToolPairing": "PASS",
+    "chronologicalRedGreen": "PASS",
+    "selectedObservationBoundedTo181_182": "PASS",
+    "subjectPair187_188Chronological": "PASS",
+    "domainPair193_194Chronological": "PASS",
+    "mavenPair199_200Chronological": "PASS",
+    "requirementsAndAdrsPresent": "PASS",
+    "incidentsRetained": "PASS",
+    "partitionFamilyPreserved": "PASS"
+  },
+  "exclusions": {
+    "rl": "NOT_EMITTED",
+    "evaluation": "NOT_EMITTED",
+    "preference": "NOT_EMITTED"
+  },
+  "blockingFindings": [],
+  "reason": "Independent curator trace 343fad50-4b16-49ec-b7a5-757f996a66e9 approved the byte-reviewed corrected SFT artifact for CURATED_SFT. The export is an exact byte copy; final status is supplied by this independent review and the mutable manifest without rewriting raw history or the reviewed artifact."
+}

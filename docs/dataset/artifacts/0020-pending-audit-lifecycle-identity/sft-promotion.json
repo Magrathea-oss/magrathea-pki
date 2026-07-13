@@ -1,0 +1,40 @@
+{
+  "schemaVersion": "dataset-sft-promotion-v1",
+  "episodeId": "0020-pending-audit-lifecycle-identity",
+  "status": "CURATED_SFT",
+  "datasetWriterStatus": "ACCEPTED_RAW",
+  "reviewedRepositoryHead": "79592234b39939f37d64c99c68061b80cfb8d706",
+  "rawEpisode": {
+    "path": "docs/dataset/raw/v2/0020-pending-audit-lifecycle-identity.json",
+    "sha256": "96bb93bc780a607a9f6eec066826895cb8af3a66049565c3646cbaccaa53b239",
+    "byteSize": 31258,
+    "unchanged": true
+  },
+  "reviewedArtifact": {
+    "path": "docs/dataset/curated/quarantine/0020-pending-audit-lifecycle-identity.json",
+    "sha256": "7cbc805e4dca57e12d39df8dbdc6b29f3464cbbbdd605e8826c7f7125741d065",
+    "byteSize": 9778,
+    "statusAtReview": "QUARANTINED"
+  },
+  "promotedArtifact": {
+    "path": "docs/dataset/curated/sft/0020-pending-audit-lifecycle-identity.json",
+    "sha256": "7cbc805e4dca57e12d39df8dbdc6b29f3464cbbbdd605e8826c7f7125741d065",
+    "byteSize": 9778,
+    "byteIdenticalToReviewedArtifact": true
+  },
+  "independentCuration": {
+    "reviewer": "dataset-curator",
+    "decision": "APPROVED",
+    "decisionTraceId": "343fad50-4b16-49ec-b7a5-757f996a66e9",
+    "reviewPath": "docs/dataset/artifacts/final-curation/0020-independent-review.json",
+    "reviewSha256": "30c9fa5e827da9cfa1ffa282deee150c81cc3062aa9969799d3e05a6acbef01c",
+    "reviewByteSize": 3288
+  },
+  "partitionFamily": "kms-key-lifecycle-state",
+  "rawImmutable": true,
+  "outputs": {
+    "rl": "NOT_EMITTED",
+    "evaluation": "NOT_EMITTED",
+    "preference": "NOT_EMITTED"
+  }
+}
