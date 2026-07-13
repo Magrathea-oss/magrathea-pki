@@ -7,11 +7,12 @@ import java.util.Objects;
 /**
  * Completes one ordered provider-neutral terminal logical key destruction.
  *
- * <p>Traceability: REQ-KMS-KEY-LIFECYCLE-007, REQ-KMS-PLAINTEXT-CUSTODY-013,
- * REQ-KMS-PLAINTEXT-CUSTODY-015, REQ-KMS-PLAINTEXT-CUSTODY-016, and ADR-0010;
- * {@code features/kms/key-lifecycle.feature} and
+ * <p>Traceability: REQ-KMS-KEY-LIFECYCLE-007, REQ-KMS-KEY-AUDIT-003,
+ * REQ-KMS-PLAINTEXT-CUSTODY-013, REQ-KMS-PLAINTEXT-CUSTODY-015,
+ * REQ-KMS-PLAINTEXT-CUSTODY-016, and ADR-0010;
+ * {@code features/kms/key-lifecycle.feature}, {@code features/kms/key-audit.feature}, and
  * {@code features/kms/restricted-plaintext-custody.feature}; ARC42 requirements appendix,
- * KMS Key Lifecycle Management and Restricted Plaintext Custody.</p>
+ * KMS Key Lifecycle Management, Key Audit, and Restricted Plaintext Custody.</p>
  */
 public final class DestroyKeyUseCase {
     private final KeyDestructionAuthorizationPort authorizationPort;
@@ -102,6 +103,7 @@ public final class DestroyKeyUseCase {
                 tombstone.callerIdentity(),
                 tombstone.completedAt(),
                 tombstone.operationId(),
-                tombstone.assuranceScope());
+                tombstone.assuranceScope(),
+                KeyDestructionAuditOutcome.SUCCESS);
     }
 }

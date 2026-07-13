@@ -5,6 +5,7 @@ import com.magrathea.trustengine.application.kms.key.KeyAuditEventType;
 import com.magrathea.trustengine.application.kms.key.KeyAuditPort;
 import com.magrathea.trustengine.application.kms.key.KeyAuditQueryPort;
 import com.magrathea.trustengine.application.kms.key.KeyDestructionAuditPort;
+import com.magrathea.trustengine.application.kms.key.KeyDestructionAuditOutcome;
 import com.magrathea.trustengine.kms.key.DestructionOperationId;
 import com.magrathea.trustengine.kms.key.KeyHandle;
 import java.io.ByteArrayInputStream;
@@ -57,12 +58,14 @@ public final class RestrictedLocalKeyAuditOutboxAdapter
     public static final int MAX_CORRELATION_IDENTITY_BYTES = 512;
     public static final int MAX_OPERATION_ID_BYTES = 255;
     public static final int MAX_ASSURANCE_SCOPE_BYTES = 1024;
+    public static final int MAX_TERMINAL_OUTCOME_BYTES = 32;
 
     private static final int MAGIC = 0x4d4b414f; // MKAO
     private static final short FORMAT_VERSION = 1;
     private static final short HEADER_BYTES = 8;
     private static final short LEGACY_FRAME_VERSION = 1;
-    private static final short FRAME_VERSION = 2;
+    private static final short DESTRUCTION_FRAME_VERSION = 2;
+    private static final short FRAME_VERSION = 3;
     private static final int CHECKSUM_BYTES = 32;
     private static final int MAX_EVENT_TYPE_BYTES = 32;
     private static final Set<PosixFilePermission> DIRECTORY_PERMISSIONS =
@@ -163,7 +166,8 @@ public final class RestrictedLocalKeyAuditOutboxAdapter
                         && record.callerIdentity().equals(expectedEvent.callerIdentity())
                         && record.occurredAt().equals(expectedEvent.occurredAt())
                         && Objects.equals(record.destructionOperationId(), expectedEvent.destructionOperationId())
-                        && Objects.equals(record.assuranceScope(), expectedEvent.assuranceScope()));
+                        && Objects.equals(record.assuranceScope(), expectedEvent.assuranceScope())
+                        && Objects.equals(record.terminalOutcome(), expectedEvent.terminalOutcome()));
     }
 
     /** Returns only complete checksum-valid records; malformed or corrupt content is refused. */
@@ -303,6 +307,10 @@ public final class RestrictedLocalKeyAuditOutboxAdapter
                 "destruction operation identity");
         byte[] assuranceScope = optionalUtf8(
                 event.assuranceScope(), MAX_ASSURANCE_SCOPE_BYTES, "assurance scope");
+        byte[] terminalOutcome = optionalUtf8(
+                event.terminalOutcome() == null ? null : event.terminalOutcome().name(),
+                MAX_TERMINAL_OUTCOME_BYTES,
+                "terminal outcome");
 
         ByteArrayOutputStream bodyBytes = new ByteArrayOutputStream();
         try (DataOutputStream body = new DataOutputStream(bodyBytes)) {
@@ -315,6 +323,7 @@ public final class RestrictedLocalKeyAuditOutboxAdapter
             if (destructionEvent) {
                 writeBounded(body, operationId);
                 writeBounded(body, assuranceScope);
+                writeBounded(body, terminalOutcome);
             }
             body.writeLong(event.occurredAt().getEpochSecond());
             body.writeInt(event.occurredAt().getNano());
@@ -342,19 +351,26 @@ public final class RestrictedLocalKeyAuditOutboxAdapter
         try (DataInputStream input = new DataInputStream(
                 new ByteArrayInputStream(frame, Integer.BYTES, checksumOffset - Integer.BYTES))) {
             short frameVersion = input.readShort();
-            if (frameVersion != LEGACY_FRAME_VERSION && frameVersion != FRAME_VERSION) {
+            if (frameVersion != LEGACY_FRAME_VERSION
+                    && frameVersion != DESTRUCTION_FRAME_VERSION
+                    && frameVersion != FRAME_VERSION) {
                 throw new IOException("Unsupported audit frame version");
             }
             String eventType = readBounded(input, MAX_EVENT_TYPE_BYTES, "event type");
             String handle = readBounded(input, MAX_HANDLE_BYTES, "key handle");
             String caller = readBounded(input, MAX_CALLER_IDENTITY_BYTES, "caller identity");
             readBounded(input, MAX_CORRELATION_IDENTITY_BYTES, "correlation identity");
-            String operationId = frameVersion == FRAME_VERSION
+            String operationId = frameVersion >= DESTRUCTION_FRAME_VERSION
                     ? readBounded(input, MAX_OPERATION_ID_BYTES, "destruction operation identity")
                     : "";
-            String assuranceScope = frameVersion == FRAME_VERSION
+            String assuranceScope = frameVersion >= DESTRUCTION_FRAME_VERSION
                     ? readBounded(input, MAX_ASSURANCE_SCOPE_BYTES, "assurance scope")
                     : "";
+            String terminalOutcome = frameVersion == FRAME_VERSION
+                    ? readBounded(input, MAX_TERMINAL_OUTCOME_BYTES, "terminal outcome")
+                    : frameVersion == DESTRUCTION_FRAME_VERSION
+                            ? KeyDestructionAuditOutcome.SUCCESS.name()
+                            : "";
             long epochSecond = input.readLong();
             int nano = input.readInt();
             if (input.available() != 0) {
@@ -363,11 +379,16 @@ public final class RestrictedLocalKeyAuditOutboxAdapter
             try {
                 KeyAuditEventType type = KeyAuditEventType.valueOf(eventType);
                 if (type == KeyAuditEventType.KEY_DESTROYED
-                        && (operationId.isBlank() || assuranceScope.isBlank())) {
-                    throw new IllegalArgumentException("KEY_DESTROYED is missing terminal identity or scope");
+                        && (operationId.isBlank()
+                                || assuranceScope.isBlank()
+                                || terminalOutcome.isBlank())) {
+                    throw new IllegalArgumentException(
+                            "KEY_DESTROYED is missing terminal identity, scope, or outcome");
                 }
                 if (type != KeyAuditEventType.KEY_DESTROYED
-                        && (!operationId.isEmpty() || !assuranceScope.isEmpty())) {
+                        && (!operationId.isEmpty()
+                                || !assuranceScope.isEmpty()
+                                || !terminalOutcome.isEmpty())) {
                     throw new IllegalArgumentException("Non-destruction event carries destruction fields");
                 }
                 return new CommittedKeyAuditRecord(
@@ -376,7 +397,10 @@ public final class RestrictedLocalKeyAuditOutboxAdapter
                         caller,
                         Instant.ofEpochSecond(epochSecond, nano),
                         operationId.isEmpty() ? null : new DestructionOperationId(operationId),
-                        assuranceScope.isEmpty() ? null : assuranceScope);
+                        assuranceScope.isEmpty() ? null : assuranceScope,
+                        terminalOutcome.isEmpty()
+                                ? null
+                                : KeyDestructionAuditOutcome.valueOf(terminalOutcome));
             } catch (IllegalArgumentException | DateTimeException failure) {
                 throw new IOException("Audit frame contains unsupported event data", failure);
             }

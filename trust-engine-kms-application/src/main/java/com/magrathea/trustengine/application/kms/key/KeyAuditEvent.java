@@ -11,14 +11,34 @@ public record KeyAuditEvent(
         String callerIdentity,
         Instant occurredAt,
         DestructionOperationId destructionOperationId,
-        String assuranceScope
+        String assuranceScope,
+        KeyDestructionAuditOutcome terminalOutcome
 ) {
     public KeyAuditEvent(
             KeyAuditEventType type,
             KeyHandle keyHandle,
             String callerIdentity,
             Instant occurredAt) {
-        this(type, keyHandle, callerIdentity, occurredAt, null, null);
+        this(type, keyHandle, callerIdentity, occurredAt, null, null, null);
+    }
+
+    public KeyAuditEvent(
+            KeyAuditEventType type,
+            KeyHandle keyHandle,
+            String callerIdentity,
+            Instant occurredAt,
+            DestructionOperationId destructionOperationId,
+            String assuranceScope) {
+        this(
+                type,
+                keyHandle,
+                callerIdentity,
+                occurredAt,
+                destructionOperationId,
+                assuranceScope,
+                type == KeyAuditEventType.KEY_DESTROYED
+                        ? KeyDestructionAuditOutcome.SUCCESS
+                        : null);
     }
 
     public KeyAuditEvent {
@@ -29,10 +49,11 @@ public record KeyAuditEvent(
         if (type == KeyAuditEventType.KEY_DESTROYED) {
             Objects.requireNonNull(destructionOperationId, "destructionOperationId");
             Objects.requireNonNull(assuranceScope, "assuranceScope");
+            Objects.requireNonNull(terminalOutcome, "terminalOutcome");
             if (destructionOperationId.token().isBlank() || assuranceScope.isBlank()) {
                 throw new IllegalArgumentException("Destruction event identity and scope must not be blank");
             }
-        } else if (destructionOperationId != null || assuranceScope != null) {
+        } else if (destructionOperationId != null || assuranceScope != null || terminalOutcome != null) {
             throw new IllegalArgumentException("Creation events cannot carry destruction fields");
         }
     }

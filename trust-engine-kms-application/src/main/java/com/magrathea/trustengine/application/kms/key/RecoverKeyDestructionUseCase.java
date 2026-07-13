@@ -64,7 +64,8 @@ public final class RecoverKeyDestructionUseCase {
                 tombstone.callerIdentity(),
                 tombstone.completedAt(),
                 tombstone.operationId(),
-                tombstone.assuranceScope());
+                tombstone.assuranceScope(),
+                KeyDestructionAuditOutcome.SUCCESS);
         if (!auditPort.containsCommittedDestruction(event)) {
             auditPort.recordDestructionOnce(event);
         }
