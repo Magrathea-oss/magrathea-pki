@@ -1,0 +1,49 @@
+diff --git a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java
+index 522447b..03af3f3 100644
+--- a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java
++++ b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java
+@@ -15,6 +15,10 @@ public record KeyMetadata(
+         usages = Set.copyOf(usages);
+     }
+ 
++    public boolean permitsContentSigning() {
++        return state.permitsCryptographicUse() && usages.contains(KmsKeyUsage.SIGN);
++    }
++
+     public KeyMetadata completeAuditBackedActivation() {
+         return new KeyMetadata(
+                 algorithm, usages, label, state.completeAuditBackedActivation(), origin, createdAt);
+diff --git a/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyMetadataSpec.java b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyMetadataSpec.java
+index 280eb87..83cc4ce 100644
+--- a/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyMetadataSpec.java
++++ b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyMetadataSpec.java
+@@ -138,6 +138,29 @@ public class KeyMetadataSpec extends KeyMetadataSpecSupport {
+         }
+     }
+ 
++    public void it_permits_content_signing_only_for_a_usable_key_with_sign_usage() {
++        KmsKeyAlgorithm algorithm = KmsKeyAlgorithm.EC_P256;
++        String label = "content-signing-key";
++        KeyOrigin origin = KeyOrigin.GENERATED;
++        Instant createdAt = Instant.parse("2026-07-14T09:00:00Z");
++
++        KeyMetadata enabledSigningKey = new KeyMetadata(
++                algorithm, Set.of(KmsKeyUsage.SIGN), label, KeyLifecycleState.ENABLED, origin, createdAt);
++        shouldEqual(enabledSigningKey.permitsContentSigning(), true);
++
++        KeyMetadata enabledKeyWithoutSignUsage = new KeyMetadata(
++                algorithm, Set.of(), label, KeyLifecycleState.ENABLED, origin, createdAt);
++        shouldEqual(enabledKeyWithoutSignUsage.permitsContentSigning(), false);
++
++        for (KeyLifecycleState nonUsableState : KeyLifecycleState.values()) {
++            if (!nonUsableState.permitsCryptographicUse()) {
++                KeyMetadata nonUsableSigningKey = new KeyMetadata(
++                        algorithm, Set.of(KmsKeyUsage.SIGN), label, nonUsableState, origin, createdAt);
++                shouldEqual(nonUsableSigningKey.permitsContentSigning(), false);
++            }
++        }
++    }
++
+     public void it_completes_terminal_destruction_as_a_new_preserved_metadata_snapshot() {
+         KmsKeyAlgorithm algorithm = KmsKeyAlgorithm.EC_P256;
+         Set<KmsKeyUsage> usages = Set.of(KmsKeyUsage.SIGN);

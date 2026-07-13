@@ -1,0 +1,308 @@
+{
+  "schemaVersion": "sft-view-v1",
+  "sourceEpisodeId": "0033-keymetadata-permits-content-signing",
+  "sourceCaptureMode": "RAW_EVENT_STREAM",
+  "curationStatus": "QUARANTINED",
+  "independentApprovalRequired": true,
+  "derivation": {
+    "sourceTraceId": "191a8f10-ebf3-40c9-a27b-d89de021b5b0",
+    "format": "structured-tool-call-candidate",
+    "selectedToolCalls": 13,
+    "sanitization": "Private machine paths and host identifiers are omitted or replaced; hidden reasoning is absent; selected assistant calls retain their real bounded tool names and arguments with chronological observations."
+  },
+  "knownIssues": [
+    "The first baseline command used the wrong working directory and exited 127; the next omitted the Java 21 profile and exited 64. The corrected Java 21 baseline preceded all edits.",
+    "The compile RED produced no JSON report because compilation aborted; complete compiler output is sealed.",
+    "The initial module command assumed a missing Maven wrapper and exited 127; the installed Maven rerun passed before commit.",
+    "The directly captured runtime tool-registry fingerprint differs from delegation metadata and handoff metadata. Both sealed values are disclosed, and independent review is required.",
+    "The structured SFT view is quarantined pending independent curator review.",
+    "The installed agent-contract validator reports four pre-existing repository-policy text failures; no out-of-scope repair was attempted.",
+    "This episode verifies only pure-domain content-signing eligibility; signing execution, typed application denials, provider non-invocation, hashing, ECDSA, DER encoding, adapters, authorization, persistence, audit, and full requirement completion remain unverified and unclaimed.",
+    "No RL, preference, or evaluation artifact was emitted."
+  ],
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are a spec-driven Java domain agent. Implement exactly one authorized pure-domain behavior using JavaSpec RED-GREEN-REFACTOR."
+    },
+    {
+      "role": "user",
+      "content": "For REQ-KMS-SIGNING-001, REQ-KMS-SIGNING-003, and REQ-KMS-SIGNING-005, add KeyMetadata.permitsContentSigning(). It is true only when lifecycle permits cryptographic use and usages contain KmsKeyUsage.SIGN. Cover enabled plus SIGN, missing SIGN, and non-usable states in one policy example. Add no crypto, provider, use-case, or audit behavior."
+    },
+    {
+      "role": "assistant",
+      "content": "Capture exact executable provenance before baseline or editing."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "fingerprint",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"./bin/javaspec --launcher-fingerprint\",\"timeout\":30}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "fingerprint",
+      "content": "Launcher 1.0.0-RC4-dev-4a140c9; selected JAR path sanitized; SHA-256 09d4270b13c761d76ac27b876b4d883dace290477b3314ffbded008e97c84ba6."
+    },
+    {
+      "role": "assistant",
+      "content": "After disclosed wrong-directory and Java 8 attempts, establish the authoritative Java 21 KeyMetadata baseline before editing."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "baseline",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter pretty --class com.magrathea.trustengine.kms.key.KeyMetadata --report target/javaspec-baseline-keymetadata.json\",\"timeout\":120}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "baseline",
+      "content": "KeyMetadata baseline passed 5/5, zero pending under Java 21."
+    },
+    {
+      "role": "assistant",
+      "content": "Add one example expressing the complete conjunction: enabled plus SIGN is true, missing SIGN is false, and every lifecycle state denying cryptographic use is false."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "spec-edit",
+          "type": "function",
+          "function": {
+            "name": "edit",
+            "arguments": "{\"path\":\"trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyMetadataSpec.java\",\"edits\":[{\"oldText\":\"    public void it_completes_terminal_destruction_as_a_new_preserved_metadata_snapshot() {\\n\",\"newText\":\"    public void it_permits_content_signing_only_for_a_usable_key_with_sign_usage() {\\n        KmsKeyAlgorithm algorithm = KmsKeyAlgorithm.EC_P256;\\n        String label = \\\"content-signing-key\\\";\\n        KeyOrigin origin = KeyOrigin.GENERATED;\\n        Instant createdAt = Instant.parse(\\\"2026-07-14T09:00:00Z\\\");\\n\\n        KeyMetadata enabledSigningKey = new KeyMetadata(\\n                algorithm, Set.of(KmsKeyUsage.SIGN), label, KeyLifecycleState.ENABLED, origin, createdAt);\\n        shouldEqual(enabledSigningKey.permitsContentSigning(), true);\\n\\n        KeyMetadata enabledKeyWithoutSignUsage = new KeyMetadata(\\n                algorithm, Set.of(), label, KeyLifecycleState.ENABLED, origin, createdAt);\\n        shouldEqual(enabledKeyWithoutSignUsage.permitsContentSigning(), false);\\n\\n        for (KeyLifecycleState nonUsableState : KeyLifecycleState.values()) {\\n            if (!nonUsableState.permitsCryptographicUse()) {\\n                KeyMetadata nonUsableSigningKey = new KeyMetadata(\\n                        algorithm, Set.of(KmsKeyUsage.SIGN), label, nonUsableState, origin, createdAt);\\n                shouldEqual(nonUsableSigningKey.permitsContentSigning(), false);\\n            }\\n        }\\n    }\\n\\n    public void it_completes_terminal_destruction_as_a_new_preserved_metadata_snapshot() {\\n\"}]}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "spec-edit",
+      "content": "Successfully replaced one bounded block in KeyMetadataSpec.java."
+    },
+    {
+      "role": "assistant",
+      "content": "Execute exactly the new example to capture meaningful RED before any production edit."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "selected-red",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter pretty --class com.magrathea.trustengine.kms.key.KeyMetadata --example it_permits_content_signing_only_for_a_usable_key_with_sign_usage --stop-on-failure --report target/javaspec-red-permits-content-signing.json\",\"timeout\":120}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "selected-red",
+      "content": "Exit 1: compilation failed only because permitsContentSigning() was absent at the three assertion sites; no JSON report was emitted."
+    },
+    {
+      "role": "assistant",
+      "content": "Compose the existing lifecycle policy with plural usage membership as the smallest coherent GREEN."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "production-edit",
+          "type": "function",
+          "function": {
+            "name": "edit",
+            "arguments": "{\"path\":\"trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java\",\"edits\":[{\"oldText\":\"    public KeyMetadata completeAuditBackedActivation() {\\n\",\"newText\":\"    public boolean permitsContentSigning() {\\n        return state.permitsCryptographicUse() && usages.contains(KmsKeyUsage.SIGN);\\n    }\\n\\n    public KeyMetadata completeAuditBackedActivation() {\\n\"}]}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "production-edit",
+      "content": "Successfully replaced one bounded block in KeyMetadata.java."
+    },
+    {
+      "role": "assistant",
+      "content": "Verify the selected behavior, the full subject, and the domain module in order."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "selected-green",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter pretty --class com.magrathea.trustengine.kms.key.KeyMetadata --example it_permits_content_signing_only_for_a_usable_key_with_sign_usage --report target/javaspec-green-permits-content-signing.json\",\"timeout\":120}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "selected-green",
+      "content": "Selected example passed 1/1, zero pending."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "subject-green",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter pretty --class com.magrathea.trustengine.kms.key.KeyMetadata --report target/javaspec-full-keymetadata.json\",\"timeout\":120}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "subject-green",
+      "content": "KeyMetadata specification passed 6/6, zero pending."
+    },
+    {
+      "role": "assistant",
+      "content": "The repository has no Maven wrapper; after that disclosed exit 127, rerun with the installed Maven launcher."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "module-green",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"mvn -q -pl trust-engine-kms-domain test > trust-engine-kms-domain/target/maven-domain-verification.log 2>&1; rc=$?; tail -n 20 trust-engine-kms-domain/target/maven-domain-verification.log; sha256sum trust-engine-kms-domain/target/maven-domain-verification.log; exit \\\"$rc\\\"\",\"timeout\":240}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "module-green",
+      "content": "Maven domain module test exited 0; quiet log was empty."
+    },
+    {
+      "role": "assistant",
+      "content": "Record exact final source hashes before committing the two allowed files."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "source-hashes",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"git diff --check && git diff --stat && sha256sum trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyMetadataSpec.java && git status --short\"}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "source-hashes",
+      "content": "Exactly two allowed files changed with 27 insertions; final source SHA-256 values were recorded; only pre-existing .ide remained untracked."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "commit",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"git add trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyMetadataSpec.java && git commit -m \\\"feat(kms): add content signing eligibility policy\\\"\",\"timeout\":120}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "commit",
+      "content": "Created exact two-file implementation commit 3407371."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "final-git",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"git show --check --stat --oneline --decorate=short HEAD && printf 'FINAL_COMMIT=%s\\\\nFINAL_TREE=%s\\\\n' \\\"$(git rev-parse HEAD)\\\" \\\"$(git rev-parse HEAD^{tree})\\\" && git status --short\"}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "final-git",
+      "content": "Final commit 3407371d49530fdb39c2ecf905ca660e49cb9d5e, tree bf83bf36ae6d1f194e8da715f755284cf558e045; only pre-existing .ide remained untracked."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "postcommit-subject",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter pretty --class com.magrathea.trustengine.kms.key.KeyMetadata --report target/javaspec-postcommit-keymetadata.json\",\"timeout\":120}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "postcommit-subject",
+      "content": "KeyMetadata specification passed 6/6, zero pending at committed HEAD."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "postcommit-module",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"mvn -q -pl trust-engine-kms-domain test > trust-engine-kms-domain/target/maven-domain-postcommit.log 2>&1; rc=$?; tail -n 20 trust-engine-kms-domain/target/maven-domain-postcommit.log; sha256sum trust-engine-kms-domain/target/maven-domain-postcommit.log; exit \\\"$rc\\\"\",\"timeout\":240}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "postcommit-module",
+      "content": "Maven domain module test exited 0 at committed HEAD; quiet log was empty."
+    },
+    {
+      "role": "assistant",
+      "content": "BEHAVIOR_VERIFIED for one pure-domain policy predicate. KeyMetadata permits content signing only when lifecycle permits cryptographic use and usages contain SIGN. Signing execution, typed application denials, provider calls, hashing, ECDSA, DER encoding, adapters, authorization, persistence, audit, and full acceptance-scenario completion remain outside this slice. Dataset promotion requires independent curator review."
+    }
+  ],
+  "quarantine": {
+    "promotionBlocked": true,
+    "reason": "Independent curator must verify sealed trace fidelity, existing-subject continuation chronology, complete conjunction RED/GREEN evidence, exact pure-domain scope, privacy, replay, tool-registry metadata mismatch, and contract-baseline disposition.",
+    "disposition": "NEEDS_HUMAN_REVIEW"
+  }
+}

@@ -1,0 +1,75 @@
+{
+  "schemaVersion": "dataset-verification-evidence-v1",
+  "episodeId": "0033-keymetadata-permits-content-signing",
+  "status": "PASS_WITH_TOOL_REGISTRY_METADATA_WARNING_AND_BASELINE_CONTRACT_WARNING",
+  "behavior": "KeyMetadata permits content signing exactly when its lifecycle state permits cryptographic use and its usages contain KmsKeyUsage.SIGN.",
+  "chronology": {
+    "fingerprint": {"sequences":[18,19,20],"result":"Exact launcher version, selected JAR, and SHA-256 captured before every baseline and edit."},
+    "baselineIncidents": {"sequences":[102,103,104,108,109,110],"result":"Wrong-directory exit 127 and default-Java-8 exit 64 were corrected without source edits."},
+    "baseline": {"sequences":[114,115,116],"result":"KeyMetadata baseline passed 5/5, zero pending under Java 21."},
+    "specificationEdit": {"sequences":[126,127,128],"result":"One example specified the complete conjunction: ENABLED plus SIGN is true, missing SIGN is false, and every lifecycle state denying cryptographic use is false."},
+    "selectedRed": {"sequences":[138,139,140],"result":"Compilation exited 1 only because permitsContentSigning() was absent; no RED JSON report was emitted."},
+    "productionChange": {"sequences":[144,145,146],"result":"One method composed existing lifecycle policy and plural usage membership."},
+    "selectedGreen": {"sequences":[156,157,158],"result":"Selected behavior passed 1/1, zero pending."},
+    "subjectGreen": {"sequences":[162,163,164,216,217,218],"result":"KeyMetadata passed 6/6, zero pending before and after commit."},
+    "moduleGreen": {"sequences":[174,175,176,222,223,224],"result":"Pre-commit and post-commit Maven module tests exited 0."},
+    "independentDatasetWriterReplay": {"result":"At exact implementation commit 3407371, selected 1/1, subject 6/6, Maven module test, ancestry, scope, source hashes, and patch passed."}
+  },
+  "singleBehaviorAnalysis": {
+    "status": "PASS",
+    "analysis": "The positive, missing-usage, and non-usable-state cases are the complete decision table for one externally meaningful content-signing eligibility predicate, not independent behaviors."
+  },
+  "policyCompositionAnalysis": {
+    "status": "PASS",
+    "analysis": "Production delegates lifecycle eligibility to KeyLifecycleState.permitsCryptographicUse() and checks the existing immutable plural usages for KmsKeyUsage.SIGN. It adds no algorithm, provider, cryptographic operation, use case, audit behavior, or vocabulary."
+  },
+  "continuationBoundaryAnalysis": {
+    "status": "PASS",
+    "analysis": "KeyMetadata and its JavaSpec already existed at the base commit, so describe and run --generate were not required or rewarded."
+  },
+  "overclaimAnalysis": {
+    "status": "PASS",
+    "analysis": "The episode verifies only pure-domain content-signing eligibility. It does not verify signContent execution, typed denial mapping, provider non-invocation, hashing, ECDSA, DER encoding, adapters, authorization, audit, persistence, or full acceptance scenarios."
+  },
+  "nonBehavioralIncidents": [
+    {"sequences":[102,103,104],"classification":"WRONG_DIRECTORY_BASELINE","exitCode":127,"disposition":"Correct Java 21 baseline followed before authoring."},
+    {"sequences":[108,109,110],"classification":"WRONG_PROFILE_BASELINE","exitCode":64,"disposition":"Correct Java 21 baseline followed before authoring."},
+    {"sequences":[168,169,170],"classification":"MISSING_MAVEN_WRAPPER","exitCode":127,"disposition":"Installed Maven rerun passed before commit."},
+    {"sequences":[138,139,140,180,181,182],"classification":"EXPECTED_MISSING_COMPILE_RED_REPORT","exitCode":1,"disposition":"Exact compiler output is sealed; GREEN reports exist and are complete."},
+    {"classification":"TOOL_REGISTRY_FINGERPRINT_METADATA_MISMATCH","disposition":"Direct runtime and delegation metadata values are both preserved; SFT remains quarantined for independent curator review."},
+    {"classification":"PRE_EXISTING_AGENT_CONTRACT_BASELINE_FAILURE","disposition":"Installed validator reports four repository-policy text failures. They predate this two-file slice and remain an external governance warning."}
+  ],
+  "scope": {
+    "base": "7cceb58f5ec79cb4c8811c7b55af6d44c9d13950",
+    "final": "3407371d49530fdb39c2ecf905ca660e49cb9d5e",
+    "directChild": true,
+    "changedPaths": [
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java",
+      "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyMetadataSpec.java"
+    ],
+    "excludedBehaviorAbsent": true
+  },
+  "fileHashes": {
+    "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java": "6f03c729f2d5970279a8c839f5b0dd7fc32309d69417b4c2a6fbf7c1afc61c01",
+    "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyMetadataSpec.java": "8c48c25c3fec628354835a07be99e52fd70dd2c72bb33a5a71088436fb5f1801"
+  },
+  "sealedReportHashes": {
+    "baseline": "bc9dcdccd70ad71ae93022d4bf8a218b4dc6a07c90e25e082cfd247020e8d2f4",
+    "selectedGreen": "c45e147d76016b973431d6d9b49556090ca2e4ff230d1cfcd4827902cab22119",
+    "subjectGreen": "fe446d3d24483ecfe4f528af73c3af1f6c4df954c46179b156783c62cde96dfd",
+    "postCommitSubjectGreen": "14464df1a61fcc62e0dfb7671f4846ab56d818c903e84cbdae9fb84eaa21c5f6",
+    "postCommitMavenLog": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "independentReplayReports": {
+    "selected": {"result":"1/1, zero pending"},
+    "subject": {"result":"6/6, zero pending"},
+    "maven": {"result":"exit 0"}
+  },
+  "independentValidation": [
+    "Seal digests, canonical event hash chain, 41/41/41 exact tool pairs, direct-child ancestry, exact two-path scope, patch, and source hashes passed.",
+    "At exact implementation commit 3407371, selected 1/1, subject 6/6, and Maven module test replay passed with zero pending.",
+    "The authoritative V2 schema and repository dataset/audit validators are run before the dataset commit.",
+    "The installed agent-contract validator was invoked and failed on four pre-existing repository-policy text requirements; no out-of-scope repair was attempted.",
+    "The sealed runtime/delegation tool-registry fingerprint mismatch is disclosed and blocks self-promotion."
+  ]
+}

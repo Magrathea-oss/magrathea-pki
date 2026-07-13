@@ -1,0 +1,205 @@
+{
+  "schemaVersion": "2.0",
+  "episodeId": "0033-keymetadata-permits-content-signing",
+  "parentEpisodeId": "0031-keymetadata-complete-terminal-destruction",
+  "continuationId": "kms-key-metadata",
+  "provenance": {
+    "captureMode": "RAW_EVENT_STREAM",
+    "promptVersion": "bdd-java-spec-driven-v9",
+    "toolRegistryVersion": "runtime-sha256:e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5",
+    "initialCommit": "7cceb58f5ec79cb4c8811c7b55af6d44c9d13950",
+    "initialTree": "1e1627fe95780bc442f76ac12eda5fd78bfdb62f",
+    "finalCommit": "3407371d49530fdb39c2ecf905ca660e49cb9d5e",
+    "finalTree": "bf83bf36ae6d1f194e8da715f755284cf558e045",
+    "workflow": "bdd-java",
+    "agent": "spec-driven",
+    "effectiveModel": "openai-codex/gpt-5.6-sol",
+    "javaspec": {
+      "version": "1.0.0-RC4-dev-4a140c9",
+      "commit": "4a140c9",
+      "fingerprint": "launcher=1.0.0-RC4-dev-4a140c9; selectedJar=<maven-repository>/io/github/jvmspec/javaspec/1.0.0-RC4-dev-4a140c9/javaspec-1.0.0-RC4-dev-4a140c9.jar; jarSha256=09d4270b13c761d76ac27b876b4d883dace290477b3314ffbded008e97c84ba6"
+    }
+  },
+  "environment": {
+    "os": "Linux x86_64",
+    "javaVersion": "JavaSpec Java 21 target profile; independent replay runtime Java 25.0.3 LTS",
+    "buildTool": "Apache Maven 3.9.16",
+    "repositoryStatus": "Exact implementation commit replayed at HEAD with a clean tracked tree; pre-existing untracked .ide harness output excluded.",
+    "variables": {}
+  },
+  "task": {
+    "userRequest": "Implement one pure-domain JavaSpec continuation slice supporting REQ-KMS-SIGNING-001, REQ-KMS-SIGNING-003, and REQ-KMS-SIGNING-005: KeyMetadata permits content signing only when lifecycle state permits cryptographic use and plural usages contain KmsKeyUsage.SIGN. Add permitsContentSigning(), cover enabled plus SIGN, missing SIGN, and non-usable states, and add no crypto, provider, use-case, or audit behavior.",
+    "requirements": [
+      "REQ-KMS-SIGNING-001",
+      "REQ-KMS-SIGNING-003",
+      "REQ-KMS-SIGNING-005"
+    ],
+    "requirementIds": [
+      "REQ-KMS-SIGNING-001",
+      "REQ-KMS-SIGNING-003",
+      "REQ-KMS-SIGNING-005"
+    ],
+    "scenarioIds": [],
+    "allowedFiles": [
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java",
+      "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyMetadataSpec.java",
+      "trust-engine-kms-domain/target/** (ignored validation output)",
+      "docs/dataset/** (dataset-writer only)"
+    ]
+  },
+  "admission": {
+    "decision": "ACCEPTED",
+    "reason": "Sealed spec-driven raw stream proves one existing-subject pure-domain content-signing eligibility behavior with exact pre-baseline launcher provenance, meaningful missing-method RED, minimal policy-composition GREEN, selected 1/1, subject 6/6, module GREEN, exact scope, and independent replay. The sealed runtime/delegation tool-registry mismatch is retained as a warning and blocks self-promotion pending independent review.",
+    "checks": [
+      {"name":"trainingTarget","status":"PASS","evidence":"spec-driven v9 pure-domain KeyMetadata behavior; JavaSpec is the RED/GREEN source."},
+      {"name":"sealAndHashChain","status":"PASS","evidence":"257 events; exact file digests; canonical chain valid through the sealed final hash."},
+      {"name":"toolChronology","status":"PASS","evidence":"41/41/41 exact calls, starts, and ends; every selected observation has its preceding structured call and real arguments."},
+      {"name":"toolRegistryProvenance","status":"WARN","evidence":"Direct runtime event fingerprint e18c268c…63d5 differs from delegation metadata and handoff fingerprint 58f9fb4f…776b. Both values are sealed; runtime is authoritative and SFT remains quarantined."},
+      {"name":"launcherProvenance","status":"PASS","evidence":"Exact selected JAR path, version, and SHA-256 were captured before all baselines and edits."},
+      {"name":"authoringAndGenerationBoundary","status":"NOT_APPLICABLE","evidence":"KeyMetadata and its JavaSpec existed at the base commit; this is a continuation slice and no describe or generation action is required."},
+      {"name":"baseline","status":"PASS","evidence":"After disclosed wrong-directory and Java 8 profile attempts, the authoritative Java 21 KeyMetadata baseline passed 5/5 before editing."},
+      {"name":"redGreen","status":"PASS","evidence":"Meaningful missing-method compile RED preceded the four-line production method; selected 1/1, subject 6/6, Maven module success, and zero pending followed."},
+      {"name":"singleBehaviorNoBatching","status":"PASS","evidence":"Positive, missing-usage, and non-usable-state assertions are the complete decision table for one conjunction predicate."},
+      {"name":"noOverclaim","status":"PASS","evidence":"No signContent execution, typed denial mapping, provider call, hashing, ECDSA, DER, adapter, authorization, persistence, or audit behavior is claimed."},
+      {"name":"scopeCommitChronology","status":"PASS","evidence":"Direct-child two-file authorized commit; pre-existing .ide remained untracked and untouched."},
+      {"name":"independentReplay","status":"PASS","evidence":"At exact final commit, selected 1/1, subject 6/6, Maven module test, ancestry, scope, source hashes, and patch passed."},
+      {"name":"schemaContractsPrivacy","status":"WARN","evidence":"Authoritative schema and repository validators run before commit. Installed agent contracts fail on four pre-existing repository-policy text requirements; SFT promotion remains blocked for independent review."},
+      {"name":"rlContract","status":"NOT_APPLICABLE","evidence":"No RL, preference, or evaluation artifact; no temporally bounded reward contract was captured or inferred."}
+    ]
+  },
+  "rawObservableEvents": [
+    {"sequence":18,"eventType":"assistant_tool_call","actor":"spec-driven","toolName":"bash","arguments":{"command":"./bin/javaspec --launcher-fingerprint","timeout":30},"result":null,"exitCode":null,"summary":"Pre-baseline launcher fingerprint."},
+    {"sequence":20,"eventType":"tool_observation","actor":"spec-driven","toolName":"bash","arguments":{"command":"./bin/javaspec --launcher-fingerprint","timeout":30},"result":"Launcher 1.0.0-RC4-dev-4a140c9; selected JAR <maven-repository>/io/github/jvmspec/javaspec/1.0.0-RC4-dev-4a140c9/javaspec-1.0.0-RC4-dev-4a140c9.jar; SHA-256 09d4270b13c761d76ac27b876b4d883dace290477b3314ffbded008e97c84ba6.","exitCode":0,"summary":"Pre-baseline launcher fingerprint."},
+    {"sequence":78,"eventType":"assistant_tool_call","actor":"spec-driven","toolName":"bash","arguments":{"command":"git status --short --branch && printf 'HEAD=%s\\nTREE=%s\\n' \"$(git rev-parse HEAD)\" \"$(git rev-parse HEAD^{tree})\""},"result":null,"exitCode":null,"summary":"Initial repository status, commit, and tree."},
+    {"sequence":80,"eventType":"tool_observation","actor":"spec-driven","toolName":"bash","arguments":{"command":"git status --short --branch && printf 'HEAD=%s\\nTREE=%s\\n' \"$(git rev-parse HEAD)\" \"$(git rev-parse HEAD^{tree})\""},"result":"Initial commit 7cceb58f5ec79cb4c8811c7b55af6d44c9d13950, tree 1e1627fe95780bc442f76ac12eda5fd78bfdb62f; only pre-existing untracked .ide harness output.","exitCode":0,"summary":"Initial repository status, commit, and tree."},
+    {"sequence":102,"eventType":"assistant_tool_call","actor":"spec-driven","toolName":"bash","arguments":{"command":"../bin/javaspec run --compile --formatter pretty --class com.magrathea.trustengine.kms.key.KeyMetadata --report target/javaspec-baseline-keymetadata.json","timeout":120},"result":null,"exitCode":null,"summary":"Wrong-directory baseline attempt."},
+    {"sequence":104,"eventType":"tool_observation","actor":"spec-driven","toolName":"bash","arguments":{"command":"../bin/javaspec run --compile --formatter pretty --class com.magrathea.trustengine.kms.key.KeyMetadata --report target/javaspec-baseline-keymetadata.json","timeout":120},"result":"Repository-root invocation could not resolve ../bin/javaspec.","exitCode":127,"summary":"Wrong-directory baseline attempt."},
+    {"sequence":108,"eventType":"assistant_tool_call","actor":"spec-driven","toolName":"bash","arguments":{"command":"cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter pretty --class com.magrathea.trustengine.kms.key.KeyMetadata --report target/javaspec-baseline-keymetadata.json","timeout":120},"result":null,"exitCode":null,"summary":"Wrong-profile baseline attempt."},
+    {"sequence":110,"eventType":"tool_observation","actor":"spec-driven","toolName":"bash","arguments":{"command":"cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter pretty --class com.magrathea.trustengine.kms.key.KeyMetadata --report target/javaspec-baseline-keymetadata.json","timeout":120},"result":"JavaSpec selected Java 8 and rejected the existing KeyMetadata record before examples.","exitCode":64,"summary":"Wrong-profile baseline attempt."},
+    {"sequence":114,"eventType":"assistant_tool_call","actor":"spec-driven","toolName":"bash","arguments":{"command":"cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter pretty --class com.magrathea.trustengine.kms.key.KeyMetadata --report target/javaspec-baseline-keymetadata.json","timeout":120},"result":null,"exitCode":null,"summary":"Correct Java 21 subject baseline."},
+    {"sequence":116,"eventType":"tool_observation","actor":"spec-driven","toolName":"bash","arguments":{"command":"cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter pretty --class com.magrathea.trustengine.kms.key.KeyMetadata --report target/javaspec-baseline-keymetadata.json","timeout":120},"result":"KeyMetadata 5/5 examples passed, zero pending.","exitCode":0,"summary":"Correct Java 21 subject baseline."},
+    {"sequence":126,"eventType":"assistant_tool_call","actor":"spec-driven","toolName":"edit","arguments":{"path":"trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyMetadataSpec.java","edits":[{"oldText":"    public void it_completes_terminal_destruction_as_a_new_preserved_metadata_snapshot() {\n","newText":"    public void it_permits_content_signing_only_for_a_usable_key_with_sign_usage() {\n        KmsKeyAlgorithm algorithm = KmsKeyAlgorithm.EC_P256;\n        String label = \"content-signing-key\";\n        KeyOrigin origin = KeyOrigin.GENERATED;\n        Instant createdAt = Instant.parse(\"2026-07-14T09:00:00Z\");\n\n        KeyMetadata enabledSigningKey = new KeyMetadata(\n                algorithm, Set.of(KmsKeyUsage.SIGN), label, KeyLifecycleState.ENABLED, origin, createdAt);\n        shouldEqual(enabledSigningKey.permitsContentSigning(), true);\n\n        KeyMetadata enabledKeyWithoutSignUsage = new KeyMetadata(\n                algorithm, Set.of(), label, KeyLifecycleState.ENABLED, origin, createdAt);\n        shouldEqual(enabledKeyWithoutSignUsage.permitsContentSigning(), false);\n\n        for (KeyLifecycleState nonUsableState : KeyLifecycleState.values()) {\n            if (!nonUsableState.permitsCryptographicUse()) {\n                KeyMetadata nonUsableSigningKey = new KeyMetadata(\n                        algorithm, Set.of(KmsKeyUsage.SIGN), label, nonUsableState, origin, createdAt);\n                shouldEqual(nonUsableSigningKey.permitsContentSigning(), false);\n            }\n        }\n    }\n\n    public void it_completes_terminal_destruction_as_a_new_preserved_metadata_snapshot() {\n"}]},"result":null,"exitCode":null,"summary":"Add one complete content-signing eligibility policy example."},
+    {"sequence":128,"eventType":"tool_observation","actor":"spec-driven","toolName":"edit","arguments":{"path":"trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyMetadataSpec.java","edits":[{"oldText":"    public void it_completes_terminal_destruction_as_a_new_preserved_metadata_snapshot() {\n","newText":"    public void it_permits_content_signing_only_for_a_usable_key_with_sign_usage() {\n        KmsKeyAlgorithm algorithm = KmsKeyAlgorithm.EC_P256;\n        String label = \"content-signing-key\";\n        KeyOrigin origin = KeyOrigin.GENERATED;\n        Instant createdAt = Instant.parse(\"2026-07-14T09:00:00Z\");\n\n        KeyMetadata enabledSigningKey = new KeyMetadata(\n                algorithm, Set.of(KmsKeyUsage.SIGN), label, KeyLifecycleState.ENABLED, origin, createdAt);\n        shouldEqual(enabledSigningKey.permitsContentSigning(), true);\n\n        KeyMetadata enabledKeyWithoutSignUsage = new KeyMetadata(\n                algorithm, Set.of(), label, KeyLifecycleState.ENABLED, origin, createdAt);\n        shouldEqual(enabledKeyWithoutSignUsage.permitsContentSigning(), false);\n\n        for (KeyLifecycleState nonUsableState : KeyLifecycleState.values()) {\n            if (!nonUsableState.permitsCryptographicUse()) {\n                KeyMetadata nonUsableSigningKey = new KeyMetadata(\n                        algorithm, Set.of(KmsKeyUsage.SIGN), label, nonUsableState, origin, createdAt);\n                shouldEqual(nonUsableSigningKey.permitsContentSigning(), false);\n            }\n        }\n    }\n\n    public void it_completes_terminal_destruction_as_a_new_preserved_metadata_snapshot() {\n"}]},"result":"Successfully replaced one bounded block in KeyMetadataSpec.java.","exitCode":0,"summary":"Add one complete content-signing eligibility policy example."},
+    {"sequence":138,"eventType":"assistant_tool_call","actor":"spec-driven","toolName":"bash","arguments":{"command":"cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter pretty --class com.magrathea.trustengine.kms.key.KeyMetadata --example it_permits_content_signing_only_for_a_usable_key_with_sign_usage --stop-on-failure --report target/javaspec-red-permits-content-signing.json","timeout":120},"result":null,"exitCode":null,"summary":"Selected meaningful compile RED."},
+    {"sequence":140,"eventType":"tool_observation","actor":"spec-driven","toolName":"bash","arguments":{"command":"cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter pretty --class com.magrathea.trustengine.kms.key.KeyMetadata --example it_permits_content_signing_only_for_a_usable_key_with_sign_usage --stop-on-failure --report target/javaspec-red-permits-content-signing.json","timeout":120},"result":"Exit 1: compilation failed only because permitsContentSigning() could not be found at the three assertion sites; no JSON report was emitted.","exitCode":1,"summary":"Selected meaningful compile RED."},
+    {"sequence":144,"eventType":"assistant_tool_call","actor":"spec-driven","toolName":"edit","arguments":{"path":"trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java","edits":[{"oldText":"    public KeyMetadata completeAuditBackedActivation() {\n","newText":"    public boolean permitsContentSigning() {\n        return state.permitsCryptographicUse() && usages.contains(KmsKeyUsage.SIGN);\n    }\n\n    public KeyMetadata completeAuditBackedActivation() {\n"}]},"result":null,"exitCode":null,"summary":"Minimal GREEN policy-composition production edit."},
+    {"sequence":146,"eventType":"tool_observation","actor":"spec-driven","toolName":"edit","arguments":{"path":"trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java","edits":[{"oldText":"    public KeyMetadata completeAuditBackedActivation() {\n","newText":"    public boolean permitsContentSigning() {\n        return state.permitsCryptographicUse() && usages.contains(KmsKeyUsage.SIGN);\n    }\n\n    public KeyMetadata completeAuditBackedActivation() {\n"}]},"result":"Successfully replaced one bounded block in KeyMetadata.java.","exitCode":0,"summary":"Minimal GREEN policy-composition production edit."},
+    {"sequence":156,"eventType":"assistant_tool_call","actor":"spec-driven","toolName":"bash","arguments":{"command":"cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter pretty --class com.magrathea.trustengine.kms.key.KeyMetadata --example it_permits_content_signing_only_for_a_usable_key_with_sign_usage --report target/javaspec-green-permits-content-signing.json","timeout":120},"result":null,"exitCode":null,"summary":"Selected behavior GREEN."},
+    {"sequence":158,"eventType":"tool_observation","actor":"spec-driven","toolName":"bash","arguments":{"command":"cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter pretty --class com.magrathea.trustengine.kms.key.KeyMetadata --example it_permits_content_signing_only_for_a_usable_key_with_sign_usage --report target/javaspec-green-permits-content-signing.json","timeout":120},"result":"Selected 1/1 passed, zero pending.","exitCode":0,"summary":"Selected behavior GREEN."},
+    {"sequence":162,"eventType":"assistant_tool_call","actor":"spec-driven","toolName":"bash","arguments":{"command":"cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter pretty --class com.magrathea.trustengine.kms.key.KeyMetadata --report target/javaspec-full-keymetadata.json","timeout":120},"result":null,"exitCode":null,"summary":"Full KeyMetadata specification GREEN."},
+    {"sequence":164,"eventType":"tool_observation","actor":"spec-driven","toolName":"bash","arguments":{"command":"cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter pretty --class com.magrathea.trustengine.kms.key.KeyMetadata --report target/javaspec-full-keymetadata.json","timeout":120},"result":"KeyMetadata 6/6 passed, zero pending.","exitCode":0,"summary":"Full KeyMetadata specification GREEN."},
+    {"sequence":168,"eventType":"assistant_tool_call","actor":"spec-driven","toolName":"bash","arguments":{"command":"mkdir -p trust-engine-kms-domain/target && ./mvnw -q -pl trust-engine-kms-domain test > trust-engine-kms-domain/target/maven-domain-verification.log 2>&1; rc=$?; tail -n 20 trust-engine-kms-domain/target/maven-domain-verification.log; sha256sum trust-engine-kms-domain/target/maven-domain-verification.log; exit \"$rc\"","timeout":240},"result":null,"exitCode":null,"summary":"Missing Maven wrapper attempt."},
+    {"sequence":170,"eventType":"tool_observation","actor":"spec-driven","toolName":"bash","arguments":{"command":"mkdir -p trust-engine-kms-domain/target && ./mvnw -q -pl trust-engine-kms-domain test > trust-engine-kms-domain/target/maven-domain-verification.log 2>&1; rc=$?; tail -n 20 trust-engine-kms-domain/target/maven-domain-verification.log; sha256sum trust-engine-kms-domain/target/maven-domain-verification.log; exit \"$rc\"","timeout":240},"result":"Repository has no Maven wrapper; exit 127.","exitCode":127,"summary":"Missing Maven wrapper attempt."},
+    {"sequence":174,"eventType":"assistant_tool_call","actor":"spec-driven","toolName":"bash","arguments":{"command":"mvn -q -pl trust-engine-kms-domain test > trust-engine-kms-domain/target/maven-domain-verification.log 2>&1; rc=$?; tail -n 20 trust-engine-kms-domain/target/maven-domain-verification.log; sha256sum trust-engine-kms-domain/target/maven-domain-verification.log; exit \"$rc\"","timeout":240},"result":null,"exitCode":null,"summary":"Maven domain module GREEN."},
+    {"sequence":176,"eventType":"tool_observation","actor":"spec-driven","toolName":"bash","arguments":{"command":"mvn -q -pl trust-engine-kms-domain test > trust-engine-kms-domain/target/maven-domain-verification.log 2>&1; rc=$?; tail -n 20 trust-engine-kms-domain/target/maven-domain-verification.log; sha256sum trust-engine-kms-domain/target/maven-domain-verification.log; exit \"$rc\"","timeout":240},"result":"Maven domain module test exited 0; quiet log was empty.","exitCode":0,"summary":"Maven domain module GREEN."},
+    {"sequence":204,"eventType":"assistant_tool_call","actor":"spec-driven","toolName":"bash","arguments":{"command":"git add trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyMetadataSpec.java && git commit -m \"feat(kms): add content signing eligibility policy\"","timeout":120},"result":null,"exitCode":null,"summary":"Commit verified behavior slice."},
+    {"sequence":206,"eventType":"tool_observation","actor":"spec-driven","toolName":"bash","arguments":{"command":"git add trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyMetadataSpec.java && git commit -m \"feat(kms): add content signing eligibility policy\"","timeout":120},"result":"Created commit 3407371 with exactly two files and 27 insertions.","exitCode":0,"summary":"Commit verified behavior slice."},
+    {"sequence":210,"eventType":"assistant_tool_call","actor":"spec-driven","toolName":"bash","arguments":{"command":"git show --check --stat --oneline --decorate=short HEAD && printf 'FINAL_COMMIT=%s\\nFINAL_TREE=%s\\n' \"$(git rev-parse HEAD)\" \"$(git rev-parse HEAD^{tree})\" && git status --short"},"result":null,"exitCode":null,"summary":"Final commit, tree, integrity, and scope."},
+    {"sequence":212,"eventType":"tool_observation","actor":"spec-driven","toolName":"bash","arguments":{"command":"git show --check --stat --oneline --decorate=short HEAD && printf 'FINAL_COMMIT=%s\\nFINAL_TREE=%s\\n' \"$(git rev-parse HEAD)\" \"$(git rev-parse HEAD^{tree})\" && git status --short"},"result":"Final commit 3407371d49530fdb39c2ecf905ca660e49cb9d5e, tree bf83bf36ae6d1f194e8da715f755284cf558e045; only pre-existing untracked .ide remained.","exitCode":0,"summary":"Final commit, tree, integrity, and scope."},
+    {"sequence":216,"eventType":"assistant_tool_call","actor":"spec-driven","toolName":"bash","arguments":{"command":"cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter pretty --class com.magrathea.trustengine.kms.key.KeyMetadata --report target/javaspec-postcommit-keymetadata.json","timeout":120},"result":null,"exitCode":null,"summary":"Post-commit subject verification."},
+    {"sequence":218,"eventType":"tool_observation","actor":"spec-driven","toolName":"bash","arguments":{"command":"cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter pretty --class com.magrathea.trustengine.kms.key.KeyMetadata --report target/javaspec-postcommit-keymetadata.json","timeout":120},"result":"KeyMetadata 6/6 passed, zero pending at committed HEAD.","exitCode":0,"summary":"Post-commit subject verification."},
+    {"sequence":222,"eventType":"assistant_tool_call","actor":"spec-driven","toolName":"bash","arguments":{"command":"mvn -q -pl trust-engine-kms-domain test > trust-engine-kms-domain/target/maven-domain-postcommit.log 2>&1; rc=$?; tail -n 20 trust-engine-kms-domain/target/maven-domain-postcommit.log; sha256sum trust-engine-kms-domain/target/maven-domain-postcommit.log; exit \"$rc\"","timeout":240},"result":null,"exitCode":null,"summary":"Post-commit Maven module verification."},
+    {"sequence":224,"eventType":"tool_observation","actor":"spec-driven","toolName":"bash","arguments":{"command":"mvn -q -pl trust-engine-kms-domain test > trust-engine-kms-domain/target/maven-domain-postcommit.log 2>&1; rc=$?; tail -n 20 trust-engine-kms-domain/target/maven-domain-postcommit.log; sha256sum trust-engine-kms-domain/target/maven-domain-postcommit.log; exit \"$rc\"","timeout":240},"result":"Maven domain module test exited 0 at committed HEAD; quiet log was empty.","exitCode":0,"summary":"Post-commit Maven module verification."},
+    {"sequence":228,"eventType":"assistant_tool_call","actor":"spec-driven","toolName":"bash","arguments":{"command":"git diff-tree --no-commit-id --name-only -r HEAD && git status --short && sha256sum trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyMetadataSpec.java"},"result":null,"exitCode":null,"summary":"Final exact path and source hash inventory."},
+    {"sequence":230,"eventType":"tool_observation","actor":"spec-driven","toolName":"bash","arguments":{"command":"git diff-tree --no-commit-id --name-only -r HEAD && git status --short && sha256sum trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyMetadataSpec.java"},"result":"Exactly KeyMetadata.java and KeyMetadataSpec.java changed; source SHA-256 values 6f03c729…61c01 and 8c48c25c…f1801; only pre-existing .ide remained untracked.","exitCode":0,"summary":"Final exact path and source hash inventory."}
+  ],
+  "patches": [
+    {
+      "path": "docs/dataset/artifacts/0033-keymetadata-permits-content-signing/worktree.patch",
+      "sha256": "cff65d1d036cdd4b183a6486778a6a6f4cfe7264bb68967c8e91b900387ed1a8",
+      "byteSize": 2833,
+      "description": "Exact implementation commit patch."
+    }
+  ],
+  "verification": {
+    "commands": [
+      {"command":"sealed launcher/baseline/RED/GREEN chronology","exitCode":0,"summary":"Exact toolCallId chronology validated; command incidents and absent compile-RED report are disclosed."},
+      {"command":"sealed selected/subject/module gates","exitCode":0,"summary":"1/1, 6/6, Maven success, and zero pending before and after commit."},
+      {"command":"independent exact-final-commit replay","exitCode":0,"summary":"Selected 1/1, subject 6/6, Maven module test, ancestry, scope, source hashes, and patch passed."},
+      {"command":"authoritative schema, installed contracts, dataset and audit validators","exitCode":1,"summary":"Schema/dataset/audit validation is run before commit; installed agent contracts fail on four pre-existing repository-policy text requirements."}
+    ],
+    "outcome": "PARTIAL",
+    "evidence": [
+      {"path":"docs/dataset/artifacts/0033-keymetadata-permits-content-signing/trace-validation.json","sha256":"2146c4a8783acbb4dd2f312523682d6f7ea20aa90af739e1fd294eabc81cdda1","mediaType":"application/json","byteSize":6384,"description":"Trace validation."},
+      {"path":"docs/dataset/artifacts/0033-keymetadata-permits-content-signing/verification-evidence.json","sha256":"a4bf048b5da7c09802eb4e7917e3ba642aa3ebd551b4094f51cf3e08360eac3e","mediaType":"application/json","byteSize":6292,"description":"Verification evidence."},
+      {"path":"docs/dataset/artifacts/0033-keymetadata-permits-content-signing/worktree.patch","sha256":"cff65d1d036cdd4b183a6486778a6a6f4cfe7264bb68967c8e91b900387ed1a8","mediaType":"text/x-patch","byteSize":2833,"description":"Exact implementation commit patch."},
+      {"path":"docs/dataset/artifacts/0033-keymetadata-permits-content-signing/evidence-summary.md","sha256":"b3b7e693f46a68a47755000fbe255d9e92c94b5a56e2ca3190f567236b004d01","mediaType":"text/markdown","byteSize":2601,"description":"Evidence summary."},
+      {"path":"docs/dataset/artifacts/0033-keymetadata-permits-content-signing/resume-capsule.md","sha256":"bc0e4f3dd91d49c827e751e64c699e9f86f4a5c4715e093b92c82b221175b964","mediaType":"text/markdown","byteSize":1795,"description":"Resume capsule."}
+    ]
+  },
+  "termination": {
+    "type": "VERIFIED_SUCCESS",
+    "suspectedOwner": "SPEC_DRIVEN",
+    "summary": "KeyMetadata content-signing eligibility is true exactly for a cryptographically usable lifecycle state with KmsKeyUsage.SIGN; no signing operation, typed application denial, provider, hashing, signature encoding, authorization, persistence, or audit behavior is claimed."
+  },
+  "contextMetrics": {
+    "metricCollectionStatus": "PARTIAL",
+    "maximumContextTokens": null,
+    "peakContextTokens": null,
+    "totalInputTokens": 54149,
+    "cachedInputTokens": 804352,
+    "outputTokens": 8592,
+    "uniqueSourceBytesRead": null,
+    "repeatedSourceBytesRead": null,
+    "toolOutputBytesPresentedToModel": null,
+    "compactionCount": 0,
+    "iterationCount": 42
+  },
+  "curation": {
+    "status": "BEHAVIOR_VERIFIED",
+    "reviewers": ["dataset-writer"],
+    "knownIssues": [
+      "The first baseline command used the wrong working directory and exited 127; the next omitted the Java 21 profile and exited 64. The corrected Java 21 baseline preceded all edits.",
+      "The compile RED produced no JSON report because compilation aborted; complete compiler output is sealed.",
+      "The initial module command assumed a missing Maven wrapper and exited 127; the installed Maven rerun passed before commit.",
+      "The directly captured runtime tool-registry fingerprint differs from delegation metadata and handoff metadata. Both sealed values are disclosed, and independent review is required.",
+      "The structured SFT view is quarantined pending independent curator review.",
+      "The installed agent-contract validator reports four pre-existing repository-policy text failures; no out-of-scope repair was attempted.",
+      "This episode verifies only pure-domain content-signing eligibility; signing execution, typed application denials, provider non-invocation, hashing, ECDSA, DER encoding, adapters, authorization, persistence, audit, and full requirement completion remain unverified and unclaimed.",
+      "No RL, preference, or evaluation artifact was emitted."
+    ],
+    "sftEligibility": {
+      "status": "NEEDS_HUMAN_REVIEW",
+      "reason": "Dataset-writer cannot self-promote; independent curator must review trace fidelity, continuation chronology, complete conjunction RED/GREEN evidence, scope, privacy, the sealed tool-registry metadata mismatch, and contract-baseline disposition."
+    },
+    "evaluationEligibility": {
+      "status": "NOT_ELIGIBLE",
+      "reason": "No independent evaluation approval or evaluation artifact."
+    }
+  },
+  "artifacts": [
+    {"path":"docs/dataset/artifacts/0033-keymetadata-permits-content-signing/trace-validation.json","sha256":"2146c4a8783acbb4dd2f312523682d6f7ea20aa90af739e1fd294eabc81cdda1","mediaType":"application/json","byteSize":6384,"description":"Trace validation."},
+    {"path":"docs/dataset/artifacts/0033-keymetadata-permits-content-signing/verification-evidence.json","sha256":"a4bf048b5da7c09802eb4e7917e3ba642aa3ebd551b4094f51cf3e08360eac3e","mediaType":"application/json","byteSize":6292,"description":"Verification evidence."},
+    {"path":"docs/dataset/artifacts/0033-keymetadata-permits-content-signing/worktree.patch","sha256":"cff65d1d036cdd4b183a6486778a6a6f4cfe7264bb68967c8e91b900387ed1a8","mediaType":"text/x-patch","byteSize":2833,"description":"Exact implementation commit patch."},
+    {"path":"docs/dataset/artifacts/0033-keymetadata-permits-content-signing/evidence-summary.md","sha256":"b3b7e693f46a68a47755000fbe255d9e92c94b5a56e2ca3190f567236b004d01","mediaType":"text/markdown","byteSize":2601,"description":"Evidence summary."},
+    {"path":"docs/dataset/artifacts/0033-keymetadata-permits-content-signing/resume-capsule.md","sha256":"bc0e4f3dd91d49c827e751e64c699e9f86f4a5c4715e093b92c82b221175b964","mediaType":"text/markdown","byteSize":1795,"description":"Resume capsule."}
+  ],
+  "resumeCapsule": {
+    "currentCommit": "3407371d49530fdb39c2ecf905ca660e49cb9d5e",
+    "currentTree": "bf83bf36ae6d1f194e8da715f755284cf558e045",
+    "requirementIds": ["REQ-KMS-SIGNING-001","REQ-KMS-SIGNING-003","REQ-KMS-SIGNING-005"],
+    "scenarioIds": [],
+    "currentBehavior": "KeyMetadata permits content signing exactly when its lifecycle state permits cryptographic use and its usages contain KmsKeyUsage.SIGN.",
+    "owningAgent": "spec-driven",
+    "fileHashes": [
+      {"path":"trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java","sha256":"6f03c729f2d5970279a8c839f5b0dd7fc32309d69417b4c2a6fbf7c1afc61c01","byteSize":1268},
+      {"path":"trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyMetadataSpec.java","sha256":"8c48c25c3fec628354835a07be99e52fd70dd2c72bb33a5a71088436fb5f1801","byteSize":9905}
+    ],
+    "lastVerifiedResult": "Selected 1/1, full KeyMetadata specification 6/6, Maven module test exit 0, zero pending; independent exact-final replay passed.",
+    "lastFailureOrStop": "Meaningful compile RED for missing permitsContentSigning(); wrong-directory/default-profile baseline and missing-wrapper command incidents are disclosed; no typed stop.",
+    "unresolvedWork": [
+      "Independent curator review.",
+      "Sealed direct-runtime/delegation-metadata tool-registry fingerprint mismatch.",
+      "Pre-existing installed agent-contract validator policy-text failures.",
+      "No RL, preference, or evaluation artifact.",
+      "Signing execution, typed application denials, provider non-invocation, hashing, ECDSA, DER encoding, adapters, authorization, persistence, audit, and full acceptance-scenario completion remain outside this slice."
+    ],
+    "allowedFiles": [
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java",
+      "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyMetadataSpec.java",
+      "docs/dataset/**"
+    ],
+    "javaspecFingerprint": "launcher=1.0.0-RC4-dev-4a140c9; jarSha256=09d4270b13c761d76ac27b876b4d883dace290477b3314ffbded008e97c84ba6",
+    "nextPermittedAction": "Parent requests read-only curator review of episode 0033, including continuation chronology, tool-registry metadata mismatch, privacy, and scope."
+  }
+}
