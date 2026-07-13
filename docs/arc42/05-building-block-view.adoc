@@ -111,14 +111,14 @@ These responsibilities preserve the boundary among CertificateProfile identity, 
 
 == 5.4 KMS Component View
 
-Status: implementation-informed for restricted generation and plaintext-custody requirements `001` through `010`, and planned elsewhere. The C4 KMS C3 and dynamic views reflect the validated custody and local-audit boundary; they do not turn other planned services or adapters into implemented capabilities.
+Status: implementation-informed for restricted generation and the current plaintext-custody requirements `001` through `010`; planned for the approved three-phase admission protocol and elsewhere. The C4 KMS C3 and dynamic views distinguish the validated two-stage custody/local-audit boundary from the not-yet-implemented admission design.
 
 [cols="1,3",options="header"]
 |===
 | Component | Responsibility
 
 | `GenerateKeyUseCase` / Key Service
-| Implemented orchestration for restricted EC P-256 generation. It depends on provider-neutral `KeyCustodyPort` and `KeyAuditPort`, uses an injected `Clock`, returns metadata plus DER SubjectPublicKeyInfo, and never returns private key material. Import, lookup, disable, destroy, and other lifecycle behavior remain planned.
+| Implemented orchestration for restricted EC P-256 generation using provider-neutral `KeyCustodyPort` and `KeyAuditPort`. Current behavior commits directly as `ENABLED`, then commits `KEY_CREATED`, and is partial against the approved design. Planned orchestration first commits `PENDING_AUDIT`, then the matching event, then `ENABLED`, and only then returns metadata plus DER SubjectPublicKeyInfo; private material is never returned.
 
 | Signing Service
 | Coordinates digest signing and signature verification with asymmetric keys.
@@ -133,7 +133,7 @@ Status: implementation-informed for restricted generation and plaintext-custody 
 | `GenerateKeyUseCase` reaches the implemented adapter through `KeyAuditPort`. It serializes a bounded, framed, SHA-256-checksummed `KEY_CREATED` record to a separate local outbox and forces the append before reporting commit. It is local durability infrastructure, not external immutable/WORM evidence, delivery, retention, or compliance proof.
 
 | Key Repository
-| Persists key metadata, lifecycle state, custody references, and audit lookup data.
+| Persists key metadata, lifecycle state, custody references, and audit lookup data. Under the approved design, ordinary lists and direct client reads exclude `PENDING_AUDIT`; a distinct read-only internal reconciliation view reports pending identity and matching-event existence.
 
 | Provider-neutral contracts
 | Implemented `KeyCustodyPort` and `KeyAuditPort` keep filesystem/provider details outside application commands and results. Signing and encryption contracts remain planned. No X.509, SSH, or CVC types enter KMS.
@@ -151,7 +151,7 @@ Status: implementation-informed for restricted generation and plaintext-custody 
 | Internal outbound KMS adapter to a generic TPM.
 |===
 
-Restricted generation plus custody hardening and the separate durable local outbox are implemented; other displayed services and adapters remain design elements. Requirements `001` through `010` pass 14 scenarios/112 steps, while lifecycle generation passes 1 scenario/12 steps. The current success protocol is custody/recovery-index commit -> outbox commit -> response release. A possible future `PENDING_AUDIT -> outbox -> ENABLED` lifecycle is domain-review intent only; it is not implemented or adopted, and `REQ-KMS-PLAINTEXT-CUSTODY-011` remains blocked on human approval. No certificate context or delivery variant may bypass KMS. Plaintext custody remains development/bootstrap only and non-compliant for regulated, public-trust, or qualified-CA keys. No authentication adapter, external immutable audit delivery/evidence, encrypted store, HSM/TPM integration, server/API, or assembly exists.
+Restricted generation plus custody hardening and the separate durable local outbox are implemented; other displayed services and adapters remain design elements. Requirements `001` through `010` pass 14 scenarios/112 steps, while lifecycle generation passes 1 scenario/12 steps. The current direct-to-`ENABLED`, custody/index -> outbox -> response protocol is only partial. ADRs 0008/0009 now approve durable index `PENDING_AUDIT` -> matching outbox `KEY_CREATED` -> durable index `ENABLED` -> response. Until implemented, pending-state list/read/crypto denial, restart preservation, read-only reconciliation, and the explicit activation commit are absent. No automatic activation/quarantine/deletion is authorized; `QUARANTINED` remains a future disposition. No certificate context or delivery variant may bypass KMS. Plaintext custody remains development/bootstrap only and non-compliant for regulated, public-trust, or qualified-CA keys. No authentication adapter, external immutable audit delivery/evidence, encrypted store, HSM/TPM integration, server/API, or assembly exists.
 
 == 5.5 Current Scaffold Mapping
 

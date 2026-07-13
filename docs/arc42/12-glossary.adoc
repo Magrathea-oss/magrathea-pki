@@ -202,9 +202,14 @@ Status: confirmed/planned terms from Chapter 1, repository policy, C4 model, and
 | `REQ-KMS-KEY-LIFECYCLE-001`, `REQ-KMS-PLAINTEXT-CUSTODY-010`
 
 | Local audit outbox
-| implementation-informed
-| Separate bounded, framed, SHA-256-checksummed local append store forced after custody/recovery-index commit and before generation success. It is not external immutable/WORM evidence, delivery, retention, or compliance proof.
+| implementation-informed / planned admission matching
+| Separate bounded, framed, SHA-256-checksummed local append store. Current behavior forces it after a direct-to-`ENABLED` custody/index commit. The approved protocol places a matching `KEY_CREATED` commit between durable `PENDING_AUDIT` and durable `ENABLED`. It is not external immutable/WORM evidence, delivery, retention, or compliance proof.
 | ADR 0009, `REQ-KMS-PLAINTEXT-CUSTODY-010`
+
+| `PENDING_AUDIT`
+| confirmed design / not implemented
+| Fail-closed KMS admission state durably recorded before the matching `KEY_CREATED` outbox event. It survives restart, is omitted from ordinary lists, and is denied to direct client reads and every cryptographic operation. Only read-only internal reconciliation may see its identity and matching-event existence. It is never changed automatically and is distinct from future operator/security `QUARANTINED` disposition.
+| ADR 0008, ADR 0009, `REQ-KMS-PLAINTEXT-CUSTODY-011`
 
 | Audit event
 | feature-informed / partially implementation-informed

@@ -44,9 +44,9 @@ Status: implementation-informed, with confirmed product constraints and the Spri
 | confirmed
 | `PlainFileKeyStoreAdapter` is restricted to development/bootstrap and is non-compliant and not production-approved for regulated, public-trust, or qualified-CA private keys. Profiles subject to those custody requirements must select an appropriately validated HSM, QSCD, cryptographic module, or applicable combination plus required operational controls and evidence. Algorithms and PKCS#11 interoperability alone establish no certification or compliance.
 
-| Restricted plaintext recovery commit
-| confirmed design / not implemented
-| link:../adr/0008-persist-restricted-plaintext-custody-recovery-index.md[ADR 0008] requires raw complete PKCS#8 final files plus a separate versioned, append-only, checksummed custody index. A key becomes recoverable only after ordered durable key publication and index commit. Recovery fails closed unless the complete record, key digest, PKCS#8/SPKI parsing, and key-pair correspondence validate. The index is internal restricted infrastructure, never a public or regulated format and never security-audit evidence.
+| Restricted plaintext recovery and admission commits
+| confirmed design / partially implementation-informed
+| link:../adr/0008-persist-restricted-plaintext-custody-recovery-index.md[ADR 0008] requires raw complete PKCS#8 final files plus a separate versioned, append-only, checksummed custody index. Existing recovery is validated, but new keys must ultimately commit first as `PENDING_AUDIT`, followed by the matching durable `KEY_CREATED` outbox event and a durable index transition to `ENABLED`; only then may success be released. `PENDING_AUDIT` survives restart, is excluded from ordinary lists, direct client reads, and every cryptographic operation, and is visible only to read-only internal reconciliation with matching-event existence. Restart performs no automatic activation, quarantine, or deletion; `QUARANTINED` is a future operator/security disposition. This approved admission extension is not implemented.
 
 | CertificateProfile v1 identity contract
 | confirmed / partially implementation-informed
@@ -89,7 +89,7 @@ Status: implementation-informed, with confirmed product constraints and the Spri
 
 | Anti-fake completion rule
 | confirmed
-| Support status must be explicit. `REQ-KMS-KEY-LIFECYCLE-001` and `REQ-KMS-PLAINTEXT-CUSTODY-001` through `010` are `@implemented-and-validated`; `REQ-KMS-PLAINTEXT-CUSTODY-011` remains `@not-implemented` and `@needs-review`. Other incomplete KMS and X.509 deployment-policy/product-delivery behavior retains its declared non-complete status. Placeholder or incomplete behavior may not be reported as supported.
+| Support status must be explicit. `REQ-KMS-KEY-LIFECYCLE-001` and `REQ-KMS-PLAINTEXT-CUSTODY-001` through `010` are `@implemented-and-validated` for their current scenarios, but `009`/`010` are partial against the approved three-phase admission decision. `REQ-KMS-PLAINTEXT-CUSTODY-011` and that protocol remain not implemented, and the current feature wording needs alignment. Other incomplete KMS and X.509 deployment-policy/product-delivery behavior retains its declared non-complete status. Placeholder or incomplete behavior may not be reported as supported.
 
 | English generated artifacts
 | confirmed
@@ -135,5 +135,5 @@ Status: implementation-informed, with confirmed product constraints and the Spri
 
 | Implementation depth
 | implementation-informed
-| X.509 JavaSpec is GREEN at 16/16 and KMS JavaSpec at 6/6. X.509 Cucumber passes 35 scenarios/178 steps, KMS lifecycle 1/12, and restricted custody 14/112. Restricted custody `001` through `010` validates startup constraints, collision/no-overwrite, POSIX durability and ownership/path hardening, non-POSIX refusal, checksummed recovery, and a separate durable local outbox before success. No server assembly, authentication, external immutable audit delivery/evidence, encrypted/HSM custody, issuance policy, product delivery, or e2e deployment exists. `REQ-KMS-PLAINTEXT-CUSTODY-011` and any proposed `PENDING_AUDIT` lifecycle remain blocked pending approval.
+| X.509 JavaSpec is GREEN at 16/16 and KMS JavaSpec at 6/6. X.509 Cucumber passes 35 scenarios/178 steps, KMS lifecycle 1/12, and restricted custody 14/112. Restricted custody `001` through `010` validates startup constraints, collision/no-overwrite, POSIX durability and ownership/path hardening, non-POSIX refusal, checksummed recovery, and a separate durable local outbox before success. No server assembly, authentication, external immutable audit delivery/evidence, encrypted/HSM custody, issuance policy, product delivery, or e2e deployment exists. The `PENDING_AUDIT -> matching outbox event -> ENABLED` protocol is approved but not implemented; `REQ-KMS-PLAINTEXT-CUSTODY-011` feature text still needs alignment before implementation.
 |===

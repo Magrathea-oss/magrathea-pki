@@ -79,9 +79,9 @@ Status: implementation-informed and needs-review.
 | product owner / security architect / compliance officer
 
 | KMS custody and audit controls incomplete
-| residual risk / implemented local durability / blocked lifecycle
-| ADR 0008's ordered durable key/index commit and fail-closed restart recovery and ADR 0009's separate local outbox commit before success are implemented and validated through `REQ-KMS-PLAINTEXT-CUSTODY-001`–`010`. The resources are ordered but not atomic. Domain review proposes `PENDING_AUDIT -> outbox -> ENABLED`, but no such state/protocol is implemented or adopted. `REQ-KMS-PLAINTEXT-CUSTODY-011` reconciliation, encrypted software custody, HSM/TPM, authentication/authorization, external audit evidence, authenticated integrity/rollback protection, and broader lifecycle controls remain unresolved.
-| Obtain human approval for the lifecycle/reconciliation semantics before changing ADR or implementation behavior. Preserve custody-index/outbox separation and do not infer compliance from plaintext custody, checksums, or a local append-only file.
+| high-impact residual risk / approved design / partial implementation
+| ADR 0008 recovery and ADR 0009 local outbox durability are implemented for current `001`–`010`, but direct-to-`ENABLED` custody -> outbox -> response is insufficient for approved fail-closed admission. The required `PENDING_AUDIT` -> matching `KEY_CREATED` -> `ENABLED` -> success protocol is not implemented. Before activation, pending keys must survive restart while remaining absent from ordinary lists, direct reads, and all crypto. Read-only reconciliation reports matching-event existence; no automatic activation, quarantine, or deletion is allowed. `REQ-011` feature wording is stale. A crash after `ENABLED` commit but before response observation is ambiguous and could cause duplicate generation without request/event identity and idempotency.
+| Align executable requirements before implementation; add durable state transitions and denial/restart/crash-window validation. Define stable request/event IDs and idempotent retry/result lookup. Preserve custody-index/outbox separation. Keep `QUARANTINED` for a future authorized operator/security disposition and do not infer compliance from plaintext custody, checksums, or a local append-only file.
 | security architect / product owner / compliance officer / operations
 
 | External audit immutability and evidence not specified
@@ -134,7 +134,7 @@ Status: implementation-informed and needs-review.
 | Confirm compliance scope and whether certification is a product goal or design-alignment target; do not infer certification from taxonomy values or policy decisions.
 
 | needs-review
-| Approve the remaining KMS controls. Restricted custody `001` through `010`, including ADR 0008 recovery and ADR 0009 local `KEY_CREATED` durability ordering, is implemented and validated. Domain review proposes a future `PENDING_AUDIT -> outbox -> ENABLED` protocol, but it is not adopted or implemented and must not change ADR semantics without human approval. Decide `REQ-KMS-PLAINTEXT-CUSTODY-011` lifecycle and reconciliation first. Authentication/authorization, external immutable audit delivery/evidence, authenticated integrity/rollback protection, production encrypted software custody, and remaining defensive coverage remain separate.
+| The fail-closed admission protocol is human-approved and recorded in amended ADRs 0008/0009. Future review is still required for stable request/event identity and idempotency; authorized operator commands for event retry, activation, quarantine, deletion, orphan disposition, and repair; and external immutable audit delivery/evidence, authenticated integrity/rollback protection, production encrypted custody, and remaining defensive coverage. Internal reconciliation is read-only under the current decision.
 
 | needs-review
 | Approve deployment-policy canonical identity, signing/trust distribution, monotonic recovery and break-glass, evidence schemas/retention, validator compatibility, and first named editions (`REQ-X509-DEPLOYMENT-POLICY-013`–`016`).
@@ -165,9 +165,9 @@ Status: implementation-informed and needs-review.
 | resolved as design / planned implementation
 | ADR 0006 and the C4 model fix the four context boundaries, KMS-only custody integration, product families/variants, initial co-location, future split, offline baseline, and Alpine server packaging.
 
-| Initial KMS custody sequencing, plaintext startup constraint, restricted restart recovery, and local audit success boundary
-| resolved as design / implementation-informed
-| ADR 0007 permits restricted plaintext development/bootstrap custody before encrypted software custody. Requirements `001` through `010` validate configuration refusal, collision/no-overwrite, POSIX-coherent force ordering, pending cleanup, real owner/mode enforcement, unsafe-path and non-POSIX refusal, checksummed restart identity, and custody commit -> separate durable `KEY_CREATED` outbox commit -> success. `REQ-KMS-PLAINTEXT-CUSTODY-011` remains blocked. The proposed `PENDING_AUDIT -> outbox -> ENABLED` lifecycle is future intent only; external audit evidence, governed selection, encrypted custody, and production controls remain unresolved.
+| Initial KMS custody sequencing, plaintext startup constraint, restricted restart recovery, and fail-closed admission design
+| resolved as design / partially implementation-informed
+| ADR 0007 permits restricted plaintext development/bootstrap custody. Requirements `001` through `010` validate startup refusal, hardened durable custody/recovery, and the current separate outbox gate. Amended ADRs 0008/0009 resolve admission as durable `PENDING_AUDIT` -> matching `KEY_CREATED` -> durable `ENABLED` -> success, with pending-state denial and read-only reconciliation. That protocol and `REQ-011` are not implemented; its feature wording needs alignment. External audit evidence, idempotency, operator dispositions, governed selection, encrypted custody, and production controls remain unresolved.
 
 | Spring Boot 3.4.4 scaffold vs Spring Boot 4 LTS target
 | resolved/implementation-informed

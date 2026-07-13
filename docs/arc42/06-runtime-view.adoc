@@ -91,23 +91,33 @@ Cucumber caller/test boundary
 
 Separately, `REQ-KMS-PLAINTEXT-CUSTODY-001`/`002` pass 2 scenarios/15 steps for startup-configuration validation. Typed `PlainFileKeyStoreConfiguration` must acknowledge unencrypted private keys and carry provider-neutral `PlaintextPrivateKeyCustodyConstraint`; missing acknowledgement or `PROHIBITED` raises typed `PlaintextCustodyConfigurationFailure` before `PlainFileKeyStoreAdapter` creates its filesystem directory or a key, while `PERMITTED` allows acknowledged initialization. Named assurance-profile tokens were rejected as ambiguous. This is not a deployed startup flow or endpoint because no server assembly exists, and it does not determine policy applicability or certification; governed YAML selection and evidence evaluation remain future work.
 
-The generation interaction is an in-process acceptance path, not an exposed KMS. Authentication is a Gherkin precondition and caller identity is supplied to the use case; no authentication/authorization adapter or inbound server/API exists. Requirements `003` through `009` validate collision/no-overwrite, complete file and directory force ordering, interrupted pending cleanup, actual owner/mode enforcement, refusal of symbolic links and non-regular paths, non-POSIX refusal, and fail-closed checksummed restart recovery that preserves handle, key-pair, and metadata identity. `REQ-KMS-PLAINTEXT-CUSTODY-010` validates the production adapter ordering custody/recovery-index commit -> separate local outbox commit -> success. Private keys remain plaintext PKCS#8: no encrypted store, HSM/PKCS#11, or TPM path is implemented.
+The generation interaction is an in-process acceptance path, not an exposed KMS. Authentication is a Gherkin precondition and caller identity is supplied to the use case; no authentication/authorization adapter or inbound server/API exists. Requirements `003` through `009` validate collision/no-overwrite, complete file and directory force ordering, interrupted pending cleanup, actual owner/mode enforcement, refusal of symbolic links and non-regular paths, non-POSIX refusal, and fail-closed checksummed restart recovery that preserves handle, key-pair, and metadata identity. `REQ-KMS-PLAINTEXT-CUSTODY-010` validates the current production-adapter ordering custody/recovery-index commit -> separate local outbox commit -> success. That behavior commits directly as `ENABLED` and is partial against the approved three-phase admission protocol. Private keys remain plaintext PKCS#8: no encrypted store, HSM/PKCS#11, or TPM path is implemented.
 
 == 6.6 Validated Durable `KEY_CREATED` Success Boundary
 
-Status: implementation-informed / implemented and validated in-process.
+Status: implementation-informed for the current two-stage boundary; confirmed/planned for the approved three-phase admission protocol.
 
-The C4 workspace includes the ADR 0009 dynamic view for implemented `REQ-KMS-PLAINTEXT-CUSTODY-010`:
+The C4 workspace distinguishes current `REQ-KMS-PLAINTEXT-CUSTODY-010` behavior from the amended ADR 0008/0009 design:
 
 [source,text]
 ----
+Current, implemented:
 Caller -> GenerateKeyUseCase
--> provider-neutral custody generation and recovery-index commit
--> separate durable local audit outbox append of KEY_CREATED
+-> durable custody/recovery-index commit directly as ENABLED
+-> durable local outbox append of KEY_CREATED
+-> release application success
+
+Approved, not implemented:
+Caller -> GenerateKeyUseCase
+-> durable custody/recovery-index commit as PENDING_AUDIT
+-> durable matching KEY_CREATED outbox commit
+-> durable recovery-index transition to ENABLED
 -> release application success
 ----
 
-The outbox records the committed handle, caller identity, event type, injected-clock timestamp, and an already-available correlation identity without private material. Audit append or force failure releases no success. The two local resources are ordered but not atomically committed. Current behavior does not introduce an intermediate key lifecycle state: domain review now identifies a possible future three-phase `PENDING_AUDIT -> outbox -> ENABLED` protocol, but it is not implemented, adopted, or an approved change to ADR semantics. `REQ-KMS-PLAINTEXT-CUSTODY-011` remains blocked pending human lifecycle/reconciliation approval. The local outbox does not represent delivery to an external immutable/WORM archive, retention, anchoring, or compliance evidence.
+The approved protocol preserves `PENDING_AUDIT` across restart while omitting it from ordinary lists and denying direct client reads and every cryptographic operation. Only a read-only internal reconciliation view exposes the pending identity and whether a matching outbox event exists. Restart does not activate, quarantine, or delete it automatically; `QUARANTINED` remains a future explicit operator/security disposition.
+
+Crash outcomes are fail-closed through activation: before final publication there is no committed key; after final publication but before the first index commit there is only an unusable orphan; after `PENDING_AUDIT` commit but before the event commit reconciliation reports no matching event; after the event commit but before the `ENABLED` transition it reports a matching event while the key remains unusable. A crash after the durable `ENABLED` transition but before response release or observation leaves a valid admitted key and event but an ambiguous caller result. The system must not generate a replacement automatically; future stable request IDs, event IDs, and idempotent retry/result lookup are required. The protocol and `REQ-KMS-PLAINTEXT-CUSTODY-011` are not implemented, and the feature wording still needs alignment. The local outbox remains distinct from external immutable/WORM archival, retention, anchoring, or compliance evidence.
 
 == 6.7 Other Candidate Runtime Scenarios
 
@@ -164,7 +174,7 @@ The outbox records the committed handle, caller identity, event type, injected-c
 | A deployed integrity-to-issuance flow cannot be modeled as implemented until issuance policy and target product assemblies exist.
 
 | actionable / needs-review
-| Restricted generation and custody requirements `001` through `010` validate opaque handles, non-disclosure, collision/no-overwrite, POSIX filesystem hardening, durable publication and restart identity, and custody commit -> separate local outbox commit -> success. `REQ-KMS-PLAINTEXT-CUSTODY-011` remains blocked on lifecycle/reconciliation approval; the possible `PENDING_AUDIT -> outbox -> ENABLED` protocol is not implemented. Production use also requires authentication/authorization, encrypted custody, external immutable audit delivery/evidence, and applicable validated hardware/module and operational controls for regulated/public-trust/qualified profiles.
+| Restricted generation and custody requirements `001` through `010` validate opaque handles, non-disclosure, collision/no-overwrite, POSIX filesystem hardening, durable publication/restart identity, and the current custody -> outbox -> success path. Implement the approved `PENDING_AUDIT -> matching outbox event -> ENABLED -> success` protocol and align `REQ-KMS-PLAINTEXT-CUSTODY-011`; preserve read-only reconciliation and no automatic disposition. Define request/event identity and idempotency for ambiguous post-activation response loss. Production use also requires authentication/authorization, encrypted custody, external immutable audit delivery/evidence, and applicable validated hardware/module and operational controls for regulated/public-trust/qualified profiles.
 
 | actionable / blocked remainder
 | Implement and validate product-delivery requirements `001`–`008` before claiming runtime support. Resolve placeholder requirements `009`–`010` before implementing offline exchange or removable-media automation.
