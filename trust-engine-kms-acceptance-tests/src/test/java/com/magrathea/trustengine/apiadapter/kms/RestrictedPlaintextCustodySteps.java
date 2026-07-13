@@ -1066,7 +1066,7 @@ public class RestrictedPlaintextCustodySteps {
         outboxEvidenceAfterFailure = snapshotRegularFiles(auditOutboxDirectory);
     }
 
-    @When("the KMS crashes {string}")
+    @When("^the KMS crashes \"(before the matching KEY_CREATED outbox commit|after the outbox commit but before activation|during the durable ENABLED lifecycle activation)\"$")
     public void crashDuringOrderedAdmission(String requestedCrashWindow) throws IOException {
         crashWindow = requestedCrashWindow;
         KeyAuditEvent matchingEvent = new KeyAuditEvent(

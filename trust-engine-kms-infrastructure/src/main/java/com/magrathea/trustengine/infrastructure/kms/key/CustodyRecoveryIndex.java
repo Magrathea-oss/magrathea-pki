@@ -1,5 +1,6 @@
 package com.magrathea.trustengine.infrastructure.kms.key;
 
+import com.magrathea.trustengine.application.kms.key.KeyDestructionRecoveryState;
 import com.magrathea.trustengine.application.kms.key.KeyDestructionTombstone;
 import com.magrathea.trustengine.application.kms.key.KeyMaterialDestructionReceipt;
 import com.magrathea.trustengine.application.kms.key.RecoveredCustodiedKey;
@@ -123,6 +124,19 @@ final class CustodyRecoveryIndex {
     Optional<KeyDestructionTombstone> findTombstone(KeyHandle handle) {
         JournalRecord record = committed.get(handle);
         return record == null ? Optional.empty() : Optional.ofNullable(record.tombstone());
+    }
+
+    Optional<KeyDestructionRecoveryState> findDestructionRecovery(KeyHandle handle) {
+        JournalRecord record = committed.get(handle);
+        if (record == null || record.operationId() == null) {
+            return Optional.empty();
+        }
+        return Optional.of(new KeyDestructionRecoveryState(
+                handle,
+                record.operationId(),
+                record.callerIdentity(),
+                record.requestedAt(),
+                Optional.ofNullable(record.tombstone())));
     }
 
     void appendCommitted(
@@ -293,7 +307,7 @@ final class CustodyRecoveryIndex {
         jvmLock.lock();
         try (FileChannel channel = openJournal(StandardOpenOption.READ, StandardOpenOption.WRITE);
                 var ignored = channel.lock()) {
-            JournalSnapshot snapshot = parseAndValidate(channel, handle);
+            JournalSnapshot snapshot = parseAndValidate(channel);
             if (snapshot.committedBytes() != channel.size()) {
                 throw new IOException("Custody recovery journal has an unrepaired trailing torn append");
             }
@@ -384,11 +398,6 @@ final class CustodyRecoveryIndex {
     }
 
     private JournalSnapshot parseAndValidate(FileChannel channel) throws IOException {
-        return parseAndValidate(channel, null);
-    }
-
-    private JournalSnapshot parseAndValidate(
-            FileChannel channel, KeyHandle allowedAbsentDestroyingHandle) throws IOException {
         verifyJournalBoundary();
         long journalSize = channel.size();
         if (journalSize > MAX_JOURNAL_BYTES) {
@@ -428,7 +437,7 @@ final class CustodyRecoveryIndex {
             expectedSequence++;
             committedBytes = journalBytes.position();
         }
-        validateLatestMaterial(latestByHandle, allowedAbsentDestroyingHandle);
+        validateLatestMaterial(latestByHandle);
         return new JournalSnapshot(List.copyOf(recovered), committedBytes);
     }
 
@@ -611,9 +620,7 @@ final class CustodyRecoveryIndex {
         throw new IOException("Custody recovery journal transition source has no approved transition");
     }
 
-    private void validateLatestMaterial(
-            Map<KeyHandle, JournalRecord> latestByHandle,
-            KeyHandle allowedAbsentDestroyingHandle) throws IOException {
+    private void validateLatestMaterial(Map<KeyHandle, JournalRecord> latestByHandle) throws IOException {
         for (JournalRecord record : latestByHandle.values()) {
             KeyHandle handle = record.recovered().keyHandle();
             KeyLifecycleState state = record.recovered().metadata().state();
@@ -624,7 +631,6 @@ final class CustodyRecoveryIndex {
                 continue;
             }
             if (state == KeyLifecycleState.DESTROYING
-                    && handle.equals(allowedAbsentDestroyingHandle)
                     && readAttributesIfPresent(keyPath(handle)) == null) {
                 continue;
             }

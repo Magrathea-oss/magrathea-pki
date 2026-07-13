@@ -23,4 +23,6 @@ public interface KeyDestructionLifecyclePort {
             KeyMaterialDestructionReceipt receipt);
 
     Optional<KeyDestructionTombstone> findTombstone(KeyHandle keyHandle);
+
+    Optional<KeyDestructionRecoveryState> findDestructionRecovery(KeyHandle keyHandle);
 }

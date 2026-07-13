@@ -113,6 +113,14 @@ public final class RestrictedLocalKeyAuditOutboxAdapter
         append(event, true);
     }
 
+    @Override
+    public boolean containsCommittedDestruction(KeyAuditEvent event) {
+        if (event.type() != KeyAuditEventType.KEY_DESTROYED) {
+            throw new IllegalArgumentException("Destruction outbox boundary requires KEY_DESTROYED");
+        }
+        return containsCommitted(event);
+    }
+
     private void append(KeyAuditEvent event, boolean uniqueDestructionOperation) {
         byte[] frame;
         try {

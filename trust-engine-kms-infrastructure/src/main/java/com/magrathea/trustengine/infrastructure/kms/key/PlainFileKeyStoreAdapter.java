@@ -3,6 +3,7 @@ package com.magrathea.trustengine.infrastructure.kms.key;
 import com.magrathea.trustengine.application.kms.key.CustodiedKey;
 import com.magrathea.trustengine.application.kms.key.KeyCustodyPort;
 import com.magrathea.trustengine.application.kms.key.KeyDestructionLifecyclePort;
+import com.magrathea.trustengine.application.kms.key.KeyDestructionRecoveryState;
 import com.magrathea.trustengine.application.kms.key.KeyDestructionTombstone;
 import com.magrathea.trustengine.application.kms.key.KeyMaterialDestructionPort;
 import com.magrathea.trustengine.application.kms.key.KeyMaterialDestructionReceipt;
@@ -301,30 +302,34 @@ public final class PlainFileKeyStoreAdapter implements
                     recoveryIndex.destructionMaterial(keyHandle, operationId);
             verifyCustodyDirectoryBoundary();
             Path keyPath = custodyDirectory.resolve(keyHandle.token() + ".pk8");
-            BasicFileAttributes initial = readAttributesWithoutFollowing(keyPath);
-            if (!initial.isRegularFile() || initial.isSymbolicLink()) {
-                throw new IOException("Destroy target is symbolic or non-regular");
-            }
-            verifyRestrictedPosixAttributes(keyPath, FILE_PERMISSIONS);
-            byte[] privateKeyBytes = readOwnedPrivateKeyDescriptor(keyPath, initial.size());
-            try {
-                if (!MessageDigest.isEqual(
-                        material.privateKeyDigest(),
-                        MessageDigest.getInstance("SHA-256").digest(privateKeyBytes))) {
-                    throw new IOException("Destroy target does not match committed PKCS#8 identity");
+            BasicFileAttributes initial = readAttributesIfPresentWithoutFollowing(keyPath);
+            if (initial != null) {
+                if (!initial.isRegularFile() || initial.isSymbolicLink()) {
+                    throw new IOException("Destroy target is symbolic or non-regular");
                 }
-                // The journal already validated this exact digest as PKCS#8. Do not create a new
-                // usable JCA private-key capability while preparing terminal unlink.
-            } finally {
-                Arrays.fill(privateKeyBytes, (byte) 0);
+                verifyRestrictedPosixAttributes(keyPath, FILE_PERMISSIONS);
+                byte[] privateKeyBytes = readOwnedPrivateKeyDescriptor(keyPath, initial.size());
+                try {
+                    if (!MessageDigest.isEqual(
+                            material.privateKeyDigest(),
+                            MessageDigest.getInstance("SHA-256").digest(privateKeyBytes))) {
+                        throw new IOException("Destroy target does not match committed PKCS#8 identity");
+                    }
+                    // The journal already validated this exact digest as PKCS#8. Do not create a
+                    // new usable JCA private-key capability while preparing terminal unlink.
+                } finally {
+                    Arrays.fill(privateKeyBytes, (byte) 0);
+                }
+                BasicFileAttributes beforeUnlink = readAttributesWithoutFollowing(keyPath);
+                if (!beforeUnlink.isRegularFile()
+                        || beforeUnlink.isSymbolicLink()
+                        || !Objects.equals(initial.fileKey(), beforeUnlink.fileKey())) {
+                    throw new IOException("Destroy target identity changed before unlink");
+                }
+                publicationDurability.unlinkAfterClosingCapabilities(keyPath);
             }
-            BasicFileAttributes beforeUnlink = readAttributesWithoutFollowing(keyPath);
-            if (!beforeUnlink.isRegularFile()
-                    || beforeUnlink.isSymbolicLink()
-                    || !Objects.equals(initial.fileKey(), beforeUnlink.fileKey())) {
-                throw new IOException("Destroy target identity changed before unlink");
-            }
-            publicationDurability.unlinkAfterClosingCapabilities(keyPath);
+            // An absent path is trusted only because destructionMaterial matched the durable
+            // DESTROYING identity. Re-force the directory to establish durable namespace absence.
             publicationDurability.forceDirectory(custodyDirectory);
             return new KeyMaterialDestructionReceipt(
                     "PlainFileKeyStoreAdapter",
@@ -358,6 +363,11 @@ public final class PlainFileKeyStoreAdapter implements
     @Override
     public Optional<KeyDestructionTombstone> findTombstone(KeyHandle keyHandle) {
         return recoveryIndex.findTombstone(keyHandle);
+    }
+
+    @Override
+    public Optional<KeyDestructionRecoveryState> findDestructionRecovery(KeyHandle keyHandle) {
+        return recoveryIndex.findDestructionRecovery(keyHandle);
     }
 
     private static byte[] readOwnedPrivateKeyDescriptor(Path keyPath, long expectedSize) throws IOException {
