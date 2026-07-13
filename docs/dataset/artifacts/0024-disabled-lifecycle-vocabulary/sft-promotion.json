@@ -1,0 +1,60 @@
+{
+  "schemaVersion": "dataset-sft-promotion-v1",
+  "episodeId": "0024-disabled-lifecycle-vocabulary",
+  "status": "CURATED_SFT",
+  "datasetWriterStatus": "ACCEPTED_RAW",
+  "reviewedRepositoryHead": "01fcd539d80cf1faeae3e34020d3a79f38dc9316",
+  "rawEpisode": {
+    "path": "docs/dataset/raw/v2/0024-disabled-lifecycle-vocabulary.json",
+    "sha256": "854e62b80d8357ecbe39d07fadad5c3e7c4b794c352cd1134d25cf2199fb907a",
+    "byteSize": 35355,
+    "unchanged": true
+  },
+  "reviewedArtifact": {
+    "path": "docs/dataset/curated/quarantine/0024-disabled-lifecycle-vocabulary.json",
+    "sha256": "8742432474330a4d4ce1a543c59c4fea15caa0d4d876825dbd84037239e07ef5",
+    "byteSize": 12053,
+    "statusAtReview": "QUARANTINED"
+  },
+  "promotedArtifact": {
+    "path": "docs/dataset/curated/sft/0024-disabled-lifecycle-vocabulary.json",
+    "sha256": "8742432474330a4d4ce1a543c59c4fea15caa0d4d876825dbd84037239e07ef5",
+    "byteSize": 12053,
+    "byteIdenticalToReviewedArtifact": true
+  },
+  "independentCuration": {
+    "reviewer": "dataset-curator",
+    "decision": "APPROVED",
+    "decisionTraceId": "a37d8002-9518-4c41-b986-5cba6367cc3c",
+    "reviewPath": "docs/dataset/artifacts/final-curation/0024-independent-review.json",
+    "reviewSha256": "0eaee26a6564c14cf4d36ac4113e43d47308356f6318ce6cd43202dd625cce30",
+    "reviewByteSize": 6355
+  },
+  "partitionFamily": "kms-key-lifecycle-state",
+  "coPartitionWith": [
+    "0020-pending-audit-lifecycle-identity",
+    "0021-key-lifecycle-cryptographic-usability",
+    "0022-key-lifecycle-audit-backed-activation"
+  ],
+  "rawImmutable": true,
+  "externalWarnings": [
+    {
+      "finding": "The initial launcher command exited 127; the corrected exact launcher fingerprint preceded baseline.",
+      "status": "NON_BLOCKING"
+    },
+    {
+      "finding": "The compile RED emitted no JSON report because compilation aborted; the complete compiler failure is sealed.",
+      "status": "NON_BLOCKING"
+    }
+  ],
+  "externalGovernanceWarning": {
+    "status": "NON_BLOCKING",
+    "finding": "Four pre-existing installed agent-contract policy-text failures remain in unchanged AGENTS.md.",
+    "remediationAttempted": false
+  },
+  "outputs": {
+    "rl": "NOT_EMITTED",
+    "evaluation": "NOT_EMITTED",
+    "preference": "NOT_EMITTED"
+  }
+}
