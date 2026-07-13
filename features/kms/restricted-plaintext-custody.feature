@@ -73,11 +73,12 @@ Feature: Harden restricted plaintext KMS key custody
   @functional-requirement @non-functional-requirement @partial @REQ-KMS-PLAINTEXT-CUSTODY-006
   Scenario: Enforce owner-only POSIX permissions and configured ownership
     Given PlainFileKeyStoreAdapter is acknowledged and selected on a POSIX filesystem
-    And the configured KMS process identity is "kms-service"
+    And the configured expected filesystem owner resolves to the effective KMS process owner
     When restricted plaintext custody is initialized and a key is successfully published
-    Then the custody directory mode is 0700
-    And the published key file mode is 0600
-    And the custody directory and key file are owned by "kms-service"
+    Then the custody directory POSIX attributes report mode 0700
+    And the published key file POSIX attributes report mode 0600
+    And the custody directory and published key file POSIX attributes report the configured expected filesystem owner as owner
+    And that owner is the effective KMS process owner
     And no group or other identity can read, write, or traverse custody content
 
   @functional-requirement @non-functional-requirement @partial @REQ-KMS-PLAINTEXT-CUSTODY-007
