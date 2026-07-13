@@ -63,4 +63,38 @@ public class KeyMetadataSpec extends KeyMetadataSpecSupport {
                     "Key lifecycle transition from ENABLED to ENABLED is not permitted");
         }
     }
+
+    public void it_completes_operator_disable_as_a_new_preserved_metadata_snapshot() {
+        KmsKeyAlgorithm algorithm = KmsKeyAlgorithm.EC_P256;
+        Set<KmsKeyUsage> usages = Set.of(KmsKeyUsage.SIGN);
+        String label = "operator-disabled-signing-key";
+        KeyOrigin origin = KeyOrigin.GENERATED;
+        Instant createdAt = Instant.parse("2026-07-13T12:30:00.123456789Z");
+        KeyMetadata enabled = new KeyMetadata(
+                algorithm, usages, label, KeyLifecycleState.ENABLED, origin, createdAt);
+
+        KeyMetadata disabled = enabled.completeOperatorDisable();
+
+        shouldEqual(disabled == enabled, false);
+        shouldEqual(disabled.algorithm(), algorithm);
+        shouldEqual(disabled.usages(), usages);
+        shouldEqual(disabled.label(), label);
+        shouldEqual(disabled.state(), KeyLifecycleState.DISABLED);
+        shouldEqual(disabled.origin(), origin);
+        shouldEqual(disabled.createdAt(), createdAt);
+        shouldEqual(enabled.state(), KeyLifecycleState.ENABLED);
+
+        for (KeyLifecycleState invalidState : Set.of(
+                KeyLifecycleState.PENDING_AUDIT, KeyLifecycleState.DISABLED)) {
+            KeyMetadata invalidSource = new KeyMetadata(
+                    algorithm, usages, label, invalidState, origin, createdAt);
+            try {
+                invalidSource.completeOperatorDisable();
+                throw new AssertionError("Expected metadata outside ENABLED to reject operator disable");
+            } catch (KeyLifecycleTransitionRejectedException rejection) {
+                shouldEqual(rejection.getMessage(),
+                        "Key lifecycle transition from " + invalidState + " to DISABLED is not permitted");
+            }
+        }
+    }
 }

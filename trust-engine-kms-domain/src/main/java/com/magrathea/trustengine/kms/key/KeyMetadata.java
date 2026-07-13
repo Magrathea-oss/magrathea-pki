@@ -19,4 +19,9 @@ public record KeyMetadata(
         return new KeyMetadata(
                 algorithm, usages, label, state.completeAuditBackedActivation(), origin, createdAt);
     }
+
+    public KeyMetadata completeOperatorDisable() {
+        return new KeyMetadata(
+                algorithm, usages, label, state.completeOperatorDisable(), origin, createdAt);
+    }
 }
