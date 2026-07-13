@@ -72,7 +72,10 @@ public class KmsKeyLifecycleSteps {
     public void restrictedAdapterIsSelected() {
         restrictedAdapterSelected = true;
         PlainFileKeyStoreConfiguration configuration = new PlainFileKeyStoreConfiguration(
-                custodyDirectory, true, PlaintextPrivateKeyCustodyConstraint.PERMITTED);
+                custodyDirectory,
+                true,
+                PlaintextPrivateKeyCustodyConstraint.PERMITTED,
+                ProcessHandle.current().info().user().orElseThrow());
         useCase = new GenerateKeyUseCase(PlainFileKeyStoreAdapter.selected(configuration), auditPort, kmsClock);
     }
 

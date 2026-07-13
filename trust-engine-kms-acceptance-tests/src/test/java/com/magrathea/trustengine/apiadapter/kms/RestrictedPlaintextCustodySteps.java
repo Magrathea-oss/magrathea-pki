@@ -8,6 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.magrathea.trustengine.application.kms.key.CustodiedKey;
 import com.magrathea.trustengine.application.kms.key.GenerateKeyCommand;
 import com.magrathea.trustengine.application.kms.key.GenerateKeyResult;
 import com.magrathea.trustengine.application.kms.key.GenerateKeyUseCase;
@@ -31,8 +32,13 @@ import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import java.io.IOException;
 import java.nio.file.Files;
+import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.nio.file.attribute.BasicFileAttributes;
+import java.nio.file.attribute.PosixFileAttributes;
+import java.nio.file.attribute.PosixFilePermission;
+import java.nio.file.attribute.PosixFilePermissions;
+import java.nio.file.attribute.UserPrincipal;
 import java.time.Clock;
 import java.util.ArrayList;
 import java.util.Base64;
@@ -48,6 +54,7 @@ public class RestrictedPlaintextCustodySteps {
     private static final String PUBLICATION_HANDLE = "ERITFBUWFxgZGhscHR4fIA";
     private static final String FAILED_PUBLICATION_HANDLE = "ISIjJCUmJygpKissLS4vMA";
     private static final String INTERRUPTED_PUBLICATION_HANDLE = "MTIzNDU2Nzg5Ojs8PT4_QA";
+    private static final String OWNERSHIP_PUBLICATION_HANDLE = "QUJDREVGR0hJSktMTU5PUA";
     private static final byte[] OCCUPIED_KEY_BYTES =
             "pre-existing-custody-value".getBytes(java.nio.charset.StandardCharsets.UTF_8);
 
@@ -72,6 +79,13 @@ public class RestrictedPlaintextCustodySteps {
     private Path failedCustodyDirectory;
     private WriteThenInterruptDurability interruptedDurability;
     private KeyCustodyFailure interruptedGenerationFailure;
+    private String configuredExpectedFilesystemOwner;
+    private UserPrincipal configuredExpectedOwner;
+    private UserPrincipal effectiveProcessOwner;
+    private Path ownershipPublishedKey;
+    private PosixFileAttributes custodyDirectoryPosixAttributes;
+    private PosixFileAttributes publishedKeyPosixAttributes;
+    private OwnershipObservingDurability ownershipObservingDurability;
 
     public RestrictedPlaintextCustodySteps(RecordingKeyAuditPort auditPort, Clock kmsClock) {
         this.auditPort = auditPort;
@@ -104,8 +118,8 @@ public class RestrictedPlaintextCustodySteps {
         PlaintextPrivateKeyCustodyConstraint constraint = plaintextPrivateKeyCustodyProhibited
                 ? PlaintextPrivateKeyCustodyConstraint.PROHIBITED
                 : PlaintextPrivateKeyCustodyConstraint.PERMITTED;
-        PlainFileKeyStoreConfiguration configuration =
-                new PlainFileKeyStoreConfiguration(custodyDirectory, plaintextAcknowledged, constraint);
+        PlainFileKeyStoreConfiguration configuration = new PlainFileKeyStoreConfiguration(
+                custodyDirectory, plaintextAcknowledged, constraint, effectiveProcessOwnerName());
         try {
             PlainFileKeyStoreAdapter.selected(configuration);
         } catch (PlaintextCustodyConfigurationFailure failure) {
@@ -164,7 +178,10 @@ public class RestrictedPlaintextCustodySteps {
     @When("an authenticated caller generates another EC_P256 signing key")
     public void authenticatedCallerGeneratesAnotherKey() {
         PlainFileKeyStoreConfiguration configuration = new PlainFileKeyStoreConfiguration(
-                custodyDirectory, true, PlaintextPrivateKeyCustodyConstraint.PERMITTED);
+                custodyDirectory,
+                true,
+                PlaintextPrivateKeyCustodyConstraint.PERMITTED,
+                effectiveProcessOwnerName());
         PlainFileKeyStoreAdapter adapter = PlainFileKeyStoreAdapter.selectedForAcceptance(
                 configuration, deterministicHandleTokenGenerator);
         GenerateKeyUseCase useCase = new GenerateKeyUseCase(adapter, auditPort, kmsClock);
@@ -244,7 +261,10 @@ public class RestrictedPlaintextCustodySteps {
     @When("the adapter completes the required custody publication sequence")
     public void completeCustodyPublicationSequence() {
         PlainFileKeyStoreConfiguration configuration = new PlainFileKeyStoreConfiguration(
-                custodyDirectory, true, PlaintextPrivateKeyCustodyConstraint.PERMITTED);
+                custodyDirectory,
+                true,
+                PlaintextPrivateKeyCustodyConstraint.PERMITTED,
+                effectiveProcessOwnerName());
         PlainFileKeyStoreAdapter adapter = PlainFileKeyStoreAdapter.selectedForAcceptance(
                 configuration, deterministicHandleTokenGenerator, observingDurability);
         GenerateKeyUseCase useCase = new GenerateKeyUseCase(adapter, auditPort, kmsClock);
@@ -296,7 +316,10 @@ public class RestrictedPlaintextCustodySteps {
     private void verifyDirectoryForceFailurePreventsSuccess() {
         failedCustodyDirectory = custodyDirectory.resolveSibling(custodyDirectory.getFileName() + "-force-failure");
         PlainFileKeyStoreConfiguration configuration = new PlainFileKeyStoreConfiguration(
-                failedCustodyDirectory, true, PlaintextPrivateKeyCustodyConstraint.PERMITTED);
+                failedCustodyDirectory,
+                true,
+                PlaintextPrivateKeyCustodyConstraint.PERMITTED,
+                effectiveProcessOwnerName());
         CustodyPublicationDurability faultingDurability = new DirectoryForceFailingDurability(
                 new FileChannelCustodyPublicationDurability());
         PlainFileKeyStoreAdapter adapter = PlainFileKeyStoreAdapter.selectedForAcceptance(
@@ -324,7 +347,10 @@ public class RestrictedPlaintextCustodySteps {
     @When("publication is interrupted before the final handle path is durably published")
     public void interruptBeforeFinalPublication() {
         PlainFileKeyStoreConfiguration configuration = new PlainFileKeyStoreConfiguration(
-                custodyDirectory, true, PlaintextPrivateKeyCustodyConstraint.PERMITTED);
+                custodyDirectory,
+                true,
+                PlaintextPrivateKeyCustodyConstraint.PERMITTED,
+                effectiveProcessOwnerName());
         PlainFileKeyStoreAdapter adapter = PlainFileKeyStoreAdapter.selectedForAcceptance(
                 configuration, deterministicHandleTokenGenerator, interruptedDurability);
         GenerateKeyUseCase useCase = new GenerateKeyUseCase(adapter, auditPort, kmsClock);
@@ -371,6 +397,97 @@ public class RestrictedPlaintextCustodySteps {
         }
     }
 
+    @Given("PlainFileKeyStoreAdapter is acknowledged and selected on a POSIX filesystem")
+    public void selectAcknowledgedAdapterOnPosixFilesystem() throws IOException {
+        assertTrue(Files.getFileStore(custodyDirectory.getParent()).supportsFileAttributeView("posix"));
+        plaintextAcknowledged = true;
+        adapterSelected = true;
+    }
+
+    @Given("the configured expected filesystem owner resolves to the effective KMS process owner")
+    public void configuredOwnerResolvesToEffectiveProcessOwner() throws IOException {
+        configuredExpectedFilesystemOwner = effectiveProcessOwnerName();
+        var lookupService = custodyDirectory.getFileSystem().getUserPrincipalLookupService();
+        configuredExpectedOwner = lookupService.lookupPrincipalByName(configuredExpectedFilesystemOwner);
+        effectiveProcessOwner = lookupService.lookupPrincipalByName(effectiveProcessOwnerName());
+        assertEquals(effectiveProcessOwner, configuredExpectedOwner);
+        assertFalse(Files.exists(custodyDirectory), "ownership must resolve before creating custody artifacts");
+    }
+
+    @When("restricted plaintext custody is initialized and a key is successfully published")
+    public void initializeCustodyAndPublishKey() throws IOException {
+        assertTrue(adapterSelected);
+        assertTrue(plaintextAcknowledged);
+        PlainFileKeyStoreConfiguration configuration = new PlainFileKeyStoreConfiguration(
+                custodyDirectory,
+                true,
+                PlaintextPrivateKeyCustodyConstraint.PERMITTED,
+                configuredExpectedFilesystemOwner);
+        ownershipObservingDurability = new OwnershipObservingDurability(
+                new FileChannelCustodyPublicationDurability());
+        PlainFileKeyStoreAdapter adapter = PlainFileKeyStoreAdapter.selectedForAcceptance(
+                configuration, () -> OWNERSHIP_PUBLICATION_HANDLE, ownershipObservingDurability);
+
+        CustodiedKey published = adapter.generateAndStore(KmsKeyAlgorithm.EC_P256);
+        assertEquals(OWNERSHIP_PUBLICATION_HANDLE, published.keyHandle().token());
+        ownershipPublishedKey = custodyDirectory.resolve(OWNERSHIP_PUBLICATION_HANDLE + ".pk8");
+        custodyDirectoryPosixAttributes = Files.readAttributes(
+                custodyDirectory, PosixFileAttributes.class, LinkOption.NOFOLLOW_LINKS);
+        publishedKeyPosixAttributes = Files.readAttributes(
+                ownershipPublishedKey, PosixFileAttributes.class, LinkOption.NOFOLLOW_LINKS);
+    }
+
+    @Then("the custody directory POSIX attributes report mode {int}")
+    public void custodyDirectoryHasPosixMode(int expectedMode) {
+        assertEquals(0700, expectedMode);
+        assertEquals(PosixFilePermissions.fromString("rwx------"),
+                custodyDirectoryPosixAttributes.permissions());
+    }
+
+    @Then("the published key file POSIX attributes report mode {int}")
+    public void publishedKeyHasPosixMode(int expectedMode) {
+        assertEquals(0600, expectedMode);
+        assertEquals(PosixFilePermissions.fromString("rw-------"),
+                publishedKeyPosixAttributes.permissions());
+        assertEquals(PosixFilePermissions.fromString("rw-------"),
+                ownershipObservingDurability.pendingAttributes().permissions());
+    }
+
+    @Then("the custody directory and published key file POSIX attributes report the configured expected filesystem owner as owner")
+    public void custodyArtifactsHaveConfiguredOwner() {
+        assertEquals(configuredExpectedOwner, custodyDirectoryPosixAttributes.owner());
+        assertEquals(configuredExpectedOwner, publishedKeyPosixAttributes.owner());
+        assertEquals(configuredExpectedOwner, ownershipObservingDurability.pendingAttributes().owner());
+    }
+
+    @Then("that owner is the effective KMS process owner")
+    public void custodyOwnerIsEffectiveProcessOwner() {
+        assertEquals(effectiveProcessOwner, custodyDirectoryPosixAttributes.owner());
+        assertEquals(effectiveProcessOwner, publishedKeyPosixAttributes.owner());
+    }
+
+    @Then("no group or other identity can read, write, or traverse custody content")
+    public void noGroupOrOtherPermissionsExist() {
+        Set<PosixFilePermission> nonOwnerPermissions = Set.of(
+                PosixFilePermission.GROUP_READ,
+                PosixFilePermission.GROUP_WRITE,
+                PosixFilePermission.GROUP_EXECUTE,
+                PosixFilePermission.OTHERS_READ,
+                PosixFilePermission.OTHERS_WRITE,
+                PosixFilePermission.OTHERS_EXECUTE);
+        assertTrue(java.util.Collections.disjoint(
+                custodyDirectoryPosixAttributes.permissions(), nonOwnerPermissions));
+        assertTrue(java.util.Collections.disjoint(
+                publishedKeyPosixAttributes.permissions(), nonOwnerPermissions));
+        assertTrue(java.util.Collections.disjoint(
+                ownershipObservingDurability.pendingAttributes().permissions(), nonOwnerPermissions));
+    }
+
+    private static String effectiveProcessOwnerName() {
+        return ProcessHandle.current().info().user()
+                .orElseThrow(() -> new IllegalStateException("Effective KMS process owner is unavailable"));
+    }
+
     private boolean precedes(String earlier, String later) {
         int earlierIndex = publicationSequence.indexOf(earlier);
         int laterIndex = publicationSequence.indexOf(later);
@@ -400,6 +517,36 @@ public class RestrictedPlaintextCustodySteps {
                     Files.deleteIfExists(path);
                 }
             }
+        }
+    }
+
+    private static final class OwnershipObservingDurability implements CustodyPublicationDurability {
+        private final CustodyPublicationDurability delegate;
+        private PosixFileAttributes pendingAttributes;
+
+        private OwnershipObservingDurability(CustodyPublicationDurability delegate) {
+            this.delegate = delegate;
+        }
+
+        @Override
+        public void writeAndForce(Path pending, byte[] content) throws IOException {
+            pendingAttributes = Files.readAttributes(
+                    pending, PosixFileAttributes.class, LinkOption.NOFOLLOW_LINKS);
+            delegate.writeAndForce(pending, content);
+        }
+
+        @Override
+        public void publishAtomicallyWithoutReplacement(Path pending, Path destination) throws IOException {
+            delegate.publishAtomicallyWithoutReplacement(pending, destination);
+        }
+
+        @Override
+        public void forceDirectory(Path directory) throws IOException {
+            delegate.forceDirectory(directory);
+        }
+
+        private PosixFileAttributes pendingAttributes() {
+            return pendingAttributes;
         }
     }
 

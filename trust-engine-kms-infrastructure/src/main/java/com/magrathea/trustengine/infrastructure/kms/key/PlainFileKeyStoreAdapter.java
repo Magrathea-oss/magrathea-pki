@@ -10,8 +10,10 @@ import java.nio.file.Files;
 import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.nio.file.attribute.FileAttribute;
+import java.nio.file.attribute.PosixFileAttributes;
 import java.nio.file.attribute.PosixFilePermission;
 import java.nio.file.attribute.PosixFilePermissions;
+import java.nio.file.attribute.UserPrincipal;
 import java.security.GeneralSecurityException;
 import java.security.KeyPair;
 import java.security.KeyPairGenerator;
@@ -39,16 +41,19 @@ public final class PlainFileKeyStoreAdapter implements KeyCustodyPort {
     private final SecureRandom secureRandom;
     private final OpaqueHandleTokenGenerator handleTokenGenerator;
     private final CustodyPublicationDurability publicationDurability;
+    private final UserPrincipal expectedFilesystemOwner;
 
     private PlainFileKeyStoreAdapter(
             Path custodyDirectory,
             SecureRandom secureRandom,
             OpaqueHandleTokenGenerator handleTokenGenerator,
-            CustodyPublicationDurability publicationDurability) {
+            CustodyPublicationDurability publicationDurability,
+            UserPrincipal expectedFilesystemOwner) {
         this.custodyDirectory = custodyDirectory.toAbsolutePath().normalize();
         this.secureRandom = secureRandom;
         this.handleTokenGenerator = Objects.requireNonNull(handleTokenGenerator, "handleTokenGenerator");
         this.publicationDurability = Objects.requireNonNull(publicationDurability, "publicationDurability");
+        this.expectedFilesystemOwner = Objects.requireNonNull(expectedFilesystemOwner, "expectedFilesystemOwner");
         prepareRestrictedDirectory();
     }
 
@@ -67,7 +72,8 @@ public final class PlainFileKeyStoreAdapter implements KeyCustodyPort {
                 configuration.custodyDirectory(),
                 secureRandom,
                 () -> nextCSPRNGHandleToken(secureRandom),
-                new FileChannelCustodyPublicationDurability());
+                new FileChannelCustodyPublicationDurability(),
+                resolveExpectedProcessOwner(configuration));
     }
 
     /**
@@ -105,7 +111,8 @@ public final class PlainFileKeyStoreAdapter implements KeyCustodyPort {
                 configuration.custodyDirectory(),
                 new SecureRandom(),
                 handleTokenGenerator,
-                publicationDurability);
+                publicationDurability,
+                resolveExpectedProcessOwner(configuration));
     }
 
     @Override
@@ -153,6 +160,9 @@ public final class PlainFileKeyStoreAdapter implements KeyCustodyPort {
         try {
             publicationDurability.writeAndForce(pending, privateKey);
             publicationDurability.publishAtomicallyWithoutReplacement(pending, destination);
+            if (supportsPosixPermissions(custodyDirectory)) {
+                verifyRestrictedPosixAttributes(destination, FILE_PERMISSIONS);
+            }
             publicationDurability.forceDirectory(custodyDirectory);
             published = true;
         } finally {
@@ -166,7 +176,9 @@ public final class PlainFileKeyStoreAdapter implements KeyCustodyPort {
         if (supportsPosixPermissions(custodyDirectory)) {
             FileAttribute<Set<PosixFilePermission>> permissions =
                     PosixFilePermissions.asFileAttribute(FILE_PERMISSIONS);
-            return Files.createTempFile(custodyDirectory, ".pending-key-", ".pk8", permissions);
+            Path pending = Files.createTempFile(custodyDirectory, ".pending-key-", ".pk8", permissions);
+            verifyRestrictedPosixAttributes(pending, FILE_PERMISSIONS);
+            return pending;
         }
         Path pending = Files.createTempFile(custodyDirectory, ".pending-key-", ".pk8");
         pending.toFile().setReadable(false, false);
@@ -179,12 +191,20 @@ public final class PlainFileKeyStoreAdapter implements KeyCustodyPort {
 
     private void prepareRestrictedDirectory() {
         try {
-            Files.createDirectories(custodyDirectory);
+            Path existingParent = custodyDirectory.getParent();
+            if (existingParent != null && supportsPosixPermissions(existingParent)) {
+                FileAttribute<Set<PosixFilePermission>> permissions =
+                        PosixFilePermissions.asFileAttribute(DIRECTORY_PERMISSIONS);
+                Files.createDirectories(custodyDirectory, permissions);
+            } else {
+                Files.createDirectories(custodyDirectory);
+            }
             if (!Files.isDirectory(custodyDirectory, LinkOption.NOFOLLOW_LINKS)) {
                 throw new IOException("Custody path is not a non-symbolic-link directory");
             }
             if (supportsPosixPermissions(custodyDirectory)) {
                 Files.setPosixFilePermissions(custodyDirectory, DIRECTORY_PERMISSIONS);
+                verifyRestrictedPosixAttributes(custodyDirectory, DIRECTORY_PERMISSIONS);
             } else {
                 custodyDirectory.toFile().setReadable(false, false);
                 custodyDirectory.toFile().setWritable(false, false);
@@ -195,6 +215,38 @@ public final class PlainFileKeyStoreAdapter implements KeyCustodyPort {
             }
         } catch (IOException failure) {
             throw new KeyCustodyFailure("Cannot prepare restricted plaintext custody directory", failure);
+        }
+    }
+
+    private void verifyRestrictedPosixAttributes(
+            Path path, Set<PosixFilePermission> requiredPermissions) throws IOException {
+        PosixFileAttributes attributes =
+                Files.readAttributes(path, PosixFileAttributes.class, LinkOption.NOFOLLOW_LINKS);
+        if (!attributes.permissions().equals(requiredPermissions)) {
+            throw new IOException("Custody path does not have required owner-only POSIX permissions: " + path);
+        }
+        if (!attributes.owner().equals(expectedFilesystemOwner)) {
+            throw new IOException("Custody path is not owned by the configured process principal: " + path);
+        }
+    }
+
+    private static UserPrincipal resolveExpectedProcessOwner(
+            PlainFileKeyStoreConfiguration configuration) {
+        try {
+            String effectiveProcessOwner = ProcessHandle.current().info().user()
+                    .orElseThrow(() -> new IOException("Effective KMS process owner is unavailable"));
+            var lookupService = configuration.custodyDirectory()
+                    .getFileSystem()
+                    .getUserPrincipalLookupService();
+            UserPrincipal configuredOwner =
+                    lookupService.lookupPrincipalByName(configuration.expectedFilesystemOwner());
+            UserPrincipal effectiveOwner = lookupService.lookupPrincipalByName(effectiveProcessOwner);
+            if (!configuredOwner.equals(effectiveOwner)) {
+                throw new IOException("Configured filesystem owner does not match the effective KMS process owner");
+            }
+            return configuredOwner;
+        } catch (IOException failure) {
+            throw new KeyCustodyFailure("Cannot validate restricted plaintext custody ownership", failure);
         }
     }
 

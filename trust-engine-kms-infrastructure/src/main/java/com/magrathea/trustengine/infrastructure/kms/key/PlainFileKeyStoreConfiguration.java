@@ -10,17 +10,23 @@ import java.util.Objects;
  * @param custodyDirectory directory in which unencrypted PKCS#8 values would be stored
  * @param unencryptedPrivateKeysAcknowledged explicit operator acknowledgement of plaintext custody
  * @param plaintextPrivateKeyCustody trusted active constraint governing plaintext private-key custody
+ * @param expectedFilesystemOwner configured operating-system principal expected to own custody artifacts
  */
 public record PlainFileKeyStoreConfiguration(
         Path custodyDirectory,
         boolean unencryptedPrivateKeysAcknowledged,
-        PlaintextPrivateKeyCustodyConstraint plaintextPrivateKeyCustody) {
+        PlaintextPrivateKeyCustodyConstraint plaintextPrivateKeyCustody,
+        String expectedFilesystemOwner) {
     public static final String ACKNOWLEDGEMENT_CONFIGURATION_KEY =
             "magrathea.kms.plain-file.acknowledge-unencrypted-private-keys";
 
     public PlainFileKeyStoreConfiguration {
         Objects.requireNonNull(custodyDirectory, "custodyDirectory");
         Objects.requireNonNull(plaintextPrivateKeyCustody, "plaintextPrivateKeyCustody");
+        Objects.requireNonNull(expectedFilesystemOwner, "expectedFilesystemOwner");
+        if (expectedFilesystemOwner.isBlank()) {
+            throw new IllegalArgumentException("expectedFilesystemOwner must not be blank");
+        }
     }
 
     void validateForStartup() {
