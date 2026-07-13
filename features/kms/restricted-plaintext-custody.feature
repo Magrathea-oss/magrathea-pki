@@ -181,7 +181,7 @@ Feature: Harden restricted plaintext KMS key custody
     And the durable DESTROYED tombstone precedes the matching durable KEY_DESTROYED event
     And success is released only after all required durable outcomes are committed
 
-  @functional-requirement @non-functional-requirement @not-implemented @adr-0010 @REQ-KMS-PLAINTEXT-CUSTODY-014
+  @functional-requirement @non-functional-requirement @implemented-and-validated @adr-0010 @REQ-KMS-PLAINTEXT-CUSTODY-014
   Scenario Outline: Recover fail-closed from a crash during restricted plaintext key destruction
     Given restricted plaintext custody has durably committed DESTROYING for a KeyHandle and stable destruction operation identity
     When the KMS crashes "<crash-window>"
