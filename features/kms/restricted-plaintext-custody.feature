@@ -22,6 +22,8 @@ Feature: Harden restricted plaintext KMS key custody
   - A PENDING_AUDIT key is omitted from ordinary key lists, denied to direct client reads and every cryptographic operation, and preserved as PENDING_AUDIT across restart
   - Internal reconciliation is the only view of a PENDING_AUDIT key, reports whether its matching KEY_CREATED outbox event exists, exposes no private material, and is read-only
   - Recovery and reconciliation never automatically activate, quarantine, or delete a PENDING_AUDIT key; QUARANTINED is not a normal admission state and remains reserved for a future explicit operator or security disposition
+  - Restricted plaintext destruction claims durable logical namespace removal only after unlink and custody-directory fsync; it makes no physical-media sanitization claim
+  - Durable DESTROYING intent closes new-use admission irreversibly, and a terminal DESTROYED tombstone permanently prevents handle reuse or live-key recovery
 
   @functional-requirement @non-functional-requirement @implemented-and-validated @REQ-KMS-PLAINTEXT-CUSTODY-001
   Scenario: Refuse startup when restricted plaintext custody lacks explicit acknowledgement
@@ -163,3 +165,61 @@ Feature: Harden restricted plaintext KMS key custody
       | before the matching KEY_CREATED outbox commit                | does not exist |
       | after the outbox commit but before activation                | exists         |
       | during the durable ENABLED lifecycle activation              | exists         |
+
+  @functional-requirement @non-functional-requirement @not-implemented @adr-0010 @REQ-KMS-PLAINTEXT-CUSTODY-013
+  Scenario: Durably unlink a restricted plaintext key before recording destruction completion
+    Given restricted plaintext custody contains a durably indexed ENABLED private key
+    And authenticated caller "kms-operator" is authorized to destroy the key
+    When the caller destroys the key with a stable destruction operation identity
+    Then DESTROYING is durably committed to the recovery journal before the private-key path is removed
+    And no new cryptographic use is admitted after DESTROYING commits
+    And every previously admitted private-key use has finished or been safely cancelled before provider destruction begins
+    And every usable custody descriptor and private-key capability under adapter control is closed before unlink
+    And the expected configured-owner regular private-key path is unlinked without following or replacing a symbolic link
+    And the containing custody directory is fsynced after unlink
+    And provider completion is not reported and DESTROYED is not committed before the custody-directory fsync succeeds
+    And the durable DESTROYED tombstone precedes the matching durable KEY_DESTROYED event
+    And success is released only after all required durable outcomes are committed
+
+  @functional-requirement @non-functional-requirement @not-implemented @adr-0010 @REQ-KMS-PLAINTEXT-CUSTODY-014
+  Scenario Outline: Recover fail-closed from a crash during restricted plaintext key destruction
+    Given restricted plaintext custody has durably committed DESTROYING for a KeyHandle and stable destruction operation identity
+    When the KMS crashes "<crash-window>"
+    And the KMS restarts with the same custody, lifecycle, and audit stores
+    And authorized recovery completes the established destruction operation
+    Then no cryptographic use of the KeyHandle is admitted after restart
+    And recovery resumes or recognizes provider destruction with the same destruction operation identity
+    And the key never returns to PENDING_AUDIT, ENABLED, or DISABLED
+    And the final private-key path is durably absent before the terminal tombstone is committed
+    And completion creates exactly one durable terminal tombstone and exactly one durable KEY_DESTROYED event
+    And no success is reported until the durable tombstone and KEY_DESTROYED event are established
+
+    Examples:
+      | crash-window                                     |
+      | before private-key unlink                        |
+      | after unlink but before custody-directory fsync  |
+      | after directory fsync but before tombstone fsync |
+      | after tombstone fsync but before audit fsync     |
+      | after audit fsync but before response delivery   |
+
+  @functional-requirement @non-functional-requirement @not-implemented @needs-review @adr-0010 @REQ-KMS-PLAINTEXT-CUSTODY-015
+  Scenario: Retry an established destruction operation without duplicating effects
+    Given a key was destroyed with stable destruction operation identity "destroy-001"
+    And its durable terminal tombstone, KEY_DESTROYED event, and completed result identify "destroy-001"
+    When an authorized retry is associated with destruction operation identity "destroy-001"
+    Then the caller receives the original completed destruction result
+    And provider destruction is not performed again
+    And no additional terminal tombstone or durable KEY_DESTROYED event is committed
+    And the destroyed KeyHandle is never allocated to another key
+
+  @non-functional-requirement @not-implemented @adr-0010 @REQ-KMS-PLAINTEXT-CUSTODY-016
+  Scenario: Make no physical sanitization claim for restricted plaintext destruction
+    Given restricted plaintext custody has logically destroyed a key
+    And its live private-key path has been durably removed from the provider namespace
+    When the KMS reports the achieved destruction assurance
+    Then the assurance is limited to logical KMS destruction and provider-scoped namespace removal
+    And it does not claim NIST SP 800-88 clear, purge, destroy, or cryptographic erase
+    And it does not claim NIST SP 800-57 removal of all physical or electronic traces
+    And it does not claim FIPS 140-3 validated zeroization, ETSI conformity, or forensic irrecoverability
+    And it does not claim removal from filesystem journals, remapped or overprovisioned storage cells, snapshots, replicas, backups, escrow, swap, crash dumps, or process memory
+    And operators are directed to separate media-sanitization and managed-copy disposition policies

@@ -14,6 +14,11 @@ Feature: KMS Key Lifecycle Management
   - A generated asymmetric key returns its public key as DER SubjectPublicKeyInfo but never returns its private key
   - Generated-key metadata records the algorithm, plural allowed usages, label, ENABLED state, GENERATED origin, and createdAt timestamp
   - Successful key generation records a KEY_CREATED audit event with the caller identity and KeyHandle
+  - Destroy means terminal logical cryptographic destruction within the selected custody provider's declared scope; it does not claim irreversible physical-media erasure
+  - DESTROYING and DESTROYED keys are excluded from ordinary list, read, recovery, and cryptographic-use projections
+  - A DESTROYED tombstone and its opaque handle are retained internally for audit, idempotency, restart safety, and permanent handle non-reuse
+  - KEY_DESTROYED is durably committed exactly once, only after provider-scoped key-material destruction and the terminal tombstone, and before success is released
+  - Public keys, certificates, audit records, and minimal non-secret lifecycle metadata may be retained after private or secret key destruction
 
   @functional-requirement @implemented-and-validated @REQ-KMS-KEY-LIFECYCLE-001
   Scenario: Generate an EC P-256 signing key with restricted bootstrap custody
@@ -85,9 +90,16 @@ Feature: KMS Key Lifecycle Management
     Then the key metadata shows state DISABLED
     And a sign operation with the disabled key is denied
 
-  @functional-requirement @not-implemented @REQ-KMS-KEY-LIFECYCLE-007
-  Scenario: Destroy a key removes it permanently
-    Given a key exists with label "code-signing-key" and KeyHandle
-    When the client destroys the key
-    Then the key metadata is no longer accessible
-    And the KeyHandle is invalid for any operation
+  @functional-requirement @not-implemented @adr-0010 @REQ-KMS-KEY-LIFECYCLE-007
+  Scenario: Logically destroy a key and make its handle terminally unusable
+    Given authenticated caller "kms-operator" is authorized to destroy an ENABLED key
+    And the key has an opaque KeyHandle and provider-scoped custody material
+    When the caller destroys the key with a stable destruction operation identity
+    Then durable destruction intent closes admission of new cryptographic operations for the KeyHandle
+    And the custody provider makes every key-material object addressable within its declared logical custody scope unavailable
+    And a durable terminal tombstone prevents the KeyHandle from being reused or recovered as a live key
+    And exactly one durable KEY_DESTROYED event identifies the KeyHandle, caller "kms-operator", and destruction operation identity
+    And the KEY_DESTROYED event is committed after provider-scoped destruction and the terminal tombstone
+    And destruction success is released only after the tombstone and KEY_DESTROYED event are durable
+    And ordinary key listing, metadata read, and every cryptographic operation treat the KeyHandle as unavailable
+    And restart preserves the same terminal unavailability and prevents recovery of the KeyHandle as a live key
