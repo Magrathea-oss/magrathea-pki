@@ -68,13 +68,13 @@ Feature: KMS Key Lifecycle Management
     Then the returned list contains 3 entries
     And each entry has a KeyHandle and metadata
 
-  @functional-requirement @not-implemented @needs-review @REQ-KMS-KEY-LIFECYCLE-005
+  @functional-requirement @not-implemented @REQ-KMS-KEY-LIFECYCLE-005
   Scenario: Read key metadata by KeyHandle
     Given a key exists with label "code-signing-key" and algorithm EC_P256
     When the client reads metadata for the key's KeyHandle
     Then the returned metadata includes:
       | algorithm | EC_P256           |
-      | usage     | SIGN              |
+      | usages    | SIGN              |
       | label     | "code-signing-key" |
       | state     | ENABLED           |
 
