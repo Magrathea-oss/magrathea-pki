@@ -97,4 +97,44 @@ public class KeyMetadataSpec extends KeyMetadataSpecSupport {
             }
         }
     }
+
+    public void it_begins_terminal_destruction_as_a_new_preserved_metadata_snapshot() {
+        KmsKeyAlgorithm algorithm = KmsKeyAlgorithm.EC_P256;
+        Set<KmsKeyUsage> usages = Set.of(KmsKeyUsage.SIGN);
+        String label = "terminal-destruction-signing-key";
+        KeyOrigin origin = KeyOrigin.GENERATED;
+        Instant createdAt = Instant.parse("2026-07-13T16:45:00.123456789Z");
+
+        for (KeyLifecycleState permittedState : Set.of(
+                KeyLifecycleState.ENABLED, KeyLifecycleState.DISABLED)) {
+            KeyMetadata source = new KeyMetadata(
+                    algorithm, usages, label, permittedState, origin, createdAt);
+
+            KeyMetadata destroying = source.beginTerminalDestruction();
+
+            shouldEqual(destroying == source, false);
+            shouldEqual(destroying.algorithm(), algorithm);
+            shouldEqual(destroying.usages(), usages);
+            shouldEqual(destroying.label(), label);
+            shouldEqual(destroying.state(), KeyLifecycleState.DESTROYING);
+            shouldEqual(destroying.origin(), origin);
+            shouldEqual(destroying.createdAt(), createdAt);
+            shouldEqual(source.state(), permittedState);
+        }
+
+        for (KeyLifecycleState rejectedState : Set.of(
+                KeyLifecycleState.PENDING_AUDIT,
+                KeyLifecycleState.DESTROYING,
+                KeyLifecycleState.DESTROYED)) {
+            KeyMetadata rejectedSource = new KeyMetadata(
+                    algorithm, usages, label, rejectedState, origin, createdAt);
+            try {
+                rejectedSource.beginTerminalDestruction();
+                throw new AssertionError("Expected metadata outside ENABLED or DISABLED to reject terminal destruction");
+            } catch (KeyLifecycleTransitionRejectedException rejection) {
+                shouldEqual(rejection.getMessage(),
+                        "Key lifecycle transition from " + rejectedState + " to DESTROYING is not permitted");
+            }
+        }
+    }
 }

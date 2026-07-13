@@ -24,4 +24,9 @@ public record KeyMetadata(
         return new KeyMetadata(
                 algorithm, usages, label, state.completeOperatorDisable(), origin, createdAt);
     }
+
+    public KeyMetadata beginTerminalDestruction() {
+        return new KeyMetadata(
+                algorithm, usages, label, state.beginTerminalDestruction(), origin, createdAt);
+    }
 }
