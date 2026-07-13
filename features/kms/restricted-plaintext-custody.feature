@@ -223,7 +223,7 @@ Feature: Harden restricted plaintext KMS key custody
     And neither the tombstone nor any response contains private or secret key material
     And destroyed KeyHandle "KH-001" is never allocated to another key or recovered as live
 
-  @non-functional-requirement @not-implemented @adr-0010 @REQ-KMS-PLAINTEXT-CUSTODY-016
+  @non-functional-requirement @implemented-and-validated @adr-0010 @REQ-KMS-PLAINTEXT-CUSTODY-016
   Scenario: Make no physical sanitization claim for restricted plaintext destruction
     Given restricted plaintext custody has logically destroyed a key
     And its live private-key path has been durably removed from the provider namespace
