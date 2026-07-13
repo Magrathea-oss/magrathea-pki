@@ -1,0 +1,142 @@
+{
+  "schemaVersion": "independent-sft-review-v1",
+  "episodeId": "0025-operator-disable-transition",
+  "decision": "CURATED_SFT",
+  "reviewer": "dataset-curator",
+  "reviewedAt": "2026-07-13",
+  "curatorProvenance": {
+    "decision": "APPROVED",
+    "decisionTraceId": "44fffc1a-b5ea-4b6b-ae13-9ee9640cd2a1",
+    "reviewedRepositoryHead": "398bc1ed5daa289643b8b7ecf4350b6627cce4d2",
+    "promptVersion": "bdd-java-dataset-curator-v2",
+    "captureMode": "RAW_EVENT_STREAM",
+    "sealedTrace": {
+      "events": {
+        "path": "trajectory://019f50dd-38bd-7616-bb56-cd3b05585ba9/44fffc1a-b5ea-4b6b-ae13-9ee9640cd2a1/events.jsonl",
+        "sha256": "fab4924125cd2053eb419d812ed0ddbcaec917924f672fe7ed3d8234214aeb04",
+        "mediaType": "application/x-ndjson",
+        "byteSize": 1281295
+      },
+      "metadata": {
+        "path": "trajectory://019f50dd-38bd-7616-bb56-cd3b05585ba9/44fffc1a-b5ea-4b6b-ae13-9ee9640cd2a1/metadata.json",
+        "sha256": "0b955c2ff43b5e78ad62f3ba943ce8f0b1c888c075f6bd5252c8d1f24c65e9f1",
+        "mediaType": "application/json",
+        "byteSize": 64405
+      },
+      "seal": {
+        "path": "trajectory://019f50dd-38bd-7616-bb56-cd3b05585ba9/44fffc1a-b5ea-4b6b-ae13-9ee9640cd2a1/seal.json",
+        "sha256": "217414545a81540649e4daadde4aef35275b27f869520e1dd373a3ce3d47d792",
+        "mediaType": "application/json",
+        "byteSize": 127497
+      }
+    }
+  },
+  "sourceCaptureMode": "RAW_EVENT_STREAM",
+  "rawCurationStatus": "BEHAVIOR_VERIFIED",
+  "curationStatus": "CURATED_SFT",
+  "partitionFamily": "kms-key-lifecycle-state",
+  "coPartitionWith": [
+    "0020-pending-audit-lifecycle-identity",
+    "0021-key-lifecycle-cryptographic-usability",
+    "0022-key-lifecycle-audit-backed-activation",
+    "0024-disabled-lifecycle-vocabulary"
+  ],
+  "sourceEpisode": {
+    "path": "docs/dataset/raw/v2/0025-operator-disable-transition.json",
+    "sha256": "772544194e31af818fb06248c3260d3859b06c57e858282af7849b0d86a55b69",
+    "byteSize": 38116,
+    "unchanged": true
+  },
+  "sourceSealedTrace": {
+    "traceId": "4cb0f2db-4d2e-4b0d-8802-7249b67444fa",
+    "eventsSha256": "f778483a35fe99bb9b45fd66b949a0589d0d97ae8d3b6007945c0a7d555f737d",
+    "metadataSha256": "a427ceecba8a16d7ded3022fdd4002096a1f9f127ec143183b12ae11b7505f74",
+    "sealSha256": "b9ab49a52dae63e3b9a469d6054e298e55182396b1a7d65d838ab71f59be9fde",
+    "eventCount": 299,
+    "finalEventHash": "f2749c8cd6ea80e4de5943df315759a614c07110b52459b534b3ed11ddec89d6"
+  },
+  "implementationEvidence": {
+    "baseCommit": "b7b9cf78de36de16da55ad308f91476dcec112b2",
+    "finalCommit": "a20aa0fb99155c0c363a880e52ae4e5cb6794838",
+    "finalTree": "c48d4439afd770885ca331e867dc5a3e91a0f60c",
+    "patchSha256": "f81985f4343a909ddb7a81654ca59a324912038bd8dbaa21bf0335df1219dece"
+  },
+  "reviewedArtifact": {
+    "path": "docs/dataset/curated/quarantine/0025-operator-disable-transition.json",
+    "sha256": "0095380da039c18e88b0e254d0397aea6ece018bed7a3306cddadb3aca16eb44",
+    "byteSize": 13912,
+    "statusAtReview": "QUARANTINED"
+  },
+  "reviewedEvidence": [
+    {
+      "id": "worktree-patch",
+      "path": "docs/dataset/artifacts/0025-operator-disable-transition/worktree.patch",
+      "sha256": "f81985f4343a909ddb7a81654ca59a324912038bd8dbaa21bf0335df1219dece",
+      "byteSize": 2686
+    },
+    {
+      "id": "trace-validation",
+      "path": "docs/dataset/artifacts/0025-operator-disable-transition/trace-validation.json",
+      "sha256": "81de8928b1713220f1ec48f030efae31de37978a011e9775e73a400b16fc6e5a",
+      "byteSize": 7784
+    },
+    {
+      "id": "verification-evidence",
+      "path": "docs/dataset/artifacts/0025-operator-disable-transition/verification-evidence.json",
+      "sha256": "19c580e8a6fa059382999ce7a5cdbd1869e00cab8846e0d578664110f9cd652c",
+      "byteSize": 6108
+    }
+  ],
+  "approvedExport": {
+    "path": "docs/dataset/curated/sft/0025-operator-disable-transition.json",
+    "sha256": "0095380da039c18e88b0e254d0397aea6ece018bed7a3306cddadb3aca16eb44",
+    "byteSize": 13912,
+    "byteIdenticalToReviewedArtifact": true
+  },
+  "checks": {
+    "rawByteImmutability": "PASS",
+    "reviewedArtifactHash": "PASS",
+    "exactExportByteEquality": "PASS",
+    "sourceSealAndHashChain": "PASS_299_ENVELOPES",
+    "structuredToolPairing": "PASS_48_OF_48_OF_48",
+    "sftStructuredSubsequence": "PASS_13_EXACT_CHRONOLOGICAL_PAIRS",
+    "chronologicalRedGreen": "PASS",
+    "atomicOperatorDisableTransitionTable": "PASS",
+    "typedRejectionReuse": "PASS",
+    "transitionAndScenarioOverclaimAbsent": "PASS",
+    "privacy": "PASS",
+    "partialRequirementCoverage": "PASS",
+    "partitionFamilyPreserved": "PASS",
+    "coPartitionConstraint": "PASS"
+  },
+  "externalWarnings": [
+    {
+      "finding": "The initial launcher command exited 127; the corrected exact launcher fingerprint preceded baseline.",
+      "status": "DISCLOSED_NON_BLOCKING"
+    },
+    {
+      "finding": "The Maven-wrapper command exited 127 because no wrapper exists; Maven 3.9.16 subsequently passed module verification.",
+      "status": "DISCLOSED_NON_BLOCKING"
+    },
+    {
+      "finding": "The compile RED emitted no JSON report because compilation aborted; the complete compiler failure is sealed.",
+      "status": "DISCLOSED_NON_BLOCKING"
+    }
+  ],
+  "nonBlockingExternalGovernanceWarning": {
+    "status": "PRESERVED_NON_BLOCKING",
+    "source": "installed-agent-contract-validator",
+    "finding": "Four pre-existing AGENTS.md policy-text failures remain in the unchanged repository policy file.",
+    "policyFileSha256": "b9467763735afbf18b94d85e2b91c606738b0a0db4daab99e7b0b9d2b17cf8ec",
+    "effect": "The warning blocks neither raw BEHAVIOR_VERIFIED nor CURATED_SFT because it is external to trace fidelity, JavaSpec behavior evidence, privacy, and SFT derivation.",
+    "remediationAttempted": false
+  },
+  "exclusions": {
+    "rl": "NOT_EMITTED",
+    "evaluation": "NOT_EMITTED",
+    "preference": "NOT_EMITTED"
+  },
+  "blockingFindings": [],
+  "scopeQualification": "This is partial pure-domain evidence for REQ-KMS-KEY-LIFECYCLE-006 and ADR-0006/0007. It proves operator-disable transition semantics only; it does not prove metadata copying, orchestration, persistence, audit, sign denial, re-enable, destroy, or full scenario completion.",
+  "reason": "Independent curator trace 44fffc1a-b5ea-4b6b-ae13-9ee9640cd2a1 approved the exact byte-reviewed SFT artifact for CURATED_SFT without content correction. The export is an exact byte copy; final status is supplied by this append-only review overlay and the mutable manifest without rewriting raw history or the reviewed artifact."
+}
