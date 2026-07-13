@@ -45,6 +45,10 @@ ADR bodies are owned by adr-writer and are not generated in this chapter. This c
 | link:../adr/0009-gate-key-generation-success-on-durable-local-audit-outbox.md[ADR 0009 — Gate key-generation success on a durable local audit outbox]
 | Accepted / implementation-informed
 | `REQ-KMS-PLAINTEXT-CUSTODY-010` through `012` validate durable `PENDING_AUDIT` -> matching `KEY_CREATED` -> durable `ENABLED` -> success, both audit/activation persistence failures, and three crash windows. Pending keys are hidden from ordinary lists, denied direct reads and all crypto, and exposed only through byte-preserving read-only reconciliation. Recovery performs no automatic disposition or repair. External immutable/WORM delivery, anchoring, retention, stable request/result identity, and idempotent replay remain unresolved; post-`ENABLED` pre-response ambiguity remains.
+
+| link:../adr/0010-establish-terminal-provider-neutral-kms-key-destruction.md[ADR 0010 — Establish terminal provider-neutral KMS key destruction]
+| Accepted design / not implemented
+| Destruction is terminal logical KMS unavailability, not physical-media sanitization: stable durable `DESTROYING` intent closes and drains use, provider-scoped idempotent destruction precedes a permanent `DESTROYED` tombstone, and exactly one later durable `KEY_DESTROYED` precedes success. Restricted plaintext custody may claim only validated no-follow unlink plus directory fsync. `PENDING_AUDIT` requires future explicit disposition; crash, idempotency, reconciliation, provider-evidence, managed-copy, and external-response details remain implementation gaps.
 |===
 
 == 9.2 Decisions That Need ADRs
@@ -59,7 +63,7 @@ ADR bodies are owned by adr-writer and are not generated in this chapter. This c
 
 | Detailed key custody and cryptographic controls
 | partially addressed / actionable with blocked production remainder
-| ADR 0007 permits initial restricted plaintext bootstrap; amended ADRs 0008/0009 fix the three-phase admission protocol. `REQ-KMS-KEY-LIFECYCLE-001`, `004`, `005`, and `006` and custody `001` through `012` implement and validate restricted generation/admission, ordinary list/read, durable disable/use denial, failure, and crash recovery through provider-neutral ports. Stable request/result IDs and idempotent replay, authorized disposition/repair commands, authentication/authorization, authenticated integrity/rollback protection, destroy, successful signing, disable audit, and production encrypted/hardware custody controls remain open.
+| ADR 0007 permits initial restricted plaintext bootstrap; amended ADRs 0008/0009 fix the three-phase admission protocol. `REQ-KMS-KEY-LIFECYCLE-001`, `004`, `005`, and `006` and custody `001` through `012` implement and validate restricted generation/admission, ordinary list/read, durable disable/use denial, failure, and crash recovery through provider-neutral ports. ADR 0010 decides provider-neutral terminal logical-destruction ordering and sanitization non-claims. Stable request/result IDs and idempotent replay, authorized disposition/repair commands, authentication/authorization, authenticated integrity/rollback protection, destruction implementation and provider evidence, successful signing, disable audit, and production encrypted/hardware custody controls remain open.
 
 | External audit immutability and evidence model
 | partially addressed / actionable

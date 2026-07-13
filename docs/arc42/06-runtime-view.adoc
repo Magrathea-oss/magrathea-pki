@@ -1,6 +1,6 @@
 = 6. Runtime View
 
-Status: implementation-informed for the in-process Certificate Profile Integrity, lifecycle-envelope, taxonomy, restricted KMS generation/admission, ordinary listing, metadata read, and durable disable/use-denial flows; planned elsewhere. The C4 workspace contains dynamic views for the implemented KMS flows.
+Status: implementation-informed for the in-process Certificate Profile Integrity, lifecycle-envelope, taxonomy, restricted KMS generation/admission, ordinary listing, metadata read, and durable disable/use-denial flows; planned elsewhere. The C4 workspace contains dynamic views for the implemented KMS flows and an explicitly planned ADR 0010 key-destruction flow.
 
 == 6.1 Validated Certificate Profile Integrity Runtime
 
@@ -174,6 +174,10 @@ Cucumber client/test boundary
 |===
 | Scenario | Status | Planned Interaction Level
 
+| Logically destroy a key
+| confirmed design / not implemented
+| Authorized caller -> planned `DestroyKeyUseCase` -> durable stable `DESTROYING` intent and closed use gate -> drain prior admitted operations -> provider-scoped idempotent destruction -> durable permanent `DESTROYED` tombstone -> exactly one durable `KEY_DESTROYED` -> success. Restart resumes only forward; `PENDING_AUDIT` requires a separate explicit disposition. Restricted plaintext deletion is unlink plus custody-directory fsync, not media sanitization. See ADR 0010 and the planned C4 dynamic view.
+
 | Verify certificate profile integrity before issuance policy
 | implemented and semantically validated in-process; not e2e
 | Future production edge -> manifest parser/content loader -> implemented application use cases and SnakeYAML adapter -> implemented domain identity/comparison -> future audit delivery on mismatch -> separate future issuance-policy engine on match.
@@ -223,7 +227,7 @@ Cucumber client/test boundary
 | A deployed integrity-to-issuance flow cannot be modeled as implemented until issuance policy and target product assemblies exist.
 
 | actionable / needs-review
-| KMS lifecycle requirements `001`, `004`, `005`, and `006` plus restricted custody `001` through `012` validate opaque handles, non-disclosure, ordinary enabled-key list/read, durable disable/use denial, filesystem hardening, latest-state recovery, three-phase admission, both persistence failures, read-only reconciliation, and three pre-activation crash windows. Define stable request/result identity and idempotent replay for ambiguous post-`ENABLED` response loss. Define authorized operator disposition/repair separately; current recovery and reconciliation are deliberately read-only. Production use also requires authentication/authorization, destroy and successful signing where required, encrypted custody, external immutable/WORM audit delivery/evidence, and applicable validated hardware/module and operational controls for regulated/public-trust/qualified profiles.
+| KMS lifecycle requirements `001`, `004`, `005`, and `006` plus restricted custody `001` through `012` validate opaque handles, non-disclosure, ordinary enabled-key list/read, durable disable/use denial, filesystem hardening, latest-state recovery, three-phase admission, both persistence failures, read-only reconciliation, and three pre-activation crash windows. Define stable request/result identity and idempotent replay for ambiguous post-`ENABLED` response loss. Define authorized operator disposition/repair separately; current recovery and reconciliation are deliberately read-only. Production use also requires authentication/authorization, implementation and crash/idempotency validation of ADR 0010 destruction, successful signing where required, encrypted custody, external immutable/WORM audit delivery/evidence, and applicable validated hardware/module and operational controls for regulated/public-trust/qualified profiles.
 
 | actionable / blocked remainder
 | Implement and validate product-delivery requirements `001`–`008` before claiming runtime support. Resolve placeholder requirements `009`–`010` before implementing offline exchange or removable-media automation.

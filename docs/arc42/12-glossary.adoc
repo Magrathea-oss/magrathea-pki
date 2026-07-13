@@ -196,6 +196,21 @@ Status: confirmed/planned terms from Chapter 1, repository policy, C4 model, and
 | Durable KMS lifecycle state reached only from `ENABLED` through operator disable. Restart preserves the metadata snapshot in this state; ordinary listing, direct metadata read, and cryptographic use are denied. The validated sign-use attempt stops before the private-key provider boundary and does not establish successful signing support or a disable audit event.
 | `DisableKeyUseCase`, `KeyLifecycleState`, `REQ-KMS-KEY-LIFECYCLE-006`
 
+| Logical cryptographic key destruction
+| confirmed design / not implemented
+| Terminal KMS non-usability plus completion of a custody provider's declared logical destruction scope. It permanently prevents handle reuse or resurrection but does not claim removal of all physical traces, media sanitization, overwrite effectiveness, or deletion of unmanaged snapshots, replicas, or backups.
+| ADR 0010, `REQ-KMS-KEY-LIFECYCLE-007`
+
+| `DESTROYING`
+| confirmed design / not implemented
+| Durable irreversible destruction intent bound to a stable operation identity. Its commit closes new ordinary read and cryptographic-use admission; prior admitted operations must drain or be safely cancelled before provider destruction. Restart resumes only forward, never to a live state.
+| ADR 0010
+
+| `DESTROYED`
+| confirmed design / not implemented
+| Durable terminal non-secret tombstone committed after provider-scoped destruction. It permanently reserves the opaque handle, excludes it from ordinary list/read/crypto projections across restart, and precedes the exactly-once durable `KEY_DESTROYED` event and success.
+| ADR 0010
+
 | Key policy
 | feature-informed
 | Rules that constrain allowed key usage, required backend type, and approvals before use.

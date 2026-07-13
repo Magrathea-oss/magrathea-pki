@@ -84,10 +84,10 @@ Status: confirmed priorities with planned and implementation-informed validation
 | implemented and validated in-process; no successful signing claim
 | `REQ-KMS-KEY-LIFECYCLE-006`; `DisableKeyUseCase`, `KeyCustodyPort`, `RecoverableKeyCustodyPort`, and typed `KeyNotUsableException`. No disable audit event, re-enable, or successful signature is implemented.
 
-| Correctness
-| Destroyed key handles become invalid for future operations.
-| planned
-| `REQ-KMS-KEY-LIFECYCLE-007`, `@not-implemented`.
+| Security / Correctness / Reliability / Auditability
+| Destruction durably commits stable `DESTROYING`, closes and drains key-use admission, completes provider-scoped destruction, commits a permanent `DESTROYED` tombstone, then commits exactly one `KEY_DESTROYED` before success; restart never resurrects the handle.
+| confirmed design / not implemented
+| ADR 0010 and `REQ-KMS-KEY-LIFECYCLE-007`. This is terminal logical KMS destruction, not physical-media sanitization; the executable requirement remains under-specified and `@not-implemented`.
 
 | Auditability
 | Key creation, signing, destruction, and policy denial create audit events.
@@ -222,7 +222,7 @@ Status: confirmed priorities with planned and implementation-informed validation
 | Status | Gap
 
 | actionable / needs-review
-| KMS lifecycle `001`, `004`, `005`, and `006` plus restricted custody `001` through `012` validate opaque handles, non-disclosure, ordinary enabled-key list/read, durable disable/use denial, startup constraints, filesystem hardening, latest-state recovery, three-phase admission, pending/disabled access denial, both persistence failures, read-only reconciliation, and three crash windows. Define and validate stable request/result identity plus idempotent replay for the unresolved post-`ENABLED` pre-response window. Define authorized disposition/repair separately; none is automatic today. Also define production criteria for authentication/authorization, destroy, successful signing and its audit trail, external immutable/WORM audit evidence, encrypted custody, and assurance-profile controls.
+| KMS lifecycle `001`, `004`, `005`, and `006` plus restricted custody `001` through `012` validate opaque handles, non-disclosure, ordinary enabled-key list/read, durable disable/use denial, startup constraints, filesystem hardening, latest-state recovery, three-phase admission, pending/disabled access denial, both persistence failures, read-only reconciliation, and three crash windows. Define and validate stable request/result identity plus idempotent replay for the unresolved post-`ENABLED` pre-response window. Define authorized disposition/repair separately; none is automatic today. Also define production criteria for authentication/authorization, executable ADR 0010 destruction semantics and crash/idempotency validation, successful signing and its audit trail, external immutable/WORM audit evidence, encrypted custody, and assurance-profile controls.
 
 | actionable / blocked remainder
 | Implement and validate product-delivery requirements `001`–`008` before claiming delivery support; resolve placeholder requirements `009`–`010` before implementing offline exchange or removable-media automation.
