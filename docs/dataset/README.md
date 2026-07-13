@@ -6,10 +6,10 @@ This directory retains the replacement Magrathea PKI JavaSpec corpus and its aud
 
 - `raw/v2/` contains 31 immutable structured episode records derived from sealed `spec-driven` raw event streams.
 - All 31 raw behaviors remain historically `BEHAVIOR_VERIFIED`.
-- Episodes `0020` through `0030` have final `CURATED_SFT` exports. Episode `0030-keymetadata-begin-terminal-destruction` was approved by independent curator trace `f02d6c09-7056-427b-8f87-d3f9c010f21e`; its export is byte-identical to reviewed SHA-256 `596d4248f91c20ec4464def68e35645653311f5cc87a8ca0fe94c90314a1df0e`.
-- Episode `0031-keymetadata-complete-terminal-destruction` records the metadata-level continuation from `DESTROYING` to `DESTROYED` without claiming operation identity, orchestration, provider destruction, tombstones, persistence, audit, retries, reconciliation, or sanitization. Its SFT view remains quarantined pending independent curator review of the sealed tool-registry metadata mismatch.
+- Episodes `0020` through `0031` have final `CURATED_SFT` exports. Episode `0031-keymetadata-complete-terminal-destruction` was approved by independent curator trace `facfc70b-0913-4b75-bf74-d5790f90ed95`; its export is byte-identical to reviewed SHA-256 `e878e1bc6465088b65d2ac16783d6aa91910e1bbb1c2603d45a4f415efc9e1d6`.
+- Episode `0031-keymetadata-complete-terminal-destruction` records the metadata-level continuation from `DESTROYING` to `DESTROYED` without claiming operation identity, orchestration, provider destruction, tombstones, persistence, audit, retries, reconciliation, or sanitization.
 - Episodes 0020–0022, 0024–0025, and 0027–0029 remain in partition family `kms-key-lifecycle-state`. Incident `incident-0005-terminal-destruction-source-state-conflict` is retained as non-training historical stop evidence and co-partitioned in that correction family; its resolution overlay is not rewritten. Episodes 0023, 0026, 0030, and 0031 remain in `kms-key-metadata` and are co-partitioned with episode 0019.
-- Other derived views remain under `curated/quarantine/` with promotion blocked. The episode 0020–0030 reviewed inputs are retained there unchanged as immutable byte-review evidence, while episode 0031 awaits review. Episodes 0022–0031 retain four pre-existing installed agent-contract policy-text failures only as an external governance warning. No RL, preference, or evaluation artifact was emitted for episode 0031.
+- Other derived views remain under `curated/quarantine/` with promotion blocked. The episode 0020–0031 reviewed inputs are retained there unchanged as immutable byte-review evidence. Episode 0031 preserves both sealed tool-registry fingerprints as a non-blocking provenance warning and records normal Maven generation as a clean-archive direct-replay prerequisite. Episodes 0022–0031 retain four pre-existing installed agent-contract policy-text failures only as an external governance warning. No RL, preference, or evaluation artifact was emitted for episode 0031.
 - No preference or evaluation record exists.
 - Both RL sidecars are under `rl/v1/quarantine/`. Their shared full `trajectory-boundaries.json` artifacts disclose later actions and observations when referenced from earlier states.
 - Incident `incident-0002-javaspec-boolean-record-component-generation` is quarantined because its original derived cleanup claim contradicted its sealed final worktree. Its trace ended with three untracked slice files even though HEAD and the committed tree were unchanged.
@@ -29,7 +29,7 @@ Canonical requirement IDs never use an invented `-PARTIAL` suffix. Where immutab
 - `artifacts/` — retained evidence plus non-destructive superseding corrections.
 - `curated/sft-candidates/` — active candidates; intentionally empty.
 - `curated/quarantine/` — retained prior derived views, not promotion-eligible.
-- `curated/sft/` — independently approved SFT views; contains episodes 0020 through 0030.
+- `curated/sft/` — independently approved SFT views; contains episodes 0020 through 0031.
 - `incidents/` — incident records, including explicit quarantine disposition.
 - `rl/v1/sidecars/` — admitted RL sidecars; intentionally empty.
 - `rl/v1/quarantine/` — the two retained, inadmissible RL sidecars.

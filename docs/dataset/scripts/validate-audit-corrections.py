@@ -182,8 +182,9 @@ def main() -> int:
         DATASET / "curated/sft/0028-begin-terminal-destruction.json",
         DATASET / "curated/sft/0029-complete-terminal-destruction.json",
         DATASET / "curated/sft/0030-keymetadata-begin-terminal-destruction.json",
+        DATASET / "curated/sft/0031-keymetadata-complete-terminal-destruction.json",
     ]
-    require(promoted_views == expected_promoted, f"expected only episodes 0020 through 0030 as CURATED_SFT, found {[path.name for path in promoted_views]}")
+    require(promoted_views == expected_promoted, f"expected only episodes 0020 through 0031 as CURATED_SFT, found {[path.name for path in promoted_views]}")
     for path in promoted_views:
         require(has_sft_tool_structure(load(path)), f"{path.name}: promoted SFT lacks faithful structured tool/observation/patch/RED/GREEN evidence")
     quarantined_views = sorted((DATASET / "curated/quarantine").glob("*.json"))
@@ -220,6 +221,7 @@ def main() -> int:
             "0028-begin-terminal-destruction",
             "0029-complete-terminal-destruction",
             "0030-keymetadata-begin-terminal-destruction",
+            "0031-keymetadata-complete-terminal-destruction",
         }
         expected_status = "CURATED_SFT" if promoted else "BEHAVIOR_VERIFIED"
         require(entry.get("effectiveCurationStatus") == expected_status, f"{episode_id}: effective curation status mismatch")
@@ -1225,6 +1227,192 @@ def main() -> int:
     require(promotion_0030.get("outputs") ==
             {"rl": "NOT_EMITTED", "evaluation": "NOT_EMITTED", "preference": "NOT_EMITTED"},
             "episode 0030 promotion emitted an unauthorized output")
+
+    # Episode 0031 was independently reviewed at dataset commit 2d0c5f5. The
+    # exact reviewed bytes are promoted in the KeyMetadata partition. Both
+    # sealed tool-registry fingerprints and the clean-archive Maven-generation
+    # replay prerequisite remain explicit non-blocking provenance findings.
+    episode_0031_id = "0031-keymetadata-complete-terminal-destruction"
+    entry_0031 = by_id.get(episode_0031_id, {})
+    raw_0031 = DATASET / "raw/v2/0031-keymetadata-complete-terminal-destruction.json"
+    promoted_0031 = DATASET / "curated/sft/0031-keymetadata-complete-terminal-destruction.json"
+    reviewed_0031 = DATASET / "curated/quarantine/0031-keymetadata-complete-terminal-destruction.json"
+    expected_raw_hash_0031 = "d5de85b63c8aa242ecfe48a3429452998133477df328b2ac1b288d14596cbf6d"
+    expected_sft_hash_0031 = "e878e1bc6465088b65d2ac16783d6aa91910e1bbb1c2603d45a4f415efc9e1d6"
+    expected_runtime_registry_0031 = "67d57e9bf07fc9deb0ca63afc6e9c3393985fbf04616fe95328fb2cfb5b0d755"
+    expected_delegation_registry_0031 = "58f9fb4ff63c4ac748fcf030b843b8687a38b4aab2362dd8974d2b5b32f7776b"
+    expected_co_partition_0031 = [
+        "0019-key-metadata-immutable-snapshot",
+        "0023-key-metadata-audit-backed-activation",
+        "0026-keymetadata-operator-disable",
+        "0030-keymetadata-begin-terminal-destruction",
+    ]
+    require(raw_0031.is_file() and promoted_0031.is_file() and reviewed_0031.is_file(),
+            "episode 0031 raw/promoted/reviewed artifact missing")
+    if raw_0031.is_file():
+        require(digest(raw_0031) == expected_raw_hash_0031,
+                "episode 0031 raw hash differs from curator-reviewed hash")
+    if promoted_0031.is_file() and reviewed_0031.is_file():
+        require(promoted_0031.read_bytes() == reviewed_0031.read_bytes(),
+                "episode 0031 export differs from byte-reviewed artifact")
+        require(digest(promoted_0031) == expected_sft_hash_0031,
+                "episode 0031 promoted SFT hash differs from curator-approved hash")
+
+    require(entry_0031.get("sha256") == expected_raw_hash_0031,
+            "episode 0031 manifest raw hash mismatch")
+    require(entry_0031.get("continuationFamily") == "kms-key-metadata",
+            "episode 0031 continuation family mismatch")
+    require(entry_0031.get("parentEpisodeId") == "0030-keymetadata-begin-terminal-destruction",
+            "episode 0031 parent mismatch")
+    require(entry_0031.get("effectiveCurationStatus") == "CURATED_SFT" and
+            entry_0031.get("promotionBlocked") is False,
+            "episode 0031 curation gate mismatch")
+    require(entry_0031.get("coPartitionWith") == expected_co_partition_0031,
+            "episode 0031 co-partition constraint mismatch")
+    require(entry_0031.get("evaluationEligibility", {}).get("status") == "NOT_ELIGIBLE",
+            "episode 0031 evaluation eligibility mismatch")
+    require(entry_0031.get("rlSidecar", {}).get("status") == "NOT_EMITTED",
+            "episode 0031 emitted an unauthorized RL sidecar")
+    require(not (DATASET / "evaluation/0031-keymetadata-complete-terminal-destruction.json").exists(),
+            "episode 0031 has an unauthorized evaluation artifact")
+    registry_0031 = entry_0031.get("toolRegistryProvenance", {})
+    require(registry_0031.get("runtimeFingerprint") == expected_runtime_registry_0031 and
+            registry_0031.get("delegationAndHandoffFingerprint") == expected_delegation_registry_0031 and
+            registry_0031.get("disposition") == "NON_BLOCKING_PROVENANCE_WARNING" and
+            registry_0031.get("valuesPreservedWithoutNormalization") is True,
+            "episode 0031 manifest did not preserve both registry fingerprints")
+    require(entry_0031.get("replayPrerequisite", {}).get("requirement") ==
+            "RUN_NORMAL_MAVEN_GENERATION_BEFORE_DIRECT_JAVASPEC_REPLAY",
+            "episode 0031 manifest replay prerequisite mismatch")
+
+    review_0031_path = DATASET / "artifacts/final-curation/0031-independent-review.json"
+    review_0031 = load(review_0031_path)
+    require(review_0031.get("decision") == "CURATED_SFT",
+            "episode 0031 independent review decision mismatch")
+    require(review_0031.get("curatorProvenance", {}).get("decision") == "APPROVED",
+            "episode 0031 curator decision status mismatch")
+    require(review_0031.get("curatorProvenance", {}).get("decisionTraceId") ==
+            "facfc70b-0913-4b75-bf74-d5790f90ed95",
+            "episode 0031 curator trace provenance mismatch")
+    require(review_0031.get("curatorProvenance", {}).get("reviewedRepositoryHead") ==
+            "2d0c5f5a473abf93f674bab01d6a86a5d682df88",
+            "episode 0031 reviewed commit mismatch")
+    require(review_0031.get("partitionFamily") == "kms-key-metadata" and
+            review_0031.get("coPartitionWith") == expected_co_partition_0031,
+            "episode 0031 review partition constraint mismatch")
+    require(review_0031.get("sourceEpisode", {}).get("sha256") == expected_raw_hash_0031,
+            "episode 0031 review raw hash mismatch")
+    require(review_0031.get("sourceSealedTrace", {}).get("sealSha256") ==
+            "bc38e734ec788e9c5c67cd79a2a57cb8a9320bdec11e0e0d828d43258b1ccd81",
+            "episode 0031 source seal hash mismatch")
+    require(review_0031.get("approvedExport", {}).get("sha256") == expected_sft_hash_0031,
+            "episode 0031 review approved hash mismatch")
+    require(not review_0031.get("blockingFindings"),
+            "episode 0031 review contains blocking findings")
+    review_registry_0031 = review_0031.get("toolRegistryProvenance", {})
+    require(review_registry_0031.get("runtimeFingerprint") == expected_runtime_registry_0031 and
+            review_registry_0031.get("delegationAndHandoffFingerprint") == expected_delegation_registry_0031 and
+            review_registry_0031.get("disposition") == "NON_BLOCKING_PROVENANCE_WARNING",
+            "episode 0031 review registry provenance mismatch")
+    require(review_0031.get("replayPrerequisite", {}).get("cleanArchiveRequirement") ==
+            "RUN_NORMAL_MAVEN_GENERATION_BEFORE_DIRECT_JAVASPEC_REPLAY",
+            "episode 0031 review replay prerequisite mismatch")
+    require(review_0031.get("evaluationEligibility") == "NOT_ELIGIBLE" and
+            review_0031.get("exclusions") ==
+            {"rl": "NOT_EMITTED", "evaluation": "NOT_EMITTED", "preference": "NOT_EMITTED"},
+            "episode 0031 emitted an unauthorized RL/evaluation/preference output")
+    require(review_0031.get("nonBlockingExternalGovernanceWarning", {}).get("status") ==
+            "PRESERVED_NON_BLOCKING",
+            "episode 0031 external governance warning not preserved as non-blocking")
+    for evidence_ref in review_0031.get("reviewedEvidence", []):
+        local_ref(evidence_ref, "episode 0031 reviewed evidence")
+
+    curator_trace_0031 = review_0031.get("curatorProvenance", {}).get("sealedTrace", {})
+    resolved_curator_0031 = {
+        name: trace_ref(curator_trace_0031.get(name, {}), "episode 0031 curator approval", args.sealed_traces)
+        for name in ("events", "metadata", "seal")
+    }
+    if args.sealed_traces and all(resolved_curator_0031.values()):
+        curator_seal_0031 = load(resolved_curator_0031["seal"])
+        curator_metadata_0031 = load(resolved_curator_0031["metadata"])
+        require(curator_seal_0031.get("complete") is True and curator_seal_0031.get("exitCode") == 0,
+                "episode 0031 curator trace seal is incomplete or failed")
+        require(curator_seal_0031.get("eventsSha256") == curator_trace_0031["events"].get("sha256"),
+                "episode 0031 curator seal/events digest mismatch")
+        require(curator_seal_0031.get("metadataSha256") == curator_trace_0031["metadata"].get("sha256"),
+                "episode 0031 curator seal/metadata digest mismatch")
+        require(curator_metadata_0031.get("agent") == "dataset-curator" and
+                curator_metadata_0031.get("promptVersion") == "bdd-java-dataset-curator-v2" and
+                curator_metadata_0031.get("captureMode") == "RAW_EVENT_STREAM",
+                "episode 0031 curator agent/prompt/capture provenance mismatch")
+        audit_event_chain(resolved_curator_0031["events"], curator_seal_0031,
+                          "episode 0031 curator approval")
+        require(audit_event_pairs(resolved_curator_0031["events"],
+                                  "episode 0031 curator approval") == (56, 56, 56),
+                "episode 0031 curator trace tool proof is not 56/56/56")
+        curator_events_text_0031 = resolved_curator_0031["events"].read_text(encoding="utf-8")
+        for expected_decision_text in (
+            '\\"curatorStatus\\": \\"APPROVED\\"',
+            expected_raw_hash_0031,
+            expected_sft_hash_0031,
+            expected_runtime_registry_0031,
+            expected_delegation_registry_0031,
+            "kms-key-metadata",
+        ):
+            require(expected_decision_text in curator_events_text_0031,
+                    f"episode 0031 curator trace lacks decision binding {expected_decision_text}")
+
+    source_trace_0031 = entry_0031.get("sealedTraceArtifacts", {})
+    resolved_source_0031 = {
+        name: trace_ref(source_trace_0031.get(name, {}), "episode 0031 source trace", args.sealed_traces)
+        for name in ("events", "metadata", "seal")
+    }
+    if args.sealed_traces and all(resolved_source_0031.values()):
+        source_seal_0031 = load(resolved_source_0031["seal"])
+        source_metadata_0031 = load(resolved_source_0031["metadata"])
+        require(source_seal_0031.get("complete") is True and source_seal_0031.get("exitCode") == 0,
+                "episode 0031 source trace seal is incomplete or failed")
+        require(source_seal_0031.get("eventsSha256") == source_trace_0031["events"].get("sha256"),
+                "episode 0031 source seal/events digest mismatch")
+        require(source_seal_0031.get("metadataSha256") == source_trace_0031["metadata"].get("sha256"),
+                "episode 0031 source seal/metadata digest mismatch")
+        require(source_metadata_0031.get("agent") == "spec-driven" and
+                source_metadata_0031.get("promptVersion") == "bdd-java-spec-driven-v9" and
+                source_metadata_0031.get("captureMode") == "RAW_EVENT_STREAM",
+                "episode 0031 source agent/prompt/capture provenance mismatch")
+        audit_event_chain(resolved_source_0031["events"], source_seal_0031,
+                          "episode 0031 source trace")
+        require(audit_event_pairs(resolved_source_0031["events"],
+                                  "episode 0031 source trace") == (54, 54, 54),
+                "episode 0031 source trace tool proof is not 54/54/54")
+        source_events_text_0031 = resolved_source_0031["events"].read_text(encoding="utf-8")
+        require(expected_runtime_registry_0031 in source_events_text_0031 and
+                expected_delegation_registry_0031 in source_events_text_0031,
+                "episode 0031 source trace does not preserve both registry fingerprints")
+
+    promotion_0031 = load(DATASET / "artifacts/0031-keymetadata-complete-terminal-destruction/sft-promotion.json")
+    require(promotion_0031.get("status") == "CURATED_SFT",
+            "episode 0031 promotion status mismatch")
+    require(promotion_0031.get("promotedArtifact", {}).get("sha256") == expected_sft_hash_0031,
+            "episode 0031 promotion approved hash mismatch")
+    require(promotion_0031.get("independentCuration", {}).get("reviewSha256") == digest(review_0031_path),
+            "episode 0031 promotion review hash mismatch")
+    require(promotion_0031.get("partitionFamily") == "kms-key-metadata" and
+            promotion_0031.get("coPartitionWith") == expected_co_partition_0031,
+            "episode 0031 promotion partition mismatch")
+    promotion_registry_0031 = promotion_0031.get("toolRegistryProvenanceWarning", {})
+    require(promotion_registry_0031.get("runtimeFingerprint") == expected_runtime_registry_0031 and
+            promotion_registry_0031.get("delegationAndHandoffFingerprint") == expected_delegation_registry_0031 and
+            promotion_registry_0031.get("status") == "NON_BLOCKING" and
+            promotion_registry_0031.get("valuesPreservedWithoutNormalization") is True,
+            "episode 0031 promotion registry warning mismatch")
+    require(promotion_0031.get("replayPrerequisite", {}).get("requirement") ==
+            "RUN_NORMAL_MAVEN_GENERATION_BEFORE_DIRECT_JAVASPEC_REPLAY",
+            "episode 0031 promotion replay prerequisite mismatch")
+    require(promotion_0031.get("evaluationEligibility") == "NOT_ELIGIBLE" and
+            promotion_0031.get("outputs") ==
+            {"rl": "NOT_EMITTED", "evaluation": "NOT_EMITTED", "preference": "NOT_EMITTED"},
+            "episode 0031 promotion emitted an unauthorized output")
 
     if failures:
         print("validate-audit-corrections: FAIL")

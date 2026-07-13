@@ -1,0 +1,79 @@
+{
+  "schemaVersion": "dataset-sft-promotion-v1",
+  "episodeId": "0031-keymetadata-complete-terminal-destruction",
+  "status": "CURATED_SFT",
+  "datasetWriterStatus": "ACCEPTED_RAW",
+  "reviewedRepositoryHead": "2d0c5f5a473abf93f674bab01d6a86a5d682df88",
+  "rawEpisode": {
+    "path": "docs/dataset/raw/v2/0031-keymetadata-complete-terminal-destruction.json",
+    "sha256": "d5de85b63c8aa242ecfe48a3429452998133477df328b2ac1b288d14596cbf6d",
+    "byteSize": 40910,
+    "unchanged": true
+  },
+  "reviewedArtifact": {
+    "path": "docs/dataset/curated/quarantine/0031-keymetadata-complete-terminal-destruction.json",
+    "sha256": "e878e1bc6465088b65d2ac16783d6aa91910e1bbb1c2603d45a4f415efc9e1d6",
+    "byteSize": 13637,
+    "statusAtReview": "QUARANTINED"
+  },
+  "promotedArtifact": {
+    "path": "docs/dataset/curated/sft/0031-keymetadata-complete-terminal-destruction.json",
+    "sha256": "e878e1bc6465088b65d2ac16783d6aa91910e1bbb1c2603d45a4f415efc9e1d6",
+    "byteSize": 13637,
+    "byteIdenticalToReviewedArtifact": true
+  },
+  "independentCuration": {
+    "reviewer": "dataset-curator",
+    "decision": "APPROVED",
+    "decisionTraceId": "facfc70b-0913-4b75-bf74-d5790f90ed95",
+    "reviewPath": "docs/dataset/artifacts/final-curation/0031-independent-review.json",
+    "reviewSha256": "d1ee4a66cd41f8cd03ba7da0ec3d5ec4465d3790f5aa354f37827ee1554026f6",
+    "reviewByteSize": 9173
+  },
+  "partitionFamily": "kms-key-metadata",
+  "coPartitionWith": [
+    "0019-key-metadata-immutable-snapshot",
+    "0023-key-metadata-audit-backed-activation",
+    "0026-keymetadata-operator-disable",
+    "0030-keymetadata-begin-terminal-destruction"
+  ],
+  "rawImmutable": true,
+  "toolRegistryProvenanceWarning": {
+    "status": "NON_BLOCKING",
+    "runtimeFingerprint": "67d57e9bf07fc9deb0ca63afc6e9c3393985fbf04616fe95328fb2cfb5b0d755",
+    "delegationAndHandoffFingerprint": "58f9fb4ff63c4ac748fcf030b843b8687a38b4aab2362dd8974d2b5b32f7776b",
+    "authoritativeValue": "runtimeFingerprint",
+    "valuesPreservedWithoutNormalization": true
+  },
+  "replayPrerequisite": {
+    "status": "NON_BLOCKING",
+    "requirement": "RUN_NORMAL_MAVEN_GENERATION_BEFORE_DIRECT_JAVASPEC_REPLAY",
+    "resultAfterPrerequisite": "PASS_SELECTED_1_OF_1_SUBJECT_5_OF_5_DOMAIN_18_OF_18_MAVEN"
+  },
+  "nonBlockingFindings": [
+    {
+      "finding": "Wrong-directory and Java 8 baseline attempts plus the absent compile-RED JSON report are faithfully disclosed.",
+      "status": "NON_BLOCKING"
+    },
+    {
+      "finding": "The runtime/delegation tool-registry fingerprint mismatch is retained as a non-blocking provenance warning with both sealed values unchanged.",
+      "status": "NON_BLOCKING_PROVENANCE_WARNING"
+    },
+    {
+      "finding": "Clean-archive direct JavaSpec replay requires normal Maven generation of ignored JavaSpec support first.",
+      "status": "NON_BLOCKING_REPLAY_PREREQUISITE"
+    }
+  ],
+  "externalGovernanceWarning": {
+    "status": "NON_BLOCKING",
+    "finding": "Four pre-existing installed agent-contract policy-text failures remain in unchanged AGENTS.md.",
+    "policyFileSha256": "b9467763735afbf18b94d85e2b91c606738b0a0db4daab99e7b0b9d2b17cf8ec",
+    "remediationAttempted": false
+  },
+  "evaluationEligibility": "NOT_ELIGIBLE",
+  "outputs": {
+    "rl": "NOT_EMITTED",
+    "evaluation": "NOT_EMITTED",
+    "preference": "NOT_EMITTED"
+  }
+}

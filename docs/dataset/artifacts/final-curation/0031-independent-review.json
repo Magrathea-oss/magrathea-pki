@@ -1,0 +1,171 @@
+{
+  "schemaVersion": "independent-sft-review-v1",
+  "episodeId": "0031-keymetadata-complete-terminal-destruction",
+  "decision": "CURATED_SFT",
+  "reviewer": "dataset-curator",
+  "reviewedAt": "2026-07-13",
+  "curatorProvenance": {
+    "decision": "APPROVED",
+    "decisionTraceId": "facfc70b-0913-4b75-bf74-d5790f90ed95",
+    "reviewedRepositoryHead": "2d0c5f5a473abf93f674bab01d6a86a5d682df88",
+    "promptVersion": "bdd-java-dataset-curator-v2",
+    "captureMode": "RAW_EVENT_STREAM",
+    "sealedTrace": {
+      "events": {
+        "path": "trajectory://019f50dd-38bd-7616-bb56-cd3b05585ba9/facfc70b-0913-4b75-bf74-d5790f90ed95/events.jsonl",
+        "sha256": "1c820dcc62c7f1c84a5c9dac6bb5019250da357753c61c096ec20b83e5bcf71b",
+        "mediaType": "application/x-ndjson",
+        "byteSize": 1705390
+      },
+      "metadata": {
+        "path": "trajectory://019f50dd-38bd-7616-bb56-cd3b05585ba9/facfc70b-0913-4b75-bf74-d5790f90ed95/metadata.json",
+        "sha256": "5e0eb007433a4313b25d9c5bf35c748e01fbbb450c42e11988fdf86e9c701791",
+        "mediaType": "application/json",
+        "byteSize": 71993
+      },
+      "seal": {
+        "path": "trajectory://019f50dd-38bd-7616-bb56-cd3b05585ba9/facfc70b-0913-4b75-bf74-d5790f90ed95/seal.json",
+        "sha256": "5b8e6047961be918eb31f59d8b2aa72a20418d2c30ee6e89c2b7d90a529819b0",
+        "mediaType": "application/json",
+        "byteSize": 142593
+      }
+    }
+  },
+  "sourceCaptureMode": "RAW_EVENT_STREAM",
+  "rawCurationStatus": "BEHAVIOR_VERIFIED",
+  "curationStatus": "CURATED_SFT",
+  "partitionFamily": "kms-key-metadata",
+  "coPartitionWith": [
+    "0019-key-metadata-immutable-snapshot",
+    "0023-key-metadata-audit-backed-activation",
+    "0026-keymetadata-operator-disable",
+    "0030-keymetadata-begin-terminal-destruction"
+  ],
+  "sourceEpisode": {
+    "path": "docs/dataset/raw/v2/0031-keymetadata-complete-terminal-destruction.json",
+    "sha256": "d5de85b63c8aa242ecfe48a3429452998133477df328b2ac1b288d14596cbf6d",
+    "byteSize": 40910,
+    "unchanged": true
+  },
+  "sourceSealedTrace": {
+    "traceId": "c818029e-3fad-48c2-a1cf-c301fdc0a447",
+    "eventsSha256": "92ed9c4d90f1cc54190ce4c693f3a8d53d96d67faf3e720d33c8289d87434400",
+    "metadataSha256": "520c23eda5c886cb66de2c22cc4cd9afe6355d774d9f1078411eddeab833ec8a",
+    "sealSha256": "bc38e734ec788e9c5c67cd79a2a57cb8a9320bdec11e0e0d828d43258b1ccd81",
+    "eventCount": 335,
+    "finalEventHash": "c25bb5f3fb0e607fe95cb9e2ff2d4bd987fa78d6bae989cdb54b6f278964c631"
+  },
+  "implementationEvidence": {
+    "baseCommit": "1e5aa4553509632710bfc67265b29d400d2499ca",
+    "baseTree": "f13435945df27306448d4a73e33985faf3767b01",
+    "finalCommit": "b79fbe958af97b3efd7db9f832cd790aa81462fc",
+    "finalTree": "8989c91945ff9e4e00bd7716c98dcb7b6e5cfcb4",
+    "patchSha256": "6cc4af11f850bd099dc57c1ab8b89ef38ebd53ee9509df1363b769b75c3a3a67"
+  },
+  "reviewedArtifact": {
+    "path": "docs/dataset/curated/quarantine/0031-keymetadata-complete-terminal-destruction.json",
+    "sha256": "e878e1bc6465088b65d2ac16783d6aa91910e1bbb1c2603d45a4f415efc9e1d6",
+    "byteSize": 13637,
+    "statusAtReview": "QUARANTINED"
+  },
+  "reviewedEvidence": [
+    {
+      "id": "worktree-patch",
+      "path": "docs/dataset/artifacts/0031-keymetadata-complete-terminal-destruction/worktree.patch",
+      "sha256": "6cc4af11f850bd099dc57c1ab8b89ef38ebd53ee9509df1363b769b75c3a3a67",
+      "byteSize": 3332
+    },
+    {
+      "id": "trace-validation",
+      "path": "docs/dataset/artifacts/0031-keymetadata-complete-terminal-destruction/trace-validation.json",
+      "sha256": "d29eee604f4aaad26365fb2da807ed3c6528c7f1d673eba5802197cfc2e0dd5d",
+      "byteSize": 9130
+    },
+    {
+      "id": "verification-evidence",
+      "path": "docs/dataset/artifacts/0031-keymetadata-complete-terminal-destruction/verification-evidence.json",
+      "sha256": "29434f8e1b56654aa815bfc2b405a59d6254e78725dfd440dbc86e9c98ea4aee",
+      "byteSize": 7391
+    }
+  ],
+  "approvedExport": {
+    "path": "docs/dataset/curated/sft/0031-keymetadata-complete-terminal-destruction.json",
+    "sha256": "e878e1bc6465088b65d2ac16783d6aa91910e1bbb1c2603d45a4f415efc9e1d6",
+    "byteSize": 13637,
+    "byteIdenticalToReviewedArtifact": true
+  },
+  "toolRegistryProvenance": {
+    "runtimeFingerprint": "67d57e9bf07fc9deb0ca63afc6e9c3393985fbf04616fe95328fb2cfb5b0d755",
+    "delegationAndHandoffFingerprint": "58f9fb4ff63c4ac748fcf030b843b8687a38b4aab2362dd8974d2b5b32f7776b",
+    "authoritativeValue": "runtimeFingerprint",
+    "disposition": "NON_BLOCKING_PROVENANCE_WARNING",
+    "preservation": "BOTH_IMMUTABLE_VALUES_RETAINED_WITHOUT_NORMALIZATION",
+    "reason": "The mismatch produced no unknown, substituted, or unpaired actions. All 54 source runtime calls match their starts and ends exactly, and all 12 SFT calls are an exact chronological subsequence. Task, model, commit, RED/GREEN, and handoff behavior evidence are unaffected."
+  },
+  "replayPrerequisite": {
+    "status": "NON_BLOCKING",
+    "cleanArchiveRequirement": "RUN_NORMAL_MAVEN_GENERATION_BEFORE_DIRECT_JAVASPEC_REPLAY",
+    "reason": "Ignored generated JavaSpec support is absent from a clean Git archive. Normal Maven generation restores the required support before direct launcher replay.",
+    "resultAfterPrerequisite": "PASS_SELECTED_1_OF_1_SUBJECT_5_OF_5_DOMAIN_18_OF_18_MAVEN"
+  },
+  "checks": {
+    "rawByteImmutability": "PASS",
+    "reviewedArtifactHash": "PASS",
+    "exactExportByteEquality": "PASS",
+    "curatorSealAndHashChain": "PASS_229_ENVELOPES",
+    "curatorStructuredToolPairing": "PASS_56_OF_56_OF_56",
+    "sourceSealAndHashChain": "PASS_335_ENVELOPES",
+    "sourceStructuredToolPairing": "PASS_54_OF_54_OF_54",
+    "sftStructuredSubsequence": "PASS_12_EXACT_CHRONOLOGICAL_PAIRS",
+    "chronologicalRedGreen": "PASS",
+    "atomicKeyMetadataBehavior": "PASS",
+    "immutableFieldPreservation": "PASS",
+    "delegatedLifecycleLegality": "PASS",
+    "completeSourcePartition": "PASS_1_PERMITTED_4_REJECTED",
+    "typedRejections": "PASS",
+    "commitAncestryAndTwoFileScope": "PASS",
+    "exactPatchAndSourceHashes": "PASS",
+    "cleanArchiveReplay": "PASS_AFTER_MAVEN_GENERATES_IGNORED_JAVASPEC_SUPPORT",
+    "toolRegistryMismatchDisposition": "PASS_NON_BLOCKING_PROVENANCE_WARNING",
+    "artifactHashesAndSchemas": "PASS",
+    "privacyAndHiddenReasoning": "PASS",
+    "noOverclaim": "PASS",
+    "partitionFamilyPreserved": "PASS",
+    "datasetValidators": "PASS"
+  },
+  "nonBlockingFindings": [
+    {
+      "finding": "The first baseline command used the wrong working directory and exited 127; the next omitted the Java 21 profile and exited 64. The corrected Java 21 baseline preceded all edits.",
+      "status": "DISCLOSED_NON_BLOCKING"
+    },
+    {
+      "finding": "The compile RED emitted no JSON report because compilation aborted; sealed compiler output and the subsequent ENOENT observation establish the expected failure.",
+      "status": "DISCLOSED_NON_BLOCKING"
+    },
+    {
+      "finding": "The sealed runtime tool-registry fingerprint differs from delegation and handoff metadata. Both values are retained unchanged, with the direct runtime value authoritative.",
+      "status": "NON_BLOCKING_PROVENANCE_WARNING"
+    },
+    {
+      "finding": "A clean archive requires normal Maven generation of ignored JavaSpec support before direct JavaSpec replay; selected 1/1, subject 5/5, domain 18/18, and module verification pass afterward.",
+      "status": "DISCLOSED_NON_BLOCKING_REPLAY_PREREQUISITE"
+    }
+  ],
+  "nonBlockingExternalGovernanceWarning": {
+    "status": "PRESERVED_NON_BLOCKING",
+    "source": "installed-agent-contract-validator",
+    "finding": "Four pre-existing AGENTS.md policy-text failures remain in the unchanged repository policy file.",
+    "policyFileSha256": "b9467763735afbf18b94d85e2b91c606738b0a0db4daab99e7b0b9d2b17cf8ec",
+    "effect": "The warning blocks neither raw BEHAVIOR_VERIFIED nor CURATED_SFT because it is external to trace fidelity, JavaSpec behavior evidence, privacy, and SFT derivation.",
+    "remediationAttempted": false
+  },
+  "exclusions": {
+    "rl": "NOT_EMITTED",
+    "evaluation": "NOT_EMITTED",
+    "preference": "NOT_EMITTED"
+  },
+  "evaluationEligibility": "NOT_ELIGIBLE",
+  "blockingFindings": [],
+  "scopeQualification": "This is partial pure-domain evidence for ADR-0010 and REQ-KMS-KEY-LIFECYCLE-007. It proves only KeyMetadata terminal-completion snapshot semantics: DESTROYING produces a distinct DESTROYED snapshot with immutable field preservation while lifecycle legality and typed rejection for ENABLED, PENDING_AUDIT, DISABLED, and DESTROYED remain delegated. It does not prove operation identity, orchestration, provider destruction, tombstones, persistence, audit, retries, reconciliation, sanitization, or full requirement completion.",
+  "reason": "Independent curator trace facfc70b-0913-4b75-bf74-d5790f90ed95 approved the exact byte-reviewed SFT artifact for CURATED_SFT without content correction. The export is an exact byte copy; final status is supplied by this append-only review overlay and the mutable manifest without rewriting raw history, either sealed tool-registry fingerprint, or the reviewed artifact."
+}
