@@ -68,6 +68,28 @@ def trace_ref(ref: dict, owner: str, audit: bool) -> Path | None:
     return None
 
 
+def audit_event_chain(events_path: Path, seal: dict, owner: str) -> None:
+    previous = "0" * 64
+    count = 0
+    for number, line in enumerate(events_path.read_text(encoding="utf-8").splitlines(), 1):
+        try:
+            envelope = json.loads(line)
+        except json.JSONDecodeError as exc:
+            failures.append(f"{owner}: invalid event line {number}: {exc}")
+            continue
+        require(envelope.get("sequence") == number - 1, f"{owner}: non-canonical sequence at line {number}")
+        require(envelope.get("previousHash") == previous, f"{owner}: previous-hash mismatch at line {number}")
+        canonical = {key: value for key, value in envelope.items() if key != "hash"}
+        calculated = hashlib.sha256(
+            json.dumps(canonical, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+        ).hexdigest()
+        require(envelope.get("hash") == calculated, f"{owner}: event-hash mismatch at line {number}")
+        previous = envelope.get("hash", "")
+        count = number
+    require(count == seal.get("eventCount"), f"{owner}: event-count mismatch")
+    require(previous == seal.get("finalEventHash"), f"{owner}: final-event-hash mismatch")
+
+
 def audit_event_pairs(events_path: Path, owner: str) -> tuple[int, int, int]:
     starts: dict[str, dict] = {}
     ends: dict[str, dict] = {}
@@ -147,8 +169,9 @@ def main() -> int:
         DATASET / "curated/sft/0020-pending-audit-lifecycle-identity.json",
         DATASET / "curated/sft/0021-key-lifecycle-cryptographic-usability.json",
         DATASET / "curated/sft/0022-key-lifecycle-audit-backed-activation.json",
+        DATASET / "curated/sft/0023-key-metadata-audit-backed-activation.json",
     ]
-    require(promoted_views == expected_promoted, f"expected only episodes 0020, 0021, and 0022 as CURATED_SFT, found {[path.name for path in promoted_views]}")
+    require(promoted_views == expected_promoted, f"expected only episodes 0020, 0021, 0022, and 0023 as CURATED_SFT, found {[path.name for path in promoted_views]}")
     for path in promoted_views:
         require(has_sft_tool_structure(load(path)), f"{path.name}: promoted SFT lacks faithful structured tool/observation/patch/RED/GREEN evidence")
     quarantined_views = sorted((DATASET / "curated/quarantine").glob("*.json"))
@@ -177,6 +200,7 @@ def main() -> int:
             "0020-pending-audit-lifecycle-identity",
             "0021-key-lifecycle-cryptographic-usability",
             "0022-key-lifecycle-audit-backed-activation",
+            "0023-key-metadata-audit-backed-activation",
         }
         expected_status = "CURATED_SFT" if promoted else "BEHAVIOR_VERIFIED"
         require(entry.get("effectiveCurationStatus") == expected_status, f"{episode_id}: effective curation status mismatch")
@@ -357,6 +381,67 @@ def main() -> int:
             "episode 0022 promotion governance warning mismatch")
     require(promotion_0022.get("outputs") == {"rl": "NOT_EMITTED", "evaluation": "NOT_EMITTED", "preference": "NOT_EMITTED"},
             "episode 0022 promotion emitted an unauthorized output")
+
+    # Episode 0023 was independently reviewed at dataset commit 8c69813 and
+    # remains co-partitioned with its KeyMetadata parent episode 0019.
+    promoted_0023 = DATASET / "curated/sft/0023-key-metadata-audit-backed-activation.json"
+    reviewed_0023 = DATASET / "curated/quarantine/0023-key-metadata-audit-backed-activation.json"
+    expected_sft_hash_0023 = "1c2def0b28a65da6ee7af3995ae4b8ec38e2e7616e41ab9757f0c160066d2472"
+    require(promoted_0023.is_file() and reviewed_0023.is_file(), "episode 0023 promoted/reviewed artifact missing")
+    if promoted_0023.is_file() and reviewed_0023.is_file():
+        require(promoted_0023.read_bytes() == reviewed_0023.read_bytes(), "episode 0023 export differs from byte-reviewed artifact")
+        require(digest(promoted_0023) == expected_sft_hash_0023, "episode 0023 promoted SFT hash differs from curator-approved hash")
+    review_0023 = load(DATASET / "artifacts/final-curation/0023-independent-review.json")
+    require(review_0023.get("decision") == "CURATED_SFT", "episode 0023 independent review decision mismatch")
+    require(review_0023.get("curatorProvenance", {}).get("decisionTraceId") == "e4e93291-7f01-4733-b69d-80ee7bc2cefc",
+            "episode 0023 curator trace provenance mismatch")
+    require(review_0023.get("curatorProvenance", {}).get("reviewedRepositoryHead") == "8c69813604e5589381e86c64206e50615a48cc03",
+            "episode 0023 reviewed commit mismatch")
+    require(review_0023.get("partitionFamily") == "kms-key-metadata", "episode 0023 partition family mismatch")
+    require(review_0023.get("coPartitionWith") == ["0019-key-metadata-immutable-snapshot"],
+            "episode 0023 parent co-partition constraint mismatch")
+    require(review_0023.get("sourceEpisode", {}).get("sha256") == "319867179185d741e4385e5f6449dd9dc5de1e77ac6fec30d6a0cf7c7376361a",
+            "episode 0023 review raw hash mismatch")
+    require(review_0023.get("sourceSealedTrace", {}).get("sealSha256") == "5ca809484b2b49d7dbae9f9436928ff65f931cc6aeb8fce5e4864462681476d1",
+            "episode 0023 source seal hash mismatch")
+    require(review_0023.get("approvedExport", {}).get("sha256") == expected_sft_hash_0023, "episode 0023 review approved hash mismatch")
+    require(not review_0023.get("blockingFindings"), "episode 0023 review contains blocking findings")
+    require(review_0023.get("nonBlockingExternalGovernanceWarning", {}).get("status") == "PRESERVED_NON_BLOCKING",
+            "episode 0023 external governance warning not preserved as non-blocking")
+    require(review_0023.get("exclusions") == {"rl": "NOT_EMITTED", "evaluation": "NOT_EMITTED", "preference": "NOT_EMITTED"},
+            "episode 0023 emitted an unauthorized RL/evaluation/preference output")
+    for evidence_ref in review_0023.get("reviewedEvidence", []):
+        local_ref(evidence_ref, "episode 0023 reviewed evidence")
+    curator_trace_0023 = review_0023.get("curatorProvenance", {}).get("sealedTrace", {})
+    resolved_curator_0023 = {
+        name: trace_ref(curator_trace_0023.get(name, {}), "episode 0023 curator approval", args.sealed_traces)
+        for name in ("events", "metadata", "seal")
+    }
+    if args.sealed_traces and all(resolved_curator_0023.values()):
+        curator_seal_0023 = load(resolved_curator_0023["seal"])
+        require(curator_seal_0023.get("complete") is True and curator_seal_0023.get("exitCode") == 0,
+                "episode 0023 curator trace seal is incomplete or failed")
+        require(curator_seal_0023.get("eventsSha256") == curator_trace_0023["events"].get("sha256"),
+                "episode 0023 curator seal/events digest mismatch")
+        require(curator_seal_0023.get("metadataSha256") == curator_trace_0023["metadata"].get("sha256"),
+                "episode 0023 curator seal/metadata digest mismatch")
+        audit_event_chain(resolved_curator_0023["events"], curator_seal_0023, "episode 0023 curator approval")
+        require(audit_event_pairs(resolved_curator_0023["events"], "episode 0023 curator approval") == (58, 58, 58),
+                "episode 0023 curator trace tool proof is not 58/58/58")
+
+    promotion_0023 = load(DATASET / "artifacts/0023-key-metadata-audit-backed-activation/sft-promotion.json")
+    require(promotion_0023.get("status") == "CURATED_SFT", "episode 0023 promotion status mismatch")
+    require(promotion_0023.get("promotedArtifact", {}).get("sha256") == expected_sft_hash_0023,
+            "episode 0023 promotion approved hash mismatch")
+    require(promotion_0023.get("independentCuration", {}).get("reviewSha256") == digest(DATASET / "artifacts/final-curation/0023-independent-review.json"),
+            "episode 0023 promotion review hash mismatch")
+    require(promotion_0023.get("partitionFamily") == "kms-key-metadata", "episode 0023 promotion partition mismatch")
+    require(promotion_0023.get("coPartitionWith") == ["0019-key-metadata-immutable-snapshot"],
+            "episode 0023 promotion co-partition mismatch")
+    require(promotion_0023.get("externalGovernanceWarning", {}).get("status") == "NON_BLOCKING",
+            "episode 0023 promotion governance warning mismatch")
+    require(promotion_0023.get("outputs") == {"rl": "NOT_EMITTED", "evaluation": "NOT_EMITTED", "preference": "NOT_EMITTED"},
+            "episode 0023 promotion emitted an unauthorized output")
 
     if failures:
         print("validate-audit-corrections: FAIL")

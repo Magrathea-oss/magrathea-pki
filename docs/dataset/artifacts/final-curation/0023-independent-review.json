@@ -1,0 +1,119 @@
+{
+  "schemaVersion": "independent-sft-review-v1",
+  "episodeId": "0023-key-metadata-audit-backed-activation",
+  "decision": "CURATED_SFT",
+  "reviewer": "dataset-curator",
+  "reviewedAt": "2026-07-13",
+  "curatorProvenance": {
+    "decision": "APPROVED",
+    "decisionTraceId": "e4e93291-7f01-4733-b69d-80ee7bc2cefc",
+    "reviewedRepositoryHead": "8c69813604e5589381e86c64206e50615a48cc03",
+    "promptVersion": "bdd-java-dataset-curator-v2",
+    "captureMode": "RAW_EVENT_STREAM",
+    "sealedTrace": {
+      "events": {
+        "path": "trajectory://019f50dd-38bd-7616-bb56-cd3b05585ba9/e4e93291-7f01-4733-b69d-80ee7bc2cefc/events.jsonl",
+        "sha256": "f579ae48b6b8192a853d8298282f866198933ed9072d74590afe67f35a6defe1",
+        "mediaType": "application/x-ndjson",
+        "byteSize": 2283319
+      },
+      "metadata": {
+        "path": "trajectory://019f50dd-38bd-7616-bb56-cd3b05585ba9/e4e93291-7f01-4733-b69d-80ee7bc2cefc/metadata.json",
+        "sha256": "7ccd1661c019e6e850005a0e133042fe9f6188c735c16cfdd0b2557ab1ad57d6",
+        "mediaType": "application/json",
+        "byteSize": 59016
+      },
+      "seal": {
+        "path": "trajectory://019f50dd-38bd-7616-bb56-cd3b05585ba9/e4e93291-7f01-4733-b69d-80ee7bc2cefc/seal.json",
+        "sha256": "ae7708eb8bd9f88d61370e6aea487f4014f1400f8fe8336ddc3dda6abd98b46a",
+        "mediaType": "application/json",
+        "byteSize": 116481
+      }
+    }
+  },
+  "sourceCaptureMode": "RAW_EVENT_STREAM",
+  "rawCurationStatus": "BEHAVIOR_VERIFIED",
+  "curationStatus": "CURATED_SFT",
+  "partitionFamily": "kms-key-metadata",
+  "coPartitionWith": [
+    "0019-key-metadata-immutable-snapshot"
+  ],
+  "sourceEpisode": {
+    "path": "docs/dataset/raw/v2/0023-key-metadata-audit-backed-activation.json",
+    "sha256": "319867179185d741e4385e5f6449dd9dc5de1e77ac6fec30d6a0cf7c7376361a",
+    "byteSize": 37195,
+    "unchanged": true
+  },
+  "sourceSealedTrace": {
+    "traceId": "80416df4-4799-49ce-95be-ba33b9a3a589",
+    "eventsSha256": "f0713563900bdb989549bbc7375987545416a20c75aabba0b12e2fda785b418b",
+    "metadataSha256": "a2afccf1a13ededfe62ce0d8bec00155b78aaadf58375da4931ca235161a325a",
+    "sealSha256": "5ca809484b2b49d7dbae9f9436928ff65f931cc6aeb8fce5e4864462681476d1",
+    "eventCount": 251,
+    "finalEventHash": "1ab659203d008fd07de98b382f020191ca732a20046929c2fceb67bbad8884b6"
+  },
+  "reviewedArtifact": {
+    "path": "docs/dataset/curated/quarantine/0023-key-metadata-audit-backed-activation.json",
+    "sha256": "1c2def0b28a65da6ee7af3995ae4b8ec38e2e7616e41ab9757f0c160066d2472",
+    "byteSize": 12843,
+    "statusAtReview": "QUARANTINED"
+  },
+  "reviewedEvidence": [
+    {
+      "id": "worktree-patch",
+      "path": "docs/dataset/artifacts/0023-key-metadata-audit-backed-activation/worktree.patch",
+      "sha256": "92a6355287dc6ea79d5b5dc20cac5ee26d3066abe49e28d167ca22e67a4b635e",
+      "byteSize": 3380
+    },
+    {
+      "id": "trace-validation",
+      "path": "docs/dataset/artifacts/0023-key-metadata-audit-backed-activation/trace-validation.json",
+      "sha256": "0c5ce629dd3d7ced2ca7b08dad96a0bd54c20e11ca00e042efd1149bed7fce50",
+      "byteSize": 6240
+    },
+    {
+      "id": "verification-evidence",
+      "path": "docs/dataset/artifacts/0023-key-metadata-audit-backed-activation/verification-evidence.json",
+      "sha256": "3b49ee494e652999e82865b7c0541e42417ed9c37d0879b649eb30f324b5a730",
+      "byteSize": 5272
+    }
+  ],
+  "approvedExport": {
+    "path": "docs/dataset/curated/sft/0023-key-metadata-audit-backed-activation.json",
+    "sha256": "1c2def0b28a65da6ee7af3995ae4b8ec38e2e7616e41ab9757f0c160066d2472",
+    "byteSize": 12843,
+    "byteIdenticalToReviewedArtifact": true
+  },
+  "checks": {
+    "rawByteImmutability": "PASS",
+    "reviewedArtifactHash": "PASS",
+    "exactExportByteEquality": "PASS",
+    "sourceSealAndHashChain": "PASS",
+    "structuredToolPairing": "PASS_40_OF_40_OF_40",
+    "sftStructuredSubsequence": "PASS_12_EXACT_CHRONOLOGICAL_PAIRS",
+    "chronologicalRedGreen": "PASS",
+    "metadataPreservationAndDistinctSnapshot": "PASS",
+    "typedDelegatedInvalidTransition": "PASS",
+    "atomicSingleBehavior": "PASS",
+    "privacy": "PASS",
+    "partialRequirementCoverage": "PASS",
+    "partitionFamilyPreserved": "PASS",
+    "parentCoPartitionConstraint": "PASS"
+  },
+  "nonBlockingExternalGovernanceWarning": {
+    "status": "PRESERVED_NON_BLOCKING",
+    "source": "installed-agent-contract-validator",
+    "finding": "Four pre-existing AGENTS.md policy-text failures remain in the unchanged repository policy file.",
+    "policyFileSha256": "b9467763735afbf18b94d85e2b91c606738b0a0db4daab99e7b0b9d2b17cf8ec",
+    "effect": "The warning blocks neither raw BEHAVIOR_VERIFIED nor CURATED_SFT because it is external to trace fidelity, JavaSpec behavior evidence, privacy, and SFT derivation.",
+    "remediationAttempted": false
+  },
+  "exclusions": {
+    "rl": "NOT_EMITTED",
+    "evaluation": "NOT_EMITTED",
+    "preference": "NOT_EMITTED"
+  },
+  "blockingFindings": [],
+  "scopeQualification": "This is partial pure-domain evidence for REQ-KMS-PLAINTEXT-CUSTODY-010/011/012 and ADR-0008/0009. It proves metadata snapshot activation only, not durable audit orchestration or full requirement completion.",
+  "reason": "Independent curator trace e4e93291-7f01-4733-b69d-80ee7bc2cefc approved the exact byte-reviewed SFT artifact for CURATED_SFT. The export is an exact byte copy; final status is supplied by this append-only review overlay and the mutable manifest without rewriting raw history or the reviewed artifact."
+}
