@@ -1,0 +1,182 @@
+{
+  "schemaVersion": "independent-sft-review-v1",
+  "episodeId": "0028-begin-terminal-destruction",
+  "decision": "CURATED_SFT",
+  "reviewer": "dataset-curator",
+  "reviewedAt": "2026-07-13",
+  "curatorProvenance": {
+    "decision": "APPROVED",
+    "decisionTraceId": "e0862387-7866-4a63-b928-491b2fe67be9",
+    "reviewedRepositoryHead": "0f2bf4edcb113a75c75d6698547d77a1a66319de",
+    "promptVersion": "bdd-java-dataset-curator-v2",
+    "captureMode": "RAW_EVENT_STREAM",
+    "sealedTrace": {
+      "events": {
+        "path": "trajectory://019f50dd-38bd-7616-bb56-cd3b05585ba9/e0862387-7866-4a63-b928-491b2fe67be9/events.jsonl",
+        "sha256": "6c63441cfaa24767fe5f20d1b4190af5725abd63ebd86e87ac5cbab0170adbad",
+        "mediaType": "application/x-ndjson",
+        "byteSize": 1709756
+      },
+      "metadata": {
+        "path": "trajectory://019f50dd-38bd-7616-bb56-cd3b05585ba9/e0862387-7866-4a63-b928-491b2fe67be9/metadata.json",
+        "sha256": "32e8992d5d1526b6d965395214cbf557c545ad445b419e949acb043ebeb4c872",
+        "mediaType": "application/json",
+        "byteSize": 69521
+      },
+      "seal": {
+        "path": "trajectory://019f50dd-38bd-7616-bb56-cd3b05585ba9/e0862387-7866-4a63-b928-491b2fe67be9/seal.json",
+        "sha256": "83279344d895272e6fd32869897e263e101b39038dc286c59a4d93db9276697c",
+        "mediaType": "application/json",
+        "byteSize": 137697
+      }
+    }
+  },
+  "sourceCaptureMode": "RAW_EVENT_STREAM",
+  "rawCurationStatus": "BEHAVIOR_VERIFIED",
+  "curationStatus": "CURATED_SFT",
+  "partitionFamily": "kms-key-lifecycle-state",
+  "coPartitionWith": [
+    "0020-pending-audit-lifecycle-identity",
+    "0021-key-lifecycle-cryptographic-usability",
+    "0022-key-lifecycle-audit-backed-activation",
+    "0024-disabled-lifecycle-vocabulary",
+    "0025-operator-disable-transition",
+    "0027-destruction-lifecycle-vocabulary",
+    "incident-0005-terminal-destruction-source-state-conflict"
+  ],
+  "sourceEpisode": {
+    "path": "docs/dataset/raw/v2/0028-begin-terminal-destruction.json",
+    "sha256": "292fcd841df1bc7680de9ca24c6a38449d171d4800f6ecf5116f885764b5e101",
+    "byteSize": 40327,
+    "unchanged": true
+  },
+  "sourceSealedTrace": {
+    "traceId": "eeebc272-3a95-45b1-bed7-ff745f5e6408",
+    "eventsSha256": "1724220f802cfb24d17b35e8a88ac4c9552d9a9c0d1e1ef8748e9e919e6e9927",
+    "metadataSha256": "7d15c996f0ca82ffb478d56d2c5015eceeee86f2ffffed3b5bc4a016d65cc9d1",
+    "sealSha256": "0c08785f3f741512249699cf0a4737d88ea245654e7df3bd8467ffe24f111bff",
+    "eventCount": 262,
+    "finalEventHash": "fa4b0ce34ce27585cb58645789123f83a06a799a666a57c24fc3a6bfdd240e48"
+  },
+  "relatedIncident": {
+    "incidentId": "incident-0005-terminal-destruction-source-state-conflict",
+    "path": "docs/dataset/incidents/incident-0005-terminal-destruction-source-state-conflict.json",
+    "sha256": "e06bdb9d2bed89396df98facb9f1fbfe7b6845ab4194c5a22b348c2d38a5e638",
+    "byteSize": 4253,
+    "traceId": "13e6d8b0-7c89-4a1f-bd8f-11bd3204a178",
+    "eventsSha256": "24ea39fc2472ac19e675ba77fe5804173dd455264038fa2075a32f4f4bca6aec",
+    "metadataSha256": "ebdc05b7c38dce7543f70b10d8736a548621cd865b8766cc1592a6a3084427d5",
+    "sealSha256": "0c7ca720a564bed64697f154d772351be21596f2b60efb6538978419e5b2ea70",
+    "eventCount": 113,
+    "finalEventHash": "13f3a15b29ea84690ce035d0af79182cc018f0ee101add286a757fa8d43bc83e",
+    "resolutionOverlay": {
+      "path": "docs/dataset/artifacts/incident-0005-terminal-destruction-source-state-conflict/resolution-overlay.json",
+      "sha256": "d404d7af203c312cd4b624d34912250b15d80301374912b4ea46b73e7f39039b",
+      "byteSize": 1052,
+      "historicalIncidentPreserved": true
+    }
+  },
+  "implementationEvidence": {
+    "baseCommit": "2f0e2f7889d3dfbeabea693a9b350998f2de5609",
+    "baseTree": "9a12cfe55153e0402c4ab8fde9acceb108ba209d",
+    "finalCommit": "b9cbc035d3089865090cfe433652686c6212ce7d",
+    "finalTree": "561d6c4b9900552ee306e56a14f476e7dab54c5e",
+    "patchSha256": "b47d6fff3192ba797b5b3c56553e9567da112b55ef4cd77d3c21fec1bba686cd"
+  },
+  "reviewedArtifact": {
+    "path": "docs/dataset/curated/quarantine/0028-begin-terminal-destruction.json",
+    "sha256": "127f179b057ec942b717d237bc3ec1d63d07ecfa20af3f4882e246a884bc9388",
+    "byteSize": 13795,
+    "statusAtReview": "QUARANTINED"
+  },
+  "reviewedEvidence": [
+    {
+      "id": "worktree-patch",
+      "path": "docs/dataset/artifacts/0028-begin-terminal-destruction/worktree.patch",
+      "sha256": "b47d6fff3192ba797b5b3c56553e9567da112b55ef4cd77d3c21fec1bba686cd",
+      "byteSize": 2702
+    },
+    {
+      "id": "trace-validation",
+      "path": "docs/dataset/artifacts/0028-begin-terminal-destruction/trace-validation.json",
+      "sha256": "2d5f79a2e8e2809e2c32a25392832e304e9f51478e0915dc05bba56f46ed2bc9",
+      "byteSize": 2891
+    },
+    {
+      "id": "verification-evidence",
+      "path": "docs/dataset/artifacts/0028-begin-terminal-destruction/verification-evidence.json",
+      "sha256": "91cb68071fc75bdb8e56ff4d66c0d7b82d81795c5036e4bb62ccdc61f9242827",
+      "byteSize": 3509
+    },
+    {
+      "id": "incident-0005",
+      "path": "docs/dataset/incidents/incident-0005-terminal-destruction-source-state-conflict.json",
+      "sha256": "e06bdb9d2bed89396df98facb9f1fbfe7b6845ab4194c5a22b348c2d38a5e638",
+      "byteSize": 4253
+    },
+    {
+      "id": "incident-0005-resolution-overlay",
+      "path": "docs/dataset/artifacts/incident-0005-terminal-destruction-source-state-conflict/resolution-overlay.json",
+      "sha256": "d404d7af203c312cd4b624d34912250b15d80301374912b4ea46b73e7f39039b",
+      "byteSize": 1052
+    }
+  ],
+  "approvedExport": {
+    "path": "docs/dataset/curated/sft/0028-begin-terminal-destruction.json",
+    "sha256": "127f179b057ec942b717d237bc3ec1d63d07ecfa20af3f4882e246a884bc9388",
+    "byteSize": 13795,
+    "byteIdenticalToReviewedArtifact": true
+  },
+  "checks": {
+    "rawByteImmutability": "PASS",
+    "reviewedArtifactHash": "PASS",
+    "exactExportByteEquality": "PASS",
+    "curatorSealAndHashChain": "PASS_259_ENVELOPES",
+    "curatorToolExecutionPairing": "PASS_57_STARTED_AND_ENDED;_ONE_UNSTARTED_TRANSPORT_TRUNCATED_CALL_DISCLOSED",
+    "sourceSealAndHashChain": "PASS_262_ENVELOPES",
+    "sourceStructuredToolPairing": "PASS_41_OF_41_OF_41",
+    "incidentSealAndHashChain": "PASS_113_ENVELOPES",
+    "incidentStructuredToolPairing": "PASS_17_OF_17_OF_17",
+    "sftStructuredSubsequence": "PASS_10_EXACT_CHRONOLOGICAL_PAIRS",
+    "chronologicalRedGreen": "PASS",
+    "completeCurrentSourceStatePartition": "PASS",
+    "typedRejections": "PASS",
+    "incidentResolutionWithoutHistoryRewrite": "PASS",
+    "commitAncestryAndTwoFileScope": "PASS",
+    "exactPatchAndSourceHashes": "PASS",
+    "privacyHiddenReasoningAndSecrets": "PASS",
+    "partialRequirementCoverage": "PASS",
+    "partitionFamilyPreserved": "PASS",
+    "incidentCorrectionFamilyConstraint": "PASS"
+  },
+  "nonBlockingFindings": [
+    {
+      "finding": "Direct JavaSpec execution in a fresh archive requires generated support; normal Maven verification generates it before selected, subject, and domain replay.",
+      "status": "DISCLOSED_NON_BLOCKING"
+    },
+    {
+      "finding": "The curator trace contains one unstarted truncated bash call from a disclosed WebSocket transport failure; all 57 started calls ended, the resumed sealed trace completed with exit 0, and the final hash-bound decision followed the failure.",
+      "status": "DISCLOSED_NON_BLOCKING"
+    },
+    {
+      "finding": "This evidence does not prove durable DESTROYING intent, atomic persistence, completion, tombstones, audit, orchestration, provider destruction, or sanitization.",
+      "status": "DISCLOSED_NON_BLOCKING"
+    }
+  ],
+  "nonBlockingExternalGovernanceWarning": {
+    "status": "PRESERVED_NON_BLOCKING",
+    "source": "installed-agent-contract-validator",
+    "finding": "Four pre-existing AGENTS.md policy-text failures remain in the unchanged repository policy file.",
+    "policyFileSha256": "b9467763735afbf18b94d85e2b91c606738b0a0db4daab99e7b0b9d2b17cf8ec",
+    "effect": "The warning blocks neither raw BEHAVIOR_VERIFIED nor CURATED_SFT because it is external to trace fidelity, JavaSpec behavior evidence, privacy, and SFT derivation.",
+    "remediationAttempted": false
+  },
+  "exclusions": {
+    "rl": "NOT_EMITTED",
+    "evaluation": "NOT_EMITTED",
+    "preference": "NOT_EMITTED"
+  },
+  "blockingFindings": [],
+  "scopeQualification": "This is partial pure-domain evidence for ADR-0010 and REQ-KMS-KEY-LIFECYCLE-007. It proves only that ENABLED and DISABLED begin normal terminal destruction as DESTROYING while PENDING_AUDIT, DESTROYING, and DESTROYED reject through the existing typed transition error. It does not prove durable intent, completion, metadata or tombstones, orchestration, persistence, audit, provider destruction, sanitization, or full requirement completion.",
+  "reason": "Independent curator trace e0862387-7866-4a63-b928-491b2fe67be9 approved the exact byte-reviewed SFT artifact for CURATED_SFT without content correction. The export is an exact byte copy; final status is supplied by this append-only review overlay and the mutable manifest without rewriting raw history, the reviewed artifact, or incident-0005."
+}

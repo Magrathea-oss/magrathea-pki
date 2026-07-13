@@ -1,0 +1,73 @@
+{
+  "schemaVersion": "dataset-sft-promotion-v1",
+  "episodeId": "0028-begin-terminal-destruction",
+  "status": "CURATED_SFT",
+  "datasetWriterStatus": "ACCEPTED_RAW",
+  "reviewedRepositoryHead": "0f2bf4edcb113a75c75d6698547d77a1a66319de",
+  "rawEpisode": {
+    "path": "docs/dataset/raw/v2/0028-begin-terminal-destruction.json",
+    "sha256": "292fcd841df1bc7680de9ca24c6a38449d171d4800f6ecf5116f885764b5e101",
+    "byteSize": 40327,
+    "unchanged": true
+  },
+  "reviewedArtifact": {
+    "path": "docs/dataset/curated/quarantine/0028-begin-terminal-destruction.json",
+    "sha256": "127f179b057ec942b717d237bc3ec1d63d07ecfa20af3f4882e246a884bc9388",
+    "byteSize": 13795,
+    "statusAtReview": "QUARANTINED"
+  },
+  "promotedArtifact": {
+    "path": "docs/dataset/curated/sft/0028-begin-terminal-destruction.json",
+    "sha256": "127f179b057ec942b717d237bc3ec1d63d07ecfa20af3f4882e246a884bc9388",
+    "byteSize": 13795,
+    "byteIdenticalToReviewedArtifact": true
+  },
+  "independentCuration": {
+    "reviewer": "dataset-curator",
+    "decision": "APPROVED",
+    "decisionTraceId": "e0862387-7866-4a63-b928-491b2fe67be9",
+    "reviewPath": "docs/dataset/artifacts/final-curation/0028-independent-review.json",
+    "reviewSha256": "ced0d20157e4b552b9eaac37fae6f59cbb8f8d4a3b06d44f2de8ea323e7dacd2",
+    "reviewByteSize": 9221
+  },
+  "partitionFamily": "kms-key-lifecycle-state",
+  "coPartitionWith": [
+    "0020-pending-audit-lifecycle-identity",
+    "0021-key-lifecycle-cryptographic-usability",
+    "0022-key-lifecycle-audit-backed-activation",
+    "0024-disabled-lifecycle-vocabulary",
+    "0025-operator-disable-transition",
+    "0027-destruction-lifecycle-vocabulary",
+    "incident-0005-terminal-destruction-source-state-conflict"
+  ],
+  "resolvedIncident": {
+    "incidentId": "incident-0005-terminal-destruction-source-state-conflict",
+    "historicalIncidentPreserved": true,
+    "path": "docs/dataset/artifacts/incident-0005-terminal-destruction-source-state-conflict/resolution-overlay.json",
+    "sha256": "d404d7af203c312cd4b624d34912250b15d80301374912b4ea46b73e7f39039b",
+    "byteSize": 1052,
+    "partitionFamily": "kms-key-lifecycle-state"
+  },
+  "rawImmutable": true,
+  "nonBlockingFindings": [
+    {
+      "finding": "Fresh-archive direct JavaSpec replay requires normal Maven generated-support bootstrap; exact-commit replay passed after that bootstrap.",
+      "status": "NON_BLOCKING"
+    },
+    {
+      "finding": "One curator bash call was truncated before execution by a disclosed WebSocket transport failure; all 57 started calls ended and the resumed sealed curator trace completed successfully.",
+      "status": "NON_BLOCKING"
+    }
+  ],
+  "externalGovernanceWarning": {
+    "status": "NON_BLOCKING",
+    "finding": "Four pre-existing installed agent-contract policy-text failures remain in unchanged AGENTS.md.",
+    "policyFileSha256": "b9467763735afbf18b94d85e2b91c606738b0a0db4daab99e7b0b9d2b17cf8ec",
+    "remediationAttempted": false
+  },
+  "outputs": {
+    "rl": "NOT_EMITTED",
+    "evaluation": "NOT_EMITTED",
+    "preference": "NOT_EMITTED"
+  }
+}
