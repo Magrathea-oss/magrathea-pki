@@ -1,0 +1,405 @@
+package com.magrathea.trustengine.infrastructure.kms.key;
+
+import com.magrathea.trustengine.application.kms.key.KeyAuditEvent;
+import com.magrathea.trustengine.application.kms.key.KeyAuditEventType;
+import com.magrathea.trustengine.application.kms.key.KeyAuditPort;
+import com.magrathea.trustengine.kms.key.KeyHandle;
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.DataInputStream;
+import java.io.DataOutputStream;
+import java.io.EOFException;
+import java.io.IOException;
+import java.nio.ByteBuffer;
+import java.nio.channels.FileChannel;
+import java.nio.charset.CharacterCodingException;
+import java.nio.charset.CodingErrorAction;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.FileAlreadyExistsException;
+import java.nio.file.Files;
+import java.nio.file.LinkOption;
+import java.nio.file.NoSuchFileException;
+import java.nio.file.OpenOption;
+import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
+import java.nio.file.attribute.BasicFileAttributes;
+import java.nio.file.attribute.PosixFilePermission;
+import java.nio.file.attribute.PosixFilePermissions;
+import java.nio.file.attribute.UserPrincipal;
+import java.security.MessageDigest;
+import java.time.DateTimeException;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Objects;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.locks.ReentrantLock;
+
+/**
+ * Restricted owner-only local append-only outbox for KMS audit events.
+ *
+ * <p>The outbox is a local durable hand-off boundary, not WORM storage, an external audit archive,
+ * or compliance evidence. It never stores private-key material.</p>
+ */
+public final class RestrictedLocalKeyAuditOutboxAdapter implements KeyAuditPort {
+    public static final String FILE_NAME = "key-audit-outbox-v1.bin";
+    public static final long MAX_OUTBOX_BYTES = 16L * 1024L * 1024L;
+    public static final int MAX_FRAME_BYTES = 4 * 1024;
+    public static final int MAX_HANDLE_BYTES = 255;
+    public static final int MAX_CALLER_IDENTITY_BYTES = 512;
+    public static final int MAX_CORRELATION_IDENTITY_BYTES = 512;
+
+    private static final int MAGIC = 0x4d4b414f; // MKAO
+    private static final short FORMAT_VERSION = 1;
+    private static final short HEADER_BYTES = 8;
+    private static final short FRAME_VERSION = 1;
+    private static final int CHECKSUM_BYTES = 32;
+    private static final int MAX_EVENT_TYPE_BYTES = 32;
+    private static final Set<PosixFilePermission> DIRECTORY_PERMISSIONS =
+            PosixFilePermissions.fromString("rwx------");
+    private static final Set<PosixFilePermission> FILE_PERMISSIONS =
+            PosixFilePermissions.fromString("rw-------");
+    private static final ConcurrentHashMap<Path, ReentrantLock> PROCESS_LOCKS = new ConcurrentHashMap<>();
+
+    private final Path directory;
+    private final Path outbox;
+    private final AuditOutboxDurability durability;
+    private final ReentrantLock processLock;
+    private final UserPrincipal processOwner;
+
+    public RestrictedLocalKeyAuditOutboxAdapter(Path directory) {
+        this(directory, new FileChannelAuditOutboxDurability());
+    }
+
+    /** Creates an adapter with an observing durability boundary for acceptance validation. */
+    public RestrictedLocalKeyAuditOutboxAdapter(Path directory, AuditOutboxDurability durability) {
+        this.directory = Objects.requireNonNull(directory, "directory").toAbsolutePath().normalize();
+        this.outbox = this.directory.resolve(FILE_NAME);
+        this.durability = Objects.requireNonNull(durability, "durability");
+        this.processLock = PROCESS_LOCKS.computeIfAbsent(outbox, ignored -> new ReentrantLock());
+        this.processOwner = resolveProcessOwner();
+        processLock.lock();
+        try {
+            ensureRestrictedDirectory();
+            ensureDurableOutbox();
+            validateExistingContent();
+        } catch (IOException failure) {
+            throw new KeyAuditOutboxFailure("Cannot initialize restricted local key audit outbox", failure);
+        } finally {
+            processLock.unlock();
+        }
+    }
+
+    @Override
+    public void record(KeyAuditEvent event) {
+        byte[] frame;
+        try {
+            frame = encodeFrame(Objects.requireNonNull(event, "event"));
+        } catch (IOException failure) {
+            throw new KeyAuditOutboxFailure("Cannot encode bounded key audit event", failure);
+        }
+
+        processLock.lock();
+        try (FileChannel channel = openOutbox(StandardOpenOption.READ, StandardOpenOption.WRITE);
+                var ignored = channel.lock()) {
+            long committedBytes = validate(channel);
+            if (committedBytes != channel.size()) {
+                throw new IOException("Audit outbox has an unrepaired trailing torn append");
+            }
+            if (committedBytes + frame.length > MAX_OUTBOX_BYTES) {
+                throw new IOException("Audit outbox capacity exceeded");
+            }
+            channel.position(committedBytes);
+            writeFully(channel, ByteBuffer.wrap(frame));
+            durability.forceFile(channel);
+        } catch (IOException failure) {
+            throw new KeyAuditOutboxFailure("Cannot durably append key audit event", failure);
+        } finally {
+            processLock.unlock();
+        }
+    }
+
+    /** Returns only complete checksum-valid records; malformed or corrupt content is refused. */
+    public List<CommittedKeyAuditRecord> readCommitted() {
+        processLock.lock();
+        try (FileChannel channel = openOutbox(StandardOpenOption.READ, StandardOpenOption.WRITE);
+                var ignored = channel.lock()) {
+            return List.copyOf(parse(channel).records());
+        } catch (IOException failure) {
+            throw new KeyAuditOutboxFailure("Cannot read committed key audit events", failure);
+        } finally {
+            processLock.unlock();
+        }
+    }
+
+    public Path outboxPath() {
+        return outbox;
+    }
+
+    private void ensureRestrictedDirectory() throws IOException {
+        BasicFileAttributes existing = readAttributesIfPresent(directory);
+        if (existing == null) {
+            boolean created = false;
+            try {
+                Files.createDirectory(directory, PosixFilePermissions.asFileAttribute(DIRECTORY_PERMISSIONS));
+                created = true;
+            } catch (FileAlreadyExistsException concurrentCreation) {
+                // A cooperating process won exclusive creation; validate its directory below.
+            }
+            Path parent = directory.getParent();
+            if (created && parent != null) {
+                durability.forceDirectory(parent);
+            }
+        }
+        BasicFileAttributes attributes = readAttributes(directory);
+        if (!attributes.isDirectory() || attributes.isSymbolicLink()) {
+            throw new IOException("Audit outbox directory is symbolic or non-directory");
+        }
+        Files.setPosixFilePermissions(directory, DIRECTORY_PERMISSIONS);
+        var posixAttributes = Files.readAttributes(
+                directory, java.nio.file.attribute.PosixFileAttributes.class, LinkOption.NOFOLLOW_LINKS);
+        if (!posixAttributes.permissions().equals(DIRECTORY_PERMISSIONS)
+                || !posixAttributes.owner().equals(processOwner)) {
+            throw new IOException("Audit outbox directory is not restricted to the KMS process owner");
+        }
+    }
+
+    private void ensureDurableOutbox() throws IOException {
+        boolean created = false;
+        try {
+            Files.createFile(outbox, PosixFilePermissions.asFileAttribute(FILE_PERMISSIONS));
+            created = true;
+        } catch (FileAlreadyExistsException existing) {
+            // Existing content is boundary-checked and parsed below.
+        }
+        verifyOutboxBoundary();
+        if (created) {
+            try (FileChannel channel = openOutbox(StandardOpenOption.WRITE);
+                    var ignored = channel.lock()) {
+                ByteBuffer header = ByteBuffer.allocate(HEADER_BYTES);
+                header.putInt(MAGIC).putShort(FORMAT_VERSION).putShort(HEADER_BYTES).flip();
+                writeFully(channel, header);
+                durability.forceFile(channel);
+                durability.forceDirectory(directory);
+            }
+        }
+    }
+
+    private void validateExistingContent() throws IOException {
+        processLock.lock();
+        try (FileChannel channel = openOutbox(StandardOpenOption.READ, StandardOpenOption.WRITE);
+                var ignored = channel.lock()) {
+            validate(channel);
+        } finally {
+            processLock.unlock();
+        }
+    }
+
+    private long validate(FileChannel channel) throws IOException {
+        ParsedOutbox parsed = parse(channel);
+        if (parsed.committedBytes() != channel.size()) {
+            throw new IOException("Audit outbox ends with a trailing torn frame");
+        }
+        return parsed.committedBytes();
+    }
+
+    private ParsedOutbox parse(FileChannel channel) throws IOException {
+        verifyOutboxBoundary();
+        long size = channel.size();
+        if (size < HEADER_BYTES || size > MAX_OUTBOX_BYTES) {
+            throw new IOException("Audit outbox size is outside supported bounds");
+        }
+        ByteBuffer stored = ByteBuffer.allocate(Math.toIntExact(size));
+        channel.position(0L);
+        while (stored.hasRemaining()) {
+            int read = channel.read(stored);
+            if (read < 0) {
+                break;
+            }
+        }
+        stored.flip();
+        if (stored.getInt() != MAGIC || stored.getShort() != FORMAT_VERSION || stored.getShort() != HEADER_BYTES) {
+            throw new IOException("Unsupported audit outbox header");
+        }
+
+        List<CommittedKeyAuditRecord> records = new ArrayList<>();
+        long committedBytes = HEADER_BYTES;
+        while (stored.hasRemaining()) {
+            if (stored.remaining() < Integer.BYTES) {
+                break;
+            }
+            stored.mark();
+            int frameLength = stored.getInt();
+            if (frameLength < CHECKSUM_BYTES + 24 || frameLength > MAX_FRAME_BYTES - Integer.BYTES) {
+                throw new IOException("Malformed or out-of-bounds audit frame length");
+            }
+            if (stored.remaining() < frameLength) {
+                break;
+            }
+            stored.reset();
+            byte[] frame = new byte[Integer.BYTES + frameLength];
+            stored.get(frame);
+            records.add(decodeFrame(frame));
+            committedBytes = stored.position();
+        }
+        return new ParsedOutbox(records, committedBytes);
+    }
+
+    private static byte[] encodeFrame(KeyAuditEvent event) throws IOException {
+        byte[] eventType = utf8(event.type().name(), MAX_EVENT_TYPE_BYTES, "event type");
+        byte[] handle = utf8(event.keyHandle().token(), MAX_HANDLE_BYTES, "key handle");
+        byte[] caller = utf8(event.callerIdentity(), MAX_CALLER_IDENTITY_BYTES, "caller identity");
+        byte[] correlation = new byte[0];
+        if (correlation.length > MAX_CORRELATION_IDENTITY_BYTES) {
+            throw new IOException("Correlation identity exceeds bound");
+        }
+
+        ByteArrayOutputStream bodyBytes = new ByteArrayOutputStream();
+        try (DataOutputStream body = new DataOutputStream(bodyBytes)) {
+            body.writeShort(FRAME_VERSION);
+            writeBounded(body, eventType);
+            writeBounded(body, handle);
+            writeBounded(body, caller);
+            writeBounded(body, correlation);
+            body.writeLong(event.occurredAt().getEpochSecond());
+            body.writeInt(event.occurredAt().getNano());
+        }
+        byte[] body = bodyBytes.toByteArray();
+        int frameLength = body.length + CHECKSUM_BYTES;
+        if (Integer.BYTES + frameLength > MAX_FRAME_BYTES) {
+            throw new IOException("Audit frame exceeds bound");
+        }
+        ByteBuffer checksummed = ByteBuffer.allocate(Integer.BYTES + body.length);
+        checksummed.putInt(frameLength).put(body);
+        byte[] checksum = sha256(checksummed.array());
+        ByteBuffer frame = ByteBuffer.allocate(Integer.BYTES + frameLength);
+        frame.put(checksummed.array()).put(checksum);
+        return frame.array();
+    }
+
+    private static CommittedKeyAuditRecord decodeFrame(byte[] frame) throws IOException {
+        int checksumOffset = frame.length - CHECKSUM_BYTES;
+        byte[] expectedChecksum = sha256(Arrays.copyOf(frame, checksumOffset));
+        byte[] actualChecksum = Arrays.copyOfRange(frame, checksumOffset, frame.length);
+        if (!MessageDigest.isEqual(expectedChecksum, actualChecksum)) {
+            throw new IOException("Audit frame checksum mismatch");
+        }
+        try (DataInputStream input = new DataInputStream(
+                new ByteArrayInputStream(frame, Integer.BYTES, checksumOffset - Integer.BYTES))) {
+            if (input.readShort() != FRAME_VERSION) {
+                throw new IOException("Unsupported audit frame version");
+            }
+            String eventType = readBounded(input, MAX_EVENT_TYPE_BYTES, "event type");
+            String handle = readBounded(input, MAX_HANDLE_BYTES, "key handle");
+            String caller = readBounded(input, MAX_CALLER_IDENTITY_BYTES, "caller identity");
+            readBounded(input, MAX_CORRELATION_IDENTITY_BYTES, "correlation identity");
+            long epochSecond = input.readLong();
+            int nano = input.readInt();
+            if (input.available() != 0) {
+                throw new IOException("Audit frame contains unexpected trailing payload");
+            }
+            try {
+                return new CommittedKeyAuditRecord(
+                        KeyAuditEventType.valueOf(eventType), new KeyHandle(handle), caller, Instant.ofEpochSecond(epochSecond, nano));
+            } catch (IllegalArgumentException | DateTimeException failure) {
+                throw new IOException("Audit frame contains unsupported event data", failure);
+            }
+        } catch (EOFException failure) {
+            throw new IOException("Audit frame payload is truncated", failure);
+        }
+    }
+
+    private FileChannel openOutbox(StandardOpenOption... options) throws IOException {
+        Set<OpenOption> noFollowOptions = new HashSet<>(Arrays.asList(options));
+        noFollowOptions.add(LinkOption.NOFOLLOW_LINKS);
+        return FileChannel.open(outbox, noFollowOptions);
+    }
+
+    private void verifyOutboxBoundary() throws IOException {
+        BasicFileAttributes attributes = readAttributes(outbox);
+        if (!attributes.isRegularFile() || attributes.isSymbolicLink()) {
+            throw new IOException("Audit outbox is symbolic or non-regular");
+        }
+        var posixAttributes = Files.readAttributes(
+                outbox, java.nio.file.attribute.PosixFileAttributes.class, LinkOption.NOFOLLOW_LINKS);
+        if (!posixAttributes.permissions().equals(FILE_PERMISSIONS)
+                || !posixAttributes.owner().equals(processOwner)) {
+            throw new IOException("Audit outbox is not restricted to the KMS process owner");
+        }
+    }
+
+    private UserPrincipal resolveProcessOwner() {
+        try {
+            String userName = ProcessHandle.current().info().user()
+                    .orElseThrow(() -> new IOException("Effective KMS process owner is unavailable"));
+            return directory.getFileSystem().getUserPrincipalLookupService().lookupPrincipalByName(userName);
+        } catch (IOException failure) {
+            throw new KeyAuditOutboxFailure("Cannot resolve KMS process owner for audit outbox", failure);
+        }
+    }
+
+    private static BasicFileAttributes readAttributes(Path path) throws IOException {
+        return Files.readAttributes(path, BasicFileAttributes.class, LinkOption.NOFOLLOW_LINKS);
+    }
+
+    private static BasicFileAttributes readAttributesIfPresent(Path path) throws IOException {
+        try {
+            return readAttributes(path);
+        } catch (NoSuchFileException absent) {
+            return null;
+        }
+    }
+
+    private static byte[] utf8(String value, int maximum, String role) throws IOException {
+        byte[] encoded = Objects.requireNonNull(value, role).getBytes(StandardCharsets.UTF_8);
+        if (encoded.length == 0 || encoded.length > maximum) {
+            throw new IOException("Audit " + role + " is outside supported bounds");
+        }
+        return encoded;
+    }
+
+    private static void writeBounded(DataOutputStream output, byte[] value) throws IOException {
+        output.writeShort(value.length);
+        output.write(value);
+    }
+
+    private static String readBounded(DataInputStream input, int maximum, String role) throws IOException {
+        int length = input.readUnsignedShort();
+        if (length > maximum) {
+            throw new IOException("Audit " + role + " exceeds supported bound");
+        }
+        byte[] encoded = input.readNBytes(length);
+        if (encoded.length != length) {
+            throw new EOFException("Audit " + role + " is truncated");
+        }
+        try {
+            return StandardCharsets.UTF_8.newDecoder()
+                    .onMalformedInput(CodingErrorAction.REPORT)
+                    .onUnmappableCharacter(CodingErrorAction.REPORT)
+                    .decode(ByteBuffer.wrap(encoded))
+                    .toString();
+        } catch (CharacterCodingException failure) {
+            throw new IOException("Audit " + role + " is not valid UTF-8", failure);
+        }
+    }
+
+    private static void writeFully(FileChannel channel, ByteBuffer bytes) throws IOException {
+        while (bytes.hasRemaining()) {
+            channel.write(bytes);
+        }
+    }
+
+    private static byte[] sha256(byte[] value) throws IOException {
+        try {
+            return MessageDigest.getInstance("SHA-256").digest(value);
+        } catch (java.security.NoSuchAlgorithmException impossible) {
+            throw new IOException("SHA-256 is unavailable", impossible);
+        }
+    }
+
+    private record ParsedOutbox(List<CommittedKeyAuditRecord> records, long committedBytes) {
+    }
+}

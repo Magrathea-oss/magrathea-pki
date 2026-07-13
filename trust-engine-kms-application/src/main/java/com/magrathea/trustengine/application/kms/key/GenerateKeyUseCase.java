@@ -8,7 +8,8 @@ import java.time.Clock;
 /**
  * Generates a provider-neutral KMS key and records its creation.
  *
- * <p>Traceability: REQ-KMS-KEY-LIFECYCLE-001 and REQ-KMS-PLAINTEXT-CUSTODY-009;
+ * <p>Traceability: REQ-KMS-KEY-LIFECYCLE-001, REQ-KMS-PLAINTEXT-CUSTODY-009, and
+ * REQ-KMS-PLAINTEXT-CUSTODY-010;
  * {@code features/kms/key-lifecycle.feature} and
  * {@code features/kms/restricted-plaintext-custody.feature}; ARC42 requirements appendix,
  * KMS Key Lifecycle Management and Restricted Plaintext Custody.</p>
@@ -38,7 +39,8 @@ public final class GenerateKeyUseCase {
         auditPort.record(new KeyAuditEvent(
                 KeyAuditEventType.KEY_CREATED,
                 result.keyHandle(),
-                command.authenticatedCallerIdentity()));
+                command.authenticatedCallerIdentity(),
+                metadata.createdAt()));
         return result;
     }
 }

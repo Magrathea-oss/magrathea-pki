@@ -14,17 +14,22 @@ import com.magrathea.trustengine.application.kms.key.GenerateKeyResult;
 import com.magrathea.trustengine.application.kms.key.GenerateKeyUseCase;
 import com.magrathea.trustengine.application.kms.key.KeyAuditEvent;
 import com.magrathea.trustengine.application.kms.key.KeyAuditEventType;
+import com.magrathea.trustengine.application.kms.key.KeyAuditPort;
 import com.magrathea.trustengine.application.kms.key.PlaintextPrivateKeyCustodyConstraint;
 import com.magrathea.trustengine.application.kms.key.RecoveredCustodiedKey;
 import com.magrathea.trustengine.apiadapter.kms.KmsKeyLifecycleCucumberConfiguration.RecordingKeyAuditPort;
+import com.magrathea.trustengine.infrastructure.kms.key.AuditOutboxDurability;
+import com.magrathea.trustengine.infrastructure.kms.key.CommittedKeyAuditRecord;
 import com.magrathea.trustengine.infrastructure.kms.key.CustodyFilesystemCapabilityProbe;
 import com.magrathea.trustengine.infrastructure.kms.key.CustodyPublicationDurability;
+import com.magrathea.trustengine.infrastructure.kms.key.FileChannelAuditOutboxDurability;
 import com.magrathea.trustengine.infrastructure.kms.key.FileChannelCustodyPublicationDurability;
 import com.magrathea.trustengine.infrastructure.kms.key.KeyCustodyFailure;
 import com.magrathea.trustengine.infrastructure.kms.key.OpaqueHandleTokenGenerator;
 import com.magrathea.trustengine.infrastructure.kms.key.PlainFileKeyStoreAdapter;
 import com.magrathea.trustengine.infrastructure.kms.key.PlainFileKeyStoreConfiguration;
 import com.magrathea.trustengine.infrastructure.kms.key.PlaintextCustodyConfigurationFailure;
+import com.magrathea.trustengine.infrastructure.kms.key.RestrictedLocalKeyAuditOutboxAdapter;
 import com.magrathea.trustengine.kms.key.KeyHandle;
 import com.magrathea.trustengine.kms.key.KeyLifecycleState;
 import com.magrathea.trustengine.kms.key.KeyMetadata;
@@ -37,6 +42,7 @@ import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import java.io.IOException;
+import java.nio.channels.FileChannel;
 import java.nio.file.Files;
 import java.nio.file.LinkOption;
 import java.nio.file.Path;
@@ -70,6 +76,7 @@ public class RestrictedPlaintextCustodySteps {
     private static final String UNSAFE_PUBLICATION_HANDLE = "UVJTVFVWV1hZWltcXV5fYA";
     private static final String UNSAFE_PENDING_TOKEN = "YWJjZGVmZ2hpamtsbW5vcA";
     private static final String RECOVERY_PENDING_NAME = ".pending-key-incomplete-restart-attempt.pk8";
+    private static final String DURABLE_AUDIT_HANDLE = "c3VjY2Vzcy1hdWRpdC0xMA";
     private static final byte[] OCCUPIED_KEY_BYTES =
             "pre-existing-custody-value".getBytes(java.nio.charset.StandardCharsets.UTF_8);
 
@@ -77,6 +84,8 @@ public class RestrictedPlaintextCustodySteps {
     private final Clock kmsClock;
     private final Path custodyDirectory = Path.of(
             System.getProperty("java.io.tmpdir"), "magrathea-unacknowledged-plain-key-custody-" + UUID.randomUUID());
+    private final Path auditOutboxDirectory = custodyDirectory.resolveSibling(
+            custodyDirectory.getFileName() + "-audit-outbox");
     private boolean adapterSelected;
     private boolean plaintextAcknowledged;
     private boolean plaintextPrivateKeyCustodyProhibited;
@@ -125,6 +134,13 @@ public class RestrictedPlaintextCustodySteps {
     private BasicFileAttributes recoveryPendingAttributes;
     private PlainFileKeyStoreAdapter restartedAdapter;
     private RecoveredCustodiedKey recoveredRestartKey;
+    private String durableAuditCaller;
+    private PlainFileKeyStoreAdapter durableAuditCustody;
+    private RestrictedLocalKeyAuditOutboxAdapter durableAuditOutbox;
+    private GenerateKeyUseCase durableAuditUseCase;
+    private GenerateKeyResult durableAuditResult;
+    private final List<String> durableSuccessSequence = new ArrayList<>();
+    private ObservingAuditOutboxDurability observingAuditDurability;
 
     public RestrictedPlaintextCustodySteps(RecordingKeyAuditPort auditPort, Clock kmsClock) {
         this.auditPort = auditPort;
@@ -796,6 +812,100 @@ public class RestrictedPlaintextCustodySteps {
         assertFalse(recoveredRestartKey.keyHandle().token().startsWith(".pending-"));
     }
 
+    @Given("an authenticated caller {string} requests an EC_P256 signing key")
+    public void requestDurablyAuditedKey(String callerIdentity) {
+        durableAuditCaller = callerIdentity;
+    }
+
+    @Given("restricted plaintext custody and the KEY_CREATED audit\\/outbox store are available")
+    public void prepareDurableCustodyAndAuditOutbox() {
+        PlainFileKeyStoreConfiguration configuration = new PlainFileKeyStoreConfiguration(
+                custodyDirectory,
+                true,
+                PlaintextPrivateKeyCustodyConstraint.PERMITTED,
+                effectiveProcessOwnerName());
+        durableAuditCustody = PlainFileKeyStoreAdapter.selectedForAcceptance(
+                configuration, () -> DURABLE_AUDIT_HANDLE);
+        observingAuditDurability = new ObservingAuditOutboxDurability(
+                new FileChannelAuditOutboxDurability(), durableSuccessSequence);
+        durableAuditOutbox = new RestrictedLocalKeyAuditOutboxAdapter(
+                auditOutboxDirectory, observingAuditDurability);
+        KeyAuditPort orderedAuditBoundary = event -> {
+            RecoveredCustodiedKey recovered = durableAuditCustody.recoverCommitted(event.keyHandle());
+            assertEquals(event.keyHandle(), recovered.keyHandle());
+            durableSuccessSequence.add("CUSTODY_RECOVERY_INDEX_COMMITTED");
+            durableAuditOutbox.record(event);
+            durableSuccessSequence.add("AUDIT_OUTBOX_COMMITTED");
+        };
+        durableAuditUseCase = new GenerateKeyUseCase(durableAuditCustody, orderedAuditBoundary, kmsClock);
+    }
+
+    @When("key generation succeeds")
+    public void generateDurablyAuditedKey() {
+        durableAuditResult = durableAuditUseCase.generate(new GenerateKeyCommand(
+                durableAuditCaller,
+                KmsKeyAlgorithm.EC_P256,
+                Set.of(KmsKeyUsage.SIGN),
+                "durably-audited-signing-key"));
+        durableSuccessSequence.add("SUCCESS_RESPONSE_RELEASED");
+    }
+
+    @Then("the key is completely and durably published")
+    public void durableAuditKeyIsCommittedToCustody() throws IOException {
+        Path privateKeyPath = custodyDirectory.resolve(durableAuditResult.keyHandle().token() + ".pk8");
+        byte[] privateKey = Files.readAllBytes(privateKeyPath);
+        assertTrue(privateKey.length > 0);
+        RecoveredCustodiedKey recovered = durableAuditCustody.recoverCommitted(durableAuditResult.keyHandle());
+        assertArrayEquals(durableAuditResult.subjectPublicKeyInfo(), recovered.subjectPublicKeyInfo());
+        assertEquals(durableAuditResult.metadata(), recovered.metadata());
+        assertFalse(auditOutboxDirectory.startsWith(custodyDirectory));
+    }
+
+    @Then("a durable KEY_CREATED audit\\/outbox record identifies the same handle and caller {string}")
+    public void durableAuditRecordMatchesResult(String expectedCaller) throws IOException {
+        List<CommittedKeyAuditRecord> records = durableAuditOutbox.readCommitted();
+        assertEquals(1, records.size());
+        CommittedKeyAuditRecord record = records.getFirst();
+        assertEquals(KeyAuditEventType.KEY_CREATED, record.type());
+        assertEquals(durableAuditResult.keyHandle(), record.keyHandle());
+        assertEquals(expectedCaller, record.callerIdentity());
+        assertEquals(kmsClock.instant(), record.occurredAt());
+        assertTrue(observingAuditDurability.eventFrameWasForced());
+        assertTrue(Files.size(durableAuditOutbox.outboxPath()) <= RestrictedLocalKeyAuditOutboxAdapter.MAX_OUTBOX_BYTES);
+        byte[] outboxBytes = Files.readAllBytes(durableAuditOutbox.outboxPath());
+        byte[] privateKey = Files.readAllBytes(
+                custodyDirectory.resolve(durableAuditResult.keyHandle().token() + ".pk8"));
+        assertFalse(contains(outboxBytes, privateKey), "audit outbox must not contain PKCS#8 private material");
+        assertEquals(PosixFilePermissions.fromString("rw-------"),
+                Files.getPosixFilePermissions(durableAuditOutbox.outboxPath()));
+    }
+
+    @Then("the success response is released only after both durable outcomes are committed")
+    public void successFollowsBothDurableCommits() {
+        assertNotNull(durableAuditResult);
+        assertTrue(precedes(durableSuccessSequence, "CUSTODY_RECOVERY_INDEX_COMMITTED", "AUDIT_OUTBOX_FILE_FORCED"));
+        assertTrue(precedes(durableSuccessSequence, "AUDIT_OUTBOX_FILE_FORCED", "AUDIT_OUTBOX_COMMITTED"));
+        assertTrue(precedes(durableSuccessSequence, "AUDIT_OUTBOX_COMMITTED", "SUCCESS_RESPONSE_RELEASED"));
+    }
+
+    private static boolean contains(byte[] container, byte[] candidate) {
+        outer:
+        for (int offset = 0; offset <= container.length - candidate.length; offset++) {
+            for (int index = 0; index < candidate.length; index++) {
+                if (container[offset + index] != candidate[index]) {
+                    continue outer;
+                }
+            }
+            return true;
+        }
+        return false;
+    }
+
+    private static boolean precedes(List<String> sequence, String earlier, String later) {
+        int earlierIndex = sequence.indexOf(earlier);
+        return earlierIndex >= 0 && sequence.indexOf(later) > earlierIndex;
+    }
+
     private static String effectiveProcessOwnerName() {
         return ProcessHandle.current().info().user()
                 .orElseThrow(() -> new IllegalStateException("Effective KMS process owner is unavailable"));
@@ -818,6 +928,7 @@ public class RestrictedPlaintextCustodySteps {
     @After
     public void removeUnexpectedCustodyArtifacts() throws IOException {
         deleteRecursively(custodyDirectory);
+        deleteRecursively(auditOutboxDirectory);
         if (failedCustodyDirectory != null) {
             deleteRecursively(failedCustodyDirectory);
         }
@@ -833,6 +944,35 @@ public class RestrictedPlaintextCustodySteps {
                     Files.deleteIfExists(path);
                 }
             }
+        }
+    }
+
+    private static final class ObservingAuditOutboxDurability implements AuditOutboxDurability {
+        private final AuditOutboxDurability delegate;
+        private final List<String> sequence;
+        private boolean eventFrameWasForced;
+
+        private ObservingAuditOutboxDurability(AuditOutboxDurability delegate, List<String> sequence) {
+            this.delegate = delegate;
+            this.sequence = sequence;
+        }
+
+        @Override
+        public void forceFile(FileChannel channel) throws IOException {
+            delegate.forceFile(channel);
+            if (channel.size() > 8L) {
+                eventFrameWasForced = true;
+                sequence.add("AUDIT_OUTBOX_FILE_FORCED");
+            }
+        }
+
+        @Override
+        public void forceDirectory(Path directory) throws IOException {
+            delegate.forceDirectory(directory);
+        }
+
+        private boolean eventFrameWasForced() {
+            return eventFrameWasForced;
         }
     }
 

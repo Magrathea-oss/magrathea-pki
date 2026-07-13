@@ -160,6 +160,7 @@ public class KmsKeyLifecycleSteps {
         assertEquals(KeyAuditEventType.KEY_CREATED, event.type());
         assertEquals(result.keyHandle(), event.keyHandle());
         assertEquals(expectedCaller, event.callerIdentity());
+        assertEquals(EXPECTED_CREATED_AT, event.occurredAt());
     }
 
     @After
