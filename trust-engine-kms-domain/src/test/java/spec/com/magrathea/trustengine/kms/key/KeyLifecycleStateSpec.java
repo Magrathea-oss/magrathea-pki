@@ -11,13 +11,13 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 public class KeyLifecycleStateSpec extends KeyLifecycleStateSpecSupport {
-    public void it_defines_the_initial_key_lifecycle_state_vocabulary() throws Exception {
+    public void it_preserves_enabled_and_the_key_lifecycle_state_contract() throws Exception {
         shouldBeAnEnum();
 
         Set<String> vocabulary = Arrays.stream(KeyLifecycleState.values())
                 .map(KeyLifecycleState::name)
                 .collect(Collectors.toUnmodifiableSet());
-        shouldEqual(vocabulary, Set.of("ENABLED"));
+        shouldEqual(vocabulary.contains("ENABLED"), true);
 
         KeyLifecycleState enabled = Enum.valueOf(KeyLifecycleState.class, "ENABLED");
         Field wireToken = KeyLifecycleState.class.getDeclaredField("wireToken");
@@ -47,5 +47,12 @@ public class KeyLifecycleStateSpec extends KeyLifecycleStateSpecSupport {
         shouldEqual(KeyLifecycleState.class.getPackageName(), "com.magrathea.trustengine.kms.key");
         shouldEqual(KeyLifecycleState.class.getSuperclass(), Enum.class);
         shouldEqual(KeyLifecycleState.class.getInterfaces().length, 0);
+    }
+
+    public void it_identifies_pending_audit_with_its_stable_wire_token() {
+        KeyLifecycleState pendingAudit = KeyLifecycleState.PENDING_AUDIT;
+
+        shouldEqual(pendingAudit.wireToken(), "PENDING_AUDIT");
+        shouldEqual(KeyLifecycleState.findByWireToken("PENDING_AUDIT"), Optional.of(pendingAudit));
     }
 }

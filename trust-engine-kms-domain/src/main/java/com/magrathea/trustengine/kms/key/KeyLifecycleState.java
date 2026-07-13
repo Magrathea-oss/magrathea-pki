@@ -3,7 +3,8 @@ package com.magrathea.trustengine.kms.key;
 import java.util.Optional;
 
 public enum KeyLifecycleState {
-    ENABLED("ENABLED");
+    ENABLED("ENABLED"),
+    PENDING_AUDIT("PENDING_AUDIT");
 
     private final String wireToken;
 
