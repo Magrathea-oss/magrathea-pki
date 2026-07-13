@@ -18,8 +18,10 @@ Feature: Harden restricted plaintext KMS key custody
   - The custody directory has mode 0700, each pending and published key file has mode 0600, and all custody paths have the configured KMS process ownership
   - Symbolic links and non-regular custody paths are rejected without following or replacing them
   - Restart recovery preserves the handle, private/public key identity, and metadata identity of every completely published key while ignoring incomplete pending files
-  - Key-generation success requires a durably committed KEY_CREATED audit/outbox record
-  - If durable audit recording fails after custody publication, the proposed controlled state is QUARANTINED: the key is not returned, discoverable as usable, or permitted for cryptographic operations
+  - Key admission has three ordered durable phases: commit custody and its recovery-index record as PENDING_AUDIT, commit the matching KEY_CREATED audit/outbox record, commit the lifecycle transition to ENABLED, and only then release success
+  - A PENDING_AUDIT key is omitted from ordinary key lists, denied to direct client reads and every cryptographic operation, and preserved as PENDING_AUDIT across restart
+  - Internal reconciliation is the only view of a PENDING_AUDIT key, reports whether its matching KEY_CREATED outbox event exists, exposes no private material, and is read-only
+  - Recovery and reconciliation never automatically activate, quarantine, or delete a PENDING_AUDIT key; QUARANTINED is not a normal admission state and remains reserved for a future explicit operator or security disposition
 
   @functional-requirement @non-functional-requirement @implemented-and-validated @REQ-KMS-PLAINTEXT-CUSTODY-001
   Scenario: Refuse startup when restricted plaintext custody lacks explicit acknowledgement
@@ -116,23 +118,46 @@ Feature: Harden restricted plaintext KMS key custody
     And its recovered metadata is identical, including the original createdAt
     And the incomplete pending file is not listed, read, or used as a key
 
-  @functional-requirement @non-functional-requirement @implemented-and-validated @REQ-KMS-PLAINTEXT-CUSTODY-010
-  Scenario: Report key-generation success only with durable audit recording
+  @functional-requirement @non-functional-requirement @partial @REQ-KMS-PLAINTEXT-CUSTODY-010
+  Scenario: Report key-generation success only after ordered durable admission
     Given an authenticated caller "certificate-service" requests an EC_P256 signing key
     And restricted plaintext custody and the KEY_CREATED audit/outbox store are available
     When key generation succeeds
-    Then the key is completely and durably published
+    Then the key and its recovery-index record are durably committed with lifecycle state PENDING_AUDIT
     And a durable KEY_CREATED audit/outbox record identifies the same handle and caller "certificate-service"
-    And the success response is released only after both durable outcomes are committed
+    And the lifecycle transition for the same handle from PENDING_AUDIT to ENABLED is durably committed after the matching outbox record
+    And the success response is released only after all three durable outcomes are committed in that order
 
-  @functional-requirement @non-functional-requirement @not-implemented @needs-review @REQ-KMS-PLAINTEXT-CUSTODY-011
-  Scenario: Keep a published key unusable when durable audit recording fails
+  @functional-requirement @non-functional-requirement @not-implemented @REQ-KMS-PLAINTEXT-CUSTODY-011
+  Scenario Outline: Keep admission pending when audit or activation fails
     Given an authenticated caller requests an EC_P256 signing key
-    And restricted plaintext custody publishes the key
-    But durable KEY_CREATED audit/outbox recording fails
-    When the generation attempt is resolved
+    And restricted plaintext custody has durably committed the key and its recovery-index record as PENDING_AUDIT
+    When "<failure>" prevents the ordered admission protocol from completing
     Then the caller receives no successful key-generation result
-    And the proposed lifecycle state of the published key is QUARANTINED
-    And the key is not listed or returned as usable
-    And every cryptographic operation with its handle is denied
-    And recovery can identify the key for controlled reconciliation without treating it as successfully created
+    And the key remains PENDING_AUDIT and is omitted from ordinary key lists
+    And direct client reads and every cryptographic operation with its handle are denied
+    And restart recovery preserves the key as PENDING_AUDIT
+    And read-only internal reconciliation reports that a matching KEY_CREATED outbox event "<event-exists>"
+    And recovery and reconciliation do not automatically activate, quarantine, or delete the key
+
+    Examples:
+      | failure                                      | event-exists |
+      | durable KEY_CREATED outbox recording fails   | does not exist |
+      | durable ENABLED lifecycle activation fails   | exists         |
+
+  @functional-requirement @non-functional-requirement @not-implemented @REQ-KMS-PLAINTEXT-CUSTODY-012
+  Scenario Outline: Recover fail-closed from a crash during ordered key admission
+    Given restricted plaintext custody has durably committed a generated key and its recovery-index record as PENDING_AUDIT
+    When the KMS crashes "<crash-window>"
+    And the KMS restarts and recovers restricted plaintext custody
+    Then no successful key-generation result has been released
+    And the key recovers in lifecycle state PENDING_AUDIT
+    And the key is omitted from ordinary key lists and denied to direct client reads and every cryptographic operation
+    And read-only internal reconciliation reports that a matching KEY_CREATED outbox event "<event-exists>"
+    And recovery and reconciliation do not automatically activate, quarantine, or delete the key
+
+    Examples:
+      | crash-window                                                 | event-exists   |
+      | before the matching KEY_CREATED outbox commit                | does not exist |
+      | after the outbox commit but before activation                | exists         |
+      | during the durable ENABLED lifecycle activation              | exists         |
