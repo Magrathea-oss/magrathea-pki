@@ -20,6 +20,13 @@ public enum KeyLifecycleState {
         return this == ENABLED;
     }
 
+    public KeyLifecycleState completeAuditBackedActivation() {
+        if (this != PENDING_AUDIT) {
+            throw new KeyLifecycleTransitionRejectedException(this, ENABLED);
+        }
+        return ENABLED;
+    }
+
     public static Optional<KeyLifecycleState> findByWireToken(String wireToken) {
         for (KeyLifecycleState state : values()) {
             if (state.wireToken.equals(wireToken)) {

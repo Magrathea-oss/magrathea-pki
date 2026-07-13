@@ -1,6 +1,7 @@
 package spec.com.magrathea.trustengine.kms.key;
 
 import com.magrathea.trustengine.kms.key.KeyLifecycleState;
+import com.magrathea.trustengine.kms.key.KeyLifecycleTransitionRejectedException;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
@@ -59,5 +60,17 @@ public class KeyLifecycleStateSpec extends KeyLifecycleStateSpecSupport {
     public void it_permits_cryptographic_use_only_after_a_key_is_enabled() {
         shouldEqual(KeyLifecycleState.ENABLED.permitsCryptographicUse(), true);
         shouldEqual(KeyLifecycleState.PENDING_AUDIT.permitsCryptographicUse(), false);
+    }
+
+    public void it_completes_only_pending_audit_as_audit_backed_activation() {
+        shouldEqual(KeyLifecycleState.PENDING_AUDIT.completeAuditBackedActivation(), KeyLifecycleState.ENABLED);
+
+        try {
+            KeyLifecycleState.ENABLED.completeAuditBackedActivation();
+            throw new AssertionError("Expected an already enabled key to reject audit-backed activation");
+        } catch (KeyLifecycleTransitionRejectedException rejection) {
+            shouldEqual(rejection.getMessage(),
+                    "Key lifecycle transition from ENABLED to ENABLED is not permitted");
+        }
     }
 }
