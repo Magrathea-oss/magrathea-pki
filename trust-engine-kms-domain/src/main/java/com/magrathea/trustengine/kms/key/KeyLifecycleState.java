@@ -5,7 +5,9 @@ import java.util.Optional;
 public enum KeyLifecycleState {
     ENABLED("ENABLED"),
     PENDING_AUDIT("PENDING_AUDIT"),
-    DISABLED("DISABLED");
+    DISABLED("DISABLED"),
+    DESTROYING("DESTROYING"),
+    DESTROYED("DESTROYED");
 
     private final String wireToken;
 

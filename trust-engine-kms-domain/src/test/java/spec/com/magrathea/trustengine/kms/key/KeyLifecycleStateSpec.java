@@ -103,4 +103,20 @@ public class KeyLifecycleStateSpec extends KeyLifecycleStateSpecSupport {
                     "Key lifecycle transition from DISABLED to DISABLED is not permitted");
         }
     }
+
+    public void it_identifies_the_terminal_destruction_protocol_with_stable_exact_wire_tokens() {
+        KeyLifecycleState destroying = KeyLifecycleState.DESTROYING;
+        KeyLifecycleState destroyed = KeyLifecycleState.DESTROYED;
+
+        shouldEqual(destroying.wireToken(), "DESTROYING");
+        shouldEqual(destroyed.wireToken(), "DESTROYED");
+        shouldEqual(KeyLifecycleState.findByWireToken("DESTROYING"), Optional.of(destroying));
+        shouldEqual(KeyLifecycleState.findByWireToken("DESTROYED"), Optional.of(destroyed));
+        shouldEqual(KeyLifecycleState.findByWireToken("destroying"), Optional.empty());
+        shouldEqual(KeyLifecycleState.findByWireToken("destroyed"), Optional.empty());
+        shouldEqual(KeyLifecycleState.findByWireToken(" DESTROYING"), Optional.empty());
+        shouldEqual(KeyLifecycleState.findByWireToken(" DESTROYED"), Optional.empty());
+        shouldEqual(KeyLifecycleState.findByWireToken("DESTROYING "), Optional.empty());
+        shouldEqual(KeyLifecycleState.findByWireToken("DESTROYED "), Optional.empty());
+    }
 }
