@@ -1,13 +1,15 @@
 package com.magrathea.trustengine.application.kms.key;
 
 import com.magrathea.trustengine.kms.key.KeyHandle;
+import com.magrathea.trustengine.kms.key.KeyMetadata;
 import java.util.List;
 
 /**
  * Applies the common lifecycle usability gate to provider-neutral client key access.
  *
- * <p>Traceability: REQ-KMS-KEY-LIFECYCLE-004, REQ-KMS-PLAINTEXT-CUSTODY-011, and
- * REQ-KMS-PLAINTEXT-CUSTODY-012; {@code features/kms/key-lifecycle.feature} and
+ * <p>Traceability: REQ-KMS-KEY-LIFECYCLE-004, REQ-KMS-KEY-LIFECYCLE-005,
+ * REQ-KMS-PLAINTEXT-CUSTODY-011, and REQ-KMS-PLAINTEXT-CUSTODY-012;
+ * {@code features/kms/key-lifecycle.feature} and
  * {@code features/kms/restricted-plaintext-custody.feature}; ARC42 requirements appendix,
  * KMS Key Lifecycle Management and Restricted Plaintext Custody.</p>
  */
@@ -30,8 +32,15 @@ public final class KeyClientAccessUseCase {
         return custodyPort.recoverCommitted(keyHandle).metadata().state().permitsCryptographicUse();
     }
 
+    /** Returns complete metadata for one usable key selected by its opaque handle. */
+    public KeyMetadata readMetadata(KeyHandle keyHandle) {
+        RecoveredCustodiedKey recovered = custodyPort.recoverCommitted(keyHandle);
+        requireCryptographicUse(recovered);
+        return recovered.metadata();
+    }
+
     public void authorizeDirectRead(KeyHandle keyHandle) {
-        requireCryptographicUse(custodyPort.recoverCommitted(keyHandle));
+        readMetadata(keyHandle);
     }
 
     public void authorizeCryptographicUse(KeyHandle keyHandle) {

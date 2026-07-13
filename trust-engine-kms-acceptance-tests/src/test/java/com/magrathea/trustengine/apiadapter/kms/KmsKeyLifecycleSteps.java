@@ -20,6 +20,7 @@ import com.magrathea.trustengine.infrastructure.kms.key.PlainFileKeyStoreAdapter
 import com.magrathea.trustengine.infrastructure.kms.key.PlainFileKeyStoreConfiguration;
 import com.magrathea.trustengine.infrastructure.kms.key.RestrictedLocalKeyAuditOutboxAdapter;
 import com.magrathea.trustengine.kms.key.KeyLifecycleState;
+import com.magrathea.trustengine.kms.key.KeyMetadata;
 import com.magrathea.trustengine.kms.key.KeyOrigin;
 import com.magrathea.trustengine.kms.key.KmsKeyAlgorithm;
 import com.magrathea.trustengine.kms.key.KmsKeyUsage;
@@ -67,6 +68,9 @@ public class KmsKeyLifecycleSteps {
     private List<GenerateKeyResult> generatedListKeys = List.of();
     private List<KeyListEntry> returnedKeys = List.of();
     private List<CommittedKeyAuditRecord> listAuditRecords = List.of();
+    private PlainFileKeyStoreConfiguration metadataLookupConfiguration;
+    private GenerateKeyResult generatedMetadataLookupKey;
+    private KeyMetadata returnedMetadata;
 
     public KmsKeyLifecycleSteps(RecordingKeyAuditPort auditPort, Clock kmsClock) {
         this.auditPort = auditPort;
@@ -140,6 +144,66 @@ public class KmsKeyLifecycleSteps {
                             && audit.callerIdentity().equals("key-list-fixture")
                             && audit.occurredAt().equals(EXPECTED_CREATED_AT)));
         }
+    }
+
+    @Given("a key exists with label {string} and algorithm {word}")
+    public void keyExistsForMetadataLookup(String label, String algorithm) {
+        KmsKeyAlgorithm expectedAlgorithm = KmsKeyAlgorithm.findByWireToken(algorithm).orElseThrow();
+        metadataLookupConfiguration = new PlainFileKeyStoreConfiguration(
+                custodyDirectory,
+                true,
+                PlaintextPrivateKeyCustodyConstraint.PERMITTED,
+                ProcessHandle.current().info().user().orElseThrow());
+        PlainFileKeyStoreAdapter custody = PlainFileKeyStoreAdapter.selected(metadataLookupConfiguration);
+        RestrictedLocalKeyAuditOutboxAdapter outbox =
+                new RestrictedLocalKeyAuditOutboxAdapter(auditOutboxDirectory);
+        generatedMetadataLookupKey = new GenerateKeyUseCase(custody, outbox, kmsClock).generate(
+                new GenerateKeyCommand(
+                        "key-metadata-lookup-fixture",
+                        expectedAlgorithm,
+                        Set.of(KmsKeyUsage.SIGN),
+                        label));
+
+        assertTrue(generatedMetadataLookupKey.keyHandle().token().matches("[A-Za-z0-9_-]{22}"));
+        assertEquals(KeyLifecycleState.ENABLED, generatedMetadataLookupKey.metadata().state());
+        List<CommittedKeyAuditRecord> auditRecords = outbox.readCommitted();
+        assertEquals(1, auditRecords.size());
+        CommittedKeyAuditRecord auditRecord = auditRecords.getFirst();
+        assertEquals(KeyAuditEventType.KEY_CREATED, auditRecord.type());
+        assertEquals(generatedMetadataLookupKey.keyHandle(), auditRecord.keyHandle());
+        assertEquals("key-metadata-lookup-fixture", auditRecord.callerIdentity());
+        assertEquals(generatedMetadataLookupKey.metadata().createdAt(), auditRecord.occurredAt());
+    }
+
+    @When("the client reads metadata for the key's KeyHandle")
+    public void clientReadsMetadataByOpaqueHandle() {
+        PlainFileKeyStoreAdapter restartedCustody =
+                PlainFileKeyStoreAdapter.selected(metadataLookupConfiguration);
+        RestrictedLocalKeyAuditOutboxAdapter restartedOutbox =
+                new RestrictedLocalKeyAuditOutboxAdapter(auditOutboxDirectory);
+        assertEquals(1, restartedOutbox.readCommitted().size(),
+                "the audit outcome must remain committed across adapter restart");
+        returnedMetadata = new KeyClientAccessUseCase(restartedCustody)
+                .readMetadata(generatedMetadataLookupKey.keyHandle());
+    }
+
+    @Then("the returned metadata includes:")
+    public void returnedMetadataIncludes(DataTable table) {
+        Map<String, String> expected = table.asMap(String.class, String.class);
+        assertEquals(
+                KmsKeyAlgorithm.findByWireToken(expected.get("algorithm")).orElseThrow(),
+                returnedMetadata.algorithm());
+        assertEquals(
+                Set.of(KmsKeyUsage.findByWireToken(expected.get("usages")).orElseThrow()),
+                returnedMetadata.usages());
+        assertEquals(withoutDisplayQuotes(expected.get("label")), returnedMetadata.label());
+        assertEquals(
+                KeyLifecycleState.findByWireToken(expected.get("state")).orElseThrow(),
+                returnedMetadata.state());
+        assertEquals(KeyOrigin.GENERATED, returnedMetadata.origin());
+        assertEquals(EXPECTED_CREATED_AT, returnedMetadata.createdAt());
+        assertEquals(generatedMetadataLookupKey.metadata(), returnedMetadata,
+                "metadata lookup must return the complete originally committed metadata");
     }
 
     @Given("caller {string} is authenticated to KMS")
@@ -246,6 +310,13 @@ public class KmsKeyLifecycleSteps {
     public void removeRestrictedPlaintextCustodyFixture() throws IOException {
         removeFixture(custodyDirectory);
         removeFixture(auditOutboxDirectory);
+    }
+
+    private static String withoutDisplayQuotes(String value) {
+        if (value.length() >= 2 && value.startsWith("\"") && value.endsWith("\"")) {
+            return value.substring(1, value.length() - 1);
+        }
+        return value;
     }
 
     private static void removeFixture(Path directory) throws IOException {
