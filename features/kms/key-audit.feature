@@ -28,7 +28,7 @@ Feature: KMS Audit Trail for Key Operations
     And the event includes the key's KeyHandle
     And the event includes the digest identifier
 
-  @functional-requirement @not-implemented @adr-0010 @REQ-KMS-KEY-AUDIT-003
+  @functional-requirement @implemented-and-validated @adr-0010 @REQ-KMS-KEY-AUDIT-003
   Scenario: Completed logical key destruction generates one durable KEY_DESTROYED event
     Given authenticated caller "kms-operator" is authorized to destroy a key with KeyHandle "KH-001"
     And the durable audit log contains the KEY_CREATED event for "KH-001"
