@@ -1,0 +1,47 @@
+diff --git a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyLifecycleState.java b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyLifecycleState.java
+index 4e0a3a4..eac36a6 100644
+--- a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyLifecycleState.java
++++ b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyLifecycleState.java
+@@ -28,6 +28,13 @@ public enum KeyLifecycleState {
+         return ENABLED;
+     }
+ 
++    public KeyLifecycleState completeOperatorDisable() {
++        if (this != ENABLED) {
++            throw new KeyLifecycleTransitionRejectedException(this, DISABLED);
++        }
++        return DISABLED;
++    }
++
+     public static Optional<KeyLifecycleState> findByWireToken(String wireToken) {
+         for (KeyLifecycleState state : values()) {
+             if (state.wireToken.equals(wireToken)) {
+diff --git a/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyLifecycleStateSpec.java b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyLifecycleStateSpec.java
+index 72c9399..505327f 100644
+--- a/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyLifecycleStateSpec.java
++++ b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyLifecycleStateSpec.java
+@@ -83,4 +83,24 @@ public class KeyLifecycleStateSpec extends KeyLifecycleStateSpecSupport {
+         shouldEqual(KeyLifecycleState.findByWireToken(" DISABLED"), Optional.empty());
+         shouldEqual(KeyLifecycleState.findByWireToken("DISABLED "), Optional.empty());
+     }
++
++    public void it_completes_operator_disable_only_from_enabled() {
++        shouldEqual(KeyLifecycleState.ENABLED.completeOperatorDisable(), KeyLifecycleState.DISABLED);
++
++        try {
++            KeyLifecycleState.PENDING_AUDIT.completeOperatorDisable();
++            throw new AssertionError("Expected a pending-audit key to reject operator disable");
++        } catch (KeyLifecycleTransitionRejectedException rejection) {
++            shouldEqual(rejection.getMessage(),
++                    "Key lifecycle transition from PENDING_AUDIT to DISABLED is not permitted");
++        }
++
++        try {
++            KeyLifecycleState.DISABLED.completeOperatorDisable();
++            throw new AssertionError("Expected a disabled key to reject repeated operator disable");
++        } catch (KeyLifecycleTransitionRejectedException rejection) {
++            shouldEqual(rejection.getMessage(),
++                    "Key lifecycle transition from DISABLED to DISABLED is not permitted");
++        }
++    }
+ }

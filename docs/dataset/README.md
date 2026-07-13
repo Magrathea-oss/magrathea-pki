@@ -4,10 +4,10 @@ This directory retains the replacement Magrathea PKI JavaSpec corpus and its aud
 
 ## Current classification
 
-- `raw/v2/` contains 23 immutable structured episode records derived from sealed `spec-driven` raw event streams.
-- All 23 raw behaviors remain historically `BEHAVIOR_VERIFIED`.
-- Episodes `0020-pending-audit-lifecycle-identity`, `0021-key-lifecycle-cryptographic-usability`, `0022-key-lifecycle-audit-backed-activation`, and `0023-key-metadata-audit-backed-activation` have final `CURATED_SFT` exports approved by independent curator traces `343fad50-4b16-49ec-b7a5-757f996a66e9`, `d71afa5f-ecd0-4ffd-acb8-590be84e25e4`, `99e51796-aaaa-47fd-9b6b-fb76c255f8f8`, and `e4e93291-7f01-4733-b69d-80ee7bc2cefc`, respectively. Their exports are byte-identical to reviewed SHA-256 values `7cbc805e4dca57e12d39df8dbdc6b29f3464cbbbdd605e8826c7f7125741d065`, `7909998065e36cb35a53f1f40cd8fba4409b787c4f840c5ca0b7c4e8d963e85e`, `896748d983bddf09b28bd0c31becc11be4958bb63e2905f52196e4753099d453`, and `1c2def0b28a65da6ee7af3995ae4b8ec38e2e7616e41ab9757f0c160066d2472`. Episodes 0020–0022 remain in partition family `kms-key-lifecycle-state`; episode 0023 remains in `kms-key-metadata` and is co-partitioned with parent episode 0019.
-- Other derived views remain under `curated/quarantine/` with promotion blocked. The episode 0020–0023 reviewed inputs are also retained there unchanged as immutable byte-review evidence. Episodes 0022 and 0023 retain four pre-existing installed agent-contract policy-text failures only as a non-blocking external governance warning. No RL, preference, or evaluation artifact was emitted for episode 0023.
+- `raw/v2/` contains 25 immutable structured episode records derived from sealed `spec-driven` raw event streams.
+- All 25 raw behaviors remain historically `BEHAVIOR_VERIFIED`.
+- Episodes `0020-pending-audit-lifecycle-identity`, `0021-key-lifecycle-cryptographic-usability`, `0022-key-lifecycle-audit-backed-activation`, `0023-key-metadata-audit-backed-activation`, and `0024-disabled-lifecycle-vocabulary` have final `CURATED_SFT` exports approved by independent curator traces `343fad50-4b16-49ec-b7a5-757f996a66e9`, `d71afa5f-ecd0-4ffd-acb8-590be84e25e4`, `99e51796-aaaa-47fd-9b6b-fb76c255f8f8`, `e4e93291-7f01-4733-b69d-80ee7bc2cefc`, and `a37d8002-9518-4c41-b986-5cba6367cc3c`, respectively. Their exports are byte-identical to reviewed SHA-256 values `7cbc805e4dca57e12d39df8dbdc6b29f3464cbbbdd605e8826c7f7125741d065`, `7909998065e36cb35a53f1f40cd8fba4409b787c4f840c5ca0b7c4e8d963e85e`, `896748d983bddf09b28bd0c31becc11be4958bb63e2905f52196e4753099d453`, `1c2def0b28a65da6ee7af3995ae4b8ec38e2e7616e41ab9757f0c160066d2472`, and `8742432474330a4d4ce1a543c59c4fea15caa0d4d876825dbd84037239e07ef5`. Episodes 0020–0022 and 0024 remain in partition family `kms-key-lifecycle-state`; episode 0023 remains in `kms-key-metadata` and is co-partitioned with parent episode 0019.
+- Other derived views remain under `curated/quarantine/` with promotion blocked. The episode 0020–0024 reviewed inputs are also retained there unchanged as immutable byte-review evidence. Episodes 0022–0025 retain four pre-existing installed agent-contract policy-text failures only as a non-blocking external governance warning. Episode 0025 remains quarantined pending independent curator review. No RL, preference, or evaluation artifact was emitted for episode 0025.
 - No preference or evaluation record exists.
 - Both RL sidecars are under `rl/v1/quarantine/`. Their shared full `trajectory-boundaries.json` artifacts disclose later actions and observations when referenced from earlier states.
 - Incident `incident-0002-javaspec-boolean-record-component-generation` is quarantined because its original derived cleanup claim contradicted its sealed final worktree. Its trace ended with three untracked slice files even though HEAD and the committed tree were unchanged.
@@ -27,7 +27,7 @@ Canonical requirement IDs never use an invented `-PARTIAL` suffix. Where immutab
 - `artifacts/` — retained evidence plus non-destructive superseding corrections.
 - `curated/sft-candidates/` — active candidates; intentionally empty.
 - `curated/quarantine/` — retained prior derived views, not promotion-eligible.
-- `curated/sft/` — independently approved SFT views; contains episodes 0020, 0021, 0022, and 0023.
+- `curated/sft/` — independently approved SFT views; contains episodes 0020, 0021, 0022, 0023, and 0024.
 - `incidents/` — incident records, including explicit quarantine disposition.
 - `rl/v1/sidecars/` — admitted RL sidecars; intentionally empty.
 - `rl/v1/quarantine/` — the two retained, inadmissible RL sidecars.

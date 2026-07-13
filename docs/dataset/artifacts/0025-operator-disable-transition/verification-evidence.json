@@ -1,0 +1,165 @@
+{
+  "schemaVersion": "dataset-verification-evidence-v1",
+  "episodeId": "0025-operator-disable-transition",
+  "status": "PASS_WITH_BASELINE_CONTRACT_WARNING",
+  "behavior": "KeyLifecycleState completes operator disable as DISABLED only from ENABLED and rejects PENDING_AUDIT or DISABLED with the existing typed transition exception.",
+  "chronology": {
+    "fingerprintIncident": {
+      "sequences": [
+        12,
+        13,
+        14
+      ],
+      "result": "Wrong module-relative launcher path from repository root exited 127 and was not used as provenance."
+    },
+    "fingerprint": {
+      "sequences": [
+        24,
+        25,
+        26
+      ],
+      "result": "Exact launcher version, selected JAR, and SHA-256 captured before baseline."
+    },
+    "baseline": {
+      "sequences": [
+        108,
+        109,
+        110
+      ],
+      "result": "Existing KeyLifecycleState specification passed 5/5, zero pending."
+    },
+    "specificationEdit": {
+      "sequences": [
+        114,
+        115,
+        116
+      ],
+      "result": "Added exactly one complete operator-disable transition-table example."
+    },
+    "meaningfulRed": {
+      "sequences": [
+        138,
+        139,
+        140
+      ],
+      "result": "Compilation failed because completeOperatorDisable() did not exist for ENABLED, PENDING_AUDIT, or DISABLED."
+    },
+    "productionChange": {
+      "sequences": [
+        144,
+        145,
+        146
+      ],
+      "result": "Added only the ENABLED-guarded completeOperatorDisable() method using the existing typed rejection."
+    },
+    "selectedGreen": {
+      "sequences": [
+        168,
+        169,
+        170
+      ],
+      "result": "Selected behavior passed 1/1, zero pending."
+    },
+    "subjectGreen": {
+      "sequences": [
+        174,
+        175,
+        176
+      ],
+      "result": "KeyLifecycleState specification passed 6/6, zero pending."
+    },
+    "domainGreen": {
+      "sequences": [
+        180,
+        181,
+        182
+      ],
+      "result": "KMS domain passed 12/12, zero pending."
+    },
+    "moduleGreen": {
+      "sequences": [
+        204,
+        205,
+        206
+      ],
+      "result": "Maven module test completed with exit 0."
+    },
+    "zeroStubs": {
+      "sequences": [
+        222,
+        223,
+        224
+      ],
+      "result": "No javaspec:stub marker in KMS domain production sources."
+    }
+  },
+  "singleBehaviorAnalysis": {
+    "status": "PASS",
+    "analysis": "Success from ENABLED and typed rejection from the other two states are the complete source-state table for one operator-disable transition. They are coupled outcomes of one domain operation, not independent behaviors."
+  },
+  "preservationAnalysis": {
+    "status": "PASS",
+    "analysis": "The production patch adds one method and changes no enum identity, wire token, lookup, cryptographic-usability predicate, or audit-backed activation semantics. All five prior subject examples remained green in the 6/6 subject run."
+  },
+  "overclaimAnalysis": {
+    "status": "PASS",
+    "analysis": "The episode verifies only pure-domain operator-disable transition semantics. It does not verify metadata copying, application orchestration, persistence, audit recording, sign-denial adapters, re-enable, destroy, or completion of the broader Gherkin scenario."
+  },
+  "nonBehavioralIncidents": [
+    {
+      "sequences": [
+        12,
+        13,
+        14
+      ],
+      "classification": "WRONG_DIRECTORY_FINGERPRINT",
+      "exitCode": 127,
+      "disposition": "Correct root launcher fingerprint followed before baseline."
+    },
+    {
+      "sequences": [
+        186,
+        187,
+        188
+      ],
+      "classification": "MISSING_MAVEN_WRAPPER",
+      "exitCode": 127,
+      "disposition": "No wrapper exists; Maven 3.9.16 was identified and module test passed with exit 0."
+    },
+    {
+      "sequences": [
+        258,
+        259,
+        260
+      ],
+      "classification": "EXPECTED_MISSING_COMPILE_RED_REPORT",
+      "exitCode": 1,
+      "disposition": "Compilation aborted before report creation; complete compiler RED is sealed at sequence 140 and all emitted GREEN report hashes were captured."
+    },
+    {
+      "classification": "PRE_EXISTING_AGENT_CONTRACT_BASELINE_FAILURE",
+      "disposition": "The installed validator reports four repository-policy text failures. They predate this exact two-file slice and do not invalidate JavaSpec behavior evidence, but remain an external governance warning."
+    }
+  ],
+  "scope": {
+    "base": "b7b9cf78de36de16da55ad308f91476dcec112b2",
+    "final": "a20aa0fb99155c0c363a880e52ae4e5cb6794838",
+    "directChild": true,
+    "changedPaths": [
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyLifecycleState.java",
+      "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyLifecycleStateSpec.java"
+    ],
+    "excludedBehaviorAbsent": true
+  },
+  "fileHashes": {
+    "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyLifecycleState.java": "a741d44f1b98c236207b48eac4fcf7b095611b2bcae764d26aefefc844935361",
+    "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyLifecycleStateSpec.java": "520d2667e68a4a7e36e406d566e4ded6417906c11209d92117b6751caed002bc",
+    "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyLifecycleTransitionRejectedException.java": "d2957101ba5367da58814688d2103eb64f6e34f1355d3fb404a291918268571b"
+  },
+  "independentValidation": [
+    "Seal file digests, canonical event hash chain, 48/48/48 exact tool pairs, direct-child ancestry, two-path scope, patch, and source hashes passed.",
+    "At exact implementation commit a20aa0f, launcher fingerprint, selected 1/1, subject 6/6, domain 12/12, and Maven module test independently replayed with zero pending.",
+    "The authoritative V2 schema and repository dataset/audit validators are run before commit.",
+    "The installed agent-contract validator was invoked and failed on four pre-existing repository-policy text requirements; no out-of-scope repair was attempted."
+  ]
+}
