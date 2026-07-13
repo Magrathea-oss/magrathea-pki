@@ -37,6 +37,10 @@ ADR bodies are owned by adr-writer and are not generated in this chapter. This c
 | link:../adr/0007-sequence-kms-custody-adapters-by-assurance-profile.md[ADR 0007 — Sequence KMS custody adapters by assurance profile]
 | Accepted / partially implementation-informed
 | The restricted `PlainFileKeyStoreAdapter` generation path is implemented for development/bootstrap behind provider-neutral contracts. Encrypted software custody and generic `PKCS11Adapter`/Nitrokey integration remain planned. The adapter is non-compliant for regulated CA custody; algorithms, filesystem controls, or PKCS#11 cannot establish assurance.
+
+| link:../adr/0008-persist-restricted-plaintext-custody-recovery-index.md[ADR 0008 — Persist a restricted plaintext custody recovery index]
+| Accepted / not implemented
+| Raw complete PKCS#8 final files remain at opaque-handle paths. A separate internal versioned, append-only, checksummed journal is the recovery commit for complete metadata and DER SPKI after durable key publication. Recovery is fail-closed and cryptographically verifies file/record and private/public correspondence. The journal is neither audit evidence nor a portable, public, or regulated format; `REQ-KMS-PLAINTEXT-CUSTODY-009` remains `@not-implemented`.
 |===
 
 == 9.2 Decisions That Need ADRs
@@ -51,7 +55,7 @@ ADR bodies are owned by adr-writer and are not generated in this chapter. This c
 
 | Detailed key custody and cryptographic controls
 | partially addressed / actionable with blocked production remainder
-| ADR 0007 permits initial restricted plaintext bootstrap. `REQ-KMS-KEY-LIFECYCLE-001` validates an opaque 128-bit handle, non-disclosure, metadata, and an audit-port call. Authentication/authorization, durable audit, remaining lifecycle/failure behavior, fsync/crash durability, and production software custody master-key/unseal/encrypted-envelope/recovery/rotation still need specification and decisions; regulated/public-trust/qualified profiles need scoped validated-device/module and operational-control decisions.
+| ADR 0007 permits initial restricted plaintext bootstrap, and ADR 0008 fixes its provider-neutral restart-recovery persistence and fail-closed commit boundary. `REQ-KMS-KEY-LIFECYCLE-001` validates an opaque 128-bit handle, non-disclosure, metadata, and an audit-port call; `REQ-KMS-PLAINTEXT-CUSTODY-009` recovery remains unimplemented. Authentication/authorization, durable security audit, authenticated journal integrity/rollback protection, lifecycle updates, repair/reconciliation, and production software custody master-key/unseal/encrypted-envelope/recovery/rotation still need specification or decisions; regulated/public-trust/qualified profiles need scoped validated-device/module and operational-control decisions.
 
 | Audit immutability and evidence model
 | actionable

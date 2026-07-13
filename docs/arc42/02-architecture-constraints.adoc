@@ -44,6 +44,10 @@ Status: implementation-informed, with confirmed product constraints and the Spri
 | confirmed
 | `PlainFileKeyStoreAdapter` is restricted to development/bootstrap and is non-compliant and not production-approved for regulated, public-trust, or qualified-CA private keys. Profiles subject to those custody requirements must select an appropriately validated HSM, QSCD, cryptographic module, or applicable combination plus required operational controls and evidence. Algorithms and PKCS#11 interoperability alone establish no certification or compliance.
 
+| Restricted plaintext recovery commit
+| confirmed design / not implemented
+| link:../adr/0008-persist-restricted-plaintext-custody-recovery-index.md[ADR 0008] requires raw complete PKCS#8 final files plus a separate versioned, append-only, checksummed custody index. A key becomes recoverable only after ordered durable key publication and index commit. Recovery fails closed unless the complete record, key digest, PKCS#8/SPKI parsing, and key-pair correspondence validate. The index is internal restricted infrastructure, never a public or regulated format and never security-audit evidence.
+
 | CertificateProfile v1 identity contract
 | confirmed / partially implementation-informed
 | Every v1 identity implementation must follow the normative six-field admission, normalization, RFC 8785 JCS, SHA-256, and whole-string identifier contract in link:../adr/0001-use-content-addressed-yaml-for-certificate-profiles.md[ADR 0001]. Pure-domain identity, bounded YAML admission, application use cases/ports, typed expected-reference comparison, and mismatch audit-event creation are implemented and scenario-validated. Production trusted-manifest parsing/content loading, audit delivery, and issuance-policy validation remain absent.

@@ -79,10 +79,10 @@ Status: implementation-informed and needs-review.
 | product owner / security architect / compliance officer
 
 | KMS custody controls incomplete
-| risk / partially implemented
-| ADR 0007 sequencing is now evidenced by restricted plaintext generation behind provider-neutral contracts and typed startup validation of acknowledgement plus `PlaintextPrivateKeyCustodyConstraint.PERMITTED`/`PROHIBITED` before adapter filesystem initialization. Encrypted software custody and generic PKCS#11/HSM and TPM paths remain planned. Authentication/authorization, secrets, encryption/unseal/recovery, provisioning, durable audit, fsync/crash recovery, external exposure, and profile-specific validated configurations/operational controls remain undefined or unimplemented.
-| Add executable requirements and follow-up decisions without introducing provider details into consumers. Define and validate governed YAML/policy selection, applicability, and certification evidence that produces the provider-neutral constraint without encoding ambiguous named assurance-profile tokens. Do not infer compliance from algorithms, PKCS#11, filesystem permissions, coverage, or a device name.
-| security architect / product owner / compliance officer
+| risk / partially implemented / recovery design accepted
+| ADR 0007 sequencing is evidenced by restricted plaintext generation behind provider-neutral contracts and typed startup validation. ADR 0008 now defines an ordered durable key/index commit and fail-closed restart recovery, but `REQ-KMS-PLAINTEXT-CUSTODY-009` remains unimplemented. Encrypted software custody and generic PKCS#11/HSM and TPM paths remain planned. Authentication/authorization, secrets, encryption/unseal/recovery, provisioning, durable security audit, external exposure, authenticated journal integrity/rollback protection, lifecycle-update records, repair, and orphan reconciliation remain undefined or unimplemented.
+| Implement and validate ADR 0008 without making unindexed keys usable or treating the recovery journal as audit evidence. Resolve journal bounds/locking, algorithm-specific key-pair verification, compaction/migration/backup, repair, and reconciliation separately. Continue provider-neutral policy/evidence work and do not infer compliance from this restricted plaintext format or its checksums.
+| security architect / product owner / compliance officer / operations
 
 | Audit immutability design not specified
 | risk
@@ -134,7 +134,7 @@ Status: implementation-informed and needs-review.
 | Confirm compliance scope and whether certification is a product goal or design-alignment target; do not infer certification from taxonomy values or policy decisions.
 
 | needs-review
-| Approve the remaining KMS controls. Restricted generation now validates opaque handle/non-disclosure, explicit bootstrap selection, metadata, and an audit-port call; startup configuration also validates acknowledgement and provider-neutral plaintext-custody prohibition. It still needs real authentication/authorization, durable audit, fsync/crash durability and recovery, and broader lifecycle/failure requirements. Production encrypted software custody needs master-key/unseal, envelope, recovery, and rotation design.
+| Approve the remaining KMS controls. ADR 0008 resolves the restricted adapter's recovery persistence and durability ordering, but implementation still needs bounded journal framing, append serialization, algorithm-specific key-pair verification, and fail-closed recovery validation. Authentication/authorization, durable security audit, authenticated integrity/rollback protection, repair/reconciliation, and broader lifecycle/failure requirements remain separate. Production encrypted software custody needs master-key/unseal, envelope, recovery, and rotation design.
 
 | needs-review
 | Approve deployment-policy canonical identity, signing/trust distribution, monotonic recovery and break-glass, evidence schemas/retention, validator compatibility, and first named editions (`REQ-X509-DEPLOYMENT-POLICY-013`–`016`).
@@ -165,9 +165,9 @@ Status: implementation-informed and needs-review.
 | resolved as design / planned implementation
 | ADR 0006 and the C4 model fix the four context boundaries, KMS-only custody integration, product families/variants, initial co-location, future split, offline baseline, and Alpine server packaging.
 
-| Initial KMS custody sequencing and plaintext startup constraint
+| Initial KMS custody sequencing, plaintext startup constraint, and restricted restart-recovery design
 | resolved as design / partially implemented
-| ADR 0007 permits restricted plaintext development/bootstrap custody before encrypted software custody. `REQ-KMS-KEY-LIFECYCLE-001` implements that narrow path behind provider-neutral contracts; `REQ-KMS-PLAINTEXT-CUSTODY-001`/`002` validate acknowledgement and `PERMITTED`/`PROHIBITED` startup enforcement before filesystem creation. Ambiguous named assurance-profile tokens were rejected. Governed selection, applicability/certification evidence, `PKCS11Adapter`, encrypted custody, and production controls remain planned.
+| ADR 0007 permits restricted plaintext development/bootstrap custody before encrypted software custody. ADR 0008 preserves raw PKCS#8 final files and fixes a separate append-only checksummed metadata/SPKI index, ordered fsync commit, fail-closed recovery, orphan handling boundary, and separation from audit. `REQ-KMS-KEY-LIFECYCLE-001` and startup requirements are implemented, but `REQ-KMS-PLAINTEXT-CUSTODY-009` remains unimplemented. Reconciliation/REQ-011, governed selection, applicable evidence, encrypted custody, and production controls remain planned or unresolved.
 
 | Spring Boot 3.4.4 scaffold vs Spring Boot 4 LTS target
 | resolved/implementation-informed

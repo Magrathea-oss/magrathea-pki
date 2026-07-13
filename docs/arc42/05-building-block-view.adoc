@@ -31,8 +31,8 @@ The C2 views distinguish bounded contexts, delivery variants, and data-store/dev
 | Expose or host the selected standalone KMS or PKI+KMS family. They delegate to contexts and own no domain rules.
 
 | Plain File Key Store
-| implemented restricted data store
-| Initial development/bootstrap plaintext PKCS#8 custody reached only through KMS `PlainFileKeyStoreAdapter`. It is non-compliant and not production-approved for regulated, public-trust, or qualified-CA private keys; no encryption-at-rest or crash-durability claim is made.
+| implemented restricted data store / recovery design accepted
+| Initial development/bootstrap plaintext PKCS#8 custody reached only through KMS `PlainFileKeyStoreAdapter`. It is non-compliant and not production-approved for regulated, public-trust, or qualified-CA private keys. ADR 0008 plans a separate internal custody recovery journal; restart recovery remains unimplemented, so no recovery-support claim is made.
 
 | Encrypted Software Key Store
 | planned portable production target
@@ -139,7 +139,7 @@ Status: implementation-informed for restricted generation and plaintext-custody 
 | Implemented `KeyCustodyPort` and `KeyAuditPort` keep filesystem/provider details outside application commands and results. Signing and encryption contracts remain planned. No X.509, SSH, or CVC types enter KMS.
 
 | `PlainFileKeyStoreAdapter`
-| Implemented restricted development/bootstrap `KeyCustodyPort` adapter. Public construction requires typed `PlainFileKeyStoreConfiguration` with explicit acknowledgement and provider-neutral `PlaintextPrivateKeyCustodyConstraint` before filesystem initialization. Missing acknowledgement or `PROHIBITED` raises typed `PlaintextCustodyConfigurationFailure` and creates no custody directory or key; `PERMITTED` allows acknowledged initialization. It generates actual EC P-256 key pairs, derives a 128-bit CSPRNG base64url opaque handle, publishes plaintext PKCS#8 private-key bytes under owner-only permissions with collision retry, and returns DER SubjectPublicKeyInfo. This is startup-configuration validation, not a deployed startup endpoint; no server assembly exists, and custody is neither encrypted nor crash-durable.
+| Implemented restricted development/bootstrap `KeyCustodyPort` adapter. Public construction requires typed `PlainFileKeyStoreConfiguration` with explicit acknowledgement and provider-neutral `PlaintextPrivateKeyCustodyConstraint` before filesystem initialization. Missing acknowledgement or `PROHIBITED` raises typed `PlaintextCustodyConfigurationFailure` and creates no custody directory or key; `PERMITTED` allows acknowledged initialization. It generates actual EC P-256 key pairs, derives a 128-bit CSPRNG base64url opaque handle, publishes plaintext PKCS#8 private-key bytes under owner-only permissions with collision retry, and returns DER SubjectPublicKeyInfo. link:../adr/0008-persist-restricted-plaintext-custody-recovery-index.md[ADR 0008] accepts the not-yet-implemented recovery design: retain raw complete PKCS#8 at final handle paths and append full metadata, DER SPKI, PKCS#8 digest, schema version, and commit sequence to a separate checksummed custody journal after durable key publication. This is startup-configuration validation and planned internal recovery infrastructure, not a deployed endpoint, portable format, security audit, or regulated custody claim.
 
 | `EncryptedSoftwareKeyStoreAdapter`
 | Planned portable software-custody outbound adapter to the Encrypted Software Key Store.
