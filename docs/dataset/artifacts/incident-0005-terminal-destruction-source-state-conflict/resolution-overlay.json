@@ -1,0 +1,26 @@
+{
+  "schemaVersion": "incident-resolution-overlay-v1",
+  "incidentId": "incident-0005-terminal-destruction-source-state-conflict",
+  "status": "RESOLVED_BY_CORRECTED_BEHAVIOR",
+  "historicalIncidentPreserved": true,
+  "resolution": {
+    "episodeId": "0028-begin-terminal-destruction",
+    "traceId": "eeebc272-3a95-45b1-bed7-ff745f5e6408",
+    "implementationCommit": "b9cbc035d3089865090cfe433652686c6212ce7d",
+    "implementationTree": "561d6c4b9900552ee306e56a14f476e7dab54c5e",
+    "correctedSourcePartition": {
+      "accepted": [
+        "ENABLED",
+        "DISABLED"
+      ],
+      "rejected": [
+        "PENDING_AUDIT",
+        "DESTROYING",
+        "DESTROYED"
+      ],
+      "target": "DESTROYING"
+    },
+    "verification": "JavaSpec compile RED, selected 1/1, subject 8/8, domain 15/15, and Maven module 15/15 passed."
+  },
+  "note": "The incident remains valid historical evidence of the contradictory earlier delegation. This append-only overlay records that a corrected prompt now implements ADR-0010 without rewriting the incident."
+}

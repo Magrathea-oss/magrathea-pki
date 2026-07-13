@@ -1,0 +1,105 @@
+{
+  "schemaVersion": "verification-evidence-v1",
+  "episodeId": "0028-begin-terminal-destruction",
+  "traceId": "eeebc272-3a95-45b1-bed7-ff745f5e6408",
+  "requirements": [
+    "ADR-0010",
+    "REQ-KMS-KEY-LIFECYCLE-007"
+  ],
+  "resolvedIncident": "incident-0005-terminal-destruction-source-state-conflict",
+  "behavior": "ENABLED and DISABLED begin terminal destruction as DESTROYING; PENDING_AUDIT, DESTROYING, and DESTROYED reject with the existing typed transition error.",
+  "sealedEvidence": {
+    "launcher": {
+      "version": "1.0.0-RC4-dev-4a140c9",
+      "jarSha256": "09d4270b13c761d76ac27b876b4d883dace290477b3314ffbded008e97c84ba6"
+    },
+    "baseline": {
+      "status": "PASS",
+      "examples": "7/7",
+      "pending": 0,
+      "reportSha256": "1f773760f36c873ae7b5b68b7d16bbbf2443f49b21fbbf109de2cfe491a6e73d"
+    },
+    "red": {
+      "status": "RED",
+      "classification": "MISSING_PRODUCTION_MEMBER",
+      "exitCode": 1,
+      "missingMember": "beginTerminalDestruction()",
+      "report": "NOT_EMITTED_COMPILATION_ABORT"
+    },
+    "selectedGreen": {
+      "status": "PASS",
+      "examples": "1/1",
+      "pending": 0,
+      "reportSha256": "7768aea7acb60e7caf182b963669de92e698ee476f76828f32fddfdea618bf7e"
+    },
+    "subjectGreen": {
+      "status": "PASS",
+      "examples": "8/8",
+      "pending": 0,
+      "reportSha256": "421ff24c07df470f5ee9c1a09f1836f7296e9b3ff93a6a1c0342d41bc77516ef"
+    },
+    "domainGreen": {
+      "status": "PASS",
+      "examples": "15/15",
+      "pending": 0,
+      "reportSha256": "84898e8a9ac48e8ea7a887c47cc0ab8936984533ba8554e62a5bde5555751929"
+    },
+    "moduleGreen": {
+      "status": "PASS",
+      "tests": 15,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "javaspec": "15/15",
+      "logSha256": "ba50fc23bc5c629109726a0f10924a7b35d1966745aafbde3fb32313d6c13077"
+    }
+  },
+  "independentReplay": {
+    "commit": "b9cbc035d3089865090cfe433652686c6212ce7d",
+    "tree": "561d6c4b9900552ee306e56a14f476e7dab54c5e",
+    "launcherFingerprint": "PASS",
+    "selected": "1/1 PASS",
+    "subject": "8/8 PASS",
+    "domain": "15/15 PASS",
+    "ancestry": "PASS",
+    "scope": "PASS",
+    "diffCheck": "PASS"
+  },
+  "files": [
+    {
+      "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyLifecycleState.java",
+      "sha256": "0289494bf0d0ee166cacffd766f3fb34b796922efd0e7be4764bd84ff00c132f",
+      "byteSize": 1486
+    },
+    {
+      "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyLifecycleStateSpec.java",
+      "sha256": "94157f3dd8d77ef0ef66b1862f427b577ced93e9d42416dd20923348c64fbdce",
+      "byteSize": 7394
+    }
+  ],
+  "scope": {
+    "changedTrackedFiles": 2,
+    "authorized": true,
+    "preExistingUntrackedIdeExcluded": true,
+    "completionTransition": false,
+    "metadata": false,
+    "applicationOrInfrastructure": false,
+    "auditOrSanitization": false
+  },
+  "installedAgentContracts": {
+    "status": "FAIL_PRE_EXISTING_POLICY_TEXT_REQUIREMENTS",
+    "blockingForBehaviorEvidence": false,
+    "failures": [
+      "project AGENTS.md Story BDD versus Spec BDD policy missing",
+      "project AGENTS.md direct JUnit behavior-test prohibition missing",
+      "project AGENTS.md thin-adapter policy missing",
+      "project AGENTS.md anti-fake completion policy missing"
+    ]
+  },
+  "outputs": {
+    "sft": "QUARANTINED_PENDING_CURATOR",
+    "rl": "NOT_EMITTED",
+    "preference": "NOT_EMITTED",
+    "evaluation": "NOT_EMITTED"
+  }
+}

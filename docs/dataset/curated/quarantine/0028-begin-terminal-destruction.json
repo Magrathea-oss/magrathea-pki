@@ -1,0 +1,238 @@
+{
+  "schemaVersion": "sft-view-v1",
+  "sourceEpisodeId": "0028-begin-terminal-destruction",
+  "sourceCaptureMode": "RAW_EVENT_STREAM",
+  "curationStatus": "QUARANTINED",
+  "independentApprovalRequired": true,
+  "derivation": {
+    "sourceTraceId": "eeebc272-3a95-45b1-bed7-ff745f5e6408",
+    "format": "structured-tool-call-candidate",
+    "sanitization": "Private machine paths and host identifiers are omitted or replaced; hidden reasoning is absent; selected assistant calls retain their real bounded tool names and arguments with chronological observations."
+  },
+  "knownIssues": [
+    "The initial wrong-working-directory launcher command exited 127; the corrected exact launcher fingerprint preceded baseline.",
+    "The compile RED produced no JSON report because compilation aborted; complete compiler output is sealed.",
+    "The installed agent-contract validator reports four pre-existing repository-policy text failures; no out-of-scope repair was attempted.",
+    "Dataset-writer cannot self-promote; independent curator review is required.",
+    "No RL, preference, or evaluation artifact was emitted."
+  ],
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are a spec-driven Java domain agent. Implement exactly one authorized pure-domain behavior using JavaSpec RED-GREEN-REFACTOR."
+    },
+    {
+      "role": "user",
+      "content": "For ADR-0010 and REQ-KMS-KEY-LIFECYCLE-007, implement one corrected begin-terminal-destruction source-state table: ENABLED and DISABLED advance to DESTROYING; PENDING_AUDIT, DESTROYING, and DESTROYED reject with the existing typed lifecycle transition error. This resolves incident-0005. Exclude completion, metadata, use cases, persistence, audit, adapters, and sanitization."
+    },
+    {
+      "role": "assistant",
+      "content": "Capture executable provenance before baseline."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "fingerprint-wrong-dir",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"../bin/javaspec --launcher-fingerprint\",\"timeout\":120}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "fingerprint-wrong-dir",
+      "content": "Exit 127: the module-relative launcher path was unavailable from the repository root."
+    },
+    {
+      "role": "assistant",
+      "content": "Correct the working directory and capture the exact selected launcher JAR, version, and SHA-256 before baseline."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "fingerprint",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"cd trust-engine-kms-domain && ../bin/javaspec --launcher-fingerprint\",\"timeout\":120}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "fingerprint",
+      "content": "Launcher 1.0.0-RC4-dev-4a140c9; selected JAR path sanitized; SHA-256 09d4270b13c761d76ac27b876b4d883dace290477b3314ffbded008e97c84ba6."
+    },
+    {
+      "role": "assistant",
+      "content": "The subject and specification already exist, so describe/generate are not repeated. Establish the complete subject baseline."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "baseline",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter pretty --profile java21 --class com.magrathea.trustengine.kms.key.KeyLifecycleState --report target/javaspec-baseline-key-lifecycle-terminal-destruction.json\",\"timeout\":120}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "baseline",
+      "content": "Existing KeyLifecycleState specification passed 7/7, zero pending."
+    },
+    {
+      "role": "assistant",
+      "content": "Admit one example for the complete approved source-state partition and existing typed rejection contract."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "spec-edit",
+          "type": "function",
+          "function": {
+            "name": "edit",
+            "arguments": "{\"path\":\"trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyLifecycleStateSpec.java\",\"edits\":[{\"oldText\":\"    public void it_identifies_the_terminal_destruction_protocol_with_stable_exact_wire_tokens() {\\n        KeyLifecycleState destroying = KeyLifecycleState.DESTROYING;\\n        KeyLifecycleState destroyed = KeyLifecycleState.DESTROYED;\\n\\n        shouldEqual(destroying.wireToken(), \\\"DESTROYING\\\");\\n        shouldEqual(destroyed.wireToken(), \\\"DESTROYED\\\");\\n        shouldEqual(KeyLifecycleState.findByWireToken(\\\"DESTROYING\\\"), Optional.of(destroying));\\n        shouldEqual(KeyLifecycleState.findByWireToken(\\\"DESTROYED\\\"), Optional.of(destroyed));\\n        shouldEqual(KeyLifecycleState.findByWireToken(\\\"destroying\\\"), Optional.empty());\\n        shouldEqual(KeyLifecycleState.findByWireToken(\\\"destroyed\\\"), Optional.empty());\\n        shouldEqual(KeyLifecycleState.findByWireToken(\\\" DESTROYING\\\"), Optional.empty());\\n        shouldEqual(KeyLifecycleState.findByWireToken(\\\" DESTROYED\\\"), Optional.empty());\\n        shouldEqual(KeyLifecycleState.findByWireToken(\\\"DESTROYING \\\"), Optional.empty());\\n        shouldEqual(KeyLifecycleState.findByWireToken(\\\"DESTROYED \\\"), Optional.empty());\\n    }\\n}\",\"newText\":\"    public void it_identifies_the_terminal_destruction_protocol_with_stable_exact_wire_tokens() {\\n        KeyLifecycleState destroying = KeyLifecycleState.DESTROYING;\\n        KeyLifecycleState destroyed = KeyLifecycleState.DESTROYED;\\n\\n        shouldEqual(destroying.wireToken(), \\\"DESTROYING\\\");\\n        shouldEqual(destroyed.wireToken(), \\\"DESTROYED\\\");\\n        shouldEqual(KeyLifecycleState.findByWireToken(\\\"DESTROYING\\\"), Optional.of(destroying));\\n        shouldEqual(KeyLifecycleState.findByWireToken(\\\"DESTROYED\\\"), Optional.of(destroyed));\\n        shouldEqual(KeyLifecycleState.findByWireToken(\\\"destroying\\\"), Optional.empty());\\n        shouldEqual(KeyLifecycleState.findByWireToken(\\\"destroyed\\\"), Optional.empty());\\n        shouldEqual(KeyLifecycleState.findByWireToken(\\\" DESTROYING\\\"), Optional.empty());\\n        shouldEqual(KeyLifecycleState.findByWireToken(\\\" DESTROYED\\\"), Optional.empty());\\n        shouldEqual(KeyLifecycleState.findByWireToken(\\\"DESTROYING \\\"), Optional.empty());\\n        shouldEqual(KeyLifecycleState.findByWireToken(\\\"DESTROYED \\\"), Optional.empty());\\n    }\\n\\n    public void it_begins_terminal_destruction_only_from_enabled_or_disabled() {\\n        shouldEqual(KeyLifecycleState.ENABLED.beginTerminalDestruction(), KeyLifecycleState.DESTROYING);\\n        shouldEqual(KeyLifecycleState.DISABLED.beginTerminalDestruction(), KeyLifecycleState.DESTROYING);\\n\\n        for (KeyLifecycleState rejectedSource : new KeyLifecycleState[] {\\n                KeyLifecycleState.PENDING_AUDIT,\\n                KeyLifecycleState.DESTROYING,\\n                KeyLifecycleState.DESTROYED\\n        }) {\\n            try {\\n                rejectedSource.beginTerminalDestruction();\\n                throw new AssertionError(\\\"Expected \\\" + rejectedSource + \\\" to reject terminal destruction\\\");\\n            } catch (KeyLifecycleTransitionRejectedException rejection) {\\n                shouldEqual(rejection.getMessage(),\\n                        \\\"Key lifecycle transition from \\\" + rejectedSource + \\\" to DESTROYING is not permitted\\\");\\n            }\\n        }\\n    }\\n}\"}]}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "spec-edit",
+      "content": "One bounded specification replacement applied."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "red",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter pretty --profile java21 --class com.magrathea.trustengine.kms.key.KeyLifecycleState --example it_begins_terminal_destruction_only_from_enabled_or_disabled --report target/javaspec-red-key-lifecycle-terminal-destruction.json\",\"timeout\":120}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "red",
+      "content": "Exit 1: compilation failed because beginTerminalDestruction() was absent for ENABLED, DISABLED, and the rejected-source variable. No JSON report was emitted because compilation aborted."
+    },
+    {
+      "role": "assistant",
+      "content": "Classify RED as MISSING_PRODUCTION_MEMBER. Add only the smallest guarded transition using the existing DESTROYING identity and typed rejection."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "production-edit",
+          "type": "function",
+          "function": {
+            "name": "edit",
+            "arguments": "{\"path\":\"trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyLifecycleState.java\",\"edits\":[{\"oldText\":\"    public KeyLifecycleState completeOperatorDisable() {\\n        if (this != ENABLED) {\\n            throw new KeyLifecycleTransitionRejectedException(this, DISABLED);\\n        }\\n        return DISABLED;\\n    }\\n\\n    public static Optional<KeyLifecycleState> findByWireToken(String wireToken) {\",\"newText\":\"    public KeyLifecycleState completeOperatorDisable() {\\n        if (this != ENABLED) {\\n            throw new KeyLifecycleTransitionRejectedException(this, DISABLED);\\n        }\\n        return DISABLED;\\n    }\\n\\n    public KeyLifecycleState beginTerminalDestruction() {\\n        if (this != ENABLED && this != DISABLED) {\\n            throw new KeyLifecycleTransitionRejectedException(this, DESTROYING);\\n        }\\n        return DESTROYING;\\n    }\\n\\n    public static Optional<KeyLifecycleState> findByWireToken(String wireToken) {\"}]}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "production-edit",
+      "content": "One bounded production replacement applied."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "selected",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter pretty --profile java21 --class com.magrathea.trustengine.kms.key.KeyLifecycleState --example it_begins_terminal_destruction_only_from_enabled_or_disabled --report target/javaspec-green-key-lifecycle-terminal-destruction.json\",\"timeout\":120}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "selected",
+      "content": "Selected example passed 1/1, zero pending."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "subject",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter pretty --profile java21 --class com.magrathea.trustengine.kms.key.KeyLifecycleState --report target/javaspec-subject-key-lifecycle-terminal-destruction.json\",\"timeout\":120}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "subject",
+      "content": "KeyLifecycleState specification passed 8/8, zero pending; all seven prior examples remained green."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "domain",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter progress --profile java21 --report target/javaspec-domain-key-lifecycle-terminal-destruction.json\",\"timeout\":120}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "domain",
+      "content": "KMS domain passed 15/15, zero pending."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "module",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"cd trust-engine-kms-domain && mvn verify > target/maven-verify-key-lifecycle-terminal-destruction.log 2>&1; status=$?; tail -n 20 target/maven-verify-key-lifecycle-terminal-destruction.log; printf '\\\\nEXIT_CODE=%s\\\\nLOG_SHA256=' \\\"$status\\\"; sha256sum target/maven-verify-key-lifecycle-terminal-destruction.log | cut -d' ' -f1; exit \\\"$status\\\"\",\"timeout\":240}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "module",
+      "content": "Maven BUILD SUCCESS; 15 tests and JavaSpec 15/15, zero pending."
+    },
+    {
+      "role": "assistant",
+      "content": "BEHAVIOR_VERIFIED for one corrected pure-domain source-state transition table. Completion, metadata, use cases, persistence, audit, adapters, and sanitization remain outside this slice. Dataset promotion requires independent curator review."
+    }
+  ],
+  "quarantine": {
+    "promotionBlocked": true,
+    "reason": "Independent curator must verify trace fidelity, corrected ADR-0010 source partition, typed rejection preservation, incident resolution, privacy, and contract-baseline disposition.",
+    "disposition": "NEEDS_HUMAN_REVIEW"
+  }
+}

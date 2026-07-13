@@ -1,0 +1,46 @@
+diff --git a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyLifecycleState.java b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyLifecycleState.java
+index 8f5efdd..1b611d6 100644
+--- a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyLifecycleState.java
++++ b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyLifecycleState.java
+@@ -37,6 +37,13 @@ public enum KeyLifecycleState {
+         return DISABLED;
+     }
+ 
++    public KeyLifecycleState beginTerminalDestruction() {
++        if (this != ENABLED && this != DISABLED) {
++            throw new KeyLifecycleTransitionRejectedException(this, DESTROYING);
++        }
++        return DESTROYING;
++    }
++
+     public static Optional<KeyLifecycleState> findByWireToken(String wireToken) {
+         for (KeyLifecycleState state : values()) {
+             if (state.wireToken.equals(wireToken)) {
+diff --git a/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyLifecycleStateSpec.java b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyLifecycleStateSpec.java
+index 897ce8c..ca47583 100644
+--- a/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyLifecycleStateSpec.java
++++ b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyLifecycleStateSpec.java
+@@ -119,4 +119,23 @@ public class KeyLifecycleStateSpec extends KeyLifecycleStateSpecSupport {
+         shouldEqual(KeyLifecycleState.findByWireToken("DESTROYING "), Optional.empty());
+         shouldEqual(KeyLifecycleState.findByWireToken("DESTROYED "), Optional.empty());
+     }
++
++    public void it_begins_terminal_destruction_only_from_enabled_or_disabled() {
++        shouldEqual(KeyLifecycleState.ENABLED.beginTerminalDestruction(), KeyLifecycleState.DESTROYING);
++        shouldEqual(KeyLifecycleState.DISABLED.beginTerminalDestruction(), KeyLifecycleState.DESTROYING);
++
++        for (KeyLifecycleState rejectedSource : new KeyLifecycleState[] {
++                KeyLifecycleState.PENDING_AUDIT,
++                KeyLifecycleState.DESTROYING,
++                KeyLifecycleState.DESTROYED
++        }) {
++            try {
++                rejectedSource.beginTerminalDestruction();
++                throw new AssertionError("Expected " + rejectedSource + " to reject terminal destruction");
++            } catch (KeyLifecycleTransitionRejectedException rejection) {
++                shouldEqual(rejection.getMessage(),
++                        "Key lifecycle transition from " + rejectedSource + " to DESTROYING is not permitted");
++            }
++        }
++    }
+ }

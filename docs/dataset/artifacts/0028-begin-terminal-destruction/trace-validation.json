@@ -1,0 +1,59 @@
+{
+  "schemaVersion": "trace-validation-v1",
+  "traceId": "eeebc272-3a95-45b1-bed7-ff745f5e6408",
+  "captureMode": "RAW_EVENT_STREAM",
+  "trajectory": "trajectory://019f50dd-38bd-7616-bb56-cd3b05585ba9/eeebc272-3a95-45b1-bed7-ff745f5e6408/events.jsonl",
+  "eventsSha256": "1724220f802cfb24d17b35e8a88ac4c9552d9a9c0d1e1ef8748e9e919e6e9927",
+  "metadataSha256": "7d15c996f0ca82ffb478d56d2c5015eceeee86f2ffffed3b5bc4a016d65cc9d1",
+  "sealSha256": "0c08785f3f741512249699cf0a4737d88ea245654e7df3bd8467ffe24f111bff",
+  "eventCount": 262,
+  "complete": true,
+  "exitCode": 0,
+  "finalEventHash": "fa4b0ce34ce27585cb58645789123f83a06a799a666a57c24fc3a6bfdd240e48",
+  "hashChainLinks": "PASS",
+  "toolPairing": {
+    "assistantToolCalls": 41,
+    "toolExecutionStarts": 41,
+    "toolExecutionEnds": 41,
+    "idSetsMatch": true,
+    "toolErrors": 2,
+    "classifiedErrors": [
+      "Initial wrong-working-directory launcher command exited 127 and was corrected before baseline.",
+      "Meaningful JavaSpec compile RED exited 1 because beginTerminalDestruction() was absent."
+    ]
+  },
+  "agent": "spec-driven",
+  "promptVersion": "bdd-java-spec-driven-v9",
+  "toolRegistryFingerprint": "58f9fb4ff63c4ac748fcf030b843b8687a38b4aab2362dd8974d2b5b32f7776b",
+  "launcherFingerprint": {
+    "version": "1.0.0-RC4-dev-4a140c9",
+    "selectedJar": "<maven-repository>/io/github/jvmspec/javaspec/1.0.0-RC4-dev-4a140c9/javaspec-1.0.0-RC4-dev-4a140c9.jar",
+    "sha256": "09d4270b13c761d76ac27b876b4d883dace290477b3314ffbded008e97c84ba6",
+    "capturedBeforeBaseline": true
+  },
+  "initialCommit": "2f0e2f7889d3dfbeabea693a9b350998f2de5609",
+  "initialTree": "9a12cfe55153e0402c4ab8fde9acceb108ba209d",
+  "finalCommit": "b9cbc035d3089865090cfe433652686c6212ce7d",
+  "finalTree": "561d6c4b9900552ee306e56a14f476e7dab54c5e",
+  "changedFiles": [
+    "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyLifecycleState.java",
+    "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyLifecycleStateSpec.java"
+  ],
+  "chronology": "PASS",
+  "continuationBoundary": {
+    "subjectExistsInitially": true,
+    "specificationExistsInitially": true,
+    "describeAndGenerateRequired": false,
+    "productionCreationMode": "EXISTING_SUBJECT"
+  },
+  "redGreen": {
+    "baseline": "7/7 PASS",
+    "red": "COMPILE RED: beginTerminalDestruction() missing; report not emitted",
+    "selectedGreen": "1/1 PASS",
+    "subjectGreen": "8/8 PASS",
+    "domainGreen": "15/15 PASS",
+    "moduleGreen": "15 tests; JavaSpec 15/15; BUILD SUCCESS"
+  },
+  "independentReplay": "Fingerprint, selected 1/1, subject 8/8, domain 15/15, ancestry, scope, hashes, and patch PASS.",
+  "sealChangedFilesNote": "Seal changedFiles is empty because the implementation was committed before sealing; initial/final commit-tree ancestry and exact commit patch independently prove the two-file change."
+}

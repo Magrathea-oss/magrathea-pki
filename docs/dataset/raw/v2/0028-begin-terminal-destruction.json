@@ -1,0 +1,732 @@
+{
+  "schemaVersion": "2.0",
+  "episodeId": "0028-begin-terminal-destruction",
+  "parentEpisodeId": "0027-destruction-lifecycle-vocabulary",
+  "continuationId": "kms-key-lifecycle-state",
+  "provenance": {
+    "captureMode": "RAW_EVENT_STREAM",
+    "promptVersion": "bdd-java-spec-driven-v9",
+    "toolRegistryVersion": "sha256:58f9fb4ff63c4ac748fcf030b843b8687a38b4aab2362dd8974d2b5b32f7776b",
+    "initialCommit": "2f0e2f7889d3dfbeabea693a9b350998f2de5609",
+    "initialTree": "9a12cfe55153e0402c4ab8fde9acceb108ba209d",
+    "finalCommit": "b9cbc035d3089865090cfe433652686c6212ce7d",
+    "finalTree": "561d6c4b9900552ee306e56a14f476e7dab54c5e",
+    "workflow": "bdd-java",
+    "agent": "spec-driven",
+    "effectiveModel": "openai-codex/gpt-5.6-sol",
+    "javaspec": {
+      "version": "1.0.0-RC4-dev-4a140c9",
+      "commit": "4a140c9",
+      "fingerprint": "launcher=1.0.0-RC4-dev-4a140c9; selectedJar=<maven-repository>/io/github/jvmspec/javaspec/1.0.0-RC4-dev-4a140c9/javaspec-1.0.0-RC4-dev-4a140c9.jar; jarSha256=09d4270b13c761d76ac27b876b4d883dace290477b3314ffbded008e97c84ba6"
+    }
+  },
+  "environment": {
+    "os": null,
+    "javaVersion": "JavaSpec Java 21 target profile; Maven compiler release 21",
+    "buildTool": "Apache Maven; version not captured in the sealed trace",
+    "repositoryStatus": "Exact implementation commit is current; independent selected, subject, and domain JavaSpec replay passed; pre-existing untracked .ide excluded.",
+    "variables": {}
+  },
+  "task": {
+    "userRequest": "Implement exactly one corrected pure-domain JavaSpec continuation slice for ADR-0010 / REQ-KMS-KEY-LIFECYCLE-007: begin terminal destruction from ENABLED or DISABLED as DESTROYING and reject PENDING_AUDIT, DESTROYING, and DESTROYED through the existing typed lifecycle transition error. This one closed source-state table resolves incident 0005. Exclude completion, metadata, use cases, persistence, audit, adapters, and sanitization.",
+    "requirements": [
+      "ADR-0010",
+      "REQ-KMS-KEY-LIFECYCLE-007"
+    ],
+    "requirementIds": [
+      "ADR-0010",
+      "REQ-KMS-KEY-LIFECYCLE-007"
+    ],
+    "scenarioIds": [],
+    "allowedFiles": [
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyLifecycleState.java",
+      "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyLifecycleStateSpec.java",
+      "trust-engine-kms-domain/target/** (ignored validation output)",
+      "docs/dataset/** (dataset-writer only)"
+    ]
+  },
+  "admission": {
+    "decision": "ACCEPTED",
+    "reason": "Sealed spec-driven raw stream proves one existing-subject pure-domain begin-terminal-destruction source-state table with exact launcher provenance, green baseline, meaningful compile RED, minimal guarded GREEN, existing typed rejection, 1/1, 8/8, 15/15 and module GREEN, exact two-file scope, and explicit incident-0005 resolution. SFT remains quarantined pending independent curator review.",
+    "checks": [
+      {
+        "name": "trainingTarget",
+        "status": "PASS",
+        "evidence": "spec-driven v9 pure-domain KeyLifecycleState continuation; JavaSpec is the RED/GREEN source."
+      },
+      {
+        "name": "sealAndHashChain",
+        "status": "PASS",
+        "evidence": "262 events; exact file digests; canonical chain valid through the sealed final hash."
+      },
+      {
+        "name": "toolChronology",
+        "status": "PASS",
+        "evidence": "41/41/41 exact calls, starts, and ends; every selected observation has its preceding structured call and real arguments."
+      },
+      {
+        "name": "launcherProvenance",
+        "status": "PASS",
+        "evidence": "Corrected pre-baseline launcher command captured exact selected JAR path, version, and SHA-256."
+      },
+      {
+        "name": "continuationBoundary",
+        "status": "PASS",
+        "evidence": "Existing KeyLifecycleState enum and specification; describe/generate correctly not repeated."
+      },
+      {
+        "name": "baseline",
+        "status": "PASS",
+        "evidence": "Authoritative Java 21 subject baseline passed 7/7 before editing."
+      },
+      {
+        "name": "redGreen",
+        "status": "PASS",
+        "evidence": "Meaningful missing-method compile RED; minimal guarded transition GREEN; selected 1/1, subject 8/8, domain 15/15, Maven BUILD SUCCESS, and zero pending."
+      },
+      {
+        "name": "singleBehaviorNoBatching",
+        "status": "PASS",
+        "evidence": "One closed source-state decision for beginning normal terminal destruction; accepted and rejected sources are inseparable cases of that behavior."
+      },
+      {
+        "name": "incidentResolution",
+        "status": "PASS",
+        "evidence": "Corrected source partition accepts ENABLED and DISABLED, preserving ADR-0010 and resolving incident 0005 without rewriting its historical stop."
+      },
+      {
+        "name": "scopeCommitChronology",
+        "status": "PASS",
+        "evidence": "Exact two-file authorized commit; pre-existing .ide remained untracked and untouched."
+      },
+      {
+        "name": "schemaContractsPrivacyReplay",
+        "status": "WARN",
+        "evidence": "Independent selected/subject/domain replay passed. Installed agent contracts fail on four pre-existing repository-policy text requirements."
+      },
+      {
+        "name": "rlContract",
+        "status": "NOT_APPLICABLE",
+        "evidence": "No RL, preference, or evaluation artifact."
+      }
+    ]
+  },
+  "rawObservableEvents": [
+    {
+      "sequence": 18,
+      "timestamp": "2026-07-13T15:42:18.220Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "../bin/javaspec --launcher-fingerprint",
+        "timeout": 120
+      },
+      "summary": "Initial launcher fingerprint attempt.",
+      "result": null,
+      "exitCode": null
+    },
+    {
+      "sequence": 20,
+      "timestamp": "2026-07-13T15:42:18.235Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "../bin/javaspec --launcher-fingerprint",
+        "timeout": 120
+      },
+      "summary": "Initial launcher fingerprint attempt.",
+      "result": "Wrong-working-directory launcher path exited 127.",
+      "exitCode": 127
+    },
+    {
+      "sequence": 24,
+      "timestamp": "2026-07-13T15:42:22.770Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec --launcher-fingerprint",
+        "timeout": 120
+      },
+      "summary": "Corrected pre-baseline launcher fingerprint.",
+      "result": null,
+      "exitCode": null
+    },
+    {
+      "sequence": 26,
+      "timestamp": "2026-07-13T15:42:22.786Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec --launcher-fingerprint",
+        "timeout": 120
+      },
+      "summary": "Corrected pre-baseline launcher fingerprint.",
+      "result": "Launcher 1.0.0-RC4-dev-4a140c9; exact selected JAR and SHA-256 09d4270b13c761d76ac27b876b4d883dace290477b3314ffbded008e97c84ba6 captured.",
+      "exitCode": 0
+    },
+    {
+      "sequence": 30,
+      "timestamp": "2026-07-13T15:42:28.049Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git status --short --branch && printf 'COMMIT=' && git rev-parse HEAD && printf 'TREE=' && git rev-parse HEAD^{tree}"
+      },
+      "summary": "Initial Git state.",
+      "result": null,
+      "exitCode": null
+    },
+    {
+      "sequence": 32,
+      "timestamp": "2026-07-13T15:42:28.079Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git status --short --branch && printf 'COMMIT=' && git rev-parse HEAD && printf 'TREE=' && git rev-parse HEAD^{tree}"
+      },
+      "summary": "Initial Git state.",
+      "result": "Initial commit 2f0e2f7889d3dfbeabea693a9b350998f2de5609, tree 9a12cfe55153e0402c4ab8fde9acceb108ba209d; pre-existing .ide untracked.",
+      "exitCode": 0
+    },
+    {
+      "sequence": 95,
+      "timestamp": "2026-07-13T15:49:12.588Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter pretty --profile java21 --class com.magrathea.trustengine.kms.key.KeyLifecycleState --report target/javaspec-baseline-key-lifecycle-terminal-destruction.json",
+        "timeout": 120
+      },
+      "summary": "KeyLifecycleState baseline.",
+      "result": null,
+      "exitCode": null
+    },
+    {
+      "sequence": 97,
+      "timestamp": "2026-07-13T15:49:13.199Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter pretty --profile java21 --class com.magrathea.trustengine.kms.key.KeyLifecycleState --report target/javaspec-baseline-key-lifecycle-terminal-destruction.json",
+        "timeout": 120
+      },
+      "summary": "KeyLifecycleState baseline.",
+      "result": "Existing KeyLifecycleState specification passed 7/7, zero pending.",
+      "exitCode": 0
+    },
+    {
+      "sequence": 107,
+      "timestamp": "2026-07-13T15:49:40.547Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyLifecycleStateSpec.java",
+        "edits": [
+          {
+            "oldText": "    public void it_identifies_the_terminal_destruction_protocol_with_stable_exact_wire_tokens() {\n        KeyLifecycleState destroying = KeyLifecycleState.DESTROYING;\n        KeyLifecycleState destroyed = KeyLifecycleState.DESTROYED;\n\n        shouldEqual(destroying.wireToken(), \"DESTROYING\");\n        shouldEqual(destroyed.wireToken(), \"DESTROYED\");\n        shouldEqual(KeyLifecycleState.findByWireToken(\"DESTROYING\"), Optional.of(destroying));\n        shouldEqual(KeyLifecycleState.findByWireToken(\"DESTROYED\"), Optional.of(destroyed));\n        shouldEqual(KeyLifecycleState.findByWireToken(\"destroying\"), Optional.empty());\n        shouldEqual(KeyLifecycleState.findByWireToken(\"destroyed\"), Optional.empty());\n        shouldEqual(KeyLifecycleState.findByWireToken(\" DESTROYING\"), Optional.empty());\n        shouldEqual(KeyLifecycleState.findByWireToken(\" DESTROYED\"), Optional.empty());\n        shouldEqual(KeyLifecycleState.findByWireToken(\"DESTROYING \"), Optional.empty());\n        shouldEqual(KeyLifecycleState.findByWireToken(\"DESTROYED \"), Optional.empty());\n    }\n}",
+            "newText": "    public void it_identifies_the_terminal_destruction_protocol_with_stable_exact_wire_tokens() {\n        KeyLifecycleState destroying = KeyLifecycleState.DESTROYING;\n        KeyLifecycleState destroyed = KeyLifecycleState.DESTROYED;\n\n        shouldEqual(destroying.wireToken(), \"DESTROYING\");\n        shouldEqual(destroyed.wireToken(), \"DESTROYED\");\n        shouldEqual(KeyLifecycleState.findByWireToken(\"DESTROYING\"), Optional.of(destroying));\n        shouldEqual(KeyLifecycleState.findByWireToken(\"DESTROYED\"), Optional.of(destroyed));\n        shouldEqual(KeyLifecycleState.findByWireToken(\"destroying\"), Optional.empty());\n        shouldEqual(KeyLifecycleState.findByWireToken(\"destroyed\"), Optional.empty());\n        shouldEqual(KeyLifecycleState.findByWireToken(\" DESTROYING\"), Optional.empty());\n        shouldEqual(KeyLifecycleState.findByWireToken(\" DESTROYED\"), Optional.empty());\n        shouldEqual(KeyLifecycleState.findByWireToken(\"DESTROYING \"), Optional.empty());\n        shouldEqual(KeyLifecycleState.findByWireToken(\"DESTROYED \"), Optional.empty());\n    }\n\n    public void it_begins_terminal_destruction_only_from_enabled_or_disabled() {\n        shouldEqual(KeyLifecycleState.ENABLED.beginTerminalDestruction(), KeyLifecycleState.DESTROYING);\n        shouldEqual(KeyLifecycleState.DISABLED.beginTerminalDestruction(), KeyLifecycleState.DESTROYING);\n\n        for (KeyLifecycleState rejectedSource : new KeyLifecycleState[] {\n                KeyLifecycleState.PENDING_AUDIT,\n                KeyLifecycleState.DESTROYING,\n                KeyLifecycleState.DESTROYED\n        }) {\n            try {\n                rejectedSource.beginTerminalDestruction();\n                throw new AssertionError(\"Expected \" + rejectedSource + \" to reject terminal destruction\");\n            } catch (KeyLifecycleTransitionRejectedException rejection) {\n                shouldEqual(rejection.getMessage(),\n                        \"Key lifecycle transition from \" + rejectedSource + \" to DESTROYING is not permitted\");\n            }\n        }\n    }\n}"
+          }
+        ]
+      },
+      "summary": "One corrected terminal-destruction source-state example admitted.",
+      "result": null,
+      "exitCode": null
+    },
+    {
+      "sequence": 109,
+      "timestamp": "2026-07-13T15:49:40.562Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyLifecycleStateSpec.java",
+        "edits": [
+          {
+            "oldText": "    public void it_identifies_the_terminal_destruction_protocol_with_stable_exact_wire_tokens() {\n        KeyLifecycleState destroying = KeyLifecycleState.DESTROYING;\n        KeyLifecycleState destroyed = KeyLifecycleState.DESTROYED;\n\n        shouldEqual(destroying.wireToken(), \"DESTROYING\");\n        shouldEqual(destroyed.wireToken(), \"DESTROYED\");\n        shouldEqual(KeyLifecycleState.findByWireToken(\"DESTROYING\"), Optional.of(destroying));\n        shouldEqual(KeyLifecycleState.findByWireToken(\"DESTROYED\"), Optional.of(destroyed));\n        shouldEqual(KeyLifecycleState.findByWireToken(\"destroying\"), Optional.empty());\n        shouldEqual(KeyLifecycleState.findByWireToken(\"destroyed\"), Optional.empty());\n        shouldEqual(KeyLifecycleState.findByWireToken(\" DESTROYING\"), Optional.empty());\n        shouldEqual(KeyLifecycleState.findByWireToken(\" DESTROYED\"), Optional.empty());\n        shouldEqual(KeyLifecycleState.findByWireToken(\"DESTROYING \"), Optional.empty());\n        shouldEqual(KeyLifecycleState.findByWireToken(\"DESTROYED \"), Optional.empty());\n    }\n}",
+            "newText": "    public void it_identifies_the_terminal_destruction_protocol_with_stable_exact_wire_tokens() {\n        KeyLifecycleState destroying = KeyLifecycleState.DESTROYING;\n        KeyLifecycleState destroyed = KeyLifecycleState.DESTROYED;\n\n        shouldEqual(destroying.wireToken(), \"DESTROYING\");\n        shouldEqual(destroyed.wireToken(), \"DESTROYED\");\n        shouldEqual(KeyLifecycleState.findByWireToken(\"DESTROYING\"), Optional.of(destroying));\n        shouldEqual(KeyLifecycleState.findByWireToken(\"DESTROYED\"), Optional.of(destroyed));\n        shouldEqual(KeyLifecycleState.findByWireToken(\"destroying\"), Optional.empty());\n        shouldEqual(KeyLifecycleState.findByWireToken(\"destroyed\"), Optional.empty());\n        shouldEqual(KeyLifecycleState.findByWireToken(\" DESTROYING\"), Optional.empty());\n        shouldEqual(KeyLifecycleState.findByWireToken(\" DESTROYED\"), Optional.empty());\n        shouldEqual(KeyLifecycleState.findByWireToken(\"DESTROYING \"), Optional.empty());\n        shouldEqual(KeyLifecycleState.findByWireToken(\"DESTROYED \"), Optional.empty());\n    }\n\n    public void it_begins_terminal_destruction_only_from_enabled_or_disabled() {\n        shouldEqual(KeyLifecycleState.ENABLED.beginTerminalDestruction(), KeyLifecycleState.DESTROYING);\n        shouldEqual(KeyLifecycleState.DISABLED.beginTerminalDestruction(), KeyLifecycleState.DESTROYING);\n\n        for (KeyLifecycleState rejectedSource : new KeyLifecycleState[] {\n                KeyLifecycleState.PENDING_AUDIT,\n                KeyLifecycleState.DESTROYING,\n                KeyLifecycleState.DESTROYED\n        }) {\n            try {\n                rejectedSource.beginTerminalDestruction();\n                throw new AssertionError(\"Expected \" + rejectedSource + \" to reject terminal destruction\");\n            } catch (KeyLifecycleTransitionRejectedException rejection) {\n                shouldEqual(rejection.getMessage(),\n                        \"Key lifecycle transition from \" + rejectedSource + \" to DESTROYING is not permitted\");\n            }\n        }\n    }\n}"
+          }
+        ]
+      },
+      "summary": "One corrected terminal-destruction source-state example admitted.",
+      "result": "One bounded specification replacement applied.",
+      "exitCode": 0
+    },
+    {
+      "sequence": 131,
+      "timestamp": "2026-07-13T15:49:53.819Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter pretty --profile java21 --class com.magrathea.trustengine.kms.key.KeyLifecycleState --example it_begins_terminal_destruction_only_from_enabled_or_disabled --report target/javaspec-red-key-lifecycle-terminal-destruction.json",
+        "timeout": 120
+      },
+      "summary": "Meaningful missing-member compile RED.",
+      "result": null,
+      "exitCode": null
+    },
+    {
+      "sequence": 133,
+      "timestamp": "2026-07-13T15:49:54.791Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter pretty --profile java21 --class com.magrathea.trustengine.kms.key.KeyLifecycleState --example it_begins_terminal_destruction_only_from_enabled_or_disabled --report target/javaspec-red-key-lifecycle-terminal-destruction.json",
+        "timeout": 120
+      },
+      "summary": "Meaningful missing-member compile RED.",
+      "result": "Compilation failed because beginTerminalDestruction() could not be resolved; no JSON report was emitted.",
+      "exitCode": 1
+    },
+    {
+      "sequence": 137,
+      "timestamp": "2026-07-13T15:50:03.077Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyLifecycleState.java",
+        "edits": [
+          {
+            "oldText": "    public KeyLifecycleState completeOperatorDisable() {\n        if (this != ENABLED) {\n            throw new KeyLifecycleTransitionRejectedException(this, DISABLED);\n        }\n        return DISABLED;\n    }\n\n    public static Optional<KeyLifecycleState> findByWireToken(String wireToken) {",
+            "newText": "    public KeyLifecycleState completeOperatorDisable() {\n        if (this != ENABLED) {\n            throw new KeyLifecycleTransitionRejectedException(this, DISABLED);\n        }\n        return DISABLED;\n    }\n\n    public KeyLifecycleState beginTerminalDestruction() {\n        if (this != ENABLED && this != DISABLED) {\n            throw new KeyLifecycleTransitionRejectedException(this, DESTROYING);\n        }\n        return DESTROYING;\n    }\n\n    public static Optional<KeyLifecycleState> findByWireToken(String wireToken) {"
+          }
+        ]
+      },
+      "summary": "Minimal guarded production transition.",
+      "result": null,
+      "exitCode": null
+    },
+    {
+      "sequence": 139,
+      "timestamp": "2026-07-13T15:50:03.091Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyLifecycleState.java",
+        "edits": [
+          {
+            "oldText": "    public KeyLifecycleState completeOperatorDisable() {\n        if (this != ENABLED) {\n            throw new KeyLifecycleTransitionRejectedException(this, DISABLED);\n        }\n        return DISABLED;\n    }\n\n    public static Optional<KeyLifecycleState> findByWireToken(String wireToken) {",
+            "newText": "    public KeyLifecycleState completeOperatorDisable() {\n        if (this != ENABLED) {\n            throw new KeyLifecycleTransitionRejectedException(this, DISABLED);\n        }\n        return DISABLED;\n    }\n\n    public KeyLifecycleState beginTerminalDestruction() {\n        if (this != ENABLED && this != DISABLED) {\n            throw new KeyLifecycleTransitionRejectedException(this, DESTROYING);\n        }\n        return DESTROYING;\n    }\n\n    public static Optional<KeyLifecycleState> findByWireToken(String wireToken) {"
+          }
+        ]
+      },
+      "summary": "Minimal guarded production transition.",
+      "result": "One bounded production replacement added beginTerminalDestruction() using existing DESTROYING and typed rejection.",
+      "exitCode": 0
+    },
+    {
+      "sequence": 161,
+      "timestamp": "2026-07-13T15:50:21.941Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter pretty --profile java21 --class com.magrathea.trustengine.kms.key.KeyLifecycleState --example it_begins_terminal_destruction_only_from_enabled_or_disabled --report target/javaspec-green-key-lifecycle-terminal-destruction.json",
+        "timeout": 120
+      },
+      "summary": "Selected GREEN.",
+      "result": null,
+      "exitCode": null
+    },
+    {
+      "sequence": 163,
+      "timestamp": "2026-07-13T15:50:22.924Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter pretty --profile java21 --class com.magrathea.trustengine.kms.key.KeyLifecycleState --example it_begins_terminal_destruction_only_from_enabled_or_disabled --report target/javaspec-green-key-lifecycle-terminal-destruction.json",
+        "timeout": 120
+      },
+      "summary": "Selected GREEN.",
+      "result": "Selected example 1/1, zero pending.",
+      "exitCode": 0
+    },
+    {
+      "sequence": 167,
+      "timestamp": "2026-07-13T15:50:27.618Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter pretty --profile java21 --class com.magrathea.trustengine.kms.key.KeyLifecycleState --report target/javaspec-subject-key-lifecycle-terminal-destruction.json",
+        "timeout": 120
+      },
+      "summary": "Subject GREEN.",
+      "result": null,
+      "exitCode": null
+    },
+    {
+      "sequence": 169,
+      "timestamp": "2026-07-13T15:50:28.222Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter pretty --profile java21 --class com.magrathea.trustengine.kms.key.KeyLifecycleState --report target/javaspec-subject-key-lifecycle-terminal-destruction.json",
+        "timeout": 120
+      },
+      "summary": "Subject GREEN.",
+      "result": "KeyLifecycleState 8/8, zero pending; all seven prior examples remained green.",
+      "exitCode": 0
+    },
+    {
+      "sequence": 173,
+      "timestamp": "2026-07-13T15:50:31.797Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter progress --profile java21 --report target/javaspec-domain-key-lifecycle-terminal-destruction.json",
+        "timeout": 120
+      },
+      "summary": "Domain GREEN.",
+      "result": null,
+      "exitCode": null
+    },
+    {
+      "sequence": 175,
+      "timestamp": "2026-07-13T15:50:32.436Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter progress --profile java21 --report target/javaspec-domain-key-lifecycle-terminal-destruction.json",
+        "timeout": 120
+      },
+      "summary": "Domain GREEN.",
+      "result": "KMS domain 15/15, zero pending.",
+      "exitCode": 0
+    },
+    {
+      "sequence": 179,
+      "timestamp": "2026-07-13T15:50:38.632Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && mvn verify > target/maven-verify-key-lifecycle-terminal-destruction.log 2>&1; status=$?; tail -n 20 target/maven-verify-key-lifecycle-terminal-destruction.log; printf '\\nEXIT_CODE=%s\\nLOG_SHA256=' \"$status\"; sha256sum target/maven-verify-key-lifecycle-terminal-destruction.log | cut -d' ' -f1; exit \"$status\"",
+        "timeout": 240
+      },
+      "summary": "Maven module GREEN.",
+      "result": null,
+      "exitCode": null
+    },
+    {
+      "sequence": 181,
+      "timestamp": "2026-07-13T15:50:42.201Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && mvn verify > target/maven-verify-key-lifecycle-terminal-destruction.log 2>&1; status=$?; tail -n 20 target/maven-verify-key-lifecycle-terminal-destruction.log; printf '\\nEXIT_CODE=%s\\nLOG_SHA256=' \"$status\"; sha256sum target/maven-verify-key-lifecycle-terminal-destruction.log | cut -d' ' -f1; exit \"$status\"",
+        "timeout": 240
+      },
+      "summary": "Maven module GREEN.",
+      "result": "Maven BUILD SUCCESS; 15 tests and JavaSpec 15/15, zero pending.",
+      "exitCode": 0
+    },
+    {
+      "sequence": 227,
+      "timestamp": "2026-07-13T15:51:27.307Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git add -- trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyLifecycleState.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyLifecycleStateSpec.java && git commit -m \"Add terminal destruction start transition\"",
+        "timeout": 120
+      },
+      "summary": "Implementation committed.",
+      "result": null,
+      "exitCode": null
+    },
+    {
+      "sequence": 229,
+      "timestamp": "2026-07-13T15:51:27.338Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git add -- trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyLifecycleState.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyLifecycleStateSpec.java && git commit -m \"Add terminal destruction start transition\"",
+        "timeout": 120
+      },
+      "summary": "Implementation committed.",
+      "result": "Commit b9cbc03 created; two files, 26 insertions.",
+      "exitCode": 0
+    },
+    {
+      "sequence": 233,
+      "timestamp": "2026-07-13T15:51:31.358Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "printf 'COMMIT=' && git rev-parse HEAD && printf 'TREE=' && git rev-parse HEAD^{tree} && git status --short --branch"
+      },
+      "summary": "Final commit and tree.",
+      "result": null,
+      "exitCode": null
+    },
+    {
+      "sequence": 235,
+      "timestamp": "2026-07-13T15:51:31.392Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "printf 'COMMIT=' && git rev-parse HEAD && printf 'TREE=' && git rev-parse HEAD^{tree} && git status --short --branch"
+      },
+      "summary": "Final commit and tree.",
+      "result": "Final commit b9cbc035d3089865090cfe433652686c6212ce7d, tree 561d6c4b9900552ee306e56a14f476e7dab54c5e; only pre-existing .ide untracked.",
+      "exitCode": 0
+    },
+    {
+      "sequence": 239,
+      "timestamp": "2026-07-13T15:51:41.709Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && for report in target/javaspec-baseline-key-lifecycle-terminal-destruction.json target/javaspec-red-key-lifecycle-terminal-destruction.json target/javaspec-green-key-lifecycle-terminal-destruction.json target/javaspec-subject-key-lifecycle-terminal-destruction.json target/javaspec-domain-key-lifecycle-terminal-destruction.json; do if [ -f \"$report\" ]; then sha256sum \"$report\"; else printf 'MISSING %s\\n' \"$report\"; fi; done"
+      },
+      "summary": "Report inventory.",
+      "result": null,
+      "exitCode": null
+    },
+    {
+      "sequence": 241,
+      "timestamp": "2026-07-13T15:51:41.728Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && for report in target/javaspec-baseline-key-lifecycle-terminal-destruction.json target/javaspec-red-key-lifecycle-terminal-destruction.json target/javaspec-green-key-lifecycle-terminal-destruction.json target/javaspec-subject-key-lifecycle-terminal-destruction.json target/javaspec-domain-key-lifecycle-terminal-destruction.json; do if [ -f \"$report\" ]; then sha256sum \"$report\"; else printf 'MISSING %s\\n' \"$report\"; fi; done"
+      },
+      "summary": "Report inventory.",
+      "result": "Baseline, selected, subject, and domain report hashes captured; compile RED report explicitly absent.",
+      "exitCode": 0
+    },
+    {
+      "sequence": 257,
+      "timestamp": "2026-07-13T15:52:57.310Z",
+      "eventType": "assistant_handoff",
+      "actor": "spec-driven",
+      "toolName": null,
+      "arguments": {},
+      "result": "BEHAVIOR_VERIFIED handoff with exact commits, hashes, RED/GREEN commands, incident resolution, exclusions, and datasetRecordingRequested=true.",
+      "exitCode": null,
+      "summary": "Final structured implementation handoff."
+    }
+  ],
+  "patches": [
+    {
+      "path": "docs/dataset/artifacts/0028-begin-terminal-destruction/worktree.patch",
+      "sha256": "b47d6fff3192ba797b5b3c56553e9567da112b55ef4cd77d3c21fec1bba686cd",
+      "byteSize": 2702,
+      "description": "Exact implementation commit patch."
+    }
+  ],
+  "verification": {
+    "commands": [
+      {
+        "command": "sealed launcher/baseline/RED/GREEN chronology",
+        "exitCode": 0,
+        "summary": "Exact toolCallId chronology validated; initial wrong-directory fingerprint is disclosed and corrected before baseline; compile RED report absence is disclosed."
+      },
+      {
+        "command": "sealed selected/subject/full/module gates",
+        "exitCode": 0,
+        "summary": "1/1, 8/8, 15/15, Maven BUILD SUCCESS with 15 tests and JavaSpec 15/15, and zero pending."
+      },
+      {
+        "command": "independent exact-final selected/subject/domain JavaSpec replay",
+        "exitCode": 0,
+        "summary": "Fingerprint, selected 1/1, subject 8/8, domain 15/15, ancestry, scope, hashes, and patch passed."
+      },
+      {
+        "command": "authoritative schema, installed contracts, dataset and audit validators",
+        "exitCode": 1,
+        "summary": "Schema/dataset/audit validation is run before commit; installed agent contracts fail on four pre-existing repository-policy text requirements."
+      }
+    ],
+    "outcome": "PARTIAL",
+    "evidence": [
+      {
+        "path": "docs/dataset/artifacts/0028-begin-terminal-destruction/trace-validation.json",
+        "sha256": "2d5f79a2e8e2809e2c32a25392832e304e9f51478e0915dc05bba56f46ed2bc9",
+        "mediaType": "application/json",
+        "byteSize": 2891,
+        "description": "Trace validation."
+      },
+      {
+        "path": "docs/dataset/artifacts/0028-begin-terminal-destruction/verification-evidence.json",
+        "sha256": "91cb68071fc75bdb8e56ff4d66c0d7b82d81795c5036e4bb62ccdc61f9242827",
+        "mediaType": "application/json",
+        "byteSize": 3509,
+        "description": "Verification evidence."
+      },
+      {
+        "path": "docs/dataset/artifacts/0028-begin-terminal-destruction/worktree.patch",
+        "sha256": "b47d6fff3192ba797b5b3c56553e9567da112b55ef4cd77d3c21fec1bba686cd",
+        "mediaType": "text/x-patch",
+        "byteSize": 2702,
+        "description": "Exact implementation commit patch."
+      },
+      {
+        "path": "docs/dataset/artifacts/0028-begin-terminal-destruction/evidence-summary.md",
+        "sha256": "2325b70a75d49fb54ea652b0ae33200f7ec6b25bcf25de376ae4bf8ffd6da2e5",
+        "mediaType": "text/markdown",
+        "byteSize": 2021,
+        "description": "Evidence summary."
+      },
+      {
+        "path": "docs/dataset/artifacts/0028-begin-terminal-destruction/resume-capsule.md",
+        "sha256": "b7cb42d66e0607afe2c238262547cbad6f0b0a5310ab9db7bc6758537db2158b",
+        "mediaType": "text/markdown",
+        "byteSize": 1517,
+        "description": "Resume capsule."
+      },
+      {
+        "path": "docs/dataset/artifacts/incident-0005-terminal-destruction-source-state-conflict/resolution-overlay.json",
+        "sha256": "d404d7af203c312cd4b624d34912250b15d80301374912b4ea46b73e7f39039b",
+        "mediaType": "application/json",
+        "byteSize": 1052,
+        "description": "Append-only incident 0005 resolution overlay."
+      }
+    ]
+  },
+  "termination": {
+    "type": "VERIFIED_SUCCESS",
+    "suspectedOwner": "SPEC_DRIVEN",
+    "summary": "KeyLifecycleState begins normal terminal destruction as DESTROYING from ENABLED or DISABLED and rejects every other current source state through the existing typed transition error; no completion, metadata, application, infrastructure, audit, or sanitization behavior is claimed."
+  },
+  "contextMetrics": {
+    "metricCollectionStatus": "PARTIAL",
+    "maximumContextTokens": null,
+    "peakContextTokens": null,
+    "totalInputTokens": 99331,
+    "cachedInputTokens": 1349632,
+    "outputTokens": 8170,
+    "uniqueSourceBytesRead": null,
+    "repeatedSourceBytesRead": null,
+    "toolOutputBytesPresentedToModel": null,
+    "compactionCount": 0,
+    "iterationCount": 43
+  },
+  "curation": {
+    "status": "BEHAVIOR_VERIFIED",
+    "reviewers": [
+      "dataset-writer"
+    ],
+    "knownIssues": [
+      "The initial wrong-working-directory launcher command exited 127; the corrected exact launcher fingerprint preceded baseline.",
+      "The compile RED produced no JSON report because compilation aborted; complete compiler output is sealed.",
+      "The structured SFT candidate is quarantined pending independent curator review.",
+      "The installed agent-contract validator reports four pre-existing repository-policy text failures; no out-of-scope repair was attempted.",
+      "This episode verifies only beginning normal terminal destruction; completion, metadata/tombstones, operation identity, orchestration, persistence, audit, adapters, sanitization, and full requirement completion remain unverified and unclaimed.",
+      "No RL, preference, or evaluation artifact."
+    ],
+    "sftEligibility": {
+      "status": "NEEDS_HUMAN_REVIEW",
+      "reason": "Dataset-writer cannot self-promote; independent curator must review trace fidelity, corrected source-state partition quality, typed rejection preservation, incident resolution, privacy, and contract-baseline disposition."
+    },
+    "evaluationEligibility": {
+      "status": "NOT_ELIGIBLE",
+      "reason": "No independent evaluation approval or evaluation artifact."
+    }
+  },
+  "artifacts": [
+    {
+      "path": "docs/dataset/artifacts/0028-begin-terminal-destruction/trace-validation.json",
+      "sha256": "2d5f79a2e8e2809e2c32a25392832e304e9f51478e0915dc05bba56f46ed2bc9",
+      "mediaType": "application/json",
+      "byteSize": 2891,
+      "description": "Trace validation."
+    },
+    {
+      "path": "docs/dataset/artifacts/0028-begin-terminal-destruction/verification-evidence.json",
+      "sha256": "91cb68071fc75bdb8e56ff4d66c0d7b82d81795c5036e4bb62ccdc61f9242827",
+      "mediaType": "application/json",
+      "byteSize": 3509,
+      "description": "Verification evidence."
+    },
+    {
+      "path": "docs/dataset/artifacts/0028-begin-terminal-destruction/worktree.patch",
+      "sha256": "b47d6fff3192ba797b5b3c56553e9567da112b55ef4cd77d3c21fec1bba686cd",
+      "mediaType": "text/x-patch",
+      "byteSize": 2702,
+      "description": "Exact implementation commit patch."
+    },
+    {
+      "path": "docs/dataset/artifacts/0028-begin-terminal-destruction/evidence-summary.md",
+      "sha256": "2325b70a75d49fb54ea652b0ae33200f7ec6b25bcf25de376ae4bf8ffd6da2e5",
+      "mediaType": "text/markdown",
+      "byteSize": 2021,
+      "description": "Evidence summary."
+    },
+    {
+      "path": "docs/dataset/artifacts/0028-begin-terminal-destruction/resume-capsule.md",
+      "sha256": "b7cb42d66e0607afe2c238262547cbad6f0b0a5310ab9db7bc6758537db2158b",
+      "mediaType": "text/markdown",
+      "byteSize": 1517,
+      "description": "Resume capsule."
+    },
+    {
+      "path": "docs/dataset/artifacts/incident-0005-terminal-destruction-source-state-conflict/resolution-overlay.json",
+      "sha256": "d404d7af203c312cd4b624d34912250b15d80301374912b4ea46b73e7f39039b",
+      "mediaType": "application/json",
+      "byteSize": 1052,
+      "description": "Append-only incident 0005 resolution overlay."
+    }
+  ],
+  "resumeCapsule": {
+    "currentCommit": "b9cbc035d3089865090cfe433652686c6212ce7d",
+    "currentTree": "561d6c4b9900552ee306e56a14f476e7dab54c5e",
+    "requirementIds": [
+      "ADR-0010",
+      "REQ-KMS-KEY-LIFECYCLE-007"
+    ],
+    "scenarioIds": [],
+    "currentBehavior": "KeyLifecycleState begins terminal destruction as DESTROYING from ENABLED or DISABLED and rejects PENDING_AUDIT, DESTROYING, and DESTROYED with the existing typed lifecycle transition error.",
+    "owningAgent": "spec-driven",
+    "fileHashes": [
+      {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyLifecycleState.java",
+        "sha256": "0289494bf0d0ee166cacffd766f3fb34b796922efd0e7be4764bd84ff00c132f",
+        "byteSize": 1486
+      },
+      {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyLifecycleStateSpec.java",
+        "sha256": "94157f3dd8d77ef0ef66b1862f427b577ced93e9d42416dd20923348c64fbdce",
+        "byteSize": 7394
+      }
+    ],
+    "lastVerifiedResult": "Selected 1/1, subject 8/8, domain 15/15, sealed Maven module 15/15, zero pending; independent selected/subject/domain replay passed.",
+    "lastFailureOrStop": "Meaningful compile RED could not resolve beginTerminalDestruction(); no RED JSON report was emitted because compilation aborted.",
+    "unresolvedWork": [
+      "Independent curator review.",
+      "Pre-existing installed agent-contract validator policy-text failures.",
+      "No RL, preference, or evaluation artifact.",
+      "Completion, metadata/tombstones, operation identity, orchestration, persistence, audit, adapters, sanitization, and full lifecycle requirement completion remain outside this slice."
+    ],
+    "allowedFiles": [
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyLifecycleState.java",
+      "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyLifecycleStateSpec.java",
+      "docs/dataset/**"
+    ],
+    "javaspecFingerprint": "launcher=1.0.0-RC4-dev-4a140c9; jarSha256=09d4270b13c761d76ac27b876b4d883dace290477b3314ffbded008e97c84ba6",
+    "nextPermittedAction": "Parent requests read-only curator review of episode 0028."
+  }
+}
