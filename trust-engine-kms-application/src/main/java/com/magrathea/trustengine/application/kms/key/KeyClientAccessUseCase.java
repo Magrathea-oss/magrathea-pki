@@ -15,9 +15,17 @@ import java.util.List;
  */
 public final class KeyClientAccessUseCase {
     private final RecoverableKeyCustodyPort custodyPort;
+    private final KeyUseAdmissionPort admissionPort;
 
     public KeyClientAccessUseCase(RecoverableKeyCustodyPort custodyPort) {
+        this(custodyPort, new InProcessKeyUseAdmissionCoordinator());
+    }
+
+    public KeyClientAccessUseCase(
+            RecoverableKeyCustodyPort custodyPort,
+            KeyUseAdmissionPort admissionPort) {
         this.custodyPort = custodyPort;
+        this.admissionPort = admissionPort;
     }
 
     /** Returns ordinary-list entries without defining a client-visible ordering guarantee. */
@@ -44,7 +52,21 @@ public final class KeyClientAccessUseCase {
     }
 
     public void authorizeCryptographicUse(KeyHandle keyHandle) {
-        requireCryptographicUse(custodyPort.recoverCommitted(keyHandle));
+        try (KeyUseAdmissionPort.Admission ignored = acquireCryptographicUseAdmission(keyHandle)) {
+            // Authorization-only callers release the admission before returning.
+        }
+    }
+
+    /** Holds provider-neutral admission until the caller has released every usable capability. */
+    public KeyUseAdmissionPort.Admission acquireCryptographicUseAdmission(KeyHandle keyHandle) {
+        KeyUseAdmissionPort.Admission admission = admissionPort.admitCryptographicUse(keyHandle);
+        try {
+            requireCryptographicUse(custodyPort.recoverCommitted(keyHandle));
+            return admission;
+        } catch (RuntimeException failure) {
+            admission.close();
+            throw failure;
+        }
     }
 
     private static void requireCryptographicUse(RecoveredCustodiedKey recovered) {

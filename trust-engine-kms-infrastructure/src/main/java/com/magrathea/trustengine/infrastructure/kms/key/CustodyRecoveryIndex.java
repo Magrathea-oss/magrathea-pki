@@ -1,6 +1,9 @@
 package com.magrathea.trustengine.infrastructure.kms.key;
 
+import com.magrathea.trustengine.application.kms.key.KeyDestructionTombstone;
+import com.magrathea.trustengine.application.kms.key.KeyMaterialDestructionReceipt;
 import com.magrathea.trustengine.application.kms.key.RecoveredCustodiedKey;
+import com.magrathea.trustengine.kms.key.DestructionOperationId;
 import com.magrathea.trustengine.kms.key.KeyHandle;
 import com.magrathea.trustengine.kms.key.KeyLifecycleState;
 import com.magrathea.trustengine.kms.key.KeyMetadata;
@@ -21,6 +24,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.FileAlreadyExistsException;
 import java.nio.file.Files;
 import java.nio.file.LinkOption;
+import java.nio.file.NoSuchFileException;
 import java.nio.file.OpenOption;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
@@ -45,6 +49,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.locks.ReentrantLock;
@@ -56,7 +61,10 @@ final class CustodyRecoveryIndex {
     static final long MAX_JOURNAL_BYTES = 16L * 1024L * 1024L;
     static final int MAX_FRAME_BYTES = 64 * 1024;
     private static final int MAGIC = 0x4d4b5249; // MKRI
-    private static final short SCHEMA_VERSION = 1;
+    private static final short LEGACY_SCHEMA_VERSION = 1;
+    private static final short DESTRUCTION_SCHEMA_VERSION = 2;
+    private static final byte DESTROYING_RECORD = 1;
+    private static final byte TOMBSTONE_RECORD = 2;
     private static final int CHECKSUM_BYTES = 32;
     private static final int MAX_HANDLE_BYTES = 255;
     private static final int MAX_LABEL_BYTES = 4096;
@@ -77,7 +85,7 @@ final class CustodyRecoveryIndex {
     private final CustodyPublicationDurability durability;
     private final RecoveryIndexDurability indexDurability;
     private final ReentrantLock jvmLock;
-    private final Map<KeyHandle, RecoveredCustodiedKey> committed = new LinkedHashMap<>();
+    private final Map<KeyHandle, JournalRecord> committed = new LinkedHashMap<>();
 
     CustodyRecoveryIndex(
             Path custodyDirectory,
@@ -95,17 +103,26 @@ final class CustodyRecoveryIndex {
     }
 
     RecoveredCustodiedKey recoverCommitted(KeyHandle handle) {
-        RecoveredCustodiedKey recovered = committed.get(handle);
-        if (recovered == null) {
+        JournalRecord record = committed.get(handle);
+        if (record == null) {
             throw new KeyCustodyFailure(
                     "No committed restricted custody recovery record for handle " + handle.token(),
                     new IOException("Committed handle is absent"));
         }
-        return recovered;
+        return record.recovered();
     }
 
     List<RecoveredCustodiedKey> recoverAllCommitted() {
-        return List.copyOf(committed.values());
+        return committed.values().stream().map(JournalRecord::recovered).toList();
+    }
+
+    boolean isReserved(KeyHandle handle) {
+        return committed.containsKey(handle);
+    }
+
+    Optional<KeyDestructionTombstone> findTombstone(KeyHandle handle) {
+        JournalRecord record = committed.get(handle);
+        return record == null ? Optional.empty() : Optional.ofNullable(record.tombstone());
     }
 
     void appendCommitted(
@@ -115,6 +132,10 @@ final class CustodyRecoveryIndex {
             byte[] privateKey) throws IOException, GeneralSecurityException {
         Objects.requireNonNull(handle, "handle");
         Objects.requireNonNull(metadata, "metadata");
+        if (metadata.state() == KeyLifecycleState.DESTROYING
+                || metadata.state() == KeyLifecycleState.DESTROYED) {
+            throw new IOException("Initial custody records cannot bypass the destruction protocol");
+        }
         validateKeyIdentity(metadata.algorithm(), privateKey, subjectPublicKeyInfo);
         jvmLock.lock();
         try (FileChannel channel = openJournal(StandardOpenOption.READ, StandardOpenOption.WRITE);
@@ -123,8 +144,8 @@ final class CustodyRecoveryIndex {
             if (snapshot.committedBytes() != channel.size()) {
                 throw new IOException("Custody recovery journal has an unrepaired trailing torn append");
             }
-            List<RecoveredCustodiedKey> current = snapshot.records();
-            Map<KeyHandle, RecoveredCustodiedKey> byHandle = indexByHandle(current);
+            List<JournalRecord> current = snapshot.records();
+            Map<KeyHandle, JournalRecord> byHandle = indexByHandle(current);
             if (byHandle.containsKey(handle)) {
                 throw new IOException("Duplicate committed custody handle: " + handle.token());
             }
@@ -138,7 +159,7 @@ final class CustodyRecoveryIndex {
             indexDurability.appendAndForce(channel, frame);
             RecoveredCustodiedKey recovered =
                     new RecoveredCustodiedKey(handle, subjectPublicKeyInfo, metadata);
-            byHandle.put(handle, recovered);
+            byHandle.put(handle, JournalRecord.live(sequence, recovered, sha256(privateKey)));
             committed.clear();
             committed.putAll(byHandle);
         } finally {
@@ -157,13 +178,18 @@ final class CustodyRecoveryIndex {
             if (snapshot.committedBytes() != channel.size()) {
                 throw new IOException("Custody recovery journal has an unrepaired trailing torn append");
             }
-            List<RecoveredCustodiedKey> current = snapshot.records();
-            Map<KeyHandle, RecoveredCustodiedKey> byHandle = indexByHandle(current);
-            RecoveredCustodiedKey existing = byHandle.get(handle);
-            if (existing == null) {
+            List<JournalRecord> current = snapshot.records();
+            Map<KeyHandle, JournalRecord> byHandle = indexByHandle(current);
+            JournalRecord existingRecord = byHandle.get(handle);
+            if (existingRecord == null) {
                 throw new IOException("Cannot transition absent committed custody handle: " + handle.token());
             }
-            KeyMetadata expected = expectedTransition(existing.metadata());
+            RecoveredCustodiedKey existing = existingRecord.recovered();
+            if (metadata.state() != KeyLifecycleState.ENABLED
+                    && metadata.state() != KeyLifecycleState.DISABLED) {
+                throw new IOException("Generic metadata transition cannot bypass terminal destruction records");
+            }
+            KeyMetadata expected = expectedTransition(existing.metadata(), metadata.state());
             if (!expected.equals(metadata)) {
                 throw new IOException("Custody metadata transition does not preserve the legal metadata snapshot");
             }
@@ -178,13 +204,154 @@ final class CustodyRecoveryIndex {
             }
             channel.position(size);
             indexDurability.appendAndForce(channel, frame);
-            byHandle.put(handle, new RecoveredCustodiedKey(
-                    handle, existing.subjectPublicKeyInfo(), metadata));
+            byHandle.put(handle, JournalRecord.live(sequence, new RecoveredCustodiedKey(
+                    handle, existing.subjectPublicKeyInfo(), metadata), sha256(privateKey)));
             committed.clear();
             committed.putAll(byHandle);
         } finally {
             jvmLock.unlock();
         }
+    }
+
+    KeyMetadata appendDestroyingIntent(
+            KeyHandle handle,
+            DestructionOperationId operationId,
+            String callerIdentity,
+            Instant requestedAt) throws IOException {
+        Objects.requireNonNull(handle, "handle");
+        Objects.requireNonNull(operationId, "operationId");
+        Objects.requireNonNull(callerIdentity, "callerIdentity");
+        Objects.requireNonNull(requestedAt, "requestedAt");
+        jvmLock.lock();
+        try (FileChannel channel = openJournal(StandardOpenOption.READ, StandardOpenOption.WRITE);
+                var ignored = channel.lock()) {
+            JournalSnapshot snapshot = parseAndValidate(channel);
+            if (snapshot.committedBytes() != channel.size()) {
+                throw new IOException("Custody recovery journal has an unrepaired trailing torn append");
+            }
+            Map<KeyHandle, JournalRecord> byHandle = indexByHandle(snapshot.records());
+            JournalRecord existing = byHandle.get(handle);
+            if (existing == null) {
+                throw new IOException("Cannot destroy absent committed custody handle: " + handle.token());
+            }
+            if (snapshot.records().stream().anyMatch(record -> operationId.equals(record.operationId()))) {
+                throw new IOException("Destruction operation identity is already reserved");
+            }
+            KeyMetadata destroying = existing.recovered().metadata().beginTerminalDestruction();
+            long sequence = snapshot.records().size() + 1L;
+            byte[] frame = encodeDestructionFrame(
+                    sequence,
+                    DESTROYING_RECORD,
+                    handle,
+                    destroying,
+                    existing.recovered().subjectPublicKeyInfo(),
+                    existing.privateKeyDigest(),
+                    operationId,
+                    callerIdentity,
+                    requestedAt,
+                    existing.recovered().metadata().state(),
+                    null,
+                    null,
+                    null);
+            appendFrame(channel, frame);
+            JournalRecord intent = JournalRecord.intent(
+                    sequence,
+                    new RecoveredCustodiedKey(handle, existing.recovered().subjectPublicKeyInfo(), destroying),
+                    existing.privateKeyDigest(),
+                    operationId,
+                    callerIdentity,
+                    requestedAt,
+                    existing.recovered().metadata().state());
+            byHandle.put(handle, intent);
+            committed.clear();
+            committed.putAll(byHandle);
+            return destroying;
+        } finally {
+            jvmLock.unlock();
+        }
+    }
+
+    DestructionMaterial destructionMaterial(KeyHandle handle, DestructionOperationId operationId) throws IOException {
+        JournalRecord record = committed.get(handle);
+        if (record == null
+                || record.recovered().metadata().state() != KeyLifecycleState.DESTROYING
+                || !operationId.equals(record.operationId())) {
+            throw new IOException("No matching durable DESTROYING intent for handle " + handle.token());
+        }
+        return new DestructionMaterial(record.privateKeyDigest());
+    }
+
+    KeyDestructionTombstone appendDestroyedTombstone(
+            KeyHandle handle,
+            DestructionOperationId operationId,
+            String callerIdentity,
+            Instant requestedAt,
+            Instant completedAt,
+            KeyMaterialDestructionReceipt receipt) throws IOException {
+        Objects.requireNonNull(completedAt, "completedAt");
+        Objects.requireNonNull(receipt, "receipt");
+        jvmLock.lock();
+        try (FileChannel channel = openJournal(StandardOpenOption.READ, StandardOpenOption.WRITE);
+                var ignored = channel.lock()) {
+            JournalSnapshot snapshot = parseAndValidate(channel, handle);
+            if (snapshot.committedBytes() != channel.size()) {
+                throw new IOException("Custody recovery journal has an unrepaired trailing torn append");
+            }
+            Map<KeyHandle, JournalRecord> byHandle = indexByHandle(snapshot.records());
+            JournalRecord intent = byHandle.get(handle);
+            if (intent == null
+                    || intent.recovered().metadata().state() != KeyLifecycleState.DESTROYING
+                    || !operationId.equals(intent.operationId())
+                    || !callerIdentity.equals(intent.callerIdentity())
+                    || !requestedAt.equals(intent.requestedAt())) {
+                throw new IOException("Tombstone does not match the durable DESTROYING intent");
+            }
+            if (readAttributesIfPresent(keyPath(handle)) != null) {
+                throw new IOException("Cannot commit DESTROYED while provider key material remains addressable");
+            }
+            KeyMetadata destroyed = intent.recovered().metadata().completeTerminalDestruction();
+            long sequence = snapshot.records().size() + 1L;
+            byte[] frame = encodeDestructionFrame(
+                    sequence,
+                    TOMBSTONE_RECORD,
+                    handle,
+                    destroyed,
+                    new byte[0],
+                    new byte[0],
+                    operationId,
+                    callerIdentity,
+                    requestedAt,
+                    intent.priorState(),
+                    completedAt,
+                    receipt.providerIdentity(),
+                    receipt.assuranceScope());
+            appendFrame(channel, frame);
+            KeyDestructionTombstone tombstone = new KeyDestructionTombstone(
+                    handle,
+                    operationId,
+                    callerIdentity,
+                    requestedAt,
+                    completedAt,
+                    intent.priorState(),
+                    destroyed,
+                    receipt.providerIdentity(),
+                    receipt.assuranceScope());
+            byHandle.put(handle, JournalRecord.tombstone(sequence, tombstone));
+            committed.clear();
+            committed.putAll(byHandle);
+            return tombstone;
+        } finally {
+            jvmLock.unlock();
+        }
+    }
+
+    private void appendFrame(FileChannel channel, byte[] frame) throws IOException {
+        long size = channel.size();
+        if (size + frame.length > MAX_JOURNAL_BYTES) {
+            throw new IOException("Custody recovery journal size limit exceeded");
+        }
+        channel.position(size);
+        indexDurability.appendAndForce(channel, frame);
     }
 
     private void ensureDurableJournal() throws IOException {
@@ -217,6 +384,11 @@ final class CustodyRecoveryIndex {
     }
 
     private JournalSnapshot parseAndValidate(FileChannel channel) throws IOException {
+        return parseAndValidate(channel, null);
+    }
+
+    private JournalSnapshot parseAndValidate(
+            FileChannel channel, KeyHandle allowedAbsentDestroyingHandle) throws IOException {
         verifyJournalBoundary();
         long journalSize = channel.size();
         if (journalSize > MAX_JOURNAL_BYTES) {
@@ -228,10 +400,10 @@ final class CustodyRecoveryIndex {
             // Continue until the bounded journal is read completely.
         }
         journalBytes.flip();
-        List<RecoveredCustodiedKey> recovered = new ArrayList<>();
+        List<JournalRecord> recovered = new ArrayList<>();
         long expectedSequence = 1L;
         long committedBytes = 0L;
-        Map<KeyHandle, RecoveredCustodiedKey> latestByHandle = new LinkedHashMap<>();
+        Map<KeyHandle, JournalRecord> latestByHandle = new LinkedHashMap<>();
         while (journalBytes.hasRemaining()) {
             if (journalBytes.remaining() < Integer.BYTES) {
                 break; // trailing torn length prefix is not committed
@@ -247,8 +419,8 @@ final class CustodyRecoveryIndex {
             journalBytes.reset();
             byte[] storedFrame = new byte[Integer.BYTES + frameLength];
             journalBytes.get(storedFrame);
-            RecoveredCustodiedKey record = decodeAndValidateFrame(storedFrame, expectedSequence);
-            RecoveredCustodiedKey previous = latestByHandle.put(record.keyHandle(), record);
+            JournalRecord record = decodeAndValidateFrame(storedFrame, expectedSequence);
+            JournalRecord previous = latestByHandle.put(record.recovered().keyHandle(), record);
             if (previous != null) {
                 validateTransitionRecord(previous, record);
             }
@@ -256,10 +428,11 @@ final class CustodyRecoveryIndex {
             expectedSequence++;
             committedBytes = journalBytes.position();
         }
+        validateLatestMaterial(latestByHandle, allowedAbsentDestroyingHandle);
         return new JournalSnapshot(List.copyOf(recovered), committedBytes);
     }
 
-    private RecoveredCustodiedKey decodeAndValidateFrame(byte[] storedFrame, long expectedSequence)
+    private JournalRecord decodeAndValidateFrame(byte[] storedFrame, long expectedSequence)
             throws IOException {
         int checksumOffset = storedFrame.length - CHECKSUM_BYTES;
         byte[] expectedChecksum = sha256(Arrays.copyOf(storedFrame, checksumOffset));
@@ -272,13 +445,15 @@ final class CustodyRecoveryIndex {
             if (input.readInt() != MAGIC) {
                 throw new IOException("Unsupported custody recovery format magic");
             }
-            if (input.readShort() != SCHEMA_VERSION) {
+            short schemaVersion = input.readShort();
+            if (schemaVersion != LEGACY_SCHEMA_VERSION && schemaVersion != DESTRUCTION_SCHEMA_VERSION) {
                 throw new IOException("Unsupported custody recovery schema version");
             }
             long sequence = input.readLong();
             if (sequence != expectedSequence) {
                 throw new IOException("Nonconsecutive custody recovery commit sequence");
             }
+            byte destructionRecordType = schemaVersion == DESTRUCTION_SCHEMA_VERSION ? input.readByte() : 0;
             String handleToken = readString(input, MAX_HANDLE_BYTES, "handle");
             if (!SAFE_HANDLE.matcher(handleToken).matches()) {
                 throw new IOException("Unsafe custody recovery handle encoding");
@@ -307,64 +482,162 @@ final class CustodyRecoveryIndex {
                     .orElseThrow(() -> new IOException("Unsupported custody recovery lifecycle state"));
             KeyOrigin origin = KeyOrigin.findByWireToken(readString(input, MAX_TOKEN_BYTES, "origin"))
                     .orElseThrow(() -> new IOException("Unsupported custody recovery key origin"));
-            long epochSecond = input.readLong();
-            int nano = input.readInt();
-            Instant createdAt;
-            try {
-                createdAt = Instant.ofEpochSecond(epochSecond, nano);
-            } catch (RuntimeException invalidInstant) {
-                throw new IOException("Invalid custody recovery creation instant", invalidInstant);
-            }
+            Instant createdAt = readInstant(input, "creation");
             byte[] spki = readBytes(input, MAX_SPKI_BYTES, "SubjectPublicKeyInfo");
             String digestTag = readString(input, MAX_TOKEN_BYTES, "private-key digest tag");
-            if (!PRIVATE_KEY_DIGEST_TAG.equals(digestTag)) {
-                throw new IOException("Unsupported private-key digest tag");
-            }
             byte[] privateKeyDigest = readBytes(input, CHECKSUM_BYTES, "private-key digest");
-            if (privateKeyDigest.length != CHECKSUM_BYTES || input.available() != 0) {
-                throw new IOException("Malformed custody recovery record payload");
-            }
             KeyHandle handle = new KeyHandle(handleToken);
             KeyMetadata metadata = new KeyMetadata(
                     algorithm, Set.copyOf(orderedUsages), label, state, origin, createdAt);
-            byte[] privateKey = readAndValidatePrivateKeyFile(handle, privateKeyDigest);
+            RecoveredCustodiedKey recovered = new RecoveredCustodiedKey(handle, spki, metadata);
+
+            if (schemaVersion == LEGACY_SCHEMA_VERSION) {
+                if (state == KeyLifecycleState.DESTROYING || state == KeyLifecycleState.DESTROYED) {
+                    throw new IOException("Legacy recovery records cannot represent terminal destruction");
+                }
+                if (!PRIVATE_KEY_DIGEST_TAG.equals(digestTag)
+                        || privateKeyDigest.length != CHECKSUM_BYTES
+                        || input.available() != 0) {
+                    throw new IOException("Malformed legacy custody recovery record payload");
+                }
+                return JournalRecord.live(sequence, recovered, privateKeyDigest);
+            }
+
+            String operationToken = readString(
+                    input, MAX_HANDLE_BYTES, "destruction operation identity");
+            String callerIdentity = readString(input, MAX_LABEL_BYTES, "destruction caller identity");
+            if (operationToken.isBlank() || callerIdentity.isBlank()) {
+                throw new IOException("Destruction operation and caller identities must not be blank");
+            }
+            DestructionOperationId operationId = new DestructionOperationId(operationToken);
+            Instant requestedAt = readInstant(input, "destruction request");
+            KeyLifecycleState priorState = KeyLifecycleState.findByWireToken(
+                            readString(input, MAX_TOKEN_BYTES, "prior lifecycle state"))
+                    .orElseThrow(() -> new IOException("Unsupported prior lifecycle state"));
+            if (destructionRecordType == DESTROYING_RECORD) {
+                if (state != KeyLifecycleState.DESTROYING
+                        || !PRIVATE_KEY_DIGEST_TAG.equals(digestTag)
+                        || privateKeyDigest.length != CHECKSUM_BYTES
+                        || input.available() != 0) {
+                    throw new IOException("Malformed DESTROYING recovery record payload");
+                }
+                return JournalRecord.intent(
+                        sequence,
+                        recovered,
+                        privateKeyDigest,
+                        operationId,
+                        callerIdentity,
+                        requestedAt,
+                        priorState);
+            }
+            if (destructionRecordType != TOMBSTONE_RECORD
+                    || state != KeyLifecycleState.DESTROYED
+                    || !digestTag.isEmpty()
+                    || privateKeyDigest.length != 0
+                    || spki.length != 0) {
+                throw new IOException("Malformed DESTROYED tombstone payload");
+            }
+            Instant completedAt = readInstant(input, "destruction completion");
+            String providerIdentity = readString(input, MAX_LABEL_BYTES, "custody provider identity");
+            String assuranceScope = readString(input, MAX_LABEL_BYTES, "destruction assurance scope");
+            if (providerIdentity.isBlank() || assuranceScope.isBlank()) {
+                throw new IOException("Tombstone provider identity and assurance scope must not be blank");
+            }
+            if (input.available() != 0) {
+                throw new IOException("Tombstone contains unexpected trailing payload");
+            }
+            return JournalRecord.tombstone(sequence, new KeyDestructionTombstone(
+                    handle,
+                    operationId,
+                    callerIdentity,
+                    requestedAt,
+                    completedAt,
+                    priorState,
+                    metadata,
+                    providerIdentity,
+                    assuranceScope));
+        } catch (EOFException truncated) {
+            throw new IOException("Malformed complete custody recovery record", truncated);
+        } catch (IllegalArgumentException invalidRecord) {
+            throw new IOException("Invalid custody recovery record value", invalidRecord);
+        }
+    }
+
+    private void validateTransitionRecord(JournalRecord previous, JournalRecord current) throws IOException {
+        KeyMetadata priorMetadata = previous.recovered().metadata();
+        KeyMetadata currentMetadata = current.recovered().metadata();
+        if (currentMetadata.state() != KeyLifecycleState.DESTROYED
+                && !Arrays.equals(
+                        previous.recovered().subjectPublicKeyInfo(),
+                        current.recovered().subjectPublicKeyInfo())) {
+            throw new IOException("Custody metadata transition changed the committed public-key identity");
+        }
+        if (!expectedTransition(priorMetadata, currentMetadata.state()).equals(currentMetadata)) {
+            throw new IOException("Custody recovery journal contains an illegal metadata transition");
+        }
+        if (currentMetadata.state() == KeyLifecycleState.DESTROYING
+                && current.priorState() != priorMetadata.state()) {
+            throw new IOException("DESTROYING intent does not preserve its prior lifecycle state");
+        }
+        if (currentMetadata.state() == KeyLifecycleState.DESTROYED
+                && (!Objects.equals(previous.operationId(), current.operationId())
+                        || !Objects.equals(previous.callerIdentity(), current.callerIdentity())
+                        || !Objects.equals(previous.requestedAt(), current.requestedAt())
+                        || previous.priorState() != current.priorState())) {
+            throw new IOException("DESTROYED tombstone does not preserve its destruction intent identity");
+        }
+    }
+
+    private static KeyMetadata expectedTransition(
+            KeyMetadata metadata, KeyLifecycleState requestedTarget) throws IOException {
+        try {
+            if (metadata.state() == KeyLifecycleState.PENDING_AUDIT) {
+                return metadata.completeAuditBackedActivation();
+            }
+            if (metadata.state() == KeyLifecycleState.ENABLED
+                    && requestedTarget == KeyLifecycleState.DISABLED) {
+                return metadata.completeOperatorDisable();
+            }
+            if (metadata.state() == KeyLifecycleState.ENABLED
+                    || metadata.state() == KeyLifecycleState.DISABLED) {
+                return metadata.beginTerminalDestruction();
+            }
+            if (metadata.state() == KeyLifecycleState.DESTROYING) {
+                return metadata.completeTerminalDestruction();
+            }
+        } catch (RuntimeException rejected) {
+            throw new IOException("Custody recovery journal transition source rejected target", rejected);
+        }
+        throw new IOException("Custody recovery journal transition source has no approved transition");
+    }
+
+    private void validateLatestMaterial(
+            Map<KeyHandle, JournalRecord> latestByHandle,
+            KeyHandle allowedAbsentDestroyingHandle) throws IOException {
+        for (JournalRecord record : latestByHandle.values()) {
+            KeyHandle handle = record.recovered().keyHandle();
+            KeyLifecycleState state = record.recovered().metadata().state();
+            if (state == KeyLifecycleState.DESTROYED) {
+                if (readAttributesIfPresent(keyPath(handle)) != null) {
+                    throw new IOException("Destroyed handle still has addressable custody material");
+                }
+                continue;
+            }
+            if (state == KeyLifecycleState.DESTROYING
+                    && handle.equals(allowedAbsentDestroyingHandle)
+                    && readAttributesIfPresent(keyPath(handle)) == null) {
+                continue;
+            }
+            byte[] privateKey = readAndValidatePrivateKeyFile(handle, record.privateKeyDigest());
             try {
-                validateKeyIdentity(algorithm, privateKey, spki);
+                validateKeyIdentity(
+                        record.recovered().metadata().algorithm(),
+                        privateKey,
+                        record.recovered().subjectPublicKeyInfo());
             } catch (GeneralSecurityException failure) {
                 throw new IOException("Custody recovery key identity validation failed", failure);
             }
-            return new RecoveredCustodiedKey(handle, spki, metadata);
-        } catch (EOFException truncated) {
-            throw new IOException("Malformed complete custody recovery record", truncated);
         }
-    }
-
-    private void validateTransitionRecord(
-            RecoveredCustodiedKey previous, RecoveredCustodiedKey current) throws IOException {
-        if (!Arrays.equals(previous.subjectPublicKeyInfo(), current.subjectPublicKeyInfo())) {
-            throw new IOException("Custody metadata transition changed the committed public-key identity");
-        }
-        if (!expectedTransition(previous.metadata()).equals(current.metadata())) {
-            throw new IOException("Custody recovery journal contains an illegal metadata transition");
-        }
-    }
-
-    private static KeyMetadata expectedTransition(KeyMetadata metadata) throws IOException {
-        if (metadata.state() == KeyLifecycleState.PENDING_AUDIT) {
-            try {
-                return metadata.completeAuditBackedActivation();
-            } catch (RuntimeException rejected) {
-                throw new IOException("Custody recovery journal transition source is not activatable", rejected);
-            }
-        }
-        if (metadata.state() == KeyLifecycleState.ENABLED) {
-            try {
-                return metadata.completeOperatorDisable();
-            } catch (RuntimeException rejected) {
-                throw new IOException("Custody recovery journal transition source is not disableable", rejected);
-            }
-        }
-        throw new IOException("Custody recovery journal transition source has no approved transition");
     }
 
     private byte[] readAndValidatePrivateKeyFile(KeyHandle handle, byte[] expectedDigest) throws IOException {
@@ -376,7 +649,7 @@ final class CustodyRecoveryIndex {
     }
 
     private byte[] readPrivateKeyFile(KeyHandle handle) throws IOException {
-        Path keyPath = custodyDirectory.resolve(handle.token() + ".pk8");
+        Path keyPath = keyPath(handle);
         BasicFileAttributes basic = Files.readAttributes(
                 keyPath, BasicFileAttributes.class, LinkOption.NOFOLLOW_LINKS);
         if (!basic.isRegularFile() || basic.isSymbolicLink()) {
@@ -391,6 +664,28 @@ final class CustodyRecoveryIndex {
             throw new IOException("Committed custody private-key file exceeds bounded size");
         }
         return Files.readAllBytes(keyPath);
+    }
+
+    private Path keyPath(KeyHandle handle) {
+        return custodyDirectory.resolve(handle.token() + ".pk8");
+    }
+
+    private static BasicFileAttributes readAttributesIfPresent(Path path) throws IOException {
+        try {
+            return Files.readAttributes(path, BasicFileAttributes.class, LinkOption.NOFOLLOW_LINKS);
+        } catch (NoSuchFileException absent) {
+            return null;
+        }
+    }
+
+    private static Instant readInstant(DataInputStream input, String role) throws IOException {
+        long epochSecond = input.readLong();
+        int nano = input.readInt();
+        try {
+            return Instant.ofEpochSecond(epochSecond, nano);
+        } catch (RuntimeException invalidInstant) {
+            throw new IOException("Invalid custody recovery " + role + " instant", invalidInstant);
+        }
     }
 
     private static void validateKeyIdentity(
@@ -456,7 +751,7 @@ final class CustodyRecoveryIndex {
         ByteArrayOutputStream bodyBytes = new ByteArrayOutputStream();
         try (DataOutputStream body = new DataOutputStream(bodyBytes)) {
             body.writeInt(MAGIC);
-            body.writeShort(SCHEMA_VERSION);
+            body.writeShort(LEGACY_SCHEMA_VERSION);
             body.writeLong(sequence);
             writeString(body, handle.token(), MAX_HANDLE_BYTES, "handle");
             writeString(body, metadata.algorithm().wireToken(), MAX_TOKEN_BYTES, "algorithm");
@@ -492,6 +787,80 @@ final class CustodyRecoveryIndex {
         return framed.toByteArray();
     }
 
+    private static byte[] encodeDestructionFrame(
+            long sequence,
+            byte recordType,
+            KeyHandle handle,
+            KeyMetadata metadata,
+            byte[] subjectPublicKeyInfo,
+            byte[] privateKeyDigest,
+            DestructionOperationId operationId,
+            String callerIdentity,
+            Instant requestedAt,
+            KeyLifecycleState priorState,
+            Instant completedAt,
+            String providerIdentity,
+            String assuranceScope) throws IOException {
+        if (!SAFE_HANDLE.matcher(handle.token()).matches()) {
+            throw new IOException("Unsafe custody handle cannot be committed");
+        }
+        if (recordType != DESTROYING_RECORD && recordType != TOMBSTONE_RECORD) {
+            throw new IOException("Unsupported destruction recovery record type");
+        }
+        ByteArrayOutputStream bodyBytes = new ByteArrayOutputStream();
+        try (DataOutputStream body = new DataOutputStream(bodyBytes)) {
+            body.writeInt(MAGIC);
+            body.writeShort(DESTRUCTION_SCHEMA_VERSION);
+            body.writeLong(sequence);
+            body.writeByte(recordType);
+            writeString(body, handle.token(), MAX_HANDLE_BYTES, "handle");
+            writeString(body, metadata.algorithm().wireToken(), MAX_TOKEN_BYTES, "algorithm");
+            List<KmsKeyUsage> usages = metadata.usages().stream()
+                    .sorted(Comparator.comparing(KmsKeyUsage::wireToken))
+                    .toList();
+            body.writeInt(usages.size());
+            for (KmsKeyUsage usage : usages) {
+                writeString(body, usage.wireToken(), MAX_TOKEN_BYTES, "usage");
+            }
+            writeString(body, metadata.label(), MAX_LABEL_BYTES, "label");
+            writeString(body, metadata.state().wireToken(), MAX_TOKEN_BYTES, "state");
+            writeString(body, metadata.origin().wireToken(), MAX_TOKEN_BYTES, "origin");
+            writeInstant(body, metadata.createdAt());
+            writeBytes(body, subjectPublicKeyInfo, MAX_SPKI_BYTES, "SubjectPublicKeyInfo");
+            writeString(
+                    body,
+                    recordType == TOMBSTONE_RECORD ? "" : PRIVATE_KEY_DIGEST_TAG,
+                    MAX_TOKEN_BYTES,
+                    "private-key digest tag");
+            writeBytes(body, privateKeyDigest, CHECKSUM_BYTES, "private-key digest");
+            writeString(body, operationId.token(), MAX_HANDLE_BYTES, "destruction operation identity");
+            writeString(body, callerIdentity, MAX_LABEL_BYTES, "destruction caller identity");
+            writeInstant(body, requestedAt);
+            writeString(body, priorState.wireToken(), MAX_TOKEN_BYTES, "prior lifecycle state");
+            if (recordType == TOMBSTONE_RECORD) {
+                writeInstant(body, Objects.requireNonNull(completedAt, "completedAt"));
+                writeString(body, providerIdentity, MAX_LABEL_BYTES, "custody provider identity");
+                writeString(body, assuranceScope, MAX_LABEL_BYTES, "destruction assurance scope");
+            }
+        }
+        int frameLength = bodyBytes.size() + CHECKSUM_BYTES;
+        if (frameLength > MAX_FRAME_BYTES) {
+            throw new IOException("Custody destruction recovery frame size limit exceeded");
+        }
+        ByteArrayOutputStream framed = new ByteArrayOutputStream(Integer.BYTES + frameLength);
+        try (DataOutputStream output = new DataOutputStream(framed)) {
+            output.writeInt(frameLength);
+            output.write(bodyBytes.toByteArray());
+            output.write(sha256(framed.toByteArray()));
+        }
+        return framed.toByteArray();
+    }
+
+    private static void writeInstant(DataOutputStream output, Instant value) throws IOException {
+        output.writeLong(value.getEpochSecond());
+        output.writeInt(value.getNano());
+    }
+
     private void verifyJournalBoundary() throws IOException {
         BasicFileAttributes basic = Files.readAttributes(
                 journal, BasicFileAttributes.class, LinkOption.NOFOLLOW_LINKS);
@@ -511,10 +880,10 @@ final class CustodyRecoveryIndex {
         return FileChannel.open(journal, options);
     }
 
-    private static Map<KeyHandle, RecoveredCustodiedKey> indexByHandle(List<RecoveredCustodiedKey> records) {
-        Map<KeyHandle, RecoveredCustodiedKey> result = new LinkedHashMap<>();
-        for (RecoveredCustodiedKey record : records) {
-            result.put(record.keyHandle(), record);
+    private static Map<KeyHandle, JournalRecord> indexByHandle(List<JournalRecord> records) {
+        Map<KeyHandle, JournalRecord> result = new LinkedHashMap<>();
+        for (JournalRecord record : records) {
+            result.put(record.recovered().keyHandle(), record);
         }
         return result;
     }
@@ -568,7 +937,75 @@ final class CustodyRecoveryIndex {
         }
     }
 
-    private record JournalSnapshot(List<RecoveredCustodiedKey> records, long committedBytes) {
+    record DestructionMaterial(byte[] privateKeyDigest) {
+        DestructionMaterial {
+            privateKeyDigest = privateKeyDigest.clone();
+        }
+
+        @Override
+        public byte[] privateKeyDigest() {
+            return privateKeyDigest.clone();
+        }
+    }
+
+    private record JournalRecord(
+            long sequence,
+            RecoveredCustodiedKey recovered,
+            byte[] privateKeyDigest,
+            DestructionOperationId operationId,
+            String callerIdentity,
+            Instant requestedAt,
+            KeyLifecycleState priorState,
+            KeyDestructionTombstone tombstone) {
+        private JournalRecord {
+            privateKeyDigest = privateKeyDigest.clone();
+        }
+
+        @Override
+        public byte[] privateKeyDigest() {
+            return privateKeyDigest.clone();
+        }
+
+        private static JournalRecord live(
+                long sequence, RecoveredCustodiedKey recovered, byte[] privateKeyDigest) {
+            return new JournalRecord(
+                    sequence, recovered, privateKeyDigest, null, null, null, null, null);
+        }
+
+        private static JournalRecord intent(
+                long sequence,
+                RecoveredCustodiedKey recovered,
+                byte[] privateKeyDigest,
+                DestructionOperationId operationId,
+                String callerIdentity,
+                Instant requestedAt,
+                KeyLifecycleState priorState) {
+            return new JournalRecord(
+                    sequence,
+                    recovered,
+                    privateKeyDigest,
+                    operationId,
+                    callerIdentity,
+                    requestedAt,
+                    priorState,
+                    null);
+        }
+
+        private static JournalRecord tombstone(long sequence, KeyDestructionTombstone tombstone) {
+            return new JournalRecord(
+                    sequence,
+                    new RecoveredCustodiedKey(
+                            tombstone.keyHandle(), new byte[0], tombstone.metadata()),
+                    new byte[0],
+                    tombstone.operationId(),
+                    tombstone.callerIdentity(),
+                    tombstone.requestedAt(),
+                    tombstone.priorState(),
+                    tombstone);
+        }
+    }
+
+    private record JournalSnapshot(List<JournalRecord> records, long committedBytes) {
     }
 
 }

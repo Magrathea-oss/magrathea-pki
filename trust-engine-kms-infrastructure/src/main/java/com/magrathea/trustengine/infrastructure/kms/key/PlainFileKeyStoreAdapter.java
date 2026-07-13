@@ -2,16 +2,24 @@ package com.magrathea.trustengine.infrastructure.kms.key;
 
 import com.magrathea.trustengine.application.kms.key.CustodiedKey;
 import com.magrathea.trustengine.application.kms.key.KeyCustodyPort;
+import com.magrathea.trustengine.application.kms.key.KeyDestructionLifecyclePort;
+import com.magrathea.trustengine.application.kms.key.KeyDestructionTombstone;
+import com.magrathea.trustengine.application.kms.key.KeyMaterialDestructionPort;
+import com.magrathea.trustengine.application.kms.key.KeyMaterialDestructionReceipt;
 import com.magrathea.trustengine.application.kms.key.RecoverableKeyCustodyPort;
 import com.magrathea.trustengine.application.kms.key.RecoveredCustodiedKey;
+import com.magrathea.trustengine.kms.key.DestructionOperationId;
 import com.magrathea.trustengine.kms.key.KeyHandle;
 import com.magrathea.trustengine.kms.key.KeyMetadata;
 import com.magrathea.trustengine.kms.key.KmsKeyAlgorithm;
 import java.io.IOException;
+import java.nio.ByteBuffer;
+import java.nio.channels.FileChannel;
 import java.nio.file.FileAlreadyExistsException;
 import java.nio.file.Files;
 import java.nio.file.LinkOption;
 import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
 import java.nio.file.attribute.FileAttribute;
 import java.nio.file.attribute.BasicFileAttributes;
 import java.nio.file.attribute.PosixFileAttributes;
@@ -19,13 +27,18 @@ import java.nio.file.attribute.PosixFilePermission;
 import java.nio.file.attribute.PosixFilePermissions;
 import java.nio.file.attribute.UserPrincipal;
 import java.security.GeneralSecurityException;
+import java.security.KeyFactory;
 import java.security.KeyPair;
 import java.security.KeyPairGenerator;
+import java.security.MessageDigest;
 import java.security.SecureRandom;
 import java.security.spec.ECGenParameterSpec;
+import java.security.spec.PKCS8EncodedKeySpec;
 import java.util.Base64;
 import java.util.List;
+import java.time.Instant;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 
 /**
@@ -36,7 +49,11 @@ import java.util.Set;
  * custody or compliance claim and must not be selected where encrypted software custody or
  * hardware-backed custody is required.</p>
  */
-public final class PlainFileKeyStoreAdapter implements KeyCustodyPort, RecoverableKeyCustodyPort {
+public final class PlainFileKeyStoreAdapter implements
+        KeyCustodyPort,
+        RecoverableKeyCustodyPort,
+        KeyDestructionLifecyclePort,
+        KeyMaterialDestructionPort {
     private static final Set<PosixFilePermission> DIRECTORY_PERMISSIONS =
             PosixFilePermissions.fromString("rwx------");
     private static final Set<PosixFilePermission> FILE_PERMISSIONS =
@@ -228,6 +245,9 @@ public final class PlainFileKeyStoreAdapter implements KeyCustodyPort, Recoverab
             byte[] subjectPublicKeyInfo = keyPair.getPublic().getEncoded();
             while (true) {
                 KeyHandle handle = nextHandle();
+                if (recoveryIndex.isReserved(handle)) {
+                    continue;
+                }
                 try {
                     publishExclusively(handle, privateKey);
                     recoveryIndex.appendCommitted(handle, metadata, subjectPublicKeyInfo, privateKey);
@@ -258,6 +278,98 @@ public final class PlainFileKeyStoreAdapter implements KeyCustodyPort, Recoverab
     @Override
     public List<RecoveredCustodiedKey> recoverAllCommitted() {
         return recoveryIndex.recoverAllCommitted();
+    }
+
+    @Override
+    public KeyMetadata appendDestroyingIntent(
+            KeyHandle keyHandle,
+            DestructionOperationId operationId,
+            String callerIdentity,
+            Instant requestedAt) {
+        try {
+            return recoveryIndex.appendDestroyingIntent(
+                    keyHandle, operationId, callerIdentity, requestedAt);
+        } catch (IOException failure) {
+            throw new KeyCustodyFailure("Cannot durably append DESTROYING intent", failure);
+        }
+    }
+
+    @Override
+    public KeyMaterialDestructionReceipt destroy(
+            KeyHandle keyHandle, DestructionOperationId operationId) {
+        try {
+            CustodyRecoveryIndex.DestructionMaterial material =
+                    recoveryIndex.destructionMaterial(keyHandle, operationId);
+            verifyCustodyDirectoryBoundary();
+            Path keyPath = custodyDirectory.resolve(keyHandle.token() + ".pk8");
+            BasicFileAttributes initial = readAttributesWithoutFollowing(keyPath);
+            if (!initial.isRegularFile() || initial.isSymbolicLink()) {
+                throw new IOException("Destroy target is symbolic or non-regular");
+            }
+            verifyRestrictedPosixAttributes(keyPath, FILE_PERMISSIONS);
+            byte[] privateKeyBytes = readOwnedPrivateKeyDescriptor(keyPath, initial.size());
+            if (!MessageDigest.isEqual(
+                    material.privateKeyDigest(), MessageDigest.getInstance("SHA-256").digest(privateKeyBytes))) {
+                throw new IOException("Destroy target does not match committed PKCS#8 identity");
+            }
+            KeyFactory.getInstance("EC").generatePrivate(new PKCS8EncodedKeySpec(privateKeyBytes));
+            BasicFileAttributes beforeUnlink = readAttributesWithoutFollowing(keyPath);
+            if (!beforeUnlink.isRegularFile()
+                    || beforeUnlink.isSymbolicLink()
+                    || !Objects.equals(initial.fileKey(), beforeUnlink.fileKey())) {
+                throw new IOException("Destroy target identity changed before unlink");
+            }
+            Files.delete(keyPath);
+            publicationDurability.forceDirectory(custodyDirectory);
+            return new KeyMaterialDestructionReceipt(
+                    "PlainFileKeyStoreAdapter",
+                    "restricted plaintext final PKCS#8 pathname unlink plus custody-directory fsync");
+        } catch (GeneralSecurityException | IOException failure) {
+            throw new KeyCustodyFailure("Restricted plaintext provider destruction failed", failure);
+        }
+    }
+
+    @Override
+    public KeyDestructionTombstone appendDestroyedTombstone(
+            KeyHandle keyHandle,
+            DestructionOperationId operationId,
+            String callerIdentity,
+            Instant requestedAt,
+            Instant completedAt,
+            KeyMaterialDestructionReceipt receipt) {
+        try {
+            return recoveryIndex.appendDestroyedTombstone(
+                    keyHandle,
+                    operationId,
+                    callerIdentity,
+                    requestedAt,
+                    completedAt,
+                    receipt);
+        } catch (IOException failure) {
+            throw new KeyCustodyFailure("Cannot durably append DESTROYED tombstone", failure);
+        }
+    }
+
+    @Override
+    public Optional<KeyDestructionTombstone> findTombstone(KeyHandle keyHandle) {
+        return recoveryIndex.findTombstone(keyHandle);
+    }
+
+    private static byte[] readOwnedPrivateKeyDescriptor(Path keyPath, long expectedSize) throws IOException {
+        if (expectedSize < 1 || expectedSize > 16 * 1024L) {
+            throw new IOException("Destroy target PKCS#8 size is outside the custody bound");
+        }
+        ByteBuffer bytes = ByteBuffer.allocate(Math.toIntExact(expectedSize));
+        try (FileChannel descriptor = FileChannel.open(
+                keyPath, Set.of(StandardOpenOption.READ, LinkOption.NOFOLLOW_LINKS))) {
+            while (bytes.hasRemaining() && descriptor.read(bytes) >= 0) {
+                // Read through the owned no-follow descriptor before it is closed and unlinked.
+            }
+            if (descriptor.read(ByteBuffer.allocate(1)) != -1 || bytes.hasRemaining()) {
+                throw new IOException("Destroy target changed size while its descriptor was held");
+            }
+        }
+        return bytes.array();
     }
 
     private KeyPair generateKeyPair(KmsKeyAlgorithm algorithm) throws GeneralSecurityException {

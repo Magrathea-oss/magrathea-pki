@@ -4,6 +4,8 @@ import com.magrathea.trustengine.application.kms.key.KeyAuditEvent;
 import com.magrathea.trustengine.application.kms.key.KeyAuditEventType;
 import com.magrathea.trustengine.application.kms.key.KeyAuditPort;
 import com.magrathea.trustengine.application.kms.key.KeyAuditQueryPort;
+import com.magrathea.trustengine.application.kms.key.KeyDestructionAuditPort;
+import com.magrathea.trustengine.kms.key.DestructionOperationId;
 import com.magrathea.trustengine.kms.key.KeyHandle;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
@@ -45,18 +47,22 @@ import java.util.concurrent.locks.ReentrantLock;
  * <p>The outbox is a local durable hand-off boundary, not WORM storage, an external audit archive,
  * or compliance evidence. It never stores private-key material.</p>
  */
-public final class RestrictedLocalKeyAuditOutboxAdapter implements KeyAuditPort, KeyAuditQueryPort {
+public final class RestrictedLocalKeyAuditOutboxAdapter
+        implements KeyAuditPort, KeyAuditQueryPort, KeyDestructionAuditPort {
     public static final String FILE_NAME = "key-audit-outbox-v1.bin";
     public static final long MAX_OUTBOX_BYTES = 16L * 1024L * 1024L;
     public static final int MAX_FRAME_BYTES = 4 * 1024;
     public static final int MAX_HANDLE_BYTES = 255;
     public static final int MAX_CALLER_IDENTITY_BYTES = 512;
     public static final int MAX_CORRELATION_IDENTITY_BYTES = 512;
+    public static final int MAX_OPERATION_ID_BYTES = 255;
+    public static final int MAX_ASSURANCE_SCOPE_BYTES = 1024;
 
     private static final int MAGIC = 0x4d4b414f; // MKAO
     private static final short FORMAT_VERSION = 1;
     private static final short HEADER_BYTES = 8;
-    private static final short FRAME_VERSION = 1;
+    private static final short LEGACY_FRAME_VERSION = 1;
+    private static final short FRAME_VERSION = 2;
     private static final int CHECKSUM_BYTES = 32;
     private static final int MAX_EVENT_TYPE_BYTES = 32;
     private static final Set<PosixFilePermission> DIRECTORY_PERMISSIONS =
@@ -96,6 +102,18 @@ public final class RestrictedLocalKeyAuditOutboxAdapter implements KeyAuditPort,
 
     @Override
     public void record(KeyAuditEvent event) {
+        append(event, false);
+    }
+
+    @Override
+    public void recordDestructionOnce(KeyAuditEvent event) {
+        if (event.type() != KeyAuditEventType.KEY_DESTROYED) {
+            throw new IllegalArgumentException("Destruction outbox boundary requires KEY_DESTROYED");
+        }
+        append(event, true);
+    }
+
+    private void append(KeyAuditEvent event, boolean uniqueDestructionOperation) {
         byte[] frame;
         try {
             frame = encodeFrame(Objects.requireNonNull(event, "event"));
@@ -106,9 +124,14 @@ public final class RestrictedLocalKeyAuditOutboxAdapter implements KeyAuditPort,
         processLock.lock();
         try (FileChannel channel = openOutbox(StandardOpenOption.READ, StandardOpenOption.WRITE);
                 var ignored = channel.lock()) {
-            long committedBytes = validate(channel);
+            ParsedOutbox parsed = parse(channel);
+            long committedBytes = parsed.committedBytes();
             if (committedBytes != channel.size()) {
                 throw new IOException("Audit outbox has an unrepaired trailing torn append");
+            }
+            if (uniqueDestructionOperation && parsed.records().stream().anyMatch(record ->
+                    event.destructionOperationId().equals(record.destructionOperationId()))) {
+                throw new IOException("KEY_DESTROYED operation identity is already committed");
             }
             if (committedBytes + frame.length > MAX_OUTBOX_BYTES) {
                 throw new IOException("Audit outbox capacity exceeded");
@@ -130,7 +153,9 @@ public final class RestrictedLocalKeyAuditOutboxAdapter implements KeyAuditPort,
                 record.type() == expectedEvent.type()
                         && record.keyHandle().equals(expectedEvent.keyHandle())
                         && record.callerIdentity().equals(expectedEvent.callerIdentity())
-                        && record.occurredAt().equals(expectedEvent.occurredAt()));
+                        && record.occurredAt().equals(expectedEvent.occurredAt())
+                        && Objects.equals(record.destructionOperationId(), expectedEvent.destructionOperationId())
+                        && Objects.equals(record.assuranceScope(), expectedEvent.assuranceScope()));
     }
 
     /** Returns only complete checksum-valid records; malformed or corrupt content is refused. */
@@ -264,17 +289,25 @@ public final class RestrictedLocalKeyAuditOutboxAdapter implements KeyAuditPort,
         byte[] handle = utf8(event.keyHandle().token(), MAX_HANDLE_BYTES, "key handle");
         byte[] caller = utf8(event.callerIdentity(), MAX_CALLER_IDENTITY_BYTES, "caller identity");
         byte[] correlation = new byte[0];
-        if (correlation.length > MAX_CORRELATION_IDENTITY_BYTES) {
-            throw new IOException("Correlation identity exceeds bound");
-        }
+        byte[] operationId = optionalUtf8(
+                event.destructionOperationId() == null ? null : event.destructionOperationId().token(),
+                MAX_OPERATION_ID_BYTES,
+                "destruction operation identity");
+        byte[] assuranceScope = optionalUtf8(
+                event.assuranceScope(), MAX_ASSURANCE_SCOPE_BYTES, "assurance scope");
 
         ByteArrayOutputStream bodyBytes = new ByteArrayOutputStream();
         try (DataOutputStream body = new DataOutputStream(bodyBytes)) {
-            body.writeShort(FRAME_VERSION);
+            boolean destructionEvent = event.type() == KeyAuditEventType.KEY_DESTROYED;
+            body.writeShort(destructionEvent ? FRAME_VERSION : LEGACY_FRAME_VERSION);
             writeBounded(body, eventType);
             writeBounded(body, handle);
             writeBounded(body, caller);
             writeBounded(body, correlation);
+            if (destructionEvent) {
+                writeBounded(body, operationId);
+                writeBounded(body, assuranceScope);
+            }
             body.writeLong(event.occurredAt().getEpochSecond());
             body.writeInt(event.occurredAt().getNano());
         }
@@ -300,21 +333,42 @@ public final class RestrictedLocalKeyAuditOutboxAdapter implements KeyAuditPort,
         }
         try (DataInputStream input = new DataInputStream(
                 new ByteArrayInputStream(frame, Integer.BYTES, checksumOffset - Integer.BYTES))) {
-            if (input.readShort() != FRAME_VERSION) {
+            short frameVersion = input.readShort();
+            if (frameVersion != LEGACY_FRAME_VERSION && frameVersion != FRAME_VERSION) {
                 throw new IOException("Unsupported audit frame version");
             }
             String eventType = readBounded(input, MAX_EVENT_TYPE_BYTES, "event type");
             String handle = readBounded(input, MAX_HANDLE_BYTES, "key handle");
             String caller = readBounded(input, MAX_CALLER_IDENTITY_BYTES, "caller identity");
             readBounded(input, MAX_CORRELATION_IDENTITY_BYTES, "correlation identity");
+            String operationId = frameVersion == FRAME_VERSION
+                    ? readBounded(input, MAX_OPERATION_ID_BYTES, "destruction operation identity")
+                    : "";
+            String assuranceScope = frameVersion == FRAME_VERSION
+                    ? readBounded(input, MAX_ASSURANCE_SCOPE_BYTES, "assurance scope")
+                    : "";
             long epochSecond = input.readLong();
             int nano = input.readInt();
             if (input.available() != 0) {
                 throw new IOException("Audit frame contains unexpected trailing payload");
             }
             try {
+                KeyAuditEventType type = KeyAuditEventType.valueOf(eventType);
+                if (type == KeyAuditEventType.KEY_DESTROYED
+                        && (operationId.isBlank() || assuranceScope.isBlank())) {
+                    throw new IllegalArgumentException("KEY_DESTROYED is missing terminal identity or scope");
+                }
+                if (type != KeyAuditEventType.KEY_DESTROYED
+                        && (!operationId.isEmpty() || !assuranceScope.isEmpty())) {
+                    throw new IllegalArgumentException("Non-destruction event carries destruction fields");
+                }
                 return new CommittedKeyAuditRecord(
-                        KeyAuditEventType.valueOf(eventType), new KeyHandle(handle), caller, Instant.ofEpochSecond(epochSecond, nano));
+                        type,
+                        new KeyHandle(handle),
+                        caller,
+                        Instant.ofEpochSecond(epochSecond, nano),
+                        operationId.isEmpty() ? null : new DestructionOperationId(operationId),
+                        assuranceScope.isEmpty() ? null : assuranceScope);
             } catch (IllegalArgumentException | DateTimeException failure) {
                 throw new IOException("Audit frame contains unsupported event data", failure);
             }
@@ -370,6 +424,13 @@ public final class RestrictedLocalKeyAuditOutboxAdapter implements KeyAuditPort,
             throw new IOException("Audit " + role + " is outside supported bounds");
         }
         return encoded;
+    }
+
+    private static byte[] optionalUtf8(String value, int maximum, String role) throws IOException {
+        if (value == null) {
+            return new byte[0];
+        }
+        return utf8(value, maximum, role);
     }
 
     private static void writeBounded(DataOutputStream output, byte[] value) throws IOException {
