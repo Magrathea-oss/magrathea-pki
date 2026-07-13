@@ -215,6 +215,15 @@ public final class PlainFileKeyStoreAdapter implements KeyCustodyPort, Recoverab
     }
 
     @Override
+    public void commitMetadataTransition(KeyHandle keyHandle, KeyMetadata metadata) {
+        try {
+            recoveryIndex.appendMetadataTransition(keyHandle, metadata);
+        } catch (GeneralSecurityException | IOException failure) {
+            throw new KeyCustodyFailure("Restricted custody metadata transition failed", failure);
+        }
+    }
+
+    @Override
     public RecoveredCustodiedKey recoverCommitted(KeyHandle keyHandle) {
         return recoveryIndex.recoverCommitted(keyHandle);
     }

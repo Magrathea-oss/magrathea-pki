@@ -15,6 +15,7 @@ import com.magrathea.trustengine.application.kms.key.GenerateKeyUseCase;
 import com.magrathea.trustengine.application.kms.key.KeyAuditEvent;
 import com.magrathea.trustengine.application.kms.key.KeyAuditEventType;
 import com.magrathea.trustengine.application.kms.key.KeyAuditPort;
+import com.magrathea.trustengine.application.kms.key.KeyCustodyPort;
 import com.magrathea.trustengine.application.kms.key.PlaintextPrivateKeyCustodyConstraint;
 import com.magrathea.trustengine.application.kms.key.RecoveredCustodiedKey;
 import com.magrathea.trustengine.apiadapter.kms.KmsKeyLifecycleCucumberConfiguration.RecordingKeyAuditPort;
@@ -135,10 +136,14 @@ public class RestrictedPlaintextCustodySteps {
     private PlainFileKeyStoreAdapter restartedAdapter;
     private RecoveredCustodiedKey recoveredRestartKey;
     private String durableAuditCaller;
+    private PlainFileKeyStoreConfiguration durableAuditConfiguration;
     private PlainFileKeyStoreAdapter durableAuditCustody;
     private RestrictedLocalKeyAuditOutboxAdapter durableAuditOutbox;
     private GenerateKeyUseCase durableAuditUseCase;
     private GenerateKeyResult durableAuditResult;
+    private RecoveredCustodiedKey pendingRecoveredBeforeOutbox;
+    private RecoveredCustodiedKey pendingRecoveredAfterOutbox;
+    private RecoveredCustodiedKey enabledRecoveredAfterRestart;
     private final List<String> durableSuccessSequence = new ArrayList<>();
     private ObservingAuditOutboxDurability observingAuditDurability;
 
@@ -819,25 +824,43 @@ public class RestrictedPlaintextCustodySteps {
 
     @Given("restricted plaintext custody and the KEY_CREATED audit\\/outbox store are available")
     public void prepareDurableCustodyAndAuditOutbox() {
-        PlainFileKeyStoreConfiguration configuration = new PlainFileKeyStoreConfiguration(
+        durableAuditConfiguration = new PlainFileKeyStoreConfiguration(
                 custodyDirectory,
                 true,
                 PlaintextPrivateKeyCustodyConstraint.PERMITTED,
                 effectiveProcessOwnerName());
         durableAuditCustody = PlainFileKeyStoreAdapter.selectedForAcceptance(
-                configuration, () -> DURABLE_AUDIT_HANDLE);
+                durableAuditConfiguration, () -> DURABLE_AUDIT_HANDLE);
         observingAuditDurability = new ObservingAuditOutboxDurability(
                 new FileChannelAuditOutboxDurability(), durableSuccessSequence);
         durableAuditOutbox = new RestrictedLocalKeyAuditOutboxAdapter(
                 auditOutboxDirectory, observingAuditDurability);
+        KeyCustodyPort orderedCustodyBoundary = new KeyCustodyPort() {
+            @Override
+            public CustodiedKey generateAndStore(KeyMetadata metadata) {
+                CustodiedKey generated = durableAuditCustody.generateAndStore(metadata);
+                PlainFileKeyStoreAdapter restarted = PlainFileKeyStoreAdapter.selected(durableAuditConfiguration);
+                pendingRecoveredBeforeOutbox = restarted.recoverCommitted(generated.keyHandle());
+                durableSuccessSequence.add("PENDING_AUDIT_CUSTODY_AND_INDEX_COMMITTED");
+                return generated;
+            }
+
+            @Override
+            public void commitMetadataTransition(KeyHandle keyHandle, KeyMetadata metadata) {
+                pendingRecoveredAfterOutbox = PlainFileKeyStoreAdapter.selected(durableAuditConfiguration)
+                        .recoverCommitted(keyHandle);
+                durableSuccessSequence.add("PENDING_AUDIT_RECOVERED_AFTER_OUTBOX");
+                durableAuditCustody.commitMetadataTransition(keyHandle, metadata);
+                enabledRecoveredAfterRestart = PlainFileKeyStoreAdapter.selected(durableAuditConfiguration)
+                        .recoverCommitted(keyHandle);
+                durableSuccessSequence.add("ENABLED_RECOVERY_INDEX_COMMITTED");
+            }
+        };
         KeyAuditPort orderedAuditBoundary = event -> {
-            RecoveredCustodiedKey recovered = durableAuditCustody.recoverCommitted(event.keyHandle());
-            assertEquals(event.keyHandle(), recovered.keyHandle());
-            durableSuccessSequence.add("CUSTODY_RECOVERY_INDEX_COMMITTED");
             durableAuditOutbox.record(event);
             durableSuccessSequence.add("AUDIT_OUTBOX_COMMITTED");
         };
-        durableAuditUseCase = new GenerateKeyUseCase(durableAuditCustody, orderedAuditBoundary, kmsClock);
+        durableAuditUseCase = new GenerateKeyUseCase(orderedCustodyBoundary, orderedAuditBoundary, kmsClock);
     }
 
     @When("key generation succeeds")
@@ -850,14 +873,21 @@ public class RestrictedPlaintextCustodySteps {
         durableSuccessSequence.add("SUCCESS_RESPONSE_RELEASED");
     }
 
-    @Then("the key is completely and durably published")
-    public void durableAuditKeyIsCommittedToCustody() throws IOException {
+    @Then("the key and its recovery-index record are durably committed with lifecycle state PENDING_AUDIT")
+    public void pendingAuditCustodyAndIndexAreDurablyCommitted() throws IOException {
         Path privateKeyPath = custodyDirectory.resolve(durableAuditResult.keyHandle().token() + ".pk8");
-        byte[] privateKey = Files.readAllBytes(privateKeyPath);
-        assertTrue(privateKey.length > 0);
-        RecoveredCustodiedKey recovered = durableAuditCustody.recoverCommitted(durableAuditResult.keyHandle());
-        assertArrayEquals(durableAuditResult.subjectPublicKeyInfo(), recovered.subjectPublicKeyInfo());
-        assertEquals(durableAuditResult.metadata(), recovered.metadata());
+        assertTrue(Files.readAllBytes(privateKeyPath).length > 0);
+        assertEquals(durableAuditResult.keyHandle(), pendingRecoveredBeforeOutbox.keyHandle());
+        assertEquals(KeyLifecycleState.PENDING_AUDIT, pendingRecoveredBeforeOutbox.metadata().state());
+        assertArrayEquals(
+                durableAuditResult.subjectPublicKeyInfo(), pendingRecoveredBeforeOutbox.subjectPublicKeyInfo());
+        assertEquals(
+                durableAuditResult.metadata(),
+                pendingRecoveredBeforeOutbox.metadata().completeAuditBackedActivation());
+        assertTrue(precedes(
+                durableSuccessSequence,
+                "PENDING_AUDIT_CUSTODY_AND_INDEX_COMMITTED",
+                "AUDIT_OUTBOX_FILE_FORCED"));
         assertFalse(auditOutboxDirectory.startsWith(custodyDirectory));
     }
 
@@ -880,12 +910,47 @@ public class RestrictedPlaintextCustodySteps {
                 Files.getPosixFilePermissions(durableAuditOutbox.outboxPath()));
     }
 
-    @Then("the success response is released only after both durable outcomes are committed")
-    public void successFollowsBothDurableCommits() {
+    @Then("the lifecycle transition for the same handle from PENDING_AUDIT to ENABLED is durably committed after the matching outbox record")
+    public void enabledTransitionIsCommittedAfterMatchingOutbox() {
+        assertEquals(durableAuditResult.keyHandle(), pendingRecoveredAfterOutbox.keyHandle());
+        assertEquals(KeyLifecycleState.PENDING_AUDIT, pendingRecoveredAfterOutbox.metadata().state(),
+                "outbox presence must not infer activation");
+        assertEquals(durableAuditResult.keyHandle(), enabledRecoveredAfterRestart.keyHandle());
+        assertEquals(KeyLifecycleState.ENABLED, enabledRecoveredAfterRestart.metadata().state());
+        assertEquals(durableAuditResult.metadata(), enabledRecoveredAfterRestart.metadata());
+        assertArrayEquals(
+                pendingRecoveredBeforeOutbox.subjectPublicKeyInfo(),
+                enabledRecoveredAfterRestart.subjectPublicKeyInfo());
+        assertEquals(
+                pendingRecoveredBeforeOutbox.metadata().completeAuditBackedActivation(),
+                enabledRecoveredAfterRestart.metadata());
+        assertTrue(precedes(
+                durableSuccessSequence,
+                "AUDIT_OUTBOX_COMMITTED",
+                "PENDING_AUDIT_RECOVERED_AFTER_OUTBOX"));
+        assertTrue(precedes(
+                durableSuccessSequence,
+                "PENDING_AUDIT_RECOVERED_AFTER_OUTBOX",
+                "ENABLED_RECOVERY_INDEX_COMMITTED"));
+    }
+
+    @Then("the success response is released only after all three durable outcomes are committed in that order")
+    public void successFollowsAllThreeDurableCommits() {
         assertNotNull(durableAuditResult);
-        assertTrue(precedes(durableSuccessSequence, "CUSTODY_RECOVERY_INDEX_COMMITTED", "AUDIT_OUTBOX_FILE_FORCED"));
+        assertEquals(KeyLifecycleState.ENABLED, durableAuditResult.metadata().state());
+        assertTrue(precedes(
+                durableSuccessSequence,
+                "PENDING_AUDIT_CUSTODY_AND_INDEX_COMMITTED",
+                "AUDIT_OUTBOX_FILE_FORCED"));
         assertTrue(precedes(durableSuccessSequence, "AUDIT_OUTBOX_FILE_FORCED", "AUDIT_OUTBOX_COMMITTED"));
-        assertTrue(precedes(durableSuccessSequence, "AUDIT_OUTBOX_COMMITTED", "SUCCESS_RESPONSE_RELEASED"));
+        assertTrue(precedes(
+                durableSuccessSequence,
+                "AUDIT_OUTBOX_COMMITTED",
+                "ENABLED_RECOVERY_INDEX_COMMITTED"));
+        assertTrue(precedes(
+                durableSuccessSequence,
+                "ENABLED_RECOVERY_INDEX_COMMITTED",
+                "SUCCESS_RESPONSE_RELEASED"));
     }
 
     private static boolean contains(byte[] container, byte[] candidate) {

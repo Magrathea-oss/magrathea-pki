@@ -41,7 +41,6 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
-import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -141,6 +140,48 @@ final class CustodyRecoveryIndex {
         }
     }
 
+    void appendMetadataTransition(KeyHandle handle, KeyMetadata metadata)
+            throws IOException, GeneralSecurityException {
+        Objects.requireNonNull(handle, "handle");
+        Objects.requireNonNull(metadata, "metadata");
+        jvmLock.lock();
+        try (FileChannel channel = openJournal(StandardOpenOption.READ, StandardOpenOption.WRITE);
+                var ignored = channel.lock()) {
+            JournalSnapshot snapshot = parseAndValidate(channel);
+            if (snapshot.committedBytes() != channel.size()) {
+                throw new IOException("Custody recovery journal has an unrepaired trailing torn append");
+            }
+            List<RecoveredCustodiedKey> current = snapshot.records();
+            Map<KeyHandle, RecoveredCustodiedKey> byHandle = indexByHandle(current);
+            RecoveredCustodiedKey existing = byHandle.get(handle);
+            if (existing == null) {
+                throw new IOException("Cannot transition absent committed custody handle: " + handle.token());
+            }
+            KeyMetadata expected = expectedTransition(existing.metadata());
+            if (!expected.equals(metadata)) {
+                throw new IOException("Custody metadata transition does not preserve the legal metadata snapshot");
+            }
+            byte[] privateKey = readPrivateKeyFile(handle);
+            validateKeyIdentity(metadata.algorithm(), privateKey, existing.subjectPublicKeyInfo());
+            long sequence = current.size() + 1L;
+            byte[] frame = encodeFrame(
+                    sequence, handle, metadata, existing.subjectPublicKeyInfo(), sha256(privateKey));
+            long size = channel.size();
+            if (size + frame.length > MAX_JOURNAL_BYTES) {
+                throw new IOException("Custody recovery journal size limit exceeded");
+            }
+            channel.position(size);
+            writeFully(channel, ByteBuffer.wrap(frame));
+            channel.force(true);
+            byHandle.put(handle, new RecoveredCustodiedKey(
+                    handle, existing.subjectPublicKeyInfo(), metadata));
+            committed.clear();
+            committed.putAll(byHandle);
+        } finally {
+            jvmLock.unlock();
+        }
+    }
+
     private void ensureDurableJournal() throws IOException {
         boolean created = false;
         try {
@@ -185,7 +226,7 @@ final class CustodyRecoveryIndex {
         List<RecoveredCustodiedKey> recovered = new ArrayList<>();
         long expectedSequence = 1L;
         long committedBytes = 0L;
-        Map<KeyHandle, Boolean> seenHandles = new HashMap<>();
+        Map<KeyHandle, RecoveredCustodiedKey> latestByHandle = new LinkedHashMap<>();
         while (journalBytes.hasRemaining()) {
             if (journalBytes.remaining() < Integer.BYTES) {
                 break; // trailing torn length prefix is not committed
@@ -202,8 +243,9 @@ final class CustodyRecoveryIndex {
             byte[] storedFrame = new byte[Integer.BYTES + frameLength];
             journalBytes.get(storedFrame);
             RecoveredCustodiedKey record = decodeAndValidateFrame(storedFrame, expectedSequence);
-            if (seenHandles.put(record.keyHandle(), Boolean.TRUE) != null) {
-                throw new IOException("Duplicate committed custody handle: " + record.keyHandle().token());
+            RecoveredCustodiedKey previous = latestByHandle.put(record.keyHandle(), record);
+            if (previous != null) {
+                validateTransitionRecord(previous, record);
             }
             recovered.add(record);
             expectedSequence++;
@@ -292,7 +334,33 @@ final class CustodyRecoveryIndex {
         }
     }
 
+    private void validateTransitionRecord(
+            RecoveredCustodiedKey previous, RecoveredCustodiedKey current) throws IOException {
+        if (!Arrays.equals(previous.subjectPublicKeyInfo(), current.subjectPublicKeyInfo())) {
+            throw new IOException("Custody metadata transition changed the committed public-key identity");
+        }
+        if (!expectedTransition(previous.metadata()).equals(current.metadata())) {
+            throw new IOException("Custody recovery journal contains an illegal metadata transition");
+        }
+    }
+
+    private static KeyMetadata expectedTransition(KeyMetadata metadata) throws IOException {
+        try {
+            return metadata.completeAuditBackedActivation();
+        } catch (RuntimeException rejected) {
+            throw new IOException("Custody recovery journal transition source is not activatable", rejected);
+        }
+    }
+
     private byte[] readAndValidatePrivateKeyFile(KeyHandle handle, byte[] expectedDigest) throws IOException {
+        byte[] privateKey = readPrivateKeyFile(handle);
+        if (!MessageDigest.isEqual(expectedDigest, sha256(privateKey))) {
+            throw new IOException("Committed custody private-key digest mismatch");
+        }
+        return privateKey;
+    }
+
+    private byte[] readPrivateKeyFile(KeyHandle handle) throws IOException {
         Path keyPath = custodyDirectory.resolve(handle.token() + ".pk8");
         BasicFileAttributes basic = Files.readAttributes(
                 keyPath, BasicFileAttributes.class, LinkOption.NOFOLLOW_LINKS);
@@ -307,11 +375,7 @@ final class CustodyRecoveryIndex {
         if (basic.size() > MAX_PRIVATE_KEY_BYTES) {
             throw new IOException("Committed custody private-key file exceeds bounded size");
         }
-        byte[] privateKey = Files.readAllBytes(keyPath);
-        if (!MessageDigest.isEqual(expectedDigest, sha256(privateKey))) {
-            throw new IOException("Committed custody private-key digest mismatch");
-        }
-        return privateKey;
+        return Files.readAllBytes(keyPath);
     }
 
     private static void validateKeyIdentity(

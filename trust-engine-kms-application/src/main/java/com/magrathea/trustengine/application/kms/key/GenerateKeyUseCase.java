@@ -26,21 +26,22 @@ public final class GenerateKeyUseCase {
     }
 
     public GenerateKeyResult generate(GenerateKeyCommand command) {
-        KeyMetadata metadata = new KeyMetadata(
+        KeyMetadata pendingAudit = new KeyMetadata(
                 command.algorithm(),
                 command.usages(),
                 command.label(),
-                KeyLifecycleState.ENABLED,
+                KeyLifecycleState.PENDING_AUDIT,
                 KeyOrigin.GENERATED,
                 clock.instant());
-        CustodiedKey custodiedKey = custodyPort.generateAndStore(metadata);
-        GenerateKeyResult result = new GenerateKeyResult(
-                custodiedKey.keyHandle(), custodiedKey.subjectPublicKeyInfo(), metadata);
+        CustodiedKey custodiedKey = custodyPort.generateAndStore(pendingAudit);
         auditPort.record(new KeyAuditEvent(
                 KeyAuditEventType.KEY_CREATED,
-                result.keyHandle(),
+                custodiedKey.keyHandle(),
                 command.authenticatedCallerIdentity(),
-                metadata.createdAt()));
-        return result;
+                pendingAudit.createdAt()));
+        KeyMetadata enabled = pendingAudit.completeAuditBackedActivation();
+        custodyPort.commitMetadataTransition(custodiedKey.keyHandle(), enabled);
+        return new GenerateKeyResult(
+                custodiedKey.keyHandle(), custodiedKey.subjectPublicKeyInfo(), enabled);
     }
 }
