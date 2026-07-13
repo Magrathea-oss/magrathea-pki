@@ -4,8 +4,10 @@ import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.magrathea.trustengine.application.kms.key.DisableKeyUseCase;
 import com.magrathea.trustengine.application.kms.key.GenerateKeyCommand;
 import com.magrathea.trustengine.application.kms.key.GenerateKeyResult;
 import com.magrathea.trustengine.application.kms.key.GenerateKeyUseCase;
@@ -13,7 +15,9 @@ import com.magrathea.trustengine.application.kms.key.KeyAuditEvent;
 import com.magrathea.trustengine.application.kms.key.KeyAuditEventType;
 import com.magrathea.trustengine.application.kms.key.KeyClientAccessUseCase;
 import com.magrathea.trustengine.application.kms.key.KeyListEntry;
+import com.magrathea.trustengine.application.kms.key.KeyNotUsableException;
 import com.magrathea.trustengine.application.kms.key.PlaintextPrivateKeyCustodyConstraint;
+import com.magrathea.trustengine.application.kms.key.RecoveredCustodiedKey;
 import com.magrathea.trustengine.apiadapter.kms.KmsKeyLifecycleCucumberConfiguration.RecordingKeyAuditPort;
 import com.magrathea.trustengine.infrastructure.kms.key.CommittedKeyAuditRecord;
 import com.magrathea.trustengine.infrastructure.kms.key.PlainFileKeyStoreAdapter;
@@ -71,6 +75,13 @@ public class KmsKeyLifecycleSteps {
     private PlainFileKeyStoreConfiguration metadataLookupConfiguration;
     private GenerateKeyResult generatedMetadataLookupKey;
     private KeyMetadata returnedMetadata;
+    private PlainFileKeyStoreConfiguration disableConfiguration;
+    private GenerateKeyResult generatedKeyToDisable;
+    private KeyMetadata disabledMetadata;
+    private PlainFileKeyStoreAdapter restartedDisabledCustody;
+    private RecoveredCustodiedKey recoveredDisabledKey;
+    private KeyNotUsableException disabledUseDenial;
+    private int privateKeyProviderInvocationCount;
 
     public KmsKeyLifecycleSteps(RecordingKeyAuditPort auditPort, Clock kmsClock) {
         this.auditPort = auditPort;
@@ -204,6 +215,73 @@ public class KmsKeyLifecycleSteps {
         assertEquals(EXPECTED_CREATED_AT, returnedMetadata.createdAt());
         assertEquals(generatedMetadataLookupKey.metadata(), returnedMetadata,
                 "metadata lookup must return the complete originally committed metadata");
+    }
+
+    @Given("a key exists with label {string} in state ENABLED")
+    public void enabledKeyExistsForDisable(String label) {
+        disableConfiguration = new PlainFileKeyStoreConfiguration(
+                custodyDirectory,
+                true,
+                PlaintextPrivateKeyCustodyConstraint.PERMITTED,
+                ProcessHandle.current().info().user().orElseThrow());
+        PlainFileKeyStoreAdapter custody = PlainFileKeyStoreAdapter.selected(disableConfiguration);
+        RestrictedLocalKeyAuditOutboxAdapter outbox =
+                new RestrictedLocalKeyAuditOutboxAdapter(auditOutboxDirectory);
+        generatedKeyToDisable = new GenerateKeyUseCase(custody, outbox, kmsClock).generate(
+                new GenerateKeyCommand(
+                        "key-disable-fixture",
+                        KmsKeyAlgorithm.EC_P256,
+                        Set.of(KmsKeyUsage.SIGN),
+                        label));
+
+        assertEquals(KeyLifecycleState.ENABLED, generatedKeyToDisable.metadata().state());
+        assertEquals(generatedKeyToDisable.metadata(), PlainFileKeyStoreAdapter.selected(disableConfiguration)
+                .recoverCommitted(generatedKeyToDisable.keyHandle())
+                .metadata(), "the three-phase generated key must recover as ENABLED before disable");
+        assertEquals(1, outbox.readCommitted().size(),
+                "three-phase generation must commit its matching KEY_CREATED record");
+    }
+
+    @When("the client disables the key")
+    public void clientDisablesKey() {
+        PlainFileKeyStoreAdapter restartedCustody = PlainFileKeyStoreAdapter.selected(disableConfiguration);
+        disabledMetadata = new DisableKeyUseCase(restartedCustody, restartedCustody)
+                .disable(generatedKeyToDisable.keyHandle());
+
+        restartedDisabledCustody = PlainFileKeyStoreAdapter.selected(disableConfiguration);
+        recoveredDisabledKey = restartedDisabledCustody.recoverCommitted(generatedKeyToDisable.keyHandle());
+        assertEquals(1, new RestrictedLocalKeyAuditOutboxAdapter(auditOutboxDirectory)
+                .readCommitted().size(), "disable does not invent an unrequired audit event");
+    }
+
+    @Then("the key metadata shows state DISABLED")
+    public void keyMetadataShowsDisabled() {
+        KeyMetadata enabled = generatedKeyToDisable.metadata();
+        assertEquals(KeyLifecycleState.DISABLED, disabledMetadata.state());
+        assertEquals(disabledMetadata, recoveredDisabledKey.metadata(),
+                "restart must recover the durably appended DISABLED transition");
+        assertEquals(enabled.algorithm(), disabledMetadata.algorithm());
+        assertEquals(enabled.usages(), disabledMetadata.usages());
+        assertEquals(enabled.label(), disabledMetadata.label());
+        assertEquals(enabled.origin(), disabledMetadata.origin());
+        assertEquals(enabled.createdAt(), disabledMetadata.createdAt());
+        assertArrayEquals(generatedKeyToDisable.subjectPublicKeyInfo(),
+                recoveredDisabledKey.subjectPublicKeyInfo());
+    }
+
+    @And("a sign operation with the disabled key is denied")
+    public void signWithDisabledKeyIsDenied() {
+        KeyClientAccessUseCase cryptographicUseBoundary =
+                new KeyClientAccessUseCase(restartedDisabledCustody);
+        disabledUseDenial = assertThrows(KeyNotUsableException.class, () -> {
+            cryptographicUseBoundary.authorizeCryptographicUse(generatedKeyToDisable.keyHandle());
+            privateKeyProviderInvocationCount++;
+        });
+
+        assertEquals(generatedKeyToDisable.keyHandle(), disabledUseDenial.keyHandle());
+        assertEquals(KeyLifecycleState.DISABLED, disabledUseDenial.lifecycleState());
+        assertEquals(0, privateKeyProviderInvocationCount,
+                "lifecycle denial must occur before private-key provider invocation");
     }
 
     @Given("caller {string} is authenticated to KMS")

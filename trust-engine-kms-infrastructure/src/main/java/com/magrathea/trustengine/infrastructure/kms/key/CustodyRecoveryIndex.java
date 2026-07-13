@@ -350,11 +350,21 @@ final class CustodyRecoveryIndex {
     }
 
     private static KeyMetadata expectedTransition(KeyMetadata metadata) throws IOException {
-        try {
-            return metadata.completeAuditBackedActivation();
-        } catch (RuntimeException rejected) {
-            throw new IOException("Custody recovery journal transition source is not activatable", rejected);
+        if (metadata.state() == KeyLifecycleState.PENDING_AUDIT) {
+            try {
+                return metadata.completeAuditBackedActivation();
+            } catch (RuntimeException rejected) {
+                throw new IOException("Custody recovery journal transition source is not activatable", rejected);
+            }
         }
+        if (metadata.state() == KeyLifecycleState.ENABLED) {
+            try {
+                return metadata.completeOperatorDisable();
+            } catch (RuntimeException rejected) {
+                throw new IOException("Custody recovery journal transition source is not disableable", rejected);
+            }
+        }
+        throw new IOException("Custody recovery journal transition source has no approved transition");
     }
 
     private byte[] readAndValidatePrivateKeyFile(KeyHandle handle, byte[] expectedDigest) throws IOException {
