@@ -106,7 +106,7 @@ Feature: Harden restricted plaintext KMS key custody
     And the adapter does not apply a weaker permission fallback
     And no plaintext custody directory or key file is created
 
-  @functional-requirement @non-functional-requirement @not-implemented @REQ-KMS-PLAINTEXT-CUSTODY-009
+  @functional-requirement @non-functional-requirement @implemented-and-validated @REQ-KMS-PLAINTEXT-CUSTODY-009
   Scenario: Recover completely published key identity after restart
     Given a key with handle "restart-key" was completely and durably published
     And its metadata records algorithm EC_P256, usage SIGN, label "restart-signing-key", state ENABLED, origin GENERATED, and its original createdAt
