@@ -11,10 +11,14 @@ import com.magrathea.trustengine.application.kms.key.GenerateKeyResult;
 import com.magrathea.trustengine.application.kms.key.GenerateKeyUseCase;
 import com.magrathea.trustengine.application.kms.key.KeyAuditEvent;
 import com.magrathea.trustengine.application.kms.key.KeyAuditEventType;
+import com.magrathea.trustengine.application.kms.key.KeyClientAccessUseCase;
+import com.magrathea.trustengine.application.kms.key.KeyListEntry;
 import com.magrathea.trustengine.application.kms.key.PlaintextPrivateKeyCustodyConstraint;
 import com.magrathea.trustengine.apiadapter.kms.KmsKeyLifecycleCucumberConfiguration.RecordingKeyAuditPort;
+import com.magrathea.trustengine.infrastructure.kms.key.CommittedKeyAuditRecord;
 import com.magrathea.trustengine.infrastructure.kms.key.PlainFileKeyStoreAdapter;
 import com.magrathea.trustengine.infrastructure.kms.key.PlainFileKeyStoreConfiguration;
+import com.magrathea.trustengine.infrastructure.kms.key.RestrictedLocalKeyAuditOutboxAdapter;
 import com.magrathea.trustengine.kms.key.KeyLifecycleState;
 import com.magrathea.trustengine.kms.key.KeyOrigin;
 import com.magrathea.trustengine.kms.key.KmsKeyAlgorithm;
@@ -51,16 +55,91 @@ public class KmsKeyLifecycleSteps {
     private final Clock kmsClock;
     private final Path custodyDirectory = Path.of(
             System.getProperty("java.io.tmpdir"), "magrathea-restricted-plain-key-custody-" + UUID.randomUUID());
+    private final Path auditOutboxDirectory = custodyDirectory.resolveSibling(
+            custodyDirectory.getFileName() + "-audit-outbox");
     private GenerateKeyUseCase useCase;
     private String caller;
     private boolean restrictedAdapterSelected;
     private boolean noComplianceClaim;
     private GenerateKeyResult result;
     private Path storedPrivateKey;
+    private PlainFileKeyStoreConfiguration listConfiguration;
+    private List<GenerateKeyResult> generatedListKeys = List.of();
+    private List<KeyListEntry> returnedKeys = List.of();
+    private List<CommittedKeyAuditRecord> listAuditRecords = List.of();
 
     public KmsKeyLifecycleSteps(RecordingKeyAuditPort auditPort, Clock kmsClock) {
         this.auditPort = auditPort;
         this.kmsClock = kmsClock;
+    }
+
+    @Given("the KMS contains keys with labels {string}, {string}, and {string}")
+    public void kmsContainsSuccessfullyGeneratedKeys(String firstLabel, String secondLabel, String thirdLabel) {
+        Set<String> labels = Set.of(firstLabel, secondLabel, thirdLabel);
+        assertEquals(3, labels.size(), "the scenario requires three distinct labels");
+        listConfiguration = new PlainFileKeyStoreConfiguration(
+                custodyDirectory,
+                true,
+                PlaintextPrivateKeyCustodyConstraint.PERMITTED,
+                ProcessHandle.current().info().user().orElseThrow());
+        PlainFileKeyStoreAdapter custody = PlainFileKeyStoreAdapter.selected(listConfiguration);
+        RestrictedLocalKeyAuditOutboxAdapter outbox =
+                new RestrictedLocalKeyAuditOutboxAdapter(auditOutboxDirectory);
+        GenerateKeyUseCase generator = new GenerateKeyUseCase(custody, outbox, kmsClock);
+        generatedListKeys = labels.stream()
+                .map(label -> generator.generate(new GenerateKeyCommand(
+                        "key-list-fixture",
+                        KmsKeyAlgorithm.EC_P256,
+                        Set.of(KmsKeyUsage.SIGN),
+                        label)))
+                .toList();
+        assertTrue(generatedListKeys.stream()
+                .allMatch(generated -> generated.metadata().state() == KeyLifecycleState.ENABLED));
+        listAuditRecords = outbox.readCommitted();
+        assertEquals(3, listAuditRecords.size(), "every generated fixture key must have a committed audit record");
+    }
+
+    @When("the client lists all keys")
+    public void clientListsAllKeys() {
+        PlainFileKeyStoreAdapter restartedCustody = PlainFileKeyStoreAdapter.selected(listConfiguration);
+        RestrictedLocalKeyAuditOutboxAdapter restartedOutbox =
+                new RestrictedLocalKeyAuditOutboxAdapter(auditOutboxDirectory);
+        listAuditRecords = restartedOutbox.readCommitted();
+        returnedKeys = new KeyClientAccessUseCase(restartedCustody).listKeys();
+    }
+
+    @Then("the returned list contains {int} entries")
+    public void returnedListContainsEntries(int expectedCount) {
+        assertEquals(expectedCount, returnedKeys.size());
+    }
+
+    @And("each entry has a KeyHandle and metadata")
+    public void eachEntryHasAHandleAndCompleteMetadata() {
+        Set<String> expectedLabels = Set.copyOf(generatedListKeys.stream()
+                .map(generated -> generated.metadata().label())
+                .toList());
+        Set<String> actualLabels = Set.copyOf(returnedKeys.stream()
+                .map(entry -> entry.metadata().label())
+                .toList());
+        assertEquals(expectedLabels, actualLabels, "ordinary listing has no scenario-defined order");
+        assertEquals(
+                Set.copyOf(generatedListKeys.stream().map(GenerateKeyResult::keyHandle).toList()),
+                Set.copyOf(returnedKeys.stream().map(KeyListEntry::keyHandle).toList()));
+        for (KeyListEntry entry : returnedKeys) {
+            assertNotNull(entry.keyHandle());
+            assertNotNull(entry.metadata());
+            assertEquals(KmsKeyAlgorithm.EC_P256, entry.metadata().algorithm());
+            assertEquals(Set.of(KmsKeyUsage.SIGN), entry.metadata().usages());
+            assertTrue(expectedLabels.contains(entry.metadata().label()));
+            assertEquals(KeyLifecycleState.ENABLED, entry.metadata().state());
+            assertEquals(KeyOrigin.GENERATED, entry.metadata().origin());
+            assertEquals(EXPECTED_CREATED_AT, entry.metadata().createdAt());
+            assertTrue(listAuditRecords.stream().anyMatch(audit ->
+                    audit.type() == KeyAuditEventType.KEY_CREATED
+                            && audit.keyHandle().equals(entry.keyHandle())
+                            && audit.callerIdentity().equals("key-list-fixture")
+                            && audit.occurredAt().equals(EXPECTED_CREATED_AT)));
+        }
     }
 
     @Given("caller {string} is authenticated to KMS")
@@ -165,8 +244,13 @@ public class KmsKeyLifecycleSteps {
 
     @After
     public void removeRestrictedPlaintextCustodyFixture() throws IOException {
-        if (Files.exists(custodyDirectory)) {
-            try (var files = Files.walk(custodyDirectory)) {
+        removeFixture(custodyDirectory);
+        removeFixture(auditOutboxDirectory);
+    }
+
+    private static void removeFixture(Path directory) throws IOException {
+        if (Files.exists(directory)) {
+            try (var files = Files.walk(directory)) {
                 for (Path path : files.sorted((left, right) -> right.compareTo(left)).toList()) {
                     Files.deleteIfExists(path);
                 }

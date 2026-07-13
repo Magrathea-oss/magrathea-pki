@@ -104,6 +104,10 @@ final class CustodyRecoveryIndex {
         return recovered;
     }
 
+    List<RecoveredCustodiedKey> recoverAllCommitted() {
+        return List.copyOf(committed.values());
+    }
+
     void appendCommitted(
             KeyHandle handle,
             KeyMetadata metadata,

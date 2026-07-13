@@ -24,6 +24,7 @@ import java.security.KeyPairGenerator;
 import java.security.SecureRandom;
 import java.security.spec.ECGenParameterSpec;
 import java.util.Base64;
+import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 
@@ -252,6 +253,11 @@ public final class PlainFileKeyStoreAdapter implements KeyCustodyPort, Recoverab
     @Override
     public RecoveredCustodiedKey recoverCommitted(KeyHandle keyHandle) {
         return recoveryIndex.recoverCommitted(keyHandle);
+    }
+
+    @Override
+    public List<RecoveredCustodiedKey> recoverAllCommitted() {
+        return recoveryIndex.recoverAllCommitted();
     }
 
     private KeyPair generateKeyPair(KmsKeyAlgorithm algorithm) throws GeneralSecurityException {
