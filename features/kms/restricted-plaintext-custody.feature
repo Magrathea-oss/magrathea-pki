@@ -166,7 +166,7 @@ Feature: Harden restricted plaintext KMS key custody
       | after the outbox commit but before activation                | exists         |
       | during the durable ENABLED lifecycle activation              | exists         |
 
-  @functional-requirement @non-functional-requirement @not-implemented @adr-0010 @REQ-KMS-PLAINTEXT-CUSTODY-013
+  @functional-requirement @non-functional-requirement @implemented-and-validated @adr-0010 @REQ-KMS-PLAINTEXT-CUSTODY-013
   Scenario: Durably unlink a restricted plaintext key before recording destruction completion
     Given restricted plaintext custody contains a durably indexed ENABLED private key
     And authenticated caller "kms-operator" is authorized to destroy the key
