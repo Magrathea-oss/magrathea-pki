@@ -30,22 +30,22 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
         tags "DeliveryVariant", "Planned"
       }
 
-      kms = container "KMS" "Foundational upstream bounded context for provider-neutral key lifecycle, signing, encryption, policy, audit, and custody selection. Standalone-capable and independent of X.509, SSH, and CVC types. Restricted plaintext custody implements fail-closed ordered admission, ordinary enabled-key access, durable disable, and one in-process terminal logical destruction path; broader KMS capabilities remain planned." "Java 21 (partially implemented; no server runtime)" {
+      kms = container "KMS" "Foundational upstream bounded context for provider-neutral key lifecycle, signing, encryption, policy, audit, and custody selection. Standalone-capable and independent of X.509, SSH, and CVC types. Restricted plaintext custody implements fail-closed ordered admission, ordinary enabled-key access, durable disable, terminal logical destruction with authorized crash recovery, exact completed-result replay, and bounded assurance reporting; broader KMS capabilities remain planned." "Java 21 (partially implemented; no server runtime)" {
         tags "BoundedContext", "Foundational", "Partial"
         properties {
           "Product families" "Standalone KMS; PKI+KMS"
           "Dependency rule" "Must not depend on certificate protocol types"
-          "Implementation evidence" "Restricted EC P-256 generation, fail-closed custody selection, collision-safe POSIX publication, latest-state restart recovery, durable local KEY_CREATED outbox persistence, ordered activation, ordinary enabled-key access, durable disable, and ordered restricted-plaintext terminal logical destruction are implemented and acceptance-validated."
+          "Implementation evidence" "Restricted EC P-256 generation, fail-closed custody selection, collision-safe POSIX publication, latest-state restart recovery, durable local KEY_CREATED outbox persistence, ordered activation, ordinary enabled-key access, durable disable, and recoverable and replayable restricted-plaintext terminal logical destruction with bounded assurance reporting are implemented and acceptance-validated."
           "Admission ordering" "Durable custody and recovery-index PENDING_AUDIT commit -> durable exact matching KEY_CREATED outbox commit -> durable recovery-index ENABLED transition -> release success."
           "Lifecycle behavior" "PENDING_AUDIT, ENABLED, DISABLED, DESTROYING, and DESTROYED have stable wire identities. Only ENABLED permits cryptographic use. Normal destruction begins from ENABLED or DISABLED as irreversible DESTROYING and completes only from DESTROYING as DESTROYED; legal transitions create distinct immutable metadata snapshots while invalid sources fail with typed domain rejection."
           "Client access" "Ordinary listing returns opaque handles and complete metadata for latest committed ENABLED keys without an ordering guarantee. Metadata read by opaque handle succeeds for ENABLED keys. PENDING_AUDIT, DISABLED, DESTROYING, and DESTROYED are excluded from ordinary listing and receive typed direct-read and cryptographic-use denial."
           "Fail-closed pending state" "PENDING_AUDIT survives restart. Internal reconciliation reports lifecycle state and exact matching-event existence without writing either store."
           "Recovery and disposition" "Audit-persistence failure, activation-persistence failure, and the validated pre-audit, post-audit, and torn-activation crash windows leave the latest complete state PENDING_AUDIT and release no success. Recovery performs no automatic activation, quarantine, deletion, disposition, or torn-frame repair."
-          "Ambiguous completion" "No idempotent request/result replay is implemented. A crash after a durable success boundary but before the response remains ambiguous to the caller."
-          "Implemented terminal destruction" "A supplied DestructionOperationId binds durable irreversible DESTROYING intent, in-process per-handle admission closure and drain, restricted provider namespace removal, a permanent DESTROYED tombstone, and exactly one later local KEY_DESTROYED append before success. A completed tombstone survives restart, keeps the handle unavailable, and permanently reserves it from reuse."
-          "Destruction gaps" "Not implemented: REQ-KMS-PLAINTEXT-CUSTODY-014 crash recovery; REQ-015 idempotent replay; REQ-016 assurance reporting; cross-process admission and drain; race-resistant directory-relative deletion; backup or managed-copy sanitization; authorized terminal reconciliation; unknown-versus-destroyed API behavior; deployed API/server; successful signing; or HSM and external-provider custody destruction."
-          "Destruction assurance boundary" "Restricted plaintext destruction claims only logical KMS non-usability and crash-durable removal of the final PKCS#8 pathname by unlink plus custody-directory fsync. It makes no physical sanitization, overwrite, media erasure, validated zeroization, backup deletion, conformity, or forensic-irrecoverability claim."
-          "Absent capability" "No deployed inbound server/API or authentication adapter, automatic pending-key repair or disposition, destruction crash recovery or idempotent result replay, successful signing or signature verification, external audit delivery, immutable/WORM archive, encrypted software custody, HSM integration, external-provider custody destruction, or production-approved private-key custody."
+          "Destruction result replay" "Completed destruction is replayed exactly from durable tombstone data only when DestructionOperationId, KeyHandle, original caller, and matching committed KEY_DESTROYED evidence agree. Network request identity is not part of replay binding. Other use cases, including key generation, do not claim request/result replay."
+          "Implemented terminal destruction" "A supplied DestructionOperationId binds durable irreversible DESTROYING intent, in-process per-handle admission closure and drain, restricted provider namespace removal, a permanent DESTROYED tombstone, and one later local KEY_DESTROYED append before success. Authorized restart recovery resumes or recognizes the established operation without reopening lifecycle state, and completed exact-match retries reconstruct the original non-secret result without repeating provider destruction or durable terminal writes."
+          "Destruction gaps" "Not implemented: cross-process admission closure and drain; race-resistant directory-relative deletion; external immutable audit delivery or archival; actual media sanitization; managed-copy discovery, disposition, or lifecycle process; unknown-versus-destroyed API behavior; deployed API/server; successful signing; encrypted software custody; or HSM and external-provider custody destruction."
+          "Destruction assurance boundary" "The typed restricted-plaintext report claims logical KMS destruction, final PKCS#8 namespace unlink, and custody-directory fsync. It explicitly disclaims NIST SP 800-88 clear, purge, destroy, and cryptographic erase; NIST SP 800-57 removal of all physical or electronic traces; FIPS 140-3 validated zeroization; ETSI conformity; forensic irrecoverability; and removal from filesystem journals, remapped or overprovisioned cells, snapshots, replicas, backups, escrow, swap, crash dumps, or process memory. Guidance directs operators to separate media-sanitization and managed-copy disposition policies without claiming those policies or processes exist."
+          "Absent capability" "No deployed inbound server/API or authentication adapter, automatic pending-key repair or disposition, successful signing or signature verification, external audit delivery, immutable/WORM archive, actual media sanitization or managed-copy lifecycle process, encrypted software custody, HSM integration, external-provider custody destruction, or production-approved private-key custody."
         }
 
         keyService = component "GenerateKeyUseCase" "Implemented restricted key-generation entry point. It constructs immutable GENERATED metadata in PENDING_AUDIT, requests durable custody, delegates the remaining ordered admission phases, and releases only the resulting ENABLED handle, public key, and metadata after durable completion." "Java 21 application component (implemented restricted slice)" {
@@ -70,25 +70,36 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
         keyAdmissionReconciler = component "ReconcilePendingKeyAdmissionUseCase" "Implemented internal-only, read-only recovery use case. For a supplied handle and caller identity it recovers the latest complete custody metadata and reports lifecycle state plus whether the exact KEY_CREATED event matches type, handle, caller, and creation time. It exposes no private material and performs no activation, quarantine, deletion, disposition, or repair." "Java 21 application component (implemented restricted slice)" {
           tags "Restricted", "Implemented"
         }
-        keyDestruction = component "DestroyKeyUseCase" "Implemented provider-neutral orchestration for one fresh terminal logical destruction. After the injected authorization boundary approves the caller, it durably commits irreversible DESTROYING with the supplied DestructionOperationId while closing and draining in-process use admission, invokes restricted provider removal, commits the permanent DESTROYED tombstone, records one matching KEY_DESTROYED event, and releases success only after both terminal records are durable." "Java 21 application component (implemented restricted slice)" {
+        keyDestruction = component "DestroyKeyUseCase" "Implemented provider-neutral orchestration for fresh terminal logical destruction and completed-operation replay. A fresh operation authorizes the caller, durably closes and drains in-process use admission with irreversible DESTROYING, invokes restricted provider removal, commits the permanent DESTROYED tombstone and matching KEY_DESTROYED event, and releases success only after both terminal records are durable. A completed exact-match retry reconstructs the original result from durable evidence without fresh authorization or repeated effects." "Java 21 application component (implemented restricted slice)" {
           tags "Restricted", "Implemented"
           properties {
             "Source states" "Normal destruction is implemented from ENABLED or DISABLED. PENDING_AUDIT is never deleted automatically and requires a future explicit authorized disposition."
-            "Recovery boundary" "REQ-KMS-PLAINTEXT-CUSTODY-014 crash recovery and terminal reconciliation are not implemented; no component resumes DESTROYING or repairs a tombstone/outbox gap."
-            "Replay boundary" "REQ-KMS-PLAINTEXT-CUSTODY-015 idempotent retry and original-result replay are not implemented. The operation identity is supplied and durably preserved, but a retry is not accepted as the prior result."
-            "Retained evidence" "The tombstone and KEY_DESTROYED event retain bounded non-secret identity and assurance fields; no secret or private key material is retained in either record."
+            "Replay binding" "Replay requires the same DestructionOperationId, KeyHandle, and original caller plus exact committed KEY_DESTROYED evidence. Network request IDs may differ and are excluded from durable binding."
+            "Conflict and authorization behavior" "A reused operation identity with a different handle or caller receives a typed binding conflict. A fresh operation identity for an already destroyed handle crosses fresh authorization before typed already-destroyed rejection. Missing matching audit evidence makes replay unavailable and is not silently repaired by this use case."
+            "Retained evidence" "The durable tombstone retains non-secret handle, operation, original caller, request and completion times, prior and terminal states, provider identity, and assurance scope. Those fields reconstruct the typed assurance report and exact original result; no secret or private key material is retained."
           }
+        }
+        keyDestructionRecovery = component "RecoverKeyDestructionUseCase" "Implemented authorized continuation for a durably established destruction after restart. It validates the recovery caller and stable handle-operation binding, re-closes in-process admission, resumes or recognizes provider namespace removal, creates a tombstone only when absent, establishes the matching KEY_DESTROYED event only when absent, and returns the tombstone-derived result only after terminal evidence is durable." "Java 21 application component (implemented restricted slice)" {
+          tags "Restricted", "Implemented"
+          properties {
+            "Forward-only recovery" "Recovered lifecycle remains DESTROYING or DESTROYED and never returns to PENDING_AUDIT, ENABLED, or DISABLED."
+            "Crash boundaries" "Recovery handles interruption before unlink, after unlink before directory fsync, after directory fsync before tombstone fsync, after tombstone fsync before audit fsync, and after audit fsync before response delivery with the established DestructionOperationId."
+            "Authorization boundary" "Recovery always invokes the injected recovery-authorization contract before reading and completing or recognizing the established operation. No deployed authentication adapter is claimed."
+          }
+        }
+        destructionAssurance = component "Destruction Assurance Model" "Implemented provider-neutral, typed, non-secret DestructionAssuranceReport embedded in the provider receipt, terminal tombstone, and exact replay result. Restricted plaintext completion distinguishes achieved logical and namespace durability outcomes from explicit standards, forensic, storage-copy, and memory nonclaims, and carries bounded operator guidance." "Java 21 application value model (implemented restricted slice)" {
+          tags "Contract", "Restricted", "Implemented"
         }
         keyUseAdmissionCoordinator = component "InProcessKeyUseAdmissionCoordinator" "Implemented per-handle in-process concurrency boundary shared by destruction and cryptographic-use admission. While holding one gate lock, it durably commits DESTROYING, closes new admission, and waits for every earlier admission lease to be released before provider destruction proceeds. Interruption leaves the gate closed; safe cancellation and cross-process coordination are not implemented." "Java 21 application component (implemented in-process only)" {
           tags "Restricted", "Implemented"
         }
-        keyDestructionStatePort = component "KeyDestructionLifecyclePort" "Implemented provider-neutral application contract for durable DESTROYING intent, permanent DESTROYED tombstone, and tombstone lookup. The restricted recovery journal preserves DestructionOperationId and permanent handle reservation; crash continuation, reconciliation, compaction, migration, backup-restoration guards, and durable original-result replay are not implemented." "Java 21 outbound port (implemented restricted slice)" {
+        keyDestructionStatePort = component "KeyDestructionLifecyclePort" "Implemented provider-neutral application contract for durable DESTROYING intent, permanent DESTROYED tombstone, lookup by handle or DestructionOperationId, and recovery of an established operation with an optional completed tombstone. The restricted recovery journal preserves the non-secret binding and result data required for authorized continuation and exact completed-result replay. Compaction, migration, backup-restoration guards, and managed-copy lifecycle remain unimplemented." "Java 21 outbound port (implemented restricted slice)" {
           tags "Contract", "Restricted", "Implemented"
         }
-        keyDestructionPort = component "KeyMaterialDestructionPort" "Implemented provider-neutral application contract for destruction by opaque handle and DestructionOperationId with a non-secret receipt bounded to the achieved provider scope. The restricted plaintext implementation is one-shot; provider-level idempotent retry and HSM or external-provider implementations are not implemented, and no physical-erasure or conformity claim is conveyed." "Java 21 outbound port (implemented restricted slice)" {
+        keyDestructionPort = component "KeyMaterialDestructionPort" "Implemented provider-neutral application contract for destruction by opaque handle and DestructionOperationId with a typed non-secret assurance receipt. For a durably matching DESTROYING operation, the restricted plaintext implementation removes a present final path or recognizes absence and re-forces the custody directory before completion. HSM, encrypted-software, and external-provider implementations are not implemented, and no physical-erasure or conformity claim is conveyed." "Java 21 outbound port (implemented restricted slice)" {
           tags "Contract", "Restricted", "Implemented"
         }
-        keyDestructionAuditPort = component "KeyDestructionAuditPort" "Implemented local audit/outbox contract for recording KEY_DESTROYED once. The restricted adapter rejects a second event with the same destruction operation identity and is called only after the tombstone; idempotent find-or-return replay, cross-store reconciliation, and exactly-once external delivery are not implemented." "Java 21 outbound port (implemented restricted slice)" {
+        keyDestructionAuditPort = component "KeyDestructionAuditPort" "Implemented local audit/outbox contract for recording KEY_DESTROYED once and checking exact committed destruction evidence. Authorized recovery writes the event only when exact evidence is absent; completed-result replay requires exact evidence and performs no repair. Exactly-once external delivery and immutable archival are not implemented." "Java 21 outbound port (implemented restricted slice)" {
           tags "Contract", "Restricted", "Implemented"
         }
         signingService = component "Signing Service" "Planned provider-neutral digest signing and signature verification orchestration. The implemented client-access boundary denies cryptographic use for every non-ENABLED state, including PENDING_AUDIT, DISABLED, DESTROYING, and DESTROYED, before a signing-provider invocation; no successful signing or verification path exists." "Application/domain component (planned)" {
@@ -112,7 +123,7 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
         keyAuditPort = component "KeyAuditPort and KeyAuditQueryPort" "Implemented provider-neutral application contracts for recording KEY_CREATED and querying exact committed-event existence during read-only reconciliation. The event identity currently comprises type, opaque handle, supplied caller identity, and occurrence time; it is not an idempotent request/result identity." "Java application outbound ports (implemented restricted slice)" {
           tags "Contract", "Implemented"
         }
-        durableLocalAuditOutboxAdapter = component "RestrictedLocalKeyAuditOutboxAdapter" "Implemented KMS infrastructure adapter that appends and forces bounded checksummed KEY_CREATED and KEY_DESTROYED frames in separate owner-only storage. It supports exact KEY_CREATED existence checks and rejects duplicate KEY_DESTROYED operation identities, but does not idempotently return an existing destruction event, reconcile cross-store gaps, deliver events, replay results, or provide immutable/WORM audit evidence." "Java 21 outbound adapter (implemented restricted outbox)" {
+        durableLocalAuditOutboxAdapter = component "RestrictedLocalKeyAuditOutboxAdapter" "Implemented KMS infrastructure adapter that appends and forces bounded checksummed KEY_CREATED and KEY_DESTROYED frames in separate owner-only storage. It supports exact committed-event checks and rejects duplicate KEY_DESTROYED operation identities. Application recovery uses those checks to establish a missing event, while completed-result replay verifies evidence without writing. The adapter does not deliver events or provide immutable/WORM audit evidence." "Java 21 outbound adapter (implemented restricted outbox)" {
           tags "Adapter", "Restricted", "Implemented"
         }
         clock = component "Clock" "Injected time source used by GenerateKeyUseCase to set key metadata createdAt. The validated acceptance runtime uses a fixed Clock." "java.time.Clock (implemented dependency)" {
@@ -129,11 +140,11 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
             "Interrupted publication" "REQ-005: failure cleanup deletes only the same created pending-file identity; no partial final key is exposed, and an identifiable remaining pending artifact is ignored rather than treated as usable."
             "POSIX boundary" "REQ-006/007/008: the custody directory requires mode 0700 and pending, final, and recovery-index files require mode 0600, all owned by the configured effective KMS process owner; symbolic links and non-directory/non-regular paths are refused without following links; filesystems unable to enforce POSIX owner/mode semantics are refused without a weaker fallback."
             "Recovery identity" "The checksummed append-only recovery journal preserves live handle, key-pair identity, SubjectPublicKeyInfo, and original metadata across restart, while a DESTROYED tombstone carries no live public/private payload and permanently reserves its handle."
-            "Lifecycle journal" "The journal accepts legal PENDING_AUDIT, ENABLED, DISABLED, DESTROYING, and DESTROYED transitions. Complete terminal records preserve DestructionOperationId, caller, timing, prior state, and bounded provider evidence; restart validates absent material for DESTROYED and keeps it outside live projections."
+            "Lifecycle journal" "The journal accepts legal PENDING_AUDIT, ENABLED, DISABLED, DESTROYING, and DESTROYED transitions. DESTROYING preserves the operation, original caller, request time, prior state, and private-material digest needed for safe continuation. The tombstone preserves handle, operation, original caller, request and completion times, prior and terminal states, provider identity, and assurance scope needed for exact non-secret result reconstruction; restart validates absent material for DESTROYED and keeps it outside live projections."
             "Custody format" "Unencrypted PKCS#8 plaintext; the recovery journal is local custody and lifecycle recovery metadata, not security audit evidence."
-            "Implemented ADR 0010 destruction mapping" "After durable DESTROYING and in-process drain, the adapter validates the final path without following links as the expected configured-owner regular file and checks its identity against the committed PKCS#8 digest. It reads through a bounded no-follow descriptor, closes it, wipes the temporary PKCS#8 byte array, deliberately creates no new JCA PrivateKey capability, rechecks file identity, unlinks, and fsyncs the custody directory before returning provider completion."
-            "Destruction non-claims" "Unlink plus directory fsync claims only crash-durable logical namespace removal: no overwrite effectiveness, SSD-cell erasure, journal or copy-on-write removal, snapshot or backup deletion, media sanitization, cryptographic erase, validated zeroization, conformity, or forensic irrecoverability."
-            "Limitations" "REQ-KMS-PLAINTEXT-CUSTODY-014 crash recovery, REQ-015 idempotent replay, REQ-016 assurance reporting, absent-path retry proof, race-resistant directory-relative deletion, cross-process drain, backup sanitization, encrypted custody, and hardware or external-provider custody destruction are not implemented."
+            "Implemented ADR 0010 destruction mapping" "After durable DESTROYING and in-process drain, the adapter validates a present final path without following links as the expected configured-owner regular file and checks its identity against the committed PKCS#8 digest. It reads through a bounded no-follow descriptor, closes it, wipes the temporary PKCS#8 byte array, deliberately creates no new JCA PrivateKey capability, rechecks file identity, unlinks, and fsyncs the custody directory before returning provider completion. During authorized recovery, an already absent path is trusted only through the matching durable DESTROYING identity and the directory is forced again before completion."
+            "Destruction non-claims" "The typed report explicitly disclaims NIST SP 800-88 clear, purge, destroy, and cryptographic erase; NIST SP 800-57 removal of all physical or electronic traces; FIPS 140-3 validated zeroization; ETSI conformity; forensic irrecoverability; and removal from filesystem journals, remapped or overprovisioned cells, snapshots, replicas, backups, escrow, swap, crash dumps, or process memory. It directs operators to separate media-sanitization and managed-copy disposition policies without claiming those policies or processes exist."
+            "Limitations" "Race-resistant directory-relative deletion, cross-process drain, actual media sanitization, managed-copy discovery and disposition, encrypted custody, HSM custody, and external-provider custody destruction are not implemented."
           }
         }
         encryptedSoftwareKeyStoreAdapter = component "EncryptedSoftwareKeyStoreAdapter" "Planned portable software custody adapter for encrypted software-held key material; it is distinct from the initial plaintext development/bootstrap adapter." "Outbound adapter (planned)" {
@@ -169,7 +180,7 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
         }
       }
 
-      plainFileKeyStore = container "Plain File Key Store" "Implemented restricted development/bootstrap POSIX custody store with unencrypted PKCS#8 files and a checksummed append-only recovery-index journal. In addition to live lifecycle records, the journal durably records DESTROYING intent and permanent DESTROYED tombstones with DestructionOperationId. Restricted destruction unlinks the final pathname and fsyncs this custody directory; completed tombstones survive restart and prevent handle reuse or live-key recovery." "Local POSIX filesystem store with implemented latest-state lifecycle journal (restricted; not deployed)" {
+      plainFileKeyStore = container "Plain File Key Store" "Implemented restricted development/bootstrap POSIX custody store with unencrypted PKCS#8 files and a checksummed append-only recovery-index journal. The journal durably records established DESTROYING operations and permanent DESTROYED tombstones with the non-secret binding and assurance data needed for authorized continuation and exact completed-result replay. Restricted destruction unlinks a present final pathname or recognizes established absence, fsyncs this custody directory, and permanently prevents handle reuse or live-key recovery." "Local POSIX filesystem store with implemented latest-state lifecycle journal (restricted; not deployed)" {
         tags "ContainerDb", "DataStore", "Restricted", "Implemented"
       }
 
@@ -177,7 +188,7 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
         tags "ContainerDb", "DataStore", "Planned"
       }
 
-      durableLocalAuditOutbox = container "Durable Local Audit Outbox" "Implemented restricted append-only local KEY_CREATED and KEY_DESTROYED outbox, physically and logically separate from custody and recovery metadata. Destruction appends KEY_DESTROYED with DestructionOperationId only after the durable tombstone and rejects duplicate operation identities. It does not repair cross-store gaps, replay completed results, deliver events, or provide an external immutable/WORM archive." "Restricted local checksummed file store (implemented local outbox; not deployed)" {
+      durableLocalAuditOutbox = container "Durable Local Audit Outbox" "Implemented restricted append-only local KEY_CREATED and KEY_DESTROYED outbox, physically and logically separate from custody and recovery metadata. Destruction appends KEY_DESTROYED with DestructionOperationId only after the durable tombstone, rejects duplicate operation identities, and supports exact committed-evidence checks used by authorized recovery and completed-result replay. It does not deliver events or provide an external immutable/WORM archive." "Restricted local checksummed file store (implemented local outbox; not deployed)" {
         tags "ContainerDb", "DataStore", "Restricted", "Implemented"
       }
 
@@ -199,6 +210,7 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
     kmsOperator -> serverApi "administers KMS capabilities" "HTTPS"
     kmsOperator -> desktopGui "administers a local KMS"
     kmsOperator -> keyDestruction "requests implemented in-process terminal key destruction through a future authenticated delivery adapter and an injected authorization boundary"
+    kmsOperator -> keyDestructionRecovery "authorizes continuation of an established destruction after restart through a future authenticated delivery adapter"
     complianceOfficer -> serverWeb "reviews policy and audit evidence" "HTTPS"
 
     serverWeb -> serverApi "serves a shared web UI that invokes remote APIs" "HTTPS"
@@ -246,18 +258,27 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
     keyAdmissionReconciler -> keyCustodyPort "depends on the internal recovery contract for latest committed key identity and metadata"
     keyAdmissionReconciler -> plainFileKeyStoreAdapter "uses the selected restricted recovery implementation through RecoverableKeyCustodyPort"
     keyAdmissionReconciler -> durableLocalAuditOutboxAdapter "queries exact committed KEY_CREATED existence without requesting or performing lifecycle transitions"
-    keyDestruction -> keyUseAdmissionCoordinator "serializes destruction in process, durably commits intent while closing new use, and drains earlier admission leases"
-    keyDestruction -> keyDestructionStatePort "persists stable forward-only DESTROYING intent and the permanent DESTROYED tombstone"
-    keyDestruction -> keyDestructionPort "invokes restricted provider-scoped namespace removal with the stable identity"
-    keyDestruction -> keyDestructionAuditPort "records one post-tombstone KEY_DESTROYED event"
+    keyDestruction -> keyUseAdmissionCoordinator "serializes fresh destruction in process, durably commits intent while closing new use, and drains earlier admission leases"
+    keyDestruction -> keyDestructionStatePort "persists fresh terminal state and queries tombstones by handle or stable operation identity for replay binding"
+    keyDestruction -> keyDestructionPort "invokes restricted provider-scoped namespace removal for a fresh operation"
+    keyDestruction -> keyDestructionAuditPort "records post-tombstone KEY_DESTROYED evidence or verifies exact evidence before replay"
+    keyDestruction -> destructionAssurance "returns the typed assurance report embedded in the tombstone-derived result"
     keyDestruction -> plainFileKeyStoreAdapter "uses the selected restricted provider through implemented destruction lifecycle and material ports"
     keyDestruction -> durableLocalAuditOutboxAdapter "uses the selected local KEY_DESTROYED implementation through KeyDestructionAuditPort"
+    keyDestructionRecovery -> keyUseAdmissionCoordinator "re-closes and drains in-process admission for the established handle after restart"
+    keyDestructionRecovery -> keyDestructionStatePort "loads the established operation and appends the permanent tombstone only when absent"
+    keyDestructionRecovery -> keyDestructionPort "resumes or recognizes provider-scoped removal with the established operation identity"
+    keyDestructionRecovery -> keyDestructionAuditPort "checks exact KEY_DESTROYED evidence and records it only when absent"
+    keyDestructionRecovery -> destructionAssurance "returns the typed report reconstructed from the durable tombstone"
+    keyDestructionRecovery -> plainFileKeyStoreAdapter "uses the selected restricted provider for recovery state, material removal, and tombstone persistence"
+    keyDestructionRecovery -> durableLocalAuditOutboxAdapter "uses exact committed-event checks and conditional KEY_DESTROYED append during authorized recovery"
     keyClientAccess -> keyUseAdmissionCoordinator "shares implemented in-process cryptographic-use admission and release with destruction"
     signingService -> keyUseAdmissionCoordinator "would use the in-process per-handle admission gate before provider capability acquisition"
     encryptionService -> keyUseAdmissionCoordinator "would use the in-process per-handle admission gate before provider capability acquisition"
-    plainFileKeyStoreAdapter -> keyDestructionStatePort "implements restricted lifecycle-journal persistence for DESTROYING and the permanent DESTROYED tombstone"
-    plainFileKeyStoreAdapter -> keyDestructionPort "implements one-shot PKCS#8 namespace removal within its declared restricted custody scope"
-    durableLocalAuditOutboxAdapter -> keyDestructionAuditPort "implements stable-identity duplicate rejection and KEY_DESTROYED append after the tombstone"
+    plainFileKeyStoreAdapter -> keyDestructionStatePort "implements restricted lifecycle-journal persistence and lookup for established DESTROYING operations and permanent replayable DESTROYED tombstones"
+    plainFileKeyStoreAdapter -> keyDestructionPort "implements present-path unlink or established absent-path recognition followed by custody-directory fsync"
+    plainFileKeyStoreAdapter -> destructionAssurance "constructs the bounded restricted-plaintext assurance report carried by its destruction receipt"
+    durableLocalAuditOutboxAdapter -> keyDestructionAuditPort "implements exact committed-evidence checks, stable-identity duplicate rejection, and KEY_DESTROYED append after the tombstone"
     encryptedSoftwareKeyStoreAdapter -> keyDestructionPort "plans idempotent destruction within its declared encrypted-software custody scope"
     pkcs11Adapter -> keyDestructionPort "plans idempotent destruction within its declared HSM custody scope"
     tpmAdapter -> keyDestructionPort "plans idempotent destruction within its declared TPM custody scope"
@@ -266,7 +287,7 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
     cryptoOperationPorts -> encryptedSoftwareKeyStoreAdapter "selects planned encrypted software custody"
     cryptoOperationPorts -> pkcs11Adapter "selects HSM custody when policy requires it"
     cryptoOperationPorts -> tpmAdapter "selects TPM custody when policy requires it"
-    plainFileKeyStoreAdapter -> plainFileKeyStore "stores unencrypted PKCS#8 under opaque handles, appends live and terminal lifecycle frames, and durably removes the final pathname during restricted destruction" "Restricted local filesystem access"
+    plainFileKeyStoreAdapter -> plainFileKeyStore "stores unencrypted PKCS#8 under opaque handles, persists replayable terminal lifecycle evidence, and durably removes or recognizes absence of the final pathname during restricted destruction" "Restricted local filesystem access"
     encryptedSoftwareKeyStoreAdapter -> encryptedSoftwareKeyStore "stores and loads encrypted key material" "Local encrypted storage contract (planned)"
     pkcs11Adapter -> hsm "performs HSM-backed key and cryptographic operations; Nitrokey is the initial integration target" "Generic PKCS #11 interface"
     tpmAdapter -> tpm "performs device-bound key and cryptographic operations" "Generic TPM interface"
@@ -356,7 +377,7 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
       autoLayout lr
     }
 
-    component kms "KmsComponents" "C3 KMS component view. The restricted plaintext path implements ordered key admission, latest-state recovery, ordinary enabled-key access, durable disable, and one ordered in-process ADR 0010 terminal logical destruction through unlink, directory fsync, permanent tombstone, and later KEY_DESTROYED commit. REQ-KMS-PLAINTEXT-CUSTODY-014 crash recovery, REQ-015 idempotent replay, REQ-016 assurance reporting, cross-process drain, backup sanitization, terminal reconciliation, successful signing, HSM or external-provider custody, and a deployed API/server remain unimplemented." {
+    component kms "KmsComponents" "C3 KMS component view. Restricted plaintext destruction durably establishes forward-only intent, closes and drains in-process admission, removes or recognizes absence of the final PKCS#8 namespace entry, recovers authorized operations after interruption, replays completed results under exact caller-handle-operation binding, and returns typed bounded assurance. Cross-process drain, external immutable audit, actual media sanitization or managed-copy lifecycle processes, encrypted-software or HSM custody destruction, a deployed API/server or authentication/authorization adapter, and successful signing remain outside the implemented boundary." {
       include *
       autoLayout lr
     }
@@ -408,29 +429,55 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
       autoLayout lr
     }
 
-    dynamic kms "KmsTerminalKeyDestructionRuntime" "Implementation-evidenced REQ-KMS-KEY-LIFECYCLE-007 and REQ-KMS-PLAINTEXT-CUSTODY-013 in-process restricted-plaintext runtime. It begins inside DestroyKeyUseCase because no inbound API/server or authentication adapter exists; caller identity and DestructionOperationId are supplied and authorization is injected. PENDING_AUDIT is outside this normal flow. This is logical namespace removal, not physical sanitization or backup deletion." {
+    dynamic kms "KmsTerminalKeyDestructionRuntime" "Implementation-evidenced REQ-KMS-KEY-LIFECYCLE-007, REQ-KMS-PLAINTEXT-CUSTODY-013, and REQ-KMS-PLAINTEXT-CUSTODY-016 restricted-plaintext runtime. It begins inside DestroyKeyUseCase because no inbound API/server or authentication adapter exists; caller identity and DestructionOperationId are supplied and authorization is injected. PENDING_AUDIT is outside this normal flow. The returned typed report describes logical and namespace outcomes and does not claim media sanitization or managed-copy disposition." {
       keyDestruction -> keyUseAdmissionCoordinator "1. After authorization, serializes the handle in process and supplies durable intent work with the stable DestructionOperationId"
       keyDestruction -> plainFileKeyStoreAdapter "2. Requests durable irreversible DESTROYING intent through KeyDestructionLifecyclePort"
-      plainFileKeyStoreAdapter -> plainFileKeyStore "3. Appends and forces DESTROYING with operation identity, caller, request time, and prior state"
+      plainFileKeyStoreAdapter -> plainFileKeyStore "3. Appends and forces DESTROYING with operation identity, caller, request time, prior state, and material digest"
       keyDestruction -> keyUseAdmissionCoordinator "4. Under the same per-handle lock, closes new cryptographic admission after durable intent"
       keyClientAccess -> keyUseAdmissionCoordinator "5. New cryptographic admission is denied; lifecycle projection also omits DESTROYING and DESTROYED from ordinary access"
       keyDestruction -> keyUseAdmissionCoordinator "6. Waits until every earlier in-process admission lease releases; no cross-process drain or safe-cancellation mechanism is claimed"
-      keyDestruction -> plainFileKeyStoreAdapter "7. Invokes one restricted provider removal with the same stable identity through KeyMaterialDestructionPort"
+      keyDestruction -> plainFileKeyStoreAdapter "7. Invokes restricted provider removal with the same stable identity through KeyMaterialDestructionPort"
       plainFileKeyStoreAdapter -> plainFileKeyStore "8. Without following links, validates the configured-owner regular path and committed digest, closes its descriptor, wipes temporary PKCS#8 bytes without creating a new PrivateKey capability, rechecks identity, unlinks, and fsyncs the custody directory"
-      plainFileKeyStoreAdapter -> keyDestruction "9. Returns a non-secret receipt bounded to final-path unlink plus custody-directory fsync, with no physical-sanitization claim"
+      plainFileKeyStoreAdapter -> destructionAssurance "9. Constructs the typed report for logical KMS destruction, final PKCS#8 namespace unlink, and custody-directory fsync with explicit nonclaims and operator guidance"
       keyDestruction -> plainFileKeyStoreAdapter "10. Requests the permanent DESTROYED tombstone only after provider completion"
-      plainFileKeyStoreAdapter -> plainFileKeyStore "11. Appends and forces the tombstone without live key payload, permanently reserving the handle"
-      keyDestruction -> durableLocalAuditOutboxAdapter "12. Only after the tombstone, requests one matching KEY_DESTROYED append"
+      plainFileKeyStoreAdapter -> plainFileKeyStore "11. Appends and forces non-secret replay data and the assurance scope without live key payload, permanently reserving the handle"
+      keyDestruction -> durableLocalAuditOutboxAdapter "12. Only after the tombstone, requests the matching KEY_DESTROYED append"
       durableLocalAuditOutboxAdapter -> durableLocalAuditOutbox "13. Rejects a duplicate DestructionOperationId or appends and forces the bounded non-secret KEY_DESTROYED frame"
-      durableLocalAuditOutboxAdapter -> keyDestruction "14. Returns only after the event is durable, permitting success and no earlier success"
+      keyDestruction -> destructionAssurance "14. Returns the exact tombstone-derived result and typed report only after terminal lifecycle and audit evidence are durable"
       autoLayout lr
     }
 
-    dynamic kms "KmsTerminalKeyDestructionRestartBoundary" "Implementation-evidenced restart boundary after completed destruction. A complete DESTROYED tombstone remains terminally unavailable and reserves the handle after adapter restart. REQ-KMS-PLAINTEXT-CUSTODY-014 crash recovery from DESTROYING or intermediate force windows, REQ-015 idempotent result replay, missing-event reconciliation, cross-process gate restoration, and backup sanitization are not implemented." {
-      plainFileKeyStoreAdapter -> plainFileKeyStore "1. On restart, replays complete checksummed lifecycle frames and validates that a DESTROYED handle has no addressable final key path"
-      plainFileKeyStoreAdapter -> keyDestructionStatePort "2. Recovers the permanent DESTROYED tombstone with its original DestructionOperationId and no live SubjectPublicKeyInfo or private-key payload"
-      keyClientAccess -> plainFileKeyStoreAdapter "3. Resolves the tombstone as DESTROYED while ordinary listing omits it"
-      keyClientAccess -> keyLifecycleModel "4. Denies metadata read and cryptographic use, and the reserved handle cannot be allocated to a new live key"
+    dynamic kms "KmsTerminalKeyDestructionRecoveryBeforeTombstone" "Implementation-evidenced REQ-KMS-PLAINTEXT-CUSTODY-014 authorized restart recovery for interruption before private-key unlink, after unlink but before custody-directory fsync, or after directory fsync but before tombstone fsync. Recovery remains bound to the established operation, never reopens lifecycle state, and establishes durable namespace absence before creating terminal records. Admission coordination remains in-process only." {
+      keyDestructionRecovery -> plainFileKeyStoreAdapter "1. After recovery authorization, loads the established DESTROYING operation by KeyHandle and verifies the supplied DestructionOperationId"
+      keyDestructionRecovery -> keyUseAdmissionCoordinator "2. Re-closes new in-process use admission and drains any leases in the restarted process"
+      keyDestructionRecovery -> plainFileKeyStoreAdapter "3. Resumes provider destruction with the same operation identity"
+      plainFileKeyStoreAdapter -> plainFileKeyStore "4. If the final path remains, validates its bound identity and unlinks it; if already absent, trusts absence only through matching durable DESTROYING evidence"
+      plainFileKeyStoreAdapter -> plainFileKeyStore "5. Forces the custody directory, including a fresh force after restart when unlink already occurred, before reporting provider completion"
+      plainFileKeyStoreAdapter -> destructionAssurance "6. Reconstructs the bounded typed report without a physical-sanitization or managed-copy claim"
+      keyDestructionRecovery -> plainFileKeyStoreAdapter "7. Appends the permanent DESTROYED tombstone only after durable namespace absence"
+      plainFileKeyStoreAdapter -> plainFileKeyStore "8. Forces the tombstone with original binding, completion, terminal, provider, and assurance data"
+      keyDestructionRecovery -> durableLocalAuditOutboxAdapter "9. Establishes exact matching KEY_DESTROYED evidence only after the tombstone"
+      durableLocalAuditOutboxAdapter -> durableLocalAuditOutbox "10. Appends and forces the event when absent"
+      keyDestructionRecovery -> destructionAssurance "11. Returns the tombstone-derived result only after terminal lifecycle and audit evidence are durable"
+      autoLayout lr
+    }
+
+    dynamic kms "KmsTerminalKeyDestructionRecoveryAfterTombstone" "Implementation-evidenced REQ-KMS-PLAINTEXT-CUSTODY-014 authorized restart recovery for interruption after tombstone fsync but before audit fsync or after audit fsync but before response delivery. A durable tombstone causes provider destruction and tombstone creation to be recognized rather than repeated; exact audit evidence is established only when absent, and the same completed result is returned." {
+      keyDestructionRecovery -> plainFileKeyStoreAdapter "1. After recovery authorization, loads the completed tombstone and verifies the established KeyHandle and DestructionOperationId"
+      keyDestructionRecovery -> keyUseAdmissionCoordinator "2. Re-closes in-process use admission while terminal completion is recognized"
+      keyDestructionRecovery -> plainFileKeyStoreAdapter "3. Recognizes the durable tombstone and skips provider destruction and tombstone rewriting"
+      keyDestructionRecovery -> durableLocalAuditOutboxAdapter "4. Checks for KEY_DESTROYED matching type, handle, original caller, completion time, operation identity, and assurance scope"
+      durableLocalAuditOutboxAdapter -> durableLocalAuditOutbox "5. Appends and forces the matching event only when it is absent; an already committed event causes no write"
+      keyDestructionRecovery -> destructionAssurance "6. Returns the exact tombstone-derived completed result after matching audit evidence exists"
+      autoLayout lr
+    }
+
+    dynamic kms "KmsTerminalKeyDestructionRestartBoundary" "Implementation-evidenced REQ-KMS-PLAINTEXT-CUSTODY-015 completed-result replay after restart. The exact caller, KeyHandle, and DestructionOperationId must match durable tombstone binding, while network request identity is deliberately excluded. Handle or caller mismatch receives a typed operation-binding conflict; missing matching KEY_DESTROYED evidence fails replay closed without repair. A fresh operation identity requires fresh authorization before already-destroyed rejection." {
+      keyDestruction -> plainFileKeyStoreAdapter "1. Looks up the completed tombstone by DestructionOperationId and verifies exact handle and original-caller binding"
+      keyDestruction -> durableLocalAuditOutboxAdapter "2. Requires exact committed KEY_DESTROYED evidence and performs no recovery write"
+      keyDestruction -> destructionAssurance "3. Reconstructs the original non-secret result, including request and completion times, prior and terminal states, provider scope, typed nonclaims, and operator guidance"
+      keyClientAccess -> plainFileKeyStoreAdapter "4. Continues to resolve the reserved handle as DESTROYED while ordinary listing omits it"
+      keyClientAccess -> keyLifecycleModel "5. Denies metadata read and cryptographic use, and the reserved handle cannot be allocated to a new live key"
       autoLayout lr
     }
 
