@@ -116,7 +116,7 @@ Feature: Harden restricted plaintext KMS key custody
     And its recovered metadata is identical, including the original createdAt
     And the incomplete pending file is not listed, read, or used as a key
 
-  @functional-requirement @non-functional-requirement @not-implemented @REQ-KMS-PLAINTEXT-CUSTODY-010
+  @functional-requirement @non-functional-requirement @implemented-and-validated @REQ-KMS-PLAINTEXT-CUSTODY-010
   Scenario: Report key-generation success only with durable audit recording
     Given an authenticated caller "certificate-service" requests an EC_P256 signing key
     And restricted plaintext custody and the KEY_CREATED audit/outbox store are available
