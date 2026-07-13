@@ -147,7 +147,7 @@ Feature: Harden restricted plaintext KMS key custody
       | the matching KEY_CREATED outbox record cannot be durably committed                                                      | does not exist |
       | the ENABLED lifecycle transition cannot be durably committed after the matching KEY_CREATED outbox record was committed | exists         |
 
-  @functional-requirement @non-functional-requirement @not-implemented @REQ-KMS-PLAINTEXT-CUSTODY-012
+  @functional-requirement @non-functional-requirement @implemented-and-validated @REQ-KMS-PLAINTEXT-CUSTODY-012
   Scenario Outline: Recover fail-closed from a crash during ordered key admission
     Given restricted plaintext custody has durably committed a generated key and its recovery-index record as PENDING_AUDIT
     When the KMS crashes "<crash-window>"
