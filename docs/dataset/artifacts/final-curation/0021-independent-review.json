@@ -1,0 +1,78 @@
+{
+  "schemaVersion": "independent-sft-review-v1",
+  "episodeId": "0021-key-lifecycle-cryptographic-usability",
+  "decision": "CURATED_SFT",
+  "reviewer": "dataset-curator",
+  "reviewedAt": "2026-07-13",
+  "curatorProvenance": {
+    "decision": "APPROVED",
+    "decisionTraceId": "d71afa5f-ecd0-4ffd-acb8-590be84e25e4",
+    "reviewedRepositoryHead": "6e50265059b8c651db1f4b3078303bcdc515e9d4",
+    "promptVersion": "bdd-java-dataset-curator-v1",
+    "captureMode": "RAW_EVENT_STREAM",
+    "sealedTrace": {
+      "events": {
+        "path": "trajectory://019f50dd-38bd-7616-bb56-cd3b05585ba9/d71afa5f-ecd0-4ffd-acb8-590be84e25e4/events.jsonl",
+        "sha256": "db70cfab4f1ba64ac4c05a2ce853ff9035050970b790900d7ccc05442fe65988",
+        "mediaType": "application/x-ndjson",
+        "byteSize": 1236424
+      },
+      "metadata": {
+        "path": "trajectory://019f50dd-38bd-7616-bb56-cd3b05585ba9/d71afa5f-ecd0-4ffd-acb8-590be84e25e4/metadata.json",
+        "sha256": "6d59147a46bc0e6423fbc48e50463d29a9590f9fca600fae67e9f8d4c013af60",
+        "mediaType": "application/json",
+        "byteSize": 57410
+      },
+      "seal": {
+        "path": "trajectory://019f50dd-38bd-7616-bb56-cd3b05585ba9/d71afa5f-ecd0-4ffd-acb8-590be84e25e4/seal.json",
+        "sha256": "44d7cede9564e464e22df00f4b1caa7a10e72cd46f98d146c044aa6014c2774f",
+        "mediaType": "application/json",
+        "byteSize": 113217
+      }
+    }
+  },
+  "sourceCaptureMode": "RAW_EVENT_STREAM",
+  "rawCurationStatus": "BEHAVIOR_VERIFIED",
+  "curationStatus": "CURATED_SFT",
+  "partitionFamily": "kms-key-lifecycle-state",
+  "sourceEpisode": {
+    "path": "docs/dataset/raw/v2/0021-key-lifecycle-cryptographic-usability.json",
+    "sha256": "8d1e92d258aa578fc7563d4e6111bebd404d93d8e46e429a7114ad26d504b195",
+    "byteSize": 27786,
+    "unchanged": true
+  },
+  "reviewedArtifact": {
+    "path": "docs/dataset/curated/quarantine/0021-key-lifecycle-cryptographic-usability.json",
+    "sha256": "7909998065e36cb35a53f1f40cd8fba4409b787c4f840c5ca0b7c4e8d963e85e",
+    "byteSize": 10981,
+    "statusAtReview": "QUARANTINED"
+  },
+  "approvedExport": {
+    "path": "docs/dataset/curated/sft/0021-key-lifecycle-cryptographic-usability.json",
+    "sha256": "7909998065e36cb35a53f1f40cd8fba4409b787c4f840c5ca0b7c4e8d963e85e",
+    "byteSize": 10981,
+    "byteIdenticalToReviewedArtifact": true
+  },
+  "checks": {
+    "rawByteImmutability": "PASS",
+    "reviewedArtifactHash": "PASS",
+    "exactExportByteEquality": "PASS",
+    "structuredToolPairing": "PASS",
+    "chronologicalRedGreen": "PASS",
+    "atomicUsabilityBehavior": "PASS",
+    "minimalEnabledPredicateGreen": "PASS",
+    "java8ProfileMismatchRetained": "PASS",
+    "java21VerificationGreen": "PASS",
+    "requirementsAndAdrsPresent": "PASS",
+    "incidentsRetained": "PASS",
+    "partitionFamilyPreserved": "PASS"
+  },
+  "exclusions": {
+    "rl": "NOT_EMITTED",
+    "evaluation": "NOT_EMITTED",
+    "preference": "NOT_EMITTED"
+  },
+  "blockingFindings": [],
+  "scopeQualification": "This proves only the lifecycle usability predicate. REQ-KMS-PLAINTEXT-CUSTODY-011/012 scenarios and the broader admission protocol remain incomplete.",
+  "reason": "Independent curator trace d71afa5f-ecd0-4ffd-acb8-590be84e25e4 approved the exact byte-reviewed SFT artifact for CURATED_SFT. The export is an exact byte copy; final status is supplied by this independent review and the mutable manifest without rewriting raw history or the reviewed artifact."
+}

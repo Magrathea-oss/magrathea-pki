@@ -1,0 +1,40 @@
+{
+  "schemaVersion": "dataset-sft-promotion-v1",
+  "episodeId": "0021-key-lifecycle-cryptographic-usability",
+  "status": "CURATED_SFT",
+  "datasetWriterStatus": "ACCEPTED_RAW",
+  "reviewedRepositoryHead": "6e50265059b8c651db1f4b3078303bcdc515e9d4",
+  "rawEpisode": {
+    "path": "docs/dataset/raw/v2/0021-key-lifecycle-cryptographic-usability.json",
+    "sha256": "8d1e92d258aa578fc7563d4e6111bebd404d93d8e46e429a7114ad26d504b195",
+    "byteSize": 27786,
+    "unchanged": true
+  },
+  "reviewedArtifact": {
+    "path": "docs/dataset/curated/quarantine/0021-key-lifecycle-cryptographic-usability.json",
+    "sha256": "7909998065e36cb35a53f1f40cd8fba4409b787c4f840c5ca0b7c4e8d963e85e",
+    "byteSize": 10981,
+    "statusAtReview": "QUARANTINED"
+  },
+  "promotedArtifact": {
+    "path": "docs/dataset/curated/sft/0021-key-lifecycle-cryptographic-usability.json",
+    "sha256": "7909998065e36cb35a53f1f40cd8fba4409b787c4f840c5ca0b7c4e8d963e85e",
+    "byteSize": 10981,
+    "byteIdenticalToReviewedArtifact": true
+  },
+  "independentCuration": {
+    "reviewer": "dataset-curator",
+    "decision": "APPROVED",
+    "decisionTraceId": "d71afa5f-ecd0-4ffd-acb8-590be84e25e4",
+    "reviewPath": "docs/dataset/artifacts/final-curation/0021-independent-review.json",
+    "reviewSha256": "a34d1fe54fb65b7f90bbc3043ba12bc3864211cd86a0ca60ff6d926ccf8ac2a0",
+    "reviewByteSize": 3460
+  },
+  "partitionFamily": "kms-key-lifecycle-state",
+  "rawImmutable": true,
+  "outputs": {
+    "rl": "NOT_EMITTED",
+    "evaluation": "NOT_EMITTED",
+    "preference": "NOT_EMITTED"
+  }
+}

@@ -143,8 +143,11 @@ def main() -> int:
         require(has_sft_tool_structure(load(path)), f"{path.name}: active SFT view lacks faithful structured tool/observation/patch/RED/GREEN evidence")
     require(not active_views, "active SFT candidate directory must remain empty until independent re-derivation review")
     promoted_views = sorted((DATASET / "curated/sft").glob("*.json"))
-    expected_promoted = [DATASET / "curated/sft/0020-pending-audit-lifecycle-identity.json"]
-    require(promoted_views == expected_promoted, f"expected only episode 0020 as CURATED_SFT, found {[path.name for path in promoted_views]}")
+    expected_promoted = [
+        DATASET / "curated/sft/0020-pending-audit-lifecycle-identity.json",
+        DATASET / "curated/sft/0021-key-lifecycle-cryptographic-usability.json",
+    ]
+    require(promoted_views == expected_promoted, f"expected only episodes 0020 and 0021 as CURATED_SFT, found {[path.name for path in promoted_views]}")
     for path in promoted_views:
         require(has_sft_tool_structure(load(path)), f"{path.name}: promoted SFT lacks faithful structured tool/observation/patch/RED/GREEN evidence")
     quarantined_views = sorted((DATASET / "curated/quarantine").glob("*.json"))
@@ -169,7 +172,10 @@ def main() -> int:
     raw = {load(path).get("episodeId"): load(path) for path in sorted((DATASET / "raw/v2").glob("*.json"))}
     for episode_id, episode in raw.items():
         entry = by_id.get(episode_id, {})
-        promoted = episode_id == "0020-pending-audit-lifecycle-identity"
+        promoted = episode_id in {
+            "0020-pending-audit-lifecycle-identity",
+            "0021-key-lifecycle-cryptographic-usability",
+        }
         expected_status = "CURATED_SFT" if promoted else "BEHAVIOR_VERIFIED"
         require(entry.get("effectiveCurationStatus") == expected_status, f"{episode_id}: effective curation status mismatch")
         require(entry.get("promotionBlocked") is (not promoted), f"{episode_id}: promotion block mismatch")
@@ -265,6 +271,37 @@ def main() -> int:
                 "episode 0020 curator seal/events digest mismatch")
         require(curator_seal.get("metadataSha256") == curator_trace["metadata"].get("sha256"),
                 "episode 0020 curator seal/metadata digest mismatch")
+
+    # Episode 0021 was independently reviewed at dataset commit 6e50265.
+    promoted_0021 = DATASET / "curated/sft/0021-key-lifecycle-cryptographic-usability.json"
+    reviewed_0021 = DATASET / "curated/quarantine/0021-key-lifecycle-cryptographic-usability.json"
+    expected_sft_hash_0021 = "7909998065e36cb35a53f1f40cd8fba4409b787c4f840c5ca0b7c4e8d963e85e"
+    require(promoted_0021.is_file() and reviewed_0021.is_file(), "episode 0021 promoted/reviewed artifact missing")
+    if promoted_0021.is_file() and reviewed_0021.is_file():
+        require(promoted_0021.read_bytes() == reviewed_0021.read_bytes(), "episode 0021 export differs from byte-reviewed artifact")
+        require(digest(promoted_0021) == expected_sft_hash_0021, "episode 0021 promoted SFT hash differs from curator-approved hash")
+    review_0021 = load(DATASET / "artifacts/final-curation/0021-independent-review.json")
+    require(review_0021.get("decision") == "CURATED_SFT", "episode 0021 independent review decision mismatch")
+    require(review_0021.get("curatorProvenance", {}).get("decisionTraceId") == "d71afa5f-ecd0-4ffd-acb8-590be84e25e4",
+            "episode 0021 curator trace provenance mismatch")
+    require(review_0021.get("curatorProvenance", {}).get("reviewedRepositoryHead") == "6e50265059b8c651db1f4b3078303bcdc515e9d4",
+            "episode 0021 reviewed commit mismatch")
+    require(review_0021.get("partitionFamily") == "kms-key-lifecycle-state", "episode 0021 partition family mismatch")
+    require(review_0021.get("approvedExport", {}).get("sha256") == expected_sft_hash_0021, "episode 0021 review approved hash mismatch")
+    require(not review_0021.get("blockingFindings"), "episode 0021 review contains blocking findings")
+    curator_trace_0021 = review_0021.get("curatorProvenance", {}).get("sealedTrace", {})
+    resolved_curator_0021 = {
+        name: trace_ref(curator_trace_0021.get(name, {}), "episode 0021 curator approval", args.sealed_traces)
+        for name in ("events", "metadata", "seal")
+    }
+    if args.sealed_traces and all(resolved_curator_0021.values()):
+        curator_seal_0021 = load(resolved_curator_0021["seal"])
+        require(curator_seal_0021.get("complete") is True and curator_seal_0021.get("exitCode") == 0,
+                "episode 0021 curator trace seal is incomplete or failed")
+        require(curator_seal_0021.get("eventsSha256") == curator_trace_0021["events"].get("sha256"),
+                "episode 0021 curator seal/events digest mismatch")
+        require(curator_seal_0021.get("metadataSha256") == curator_trace_0021["metadata"].get("sha256"),
+                "episode 0021 curator seal/metadata digest mismatch")
 
     if failures:
         print("validate-audit-corrections: FAIL")
