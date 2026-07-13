@@ -138,4 +138,23 @@ public class KeyLifecycleStateSpec extends KeyLifecycleStateSpecSupport {
             }
         }
     }
+
+    public void it_completes_terminal_destruction_only_after_provider_scoped_destruction() {
+        shouldEqual(KeyLifecycleState.DESTROYING.completeTerminalDestruction(), KeyLifecycleState.DESTROYED);
+
+        for (KeyLifecycleState rejectedSource : new KeyLifecycleState[] {
+                KeyLifecycleState.ENABLED,
+                KeyLifecycleState.PENDING_AUDIT,
+                KeyLifecycleState.DISABLED,
+                KeyLifecycleState.DESTROYED
+        }) {
+            try {
+                rejectedSource.completeTerminalDestruction();
+                throw new AssertionError("Expected " + rejectedSource + " to reject terminal destruction completion");
+            } catch (KeyLifecycleTransitionRejectedException rejection) {
+                shouldEqual(rejection.getMessage(),
+                        "Key lifecycle transition from " + rejectedSource + " to DESTROYED is not permitted");
+            }
+        }
+    }
 }
