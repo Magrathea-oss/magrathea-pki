@@ -39,12 +39,12 @@ ADR bodies are owned by adr-writer and are not generated in this chapter. This c
 | The restricted `PlainFileKeyStoreAdapter` generation path is implemented for development/bootstrap behind provider-neutral contracts. Encrypted software custody and generic `PKCS11Adapter`/Nitrokey integration remain planned. The adapter is non-compliant for regulated CA custody; algorithms, filesystem controls, or PKCS#11 cannot establish assurance.
 
 | link:../adr/0008-persist-restricted-plaintext-custody-recovery-index.md[ADR 0008 — Persist a restricted plaintext custody recovery index]
-| Accepted / partially implementation-informed
-| Raw complete PKCS#8 final files remain at opaque-handle paths. The checksummed recovery journal and fail-closed identity validation are implemented, but current generation commits directly as `ENABLED`. The amended ADR requires initial durable `PENDING_AUDIT` and a later durable `ENABLED` transition after the matching event. Pending state survives restart and is available only to read-only internal reconciliation; the admission extension is not implemented.
+| Accepted / implementation-informed
+| Raw complete PKCS#8 final files remain at opaque-handle paths. The checksummed append-only recovery journal now records initial durable `PENDING_AUDIT` and the later durable `ENABLED` transition after the matching event. Replay selects the latest complete state per handle; audit/activation failure and torn-activation restart evidence remains fail-closed at `PENDING_AUDIT`. Pending state is available only to read-only internal reconciliation and is denied ordinary/client use.
 
 | link:../adr/0009-gate-key-generation-success-on-durable-local-audit-outbox.md[ADR 0009 — Gate key-generation success on a durable local audit outbox]
-| Accepted / partially implementation-informed
-| `REQ-KMS-PLAINTEXT-CUSTODY-010` validates the current custody/index -> forced local outbox -> success behavior, but the amended accepted decision requires durable `PENDING_AUDIT` -> matching `KEY_CREATED` -> durable `ENABLED` -> success. Pending keys are hidden from ordinary list/read and denied all crypto; read-only reconciliation reports matching-event existence and performs no automatic disposition. The protocol and `REQ-KMS-PLAINTEXT-CUSTODY-011` are not implemented. External delivery, anchoring, retention, stable request/event identity, and idempotency remain unresolved.
+| Accepted / implementation-informed
+| `REQ-KMS-PLAINTEXT-CUSTODY-010` through `012` validate durable `PENDING_AUDIT` -> matching `KEY_CREATED` -> durable `ENABLED` -> success, both audit/activation persistence failures, and three crash windows. Pending keys are hidden from ordinary lists, denied direct reads and all crypto, and exposed only through byte-preserving read-only reconciliation. Recovery performs no automatic disposition or repair. External immutable/WORM delivery, anchoring, retention, stable request/result identity, and idempotent replay remain unresolved; post-`ENABLED` pre-response ambiguity remains.
 |===
 
 == 9.2 Decisions That Need ADRs
@@ -59,7 +59,7 @@ ADR bodies are owned by adr-writer and are not generated in this chapter. This c
 
 | Detailed key custody and cryptographic controls
 | partially addressed / actionable with blocked production remainder
-| ADR 0007 permits initial restricted plaintext bootstrap; amended ADRs 0008/0009 now fix the approved three-phase admission protocol. `REQ-KMS-KEY-LIFECYCLE-001` and custody `001` through `010` are implemented and validated for current scenarios, but `009`/`010` are partial against that protocol. Implementation, requirement-text alignment for `011`, stable request/event IDs, idempotency, authorized reconciliation commands, authentication/authorization, authenticated integrity/rollback protection, and production software custody controls remain open.
+| ADR 0007 permits initial restricted plaintext bootstrap; amended ADRs 0008/0009 fix the three-phase admission protocol. `REQ-KMS-KEY-LIFECYCLE-001` and custody `001` through `012` implement and validate that restricted path, including failure and crash recovery. Stable request/result IDs and idempotent replay, authorized disposition/repair commands, authentication/authorization, authenticated integrity/rollback protection, general successful list/read/sign, and production encrypted/hardware custody controls remain open.
 
 | External audit immutability and evidence model
 | partially addressed / actionable

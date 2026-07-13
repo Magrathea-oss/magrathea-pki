@@ -12,7 +12,7 @@ The C2 views distinguish bounded contexts, delivery variants, and data-store/dev
 
 | KMS
 | confirmed design / implementation-informed / standalone-capable
-| Foundational upstream bounded context owning provider-neutral key lifecycle, signing, encryption, policy, audit, and custody selection. It must not depend on certificate types. `REQ-KMS-KEY-LIFECYCLE-001` and restricted custody `001` through `010` validate generation, hardened filesystem custody, restart recovery, and the separate durable local audit gate. Remaining KMS lifecycle, signing, encryption, policy, external audit delivery, and reconciliation scenarios are not implemented.
+| Foundational upstream bounded context owning provider-neutral key lifecycle, signing, encryption, policy, audit, and custody selection. It must not depend on certificate types. `REQ-KMS-KEY-LIFECYCLE-001` and restricted custody `001` through `012` validate generation, hardened filesystem custody, latest-state restart recovery, three-phase audit-backed admission, fail-closed persistence failures, and read-only reconciliation. Remaining general lifecycle operations, signing, encryption, policy, external audit delivery, and automatic pending-key disposition/repair are not implemented.
 
 | X.509 CA
 | partially implementation-informed
@@ -111,14 +111,14 @@ These responsibilities preserve the boundary among CertificateProfile identity, 
 
 == 5.4 KMS Component View
 
-Status: implementation-informed for restricted generation and the current plaintext-custody requirements `001` through `010`; planned for the approved three-phase admission protocol and elsewhere. The C4 KMS C3 and dynamic views distinguish the validated two-stage custody/local-audit boundary from the not-yet-implemented admission design.
+Status: implementation-informed for restricted generation and plaintext-custody requirements `001` through `012`; planned elsewhere. The C4 KMS C3 and dynamic views show the implemented three-phase admission, failure, reconciliation, and crash-recovery boundaries.
 
 [cols="1,3",options="header"]
 |===
 | Component | Responsibility
 
 | `GenerateKeyUseCase` / Key Service
-| Implemented orchestration for restricted EC P-256 generation using provider-neutral `KeyCustodyPort` and `KeyAuditPort`. Current behavior commits directly as `ENABLED`, then commits `KEY_CREATED`, and is partial against the approved design. Planned orchestration first commits `PENDING_AUDIT`, then the matching event, then `ENABLED`, and only then returns metadata plus DER SubjectPublicKeyInfo; private material is never returned.
+| Implemented orchestration for restricted EC P-256 generation using provider-neutral `KeyCustodyPort` and `KeyAuditPort`. It creates immutable `PENDING_AUDIT` metadata, commits custody/index state, delegates matching `KEY_CREATED` persistence and audit-backed activation to `CompletePendingKeyAdmissionUseCase`, then returns `ENABLED` metadata plus DER SubjectPublicKeyInfo. Private material is never returned. Audit or activation persistence failure releases no successful result.
 
 | Signing Service
 | Coordinates digest signing and signature verification with asymmetric keys.
@@ -130,16 +130,16 @@ Status: implementation-informed for restricted generation and the current plaint
 | Evaluates allowed usage, custody backend constraints, approvals, and operation policy.
 
 | Audit Service / `RestrictedLocalKeyAuditOutboxAdapter`
-| `GenerateKeyUseCase` reaches the implemented adapter through `KeyAuditPort`. It serializes a bounded, framed, SHA-256-checksummed `KEY_CREATED` record to a separate local outbox and forces the append before reporting commit. It is local durability infrastructure, not external immutable/WORM evidence, delivery, retention, or compliance proof.
+| `CompletePendingKeyAdmissionUseCase` reaches the implemented adapter through `KeyAuditPort`; reconciliation queries the same boundary through `KeyAuditQueryPort`. The adapter serializes a bounded, framed, SHA-256-checksummed `KEY_CREATED` record to a separate local outbox and forces the append before reporting commit. Exact matching uses event type, handle, caller, and occurrence time. It is local durability infrastructure, not external immutable/WORM evidence, delivery, retention, or compliance proof.
 
-| Key Repository
-| Persists key metadata, lifecycle state, custody references, and audit lookup data. Under the approved design, ordinary lists and direct client reads exclude `PENDING_AUDIT`; a distinct read-only internal reconciliation view reports pending identity and matching-event existence.
+| Key Repository / recovery index
+| `PlainFileKeyStoreAdapter` persists key metadata and lifecycle state as append-only checksummed recovery-index frames. Replay validates every complete frame and selects the latest complete state per handle, so a complete `ENABLED` frame supersedes `PENDING_AUDIT` while a torn activation tail leaves `PENDING_AUDIT` as the latest committed state. `KeyClientAccessUseCase` hides/denies pending keys; `ReconcilePendingKeyAdmissionUseCase` reports state and matching-event existence without mutation. This is not a general successful list/read API or an automatic repair/disposition service.
 
 | Provider-neutral contracts
 | Implemented `KeyCustodyPort` and `KeyAuditPort` keep filesystem/provider details outside application commands and results. Signing and encryption contracts remain planned. No X.509, SSH, or CVC types enter KMS.
 
 | `PlainFileKeyStoreAdapter`
-| Implemented restricted development/bootstrap `KeyCustodyPort` adapter. Typed configuration enforces acknowledgement and provider-neutral plaintext prohibition before filesystem initialization. On POSIX storage it validates the configured effective owner, directory mode `0700`, key mode `0600`, and regular non-symbolic paths without following or replacing unsafe entries; non-POSIX storage is refused without fallback. Generation writes an exclusively created pending PKCS#8 file, forces it, publishes atomically without replacement, forces the directory, then appends and forces a separate SHA-256-checksummed recovery-index frame. Handle collision retries preserve the existing path; interrupted pending artifacts are cleaned or remain identifiable and unusable. Restart recovery ignores pending files, fails closed on invalid state, and preserves committed handle, key-pair, metadata, SPKI, and `createdAt` identity. This remains internal restricted infrastructure, not a portable, public, regulated, or audit format.
+| Implemented restricted development/bootstrap `KeyCustodyPort` and `RecoverableKeyCustodyPort` adapter. Typed configuration enforces acknowledgement and provider-neutral plaintext prohibition before filesystem initialization. On POSIX storage it validates the configured effective owner, directory mode `0700`, key mode `0600`, and regular non-symbolic paths without following or replacing unsafe entries; non-POSIX storage is refused without fallback. Generation writes an exclusively created pending PKCS#8 file, forces it, publishes atomically without replacement, forces the directory, then appends and forces a checksummed `PENDING_AUDIT` recovery frame. Audit-backed completion appends and forces the legal metadata-preserving `ENABLED` transition. Handle collision retries preserve the existing path; interrupted pending artifacts are cleaned or remain identifiable and unusable. Restart recovery ignores pending files, validates complete frames and key identity, uses the latest complete state per handle, and ignores only an incomplete final frame. This remains internal restricted infrastructure, not a portable, public, regulated, audit, or automatic-repair format.
 
 | `EncryptedSoftwareKeyStoreAdapter`
 | Planned portable software-custody outbound adapter to the Encrypted Software Key Store.
@@ -151,7 +151,7 @@ Status: implementation-informed for restricted generation and the current plaint
 | Internal outbound KMS adapter to a generic TPM.
 |===
 
-Restricted generation plus custody hardening and the separate durable local outbox are implemented; other displayed services and adapters remain design elements. Requirements `001` through `010` pass 14 scenarios/112 steps, while lifecycle generation passes 1 scenario/12 steps. The current direct-to-`ENABLED`, custody/index -> outbox -> response protocol is only partial. ADRs 0008/0009 now approve durable index `PENDING_AUDIT` -> matching outbox `KEY_CREATED` -> durable index `ENABLED` -> response. Until implemented, pending-state list/read/crypto denial, restart preservation, read-only reconciliation, and the explicit activation commit are absent. No automatic activation/quarantine/deletion is authorized; `QUARANTINED` remains a future disposition. No certificate context or delivery variant may bypass KMS. Plaintext custody remains development/bootstrap only and non-compliant for regulated, public-trust, or qualified-CA keys. No authentication adapter, external immutable audit delivery/evidence, encrypted store, HSM/TPM integration, server/API, or assembly exists.
+Restricted generation, custody hardening, the separate durable local outbox, and three-phase admission are implemented; other displayed services and adapters remain design elements. Requirements `001` through `012` pass 19 scenarios/169 steps, while lifecycle generation passes 1 scenario/12 steps. The implementation commits durable index `PENDING_AUDIT` -> matching outbox `KEY_CREATED` -> durable index `ENABLED` -> response. Audit-persistence and activation-persistence failures, read-only reconciliation, and three restart crash windows—including a torn activation frame—remain fail-closed at `PENDING_AUDIT`. No automatic activation, quarantine, deletion, disposition, or repair is authorized; `QUARANTINED` remains a future disposition. No certificate context or delivery variant may bypass KMS. Plaintext custody remains development/bootstrap only and non-compliant for regulated, public-trust, or qualified-CA keys. There is no idempotent request/result replay, and post-`ENABLED` pre-response ambiguity remains. No general successful list/read/sign, authentication adapter, external immutable/WORM audit delivery/evidence, encrypted store, HSM/TPM integration, server/API, or assembly exists.
 
 == 5.5 Current Scaffold Mapping
 

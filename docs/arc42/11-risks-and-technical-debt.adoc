@@ -50,7 +50,7 @@ Status: implementation-informed and needs-review.
 
 | Restricted KMS generation could be overstated as production custody
 | security risk / implementation-informed
-| `REQ-KMS-KEY-LIFECYCLE-001` and restricted custody `001` through `010` validate EC P-256 generation, non-disclosure, configuration refusal, collision/no-overwrite, POSIX durability/ownership/path hardening, checksummed restart recovery, and a separate durable local `KEY_CREATED` outbox before success. `PlainFileKeyStoreAdapter` still stores plaintext PKCS#8 and is restricted to development/bootstrap. No server assembly, authentication/authorization adapter, external immutable audit evidence, encryption, HSM/TPM, or deployed endpoint exists.
+| `REQ-KMS-KEY-LIFECYCLE-001` and restricted custody `001` through `012` validate EC P-256 generation, non-disclosure, configuration refusal, collision/no-overwrite, POSIX durability/ownership/path hardening, checksummed latest-state restart recovery, three-phase admission, both pre-activation persistence failures, and three crash windows. `PlainFileKeyStoreAdapter` still stores plaintext PKCS#8 and is restricted to development/bootstrap. No server assembly, authentication/authorization adapter, general successful list/read/sign, external immutable/WORM audit evidence, encryption, HSM/TPM, or deployed endpoint exists.
 | Keep ADR 0007 restrictions explicit in configuration and reporting. Preserve both implemented fail-closed startup paths. Named assurance-profile tokens were rejected as ambiguous; define governed selection that derives the provider-neutral constraint from applicable policy and evidence before any assembly can select this adapter. Never select it where plaintext custody is prohibited. Add separate requirements and validation for each missing production control; do not infer assurance from P-256, filesystem permissions, or test coverage.
 | security architect / product owner / story-driven / operations
 
@@ -79,9 +79,9 @@ Status: implementation-informed and needs-review.
 | product owner / security architect / compliance officer
 
 | KMS custody and audit controls incomplete
-| high-impact residual risk / approved design / partial implementation
-| ADR 0008 recovery and ADR 0009 local outbox durability are implemented for current `001`–`010`, but direct-to-`ENABLED` custody -> outbox -> response is insufficient for approved fail-closed admission. The required `PENDING_AUDIT` -> matching `KEY_CREATED` -> `ENABLED` -> success protocol is not implemented. Before activation, pending keys must survive restart while remaining absent from ordinary lists, direct reads, and all crypto. Read-only reconciliation reports matching-event existence; no automatic activation, quarantine, or deletion is allowed. `REQ-011` feature wording is stale. A crash after `ENABLED` commit but before response observation is ambiguous and could cause duplicate generation without request/event identity and idempotency.
-| Align executable requirements before implementation; add durable state transitions and denial/restart/crash-window validation. Define stable request/event IDs and idempotent retry/result lookup. Preserve custody-index/outbox separation. Keep `QUARANTINED` for a future authorized operator/security disposition and do not infer compliance from plaintext custody, checksums, or a local append-only file.
+| high-impact residual risk / implementation-informed restricted protocol
+| ADR 0008 recovery and ADR 0009 local outbox durability are implemented through `REQ-KMS-PLAINTEXT-CUSTODY-012`: durable `PENDING_AUDIT` -> matching `KEY_CREATED` -> `ENABLED` -> success, both audit/activation persistence failures, read-only reconciliation, and three crash windows including a torn activation frame. The ordered resources are not one atomic transaction. A crash after complete `ENABLED` commit but before response observation remains ambiguous and could cause duplicate generation because stable idempotent request/result replay is absent. Recovery performs no automatic activation, quarantine, deletion, disposition, or repair; there is no general successful list/read/sign behavior.
+| Define stable request/result identity and idempotent retry/result lookup. Specify separately authorized operator disposition/repair while preserving read-only default reconciliation and custody-index/outbox separation. Keep `QUARANTINED` for a future authorized operator/security disposition and do not infer compliance from plaintext custody, checksums, or a local append-only file.
 | security architect / product owner / compliance officer / operations
 
 | External audit immutability and evidence not specified
@@ -98,7 +98,7 @@ Status: implementation-informed and needs-review.
 
 | Product assemblies remain absent after context extraction
 | debt / implementation-informed
-| The reactor now contains the byte-identically extracted X.509 domain/application/infrastructure/acceptance modules and the initial KMS domain module; generic bootstrap/empty old modules were removed. It still does not provide standalone KMS or PKI+KMS assemblies across four variants, SSH/CVC module families, images, or GUIs. Documentation could mistake context layering for available products.
+| The reactor now contains X.509 and KMS domain/application/infrastructure/acceptance modules; the X.509 extraction was byte-identical and generic bootstrap/empty old modules were removed. It still does not provide standalone KMS or PKI+KMS assemblies across four variants, SSH/CVC module families, images, or GUIs. Documentation could mistake context layering for available products.
 | Continue requirement-traced assembly work and retain `@not-implemented`/`@placeholder` status until each delivery scenario is semantically validated.
 | bdd-java-planner / scaffolder / product owner
 
@@ -116,7 +116,7 @@ Status: implementation-informed and needs-review.
 
 | Uneven implementation depth beyond Profile Integrity
 | debt / implementation-informed
-| Integrity is validated across domain, application, and direct YAML admission; lifecycle envelope creation, all five taxonomy requirements, KMS generation, and restricted custody `001`–`010` are validated in-process. Deployment policy, lifecycle persistence/publication, issuance, remaining KMS lifecycle/reconciliation, product delivery, and external runtime integrations remain incomplete. Integrity and KMS both lack deployed e2e edges.
+| Integrity is validated across domain, application, and direct YAML admission; lifecycle envelope creation, all five taxonomy requirements, KMS generation, and restricted custody `001`–`012` are validated in-process. Deployment policy, lifecycle persistence/publication, issuance, general successful KMS list/read/sign and other lifecycle behavior, automatic pending-key disposition/repair, product delivery, and external runtime integrations remain incomplete. Integrity and KMS both lack deployed e2e edges.
 | Continue requirement-traced slices and preserve the distinction among validated in-process behavior, production adapter completion, production custody, and deployed e2e support.
 | bdd-java-planner / spec-driven / story-driven / operations
 |===
@@ -134,7 +134,7 @@ Status: implementation-informed and needs-review.
 | Confirm compliance scope and whether certification is a product goal or design-alignment target; do not infer certification from taxonomy values or policy decisions.
 
 | needs-review
-| The fail-closed admission protocol is human-approved and recorded in amended ADRs 0008/0009. Future review is still required for stable request/event identity and idempotency; authorized operator commands for event retry, activation, quarantine, deletion, orphan disposition, and repair; and external immutable audit delivery/evidence, authenticated integrity/rollback protection, production encrypted custody, and remaining defensive coverage. Internal reconciliation is read-only under the current decision.
+| The fail-closed admission protocol is implemented and validated through `REQ-KMS-PLAINTEXT-CUSTODY-012`. Future review is still required for stable request/result identity and idempotent replay; authorized operator commands for event retry, activation, quarantine, deletion, orphan disposition, and repair; and external immutable/WORM audit delivery/evidence, authenticated integrity/rollback protection, production encrypted custody, and remaining defensive coverage. Internal reconciliation remains read-only.
 
 | needs-review
 | Approve deployment-policy canonical identity, signing/trust distribution, monotonic recovery and break-glass, evidence schemas/retention, validator compatibility, and first named editions (`REQ-X509-DEPLOYMENT-POLICY-013`–`016`).
@@ -166,8 +166,8 @@ Status: implementation-informed and needs-review.
 | ADR 0006 and the C4 model fix the four context boundaries, KMS-only custody integration, product families/variants, initial co-location, future split, offline baseline, and Alpine server packaging.
 
 | Initial KMS custody sequencing, plaintext startup constraint, restricted restart recovery, and fail-closed admission design
-| resolved as design / partially implementation-informed
-| ADR 0007 permits restricted plaintext development/bootstrap custody. Requirements `001` through `010` validate startup refusal, hardened durable custody/recovery, and the current separate outbox gate. Amended ADRs 0008/0009 resolve admission as durable `PENDING_AUDIT` -> matching `KEY_CREATED` -> durable `ENABLED` -> success, with pending-state denial and read-only reconciliation. That protocol and `REQ-011` are not implemented; its feature wording needs alignment. External audit evidence, idempotency, operator dispositions, governed selection, encrypted custody, and production controls remain unresolved.
+| resolved as design / implementation-informed
+| ADR 0007 permits restricted plaintext development/bootstrap custody. Requirements `001` through `012` validate startup refusal, hardened durable custody/recovery, durable `PENDING_AUDIT` -> matching `KEY_CREATED` -> durable `ENABLED` -> success, pending-state denial, both persistence failures, read-only reconciliation, and three crash windows. External immutable/WORM audit evidence, idempotent request/result replay, operator disposition/repair, governed selection, encrypted custody, and production controls remain unresolved.
 
 | Spring Boot 3.4.4 scaffold vs Spring Boot 4 LTS target
 | resolved/implementation-informed

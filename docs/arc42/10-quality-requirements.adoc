@@ -57,7 +57,22 @@ Status: confirmed priorities with planned and implementation-informed validation
 | Security / Correctness
 | Restricted generation returns an opaque handle and DER SubjectPublicKeyInfo without private material while recording `KEY_CREATED` through the audit port.
 | implemented and validated in-process
-| `REQ-KMS-KEY-LIFECYCLE-001`; plaintext PKCS#8 bootstrap custody and acceptance-spy audit are not production assurance.
+| `REQ-KMS-KEY-LIFECYCLE-001`; plaintext PKCS#8 bootstrap custody and the local outbox are not production assurance.
+
+| Security / Auditability / Reliability
+| Successful restricted generation commits `PENDING_AUDIT` custody/index state, the matching durable `KEY_CREATED` outbox event, and the `ENABLED` transition in order before releasing success.
+| implemented and validated in-process
+| `REQ-KMS-PLAINTEXT-CUSTODY-010`; three-phase application and production-adapter path.
+
+| Security / Reliability
+| Audit-persistence failure or activation-persistence failure releases no success, leaves the latest durable state `PENDING_AUDIT`, denies ordinary-list/direct-read/crypto access, survives restart, and reports exact event absence/presence through read-only reconciliation without modifying either store.
+| implemented and validated in-process
+| `REQ-KMS-PLAINTEXT-CUSTODY-011`; two scenario-outline examples.
+
+| Reliability / Recoverability
+| Restart after each pre-activation crash window recovers `PENDING_AUDIT`; before outbox commit there is no matching event, after outbox commit there is one, and a torn activation frame is ignored so the prior complete state remains effective.
+| implemented and validated in-process
+| `REQ-KMS-PLAINTEXT-CUSTODY-012`; three scenario-outline examples with new adapter instances and byte-preserving reconciliation.
 
 | Correctness
 | Destroyed key handles become invalid for future operations.
@@ -66,8 +81,8 @@ Status: confirmed priorities with planned and implementation-informed validation
 
 | Auditability
 | Key creation, signing, destruction, and policy denial create audit events.
-| partially implemented in-process
-| `REQ-KMS-KEY-LIFECYCLE-001` validates `KEY_CREATED` through an acceptance-spy port; signing, destruction, policy denial, and durable append-only audit remain `@not-implemented`.
+| key creation implemented with a durable restricted local outbox; remainder not implemented
+| `REQ-KMS-KEY-LIFECYCLE-001` and custody `010`–`012` validate local `KEY_CREATED` persistence/query behavior. Signing, destruction, policy denial, external immutable/WORM delivery, and complete audit-review behavior remain `@not-implemented`.
 
 | Auditability
 | Audit events are append-only and cannot be modified or deleted.
@@ -141,8 +156,8 @@ Status: confirmed priorities with planned and implementation-informed validation
 
 | Security / Modularity
 | No consumer, certificate context, or delivery variant can reach or identify plaintext/encrypted software custody, HSM, or TPM except through provider-neutral KMS contracts and the corresponding internal KMS adapter.
-| confirmed architectural constraint / planned validation
-| ADRs 0006 and 0007. Custody paths are not implemented.
+| restricted plaintext path implementation-informed; other paths planned
+| ADRs 0006 and 0007. Restricted plaintext custody is behind provider-neutral application ports; encrypted software, HSM, and TPM paths are absent.
 
 | Security / Assurance
 | An active provider-neutral custody constraint set to `PROHIBITED` refuses an acknowledged `PlainFileKeyStoreAdapter` before filesystem creation.
@@ -177,7 +192,7 @@ Status: confirmed priorities with planned and implementation-informed validation
 | Testability
 | Full Maven reactor verification succeeds on the Java 21 / Spring Boot 4.1.0 baseline.
 | implementation-informed
-| Full Maven verification is GREEN. Cucumber passes X.509 35 scenarios/178 steps, KMS lifecycle 1 scenario/12 steps, and restricted plaintext custody 14 scenarios/112 steps. X.509 JavaSpec is GREEN at 16/16 and KMS JavaSpec at 6/6. Aggregate JaCoCo is 86.95% line / 69.22% branch; KMS infrastructure is 83.72% line / 56.91% branch after the outbox addition. Denominator growth lowered percentages, and defensive outbox/recovery paths remain gaps.
+| Full Maven verification is GREEN. Cucumber passes X.509 35 scenarios/178 steps, KMS lifecycle 1 scenario/12 steps, and restricted plaintext custody 19 scenarios/169 steps: 55 scenarios/359 steps overall. X.509 JavaSpec is GREEN at 16/16 and KMS JavaSpec at 10/10. JaCoCo is 87.38% line / 69.39% branch overall; KMS application is 93.33% / 50.00%, infrastructure 84.65% / 57.89%, and domain 100% line coverage. Defensive I/O/recovery paths remain gaps.
 
 | Operability
 | Platform dependency versions are managed by Spring Boot rather than explicit Reactor/R2DBC overrides.
@@ -197,7 +212,7 @@ Status: confirmed priorities with planned and implementation-informed validation
 | Status | Gap
 
 | actionable / needs-review
-| Restricted custody `001` through `010` validates opaque handles, non-disclosure, startup constraints, collision/no-overwrite, POSIX filesystem hardening, crash-durable publication/recovery, and the current separate durable local outbox gate. This evidence is partial against the approved `PENDING_AUDIT -> matching KEY_CREATED -> ENABLED -> success` protocol. Add measurable scenarios for durable transitions, ordinary-list/direct-read/all-crypto denial, restart preservation, read-only reconciliation with matching-event existence, every crash window, and the ambiguous post-`ENABLED` pre-response outcome. Align `REQ-KMS-PLAINTEXT-CUSTODY-011` before implementation, and define stable request/event IDs plus idempotent retry/result lookup. Also define production criteria for authentication/authorization, external immutable audit evidence, encrypted custody, and assurance-profile controls.
+| Restricted custody `001` through `012` validates opaque handles, non-disclosure, startup constraints, filesystem hardening, latest-state recovery, three-phase admission, ordinary-list/direct-read/all-crypto denial before activation, both persistence failures, read-only reconciliation, and three crash windows. Define and validate stable request/result identity plus idempotent replay for the unresolved post-`ENABLED` pre-response window. Define authorized disposition/repair separately; none is automatic today. Also define production criteria for authentication/authorization, general successful list/read/sign, external immutable/WORM audit evidence, encrypted custody, and assurance-profile controls.
 
 | actionable / blocked remainder
 | Implement and validate product-delivery requirements `001`–`008` before claiming delivery support; resolve placeholder requirements `009`–`010` before implementing offline exchange or removable-media automation.

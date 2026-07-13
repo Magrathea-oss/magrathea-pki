@@ -45,8 +45,8 @@ Status: implementation-informed, with confirmed product constraints and the Spri
 | `PlainFileKeyStoreAdapter` is restricted to development/bootstrap and is non-compliant and not production-approved for regulated, public-trust, or qualified-CA private keys. Profiles subject to those custody requirements must select an appropriately validated HSM, QSCD, cryptographic module, or applicable combination plus required operational controls and evidence. Algorithms and PKCS#11 interoperability alone establish no certification or compliance.
 
 | Restricted plaintext recovery and admission commits
-| confirmed design / partially implementation-informed
-| link:../adr/0008-persist-restricted-plaintext-custody-recovery-index.md[ADR 0008] requires raw complete PKCS#8 final files plus a separate versioned, append-only, checksummed custody index. Existing recovery is validated, but new keys must ultimately commit first as `PENDING_AUDIT`, followed by the matching durable `KEY_CREATED` outbox event and a durable index transition to `ENABLED`; only then may success be released. `PENDING_AUDIT` survives restart, is excluded from ordinary lists, direct client reads, and every cryptographic operation, and is visible only to read-only internal reconciliation with matching-event existence. Restart performs no automatic activation, quarantine, or deletion; `QUARANTINED` is a future operator/security disposition. This approved admission extension is not implemented.
+| confirmed design / implementation-informed
+| link:../adr/0008-persist-restricted-plaintext-custody-recovery-index.md[ADR 0008] requires raw complete PKCS#8 final files plus a separate versioned, append-only, checksummed custody index. New keys commit first as `PENDING_AUDIT`, followed by the matching durable `KEY_CREATED` outbox event and a durable index transition to `ENABLED`; only then may success be released. The implemented latest-state replay preserves `PENDING_AUDIT` across failure, restart, and a torn activation frame. Pending keys are excluded from ordinary lists and denied direct client reads and every cryptographic operation; only read-only internal reconciliation reports matching-event existence. Recovery performs no automatic activation, quarantine, deletion, disposition, or repair; `QUARANTINED` remains a future operator/security disposition.
 
 | CertificateProfile v1 identity contract
 | confirmed / partially implementation-informed
@@ -89,7 +89,7 @@ Status: implementation-informed, with confirmed product constraints and the Spri
 
 | Anti-fake completion rule
 | confirmed
-| Support status must be explicit. `REQ-KMS-KEY-LIFECYCLE-001` and `REQ-KMS-PLAINTEXT-CUSTODY-001` through `010` are `@implemented-and-validated` for their current scenarios, but `009`/`010` are partial against the approved three-phase admission decision. `REQ-KMS-PLAINTEXT-CUSTODY-011` and that protocol remain not implemented, and the current feature wording needs alignment. Other incomplete KMS and X.509 deployment-policy/product-delivery behavior retains its declared non-complete status. Placeholder or incomplete behavior may not be reported as supported.
+| Support status must be explicit. `REQ-KMS-KEY-LIFECYCLE-001` and `REQ-KMS-PLAINTEXT-CUSTODY-001` through `012` are `@implemented-and-validated`, including three-phase admission, both pre-activation persistence failures, and three crash windows. This must not be overstated as idempotent request/result replay, automatic disposition/repair, general successful list/read/sign behavior, external immutable audit evidence, encrypted/HSM custody, or production support. Other incomplete KMS and X.509 deployment-policy/product-delivery behavior retains its declared non-complete status. Placeholder or incomplete behavior may not be reported as supported.
 
 | English generated artifacts
 | confirmed
@@ -123,7 +123,7 @@ Status: implementation-informed, with confirmed product constraints and the Spri
 
 | Current Maven scaffold
 | implementation-informed / context-layer mapping established
-| The reactor contains `trust-engine-kms-domain` and `trust-engine-x509-domain`, `trust-engine-x509-application`, `trust-engine-x509-infrastructure`, and `trust-engine-x509-acceptance-tests`. X.509 moves were byte-identical, and generic bootstrap/empty old modules were removed. Product assemblies, delivery variants, and planned SSH/CVC module families remain absent.
+| The reactor contains KMS and X.509 domain, application, infrastructure, and acceptance-test modules. X.509 moves were byte-identical, and generic bootstrap/empty old modules were removed. Product assemblies, delivery variants, and planned SSH/CVC module families remain absent.
 
 | Spring Boot platform baseline
 | confirmed/implementation-informed
@@ -135,5 +135,5 @@ Status: implementation-informed, with confirmed product constraints and the Spri
 
 | Implementation depth
 | implementation-informed
-| X.509 JavaSpec is GREEN at 16/16 and KMS JavaSpec at 6/6. X.509 Cucumber passes 35 scenarios/178 steps, KMS lifecycle 1/12, and restricted custody 14/112. Restricted custody `001` through `010` validates startup constraints, collision/no-overwrite, POSIX durability and ownership/path hardening, non-POSIX refusal, checksummed recovery, and a separate durable local outbox before success. No server assembly, authentication, external immutable audit delivery/evidence, encrypted/HSM custody, issuance policy, product delivery, or e2e deployment exists. The `PENDING_AUDIT -> matching outbox event -> ENABLED` protocol is approved but not implemented; `REQ-KMS-PLAINTEXT-CUSTODY-011` feature text still needs alignment before implementation.
+| X.509 JavaSpec is GREEN at 16/16 and KMS JavaSpec at 10/10. X.509 Cucumber passes 35 scenarios/178 steps, KMS lifecycle 1/12, and restricted custody 19/169; all executable suites total 55 scenarios/359 steps. Restricted custody `001` through `012` validates startup constraints, collision/no-overwrite, POSIX durability and ownership/path hardening, non-POSIX refusal, checksummed latest-state recovery, three-phase admission, both pre-activation persistence failures, read-only reconciliation, and three crash windows including a torn activation frame. No server assembly, authentication, external immutable audit delivery/evidence, encrypted/HSM custody, general successful list/read/sign, issuance policy, product delivery, or e2e deployment exists. Post-`ENABLED` pre-response ambiguity remains because request/result replay is not idempotent.
 |===

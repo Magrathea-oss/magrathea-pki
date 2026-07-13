@@ -1,10 +1,10 @@
 = Appendix: Requirements
 
-Status: implementation-informed from current Gherkin under `features/x509`, `features/kms`, and `features/platform`, with anti-fake implementation status.
+Status: implementation-informed from all current Gherkin under `features/x509`, `features/kms`, `features/platform`, and `features/documentation`, with anti-fake implementation status.
 
-Certificate Profile Integrity requirements `REQ-X509-PROFILE-INTEGRITY-001` through `014`, lifecycle requirement `REQ-X509-PROFILE-LIFECYCLE-001`, and all five taxonomy requirements are `@implemented-and-validated`; the X.509 suite passes 35/35 scenarios and 178/178 steps. Restricted generation `REQ-KMS-KEY-LIFECYCLE-001` passes 1/1 scenario and 12/12 steps. Restricted plaintext custody `REQ-KMS-PLAINTEXT-CUSTODY-001` through `010` is `@implemented-and-validated`, with 14/14 scenarios and 112/112 steps before any future pending-audit protocol. X.509 JavaSpec passes 16/16, KMS JavaSpec passes 6/6, and full Maven verification is GREEN. Aggregate JaCoCo is 86.95% line / 69.22% branch; KMS infrastructure is 83.72% line / 56.91% branch after the durable outbox addition. The changed percentages reflect denominator growth, with defensive outbox and recovery-corruption paths still under-covered.
+The repository contains 86 repository-unique requirement declarations across 12 feature files: 33 `@implemented-and-validated`, 44 `@not-implemented`, and 9 `@placeholder`, each with at least one functional/non-functional classification tag and exactly one effective status. Certificate Profile Integrity requirements `REQ-X509-PROFILE-INTEGRITY-001` through `014`, lifecycle requirement `REQ-X509-PROFILE-LIFECYCLE-001`, and all five taxonomy requirements are `@implemented-and-validated`; the X.509 suite passes 35/35 scenarios and 178/178 steps. Restricted generation `REQ-KMS-KEY-LIFECYCLE-001` passes 1/1 scenario and 12/12 steps. Restricted plaintext custody `REQ-KMS-PLAINTEXT-CUSTODY-001` through `012` is `@implemented-and-validated`, with 19/19 scenarios and 169/169 steps. All executable suites total 55 scenarios and 359 steps. X.509 JavaSpec passes 16/16, KMS JavaSpec passes 10/10, and full Maven verification is GREEN. JaCoCo is 87.38% line / 69.39% branch overall; KMS application is 93.33% / 50.00%, KMS infrastructure 84.65% / 57.89%, and KMS domain 100% line coverage. Defensive I/O and corruption paths remain under-covered.
 
-The restricted adapter now validates collision/no-overwrite, POSIX-coherent fsync ordering, interrupted pending cleanup, actual owner/mode enforcement, symlink/non-regular refusal, non-POSIX refusal, checksummed recovery-index restart identity, and a separate durable local audit outbox. `REQ-KMS-PLAINTEXT-CUSTODY-010` validates the current custody commit -> outbox commit -> success behavior. Amended ADRs 0008/0009 now approve durable `PENDING_AUDIT` -> matching `KEY_CREATED` -> durable `ENABLED` -> success, making current `009`/`010` evidence partial against the architecture. The protocol is not implemented. `REQ-KMS-PLAINTEXT-CUSTODY-011` remains `@not-implemented` and `@needs-review`; its existing `QUARANTINED` proposal is stale and needs requirement-owner alignment, but this appendix does not alter feature text or implementation status. Evidence is in-process semantic validation, not deployed e2e, regulated production custody, external immutable audit evidence, or compliance support. Persistence/publication/Git integration for X.509 lifecycle, production integrity edges, public APIs, issuance policy, authentication, encrypted/HSM custody, deployment, and product delivery remain absent.
+The restricted adapter validates collision/no-overwrite, POSIX-coherent fsync ordering, interrupted pending cleanup, actual owner/mode enforcement, symlink/non-regular refusal, non-POSIX refusal, and checksummed latest-state recovery. Requirements `010` through `012` validate durable key/index `PENDING_AUDIT` -> matching `KEY_CREATED` outbox -> durable `ENABLED` -> success; audit-persistence and activation-persistence failures; ordinary-list/direct-read/all-crypto denial while pending; read-only byte-preserving reconciliation; and crashes before outbox commit, after outbox commit but before activation, and during a torn activation frame. Evidence is in-process semantic validation, not deployed e2e, regulated production custody, external immutable/WORM audit evidence, or compliance support. Idempotent request/result replay is absent, so post-`ENABLED` pre-response ambiguity remains. Recovery performs no automatic disposition or repair, and no general successful list/read/sign behavior exists. Persistence/publication/Git integration for X.509 lifecycle, production integrity edges, public APIs, issuance policy, authentication, encrypted/HSM custody, deployment, and product delivery remain absent.
 
 == A.1 Documentation Ownership and Status
 
@@ -58,8 +58,8 @@ Use cases, orchestration, Cucumber validation, and adapters belong to `story-dri
 
 | KMS
 | foundational upstream / standalone-capable
-| Six feature files under `features/kms`; ADRs 0006 through 0009; KMS domain/application/infrastructure/acceptance modules; lifecycle Cucumber 1 scenario/12 steps; restricted custody Cucumber 14 scenarios/112 steps; KMS JavaSpec 6/6.
-| `REQ-KMS-KEY-LIFECYCLE-001` and `REQ-KMS-PLAINTEXT-CUSTODY-001` through `010` are `@implemented-and-validated`. `REQ-KMS-PLAINTEXT-CUSTODY-011` remains `@not-implemented` and `@needs-review`; other KMS feature declarations retain their non-complete statuses.
+| Six feature files under `features/kms`; ADRs 0006 through 0009; KMS domain/application/infrastructure/acceptance modules; lifecycle Cucumber 1 scenario/12 steps; restricted custody Cucumber 19 scenarios/169 steps; KMS JavaSpec 10/10.
+| `REQ-KMS-KEY-LIFECYCLE-001` and `REQ-KMS-PLAINTEXT-CUSTODY-001` through `012` are `@implemented-and-validated`. Other KMS feature declarations retain their non-complete statuses.
 
 | Plain / encrypted software, HSM, and TPM custody paths
 | KMS integrations
@@ -70,6 +70,11 @@ Use cases, orchestration, Cucumber validation, and adapters belong to `story-dri
 | initial target
 | ADR 0006 defines standalone KMS and PKI+KMS across `server-api`, `server-web`, `client-gui`, and `desktop-gui`; `features/platform/product-delivery-variants.feature` covers assemblies, Alpine images, shared UI, local/remote boundaries, and offline exchange.
 | Requirements `001`–`008` are `@not-implemented`; `009`–`010` are `@placeholder`.
+
+| User manual appendices
+| documentation backlog
+| `features/documentation/user-manual-appendices.feature` separates educational guidance, compatibility/evidence matrices, and profile-specific ceremony planning.
+| Three non-functional requirements are `@placeholder`; no manual procedure or compliance claim is implemented.
 |===
 
 [cols="2,2,1,2",options="header"]
@@ -103,8 +108,8 @@ Use cases, orchestration, Cucumber validation, and adapters belong to `story-dri
 
 | Restricted Plaintext KMS Custody
 | `features/kms/restricted-plaintext-custody.feature`
-| 11
-| `001` through `010` are `@implemented-and-validated` (14 executed scenarios/112 steps) for their current feature text. They validate startup constraints, collision/no-overwrite, durable publication ordering, interrupted pending cleanup, POSIX owner/mode and path-type enforcement, non-POSIX refusal, restart identity, and current custody -> outbox -> success. That is partial against the approved three-phase admission architecture. `011` remains `@not-implemented` and `@needs-review`; its feature text must be aligned from proposed `QUARANTINED` semantics to the approved `PENDING_AUDIT` protocol before implementation.
+| 12
+| `001` through `012` are `@implemented-and-validated` (19 executed scenarios/169 steps). They validate startup constraints, collision/no-overwrite, durable publication ordering, interrupted pending cleanup, POSIX owner/mode and path-type enforcement, non-POSIX refusal, latest-state restart identity, three-phase admission, both persistence failures, read-only reconciliation, and three crash windows including torn activation.
 
 | KMS Signing and Verification
 | `features/kms/key-signing.feature`
@@ -130,6 +135,11 @@ Use cases, orchestration, Cucumber validation, and adapters belong to `story-dri
 | `features/platform/product-delivery-variants.feature`
 | 10
 | `001`–`008` are `@not-implemented`; `009`–`010` are `@placeholder`.
+
+| User Manual Appendices
+| `features/documentation/user-manual-appendices.feature`
+| 3
+| `REQ-USER-MANUAL-APPENDICES-001` through `003` are non-functional `@placeholder` planning requirements; they do not provide authored guidance, approved procedures, or compliance evidence.
 |===
 
 == A.3 Use Case Overview
@@ -149,6 +159,7 @@ actor "PKI Platform\nMaintainer" as Maintainer
 actor "PKI Deployment\nOperator" as DeploymentOperator
 actor "Compliance Officer" as Compliance
 actor "KMS Administrator" as KMSAdmin
+actor "PKI Operator or Evaluator" as ManualReader
 
 rectangle "Magrathea PKI Trust Engine" {
   usecase "UC-X509-PROFILE\nManage X.509 certificate profile" as UC_X509_PROFILE
@@ -164,6 +175,7 @@ rectangle "Magrathea PKI Trust Engine" {
   usecase "UC-AUDIT-REVIEW\nReview audit evidence" as UC_AUDIT_REVIEW
   usecase "UC-CUSTODY-CONFIG\nConfigure key policy and custody" as UC_CUSTODY_CONFIG
   usecase "UC-PLATFORM-DELIVERY\nAssemble product delivery variants" as UC_PLATFORM_DELIVERY
+  usecase "UC-USER-MANUAL-APPENDICES\nPlan user manual appendices" as UC_USER_MANUAL_APPENDICES
 }
 
 RA --> UC_X509_PROFILE
@@ -178,6 +190,7 @@ Consumer --> UC_KMS_ENCRYPT
 KMSAdmin --> UC_KMS_KEY_LIFECYCLE
 KMSAdmin --> UC_CUSTODY_CONFIG
 Maintainer --> UC_PLATFORM_DELIVERY
+ManualReader --> UC_USER_MANUAL_APPENDICES
 Compliance --> UC_AUDIT_REVIEW
 
 UC_X509_ISSUE .> UC_X509_PROFILE : <<uses>>
@@ -192,8 +205,9 @@ note bottom
   X.509 is first; CVC and SSH are planned later.
   Profile Integrity, the lifecycle envelope, and all five taxonomy declarations are @implemented-and-validated in-process.
   Deployment policy remains @not-implemented with four @placeholder decisions.
-  Restricted KMS generation and plaintext custody requirements 001 through 010 are @implemented-and-validated.
-  Custody requirement 011 and other KMS/product-delivery behavior remain @not-implemented or @placeholder.
+  Restricted KMS generation and plaintext custody requirements 001 through 012 are @implemented-and-validated.
+  Other KMS/product-delivery behavior remains @not-implemented or @placeholder.
+  Three user-manual appendix planning requirements remain @placeholder.
 end note
 @enduml
 ----
@@ -249,7 +263,7 @@ end note
 | [[UC-KMS-KEY-LIFECYCLE]]`UC-KMS-KEY-LIFECYCLE`
 | KMS Administrator
 | Generate, import, inspect, disable, and destroy keys.
-| restricted EC P-256 generation and custody hardening through durable local audit are implemented and validated; remaining lifecycle behavior, including REQ-011 reconciliation, is not implemented
+| restricted EC P-256 generation, three-phase admission, fail-closed recovery, and read-only reconciliation are implemented and validated; remaining lifecycle behavior and automatic disposition/repair are not implemented
 | `features/kms/key-lifecycle.feature`; link:../adr/0007-sequence-kms-custody-adapters-by-assurance-profile.md[ADR 0007].
 
 | [[UC-KMS-SIGN]]`UC-KMS-SIGN`
@@ -281,6 +295,12 @@ end note
 | Assemble the two product families across the approved delivery variants without collapsing context or custody boundaries.
 | requirements `001`–`008` not implemented; `009`–`010` placeholders
 | `features/platform/product-delivery-variants.feature`; link:../adr/0006-separate-kms-and-certificate-contexts-from-product-deployment.md[ADR 0006].
+
+| [[UC-USER-MANUAL-APPENDICES]]`UC-USER-MANUAL-APPENDICES`
+| PKI operator or evaluator
+| Plan separate educational, compatibility/evidence, and profile-specific ceremony appendices without presenting plans as product behavior or approved procedure.
+| three planning placeholders; no authored appendix support
+| `features/documentation/user-manual-appendices.feature`.
 |===
 
 == A.5 Use Case to Gherkin Mapping
@@ -319,6 +339,11 @@ end note
 | `REQ-KMS-KEY-LIFECYCLE-001` through `007`
 | `001`: `@implemented-and-validated` (1 scenario/12 steps); `002`–`007`: `@not-implemented`.
 
+| <<UC-KMS-KEY-LIFECYCLE,UC-KMS-KEY-LIFECYCLE>>; <<UC-CUSTODY-CONFIG,UC-CUSTODY-CONFIG>>
+| `features/kms/restricted-plaintext-custody.feature`
+| `REQ-KMS-PLAINTEXT-CUSTODY-001` through `012`
+| All are `@implemented-and-validated` (19 scenarios/169 steps). The in-process restricted path includes three-phase admission, both pre-activation persistence failures, read-only reconciliation, and three crash windows; it does not provide production custody or general successful list/read/sign behavior.
+
 | <<UC-KMS-SIGN,UC-KMS-SIGN>>
 | `features/kms/key-signing.feature`
 | 4 signing/verification scenarios
@@ -343,6 +368,11 @@ end note
 | `features/platform/product-delivery-variants.feature`
 | `REQ-PLATFORM-PRODUCT-DELIVERY-001` through `010`
 | `001`–`008`: `@not-implemented`; `009`–`010`: `@placeholder`; no product assembly or delivery behavior exists.
+
+| <<UC-USER-MANUAL-APPENDICES,UC-USER-MANUAL-APPENDICES>>
+| `features/documentation/user-manual-appendices.feature`
+| `REQ-USER-MANUAL-APPENDICES-001` through `003`
+| All three are non-functional `@placeholder` planning requirements. No educational appendix, compatibility/evidence matrix, or approved ceremony procedure is claimed.
 |===
 
 == A.6 X.509 Scenario Catalogue
@@ -615,7 +645,7 @@ Implementation evidence boundary: no deployment-policy schema, canonicalizer, ID
 
 == A.7 KMS Scenario Catalogue
 
-`REQ-KMS-KEY-LIFECYCLE-001` and `REQ-KMS-PLAINTEXT-CUSTODY-001` through `010` are `@implemented-and-validated`. The generation slice uses provider-neutral `GenerateKeyUseCase`, `KeyCustodyPort`, and `KeyAuditPort`, an injected `Clock`, explicitly selected `PlainFileKeyStoreAdapter`, and the separate `RestrictedLocalKeyAuditOutboxAdapter`. The custody adapter generates an actual EC P-256 pair, retries opaque-handle collisions without replacing existing paths, enforces POSIX owner/mode and regular-file boundaries, uses ordered file/directory force, cleans interrupted pending artifacts, and commits a checksummed recovery index that restores handle, key-pair, and metadata identity after restart. The audit adapter durably appends a framed checksummed `KEY_CREATED` record after custody commit and before success release. The restricted suite passes 14 scenarios/112 steps. This is an in-process development/bootstrap boundary, not a deployed endpoint or regulated-production claim. External immutable audit delivery/evidence, authentication/authorization, encrypted store, HSM/PKCS#11, and TPM remain absent. `REQ-KMS-PLAINTEXT-CUSTODY-011` remains not implemented and its feature wording needs alignment to the approved `PENDING_AUDIT -> matching KEY_CREATED -> ENABLED -> success` lifecycle. Current `009`/`010` implementation is partial against that architecture.
+`REQ-KMS-KEY-LIFECYCLE-001` and `REQ-KMS-PLAINTEXT-CUSTODY-001` through `012` are `@implemented-and-validated`. The generation slice uses provider-neutral `GenerateKeyUseCase`, `CompletePendingKeyAdmissionUseCase`, custody/audit/query ports, an injected `Clock`, explicitly selected `PlainFileKeyStoreAdapter`, and the separate `RestrictedLocalKeyAuditOutboxAdapter`. The custody adapter generates an actual EC P-256 pair, retries opaque-handle collisions without replacing existing paths, enforces POSIX owner/mode and regular-file boundaries, uses ordered force operations, and records append-only checksummed lifecycle frames. The domain model identifies `PENDING_AUDIT` and `ENABLED`, permits cryptographic use only when enabled, allows only the audit-backed pending-to-enabled transition, and preserves all other metadata. Recovery selects the latest complete state per handle. The restricted suite passes 19 scenarios/169 steps. This is an in-process development/bootstrap boundary, not a deployed endpoint or regulated-production claim. External immutable/WORM audit delivery/evidence, authentication/authorization, encrypted store, HSM/PKCS#11, TPM, idempotent request/result replay, automatic disposition/repair, and general successful list/read/sign remain absent.
 
 [cols="2,2,2",options="header"]
 |===
@@ -623,30 +653,113 @@ Implementation evidence boundary: no deployment-policy schema, canonicalizer, ID
 
 | `features/kms/key-lifecycle.feature`
 | <<UC-KMS-KEY-LIFECYCLE,UC-KMS-KEY-LIFECYCLE>>
-| `001` Generate an EC P-256 signing key with restricted bootstrap custody — `@implemented-and-validated` (1 scenario/12 steps). `002` Generate an encryption key; `003` Import; `004` List; `005` Read metadata; `006` Disable; `007` Destroy — `@not-implemented`.
+| `REQ-KMS-KEY-LIFECYCLE-001` Generate an EC P-256 signing key with restricted bootstrap custody — functional, `@implemented-and-validated` (1 scenario/12 steps). `REQ-KMS-KEY-LIFECYCLE-002` Generate an encryption key; `REQ-KMS-KEY-LIFECYCLE-003` Import; `REQ-KMS-KEY-LIFECYCLE-004` List; `REQ-KMS-KEY-LIFECYCLE-005` Read metadata; `REQ-KMS-KEY-LIFECYCLE-006` Disable; `REQ-KMS-KEY-LIFECYCLE-007` Destroy — functional, `@not-implemented`.
 
 | `features/kms/restricted-plaintext-custody.feature`
-| <<UC-CUSTODY-CONFIG,UC-CUSTODY-CONFIG>>
-| `001`–`010` — `@implemented-and-validated` (14 scenarios/112 steps): startup acknowledgement/prohibition, collision retry without overwrite, POSIX-coherent durable publication, pending cleanup, owner/mode enforcement, unsafe-path refusal, non-POSIX refusal, checksummed restart recovery, and current durable local audit before success. `011` admission/reconciliation — `@not-implemented` and `@needs-review`; its stale proposed `QUARANTINED` text needs alignment. The approved `PENDING_AUDIT -> matching KEY_CREATED -> ENABLED -> success` protocol is not current behavior, so `009`/`010` are architecturally partial.
+| <<UC-KMS-KEY-LIFECYCLE,UC-KMS-KEY-LIFECYCLE>>; <<UC-CUSTODY-CONFIG,UC-CUSTODY-CONFIG>>
+| `001`–`012` — `@implemented-and-validated` (19 scenarios/169 steps): startup acknowledgement/prohibition, collision retry without overwrite, POSIX-coherent durable publication, pending cleanup, owner/mode enforcement, unsafe-path refusal, non-POSIX refusal, latest-state restart recovery, ordered `PENDING_AUDIT -> KEY_CREATED -> ENABLED -> success`, both persistence failures, read-only reconciliation, and three crash windows including torn activation.
 
 | `features/kms/key-signing.feature`
 | <<UC-KMS-SIGN,UC-KMS-SIGN>>
-| Sign a digest with an asymmetric key; Verify a signature against a digest; Sign operation denied for key without SIGN usage; Verify with wrong key fails.
+| Functional and `@not-implemented`: `REQ-KMS-SIGNING-001` sign a digest; `REQ-KMS-SIGNING-002` verify a signature; `REQ-KMS-SIGNING-003` deny signing without `SIGN`; `REQ-KMS-SIGNING-004` reject verification with the wrong key.
 
 | `features/kms/key-encryption.feature`
 | <<UC-KMS-ENCRYPT,UC-KMS-ENCRYPT>>
-| Encrypt plaintext with a symmetric key; Decrypt ciphertext with the same key; Encrypt denied for key without ENCRYPT_DECRYPT usage; Decrypt with wrong key fails.
+| Functional and `@not-implemented`: `REQ-KMS-ENCRYPTION-001` encrypt plaintext; `REQ-KMS-ENCRYPTION-002` decrypt with the same key; `REQ-KMS-ENCRYPTION-003` deny encryption without `ENCRYPT_DECRYPT`; `REQ-KMS-ENCRYPTION-004` fail decryption with the wrong key.
 
 | `features/kms/key-policy.feature`
 | <<UC-CUSTODY-CONFIG,UC-CUSTODY-CONFIG>>
-| Policy allows only SIGN usage; Policy denies ENCRYPT when only SIGN is allowed; Policy requires HSM backend; Policy requires approval; Policy-denied operation generates audit event.
+| Functional and `@not-implemented`: `REQ-KMS-KEY-POLICY-001` allow only `SIGN`; `REQ-KMS-KEY-POLICY-002` deny `ENCRYPT`; `REQ-KMS-KEY-POLICY-003` require HSM; `REQ-KMS-KEY-POLICY-004` require approval; `REQ-KMS-KEY-POLICY-005` audit policy denial.
 
 | `features/kms/key-audit.feature`
 | <<UC-AUDIT-REVIEW,UC-AUDIT-REVIEW>>
-| Key creation generates KEY_CREATED event; Key signing generates KEY_USED_FOR_SIGN event; Key destruction generates KEY_DESTROYED event; Policy denial generates POLICY_DENIED_OPERATION event; Audit events are append-only and immutable.
+| Functional and `@not-implemented` as general audit requirements: `REQ-KMS-KEY-AUDIT-001` `KEY_CREATED`; `REQ-KMS-KEY-AUDIT-002` `KEY_USED_FOR_SIGN`; `REQ-KMS-KEY-AUDIT-003` `KEY_DESTROYED`; `REQ-KMS-KEY-AUDIT-004` `POLICY_DENIED_OPERATION`; `REQ-KMS-KEY-AUDIT-005` append-only immutability. Restricted local `KEY_CREATED` behavior under custody `010`–`012` does not complete this broader feature.
 |===
 
-== A.8 Product Delivery Scenario Catalogue
+=== A.7.1 Restricted Plaintext Custody Requirements
+
+Source: `features/kms/restricted-plaintext-custody.feature`. All declarations are classified functional and non-functional, declared `@implemented-and-validated`, and observed through the restricted Cucumber suite (19 scenarios/169 steps).
+
+[cols="2,1,3",options="header"]
+|===
+| Requirement | Scenario | Implementation-informed evidence
+
+| `REQ-KMS-PLAINTEXT-CUSTODY-001`
+| Refuse startup when restricted plaintext custody lacks explicit acknowledgement
+| Typed refusal occurs before custody artifacts are created.
+
+| `REQ-KMS-PLAINTEXT-CUSTODY-002`
+| Refuse acknowledged plaintext custody when active custody constraints prohibit it
+| Provider-neutral prohibition wins before storage creation.
+
+| `REQ-KMS-PLAINTEXT-CUSTODY-003`
+| Retry publication with a fresh handle after a collision
+| Existing bytes are preserved; only the successful handle receives `KEY_CREATED`.
+
+| `REQ-KMS-PLAINTEXT-CUSTODY-004`
+| Publish a complete key before releasing durable generation success
+| Pending-file force, no-replacement publication, and directory force are ordered.
+
+| `REQ-KMS-PLAINTEXT-CUSTODY-005`
+| Interrupted publication exposes no partial key
+| No partial final key is usable; any residue remains identifiable as pending.
+
+| `REQ-KMS-PLAINTEXT-CUSTODY-006`
+| Enforce owner-only POSIX permissions and configured ownership
+| Directory `0700`, key file `0600`, and effective configured owner are checked.
+
+| `REQ-KMS-PLAINTEXT-CUSTODY-007`
+| Reject symbolic links and non-regular custody paths
+| Five outline examples cover directory, pending, and final path roles without following or replacing unsafe paths.
+
+| `REQ-KMS-PLAINTEXT-CUSTODY-008`
+| Refuse restricted plaintext custody on a non-POSIX filesystem
+| No weaker permission fallback or custody artifact is allowed.
+
+| `REQ-KMS-PLAINTEXT-CUSTODY-009`
+| Recover completely published key identity after restart
+| Checksummed recovery preserves handle, key pair, metadata, SPKI, and original `createdAt`; pending artifacts remain unusable.
+
+| `REQ-KMS-PLAINTEXT-CUSTODY-010`
+| Report key-generation success only after ordered durable admission
+| Commits `PENDING_AUDIT` custody/index, matching `KEY_CREATED`, and `ENABLED` transition before success.
+
+| `REQ-KMS-PLAINTEXT-CUSTODY-011`
+| Keep admission pending when a required admission commit fails
+| Two outline examples cover audit-persistence failure without an event and activation-persistence failure with the event. Both deny use, survive restart, and reconcile read-only without automatic disposition or repair.
+
+| `REQ-KMS-PLAINTEXT-CUSTODY-012`
+| Recover fail-closed from a crash during ordered key admission
+| Three outline examples restart with new adapters before outbox commit, after outbox commit/before activation, and during a torn activation frame. Latest complete state remains `PENDING_AUDIT` with expected event absence/presence.
+|===
+
+The implemented crash windows end before a complete durable activation. A crash after `ENABLED` commits but before response observation remains ambiguous because no idempotent request/result replay exists. These requirements do not implement automatic activation/quarantine/deletion/disposition/repair, general successful list/read/sign, external immutable/WORM audit delivery, encrypted custody, or HSM custody.
+
+== A.8 User Manual Appendix Planning Catalogue
+
+Source: `features/documentation/user-manual-appendices.feature`. These scenarios are documentation-backlog placeholders, not authored user guidance, executable procedures, product behavior, or compliance evidence.
+
+[cols="2,1,1,2",options="header"]
+|===
+| Scenario | Requirement ID | Classification | Declared Status
+
+| Plan educational PKI appendices
+| `REQ-USER-MANUAL-APPENDICES-001`
+| non-functional
+| `@placeholder`; educational PKI/certificate/key guidance has not been authored.
+
+| Plan a standards compatibility and evidence matrix
+| `REQ-USER-MANUAL-APPENDICES-002`
+| non-functional
+| `@placeholder`; no version/profile/evidence-scoped compatibility matrix or certification claim exists.
+
+| Plan profile-specific operational ceremony guidance
+| `REQ-USER-MANUAL-APPENDICES-003`
+| non-functional
+| `@placeholder`; ceremony families, roles, quorum, evidence, abort/recovery, and approval remain planning concerns rather than approved procedures.
+|===
+
+== A.9 Product Delivery Scenario Catalogue
 
 Source: `features/platform/product-delivery-variants.feature`. These scenarios describe approved target architecture and do not establish an implemented product assembly.
 
@@ -705,7 +818,7 @@ Source: `features/platform/product-delivery-variants.feature`. These scenarios d
 | `@placeholder`
 |===
 
-== A.9 Requirement Gaps
+== A.10 Requirement Gaps
 
 [cols="1,3",options="header"]
 |===
@@ -715,7 +828,7 @@ Source: `features/platform/product-delivery-variants.feature`. These scenarios d
 | Complete the production integration edges around validated Certificate Profile Integrity: manifest YAML parsing, filesystem/Git content loading, audit persistence/delivery, approved HTTP/CLI exposure, separate issuance-policy integration, and deployed e2e validation.
 
 | blocked / needs-review
-| Restricted KMS generation and custody requirements `001`–`010` now validate non-disclosure, startup constraints, filesystem hardening, crash-durable publication/restart recovery, and a separate durable local audit outbox before success. Production still requires authentication/authorization, external immutable audit delivery/evidence, encrypted custody master-key/unseal/envelope controls, remaining lifecycle/failure semantics, and assurance-profile evidence. The lifecycle/reconciliation decision is now approved, but `REQ-KMS-PLAINTEXT-CUSTODY-011` remains unimplemented and textually stale. Do not infer complete admission or production support from the restricted adapter or coverage.
+| Restricted KMS generation and custody requirements `001`–`012` validate non-disclosure, startup constraints, filesystem hardening, latest-state recovery, three-phase admission, both persistence failures, read-only reconciliation, and three pre-activation crash windows. Production still requires authentication/authorization, stable idempotent request/result replay for post-`ENABLED` response ambiguity, authorized disposition/repair, general successful list/read/sign, external immutable/WORM audit delivery/evidence, encrypted custody master-key/unseal/envelope controls, applicable hardware custody, and assurance-profile evidence. Do not infer production support from the restricted adapter or coverage.
 
 | blocked / needs-review
 | Resolve deployment-policy placeholders `REQ-X509-DEPLOYMENT-POLICY-013` through `016` before implementing dependent identity, publication, recovery, evidence, catalog, or named-policy behavior. Requirements `001` through `012` remain not implemented.
@@ -734,6 +847,9 @@ Source: `features/platform/product-delivery-variants.feature`. These scenarios d
 
 | actionable
 | Implement and validate the existing product-delivery requirements without claiming support from architecture or scaffolding alone. Requirements `001`–`008` remain `@not-implemented`; `009`–`010` remain `@placeholder`, including deferred removable-media automation.
+
+| actionable / needs-review
+| Resolve and author `REQ-USER-MANUAL-APPENDICES-001` through `003` only after product behavior, compatibility evidence, and profile-specific operational ceremonies are approved. The current placeholders are not usable guidance or compliance evidence.
 
 | needs-review
 | Define compliance evidence, operator authentication, observability, deployment, trusted-manifest distribution, and external evidence export requirements.
