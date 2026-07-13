@@ -1,0 +1,678 @@
+{
+  "schemaVersion": "2.0",
+  "episodeId": "0024-disabled-lifecycle-vocabulary",
+  "parentEpisodeId": "0022-key-lifecycle-audit-backed-activation",
+  "continuationId": "kms-key-lifecycle-state",
+  "provenance": {
+    "captureMode": "RAW_EVENT_STREAM",
+    "promptVersion": "bdd-java-spec-driven-v9",
+    "toolRegistryVersion": "sha256:58f9fb4ff63c4ac748fcf030b843b8687a38b4aab2362dd8974d2b5b32f7776b",
+    "initialCommit": "383371335378248578c540b96ba1b5802f65a9a6",
+    "initialTree": "d55ad779fdf481547741edf7e6e67406afb7e060",
+    "finalCommit": "4a64bd1f6ff2e7cf761041f54570b6a5ae071cbb",
+    "finalTree": "1a955f09afd0e89b1237cdcd5cece25baa63c083",
+    "workflow": "bdd-java",
+    "agent": "spec-driven",
+    "effectiveModel": "openai-codex/gpt-5.6-sol",
+    "javaspec": {
+      "version": "1.0.0-RC4-dev-4a140c9",
+      "commit": "4a140c9",
+      "fingerprint": "launcher=1.0.0-RC4-dev-4a140c9; selectedJar=<maven-repository>/io/github/jvmspec/javaspec/1.0.0-RC4-dev-4a140c9/javaspec-1.0.0-RC4-dev-4a140c9.jar; jarSha256=09d4270b13c761d76ac27b876b4d883dace290477b3314ffbded008e97c84ba6"
+    }
+  },
+  "environment": {
+    "os": "Linux x86_64",
+    "javaVersion": "Oracle GraalVM Java 25.0.3 runtime; JavaSpec Java 21 target profile",
+    "buildTool": "Apache Maven 3.9.16",
+    "repositoryStatus": "Exact implementation commit replayed; pre-existing untracked .ide excluded.",
+    "variables": {}
+  },
+  "task": {
+    "userRequest": "Implement exactly one pure-domain REQ-KMS-KEY-LIFECYCLE-006 continuation: add stable KeyLifecycleState.DISABLED identity with exact wire token DISABLED and existing exact lookup participation while preserving ENABLED/PENDING_AUDIT semantics; exclude disable transition, metadata behavior, use cases, persistence, audit, and sign-denial adapters.",
+    "requirements": [
+      "REQ-KMS-KEY-LIFECYCLE-006",
+      "ADR-0003",
+      "ADR-0006",
+      "ADR-0007",
+      "ADR-0009"
+    ],
+    "requirementIds": [
+      "REQ-KMS-KEY-LIFECYCLE-006",
+      "ADR-0003",
+      "ADR-0006",
+      "ADR-0007",
+      "ADR-0009"
+    ],
+    "scenarioIds": [],
+    "allowedFiles": [
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyLifecycleState.java",
+      "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyLifecycleStateSpec.java",
+      "trust-engine-kms-domain/target/** (ignored validation output)",
+      "docs/dataset/** (dataset-writer only)"
+    ]
+  },
+  "admission": {
+    "decision": "ACCEPTED",
+    "reason": "Sealed spec-driven raw stream proves one existing-subject pure-domain DISABLED vocabulary behavior with exact launcher provenance, green baseline, meaningful compile RED, one-constant GREEN, exact token/lookup evidence, 1/1, 5/5, 11/11 and module GREEN, exact scope, and no transition or adapter overclaim. SFT remains quarantined pending independent curator review.",
+    "checks": [
+      {
+        "name": "trainingTarget",
+        "status": "PASS",
+        "evidence": "spec-driven v9 pure-domain KeyLifecycleState continuation; JavaSpec is the RED/GREEN source."
+      },
+      {
+        "name": "sealAndHashChain",
+        "status": "PASS",
+        "evidence": "263 events; exact file digests; canonical chain valid through the sealed final hash."
+      },
+      {
+        "name": "toolChronology",
+        "status": "PASS",
+        "evidence": "47/47/47 exact calls, starts, and ends; every selected observation has its preceding structured call and real arguments."
+      },
+      {
+        "name": "launcherProvenance",
+        "status": "PASS",
+        "evidence": "Corrected pre-baseline root launcher command captured exact selected JAR path, version, and SHA-256."
+      },
+      {
+        "name": "continuationBoundary",
+        "status": "PASS",
+        "evidence": "Existing KeyLifecycleState subject and specification; describe/generate correctly not repeated."
+      },
+      {
+        "name": "redGreen",
+        "status": "PASS",
+        "evidence": "Meaningful missing-DISABLED compile RED; minimal enum-constant GREEN; selected 1/1, subject 5/5, domain 11/11, module GREEN, zero pending and zero changed-file stubs."
+      },
+      {
+        "name": "singleBehaviorNoBatching",
+        "status": "PASS",
+        "evidence": "Identity, exact token, exact lookup success, and case/whitespace rejection are coupled observations of one vocabulary member under the existing lookup contract."
+      },
+      {
+        "name": "noOverclaim",
+        "status": "PASS",
+        "evidence": "Only DISABLED vocabulary identity/token/lookup is verified; transition, metadata, orchestration, persistence, audit, and sign-denial behavior are excluded."
+      },
+      {
+        "name": "scopeCommitChronology",
+        "status": "PASS",
+        "evidence": "Direct-child two-file authorized commit; pre-existing .ide remained untracked and untouched."
+      },
+      {
+        "name": "schemaContractsPrivacyReplay",
+        "status": "WARN",
+        "evidence": "Exact-final replay passed. Installed agent contracts fail on four pre-existing repository-policy text requirements; SFT promotion remains blocked pending independent review."
+      },
+      {
+        "name": "rlContract",
+        "status": "NOT_APPLICABLE",
+        "evidence": "No RL, preference, or evaluation artifact."
+      }
+    ]
+  },
+  "rawObservableEvents": [
+    {
+      "sequence": 18,
+      "timestamp": "2026-07-13T11:51:08.084Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {"command":"../bin/javaspec --launcher-fingerprint","timeout":120},
+      "result": null,
+      "exitCode": null,
+      "summary": "Wrong-directory fingerprint attempt."
+    },
+    {
+      "sequence": 20,
+      "timestamp": "2026-07-13T11:51:08.100Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {"command":"../bin/javaspec --launcher-fingerprint","timeout":120},
+      "result": "Module-relative launcher path did not exist from repository root.",
+      "exitCode": 127,
+      "summary": "Wrong-directory fingerprint attempt."
+    },
+    {
+      "sequence": 30,
+      "timestamp": "2026-07-13T11:51:17.213Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {"command":"./bin/javaspec --launcher-fingerprint","timeout":120},
+      "result": null,
+      "exitCode": null,
+      "summary": "Correct pre-baseline launcher fingerprint."
+    },
+    {
+      "sequence": 32,
+      "timestamp": "2026-07-13T11:51:17.230Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {"command":"./bin/javaspec --launcher-fingerprint","timeout":120},
+      "result": "Launcher 1.0.0-RC4-dev-4a140c9; exact selected JAR and SHA-256 09d4270b13c761d76ac27b876b4d883dace290477b3314ffbded008e97c84ba6 captured.",
+      "exitCode": 0,
+      "summary": "Correct pre-baseline launcher fingerprint."
+    },
+    {
+      "sequence": 117,
+      "timestamp": "2026-07-13T11:51:57.532Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {"command":"cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter pretty --profile java21 --class com.magrathea.trustengine.kms.key.KeyLifecycleState --report target/javaspec-baseline-key-lifecycle-disabled.json","timeout":120},
+      "result": null,
+      "exitCode": null,
+      "summary": "Existing-subject baseline."
+    },
+    {
+      "sequence": 119,
+      "timestamp": "2026-07-13T11:51:58.202Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {"command":"cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter pretty --profile java21 --class com.magrathea.trustengine.kms.key.KeyLifecycleState --report target/javaspec-baseline-key-lifecycle-disabled.json","timeout":120},
+      "result": "KeyLifecycleState baseline 4/4, zero pending.",
+      "exitCode": 0,
+      "summary": "Existing-subject baseline."
+    },
+    {
+      "sequence": 123,
+      "timestamp": "2026-07-13T11:52:10.654Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyLifecycleStateSpec.java",
+        "edits": [
+          {
+            "oldText": "    public void it_completes_only_pending_audit_as_audit_backed_activation() {\n        shouldEqual(KeyLifecycleState.PENDING_AUDIT.completeAuditBackedActivation(), KeyLifecycleState.ENABLED);\n\n        try {\n            KeyLifecycleState.ENABLED.completeAuditBackedActivation();\n            throw new AssertionError(\"Expected an already enabled key to reject audit-backed activation\");\n        } catch (KeyLifecycleTransitionRejectedException rejection) {\n            shouldEqual(rejection.getMessage(),\n                    \"Key lifecycle transition from ENABLED to ENABLED is not permitted\");\n        }\n    }\n}",
+            "newText": "    public void it_completes_only_pending_audit_as_audit_backed_activation() {\n        shouldEqual(KeyLifecycleState.PENDING_AUDIT.completeAuditBackedActivation(), KeyLifecycleState.ENABLED);\n\n        try {\n            KeyLifecycleState.ENABLED.completeAuditBackedActivation();\n            throw new AssertionError(\"Expected an already enabled key to reject audit-backed activation\");\n        } catch (KeyLifecycleTransitionRejectedException rejection) {\n            shouldEqual(rejection.getMessage(),\n                    \"Key lifecycle transition from ENABLED to ENABLED is not permitted\");\n        }\n    }\n\n    public void it_identifies_disabled_with_its_stable_exact_wire_token() {\n        KeyLifecycleState disabled = KeyLifecycleState.DISABLED;\n\n        shouldEqual(disabled.wireToken(), \"DISABLED\");\n        shouldEqual(KeyLifecycleState.findByWireToken(\"DISABLED\"), Optional.of(disabled));\n        shouldEqual(KeyLifecycleState.findByWireToken(\"disabled\"), Optional.empty());\n        shouldEqual(KeyLifecycleState.findByWireToken(\" DISABLED\"), Optional.empty());\n        shouldEqual(KeyLifecycleState.findByWireToken(\"DISABLED \"), Optional.empty());\n    }\n}"
+          }
+        ]
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "One DISABLED vocabulary example admitted."
+    },
+    {
+      "sequence": 125,
+      "timestamp": "2026-07-13T11:52:10.673Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyLifecycleStateSpec.java",
+        "edits": [
+          {
+            "oldText": "    public void it_completes_only_pending_audit_as_audit_backed_activation() {\n        shouldEqual(KeyLifecycleState.PENDING_AUDIT.completeAuditBackedActivation(), KeyLifecycleState.ENABLED);\n\n        try {\n            KeyLifecycleState.ENABLED.completeAuditBackedActivation();\n            throw new AssertionError(\"Expected an already enabled key to reject audit-backed activation\");\n        } catch (KeyLifecycleTransitionRejectedException rejection) {\n            shouldEqual(rejection.getMessage(),\n                    \"Key lifecycle transition from ENABLED to ENABLED is not permitted\");\n        }\n    }\n}",
+            "newText": "    public void it_completes_only_pending_audit_as_audit_backed_activation() {\n        shouldEqual(KeyLifecycleState.PENDING_AUDIT.completeAuditBackedActivation(), KeyLifecycleState.ENABLED);\n\n        try {\n            KeyLifecycleState.ENABLED.completeAuditBackedActivation();\n            throw new AssertionError(\"Expected an already enabled key to reject audit-backed activation\");\n        } catch (KeyLifecycleTransitionRejectedException rejection) {\n            shouldEqual(rejection.getMessage(),\n                    \"Key lifecycle transition from ENABLED to ENABLED is not permitted\");\n        }\n    }\n\n    public void it_identifies_disabled_with_its_stable_exact_wire_token() {\n        KeyLifecycleState disabled = KeyLifecycleState.DISABLED;\n\n        shouldEqual(disabled.wireToken(), \"DISABLED\");\n        shouldEqual(KeyLifecycleState.findByWireToken(\"DISABLED\"), Optional.of(disabled));\n        shouldEqual(KeyLifecycleState.findByWireToken(\"disabled\"), Optional.empty());\n        shouldEqual(KeyLifecycleState.findByWireToken(\" DISABLED\"), Optional.empty());\n        shouldEqual(KeyLifecycleState.findByWireToken(\"DISABLED \"), Optional.empty());\n    }\n}"
+          }
+        ]
+      },
+      "result": "One bounded specification replacement applied; exact patch remains in the sealed event.",
+      "exitCode": 0,
+      "summary": "One DISABLED vocabulary example admitted."
+    },
+    {
+      "sequence": 147,
+      "timestamp": "2026-07-13T11:52:22.753Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {"command":"cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter pretty --profile java21 --class com.magrathea.trustengine.kms.key.KeyLifecycleState --example it_identifies_disabled_with_its_stable_exact_wire_token --report target/javaspec-red-key-lifecycle-disabled.json","timeout":120},
+      "result": null,
+      "exitCode": null,
+      "summary": "Meaningful missing-member compile RED."
+    },
+    {
+      "sequence": 149,
+      "timestamp": "2026-07-13T11:52:23.900Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {"command":"cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter pretty --profile java21 --class com.magrathea.trustengine.kms.key.KeyLifecycleState --example it_identifies_disabled_with_its_stable_exact_wire_token --report target/javaspec-red-key-lifecycle-disabled.json","timeout":120},
+      "result": "Compilation failed: cannot find symbol KeyLifecycleState.DISABLED.",
+      "exitCode": 1,
+      "summary": "Meaningful missing-member compile RED."
+    },
+    {
+      "sequence": 153,
+      "timestamp": "2026-07-13T11:52:30.130Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyLifecycleState.java",
+        "edits": [
+          {
+            "oldText": "    ENABLED(\"ENABLED\"),\n    PENDING_AUDIT(\"PENDING_AUDIT\");",
+            "newText": "    ENABLED(\"ENABLED\"),\n    PENDING_AUDIT(\"PENDING_AUDIT\"),\n    DISABLED(\"DISABLED\");"
+          }
+        ]
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "Minimal DISABLED vocabulary production change."
+    },
+    {
+      "sequence": 155,
+      "timestamp": "2026-07-13T11:52:30.132Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyLifecycleState.java",
+        "edits": [
+          {
+            "oldText": "    ENABLED(\"ENABLED\"),\n    PENDING_AUDIT(\"PENDING_AUDIT\");",
+            "newText": "    ENABLED(\"ENABLED\"),\n    PENDING_AUDIT(\"PENDING_AUDIT\"),\n    DISABLED(\"DISABLED\");"
+          }
+        ]
+      },
+      "result": "One bounded production replacement applied; exact patch remains in the sealed event.",
+      "exitCode": 0,
+      "summary": "Minimal DISABLED vocabulary production change."
+    },
+    {
+      "sequence": 177,
+      "timestamp": "2026-07-13T11:52:39.364Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {"command":"cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter pretty --profile java21 --class com.magrathea.trustengine.kms.key.KeyLifecycleState --example it_identifies_disabled_with_its_stable_exact_wire_token --report target/javaspec-green-key-lifecycle-disabled.json","timeout":120},
+      "result": null,
+      "exitCode": null,
+      "summary": "Selected GREEN."
+    },
+    {
+      "sequence": 179,
+      "timestamp": "2026-07-13T11:52:40.648Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {"command":"cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter pretty --profile java21 --class com.magrathea.trustengine.kms.key.KeyLifecycleState --example it_identifies_disabled_with_its_stable_exact_wire_token --report target/javaspec-green-key-lifecycle-disabled.json","timeout":120},
+      "result": "Selected 1/1, zero pending.",
+      "exitCode": 0,
+      "summary": "Selected GREEN."
+    },
+    {
+      "sequence": 183,
+      "timestamp": "2026-07-13T11:52:44.824Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {"command":"cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter pretty --profile java21 --class com.magrathea.trustengine.kms.key.KeyLifecycleState --report target/javaspec-subject-key-lifecycle-disabled.json","timeout":120},
+      "result": null,
+      "exitCode": null,
+      "summary": "Subject GREEN."
+    },
+    {
+      "sequence": 185,
+      "timestamp": "2026-07-13T11:52:45.501Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {"command":"cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter pretty --profile java21 --class com.magrathea.trustengine.kms.key.KeyLifecycleState --report target/javaspec-subject-key-lifecycle-disabled.json","timeout":120},
+      "result": "Subject 5/5, zero pending; prior ENABLED and PENDING_AUDIT examples remained green.",
+      "exitCode": 0,
+      "summary": "Subject GREEN."
+    },
+    {
+      "sequence": 189,
+      "timestamp": "2026-07-13T11:52:49.664Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {"command":"cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter pretty --profile java21 --report target/javaspec-full-domain-key-lifecycle-disabled.json","timeout":120},
+      "result": null,
+      "exitCode": null,
+      "summary": "Domain GREEN."
+    },
+    {
+      "sequence": 191,
+      "timestamp": "2026-07-13T11:52:50.480Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {"command":"cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter pretty --profile java21 --report target/javaspec-full-domain-key-lifecycle-disabled.json","timeout":120},
+      "result": "Domain 11/11, zero pending.",
+      "exitCode": 0,
+      "summary": "Domain GREEN."
+    },
+    {
+      "sequence": 195,
+      "timestamp": "2026-07-13T11:52:52.654Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {"command":"mvn -pl trust-engine-kms-domain -am verify -DskipTests=false -Djavaspec.formatter=progress -q","timeout":240},
+      "result": null,
+      "exitCode": null,
+      "summary": "Maven module GREEN."
+    },
+    {
+      "sequence": 197,
+      "timestamp": "2026-07-13T11:52:56.140Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {"command":"mvn -pl trust-engine-kms-domain -am verify -DskipTests=false -Djavaspec.formatter=progress -q","timeout":240},
+      "result": "Maven passed 11/11, zero pending.",
+      "exitCode": 0,
+      "summary": "Maven module GREEN."
+    },
+    {
+      "sequence": 201,
+      "timestamp": "2026-07-13T11:53:03.625Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {"command":"rg -n 'javaspec:stub' trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyLifecycleState.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyLifecycleStateSpec.java || true"},
+      "result": null,
+      "exitCode": null,
+      "summary": "Changed-file stub check."
+    },
+    {
+      "sequence": 203,
+      "timestamp": "2026-07-13T11:53:03.639Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {"command":"rg -n 'javaspec:stub' trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyLifecycleState.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyLifecycleStateSpec.java || true"},
+      "result": "No javaspec:stub marker found.",
+      "exitCode": 0,
+      "summary": "Changed-file stub check."
+    },
+    {
+      "sequence": 225,
+      "timestamp": "2026-07-13T11:53:17.694Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {"command":"sha256sum trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyLifecycleState.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyLifecycleStateSpec.java trust-engine-kms-domain/target/javaspec-baseline-key-lifecycle-disabled.json trust-engine-kms-domain/target/javaspec-red-key-lifecycle-disabled.json trust-engine-kms-domain/target/javaspec-green-key-lifecycle-disabled.json trust-engine-kms-domain/target/javaspec-subject-key-lifecycle-disabled.json trust-engine-kms-domain/target/javaspec-full-domain-key-lifecycle-disabled.json"},
+      "result": null,
+      "exitCode": null,
+      "summary": "Source/report hash collection."
+    },
+    {
+      "sequence": 227,
+      "timestamp": "2026-07-13T11:53:17.710Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {"command":"sha256sum trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyLifecycleState.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyLifecycleStateSpec.java trust-engine-kms-domain/target/javaspec-baseline-key-lifecycle-disabled.json trust-engine-kms-domain/target/javaspec-red-key-lifecycle-disabled.json trust-engine-kms-domain/target/javaspec-green-key-lifecycle-disabled.json trust-engine-kms-domain/target/javaspec-subject-key-lifecycle-disabled.json trust-engine-kms-domain/target/javaspec-full-domain-key-lifecycle-disabled.json"},
+      "result": "Source and four emitted report hashes captured; command exited 1 only because compile RED emitted no JSON report.",
+      "exitCode": 1,
+      "summary": "Source/report hash collection with disclosed expected missing RED report."
+    },
+    {
+      "sequence": 231,
+      "timestamp": "2026-07-13T11:53:20.894Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {"command":"git status --short"},
+      "result": null,
+      "exitCode": null,
+      "summary": "Final pre-commit scope status."
+    },
+    {
+      "sequence": 233,
+      "timestamp": "2026-07-13T11:53:20.909Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {"command":"git status --short"},
+      "result": "Exactly two authorized modified source paths; pre-existing untracked .ide remained.",
+      "exitCode": 0,
+      "summary": "Final pre-commit scope status."
+    },
+    {
+      "sequence": 237,
+      "timestamp": "2026-07-13T11:53:24.855Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {"command":"git add -- trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyLifecycleState.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyLifecycleStateSpec.java && git commit -m \"feat(kms): add disabled key lifecycle identity\"","timeout":120},
+      "result": null,
+      "exitCode": null,
+      "summary": "Implementation committed."
+    },
+    {
+      "sequence": 239,
+      "timestamp": "2026-07-13T11:53:24.884Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {"command":"git add -- trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyLifecycleState.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyLifecycleStateSpec.java && git commit -m \"feat(kms): add disabled key lifecycle identity\"","timeout":120},
+      "result": "Commit 4a64bd1 created; two files, 12 insertions and 1 deletion.",
+      "exitCode": 0,
+      "summary": "Implementation committed."
+    },
+    {
+      "sequence": 243,
+      "timestamp": "2026-07-13T11:53:30.054Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {"command":"printf 'finalCommit=%s\\nfinalTree=%s\\n' \"$(git rev-parse HEAD)\" \"$(git rev-parse HEAD^{tree})\"; git status --short; git show --stat --oneline --summary HEAD; sha256sum trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyLifecycleState.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyLifecycleStateSpec.java"},
+      "result": null,
+      "exitCode": null,
+      "summary": "Final commit, tree, status, and source hashes."
+    },
+    {
+      "sequence": 245,
+      "timestamp": "2026-07-13T11:53:30.083Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {"command":"printf 'finalCommit=%s\\nfinalTree=%s\\n' \"$(git rev-parse HEAD)\" \"$(git rev-parse HEAD^{tree})\"; git status --short; git show --stat --oneline --summary HEAD; sha256sum trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyLifecycleState.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyLifecycleStateSpec.java"},
+      "result": "Final commit/tree and source hashes matched; only pre-existing untracked .ide remained.",
+      "exitCode": 0,
+      "summary": "Final commit, tree, status, and source hashes."
+    },
+    {
+      "sequence": 258,
+      "timestamp": "2026-07-13T11:54:22.007Z",
+      "eventType": "assistant_handoff",
+      "actor": "spec-driven",
+      "toolName": null,
+      "arguments": {},
+      "result": "BEHAVIOR_VERIFIED handoff with exact commits, hashes, RED/GREEN commands, reports, exclusions, and datasetRecordingRequested=true.",
+      "exitCode": null,
+      "summary": "Final structured implementation handoff."
+    }
+  ],
+  "patches": [
+    {
+      "path": "docs/dataset/artifacts/0024-disabled-lifecycle-vocabulary/worktree.patch",
+      "sha256": "74101dd8136243cf879874a8a18ac1b7dfbb1d53097798125822c94f663beb56",
+      "byteSize": 1925,
+      "description": "Exact implementation patch."
+    }
+  ],
+  "verification": {
+    "commands": [
+      {
+        "command": "sealed launcher/baseline/RED/GREEN chronology",
+        "exitCode": 0,
+        "summary": "Exact toolCallId chronology validated; wrong-directory fingerprint and missing compile-RED report incidents are disclosed."
+      },
+      {
+        "command": "sealed selected/subject/full/module/stub gates",
+        "exitCode": 0,
+        "summary": "1/1, 5/5, 11/11, module 11/11, zero pending, and no changed-file stubs."
+      },
+      {
+        "command": "independent exact-final-commit replay",
+        "exitCode": 0,
+        "summary": "Fingerprint, selected 1/1, subject 5/5, domain 11/11, module 11/11, ancestry, scope, hashes, and patch passed."
+      },
+      {
+        "command": "authoritative schema, installed contracts, dataset and audit validators",
+        "exitCode": 1,
+        "summary": "Schema/dataset/audit validation is run before commit; installed agent contracts fail on four pre-existing repository-policy text requirements."
+      }
+    ],
+    "outcome": "PARTIAL",
+    "evidence": [
+      {
+        "path": "docs/dataset/artifacts/0024-disabled-lifecycle-vocabulary/trace-validation.json",
+        "sha256": "8874546c1d5e6f638642c0442704fc7790f59425227b8551479a6feb0129fbe6",
+        "mediaType": "application/json",
+        "byteSize": 6086,
+        "description": "Trace validation."
+      },
+      {
+        "path": "docs/dataset/artifacts/0024-disabled-lifecycle-vocabulary/verification-evidence.json",
+        "sha256": "8e89035f0ab1494163636e23ae218f94ea5f83a7a4faf90048435c4d35b0c359",
+        "mediaType": "application/json",
+        "byteSize": 4913,
+        "description": "Verification evidence."
+      },
+      {
+        "path": "docs/dataset/artifacts/0024-disabled-lifecycle-vocabulary/worktree.patch",
+        "sha256": "74101dd8136243cf879874a8a18ac1b7dfbb1d53097798125822c94f663beb56",
+        "mediaType": "text/x-patch",
+        "byteSize": 1925,
+        "description": "Exact implementation patch."
+      },
+      {
+        "path": "docs/dataset/artifacts/0024-disabled-lifecycle-vocabulary/evidence-summary.md",
+        "sha256": "391d18137aee6e85e4a45d64d0c0f0b92de97be6f139052eb08da7dd84cf4d64",
+        "mediaType": "text/markdown",
+        "byteSize": 2175,
+        "description": "Evidence summary."
+      },
+      {
+        "path": "docs/dataset/artifacts/0024-disabled-lifecycle-vocabulary/resume-capsule.md",
+        "sha256": "cf012ed27d5ff74d779aaa722a2d9174cbf1d93b49a91ea8f28ed01c96ba0223",
+        "mediaType": "text/markdown",
+        "byteSize": 1403,
+        "description": "Resume capsule."
+      }
+    ]
+  },
+  "termination": {
+    "type": "VERIFIED_SUCCESS",
+    "suspectedOwner": "SPEC_DRIVEN",
+    "summary": "KeyLifecycleState exposes stable DISABLED identity with exact token and existing exact lookup participation; no transition or adapter behavior is claimed."
+  },
+  "contextMetrics": {
+    "metricCollectionStatus": "PARTIAL",
+    "maximumContextTokens": null,
+    "peakContextTokens": null,
+    "totalInputTokens": 70499,
+    "cachedInputTokens": 1306624,
+    "outputTokens": 7196,
+    "uniqueSourceBytesRead": null,
+    "repeatedSourceBytesRead": null,
+    "toolOutputBytesPresentedToModel": null,
+    "compactionCount": 0,
+    "iterationCount": 38
+  },
+  "curation": {
+    "status": "BEHAVIOR_VERIFIED",
+    "reviewers": [
+      "dataset-writer"
+    ],
+    "knownIssues": [
+      "The initial module-relative fingerprint command exited 127; the corrected exact launcher fingerprint preceded baseline.",
+      "The compile RED produced no JSON report because compilation aborted; complete compiler output is sealed, and the later combined hash command exit 1 is disclosed.",
+      "The structured SFT candidate is quarantined pending independent curator review.",
+      "The installed agent-contract validator reports four pre-existing repository-policy text failures; no out-of-scope repair was attempted.",
+      "This episode verifies vocabulary identity/token/lookup only; disable transition, metadata, orchestration, persistence, audit, and sign-denial behavior remain unverified and unclaimed.",
+      "No RL, preference, or evaluation artifact."
+    ],
+    "sftEligibility": {
+      "status": "NEEDS_HUMAN_REVIEW",
+      "reason": "Dataset-writer cannot self-promote; independent curator must review trace fidelity, atomic vocabulary scope, exact lookup evidence, incident handling, and privacy."
+    },
+    "evaluationEligibility": {
+      "status": "NOT_ELIGIBLE",
+      "reason": "No independent evaluation approval or evaluation artifact."
+    }
+  },
+  "artifacts": [
+    {
+      "path": "docs/dataset/artifacts/0024-disabled-lifecycle-vocabulary/trace-validation.json",
+      "sha256": "8874546c1d5e6f638642c0442704fc7790f59425227b8551479a6feb0129fbe6",
+      "mediaType": "application/json",
+      "byteSize": 6086,
+      "description": "Trace validation."
+    },
+    {
+      "path": "docs/dataset/artifacts/0024-disabled-lifecycle-vocabulary/verification-evidence.json",
+      "sha256": "8e89035f0ab1494163636e23ae218f94ea5f83a7a4faf90048435c4d35b0c359",
+      "mediaType": "application/json",
+      "byteSize": 4913,
+      "description": "Verification evidence."
+    },
+    {
+      "path": "docs/dataset/artifacts/0024-disabled-lifecycle-vocabulary/worktree.patch",
+      "sha256": "74101dd8136243cf879874a8a18ac1b7dfbb1d53097798125822c94f663beb56",
+      "mediaType": "text/x-patch",
+      "byteSize": 1925,
+      "description": "Exact implementation patch."
+    },
+    {
+      "path": "docs/dataset/artifacts/0024-disabled-lifecycle-vocabulary/evidence-summary.md",
+      "sha256": "391d18137aee6e85e4a45d64d0c0f0b92de97be6f139052eb08da7dd84cf4d64",
+      "mediaType": "text/markdown",
+      "byteSize": 2175,
+      "description": "Evidence summary."
+    },
+    {
+      "path": "docs/dataset/artifacts/0024-disabled-lifecycle-vocabulary/resume-capsule.md",
+      "sha256": "cf012ed27d5ff74d779aaa722a2d9174cbf1d93b49a91ea8f28ed01c96ba0223",
+      "mediaType": "text/markdown",
+      "byteSize": 1403,
+      "description": "Resume capsule."
+    }
+  ],
+  "resumeCapsule": {
+    "currentCommit": "4a64bd1f6ff2e7cf761041f54570b6a5ae071cbb",
+    "currentTree": "1a955f09afd0e89b1237cdcd5cece25baa63c083",
+    "requirementIds": [
+      "REQ-KMS-KEY-LIFECYCLE-006",
+      "ADR-0003",
+      "ADR-0006",
+      "ADR-0007",
+      "ADR-0009"
+    ],
+    "scenarioIds": [],
+    "currentBehavior": "KeyLifecycleState exposes stable DISABLED identity with exact wire token DISABLED through the existing exact case-sensitive and whitespace-sensitive lookup contract.",
+    "owningAgent": "spec-driven",
+    "fileHashes": [
+      {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyLifecycleState.java",
+        "sha256": "9e46a4ad00c0981520153cfb103e720d8e3abab1e8dbde11a8253c9a1ef14f6f",
+        "byteSize": 985
+      },
+      {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyLifecycleStateSpec.java",
+        "sha256": "1c03c73b4a52702a1b644ed87ce5b2f06f7305805627205c1dcb1715cd0cf4ff",
+        "byteSize": 4359
+      }
+    ],
+    "lastVerifiedResult": "Selected 1/1, subject 5/5, domain 11/11, Maven 11/11, zero pending; exact-final-commit replay passed.",
+    "lastFailureOrStop": "Meaningful compile RED lacked KeyLifecycleState.DISABLED; wrong-directory fingerprint and expected missing RED report are disclosed.",
+    "unresolvedWork": [
+      "Independent curator review.",
+      "Pre-existing installed agent-contract validator policy-text failures.",
+      "No RL, preference, or evaluation artifact.",
+      "Disable transition, metadata, orchestration, persistence, audit, and sign-denial behavior remain outside this vocabulary slice."
+    ],
+    "allowedFiles": [
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyLifecycleState.java",
+      "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyLifecycleStateSpec.java",
+      "docs/dataset/**"
+    ],
+    "javaspecFingerprint": "launcher=1.0.0-RC4-dev-4a140c9; jarSha256=09d4270b13c761d76ac27b876b4d883dace290477b3314ffbded008e97c84ba6",
+    "nextPermittedAction": "Parent requests read-only curator review of episode 0024."
+  }
+}

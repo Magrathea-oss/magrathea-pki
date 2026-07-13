@@ -1,0 +1,56 @@
+{
+  "schemaVersion": "dataset-verification-evidence-v1",
+  "episodeId": "0024-disabled-lifecycle-vocabulary",
+  "status": "PASS_WITH_BASELINE_CONTRACT_WARNING",
+  "behavior": "KeyLifecycleState exposes stable DISABLED identity with exact wire token DISABLED through the existing exact case-sensitive and whitespace-sensitive lookup contract.",
+  "chronology": {
+    "fingerprintIncident": {"sequences":[18,19,20],"result":"Wrong module-relative launcher path from repository root exited 127 and was not used as provenance."},
+    "fingerprint": {"sequences":[30,31,32],"result":"Exact launcher version, selected JAR, and SHA-256 captured before baseline."},
+    "baseline": {"sequences":[117,118,119],"result":"Existing KeyLifecycleState specification passed 4/4, zero pending."},
+    "specificationEdit": {"sequences":[123,124,125],"result":"Added exactly one DISABLED identity/token/exact-lookup example."},
+    "meaningfulRed": {"sequences":[147,148,149],"result":"Compilation failed because KeyLifecycleState.DISABLED did not exist."},
+    "productionChange": {"sequences":[153,154,155],"result":"Added only DISABLED(\"DISABLED\") to the existing enum vocabulary."},
+    "selectedGreen": {"sequences":[177,178,179],"result":"Selected behavior passed 1/1, zero pending."},
+    "subjectGreen": {"sequences":[183,184,185],"result":"KeyLifecycleState specification passed 5/5, zero pending."},
+    "domainGreen": {"sequences":[189,190,191],"result":"KMS domain passed 11/11, zero pending."},
+    "moduleGreen": {"sequences":[195,196,197],"result":"Maven module verification passed 11/11, zero pending."},
+    "zeroStubs": {"sequences":[201,202,203],"result":"No javaspec:stub marker in either changed file."}
+  },
+  "singleBehaviorAnalysis": {
+    "status": "PASS",
+    "analysis": "Enum identity, exact wire token, successful exact lookup, and rejection of case/whitespace variants are coupled observations of one stable vocabulary member under the already-established lookup contract. No transition or independent domain operation was added."
+  },
+  "preservationAnalysis": {
+    "status": "PASS",
+    "analysis": "The production patch adds one enum constant and changes no existing token, lookup implementation, cryptographic-usability predicate, or audit-backed activation method. Existing ENABLED and PENDING_AUDIT examples remain green in the 5/5 subject run."
+  },
+  "overclaimAnalysis": {
+    "status": "PASS",
+    "analysis": "The episode verifies only stable DISABLED vocabulary identity, token, and exact lookup participation. It does not verify or claim disable transitions, disabled metadata snapshots, application orchestration, persistence, audit, signing denial adapters, or completion of the broader lifecycle scenario."
+  },
+  "nonBehavioralIncidents": [
+    {"sequences":[18,19,20],"classification":"WRONG_DIRECTORY_FINGERPRINT","exitCode":127,"disposition":"Correct root launcher fingerprint followed before baseline."},
+    {"sequences":[225,226,227],"classification":"EXPECTED_MISSING_COMPILE_RED_REPORT","exitCode":1,"disposition":"Compilation aborted before report creation; complete compiler RED is sealed at sequence 149 and all other requested hashes were emitted."},
+    {"classification":"PRE_EXISTING_AGENT_CONTRACT_BASELINE_FAILURE","disposition":"The installed validator reports four repository-policy text failures. They predate this exact two-file slice and do not invalidate JavaSpec behavior evidence, but remain an external governance warning."}
+  ],
+  "scope": {
+    "base": "383371335378248578c540b96ba1b5802f65a9a6",
+    "final": "4a64bd1f6ff2e7cf761041f54570b6a5ae071cbb",
+    "directChild": true,
+    "changedPaths": [
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyLifecycleState.java",
+      "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyLifecycleStateSpec.java"
+    ],
+    "excludedBehaviorAbsent": true
+  },
+  "fileHashes": {
+    "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyLifecycleState.java": "9e46a4ad00c0981520153cfb103e720d8e3abab1e8dbde11a8253c9a1ef14f6f",
+    "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyLifecycleStateSpec.java": "1c03c73b4a52702a1b644ed87ce5b2f06f7305805627205c1dcb1715cd0cf4ff"
+  },
+  "independentValidation": [
+    "Seal file digests, canonical event hash chain, 47/47/47 exact tool pairs, direct-child ancestry, two-path scope, patch, and source hashes passed.",
+    "At exact implementation commit 4a64bd1, launcher fingerprint, selected 1/1, subject 5/5, domain 11/11, and Maven 11/11 independently replayed with zero pending.",
+    "The authoritative V2 schema and repository dataset/audit validators are run before commit.",
+    "The installed agent-contract validator was invoked and failed on four pre-existing repository-policy text requirements; no out-of-scope repair was attempted."
+  ]
+}

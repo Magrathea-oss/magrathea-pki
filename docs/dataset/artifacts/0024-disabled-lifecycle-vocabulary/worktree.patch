@@ -1,0 +1,33 @@
+diff --git a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyLifecycleState.java b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyLifecycleState.java
+index ac612f7..4e0a3a4 100644
+--- a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyLifecycleState.java
++++ b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyLifecycleState.java
+@@ -4,7 +4,8 @@ import java.util.Optional;
+ 
+ public enum KeyLifecycleState {
+     ENABLED("ENABLED"),
+-    PENDING_AUDIT("PENDING_AUDIT");
++    PENDING_AUDIT("PENDING_AUDIT"),
++    DISABLED("DISABLED");
+ 
+     private final String wireToken;
+ 
+diff --git a/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyLifecycleStateSpec.java b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyLifecycleStateSpec.java
+index f18364d..72c9399 100644
+--- a/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyLifecycleStateSpec.java
++++ b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyLifecycleStateSpec.java
+@@ -73,4 +73,14 @@ public class KeyLifecycleStateSpec extends KeyLifecycleStateSpecSupport {
+                     "Key lifecycle transition from ENABLED to ENABLED is not permitted");
+         }
+     }
++
++    public void it_identifies_disabled_with_its_stable_exact_wire_token() {
++        KeyLifecycleState disabled = KeyLifecycleState.DISABLED;
++
++        shouldEqual(disabled.wireToken(), "DISABLED");
++        shouldEqual(KeyLifecycleState.findByWireToken("DISABLED"), Optional.of(disabled));
++        shouldEqual(KeyLifecycleState.findByWireToken("disabled"), Optional.empty());
++        shouldEqual(KeyLifecycleState.findByWireToken(" DISABLED"), Optional.empty());
++        shouldEqual(KeyLifecycleState.findByWireToken("DISABLED "), Optional.empty());
++    }
+ }

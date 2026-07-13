@@ -1,0 +1,256 @@
+{
+  "schemaVersion": "sft-view-v1",
+  "sourceEpisodeId": "0024-disabled-lifecycle-vocabulary",
+  "sourceCaptureMode": "RAW_EVENT_STREAM",
+  "curationStatus": "QUARANTINED",
+  "independentApprovalRequired": true,
+  "derivation": {
+    "sourceTraceId": "5018c172-09e6-4d05-8dae-0da24ca81a16",
+    "format": "structured-tool-call-candidate",
+    "sanitization": "Private machine paths and host identifiers are omitted or replaced; hidden reasoning is absent; selected assistant calls retain their real bounded tool names and arguments with chronological observations."
+  },
+  "knownIssues": [
+    "The initial module-relative fingerprint command exited 127; the corrected exact launcher fingerprint preceded baseline.",
+    "The compile RED produced no JSON report because compilation aborted; complete compiler output is sealed, and the later combined hash command exit 1 is disclosed in the raw episode.",
+    "The installed agent-contract validator reports four pre-existing repository-policy text failures; no out-of-scope repair was attempted.",
+    "Dataset-writer cannot self-promote; independent curator review is required.",
+    "No RL, preference, or evaluation artifact was emitted."
+  ],
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are a spec-driven Java domain agent. Implement exactly one authorized pure-domain behavior using JavaSpec RED-GREEN-REFACTOR."
+    },
+    {
+      "role": "user",
+      "content": "For REQ-KMS-KEY-LIFECYCLE-006 and ADR 0003/0006/0007/0009, add stable KeyLifecycleState.DISABLED identity with exact wire token DISABLED and participation in the existing exact case-sensitive and whitespace-sensitive lookup. Preserve ENABLED and PENDING_AUDIT behavior. Exclude disable transitions, metadata changes, use cases, persistence, audit, and sign-denial adapters."
+    },
+    {
+      "role": "assistant",
+      "content": "Capture executable provenance before baseline."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "wrong-directory-fingerprint",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"../bin/javaspec --launcher-fingerprint\",\"timeout\":120}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "wrong-directory-fingerprint",
+      "content": "Exit 127: the module-relative launcher path does not exist from the repository root."
+    },
+    {
+      "role": "assistant",
+      "content": "Use the root launcher; the failed command is not provenance evidence."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "fingerprint",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"./bin/javaspec --launcher-fingerprint\",\"timeout\":120}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "fingerprint",
+      "content": "Launcher 1.0.0-RC4-dev-4a140c9; selected JAR path sanitized; SHA-256 09d4270b13c761d76ac27b876b4d883dace290477b3314ffbded008e97c84ba6."
+    },
+    {
+      "role": "assistant",
+      "content": "The subject and specification already exist, so describe/generate are not repeated. Establish the subject baseline before editing."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "baseline",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter pretty --profile java21 --class com.magrathea.trustengine.kms.key.KeyLifecycleState --report target/javaspec-baseline-key-lifecycle-disabled.json\",\"timeout\":120}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "baseline",
+      "content": "Existing KeyLifecycleState specification passed 4/4, zero pending."
+    },
+    {
+      "role": "assistant",
+      "content": "Admit one example for stable DISABLED identity, exact token, exact lookup success, and rejection of case/whitespace variants under the existing lookup contract."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "spec-edit",
+          "type": "function",
+          "function": {
+            "name": "edit",
+            "arguments": "{\"path\":\"trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyLifecycleStateSpec.java\",\"edits\":[{\"oldText\":\"    public void it_completes_only_pending_audit_as_audit_backed_activation() {\\n        shouldEqual(KeyLifecycleState.PENDING_AUDIT.completeAuditBackedActivation(), KeyLifecycleState.ENABLED);\\n\\n        try {\\n            KeyLifecycleState.ENABLED.completeAuditBackedActivation();\\n            throw new AssertionError(\\\"Expected an already enabled key to reject audit-backed activation\\\");\\n        } catch (KeyLifecycleTransitionRejectedException rejection) {\\n            shouldEqual(rejection.getMessage(),\\n                    \\\"Key lifecycle transition from ENABLED to ENABLED is not permitted\\\");\\n        }\\n    }\\n}\",\"newText\":\"    public void it_completes_only_pending_audit_as_audit_backed_activation() {\\n        shouldEqual(KeyLifecycleState.PENDING_AUDIT.completeAuditBackedActivation(), KeyLifecycleState.ENABLED);\\n\\n        try {\\n            KeyLifecycleState.ENABLED.completeAuditBackedActivation();\\n            throw new AssertionError(\\\"Expected an already enabled key to reject audit-backed activation\\\");\\n        } catch (KeyLifecycleTransitionRejectedException rejection) {\\n            shouldEqual(rejection.getMessage(),\\n                    \\\"Key lifecycle transition from ENABLED to ENABLED is not permitted\\\");\\n        }\\n    }\\n\\n    public void it_identifies_disabled_with_its_stable_exact_wire_token() {\\n        KeyLifecycleState disabled = KeyLifecycleState.DISABLED;\\n\\n        shouldEqual(disabled.wireToken(), \\\"DISABLED\\\");\\n        shouldEqual(KeyLifecycleState.findByWireToken(\\\"DISABLED\\\"), Optional.of(disabled));\\n        shouldEqual(KeyLifecycleState.findByWireToken(\\\"disabled\\\"), Optional.empty());\\n        shouldEqual(KeyLifecycleState.findByWireToken(\\\" DISABLED\\\"), Optional.empty());\\n        shouldEqual(KeyLifecycleState.findByWireToken(\\\"DISABLED \\\"), Optional.empty());\\n    }\\n}\"}]}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "spec-edit",
+      "content": "One bounded specification replacement applied."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "red",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter pretty --profile java21 --class com.magrathea.trustengine.kms.key.KeyLifecycleState --example it_identifies_disabled_with_its_stable_exact_wire_token --report target/javaspec-red-key-lifecycle-disabled.json\",\"timeout\":120}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "red",
+      "content": "Exit 1: compilation failed because KeyLifecycleState.DISABLED was absent. No JSON report was emitted because compilation aborted."
+    },
+    {
+      "role": "assistant",
+      "content": "The RED is MISSING_PRODUCTION_MEMBER. Implement only the approved enum identity and token; do not alter lookup, transitions, metadata, or adapters."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "production-edit",
+          "type": "function",
+          "function": {
+            "name": "edit",
+            "arguments": "{\"path\":\"trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyLifecycleState.java\",\"edits\":[{\"oldText\":\"    ENABLED(\\\"ENABLED\\\"),\\n    PENDING_AUDIT(\\\"PENDING_AUDIT\\\");\",\"newText\":\"    ENABLED(\\\"ENABLED\\\"),\\n    PENDING_AUDIT(\\\"PENDING_AUDIT\\\"),\\n    DISABLED(\\\"DISABLED\\\");\"}]}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "production-edit",
+      "content": "One bounded production replacement applied."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "selected",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter pretty --profile java21 --class com.magrathea.trustengine.kms.key.KeyLifecycleState --example it_identifies_disabled_with_its_stable_exact_wire_token --report target/javaspec-green-key-lifecycle-disabled.json\",\"timeout\":120}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "selected",
+      "content": "Selected example passed 1/1, zero pending."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "subject",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter pretty --profile java21 --class com.magrathea.trustengine.kms.key.KeyLifecycleState --report target/javaspec-subject-key-lifecycle-disabled.json\",\"timeout\":120}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "subject",
+      "content": "KeyLifecycleState specification passed 5/5, zero pending; existing ENABLED and PENDING_AUDIT examples remained green."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "domain",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter pretty --profile java21 --report target/javaspec-full-domain-key-lifecycle-disabled.json\",\"timeout\":120}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "domain",
+      "content": "KMS domain passed 11/11, zero pending."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "module",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"mvn -pl trust-engine-kms-domain -am verify -DskipTests=false -Djavaspec.formatter=progress -q\",\"timeout\":240}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "module",
+      "content": "Maven verification passed 11/11, zero pending."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "stub-check",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"rg -n 'javaspec:stub' trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyLifecycleState.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyLifecycleStateSpec.java || true\"}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "stub-check",
+      "content": "No javaspec:stub marker found in either changed file."
+    },
+    {
+      "role": "assistant",
+      "content": "BEHAVIOR_VERIFIED for one pure-domain DISABLED vocabulary identity/token/lookup slice. Disable transitions, metadata behavior, orchestration, persistence, audit, signing-denial adapters, and broader lifecycle completion remain outside this slice. Dataset promotion requires independent curator review."
+    }
+  ],
+  "quarantine": {
+    "promotionBlocked": true,
+    "reason": "Independent curator must verify trace fidelity, single-vocabulary-behavior quality, exact lookup semantics, preservation of existing states, incident handling, privacy, and contract-baseline disposition.",
+    "disposition": "NEEDS_HUMAN_REVIEW"
+  }
+}
