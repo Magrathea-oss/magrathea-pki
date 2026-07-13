@@ -1,0 +1,58 @@
+{
+  "schemaVersion": "trace-validation-v1",
+  "traceId": "c6ec7c4f-b5e4-4518-adbe-aa3fb48673df",
+  "captureMode": "RAW_EVENT_STREAM",
+  "trajectory": "trajectory://019f50dd-38bd-7616-bb56-cd3b05585ba9/c6ec7c4f-b5e4-4518-adbe-aa3fb48673df/events.jsonl",
+  "eventsSha256": "e5d969dafaa2d913700bd96a7fd91723345a6019a91f14db7af90fcb894f0f3c",
+  "metadataSha256": "c3e7b8036a22e2df010ac5695f5b76dff092dc8667bc24110dab4b39e01ebb1b",
+  "sealSha256": "06fc7f7223696d294250bfcbf3b5e7f2f808fdd07eb096657b2bb8fc7a5152d4",
+  "eventCount": 227,
+  "complete": true,
+  "exitCode": 0,
+  "finalEventHash": "4f37531ffb26e845bc4771d5473e3ebfbef1248299e39f3225b2fe0c31dddfc8",
+  "hashChainLinks": "PASS",
+  "toolPairing": {
+    "assistantToolCalls": 36,
+    "toolExecutionStarts": 36,
+    "toolExecutionEnds": 36,
+    "idSetsMatch": true,
+    "toolErrors": 0,
+    "classifiedCommandFailures": [
+      "Meaningful JavaSpec compile RED exited 1 because completeTerminalDestruction() was absent."
+    ]
+  },
+  "agent": "spec-driven",
+  "promptVersion": "bdd-java-spec-driven-v9",
+  "toolRegistryFingerprint": "58f9fb4ff63c4ac748fcf030b843b8687a38b4aab2362dd8974d2b5b32f7776b",
+  "launcherFingerprint": {
+    "version": "1.0.0-RC4-dev-4a140c9",
+    "selectedJar": "<maven-repository>/io/github/jvmspec/javaspec/1.0.0-RC4-dev-4a140c9/javaspec-1.0.0-RC4-dev-4a140c9.jar",
+    "sha256": "09d4270b13c761d76ac27b876b4d883dace290477b3314ffbded008e97c84ba6",
+    "capturedBeforeBaseline": true
+  },
+  "initialCommit": "da9ed17cd32619598d48ddcb9cd92ce8e61e88a1",
+  "initialTree": "ae0462509b7bad57cd9d13d5f4569a7581f2461e",
+  "finalCommit": "14ba5bed50e4e0a1ccdbaeeba7b92aca8baf08a8",
+  "finalTree": "2d77f6564695bafb65dde74818ca9ceefcf2e930",
+  "changedFiles": [
+    "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyLifecycleState.java",
+    "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyLifecycleStateSpec.java"
+  ],
+  "chronology": "PASS",
+  "continuationBoundary": {
+    "subjectExistsInitially": true,
+    "specificationExistsInitially": true,
+    "describeAndGenerateRequired": false,
+    "productionCreationMode": "EXISTING_SUBJECT"
+  },
+  "redGreen": {
+    "baseline": "8/8 PASS",
+    "red": "COMPILE RED: completeTerminalDestruction() missing; report not emitted",
+    "selectedGreen": "1/1 PASS",
+    "subjectGreen": "9/9 PASS",
+    "domainGreen": "16/16 PASS",
+    "moduleGreen": "16 tests; JavaSpec 16/16; BUILD SUCCESS"
+  },
+  "independentReplay": "Clean archive required normal Maven support generation; then launcher fingerprint, selected 1/1, subject 9/9, domain 16/16, Maven BUILD SUCCESS, ancestry, scope, hashes, and patch passed.",
+  "sealChangedFilesNote": "Seal changedFiles is empty because implementation was committed before sealing; commit ancestry and exact patch prove the two-file change."
+}
