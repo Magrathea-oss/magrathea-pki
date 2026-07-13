@@ -30,20 +30,23 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
         tags "DeliveryVariant", "Planned"
       }
 
-      kms = container "KMS" "Foundational upstream bounded context for provider-neutral key lifecycle, signing, encryption, policy, audit, and custody selection. Standalone-capable and independent of X.509, SSH, and CVC types. REQ-KMS-KEY-LIFECYCLE-001 has an implemented restricted key-generation acceptance flow; REQ-KMS-PLAINTEXT-CUSTODY-001 and REQ-KMS-PLAINTEXT-CUSTODY-002 have implemented adapter startup-configuration validation; other KMS capabilities remain planned." "Java 21 (partially implemented; no server runtime)" {
+      kms = container "KMS" "Foundational upstream bounded context for provider-neutral key lifecycle, signing, encryption, policy, audit, and custody selection. Standalone-capable and independent of X.509, SSH, and CVC types. REQ-KMS-KEY-LIFECYCLE-001 and restricted plaintext custody REQ-KMS-PLAINTEXT-CUSTODY-001 through -010 are implemented and acceptance-validated; other KMS capabilities remain planned." "Java 21 (partially implemented; no server runtime)" {
         tags "BoundedContext", "Foundational", "Partial"
         properties {
           "Product families" "Standalone KMS; PKI+KMS"
           "Dependency rule" "Must not depend on certificate protocol types"
-          "Evidence" "Implemented and acceptance-validated restricted EC P-256 key generation for REQ-KMS-KEY-LIFECYCLE-001 and fail-closed startup-configuration validation for REQ-KMS-PLAINTEXT-CUSTODY-001/002"
-          "Absent capability" "No deployment, inbound server/API, authentication, durable audit, encrypted custody, HSM integration, or crash durability"
+          "Evidence" "Implemented and acceptance-validated restricted EC P-256 generation, fail-closed custody selection, collision-safe POSIX publication, restart recovery, and durable local KEY_CREATED outbox for REQ-KMS-KEY-LIFECYCLE-001 and REQ-KMS-PLAINTEXT-CUSTODY-001 through -010"
+          "Success ordering" "Implemented REQ-KMS-PLAINTEXT-CUSTODY-010 ordering: custody commit -> outbox commit -> success"
+          "Lifecycle boundary" "REQ-KMS-PLAINTEXT-CUSTODY-011 remains blocked on a lifecycle decision. PENDING_AUDIT -> outbox -> ENABLED is future domain-review intent only; it is not implemented or adopted."
+          "Absent capability" "No deployment, inbound server/API, authentication adapter, external audit delivery, immutable/WORM archive, encrypted custody, HSM integration, or REQ-KMS-PLAINTEXT-CUSTODY-011 lifecycle/reconciliation behavior"
         }
 
-        keyService = component "GenerateKeyUseCase" "Implemented application use case for REQ-KMS-KEY-LIFECYCLE-001. It coordinates provider-neutral key generation, builds ENABLED/GENERATED metadata using an injected Clock, records KEY_CREATED through KeyAuditPort, and returns only an opaque KeyHandle, DER SubjectPublicKeyInfo, and metadata." "Java 21 application component (implemented restricted generation slice)" {
+        keyService = component "GenerateKeyUseCase" "Implemented application use case for REQ-KMS-KEY-LIFECYCLE-001 and REQ-KMS-PLAINTEXT-CUSTODY-010. It coordinates provider-neutral key generation, builds ENABLED/GENERATED metadata using an injected Clock, and records KEY_CREATED through KeyAuditPort. It releases only an opaque KeyHandle, DER SubjectPublicKeyInfo, and metadata after the selected custody adapter has committed and the durable local outbox has then committed." "Java 21 application component (implemented restricted generation slice)" {
           tags "Implemented"
           properties {
-            "Evidence" "Commit 727aa685; validated acceptance flow for EC P-256 generation"
-            "Boundary" "No inbound server/API or authentication implementation is claimed"
+            "Evidence" "Restricted EC P-256 generation and implemented custody commit -> outbox commit -> success ordering"
+            "Lifecycle status" "ENABLED is the currently implemented metadata state. PENDING_AUDIT -> outbox -> ENABLED is future domain-review intent only, not implemented or adopted; REQ-KMS-PLAINTEXT-CUSTODY-011 remains blocked on the lifecycle decision."
+            "Boundary" "Caller identity is supplied to the use case; no inbound server/API or authentication adapter is claimed"
           }
         }
         signingService = component "Signing Service" "Coordinates provider-neutral digest signing and signature verification." "Application/domain component (planned)" {
@@ -55,8 +58,8 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
         policyService = component "Policy Service" "Evaluates permitted usages, custody constraints, approvals, and operation policy before cryptographic use." "Domain component (planned)" {
           tags "Planned"
         }
-        auditService = component "Audit Service" "Planned durable audit capability; no production adapter or durable audit sink is implemented by REQ-KMS-KEY-LIFECYCLE-001." "Application/domain component (planned)" {
-          tags "Planned"
+        auditService = component "Audit Service" "Broader audit review, delivery, retention, and immutable archival remain planned. REQ-KMS-PLAINTEXT-CUSTODY-010 implements only a restricted durable local KEY_CREATED outbox success boundary." "Application/domain component (partially implemented infrastructure boundary)" {
+          tags "Partial"
         }
         keyRepository = component "Key Metadata Repository" "Persists key metadata, lifecycle state, custody references, and audit lookup data; persistence technology is undecided." "Outbound port (planned)" {
           tags "Planned"
@@ -64,11 +67,11 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
         keyCustodyPort = component "KeyCustodyPort" "Implemented provider-neutral application port for generating a key while retaining private material behind the custody boundary. It exposes KMS algorithm vocabulary and returns an opaque handle plus DER SubjectPublicKeyInfo." "Java application outbound port (implemented)" {
           tags "Contract", "Implemented"
         }
-        keyAuditPort = component "KeyAuditPort" "Implemented provider-neutral application port for recording KEY_CREATED with the opaque KeyHandle and caller identity supplied to the use case. The validated adapter is test-only and in-memory; ADR 0009 plans a durable local outbox adapter behind this port." "Java application outbound port (implemented; durable adapter planned)" {
+        keyAuditPort = component "KeyAuditPort" "Implemented provider-neutral application port for recording KEY_CREATED with the opaque KeyHandle and caller identity supplied to the use case. REQ-KMS-PLAINTEXT-CUSTODY-010 has an implemented durable local outbox adapter behind this port." "Java application outbound port (implemented)" {
           tags "Contract", "Implemented"
         }
-        durableLocalAuditOutboxAdapter = component "Durable Local Audit Outbox Adapter" "Planned KMS infrastructure adapter for REQ-KMS-PLAINTEXT-CUSTODY-010. It appends KEY_CREATED to separate durable local storage through KeyAuditPort after custody and recovery-index commit. It does not deliver events or provide immutable/WORM audit evidence." "Java outbound adapter (planned)" {
-          tags "Adapter", "Planned"
+        durableLocalAuditOutboxAdapter = component "RestrictedLocalKeyAuditOutboxAdapter" "Implemented KMS infrastructure adapter for REQ-KMS-PLAINTEXT-CUSTODY-010. After custody and recovery-index commit, it appends a bounded checksummed KEY_CREATED frame containing the same handle and supplied caller to physically and logically separate owner-only local storage, forces the outbox before acknowledging commit, and thereby gates application success. It does not deliver events or provide immutable/WORM audit evidence." "Java 21 outbound adapter (implemented, restricted local outbox)" {
+          tags "Adapter", "Restricted", "Implemented"
         }
         clock = component "Clock" "Injected time source used by GenerateKeyUseCase to set key metadata createdAt. The validated acceptance runtime uses a fixed Clock." "java.time.Clock (implemented dependency)" {
           tags "Contract", "Implemented"
@@ -76,14 +79,15 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
         cryptoOperationPorts = component "Provider-Neutral Signing and Encryption Contracts" "Planned KMS-owned contracts for signing and encryption operations. They expose no certificate-protocol types." "Outbound ports (planned)" {
           tags "Contract", "Planned"
         }
-        plainFileKeyStoreAdapter = component "PlainFileKeyStoreAdapter" "Implemented restricted development/bootstrap KeyCustodyPort adapter. Public construction requires a typed PlainFileKeyStoreConfiguration whose explicit plaintext acknowledgement and provider-neutral PlaintextPrivateKeyCustodyConstraint are validated before filesystem initialization. A missing acknowledgement or a PROHIBITED constraint throws typed PlaintextCustodyConfigurationFailure and creates no custody directory or key; PERMITTED allows this validation to continue. It generates EC P-256 keys, creates an opaque handle from exactly 16 bytes (128 bits) of CSPRNG output encoded as unpadded base64url, stores unencrypted PKCS#8 private-key bytes with owner-only permissions, and returns the public key as DER SubjectPublicKeyInfo. It is non-compliant and not production-approved for regulated, public-trust, or qualified-CA private keys." "Java 21 outbound adapter (implemented, restricted plaintext custody)" {
+        plainFileKeyStoreAdapter = component "PlainFileKeyStoreAdapter" "Implemented restricted development/bootstrap KeyCustodyPort adapter. Public construction validates explicit plaintext acknowledgement and the provider-neutral PERMITTED custody constraint before filesystem initialization. It generates EC P-256 keys, retains unencrypted PKCS#8 behind opaque handles, and returns DER SubjectPublicKeyInfo without private material. REQ-KMS-PLAINTEXT-CUSTODY-003 through -009 implement collision-safe no-overwrite publication, ordered POSIX durability, interrupted-pending cleanup and refusal, strict owner/mode and path-type enforcement, non-POSIX refusal, and checksummed restart recovery. It is non-compliant and not production-approved for regulated, public-trust, or qualified-CA private keys." "Java 21 outbound adapter (implemented, restricted plaintext custody)" {
           tags "Adapter", "Restricted", "Implemented"
           properties {
-            "Configuration evidence" "REQ-KMS-PLAINTEXT-CUSTODY-001/002; acknowledgement commits 2595f0ce and 935f2d1; constraint correction e9535d7, implementation ea6978d, and validated status 7eb1811; adapter-level validation only, with no server assembly or deployed startup endpoint"
-            "Constraint boundary" "PlaintextPrivateKeyCustodyConstraint values are PERMITTED and PROHIBITED; ambiguous REGULATED, PUBLIC_TRUST_CA, and QUALIFIED_CA_KEY assurance-profile tokens were rejected"
-            "Future applicability wiring" "Applicability and certification evidence and governed YAML selection of the active provider-neutral constraint remain future work"
-            "Durability" "Exclusive publication and collision retry are implemented; crash durability is not claimed"
-            "Custody format" "Unencrypted PKCS#8 plaintext"
+            "Configuration" "REQ-KMS-PLAINTEXT-CUSTODY-001/002 fail closed before custody artifacts for missing acknowledgement or PROHIBITED selection; no server assembly or deployed startup endpoint is claimed"
+            "Collision and publication" "REQ-003/004: pending and final paths are created without replacement; a final-handle collision never overwrites the existing key and retries with a fresh handle. Complete pending PKCS#8 is forced, published atomically without replacement, the pending entry is removed, and the custody directory is then forced."
+            "Interrupted publication" "REQ-005: failure cleanup deletes only the same created pending-file identity; no partial final key is exposed, and an identifiable remaining pending artifact is ignored rather than treated as usable."
+            "POSIX boundary" "REQ-006/007/008: the custody directory requires mode 0700 and pending, final, and recovery-index files require mode 0600, all owned by the configured effective KMS process owner; symbolic links and non-directory/non-regular paths are refused without following links; filesystems unable to enforce POSIX owner/mode semantics are refused without a weaker fallback."
+            "Recovery identity" "REQ-009: after final publication and directory force, a separate bounded, versioned, checksummed recovery-index record is appended and forced. Restart accepts only committed checksum-valid records and preserves the same handle, private/public key identity, and complete original metadata including createdAt; incomplete pending files are ignored."
+            "Custody format" "Unencrypted PKCS#8 plaintext; recovery index is local recovery metadata, not security audit evidence"
           }
         }
         encryptedSoftwareKeyStoreAdapter = component "EncryptedSoftwareKeyStoreAdapter" "Planned portable software custody adapter for encrypted software-held key material; it is distinct from the initial plaintext development/bootstrap adapter." "Outbound adapter (planned)" {
@@ -119,7 +123,7 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
         }
       }
 
-      plainFileKeyStore = container "Plain File Key Store" "Restricted development/bootstrap filesystem directory written by PlainFileKeyStoreAdapter during acceptance execution. It contains unencrypted PKCS#8 private-key files under opaque-handle filenames. This is implementation evidence, not a deployed storage claim, and it is non-compliant and not production-approved for regulated, public-trust, or qualified-CA private keys." "Local filesystem directory (implemented in acceptance, restricted; not deployed)" {
+      plainFileKeyStore = container "Plain File Key Store" "Implemented restricted development/bootstrap POSIX filesystem store used by PlainFileKeyStoreAdapter during acceptance execution. It contains collision-safe, no-overwrite unencrypted PKCS#8 files under opaque handles and a separate checksummed recovery index. Owner-only mode and effective configured ownership are enforced; symlink, nonregular, and non-POSIX boundaries are refused. Publication forces complete pending content before no-replace final publication and directory force; the recovery-index append is then forced. Interrupted pending artifacts are cleaned only when identity matches and are never recovered as usable keys. This is implementation evidence, not a deployed storage or compliance claim." "Local POSIX filesystem store with recovery index (implemented in acceptance, restricted; not deployed)" {
         tags "ContainerDb", "DataStore", "Restricted", "Implemented"
       }
 
@@ -127,8 +131,8 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
         tags "ContainerDb", "DataStore", "Planned"
       }
 
-      durableLocalAuditOutbox = container "Durable Local Audit Outbox" "Planned append-only local KEY_CREATED outbox for REQ-KMS-PLAINTEXT-CUSTODY-010, physically and logically separate from custody files and the recovery index. It is not implemented, does not deliver events, and is not an external immutable or WORM audit archive." "Local checksummed file store (planned)" {
-        tags "ContainerDb", "DataStore", "Planned"
+      durableLocalAuditOutbox = container "Durable Local Audit Outbox" "Implemented restricted append-only local KEY_CREATED outbox for REQ-KMS-PLAINTEXT-CUSTODY-010, physically and logically separate from custody files and the recovery index. It stores bounded checksummed frames and forces each matching handle-and-caller event before reporting outbox commit. It does not deliver events and is not an external immutable or WORM audit archive." "Restricted local checksummed file store (implemented in acceptance; not deployed)" {
+        tags "ContainerDb", "DataStore", "Restricted", "Implemented"
       }
 
       hsm = container "HSM" "Generic hardware security device for non-exportable key custody and cryptographic operations. Accessible only through PKCS11Adapter inside KMS. Nitrokey is the initial integration target, not the adapter identity or evidence of certification or compliance." "Cryptographic device (planned)" {
@@ -179,9 +183,9 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
     keyService -> plainFileKeyStoreAdapter "invokes the explicitly selected implementation through KeyCustodyPort"
     keyService -> clock "obtains the metadata creation instant"
     keyService -> keyAuditPort "records KEY_CREATED after successful custody through the provider-neutral audit contract"
-    durableLocalAuditOutboxAdapter -> keyAuditPort "implements the planned durable local KEY_CREATED audit contract"
-    keyService -> durableLocalAuditOutboxAdapter "will invoke the selected implementation through KeyAuditPort only after custody and recovery-index commit"
-    durableLocalAuditOutboxAdapter -> durableLocalAuditOutbox "will append and force a bounded checksummed frame before reporting the event committed" "Restricted local filesystem access (planned)"
+    durableLocalAuditOutboxAdapter -> keyAuditPort "implements the durable local KEY_CREATED audit contract"
+    keyService -> durableLocalAuditOutboxAdapter "invokes the selected implementation through KeyAuditPort only after custody and recovery-index commit"
+    durableLocalAuditOutboxAdapter -> durableLocalAuditOutbox "appends and forces a bounded checksummed frame before reporting the event committed" "Restricted local filesystem access"
     signingService -> cryptoOperationPorts "uses provider-neutral signing contracts"
     encryptionService -> cryptoOperationPorts "uses provider-neutral encryption contracts"
     cryptoOperationPorts -> encryptedSoftwareKeyStoreAdapter "selects planned encrypted software custody"
@@ -277,25 +281,26 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
       autoLayout lr
     }
 
-    component kms "KmsComponents" "C3 KMS component view. REQ-KMS-KEY-LIFECYCLE-001 provides an implemented restricted generation slice through provider-neutral application ports. REQ-KMS-PLAINTEXT-CUSTODY-001/002 validate acknowledged PlainFileKeyStoreAdapter configuration and refuse the adapter when the active provider-neutral PlaintextPrivateKeyCustodyConstraint is PROHIBITED, before filesystem initialization. This is adapter startup-configuration validation, not deployed server startup behavior; other displayed capabilities remain planned. There is no implemented server assembly, inbound server/API, authentication, governed YAML constraint selection, applicability or certification evidence, durable audit, encrypted custody, HSM integration, or crash-durability claim." {
+    component kms "KmsComponents" "C3 KMS component view. REQ-KMS-KEY-LIFECYCLE-001 and REQ-KMS-PLAINTEXT-CUSTODY-001 through -010 are implemented and acceptance-validated through provider-neutral ports: fail-closed selection, no-overwrite collision retry, POSIX file/directory force ordering, interrupted-pending cleanup, owner/mode enforcement, unsafe-path and non-POSIX refusal, checksummed restart recovery, and a separate durable local KEY_CREATED outbox. REQ-010 implements custody commit -> outbox commit -> success. PENDING_AUDIT -> outbox -> ENABLED is future domain-review intent only, not implemented or adopted; REQ-011 remains blocked on that lifecycle decision. There is no deployed server/API, authentication adapter, external immutable/WORM audit archive, encrypted custody, or HSM integration claim." {
       include *
       autoLayout lr
     }
 
-    dynamic kms "KmsRestrictedKeyGenerationRuntime" "Validated REQ-KMS-KEY-LIFECYCLE-001 application flow for explicitly selected restricted plaintext development/bootstrap custody. The flow begins inside GenerateKeyUseCase because no inbound server/API or authentication implementation is evidenced." {
-      keyService -> plainFileKeyStoreAdapter "1. Invokes the explicitly selected KeyCustodyPort implementation to generate an EC P-256 key pair"
-      plainFileKeyStoreAdapter -> plainFileKeyStore "2. Publishes unencrypted PKCS#8 private-key bytes under an opaque-handle filename with owner-only permissions, then returns the opaque KeyHandle and DER SubjectPublicKeyInfo without private material"
-      keyService -> clock "3. Reads the creation instant for ENABLED/GENERATED metadata"
-      keyService -> keyAuditPort "4. Records KEY_CREATED with the handle and supplied caller identity; no durable audit sink is implemented"
+    dynamic kms "KmsRestrictedKeyGenerationRuntime" "Validated restricted plaintext generation and custody flow for REQ-KMS-KEY-LIFECYCLE-001 and REQ-KMS-PLAINTEXT-CUSTODY-003 through -009. Startup also fail-closes under REQ-001/002. The flow begins inside GenerateKeyUseCase because no inbound server/API or authentication adapter is evidenced." {
+      keyService -> clock "1. Reads the creation instant for the currently implemented ENABLED/GENERATED metadata"
+      keyService -> plainFileKeyStoreAdapter "2. Requests EC P-256 generation through the explicitly selected KeyCustodyPort implementation"
+      plainFileKeyStoreAdapter -> plainFileKeyStore "3. Exclusively writes and forces an owner-only pending PKCS#8 file; collisions do not overwrite and retry with a fresh opaque handle"
+      plainFileKeyStoreAdapter -> plainFileKeyStore "4. Publishes the complete final key without replacement, removes the matching pending entry, and forces the custody directory"
+      plainFileKeyStoreAdapter -> plainFileKeyStore "5. Appends and forces a checksummed recovery-index record; only committed records preserve handle, key-pair identity, and original metadata across restart"
       autoLayout lr
     }
 
-    dynamic kms "PlannedKmsDurableAuditSuccessBoundary" "Planned ADR 0009 / REQ-KMS-PLAINTEXT-CUSTODY-010 success boundary; it is not implemented. Custody and its separate recovery index commit before the local audit outbox, and success is released only after both commits. REQ-KMS-PLAINTEXT-CUSTODY-011 reconciliation remains unresolved; no delivery or external immutable/WORM archive is claimed." {
+    dynamic kms "KmsDurableAuditSuccessBoundary" "Implemented REQ-KMS-PLAINTEXT-CUSTODY-010 success boundary: custody commit -> outbox commit -> success. The outbox is separate from custody and its recovery index. PENDING_AUDIT -> outbox -> ENABLED is future domain-review intent only, not implemented or adopted; REQ-KMS-PLAINTEXT-CUSTODY-011 remains blocked on the lifecycle decision. No audit delivery or external immutable/WORM archive is claimed." {
       keyService -> plainFileKeyStoreAdapter "1. Requests generation through the selected provider-neutral custody contract"
-      plainFileKeyStoreAdapter -> plainFileKeyStore "2. Commits custody publication and the separate recovery index before returning the generated handle"
-      keyService -> clock "3. Uses the operation instant for the KEY_CREATED event"
-      keyService -> durableLocalAuditOutboxAdapter "4. Submits KEY_CREATED through KeyAuditPort only after custody and recovery-index commit"
-      durableLocalAuditOutboxAdapter -> durableLocalAuditOutbox "5. Appends and forces the local outbox frame before reporting it committed; only then may the use case release success"
+      plainFileKeyStoreAdapter -> plainFileKeyStore "2. Commits final custody publication and then the checksummed recovery index before returning the generated handle"
+      keyService -> durableLocalAuditOutboxAdapter "3. Submits KEY_CREATED with the same handle and supplied caller through KeyAuditPort only after custody commit"
+      durableLocalAuditOutboxAdapter -> durableLocalAuditOutbox "4. Appends and forces the separate checksummed local outbox frame before reporting outbox commit"
+      durableLocalAuditOutboxAdapter -> keyService "5. Reports commit; only then does the use case release success"
       autoLayout lr
     }
 
