@@ -1,0 +1,61 @@
+diff --git a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java
+index b2172b7..522447b 100644
+--- a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java
++++ b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java
+@@ -29,4 +29,9 @@ public record KeyMetadata(
+         return new KeyMetadata(
+                 algorithm, usages, label, state.beginTerminalDestruction(), origin, createdAt);
+     }
++
++    public KeyMetadata completeTerminalDestruction() {
++        return new KeyMetadata(
++                algorithm, usages, label, state.completeTerminalDestruction(), origin, createdAt);
++    }
+ }
+diff --git a/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyMetadataSpec.java b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyMetadataSpec.java
+index 6c75a36..280eb87 100644
+--- a/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyMetadataSpec.java
++++ b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyMetadataSpec.java
+@@ -137,4 +137,42 @@ public class KeyMetadataSpec extends KeyMetadataSpecSupport {
+             }
+         }
+     }
++
++    public void it_completes_terminal_destruction_as_a_new_preserved_metadata_snapshot() {
++        KmsKeyAlgorithm algorithm = KmsKeyAlgorithm.EC_P256;
++        Set<KmsKeyUsage> usages = Set.of(KmsKeyUsage.SIGN);
++        String label = "terminally-destroyed-signing-key";
++        KeyOrigin origin = KeyOrigin.GENERATED;
++        Instant createdAt = Instant.parse("2026-07-13T18:30:00.123456789Z");
++        KeyMetadata destroying = new KeyMetadata(
++                algorithm, usages, label, KeyLifecycleState.DESTROYING, origin, createdAt);
++
++        KeyMetadata destroyed = destroying.completeTerminalDestruction();
++
++        shouldEqual(destroyed == destroying, false);
++        shouldEqual(destroyed.algorithm(), algorithm);
++        shouldEqual(destroyed.usages(), usages);
++        shouldEqual(destroyed.label(), label);
++        shouldEqual(destroyed.state(), KeyLifecycleState.DESTROYED);
++        shouldEqual(destroyed.origin(), origin);
++        shouldEqual(destroyed.createdAt(), createdAt);
++        shouldEqual(destroying.state(), KeyLifecycleState.DESTROYING);
++
++        for (KeyLifecycleState rejectedState : new KeyLifecycleState[] {
++                KeyLifecycleState.ENABLED,
++                KeyLifecycleState.PENDING_AUDIT,
++                KeyLifecycleState.DISABLED,
++                KeyLifecycleState.DESTROYED
++        }) {
++            KeyMetadata rejectedSource = new KeyMetadata(
++                    algorithm, usages, label, rejectedState, origin, createdAt);
++            try {
++                rejectedSource.completeTerminalDestruction();
++                throw new AssertionError("Expected metadata outside DESTROYING to reject destruction completion");
++            } catch (KeyLifecycleTransitionRejectedException rejection) {
++                shouldEqual(rejection.getMessage(),
++                        "Key lifecycle transition from " + rejectedState + " to DESTROYED is not permitted");
++            }
++        }
++    }
+ }

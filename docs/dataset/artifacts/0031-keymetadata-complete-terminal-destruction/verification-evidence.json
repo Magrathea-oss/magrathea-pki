@@ -1,0 +1,184 @@
+{
+  "schemaVersion": "dataset-verification-evidence-v1",
+  "episodeId": "0031-keymetadata-complete-terminal-destruction",
+  "status": "PASS_WITH_TOOL_REGISTRY_METADATA_WARNING_AND_BASELINE_CONTRACT_WARNING",
+  "behavior": "DESTROYING KeyMetadata completes terminal destruction as a distinct immutable DESTROYED snapshot preserving algorithm, usages, label, origin, and createdAt; lifecycle legality and typed rejection delegate to KeyLifecycleState.",
+  "chronology": {
+    "fingerprint": {
+      "sequences": [
+        24,
+        25,
+        26
+      ],
+      "result": "Exact launcher version, selected JAR, and SHA-256 captured before every baseline attempt and edit."
+    },
+    "baselineIncidents": {
+      "sequences": [
+        114,
+        115,
+        116,
+        120,
+        121,
+        122
+      ],
+      "result": "Wrong-directory exit 127 and default-Java-8 exit 64 were corrected without edits."
+    },
+    "baseline": {
+      "sequences": [
+        126,
+        127,
+        128
+      ],
+      "result": "KMS domain baseline passed 17/17, zero pending under the Java 21 profile."
+    },
+    "specificationEdit": {
+      "sequences": [
+        138,
+        139,
+        140
+      ],
+      "result": "Added exactly one completion example covering DESTROYING success, distinct output, preserved fields, unchanged source, and typed rejection from all four other states."
+    },
+    "meaningfulRed": {
+      "sequences": [
+        162,
+        163,
+        164
+      ],
+      "result": "Compilation failed at both invocation sites because KeyMetadata.completeTerminalDestruction() did not exist."
+    },
+    "absentRedReport": {
+      "sequences": [
+        168,
+        169,
+        170
+      ],
+      "result": "Read returned ENOENT because compile RED aborted before report creation."
+    },
+    "productionChange": {
+      "sequences": [
+        174,
+        175,
+        176
+      ],
+      "result": "Added one record reconstruction method preserving metadata and delegating target-state legality to state.completeTerminalDestruction()."
+    },
+    "selectedGreen": {
+      "sequences": [
+        198,
+        199,
+        200
+      ],
+      "result": "Selected behavior passed 1/1, zero pending."
+    },
+    "subjectGreen": {
+      "sequences": [
+        210,
+        211,
+        212
+      ],
+      "result": "KeyMetadata specification passed 5/5, zero pending."
+    },
+    "domainGreen": {
+      "sequences": [
+        216,
+        217,
+        218
+      ],
+      "result": "KMS domain passed 18/18, zero pending."
+    },
+    "moduleGreen": {
+      "sequences": [
+        228,
+        229,
+        230
+      ],
+      "result": "Maven module verify exited 0."
+    },
+    "independentDatasetWriterReplay": {
+      "result": "At exact implementation commit b79fbe9, fingerprint, selected 1/1, KeyMetadata 5/5, domain 18/18, Maven verify, zero pending, source hashes, tree, ancestry, scope, and patch passed."
+    }
+  },
+  "singleBehaviorAnalysis": {
+    "status": "PASS",
+    "analysis": "Distinct immutable reconstruction, preserved fields, delegated state legality, the sole DESTROYING success source, and typed rejection for ENABLED/PENDING_AUDIT/DISABLED/DESTROYED are mechanically coupled outcomes of one metadata completion operation."
+  },
+  "preservationAnalysis": {
+    "status": "PASS",
+    "analysis": "The production patch adds one method and changes no record components, defensive usage copying, prior transition methods, lifecycle-state implementation, or typed exception. The 5/5 subject run preserves all four prior KeyMetadata behaviors."
+  },
+  "delegationAnalysis": {
+    "status": "PASS",
+    "analysis": "The metadata method duplicates no transition table. It invokes state.completeTerminalDestruction(), so DESTROYING maps to DESTROYED while all other states retain KeyLifecycleTransitionRejectedException and its established message."
+  },
+  "overclaimAnalysis": {
+    "status": "PASS",
+    "analysis": "The episode verifies only pure-domain KeyMetadata completion-transition semantics. It does not verify operation identity, application orchestration, provider destruction, tombstones, persistence, audit, retries, reconciliation, sanitization, or full requirement completion."
+  },
+  "nonBehavioralIncidents": [
+    {
+      "sequences": [
+        114,
+        115,
+        116
+      ],
+      "classification": "WRONG_DIRECTORY_BASELINE",
+      "exitCode": 127,
+      "disposition": "Correct Java 21 baseline followed before editing."
+    },
+    {
+      "sequences": [
+        120,
+        121,
+        122
+      ],
+      "classification": "WRONG_PROFILE_BASELINE",
+      "exitCode": 64,
+      "disposition": "Correct Java 21 baseline followed before editing."
+    },
+    {
+      "sequences": [
+        162,
+        163,
+        164,
+        168,
+        169,
+        170
+      ],
+      "classification": "EXPECTED_MISSING_COMPILE_RED_REPORT",
+      "exitCode": 1,
+      "disposition": "Complete compiler RED is sealed and the requested report is confirmed absent."
+    },
+    {
+      "classification": "TOOL_REGISTRY_FINGERPRINT_METADATA_MISMATCH",
+      "disposition": "Direct runtime fingerprint and stale delegation metadata fingerprint are both preserved; SFT remains quarantined pending independent curator review."
+    },
+    {
+      "classification": "PRE_EXISTING_AGENT_CONTRACT_BASELINE_FAILURE",
+      "disposition": "The installed validator reports four repository-policy text failures. They predate this exact two-file slice and remain an external governance warning."
+    }
+  ],
+  "scope": {
+    "base": "1e5aa4553509632710bfc67265b29d400d2499ca",
+    "final": "b79fbe958af97b3efd7db9f832cd790aa81462fc",
+    "directChild": true,
+    "changedPaths": [
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java",
+      "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyMetadataSpec.java"
+    ],
+    "excludedBehaviorAbsent": true
+  },
+  "fileHashes": {
+    "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java": "c96cb78138774a575de60eed4fb43c67cbc7d846b19713bca4e92516c6874a16",
+    "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyMetadataSpec.java": "15908377509b9baa3c31949f923bbd7939dffe7a2708280135f5c1aa2aa52bac",
+    "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyLifecycleState.java": "e3f61251f74e4943398cac2b179aac5fd4bbb980f682bd2ae31f1b28b0c8de36",
+    "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyLifecycleTransitionRejectedException.java": "d2957101ba5367da58814688d2103eb64f6e34f1355d3fb404a291918268571b"
+  },
+  "independentValidation": [
+    "Seal file digests, canonical event hash chain, 54/54/54 exact tool pairs, direct-child ancestry, two-path scope, patch, and source hashes passed.",
+    "At exact implementation commit b79fbe9, selected 1/1, KeyMetadata 5/5, domain 18/18, and Maven replay passed with zero pending.",
+    "The authoritative V2 schema and repository dataset/audit validators are run before the dataset commit.",
+    "The installed agent-contract validator was invoked and failed on four pre-existing repository-policy text requirements; no out-of-scope repair was attempted.",
+    "The sealed runtime/delegation tool-registry fingerprint mismatch is disclosed and blocks self-promotion."
+  ]
+}
