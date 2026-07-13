@@ -129,21 +129,23 @@ Feature: Harden restricted plaintext KMS key custody
     And the success response is released only after all three durable outcomes are committed in that order
 
   @functional-requirement @non-functional-requirement @not-implemented @REQ-KMS-PLAINTEXT-CUSTODY-011
-  Scenario Outline: Keep admission pending when audit or activation fails
+  Scenario Outline: Keep admission pending when a required admission commit fails
     Given an authenticated caller requests an EC_P256 signing key
     And restricted plaintext custody has durably committed the key and its recovery-index record as PENDING_AUDIT
-    When "<failure>" prevents the ordered admission protocol from completing
+    When ordered admission fails because "<commit-failure>"
     Then the caller receives no successful key-generation result
-    And the key remains PENDING_AUDIT and is omitted from ordinary key lists
-    And direct client reads and every cryptographic operation with its handle are denied
+    And the key's latest durable lifecycle state is PENDING_AUDIT
+    And the key is omitted from ordinary key lists
+    And direct client reads of the key are denied
+    And every cryptographic operation with its handle is denied
     And restart recovery preserves the key as PENDING_AUDIT
     And read-only internal reconciliation reports that a matching KEY_CREATED outbox event "<event-exists>"
     And recovery and reconciliation do not automatically activate, quarantine, or delete the key
 
     Examples:
-      | failure                                      | event-exists |
-      | durable KEY_CREATED outbox recording fails   | does not exist |
-      | durable ENABLED lifecycle activation fails   | exists         |
+      | commit-failure                                                                                                          | event-exists   |
+      | the matching KEY_CREATED outbox record cannot be durably committed                                                      | does not exist |
+      | the ENABLED lifecycle transition cannot be durably committed after the matching KEY_CREATED outbox record was committed | exists         |
 
   @functional-requirement @non-functional-requirement @not-implemented @REQ-KMS-PLAINTEXT-CUSTODY-012
   Scenario Outline: Recover fail-closed from a crash during ordered key admission
