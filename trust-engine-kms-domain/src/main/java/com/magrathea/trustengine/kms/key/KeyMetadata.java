@@ -14,4 +14,9 @@ public record KeyMetadata(
     public KeyMetadata {
         usages = Set.copyOf(usages);
     }
+
+    public KeyMetadata completeAuditBackedActivation() {
+        return new KeyMetadata(
+                algorithm, usages, label, state.completeAuditBackedActivation(), origin, createdAt);
+    }
 }

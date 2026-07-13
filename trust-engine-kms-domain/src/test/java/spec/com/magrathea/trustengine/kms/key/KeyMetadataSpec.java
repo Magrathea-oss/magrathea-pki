@@ -1,6 +1,7 @@
 package spec.com.magrathea.trustengine.kms.key;
 
 import com.magrathea.trustengine.kms.key.KeyLifecycleState;
+import com.magrathea.trustengine.kms.key.KeyLifecycleTransitionRejectedException;
 import com.magrathea.trustengine.kms.key.KeyMetadata;
 import com.magrathea.trustengine.kms.key.KeyOrigin;
 import com.magrathea.trustengine.kms.key.KmsKeyAlgorithm;
@@ -30,5 +31,36 @@ public class KeyMetadataSpec extends KeyMetadataSpecSupport {
         state().shouldReturn(state);
         origin().shouldReturn(origin);
         createdAt().shouldReturn(createdAt);
+    }
+
+    public void it_completes_audit_backed_activation_as_a_new_preserved_metadata_snapshot() {
+        KmsKeyAlgorithm algorithm = KmsKeyAlgorithm.EC_P256;
+        Set<KmsKeyUsage> usages = Set.of(KmsKeyUsage.SIGN);
+        String label = "audit-backed-signing-key";
+        KeyOrigin origin = KeyOrigin.GENERATED;
+        Instant createdAt = Instant.parse("2026-07-13T08:30:00.123456789Z");
+        KeyMetadata pendingAudit = new KeyMetadata(
+                algorithm, usages, label, KeyLifecycleState.PENDING_AUDIT, origin, createdAt);
+
+        KeyMetadata enabled = pendingAudit.completeAuditBackedActivation();
+
+        shouldEqual(enabled == pendingAudit, false);
+        shouldEqual(enabled.algorithm(), algorithm);
+        shouldEqual(enabled.usages(), usages);
+        shouldEqual(enabled.label(), label);
+        shouldEqual(enabled.state(), KeyLifecycleState.ENABLED);
+        shouldEqual(enabled.origin(), origin);
+        shouldEqual(enabled.createdAt(), createdAt);
+        shouldEqual(pendingAudit.state(), KeyLifecycleState.PENDING_AUDIT);
+
+        KeyMetadata invalidSource = new KeyMetadata(
+                algorithm, usages, label, KeyLifecycleState.ENABLED, origin, createdAt);
+        try {
+            invalidSource.completeAuditBackedActivation();
+            throw new AssertionError("Expected metadata outside PENDING_AUDIT to reject audit-backed activation");
+        } catch (KeyLifecycleTransitionRejectedException rejection) {
+            shouldEqual(rejection.getMessage(),
+                    "Key lifecycle transition from ENABLED to ENABLED is not permitted");
+        }
     }
 }
