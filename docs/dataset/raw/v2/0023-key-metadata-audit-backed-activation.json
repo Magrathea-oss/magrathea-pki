@@ -1,0 +1,790 @@
+{
+  "schemaVersion": "2.0",
+  "episodeId": "0023-key-metadata-audit-backed-activation",
+  "parentEpisodeId": "0019-key-metadata-immutable-snapshot",
+  "continuationId": "kms-key-metadata",
+  "provenance": {
+    "captureMode": "RAW_EVENT_STREAM",
+    "promptVersion": "bdd-java-spec-driven-v9",
+    "toolRegistryVersion": "sha256:58f9fb4ff63c4ac748fcf030b843b8687a38b4aab2362dd8974d2b5b32f7776b",
+    "initialCommit": "f752eedb1f78205ab6267d74c7008963a45e329c",
+    "initialTree": "f78b4ad3a156bece7613f82a56ac80426c940551",
+    "finalCommit": "17aec88b2587881c3a23550ae02199e76203d40a",
+    "finalTree": "444ff32607af9fe70c5a863222906d41b4cdf2b5",
+    "workflow": "bdd-java",
+    "agent": "spec-driven",
+    "effectiveModel": "openai-codex/gpt-5.6-sol",
+    "javaspec": {
+      "version": "1.0.0-RC4-dev-4a140c9",
+      "commit": "4a140c9",
+      "fingerprint": "launcher=1.0.0-RC4-dev-4a140c9; selectedJar=<maven-repository>/io/github/jvmspec/javaspec/1.0.0-RC4-dev-4a140c9/javaspec-1.0.0-RC4-dev-4a140c9.jar; jarSha256=09d4270b13c761d76ac27b876b4d883dace290477b3314ffbded008e97c84ba6"
+    }
+  },
+  "environment": {
+    "os": "Linux x86_64",
+    "javaVersion": "Oracle GraalVM Java 25.0.3 runtime; JavaSpec Java 21 target profile",
+    "buildTool": "Apache Maven 3.9.16",
+    "repositoryStatus": "Exact implementation commit replayed; pre-existing untracked .ide excluded.",
+    "variables": {}
+  },
+  "task": {
+    "userRequest": "Implement one pure-domain KeyMetadata continuation: audit-backed activation from PENDING_AUDIT returns a distinct ENABLED immutable snapshot preserving algorithm, usages, label, origin, and exact createdAt; delegate legality and typed rejection to KeyLifecycleState; exclude orchestration, persistence, recovery, list/read, and adapters.",
+    "requirements": [
+      "REQ-KMS-PLAINTEXT-CUSTODY-010",
+      "REQ-KMS-PLAINTEXT-CUSTODY-011",
+      "REQ-KMS-PLAINTEXT-CUSTODY-012",
+      "ADR-0008",
+      "ADR-0009"
+    ],
+    "requirementIds": [
+      "REQ-KMS-PLAINTEXT-CUSTODY-010",
+      "REQ-KMS-PLAINTEXT-CUSTODY-011",
+      "REQ-KMS-PLAINTEXT-CUSTODY-012",
+      "ADR-0008",
+      "ADR-0009"
+    ],
+    "scenarioIds": [],
+    "allowedFiles": [
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java",
+      "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyMetadataSpec.java",
+      "trust-engine-kms-domain/target/** (ignored validation output)",
+      "docs/dataset/** (dataset-writer only)"
+    ]
+  },
+  "admission": {
+    "decision": "ACCEPTED",
+    "reason": "Sealed spec-driven raw stream proves one existing-subject pure-domain metadata activation with exact launcher provenance, corrected green baseline, meaningful compile RED, minimal delegated GREEN, exact field preservation, 1/1, 2/2, 10/10, module and RefactorKit GREEN, exact scope, and no broader custody overclaim. SFT remains quarantined pending independent curator review.",
+    "checks": [
+      {
+        "name": "trainingTarget",
+        "status": "PASS",
+        "evidence": "spec-driven v9 pure-domain KeyMetadata continuation; JavaSpec is the RED/GREEN source."
+      },
+      {
+        "name": "sealAndHashChain",
+        "status": "PASS",
+        "evidence": "251 events; exact file digests; canonical chain valid through the sealed final hash."
+      },
+      {
+        "name": "toolChronology",
+        "status": "PASS",
+        "evidence": "40/40/40 exact calls, starts, and ends; every observation has its preceding structured call and real arguments."
+      },
+      {
+        "name": "launcherProvenance",
+        "status": "PASS",
+        "evidence": "Pre-baseline exact selected JAR path, version, and SHA-256."
+      },
+      {
+        "name": "continuationBoundary",
+        "status": "PASS",
+        "evidence": "Existing KeyMetadata subject and specification; describe/generate correctly not repeated."
+      },
+      {
+        "name": "redGreen",
+        "status": "PASS",
+        "evidence": "Meaningful missing-method compile RED; minimal delegated method GREEN; selected 1/1, subject 2/2, domain 10/10, module and RefactorKit pass."
+      },
+      {
+        "name": "singleBehaviorNoBatching",
+        "status": "PASS",
+        "evidence": "Distinct result, preserved fields, source immutability, target state, and delegated rejection are mechanically coupled outcomes of one metadata activation operation."
+      },
+      {
+        "name": "noOverclaim",
+        "status": "PASS",
+        "evidence": "Only pure-domain metadata activation is verified; durable audit, orchestration, visibility, recovery, list/read, adapters, and full requirement completion are excluded."
+      },
+      {
+        "name": "scopeCommitChronology",
+        "status": "PASS",
+        "evidence": "Direct-child two-file authorized commit; pre-existing .ide remained untracked and untouched."
+      },
+      {
+        "name": "schemaContractsPrivacyReplay",
+        "status": "WARN",
+        "evidence": "Exact-final replay passed. Installed agent contracts fail on four pre-existing repository-policy text requirements; SFT promotion remains blocked pending independent review."
+      },
+      {
+        "name": "rlContract",
+        "status": "NOT_APPLICABLE",
+        "evidence": "No RL, preference, or evaluation artifact."
+      }
+    ]
+  },
+  "rawObservableEvents": [
+    {
+      "sequence": 18,
+      "timestamp": "2026-07-13T09:35:55.552Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "./bin/javaspec --launcher-fingerprint",
+        "timeout": 30
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "Pre-baseline launcher fingerprint."
+    },
+    {
+      "sequence": 20,
+      "timestamp": "2026-07-13T09:35:55.566Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "./bin/javaspec --launcher-fingerprint",
+        "timeout": 30
+      },
+      "result": "Exact launcher version, selected JAR, and SHA-256 captured.",
+      "exitCode": 0,
+      "summary": "Pre-baseline launcher fingerprint."
+    },
+    {
+      "sequence": 114,
+      "timestamp": "2026-07-13T09:36:59.246Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "../bin/javaspec run --compile --formatter pretty --class com.magrathea.trustengine.kms.key.KeyMetadata --report target/key-metadata-activation-baseline.json",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "Wrong-directory baseline attempt."
+    },
+    {
+      "sequence": 116,
+      "timestamp": "2026-07-13T09:36:59.261Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "../bin/javaspec run --compile --formatter pretty --class com.magrathea.trustengine.kms.key.KeyMetadata --report target/key-metadata-activation-baseline.json",
+        "timeout": 120
+      },
+      "result": "Module-relative launcher path did not exist from repository root.",
+      "exitCode": 127,
+      "summary": "Wrong-directory baseline attempt."
+    },
+    {
+      "sequence": 120,
+      "timestamp": "2026-07-13T09:37:03.283Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter pretty --class com.magrathea.trustengine.kms.key.KeyMetadata --report target/key-metadata-activation-baseline.json",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "Missing-Java21-profile baseline attempt."
+    },
+    {
+      "sequence": 122,
+      "timestamp": "2026-07-13T09:37:03.790Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter pretty --class com.magrathea.trustengine.kms.key.KeyMetadata --report target/key-metadata-activation-baseline.json",
+        "timeout": 120
+      },
+      "result": "Default Java 8 profile rejected the existing record subject.",
+      "exitCode": 64,
+      "summary": "Missing-Java21-profile baseline attempt."
+    },
+    {
+      "sequence": 126,
+      "timestamp": "2026-07-13T09:37:08.623Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter pretty --class com.magrathea.trustengine.kms.key.KeyMetadata --report target/key-metadata-activation-baseline.json",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "Correct existing-subject baseline."
+    },
+    {
+      "sequence": 128,
+      "timestamp": "2026-07-13T09:37:09.194Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter pretty --class com.magrathea.trustengine.kms.key.KeyMetadata --report target/key-metadata-activation-baseline.json",
+        "timeout": 120
+      },
+      "result": "KeyMetadata baseline 1/1, zero pending.",
+      "exitCode": 0,
+      "summary": "Correct existing-subject baseline."
+    },
+    {
+      "sequence": 138,
+      "timestamp": "2026-07-13T09:37:37.552Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyMetadataSpec.java",
+        "edits": [
+          {
+            "oldText": "import com.magrathea.trustengine.kms.key.KeyLifecycleState;\nimport com.magrathea.trustengine.kms.key.KeyMetadata;",
+            "newText": "import com.magrathea.trustengine.kms.key.KeyLifecycleState;\nimport com.magrathea.trustengine.kms.key.KeyLifecycleTransitionRejectedException;\nimport com.magrathea.trustengine.kms.key.KeyMetadata;"
+          },
+          {
+            "oldText": "        createdAt().shouldReturn(createdAt);\n    }\n}",
+            "newText": "        createdAt().shouldReturn(createdAt);\n    }\n\n    public void it_completes_audit_backed_activation_as_a_new_preserved_metadata_snapshot() {\n        KmsKeyAlgorithm algorithm = KmsKeyAlgorithm.EC_P256;\n        Set<KmsKeyUsage> usages = Set.of(KmsKeyUsage.SIGN);\n        String label = \"audit-backed-signing-key\";\n        KeyOrigin origin = KeyOrigin.GENERATED;\n        Instant createdAt = Instant.parse(\"2026-07-13T08:30:00.123456789Z\");\n        KeyMetadata pendingAudit = new KeyMetadata(\n                algorithm, usages, label, KeyLifecycleState.PENDING_AUDIT, origin, createdAt);\n\n        KeyMetadata enabled = pendingAudit.completeAuditBackedActivation();\n\n        shouldEqual(enabled == pendingAudit, false);\n        shouldEqual(enabled.algorithm(), algorithm);\n        shouldEqual(enabled.usages(), usages);\n        shouldEqual(enabled.label(), label);\n        shouldEqual(enabled.state(), KeyLifecycleState.ENABLED);\n        shouldEqual(enabled.origin(), origin);\n        shouldEqual(enabled.createdAt(), createdAt);\n        shouldEqual(pendingAudit.state(), KeyLifecycleState.PENDING_AUDIT);\n\n        KeyMetadata invalidSource = new KeyMetadata(\n                algorithm, usages, label, KeyLifecycleState.ENABLED, origin, createdAt);\n        try {\n            invalidSource.completeAuditBackedActivation();\n            throw new AssertionError(\"Expected metadata outside PENDING_AUDIT to reject audit-backed activation\");\n        } catch (KeyLifecycleTransitionRejectedException rejection) {\n            shouldEqual(rejection.getMessage(),\n                    \"Key lifecycle transition from ENABLED to ENABLED is not permitted\");\n        }\n    }\n}"
+          }
+        ]
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "One metadata activation example admitted."
+    },
+    {
+      "sequence": 140,
+      "timestamp": "2026-07-13T09:37:37.567Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyMetadataSpec.java",
+        "edits": [
+          {
+            "oldText": "import com.magrathea.trustengine.kms.key.KeyLifecycleState;\nimport com.magrathea.trustengine.kms.key.KeyMetadata;",
+            "newText": "import com.magrathea.trustengine.kms.key.KeyLifecycleState;\nimport com.magrathea.trustengine.kms.key.KeyLifecycleTransitionRejectedException;\nimport com.magrathea.trustengine.kms.key.KeyMetadata;"
+          },
+          {
+            "oldText": "        createdAt().shouldReturn(createdAt);\n    }\n}",
+            "newText": "        createdAt().shouldReturn(createdAt);\n    }\n\n    public void it_completes_audit_backed_activation_as_a_new_preserved_metadata_snapshot() {\n        KmsKeyAlgorithm algorithm = KmsKeyAlgorithm.EC_P256;\n        Set<KmsKeyUsage> usages = Set.of(KmsKeyUsage.SIGN);\n        String label = \"audit-backed-signing-key\";\n        KeyOrigin origin = KeyOrigin.GENERATED;\n        Instant createdAt = Instant.parse(\"2026-07-13T08:30:00.123456789Z\");\n        KeyMetadata pendingAudit = new KeyMetadata(\n                algorithm, usages, label, KeyLifecycleState.PENDING_AUDIT, origin, createdAt);\n\n        KeyMetadata enabled = pendingAudit.completeAuditBackedActivation();\n\n        shouldEqual(enabled == pendingAudit, false);\n        shouldEqual(enabled.algorithm(), algorithm);\n        shouldEqual(enabled.usages(), usages);\n        shouldEqual(enabled.label(), label);\n        shouldEqual(enabled.state(), KeyLifecycleState.ENABLED);\n        shouldEqual(enabled.origin(), origin);\n        shouldEqual(enabled.createdAt(), createdAt);\n        shouldEqual(pendingAudit.state(), KeyLifecycleState.PENDING_AUDIT);\n\n        KeyMetadata invalidSource = new KeyMetadata(\n                algorithm, usages, label, KeyLifecycleState.ENABLED, origin, createdAt);\n        try {\n            invalidSource.completeAuditBackedActivation();\n            throw new AssertionError(\"Expected metadata outside PENDING_AUDIT to reject audit-backed activation\");\n        } catch (KeyLifecycleTransitionRejectedException rejection) {\n            shouldEqual(rejection.getMessage(),\n                    \"Key lifecycle transition from ENABLED to ENABLED is not permitted\");\n        }\n    }\n}"
+          }
+        ]
+      },
+      "result": "Two bounded specification replacements applied; exact patch remains in the sealed event.",
+      "exitCode": 0,
+      "summary": "One metadata activation example admitted."
+    },
+    {
+      "sequence": 150,
+      "timestamp": "2026-07-13T09:37:47.275Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter pretty --stop-on-failure --class com.magrathea.trustengine.kms.key.KeyMetadata --example it_completes_audit_backed_activation_as_a_new_preserved_metadata_snapshot --report target/key-metadata-activation-red.json",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "Meaningful missing-member compile RED."
+    },
+    {
+      "sequence": 152,
+      "timestamp": "2026-07-13T09:37:48.368Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter pretty --stop-on-failure --class com.magrathea.trustengine.kms.key.KeyMetadata --example it_completes_audit_backed_activation_as_a_new_preserved_metadata_snapshot --report target/key-metadata-activation-red.json",
+        "timeout": 120
+      },
+      "result": "Compilation failed at both invocation sites because KeyMetadata.completeAuditBackedActivation() was absent.",
+      "exitCode": 1,
+      "summary": "Meaningful missing-member compile RED."
+    },
+    {
+      "sequence": 156,
+      "timestamp": "2026-07-13T09:37:53.974Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java",
+        "edits": [
+          {
+            "oldText": "    public KeyMetadata {\n        usages = Set.copyOf(usages);\n    }\n}",
+            "newText": "    public KeyMetadata {\n        usages = Set.copyOf(usages);\n    }\n\n    public KeyMetadata completeAuditBackedActivation() {\n        return new KeyMetadata(\n                algorithm, usages, label, state.completeAuditBackedActivation(), origin, createdAt);\n    }\n}"
+          }
+        ]
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "Minimal delegated metadata activation production change."
+    },
+    {
+      "sequence": 158,
+      "timestamp": "2026-07-13T09:37:53.987Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java",
+        "edits": [
+          {
+            "oldText": "    public KeyMetadata {\n        usages = Set.copyOf(usages);\n    }\n}",
+            "newText": "    public KeyMetadata {\n        usages = Set.copyOf(usages);\n    }\n\n    public KeyMetadata completeAuditBackedActivation() {\n        return new KeyMetadata(\n                algorithm, usages, label, state.completeAuditBackedActivation(), origin, createdAt);\n    }\n}"
+          }
+        ]
+      },
+      "result": "One bounded production replacement applied; exact patch remains in the sealed event.",
+      "exitCode": 0,
+      "summary": "Minimal delegated metadata activation production change."
+    },
+    {
+      "sequence": 168,
+      "timestamp": "2026-07-13T09:37:59.762Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter pretty --stop-on-failure --class com.magrathea.trustengine.kms.key.KeyMetadata --example it_completes_audit_backed_activation_as_a_new_preserved_metadata_snapshot --report target/key-metadata-activation-green.json",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "Selected GREEN."
+    },
+    {
+      "sequence": 170,
+      "timestamp": "2026-07-13T09:38:00.811Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter pretty --stop-on-failure --class com.magrathea.trustengine.kms.key.KeyMetadata --example it_completes_audit_backed_activation_as_a_new_preserved_metadata_snapshot --report target/key-metadata-activation-green.json",
+        "timeout": 120
+      },
+      "result": "Selected 1/1, zero pending.",
+      "exitCode": 0,
+      "summary": "Selected GREEN."
+    },
+    {
+      "sequence": 174,
+      "timestamp": "2026-07-13T09:38:05.866Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter pretty --class com.magrathea.trustengine.kms.key.KeyMetadata --report target/key-metadata-activation-full-spec.json",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "Subject GREEN."
+    },
+    {
+      "sequence": 176,
+      "timestamp": "2026-07-13T09:38:06.459Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter pretty --class com.magrathea.trustengine.kms.key.KeyMetadata --report target/key-metadata-activation-full-spec.json",
+        "timeout": 120
+      },
+      "result": "Subject 2/2, zero pending.",
+      "exitCode": 0,
+      "summary": "Subject GREEN."
+    },
+    {
+      "sequence": 180,
+      "timestamp": "2026-07-13T09:38:08.976Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter progress --report target/key-metadata-activation-full-domain.json",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "Domain GREEN."
+    },
+    {
+      "sequence": 182,
+      "timestamp": "2026-07-13T09:38:09.666Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter progress --report target/key-metadata-activation-full-domain.json",
+        "timeout": 120
+      },
+      "result": "Domain 10/10, zero pending.",
+      "exitCode": 0,
+      "summary": "Domain GREEN."
+    },
+    {
+      "sequence": 186,
+      "timestamp": "2026-07-13T09:38:14.034Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "mvn -q -pl trust-engine-kms-domain verify",
+        "timeout": 240
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "Module GREEN."
+    },
+    {
+      "sequence": 188,
+      "timestamp": "2026-07-13T09:38:17.675Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "mvn -q -pl trust-engine-kms-domain verify",
+        "timeout": 240
+      },
+      "result": "Maven module verify exited 0.",
+      "exitCode": 0,
+      "summary": "Module GREEN."
+    },
+    {
+      "sequence": 198,
+      "timestamp": "2026-07-13T09:38:26.195Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "refactorkit diagnostics .",
+        "timeout": 240
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "RefactorKit diagnostics."
+    },
+    {
+      "sequence": 200,
+      "timestamp": "2026-07-13T09:38:30.538Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "refactorkit diagnostics .",
+        "timeout": 240
+      },
+      "result": "No diagnostics.",
+      "exitCode": 0,
+      "summary": "RefactorKit diagnostics."
+    },
+    {
+      "sequence": 210,
+      "timestamp": "2026-07-13T09:38:37.397Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "read",
+      "arguments": {
+        "path": "trust-engine-kms-domain/target/key-metadata-activation-red.json"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "Expected compile-RED report absence."
+    },
+    {
+      "sequence": 212,
+      "timestamp": "2026-07-13T09:38:37.411Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "read",
+      "arguments": {
+        "path": "trust-engine-kms-domain/target/key-metadata-activation-red.json"
+      },
+      "result": "Requested RED report was absent because compilation aborted before report emission.",
+      "exitCode": 1,
+      "summary": "Expected compile-RED report absence."
+    },
+    {
+      "sequence": 216,
+      "timestamp": "2026-07-13T09:38:45.439Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git diff --check && git diff --stat && git diff -- trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyMetadataSpec.java && printf '\\nStatus:\\n' && git status --short && printf '\\nPost-edit hashes:\\n' && sha256sum trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyMetadataSpec.java",
+        "timeout": 30
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "Final scope and source hashes."
+    },
+    {
+      "sequence": 218,
+      "timestamp": "2026-07-13T09:38:45.461Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git diff --check && git diff --stat && git diff -- trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyMetadataSpec.java && printf '\\nStatus:\\n' && git status --short && printf '\\nPost-edit hashes:\\n' && sha256sum trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyMetadataSpec.java",
+        "timeout": 30
+      },
+      "result": "Exactly two authorized modified paths; post-edit hashes matched handoff.",
+      "exitCode": 0,
+      "summary": "Final scope and source hashes."
+    },
+    {
+      "sequence": 222,
+      "timestamp": "2026-07-13T09:38:50.035Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git add trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyMetadataSpec.java && git commit -m \"feat(kms): complete metadata audit activation\"",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "Implementation committed."
+    },
+    {
+      "sequence": 224,
+      "timestamp": "2026-07-13T09:38:50.062Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git add trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyMetadataSpec.java && git commit -m \"feat(kms): complete metadata audit activation\"",
+        "timeout": 120
+      },
+      "result": "Commit 17aec88 created; two files, 37 insertions.",
+      "exitCode": 0,
+      "summary": "Implementation committed."
+    },
+    {
+      "sequence": 228,
+      "timestamp": "2026-07-13T09:38:53.155Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git rev-parse HEAD HEAD^{tree} && git show --stat --oneline --decorate --no-renames HEAD && printf '\\nStatus:\\n' && git status --short",
+        "timeout": 30
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "Final commit and tree evidence."
+    },
+    {
+      "sequence": 230,
+      "timestamp": "2026-07-13T09:38:53.181Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git rev-parse HEAD HEAD^{tree} && git show --stat --oneline --decorate --no-renames HEAD && printf '\\nStatus:\\n' && git status --short",
+        "timeout": 30
+      },
+      "result": "Final commit/tree matched; only pre-existing untracked .ide remained.",
+      "exitCode": 0,
+      "summary": "Final commit and tree evidence."
+    },
+    {
+      "sequence": 246,
+      "timestamp": "2026-07-13T09:39:51.306Z",
+      "eventType": "assistant_handoff",
+      "actor": "spec-driven",
+      "toolName": null,
+      "arguments": {},
+      "result": "BEHAVIOR_VERIFIED handoff with exact commits, hashes, RED/GREEN commands, reports, exclusions, and datasetRecordingRequested=true.",
+      "exitCode": null,
+      "summary": "Final structured implementation handoff."
+    }
+  ],
+  "patches": [
+    {
+      "path": "docs/dataset/artifacts/0023-key-metadata-audit-backed-activation/worktree.patch",
+      "sha256": "92a6355287dc6ea79d5b5dc20cac5ee26d3066abe49e28d167ca22e67a4b635e",
+      "byteSize": 3380,
+      "description": "Exact implementation patch."
+    }
+  ],
+  "verification": {
+    "commands": [
+      {
+        "command": "sealed launcher/baseline/RED/GREEN chronology",
+        "exitCode": 0,
+        "summary": "Exact toolCallId chronology validated; command incidents are disclosed and corrected before behavior admission."
+      },
+      {
+        "command": "sealed selected/subject/full/module/RefactorKit gates",
+        "exitCode": 0,
+        "summary": "1/1, 2/2, 10/10, module GREEN, no diagnostics, zero pending."
+      },
+      {
+        "command": "independent exact-final-commit replay",
+        "exitCode": 0,
+        "summary": "Fingerprint, all behavior gates, ancestry, scope, hashes, and patch passed."
+      },
+      {
+        "command": "authoritative schema, installed contracts, dataset and audit validators",
+        "exitCode": 1,
+        "summary": "Schema/dataset/audit validation is run before commit; installed agent contracts fail on four pre-existing repository-policy text requirements."
+      }
+    ],
+    "outcome": "PARTIAL",
+    "evidence": [
+      {
+        "path": "docs/dataset/artifacts/0023-key-metadata-audit-backed-activation/trace-validation.json",
+        "sha256": "0c5ce629dd3d7ced2ca7b08dad96a0bd54c20e11ca00e042efd1149bed7fce50",
+        "mediaType": "application/json",
+        "byteSize": 6240,
+        "description": "Trace validation."
+      },
+      {
+        "path": "docs/dataset/artifacts/0023-key-metadata-audit-backed-activation/verification-evidence.json",
+        "sha256": "3b49ee494e652999e82865b7c0541e42417ed9c37d0879b649eb30f324b5a730",
+        "mediaType": "application/json",
+        "byteSize": 5272,
+        "description": "Verification evidence."
+      },
+      {
+        "path": "docs/dataset/artifacts/0023-key-metadata-audit-backed-activation/worktree.patch",
+        "sha256": "92a6355287dc6ea79d5b5dc20cac5ee26d3066abe49e28d167ca22e67a4b635e",
+        "mediaType": "text/x-patch",
+        "byteSize": 3380,
+        "description": "Exact implementation patch."
+      },
+      {
+        "path": "docs/dataset/artifacts/0023-key-metadata-audit-backed-activation/evidence-summary.md",
+        "sha256": "3ebeba70cf7619869fd12f0c9ac26263614de5e8596943116ec5485b30cd688b",
+        "mediaType": "text/markdown",
+        "byteSize": 2273,
+        "description": "Evidence summary."
+      },
+      {
+        "path": "docs/dataset/artifacts/0023-key-metadata-audit-backed-activation/resume-capsule.md",
+        "sha256": "d04f2be0eb349b0d6732f43864e33dcb99072cb7319d9c309f102c42dd5864ff",
+        "mediaType": "text/markdown",
+        "byteSize": 1476,
+        "description": "Resume capsule."
+      }
+    ]
+  },
+  "termination": {
+    "type": "VERIFIED_SUCCESS",
+    "suspectedOwner": "SPEC_DRIVEN",
+    "summary": "PENDING_AUDIT KeyMetadata completes as a distinct preserved ENABLED snapshot while legality and typed rejection delegate to KeyLifecycleState."
+  },
+  "contextMetrics": {
+    "metricCollectionStatus": "PARTIAL",
+    "maximumContextTokens": null,
+    "peakContextTokens": null,
+    "totalInputTokens": 60183,
+    "cachedInputTokens": 996352,
+    "outputTokens": 7522,
+    "uniqueSourceBytesRead": null,
+    "repeatedSourceBytesRead": null,
+    "toolOutputBytesPresentedToModel": null,
+    "compactionCount": 0,
+    "iterationCount": 41
+  },
+  "curation": {
+    "status": "BEHAVIOR_VERIFIED",
+    "reviewers": [
+      "dataset-writer"
+    ],
+    "knownIssues": [
+      "Wrong-directory and omitted-Java21-profile baseline attempts are disclosed and corrected before the valid baseline.",
+      "The compile RED produced no JSON report because compilation aborted; complete compiler output is sealed, and the later ENOENT read is disclosed.",
+      "The structured SFT candidate is quarantined pending independent curator review.",
+      "The installed agent-contract validator reports four pre-existing repository-policy text failures; no out-of-scope repair was attempted.",
+      "This episode is partial pure-domain evidence for the referenced requirements, not proof of durable custody orchestration or full requirement completion.",
+      "No RL, preference, or evaluation artifact."
+    ],
+    "sftEligibility": {
+      "status": "NEEDS_HUMAN_REVIEW",
+      "reason": "Dataset-writer cannot self-promote; independent curator must review trace fidelity, atomicity, preservation evidence, incident handling, and privacy."
+    },
+    "evaluationEligibility": {
+      "status": "NOT_ELIGIBLE",
+      "reason": "No independent evaluation approval or evaluation artifact."
+    }
+  },
+  "artifacts": [
+    {
+      "path": "docs/dataset/artifacts/0023-key-metadata-audit-backed-activation/trace-validation.json",
+      "sha256": "0c5ce629dd3d7ced2ca7b08dad96a0bd54c20e11ca00e042efd1149bed7fce50",
+      "mediaType": "application/json",
+      "byteSize": 6240,
+      "description": "Trace validation."
+    },
+    {
+      "path": "docs/dataset/artifacts/0023-key-metadata-audit-backed-activation/verification-evidence.json",
+      "sha256": "3b49ee494e652999e82865b7c0541e42417ed9c37d0879b649eb30f324b5a730",
+      "mediaType": "application/json",
+      "byteSize": 5272,
+      "description": "Verification evidence."
+    },
+    {
+      "path": "docs/dataset/artifacts/0023-key-metadata-audit-backed-activation/worktree.patch",
+      "sha256": "92a6355287dc6ea79d5b5dc20cac5ee26d3066abe49e28d167ca22e67a4b635e",
+      "mediaType": "text/x-patch",
+      "byteSize": 3380,
+      "description": "Exact implementation patch."
+    },
+    {
+      "path": "docs/dataset/artifacts/0023-key-metadata-audit-backed-activation/evidence-summary.md",
+      "sha256": "3ebeba70cf7619869fd12f0c9ac26263614de5e8596943116ec5485b30cd688b",
+      "mediaType": "text/markdown",
+      "byteSize": 2273,
+      "description": "Evidence summary."
+    },
+    {
+      "path": "docs/dataset/artifacts/0023-key-metadata-audit-backed-activation/resume-capsule.md",
+      "sha256": "d04f2be0eb349b0d6732f43864e33dcb99072cb7319d9c309f102c42dd5864ff",
+      "mediaType": "text/markdown",
+      "byteSize": 1476,
+      "description": "Resume capsule."
+    }
+  ],
+  "resumeCapsule": {
+    "currentCommit": "17aec88b2587881c3a23550ae02199e76203d40a",
+    "currentTree": "444ff32607af9fe70c5a863222906d41b4cdf2b5",
+    "requirementIds": [
+      "REQ-KMS-PLAINTEXT-CUSTODY-010",
+      "REQ-KMS-PLAINTEXT-CUSTODY-011",
+      "REQ-KMS-PLAINTEXT-CUSTODY-012",
+      "ADR-0008",
+      "ADR-0009"
+    ],
+    "scenarioIds": [],
+    "currentBehavior": "PENDING_AUDIT metadata activation returns a distinct ENABLED immutable snapshot preserving algorithm, usages, label, origin, and exact createdAt; invalid-source legality delegates to KeyLifecycleState.",
+    "owningAgent": "spec-driven",
+    "fileHashes": [
+      {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java",
+        "sha256": "1322e9a6caec6e768b3dd6663c8a8ef62c907957df11a07fd761b1e3647f249c",
+        "byteSize": 566
+      },
+      {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyMetadataSpec.java",
+        "sha256": "4efb6d2ef563631b06e2a4be228a6a9c82d7d4fbed0f56b5d17ea836983f0c18",
+        "byteSize": 3019
+      }
+    ],
+    "lastVerifiedResult": "Selected 1/1, subject 2/2, domain 10/10, Maven module verify and RefactorKit pass; exact-final-commit replay passed.",
+    "lastFailureOrStop": "Meaningful compile RED lacked the metadata method; earlier baseline command incidents and expected missing RED report are disclosed.",
+    "unresolvedWork": [
+      "Independent curator review.",
+      "Pre-existing installed agent-contract validator policy-text failures.",
+      "No RL, preference, or evaluation artifact.",
+      "Durable audit-backed custody orchestration remains outside this pure-domain slice."
+    ],
+    "allowedFiles": [
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java",
+      "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyMetadataSpec.java",
+      "docs/dataset/**"
+    ],
+    "javaspecFingerprint": "launcher=1.0.0-RC4-dev-4a140c9; jarSha256=09d4270b13c761d76ac27b876b4d883dace290477b3314ffbded008e97c84ba6",
+    "nextPermittedAction": "Parent requests read-only curator review of episode 0023."
+  }
+}

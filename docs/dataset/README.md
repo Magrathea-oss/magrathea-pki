@@ -4,9 +4,10 @@ This directory retains the replacement Magrathea PKI JavaSpec corpus and its aud
 
 ## Current classification
 
-- `raw/v2/` contains 22 immutable structured episode records derived from sealed `spec-driven` raw event streams.
-- All 22 raw behaviors remain historically `BEHAVIOR_VERIFIED`.
+- `raw/v2/` contains 23 immutable structured episode records derived from sealed `spec-driven` raw event streams.
+- All 23 raw behaviors remain historically `BEHAVIOR_VERIFIED`.
 - Episodes `0020-pending-audit-lifecycle-identity`, `0021-key-lifecycle-cryptographic-usability`, and `0022-key-lifecycle-audit-backed-activation` have final `CURATED_SFT` exports approved by independent curator traces `343fad50-4b16-49ec-b7a5-757f996a66e9`, `d71afa5f-ecd0-4ffd-acb8-590be84e25e4`, and `99e51796-aaaa-47fd-9b6b-fb76c255f8f8`, respectively. Their exports are byte-identical to reviewed SHA-256 values `7cbc805e4dca57e12d39df8dbdc6b29f3464cbbbdd605e8826c7f7125741d065`, `7909998065e36cb35a53f1f40cd8fba4409b787c4f840c5ca0b7c4e8d963e85e`, and `896748d983bddf09b28bd0c31becc11be4958bb63e2905f52196e4753099d453`; all remain in partition family `kms-key-lifecycle-state`.
+- Episode `0023-key-metadata-audit-backed-activation` is `BEHAVIOR_VERIFIED`; its structured SFT view remains quarantined pending independent curator review. No RL, preference, or evaluation artifact was emitted.
 - Other derived views remain under `curated/quarantine/` with promotion blocked. The episode 0020–0022 reviewed inputs are also retained there unchanged as immutable byte-review evidence. Episode 0022 retains four pre-existing installed agent-contract policy-text failures only as a non-blocking external governance warning.
 - No preference or evaluation record exists.
 - Both RL sidecars are under `rl/v1/quarantine/`. Their shared full `trajectory-boundaries.json` artifacts disclose later actions and observations when referenced from earlier states.

@@ -1,0 +1,57 @@
+{
+  "schemaVersion": "dataset-verification-evidence-v1",
+  "episodeId": "0023-key-metadata-audit-backed-activation",
+  "status": "PASS_WITH_BASELINE_CONTRACT_WARNING",
+  "behavior": "KeyMetadata completes audit-backed activation as a distinct ENABLED immutable snapshot preserving algorithm, usages, label, origin, and exact createdAt, while delegating transition legality and typed rejection to KeyLifecycleState.",
+  "chronology": {
+    "fingerprint": {"sequences":[18,19,20],"result":"Exact launcher version, selected JAR, and SHA-256 captured before every baseline attempt."},
+    "baselineIncidents": {"sequences":[114,115,116,120,121,122],"result":"Wrong working directory and omitted Java 21 profile failed before the corrected baseline; neither is behavior evidence."},
+    "baseline": {"sequences":[126,127,128],"result":"Existing KeyMetadata subject passed 1/1, zero pending under the Java 21 profile."},
+    "specificationEdit": {"sequences":[138,139,140],"result":"Added exactly one metadata activation example, including preservation and mechanically coupled delegated rejection assertions."},
+    "meaningfulRed": {"sequences":[150,151,152],"result":"Compilation failed at both invocation sites because KeyMetadata.completeAuditBackedActivation() did not exist."},
+    "productionChange": {"sequences":[156,157,158],"result":"Added one method constructing a new KeyMetadata and obtaining its target state from state.completeAuditBackedActivation()."},
+    "selectedGreen": {"sequences":[168,169,170],"result":"Selected behavior passed 1/1, zero pending."},
+    "subjectGreen": {"sequences":[174,175,176],"result":"KeyMetadata specification passed 2/2, zero pending."},
+    "domainGreen": {"sequences":[180,181,182],"result":"KMS domain passed 10/10, zero pending."},
+    "moduleGreen": {"sequences":[186,187,188],"result":"Maven module verify exited 0."},
+    "refactorKit": {"sequences":[198,199,200],"result":"No diagnostics."}
+  },
+  "singleBehaviorAnalysis": {
+    "status": "PASS",
+    "analysis": "Snapshot identity, preserved metadata fields, source immutability, target lifecycle state, and invalid-source rejection are consequences of one KeyMetadata activation operation. The invalid case delegates to the already-established lifecycle transition; it does not introduce another transition or independent failure behavior."
+  },
+  "preservationAnalysis": {
+    "status": "PASS",
+    "analysis": "The one production expression forwards algorithm, the immutable usages set, label, origin, and the original Instant unchanged, while only replacing state with the delegated transition result. The specification uses a nanosecond-precision Instant and verifies a distinct result plus unchanged source state."
+  },
+  "overclaimAnalysis": {
+    "status": "PASS",
+    "analysis": "The episode verifies only pure-domain metadata snapshot activation. It does not claim durable audit persistence, phase ordering, admission orchestration, key visibility, recovery, reconciliation, list/read behavior, adapters, or full completion of the referenced requirements."
+  },
+  "nonBehavioralIncidents": [
+    {"sequences":[114,115,116],"classification":"WRONG_DIRECTORY","exitCode":127,"disposition":"Correct module-relative execution followed."},
+    {"sequences":[120,121,122],"classification":"MISSING_JAVA21_PROFILE","exitCode":64,"disposition":"Corrected Java 21 baseline passed at 126-128."},
+    {"sequences":[210,211,212],"classification":"EXPECTED_MISSING_COMPILE_RED_REPORT","disposition":"Compilation aborted before report creation; complete compiler RED is sealed at sequence 152."},
+    {"classification":"PRE_EXISTING_AGENT_CONTRACT_BASELINE_FAILURE","disposition":"The installed validator reports four repository-policy text failures. They predate this two-file implementation slice and block automatic promotion, but do not invalidate JavaSpec behavior evidence."}
+  ],
+  "scope": {
+    "base": "f752eedb1f78205ab6267d74c7008963a45e329c",
+    "final": "17aec88b2587881c3a23550ae02199e76203d40a",
+    "directChild": true,
+    "changedPaths": [
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java",
+      "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyMetadataSpec.java"
+    ],
+    "excludedBehaviorAbsent": true
+  },
+  "fileHashes": {
+    "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java": "1322e9a6caec6e768b3dd6663c8a8ef62c907957df11a07fd761b1e3647f249c",
+    "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyMetadataSpec.java": "4efb6d2ef563631b06e2a4be228a6a9c82d7d4fbed0f56b5d17ea836983f0c18"
+  },
+  "independentValidation": [
+    "Canonical event hash chain, seal digests, 40/40/40 exact tool pairs, direct-child ancestry, two-path scope, patch, and source hashes passed.",
+    "Exact final commit passed launcher fingerprint, selected 1/1, subject 2/2, domain 10/10, Maven verify, and RefactorKit diagnostics.",
+    "Authoritative V2 schema plus repository dataset, RL, audit-correction, and sealed-trace validators passed.",
+    "The installed agent-contract validator was invoked and failed on four pre-existing repository-policy text requirements; no out-of-scope repair was attempted."
+  ]
+}
