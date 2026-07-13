@@ -41,4 +41,8 @@ public record KeyDestructionTombstone(
             throw new IllegalArgumentException("tombstone metadata must be DESTROYED");
         }
     }
+
+    public KeyLifecycleState terminalState() {
+        return metadata.state();
+    }
 }

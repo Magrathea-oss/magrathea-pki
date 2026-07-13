@@ -333,7 +333,7 @@ public final class PlainFileKeyStoreAdapter implements
             publicationDurability.forceDirectory(custodyDirectory);
             return new KeyMaterialDestructionReceipt(
                     "PlainFileKeyStoreAdapter",
-                    "restricted plaintext final PKCS#8 pathname unlink plus custody-directory fsync");
+                    "logical KMS destruction and provider-scoped namespace removal");
         } catch (GeneralSecurityException | IOException failure) {
             throw new KeyCustodyFailure("Restricted plaintext provider destruction failed", failure);
         }
@@ -363,6 +363,12 @@ public final class PlainFileKeyStoreAdapter implements
     @Override
     public Optional<KeyDestructionTombstone> findTombstone(KeyHandle keyHandle) {
         return recoveryIndex.findTombstone(keyHandle);
+    }
+
+    @Override
+    public Optional<KeyDestructionTombstone> findTombstoneByOperationId(
+            DestructionOperationId operationId) {
+        return recoveryIndex.findTombstoneByOperationId(operationId);
     }
 
     @Override

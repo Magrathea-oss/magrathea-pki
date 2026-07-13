@@ -63,7 +63,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 public class KmsDestroyKeySteps {
     private static final Instant COMPLETED_AT = Instant.parse("2026-02-03T04:05:06Z");
     private static final String DESTROYED_SCOPE =
-            "restricted plaintext final PKCS#8 pathname unlink plus custody-directory fsync";
+            "logical KMS destruction and provider-scoped namespace removal";
 
     private final Path custodyDirectory = Path.of(
             System.getProperty("java.io.tmpdir"), "magrathea-key-destruction-" + UUID.randomUUID());

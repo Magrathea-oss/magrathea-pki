@@ -68,10 +68,6 @@ public final class RecoverKeyDestructionUseCase {
         if (!auditPort.containsCommittedDestruction(event)) {
             auditPort.recordDestructionOnce(event);
         }
-        return new DestroyKeyResult(
-                tombstone.keyHandle(),
-                tombstone.operationId(),
-                tombstone.completedAt(),
-                tombstone.assuranceScope());
+        return DestroyKeyResult.fromTombstone(tombstone);
     }
 }

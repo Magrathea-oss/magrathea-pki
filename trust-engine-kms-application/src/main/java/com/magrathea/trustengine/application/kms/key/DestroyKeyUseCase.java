@@ -8,7 +8,8 @@ import java.util.Objects;
  * Completes one ordered provider-neutral terminal logical key destruction.
  *
  * <p>Traceability: REQ-KMS-KEY-LIFECYCLE-007, REQ-KMS-PLAINTEXT-CUSTODY-013,
- * and ADR-0010; {@code features/kms/key-lifecycle.feature} and
+ * REQ-KMS-PLAINTEXT-CUSTODY-015, and ADR-0010;
+ * {@code features/kms/key-lifecycle.feature} and
  * {@code features/kms/restricted-plaintext-custody.feature}; ARC42 requirements appendix,
  * KMS Key Lifecycle Management and Restricted Plaintext Custody.</p>
  */
@@ -36,7 +37,19 @@ public final class DestroyKeyUseCase {
     }
 
     public DestroyKeyResult destroy(DestroyKeyCommand command) {
+        Objects.requireNonNull(command, "command");
+        KeyDestructionTombstone completedOperation = lifecyclePort
+                .findTombstoneByOperationId(command.operationId())
+                .orElse(null);
+        if (completedOperation != null) {
+            return replayCompleted(command, completedOperation);
+        }
+
         authorizationPort.authorize(command.authenticatedCallerIdentity(), command.keyHandle());
+        if (lifecyclePort.findTombstone(command.keyHandle()).isPresent()) {
+            throw new KeyAlreadyDestroyedException(command.keyHandle());
+        }
+
         Instant requestedAt = clock.instant();
         admissionPort.commitIntentCloseAndDrain(command.keyHandle(), () ->
                 lifecyclePort.appendDestroyingIntent(
@@ -55,17 +68,40 @@ public final class DestroyKeyUseCase {
                 requestedAt,
                 completedAt,
                 receipt);
-        auditPort.recordDestructionOnce(new KeyAuditEvent(
+        auditPort.recordDestructionOnce(auditEvent(tombstone));
+        return DestroyKeyResult.fromTombstone(tombstone);
+    }
+
+    private DestroyKeyResult replayCompleted(
+            DestroyKeyCommand command, KeyDestructionTombstone tombstone) {
+        if (!tombstone.keyHandle().equals(command.keyHandle())) {
+            throw new DestructionOperationBindingConflictException(
+                    command.operationId(),
+                    command.keyHandle(),
+                    "Destruction operation is bound to another KeyHandle");
+        }
+        if (!tombstone.callerIdentity().equals(command.authenticatedCallerIdentity())) {
+            throw new DestructionCallerBindingConflictException(
+                    command.operationId(),
+                    command.keyHandle(),
+                    command.authenticatedCallerIdentity());
+        }
+        if (!auditPort.containsCommittedDestruction(auditEvent(tombstone))) {
+            throw new DestructionReplayUnavailableException(
+                    command.operationId(),
+                    "Matching durable KEY_DESTROYED evidence is unavailable");
+        }
+        // The transport request identity is deliberately absent from durable idempotency binding.
+        return DestroyKeyResult.fromTombstone(tombstone);
+    }
+
+    private static KeyAuditEvent auditEvent(KeyDestructionTombstone tombstone) {
+        return new KeyAuditEvent(
                 KeyAuditEventType.KEY_DESTROYED,
-                command.keyHandle(),
-                command.authenticatedCallerIdentity(),
-                completedAt,
-                command.operationId(),
-                receipt.assuranceScope()));
-        return new DestroyKeyResult(
                 tombstone.keyHandle(),
-                tombstone.operationId(),
+                tombstone.callerIdentity(),
                 tombstone.completedAt(),
+                tombstone.operationId(),
                 tombstone.assuranceScope());
     }
 }

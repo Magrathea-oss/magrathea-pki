@@ -61,7 +61,7 @@ public class KmsDestroyKeyRecoverySteps {
     private static final String HANDLE = "destruction-recovery-handle";
     private static final String OPERATION = "destruction-recovery-operation-014";
     private static final String DESTROYED_SCOPE =
-            "restricted plaintext final PKCS#8 pathname unlink plus custody-directory fsync";
+            "logical KMS destruction and provider-scoped namespace removal";
 
     private final Path custodyDirectory = Path.of(
             System.getProperty("java.io.tmpdir"), "magrathea-destruction-recovery-" + UUID.randomUUID());

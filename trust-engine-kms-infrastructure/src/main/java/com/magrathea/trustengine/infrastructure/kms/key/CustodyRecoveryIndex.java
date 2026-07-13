@@ -126,6 +126,16 @@ final class CustodyRecoveryIndex {
         return record == null ? Optional.empty() : Optional.ofNullable(record.tombstone());
     }
 
+    Optional<KeyDestructionTombstone> findTombstoneByOperationId(
+            DestructionOperationId operationId) {
+        Objects.requireNonNull(operationId, "operationId");
+        return committed.values().stream()
+                .map(JournalRecord::tombstone)
+                .filter(Objects::nonNull)
+                .filter(tombstone -> operationId.equals(tombstone.operationId()))
+                .findFirst();
+    }
+
     Optional<KeyDestructionRecoveryState> findDestructionRecovery(KeyHandle handle) {
         JournalRecord record = committed.get(handle);
         if (record == null || record.operationId() == null) {
