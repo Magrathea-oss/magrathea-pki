@@ -1083,6 +1083,55 @@ def main() -> int:
             {"rl": "NOT_EMITTED", "evaluation": "NOT_EMITTED", "preference": "NOT_EMITTED"},
             "episode 0029 promotion emitted an unauthorized output")
 
+    # Episode 0030 is a newly recorded KeyMetadata continuation. Its raw record
+    # and structured derivation remain quarantined pending independent curation;
+    # no RL, preference, evaluation, or final SFT artifact may exist yet.
+    episode_0030_id = "0030-keymetadata-begin-terminal-destruction"
+    entry_0030 = by_id.get(episode_0030_id, {})
+    require(entry_0030.get("sha256") ==
+            digest(DATASET / "raw/v2/0030-keymetadata-begin-terminal-destruction.json"),
+            "episode 0030 manifest raw hash mismatch")
+    require(entry_0030.get("continuationFamily") == "kms-key-metadata",
+            "episode 0030 continuation family mismatch")
+    require(entry_0030.get("parentEpisodeId") == "0026-keymetadata-operator-disable",
+            "episode 0030 parent mismatch")
+    require(entry_0030.get("effectiveCurationStatus") == "BEHAVIOR_VERIFIED" and
+            entry_0030.get("promotionBlocked") is True,
+            "episode 0030 curation gate mismatch")
+    require(entry_0030.get("coPartitionWith") == [
+        "0019-key-metadata-immutable-snapshot",
+        "0023-key-metadata-audit-backed-activation",
+        "0026-keymetadata-operator-disable",
+    ], "episode 0030 co-partition constraint mismatch")
+    require(entry_0030.get("rlSidecar", {}).get("status") == "NOT_EMITTED",
+            "episode 0030 emitted an unauthorized RL sidecar")
+    require(not (DATASET / "curated/sft/0030-keymetadata-begin-terminal-destruction.json").exists(),
+            "episode 0030 has an unauthorized final SFT export")
+    require(not (DATASET / "evaluation/0030-keymetadata-begin-terminal-destruction.json").exists(),
+            "episode 0030 has an unauthorized evaluation artifact")
+
+    source_trace_0030 = entry_0030.get("sealedTraceArtifacts", {})
+    resolved_source_0030 = {
+        name: trace_ref(source_trace_0030.get(name, {}), "episode 0030 source trace", args.sealed_traces)
+        for name in ("events", "metadata", "seal")
+    }
+    if args.sealed_traces and all(resolved_source_0030.values()):
+        source_seal_0030 = load(resolved_source_0030["seal"])
+        source_metadata_0030 = load(resolved_source_0030["metadata"])
+        require(source_seal_0030.get("complete") is True and source_seal_0030.get("exitCode") == 0,
+                "episode 0030 source trace seal is incomplete or failed")
+        require(source_seal_0030.get("eventsSha256") == source_trace_0030["events"].get("sha256"),
+                "episode 0030 source seal/events digest mismatch")
+        require(source_seal_0030.get("metadataSha256") == source_trace_0030["metadata"].get("sha256"),
+                "episode 0030 source seal/metadata digest mismatch")
+        require(source_metadata_0030.get("agent") == "spec-driven" and
+                source_metadata_0030.get("promptVersion") == "bdd-java-spec-driven-v9" and
+                source_metadata_0030.get("captureMode") == "RAW_EVENT_STREAM",
+                "episode 0030 source agent/prompt/capture provenance mismatch")
+        audit_event_chain(resolved_source_0030["events"], source_seal_0030, "episode 0030 source trace")
+        require(audit_event_pairs(resolved_source_0030["events"], "episode 0030 source trace") == (38, 38, 38),
+                "episode 0030 source trace tool proof is not 38/38/38")
+
     if failures:
         print("validate-audit-corrections: FAIL")
         for failure in sorted(set(failures)):
