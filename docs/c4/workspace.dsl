@@ -30,52 +30,61 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
         tags "DeliveryVariant", "Planned"
       }
 
-      kms = container "KMS" "Foundational upstream bounded context for provider-neutral key lifecycle, signing, encryption, policy, audit, and custody selection. Standalone-capable and independent of X.509, SSH, and CVC types. REQ-KMS-KEY-LIFECYCLE-001 and restricted plaintext custody REQ-KMS-PLAINTEXT-CUSTODY-001 through -010 are implemented and acceptance-validated; other KMS capabilities remain planned." "Java 21 (partially implemented; no server runtime)" {
+      kms = container "KMS" "Foundational upstream bounded context for provider-neutral key lifecycle, signing, encryption, policy, audit, and custody selection. Standalone-capable and independent of X.509, SSH, and CVC types. Restricted plaintext custody includes fail-closed ordered admission and crash recovery; broader KMS capabilities remain planned." "Java 21 (partially implemented; no server runtime)" {
         tags "BoundedContext", "Foundational", "Partial"
         properties {
           "Product families" "Standalone KMS; PKI+KMS"
           "Dependency rule" "Must not depend on certificate protocol types"
-          "Evidence" "Restricted EC P-256 generation, fail-closed custody selection, collision-safe POSIX publication, restart recovery, and the durable local KEY_CREATED outbox are implemented and acceptance-validated through REQ-KMS-PLAINTEXT-CUSTODY-010. This implementation-informed two-stage behavior is partial against the approved three-phase admission protocol."
-          "Current success ordering" "REQ-KMS-PLAINTEXT-CUSTODY-010 currently implements custody/recovery-index commit -> outbox commit -> success; that ordering is not sufficient to implement fail-closed key admission."
-          "Approved admission protocol" "REQ-KMS-PLAINTEXT-CUSTODY-011 is human-approved but not implemented: durable recovery-index PENDING_AUDIT commit -> durable matching KEY_CREATED outbox commit -> durable recovery-index ENABLED transition -> release success."
-          "Fail-closed pending state" "PENDING_AUDIT survives restart, is omitted from ordinary lists, and denies direct client reads and every cryptographic operation. Internal reconciliation is read-only and exposes only the PENDING_AUDIT identity plus whether a matching outbox event exists; it never requests or performs an ENABLED transition. Startup performs no automatic activation, quarantine, or deletion."
-          "Future disposition" "QUARANTINED is reserved for a future operator/security disposition and is never inferred automatically. Request identity, event identity, and idempotency remain future decisions for an ambiguous crash after ENABLED commit but before the response."
-          "Absent capability" "No deployment, inbound server/API, authentication adapter, external audit delivery, immutable/WORM archive, encrypted custody, HSM integration, or implemented REQ-KMS-PLAINTEXT-CUSTODY-011 admission/reconciliation behavior"
+          "Implementation evidence" "Restricted EC P-256 generation, fail-closed custody selection, collision-safe POSIX publication, latest-state restart recovery, durable local KEY_CREATED outbox persistence, ordered activation, commit-failure handling, and crash recovery are implemented and acceptance-validated."
+          "Admission ordering" "Durable custody and recovery-index PENDING_AUDIT commit -> durable exact matching KEY_CREATED outbox commit -> durable recovery-index ENABLED transition -> release success."
+          "Lifecycle behavior" "PENDING_AUDIT has a stable wire identity, does not permit cryptographic use, and can transition only to ENABLED through audit-backed activation. Activation creates a distinct immutable metadata snapshot preserving key metadata; invalid source states fail with a typed domain rejection."
+          "Fail-closed pending state" "PENDING_AUDIT survives restart, is omitted from the implemented ordinary-list gate, and is denied by the implemented direct-read and cryptographic-use gates. Internal reconciliation reports lifecycle state and exact matching-event existence without writing either store."
+          "Recovery and disposition" "Audit-persistence failure, activation-persistence failure, and the validated pre-audit, post-audit, and torn-activation crash windows leave the latest complete state PENDING_AUDIT and release no success. Recovery performs no automatic activation, quarantine, deletion, disposition, or torn-frame repair."
+          "Ambiguous completion" "No idempotent request/result replay is implemented. A crash after durable ENABLED commit but before the response remains ambiguous to the caller."
+          "Absent capability" "No deployed inbound server/API, authentication adapter, automatic pending-key repair or disposition, general successful key list/read/sign path, external audit delivery, immutable/WORM archive, encrypted software custody, HSM integration, or production-approved private-key custody."
         }
 
-        keyService = component "GenerateKeyUseCase" "Implemented application use case for REQ-KMS-KEY-LIFECYCLE-001 and REQ-KMS-PLAINTEXT-CUSTODY-010. It currently builds ENABLED/GENERATED metadata and coordinates custody commit -> KEY_CREATED outbox commit -> success. That implementation-informed two-stage behavior is partial. The approved, not-yet-implemented REQ-KMS-PLAINTEXT-CUSTODY-011 design instead persists PENDING_AUDIT, commits a matching event, durably transitions to ENABLED, and only then releases the opaque handle, public key, and metadata." "Java 21 application component (implemented slice; planned three-phase admission)" {
-          tags "Partial"
+        keyService = component "GenerateKeyUseCase" "Implemented restricted key-generation entry point. It constructs immutable GENERATED metadata in PENDING_AUDIT, requests durable custody, delegates the remaining ordered admission phases, and releases only the resulting ENABLED handle, public key, and metadata after durable completion." "Java 21 application component (implemented restricted slice)" {
+          tags "Restricted", "Implemented"
           properties {
-            "Evidence" "Restricted EC P-256 generation and the current two-stage success ordering are implemented and validated"
-            "Admission status" "REQ-011 three-phase admission is approved but not implemented; current generation starts at ENABLED and therefore does not satisfy the approved fail-closed lifecycle."
-            "Boundary" "Caller identity is supplied to the use case; no inbound server/API or authentication adapter is claimed"
+            "Boundary" "Caller identity is supplied to the use case; no inbound server/API or authentication adapter is claimed."
+            "Replay limitation" "No request identity, idempotent retry, or prior-result replay contract is implemented; post-ENABLED/pre-response ambiguity remains."
           }
         }
-        keyAdmissionReconciler = component "Key Admission Reconciler" "Planned internal-only, read-only REQ-KMS-PLAINTEXT-CUSTODY-011 recovery component. It exposes only each restart-preserved PENDING_AUDIT identity plus whether a matching durable KEY_CREATED outbox event exists. It never requests or performs an ENABLED transition and is not a client read path. The normal in-flight GenerateKeyUseCase performs the durable ENABLED transition after outbox commit. Startup performs no automatic activation, quarantine, or deletion; QUARANTINED remains a future operator/security disposition." "Java application component (approved design; not implemented)" {
+        keyAdmissionCompletion = component "CompletePendingKeyAdmissionUseCase" "Implemented admission continuation for a durably custodied PENDING_AUDIT key. It durably records the exact matching KEY_CREATED event, creates the legal ENABLED metadata snapshot, durably appends that transition, and returns success only afterward. Audit or activation persistence failure propagates without a successful result." "Java 21 application component (implemented restricted slice)" {
+          tags "Restricted", "Implemented"
+        }
+        keyLifecycleModel = component "Key Lifecycle Model" "Implemented provider-neutral domain behavior for stable PENDING_AUDIT and ENABLED state identity, cryptographic usability only in ENABLED, and the sole current audit-backed PENDING_AUDIT-to-ENABLED transition. Activation preserves algorithm, usages, label, origin, and createdAt in a distinct immutable metadata snapshot; invalid sources receive a typed transition rejection." "Java 21 domain component (implemented)" {
+          tags "Implemented"
+        }
+        keyClientAccess = component "KeyClientAccessUseCase" "Implemented lifecycle gate used by restricted admission validation: PENDING_AUDIT is omitted from the ordinary-list decision and direct read or cryptographic use receives a typed denial. This is not a general successful list, read, or signing implementation." "Java 21 application component (implemented gate only)" {
+          tags "Restricted", "Partial"
+        }
+        keyAdmissionReconciler = component "ReconcilePendingKeyAdmissionUseCase" "Implemented internal-only, read-only recovery use case. For a supplied handle and caller identity it recovers the latest complete custody metadata and reports lifecycle state plus whether the exact KEY_CREATED event matches type, handle, caller, and creation time. It exposes no private material and performs no activation, quarantine, deletion, disposition, or repair." "Java 21 application component (implemented restricted slice)" {
+          tags "Restricted", "Implemented"
+        }
+        signingService = component "Signing Service" "Planned provider-neutral digest signing and signature verification orchestration. The implemented lifecycle gate denies cryptographic use while a key is PENDING_AUDIT, but no general successful signing path exists." "Application/domain component (planned)" {
           tags "Planned"
         }
-        signingService = component "Signing Service" "Coordinates provider-neutral digest signing and signature verification. The approved fail-closed admission design denies every cryptographic operation while a key is PENDING_AUDIT; this behavior is not implemented." "Application/domain component (planned)" {
-          tags "Planned"
-        }
-        encryptionService = component "Encryption Service" "Coordinates provider-neutral plaintext encryption and ciphertext decryption. The approved fail-closed admission design denies every cryptographic operation while a key is PENDING_AUDIT; this behavior is not implemented." "Application/domain component (planned)" {
+        encryptionService = component "Encryption Service" "Planned provider-neutral plaintext encryption and ciphertext decryption orchestration. The implemented lifecycle gate denies cryptographic use while a key is PENDING_AUDIT, but no general successful encryption or decryption path exists." "Application/domain component (planned)" {
           tags "Planned"
         }
         policyService = component "Policy Service" "Evaluates permitted usages, custody constraints, approvals, and operation policy before cryptographic use." "Domain component (planned)" {
           tags "Planned"
         }
-        auditService = component "Audit Service" "Broader audit review, delivery, retention, and immutable archival remain planned. REQ-KMS-PLAINTEXT-CUSTODY-010 implements only a restricted durable local KEY_CREATED outbox success boundary." "Application/domain component (partially implemented infrastructure boundary)" {
+        auditService = component "Audit Service" "Broader audit review, delivery, retention, and immutable archival remain planned. The implemented admission protocol uses only a restricted durable local KEY_CREATED outbox and exact matching-event query." "Application/domain component (partially implemented infrastructure boundary)" {
           tags "Partial"
         }
-        keyRepository = component "Key Metadata Repository" "Planned general metadata persistence boundary. Under approved REQ-011 semantics, ordinary lists and direct client reads must exclude PENDING_AUDIT; internal reconciliation is a distinct path. Persistence technology is undecided and these admission filters are not implemented." "Outbound port (planned)" {
+        keyRepository = component "Key Metadata Repository" "Planned general metadata persistence boundary. Restricted custody currently persists lifecycle metadata in its recovery journal and implements admission-specific access gates; no general successful list or direct-read repository is implemented." "Outbound port (planned)" {
           tags "Planned"
         }
-        keyCustodyPort = component "KeyCustodyPort" "Implemented provider-neutral application port for generating a key while retaining private material behind the custody boundary. It exposes KMS algorithm vocabulary and returns an opaque handle plus DER SubjectPublicKeyInfo." "Java application outbound port (implemented)" {
+        keyCustodyPort = component "KeyCustodyPort and RecoverableKeyCustodyPort" "Implemented provider-neutral application contracts for generation behind a custody boundary, durable metadata-transition persistence, and internal recovery of the latest committed key identity and metadata. They expose opaque handles and DER SubjectPublicKeyInfo without private material." "Java application outbound ports (implemented restricted slice)" {
           tags "Contract", "Implemented"
         }
-        keyAuditPort = component "KeyAuditPort" "Implemented provider-neutral application port for recording KEY_CREATED with the opaque KeyHandle and caller identity supplied to the use case. REQ-KMS-PLAINTEXT-CUSTODY-010 has an implemented durable local outbox adapter behind this port." "Java application outbound port (implemented)" {
+        keyAuditPort = component "KeyAuditPort and KeyAuditQueryPort" "Implemented provider-neutral application contracts for recording KEY_CREATED and querying exact committed-event existence during read-only reconciliation. The event identity currently comprises type, opaque handle, supplied caller identity, and occurrence time; it is not an idempotent request/result identity." "Java application outbound ports (implemented restricted slice)" {
           tags "Contract", "Implemented"
         }
-        durableLocalAuditOutboxAdapter = component "RestrictedLocalKeyAuditOutboxAdapter" "Implemented KMS infrastructure adapter for REQ-KMS-PLAINTEXT-CUSTODY-010. It appends and forces a bounded checksummed KEY_CREATED frame in separate owner-only storage. Approved REQ-011 will require a durable event matching the PENDING_AUDIT admission record plus an internal matching-event existence check before reconciliation; those extensions are not implemented. It does not deliver events or provide immutable/WORM audit evidence." "Java 21 outbound adapter (implemented outbox; planned admission matching)" {
+        durableLocalAuditOutboxAdapter = component "RestrictedLocalKeyAuditOutboxAdapter" "Implemented KMS infrastructure adapter that appends and forces a bounded checksummed KEY_CREATED frame in separate owner-only storage and supports exact committed-event existence checks for reconciliation. It does not deliver events, replay prior generation results, or provide immutable/WORM audit evidence." "Java 21 outbound adapter (implemented restricted outbox)" {
           tags "Adapter", "Restricted", "Implemented"
         }
         clock = component "Clock" "Injected time source used by GenerateKeyUseCase to set key metadata createdAt. The validated acceptance runtime uses a fixed Clock." "java.time.Clock (implemented dependency)" {
@@ -84,16 +93,17 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
         cryptoOperationPorts = component "Provider-Neutral Signing and Encryption Contracts" "Planned KMS-owned contracts for signing and encryption operations. They expose no certificate-protocol types." "Outbound ports (planned)" {
           tags "Contract", "Planned"
         }
-        plainFileKeyStoreAdapter = component "PlainFileKeyStoreAdapter" "Implemented restricted development/bootstrap KeyCustodyPort adapter. Public construction validates explicit plaintext acknowledgement and the provider-neutral PERMITTED custody constraint before filesystem initialization. It generates EC P-256 keys, retains unencrypted PKCS#8 behind opaque handles, and returns DER SubjectPublicKeyInfo without private material. REQ-KMS-PLAINTEXT-CUSTODY-003 through -009 implement collision-safe no-overwrite publication, ordered POSIX durability, interrupted-pending cleanup and refusal, strict owner/mode and path-type enforcement, non-POSIX refusal, and checksummed restart recovery. It is non-compliant and not production-approved for regulated, public-trust, or qualified-CA private keys." "Java 21 outbound adapter (implemented, restricted plaintext custody)" {
+        plainFileKeyStoreAdapter = component "PlainFileKeyStoreAdapter" "Implemented restricted development/bootstrap custody adapter. Public construction validates explicit plaintext acknowledgement and the provider-neutral PERMITTED custody constraint before filesystem initialization. It generates EC P-256 keys, retains unencrypted PKCS#8 behind opaque handles, returns DER SubjectPublicKeyInfo without private material, publishes without replacement under strict POSIX boundaries, and maintains a checksummed latest-state recovery-index journal. It is non-compliant and not production-approved for regulated, public-trust, or qualified-CA private keys." "Java 21 outbound adapter (implemented, restricted plaintext custody)" {
           tags "Adapter", "Restricted", "Implemented"
           properties {
             "Configuration" "REQ-KMS-PLAINTEXT-CUSTODY-001/002 fail closed before custody artifacts for missing acknowledgement or PROHIBITED selection; no server assembly or deployed startup endpoint is claimed"
             "Collision and publication" "REQ-003/004: pending and final paths are created without replacement; a final-handle collision never overwrites the existing key and retries with a fresh handle. Complete pending PKCS#8 is forced, published atomically without replacement, the pending entry is removed, and the custody directory is then forced."
             "Interrupted publication" "REQ-005: failure cleanup deletes only the same created pending-file identity; no partial final key is exposed, and an identifiable remaining pending artifact is ignored rather than treated as usable."
             "POSIX boundary" "REQ-006/007/008: the custody directory requires mode 0700 and pending, final, and recovery-index files require mode 0600, all owned by the configured effective KMS process owner; symbolic links and non-directory/non-regular paths are refused without following links; filesystems unable to enforce POSIX owner/mode semantics are refused without a weaker fallback."
-            "Recovery identity" "REQ-009 currently appends and forces a checksummed recovery-index record and preserves handle, key-pair identity, and original metadata across restart."
-            "Planned admission journal" "Approved REQ-011 will durably record PENDING_AUDIT first and ENABLED only after the matching KEY_CREATED event commit. Restart preserves PENDING_AUDIT without exposing or automatically changing it; lifecycle-transition records and reconciliation checks are not implemented."
-            "Custody format" "Unencrypted PKCS#8 plaintext; recovery index is local recovery and planned admission metadata, not security audit evidence"
+            "Recovery identity" "The checksummed append-only recovery journal preserves handle, key-pair identity, and original metadata across restart and selects the latest complete legal record for each handle."
+            "Admission journal" "The first durable record is PENDING_AUDIT; a later ENABLED record is accepted only as the legal metadata-preserving transition. Restart ignores a trailing torn activation frame and retains the latest complete PENDING_AUDIT record without truncating or repairing the journal."
+            "Custody format" "Unencrypted PKCS#8 plaintext; the recovery journal is local custody and lifecycle recovery metadata, not security audit evidence."
+            "Limitations" "No automatic pending-key activation, quarantine, deletion, disposition, or torn-frame repair; encrypted and hardware-backed custody are absent."
           }
         }
         encryptedSoftwareKeyStoreAdapter = component "EncryptedSoftwareKeyStoreAdapter" "Planned portable software custody adapter for encrypted software-held key material; it is distinct from the initial plaintext development/bootstrap adapter." "Outbound adapter (planned)" {
@@ -129,7 +139,7 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
         }
       }
 
-      plainFileKeyStore = container "Plain File Key Store" "Implemented restricted development/bootstrap POSIX custody store with a separate checksummed recovery index. Approved REQ-011 extends that index into a durable admission journal: PENDING_AUDIT commit before the outbox, then ENABLED commit after a matching KEY_CREATED event. PENDING_AUDIT must survive restart while remaining absent from ordinary lists and unavailable to direct client reads or cryptographic use. Lifecycle transitions and reconciliation are not implemented; startup must not activate, quarantine, or delete pending records automatically." "Local POSIX filesystem store with implemented recovery index and planned admission states (restricted; not deployed)" {
+      plainFileKeyStore = container "Plain File Key Store" "Implemented restricted development/bootstrap POSIX custody store with unencrypted PKCS#8 files and a checksummed append-only recovery-index journal. The journal durably records PENDING_AUDIT before audit persistence, later records the legal ENABLED transition, and recovers the latest complete state per handle. A trailing torn activation frame leaves PENDING_AUDIT authoritative and is not automatically repaired." "Local POSIX filesystem store with implemented latest-state admission journal (restricted; not deployed)" {
         tags "ContainerDb", "DataStore", "Restricted", "Implemented"
       }
 
@@ -137,7 +147,7 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
         tags "ContainerDb", "DataStore", "Planned"
       }
 
-      durableLocalAuditOutbox = container "Durable Local Audit Outbox" "Implemented restricted append-only local KEY_CREATED outbox for REQ-KMS-PLAINTEXT-CUSTODY-010, physically and logically separate from custody and recovery metadata. Approved REQ-011 requires the committed event to match its PENDING_AUDIT admission record and permits read-only internal reconciliation to report only whether that matching event exists; matching lookup/identity semantics are not implemented. It does not deliver events and is not an external immutable or WORM audit archive." "Restricted local checksummed file store (implemented outbox; planned admission matching; not deployed)" {
+      durableLocalAuditOutbox = container "Durable Local Audit Outbox" "Implemented restricted append-only local KEY_CREATED outbox, physically and logically separate from custody and recovery metadata. Admission commits an exact matching event before ENABLED, and read-only reconciliation checks committed-event existence. It does not deliver events and is not an external immutable or WORM audit archive." "Restricted local checksummed file store (implemented admission outbox; not deployed)" {
         tags "ContainerDb", "DataStore", "Restricted", "Implemented"
       }
 
@@ -185,21 +195,29 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
     signingService -> keyRepository "loads signing-key metadata and custody references"
     encryptionService -> keyRepository "loads encryption-key metadata and custody references"
     keyService -> keyCustodyPort "depends on the provider-neutral key generation and custody contract"
-    plainFileKeyStoreAdapter -> keyCustodyPort "implements the restricted bootstrap/development custody contract"
+    plainFileKeyStoreAdapter -> keyCustodyPort "implements restricted generation, recovery, and lifecycle-transition custody contracts"
     keyService -> plainFileKeyStoreAdapter "invokes the explicitly selected implementation through KeyCustodyPort"
     keyService -> clock "obtains the metadata creation instant"
-    keyService -> keyAuditPort "records KEY_CREATED after successful custody through the provider-neutral audit contract"
-    durableLocalAuditOutboxAdapter -> keyAuditPort "implements the durable local KEY_CREATED audit contract"
-    keyService -> durableLocalAuditOutboxAdapter "currently invokes KeyAuditPort after custody commit; approved REQ-011 will invoke it only after durable PENDING_AUDIT commit and require a matching KEY_CREATED event"
+    keyService -> keyLifecycleModel "creates immutable PENDING_AUDIT generated-key metadata"
+    keyService -> keyAdmissionCompletion "delegates completion after durable PENDING_AUDIT custody"
+    keyAdmissionCompletion -> keyAuditPort "records the exact matching KEY_CREATED event before activation"
+    keyAdmissionCompletion -> durableLocalAuditOutboxAdapter "uses the selected durable local audit implementation through KeyAuditPort"
+    keyAdmissionCompletion -> keyLifecycleModel "requests the legal metadata-preserving PENDING_AUDIT-to-ENABLED transition"
+    keyAdmissionCompletion -> plainFileKeyStoreAdapter "commits the ENABLED metadata transition through KeyCustodyPort"
+    durableLocalAuditOutboxAdapter -> keyAuditPort "implements durable event recording and exact committed-event queries"
     durableLocalAuditOutboxAdapter -> durableLocalAuditOutbox "appends and forces a bounded checksummed frame before reporting the event committed" "Restricted local filesystem access"
-    keyAdmissionReconciler -> plainFileKeyStoreAdapter "uses a planned internal-only read-only path that exposes only PENDING_AUDIT identity"
-    keyAdmissionReconciler -> durableLocalAuditOutboxAdapter "queries whether a durable matching KEY_CREATED event exists without requesting or performing lifecycle transitions"
+    keyClientAccess -> keyLifecycleModel "applies the lifecycle usability rule before restricted client visibility, read, or cryptographic use"
+    keyClientAccess -> keyCustodyPort "depends on the internal recovery contract for the latest committed lifecycle state"
+    keyClientAccess -> plainFileKeyStoreAdapter "uses the selected restricted implementation through RecoverableKeyCustodyPort"
+    keyAdmissionReconciler -> keyCustodyPort "depends on the internal recovery contract for latest committed key identity and metadata"
+    keyAdmissionReconciler -> plainFileKeyStoreAdapter "uses the selected restricted recovery implementation through RecoverableKeyCustodyPort"
+    keyAdmissionReconciler -> durableLocalAuditOutboxAdapter "queries exact committed KEY_CREATED existence without requesting or performing lifecycle transitions"
     signingService -> cryptoOperationPorts "uses provider-neutral signing contracts"
     encryptionService -> cryptoOperationPorts "uses provider-neutral encryption contracts"
     cryptoOperationPorts -> encryptedSoftwareKeyStoreAdapter "selects planned encrypted software custody"
     cryptoOperationPorts -> pkcs11Adapter "selects HSM custody when policy requires it"
     cryptoOperationPorts -> tpmAdapter "selects TPM custody when policy requires it"
-    plainFileKeyStoreAdapter -> plainFileKeyStore "stores unencrypted PKCS#8 private-key bytes under opaque-handle filenames for development/bootstrap only" "Restricted local filesystem access"
+    plainFileKeyStoreAdapter -> plainFileKeyStore "stores unencrypted PKCS#8 under opaque handles and appends checksummed latest-state lifecycle frames for restricted development/bootstrap custody" "Restricted local filesystem access"
     encryptedSoftwareKeyStoreAdapter -> encryptedSoftwareKeyStore "stores and loads encrypted key material" "Local encrypted storage contract (planned)"
     pkcs11Adapter -> hsm "performs HSM-backed key and cryptographic operations; Nitrokey is the initial integration target" "Generic PKCS #11 interface"
     tpmAdapter -> tpm "performs device-bound key and cryptographic operations" "Generic TPM interface"
@@ -289,42 +307,79 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
       autoLayout lr
     }
 
-    component kms "KmsComponents" "C3 KMS component view. Requirements through REQ-KMS-PLAINTEXT-CUSTODY-010 provide implemented, acceptance-validated recovery and local-outbox evidence, but their custody commit -> outbox commit -> success sequence is only a partial implementation-informed baseline. Human-approved REQ-011 is not implemented and requires durable PENDING_AUDIT -> matching KEY_CREATED -> durable ENABLED -> success, fail-closed pending visibility/use, and internal-only read-only reconciliation. There is no deployed server/API, authentication adapter, external immutable/WORM audit archive, encrypted custody, or HSM integration claim." {
+    component kms "KmsComponents" "C3 KMS component view. The restricted plaintext path implements the three-phase PENDING_AUDIT -> exact matching KEY_CREATED -> ENABLED admission protocol, latest-state recovery, fail-closed access gates, failure/crash handling, and read-only reconciliation. It does not provide idempotent request/result replay, automatic disposition or repair, a general successful list/read/sign path, external immutable/WORM delivery, encrypted custody, HSM integration, or a deployed server/API." {
       include *
       autoLayout lr
     }
 
-    dynamic kms "KmsRestrictedKeyGenerationRuntime" "Validated restricted plaintext generation and custody flow for REQ-KMS-KEY-LIFECYCLE-001 and REQ-KMS-PLAINTEXT-CUSTODY-003 through -009. Startup also fail-closes under REQ-001/002. The flow begins inside GenerateKeyUseCase because no inbound server/API or authentication adapter is evidenced." {
-      keyService -> clock "1. Reads the creation instant for the currently implemented ENABLED/GENERATED metadata"
-      keyService -> plainFileKeyStoreAdapter "2. Requests EC P-256 generation through the explicitly selected KeyCustodyPort implementation"
-      plainFileKeyStoreAdapter -> plainFileKeyStore "3. Exclusively writes and forces an owner-only pending PKCS#8 file; collisions do not overwrite and retry with a fresh opaque handle"
-      plainFileKeyStoreAdapter -> plainFileKeyStore "4. Publishes the complete final key without replacement, removes the matching pending entry, and forces the custody directory"
-      plainFileKeyStoreAdapter -> plainFileKeyStore "5. Appends and forces a checksummed recovery-index record; only committed records preserve handle, key-pair identity, and original metadata across restart"
+    dynamic kms "KmsRestrictedKeyGenerationRuntime" "Implementation-evidenced restricted plaintext generation and initial custody phase. The flow begins inside GenerateKeyUseCase because no inbound server/API or authentication adapter is evidenced. PENDING_AUDIT is the first durable lifecycle state; later admission phases are shown separately." {
+      keyService -> clock "1. Reads the creation instant for GENERATED metadata"
+      keyService -> keyLifecycleModel "2. Creates the immutable metadata snapshot in PENDING_AUDIT"
+      keyService -> plainFileKeyStoreAdapter "3. Requests EC P-256 generation through the explicitly selected KeyCustodyPort implementation"
+      plainFileKeyStoreAdapter -> plainFileKeyStore "4. Exclusively writes and forces an owner-only pending PKCS#8 file, then publishes without replacement and forces the custody directory"
+      plainFileKeyStoreAdapter -> plainFileKeyStore "5. Appends and forces the initial checksummed recovery-journal frame as PENDING_AUDIT"
       autoLayout lr
     }
 
-    dynamic kms "KmsDurableAuditSuccessBoundary" "Current implemented REQ-KMS-PLAINTEXT-CUSTODY-010 baseline: custody/recovery-index commit -> outbox commit -> success. This two-stage behavior remains useful implementation evidence but is partial and is not sufficient for the approved fail-closed REQ-011 admission protocol. No audit delivery or external immutable/WORM archive is claimed." {
-      keyService -> plainFileKeyStoreAdapter "1. Requests generation through the selected provider-neutral custody contract"
-      plainFileKeyStoreAdapter -> plainFileKeyStore "2. Commits final custody publication and the current checksummed recovery record as ENABLED"
-      keyService -> durableLocalAuditOutboxAdapter "3. Submits KEY_CREATED with the same handle and supplied caller only after custody commit"
-      durableLocalAuditOutboxAdapter -> durableLocalAuditOutbox "4. Appends and forces the separate checksummed local outbox frame"
-      durableLocalAuditOutboxAdapter -> keyService "5. Reports outbox commit; the current use case releases success without a later lifecycle commit"
+    dynamic kms "KmsDurableAuditSuccessBoundary" "Implementation-evidenced REQ-KMS-PLAINTEXT-CUSTODY-010 successful ordered admission: durable PENDING_AUDIT custody -> durable exact matching KEY_CREATED outbox event -> durable ENABLED transition -> success. No external audit delivery or immutable/WORM archive is claimed. A crash after ENABLED commit but before response remains caller-ambiguous because request/result replay is not idempotent." {
+      keyService -> plainFileKeyStoreAdapter "1. Requests generation and durable PENDING_AUDIT custody"
+      plainFileKeyStoreAdapter -> plainFileKeyStore "2. Commits key publication and the initial PENDING_AUDIT recovery frame"
+      keyService -> keyAdmissionCompletion "3. Delegates the remaining admission phases for the committed pending key"
+      keyAdmissionCompletion -> durableLocalAuditOutboxAdapter "4. Submits the exact KEY_CREATED event through KeyAuditPort"
+      durableLocalAuditOutboxAdapter -> durableLocalAuditOutbox "5. Appends and forces the separate matching checksummed event frame"
+      keyAdmissionCompletion -> keyLifecycleModel "6. Creates the legal metadata-preserving ENABLED snapshot only after event commit"
+      keyAdmissionCompletion -> plainFileKeyStoreAdapter "7. Requests durable ENABLED transition persistence"
+      plainFileKeyStoreAdapter -> plainFileKeyStore "8. Appends and forces the legal ENABLED recovery-journal frame as the latest state"
+      keyAdmissionCompletion -> keyService "9. Returns the successful ENABLED result only after all durable phases complete"
       autoLayout lr
     }
 
-    dynamic kms "PlannedKmsFailClosedKeyAdmission" "Human-approved REQ-KMS-PLAINTEXT-CUSTODY-011 protocol; not implemented. Crash before PENDING_AUDIT commit admits nothing. A crash after PENDING_AUDIT but before matching outbox commit preserves a hidden, unusable pending record. A crash after matching outbox commit but before ENABLED preserves PENDING_AUDIT; read-only internal reconciliation reports only its identity and matching-event existence and never requests or performs the transition. During normal in-flight generation, GenerateKeyUseCase performs the durable ENABLED transition after outbox commit. A crash after ENABLED commit but before response leaves an ambiguous caller outcome, requiring future request IDs, event IDs, and idempotency semantics. No crash path automatically activates, quarantines, or deletes a key; QUARANTINED is a future operator/security disposition." {
-      keyService -> plainFileKeyStoreAdapter "1. Durably commits recovery-index PENDING_AUDIT; ordinary lists, direct reads, and all cryptographic operations must deny the key"
-      keyService -> durableLocalAuditOutboxAdapter "2. Submits KEY_CREATED only after PENDING_AUDIT commit and binds it to the same admission"
-      durableLocalAuditOutboxAdapter -> durableLocalAuditOutbox "3. Durably commits the matching KEY_CREATED event"
-      keyService -> plainFileKeyStoreAdapter "4. Durably transitions the recovery index from PENDING_AUDIT to ENABLED only after event commit"
-      plainFileKeyStoreAdapter -> keyService "5. Reports ENABLED commit; only then may the use case release success"
+    dynamic kms "KmsAuditPersistenceFailureRuntime" "Implementation-evidenced REQ-KMS-PLAINTEXT-CUSTODY-011 audit-persistence failure after durable PENDING_AUDIT custody. The matching event does not commit, no activation is attempted, no successful result is returned, and restart retains a hidden and unusable PENDING_AUDIT key. No automatic disposition or repair occurs." {
+      keyAdmissionCompletion -> durableLocalAuditOutboxAdapter "1. Attempts to persist the exact matching KEY_CREATED event"
+      durableLocalAuditOutboxAdapter -> keyAdmissionCompletion "2. Reports failure before durable event commit; admission stops without success"
+      keyClientAccess -> plainFileKeyStoreAdapter "3. Recovers the latest complete state as PENDING_AUDIT"
+      keyClientAccess -> keyLifecycleModel "4. Omits ordinary-list visibility and denies direct read and cryptographic use"
       autoLayout lr
     }
 
-    dynamic kms "PlannedKmsPendingAdmissionReconciliation" "Approved internal-only, read-only REQ-011 restart behavior; not implemented. Restart preserves PENDING_AUDIT and reconciliation exposes only each pending identity plus whether a matching durable outbox event exists. It never requests or performs an ENABLED transition. Missing or matching events both leave the record pending and denied; startup performs no automatic activation, quarantine, or deletion. QUARANTINED remains a future operator/security decision." {
-      keyAdmissionReconciler -> plainFileKeyStoreAdapter "1. Reads only the identity of restart-preserved PENDING_AUDIT records omitted from ordinary client queries"
-      keyAdmissionReconciler -> durableLocalAuditOutboxAdapter "2. Checks durable existence of the event matching each pending identity"
-      durableLocalAuditOutboxAdapter -> keyAdmissionReconciler "3. Reports only matching-event existence or absence; reconciliation performs no lifecycle transition"
+    dynamic kms "KmsActivationPersistenceFailureRuntime" "Implementation-evidenced REQ-KMS-PLAINTEXT-CUSTODY-011 activation-persistence failure after the matching KEY_CREATED event is durable. The attempted ENABLED append does not commit, no successful result is returned, and the latest complete recovery state remains PENDING_AUDIT while reconciliation reports the matching event. No automatic activation, quarantine, deletion, or repair occurs." {
+      keyAdmissionCompletion -> durableLocalAuditOutboxAdapter "1. Persists the exact matching KEY_CREATED event"
+      durableLocalAuditOutboxAdapter -> durableLocalAuditOutbox "2. Appends and forces the committed event frame"
+      keyAdmissionCompletion -> keyLifecycleModel "3. Creates the legal ENABLED metadata snapshot"
+      keyAdmissionCompletion -> plainFileKeyStoreAdapter "4. Attempts to durably append the ENABLED transition"
+      plainFileKeyStoreAdapter -> keyAdmissionCompletion "5. Reports activation persistence failure; admission stops without success"
+      autoLayout lr
+    }
+
+    dynamic kms "KmsPendingAdmissionReconciliation" "Implementation-evidenced REQ-KMS-PLAINTEXT-CUSTODY-011/012 internal-only, read-only reconciliation. It reports the recovered lifecycle state and whether the exact KEY_CREATED event exists. Missing and present events both leave PENDING_AUDIT unchanged; the use case performs no activation, quarantine, deletion, disposition, torn-frame truncation, or repair and exposes no private material." {
+      keyAdmissionReconciler -> plainFileKeyStoreAdapter "1. Recovers the latest complete lifecycle metadata for the supplied handle"
+      keyAdmissionReconciler -> durableLocalAuditOutboxAdapter "2. Checks committed existence of KEY_CREATED matching type, handle, supplied caller, and creation time"
+      durableLocalAuditOutboxAdapter -> keyAdmissionReconciler "3. Reports matching-event existence or absence without writing either store"
+      autoLayout lr
+    }
+
+    dynamic kms "KmsCrashBeforeAuditCommit" "Implementation-evidenced REQ-KMS-PLAINTEXT-CUSTODY-012 crash window before the matching KEY_CREATED commit. Restart with new adapters recovers PENDING_AUDIT, finds no matching event, releases no success, and preserves all durable evidence without automatic disposition or repair." {
+      keyAdmissionCompletion -> durableLocalAuditOutboxAdapter "1. Crashes before the matching event becomes durable"
+      plainFileKeyStoreAdapter -> plainFileKeyStore "2. On restart, selects the complete PENDING_AUDIT frame as the latest state"
+      keyAdmissionReconciler -> durableLocalAuditOutboxAdapter "3. Reports that no exact matching committed event exists"
+      keyClientAccess -> keyLifecycleModel "4. Keeps ordinary-list, direct-read, and cryptographic-use gates closed"
+      autoLayout lr
+    }
+
+    dynamic kms "KmsCrashAfterAuditCommit" "Implementation-evidenced REQ-KMS-PLAINTEXT-CUSTODY-012 crash window after the matching KEY_CREATED commit but before activation. Restart recovers PENDING_AUDIT, finds the matching event, releases no success, and does not infer ENABLED or automatically dispose of the key." {
+      durableLocalAuditOutboxAdapter -> durableLocalAuditOutbox "1. Commits the exact matching KEY_CREATED frame"
+      keyAdmissionCompletion -> plainFileKeyStoreAdapter "2. Crashes before the ENABLED transition becomes durable"
+      plainFileKeyStoreAdapter -> plainFileKeyStore "3. On restart, selects PENDING_AUDIT as the latest complete lifecycle state"
+      keyAdmissionReconciler -> durableLocalAuditOutboxAdapter "4. Reports that the exact matching committed event exists without activating the key"
+      autoLayout lr
+    }
+
+    dynamic kms "KmsCrashDuringActivation" "Implementation-evidenced REQ-KMS-PLAINTEXT-CUSTODY-012 crash during durable ENABLED activation. A partial trailing activation frame is ignored rather than accepted; restart selects the prior complete PENDING_AUDIT record, reconciliation finds the already committed matching event, and no success is released. Recovery does not truncate or repair the torn frame and performs no automatic activation or disposition." {
+      keyAdmissionCompletion -> keyLifecycleModel "1. Creates the legal ENABLED metadata snapshot after matching-event commit"
+      keyAdmissionCompletion -> plainFileKeyStoreAdapter "2. Requests durable ENABLED transition persistence"
+      plainFileKeyStoreAdapter -> plainFileKeyStore "3. A crash leaves a trailing torn activation frame after the complete PENDING_AUDIT frame"
+      plainFileKeyStoreAdapter -> plainFileKeyStore "4. On restart, ignores the incomplete frame and selects PENDING_AUDIT as the latest complete state without repairing the journal"
+      keyAdmissionReconciler -> durableLocalAuditOutboxAdapter "5. Reports that the exact matching committed event exists without activating the key"
       autoLayout lr
     }
 
