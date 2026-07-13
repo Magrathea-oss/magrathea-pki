@@ -83,4 +83,24 @@ public class KeyLifecycleStateSpec extends KeyLifecycleStateSpecSupport {
         shouldEqual(KeyLifecycleState.findByWireToken(" DISABLED"), Optional.empty());
         shouldEqual(KeyLifecycleState.findByWireToken("DISABLED "), Optional.empty());
     }
+
+    public void it_completes_operator_disable_only_from_enabled() {
+        shouldEqual(KeyLifecycleState.ENABLED.completeOperatorDisable(), KeyLifecycleState.DISABLED);
+
+        try {
+            KeyLifecycleState.PENDING_AUDIT.completeOperatorDisable();
+            throw new AssertionError("Expected a pending-audit key to reject operator disable");
+        } catch (KeyLifecycleTransitionRejectedException rejection) {
+            shouldEqual(rejection.getMessage(),
+                    "Key lifecycle transition from PENDING_AUDIT to DISABLED is not permitted");
+        }
+
+        try {
+            KeyLifecycleState.DISABLED.completeOperatorDisable();
+            throw new AssertionError("Expected a disabled key to reject repeated operator disable");
+        } catch (KeyLifecycleTransitionRejectedException rejection) {
+            shouldEqual(rejection.getMessage(),
+                    "Key lifecycle transition from DISABLED to DISABLED is not permitted");
+        }
+    }
 }

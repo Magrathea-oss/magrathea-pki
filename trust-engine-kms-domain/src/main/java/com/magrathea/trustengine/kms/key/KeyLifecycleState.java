@@ -28,6 +28,13 @@ public enum KeyLifecycleState {
         return ENABLED;
     }
 
+    public KeyLifecycleState completeOperatorDisable() {
+        if (this != ENABLED) {
+            throw new KeyLifecycleTransitionRejectedException(this, DISABLED);
+        }
+        return DISABLED;
+    }
+
     public static Optional<KeyLifecycleState> findByWireToken(String wireToken) {
         for (KeyLifecycleState state : values()) {
             if (state.wireToken.equals(wireToken)) {
