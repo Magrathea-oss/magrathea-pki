@@ -1,6 +1,6 @@
 = 6. Runtime View
 
-Status: implementation-informed for the in-process Certificate Profile Integrity, lifecycle-envelope, taxonomy, restricted KMS generation/admission, ordinary listing, metadata read, and durable disable/use-denial flows; planned elsewhere. The C4 workspace contains dynamic views for the implemented KMS flows and an explicitly planned ADR 0010 key-destruction flow.
+Status: implementation-informed for the in-process Certificate Profile Integrity, lifecycle-envelope, taxonomy, restricted KMS generation/admission, list/read, durable disable/use-denial, and terminal logical-destruction flows; planned elsewhere. The C4 workspace contains corresponding implementation-informed KMS dynamic views.
 
 == 6.1 Validated Certificate Profile Integrity Runtime
 
@@ -66,7 +66,7 @@ All five requirements `REQ-X509-SUBJECT-PUBLIC-KEY-PROFILE-001` through `005` ar
 
 == 6.5 Validated Restricted KMS Key-Generation Runtime
 
-KMS lifecycle requirements `REQ-KMS-KEY-LIFECYCLE-001`, `004`, `005`, and `006` are `@implemented-and-validated`: 4/4 scenarios and 29/29 steps. Restricted custody passes 19/19 scenarios and 169/169 steps, for KMS totals of 23/23 and 198/198. The successful generation interaction is:
+KMS lifecycle requirements `REQ-KMS-KEY-LIFECYCLE-001`, `004` through `007` are `@implemented-and-validated`. Restricted custody requirements `001` through `013` are also validated; the complete KMS suite passes 25/25 scenarios and 250/250 steps. The successful generation interaction is:
 
 [source,text]
 ----
@@ -166,17 +166,43 @@ Cucumber client/test boundary
    -> typed KeyNotUsableException before instrumented private-key provider boundary
 ----
 
-`REQ-KMS-KEY-LIFECYCLE-006` validates durable disable and denial of a subsequent sign-use attempt. It does not execute or validate successful signing, does not add a disable audit event, and does not implement re-enable or destroy.
+`REQ-KMS-KEY-LIFECYCLE-006` validates durable disable and denial of a subsequent sign-use attempt. It does not execute or validate successful signing or add a disable audit event.
 
-== 6.8 Other Candidate Runtime Scenarios
+== 6.8 Validated Terminal Logical-Destruction Runtime
+
+Status: implementation-informed for `REQ-KMS-KEY-LIFECYCLE-007` and `REQ-KMS-PLAINTEXT-CUSTODY-013`.
+
+The implemented restricted single-process interaction is:
+
+[source,text]
+----
+Authorized caller -> DestroyKeyUseCase
+-> KeyDestructionAuthorizationPort
+-> InProcessKeyUseAdmissionCoordinator.commitIntentCloseAndDrain(handle)
+   -> KeyDestructionLifecyclePort appends and forces metadata-preserving DESTROYING
+      with the supplied DestructionOperationId
+   -> irreversibly close new admissions in this process
+   -> wait for every prior admission lease to release
+-> KeyMaterialDestructionPort / PlainFileKeyStoreAdapter
+   -> recover the matching durable intent and committed PKCS#8 identity
+   -> open expected path with NOFOLLOW_LINKS and require configured-owner regular-file identity
+   -> compare bounded temporary PKCS#8 bytes with the committed digest
+   -> wipe the temporary byte array without creating a new JCA PrivateKey capability
+   -> close the descriptor/capability, unlink, and fsync the custody directory
+-> KeyDestructionLifecyclePort appends and forces permanent DESTROYED tombstone
+-> KeyDestructionAuditPort appends exactly one local KEY_DESTROYED for the operation identity
+-> release successful DestroyKeyResult
+----
+
+Domain behavior admits `ENABLED` or `DISABLED` -> `DESTROYING` and only `DESTROYING` -> `DESTROYED`; immutable metadata snapshots preserve algorithm, usages, label, origin, and `createdAt`. The tombstone keeps the opaque handle and stable operation identity, prevents handle reuse, and excludes the handle from ordinary recovery. Restart validation proves ordinary list/read and cryptographic-use unavailability for the completed tombstone; it does not yet prove forward completion from intermediate crash windows.
+
+The ordering is logical KMS destruction and crash-durable restricted namespace removal. It makes no overwrite, media-sanitization, SSD-cell, filesystem-journal, snapshot, replica, backup, process-memory, or forensic-erasure claim. `REQ-KMS-PLAINTEXT-CUSTODY-014` crash recovery, `015` idempotent replay, and `016` assurance reporting remain `@not-implemented`; so do cross-process admission drain, external API semantics, successful signing, and encrypted/HSM-provider destruction.
+
+== 6.9 Other Candidate Runtime Scenarios
 
 [cols="1,1,3",options="header"]
 |===
 | Scenario | Status | Planned Interaction Level
-
-| Logically destroy a key
-| confirmed design / not implemented
-| Authorized caller -> planned `DestroyKeyUseCase` -> durable stable `DESTROYING` intent and closed use gate -> drain prior admitted operations -> provider-scoped idempotent destruction -> durable permanent `DESTROYED` tombstone -> exactly one durable `KEY_DESTROYED` -> success. Restart resumes only forward; `PENDING_AUDIT` requires a separate explicit disposition. Restricted plaintext deletion is unlink plus custody-directory fsync, not media sanitization. See ADR 0010 and the planned C4 dynamic view.
 
 | Verify certificate profile integrity before issuance policy
 | implemented and semantically validated in-process; not e2e
@@ -211,7 +237,7 @@ Cucumber client/test boundary
 | PKI+KMS `desktop-gui` embeds shared UI -> local API -> local certificate context ACL -> local KMS. Certificate requests enter and certificates leave the offline environment; removable-media automation is deferred.
 |===
 
-== 6.9 Runtime View Gaps
+== 6.10 Runtime View Gaps
 
 [cols="1,3",options="header"]
 |===
@@ -227,7 +253,7 @@ Cucumber client/test boundary
 | A deployed integrity-to-issuance flow cannot be modeled as implemented until issuance policy and target product assemblies exist.
 
 | actionable / needs-review
-| KMS lifecycle requirements `001`, `004`, `005`, and `006` plus restricted custody `001` through `012` validate opaque handles, non-disclosure, ordinary enabled-key list/read, durable disable/use denial, filesystem hardening, latest-state recovery, three-phase admission, both persistence failures, read-only reconciliation, and three pre-activation crash windows. Define stable request/result identity and idempotent replay for ambiguous post-`ENABLED` response loss. Define authorized operator disposition/repair separately; current recovery and reconciliation are deliberately read-only. Production use also requires authentication/authorization, implementation and crash/idempotency validation of ADR 0010 destruction, successful signing where required, encrypted custody, external immutable/WORM audit delivery/evidence, and applicable validated hardware/module and operational controls for regulated/public-trust/qualified profiles.
+| KMS lifecycle `001`, `004` through `007` and restricted custody `001` through `013` validate the restricted lifecycle through terminal logical destruction. Define and validate destruction crash recovery (`014`), idempotent retry/result replay (`015`), bounded assurance reporting (`016`), cross-process admission coordination, backup/managed-copy disposition, and external unknown-versus-destroyed semantics. Production use also requires authentication/authorization, successful signing where required, encrypted/applicable hardware custody, and external immutable/WORM audit evidence. Pending-key disposition remains separately authorized and absent.
 
 | actionable / blocked remainder
 | Implement and validate product-delivery requirements `001`–`008` before claiming runtime support. Resolve placeholder requirements `009`–`010` before implementing offline exchange or removable-media automation.

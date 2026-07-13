@@ -77,8 +77,8 @@ Physical placement and co-location are described in Chapter 7 rather than redefi
 | Disconnected PKI+KMS desktop operation accepts certificate requests and exports certificates. Format details and removable-media automation are deferred.
 
 | Plain software key-store integration
-| confirmed design / planned restricted bootstrap
-| KMS may reach plaintext file-held key material through `PlainFileKeyStoreAdapter` only for development/bootstrap. This path is non-compliant and not production-approved for regulated, public-trust, or qualified-CA private keys.
+| confirmed design / implemented restricted bootstrap
+| KMS reaches plaintext file-held key material through `PlainFileKeyStoreAdapter` only for development/bootstrap. Generation, recovery, durable lifecycle transitions, and terminal logical namespace removal are implemented behind provider-neutral ports. This path is non-compliant and not production-approved for regulated, public-trust, or qualified-CA private keys, and unlink plus directory fsync is not physical-media sanitization.
 
 | Encrypted software key-store integration
 | confirmed design / planned

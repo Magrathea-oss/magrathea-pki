@@ -47,8 +47,8 @@ The offline baseline transfers certificate requests into and certificates out of
 | Node or store | Status | Placement rule
 
 | Plain File Key Store
-| planned restricted bootstrap
-| Plain filesystem storage accessed only through `PlainFileKeyStoreAdapter`. It is non-compliant and not production-approved for regulated, public-trust, or qualified-CA private keys and must not be silently selected in production.
+| implemented restricted bootstrap / not deployed product
+| Plain filesystem storage accessed only through `PlainFileKeyStoreAdapter`. Restricted generation/recovery and terminal logical namespace removal are implemented in-process, but no product assembly deploys them. Unlink plus directory fsync does not sanitize media or managed copies. The adapter is non-compliant and not production-approved for regulated, public-trust, or qualified-CA private keys.
 
 | Encrypted Software Key Store
 | planned portable production target
@@ -71,7 +71,7 @@ The offline baseline transfers certificate requests into and certificates out of
 
 | Current Maven scaffold
 | implementation-informed / context layers only
-| The reactor contains the extracted X.509 domain/application/infrastructure/acceptance modules and the initial KMS domain module; generic bootstrap/empty old modules were removed. These are not deployable product assemblies. No standalone KMS or PKI+KMS assembly, SSH/CVC module family, or two-family/four-variant product deployment exists.
+| The reactor contains X.509 and KMS domain/application/infrastructure/acceptance modules; generic bootstrap/empty old modules were removed. These are not deployable product assemblies. No standalone KMS or PKI+KMS assembly, SSH/CVC module family, or two-family/four-variant product deployment exists.
 
 | Current repository Dockerfile
 | implementation-informed / not target evidence

@@ -2,9 +2,9 @@
 
 Status: implementation-informed from all current Gherkin under `features/x509`, `features/kms`, `features/platform`, and `features/documentation`, with anti-fake implementation status.
 
-The repository contains 86 repository-unique requirement declarations across 12 feature files: 36 `@implemented-and-validated`, 41 `@not-implemented`, and 9 `@placeholder`, each with at least one functional/non-functional classification tag and exactly one effective status. Certificate Profile Integrity requirements `REQ-X509-PROFILE-INTEGRITY-001` through `014`, lifecycle requirement `REQ-X509-PROFILE-LIFECYCLE-001`, and all five taxonomy requirements are `@implemented-and-validated`; the X.509 suite passes 35/35 scenarios and 178/178 steps. KMS lifecycle requirements `REQ-KMS-KEY-LIFECYCLE-001`, `004`, `005`, and `006` pass 4/4 scenarios and 29/29 steps. Restricted plaintext custody `REQ-KMS-PLAINTEXT-CUSTODY-001` through `012` is `@implemented-and-validated`, with 19/19 scenarios and 169/169 steps. The KMS suite therefore passes 23/23 scenarios and 198/198 steps, and all executable suites total 58 scenarios and 376 steps. X.509 JavaSpec passes 16/16, KMS JavaSpec passes 13/13, and full Maven verification is GREEN. JaCoCo is 87.49% line / 69.71% branch overall; KMS application is 95.60% line / 100% branch, KMS infrastructure 84.43% / 58.15%, and KMS domain 100% line / branch coverage. Defensive I/O and corruption paths remain under-covered.
+The repository contains 90 repository-unique requirement declarations across 12 feature files: 38 `@implemented-and-validated`, 43 `@not-implemented`, and 9 `@placeholder`, each with at least one functional/non-functional classification tag and exactly one effective status. The X.509 suite passes 35/35 scenarios and 178/178 steps. KMS lifecycle requirements `REQ-KMS-KEY-LIFECYCLE-001` and `004` through `007`, plus restricted plaintext custody `001` through `013`, are `@implemented-and-validated`. The KMS suite passes 25/25 scenarios and 250/250 steps, and all executable suites total 60 scenarios and 428 steps. X.509 JavaSpec passes 16/16, KMS JavaSpec passes 19/19, and full Maven verification is GREEN. JaCoCo is 87.66% line / 68.57% branch overall; KMS application is 92.27% / 57.14%, KMS infrastructure 85.14% / 61.85%, and KMS domain 100% line / branch coverage. Coverage is evidence, not a sanitization or production-assurance claim.
 
-The restricted adapter validates collision/no-overwrite, POSIX-coherent fsync ordering, interrupted pending cleanup, actual owner/mode enforcement, symlink/non-regular refusal, non-POSIX refusal, and checksummed latest-state recovery. Requirements `010` through `012` validate durable key/index `PENDING_AUDIT` -> matching `KEY_CREATED` outbox -> durable `ENABLED` -> success; audit-persistence and activation-persistence failures; ordinary-list/direct-read/all-crypto denial while pending; read-only byte-preserving reconciliation; and crashes before outbox commit, after outbox commit but before activation, and during a torn activation frame. Lifecycle `004` and `005` validate ordinary unordered enabled-key listing and complete metadata lookup after restart. Lifecycle `006` validates a durable metadata-preserving `ENABLED` -> `DISABLED` transition, restart recovery, and typed sign-use denial before the private-key provider boundary. Evidence is in-process semantic validation, not deployed e2e, regulated production custody, successful signing, external immutable/WORM audit evidence, or compliance support. Idempotent request/result replay is absent, so post-`ENABLED` pre-response ambiguity remains. Recovery performs no automatic disposition or repair; destroy, successful signing, and disable audit remain absent. Persistence/publication/Git integration for X.509 lifecycle, production integrity edges, public APIs, issuance policy, authentication, encrypted/HSM custody, deployment, and product delivery remain absent.
+The restricted adapter validates hardened generation/admission and the terminal logical-destruction successful path. Lifecycle `007` and custody `013` validate durable metadata-preserving `DESTROYING` with stable `DestructionOperationId`, irreversible in-process admission closure/drain, no-follow expected-owner regular-file validation, descriptor/capability closure, unlink plus containing-directory fsync, permanent `DESTROYED` tombstone/nonreuse, exactly one later local `KEY_DESTROYED`, success ordering, and ordinary unavailability after restart. Temporary PKCS#8 bytes are wiped without creating a new `PrivateKey` capability. This is in-process semantic validation and logical namespace removal, not deployed e2e, regulated production custody, physical-media/backup sanitization, successful signing, external immutable/WORM audit evidence, or compliance support. Custody `014` crash recovery, `015` idempotent replay, `016` assurance reporting, cross-process draining, API/server behavior, authentication, encrypted/HSM custody, and managed-copy disposition remain absent.
 
 == A.1 Documentation Ownership and Status
 
@@ -58,8 +58,8 @@ Use cases, orchestration, Cucumber validation, and adapters belong to `story-dri
 
 | KMS
 | foundational upstream / standalone-capable
-| Six feature files under `features/kms`; ADRs 0006 through 0009; KMS domain/application/infrastructure/acceptance modules; lifecycle Cucumber 4 scenarios/29 steps; restricted custody Cucumber 19 scenarios/169 steps; KMS total 23/198; KMS JavaSpec 13/13.
-| `REQ-KMS-KEY-LIFECYCLE-001`, `004`, `005`, and `006` and `REQ-KMS-PLAINTEXT-CUSTODY-001` through `012` are `@implemented-and-validated`. Other KMS feature declarations retain their non-complete statuses.
+| Six feature files under `features/kms`; ADRs 0006 through 0010; KMS domain/application/infrastructure/acceptance modules; KMS total 25 scenarios/250 steps; KMS JavaSpec 19/19.
+| `REQ-KMS-KEY-LIFECYCLE-001`, `004` through `007` and `REQ-KMS-PLAINTEXT-CUSTODY-001` through `013` are `@implemented-and-validated`. Custody `014` through `016` and other KMS declarations retain non-complete statuses.
 
 | Plain / encrypted software, HSM, and TPM custody paths
 | KMS integrations
@@ -104,12 +104,12 @@ Use cases, orchestration, Cucumber validation, and adapters belong to `story-dri
 | KMS Key Lifecycle Management
 | `features/kms/key-lifecycle.feature`
 | 7
-| `REQ-KMS-KEY-LIFECYCLE-001`, `004`, `005`, and `006` are `@implemented-and-validated` (4 scenarios/29 steps); `002`, `003`, and `007` are `@not-implemented`.
+| `REQ-KMS-KEY-LIFECYCLE-001` and `004` through `007` are `@implemented-and-validated`; `002` and `003` are `@not-implemented`.
 
 | Restricted Plaintext KMS Custody
 | `features/kms/restricted-plaintext-custody.feature`
-| 12
-| `001` through `012` are `@implemented-and-validated` (19 executed scenarios/169 steps). They validate startup constraints, collision/no-overwrite, durable publication ordering, interrupted pending cleanup, POSIX owner/mode and path-type enforcement, non-POSIX refusal, latest-state restart identity, three-phase admission, both persistence failures, read-only reconciliation, and three crash windows including torn activation.
+| 16
+| `001` through `013` are `@implemented-and-validated`; `014` crash recovery, `015` idempotent replay, and `016` assurance reporting are `@not-implemented`. The 13 implemented declarations expand to 20 executed scenarios.
 
 | KMS Signing and Verification
 | `features/kms/key-signing.feature`
@@ -205,8 +205,8 @@ note bottom
   X.509 is first; CVC and SSH are planned later.
   Profile Integrity, the lifecycle envelope, and all five taxonomy declarations are @implemented-and-validated in-process.
   Deployment policy remains @not-implemented with four @placeholder decisions.
-  Restricted KMS generation, ordinary list/read, durable disable/use denial, and plaintext custody 001 through 012 are @implemented-and-validated.
-  Destroy, successful signing, and other KMS/product-delivery behavior remain @not-implemented or @placeholder.
+  Restricted KMS generation, list/read, disable/use denial, terminal logical destruction, and custody 001 through 013 are @implemented-and-validated.
+  Destruction crash/replay/assurance behavior, successful signing, and other KMS/product-delivery behavior remain @not-implemented or @placeholder.
   Three user-manual appendix planning requirements remain @placeholder.
 end note
 @enduml
@@ -263,8 +263,8 @@ end note
 | [[UC-KMS-KEY-LIFECYCLE]]`UC-KMS-KEY-LIFECYCLE`
 | KMS Administrator
 | Generate, import, inspect, disable, and destroy keys.
-| restricted EC P-256 generation, ordinary enabled-key listing, metadata read, durable disable/use denial, three-phase admission, fail-closed recovery, and read-only reconciliation are implemented and validated; import, destroy, and automatic disposition/repair are not implemented
-| `features/kms/key-lifecycle.feature`; link:../adr/0007-sequence-kms-custody-adapters-by-assurance-profile.md[ADR 0007].
+| restricted EC P-256 generation, list/read, durable disable/use denial, three-phase admission, fail-closed recovery, read-only admission reconciliation, and terminal logical destruction are implemented and validated; import, destruction crash/replay/assurance behavior, and automatic pending-key disposition remain absent
+| `features/kms/key-lifecycle.feature`; ADRs 0007 and 0010.
 
 | [[UC-KMS-SIGN]]`UC-KMS-SIGN`
 | PKI Consumer
@@ -281,8 +281,8 @@ end note
 | [[UC-AUDIT-REVIEW]]`UC-AUDIT-REVIEW`
 | Compliance Officer
 | Review security and operation evidence.
-| restricted local `KEY_CREATED` durability/query exists; broader event production, disable audit, external evidence, and review workflow are not implemented
-| `features/kms/key-audit.feature`; ADR 0009.
+| restricted local `KEY_CREATED` and successful-path `KEY_DESTROYED` durability exist; general audit requirements, disable/signing events, external evidence, and review workflow are not implemented
+| `features/kms/key-audit.feature`; ADRs 0009 and 0010.
 
 | [[UC-CUSTODY-CONFIG]]`UC-CUSTODY-CONFIG`
 | KMS Administrator
@@ -337,12 +337,12 @@ end note
 | <<UC-KMS-KEY-LIFECYCLE,UC-KMS-KEY-LIFECYCLE>>
 | `features/kms/key-lifecycle.feature`
 | `REQ-KMS-KEY-LIFECYCLE-001` through `007`
-| `001`, `004`, `005`, and `006`: `@implemented-and-validated` (4 scenarios/29 steps); `002`, `003`, and `007`: `@not-implemented`.
+| `001` and `004` through `007`: `@implemented-and-validated`; `002` and `003`: `@not-implemented`.
 
 | <<UC-KMS-KEY-LIFECYCLE,UC-KMS-KEY-LIFECYCLE>>; <<UC-CUSTODY-CONFIG,UC-CUSTODY-CONFIG>>
 | `features/kms/restricted-plaintext-custody.feature`
-| `REQ-KMS-PLAINTEXT-CUSTODY-001` through `012`
-| All are `@implemented-and-validated` (19 scenarios/169 steps). The in-process restricted path includes three-phase admission, both pre-activation persistence failures, read-only reconciliation, and three crash windows; it does not provide production custody, destroy, or successful signing behavior.
+| `REQ-KMS-PLAINTEXT-CUSTODY-001` through `016`
+| `001` through `013` are `@implemented-and-validated`; `014` through `016` are `@not-implemented`. The restricted path includes ordered logical destruction but not intermediate crash recovery, idempotent replay, assurance reporting, or production custody.
 
 | <<UC-KMS-SIGN,UC-KMS-SIGN>>
 | `features/kms/key-signing.feature`
@@ -362,7 +362,7 @@ end note
 | <<UC-AUDIT-REVIEW,UC-AUDIT-REVIEW>>
 | `features/kms/key-audit.feature`
 | 5 audit-production/immutability scenarios
-| `@not-implemented`; restricted local `KEY_CREATED` durability/query does not complete this feature, and no disable audit event or complete review workflow exists.
+| `@not-implemented`; restricted local `KEY_CREATED` and lifecycle/custody-validated `KEY_DESTROYED` durability do not complete these general audit requirements, external evidence, or the review workflow.
 
 | <<UC-PLATFORM-DELIVERY,UC-PLATFORM-DELIVERY>>
 | `features/platform/product-delivery-variants.feature`
@@ -645,7 +645,7 @@ Implementation evidence boundary: no deployment-policy schema, canonicalizer, ID
 
 == A.7 KMS Scenario Catalogue
 
-`REQ-KMS-KEY-LIFECYCLE-001`, `004`, `005`, and `006` and `REQ-KMS-PLAINTEXT-CUSTODY-001` through `012` are `@implemented-and-validated`. Generation uses provider-neutral `GenerateKeyUseCase`, `CompletePendingKeyAdmissionUseCase`, custody/audit/query ports, an injected `Clock`, explicitly selected `PlainFileKeyStoreAdapter`, and the separate `RestrictedLocalKeyAuditOutboxAdapter`. `KeyClientAccessUseCase` lists latest committed usable keys and reads complete metadata through `RecoverableKeyCustodyPort`; `DisableKeyUseCase` recovers current metadata and commits a legal transition through `KeyCustodyPort`. The custody adapter generates an actual EC P-256 pair, retries opaque-handle collisions without replacing existing paths, enforces POSIX owner/mode and regular-file boundaries, uses ordered force operations, and records append-only checksummed lifecycle frames. The domain model identifies `PENDING_AUDIT`, `ENABLED`, and `DISABLED`, permits cryptographic use only when enabled, allows only audit-backed pending-to-enabled activation and enabled-to-disabled operator disable, and preserves all other metadata. Recovery selects the latest complete state per handle. KMS passes 23 scenarios/198 steps. This is an in-process development/bootstrap boundary, not a deployed endpoint or regulated-production claim. External immutable/WORM audit delivery/evidence, authentication/authorization, encrypted store, HSM/PKCS#11, TPM, idempotent request/result replay, automatic disposition/repair, destroy, successful signing, and disable audit remain absent.
+`REQ-KMS-KEY-LIFECYCLE-001`, `004` through `007` and `REQ-KMS-PLAINTEXT-CUSTODY-001` through `013` are `@implemented-and-validated`. Existing generation/list/read/disable behavior is joined by `DestroyKeyUseCase`, provider-neutral destruction ports, and the in-process admission coordinator. The domain now identifies `DESTROYING` and `DESTROYED`, admits only `ENABLED` or `DISABLED` -> `DESTROYING` -> `DESTROYED`, and preserves all other metadata. Restricted destruction binds `DestructionOperationId` across durable intent, tombstone, and the one local `KEY_DESTROYED`; it drains in-process admission, validates and unlinks the expected no-follow path, fsyncs the directory, and keeps the tombstone unavailable after restart. KMS passes 25 scenarios/250 steps and JavaSpec 19/19. This is an in-process development/bootstrap boundary, not a deployed endpoint, regulated-production claim, or physical sanitization. Custody `014`–`016`, cross-process draining, authentication/API, encrypted/HSM custody, managed-copy sanitization, successful signing, and external immutable audit remain absent.
 
 [cols="2,2,2",options="header"]
 |===
@@ -653,11 +653,11 @@ Implementation evidence boundary: no deployment-policy schema, canonicalizer, ID
 
 | `features/kms/key-lifecycle.feature`
 | <<UC-KMS-KEY-LIFECYCLE,UC-KMS-KEY-LIFECYCLE>>
-| `REQ-KMS-KEY-LIFECYCLE-001` Generate an EC P-256 signing key with restricted bootstrap custody — functional, `@implemented-and-validated` (1 scenario/12 steps). `REQ-KMS-KEY-LIFECYCLE-004` List all keys — functional, `@implemented-and-validated` (1/6). `REQ-KMS-KEY-LIFECYCLE-005` Read metadata by KeyHandle — functional, `@implemented-and-validated` (1/5). `REQ-KMS-KEY-LIFECYCLE-006` Disable prevents use — functional, `@implemented-and-validated` (1/6). `REQ-KMS-KEY-LIFECYCLE-002` Generate an encryption key, `003` Import, and `007` Destroy remain functional and `@not-implemented`.
+| `REQ-KMS-KEY-LIFECYCLE-001` and `004` through `007` are functional and `@implemented-and-validated`; `007` validates terminal logical destruction, tombstone/nonreuse, one local event, and restart unavailability. `002` encryption-key generation and `003` import remain `@not-implemented`.
 
 | `features/kms/restricted-plaintext-custody.feature`
 | <<UC-KMS-KEY-LIFECYCLE,UC-KMS-KEY-LIFECYCLE>>; <<UC-CUSTODY-CONFIG,UC-CUSTODY-CONFIG>>
-| `001`–`012` — `@implemented-and-validated` (19 scenarios/169 steps): startup acknowledgement/prohibition, collision retry without overwrite, POSIX-coherent durable publication, pending cleanup, owner/mode enforcement, unsafe-path refusal, non-POSIX refusal, latest-state restart recovery, ordered `PENDING_AUDIT -> KEY_CREATED -> ENABLED -> success`, both persistence failures, read-only reconciliation, and three crash windows including torn activation.
+| `001`–`013` — `@implemented-and-validated` (20 executed scenarios), including ordered durable no-follow unlink/destruction completion in `013`. `014` crash recovery, `015` idempotent replay, and `016` assurance reporting remain `@not-implemented`.
 
 | `features/kms/key-signing.feature`
 | <<UC-KMS-SIGN,UC-KMS-SIGN>>
@@ -673,12 +673,12 @@ Implementation evidence boundary: no deployment-policy schema, canonicalizer, ID
 
 | `features/kms/key-audit.feature`
 | <<UC-AUDIT-REVIEW,UC-AUDIT-REVIEW>>
-| Functional and `@not-implemented` as general audit requirements: `REQ-KMS-KEY-AUDIT-001` `KEY_CREATED`; `REQ-KMS-KEY-AUDIT-002` `KEY_USED_FOR_SIGN`; `REQ-KMS-KEY-AUDIT-003` `KEY_DESTROYED`; `REQ-KMS-KEY-AUDIT-004` `POLICY_DENIED_OPERATION`; `REQ-KMS-KEY-AUDIT-005` append-only immutability. Restricted local `KEY_CREATED` behavior under custody `010`–`012` does not complete this broader feature.
+| Functional and `@not-implemented` as general audit requirements: `REQ-KMS-KEY-AUDIT-001` `KEY_CREATED`; `002` `KEY_USED_FOR_SIGN`; `003` `KEY_DESTROYED`; `004` `POLICY_DENIED_OPERATION`; `005` append-only immutability. Restricted local `KEY_CREATED` and successful-path `KEY_DESTROYED` evidence under lifecycle/custody requirements do not complete this broader feature.
 |===
 
 === A.7.1 KMS Key Lifecycle Requirements
 
-Source: `features/kms/key-lifecycle.feature`. All seven declarations are functional. Requirements `001`, `004`, `005`, and `006` are declared and observed `@implemented-and-validated` (4 scenarios/29 steps); `002`, `003`, and `007` remain `@not-implemented`.
+Source: `features/kms/key-lifecycle.feature`. All seven declarations are functional. Requirements `001` and `004` through `007` are declared and observed `@implemented-and-validated`; `002` and `003` remain `@not-implemented`.
 
 [cols="2,1,3",options="header"]
 |===
@@ -709,13 +709,13 @@ Source: `features/kms/key-lifecycle.feature`. All seven declarations are functio
 | `DisableKeyUseCase` commits a metadata-preserving `ENABLED` to `DISABLED` recovery-index transition through provider-neutral ports. Restart recovers `DISABLED`; a subsequent sign-use authorization attempt raises typed `KeyNotUsableException` before the instrumented private-key provider boundary. No successful signing or disable audit event is claimed.
 
 | `REQ-KMS-KEY-LIFECYCLE-007`
-| not implemented
-| Permanent destroy and universal handle invalidation are absent.
+| implemented and validated
+| `DestroyKeyUseCase` orders authorization, stable `DestructionOperationId`, durable `DESTROYING`, in-process admission closure/drain, provider destruction, permanent `DESTROYED`, exactly one local `KEY_DESTROYED`, and success. Ordinary list/read/use remain unavailable after restart and the handle is not reused. This is logical destruction, not physical sanitization.
 |===
 
 === A.7.2 Restricted Plaintext Custody Requirements
 
-Source: `features/kms/restricted-plaintext-custody.feature`. All declarations are classified functional and non-functional, declared `@implemented-and-validated`, and observed through the restricted Cucumber suite (19 scenarios/169 steps).
+Source: `features/kms/restricted-plaintext-custody.feature`. Requirements `001` through `013` are functional and non-functional and `@implemented-and-validated`; `014` and `015` are functional/non-functional and `@not-implemented`; `016` is non-functional and `@not-implemented`. The 13 implemented declarations expand to 20 executed scenarios.
 
 [cols="2,1,3",options="header"]
 |===
@@ -768,9 +768,25 @@ Source: `features/kms/restricted-plaintext-custody.feature`. All declarations ar
 | `REQ-KMS-PLAINTEXT-CUSTODY-012`
 | Recover fail-closed from a crash during ordered key admission
 | Three outline examples restart with new adapters before outbox commit, after outbox commit/before activation, and during a torn activation frame. Latest complete state remains `PENDING_AUDIT` with expected event absence/presence.
+
+| `REQ-KMS-PLAINTEXT-CUSTODY-013`
+| Durably unlink a restricted plaintext key before recording destruction completion
+| Validates `DESTROYING` force, new-use closure and prior-use drain, capability closure, no-follow expected-owner regular-file identity, unlink, directory fsync, `DESTROYED`, one later local `KEY_DESTROYED`, and success ordering. Temporary PKCS#8 bytes are wiped without creating a new JCA private-key capability.
+
+| `REQ-KMS-PLAINTEXT-CUSTODY-014`
+| Recover fail-closed from a crash during restricted plaintext key destruction
+| `@not-implemented`; five crash windows from pre-unlink through post-audit response loss remain unvalidated.
+
+| `REQ-KMS-PLAINTEXT-CUSTODY-015`
+| Retry an established destruction operation without duplicating effects
+| `@not-implemented` / `needs-review`; durable completed-result replay and no-repeat provider/tombstone/event effects remain absent.
+
+| `REQ-KMS-PLAINTEXT-CUSTODY-016`
+| Make no physical sanitization claim for restricted plaintext destruction
+| `@not-implemented`; the architecture and implementation avoid stronger claims, but executable assurance reporting and operator direction are absent.
 |===
 
-The implemented crash windows end before a complete durable activation. A crash after `ENABLED` commits but before response observation remains ambiguous because no idempotent request/result replay exists. Lifecycle `004` through `006` add successful ordinary enabled-key list/read and durable disable/use denial, but no automatic activation/quarantine/deletion/disposition/repair, destroy, successful signing, disable audit, external immutable/WORM audit delivery, encrypted custody, or HSM custody.
+The successful destruction path is implemented, but intermediate crash recovery, replay, and assurance reporting are not. In-process admission does not establish cross-process draining. Unlink plus directory fsync does not sanitize journals, SSD cells, snapshots, replicas, backups, process memory, or other managed copies. Successful signing, general `REQ-KMS-KEY-AUDIT-003`, external immutable/WORM audit delivery, encrypted custody, and HSM custody remain absent.
 
 == A.8 User Manual Appendix Planning Catalogue
 
@@ -865,7 +881,7 @@ Source: `features/platform/product-delivery-variants.feature`. These scenarios d
 | Complete the production integration edges around validated Certificate Profile Integrity: manifest YAML parsing, filesystem/Git content loading, audit persistence/delivery, approved HTTP/CLI exposure, separate issuance-policy integration, and deployed e2e validation.
 
 | blocked / needs-review
-| KMS lifecycle requirements `001`, `004`, `005`, and `006` and custody requirements `001`–`012` validate non-disclosure, ordinary enabled-key list/read, durable disable/use denial, startup constraints, filesystem hardening, latest-state recovery, three-phase admission, both persistence failures, read-only reconciliation, and three pre-activation crash windows. Production still requires authentication/authorization, stable idempotent request/result replay for post-`ENABLED` response ambiguity, authorized disposition/repair, destroy, successful signing and its audit trail, external immutable/WORM audit delivery/evidence, encrypted custody master-key/unseal/envelope controls, applicable hardware custody, and assurance-profile evidence. Do not infer production support from the restricted adapter or coverage.
+| KMS lifecycle `001`, `004` through `007` and custody `001`–`013` validate the restricted lifecycle through terminal logical destruction. Production still requires authentication/authorization, destruction crash recovery `014`, idempotent replay `015`, assurance reporting `016`, cross-process draining, backup/managed-copy disposition, external API semantics, successful signing, external immutable/WORM audit evidence, encrypted/applicable hardware custody, and assurance-profile evidence. Do not infer physical sanitization or production support from unlink, the restricted adapter, or coverage.
 
 | blocked / needs-review
 | Resolve deployment-policy placeholders `REQ-X509-DEPLOYMENT-POLICY-013` through `016` before implementing dependent identity, publication, recovery, evidence, catalog, or named-policy behavior. Requirements `001` through `012` remain not implemented.

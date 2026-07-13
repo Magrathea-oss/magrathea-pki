@@ -38,8 +38,8 @@ Status: confirmed/planned terms from Chapter 1, repository policy, C4 model, and
 
 | KMS
 | confirmed design / partially implemented runtime
-| Foundational upstream, standalone-capable bounded context that owns provider-neutral key lifecycle, signing, encryption, policy, audit, and custody contracts; it has no certificate-type dependency. Restricted EC P-256 generation, ordinary enabled-key listing, metadata read, durable disable and pre-sign-use denial are implemented and validated; destroy, successful signing, encryption, and broader production operations remain planned.
-| ADRs 0006 and 0007, C4, `REQ-KMS-KEY-LIFECYCLE-001`, `004`, `005`, and `006`
+| Foundational upstream, standalone-capable bounded context that owns provider-neutral key lifecycle, signing, encryption, policy, audit, and custody contracts; it has no certificate-type dependency. Restricted generation, list/read, durable disable/use denial, and terminal logical destruction are implemented; successful signing, encryption, destruction crash/replay/assurance behavior, and broader production operations remain planned.
+| ADRs 0006, 0007, and 0010; C4; `REQ-KMS-KEY-LIFECYCLE-001`, `004` through `007`
 
 | Anti-corruption layer (ACL)
 | confirmed design / planned
@@ -48,8 +48,8 @@ Status: confirmed/planned terms from Chapter 1, repository policy, C4 model, and
 
 | Plain File Key Store
 | confirmed design / implemented restricted bootstrap
-| Plaintext PKCS#8 file data store accessed only through KMS `PlainFileKeyStoreAdapter` for development/bootstrap. Startup configuration requires acknowledgement and refuses the adapter before filesystem creation when the provider-neutral plaintext-custody constraint is `PROHIBITED`. The adapter uses owner-only permissions, exclusive publication, checksummed latest-state recovery, and three-phase admission, but it remains unencrypted, non-compliant, and not production-approved.
-| ADR 0007, C4, `REQ-KMS-KEY-LIFECYCLE-001`, `REQ-KMS-PLAINTEXT-CUSTODY-001`/`002`
+| Plaintext PKCS#8 file store accessed only through KMS `PlainFileKeyStoreAdapter` for development/bootstrap. It implements hardened generation/recovery/admission and terminal logical namespace removal by no-follow unlink plus directory fsync. Temporary deletion-validation bytes are wiped, but the adapter remains unencrypted, non-compliant, not production-approved, and makes no physical-media or backup-sanitization claim.
+| ADRs 0007 and 0010; C4; `REQ-KMS-KEY-LIFECYCLE-001`/`007`; custody `001` through `013`
 
 | Plaintext private-key custody constraint
 | implementation-informed
@@ -163,8 +163,8 @@ Status: confirmed/planned terms from Chapter 1, repository policy, C4 model, and
 
 | KMS key lifecycle state
 | implementation-informed / lifecycle vocabulary
-| Provider-neutral lifecycle vocabulary with stable wire identities `PENDING_AUDIT`, `ENABLED`, and `DISABLED`. Only `ENABLED` permits cryptographic use. Audit-backed completion is legal only from `PENDING_AUDIT`; operator disable is legal only from `ENABLED`; other attempted source transitions are rejected.
-| `trust-engine-kms-domain`, KMS JavaSpec 13/13, `REQ-KMS-KEY-LIFECYCLE-006`, `REQ-KMS-PLAINTEXT-CUSTODY-010` through `012`
+| Provider-neutral lifecycle vocabulary with stable wire identities `PENDING_AUDIT`, `ENABLED`, `DISABLED`, `DESTROYING`, and `DESTROYED`. Only `ENABLED` permits cryptographic use. Terminal destruction starts only from `ENABLED` or `DISABLED` and completes only from `DESTROYING`; invalid source transitions are rejected.
+| `trust-engine-kms-domain`, KMS JavaSpec 19/19, lifecycle `006`/`007`, custody `010` through `013`
 
 | KMS key origin
 | implementation-informed / minimal vocabulary
@@ -178,8 +178,8 @@ Status: confirmed/planned terms from Chapter 1, repository policy, C4 model, and
 
 | Key metadata
 | implementation-informed
-| Immutable snapshot of algorithm, allowed usages, label, lifecycle state, origin, and creation time. Audit-backed activation and operator disable create new snapshots that change only lifecycle state (`PENDING_AUDIT` to `ENABLED`, then `ENABLED` to `DISABLED`) and preserve all other fields.
-| `KeyMetadata`, KMS JavaSpec, `REQ-KMS-KEY-LIFECYCLE-005`/`006`, `REQ-KMS-PLAINTEXT-CUSTODY-010`
+| Immutable snapshot of algorithm, allowed usages, label, lifecycle state, origin, and creation time. Admission, disable, and terminal-destruction transitions create snapshots that change only lifecycle state and preserve all other fields, including across `ENABLED` or `DISABLED` -> `DESTROYING` -> `DESTROYED`.
+| `KeyMetadata`, KMS JavaSpec 19/19, lifecycle `005` through `007`, custody `010`/`013`
 
 | Ordinary key list
 | implementation-informed
@@ -197,19 +197,24 @@ Status: confirmed/planned terms from Chapter 1, repository policy, C4 model, and
 | `DisableKeyUseCase`, `KeyLifecycleState`, `REQ-KMS-KEY-LIFECYCLE-006`
 
 | Logical cryptographic key destruction
-| confirmed design / not implemented
-| Terminal KMS non-usability plus completion of a custody provider's declared logical destruction scope. It permanently prevents handle reuse or resurrection but does not claim removal of all physical traces, media sanitization, overwrite effectiveness, or deletion of unmanaged snapshots, replicas, or backups.
-| ADR 0010, `REQ-KMS-KEY-LIFECYCLE-007`
+| confirmed design / restricted core implementation-informed
+| Terminal KMS non-usability plus completion of a custody provider's declared logical destruction scope. The restricted successful-path core permanently prevents handle reuse or resurrection and durably removes the live pathname, but it does not claim removal of all physical traces, media sanitization, overwrite effectiveness, or deletion of unmanaged snapshots, replicas, or backups.
+| ADR 0010, lifecycle `007`, custody `013`
 
 | `DESTROYING`
-| confirmed design / not implemented
-| Durable irreversible destruction intent bound to a stable operation identity. Its commit closes new ordinary read and cryptographic-use admission; prior admitted operations must drain or be safely cancelled before provider destruction. Restart resumes only forward, never to a live state.
-| ADR 0010
+| implementation-informed
+| Durable irreversible destruction intent bound to `DestructionOperationId`. Its commit preserves all ordinary metadata, closes new in-process cryptographic-use admission, and requires prior admissions to drain before provider destruction. It never returns to a live state. Intermediate-crash restart completion remains unimplemented.
+| ADR 0010, lifecycle `007`, custody `013`
 
 | `DESTROYED`
-| confirmed design / not implemented
-| Durable terminal non-secret tombstone committed after provider-scoped destruction. It permanently reserves the opaque handle, excludes it from ordinary list/read/crypto projections across restart, and precedes the exactly-once durable `KEY_DESTROYED` event and success.
-| ADR 0010
+| implementation-informed
+| Durable terminal non-secret tombstone committed after provider-scoped restricted destruction. It permanently reserves the opaque handle, excludes it from ordinary list/read/crypto projections across restart, and precedes the one matching durable local `KEY_DESTROYED` event and success.
+| ADR 0010, lifecycle `007`, custody `013`
+
+| `DestructionOperationId`
+| implementation-informed
+| Provider-neutral stable opaque identity supplied for an accepted destruction operation and persisted in `DESTROYING`, the tombstone, and local `KEY_DESTROYED`. The implemented successful path rejects reuse in the local outbox; durable retry/result replay remains `@not-implemented`.
+| `DestructionOperationId`, ADR 0010, lifecycle `007`, custody `013`/`015`
 
 | Key policy
 | feature-informed
@@ -228,18 +233,18 @@ Status: confirmed/planned terms from Chapter 1, repository policy, C4 model, and
 
 | Audit port
 | implementation-informed
-| Provider-neutral `KeyAuditPort` invoked by `GenerateKeyUseCase` for `KEY_CREATED`. Production restricted-custody wiring uses the separate durable local outbox adapter; acceptance spies remain test alternatives.
-| `REQ-KMS-KEY-LIFECYCLE-001`, `REQ-KMS-PLAINTEXT-CUSTODY-010`
+| Provider-neutral `KeyAuditPort` handles generation `KEY_CREATED`; `KeyDestructionAuditPort` handles successful-path `KEY_DESTROYED`. Restricted production-adapter wiring uses the separate local outbox, while acceptance spies remain test alternatives.
+| lifecycle `001`/`007`, custody `010`/`013`
 
 | Local audit outbox
 | implementation-informed
-| Separate bounded, framed, SHA-256-checksummed local append store. The implemented protocol forces the matching `KEY_CREATED` record between durable `PENDING_AUDIT` custody/index state and durable `ENABLED` activation. It supports exact committed-event queries for reconciliation but is not external immutable/WORM evidence, delivery, retention, or compliance proof.
-| ADR 0009, `REQ-KMS-PLAINTEXT-CUSTODY-010` through `012`
+| Separate bounded, versioned, framed, SHA-256-checksummed local append store. It forces `KEY_CREATED` during admission and one `KEY_DESTROYED` per stable operation identity after the destruction tombstone. It is not an atomic transaction with the lifecycle journal, external immutable/WORM evidence, delivery, retention, or compliance proof.
+| ADRs 0009/0010, custody `010` through `015`
 
 | Latest-state recovery index
 | implementation-informed
-| Restricted plaintext custody's append-only, checksummed journal. It records initial key metadata and later lifecycle transitions as separate complete frames, validates sequence and key identity, and rebuilds the latest complete state per handle. An incomplete final activation frame is ignored on restart, leaving the prior complete `PENDING_AUDIT` state effective.
-| ADR 0008, `CustodyRecoveryIndex`, `REQ-KMS-PLAINTEXT-CUSTODY-009` through `012`
+| Restricted plaintext custody's append-only checksummed journal. It rebuilds the latest complete state per handle from generation/transition frames and versioned destruction-intent/tombstone frames. `DESTROYING` and `DESTROYED` are excluded from live recovery; the terminal tombstone retains the handle and operation identity. Intermediate destruction-crash recovery remains unimplemented.
+| ADRs 0008/0010, `CustodyRecoveryIndex`, custody `009` through `015`
 
 | Three-phase key admission
 | implementation-informed
@@ -263,8 +268,8 @@ Status: confirmed/planned terms from Chapter 1, repository policy, C4 model, and
 
 | Audit event
 | feature-informed / partially implementation-informed
-| Record of a key operation, policy denial, or audit-related failure. Durable local storage and exact reconciliation query are implemented for restricted-generation `KEY_CREATED`; disable does not emit an audit event, and broader events plus external immutable/WORM evidence remain planned.
-| `key-audit.feature`, `REQ-KMS-KEY-LIFECYCLE-001`, `REQ-KMS-PLAINTEXT-CUSTODY-010` through `012`
+| Record of a key operation, policy denial, or audit-related failure. Durable local storage exists for restricted-generation `KEY_CREATED` and successful-path destruction `KEY_DESTROYED`. General audit requirements, disable/signing events, external immutable/WORM evidence, delivery, and compliance proof remain planned.
+| `key-audit.feature`, lifecycle `001`/`007`, custody `010` through `013`
 
 | RA Operator
 | confirmed
