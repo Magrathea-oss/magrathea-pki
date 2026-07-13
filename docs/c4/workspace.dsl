@@ -64,8 +64,11 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
         keyCustodyPort = component "KeyCustodyPort" "Implemented provider-neutral application port for generating a key while retaining private material behind the custody boundary. It exposes KMS algorithm vocabulary and returns an opaque handle plus DER SubjectPublicKeyInfo." "Java application outbound port (implemented)" {
           tags "Contract", "Implemented"
         }
-        keyAuditPort = component "KeyAuditPort" "Implemented application port for recording KEY_CREATED with the opaque KeyHandle and caller identity supplied to the use case. The validated adapter is test-only and in-memory; durable audit is not implemented." "Java application outbound port (implemented; no production adapter)" {
+        keyAuditPort = component "KeyAuditPort" "Implemented provider-neutral application port for recording KEY_CREATED with the opaque KeyHandle and caller identity supplied to the use case. The validated adapter is test-only and in-memory; ADR 0009 plans a durable local outbox adapter behind this port." "Java application outbound port (implemented; durable adapter planned)" {
           tags "Contract", "Implemented"
+        }
+        durableLocalAuditOutboxAdapter = component "Durable Local Audit Outbox Adapter" "Planned KMS infrastructure adapter for REQ-KMS-PLAINTEXT-CUSTODY-010. It appends KEY_CREATED to separate durable local storage through KeyAuditPort after custody and recovery-index commit. It does not deliver events or provide immutable/WORM audit evidence." "Java outbound adapter (planned)" {
+          tags "Adapter", "Planned"
         }
         clock = component "Clock" "Injected time source used by GenerateKeyUseCase to set key metadata createdAt. The validated acceptance runtime uses a fixed Clock." "java.time.Clock (implemented dependency)" {
           tags "Contract", "Implemented"
@@ -124,6 +127,10 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
         tags "ContainerDb", "DataStore", "Planned"
       }
 
+      durableLocalAuditOutbox = container "Durable Local Audit Outbox" "Planned append-only local KEY_CREATED outbox for REQ-KMS-PLAINTEXT-CUSTODY-010, physically and logically separate from custody files and the recovery index. It is not implemented, does not deliver events, and is not an external immutable or WORM audit archive." "Local checksummed file store (planned)" {
+        tags "ContainerDb", "DataStore", "Planned"
+      }
+
       hsm = container "HSM" "Generic hardware security device for non-exportable key custody and cryptographic operations. Accessible only through PKCS11Adapter inside KMS. Nitrokey is the initial integration target, not the adapter identity or evidence of certification or compliance." "Cryptographic device (planned)" {
         tags "ContainerDb", "Device", "Optional", "Planned"
       }
@@ -171,7 +178,10 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
     plainFileKeyStoreAdapter -> keyCustodyPort "implements the restricted bootstrap/development custody contract"
     keyService -> plainFileKeyStoreAdapter "invokes the explicitly selected implementation through KeyCustodyPort"
     keyService -> clock "obtains the metadata creation instant"
-    keyService -> keyAuditPort "records KEY_CREATED after successful custody; no durable sink is implemented"
+    keyService -> keyAuditPort "records KEY_CREATED after successful custody through the provider-neutral audit contract"
+    durableLocalAuditOutboxAdapter -> keyAuditPort "implements the planned durable local KEY_CREATED audit contract"
+    keyService -> durableLocalAuditOutboxAdapter "will invoke the selected implementation through KeyAuditPort only after custody and recovery-index commit"
+    durableLocalAuditOutboxAdapter -> durableLocalAuditOutbox "will append and force a bounded checksummed frame before reporting the event committed" "Restricted local filesystem access (planned)"
     signingService -> cryptoOperationPorts "uses provider-neutral signing contracts"
     encryptionService -> cryptoOperationPorts "uses provider-neutral encryption contracts"
     cryptoOperationPorts -> encryptedSoftwareKeyStoreAdapter "selects planned encrypted software custody"
@@ -261,6 +271,7 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
       include kms
       include plainFileKeyStore
       include encryptedSoftwareKeyStore
+      include durableLocalAuditOutbox
       include hsm
       include tpm
       autoLayout lr
@@ -276,6 +287,15 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
       plainFileKeyStoreAdapter -> plainFileKeyStore "2. Publishes unencrypted PKCS#8 private-key bytes under an opaque-handle filename with owner-only permissions, then returns the opaque KeyHandle and DER SubjectPublicKeyInfo without private material"
       keyService -> clock "3. Reads the creation instant for ENABLED/GENERATED metadata"
       keyService -> keyAuditPort "4. Records KEY_CREATED with the handle and supplied caller identity; no durable audit sink is implemented"
+      autoLayout lr
+    }
+
+    dynamic kms "PlannedKmsDurableAuditSuccessBoundary" "Planned ADR 0009 / REQ-KMS-PLAINTEXT-CUSTODY-010 success boundary; it is not implemented. Custody and its separate recovery index commit before the local audit outbox, and success is released only after both commits. REQ-KMS-PLAINTEXT-CUSTODY-011 reconciliation remains unresolved; no delivery or external immutable/WORM archive is claimed." {
+      keyService -> plainFileKeyStoreAdapter "1. Requests generation through the selected provider-neutral custody contract"
+      plainFileKeyStoreAdapter -> plainFileKeyStore "2. Commits custody publication and the separate recovery index before returning the generated handle"
+      keyService -> clock "3. Uses the operation instant for the KEY_CREATED event"
+      keyService -> durableLocalAuditOutboxAdapter "4. Submits KEY_CREATED through KeyAuditPort only after custody and recovery-index commit"
+      durableLocalAuditOutboxAdapter -> durableLocalAuditOutbox "5. Appends and forces the local outbox frame before reporting it committed; only then may the use case release success"
       autoLayout lr
     }
 
