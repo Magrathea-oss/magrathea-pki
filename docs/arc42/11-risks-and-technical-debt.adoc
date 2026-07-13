@@ -50,7 +50,7 @@ Status: implementation-informed and needs-review.
 
 | Restricted KMS generation could be overstated as production custody
 | security risk / implementation-informed
-| `REQ-KMS-KEY-LIFECYCLE-001`, `004` through `007` and restricted custody `001` through `013` validate restricted generation/list/read, durable disable/use denial, hardened persistence/admission, and terminal logical destruction. `PlainFileKeyStoreAdapter` still stores plaintext PKCS#8 and is restricted to development/bootstrap; unlink plus directory fsync does not sanitize physical media or backups. No server assembly, authentication adapter, successful signing, disable audit, external immutable/WORM audit evidence, encrypted/HSM/TPM custody, destruction crash/replay/assurance support, cross-process drain, or deployed endpoint exists.
+| `REQ-KMS-KEY-LIFECYCLE-001`, `004` through `007` and restricted custody `001` through `016` validate restricted generation/list/read, durable disable/use denial, hardened persistence/admission, and complete restricted single-process terminal logical destruction. `PlainFileKeyStoreAdapter` still stores plaintext PKCS#8 and is restricted to development/bootstrap; unlink plus directory fsync and its assurance report do not sanitize physical media or managed copies. No server assembly, concrete authentication adapter, successful signing, disable audit, external immutable/WORM audit evidence, encrypted/HSM/TPM custody, cross-process drain, or deployed endpoint exists.
 | Keep ADR 0007 restrictions explicit in configuration and reporting. Preserve both implemented fail-closed startup paths. Named assurance-profile tokens were rejected as ambiguous; define governed selection that derives the provider-neutral constraint from applicable policy and evidence before any assembly can select this adapter. Never select it where plaintext custody is prohibited. Add separate requirements and validation for each missing production control; do not infer assurance from P-256, filesystem permissions, or test coverage.
 | security architect / product owner / story-driven / operations
 
@@ -80,14 +80,14 @@ Status: implementation-informed and needs-review.
 
 | KMS custody and audit controls incomplete
 | high-impact residual risk / implementation-informed restricted protocol
-| ADR 0008/0009 admission remains implemented through custody `012`; lifecycle `004` through `006` add list/read and durable disable/use denial. Lifecycle `007` and custody `013` add ordered terminal logical destruction and one local `KEY_DESTROYED`. Separate journal and outbox commits are not atomic. Generation response loss remains ambiguous; destruction crash windows, replay, and missing-event repair are not implemented. Recovery performs no automatic pending-key disposition. Successful signing, disable audit, cross-process drain, assurance reporting, and external immutable audit remain absent.
-| Define stable request/result identity and idempotent retry/result lookup. Specify separately authorized operator disposition/repair while preserving read-only default reconciliation and custody-index/outbox separation. Keep `QUARANTINED` for a future authorized operator/security disposition and do not infer compliance from plaintext custody, checksums, or a local append-only file.
+| ADR 0008/0009 admission remains implemented through custody `012`; lifecycle `004` through `006` add list/read and durable disable/use denial. Lifecycle `007` and custody `013` through `016` add complete restricted destruction, including five-window recovery, missing-event repair, exact bound replay, and bounded assurance reporting. Separate journal and outbox commits are coordinated by recovery rather than atomic. Generation response loss remains ambiguous. Recovery performs no automatic pending-key disposition. Successful signing, disable audit, cross-process drain, actual sanitization, and external immutable audit remain absent.
+| Define generation request/result identity separately. Specify authorized pending-key disposition/repair while preserving read-only default admission reconciliation and custody-index/outbox separation. Keep `QUARANTINED` for a future authorized operator/security disposition and do not infer compliance from plaintext custody, checksums, a local append-only file, or the bounded report.
 | security architect / product owner / compliance officer / operations
 
-| Terminal key-destruction core has unresolved recovery and assurance gaps
-| high-impact residual security/reliability risk / partially implementation-informed
-| Lifecycle `007` and custody `013` implement stable `DESTROYING`, in-process admission drain, restricted no-follow unlink/directory fsync, permanent `DESTROYED`, handle nonreuse, one later local `KEY_DESTROYED`, and success ordering. Separate lifecycle/outbox commits still leave unvalidated crash windows. `REQ-KMS-PLAINTEXT-CUSTODY-014` crash recovery, `015` idempotent replay, `016` assurance reporting, cross-process drain, reconciliation authority, external unknown-versus-destroyed responses, other providers, and managed-copy disposition remain unresolved. Unlink is not physical sanitization.
-| Validate every remaining force/crash/retry/restart boundary, define cross-process ownership and API semantics, preserve tombstones/nonreuse, and keep SSD/journal/snapshot/backup sanitization outside the restricted adapter claim.
+| Terminal key destruction has production and multi-process gaps
+| high-impact residual security/reliability risk / implementation-informed restricted capability
+| Lifecycle `007` and custody `013` through `016` validate ordered completion, all five crash windows, authorized missing-event repair, exact caller/handle/operation-bound replay, durable result data, typed conflicts/fresh authorization, and bounded assurance reporting. Admission drain remains in-process; no external API/server contract, production authentication adapter, external immutable audit, other provider, actual sanitization, or managed-copy lifecycle exists. The report's guidance is not process implementation.
+| Define cross-process ownership and API semantics, retain tombstones/nonreuse, add external audit and other provider evidence, and implement separate media-sanitization/managed-copy processes where required. Never upgrade the bounded report to a standards or forensic claim.
 | security architect / product owner / compliance officer / operations / story-driven
 
 | External audit immutability and evidence not specified
@@ -98,7 +98,7 @@ Status: implementation-informed and needs-review.
 
 | ADR coverage incomplete
 | debt
-| ADRs 0006, 0007, and 0010 record bounded contexts, provider-neutral custody and terminal logical-destruction boundaries, custody sequencing/assurance profiles, products, variants, deployment direction, and Alpine packaging. Platform, destruction crash/idempotency/assurance/cross-process details, encrypted-custody controls, broader audit, authentication, offline ceremony, and concrete profile-specific compliance decisions remain incomplete. ADR 0004 also requires follow-up identity, trust, recovery, evidence, and catalog decisions.
+| ADRs 0006, 0007, and 0010 record bounded contexts, provider-neutral custody and terminal logical-destruction boundaries, custody sequencing/assurance profiles, products, variants, deployment direction, and Alpine packaging. Restricted destruction crash recovery, bound replay, and bounded assurance reporting are resolved. Platform policy, cross-process destruction, actual sanitization/managed-copy lifecycle, encrypted-custody controls, broader audit, external authentication/API behavior, offline ceremony, and concrete profile-specific compliance decisions remain incomplete. ADR 0004 also requires follow-up identity, trust, recovery, evidence, and catalog decisions.
 | Continue the ADR set without duplicating ADR bodies in ARC42.
 | adr-writer / arc42
 
@@ -116,13 +116,13 @@ Status: implementation-informed and needs-review.
 
 | C4 model ahead of implementation
 | risk
-| C4 bounded contexts, delivery variants, devices, and deployment views are approved design elements, not confirmed production implementations. The KMS C3/dynamic views distinguish implemented restricted generation/lifecycle/destruction components from planned crash recovery, other providers, and delivery capabilities.
-| Keep status markers and update C4 after implementation slices without promoting planned edges; the implemented destruction core and its remaining crash/replay/assurance gaps are now distinguished.
+| C4 bounded contexts, delivery variants, devices, and deployment views are approved design elements, not confirmed production implementations. The KMS C3/dynamic views distinguish complete restricted destruction behavior from planned cross-process, other-provider, audit, and delivery capabilities.
+| Keep status markers and update C4 after implementation slices without promoting bounded in-process evidence into production support.
 | c4model / arc42
 
 | Uneven implementation depth beyond Profile Integrity
 | debt / implementation-informed
-| Integrity is validated across domain, application, and direct YAML admission; lifecycle envelope creation, all five taxonomy requirements, KMS generation/list/read/disable/use-denial/destruction, and restricted custody `001`–`013` are validated in-process. Deployment policy, lifecycle persistence/publication, issuance, successful signing, destruction recovery/replay/assurance, automatic pending-key disposition/repair, product delivery, and external runtime integrations remain incomplete. Integrity and KMS both lack deployed e2e edges.
+| Integrity is validated across domain, application, and direct YAML admission; lifecycle envelope creation, all five taxonomy requirements, KMS generation/list/read/disable/use-denial/destruction, and restricted custody `001`–`016` are validated in-process. Deployment policy, lifecycle persistence/publication, issuance, successful signing, automatic pending-key disposition/repair, product delivery, cross-process coordination, actual sanitization, and external runtime integrations remain incomplete. Integrity and KMS both lack deployed e2e edges.
 | Continue requirement-traced slices and preserve the distinction among validated in-process behavior, production adapter completion, production custody, and deployed e2e support.
 | bdd-java-planner / spec-driven / story-driven / operations
 |===
@@ -140,7 +140,7 @@ Status: implementation-informed and needs-review.
 | Confirm compliance scope and whether certification is a product goal or design-alignment target; do not infer certification from taxonomy values or policy decisions.
 
 | needs-review
-| Fail-closed admission is validated through custody `012`; list/read and disable/use denial through lifecycle `004`–`006`; the restricted destruction core through lifecycle `007` and custody `013`. Review and implement destruction crash recovery `014`, idempotent replay `015`, assurance reporting `016`, cross-process drain, reconciliation authorization, external response semantics, and managed copies. Explicit disposition remains required for `PENDING_AUDIT`. Successful signing, external immutable/WORM audit evidence, authenticated rollback protection, and production encrypted/hardware custody remain open.
+| Fail-closed admission is validated through custody `012`; list/read and disable/use denial through lifecycle `004`–`006`; complete restricted single-process destruction through lifecycle `007` and custody `013`–`016`. Review cross-process drain, concrete external recovery principal/role and API response semantics, actual media sanitization, and managed-copy lifecycle. Explicit disposition remains required for `PENDING_AUDIT`. Successful signing, external immutable/WORM audit evidence, authenticated rollback protection, and production encrypted/hardware custody remain open.
 
 | needs-review
 | Approve deployment-policy canonical identity, signing/trust distribution, monotonic recovery and break-glass, evidence schemas/retention, validator compatibility, and first named editions (`REQ-X509-DEPLOYMENT-POLICY-013`–`016`).
@@ -173,11 +173,11 @@ Status: implementation-informed and needs-review.
 
 | Initial KMS custody sequencing, plaintext startup constraint, restricted restart recovery, and fail-closed admission design
 | resolved as design / implementation-informed
-| ADR 0007 permits restricted plaintext development/bootstrap custody. Custody `001` through `013` validate startup refusal, hardened durable custody/admission/recovery, and ordered terminal logical destruction; lifecycle `004` through `007` validate list/read, disable/use denial, and terminal handle unavailability. External immutable/WORM audit evidence, destruction crash/idempotency/assurance support, operator pending-key disposition, successful signing, governed selection, encrypted/hardware custody, and production controls remain unresolved.
+| ADR 0007 permits restricted plaintext development/bootstrap custody. Custody `001` through `016` validate startup refusal, hardened durable custody/admission/recovery, ordered terminal logical destruction, five crash windows, exact bound replay, and bounded assurance reporting; lifecycle `004` through `007` validate list/read, disable/use denial, and terminal handle unavailability. External immutable/WORM audit evidence, cross-process drain, actual sanitization/managed-copy process, operator pending-key disposition, successful signing, governed selection, encrypted/hardware custody, and production controls remain unresolved.
 
-| Provider-neutral terminal key-destruction core
-| resolved as design / partially implementation-informed
-| ADR 0010 fixes the full protocol; lifecycle `007` and custody `013` implement and validate the restricted successful-path core through tombstone, one local event, and restart unavailability. Crash recovery `014`, idempotent replay `015`, assurance reporting `016`, cross-process draining, other providers, API semantics, and managed-copy disposition remain actionable. No physical sanitization is claimed.
+| Provider-neutral restricted terminal key destruction
+| resolved as design / implementation-informed restricted capability
+| ADR 0010 and lifecycle `007` plus custody `013` through `016` validate ordered completion, five crash-window recovery paths, exact caller/handle/operation-bound result replay with conflict/fresh-authorization behavior, durable non-secret replay data, and bounded assurance reporting. Cross-process draining, other providers, API/server/authentication semantics, external immutable audit, actual sanitization, and managed-copy lifecycle remain actionable. No standards conformity, forensic irrecoverability, or physical sanitization is claimed.
 
 | Spring Boot 3.4.4 scaffold vs Spring Boot 4 LTS target
 | resolved/implementation-informed

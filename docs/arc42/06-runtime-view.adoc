@@ -66,7 +66,7 @@ All five requirements `REQ-X509-SUBJECT-PUBLIC-KEY-PROFILE-001` through `005` ar
 
 == 6.5 Validated Restricted KMS Key-Generation Runtime
 
-KMS lifecycle requirements `REQ-KMS-KEY-LIFECYCLE-001`, `004` through `007` are `@implemented-and-validated`. Restricted custody requirements `001` through `013` are also validated; the complete KMS suite passes 25/25 scenarios and 250/250 steps. The successful generation interaction is:
+KMS lifecycle requirements `REQ-KMS-KEY-LIFECYCLE-001`, `004` through `007` are `@implemented-and-validated`. Restricted custody requirements `001` through `016` are also validated; the complete KMS suite passes 32/32 scenarios and 438/438 steps. The successful generation interaction is:
 
 [source,text]
 ----
@@ -170,33 +170,37 @@ Cucumber client/test boundary
 
 == 6.8 Validated Terminal Logical-Destruction Runtime
 
-Status: implementation-informed for `REQ-KMS-KEY-LIFECYCLE-007` and `REQ-KMS-PLAINTEXT-CUSTODY-013`.
+Status: implementation-informed for `REQ-KMS-KEY-LIFECYCLE-007` and `REQ-KMS-PLAINTEXT-CUSTODY-013` through `016`.
 
-The implemented restricted single-process interaction is:
+The normal restricted single-process interaction is:
 
 [source,text]
 ----
 Authorized caller -> DestroyKeyUseCase
--> KeyDestructionAuthorizationPort
+-> lookup completed operation by DestructionOperationId
+   -> if present, require exact caller + KeyHandle binding and matching durable KEY_DESTROYED
+   -> reconstruct exact non-secret DestroyKeyResult from the tombstone
+-> otherwise KeyDestructionAuthorizationPort
+-> reject an already-destroyed handle only after fresh authorization
 -> InProcessKeyUseAdmissionCoordinator.commitIntentCloseAndDrain(handle)
-   -> KeyDestructionLifecyclePort appends and forces metadata-preserving DESTROYING
-      with the supplied DestructionOperationId
-   -> irreversibly close new admissions in this process
-   -> wait for every prior admission lease to release
--> KeyMaterialDestructionPort / PlainFileKeyStoreAdapter
-   -> recover the matching durable intent and committed PKCS#8 identity
-   -> open expected path with NOFOLLOW_LINKS and require configured-owner regular-file identity
-   -> compare bounded temporary PKCS#8 bytes with the committed digest
-   -> wipe the temporary byte array without creating a new JCA PrivateKey capability
-   -> close the descriptor/capability, unlink, and fsync the custody directory
--> KeyDestructionLifecyclePort appends and forces permanent DESTROYED tombstone
--> KeyDestructionAuditPort appends exactly one local KEY_DESTROYED for the operation identity
--> release successful DestroyKeyResult
+   -> append and force metadata-preserving DESTROYING with operation ID, caller, and request time
+   -> irreversibly close new admissions in this process and drain prior leases
+-> PlainFileKeyStoreAdapter
+   -> validate expected configured-owner regular PKCS#8 path without following links
+   -> verify and wipe bounded temporary bytes without creating a new PrivateKey capability
+   -> close adapter-controlled capability, unlink, and fsync custody directory
+-> append and force permanent DESTROYED tombstone with exact non-secret result/report data
+-> append exactly one local KEY_DESTROYED
+-> return DestroyKeyResult
 ----
 
-Domain behavior admits `ENABLED` or `DISABLED` -> `DESTROYING` and only `DESTROYING` -> `DESTROYED`; immutable metadata snapshots preserve algorithm, usages, label, origin, and `createdAt`. The tombstone keeps the opaque handle and stable operation identity, prevents handle reuse, and excludes the handle from ordinary recovery. Restart validation proves ordinary list/read and cryptographic-use unavailability for the completed tombstone; it does not yet prove forward completion from intermediate crash windows.
+`REQ-KMS-PLAINTEXT-CUSTODY-014` validates authorized restart recovery at five windows: before unlink; after unlink but before directory fsync; after directory fsync but before tombstone fsync; after tombstone fsync but before audit fsync; and after audit fsync but before response delivery. `RecoverKeyDestructionUseCase` requires `KeyDestructionRecoveryAuthorizationPort`, reloads the established caller/handle/operation identity, re-closes in-process admission, performs or recognizes provider completion, re-establishes durable path absence before a tombstone, appends a missing matching event when needed, and reconstructs the result when both terminal records already exist. Provider deletion, tombstone creation, and event creation each occur exactly once.
 
-The ordering is logical KMS destruction and crash-durable restricted namespace removal. It makes no overwrite, media-sanitization, SSD-cell, filesystem-journal, snapshot, replica, backup, process-memory, or forensic-erasure claim. `REQ-KMS-PLAINTEXT-CUSTODY-014` crash recovery, `015` idempotent replay, and `016` assurance reporting remain `@not-implemented`; so do cross-process admission drain, external API semantics, successful signing, and encrypted/HSM-provider destruction.
+`REQ-KMS-PLAINTEXT-CUSTODY-015` validates replay independently of transport request IDs. A retry succeeds only for the exact original caller, `KeyHandle`, and `DestructionOperationId`, with matching durable `KEY_DESTROYED` evidence. A handle mismatch raises `DestructionOperationBindingConflictException`; a caller mismatch raises `DestructionCallerBindingConflictException`; missing event evidence raises `DestructionReplayUnavailableException`. A fresh operation identity follows fresh destruction authorization before `KeyAlreadyDestroyedException` rejects the terminal handle.
+
+The tombstone retains only durable non-secret replay data: handle, operation identity, original caller, request/completion times, prior/terminal states, preserved metadata, provider identity, assurance scope, and the typed report. `DestructionAssuranceReport` reports achieved logical KMS destruction, final restricted PKCS#8 namespace unlink, and custody-directory fsync. Its typed nonclaims cover NIST SP 800-88 clear/purge/destroy/cryptographic erase, NIST SP 800-57 all-trace removal, FIPS 140-3 validated zeroization, ETSI conformity, forensic irrecoverability, filesystem journals, remapped/overprovisioned cells, snapshots, replicas, backups, escrow, swap, crash dumps, and process memory. Guidance points operators to separate media-sanitization and managed-copy disposition policies while explicitly not claiming either process exists.
+
+The validated capability remains restricted and in-process. Cross-process draining, external API/server and authentication adapters, external immutable/WORM audit evidence, actual sanitization or managed-copy process execution, successful signing, and encrypted/HSM-provider destruction remain absent.
 
 == 6.9 Other Candidate Runtime Scenarios
 
@@ -253,7 +257,7 @@ The ordering is logical KMS destruction and crash-durable restricted namespace r
 | A deployed integrity-to-issuance flow cannot be modeled as implemented until issuance policy and target product assemblies exist.
 
 | actionable / needs-review
-| KMS lifecycle `001`, `004` through `007` and restricted custody `001` through `013` validate the restricted lifecycle through terminal logical destruction. Define and validate destruction crash recovery (`014`), idempotent retry/result replay (`015`), bounded assurance reporting (`016`), cross-process admission coordination, backup/managed-copy disposition, and external unknown-versus-destroyed semantics. Production use also requires authentication/authorization, successful signing where required, encrypted/applicable hardware custody, and external immutable/WORM audit evidence. Pending-key disposition remains separately authorized and absent.
+| KMS lifecycle `001`, `004` through `007` and restricted custody `001` through `016` validate the restricted lifecycle through complete single-process terminal logical destruction, including crash recovery, exact bound replay, and bounded assurance reporting. Define and validate cross-process admission coordination, actual media sanitization and managed-copy disposition processes, and external unknown-versus-destroyed semantics. Production use also requires concrete API/server authentication and authorization, successful signing where required, encrypted/applicable hardware custody, and external immutable/WORM audit evidence. Pending-key disposition remains separately authorized and absent.
 
 | actionable / blocked remainder
 | Implement and validate product-delivery requirements `001`–`008` before claiming runtime support. Resolve placeholder requirements `009`–`010` before implementing offline exchange or removable-media automation.

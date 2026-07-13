@@ -86,8 +86,18 @@ Status: confirmed priorities with planned and implementation-informed validation
 
 | Security / Correctness / Reliability / Auditability
 | Destruction durably commits stable `DESTROYING`, closes and drains key-use admission, completes provider-scoped destruction, commits a permanent `DESTROYED` tombstone, then commits exactly one local `KEY_DESTROYED` before success; restart never exposes or reuses the handle.
-| implemented and validated in-process for the restricted single-process core
-| ADR 0010, `REQ-KMS-KEY-LIFECYCLE-007`, and `REQ-KMS-PLAINTEXT-CUSTODY-013`. Validation covers `DestructionOperationId`, no-follow unlink/directory fsync, tombstone/nonreuse, event ordering, and restart unavailability. It does not cover `014` crash recovery, `015` replay, `016` assurance reporting, cross-process drain, or physical-media sanitization.
+| implemented and validated in-process for restricted single-process custody
+| ADR 0010, lifecycle `007`, and custody `013`; no-follow unlink/directory fsync, tombstone/nonreuse, event ordering, and restart unavailability are validated.
+
+| Reliability / Recoverability / Security
+| Authorized recovery completes or recognizes the same established destruction across all five specified crash windows, and completed replay returns the exact original result only for the same caller, handle, and operation with matching event evidence; conflicts are typed and a fresh operation receives fresh authorization.
+| implemented and validated in-process for restricted single-process custody
+| Custody `014` and `015`; durable non-secret tombstone fields support recovery/replay without repeating provider, tombstone, or event effects.
+
+| Security / Assurance / Operability
+| Destruction reporting states only achieved logical KMS destruction, final namespace unlink, and directory fsync; explicitly denies NIST/FIPS/ETSI/forensic/storage-copy claims; and directs operators to separate sanitization and managed-copy policies without claiming those processes exist.
+| implemented and validated in-process as bounded reporting; sanitization remains absent
+| Custody `016`; typed `DestructionAssuranceReport`. Cross-process drain, actual sanitization/managed-copy execution, external audit, and production custody remain outside this evidence.
 
 | Auditability
 | Key creation, signing, destruction, and policy denial create audit events.
@@ -202,7 +212,7 @@ Status: confirmed priorities with planned and implementation-informed validation
 | Testability
 | Full Maven reactor verification succeeds on the Java 21 / Spring Boot 4.1.0 baseline.
 | implementation-informed
-| Full Maven verification is GREEN. Cucumber passes X.509 35 scenarios/178 steps and KMS 25 scenarios/250 steps: 60 scenarios/428 steps overall. X.509 JavaSpec is GREEN at 16/16 and KMS JavaSpec at 19/19. JaCoCo is 87.66% line / 68.57% branch overall; KMS application is 92.27% / 57.14%, infrastructure 85.14% / 61.85%, and domain 100% line / branch coverage. Destruction crash/retry/recovery and defensive I/O paths remain gaps.
+| Full Maven verification is GREEN. Cucumber passes X.509 35 scenarios/178 steps and KMS 32 scenarios/438 steps: 67 scenarios/616 steps overall. X.509 JavaSpec is GREEN at 16/16 and KMS JavaSpec at 19/19. JaCoCo is 88.76% line / 69.05% branch overall; KMS application is 93.09% / 63.24%, infrastructure 86.27% / 62.55%, and domain 100% line / branch coverage. Cross-process, external adapter, and defensive I/O paths remain gaps.
 
 | Operability
 | Platform dependency versions are managed by Spring Boot rather than explicit Reactor/R2DBC overrides.
@@ -222,7 +232,7 @@ Status: confirmed priorities with planned and implementation-informed validation
 | Status | Gap
 
 | actionable / needs-review
-| KMS lifecycle `001`, `004` through `007` plus restricted custody `001` through `013` validate the restricted lifecycle through terminal logical destruction. Define and validate destruction crash recovery (`014`), idempotent replay (`015`), assurance reporting (`016`), cross-process draining, backup/managed-copy disposition, and external API semantics. Production criteria still require authentication/authorization, successful signing and its audit trail, external immutable/WORM audit evidence, encrypted/applicable hardware custody, and assurance-profile controls. Pending-key disposition remains separately authorized and absent.
+| KMS lifecycle `001`, `004` through `007` plus restricted custody `001` through `016` validate the restricted lifecycle through complete single-process terminal logical destruction. Define and validate cross-process draining, actual media sanitization and managed-copy disposition processes, and external API semantics. Production criteria still require concrete API/server authentication and authorization, successful signing and its audit trail, external immutable/WORM audit evidence, encrypted/applicable hardware custody, and assurance-profile controls. Pending-key disposition remains separately authorized and absent.
 
 | actionable / blocked remainder
 | Implement and validate product-delivery requirements `001`–`008` before claiming delivery support; resolve placeholder requirements `009`–`010` before implementing offline exchange or removable-media automation.

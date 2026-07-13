@@ -38,7 +38,7 @@ Status: confirmed/planned terms from Chapter 1, repository policy, C4 model, and
 
 | KMS
 | confirmed design / partially implemented runtime
-| Foundational upstream, standalone-capable bounded context that owns provider-neutral key lifecycle, signing, encryption, policy, audit, and custody contracts; it has no certificate-type dependency. Restricted generation, list/read, durable disable/use denial, and terminal logical destruction are implemented; successful signing, encryption, destruction crash/replay/assurance behavior, and broader production operations remain planned.
+| Foundational upstream, standalone-capable bounded context that owns provider-neutral key lifecycle, signing, encryption, policy, audit, and custody contracts; it has no certificate-type dependency. Restricted generation, list/read, durable disable/use denial, and complete restricted single-process terminal logical destruction are implemented; successful signing, encryption, cross-process destruction, and broader production operations remain planned.
 | ADRs 0006, 0007, and 0010; C4; `REQ-KMS-KEY-LIFECYCLE-001`, `004` through `007`
 
 | Anti-corruption layer (ACL)
@@ -48,8 +48,8 @@ Status: confirmed/planned terms from Chapter 1, repository policy, C4 model, and
 
 | Plain File Key Store
 | confirmed design / implemented restricted bootstrap
-| Plaintext PKCS#8 file store accessed only through KMS `PlainFileKeyStoreAdapter` for development/bootstrap. It implements hardened generation/recovery/admission and terminal logical namespace removal by no-follow unlink plus directory fsync. Temporary deletion-validation bytes are wiped, but the adapter remains unencrypted, non-compliant, not production-approved, and makes no physical-media or backup-sanitization claim.
-| ADRs 0007 and 0010; C4; `REQ-KMS-KEY-LIFECYCLE-001`/`007`; custody `001` through `013`
+| Plaintext PKCS#8 file store accessed only through KMS `PlainFileKeyStoreAdapter` for development/bootstrap. It implements hardened generation/recovery/admission and terminal logical namespace removal with five-window recovery, exact bound replay, and bounded assurance reporting. Temporary deletion-validation bytes are wiped, but the adapter remains unencrypted, non-compliant, not production-approved, and makes no physical-media or backup-sanitization claim.
+| ADRs 0007 and 0010; C4; `REQ-KMS-KEY-LIFECYCLE-001`/`007`; custody `001` through `016`
 
 | Plaintext private-key custody constraint
 | implementation-informed
@@ -197,24 +197,24 @@ Status: confirmed/planned terms from Chapter 1, repository policy, C4 model, and
 | `DisableKeyUseCase`, `KeyLifecycleState`, `REQ-KMS-KEY-LIFECYCLE-006`
 
 | Logical cryptographic key destruction
-| confirmed design / restricted core implementation-informed
-| Terminal KMS non-usability plus completion of a custody provider's declared logical destruction scope. The restricted successful-path core permanently prevents handle reuse or resurrection and durably removes the live pathname, but it does not claim removal of all physical traces, media sanitization, overwrite effectiveness, or deletion of unmanaged snapshots, replicas, or backups.
-| ADR 0010, lifecycle `007`, custody `013`
+| confirmed design / restricted capability implementation-informed
+| Terminal KMS non-usability plus completion of a custody provider's declared logical destruction scope. The restricted capability permanently prevents handle reuse or resurrection, durably removes the live pathname, recovers five crash windows, replays an exactly bound result, and reports bounded assurance; it does not claim removal of all physical traces, media sanitization, overwrite effectiveness, or deletion of managed copies.
+| ADR 0010, lifecycle `007`, custody `013` through `016`
 
 | `DESTROYING`
 | implementation-informed
-| Durable irreversible destruction intent bound to `DestructionOperationId`. Its commit preserves all ordinary metadata, closes new in-process cryptographic-use admission, and requires prior admissions to drain before provider destruction. It never returns to a live state. Intermediate-crash restart completion remains unimplemented.
-| ADR 0010, lifecycle `007`, custody `013`
+| Durable irreversible destruction intent bound to `DestructionOperationId`, original caller, and request time. Its commit preserves all ordinary metadata, closes new in-process cryptographic-use admission, and requires prior admissions to drain before provider destruction. It never returns to a live state; authorized restart recovery completes the established operation across all five specified crash windows.
+| ADR 0010, lifecycle `007`, custody `013`/`014`
 
 | `DESTROYED`
 | implementation-informed
-| Durable terminal non-secret tombstone committed after provider-scoped restricted destruction. It permanently reserves the opaque handle, excludes it from ordinary list/read/crypto projections across restart, and precedes the one matching durable local `KEY_DESTROYED` event and success.
-| ADR 0010, lifecycle `007`, custody `013`
+| Durable terminal non-secret tombstone committed after provider-scoped restricted destruction. It permanently reserves the handle, excludes it from ordinary projections, precedes the matching local event, and retains caller/handle/operation binding, times, lifecycle states, metadata, provider identity, and bounded assurance needed to reconstruct the exact completed result.
+| ADR 0010, lifecycle `007`, custody `013` through `016`
 
 | `DestructionOperationId`
 | implementation-informed
-| Provider-neutral stable opaque identity supplied for an accepted destruction operation and persisted in `DESTROYING`, the tombstone, and local `KEY_DESTROYED`. The implemented successful path rejects reuse in the local outbox; durable retry/result replay remains `@not-implemented`.
-| `DestructionOperationId`, ADR 0010, lifecycle `007`, custody `013`/`015`
+| Provider-neutral stable opaque identity supplied for an accepted destruction operation and persisted in `DESTROYING`, the tombstone, and local `KEY_DESTROYED`. Completed replay is bound to this identity plus exact caller and handle rather than transport request ID; a new identity receives fresh authorization.
+| `DestructionOperationId`, ADR 0010, lifecycle `007`, custody `013` through `015`
 
 | Key policy
 | feature-informed
@@ -236,15 +236,20 @@ Status: confirmed/planned terms from Chapter 1, repository policy, C4 model, and
 | Provider-neutral `KeyAuditPort` handles generation `KEY_CREATED`; `KeyDestructionAuditPort` handles successful-path `KEY_DESTROYED`. Restricted production-adapter wiring uses the separate local outbox, while acceptance spies remain test alternatives.
 | lifecycle `001`/`007`, custody `010`/`013`
 
+| Destruction assurance report
+| implementation-informed bounded evidence
+| Typed non-secret report of achieved logical KMS destruction, restricted final-PKCS#8 namespace unlink, and custody-directory fsync. It explicitly enumerates NIST SP 800-88, NIST SP 800-57, FIPS 140-3, ETSI, forensic, journal/storage-copy, backup, dump, and process-memory nonclaims and directs operators to separate media-sanitization and managed-copy policies without claiming those processes exist.
+| `DestructionAssuranceReport`, ADR 0010, custody `016`
+
 | Local audit outbox
 | implementation-informed
-| Separate bounded, versioned, framed, SHA-256-checksummed local append store. It forces `KEY_CREATED` during admission and one `KEY_DESTROYED` per stable operation identity after the destruction tombstone. It is not an atomic transaction with the lifecycle journal, external immutable/WORM evidence, delivery, retention, or compliance proof.
+| Separate bounded, versioned, framed, SHA-256-checksummed local append store. It forces `KEY_CREATED` during admission and one `KEY_DESTROYED` per stable operation identity after the destruction tombstone. Destruction recovery can append a missing matching event and replay verifies its presence. It is not an atomic transaction with the lifecycle journal, external immutable/WORM evidence, delivery, retention, or compliance proof.
 | ADRs 0009/0010, custody `010` through `015`
 
 | Latest-state recovery index
 | implementation-informed
-| Restricted plaintext custody's append-only checksummed journal. It rebuilds the latest complete state per handle from generation/transition frames and versioned destruction-intent/tombstone frames. `DESTROYING` and `DESTROYED` are excluded from live recovery; the terminal tombstone retains the handle and operation identity. Intermediate destruction-crash recovery remains unimplemented.
-| ADRs 0008/0010, `CustodyRecoveryIndex`, custody `009` through `015`
+| Restricted plaintext custody's append-only checksummed journal. It rebuilds the latest complete state per handle from generation/transition frames and versioned destruction-intent/tombstone frames. `DESTROYING` and `DESTROYED` are excluded from live recovery; destruction recovery reads their durable progress, and the tombstone permanently retains the handle plus exact non-secret replay data.
+| ADRs 0008/0010, `CustodyRecoveryIndex`, custody `009` through `016`
 
 | Three-phase key admission
 | implementation-informed
