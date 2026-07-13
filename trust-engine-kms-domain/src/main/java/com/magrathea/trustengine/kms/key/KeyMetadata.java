@@ -15,6 +15,10 @@ public record KeyMetadata(
         usages = Set.copyOf(usages);
     }
 
+    public boolean permitsContentSigning() {
+        return state.permitsCryptographicUse() && usages.contains(KmsKeyUsage.SIGN);
+    }
+
     public KeyMetadata completeAuditBackedActivation() {
         return new KeyMetadata(
                 algorithm, usages, label, state.completeAuditBackedActivation(), origin, createdAt);
