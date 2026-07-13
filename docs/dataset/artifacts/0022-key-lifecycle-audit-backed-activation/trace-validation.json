@@ -1,0 +1,173 @@
+{
+  "schemaVersion": "dataset-trace-validation-v1",
+  "episodeId": "0022-key-lifecycle-audit-backed-activation",
+  "traceId": "f68a4b83-605d-4a95-908b-711e7faadb57",
+  "captureMode": "RAW_EVENT_STREAM",
+  "status": "PASS_WITH_DISCLOSED_POST_COMMIT_INCIDENTS",
+  "checks": {
+    "sealComplete": true,
+    "exitCode": 0,
+    "eventCount": 226,
+    "eventsSha256": "934e2305e5f59ef202f2862d8bbffb974dea3a09971be7a8bc84bc15a06bc241",
+    "metadataSha256": "7927c2d1d2105c942d35ab0e1ceaefa89dede1068ed837a2d90832a6bca3ed88",
+    "sealSha256": "e5f3a0dc11ca37c5115ad17ee219ef272290eed9ba4d6d6500026b6eadf54dab",
+    "hashChainValid": true,
+    "finalEventHash": "0b6b8c4004efdfc0fb477f0a76fb238d4eb4f452c46775919998e1573a75cbb7",
+    "assistantToolCalls": 41,
+    "toolExecutionStarts": 40,
+    "toolExecutionEnds": 40,
+    "allToolObservationsHavePrecedingCalls": true,
+    "allStartedCallsHaveEnds": true,
+    "toolNamesAndArgumentsExactForStartedCalls": true,
+    "unexecutedAssistantToolCalls": 1,
+    "unexecutedCallSequence": 189,
+    "unexecutedCallDisposition": "A post-commit wiki_observe call was never started because the provider WebSocket failed; the resumed trace later recorded the observation at sequences 209-211. It is not behavior or verification evidence.",
+    "agent": "spec-driven",
+    "promptVersion": "bdd-java-spec-driven-v9",
+    "workflow": "bdd-java",
+    "toolRegistryFingerprint": "58f9fb4ff63c4ac748fcf030b843b8687a38b4aab2362dd8974d2b5b32f7776b",
+    "initialCommit": "0dff1813745744756ec1211cd194394958da9439",
+    "initialTree": "10afc161ed957ccc3252b0976b40a51689ae6ed0",
+    "finalCommit": "a1583791fbb9410d02ea285b946f9c6a328ce6e6",
+    "finalTree": "06f6a94bdd1edbd6ec8c50477d811729964d60cc",
+    "commitParentMatchesBase": true,
+    "launcherFingerprintPreBaseline": true,
+    "launcherVersion": "1.0.0-RC4-dev-4a140c9",
+    "launcherJarSha256": "09d4270b13c761d76ac27b876b4d883dace290477b3314ffbded008e97c84ba6",
+    "productionCreationMode": "EXISTING_SUBJECT_CONTINUATION_WITH_BEHAVIOR_LOCAL_TYPED_ERROR",
+    "describeNotRequired": true,
+    "generationNotRequired": true,
+    "typedErrorCreatedAfterRed": true,
+    "changedPathsAuthorized": true,
+    "privatePathExcludedFromTrainingView": true
+  },
+  "exactToolPairChronology": [
+    {
+      "purpose": "fingerprint",
+      "assistantSequence": 18,
+      "startSequence": 19,
+      "endSequence": 20,
+      "toolCallId": "call_SUZeFIgbhdOFEsVXzt6lQa9u|fc_0a5df22a4bcd8e93016a5457ff86b88191b42ccff2d31dcc60",
+      "toolName": "bash"
+    },
+    {
+      "purpose": "wrongDirectoryHelpIncident",
+      "assistantSequence": 63,
+      "startSequence": 64,
+      "endSequence": 65,
+      "toolCallId": "call_YWnOi8Tbyvk6AVNYyXnXoQUj|fc_0a5df22a4bcd8e93016a5458183b5c819191c39ee65443a046",
+      "toolName": "bash"
+    },
+    {
+      "purpose": "baseline",
+      "assistantSequence": 75,
+      "startSequence": 76,
+      "endSequence": 77,
+      "toolCallId": "call_2uZFDsPi2tAOKQ2eL3IwyXwT|fc_0a5df22a4bcd8e93016a54581f05408191a2062973112c6a79",
+      "toolName": "bash"
+    },
+    {
+      "purpose": "baselineModule",
+      "assistantSequence": 81,
+      "startSequence": 82,
+      "endSequence": 83,
+      "toolCallId": "call_5MUvo0795dlGgV4vnn3NnuWo|fc_0a5df22a4bcd8e93016a545826c6b48191a815f366ba991e4e",
+      "toolName": "bash"
+    },
+    {
+      "purpose": "specificationEdit",
+      "assistantSequence": 93,
+      "startSequence": 94,
+      "endSequence": 95,
+      "toolCallId": "call_FOfoeY6PNBh360ry4n6cnqYd|fc_0a5df22a4bcd8e93016a545840cc108191af26fd0a9ac512cb",
+      "toolName": "edit"
+    },
+    {
+      "purpose": "meaningfulCompileRed",
+      "assistantSequence": 105,
+      "startSequence": 106,
+      "endSequence": 107,
+      "toolCallId": "call_tazkEilCXFaSPrU1PnnT0kc4|fc_0a5df22a4bcd8e93016a54584f07fc81919338303d14402ade",
+      "toolName": "bash"
+    },
+    {
+      "purpose": "transitionProductionEdit",
+      "assistantSequence": 111,
+      "startSequence": 112,
+      "endSequence": 113,
+      "toolCallId": "call_l7jQdIULFJFAp7eUR6LY9SQ6|fc_0a5df22a4bcd8e93016a54585358fc81919571f109168ef945",
+      "toolName": "edit"
+    },
+    {
+      "purpose": "typedErrorProductionWrite",
+      "assistantSequence": 123,
+      "startSequence": 124,
+      "endSequence": 125,
+      "toolCallId": "call_qCZDOizzN4V40aoySMZYImhR|fc_0a5df22a4bcd8e93016a54585ce8d0819199225698bbb30979",
+      "toolName": "write"
+    },
+    {
+      "purpose": "selectedGreen",
+      "assistantSequence": 141,
+      "startSequence": 142,
+      "endSequence": 143,
+      "toolCallId": "call_XF7RTGMGqgD8GKPrZYAmQ1Xh|fc_0a5df22a4bcd8e93016a54586ae8cc8191a8f0775325a9374d",
+      "toolName": "bash"
+    },
+    {
+      "purpose": "subjectGreen",
+      "assistantSequence": 147,
+      "startSequence": 148,
+      "endSequence": 149,
+      "toolCallId": "call_OIfc4Zoh5COsoGlg3EAiEg0E|fc_0a5df22a4bcd8e93016a54587190488191846ed59154b3839d",
+      "toolName": "bash"
+    },
+    {
+      "purpose": "domainGreen",
+      "assistantSequence": 153,
+      "startSequence": 154,
+      "endSequence": 155,
+      "toolCallId": "call_SUMCNVtCSA4SZA8hwMhqVhLy|fc_0a5df22a4bcd8e93016a545874d67c819187525436396a5d4b",
+      "toolName": "bash"
+    },
+    {
+      "purpose": "moduleGreen",
+      "assistantSequence": 159,
+      "startSequence": 160,
+      "endSequence": 161,
+      "toolCallId": "call_7jGaP76Ezf7i3vGPUO8IIPHk|fc_0a5df22a4bcd8e93016a545878a3388191bfc965a30a94c39b",
+      "toolName": "bash"
+    },
+    {
+      "purpose": "scopeAndPatch",
+      "assistantSequence": 165,
+      "startSequence": 166,
+      "endSequence": 167,
+      "toolCallId": "call_kVrLNiQGxyVplrzOFSybVnfw|fc_0a5df22a4bcd8e93016a5458880ce081919a526be6ee3b404f",
+      "toolName": "bash"
+    },
+    {
+      "purpose": "commit",
+      "assistantSequence": 177,
+      "startSequence": 178,
+      "endSequence": 179,
+      "toolCallId": "call_TH7pjPrdTu3xY1R0CBaP81bp|fc_0a5df22a4bcd8e93016a545891696c8191bb487724ad0fadff",
+      "toolName": "bash"
+    },
+    {
+      "purpose": "finalGitAndHashEvidenceWithExpectedMissingRedReport",
+      "assistantSequence": 183,
+      "startSequence": 184,
+      "endSequence": 185,
+      "toolCallId": "call_gRCATTv0QX3jInImvCTYv0Z2|fc_0a5df22a4bcd8e93016a5458953f0481918381da32b2064de7",
+      "toolName": "bash"
+    }
+  ],
+  "notes": [
+    "The canonical hash chain validates all 226 events through the sealed final hash.",
+    "All 40 started tool calls have matching ends and preceding assistant calls with exact IDs, names, and arguments.",
+    "The one unexecuted call at sequence 189 is a post-commit wiki observation interrupted by a recorded provider WebSocket error; it is excluded from behavior and derived training evidence.",
+    "Wrong-directory help exit 127 and the expected missing compile-RED report exit 1 are disclosed command incidents; complete compiler RED remains sealed at sequence 107.",
+    "The seal patch is null because the implementation was committed before sealing; the exact direct-child patch is recorded independently."
+  ]
+}

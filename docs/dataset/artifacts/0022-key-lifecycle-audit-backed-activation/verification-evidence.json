@@ -1,0 +1,109 @@
+{
+  "schemaVersion": "dataset-verification-evidence-v1",
+  "episodeId": "0022-key-lifecycle-audit-backed-activation",
+  "status": "PASS_WITH_BASELINE_CONTRACT_WARNING",
+  "behavior": "KeyLifecycleState completes audit-backed activation from PENDING_AUDIT to ENABLED and rejects the same operation from ENABLED with a typed domain failure.",
+  "chronology": {
+    "fingerprint": {
+      "sequences": [18, 19, 20],
+      "result": "Exact launcher version, selected JAR, and SHA-256 captured before baseline."
+    },
+    "baseline": {
+      "sequences": [75, 76, 77],
+      "result": "Existing KeyLifecycleState subject passed 3/3, zero pending."
+    },
+    "baselineModule": {
+      "sequences": [81, 82, 83],
+      "result": "Maven module passed 8 tests before the specification edit."
+    },
+    "specificationEdit": {
+      "sequences": [93, 94, 95],
+      "result": "Added exactly one example covering the successful and rejected source cases of one transition operation."
+    },
+    "meaningfulRed": {
+      "sequences": [105, 106, 107],
+      "result": "Compilation failed because the transition method and typed rejection did not exist."
+    },
+    "transitionProductionChange": {
+      "sequences": [111, 112, 113],
+      "result": "Added the transition guard and PENDING_AUDIT-to-ENABLED return."
+    },
+    "typedErrorProductionChange": {
+      "sequences": [123, 124, 125],
+      "result": "Added the behavior-local KeyLifecycleTransitionRejectedException after RED and before GREEN."
+    },
+    "selectedGreen": {
+      "sequences": [141, 142, 143],
+      "result": "Selected behavior passed 1/1, zero pending."
+    },
+    "subjectGreen": {
+      "sequences": [147, 148, 149],
+      "result": "Subject passed 4/4, zero pending."
+    },
+    "domainGreen": {
+      "sequences": [153, 154, 155],
+      "result": "KMS domain passed 9/9, zero pending."
+    },
+    "moduleGreen": {
+      "sequences": [159, 160, 161],
+      "result": "Maven module verify passed 9 tests."
+    }
+  },
+  "typedErrorNecessity": {
+    "status": "PASS",
+    "analysis": "The accepted behavior requires callers to distinguish a lifecycle-transition rejection from unrelated illegal state failures. A public named exception type is therefore part of the single transition contract, while its constructor remains package-scoped and no independent exception behavior or extra API was added."
+  },
+  "singleBehaviorAnalysis": {
+    "status": "PASS",
+    "analysis": "The successful PENDING_AUDIT case and rejected ENABLED case are the complete source-state partition for one operation over the current two-state vocabulary. The method and its typed failure are mechanically coupled to that one transition; no independent behavior was batched."
+  },
+  "overclaimAnalysis": {
+    "status": "PASS",
+    "analysis": "The episode verifies only the pure-domain transition. It does not claim durable audit persistence, phase ordering, metadata copying, key visibility, application orchestration, recovery, reconciliation, adapters, quarantine, or full completion of REQ-KMS-PLAINTEXT-CUSTODY-010/011/012."
+  },
+  "nonBehavioralIncidents": [
+    {
+      "sequences": [63, 64, 65],
+      "classification": "WRONG_DIRECTORY",
+      "exitCode": 127,
+      "disposition": "Correct repository-root help passed at 69-71; baseline followed at 75-77."
+    },
+    {
+      "sequences": [183, 184, 185],
+      "classification": "EXPECTED_MISSING_RED_REPORT",
+      "exitCode": 1,
+      "disposition": "Compilation aborted before report creation; full sealed compiler output at 107 is the RED evidence."
+    },
+    {
+      "sequences": [189, 190, 191, 192, 193],
+      "classification": "POST_COMMIT_PROVIDER_TRANSPORT_FAILURE",
+      "disposition": "The unstarted wiki call is not behavior evidence; the trace resumed, re-read reports, recorded the observation, and terminated successfully."
+    },
+    {
+      "classification": "PRE_EXISTING_AGENT_CONTRACT_BASELINE_FAILURE",
+      "disposition": "The installed validator reported four AGENTS.md policy-text failures. AGENTS.md is unchanged from the implementation base and is outside dataset-writer scope; this blocks SFT promotion but does not invalidate the sealed JavaSpec behavior evidence."
+    }
+  ],
+  "scope": {
+    "base": "0dff1813745744756ec1211cd194394958da9439",
+    "final": "a1583791fbb9410d02ea285b946f9c6a328ce6e6",
+    "directChild": true,
+    "changedPaths": [
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyLifecycleState.java",
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyLifecycleTransitionRejectedException.java",
+      "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyLifecycleStateSpec.java"
+    ],
+    "excludedBehaviorAbsent": true
+  },
+  "fileHashes": {
+    "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyLifecycleState.java": "ab25d8447f803b054dcbd12bf6a3d1c102fb448759a81dd77db08d4440db951b",
+    "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyLifecycleTransitionRejectedException.java": "d2957101ba5367da58814688d2103eb64f6e34f1355d3fb404a291918268571b",
+    "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyLifecycleStateSpec.java": "ce72a9798f1d8a90d695e15af7f45aec55ac7cf8d79c588a32c1e405db681013"
+  },
+  "independentValidation": [
+    "Canonical event hash chain, seal digests, all started tool pairs, ancestry, trees, three-path scope, patch, and source hashes passed.",
+    "Exact final commit replay passed launcher fingerprint, selected 1/1, subject 4/4, domain 9/9, and Maven verify.",
+    "Authoritative V2 schema, repository dataset validation, RL validation, and sealed-trace audit passed.",
+    "The installed agent-contract validator was invoked and failed on pre-existing AGENTS.md policy-text requirements; the file is unchanged from the implementation base and no out-of-scope repair was attempted."
+  ]
+}
