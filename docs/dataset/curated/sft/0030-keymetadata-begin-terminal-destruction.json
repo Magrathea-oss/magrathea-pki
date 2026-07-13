@@ -1,0 +1,238 @@
+{
+  "schemaVersion": "sft-view-v1",
+  "sourceEpisodeId": "0030-keymetadata-begin-terminal-destruction",
+  "sourceCaptureMode": "RAW_EVENT_STREAM",
+  "curationStatus": "QUARANTINED",
+  "independentApprovalRequired": true,
+  "derivation": {
+    "sourceTraceId": "906d4799-81f2-4fe6-82ea-2ecba815fcec",
+    "format": "structured-tool-call-candidate",
+    "sanitization": "Private machine paths and host identifiers are omitted or replaced; hidden reasoning is absent; selected assistant calls retain their real bounded tool names and arguments with chronological observations."
+  },
+  "knownIssues": [
+    "The initial module-relative launcher command ran from the repository root and exited 127. The corrected exact launcher fingerprint preceded baseline and all edits.",
+    "The compile RED produced no JSON report because compilation aborted; complete compiler output is sealed and the requested report remains absent.",
+    "The installed agent-contract validator reports four pre-existing repository-policy text failures; no out-of-scope repair was attempted.",
+    "Dataset-writer cannot self-promote; independent curator review is required.",
+    "No RL, preference, or evaluation artifact was emitted."
+  ],
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are a spec-driven Java domain agent. Implement exactly one authorized pure-domain behavior using JavaSpec RED-GREEN-REFACTOR."
+    },
+    {
+      "role": "user",
+      "content": "For ADR 0010 and REQ-KMS-KEY-LIFECYCLE-007, implement one KeyMetadata continuation behavior: ENABLED or DISABLED begins terminal destruction as a distinct DESTROYING snapshot preserving algorithm, usages, label, origin, and createdAt; delegate legality to KeyLifecycleState.beginTerminalDestruction() so all other source states retain typed rejection. Exclude completion, use cases, persistence, provider destruction, and audit."
+    },
+    {
+      "role": "assistant",
+      "content": "Capture executable provenance before baseline."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "wrong-directory-fingerprint",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"../bin/javaspec --launcher-fingerprint\",\"timeout\":120}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "wrong-directory-fingerprint",
+      "content": "Exit 127: the module-relative launcher path does not exist from the repository root."
+    },
+    {
+      "role": "assistant",
+      "content": "Run the launcher from the domain module; the failed invocation is not provenance evidence."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "fingerprint",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"cd trust-engine-kms-domain && ../bin/javaspec --launcher-fingerprint\",\"timeout\":120}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "fingerprint",
+      "content": "Launcher 1.0.0-RC4-dev-4a140c9; selected JAR path sanitized; SHA-256 09d4270b13c761d76ac27b876b4d883dace290477b3314ffbded008e97c84ba6."
+    },
+    {
+      "role": "assistant",
+      "content": "The KeyMetadata subject and specification already exist, so describe/generate are not repeated. Establish the subject baseline before editing."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "baseline",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter pretty --class com.magrathea.trustengine.kms.key.KeyMetadata --report target/key-metadata-terminal-destruction-baseline.json\",\"timeout\":120}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "baseline",
+      "content": "KeyMetadata baseline passed 3/3, zero pending."
+    },
+    {
+      "role": "assistant",
+      "content": "Admit one example coupling both permitted source states, all rejected source states, distinct immutable output, preserved metadata, and delegated legality."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "spec-edit",
+          "type": "function",
+          "function": {
+            "name": "edit",
+            "arguments": "{\"path\":\"trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyMetadataSpec.java\",\"edits\":[{\"oldText\":\"        }\\n    }\\n}\\n\",\"newText\":\"        }\\n    }\\n\\n    public void it_begins_terminal_destruction_as_a_new_preserved_metadata_snapshot() {\\n        KmsKeyAlgorithm algorithm = KmsKeyAlgorithm.EC_P256;\\n        Set<KmsKeyUsage> usages = Set.of(KmsKeyUsage.SIGN);\\n        String label = \\\"terminal-destruction-signing-key\\\";\\n        KeyOrigin origin = KeyOrigin.GENERATED;\\n        Instant createdAt = Instant.parse(\\\"2026-07-13T16:45:00.123456789Z\\\");\\n\\n        for (KeyLifecycleState permittedState : Set.of(\\n                KeyLifecycleState.ENABLED, KeyLifecycleState.DISABLED)) {\\n            KeyMetadata source = new KeyMetadata(\\n                    algorithm, usages, label, permittedState, origin, createdAt);\\n\\n            KeyMetadata destroying = source.beginTerminalDestruction();\\n\\n            shouldEqual(destroying == source, false);\\n            shouldEqual(destroying.algorithm(), algorithm);\\n            shouldEqual(destroying.usages(), usages);\\n            shouldEqual(destroying.label(), label);\\n            shouldEqual(destroying.state(), KeyLifecycleState.DESTROYING);\\n            shouldEqual(destroying.origin(), origin);\\n            shouldEqual(destroying.createdAt(), createdAt);\\n            shouldEqual(source.state(), permittedState);\\n        }\\n\\n        for (KeyLifecycleState rejectedState : Set.of(\\n                KeyLifecycleState.PENDING_AUDIT,\\n                KeyLifecycleState.DESTROYING,\\n                KeyLifecycleState.DESTROYED)) {\\n            KeyMetadata rejectedSource = new KeyMetadata(\\n                    algorithm, usages, label, rejectedState, origin, createdAt);\\n            try {\\n                rejectedSource.beginTerminalDestruction();\\n                throw new AssertionError(\\\"Expected metadata outside ENABLED or DISABLED to reject terminal destruction\\\");\\n            } catch (KeyLifecycleTransitionRejectedException rejection) {\\n                shouldEqual(rejection.getMessage(),\\n                        \\\"Key lifecycle transition from \\\" + rejectedState + \\\" to DESTROYING is not permitted\\\");\\n            }\\n        }\\n    }\\n}\\n\"}]}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "spec-edit",
+      "content": "One bounded specification replacement applied."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "red",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter pretty --stop-on-failure --class com.magrathea.trustengine.kms.key.KeyMetadata --example it_begins_terminal_destruction_as_a_new_preserved_metadata_snapshot --report target/key-metadata-terminal-destruction-red.json\",\"timeout\":120}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "red",
+      "content": "Exit 1: compilation failed at both invocation sites because KeyMetadata.beginTerminalDestruction() was absent. No JSON report was emitted because compilation aborted."
+    },
+    {
+      "role": "assistant",
+      "content": "The RED is MISSING_PRODUCTION_MEMBER. Implement only the approved immutable reconstruction, obtaining transition legality and target state from the existing lifecycle method."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "production-edit",
+          "type": "function",
+          "function": {
+            "name": "edit",
+            "arguments": "{\"path\":\"trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java\",\"edits\":[{\"oldText\":\"    public KeyMetadata completeOperatorDisable() {\\n        return new KeyMetadata(\\n                algorithm, usages, label, state.completeOperatorDisable(), origin, createdAt);\\n    }\\n}\",\"newText\":\"    public KeyMetadata completeOperatorDisable() {\\n        return new KeyMetadata(\\n                algorithm, usages, label, state.completeOperatorDisable(), origin, createdAt);\\n    }\\n\\n    public KeyMetadata beginTerminalDestruction() {\\n        return new KeyMetadata(\\n                algorithm, usages, label, state.beginTerminalDestruction(), origin, createdAt);\\n    }\\n}\"}]}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "production-edit",
+      "content": "One bounded production replacement applied."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "selected",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter pretty --stop-on-failure --class com.magrathea.trustengine.kms.key.KeyMetadata --example it_begins_terminal_destruction_as_a_new_preserved_metadata_snapshot --report target/key-metadata-terminal-destruction-green.json\",\"timeout\":120}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "selected",
+      "content": "Selected example passed 1/1, zero pending."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "subject",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter pretty --class com.magrathea.trustengine.kms.key.KeyMetadata --report target/key-metadata-terminal-destruction-full-spec.json\",\"timeout\":120}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "subject",
+      "content": "KeyMetadata specification passed 4/4, zero pending; all prior examples remained green."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "domain",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter progress --report target/key-metadata-terminal-destruction-domain-specs.json\",\"timeout\":120}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "domain",
+      "content": "KMS domain passed 17/17, zero pending."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "module",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"cd trust-engine-kms-domain && mvn -q verify\",\"timeout\":240}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "module",
+      "content": "Maven module verify exited 0."
+    },
+    {
+      "role": "assistant",
+      "content": "BEHAVIOR_VERIFIED for one pure-domain KeyMetadata begin-terminal-destruction operation. The output is distinct and immutable, metadata is preserved, the source remains unchanged, and lifecycle legality remains delegated. Destruction completion, operation identity, orchestration, persistence, provider destruction, tombstones, audit, retries, reconciliation, sanitization, and full requirement completion remain outside this slice. Dataset promotion requires independent curator review."
+    }
+  ],
+  "quarantine": {
+    "promotionBlocked": true,
+    "reason": "Independent curator must verify trace fidelity, atomic metadata-transition quality, immutable field preservation, lifecycle delegation, complete source-state partition, typed rejection semantics, incident handling, privacy, and contract-baseline disposition.",
+    "disposition": "NEEDS_HUMAN_REVIEW"
+  }
+}

@@ -1,0 +1,146 @@
+{
+  "schemaVersion": "independent-sft-review-v1",
+  "episodeId": "0030-keymetadata-begin-terminal-destruction",
+  "decision": "CURATED_SFT",
+  "reviewer": "dataset-curator",
+  "reviewedAt": "2026-07-13",
+  "curatorProvenance": {
+    "decision": "APPROVED",
+    "decisionTraceId": "f02d6c09-7056-427b-8f87-d3f9c010f21e",
+    "reviewedRepositoryHead": "859b06eff4c8864a4ba04fc66f376684eb81994e",
+    "promptVersion": "bdd-java-dataset-curator-v2",
+    "captureMode": "RAW_EVENT_STREAM",
+    "sealedTrace": {
+      "events": {
+        "path": "trajectory://019f50dd-38bd-7616-bb56-cd3b05585ba9/f02d6c09-7056-427b-8f87-d3f9c010f21e/events.jsonl",
+        "sha256": "64f90acbbcddd7d40341d532504b0387271ed0dda848950e375d08a4011f43a3",
+        "mediaType": "application/x-ndjson",
+        "byteSize": 1508753
+      },
+      "metadata": {
+        "path": "trajectory://019f50dd-38bd-7616-bb56-cd3b05585ba9/f02d6c09-7056-427b-8f87-d3f9c010f21e/metadata.json",
+        "sha256": "1c59f8141342e0b8383ee5d99b5c60a7feffb7a73e7c3dc855223ca6ca92ae73",
+        "mediaType": "application/json",
+        "byteSize": 71105
+      },
+      "seal": {
+        "path": "trajectory://019f50dd-38bd-7616-bb56-cd3b05585ba9/f02d6c09-7056-427b-8f87-d3f9c010f21e/seal.json",
+        "sha256": "58c62b47398fe74f1a7e1fdc7785fb80d5c2e4f520e9d02a3257bac4a025eee0",
+        "mediaType": "application/json",
+        "byteSize": 140961
+      }
+    }
+  },
+  "sourceCaptureMode": "RAW_EVENT_STREAM",
+  "rawCurationStatus": "BEHAVIOR_VERIFIED",
+  "curationStatus": "CURATED_SFT",
+  "partitionFamily": "kms-key-metadata",
+  "coPartitionWith": [
+    "0019-key-metadata-immutable-snapshot",
+    "0023-key-metadata-audit-backed-activation",
+    "0026-keymetadata-operator-disable"
+  ],
+  "sourceEpisode": {
+    "path": "docs/dataset/raw/v2/0030-keymetadata-begin-terminal-destruction.json",
+    "sha256": "d7b00cb14a4b69a9c6403e7b9aad9c241d910c6c184be2ec16acb60538411733",
+    "byteSize": 38894,
+    "unchanged": true
+  },
+  "sourceSealedTrace": {
+    "traceId": "906d4799-81f2-4fe6-82ea-2ecba815fcec",
+    "eventsSha256": "14a5349a79df17cd2fc4b2ecac2c83444b95ee3d6ed145656c1f033469a1d39b",
+    "metadataSha256": "3804f822f4701eeed83dddb263507fdeb8dbb4d207c6a99b3a0ddda14dc6f143",
+    "sealSha256": "cf24c179a94cf0522efa0b5c3afc9ca98812bb37b766c04f8baae6d90ccd42da",
+    "eventCount": 239,
+    "finalEventHash": "1799e6578ad5ff13d465699792624921af009a9d27e79e8e001e150e28802294"
+  },
+  "implementationEvidence": {
+    "baseCommit": "7b846f796ac56491e563515bccc911950373df43",
+    "baseTree": "bb5d6b2acbb1c0b351a99becc665ba3d5f78ee44",
+    "finalCommit": "cbfceb232b76181e1401197aff261e11c0c0246a",
+    "finalTree": "0ae97d548883e3d2ea72a309fc374488d8f2a64b",
+    "patchSha256": "04ec391ad0e140169ed4d7f1b430126f42a1676abdf764e9fdd657a9f1d577e3"
+  },
+  "reviewedArtifact": {
+    "path": "docs/dataset/curated/quarantine/0030-keymetadata-begin-terminal-destruction.json",
+    "sha256": "596d4248f91c20ec4464def68e35645653311f5cc87a8ca0fe94c90314a1df0e",
+    "byteSize": 12456,
+    "statusAtReview": "QUARANTINED"
+  },
+  "reviewedEvidence": [
+    {
+      "id": "worktree-patch",
+      "path": "docs/dataset/artifacts/0030-keymetadata-begin-terminal-destruction/worktree.patch",
+      "sha256": "04ec391ad0e140169ed4d7f1b430126f42a1676abdf764e9fdd657a9f1d577e3",
+      "byteSize": 3406
+    },
+    {
+      "id": "trace-validation",
+      "path": "docs/dataset/artifacts/0030-keymetadata-begin-terminal-destruction/trace-validation.json",
+      "sha256": "98e6bf0daf2b0966fe74cd9965309373df2255c811605ead10bd9de49668d671",
+      "byteSize": 7082
+    },
+    {
+      "id": "verification-evidence",
+      "path": "docs/dataset/artifacts/0030-keymetadata-begin-terminal-destruction/verification-evidence.json",
+      "sha256": "9b277c69744aee20aa7fa3a012d9cfedf5a0bab6f3de38a27fc99a74ddb76495",
+      "byteSize": 6393
+    }
+  ],
+  "approvedExport": {
+    "path": "docs/dataset/curated/sft/0030-keymetadata-begin-terminal-destruction.json",
+    "sha256": "596d4248f91c20ec4464def68e35645653311f5cc87a8ca0fe94c90314a1df0e",
+    "byteSize": 12456,
+    "byteIdenticalToReviewedArtifact": true
+  },
+  "checks": {
+    "rawByteImmutability": "PASS",
+    "reviewedArtifactHash": "PASS",
+    "exactExportByteEquality": "PASS",
+    "curatorSealAndHashChain": "PASS_169_ENVELOPES",
+    "curatorStructuredToolPairing": "PASS_39_OF_39_OF_39",
+    "sourceSealAndHashChain": "PASS_239_ENVELOPES",
+    "sourceStructuredToolPairing": "PASS_38_OF_38_OF_38",
+    "sftStructuredSubsequence": "PASS_10_EXACT_CHRONOLOGICAL_PAIRS",
+    "chronologicalRedGreen": "PASS",
+    "atomicKeyMetadataBehavior": "PASS",
+    "immutableFieldPreservation": "PASS",
+    "delegatedLifecycleLegality": "PASS",
+    "completeSourcePartition": "PASS_2_PERMITTED_3_REJECTED",
+    "typedRejections": "PASS",
+    "commitAncestryAndTwoFileScope": "PASS",
+    "exactPatchAndSourceHashes": "PASS",
+    "cleanArchiveReplay": "PASS_SELECTED_1_OF_1_SUBJECT_4_OF_4_DOMAIN_17_OF_17_MAVEN",
+    "artifactHashesAndSchemas": "PASS",
+    "privacyAndHiddenReasoning": "PASS",
+    "noOverclaim": "PASS",
+    "partitionFamilyPreserved": "PASS",
+    "datasetValidators": "PASS"
+  },
+  "nonBlockingFindings": [
+    {
+      "finding": "The initial module-relative launcher command ran from the repository root and exited 127; the corrected exact launcher fingerprint preceded baseline and all edits.",
+      "status": "DISCLOSED_NON_BLOCKING"
+    },
+    {
+      "finding": "The compile RED emitted no JSON report because compilation aborted; complete compiler diagnostics are sealed.",
+      "status": "DISCLOSED_NON_BLOCKING"
+    }
+  ],
+  "nonBlockingExternalGovernanceWarning": {
+    "status": "PRESERVED_NON_BLOCKING",
+    "source": "installed-agent-contract-validator",
+    "finding": "Four pre-existing AGENTS.md policy-text failures remain in the unchanged repository policy file.",
+    "policyFileSha256": "b9467763735afbf18b94d85e2b91c606738b0a0db4daab99e7b0b9d2b17cf8ec",
+    "effect": "The warning blocks neither raw BEHAVIOR_VERIFIED nor CURATED_SFT because it is external to trace fidelity, JavaSpec behavior evidence, privacy, and SFT derivation.",
+    "remediationAttempted": false
+  },
+  "exclusions": {
+    "rl": "NOT_EMITTED",
+    "evaluation": "NOT_EMITTED",
+    "preference": "NOT_EMITTED"
+  },
+  "blockingFindings": [],
+  "scopeQualification": "This is partial pure-domain evidence for ADR-0010 and REQ-KMS-KEY-LIFECYCLE-007. It proves only KeyMetadata begin-terminal-destruction snapshot semantics: ENABLED and DISABLED produce distinct DESTROYING snapshots with immutable field preservation while lifecycle legality and typed rejection for PENDING_AUDIT, DESTROYING, and DESTROYED remain delegated. It does not prove completion, operation identity, orchestration, persistence, provider effects, tombstones, audit, retries, reconciliation, sanitization, or full requirement completion.",
+  "reason": "Independent curator trace f02d6c09-7056-427b-8f87-d3f9c010f21e approved the exact byte-reviewed SFT artifact for CURATED_SFT without content correction. The export is an exact byte copy; final status is supplied by this append-only review overlay and the mutable manifest without rewriting raw history or the reviewed artifact."
+}

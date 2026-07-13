@@ -1,0 +1,57 @@
+{
+  "schemaVersion": "dataset-sft-promotion-v1",
+  "episodeId": "0030-keymetadata-begin-terminal-destruction",
+  "status": "CURATED_SFT",
+  "datasetWriterStatus": "ACCEPTED_RAW",
+  "reviewedRepositoryHead": "859b06eff4c8864a4ba04fc66f376684eb81994e",
+  "rawEpisode": {
+    "path": "docs/dataset/raw/v2/0030-keymetadata-begin-terminal-destruction.json",
+    "sha256": "d7b00cb14a4b69a9c6403e7b9aad9c241d910c6c184be2ec16acb60538411733",
+    "byteSize": 38894,
+    "unchanged": true
+  },
+  "reviewedArtifact": {
+    "path": "docs/dataset/curated/quarantine/0030-keymetadata-begin-terminal-destruction.json",
+    "sha256": "596d4248f91c20ec4464def68e35645653311f5cc87a8ca0fe94c90314a1df0e",
+    "byteSize": 12456,
+    "statusAtReview": "QUARANTINED"
+  },
+  "promotedArtifact": {
+    "path": "docs/dataset/curated/sft/0030-keymetadata-begin-terminal-destruction.json",
+    "sha256": "596d4248f91c20ec4464def68e35645653311f5cc87a8ca0fe94c90314a1df0e",
+    "byteSize": 12456,
+    "byteIdenticalToReviewedArtifact": true
+  },
+  "independentCuration": {
+    "reviewer": "dataset-curator",
+    "decision": "APPROVED",
+    "decisionTraceId": "f02d6c09-7056-427b-8f87-d3f9c010f21e",
+    "reviewPath": "docs/dataset/artifacts/final-curation/0030-independent-review.json",
+    "reviewSha256": "0c03e3f1243d35cafef3c1e7cdc9247fe3fe32f3be0b07ac182d5a5ece7bbfed",
+    "reviewByteSize": 7237
+  },
+  "partitionFamily": "kms-key-metadata",
+  "coPartitionWith": [
+    "0019-key-metadata-immutable-snapshot",
+    "0023-key-metadata-audit-backed-activation",
+    "0026-keymetadata-operator-disable"
+  ],
+  "rawImmutable": true,
+  "nonBlockingFindings": [
+    {
+      "finding": "The wrong-directory launcher invocation and absent compile-RED JSON report are faithfully disclosed and non-blocking.",
+      "status": "NON_BLOCKING"
+    }
+  ],
+  "externalGovernanceWarning": {
+    "status": "NON_BLOCKING",
+    "finding": "Four pre-existing installed agent-contract policy-text failures remain in unchanged AGENTS.md.",
+    "policyFileSha256": "b9467763735afbf18b94d85e2b91c606738b0a0db4daab99e7b0b9d2b17cf8ec",
+    "remediationAttempted": false
+  },
+  "outputs": {
+    "rl": "NOT_EMITTED",
+    "evaluation": "NOT_EMITTED",
+    "preference": "NOT_EMITTED"
+  }
+}

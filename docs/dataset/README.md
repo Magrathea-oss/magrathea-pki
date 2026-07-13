@@ -6,10 +6,10 @@ This directory retains the replacement Magrathea PKI JavaSpec corpus and its aud
 
 - `raw/v2/` contains 30 immutable structured episode records derived from sealed `spec-driven` raw event streams.
 - All 30 raw behaviors remain historically `BEHAVIOR_VERIFIED`.
-- Episodes `0020` through `0029` have final `CURATED_SFT` exports. Episode `0029-complete-terminal-destruction` was approved by independent curator trace `2196299d-43b2-4a02-bb2a-2dc8a27d9747`; its export is byte-identical to reviewed SHA-256 `ad71d69dc8e211a72e44ddd3d3f399d3872c0ea269c0d658fe79a1209f2c90b4`.
-- Episode `0030-keymetadata-begin-terminal-destruction` is `BEHAVIOR_VERIFIED` and remains quarantined pending independent curator review. It records the metadata-level continuation of terminal destruction start without claiming completion, orchestration, persistence, provider effects, tombstones, audit, retries, reconciliation, or sanitization.
+- Episodes `0020` through `0030` have final `CURATED_SFT` exports. Episode `0030-keymetadata-begin-terminal-destruction` was approved by independent curator trace `f02d6c09-7056-427b-8f87-d3f9c010f21e`; its export is byte-identical to reviewed SHA-256 `596d4248f91c20ec4464def68e35645653311f5cc87a8ca0fe94c90314a1df0e`.
+- Episode `0030-keymetadata-begin-terminal-destruction` records the metadata-level continuation of terminal destruction start without claiming completion, orchestration, persistence, provider effects, tombstones, audit, retries, reconciliation, or sanitization.
 - Episodes 0020–0022, 0024–0025, and 0027–0029 remain in partition family `kms-key-lifecycle-state`. Incident `incident-0005-terminal-destruction-source-state-conflict` is retained as non-training historical stop evidence and co-partitioned in that correction family; its resolution overlay is not rewritten. Episodes 0023, 0026, and 0030 remain in `kms-key-metadata` and are co-partitioned with episode 0019.
-- Other derived views remain under `curated/quarantine/` with promotion blocked. The episode 0020–0029 reviewed inputs are retained there unchanged as immutable byte-review evidence. Episodes 0022–0030 retain four pre-existing installed agent-contract policy-text failures only as a non-blocking external governance warning. No RL, preference, or evaluation artifact was emitted for episode 0030.
+- Other derived views remain under `curated/quarantine/` with promotion blocked. The episode 0020–0030 reviewed inputs are retained there unchanged as immutable byte-review evidence. Episodes 0022–0030 retain four pre-existing installed agent-contract policy-text failures only as a non-blocking external governance warning. No RL, preference, or evaluation artifact was emitted for episode 0030.
 - No preference or evaluation record exists.
 - Both RL sidecars are under `rl/v1/quarantine/`. Their shared full `trajectory-boundaries.json` artifacts disclose later actions and observations when referenced from earlier states.
 - Incident `incident-0002-javaspec-boolean-record-component-generation` is quarantined because its original derived cleanup claim contradicted its sealed final worktree. Its trace ended with three untracked slice files even though HEAD and the committed tree were unchanged.
@@ -29,7 +29,7 @@ Canonical requirement IDs never use an invented `-PARTIAL` suffix. Where immutab
 - `artifacts/` — retained evidence plus non-destructive superseding corrections.
 - `curated/sft-candidates/` — active candidates; intentionally empty.
 - `curated/quarantine/` — retained prior derived views, not promotion-eligible.
-- `curated/sft/` — independently approved SFT views; contains episodes 0020 through 0029.
+- `curated/sft/` — independently approved SFT views; contains episodes 0020 through 0030.
 - `incidents/` — incident records, including explicit quarantine disposition.
 - `rl/v1/sidecars/` — admitted RL sidecars; intentionally empty.
 - `rl/v1/quarantine/` — the two retained, inadmissible RL sidecars.
