@@ -1,0 +1,74 @@
+{
+  "schemaVersion": "dataset-derived-view-correction-v1",
+  "episodeId": "0020-pending-audit-lifecycle-identity",
+  "sourceTraceId": "baa65375-3eb1-4aad-a2e4-3a3edcd62280",
+  "curatorTraceId": "b453950d-a703-4084-9a8f-38813eb9fef6",
+  "status": "CORRECTED_PENDING_REREVIEW",
+  "scope": "QUARANTINED_SFT_DERIVATION_ONLY",
+  "rawEpisode": {
+    "path": "docs/dataset/raw/v2/0020-pending-audit-lifecycle-identity.json",
+    "sha256": "96bb93bc780a607a9f6eec066826895cb8af3a66049565c3646cbaccaa53b239",
+    "curationStatus": "BEHAVIOR_VERIFIED",
+    "unchanged": true
+  },
+  "derivedView": {
+    "path": "docs/dataset/curated/quarantine/0020-pending-audit-lifecycle-identity.json",
+    "supersededSha256": "73d78468fc289ae766fe887a0402e60c64722d871ea50ae4a5a795012ba333c3",
+    "correctedSha256": "7cbc805e4dca57e12d39df8dbdc6b29f3464cbbbdd605e8826c7f7125741d065",
+    "byteSize": 9778,
+    "curationStatus": "QUARANTINED"
+  },
+  "corrections": [
+    {
+      "finding": "The selected 1/1 observation included future subject, domain, and Maven results.",
+      "resolution": "The selected observation now contains only its actual 1/1, zero-pending result. Subject 2/2, domain 7/7, and Maven exit 0 are represented by separate structured bash calls and observations in sealed order."
+    },
+    {
+      "finding": "The derived task omitted canonical requirement context.",
+      "resolution": "The task now names REQ-KMS-PLAINTEXT-CUSTODY-010, REQ-KMS-PLAINTEXT-CUSTODY-011, REQ-KMS-PLAINTEXT-CUSTODY-012, ADR-0008, and ADR-0009."
+    }
+  ],
+  "sealedChronology": {
+    "finalSelected": [
+      181,
+      182
+    ],
+    "finalSubject": [
+      187,
+      188
+    ],
+    "finalDomain": [
+      193,
+      194
+    ],
+    "finalMaven": [
+      199,
+      200
+    ]
+  },
+  "retainedIncidents": [
+    {
+      "classification": "WRONG_DIRECTORY",
+      "sequences": [
+        85,
+        86
+      ],
+      "exitCode": 127
+    },
+    {
+      "classification": "JAVA_PROFILE_MISMATCH",
+      "sequences": [
+        139,
+        140
+      ],
+      "exitCode": 64
+    }
+  ],
+  "promotion": {
+    "blocked": true,
+    "curatorRereviewRequired": true,
+    "rlEmitted": false,
+    "evaluationEmitted": false,
+    "promoted": false
+  }
+}
