@@ -70,7 +70,7 @@ Feature: Harden restricted plaintext KMS key custody
     And no partial key is visible at a final handle path
     And any remaining pending artifact is identifiable as pending rather than as a usable key
 
-  @functional-requirement @non-functional-requirement @partial @REQ-KMS-PLAINTEXT-CUSTODY-006
+  @functional-requirement @non-functional-requirement @implemented-and-validated @REQ-KMS-PLAINTEXT-CUSTODY-006
   Scenario: Enforce owner-only POSIX permissions and configured ownership
     Given PlainFileKeyStoreAdapter is acknowledged and selected on a POSIX filesystem
     And the configured expected filesystem owner resolves to the effective KMS process owner
