@@ -5,7 +5,7 @@ import com.magrathea.trustengine.kms.key.KeyHandle;
 /**
  * Applies the common lifecycle usability gate to provider-neutral client key access.
  *
- * <p>Traceability: REQ-KMS-PLAINTEXT-CUSTODY-011;
+ * <p>Traceability: REQ-KMS-PLAINTEXT-CUSTODY-011 and REQ-KMS-PLAINTEXT-CUSTODY-012;
  * {@code features/kms/restricted-plaintext-custody.feature}; ARC42 requirements appendix,
  * Restricted Plaintext Custody.</p>
  */

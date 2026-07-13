@@ -5,7 +5,8 @@ import com.magrathea.trustengine.kms.key.KeyMetadata;
 /**
  * Completes the ordered audit and lifecycle phases for one durably custodied pending key.
  *
- * <p>Traceability: REQ-KMS-PLAINTEXT-CUSTODY-010 and REQ-KMS-PLAINTEXT-CUSTODY-011;
+ * <p>Traceability: REQ-KMS-PLAINTEXT-CUSTODY-010, REQ-KMS-PLAINTEXT-CUSTODY-011, and
+ * REQ-KMS-PLAINTEXT-CUSTODY-012;
  * {@code features/kms/restricted-plaintext-custody.feature}; ARC42 requirements appendix,
  * Restricted Plaintext Custody.</p>
  */

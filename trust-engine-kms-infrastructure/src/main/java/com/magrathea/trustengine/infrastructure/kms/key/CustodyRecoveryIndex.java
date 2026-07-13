@@ -75,17 +75,20 @@ final class CustodyRecoveryIndex {
     private final Path journal;
     private final UserPrincipal expectedOwner;
     private final CustodyPublicationDurability durability;
+    private final RecoveryIndexDurability indexDurability;
     private final ReentrantLock jvmLock;
     private final Map<KeyHandle, RecoveredCustodiedKey> committed = new LinkedHashMap<>();
 
     CustodyRecoveryIndex(
             Path custodyDirectory,
             UserPrincipal expectedOwner,
-            CustodyPublicationDurability durability) throws IOException {
+            CustodyPublicationDurability durability,
+            RecoveryIndexDurability indexDurability) throws IOException {
         this.custodyDirectory = custodyDirectory;
         this.journal = custodyDirectory.resolve(FILE_NAME);
         this.expectedOwner = expectedOwner;
         this.durability = durability;
+        this.indexDurability = indexDurability;
         this.jvmLock = JVM_LOCKS.computeIfAbsent(journal.toAbsolutePath().normalize(), ignored -> new ReentrantLock());
         ensureDurableJournal();
         reloadAndValidate();
@@ -128,8 +131,7 @@ final class CustodyRecoveryIndex {
                 throw new IOException("Custody recovery journal size limit exceeded");
             }
             channel.position(size);
-            writeFully(channel, ByteBuffer.wrap(frame));
-            channel.force(true);
+            indexDurability.appendAndForce(channel, frame);
             RecoveredCustodiedKey recovered =
                     new RecoveredCustodiedKey(handle, subjectPublicKeyInfo, metadata);
             byHandle.put(handle, recovered);
@@ -171,8 +173,7 @@ final class CustodyRecoveryIndex {
                 throw new IOException("Custody recovery journal size limit exceeded");
             }
             channel.position(size);
-            writeFully(channel, ByteBuffer.wrap(frame));
-            channel.force(true);
+            indexDurability.appendAndForce(channel, frame);
             byHandle.put(handle, new RecoveredCustodiedKey(
                     handle, existing.subjectPublicKeyInfo(), metadata));
             committed.clear();
@@ -556,9 +557,4 @@ final class CustodyRecoveryIndex {
     private record JournalSnapshot(List<RecoveredCustodiedKey> records, long committedBytes) {
     }
 
-    private static void writeFully(FileChannel channel, ByteBuffer content) throws IOException {
-        while (content.hasRemaining()) {
-            channel.write(content);
-        }
-    }
 }

@@ -5,7 +5,7 @@ import com.magrathea.trustengine.kms.key.KeyHandle;
 /**
  * Reports durable custody and exact matching outbox evidence without changing either store.
  *
- * <p>Traceability: REQ-KMS-PLAINTEXT-CUSTODY-011;
+ * <p>Traceability: REQ-KMS-PLAINTEXT-CUSTODY-011 and REQ-KMS-PLAINTEXT-CUSTODY-012;
  * {@code features/kms/restricted-plaintext-custody.feature}; ARC42 requirements appendix,
  * Restricted Plaintext Custody.</p>
  */

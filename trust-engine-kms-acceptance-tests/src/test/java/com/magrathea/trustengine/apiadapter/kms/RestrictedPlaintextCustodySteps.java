@@ -30,11 +30,13 @@ import com.magrathea.trustengine.infrastructure.kms.key.CustodyFilesystemCapabil
 import com.magrathea.trustengine.infrastructure.kms.key.CustodyPublicationDurability;
 import com.magrathea.trustengine.infrastructure.kms.key.FileChannelAuditOutboxDurability;
 import com.magrathea.trustengine.infrastructure.kms.key.FileChannelCustodyPublicationDurability;
+import com.magrathea.trustengine.infrastructure.kms.key.FileChannelRecoveryIndexDurability;
 import com.magrathea.trustengine.infrastructure.kms.key.KeyCustodyFailure;
 import com.magrathea.trustengine.infrastructure.kms.key.OpaqueHandleTokenGenerator;
 import com.magrathea.trustengine.infrastructure.kms.key.PlainFileKeyStoreAdapter;
 import com.magrathea.trustengine.infrastructure.kms.key.PlainFileKeyStoreConfiguration;
 import com.magrathea.trustengine.infrastructure.kms.key.PlaintextCustodyConfigurationFailure;
+import com.magrathea.trustengine.infrastructure.kms.key.RecoveryIndexDurability;
 import com.magrathea.trustengine.infrastructure.kms.key.RestrictedLocalKeyAuditOutboxAdapter;
 import com.magrathea.trustengine.kms.key.KeyHandle;
 import com.magrathea.trustengine.kms.key.KeyLifecycleState;
@@ -48,6 +50,7 @@ import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import java.io.IOException;
+import java.nio.ByteBuffer;
 import java.nio.channels.FileChannel;
 import java.nio.file.Files;
 import java.nio.file.LinkOption;
@@ -169,6 +172,10 @@ public class RestrictedPlaintextCustodySteps {
     private PendingKeyAdmissionReport reconciliationReport;
     private Map<String, byte[]> custodyEvidenceAfterFailure;
     private Map<String, byte[]> outboxEvidenceAfterFailure;
+    private String crashWindow;
+    private RuntimeException simulatedProcessCrash;
+    private CrashTearingRecoveryIndexDurability crashRecoveryIndexDurability;
+    private long committedPendingIndexBytes;
 
     public RestrictedPlaintextCustodySteps(RecordingKeyAuditPort auditPort, Clock kmsClock) {
         this.auditPort = auditPort;
@@ -789,6 +796,13 @@ public class RestrictedPlaintextCustodySteps {
 
     @When("the KMS restarts and recovers restricted plaintext custody")
     public void restartAndRecoverRestrictedCustody() {
+        if (crashWindow != null) {
+            restartedFailedAdmissionCustody = PlainFileKeyStoreAdapter.selected(failedAdmissionConfiguration);
+            restartedFailedAdmissionOutbox = new RestrictedLocalKeyAuditOutboxAdapter(auditOutboxDirectory);
+            restartedFailedPendingKey = restartedFailedAdmissionCustody.recoverCommitted(
+                    failedPendingKey.keyHandle());
+            return;
+        }
         PlainFileKeyStoreConfiguration configuration = new PlainFileKeyStoreConfiguration(
                 custodyDirectory,
                 true,
@@ -983,13 +997,29 @@ public class RestrictedPlaintextCustodySteps {
 
     @Given("restricted plaintext custody has durably committed the key and its recovery-index record as PENDING_AUDIT")
     public void commitPendingKeyBeforeRemainingAdmission() {
+        preparePendingAdmission(new FileChannelRecoveryIndexDurability());
+    }
+
+    @Given("restricted plaintext custody has durably committed a generated key and its recovery-index record as PENDING_AUDIT")
+    public void commitGeneratedPendingKeyBeforeCrash() throws IOException {
+        failedAdmissionCaller = "certificate-service";
+        crashRecoveryIndexDurability = new CrashTearingRecoveryIndexDurability(
+                new FileChannelRecoveryIndexDurability());
+        preparePendingAdmission(crashRecoveryIndexDurability);
+        committedPendingIndexBytes = Files.size(custodyDirectory.resolve(".custody-recovery-index-v1"));
+    }
+
+    private void preparePendingAdmission(RecoveryIndexDurability recoveryIndexDurability) {
         failedAdmissionConfiguration = new PlainFileKeyStoreConfiguration(
                 custodyDirectory,
                 true,
                 PlaintextPrivateKeyCustodyConstraint.PERMITTED,
                 effectiveProcessOwnerName());
         failedAdmissionCustody = PlainFileKeyStoreAdapter.selectedForAcceptance(
-                failedAdmissionConfiguration, () -> FAILED_ADMISSION_HANDLE);
+                failedAdmissionConfiguration,
+                () -> FAILED_ADMISSION_HANDLE,
+                new FileChannelCustodyPublicationDurability(),
+                recoveryIndexDurability);
         KeyMetadata pendingMetadata = new KeyMetadata(
                 KmsKeyAlgorithm.EC_P256,
                 Set.of(KmsKeyUsage.SIGN),
@@ -1036,10 +1066,83 @@ public class RestrictedPlaintextCustodySteps {
         outboxEvidenceAfterFailure = snapshotRegularFiles(auditOutboxDirectory);
     }
 
+    @When("the KMS crashes {string}")
+    public void crashDuringOrderedAdmission(String requestedCrashWindow) throws IOException {
+        crashWindow = requestedCrashWindow;
+        KeyAuditEvent matchingEvent = new KeyAuditEvent(
+                KeyAuditEventType.KEY_CREATED,
+                failedPendingKey.keyHandle(),
+                failedAdmissionCaller,
+                failedPendingKey.metadata().createdAt());
+        KeyAuditPort auditBoundary = failedAdmissionOutbox;
+        KeyCustodyPort custodyBoundary = failedAdmissionCustody;
+
+        switch (requestedCrashWindow) {
+            case "before the matching KEY_CREATED outbox commit" ->
+                    auditBoundary = new FailBeforeMatchingAuditCommit(failedAdmissionOutbox, matchingEvent);
+            case "after the outbox commit but before activation" ->
+                    custodyBoundary = new FailBeforeEnabledTransitionCommit(
+                            failedAdmissionCustody, failedPendingKey.keyHandle());
+            case "during the durable ENABLED lifecycle activation" ->
+                    crashRecoveryIndexDurability.tearNextFrame();
+            default -> throw new AssertionError("Unexpected crash window: " + requestedCrashWindow);
+        }
+
+        CompletePendingKeyAdmissionUseCase useCase =
+                new CompletePendingKeyAdmissionUseCase(custodyBoundary, auditBoundary);
+        simulatedProcessCrash = assertThrows(
+                RuntimeException.class,
+                () -> failedAdmissionResult = useCase.complete(failedAdmissionCaller, failedPendingKey));
+        if (requestedCrashWindow.equals("during the durable ENABLED lifecycle activation")) {
+            assertTrue(simulatedProcessCrash instanceof KeyCustodyFailure);
+            assertTrue(crashRecoveryIndexDurability.tornFrameBytes() > Integer.BYTES);
+            assertTrue(crashRecoveryIndexDurability.tornFrameBytes()
+                    < crashRecoveryIndexDurability.completeFrameBytes());
+            assertEquals(
+                    committedPendingIndexBytes + crashRecoveryIndexDurability.tornFrameBytes(),
+                    Files.size(custodyDirectory.resolve(".custody-recovery-index-v1")));
+        } else {
+            assertTrue(simulatedProcessCrash instanceof AdmissionCommitFailure);
+            assertEquals(
+                    committedPendingIndexBytes,
+                    Files.size(custodyDirectory.resolve(".custody-recovery-index-v1")));
+        }
+        custodyEvidenceAfterFailure = snapshotRegularFiles(custodyDirectory);
+        outboxEvidenceAfterFailure = snapshotRegularFiles(auditOutboxDirectory);
+    }
+
     @Then("the caller receives no successful key-generation result")
     public void failedAdmissionReturnsNoSuccess() {
         assertNull(failedAdmissionResult);
         assertNotNull(orderedAdmissionFailure);
+    }
+
+    @Then("no successful key-generation result has been released")
+    public void crashReleasedNoSuccess() {
+        assertNull(failedAdmissionResult);
+        assertNotNull(simulatedProcessCrash);
+    }
+
+    @Then("the key recovers in lifecycle state PENDING_AUDIT")
+    public void crashedKeyRecoversPending() {
+        assertEquals(KeyLifecycleState.PENDING_AUDIT, restartedFailedPendingKey.metadata().state());
+        assertEquals(failedPendingKey.metadata(), restartedFailedPendingKey.metadata());
+        assertArrayEquals(failedPendingKey.subjectPublicKeyInfo(), restartedFailedPendingKey.subjectPublicKeyInfo());
+    }
+
+    @Then("the key is omitted from ordinary key lists and denied to direct client reads and every cryptographic operation")
+    public void crashedPendingKeyIsUnavailableToClients() {
+        KeyClientAccessUseCase clientAccess = new KeyClientAccessUseCase(restartedFailedAdmissionCustody);
+        assertFalse(clientAccess.isVisibleInOrdinaryKeyList(failedPendingKey.keyHandle()));
+        directReadDenial = assertThrows(
+                KeyNotUsableException.class,
+                () -> clientAccess.authorizeDirectRead(failedPendingKey.keyHandle()));
+        cryptographicUseDenial = assertThrows(
+                KeyNotUsableException.class,
+                () -> clientAccess.authorizeCryptographicUse(failedPendingKey.keyHandle()));
+        assertTypedPendingDenial(directReadDenial);
+        assertTypedPendingDenial(cryptographicUseDenial);
+        assertFalse(restartedFailedPendingKey.metadata().state().permitsCryptographicUse());
     }
 
     @Then("the key's latest durable lifecycle state is PENDING_AUDIT")
@@ -1102,10 +1205,24 @@ public class RestrictedPlaintextCustodySteps {
             default -> throw new AssertionError("Unexpected matching-event expectation: " + eventExists);
         };
 
+        KeyAuditEvent exactExpectedEvent = new KeyAuditEvent(
+                KeyAuditEventType.KEY_CREATED,
+                failedPendingKey.keyHandle(),
+                failedAdmissionCaller,
+                failedPendingKey.metadata().createdAt());
         assertEquals(failedPendingKey.keyHandle(), reconciliationReport.keyHandle());
         assertEquals(KeyLifecycleState.PENDING_AUDIT, reconciliationReport.lifecycleState());
         assertEquals(expectedEventExists, reconciliationReport.matchingKeyCreatedEventExists());
-        assertEquals(expectedEventExists ? 1 : 0, restartedFailedAdmissionOutbox.readCommitted().size());
+        assertEquals(expectedEventExists, restartedFailedAdmissionOutbox.containsCommitted(exactExpectedEvent));
+        List<CommittedKeyAuditRecord> committedRecords = restartedFailedAdmissionOutbox.readCommitted();
+        assertEquals(expectedEventExists ? 1 : 0, committedRecords.size());
+        if (expectedEventExists) {
+            CommittedKeyAuditRecord exactRecord = committedRecords.getFirst();
+            assertEquals(exactExpectedEvent.type(), exactRecord.type());
+            assertEquals(exactExpectedEvent.keyHandle(), exactRecord.keyHandle());
+            assertEquals(exactExpectedEvent.callerIdentity(), exactRecord.callerIdentity());
+            assertEquals(exactExpectedEvent.occurredAt(), exactRecord.occurredAt());
+        }
     }
 
     @Then("recovery and reconciliation do not automatically activate, quarantine, or delete the key")
@@ -1119,6 +1236,16 @@ public class RestrictedPlaintextCustodySteps {
         assertSnapshotsEqual(outboxEvidenceAfterFailure, snapshotRegularFiles(auditOutboxDirectory));
         assertFalse(custodyEvidenceAfterFailure.keySet().stream()
                 .anyMatch(name -> name.contains("quarantine") || name.contains("delete")));
+        if (crashWindow != null) {
+            assertEquals(KeyLifecycleState.PENDING_AUDIT,
+                    restartedFailedAdmissionCustody.recoverCommitted(failedPendingKey.keyHandle())
+                            .metadata().state(),
+                    "outbox presence or a torn activation frame must never infer ENABLED");
+            if (crashWindow.equals("during the durable ENABLED lifecycle activation")) {
+                assertTrue(crashRecoveryIndexDurability.tornFrameBytes() > Integer.BYTES,
+                        "the crash fixture must persist a realistic incomplete activation frame");
+            }
+        }
     }
 
     private void assertTypedPendingDenial(KeyNotUsableException denial) {
@@ -1241,6 +1368,46 @@ public class RestrictedPlaintextCustodySteps {
             assertEquals(expectedHandle, keyHandle);
             assertEquals(KeyLifecycleState.ENABLED, metadata.state());
             throw new AdmissionCommitFailure("Acceptance-injected failure before ENABLED transition commit");
+        }
+    }
+
+    private static final class CrashTearingRecoveryIndexDurability implements RecoveryIndexDurability {
+        private final RecoveryIndexDurability delegate;
+        private boolean tearNextFrame;
+        private int tornFrameBytes;
+        private int completeFrameBytes;
+
+        private CrashTearingRecoveryIndexDurability(RecoveryIndexDurability delegate) {
+            this.delegate = delegate;
+        }
+
+        @Override
+        public void appendAndForce(FileChannel channel, byte[] completeFrame) throws IOException {
+            if (!tearNextFrame) {
+                delegate.appendAndForce(channel, completeFrame);
+                return;
+            }
+            tearNextFrame = false;
+            completeFrameBytes = completeFrame.length;
+            tornFrameBytes = Math.max(Integer.BYTES + 1, completeFrame.length / 2);
+            ByteBuffer incompleteFrame = ByteBuffer.wrap(completeFrame, 0, tornFrameBytes);
+            while (incompleteFrame.hasRemaining()) {
+                channel.write(incompleteFrame);
+            }
+            channel.force(true);
+            throw new IOException("Acceptance-injected crash after a torn activation frame reached storage");
+        }
+
+        private void tearNextFrame() {
+            tearNextFrame = true;
+        }
+
+        private int tornFrameBytes() {
+            return tornFrameBytes;
+        }
+
+        private int completeFrameBytes() {
+            return completeFrameBytes;
         }
     }
 

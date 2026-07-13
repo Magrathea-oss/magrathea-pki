@@ -55,6 +55,7 @@ public final class PlainFileKeyStoreAdapter implements KeyCustodyPort, Recoverab
             OpaqueHandleTokenGenerator handleTokenGenerator,
             PendingFileTokenGenerator pendingFileTokenGenerator,
             CustodyPublicationDurability publicationDurability,
+            RecoveryIndexDurability recoveryIndexDurability,
             UserPrincipal expectedFilesystemOwner,
             CustodyFilesystemCapabilityProbe filesystemCapabilityProbe) {
         this.custodyDirectory = custodyDirectory.toAbsolutePath().normalize();
@@ -71,7 +72,8 @@ public final class PlainFileKeyStoreAdapter implements KeyCustodyPort, Recoverab
             this.recoveryIndex = new CustodyRecoveryIndex(
                     this.custodyDirectory,
                     this.expectedFilesystemOwner,
-                    new FileChannelCustodyPublicationDurability());
+                    new FileChannelCustodyPublicationDurability(),
+                    Objects.requireNonNull(recoveryIndexDurability, "recoveryIndexDurability"));
         } catch (IOException failure) {
             throw new KeyCustodyFailure("Cannot initialize restricted custody recovery index", failure);
         }
@@ -94,6 +96,7 @@ public final class PlainFileKeyStoreAdapter implements KeyCustodyPort, Recoverab
                 () -> nextCSPRNGToken(secureRandom),
                 () -> nextCSPRNGToken(secureRandom),
                 new FileChannelCustodyPublicationDurability(),
+                new FileChannelRecoveryIndexDurability(),
                 resolveExpectedProcessOwner(configuration),
                 new FileStoreCustodyFilesystemCapabilityProbe());
     }
@@ -128,6 +131,27 @@ public final class PlainFileKeyStoreAdapter implements KeyCustodyPort, Recoverab
             PlainFileKeyStoreConfiguration configuration,
             OpaqueHandleTokenGenerator handleTokenGenerator,
             CustodyPublicationDurability publicationDurability) {
+        return selectedForAcceptance(
+                configuration,
+                handleTokenGenerator,
+                publicationDurability,
+                new FileChannelRecoveryIndexDurability());
+    }
+
+    /**
+     * Initializes the adapter with acceptance-controlled publication and recovery-index durability.
+     *
+     * @param configuration selected adapter configuration
+     * @param handleTokenGenerator acceptance-controlled token source
+     * @param publicationDurability filesystem publication durability
+     * @param recoveryIndexDurability recovery-index frame durability
+     * @return initialized restricted plaintext custody adapter
+     */
+    public static PlainFileKeyStoreAdapter selectedForAcceptance(
+            PlainFileKeyStoreConfiguration configuration,
+            OpaqueHandleTokenGenerator handleTokenGenerator,
+            CustodyPublicationDurability publicationDurability,
+            RecoveryIndexDurability recoveryIndexDurability) {
         configuration.validateForStartup();
         SecureRandom secureRandom = new SecureRandom();
         return new PlainFileKeyStoreAdapter(
@@ -136,6 +160,7 @@ public final class PlainFileKeyStoreAdapter implements KeyCustodyPort, Recoverab
                 handleTokenGenerator,
                 () -> nextCSPRNGToken(secureRandom),
                 publicationDurability,
+                recoveryIndexDurability,
                 resolveExpectedProcessOwner(configuration),
                 new FileStoreCustodyFilesystemCapabilityProbe());
     }
@@ -189,6 +214,7 @@ public final class PlainFileKeyStoreAdapter implements KeyCustodyPort, Recoverab
                 handleTokenGenerator,
                 pendingFileTokenGenerator,
                 publicationDurability,
+                new FileChannelRecoveryIndexDurability(),
                 resolveExpectedProcessOwner(configuration),
                 filesystemCapabilityProbe);
     }
