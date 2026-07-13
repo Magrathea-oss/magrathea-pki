@@ -1,0 +1,261 @@
+{
+  "schemaVersion": "sft-view-v1",
+  "sourceEpisodeId": "0026-keymetadata-operator-disable",
+  "sourceCaptureMode": "RAW_EVENT_STREAM",
+  "curationStatus": "QUARANTINED",
+  "independentApprovalRequired": true,
+  "derivation": {
+    "sourceTraceId": "71d79aae-9aaa-4e9c-beb2-c0cec562d0e0",
+    "format": "structured-tool-call-candidate",
+    "sanitization": "Private machine paths and host identifiers are omitted or replaced; hidden reasoning is absent; selected assistant calls retain their real bounded tool names and arguments with chronological observations."
+  },
+  "knownIssues": [
+    "The first baseline command used a module-relative launcher path from the repository root and exited 127; the corrected module command then exposed a missing Java 21 profile and exited 64. The authoritative Java 21 baseline passed 12/12 before editing.",
+    "The compile RED produced no JSON report because compilation aborted; complete compiler output is sealed and the final report inventory explicitly records ABSENT.",
+    "A direct JavaSpec invocation in a clean detached worktree initially lacked ignored generated support; normal Maven generation/verify produced support, after which module, selected, subject, and domain replay passed at the exact commit.",
+    "The installed agent-contract validator reports four pre-existing repository-policy text failures; no out-of-scope repair was attempted.",
+    "Dataset-writer cannot self-promote; independent curator review is required.",
+    "No RL, preference, or evaluation artifact was emitted."
+  ],
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are a spec-driven Java domain agent. Implement exactly one authorized pure-domain behavior using JavaSpec RED-GREEN-REFACTOR."
+    },
+    {
+      "role": "user",
+      "content": "For REQ-KMS-KEY-LIFECYCLE-006 and ADR 0006/0007, implement one KeyMetadata operator-disable behavior: ENABLED returns a distinct immutable DISABLED snapshot preserving algorithm, usages, label, origin, and createdAt; delegate legality to KeyLifecycleState.completeOperatorDisable() so PENDING_AUDIT and DISABLED retain the existing typed rejection. Exclude use cases, persistence, audit, and signing adapters."
+    },
+    {
+      "role": "assistant",
+      "content": "Capture executable provenance before baseline."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "fingerprint",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"./bin/javaspec --launcher-fingerprint\",\"timeout\":30}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "fingerprint",
+      "content": "Launcher 1.0.0-RC4-dev-4a140c9; selected JAR path sanitized; SHA-256 09d4270b13c761d76ac27b876b4d883dace290477b3314ffbded008e97c84ba6."
+    },
+    {
+      "role": "assistant",
+      "content": "The KeyMetadata subject and specification already exist, so describe/generate are not repeated. Establish a baseline before editing."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "wrong-directory-baseline",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"../bin/javaspec run --compile --formatter pretty --report target/javaspec-baseline.json\",\"timeout\":120}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "wrong-directory-baseline",
+      "content": "Exit 127: the module-relative launcher path does not exist from the repository root."
+    },
+    {
+      "role": "assistant",
+      "content": "Run from the module directory; the failed invocation is not baseline evidence."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "missing-profile-baseline",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter pretty --report target/javaspec-baseline.json\",\"timeout\":120}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "missing-profile-baseline",
+      "content": "Exit 64: the default Java 8 profile is incompatible with record subjects."
+    },
+    {
+      "role": "assistant",
+      "content": "Use the project Java 21 target profile before any edit."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "baseline",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter pretty --report target/javaspec-baseline.json\",\"timeout\":120}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "baseline",
+      "content": "KMS domain baseline passed 12/12, zero pending."
+    },
+    {
+      "role": "assistant",
+      "content": "Admit one example coupling distinct immutable output, preserved metadata, delegated state transition, and typed rejection for both invalid source states."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "spec-edit",
+          "type": "function",
+          "function": {
+            "name": "edit",
+            "arguments": "{\"path\":\"trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyMetadataSpec.java\",\"edits\":[{\"oldText\":\"    }\\n}\\n\",\"newText\":\"    }\\n\\n    public void it_completes_operator_disable_as_a_new_preserved_metadata_snapshot() {\\n        KmsKeyAlgorithm algorithm = KmsKeyAlgorithm.EC_P256;\\n        Set<KmsKeyUsage> usages = Set.of(KmsKeyUsage.SIGN);\\n        String label = \\\"operator-disabled-signing-key\\\";\\n        KeyOrigin origin = KeyOrigin.GENERATED;\\n        Instant createdAt = Instant.parse(\\\"2026-07-13T12:30:00.123456789Z\\\");\\n        KeyMetadata enabled = new KeyMetadata(\\n                algorithm, usages, label, KeyLifecycleState.ENABLED, origin, createdAt);\\n\\n        KeyMetadata disabled = enabled.completeOperatorDisable();\\n\\n        shouldEqual(disabled == enabled, false);\\n        shouldEqual(disabled.algorithm(), algorithm);\\n        shouldEqual(disabled.usages(), usages);\\n        shouldEqual(disabled.label(), label);\\n        shouldEqual(disabled.state(), KeyLifecycleState.DISABLED);\\n        shouldEqual(disabled.origin(), origin);\\n        shouldEqual(disabled.createdAt(), createdAt);\\n        shouldEqual(enabled.state(), KeyLifecycleState.ENABLED);\\n\\n        for (KeyLifecycleState invalidState : Set.of(\\n                KeyLifecycleState.PENDING_AUDIT, KeyLifecycleState.DISABLED)) {\\n            KeyMetadata invalidSource = new KeyMetadata(\\n                    algorithm, usages, label, invalidState, origin, createdAt);\\n            try {\\n                invalidSource.completeOperatorDisable();\\n                throw new AssertionError(\\\"Expected metadata outside ENABLED to reject operator disable\\\");\\n            } catch (KeyLifecycleTransitionRejectedException rejection) {\\n                shouldEqual(rejection.getMessage(),\\n                        \\\"Key lifecycle transition from \\\" + invalidState + \\\" to DISABLED is not permitted\\\");\\n            }\\n        }\\n    }\\n}\\n\"}]}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "spec-edit",
+      "content": "One bounded specification replacement applied."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "red",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --class com.magrathea.trustengine.kms.key.KeyMetadata --example it_completes_operator_disable_as_a_new_preserved_metadata_snapshot --stop-on-failure --formatter pretty --report target/javaspec-red.json\",\"timeout\":120}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "red",
+      "content": "Exit 1: compilation failed because KeyMetadata.completeOperatorDisable() was absent for the enabled and invalid-source metadata values. No JSON report was emitted because compilation aborted."
+    },
+    {
+      "role": "assistant",
+      "content": "The RED is MISSING_PRODUCTION_MEMBER. Implement only the approved immutable reconstruction, obtaining transition legality and target state from the existing lifecycle method."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "production-edit",
+          "type": "function",
+          "function": {
+            "name": "edit",
+            "arguments": "{\"path\":\"trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java\",\"edits\":[{\"oldText\":\"    public KeyMetadata completeAuditBackedActivation() {\\n        return new KeyMetadata(\\n                algorithm, usages, label, state.completeAuditBackedActivation(), origin, createdAt);\\n    }\\n\",\"newText\":\"    public KeyMetadata completeAuditBackedActivation() {\\n        return new KeyMetadata(\\n                algorithm, usages, label, state.completeAuditBackedActivation(), origin, createdAt);\\n    }\\n\\n    public KeyMetadata completeOperatorDisable() {\\n        return new KeyMetadata(\\n                algorithm, usages, label, state.completeOperatorDisable(), origin, createdAt);\\n    }\\n\"}]}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "production-edit",
+      "content": "One bounded production replacement applied."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "selected",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --class com.magrathea.trustengine.kms.key.KeyMetadata --example it_completes_operator_disable_as_a_new_preserved_metadata_snapshot --stop-on-failure --formatter pretty --report target/javaspec-green-selected.json\",\"timeout\":120}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "selected",
+      "content": "Selected example passed 1/1, zero pending."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "subject",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --class com.magrathea.trustengine.kms.key.KeyMetadata --formatter pretty --report target/javaspec-green-subject.json\",\"timeout\":120}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "subject",
+      "content": "KeyMetadata specification passed 3/3, zero pending; both prior examples remained green."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "domain",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter pretty --report target/javaspec-green-domain.json\",\"timeout\":120}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "domain",
+      "content": "KMS domain passed 13/13, zero pending."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "module",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"mvn -pl trust-engine-kms-domain verify > trust-engine-kms-domain/target/maven-verify.log 2>&1; status=$?; tail -n 20 trust-engine-kms-domain/target/maven-verify.log; sha256sum trust-engine-kms-domain/target/maven-verify.log; exit $status\",\"timeout\":180}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "module",
+      "content": "Maven BUILD SUCCESS; 13 tests and JavaSpec 13/13, zero pending."
+    },
+    {
+      "role": "assistant",
+      "content": "BEHAVIOR_VERIFIED for one pure-domain KeyMetadata operator-disable operation. The output is distinct and immutable, metadata is preserved, and lifecycle legality remains delegated. Use-case orchestration, persistence, audit, signing adapters, re-enable, destroy, and full requirement completion remain outside this slice. Dataset promotion requires independent curator review."
+    }
+  ],
+  "quarantine": {
+    "promotionBlocked": true,
+    "reason": "Independent curator must verify trace fidelity, atomic metadata-transition quality, immutable field preservation, lifecycle delegation, typed rejection semantics, incident handling, clean replay prerequisites, privacy, and contract-baseline disposition.",
+    "disposition": "NEEDS_HUMAN_REVIEW"
+  }
+}

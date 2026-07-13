@@ -1,0 +1,118 @@
+{
+  "schemaVersion": "dataset-verification-evidence-v1",
+  "episodeId": "0026-keymetadata-operator-disable",
+  "status": "PASS_WITH_BASELINE_CONTRACT_WARNING",
+  "behavior": "Completing operator disable on ENABLED KeyMetadata returns a distinct immutable DISABLED snapshot preserving algorithm, usages, label, origin, and createdAt; lifecycle legality and typed rejection delegate to KeyLifecycleState.",
+  "chronology": {
+    "fingerprint": {
+      "sequences": [12, 13, 14],
+      "result": "Exact launcher version, selected JAR, and SHA-256 captured before baseline."
+    },
+    "baselineIncidents": {
+      "sequences": [150, 151, 152, 156, 157, 158],
+      "result": "Wrong working directory exited 127, then omitted Java 21 profile exited 64; neither is baseline evidence."
+    },
+    "baseline": {
+      "sequences": [162, 163, 164],
+      "result": "Correct Java 21 KMS domain baseline passed 12/12, zero pending."
+    },
+    "specificationEdit": {
+      "sequences": [174, 175, 176],
+      "result": "Added exactly one metadata operator-disable example coupling immutability, preservation, delegation, and invalid-source rejection."
+    },
+    "meaningfulRed": {
+      "sequences": [198, 199, 200],
+      "result": "Compilation failed because KeyMetadata.completeOperatorDisable() did not exist."
+    },
+    "productionChange": {
+      "sequences": [204, 205, 206],
+      "result": "Added one record reconstruction method preserving all metadata and delegating target-state legality to state.completeOperatorDisable()."
+    },
+    "selectedGreen": {
+      "sequences": [228, 229, 230],
+      "result": "Selected behavior passed 1/1, zero pending."
+    },
+    "subjectGreen": {
+      "sequences": [234, 235, 236],
+      "result": "KeyMetadata specification passed 3/3, zero pending."
+    },
+    "domainGreen": {
+      "sequences": [240, 241, 242],
+      "result": "KMS domain passed 13/13, zero pending."
+    },
+    "moduleGreen": {
+      "sequences": [246, 247, 248],
+      "result": "Maven module verify passed 13 tests and JavaSpec 13/13 with BUILD SUCCESS."
+    },
+    "exactFinalReplay": {
+      "sequences": [276, 277, 278, 282, 283, 284],
+      "result": "At committed HEAD, selected 1/1 and Maven module 13/13 replay passed."
+    }
+  },
+  "singleBehaviorAnalysis": {
+    "status": "PASS",
+    "analysis": "Distinct immutable reconstruction, field preservation, delegated target-state selection, and typed rejection for the two invalid source states are mechanically coupled outcomes of one KeyMetadata operator-disable operation."
+  },
+  "preservationAnalysis": {
+    "status": "PASS",
+    "analysis": "The production patch adds one method and changes no record components, defensive usage copying, audit-backed activation, lifecycle-state implementation, or typed exception. Both prior KeyMetadata examples remained green in the 3/3 subject run."
+  },
+  "delegationAnalysis": {
+    "status": "PASS",
+    "analysis": "The metadata method does not duplicate source-state rules. It invokes state.completeOperatorDisable(), so ENABLED maps to DISABLED and PENDING_AUDIT/DISABLED retain the existing KeyLifecycleTransitionRejectedException and message."
+  },
+  "overclaimAnalysis": {
+    "status": "PASS",
+    "analysis": "The episode verifies only pure-domain KeyMetadata transition semantics. It does not verify use-case orchestration, persistence, audit recording, signing adapters, re-enable, destroy, or completion of the broader Gherkin scenario."
+  },
+  "nonBehavioralIncidents": [
+    {
+      "sequences": [150, 151, 152],
+      "classification": "WRONG_DIRECTORY_BASELINE",
+      "exitCode": 127,
+      "disposition": "Correct module command followed before editing."
+    },
+    {
+      "sequences": [156, 157, 158],
+      "classification": "OMITTED_JAVA21_PROFILE",
+      "exitCode": 64,
+      "disposition": "Correct Java 21 baseline followed and passed 12/12 before editing."
+    },
+    {
+      "sequences": [198, 199, 200, 306, 307, 308],
+      "classification": "EXPECTED_MISSING_COMPILE_RED_REPORT",
+      "exitCode": 1,
+      "disposition": "Compilation aborted before report creation; complete compiler RED is sealed and the final report inventory explicitly says ABSENT."
+    },
+    {
+      "classification": "CLEAN_REPLAY_GENERATED_SUPPORT_PREREQUISITE",
+      "disposition": "A direct JavaSpec invocation in a fresh worktree lacked ignored generated support. The normal Maven verify generation prerequisite created support, then module, selected, subject, and domain replay passed at the exact commit."
+    },
+    {
+      "classification": "PRE_EXISTING_AGENT_CONTRACT_BASELINE_FAILURE",
+      "disposition": "The installed validator reports four repository-policy text failures. They predate this exact two-file slice and remain an external governance warning."
+    }
+  ],
+  "scope": {
+    "base": "3c4fd99353208c4bc6142136028aed21cb903436",
+    "final": "94be9f0f108ab91269be57ff0e1b10a33d19b8cd",
+    "directChild": true,
+    "changedPaths": [
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java",
+      "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyMetadataSpec.java"
+    ],
+    "excludedBehaviorAbsent": true
+  },
+  "fileHashes": {
+    "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java": "b10c3365bdc7ca201e4debc523ea1af05c61dd045495c73f15750a27ddd171ac",
+    "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyMetadataSpec.java": "9f4d1333230f21c5898f007c0cf0e5ceddbb3e6709424c245ed1fcc6a235d7ec",
+    "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyLifecycleState.java": "a741d44f1b98c236207b48eac4fcf7b095611b2bcae764d26aefefc844935361",
+    "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyLifecycleTransitionRejectedException.java": "d2957101ba5367da58814688d2103eb64f6e34f1355d3fb404a291918268571b"
+  },
+  "independentValidation": [
+    "Seal file digests, canonical event hash chain, 51/51/51 exact tool pairs, direct-child ancestry, two-path scope, patch, and source hashes passed.",
+    "At exact implementation commit 94be9f0, a clean detached worktree passed Maven generation/verify 13/13, selected 1/1, KeyMetadata 3/3, and domain 13/13 with zero pending.",
+    "The authoritative V2 schema and repository dataset/audit validators are run before the dataset commit.",
+    "The installed agent-contract validator was invoked and failed on four pre-existing repository-policy text requirements; no out-of-scope repair was attempted."
+  ]
+}
