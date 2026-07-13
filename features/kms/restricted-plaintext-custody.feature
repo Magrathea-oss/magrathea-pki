@@ -202,7 +202,7 @@ Feature: Harden restricted plaintext KMS key custody
       | after tombstone fsync but before audit fsync     |
       | after audit fsync but before response delivery   |
 
-  @functional-requirement @non-functional-requirement @not-implemented @adr-0010 @REQ-KMS-PLAINTEXT-CUSTODY-015
+  @functional-requirement @non-functional-requirement @implemented-and-validated @adr-0010 @REQ-KMS-PLAINTEXT-CUSTODY-015
   Scenario: Replay a completed destruction only for its bound operation
     Given caller "kms-operator" destroyed KeyHandle "KH-001" with DestructionOperationId "destroy-001"
     And its durable terminal tombstone records:
