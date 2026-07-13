@@ -1,0 +1,46 @@
+diff --git a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyLifecycleState.java b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyLifecycleState.java
+index 573943c..7a021f8 100644
+--- a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyLifecycleState.java
++++ b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyLifecycleState.java
+@@ -3,7 +3,8 @@ package com.magrathea.trustengine.kms.key;
+ import java.util.Optional;
+ 
+ public enum KeyLifecycleState {
+-    ENABLED("ENABLED");
++    ENABLED("ENABLED"),
++    PENDING_AUDIT("PENDING_AUDIT");
+ 
+     private final String wireToken;
+ 
+diff --git a/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyLifecycleStateSpec.java b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyLifecycleStateSpec.java
+index c6f49de..f979d31 100644
+--- a/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyLifecycleStateSpec.java
++++ b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyLifecycleStateSpec.java
+@@ -11,13 +11,13 @@ import java.util.Set;
+ import java.util.stream.Collectors;
+ 
+ public class KeyLifecycleStateSpec extends KeyLifecycleStateSpecSupport {
+-    public void it_defines_the_initial_key_lifecycle_state_vocabulary() throws Exception {
++    public void it_preserves_enabled_and_the_key_lifecycle_state_contract() throws Exception {
+         shouldBeAnEnum();
+ 
+         Set<String> vocabulary = Arrays.stream(KeyLifecycleState.values())
+                 .map(KeyLifecycleState::name)
+                 .collect(Collectors.toUnmodifiableSet());
+-        shouldEqual(vocabulary, Set.of("ENABLED"));
++        shouldEqual(vocabulary.contains("ENABLED"), true);
+ 
+         KeyLifecycleState enabled = Enum.valueOf(KeyLifecycleState.class, "ENABLED");
+         Field wireToken = KeyLifecycleState.class.getDeclaredField("wireToken");
+@@ -48,4 +48,11 @@ public class KeyLifecycleStateSpec extends KeyLifecycleStateSpecSupport {
+         shouldEqual(KeyLifecycleState.class.getSuperclass(), Enum.class);
+         shouldEqual(KeyLifecycleState.class.getInterfaces().length, 0);
+     }
++
++    public void it_identifies_pending_audit_with_its_stable_wire_token() {
++        KeyLifecycleState pendingAudit = KeyLifecycleState.PENDING_AUDIT;
++
++        shouldEqual(pendingAudit.wireToken(), "PENDING_AUDIT");
++        shouldEqual(KeyLifecycleState.findByWireToken("PENDING_AUDIT"), Optional.of(pendingAudit));
++    }
+ }

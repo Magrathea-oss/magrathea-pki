@@ -1,0 +1,42 @@
+{
+  "schemaVersion": "dataset-verification-evidence-v1",
+  "episodeId": "0020-pending-audit-lifecycle-identity",
+  "status": "PASS",
+  "behavior": "KeyLifecycleState exposes PENDING_AUDIT as a stable enum identity with exact wire token PENDING_AUDIT through the existing exact lookup contract.",
+  "chronology": {
+    "baseline": {"sequences":[91,92],"result":"Existing KeyLifecycleState specification 1/1 passed."},
+    "specificationEdit": {"sequences":[97,98],"result":"Added one PENDING_AUDIT identity/token/lookup example and replaced only the obsolete one-member closed-world assertion with an ENABLED-preservation assertion."},
+    "meaningfulRed": {"sequences":[109,110],"result":"Compilation failed because KeyLifecycleState.PENDING_AUDIT was absent."},
+    "productionChange": {"sequences":[115,116],"result":"Added only PENDING_AUDIT(\"PENDING_AUDIT\") to the existing enum."},
+    "green": {"selectedSequences":[127,128],"subjectSequences":[133,134],"domainSequences":[145,146],"result":"Selected 1/1, subject 2/2, domain 7/7, zero pending."},
+    "refactor": {"sequences":[169,170],"result":"Renamed the legacy example to describe preserved ENABLED semantics; assertions were unchanged."},
+    "finalVerification": {"selectedSequences":[181,182],"subjectSequences":[187,188],"domainSequences":[193,194],"moduleSequences":[199,200],"result":"Selected 1/1, subject 2/2, domain 7/7, Maven module exit 0; zero pending."}
+  },
+  "nonBehavioralCommandIncidents": [
+    {"sequences":[85,86],"exitCode":127,"classification":"WRONG_DIRECTORY","disposition":"Corrected at sequences 91/92 before baseline acceptance."},
+    {"sequences":[139,140],"exitCode":64,"classification":"JAVA_PROFILE_MISMATCH","disposition":"Explicit Java 21 full-domain command passed at sequences 145/146 and again at 193/194."}
+  ],
+  "existingSemanticPreservation": {
+    "status": "PASS",
+    "analysis": "The removed Set.of(\"ENABLED\") equality encoded the intentionally superseded closed-world vocabulary and could not coexist with the approved additional identity. The replacement still asserts ENABLED membership. All prior substantive assertions remain: enum kind, ENABLED identity and token, exact/case-sensitive/whitespace-sensitive lookup, sole intrinsic wireToken field, package, superclass, and zero interfaces. Final subject 2/2 and domain 7/7 verify preservation. No independent behavior was batched."
+  },
+  "scope": {
+    "base": "33ed23b93e7b27b0d2298db1633fe9aea7e9527d",
+    "final": "0c7b17620d26957402375843b626566cc2e0a8d3",
+    "directChild": true,
+    "changedPaths": [
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyLifecycleState.java",
+      "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyLifecycleStateSpec.java"
+    ],
+    "excludedBehaviorAbsent": true
+  },
+  "fileHashes": {
+    "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyLifecycleState.java": "f429662307f101e1b3d245e2ed6c48580fd9dbf778f5883c1ed421a8da8f3ca5",
+    "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyLifecycleStateSpec.java": "894009b7a42ef945cc6901b566f68e045112584fe30b157fa0751785f4fb1cfd"
+  },
+  "independentValidation": [
+    "Exact base/final ancestry, trees, two-path scope, diff check, and source hashes verified.",
+    "Final-commit launcher fingerprint, selected, subject, full JavaSpec, and Maven module replay passed.",
+    "Authoritative V2 schema and installed agent-contract validator are required before commit."
+  ]
+}
