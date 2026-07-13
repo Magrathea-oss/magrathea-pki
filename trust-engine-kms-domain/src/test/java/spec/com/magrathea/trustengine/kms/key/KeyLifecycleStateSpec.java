@@ -73,4 +73,14 @@ public class KeyLifecycleStateSpec extends KeyLifecycleStateSpecSupport {
                     "Key lifecycle transition from ENABLED to ENABLED is not permitted");
         }
     }
+
+    public void it_identifies_disabled_with_its_stable_exact_wire_token() {
+        KeyLifecycleState disabled = KeyLifecycleState.DISABLED;
+
+        shouldEqual(disabled.wireToken(), "DISABLED");
+        shouldEqual(KeyLifecycleState.findByWireToken("DISABLED"), Optional.of(disabled));
+        shouldEqual(KeyLifecycleState.findByWireToken("disabled"), Optional.empty());
+        shouldEqual(KeyLifecycleState.findByWireToken(" DISABLED"), Optional.empty());
+        shouldEqual(KeyLifecycleState.findByWireToken("DISABLED "), Optional.empty());
+    }
 }
