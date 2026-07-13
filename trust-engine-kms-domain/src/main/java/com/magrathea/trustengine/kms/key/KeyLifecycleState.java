@@ -16,6 +16,10 @@ public enum KeyLifecycleState {
         return wireToken;
     }
 
+    public boolean permitsCryptographicUse() {
+        return this == ENABLED;
+    }
+
     public static Optional<KeyLifecycleState> findByWireToken(String wireToken) {
         for (KeyLifecycleState state : values()) {
             if (state.wireToken.equals(wireToken)) {

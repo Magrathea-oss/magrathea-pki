@@ -55,4 +55,9 @@ public class KeyLifecycleStateSpec extends KeyLifecycleStateSpecSupport {
         shouldEqual(pendingAudit.wireToken(), "PENDING_AUDIT");
         shouldEqual(KeyLifecycleState.findByWireToken("PENDING_AUDIT"), Optional.of(pendingAudit));
     }
+
+    public void it_permits_cryptographic_use_only_after_a_key_is_enabled() {
+        shouldEqual(KeyLifecycleState.ENABLED.permitsCryptographicUse(), true);
+        shouldEqual(KeyLifecycleState.PENDING_AUDIT.permitsCryptographicUse(), false);
+    }
 }
