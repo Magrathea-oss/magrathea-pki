@@ -38,7 +38,7 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
           "Evidence" "Restricted EC P-256 generation, fail-closed custody selection, collision-safe POSIX publication, restart recovery, and the durable local KEY_CREATED outbox are implemented and acceptance-validated through REQ-KMS-PLAINTEXT-CUSTODY-010. This implementation-informed two-stage behavior is partial against the approved three-phase admission protocol."
           "Current success ordering" "REQ-KMS-PLAINTEXT-CUSTODY-010 currently implements custody/recovery-index commit -> outbox commit -> success; that ordering is not sufficient to implement fail-closed key admission."
           "Approved admission protocol" "REQ-KMS-PLAINTEXT-CUSTODY-011 is human-approved but not implemented: durable recovery-index PENDING_AUDIT commit -> durable matching KEY_CREATED outbox commit -> durable recovery-index ENABLED transition -> release success."
-          "Fail-closed pending state" "PENDING_AUDIT survives restart, is omitted from ordinary lists, and denies direct client reads and every cryptographic operation. Startup performs no automatic activation, quarantine, or deletion. Internal reconciliation may enable it only after verifying the matching event exists durably."
+          "Fail-closed pending state" "PENDING_AUDIT survives restart, is omitted from ordinary lists, and denies direct client reads and every cryptographic operation. Internal reconciliation is read-only and exposes only the PENDING_AUDIT identity plus whether a matching outbox event exists; it never requests or performs an ENABLED transition. Startup performs no automatic activation, quarantine, or deletion."
           "Future disposition" "QUARANTINED is reserved for a future operator/security disposition and is never inferred automatically. Request identity, event identity, and idempotency remain future decisions for an ambiguous crash after ENABLED commit but before the response."
           "Absent capability" "No deployment, inbound server/API, authentication adapter, external audit delivery, immutable/WORM archive, encrypted custody, HSM integration, or implemented REQ-KMS-PLAINTEXT-CUSTODY-011 admission/reconciliation behavior"
         }
@@ -51,7 +51,7 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
             "Boundary" "Caller identity is supplied to the use case; no inbound server/API or authentication adapter is claimed"
           }
         }
-        keyAdmissionReconciler = component "Key Admission Reconciler" "Planned internal-only REQ-KMS-PLAINTEXT-CUSTODY-011 recovery component. It inspects restart-preserved PENDING_AUDIT records and may request a durable ENABLED transition only when the matching durable KEY_CREATED event exists. It is not a client read path and performs no automatic startup activation, quarantine, or deletion; QUARANTINED remains a future operator/security disposition." "Java application component (approved design; not implemented)" {
+        keyAdmissionReconciler = component "Key Admission Reconciler" "Planned internal-only, read-only REQ-KMS-PLAINTEXT-CUSTODY-011 recovery component. It exposes only each restart-preserved PENDING_AUDIT identity plus whether a matching durable KEY_CREATED outbox event exists. It never requests or performs an ENABLED transition and is not a client read path. The normal in-flight GenerateKeyUseCase performs the durable ENABLED transition after outbox commit. Startup performs no automatic activation, quarantine, or deletion; QUARANTINED remains a future operator/security disposition." "Java application component (approved design; not implemented)" {
           tags "Planned"
         }
         signingService = component "Signing Service" "Coordinates provider-neutral digest signing and signature verification. The approved fail-closed admission design denies every cryptographic operation while a key is PENDING_AUDIT; this behavior is not implemented." "Application/domain component (planned)" {
@@ -137,7 +137,7 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
         tags "ContainerDb", "DataStore", "Planned"
       }
 
-      durableLocalAuditOutbox = container "Durable Local Audit Outbox" "Implemented restricted append-only local KEY_CREATED outbox for REQ-KMS-PLAINTEXT-CUSTODY-010, physically and logically separate from custody and recovery metadata. Approved REQ-011 requires the committed event to match its PENDING_AUDIT admission record and permits internal reconciliation to ENABLED only after durable matching-event existence is verified; matching lookup/identity semantics are not implemented. It does not deliver events and is not an external immutable or WORM audit archive." "Restricted local checksummed file store (implemented outbox; planned admission matching; not deployed)" {
+      durableLocalAuditOutbox = container "Durable Local Audit Outbox" "Implemented restricted append-only local KEY_CREATED outbox for REQ-KMS-PLAINTEXT-CUSTODY-010, physically and logically separate from custody and recovery metadata. Approved REQ-011 requires the committed event to match its PENDING_AUDIT admission record and permits read-only internal reconciliation to report only whether that matching event exists; matching lookup/identity semantics are not implemented. It does not deliver events and is not an external immutable or WORM audit archive." "Restricted local checksummed file store (implemented outbox; planned admission matching; not deployed)" {
         tags "ContainerDb", "DataStore", "Restricted", "Implemented"
       }
 
@@ -192,8 +192,8 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
     durableLocalAuditOutboxAdapter -> keyAuditPort "implements the durable local KEY_CREATED audit contract"
     keyService -> durableLocalAuditOutboxAdapter "currently invokes KeyAuditPort after custody commit; approved REQ-011 will invoke it only after durable PENDING_AUDIT commit and require a matching KEY_CREATED event"
     durableLocalAuditOutboxAdapter -> durableLocalAuditOutbox "appends and forces a bounded checksummed frame before reporting the event committed" "Restricted local filesystem access"
-    keyAdmissionReconciler -> plainFileKeyStoreAdapter "uses a planned internal-only recovery path to inspect PENDING_AUDIT and request durable ENABLED transition"
-    keyAdmissionReconciler -> durableLocalAuditOutboxAdapter "verifies durable matching KEY_CREATED existence before any ENABLED transition; never auto-activates on startup"
+    keyAdmissionReconciler -> plainFileKeyStoreAdapter "uses a planned internal-only read-only path that exposes only PENDING_AUDIT identity"
+    keyAdmissionReconciler -> durableLocalAuditOutboxAdapter "queries whether a durable matching KEY_CREATED event exists without requesting or performing lifecycle transitions"
     signingService -> cryptoOperationPorts "uses provider-neutral signing contracts"
     encryptionService -> cryptoOperationPorts "uses provider-neutral encryption contracts"
     cryptoOperationPorts -> encryptedSoftwareKeyStoreAdapter "selects planned encrypted software custody"
@@ -289,7 +289,7 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
       autoLayout lr
     }
 
-    component kms "KmsComponents" "C3 KMS component view. Requirements through REQ-KMS-PLAINTEXT-CUSTODY-010 provide implemented, acceptance-validated recovery and local-outbox evidence, but their custody commit -> outbox commit -> success sequence is only a partial implementation-informed baseline. Human-approved REQ-011 is not implemented and requires durable PENDING_AUDIT -> matching KEY_CREATED -> durable ENABLED -> success, fail-closed pending visibility/use, and internal-only reconciliation. There is no deployed server/API, authentication adapter, external immutable/WORM audit archive, encrypted custody, or HSM integration claim." {
+    component kms "KmsComponents" "C3 KMS component view. Requirements through REQ-KMS-PLAINTEXT-CUSTODY-010 provide implemented, acceptance-validated recovery and local-outbox evidence, but their custody commit -> outbox commit -> success sequence is only a partial implementation-informed baseline. Human-approved REQ-011 is not implemented and requires durable PENDING_AUDIT -> matching KEY_CREATED -> durable ENABLED -> success, fail-closed pending visibility/use, and internal-only read-only reconciliation. There is no deployed server/API, authentication adapter, external immutable/WORM audit archive, encrypted custody, or HSM integration claim." {
       include *
       autoLayout lr
     }
@@ -312,7 +312,7 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
       autoLayout lr
     }
 
-    dynamic kms "PlannedKmsFailClosedKeyAdmission" "Human-approved REQ-KMS-PLAINTEXT-CUSTODY-011 protocol; not implemented. Crash before PENDING_AUDIT commit admits nothing. A crash after PENDING_AUDIT but before matching outbox commit preserves a hidden, unusable pending record. A crash after matching outbox commit but before ENABLED preserves PENDING_AUDIT; internal reconciliation may enable only after verifying the matching event and never does so automatically at startup. A crash after ENABLED commit but before response leaves an ambiguous caller outcome, requiring future request IDs, event IDs, and idempotency semantics. No crash path automatically activates, quarantines, or deletes a key; QUARANTINED is a future operator/security disposition." {
+    dynamic kms "PlannedKmsFailClosedKeyAdmission" "Human-approved REQ-KMS-PLAINTEXT-CUSTODY-011 protocol; not implemented. Crash before PENDING_AUDIT commit admits nothing. A crash after PENDING_AUDIT but before matching outbox commit preserves a hidden, unusable pending record. A crash after matching outbox commit but before ENABLED preserves PENDING_AUDIT; read-only internal reconciliation reports only its identity and matching-event existence and never requests or performs the transition. During normal in-flight generation, GenerateKeyUseCase performs the durable ENABLED transition after outbox commit. A crash after ENABLED commit but before response leaves an ambiguous caller outcome, requiring future request IDs, event IDs, and idempotency semantics. No crash path automatically activates, quarantines, or deletes a key; QUARANTINED is a future operator/security disposition." {
       keyService -> plainFileKeyStoreAdapter "1. Durably commits recovery-index PENDING_AUDIT; ordinary lists, direct reads, and all cryptographic operations must deny the key"
       keyService -> durableLocalAuditOutboxAdapter "2. Submits KEY_CREATED only after PENDING_AUDIT commit and binds it to the same admission"
       durableLocalAuditOutboxAdapter -> durableLocalAuditOutbox "3. Durably commits the matching KEY_CREATED event"
@@ -321,11 +321,10 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
       autoLayout lr
     }
 
-    dynamic kms "PlannedKmsPendingAdmissionReconciliation" "Approved internal-only REQ-011 restart behavior; not implemented. Restart preserves PENDING_AUDIT and reports it only to reconciliation. Missing matching events leave it pending and denied. A verified durable matching event permits an explicit durable ENABLED transition, but startup performs no automatic activation and no path automatically quarantines or deletes; QUARANTINED remains a future operator/security decision." {
-      keyAdmissionReconciler -> plainFileKeyStoreAdapter "1. Internally inspects restart-preserved PENDING_AUDIT records omitted from ordinary client queries"
-      keyAdmissionReconciler -> durableLocalAuditOutboxAdapter "2. Checks durable existence of the event matching the pending admission"
-      durableLocalAuditOutboxAdapter -> keyAdmissionReconciler "3. Reports matching event existence or absence without exposing a client recovery API"
-      keyAdmissionReconciler -> plainFileKeyStoreAdapter "4. May request durable ENABLED only for a verified match; otherwise preserves PENDING_AUDIT unchanged"
+    dynamic kms "PlannedKmsPendingAdmissionReconciliation" "Approved internal-only, read-only REQ-011 restart behavior; not implemented. Restart preserves PENDING_AUDIT and reconciliation exposes only each pending identity plus whether a matching durable outbox event exists. It never requests or performs an ENABLED transition. Missing or matching events both leave the record pending and denied; startup performs no automatic activation, quarantine, or deletion. QUARANTINED remains a future operator/security decision." {
+      keyAdmissionReconciler -> plainFileKeyStoreAdapter "1. Reads only the identity of restart-preserved PENDING_AUDIT records omitted from ordinary client queries"
+      keyAdmissionReconciler -> durableLocalAuditOutboxAdapter "2. Checks durable existence of the event matching each pending identity"
+      durableLocalAuditOutboxAdapter -> keyAdmissionReconciler "3. Reports only matching-event existence or absence; reconciliation performs no lifecycle transition"
       autoLayout lr
     }
 
