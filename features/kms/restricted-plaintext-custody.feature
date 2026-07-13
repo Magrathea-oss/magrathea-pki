@@ -128,7 +128,7 @@ Feature: Harden restricted plaintext KMS key custody
     And the lifecycle transition for the same handle from PENDING_AUDIT to ENABLED is durably committed after the matching outbox record
     And the success response is released only after all three durable outcomes are committed in that order
 
-  @functional-requirement @non-functional-requirement @not-implemented @REQ-KMS-PLAINTEXT-CUSTODY-011
+  @functional-requirement @non-functional-requirement @implemented-and-validated @REQ-KMS-PLAINTEXT-CUSTODY-011
   Scenario Outline: Keep admission pending when a required admission commit fails
     Given an authenticated caller requests an EC_P256 signing key
     And restricted plaintext custody has durably committed the key and its recovery-index record as PENDING_AUDIT
