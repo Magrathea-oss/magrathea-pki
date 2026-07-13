@@ -10,6 +10,7 @@ import java.nio.file.Files;
 import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.nio.file.attribute.FileAttribute;
+import java.nio.file.attribute.BasicFileAttributes;
 import java.nio.file.attribute.PosixFileAttributes;
 import java.nio.file.attribute.PosixFilePermission;
 import java.nio.file.attribute.PosixFilePermissions;
@@ -40,6 +41,7 @@ public final class PlainFileKeyStoreAdapter implements KeyCustodyPort {
     private final Path custodyDirectory;
     private final SecureRandom secureRandom;
     private final OpaqueHandleTokenGenerator handleTokenGenerator;
+    private final PendingFileTokenGenerator pendingFileTokenGenerator;
     private final CustodyPublicationDurability publicationDurability;
     private final UserPrincipal expectedFilesystemOwner;
 
@@ -47,11 +49,14 @@ public final class PlainFileKeyStoreAdapter implements KeyCustodyPort {
             Path custodyDirectory,
             SecureRandom secureRandom,
             OpaqueHandleTokenGenerator handleTokenGenerator,
+            PendingFileTokenGenerator pendingFileTokenGenerator,
             CustodyPublicationDurability publicationDurability,
             UserPrincipal expectedFilesystemOwner) {
         this.custodyDirectory = custodyDirectory.toAbsolutePath().normalize();
         this.secureRandom = secureRandom;
         this.handleTokenGenerator = Objects.requireNonNull(handleTokenGenerator, "handleTokenGenerator");
+        this.pendingFileTokenGenerator =
+                Objects.requireNonNull(pendingFileTokenGenerator, "pendingFileTokenGenerator");
         this.publicationDurability = Objects.requireNonNull(publicationDurability, "publicationDurability");
         this.expectedFilesystemOwner = Objects.requireNonNull(expectedFilesystemOwner, "expectedFilesystemOwner");
         prepareRestrictedDirectory();
@@ -71,7 +76,8 @@ public final class PlainFileKeyStoreAdapter implements KeyCustodyPort {
         return new PlainFileKeyStoreAdapter(
                 configuration.custodyDirectory(),
                 secureRandom,
-                () -> nextCSPRNGHandleToken(secureRandom),
+                () -> nextCSPRNGToken(secureRandom),
+                () -> nextCSPRNGToken(secureRandom),
                 new FileChannelCustodyPublicationDurability(),
                 resolveExpectedProcessOwner(configuration));
     }
@@ -107,10 +113,39 @@ public final class PlainFileKeyStoreAdapter implements KeyCustodyPort {
             OpaqueHandleTokenGenerator handleTokenGenerator,
             CustodyPublicationDurability publicationDurability) {
         configuration.validateForStartup();
+        SecureRandom secureRandom = new SecureRandom();
+        return new PlainFileKeyStoreAdapter(
+                configuration.custodyDirectory(),
+                secureRandom,
+                handleTokenGenerator,
+                () -> nextCSPRNGToken(secureRandom),
+                publicationDurability,
+                resolveExpectedProcessOwner(configuration));
+    }
+
+    /**
+     * Initializes the adapter with deterministic handle and pending-name control for acceptance
+     * validation of pre-existing unsafe filesystem objects.
+     *
+     * <p>Production selection keeps CSPRNG-backed handle and pending-file tokens.</p>
+     *
+     * @param configuration selected adapter configuration
+     * @param handleTokenGenerator acceptance-controlled handle source
+     * @param pendingFileTokenGenerator acceptance-controlled pending-file token source
+     * @param publicationDurability filesystem durability implementation or observing decorator
+     * @return initialized restricted plaintext custody adapter
+     */
+    public static PlainFileKeyStoreAdapter selectedForAcceptance(
+            PlainFileKeyStoreConfiguration configuration,
+            OpaqueHandleTokenGenerator handleTokenGenerator,
+            PendingFileTokenGenerator pendingFileTokenGenerator,
+            CustodyPublicationDurability publicationDurability) {
+        configuration.validateForStartup();
         return new PlainFileKeyStoreAdapter(
                 configuration.custodyDirectory(),
                 new SecureRandom(),
                 handleTokenGenerator,
+                pendingFileTokenGenerator,
                 publicationDurability,
                 resolveExpectedProcessOwner(configuration));
     }
@@ -125,7 +160,7 @@ public final class PlainFileKeyStoreAdapter implements KeyCustodyPort {
                 try {
                     publishExclusively(handle, privateKey);
                     return new CustodiedKey(handle, keyPair.getPublic().getEncoded());
-                } catch (FileAlreadyExistsException collision) {
+                } catch (FinalPathCollision collision) {
                     // Generate a fresh opaque handle and retry without replacing existing custody.
                 }
             }
@@ -147,19 +182,27 @@ public final class PlainFileKeyStoreAdapter implements KeyCustodyPort {
         return new KeyHandle(handleTokenGenerator.nextToken());
     }
 
-    private static String nextCSPRNGHandleToken(SecureRandom secureRandom) {
+    private static String nextCSPRNGToken(SecureRandom secureRandom) {
         byte[] entropy = new byte[16];
         secureRandom.nextBytes(entropy);
         return Base64.getUrlEncoder().withoutPadding().encodeToString(entropy);
     }
 
     private void publishExclusively(KeyHandle handle, byte[] privateKey) throws IOException {
+        verifyCustodyDirectoryBoundary();
         Path destination = custodyDirectory.resolve(handle.token() + ".pk8");
-        Path pending = createRestrictedPendingFile();
+        rejectUnsafeFinalPathOrReportCollision(destination);
+        CreatedPendingFile pending = createRestrictedPendingFile();
         boolean published = false;
         try {
-            publicationDurability.writeAndForce(pending, privateKey);
-            publicationDurability.publishAtomicallyWithoutReplacement(pending, destination);
+            publicationDurability.writeAndForce(pending.path(), privateKey);
+            try {
+                publicationDurability.publishAtomicallyWithoutReplacement(pending.path(), destination);
+            } catch (FileAlreadyExistsException collision) {
+                rejectUnsafeFinalPathOrReportCollision(destination);
+                throw new FinalPathCollision(collision);
+            }
+            verifyRegularPath(destination, "Published key path");
             if (supportsPosixPermissions(custodyDirectory)) {
                 verifyRestrictedPosixAttributes(destination, FILE_PERMISSIONS);
             }
@@ -167,40 +210,106 @@ public final class PlainFileKeyStoreAdapter implements KeyCustodyPort {
             published = true;
         } finally {
             if (!published) {
-                Files.deleteIfExists(pending);
+                deletePendingFileOnlyIfIdentityMatches(pending);
             }
         }
     }
 
-    private Path createRestrictedPendingFile() throws IOException {
-        if (supportsPosixPermissions(custodyDirectory)) {
-            FileAttribute<Set<PosixFilePermission>> permissions =
-                    PosixFilePermissions.asFileAttribute(FILE_PERMISSIONS);
-            Path pending = Files.createTempFile(custodyDirectory, ".pending-key-", ".pk8", permissions);
-            verifyRestrictedPosixAttributes(pending, FILE_PERMISSIONS);
-            return pending;
+    private CreatedPendingFile createRestrictedPendingFile() throws IOException {
+        Path pending = custodyDirectory.resolve(".pending-key-" + pendingFileTokenGenerator.nextToken() + ".pk8");
+        try {
+            if (supportsPosixPermissions(custodyDirectory)) {
+                FileAttribute<Set<PosixFilePermission>> permissions =
+                        PosixFilePermissions.asFileAttribute(FILE_PERMISSIONS);
+                Files.createFile(pending, permissions);
+                verifyRestrictedPosixAttributes(pending, FILE_PERMISSIONS);
+            } else {
+                Files.createFile(pending);
+                pending.toFile().setReadable(false, false);
+                pending.toFile().setWritable(false, false);
+                pending.toFile().setExecutable(false, false);
+                pending.toFile().setReadable(true, true);
+                pending.toFile().setWritable(true, true);
+            }
+        } catch (FileAlreadyExistsException collision) {
+            rejectUnsafePendingPath(pending);
+            throw collision;
         }
-        Path pending = Files.createTempFile(custodyDirectory, ".pending-key-", ".pk8");
-        pending.toFile().setReadable(false, false);
-        pending.toFile().setWritable(false, false);
-        pending.toFile().setExecutable(false, false);
-        pending.toFile().setReadable(true, true);
-        pending.toFile().setWritable(true, true);
-        return pending;
+        BasicFileAttributes attributes = readAttributesWithoutFollowing(pending);
+        if (!attributes.isRegularFile()) {
+            throw new IOException("Exclusively created pending key path is not regular: " + pending);
+        }
+        return new CreatedPendingFile(pending, attributes.fileKey());
+    }
+
+    private void rejectUnsafeFinalPathOrReportCollision(Path destination) throws IOException {
+        BasicFileAttributes attributes = readAttributesIfPresentWithoutFollowing(destination);
+        if (attributes == null) {
+            return;
+        }
+        if (!attributes.isRegularFile()) {
+            throw new IOException("Final key path is symbolic or non-regular: " + destination);
+        }
+        throw new FinalPathCollision(null);
+    }
+
+    private void rejectUnsafePendingPath(Path pending) throws IOException {
+        BasicFileAttributes attributes = readAttributesIfPresentWithoutFollowing(pending);
+        if (attributes != null && !attributes.isRegularFile()) {
+            throw new IOException("Pending key path is symbolic or non-regular: " + pending);
+        }
+    }
+
+    private void deletePendingFileOnlyIfIdentityMatches(CreatedPendingFile pending) throws IOException {
+        BasicFileAttributes attributes = readAttributesIfPresentWithoutFollowing(pending.path());
+        if (attributes != null
+                && attributes.isRegularFile()
+                && Objects.equals(pending.fileKey(), attributes.fileKey())) {
+            Files.delete(pending.path());
+        }
+    }
+
+    private void verifyCustodyDirectoryBoundary() throws IOException {
+        BasicFileAttributes attributes = readAttributesWithoutFollowing(custodyDirectory);
+        if (!attributes.isDirectory() || attributes.isSymbolicLink()) {
+            throw new IOException("Custody path is not a non-symbolic-link directory");
+        }
+    }
+
+    private void verifyRegularPath(Path path, String role) throws IOException {
+        if (!readAttributesWithoutFollowing(path).isRegularFile()) {
+            throw new IOException(role + " is symbolic or non-regular: " + path);
+        }
+    }
+
+    private static BasicFileAttributes readAttributesWithoutFollowing(Path path) throws IOException {
+        return Files.readAttributes(path, BasicFileAttributes.class, LinkOption.NOFOLLOW_LINKS);
+    }
+
+    private static BasicFileAttributes readAttributesIfPresentWithoutFollowing(Path path) throws IOException {
+        try {
+            return readAttributesWithoutFollowing(path);
+        } catch (java.nio.file.NoSuchFileException absent) {
+            return null;
+        }
     }
 
     private void prepareRestrictedDirectory() {
         try {
-            Path existingParent = custodyDirectory.getParent();
-            if (existingParent != null && supportsPosixPermissions(existingParent)) {
-                FileAttribute<Set<PosixFilePermission>> permissions =
-                        PosixFilePermissions.asFileAttribute(DIRECTORY_PERMISSIONS);
-                Files.createDirectories(custodyDirectory, permissions);
+            BasicFileAttributes existing =
+                    readAttributesIfPresentWithoutFollowing(custodyDirectory);
+            if (existing != null) {
+                verifyCustodyDirectoryBoundary();
             } else {
-                Files.createDirectories(custodyDirectory);
-            }
-            if (!Files.isDirectory(custodyDirectory, LinkOption.NOFOLLOW_LINKS)) {
-                throw new IOException("Custody path is not a non-symbolic-link directory");
+                Path existingParent = custodyDirectory.getParent();
+                if (existingParent != null && supportsPosixPermissions(existingParent)) {
+                    FileAttribute<Set<PosixFilePermission>> permissions =
+                            PosixFilePermissions.asFileAttribute(DIRECTORY_PERMISSIONS);
+                    Files.createDirectories(custodyDirectory, permissions);
+                } else {
+                    Files.createDirectories(custodyDirectory);
+                }
+                verifyCustodyDirectoryBoundary();
             }
             if (supportsPosixPermissions(custodyDirectory)) {
                 Files.setPosixFilePermissions(custodyDirectory, DIRECTORY_PERMISSIONS);
@@ -252,5 +361,14 @@ public final class PlainFileKeyStoreAdapter implements KeyCustodyPort {
 
     private static boolean supportsPosixPermissions(Path path) throws IOException {
         return Files.getFileStore(path).supportsFileAttributeView("posix");
+    }
+
+    private record CreatedPendingFile(Path path, Object fileKey) {
+    }
+
+    private static final class FinalPathCollision extends IOException {
+        private FinalPathCollision(IOException cause) {
+            super("Final key path already exists", cause);
+        }
     }
 }

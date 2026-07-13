@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.nio.channels.FileChannel;
 import java.nio.file.Files;
+import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
 
@@ -11,7 +12,8 @@ import java.nio.file.StandardOpenOption;
 public final class FileChannelCustodyPublicationDurability implements CustodyPublicationDurability {
     @Override
     public void writeAndForce(Path pending, byte[] completeContent) throws IOException {
-        try (FileChannel channel = FileChannel.open(pending, StandardOpenOption.WRITE)) {
+        try (FileChannel channel = FileChannel.open(
+                pending, StandardOpenOption.WRITE, LinkOption.NOFOLLOW_LINKS)) {
             ByteBuffer content = ByteBuffer.wrap(completeContent);
             while (content.hasRemaining()) {
                 channel.write(content);

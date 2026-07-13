@@ -55,6 +55,8 @@ public class RestrictedPlaintextCustodySteps {
     private static final String FAILED_PUBLICATION_HANDLE = "ISIjJCUmJygpKissLS4vMA";
     private static final String INTERRUPTED_PUBLICATION_HANDLE = "MTIzNDU2Nzg5Ojs8PT4_QA";
     private static final String OWNERSHIP_PUBLICATION_HANDLE = "QUJDREVGR0hJSktMTU5PUA";
+    private static final String UNSAFE_PUBLICATION_HANDLE = "UVJTVFVWV1hZWltcXV5fYA";
+    private static final String UNSAFE_PENDING_TOKEN = "YWJjZGVmZ2hpamtsbW5vcA";
     private static final byte[] OCCUPIED_KEY_BYTES =
             "pre-existing-custody-value".getBytes(java.nio.charset.StandardCharsets.UTF_8);
 
@@ -86,6 +88,18 @@ public class RestrictedPlaintextCustodySteps {
     private PosixFileAttributes custodyDirectoryPosixAttributes;
     private PosixFileAttributes publishedKeyPosixAttributes;
     private OwnershipObservingDurability ownershipObservingDurability;
+    private String unsafePathRole;
+    private String unsafeType;
+    private Path unsafePath;
+    private Path unsafeTargetPath;
+    private Path unsafeContentPath;
+    private byte[] unsafeContentBeforeValidation;
+    private BasicFileAttributes unsafePathAttributesBeforeValidation;
+    private BasicFileAttributes unsafeContentAttributesBeforeValidation;
+    private PosixFileAttributes unsafePathPosixAttributesBeforeValidation;
+    private PosixFileAttributes unsafeContentPosixAttributesBeforeValidation;
+    private KeyCustodyFailure unsafeBoundaryFailure;
+    private int unsafeAuditEventCountBeforeValidation;
 
     public RestrictedPlaintextCustodySteps(RecordingKeyAuditPort auditPort, Clock kmsClock) {
         this.auditPort = auditPort;
@@ -483,6 +497,120 @@ public class RestrictedPlaintextCustodySteps {
                 ownershipObservingDurability.pendingAttributes().permissions(), nonOwnerPermissions));
     }
 
+    @Given("acknowledged restricted plaintext custody resolves its {string} to {string}")
+    public void createUnsafeCustodyPath(String pathRole, String pathType) throws IOException {
+        unsafePathRole = pathRole;
+        unsafeType = pathType;
+        unsafeAuditEventCountBeforeValidation = auditPort.events().size();
+
+        if (pathRole.equals("custody directory")) {
+            unsafePath = custodyDirectory;
+        } else {
+            Files.createDirectories(custodyDirectory);
+            unsafePath = pathRole.equals("pending key")
+                    ? custodyDirectory.resolve(".pending-key-" + UNSAFE_PENDING_TOKEN + ".pk8")
+                    : custodyDirectory.resolve(UNSAFE_PUBLICATION_HANDLE + ".pk8");
+        }
+
+        if (pathType.equals("symbolic link")) {
+            unsafeTargetPath = custodyDirectory.resolveSibling(
+                    custodyDirectory.getFileName() + "-unsafe-target-" + UUID.randomUUID());
+            if (pathRole.equals("custody directory")) {
+                Files.createDirectories(unsafeTargetPath);
+                unsafeContentPath = unsafeTargetPath.resolve("must-not-be-followed.txt");
+            } else {
+                unsafeContentPath = unsafeTargetPath;
+            }
+            Files.writeString(unsafeContentPath, "unsafe target must remain unchanged");
+            Files.createSymbolicLink(unsafePath, unsafeTargetPath.toAbsolutePath());
+        } else {
+            assertEquals("non-regular file", pathType);
+            Files.createDirectory(unsafePath);
+            unsafeContentPath = unsafePath.resolve("must-not-be-modified.txt");
+            Files.writeString(unsafeContentPath, "non-regular path must remain unchanged");
+        }
+
+        unsafePathAttributesBeforeValidation = Files.readAttributes(
+                unsafePath, BasicFileAttributes.class, LinkOption.NOFOLLOW_LINKS);
+        unsafeContentBeforeValidation = Files.readAllBytes(unsafeContentPath);
+        unsafeContentAttributesBeforeValidation = Files.readAttributes(
+                unsafeContentPath, BasicFileAttributes.class, LinkOption.NOFOLLOW_LINKS);
+        unsafePathPosixAttributesBeforeValidation = Files.readAttributes(
+                unsafePath, PosixFileAttributes.class, LinkOption.NOFOLLOW_LINKS);
+        unsafeContentPosixAttributesBeforeValidation = Files.readAttributes(
+                unsafeContentPath, PosixFileAttributes.class, LinkOption.NOFOLLOW_LINKS);
+    }
+
+    @When("the adapter validates the custody boundary without following the unsafe path")
+    public void validateUnsafeCustodyBoundaryWithoutFollowing() {
+        PlainFileKeyStoreConfiguration configuration = new PlainFileKeyStoreConfiguration(
+                custodyDirectory,
+                true,
+                PlaintextPrivateKeyCustodyConstraint.PERMITTED,
+                effectiveProcessOwnerName());
+        try {
+            PlainFileKeyStoreAdapter adapter = PlainFileKeyStoreAdapter.selectedForAcceptance(
+                    configuration,
+                    () -> UNSAFE_PUBLICATION_HANDLE,
+                    () -> UNSAFE_PENDING_TOKEN,
+                    new FileChannelCustodyPublicationDurability());
+            GenerateKeyUseCase useCase = new GenerateKeyUseCase(adapter, auditPort, kmsClock);
+            generationResult = useCase.generate(new GenerateKeyCommand(
+                    "certificate-service",
+                    KmsKeyAlgorithm.EC_P256,
+                    Set.of(KmsKeyUsage.SIGN),
+                    "unsafe-boundary-signing-key"));
+        } catch (KeyCustodyFailure failure) {
+            unsafeBoundaryFailure = failure;
+        }
+    }
+
+    @Then("custody initialization or key publication is refused")
+    public void unsafeCustodyBoundaryIsRefused() {
+        assertNotNull(unsafeBoundaryFailure, unsafePathRole + " " + unsafeType + " must be refused");
+        assertTrue(unsafeBoundaryFailure.getCause() instanceof IOException);
+    }
+
+    @Then("the unsafe path is neither followed, replaced, nor modified")
+    public void unsafePathIsUntouched() throws IOException {
+        BasicFileAttributes pathAfter = Files.readAttributes(
+                unsafePath, BasicFileAttributes.class, LinkOption.NOFOLLOW_LINKS);
+        assertEquals(unsafePathAttributesBeforeValidation.fileKey(), pathAfter.fileKey());
+        assertEquals(unsafePathAttributesBeforeValidation.isSymbolicLink(), pathAfter.isSymbolicLink());
+        assertEquals(unsafePathAttributesBeforeValidation.isDirectory(), pathAfter.isDirectory());
+        assertEquals(unsafePathAttributesBeforeValidation.size(), pathAfter.size());
+        assertEquals(unsafePathAttributesBeforeValidation.lastModifiedTime(), pathAfter.lastModifiedTime());
+
+        PosixFileAttributes pathPosixAfter = Files.readAttributes(
+                unsafePath, PosixFileAttributes.class, LinkOption.NOFOLLOW_LINKS);
+        assertEquals(unsafePathPosixAttributesBeforeValidation.owner(), pathPosixAfter.owner());
+        assertEquals(unsafePathPosixAttributesBeforeValidation.group(), pathPosixAfter.group());
+        assertEquals(unsafePathPosixAttributesBeforeValidation.permissions(), pathPosixAfter.permissions());
+
+        assertArrayEquals(unsafeContentBeforeValidation, Files.readAllBytes(unsafeContentPath));
+        BasicFileAttributes contentAfter = Files.readAttributes(
+                unsafeContentPath, BasicFileAttributes.class, LinkOption.NOFOLLOW_LINKS);
+        assertEquals(unsafeContentAttributesBeforeValidation.fileKey(), contentAfter.fileKey());
+        assertEquals(unsafeContentAttributesBeforeValidation.size(), contentAfter.size());
+        assertEquals(unsafeContentAttributesBeforeValidation.lastModifiedTime(), contentAfter.lastModifiedTime());
+        PosixFileAttributes contentPosixAfter = Files.readAttributes(
+                unsafeContentPath, PosixFileAttributes.class, LinkOption.NOFOLLOW_LINKS);
+        assertEquals(unsafeContentPosixAttributesBeforeValidation.owner(), contentPosixAfter.owner());
+        assertEquals(unsafeContentPosixAttributesBeforeValidation.group(), contentPosixAfter.group());
+        assertEquals(unsafeContentPosixAttributesBeforeValidation.permissions(), contentPosixAfter.permissions());
+
+        if (unsafeType.equals("symbolic link")) {
+            assertEquals(unsafeTargetPath.toAbsolutePath(), Files.readSymbolicLink(unsafePath));
+        }
+    }
+
+    @Then("no key-generation success is reported")
+    public void noSuccessOrAuditIsReportedForUnsafePath() {
+        assertNull(generationResult);
+        assertEquals(unsafeAuditEventCountBeforeValidation, auditPort.events().size(),
+                "unsafe custody refusal must not record KEY_CREATED");
+    }
+
     private static String effectiveProcessOwnerName() {
         return ProcessHandle.current().info().user()
                 .orElseThrow(() -> new IllegalStateException("Effective KMS process owner is unavailable"));
@@ -508,10 +636,13 @@ public class RestrictedPlaintextCustodySteps {
         if (failedCustodyDirectory != null) {
             deleteRecursively(failedCustodyDirectory);
         }
+        if (unsafeTargetPath != null) {
+            deleteRecursively(unsafeTargetPath);
+        }
     }
 
     private static void deleteRecursively(Path directory) throws IOException {
-        if (Files.exists(directory)) {
+        if (Files.exists(directory, LinkOption.NOFOLLOW_LINKS)) {
             try (var files = Files.walk(directory)) {
                 for (Path path : files.sorted((left, right) -> right.compareTo(left)).toList()) {
                     Files.deleteIfExists(path);
