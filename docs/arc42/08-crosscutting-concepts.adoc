@@ -42,7 +42,9 @@ For `REQ-KMS-KEY-LIFECYCLE-001`, `GenerateKeyUseCase` emits `KEY_CREATED` throug
 
 ADR 0008 explicitly keeps the restricted adapter's custody recovery index separate from security audit/outbox storage. Its checksums and commit sequence support local metadata recovery only; they provide no actor attribution, authorization evidence, non-repudiation, tamper-evident audit, or satisfaction of `REQ-KMS-PLAINTEXT-CUSTODY-010`.
 
-Other KMS feature files require audit events for signing, destruction, policy denial, and audit immutability violations; those scenarios remain not implemented. Audit storage, retention, export, tamper evidence, and compliance evidence packaging are not yet specified.
+link:../adr/0009-gate-key-generation-success-on-durable-local-audit-outbox.md[ADR 0009] defines the planned `REQ-KMS-PLAINTEXT-CUSTODY-010` boundary. Application success is released only after custody generation/recovery-index commit and a separate forced append of `KEY_CREATED` to a bounded, versioned, framed, checksummed local outbox. The frame identifies the exact handle, authenticated caller, injected-clock timestamp, and an already-available correlation identity, but never private material. Initialization and append are serialized under in-process and file locks, and creation/publication uses file and directory force where directory entries change. Any append or durability failure releases no success.
+
+The outbox is local infrastructure, not an external immutable/WORM archive, non-repudiation evidence, or compliance proof. Delivery, acknowledgement, anchoring, authenticated integrity, rollback detection, retention, rotation, export, and broader KMS audit events remain separate future concerns. `REQ-KMS-PLAINTEXT-CUSTODY-010` is not implemented, and orphan/quarantine reconciliation under `REQ-KMS-PLAINTEXT-CUSTODY-011` remains unresolved.
 
 == 8.4 Validation and Error Handling
 
@@ -60,7 +62,7 @@ The restricted adapter maps generation, encoding, permission, and publication fa
 
 == 8.5 Persistence and Transaction Boundaries
 
-Status: confirmed recovery design / not implemented.
+Status: implementation-informed recovery boundary with planned local audit boundary.
 
 ADR 0008 preserves each final private-key file as raw complete DER PKCS#8 at its opaque-handle path and adds a separate versioned, append-only, self-delimiting, SHA-256-checksummed custody index journal. Each committed frame records schema version, gap-free commit sequence, handle, every `KeyMetadata` field, complete DER SubjectPublicKeyInfo, and a tagged digest of the exact final PKCS#8 bytes.
 
@@ -69,6 +71,8 @@ The planned commit order is: fsync the complete owner-only `.pending-*` key file
 Recovery ignores `.pending-*` artifacts and admits only complete, supported, checksum-valid, consecutively sequenced records whose owner-correct regular key file matches the recorded digest. It must parse complete PKCS#8 and SPKI encodings, verify algorithm-appropriate key-pair correspondence, and preserve the recorded `createdAt`. A final torn append may be ignored only as an incomplete tail; malformed framing, invalid checksum or encoding, sequence/handle conflicts, unsupported schema, earlier corruption, digest mismatch, parse failure, or correspondence failure causes fail-closed store recovery rather than a partial usable inventory.
 
 A published final key lacking a committed matching record is unusable and surfaced only as an internal orphan/reconciliation finding. Quarantine state, deletion, repair, audit semantics, and public reconciliation behavior remain unresolved and must not pre-implement `REQ-KMS-PLAINTEXT-CUSTODY-011`. The custody journal is restricted plaintext adapter infrastructure, not a public API, portable or regulated custody format, security audit/outbox, or compliance evidence. The C4 Key Repository and production encrypted custody remain planned separately.
+
+ADR 0009 adds a second, separate resource to the planned success path: custody generation and recovery-index commit completes first; the local audit outbox append commits second; only then may the application expose success. The outbox append is serialized and forced, but the two resources do not form one atomic transaction. Audit failure can therefore leave a recoverable key for which no success was released. The lifecycle and reconciliation of that state are explicitly deferred to `REQ-KMS-PLAINTEXT-CUSTODY-011`.
 
 == 8.6 Observability and Operability
 

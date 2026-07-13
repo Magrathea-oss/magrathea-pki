@@ -77,7 +77,9 @@ Cucumber caller/test boundary
          -> generate actual EC P-256 key pair
          -> generate 16 random bytes with SecureRandom
          -> encode a 128-bit opaque base64url handle
-         -> exclusively publish plaintext PKCS#8 under owner-only permissions
+         -> force and exclusively publish plaintext PKCS#8 under owner-only permissions
+         -> force the custody directory
+         -> append and force the separate recovery-index commit
          -> return KeyHandle + DER SubjectPublicKeyInfo
    -> injected Clock for createdAt
    -> KeyAuditPort records KEY_CREATED with supplied caller identity
@@ -86,9 +88,25 @@ Cucumber caller/test boundary
 
 Separately, `REQ-KMS-PLAINTEXT-CUSTODY-001`/`002` pass 2 scenarios/15 steps for startup-configuration validation. Typed `PlainFileKeyStoreConfiguration` must acknowledge unencrypted private keys and carry provider-neutral `PlaintextPrivateKeyCustodyConstraint`; missing acknowledgement or `PROHIBITED` raises typed `PlaintextCustodyConfigurationFailure` before `PlainFileKeyStoreAdapter` creates its filesystem directory or a key, while `PERMITTED` allows acknowledged initialization. Named assurance-profile tokens were rejected as ambiguous. This is not a deployed startup flow or endpoint because no server assembly exists, and it does not determine policy applicability or certification; governed YAML selection and evidence evaluation remain future work.
 
-The generation interaction is an in-process acceptance path, not an exposed KMS. Authentication is a Gherkin precondition and caller identity is supplied to the use case; no authentication/authorization adapter or inbound server/API exists. `KeyAuditPort` is wired only to an acceptance-test recording spy, so no durable audit is claimed. Exclusive hard-link publication and collision retry do not establish fsync or crash durability. Private keys are plaintext PKCS#8: no encrypted store, HSM/PKCS#11, or TPM path is implemented.
+The generation interaction is an in-process acceptance path, not an exposed KMS. Authentication is a Gherkin precondition and caller identity is supplied to the use case; no authentication/authorization adapter or inbound server/API exists. `REQ-KMS-PLAINTEXT-CUSTODY-009` now validates forced key publication, recovery-index commit, and fail-closed restart recovery, but `KeyAuditPort` is still wired only to an acceptance-test recording spy, so no durable audit is claimed. Private keys are plaintext PKCS#8: no encrypted store, HSM/PKCS#11, or TPM path is implemented.
 
-== 6.6 Other Candidate Runtime Scenarios
+== 6.6 Planned Durable `KEY_CREATED` Success Boundary
+
+Status: accepted design / not implemented.
+
+The C4 workspace includes the ADR 0009 dynamic view for `REQ-KMS-PLAINTEXT-CUSTODY-010`:
+
+[source,text]
+----
+Caller -> GenerateKeyUseCase
+-> provider-neutral custody generation and recovery-index commit
+-> separate durable local audit outbox append of KEY_CREATED
+-> release application success
+----
+
+The outbox records the committed handle, caller identity, event type, injected-clock timestamp, and an already-available correlation identity without private material. Audit append or force failure releases no success. The two local resources are ordered but not atomically committed; orphan/quarantine reconciliation is unresolved under `REQ-KMS-PLAINTEXT-CUSTODY-011`. The local outbox does not represent delivery to an external immutable/WORM archive, retention, anchoring, or compliance evidence.
+
+== 6.7 Other Candidate Runtime Scenarios
 
 [cols="1,1,3",options="header"]
 |===
@@ -127,7 +145,7 @@ The generation interaction is an in-process acceptance path, not an exposed KMS.
 | PKI+KMS `desktop-gui` embeds shared UI -> local API -> local certificate context ACL -> local KMS. Certificate requests enter and certificates leave the offline environment; removable-media automation is deferred.
 |===
 
-== 6.7 Runtime View Gaps
+== 6.8 Runtime View Gaps
 
 [cols="1,3",options="header"]
 |===
@@ -143,7 +161,7 @@ The generation interaction is an in-process acceptance path, not an exposed KMS.
 | A deployed integrity-to-issuance flow cannot be modeled as implemented until issuance policy and target product assemblies exist.
 
 | actionable / needs-review
-| Restricted generation now validates opaque handles, non-disclosure, metadata, and invocation of an audit port. Production use still requires authentication/authorization, durable audit, encrypted custody, fsync/crash durability and recovery/failure behavior. Regulated/public-trust/qualified profiles additionally need applicable validated hardware/module and operational-control evidence.
+| Restricted generation and restart recovery now validate opaque handles, non-disclosure, metadata, recovery-index durability, and invocation of an in-memory audit port. ADR 0009 and the planned dynamic view define the separate local durable-audit success gate, but `REQ-KMS-PLAINTEXT-CUSTODY-010` remains unimplemented and `REQ-KMS-PLAINTEXT-CUSTODY-011` reconciliation remains unresolved. Production use also requires authentication/authorization, encrypted custody, external audit delivery/evidence, and applicable validated hardware/module and operational controls for regulated/public-trust/qualified profiles.
 
 | actionable / blocked remainder
 | Implement and validate product-delivery requirements `001`–`008` before claiming runtime support. Resolve placeholder requirements `009`–`010` before implementing offline exchange or removable-media automation.
