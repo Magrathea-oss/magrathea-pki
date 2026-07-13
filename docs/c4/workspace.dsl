@@ -30,18 +30,19 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
         tags "DeliveryVariant", "Planned"
       }
 
-      kms = container "KMS" "Foundational upstream bounded context for provider-neutral key lifecycle, signing, encryption, policy, audit, and custody selection. Standalone-capable and independent of X.509, SSH, and CVC types. Restricted plaintext custody includes fail-closed ordered admission and crash recovery; broader KMS capabilities remain planned." "Java 21 (partially implemented; no server runtime)" {
+      kms = container "KMS" "Foundational upstream bounded context for provider-neutral key lifecycle, signing, encryption, policy, audit, and custody selection. Standalone-capable and independent of X.509, SSH, and CVC types. Restricted plaintext custody implements fail-closed ordered admission, ordinary enabled-key listing, metadata read, durable disable, and lifecycle use denial; broader KMS capabilities remain planned." "Java 21 (partially implemented; no server runtime)" {
         tags "BoundedContext", "Foundational", "Partial"
         properties {
           "Product families" "Standalone KMS; PKI+KMS"
           "Dependency rule" "Must not depend on certificate protocol types"
-          "Implementation evidence" "Restricted EC P-256 generation, fail-closed custody selection, collision-safe POSIX publication, latest-state restart recovery, durable local KEY_CREATED outbox persistence, ordered activation, commit-failure handling, and crash recovery are implemented and acceptance-validated."
+          "Implementation evidence" "Restricted EC P-256 generation, fail-closed custody selection, collision-safe POSIX publication, latest-state restart recovery, durable local KEY_CREATED outbox persistence, ordered activation, commit-failure and crash handling, ordinary enabled-key listing, metadata read, durable disable, and pre-provider lifecycle use denial are implemented and acceptance-validated."
           "Admission ordering" "Durable custody and recovery-index PENDING_AUDIT commit -> durable exact matching KEY_CREATED outbox commit -> durable recovery-index ENABLED transition -> release success."
-          "Lifecycle behavior" "PENDING_AUDIT has a stable wire identity, does not permit cryptographic use, and can transition only to ENABLED through audit-backed activation. Activation creates a distinct immutable metadata snapshot preserving key metadata; invalid source states fail with a typed domain rejection."
-          "Fail-closed pending state" "PENDING_AUDIT survives restart, is omitted from the implemented ordinary-list gate, and is denied by the implemented direct-read and cryptographic-use gates. Internal reconciliation reports lifecycle state and exact matching-event existence without writing either store."
+          "Lifecycle behavior" "PENDING_AUDIT, ENABLED, and DISABLED have stable wire identities. Only ENABLED permits cryptographic use. Audit-backed activation permits PENDING_AUDIT -> ENABLED, and operator disable permits ENABLED -> DISABLED; both create distinct immutable metadata snapshots preserving all other metadata, while invalid source states fail with a typed domain rejection."
+          "Client access" "Ordinary listing returns opaque handles and complete metadata for latest committed ENABLED keys without an ordering guarantee. Metadata read by opaque handle succeeds for ENABLED keys. PENDING_AUDIT and DISABLED are excluded from ordinary listing and receive typed direct-read and cryptographic-use denial."
+          "Fail-closed pending state" "PENDING_AUDIT survives restart. Internal reconciliation reports lifecycle state and exact matching-event existence without writing either store."
           "Recovery and disposition" "Audit-persistence failure, activation-persistence failure, and the validated pre-audit, post-audit, and torn-activation crash windows leave the latest complete state PENDING_AUDIT and release no success. Recovery performs no automatic activation, quarantine, deletion, disposition, or torn-frame repair."
           "Ambiguous completion" "No idempotent request/result replay is implemented. A crash after durable ENABLED commit but before the response remains ambiguous to the caller."
-          "Absent capability" "No deployed inbound server/API, authentication adapter, automatic pending-key repair or disposition, general successful key list/read/sign path, external audit delivery, immutable/WORM archive, encrypted software custody, HSM integration, or production-approved private-key custody."
+          "Absent capability" "No deployed inbound server/API, authentication adapter, automatic pending-key repair or disposition, key destruction, successful signing or signature verification, external audit delivery, immutable/WORM archive, encrypted software custody, HSM integration, or production-approved private-key custody."
         }
 
         keyService = component "GenerateKeyUseCase" "Implemented restricted key-generation entry point. It constructs immutable GENERATED metadata in PENDING_AUDIT, requests durable custody, delegates the remaining ordered admission phases, and releases only the resulting ENABLED handle, public key, and metadata after durable completion." "Java 21 application component (implemented restricted slice)" {
@@ -54,19 +55,22 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
         keyAdmissionCompletion = component "CompletePendingKeyAdmissionUseCase" "Implemented admission continuation for a durably custodied PENDING_AUDIT key. It durably records the exact matching KEY_CREATED event, creates the legal ENABLED metadata snapshot, durably appends that transition, and returns success only afterward. Audit or activation persistence failure propagates without a successful result." "Java 21 application component (implemented restricted slice)" {
           tags "Restricted", "Implemented"
         }
-        keyLifecycleModel = component "Key Lifecycle Model" "Implemented provider-neutral domain behavior for stable PENDING_AUDIT and ENABLED state identity, cryptographic usability only in ENABLED, and the sole current audit-backed PENDING_AUDIT-to-ENABLED transition. Activation preserves algorithm, usages, label, origin, and createdAt in a distinct immutable metadata snapshot; invalid sources receive a typed transition rejection." "Java 21 domain component (implemented)" {
+        keyLifecycleModel = component "Key Lifecycle Model" "Implemented provider-neutral domain behavior for stable PENDING_AUDIT, ENABLED, and DISABLED identities; cryptographic usability only in ENABLED; audit-backed PENDING_AUDIT-to-ENABLED activation; and operator ENABLED-to-DISABLED transition. Each legal transition preserves algorithm, usages, label, origin, and createdAt in a distinct immutable metadata snapshot; invalid sources receive a typed transition rejection." "Java 21 domain component (implemented)" {
           tags "Implemented"
         }
-        keyClientAccess = component "KeyClientAccessUseCase" "Implemented lifecycle gate used by restricted admission validation: PENDING_AUDIT is omitted from the ordinary-list decision and direct read or cryptographic use receives a typed denial. This is not a general successful list, read, or signing implementation." "Java 21 application component (implemented gate only)" {
-          tags "Restricted", "Partial"
+        keyClientAccess = component "KeyClientAccessUseCase" "Implemented provider-neutral client-access use case. It lists opaque handles with complete metadata for all latest committed ENABLED keys without promising order, reads complete metadata for one ENABLED key by opaque handle, and applies a common typed denial before direct read or cryptographic use for PENDING_AUDIT and DISABLED. The denial boundary is validated before any private-key provider invocation, but it is not a successful signing implementation." "Java 21 application component (implemented restricted-custody slice)" {
+          tags "Restricted", "Implemented"
+        }
+        disableKey = component "DisableKeyUseCase" "Implemented provider-neutral lifecycle use case. It recovers the latest committed metadata, requests the immutable ENABLED-to-DISABLED domain transition, durably appends the resulting metadata through KeyCustodyPort, and returns the DISABLED metadata only after that commit. It implements no re-enable, destroy, or lifecycle audit event." "Java 21 application component (implemented restricted-custody slice)" {
+          tags "Restricted", "Implemented"
         }
         keyAdmissionReconciler = component "ReconcilePendingKeyAdmissionUseCase" "Implemented internal-only, read-only recovery use case. For a supplied handle and caller identity it recovers the latest complete custody metadata and reports lifecycle state plus whether the exact KEY_CREATED event matches type, handle, caller, and creation time. It exposes no private material and performs no activation, quarantine, deletion, disposition, or repair." "Java 21 application component (implemented restricted slice)" {
           tags "Restricted", "Implemented"
         }
-        signingService = component "Signing Service" "Planned provider-neutral digest signing and signature verification orchestration. The implemented lifecycle gate denies cryptographic use while a key is PENDING_AUDIT, but no general successful signing path exists." "Application/domain component (planned)" {
+        signingService = component "Signing Service" "Planned provider-neutral digest signing and signature verification orchestration. The implemented client-access boundary denies cryptographic use for PENDING_AUDIT and DISABLED keys before a signing-provider invocation, but no successful signing or verification path exists." "Application/domain component (planned)" {
           tags "Planned"
         }
-        encryptionService = component "Encryption Service" "Planned provider-neutral plaintext encryption and ciphertext decryption orchestration. The implemented lifecycle gate denies cryptographic use while a key is PENDING_AUDIT, but no general successful encryption or decryption path exists." "Application/domain component (planned)" {
+        encryptionService = component "Encryption Service" "Planned provider-neutral plaintext encryption and ciphertext decryption orchestration. The implemented client-access boundary denies cryptographic use for PENDING_AUDIT and DISABLED keys, but no successful encryption or decryption path exists." "Application/domain component (planned)" {
           tags "Planned"
         }
         policyService = component "Policy Service" "Evaluates permitted usages, custody constraints, approvals, and operation policy before cryptographic use." "Domain component (planned)" {
@@ -75,10 +79,10 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
         auditService = component "Audit Service" "Broader audit review, delivery, retention, and immutable archival remain planned. The implemented admission protocol uses only a restricted durable local KEY_CREATED outbox and exact matching-event query." "Application/domain component (partially implemented infrastructure boundary)" {
           tags "Partial"
         }
-        keyRepository = component "Key Metadata Repository" "Planned general metadata persistence boundary. Restricted custody currently persists lifecycle metadata in its recovery journal and implements admission-specific access gates; no general successful list or direct-read repository is implemented." "Outbound port (planned)" {
+        keyRepository = component "Key Metadata Repository" "Planned repository boundary for future custody-independent metadata queries used by broader cryptographic orchestration. The implemented ordinary list, metadata read, disable, admission, and reconciliation paths use RecoverableKeyCustodyPort and KeyCustodyPort instead; no separate repository implementation exists." "Outbound port (planned)" {
           tags "Planned"
         }
-        keyCustodyPort = component "KeyCustodyPort and RecoverableKeyCustodyPort" "Implemented provider-neutral application contracts for generation behind a custody boundary, durable metadata-transition persistence, and internal recovery of the latest committed key identity and metadata. They expose opaque handles and DER SubjectPublicKeyInfo without private material." "Java application outbound ports (implemented restricted slice)" {
+        keyCustodyPort = component "KeyCustodyPort and RecoverableKeyCustodyPort" "Implemented provider-neutral application contracts for generation behind a custody boundary, durable metadata-transition persistence, recovery by opaque handle, and recovery of every latest committed key identity for ordinary listing. They expose opaque handles, complete metadata, and DER SubjectPublicKeyInfo without private material." "Java application outbound ports (implemented restricted slice)" {
           tags "Contract", "Implemented"
         }
         keyAuditPort = component "KeyAuditPort and KeyAuditQueryPort" "Implemented provider-neutral application contracts for recording KEY_CREATED and querying exact committed-event existence during read-only reconciliation. The event identity currently comprises type, opaque handle, supplied caller identity, and occurrence time; it is not an idempotent request/result identity." "Java application outbound ports (implemented restricted slice)" {
@@ -93,17 +97,17 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
         cryptoOperationPorts = component "Provider-Neutral Signing and Encryption Contracts" "Planned KMS-owned contracts for signing and encryption operations. They expose no certificate-protocol types." "Outbound ports (planned)" {
           tags "Contract", "Planned"
         }
-        plainFileKeyStoreAdapter = component "PlainFileKeyStoreAdapter" "Implemented restricted development/bootstrap custody adapter. Public construction validates explicit plaintext acknowledgement and the provider-neutral PERMITTED custody constraint before filesystem initialization. It generates EC P-256 keys, retains unencrypted PKCS#8 behind opaque handles, returns DER SubjectPublicKeyInfo without private material, publishes without replacement under strict POSIX boundaries, and maintains a checksummed latest-state recovery-index journal. It is non-compliant and not production-approved for regulated, public-trust, or qualified-CA private keys." "Java 21 outbound adapter (implemented, restricted plaintext custody)" {
+        plainFileKeyStoreAdapter = component "PlainFileKeyStoreAdapter" "Implemented restricted development/bootstrap custody adapter. Public construction validates explicit plaintext acknowledgement and the provider-neutral PERMITTED custody constraint before filesystem initialization. It generates EC P-256 keys, retains unencrypted PKCS#8 behind opaque handles, returns DER SubjectPublicKeyInfo without private material, publishes without replacement under strict POSIX boundaries, and maintains a checksummed latest-state recovery-index journal used by admission, listing, metadata read, and disable. It is non-compliant and not production-approved for regulated, public-trust, or qualified-CA private keys." "Java 21 outbound adapter (implemented, restricted plaintext custody)" {
           tags "Adapter", "Restricted", "Implemented"
           properties {
             "Configuration" "REQ-KMS-PLAINTEXT-CUSTODY-001/002 fail closed before custody artifacts for missing acknowledgement or PROHIBITED selection; no server assembly or deployed startup endpoint is claimed"
             "Collision and publication" "REQ-003/004: pending and final paths are created without replacement; a final-handle collision never overwrites the existing key and retries with a fresh handle. Complete pending PKCS#8 is forced, published atomically without replacement, the pending entry is removed, and the custody directory is then forced."
             "Interrupted publication" "REQ-005: failure cleanup deletes only the same created pending-file identity; no partial final key is exposed, and an identifiable remaining pending artifact is ignored rather than treated as usable."
             "POSIX boundary" "REQ-006/007/008: the custody directory requires mode 0700 and pending, final, and recovery-index files require mode 0600, all owned by the configured effective KMS process owner; symbolic links and non-directory/non-regular paths are refused without following links; filesystems unable to enforce POSIX owner/mode semantics are refused without a weaker fallback."
-            "Recovery identity" "The checksummed append-only recovery journal preserves handle, key-pair identity, and original metadata across restart and selects the latest complete legal record for each handle."
-            "Admission journal" "The first durable record is PENDING_AUDIT; a later ENABLED record is accepted only as the legal metadata-preserving transition. Restart ignores a trailing torn activation frame and retains the latest complete PENDING_AUDIT record without truncating or repairing the journal."
+            "Recovery identity" "The checksummed append-only recovery journal preserves handle, key-pair identity, SubjectPublicKeyInfo, and original metadata across restart and selects the latest complete legal record for each handle. It supports recovery by handle and recovery of all latest committed identities."
+            "Lifecycle journal" "The first durable record is PENDING_AUDIT; later metadata-preserving PENDING_AUDIT-to-ENABLED and ENABLED-to-DISABLED records are the only accepted transitions. Restart ignores a trailing torn activation frame and retains the latest complete PENDING_AUDIT record without truncating or repairing the journal."
             "Custody format" "Unencrypted PKCS#8 plaintext; the recovery journal is local custody and lifecycle recovery metadata, not security audit evidence."
-            "Limitations" "No automatic pending-key activation, quarantine, deletion, disposition, or torn-frame repair; encrypted and hardware-backed custody are absent."
+            "Limitations" "No re-enable, destroy, automatic pending-key activation, quarantine, deletion, disposition, or torn-frame repair; encrypted and hardware-backed custody are absent."
           }
         }
         encryptedSoftwareKeyStoreAdapter = component "EncryptedSoftwareKeyStoreAdapter" "Planned portable software custody adapter for encrypted software-held key material; it is distinct from the initial plaintext development/bootstrap adapter." "Outbound adapter (planned)" {
@@ -139,7 +143,7 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
         }
       }
 
-      plainFileKeyStore = container "Plain File Key Store" "Implemented restricted development/bootstrap POSIX custody store with unencrypted PKCS#8 files and a checksummed append-only recovery-index journal. The journal durably records PENDING_AUDIT before audit persistence, later records the legal ENABLED transition, and recovers the latest complete state per handle. A trailing torn activation frame leaves PENDING_AUDIT authoritative and is not automatically repaired." "Local POSIX filesystem store with implemented latest-state admission journal (restricted; not deployed)" {
+      plainFileKeyStore = container "Plain File Key Store" "Implemented restricted development/bootstrap POSIX custody store with unencrypted PKCS#8 files and a checksummed append-only recovery-index journal. The journal durably records PENDING_AUDIT before audit persistence, later records legal ENABLED and DISABLED lifecycle transitions, and recovers the latest complete state per handle for admission, listing, metadata read, and disable. A trailing torn activation frame leaves PENDING_AUDIT authoritative and is not automatically repaired." "Local POSIX filesystem store with implemented latest-state lifecycle journal (restricted; not deployed)" {
         tags "ContainerDb", "DataStore", "Restricted", "Implemented"
       }
 
@@ -195,7 +199,7 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
     signingService -> keyRepository "loads signing-key metadata and custody references"
     encryptionService -> keyRepository "loads encryption-key metadata and custody references"
     keyService -> keyCustodyPort "depends on the provider-neutral key generation and custody contract"
-    plainFileKeyStoreAdapter -> keyCustodyPort "implements restricted generation, recovery, and lifecycle-transition custody contracts"
+    plainFileKeyStoreAdapter -> keyCustodyPort "implements restricted generation, one/all recovery, and lifecycle-transition custody contracts"
     keyService -> plainFileKeyStoreAdapter "invokes the explicitly selected implementation through KeyCustodyPort"
     keyService -> clock "obtains the metadata creation instant"
     keyService -> keyLifecycleModel "creates immutable PENDING_AUDIT generated-key metadata"
@@ -206,9 +210,12 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
     keyAdmissionCompletion -> plainFileKeyStoreAdapter "commits the ENABLED metadata transition through KeyCustodyPort"
     durableLocalAuditOutboxAdapter -> keyAuditPort "implements durable event recording and exact committed-event queries"
     durableLocalAuditOutboxAdapter -> durableLocalAuditOutbox "appends and forces a bounded checksummed frame before reporting the event committed" "Restricted local filesystem access"
-    keyClientAccess -> keyLifecycleModel "applies the lifecycle usability rule before restricted client visibility, read, or cryptographic use"
-    keyClientAccess -> keyCustodyPort "depends on the internal recovery contract for the latest committed lifecycle state"
+    keyClientAccess -> keyLifecycleModel "applies lifecycle usability before ordinary listing, metadata read, or cryptographic use"
+    keyClientAccess -> keyCustodyPort "recovers one or all latest committed identities through RecoverableKeyCustodyPort"
     keyClientAccess -> plainFileKeyStoreAdapter "uses the selected restricted implementation through RecoverableKeyCustodyPort"
+    disableKey -> keyLifecycleModel "requests the legal immutable ENABLED-to-DISABLED transition"
+    disableKey -> keyCustodyPort "recovers current metadata and commits the DISABLED transition through provider-neutral custody ports"
+    disableKey -> plainFileKeyStoreAdapter "uses the selected restricted implementation through RecoverableKeyCustodyPort and KeyCustodyPort"
     keyAdmissionReconciler -> keyCustodyPort "depends on the internal recovery contract for latest committed key identity and metadata"
     keyAdmissionReconciler -> plainFileKeyStoreAdapter "uses the selected restricted recovery implementation through RecoverableKeyCustodyPort"
     keyAdmissionReconciler -> durableLocalAuditOutboxAdapter "queries exact committed KEY_CREATED existence without requesting or performing lifecycle transitions"
@@ -307,7 +314,7 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
       autoLayout lr
     }
 
-    component kms "KmsComponents" "C3 KMS component view. The restricted plaintext path implements the three-phase PENDING_AUDIT -> exact matching KEY_CREATED -> ENABLED admission protocol, latest-state recovery, fail-closed access gates, failure/crash handling, and read-only reconciliation. It does not provide idempotent request/result replay, automatic disposition or repair, a general successful list/read/sign path, external immutable/WORM delivery, encrypted custody, HSM integration, or a deployed server/API." {
+    component kms "KmsComponents" "C3 KMS component view. The restricted plaintext path implements the three-phase PENDING_AUDIT -> exact matching KEY_CREATED -> ENABLED admission protocol, latest-state recovery, ordinary enabled-key listing, metadata read, durable ENABLED-to-DISABLED transition, fail-closed access denial, failure/crash handling, and read-only reconciliation. It does not provide idempotent request/result replay, automatic disposition or repair, key destruction, successful signing or verification, external immutable/WORM delivery, encrypted custody, HSM integration, or a deployed server/API." {
       include *
       autoLayout lr
     }
@@ -331,6 +338,31 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
       keyAdmissionCompletion -> plainFileKeyStoreAdapter "7. Requests durable ENABLED transition persistence"
       plainFileKeyStoreAdapter -> plainFileKeyStore "8. Appends and forces the legal ENABLED recovery-journal frame as the latest state"
       keyAdmissionCompletion -> keyService "9. Returns the successful ENABLED result only after all durable phases complete"
+      autoLayout lr
+    }
+
+    dynamic kms "KmsOrdinaryKeyListingRuntime" "Implementation-evidenced ordinary key listing. The in-process use case recovers every latest committed restricted-custody identity and returns opaque handles with complete metadata only for ENABLED keys, without promising order. PENDING_AUDIT and DISABLED keys remain omitted; no inbound API, repository projection, or signing capability is implied." {
+      keyClientAccess -> plainFileKeyStoreAdapter "1. Requests every latest committed identity through RecoverableKeyCustodyPort"
+      plainFileKeyStoreAdapter -> plainFileKeyStore "2. Replays the checksummed lifecycle journal and resolves the latest complete state for each handle"
+      keyClientAccess -> keyLifecycleModel "3. Includes only identities whose lifecycle state permits cryptographic use"
+      autoLayout lr
+    }
+
+    dynamic kms "KmsMetadataReadRuntime" "Implementation-evidenced metadata read by opaque KeyHandle. The in-process use case recovers one latest committed identity and returns its complete metadata only when ENABLED. It returns no private material and claims no inbound API or successful cryptographic operation." {
+      keyClientAccess -> plainFileKeyStoreAdapter "1. Recovers the supplied opaque handle through RecoverableKeyCustodyPort"
+      plainFileKeyStoreAdapter -> plainFileKeyStore "2. Replays and validates the latest complete lifecycle record and bound key identity"
+      keyClientAccess -> keyLifecycleModel "3. Requires the recovered lifecycle state to permit cryptographic use before returning metadata"
+      autoLayout lr
+    }
+
+    dynamic kms "KmsDurableDisableAndUseDenialRuntime" "Implementation-evidenced durable disable and sign-use denial. Disable recovers an ENABLED key, creates an immutable DISABLED snapshot, and durably appends it before returning. A later acceptance-level sign attempt is denied at the common lifecycle authorization boundary before any private-key provider invocation; no Signing Service, provider call, signature, disable audit event, re-enable, or destroy behavior is claimed." {
+      disableKey -> plainFileKeyStoreAdapter "1. Recovers the latest committed metadata through RecoverableKeyCustodyPort"
+      plainFileKeyStoreAdapter -> plainFileKeyStore "2. Resolves the latest complete lifecycle state as ENABLED"
+      disableKey -> keyLifecycleModel "3. Creates the legal metadata-preserving DISABLED snapshot"
+      disableKey -> plainFileKeyStoreAdapter "4. Commits the transition through KeyCustodyPort"
+      plainFileKeyStoreAdapter -> plainFileKeyStore "5. Appends and forces the DISABLED recovery-journal frame"
+      keyClientAccess -> plainFileKeyStoreAdapter "6. Recovers the DISABLED state for a later cryptographic-use authorization request"
+      keyClientAccess -> keyLifecycleModel "7. Rejects cryptographic use with a typed denial before any private-key provider invocation"
       autoLayout lr
     }
 
