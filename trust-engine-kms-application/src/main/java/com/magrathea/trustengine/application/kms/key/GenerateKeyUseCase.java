@@ -9,19 +9,19 @@ import java.time.Clock;
  * Generates a provider-neutral KMS key and records its creation.
  *
  * <p>Traceability: REQ-KMS-KEY-LIFECYCLE-001, REQ-KMS-PLAINTEXT-CUSTODY-009, and
- * REQ-KMS-PLAINTEXT-CUSTODY-010;
+ * REQ-KMS-PLAINTEXT-CUSTODY-010 and REQ-KMS-PLAINTEXT-CUSTODY-011;
  * {@code features/kms/key-lifecycle.feature} and
  * {@code features/kms/restricted-plaintext-custody.feature}; ARC42 requirements appendix,
  * KMS Key Lifecycle Management and Restricted Plaintext Custody.</p>
  */
 public final class GenerateKeyUseCase {
     private final KeyCustodyPort custodyPort;
-    private final KeyAuditPort auditPort;
+    private final CompletePendingKeyAdmissionUseCase completePendingAdmission;
     private final Clock clock;
 
     public GenerateKeyUseCase(KeyCustodyPort custodyPort, KeyAuditPort auditPort, Clock clock) {
         this.custodyPort = custodyPort;
-        this.auditPort = auditPort;
+        this.completePendingAdmission = new CompletePendingKeyAdmissionUseCase(custodyPort, auditPort);
         this.clock = clock;
     }
 
@@ -34,14 +34,8 @@ public final class GenerateKeyUseCase {
                 KeyOrigin.GENERATED,
                 clock.instant());
         CustodiedKey custodiedKey = custodyPort.generateAndStore(pendingAudit);
-        auditPort.record(new KeyAuditEvent(
-                KeyAuditEventType.KEY_CREATED,
-                custodiedKey.keyHandle(),
-                command.authenticatedCallerIdentity(),
-                pendingAudit.createdAt()));
-        KeyMetadata enabled = pendingAudit.completeAuditBackedActivation();
-        custodyPort.commitMetadataTransition(custodiedKey.keyHandle(), enabled);
-        return new GenerateKeyResult(
-                custodiedKey.keyHandle(), custodiedKey.subjectPublicKeyInfo(), enabled);
+        RecoveredCustodiedKey pendingKey = new RecoveredCustodiedKey(
+                custodiedKey.keyHandle(), custodiedKey.subjectPublicKeyInfo(), pendingAudit);
+        return completePendingAdmission.complete(command.authenticatedCallerIdentity(), pendingKey);
     }
 }

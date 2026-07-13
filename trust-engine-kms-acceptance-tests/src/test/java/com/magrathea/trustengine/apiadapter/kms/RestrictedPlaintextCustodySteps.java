@@ -8,6 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.magrathea.trustengine.application.kms.key.CompletePendingKeyAdmissionUseCase;
 import com.magrathea.trustengine.application.kms.key.CustodiedKey;
 import com.magrathea.trustengine.application.kms.key.GenerateKeyCommand;
 import com.magrathea.trustengine.application.kms.key.GenerateKeyResult;
@@ -15,8 +16,12 @@ import com.magrathea.trustengine.application.kms.key.GenerateKeyUseCase;
 import com.magrathea.trustengine.application.kms.key.KeyAuditEvent;
 import com.magrathea.trustengine.application.kms.key.KeyAuditEventType;
 import com.magrathea.trustengine.application.kms.key.KeyAuditPort;
+import com.magrathea.trustengine.application.kms.key.KeyClientAccessUseCase;
 import com.magrathea.trustengine.application.kms.key.KeyCustodyPort;
+import com.magrathea.trustengine.application.kms.key.KeyNotUsableException;
+import com.magrathea.trustengine.application.kms.key.PendingKeyAdmissionReport;
 import com.magrathea.trustengine.application.kms.key.PlaintextPrivateKeyCustodyConstraint;
+import com.magrathea.trustengine.application.kms.key.ReconcilePendingKeyAdmissionUseCase;
 import com.magrathea.trustengine.application.kms.key.RecoveredCustodiedKey;
 import com.magrathea.trustengine.apiadapter.kms.KmsKeyLifecycleCucumberConfiguration.RecordingKeyAuditPort;
 import com.magrathea.trustengine.infrastructure.kms.key.AuditOutboxDurability;
@@ -61,7 +66,9 @@ import java.security.spec.X509EncodedKeySpec;
 import java.time.Clock;
 import java.util.ArrayList;
 import java.util.Base64;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -78,6 +85,7 @@ public class RestrictedPlaintextCustodySteps {
     private static final String UNSAFE_PENDING_TOKEN = "YWJjZGVmZ2hpamtsbW5vcA";
     private static final String RECOVERY_PENDING_NAME = ".pending-key-incomplete-restart-attempt.pk8";
     private static final String DURABLE_AUDIT_HANDLE = "c3VjY2Vzcy1hdWRpdC0xMA";
+    private static final String FAILED_ADMISSION_HANDLE = "ZmFpbGVkLWFkbWlzc2lvbg";
     private static final byte[] OCCUPIED_KEY_BYTES =
             "pre-existing-custody-value".getBytes(java.nio.charset.StandardCharsets.UTF_8);
 
@@ -146,6 +154,21 @@ public class RestrictedPlaintextCustodySteps {
     private RecoveredCustodiedKey enabledRecoveredAfterRestart;
     private final List<String> durableSuccessSequence = new ArrayList<>();
     private ObservingAuditOutboxDurability observingAuditDurability;
+    private String failedAdmissionCaller;
+    private PlainFileKeyStoreConfiguration failedAdmissionConfiguration;
+    private PlainFileKeyStoreAdapter failedAdmissionCustody;
+    private RestrictedLocalKeyAuditOutboxAdapter failedAdmissionOutbox;
+    private RecoveredCustodiedKey failedPendingKey;
+    private GenerateKeyResult failedAdmissionResult;
+    private AdmissionCommitFailure orderedAdmissionFailure;
+    private KeyNotUsableException directReadDenial;
+    private KeyNotUsableException cryptographicUseDenial;
+    private PlainFileKeyStoreAdapter restartedFailedAdmissionCustody;
+    private RestrictedLocalKeyAuditOutboxAdapter restartedFailedAdmissionOutbox;
+    private RecoveredCustodiedKey restartedFailedPendingKey;
+    private PendingKeyAdmissionReport reconciliationReport;
+    private Map<String, byte[]> custodyEvidenceAfterFailure;
+    private Map<String, byte[]> outboxEvidenceAfterFailure;
 
     public RestrictedPlaintextCustodySteps(RecordingKeyAuditPort auditPort, Clock kmsClock) {
         this.auditPort = auditPort;
@@ -953,6 +976,157 @@ public class RestrictedPlaintextCustodySteps {
                 "SUCCESS_RESPONSE_RELEASED"));
     }
 
+    @Given("an authenticated caller requests an EC_P256 signing key")
+    public void requestKeyWhoseAdmissionWillFail() {
+        failedAdmissionCaller = "certificate-service";
+    }
+
+    @Given("restricted plaintext custody has durably committed the key and its recovery-index record as PENDING_AUDIT")
+    public void commitPendingKeyBeforeRemainingAdmission() {
+        failedAdmissionConfiguration = new PlainFileKeyStoreConfiguration(
+                custodyDirectory,
+                true,
+                PlaintextPrivateKeyCustodyConstraint.PERMITTED,
+                effectiveProcessOwnerName());
+        failedAdmissionCustody = PlainFileKeyStoreAdapter.selectedForAcceptance(
+                failedAdmissionConfiguration, () -> FAILED_ADMISSION_HANDLE);
+        KeyMetadata pendingMetadata = new KeyMetadata(
+                KmsKeyAlgorithm.EC_P256,
+                Set.of(KmsKeyUsage.SIGN),
+                "failed-admission-signing-key",
+                KeyLifecycleState.PENDING_AUDIT,
+                KeyOrigin.GENERATED,
+                kmsClock.instant());
+        CustodiedKey generated = failedAdmissionCustody.generateAndStore(pendingMetadata);
+        failedPendingKey = PlainFileKeyStoreAdapter.selected(failedAdmissionConfiguration)
+                .recoverCommitted(generated.keyHandle());
+        failedAdmissionOutbox = new RestrictedLocalKeyAuditOutboxAdapter(auditOutboxDirectory);
+
+        assertEquals(FAILED_ADMISSION_HANDLE, failedPendingKey.keyHandle().token());
+        assertEquals(KeyLifecycleState.PENDING_AUDIT, failedPendingKey.metadata().state());
+        assertArrayEquals(generated.subjectPublicKeyInfo(), failedPendingKey.subjectPublicKeyInfo());
+    }
+
+    @When("ordered admission fails because {string}")
+    public void failOneOrderedAdmissionCommit(String commitFailure) throws IOException {
+        boolean failOutboxCommit = commitFailure.equals(
+                "the matching KEY_CREATED outbox record cannot be durably committed");
+        boolean failEnabledCommit = commitFailure.equals(
+                "the ENABLED lifecycle transition cannot be durably committed after the matching KEY_CREATED outbox record was committed");
+        assertTrue(failOutboxCommit || failEnabledCommit, "unexpected admission failure point");
+
+        KeyAuditEvent matchingEvent = new KeyAuditEvent(
+                KeyAuditEventType.KEY_CREATED,
+                failedPendingKey.keyHandle(),
+                failedAdmissionCaller,
+                failedPendingKey.metadata().createdAt());
+        KeyAuditPort auditBoundary = failOutboxCommit
+                ? new FailBeforeMatchingAuditCommit(failedAdmissionOutbox, matchingEvent)
+                : failedAdmissionOutbox;
+        KeyCustodyPort custodyBoundary = failEnabledCommit
+                ? new FailBeforeEnabledTransitionCommit(failedAdmissionCustody, failedPendingKey.keyHandle())
+                : failedAdmissionCustody;
+        CompletePendingKeyAdmissionUseCase useCase =
+                new CompletePendingKeyAdmissionUseCase(custodyBoundary, auditBoundary);
+
+        orderedAdmissionFailure = assertThrows(
+                AdmissionCommitFailure.class,
+                () -> failedAdmissionResult = useCase.complete(failedAdmissionCaller, failedPendingKey));
+        custodyEvidenceAfterFailure = snapshotRegularFiles(custodyDirectory);
+        outboxEvidenceAfterFailure = snapshotRegularFiles(auditOutboxDirectory);
+    }
+
+    @Then("the caller receives no successful key-generation result")
+    public void failedAdmissionReturnsNoSuccess() {
+        assertNull(failedAdmissionResult);
+        assertNotNull(orderedAdmissionFailure);
+    }
+
+    @Then("the key's latest durable lifecycle state is PENDING_AUDIT")
+    public void failedAdmissionRemainsDurablyPending() {
+        RecoveredCustodiedKey durable = failedAdmissionCustody.recoverCommitted(failedPendingKey.keyHandle());
+        assertEquals(KeyLifecycleState.PENDING_AUDIT, durable.metadata().state());
+        assertEquals(failedPendingKey.metadata(), durable.metadata());
+        assertArrayEquals(failedPendingKey.subjectPublicKeyInfo(), durable.subjectPublicKeyInfo());
+    }
+
+    @Then("the key is omitted from ordinary key lists")
+    public void pendingKeyIsOmittedFromOrdinaryLists() {
+        KeyClientAccessUseCase clientAccess = new KeyClientAccessUseCase(failedAdmissionCustody);
+        assertFalse(clientAccess.isVisibleInOrdinaryKeyList(failedPendingKey.keyHandle()));
+        assertEquals(
+                failedPendingKey.keyHandle(),
+                failedAdmissionCustody.recoverCommitted(failedPendingKey.keyHandle()).keyHandle(),
+                "the pending key remains visible only through the internal recovery boundary");
+    }
+
+    @Then("direct client reads of the key are denied")
+    public void pendingKeyDirectReadIsDenied() {
+        KeyClientAccessUseCase clientAccess = new KeyClientAccessUseCase(failedAdmissionCustody);
+        directReadDenial = assertThrows(
+                KeyNotUsableException.class,
+                () -> clientAccess.authorizeDirectRead(failedPendingKey.keyHandle()));
+        assertTypedPendingDenial(directReadDenial);
+    }
+
+    @Then("every cryptographic operation with its handle is denied")
+    public void pendingKeyCryptographicUseIsDenied() {
+        KeyClientAccessUseCase clientAccess = new KeyClientAccessUseCase(failedAdmissionCustody);
+        cryptographicUseDenial = assertThrows(
+                KeyNotUsableException.class,
+                () -> clientAccess.authorizeCryptographicUse(failedPendingKey.keyHandle()));
+        assertTypedPendingDenial(cryptographicUseDenial);
+        assertFalse(failedPendingKey.metadata().state().permitsCryptographicUse(),
+                "the shared lifecycle authorization gate must deny before any private-key operation");
+    }
+
+    @Then("restart recovery preserves the key as PENDING_AUDIT")
+    public void restartPreservesFailedAdmissionAsPending() {
+        restartedFailedAdmissionCustody = PlainFileKeyStoreAdapter.selected(failedAdmissionConfiguration);
+        restartedFailedAdmissionOutbox = new RestrictedLocalKeyAuditOutboxAdapter(auditOutboxDirectory);
+        restartedFailedPendingKey = restartedFailedAdmissionCustody.recoverCommitted(failedPendingKey.keyHandle());
+
+        assertEquals(KeyLifecycleState.PENDING_AUDIT, restartedFailedPendingKey.metadata().state());
+        assertEquals(failedPendingKey.metadata(), restartedFailedPendingKey.metadata());
+        assertArrayEquals(failedPendingKey.subjectPublicKeyInfo(), restartedFailedPendingKey.subjectPublicKeyInfo());
+    }
+
+    @Then("read-only internal reconciliation reports that a matching KEY_CREATED outbox event {string}")
+    public void reconciliationReportsExactMatchingEvent(String eventExists) {
+        ReconcilePendingKeyAdmissionUseCase reconciliation = new ReconcilePendingKeyAdmissionUseCase(
+                restartedFailedAdmissionCustody, restartedFailedAdmissionOutbox);
+        reconciliationReport = reconciliation.reconcile(failedPendingKey.keyHandle(), failedAdmissionCaller);
+        boolean expectedEventExists = switch (eventExists) {
+            case "exists" -> true;
+            case "does not exist" -> false;
+            default -> throw new AssertionError("Unexpected matching-event expectation: " + eventExists);
+        };
+
+        assertEquals(failedPendingKey.keyHandle(), reconciliationReport.keyHandle());
+        assertEquals(KeyLifecycleState.PENDING_AUDIT, reconciliationReport.lifecycleState());
+        assertEquals(expectedEventExists, reconciliationReport.matchingKeyCreatedEventExists());
+        assertEquals(expectedEventExists ? 1 : 0, restartedFailedAdmissionOutbox.readCommitted().size());
+    }
+
+    @Then("recovery and reconciliation do not automatically activate, quarantine, or delete the key")
+    public void reconciliationLeavesAllDurableEvidenceUnchanged() throws IOException {
+        assertEquals(KeyLifecycleState.PENDING_AUDIT, reconciliationReport.lifecycleState());
+        assertEquals(
+                failedPendingKey.keyHandle(),
+                restartedFailedAdmissionCustody.recoverCommitted(failedPendingKey.keyHandle()).keyHandle());
+        assertTrue(Files.isRegularFile(custodyDirectory.resolve(FAILED_ADMISSION_HANDLE + ".pk8")));
+        assertSnapshotsEqual(custodyEvidenceAfterFailure, snapshotRegularFiles(custodyDirectory));
+        assertSnapshotsEqual(outboxEvidenceAfterFailure, snapshotRegularFiles(auditOutboxDirectory));
+        assertFalse(custodyEvidenceAfterFailure.keySet().stream()
+                .anyMatch(name -> name.contains("quarantine") || name.contains("delete")));
+    }
+
+    private void assertTypedPendingDenial(KeyNotUsableException denial) {
+        assertEquals(failedPendingKey.keyHandle(), denial.keyHandle());
+        assertEquals(KeyLifecycleState.PENDING_AUDIT, denial.lifecycleState());
+        assertTrue(denial.getMessage().contains("PENDING_AUDIT"));
+    }
+
     private static boolean contains(byte[] container, byte[] candidate) {
         outer:
         for (int offset = 0; offset <= container.length - candidate.length; offset++) {
@@ -1009,6 +1183,70 @@ public class RestrictedPlaintextCustodySteps {
                     Files.deleteIfExists(path);
                 }
             }
+        }
+    }
+
+    private static Map<String, byte[]> snapshotRegularFiles(Path root) throws IOException {
+        Map<String, byte[]> snapshot = new LinkedHashMap<>();
+        try (var paths = Files.walk(root)) {
+            for (Path path : paths.filter(Files::isRegularFile).sorted().toList()) {
+                snapshot.put(root.relativize(path).toString(), Files.readAllBytes(path));
+            }
+        }
+        return Map.copyOf(snapshot);
+    }
+
+    private static void assertSnapshotsEqual(
+            Map<String, byte[]> expected,
+            Map<String, byte[]> actual) {
+        assertEquals(expected.keySet(), actual.keySet(), "durable evidence paths changed");
+        for (String path : expected.keySet()) {
+            assertArrayEquals(expected.get(path), actual.get(path), "durable evidence changed: " + path);
+        }
+    }
+
+    private static final class FailBeforeMatchingAuditCommit implements KeyAuditPort {
+        private final KeyAuditPort realOutbox;
+        private final KeyAuditEvent expectedEvent;
+
+        private FailBeforeMatchingAuditCommit(KeyAuditPort realOutbox, KeyAuditEvent expectedEvent) {
+            this.realOutbox = realOutbox;
+            this.expectedEvent = expectedEvent;
+        }
+
+        @Override
+        public void record(KeyAuditEvent event) {
+            assertNotNull(realOutbox);
+            assertEquals(expectedEvent, event);
+            throw new AdmissionCommitFailure("Acceptance-injected failure before KEY_CREATED outbox commit");
+        }
+    }
+
+    private static final class FailBeforeEnabledTransitionCommit implements KeyCustodyPort {
+        private final KeyCustodyPort realCustody;
+        private final KeyHandle expectedHandle;
+
+        private FailBeforeEnabledTransitionCommit(KeyCustodyPort realCustody, KeyHandle expectedHandle) {
+            this.realCustody = realCustody;
+            this.expectedHandle = expectedHandle;
+        }
+
+        @Override
+        public CustodiedKey generateAndStore(KeyMetadata metadata) {
+            return realCustody.generateAndStore(metadata);
+        }
+
+        @Override
+        public void commitMetadataTransition(KeyHandle keyHandle, KeyMetadata metadata) {
+            assertEquals(expectedHandle, keyHandle);
+            assertEquals(KeyLifecycleState.ENABLED, metadata.state());
+            throw new AdmissionCommitFailure("Acceptance-injected failure before ENABLED transition commit");
+        }
+    }
+
+    private static final class AdmissionCommitFailure extends RuntimeException {
+        private AdmissionCommitFailure(String message) {
+            super(message);
         }
     }
 

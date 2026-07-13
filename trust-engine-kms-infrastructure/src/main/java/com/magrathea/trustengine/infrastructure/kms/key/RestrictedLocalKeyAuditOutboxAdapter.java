@@ -3,6 +3,7 @@ package com.magrathea.trustengine.infrastructure.kms.key;
 import com.magrathea.trustengine.application.kms.key.KeyAuditEvent;
 import com.magrathea.trustengine.application.kms.key.KeyAuditEventType;
 import com.magrathea.trustengine.application.kms.key.KeyAuditPort;
+import com.magrathea.trustengine.application.kms.key.KeyAuditQueryPort;
 import com.magrathea.trustengine.kms.key.KeyHandle;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
@@ -44,7 +45,7 @@ import java.util.concurrent.locks.ReentrantLock;
  * <p>The outbox is a local durable hand-off boundary, not WORM storage, an external audit archive,
  * or compliance evidence. It never stores private-key material.</p>
  */
-public final class RestrictedLocalKeyAuditOutboxAdapter implements KeyAuditPort {
+public final class RestrictedLocalKeyAuditOutboxAdapter implements KeyAuditPort, KeyAuditQueryPort {
     public static final String FILE_NAME = "key-audit-outbox-v1.bin";
     public static final long MAX_OUTBOX_BYTES = 16L * 1024L * 1024L;
     public static final int MAX_FRAME_BYTES = 4 * 1024;
@@ -120,6 +121,16 @@ public final class RestrictedLocalKeyAuditOutboxAdapter implements KeyAuditPort 
         } finally {
             processLock.unlock();
         }
+    }
+
+    @Override
+    public boolean containsCommitted(KeyAuditEvent expectedEvent) {
+        Objects.requireNonNull(expectedEvent, "expectedEvent");
+        return readCommitted().stream().anyMatch(record ->
+                record.type() == expectedEvent.type()
+                        && record.keyHandle().equals(expectedEvent.keyHandle())
+                        && record.callerIdentity().equals(expectedEvent.callerIdentity())
+                        && record.occurredAt().equals(expectedEvent.occurredAt()));
     }
 
     /** Returns only complete checksum-valid records; malformed or corrupt content is refused. */

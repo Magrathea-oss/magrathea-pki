@@ -1,0 +1,31 @@
+package com.magrathea.trustengine.application.kms.key;
+
+import com.magrathea.trustengine.kms.key.KeyMetadata;
+
+/**
+ * Completes the ordered audit and lifecycle phases for one durably custodied pending key.
+ *
+ * <p>Traceability: REQ-KMS-PLAINTEXT-CUSTODY-010 and REQ-KMS-PLAINTEXT-CUSTODY-011;
+ * {@code features/kms/restricted-plaintext-custody.feature}; ARC42 requirements appendix,
+ * Restricted Plaintext Custody.</p>
+ */
+public final class CompletePendingKeyAdmissionUseCase {
+    private final KeyCustodyPort custodyPort;
+    private final KeyAuditPort auditPort;
+
+    public CompletePendingKeyAdmissionUseCase(KeyCustodyPort custodyPort, KeyAuditPort auditPort) {
+        this.custodyPort = custodyPort;
+        this.auditPort = auditPort;
+    }
+
+    public GenerateKeyResult complete(String authenticatedCallerIdentity, RecoveredCustodiedKey pendingKey) {
+        auditPort.record(new KeyAuditEvent(
+                KeyAuditEventType.KEY_CREATED,
+                pendingKey.keyHandle(),
+                authenticatedCallerIdentity,
+                pendingKey.metadata().createdAt()));
+        KeyMetadata enabled = pendingKey.metadata().completeAuditBackedActivation();
+        custodyPort.commitMetadataTransition(pendingKey.keyHandle(), enabled);
+        return new GenerateKeyResult(pendingKey.keyHandle(), pendingKey.subjectPublicKeyInfo(), enabled);
+    }
+}
