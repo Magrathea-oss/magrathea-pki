@@ -1,0 +1,40 @@
+diff --git a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyLifecycleState.java b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyLifecycleState.java
+index eac36a6..8f5efdd 100644
+--- a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyLifecycleState.java
++++ b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyLifecycleState.java
+@@ -5,7 +5,9 @@ import java.util.Optional;
+ public enum KeyLifecycleState {
+     ENABLED("ENABLED"),
+     PENDING_AUDIT("PENDING_AUDIT"),
+-    DISABLED("DISABLED");
++    DISABLED("DISABLED"),
++    DESTROYING("DESTROYING"),
++    DESTROYED("DESTROYED");
+ 
+     private final String wireToken;
+ 
+diff --git a/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyLifecycleStateSpec.java b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyLifecycleStateSpec.java
+index 505327f..897ce8c 100644
+--- a/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyLifecycleStateSpec.java
++++ b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyLifecycleStateSpec.java
+@@ -103,4 +103,20 @@ public class KeyLifecycleStateSpec extends KeyLifecycleStateSpecSupport {
+                     "Key lifecycle transition from DISABLED to DISABLED is not permitted");
+         }
+     }
++
++    public void it_identifies_the_terminal_destruction_protocol_with_stable_exact_wire_tokens() {
++        KeyLifecycleState destroying = KeyLifecycleState.DESTROYING;
++        KeyLifecycleState destroyed = KeyLifecycleState.DESTROYED;
++
++        shouldEqual(destroying.wireToken(), "DESTROYING");
++        shouldEqual(destroyed.wireToken(), "DESTROYED");
++        shouldEqual(KeyLifecycleState.findByWireToken("DESTROYING"), Optional.of(destroying));
++        shouldEqual(KeyLifecycleState.findByWireToken("DESTROYED"), Optional.of(destroyed));
++        shouldEqual(KeyLifecycleState.findByWireToken("destroying"), Optional.empty());
++        shouldEqual(KeyLifecycleState.findByWireToken("destroyed"), Optional.empty());
++        shouldEqual(KeyLifecycleState.findByWireToken(" DESTROYING"), Optional.empty());
++        shouldEqual(KeyLifecycleState.findByWireToken(" DESTROYED"), Optional.empty());
++        shouldEqual(KeyLifecycleState.findByWireToken("DESTROYING "), Optional.empty());
++        shouldEqual(KeyLifecycleState.findByWireToken("DESTROYED "), Optional.empty());
++    }
+ }

@@ -1,0 +1,67 @@
+{
+  "schemaVersion": "dataset-verification-evidence-v1",
+  "episodeId": "0027-destruction-lifecycle-vocabulary",
+  "status": "PASS_WITH_BASELINE_CONTRACT_WARNING",
+  "behavior": "KeyLifecycleState exposes DESTROYING and DESTROYED as stable identities for one terminal destruction protocol, with matching wire tokens and existing exact case- and whitespace-sensitive lookup semantics.",
+  "chronology": {
+    "fingerprint": {"sequences":[18,19,20],"result":"Exact launcher version, selected JAR, and SHA-256 captured before baseline."},
+    "baseline": {"sequences":[81,82,83],"result":"Existing KeyLifecycleState specification passed 6/6, zero pending."},
+    "specificationEdit": {"sequences":[87,88,89],"result":"Added exactly one destruction-protocol vocabulary example covering both required states, tokens, successful exact lookups, and case/whitespace rejection."},
+    "meaningfulRed": {"sequences":[105,106,107],"result":"Compilation failed only because KeyLifecycleState.DESTROYING and KeyLifecycleState.DESTROYED did not exist."},
+    "productionChange": {"sequences":[111,112,113],"result":"Added only the two enum identities and matching tokens; existing lookup implementation was unchanged."},
+    "selectedGreen": {"sequences":[129,130,131],"result":"Selected behavior passed 1/1, zero pending."},
+    "subjectGreen": {"sequences":[135,136,137],"result":"KeyLifecycleState specification passed 7/7, zero pending."},
+    "domainGreen": {"sequences":[141,142,143],"result":"KMS domain passed 14/14, zero pending."},
+    "moduleGreen": {"sequences":[147,148,149],"result":"Maven reactor verification passed 14 tests and JavaSpec 14/14 with BUILD SUCCESS."},
+    "commitAndFinalState": {"sequences":[198,199,200,204,205,210,211,212,213,214],"result":"Direct-child two-file commit 73762df, tree 5f887685, clean tracked status, exact hashes, and no diff-check errors."}
+  },
+  "singleBehaviorAnalysis": {
+    "status": "PASS",
+    "analysis": "DESTROYING and DESTROYED are mechanically coupled protocol-phase identities required to represent the single ADR-approved terminal destruction protocol. One example covers their shared identity/token/lookup contract without introducing a separate transition behavior."
+  },
+  "preservationAnalysis": {
+    "status": "PASS",
+    "analysis": "The production patch changes only the enum constant list. The existing wireToken field, accessor, exact findByWireToken implementation, cryptographic-usability predicate, audit-backed activation, operator-disable transition, and typed rejection remain unchanged; all six prior subject examples passed in the 7/7 run."
+  },
+  "overclaimAnalysis": {
+    "status": "PASS",
+    "analysis": "The episode verifies vocabulary only. It does not verify lifecycle transitions, metadata/tombstones, operation identity, application use cases, persistence, audit, adapters, physical sanitization, or completion of the broader Gherkin destruction scenario."
+  },
+  "nonBehavioralIncidents": [
+    {
+      "sequences": [105,106,107],
+      "classification": "EXPECTED_MISSING_COMPILE_RED_REPORT",
+      "exitCode": 1,
+      "disposition": "Compilation aborted before report creation; complete compiler RED is sealed."
+    },
+    {
+      "classification": "PRE_EXISTING_AGENT_CONTRACT_BASELINE_FAILURE",
+      "disposition": "The installed validator reports four repository-policy text failures. They predate this exact two-file slice and remain an external governance warning."
+    },
+    {
+      "classification": "DATASET_WRITER_MAVEN_REPLAY_OWNERSHIP_BLOCK",
+      "disposition": "Workflow enforcement blocked dataset-writer from rerunning the domain Maven command. Sealed module evidence remains complete; independent selected, subject, and domain JavaSpec replay passed at the exact final commit."
+    }
+  ],
+  "scope": {
+    "base": "b4c14fd9024a92f3a75f23afbfda7e9d2d54904b",
+    "final": "73762df0d12da2ecb435a7d247623dc029d6af28",
+    "directChild": true,
+    "changedPaths": [
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyLifecycleState.java",
+      "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyLifecycleStateSpec.java"
+    ],
+    "excludedBehaviorAbsent": true
+  },
+  "fileHashes": {
+    "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyLifecycleState.java": "7e9a547c7f23fd2aceba87407cf34f7e095680144c2f71328b4a3b1c162f46e4",
+    "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyLifecycleStateSpec.java": "75d8e5eb42b2b2dc00c65900fdce0405e3587f1f1d1ecb2fea96a11ef7803c80"
+  },
+  "independentValidation": [
+    "Seal file digests, canonical event hash chain, 53/53/53 exact tool pairs, direct-child ancestry, two-path scope, patch, and source hashes passed.",
+    "At exact implementation commit 73762df, independent selected 1/1, KeyLifecycleState 7/7, and domain 14/14 replay passed with zero pending.",
+    "The sealed Maven gate passed 14 tests and JavaSpec 14/14 with BUILD SUCCESS.",
+    "The authoritative V2 schema and repository dataset/audit validators are run before the dataset commit.",
+    "The installed agent-contract validator failed on four pre-existing repository-policy text requirements; no out-of-scope repair was attempted."
+  ]
+}
