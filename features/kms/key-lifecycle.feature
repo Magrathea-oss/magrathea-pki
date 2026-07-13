@@ -78,7 +78,7 @@ Feature: KMS Key Lifecycle Management
       | label     | "code-signing-key" |
       | state     | ENABLED           |
 
-  @functional-requirement @not-implemented @REQ-KMS-KEY-LIFECYCLE-006
+  @functional-requirement @implemented-and-validated @REQ-KMS-KEY-LIFECYCLE-006
   Scenario: Disable a key prevents its use
     Given a key exists with label "code-signing-key" in state ENABLED
     When the client disables the key
