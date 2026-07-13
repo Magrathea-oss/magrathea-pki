@@ -1,0 +1,290 @@
+{
+  "schemaVersion": "sft-view-v1",
+  "sourceEpisodeId": "0032-destruction-operation-id-opaque-token",
+  "sourceCaptureMode": "RAW_EVENT_STREAM",
+  "curationStatus": "QUARANTINED",
+  "independentApprovalRequired": true,
+  "derivation": {
+    "sourceTraceId": "98e5a4e5-b9f9-408b-abfa-24f944ef3de7",
+    "format": "structured-tool-call-candidate",
+    "selectedToolCalls": 12,
+    "sanitization": "Private machine paths and host identifiers are omitted or replaced; hidden reasoning is absent; selected assistant calls retain their real bounded tool names and arguments with chronological observations."
+  },
+  "knownIssues": [
+    "The initial launcher and baseline commands used the wrong relative working-directory path and exited 127; the next baseline omitted the Java 21 profile and exited 64. The corrected exact launcher fingerprint and Java 21 baseline preceded authoring.",
+    "The structural dry-run RED did not create its requested JSON report; complete dry-run output is sealed, and the generated-skeleton assertion RED report is complete.",
+    "The combined report hash command exited 1 only because the structural dry-run report was absent; it emitted hashes for all existing RED/GREEN and Maven evidence.",
+    "The directly captured runtime tool-registry fingerprint differs from delegation metadata and handoff metadata. Both sealed values are disclosed, and independent review is required.",
+    "The structured SFT view is quarantined pending independent curator review.",
+    "The installed agent-contract validator reports four pre-existing repository-policy text failures; no out-of-scope repair was attempted.",
+    "This episode verifies only an opaque non-null domain identity value object; allocation, uniqueness, retry/idempotency association, use cases, persistence, audit, tombstones, providers, and full destruction completion remain unverified and unclaimed.",
+    "No RL, preference, or evaluation artifact was emitted."
+  ],
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are a spec-driven Java domain agent. Implement exactly one authorized pure-domain behavior using JavaSpec RED-GREEN-REFACTOR."
+    },
+    {
+      "role": "user",
+      "content": "For ADR 0010 and REQ-KMS-KEY-LIFECYCLE-007, introduce DestructionOperationId as an immutable opaque non-null token preserving the exact supplied value. Exclude format, generation, idempotency, use cases, and persistence."
+    },
+    {
+      "role": "assistant",
+      "content": "Capture exact executable provenance before baseline or authoring."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "fingerprint",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"./bin/javaspec --launcher-fingerprint\",\"timeout\":30}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "fingerprint",
+      "content": "Launcher 1.0.0-RC4-dev-4a140c9; selected JAR path sanitized; SHA-256 09d4270b13c761d76ac27b876b4d883dace290477b3314ffbded008e97c84ba6."
+    },
+    {
+      "role": "assistant",
+      "content": "After disclosed wrong-directory and Java 8 attempts, establish the authoritative Java 21 baseline before authoring."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "baseline",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter progress --report target/javaspec-baseline-destruction-operation-id.json\",\"timeout\":120}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "baseline",
+      "content": "KMS domain baseline passed 18/18, zero pending under Java 21."
+    },
+    {
+      "role": "assistant",
+      "content": "The subject and specification are absent. Use JavaSpec describe as the first authoring action."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "describe",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"cd trust-engine-kms-domain && ../bin/javaspec describe com.magrathea.trustengine.kms.key.DestructionOperationId\",\"timeout\":30}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "describe",
+      "content": "Generated DestructionOperationIdSpec.java and support; no production class was generated."
+    },
+    {
+      "role": "assistant",
+      "content": "Replace the generated placeholder with one example coupling record immutability, exact opaque-token preservation, and null rejection."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "spec-edit",
+          "type": "function",
+          "function": {
+            "name": "edit",
+            "arguments": "{\"path\":\"trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/DestructionOperationIdSpec.java\",\"edits\":[{\"oldText\":\"    public void it_is_initializable() {\\n        shouldHaveType(DestructionOperationId.class);\\n    }\",\"newText\":\"    public void it_preserves_a_non_null_opaque_token() {\\n        String opaqueToken = \\\"destroy-operation:01/Exact Value\\\";\\n\\n        shouldBeARecord();\\n        beConstructedWith(opaqueToken);\\n\\n        token().shouldReturn(opaqueToken);\\n\\n        DestructionOperationIdSpec nullOperationId = new DestructionOperationIdSpec();\\n        nullOperationId.beConstructedWith((String) null);\\n        nullOperationId.shouldThrow(NullPointerException.class).duringInstantiation();\\n    }\"}]}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "spec-edit",
+      "content": "One bounded specification replacement applied."
+    },
+    {
+      "role": "assistant",
+      "content": "Production remains absent through the first specification edit. Capture selected structural RED without writing production."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "structural-red",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"cd trust-engine-kms-domain && ../bin/javaspec run --dry-run --compile --profile java21 --class com.magrathea.trustengine.kms.key.DestructionOperationId --example it_preserves_a_non_null_opaque_token --formatter pretty --report target/javaspec-red-destruction-operation-id.json\",\"timeout\":120}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "structural-red",
+      "content": "Exit 1: missing record; exact production skeleton path predicted; dry-run wrote no files."
+    },
+    {
+      "role": "assistant",
+      "content": "Structural RED predicts only the intended record. Apply JavaSpec generation; the example must remain RED until the null invariant exists."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "generate-red",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"cd trust-engine-kms-domain && ../bin/javaspec run --generate --compile --profile java21 --class com.magrathea.trustengine.kms.key.DestructionOperationId --example it_preserves_a_non_null_opaque_token --formatter pretty --report target/javaspec-generated-red-destruction-operation-id.json\",\"timeout\":120}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "generate-red",
+      "content": "Generated record skeleton at the exact production path; exit 1 because null construction did not throw NullPointerException."
+    },
+    {
+      "role": "assistant",
+      "content": "Generation created the exact record and exposed the null-invariant RED. Add only Objects.requireNonNull, preserving arbitrary token text unchanged."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "production-edit",
+          "type": "function",
+          "function": {
+            "name": "edit",
+            "arguments": "{\"path\":\"trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/DestructionOperationId.java\",\"edits\":[{\"oldText\":\"package com.magrathea.trustengine.kms.key;\\n\\npublic record DestructionOperationId(String token) { }\\n\",\"newText\":\"package com.magrathea.trustengine.kms.key;\\n\\nimport java.util.Objects;\\n\\npublic record DestructionOperationId(String token) {\\n    public DestructionOperationId {\\n        Objects.requireNonNull(token, \\\"token must not be null\\\");\\n    }\\n}\\n\"}]}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "production-edit",
+      "content": "One bounded generated-skeleton replacement added Objects.requireNonNull."
+    },
+    {
+      "role": "assistant",
+      "content": "Verify selected behavior, subject, full domain, and module in order."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "selected-green",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --class com.magrathea.trustengine.kms.key.DestructionOperationId --example it_preserves_a_non_null_opaque_token --formatter pretty --report target/javaspec-green-selected-destruction-operation-id.json\",\"timeout\":120}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "selected-green",
+      "content": "Selected example passed 1/1, zero pending."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "subject-green",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --class com.magrathea.trustengine.kms.key.DestructionOperationId --formatter progress --report target/javaspec-green-subject-destruction-operation-id.json\",\"timeout\":120}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "subject-green",
+      "content": "DestructionOperationId specification passed 1/1, zero pending."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "domain-green",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter progress --report target/javaspec-green-domain-destruction-operation-id.json\",\"timeout\":120}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "domain-green",
+      "content": "KMS domain passed 19/19, zero pending."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "module-green",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"mvn -pl trust-engine-kms-domain -am verify -DskipTests=false > trust-engine-kms-domain/target/maven-verify-destruction-operation-id.log 2>&1; status=$?; tail -n 25 trust-engine-kms-domain/target/maven-verify-destruction-operation-id.log; exit $status\",\"timeout\":240}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "module-green",
+      "content": "Maven reactor and JavaSpec verification passed 19 tests/examples."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "commit",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"git commit -m \\\"Add stable destruction operation identity\\\"\",\"timeout\":120}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "commit",
+      "content": "Created exact two-file implementation commit d24d660."
+    },
+    {
+      "role": "assistant",
+      "content": "BEHAVIOR_VERIFIED for one pure-domain opaque identity value object. DestructionOperationId is an immutable record, preserves the exact supplied token, and rejects null. Format, allocation, generation, uniqueness, retry/idempotency association, use cases, persistence, audit, tombstones, providers, and full destruction completion remain outside this slice. Dataset promotion requires independent curator review."
+    }
+  ],
+  "quarantine": {
+    "promotionBlocked": true,
+    "reason": "Independent curator must verify sealed trace fidelity, new-subject describe/generate chronology, structural and null-invariant RED evidence, exact opaque-value behavior, no overclaim, tool-registry metadata mismatch, privacy, replay, and contract-baseline disposition.",
+    "disposition": "NEEDS_HUMAN_REVIEW"
+  }
+}
