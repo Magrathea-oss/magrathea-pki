@@ -2,7 +2,9 @@
 
 Status: implementation-informed from current Gherkin under `features/x509`, `features/kms`, and `features/platform`, with anti-fake implementation status.
 
-Certificate Profile Integrity requirements `REQ-X509-PROFILE-INTEGRITY-001` through `014` are `@implemented-and-validated` (Cucumber 25/25 scenarios and 123/123 steps). Lifecycle requirement `REQ-X509-PROFILE-LIFECYCLE-001` is validated at the application envelope boundary (1/1 scenario), and all five taxonomy requirements are validated (9 scenarios/47 steps). Restricted generation requirement `REQ-KMS-KEY-LIFECYCLE-001` is `@implemented-and-validated` (selected Cucumber 1/1 scenario and 12/12 steps), as are startup-configuration requirements `REQ-KMS-PLAINTEXT-CUSTODY-001`/`002` (restricted suite 2/2 scenarios and 15/15 steps). The KMS acceptance suite passes 3 scenarios, and the implemented-only full reactor run passes 38/38 scenarios and 205/205 steps; X.509 JavaSpec passes 16/16, KMS JavaSpec passes 6/6, and full Maven verify is GREEN. KMS application line coverage is 100%; infrastructure coverage is 72.04% line / 64.29% branch. This is in-process semantic validation, not deployed e2e or production-custody support. `REQ-KMS-PLAINTEXT-CUSTODY-002` uses provider-neutral `PlaintextPrivateKeyCustodyConstraint.PERMITTED`/`PROHIBITED`; named assurance-profile tokens were rejected as ambiguous. Policy applicability, certification evidence, and governed YAML selection remain future work; other restricted-plaintext requirements retain their declared non-complete statuses. Persistence/publication/Git integration for X.509 lifecycle, production integrity edges, public APIs, issuance policy, durable KMS audit, authentication, encrypted/HSM custody, deployment, and product delivery remain absent. Deployment-policy requirements `001` through `012` remain `@not-implemented`; `013` through `016` remain `@placeholder`. Product-delivery requirements `001` through `008` remain `@not-implemented`; `009` and `010` remain `@placeholder`.
+Certificate Profile Integrity requirements `REQ-X509-PROFILE-INTEGRITY-001` through `014`, lifecycle requirement `REQ-X509-PROFILE-LIFECYCLE-001`, and all five taxonomy requirements are `@implemented-and-validated`; the X.509 suite passes 35/35 scenarios and 178/178 steps. Restricted generation `REQ-KMS-KEY-LIFECYCLE-001` passes 1/1 scenario and 12/12 steps. Restricted plaintext custody `REQ-KMS-PLAINTEXT-CUSTODY-001` through `010` is `@implemented-and-validated`, with 14/14 scenarios and 112/112 steps before any future pending-audit protocol. X.509 JavaSpec passes 16/16, KMS JavaSpec passes 6/6, and full Maven verification is GREEN. Aggregate JaCoCo is 86.95% line / 69.22% branch; KMS infrastructure is 83.72% line / 56.91% branch after the durable outbox addition. The changed percentages reflect denominator growth, with defensive outbox and recovery-corruption paths still under-covered.
+
+The restricted adapter now validates collision/no-overwrite, POSIX-coherent fsync ordering, interrupted pending cleanup, actual owner/mode enforcement, symlink/non-regular refusal, non-POSIX refusal, checksummed recovery-index restart identity, and a separate durable local audit outbox. `REQ-KMS-PLAINTEXT-CUSTODY-010` validates custody commit -> outbox commit -> success. Domain review has identified a possible future `PENDING_AUDIT -> outbox -> ENABLED` protocol, but it is neither implemented nor adopted and does not change ADR semantics without human approval. `REQ-KMS-PLAINTEXT-CUSTODY-011` remains `@not-implemented`, `@needs-review`, and blocked by that lifecycle/reconciliation decision. Evidence is in-process semantic validation, not deployed e2e, regulated production custody, external immutable audit evidence, or compliance support. Persistence/publication/Git integration for X.509 lifecycle, production integrity edges, public APIs, issuance policy, authentication, encrypted/HSM custody, deployment, and product delivery remain absent.
 
 == A.1 Documentation Ownership and Status
 
@@ -56,8 +58,8 @@ Use cases, orchestration, Cucumber validation, and adapters belong to `story-dri
 
 | KMS
 | foundational upstream / standalone-capable
-| Six feature files under `features/kms`; ADRs 0006 and 0007; KMS domain/application/infrastructure/acceptance modules; selected generation Cucumber 1 scenario/12 steps and restricted startup-configuration Cucumber 2 scenarios/15 steps; KMS acceptance suite 3 scenarios; KMS JavaSpec 6/6.
-| `REQ-KMS-KEY-LIFECYCLE-001` and `REQ-KMS-PLAINTEXT-CUSTODY-001`/`002` are `@implemented-and-validated`. Among the other KMS declarations, 1 is `@implemented-not-e2e-validated`, 4 are `@partial`, and 28 are `@not-implemented`.
+| Six feature files under `features/kms`; ADRs 0006 through 0009; KMS domain/application/infrastructure/acceptance modules; lifecycle Cucumber 1 scenario/12 steps; restricted custody Cucumber 14 scenarios/112 steps; KMS JavaSpec 6/6.
+| `REQ-KMS-KEY-LIFECYCLE-001` and `REQ-KMS-PLAINTEXT-CUSTODY-001` through `010` are `@implemented-and-validated`. `REQ-KMS-PLAINTEXT-CUSTODY-011` remains `@not-implemented` and `@needs-review`; other KMS feature declarations retain their non-complete statuses.
 
 | Plain / encrypted software, HSM, and TPM custody paths
 | KMS integrations
@@ -102,7 +104,7 @@ Use cases, orchestration, Cucumber validation, and adapters belong to `story-dri
 | Restricted Plaintext KMS Custody
 | `features/kms/restricted-plaintext-custody.feature`
 | 11
-| `001` and `002` are `@implemented-and-validated` (2 scenarios/15 steps) for typed startup validation before adapter filesystem initialization: acknowledgement is required, and provider-neutral `PROHIBITED` refuses an acknowledged adapter before filesystem creation. `003` is `@implemented-not-e2e-validated`; `004`–`007` are `@partial`; `008`–`011` are `@not-implemented`. Policy applicability, certification evidence, and governed YAML selection remain future work.
+| `001` through `010` are `@implemented-and-validated` (14 executed scenarios/112 steps). They validate startup constraints, collision/no-overwrite, durable publication ordering, interrupted pending cleanup, POSIX owner/mode and path-type enforcement, non-POSIX refusal, restart identity through the checksummed recovery index, and custody commit -> separate durable outbox commit -> success. `011` is `@not-implemented` and `@needs-review`, blocked on lifecycle/reconciliation semantics. A possible `PENDING_AUDIT -> outbox -> ENABLED` protocol is future domain-review intent only, not implemented or adopted.
 
 | KMS Signing and Verification
 | `features/kms/key-signing.feature`
@@ -190,7 +192,8 @@ note bottom
   X.509 is first; CVC and SSH are planned later.
   Profile Integrity, the lifecycle envelope, and all five taxonomy declarations are @implemented-and-validated in-process.
   Deployment policy remains @not-implemented with four @placeholder decisions.
-  Restricted KMS generation is @implemented-and-validated; other KMS and product delivery remain @not-implemented or @placeholder.
+  Restricted KMS generation and plaintext custody requirements 001 through 010 are @implemented-and-validated.
+  Custody requirement 011 and other KMS/product-delivery behavior remain @not-implemented or @placeholder.
 end note
 @enduml
 ----
@@ -246,7 +249,7 @@ end note
 | [[UC-KMS-KEY-LIFECYCLE]]`UC-KMS-KEY-LIFECYCLE`
 | KMS Administrator
 | Generate, import, inspect, disable, and destroy keys.
-| restricted EC P-256 generation implemented and validated; remaining lifecycle behavior not implemented
+| restricted EC P-256 generation and custody hardening through durable local audit are implemented and validated; remaining lifecycle behavior, including REQ-011 reconciliation, is not implemented
 | `features/kms/key-lifecycle.feature`; link:../adr/0007-sequence-kms-custody-adapters-by-assurance-profile.md[ADR 0007].
 
 | [[UC-KMS-SIGN]]`UC-KMS-SIGN`
@@ -612,7 +615,7 @@ Implementation evidence boundary: no deployment-policy schema, canonicalizer, ID
 
 == A.7 KMS Scenario Catalogue
 
-`REQ-KMS-KEY-LIFECYCLE-001` and `REQ-KMS-PLAINTEXT-CUSTODY-001`/`002` are `@implemented-and-validated`. The generation slice uses provider-neutral `GenerateKeyUseCase`, `KeyCustodyPort`, and `KeyAuditPort`, an injected `Clock`, and explicitly selected `PlainFileKeyStoreAdapter`. It generates an actual EC P-256 pair, derives an opaque handle from 16 CSPRNG bytes encoded as unpadded base64url, stores plaintext PKCS#8 under owner-only permissions with exclusive publication/collision retry, and returns DER SubjectPublicKeyInfo plus metadata without private material. Audit is an acceptance-test spy only. The startup-configuration slice requires typed `PlainFileKeyStoreConfiguration`, acknowledgement, and provider-neutral `PlaintextPrivateKeyCustodyConstraint` before `PlainFileKeyStoreAdapter` initializes filesystem storage. Missing acknowledgement or `PROHIBITED` raises typed `PlaintextCustodyConfigurationFailure` and creates no directory or key; `PERMITTED` allows acknowledged initialization. The restricted suite passes 2 scenarios/15 steps. This is configuration-boundary validation rather than a deployed startup endpoint because no server assembly exists. Named assurance-profile tokens were rejected as ambiguous; policy applicability, certification evidence, and governed YAML selection remain future work. No inbound server/API, authentication/authorization adapter, durable audit, encrypted store, HSM/PKCS#11, TPM, fsync, crash durability, or regulated-production compliance is evidenced.
+`REQ-KMS-KEY-LIFECYCLE-001` and `REQ-KMS-PLAINTEXT-CUSTODY-001` through `010` are `@implemented-and-validated`. The generation slice uses provider-neutral `GenerateKeyUseCase`, `KeyCustodyPort`, and `KeyAuditPort`, an injected `Clock`, explicitly selected `PlainFileKeyStoreAdapter`, and the separate `RestrictedLocalKeyAuditOutboxAdapter`. The custody adapter generates an actual EC P-256 pair, retries opaque-handle collisions without replacing existing paths, enforces POSIX owner/mode and regular-file boundaries, uses ordered file/directory force, cleans interrupted pending artifacts, and commits a checksummed recovery index that restores handle, key-pair, and metadata identity after restart. The audit adapter durably appends a framed checksummed `KEY_CREATED` record after custody commit and before success release. The restricted suite passes 14 scenarios/112 steps. This is an in-process development/bootstrap boundary, not a deployed endpoint or regulated-production claim. External immutable audit delivery/evidence, authentication/authorization, encrypted store, HSM/PKCS#11, and TPM remain absent. `REQ-KMS-PLAINTEXT-CUSTODY-011` remains blocked; the possible future `PENDING_AUDIT -> outbox -> ENABLED` lifecycle is not implemented or adopted.
 
 [cols="2,2,2",options="header"]
 |===
@@ -624,7 +627,7 @@ Implementation evidence boundary: no deployment-policy schema, canonicalizer, ID
 
 | `features/kms/restricted-plaintext-custody.feature`
 | <<UC-CUSTODY-CONFIG,UC-CUSTODY-CONFIG>>
-| `001` Refuse missing plaintext acknowledgement and `002` refuse acknowledged custody when the active provider-neutral constraint is `PROHIBITED` — `@implemented-and-validated` (2 scenarios/15 steps). `008` non-POSIX refusal, `009` restart recovery, `010` durable audit, and `011` audit-failure quarantine — `@not-implemented`; `003` collision retry — `@implemented-not-e2e-validated`; `004`–`007` publication/filesystem hardening — `@partial`.
+| `001`–`010` — `@implemented-and-validated` (14 scenarios/112 steps): startup acknowledgement/prohibition, collision retry without overwrite, POSIX-coherent durable publication, pending cleanup, owner/mode enforcement, unsafe-path refusal, non-POSIX refusal, checksummed restart recovery, and durable local audit before success. `011` audit-failure lifecycle/reconciliation — `@not-implemented`, `@needs-review`, and blocked. The future `PENDING_AUDIT -> outbox -> ENABLED` proposal is not current behavior.
 
 | `features/kms/key-signing.feature`
 | <<UC-KMS-SIGN,UC-KMS-SIGN>>
@@ -712,7 +715,7 @@ Source: `features/platform/product-delivery-variants.feature`. These scenarios d
 | Complete the production integration edges around validated Certificate Profile Integrity: manifest YAML parsing, filesystem/Git content loading, audit persistence/delivery, approved HTTP/CLI exposure, separate issuance-policy integration, and deployed e2e validation.
 
 | blocked / needs-review
-| Restricted KMS generation resolves the initial handle format and validates non-disclosure, metadata, and an audit-port call. Typed startup configuration refuses missing plaintext acknowledgement and refuses an acknowledged adapter under provider-neutral `PROHIBITED` before filesystem initialization without creating storage. Named assurance-profile tokens were rejected as ambiguous; governed selection plus applicability/certification evidence remain future work. Production still requires authentication/authorization, durable audit, encrypted custody master-key/unseal/envelope controls, fsync/crash durability and recovery, remaining lifecycle/failure semantics, and assurance-profile evidence. Do not infer production support from the restricted adapter or coverage.
+| Restricted KMS generation and custody requirements `001`–`010` now validate non-disclosure, startup constraints, filesystem hardening, crash-durable publication/restart recovery, and a separate durable local audit outbox before success. Production still requires authentication/authorization, external immutable audit delivery/evidence, encrypted custody master-key/unseal/envelope controls, remaining lifecycle/failure semantics, and assurance-profile evidence. `REQ-KMS-PLAINTEXT-CUSTODY-011` is blocked on the lifecycle/reconciliation decision; do not infer production support from the restricted adapter or coverage.
 
 | blocked / needs-review
 | Resolve deployment-policy placeholders `REQ-X509-DEPLOYMENT-POLICY-013` through `016` before implementing dependent identity, publication, recovery, evidence, catalog, or named-policy behavior. Requirements `001` through `012` remain not implemented.

@@ -197,14 +197,19 @@ Status: confirmed/planned terms from Chapter 1, repository policy, C4 model, and
 | `REQ-KMS-KEY-LIFECYCLE-001`
 
 | Audit port
-| implementation-informed / non-durable
-| Provider-neutral `KeyAuditPort` invoked by `GenerateKeyUseCase` for `KEY_CREATED`. Current acceptance wiring is a recording spy only; no durable audit sink exists.
-| `REQ-KMS-KEY-LIFECYCLE-001`
+| implementation-informed
+| Provider-neutral `KeyAuditPort` invoked by `GenerateKeyUseCase` for `KEY_CREATED`. Production restricted-custody wiring uses the separate durable local outbox adapter; acceptance spies remain test alternatives.
+| `REQ-KMS-KEY-LIFECYCLE-001`, `REQ-KMS-PLAINTEXT-CUSTODY-010`
+
+| Local audit outbox
+| implementation-informed
+| Separate bounded, framed, SHA-256-checksummed local append store forced after custody/recovery-index commit and before generation success. It is not external immutable/WORM evidence, delivery, retention, or compliance proof.
+| ADR 0009, `REQ-KMS-PLAINTEXT-CUSTODY-010`
 
 | Audit event
 | feature-informed / partially implementation-informed
-| Record of a key operation, policy denial, or audit-related failure. `KEY_CREATED` is currently emitted to an acceptance-spy port; append-only durable storage remains planned.
-| `key-audit.feature`, `REQ-KMS-KEY-LIFECYCLE-001`
+| Record of a key operation, policy denial, or audit-related failure. Durable local storage is implemented for restricted-generation `KEY_CREATED`; broader events and external evidence remain planned.
+| `key-audit.feature`, `REQ-KMS-KEY-LIFECYCLE-001`, `REQ-KMS-PLAINTEXT-CUSTODY-010`
 
 | RA Operator
 | confirmed

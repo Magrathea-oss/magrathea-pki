@@ -39,7 +39,7 @@ The initial product strategy provides:
 
 The protocol behavior roadmap remains X.509 first, CVC second, and SSH third, while all three retain separate planned C2 boundaries immediately.
 
-Current executable requirements cover X.509 profile integrity, lifecycle event-envelope metadata, subject-public-key profile taxonomy, governed deployment-policy snapshots, KMS, and product delivery. Profile Integrity `001`–`014` is validated (25 Cucumber scenarios/123 steps), lifecycle envelope `001` is validated (1 scenario), all five taxonomy requirements are validated (9 scenarios/47 steps), restricted KMS generation `REQ-KMS-KEY-LIFECYCLE-001` is validated (1 scenario/12 steps), and plaintext-custody startup requirements `REQ-KMS-PLAINTEXT-CUSTODY-001`/`002` are validated (2 scenarios/15 steps); the KMS acceptance suite passes 3 scenarios and the implemented-only full reactor suite is GREEN at 38 scenarios/205 steps. Validation is in-process rather than e2e. X.509 JavaSpec is GREEN at 16/16 and KMS JavaSpec at 6/6. Lifecycle persistence/publication/Git, production integrity edges, public APIs, authentication, durable KMS audit, encrypted/HSM custody, issuance policy, deployment policy, and deployment remain absent; deployment-policy `013`–`016` and product-delivery `009`–`010` remain placeholders.
+Current executable requirements cover X.509 profile integrity, lifecycle event-envelope metadata, subject-public-key profile taxonomy, governed deployment-policy snapshots, KMS, and product delivery. X.509 passes 35 Cucumber scenarios/178 steps, KMS lifecycle passes 1/12, and restricted plaintext custody `001` through `010` passes 14/112. The custody strategy now implements no-overwrite collision handling, POSIX durability and path/ownership hardening, checksummed restart recovery, and a separate forced local outbox before success. Validation is in-process rather than e2e. X.509 JavaSpec is GREEN at 16/16 and KMS JavaSpec at 6/6. `REQ-KMS-PLAINTEXT-CUSTODY-011` remains blocked on lifecycle/reconciliation approval; a possible `PENDING_AUDIT -> outbox -> ENABLED` protocol is not adopted. Lifecycle persistence/publication/Git, production integrity edges, public APIs, authentication, external immutable audit evidence, encrypted/HSM custody, issuance policy, deployment policy, and deployment remain absent.
 
 == 4.4 Technology Strategy
 
@@ -93,7 +93,7 @@ Current executable requirements cover X.509 profile integrity, lifecycle event-e
 | Preserve protocol-specific bounded contexts and algorithm-role taxonomies; use stable explicit wire identities and deterministic profile/policy identities.
 
 | Auditability
-| Bind governed decisions to immutable profile, policy, evidence, evaluator, catalog, and explicit-time identities; treat audit evidence as a cross-cutting concern.
+| Gate restricted key-generation success on custody/recovery-index commit followed by a separate durable local `KEY_CREATED` outbox commit. Keep that local outbox distinct from future external immutable evidence, delivery, anchoring, retention, and compliance claims.
 
 | Modularity
 | Separate bounded contexts from Maven modules and packaging artifacts.

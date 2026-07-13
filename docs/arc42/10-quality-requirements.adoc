@@ -177,7 +177,7 @@ Status: confirmed priorities with planned and implementation-informed validation
 | Testability
 | Full Maven reactor verification succeeds on the Java 21 / Spring Boot 4.1.0 baseline.
 | implementation-informed
-| Full Maven `verify` is GREEN. Cucumber passes integrity 25 scenarios/123 steps, X.509 lifecycle 1 scenario, taxonomy 9 scenarios/47 steps, restricted KMS generation 1 scenario/12 steps, and restricted plaintext-custody startup validation 2 scenarios/15 steps, for 38 scenarios/205 steps overall. The KMS acceptance suite passes 3 scenarios. X.509 JavaSpec is GREEN at 16/16 and KMS JavaSpec at 6/6. KMS application line coverage is 100%; infrastructure coverage is 72.04% line / 64.29% branch, including validator and failure paths.
+| Full Maven verification is GREEN. Cucumber passes X.509 35 scenarios/178 steps, KMS lifecycle 1 scenario/12 steps, and restricted plaintext custody 14 scenarios/112 steps. X.509 JavaSpec is GREEN at 16/16 and KMS JavaSpec at 6/6. Aggregate JaCoCo is 86.95% line / 69.22% branch; KMS infrastructure is 83.72% line / 56.91% branch after the outbox addition. Denominator growth lowered percentages, and defensive outbox/recovery paths remain gaps.
 
 | Operability
 | Platform dependency versions are managed by Spring Boot rather than explicit Reactor/R2DBC overrides.
@@ -197,7 +197,7 @@ Status: confirmed priorities with planned and implementation-informed validation
 | Status | Gap
 
 | actionable / needs-review
-| Restricted generation validates a 128-bit opaque handle, private-key non-disclosure, metadata, and an audit-port call; typed startup configuration validates explicit plaintext acknowledgement and refuses an acknowledged adapter when `PlaintextPrivateKeyCustodyConstraint` is `PROHIBITED`, before storage initialization. Define governed policy/YAML selection and applicability/certification evidence, plus measurable production criteria for real authentication/authorization, durable audit, fsync/crash durability and recovery, remaining lifecycle/failure semantics, encrypted custody master-key/unseal/envelope/rotation, and assurance-profile-specific validated hardware/module and operational-control evidence.
+| Restricted custody `001` through `010` validates opaque handles, non-disclosure, startup constraints, collision/no-overwrite, POSIX filesystem hardening, crash-durable publication/recovery, and a separate durable local outbox before success. Define measurable production criteria for authentication/authorization, external immutable audit delivery/evidence, encrypted custody, and assurance-profile controls. Resolve `REQ-KMS-PLAINTEXT-CUSTODY-011` before adopting any `PENDING_AUDIT -> outbox -> ENABLED` lifecycle.
 
 | actionable / blocked remainder
 | Implement and validate product-delivery requirements `001`–`008` before claiming delivery support; resolve placeholder requirements `009`–`010` before implementing offline exchange or removable-media automation.

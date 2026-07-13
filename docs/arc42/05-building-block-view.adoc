@@ -12,7 +12,7 @@ The C2 views distinguish bounded contexts, delivery variants, and data-store/dev
 
 | KMS
 | confirmed design / implementation-informed / standalone-capable
-| Foundational upstream bounded context owning provider-neutral key lifecycle, signing, encryption, policy, audit, and custody selection. It must not depend on certificate types. `REQ-KMS-KEY-LIFECYCLE-001` now validates restricted EC P-256 key generation through provider-neutral application contracts and a development/bootstrap filesystem adapter. The remaining KMS lifecycle, signing, encryption, policy, and audit scenarios are not implemented.
+| Foundational upstream bounded context owning provider-neutral key lifecycle, signing, encryption, policy, audit, and custody selection. It must not depend on certificate types. `REQ-KMS-KEY-LIFECYCLE-001` and restricted custody `001` through `010` validate generation, hardened filesystem custody, restart recovery, and the separate durable local audit gate. Remaining KMS lifecycle, signing, encryption, policy, external audit delivery, and reconciliation scenarios are not implemented.
 
 | X.509 CA
 | partially implementation-informed
@@ -31,8 +31,8 @@ The C2 views distinguish bounded contexts, delivery variants, and data-store/dev
 | Expose or host the selected standalone KMS or PKI+KMS family. They delegate to contexts and own no domain rules.
 
 | Plain File Key Store
-| implemented restricted data store / recovery design accepted
-| Initial development/bootstrap plaintext PKCS#8 custody reached only through KMS `PlainFileKeyStoreAdapter`. It is non-compliant and not production-approved for regulated, public-trust, or qualified-CA private keys. ADR 0008 plans a separate internal custody recovery journal; restart recovery remains unimplemented, so no recovery-support claim is made.
+| implemented restricted data store / recovery validated
+| Initial development/bootstrap plaintext PKCS#8 custody reached only through KMS `PlainFileKeyStoreAdapter`. It enforces POSIX filesystem/path constraints, ordered durable publication, and checksummed fail-closed restart recovery. It remains non-compliant and not production-approved for regulated, public-trust, or qualified-CA private keys.
 
 | Encrypted Software Key Store
 | planned portable production target
@@ -111,7 +111,7 @@ These responsibilities preserve the boundary among CertificateProfile identity, 
 
 == 5.4 KMS Component View
 
-Status: implementation-informed for restricted generation and plaintext-custody startup validation, and planned elsewhere. The C4 KMS C3 view and dynamic view reflect `REQ-KMS-KEY-LIFECYCLE-001` and `REQ-KMS-PLAINTEXT-CUSTODY-001`/`002`; they do not turn planned services or adapters into implemented capabilities.
+Status: implementation-informed for restricted generation and plaintext-custody requirements `001` through `010`, and planned elsewhere. The C4 KMS C3 and dynamic views reflect the validated custody and local-audit boundary; they do not turn other planned services or adapters into implemented capabilities.
 
 [cols="1,3",options="header"]
 |===
@@ -129,8 +129,8 @@ Status: implementation-informed for restricted generation and plaintext-custody 
 | Policy Service
 | Evaluates allowed usage, custody backend constraints, approvals, and operation policy.
 
-| Audit Service
-| Records append-only audit evidence for key operations and administrative decisions.
+| Audit Service / `RestrictedLocalKeyAuditOutboxAdapter`
+| `GenerateKeyUseCase` reaches the implemented adapter through `KeyAuditPort`. It serializes a bounded, framed, SHA-256-checksummed `KEY_CREATED` record to a separate local outbox and forces the append before reporting commit. It is local durability infrastructure, not external immutable/WORM evidence, delivery, retention, or compliance proof.
 
 | Key Repository
 | Persists key metadata, lifecycle state, custody references, and audit lookup data.
@@ -139,7 +139,7 @@ Status: implementation-informed for restricted generation and plaintext-custody 
 | Implemented `KeyCustodyPort` and `KeyAuditPort` keep filesystem/provider details outside application commands and results. Signing and encryption contracts remain planned. No X.509, SSH, or CVC types enter KMS.
 
 | `PlainFileKeyStoreAdapter`
-| Implemented restricted development/bootstrap `KeyCustodyPort` adapter. Public construction requires typed `PlainFileKeyStoreConfiguration` with explicit acknowledgement and provider-neutral `PlaintextPrivateKeyCustodyConstraint` before filesystem initialization. Missing acknowledgement or `PROHIBITED` raises typed `PlaintextCustodyConfigurationFailure` and creates no custody directory or key; `PERMITTED` allows acknowledged initialization. It generates actual EC P-256 key pairs, derives a 128-bit CSPRNG base64url opaque handle, publishes plaintext PKCS#8 private-key bytes under owner-only permissions with collision retry, and returns DER SubjectPublicKeyInfo. link:../adr/0008-persist-restricted-plaintext-custody-recovery-index.md[ADR 0008] accepts the not-yet-implemented recovery design: retain raw complete PKCS#8 at final handle paths and append full metadata, DER SPKI, PKCS#8 digest, schema version, and commit sequence to a separate checksummed custody journal after durable key publication. This is startup-configuration validation and planned internal recovery infrastructure, not a deployed endpoint, portable format, security audit, or regulated custody claim.
+| Implemented restricted development/bootstrap `KeyCustodyPort` adapter. Typed configuration enforces acknowledgement and provider-neutral plaintext prohibition before filesystem initialization. On POSIX storage it validates the configured effective owner, directory mode `0700`, key mode `0600`, and regular non-symbolic paths without following or replacing unsafe entries; non-POSIX storage is refused without fallback. Generation writes an exclusively created pending PKCS#8 file, forces it, publishes atomically without replacement, forces the directory, then appends and forces a separate SHA-256-checksummed recovery-index frame. Handle collision retries preserve the existing path; interrupted pending artifacts are cleaned or remain identifiable and unusable. Restart recovery ignores pending files, fails closed on invalid state, and preserves committed handle, key-pair, metadata, SPKI, and `createdAt` identity. This remains internal restricted infrastructure, not a portable, public, regulated, or audit format.
 
 | `EncryptedSoftwareKeyStoreAdapter`
 | Planned portable software-custody outbound adapter to the Encrypted Software Key Store.
@@ -151,7 +151,7 @@ Status: implementation-informed for restricted generation and plaintext-custody 
 | Internal outbound KMS adapter to a generic TPM.
 |===
 
-Only the restricted generation path is implemented; the other displayed components remain design elements. No certificate context or delivery variant may access a custody store/device except through KMS, and provider details must not enter consumer contracts. ADR 0007's boundary is unchanged: plaintext PKCS#8 custody is development/bootstrap only and non-compliant for regulated, public-trust, or qualified-CA keys. The accepted scenarios prove an opaque handle, private-key non-disclosure, metadata, an audit-port call, and refusal before filesystem initialization when typed plaintext acknowledgement is missing or when an acknowledged adapter receives `PlaintextPrivateKeyCustodyConstraint.PROHIBITED`. Named assurance-profile tokens were rejected as ambiguous: this constraint does not determine policy applicability or assert certification. Governed YAML selection and applicable validated hardware/module and operational-control evidence remain future work. There is no authentication adapter, durable audit sink, encrypted store, HSM/TPM integration, server/API or assembly, fsync, or crash durability. Production software custody still needs encryption/unseal/recovery controls.
+Restricted generation plus custody hardening and the separate durable local outbox are implemented; other displayed services and adapters remain design elements. Requirements `001` through `010` pass 14 scenarios/112 steps, while lifecycle generation passes 1 scenario/12 steps. The current success protocol is custody/recovery-index commit -> outbox commit -> response release. A possible future `PENDING_AUDIT -> outbox -> ENABLED` lifecycle is domain-review intent only; it is not implemented or adopted, and `REQ-KMS-PLAINTEXT-CUSTODY-011` remains blocked on human approval. No certificate context or delivery variant may bypass KMS. Plaintext custody remains development/bootstrap only and non-compliant for regulated, public-trust, or qualified-CA keys. No authentication adapter, external immutable audit delivery/evidence, encrypted store, HSM/TPM integration, server/API, or assembly exists.
 
 == 5.5 Current Scaffold Mapping
 

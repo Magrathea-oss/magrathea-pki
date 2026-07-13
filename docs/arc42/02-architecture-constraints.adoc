@@ -89,7 +89,7 @@ Status: implementation-informed, with confirmed product constraints and the Spri
 
 | Anti-fake completion rule
 | confirmed
-| Support status must be explicit. `REQ-KMS-KEY-LIFECYCLE-001` and `REQ-KMS-PLAINTEXT-CUSTODY-001`/`002` are `@implemented-and-validated`; remaining incomplete KMS and X.509 deployment-policy/product-delivery behavior retains its declared non-complete status. Deployment-policy requirements `013` through `016` and product-delivery requirements `009` through `010` are `@placeholder`. Neither incomplete status may be reported as supported behavior.
+| Support status must be explicit. `REQ-KMS-KEY-LIFECYCLE-001` and `REQ-KMS-PLAINTEXT-CUSTODY-001` through `010` are `@implemented-and-validated`; `REQ-KMS-PLAINTEXT-CUSTODY-011` remains `@not-implemented` and `@needs-review`. Other incomplete KMS and X.509 deployment-policy/product-delivery behavior retains its declared non-complete status. Placeholder or incomplete behavior may not be reported as supported.
 
 | English generated artifacts
 | confirmed
@@ -135,5 +135,5 @@ Status: implementation-informed, with confirmed product constraints and the Spri
 
 | Implementation depth
 | implementation-informed
-| X.509 JavaSpec is GREEN at 16/16 and KMS JavaSpec at 6/6. Certificate Profile Integrity `001`–`014`, lifecycle envelope `001`, all five taxonomy requirements, restricted KMS generation `REQ-KMS-KEY-LIFECYCLE-001`, and plaintext-custody startup requirements `REQ-KMS-PLAINTEXT-CUSTODY-001`/`002` are `@implemented-and-validated`; the implemented-only Cucumber suite is GREEN at 38/38 scenarios and 205/205 steps. The restricted custody suite passes 2 scenarios/15 steps and the KMS acceptance suite passes 3 scenarios. KMS evidence is limited to provider-neutral in-process orchestration, adapter-level startup-configuration validation, and restricted plaintext PKCS#8 custody with acceptance-spy audit; `PlaintextPrivateKeyCustodyConstraint.PROHIBITED` refuses an acknowledged adapter before filesystem creation. No server assembly or deployed startup endpoint exists. Named assurance-profile tokens were rejected as ambiguous; applicability/certification evidence and governed YAML selection remain future work. Production manifest loading, durable audit, authentication, external exposure, encrypted/HSM custody, issuance policy, remaining KMS behavior, product delivery, and e2e deployment remain absent.
+| X.509 JavaSpec is GREEN at 16/16 and KMS JavaSpec at 6/6. X.509 Cucumber passes 35 scenarios/178 steps, KMS lifecycle 1/12, and restricted custody 14/112. Restricted custody `001` through `010` validates startup constraints, collision/no-overwrite, POSIX durability and ownership/path hardening, non-POSIX refusal, checksummed recovery, and a separate durable local outbox before success. No server assembly, authentication, external immutable audit delivery/evidence, encrypted/HSM custody, issuance policy, product delivery, or e2e deployment exists. `REQ-KMS-PLAINTEXT-CUSTODY-011` and any proposed `PENDING_AUDIT` lifecycle remain blocked pending approval.
 |===

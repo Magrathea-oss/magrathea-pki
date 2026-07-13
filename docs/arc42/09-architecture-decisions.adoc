@@ -43,8 +43,8 @@ ADR bodies are owned by adr-writer and are not generated in this chapter. This c
 | Raw complete PKCS#8 final files remain at opaque-handle paths. A separate internal versioned, append-only, checksummed journal is the recovery commit for complete metadata and DER SPKI after durable key publication. Recovery is fail-closed and cryptographically verifies file/record and private/public correspondence. The journal is neither audit evidence nor a portable, public, or regulated format; `REQ-KMS-PLAINTEXT-CUSTODY-009` is `@implemented-and-validated`.
 
 | link:../adr/0009-gate-key-generation-success-on-durable-local-audit-outbox.md[ADR 0009 — Gate key-generation success on a durable local audit outbox]
-| Accepted / not implemented
-| Key-generation success follows the provider-neutral custody/recovery-index commit and a separate forced append to a bounded, versioned, framed, checksummed local audit outbox. The event contains the handle, caller, `KEY_CREATED`, timestamp, and an available correlation identity, but never private material. Append failure releases no success. This local infrastructure is neither an immutable/WORM archive nor compliance proof; delivery, anchoring, retention, and `REQ-KMS-PLAINTEXT-CUSTODY-011` reconciliation remain unresolved.
+| Accepted / implementation-informed
+| `REQ-KMS-PLAINTEXT-CUSTODY-010` validates key-generation success after provider-neutral custody/recovery-index commit and a separate forced append to the bounded, versioned, framed, checksummed local audit outbox. Append failure releases no success. This local infrastructure is neither immutable/WORM evidence nor compliance proof. A future `PENDING_AUDIT -> outbox -> ENABLED` protocol is under domain review but is not implemented, adopted, or an approved ADR change; delivery, anchoring, retention, and `REQ-KMS-PLAINTEXT-CUSTODY-011` reconciliation remain unresolved.
 |===
 
 == 9.2 Decisions That Need ADRs
@@ -59,7 +59,7 @@ ADR bodies are owned by adr-writer and are not generated in this chapter. This c
 
 | Detailed key custody and cryptographic controls
 | partially addressed / actionable with blocked production remainder
-| ADR 0007 permits initial restricted plaintext bootstrap, ADR 0008 fixes and now informs the implemented provider-neutral restart-recovery boundary, and ADR 0009 fixes the planned custody-then-local-audit success boundary. `REQ-KMS-KEY-LIFECYCLE-001` and `REQ-KMS-PLAINTEXT-CUSTODY-009` are implemented and validated; `REQ-KMS-PLAINTEXT-CUSTODY-010` remains unimplemented. Authentication/authorization, authenticated integrity/rollback protection, lifecycle updates, repair/reconciliation, and production software custody master-key/unseal/encrypted-envelope/recovery/rotation still need specification or decisions; regulated/public-trust/qualified profiles need scoped validated-device/module and operational-control decisions.
+| ADR 0007 permits initial restricted plaintext bootstrap, ADR 0008 fixes the implemented provider-neutral restart-recovery boundary, and ADR 0009 fixes the implemented custody-then-local-audit success boundary. `REQ-KMS-KEY-LIFECYCLE-001` and `REQ-KMS-PLAINTEXT-CUSTODY-001` through `010` are implemented and validated. Authentication/authorization, authenticated integrity/rollback protection, the unapproved pending-audit lifecycle, repair/reconciliation under `REQ-KMS-PLAINTEXT-CUSTODY-011`, and production software custody master-key/unseal/encrypted-envelope/recovery/rotation still need decisions or implementation.
 
 | External audit immutability and evidence model
 | partially addressed / actionable
