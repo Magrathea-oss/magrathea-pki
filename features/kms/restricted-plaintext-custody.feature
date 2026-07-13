@@ -202,15 +202,26 @@ Feature: Harden restricted plaintext KMS key custody
       | after tombstone fsync but before audit fsync     |
       | after audit fsync but before response delivery   |
 
-  @functional-requirement @non-functional-requirement @not-implemented @needs-review @adr-0010 @REQ-KMS-PLAINTEXT-CUSTODY-015
-  Scenario: Retry an established destruction operation without duplicating effects
-    Given a key was destroyed with stable destruction operation identity "destroy-001"
-    And its durable terminal tombstone, KEY_DESTROYED event, and completed result identify "destroy-001"
-    When an authorized retry is associated with destruction operation identity "destroy-001"
-    Then the caller receives the original completed destruction result
-    And provider destruction is not performed again
-    And no additional terminal tombstone or durable KEY_DESTROYED event is committed
-    And the destroyed KeyHandle is never allocated to another key
+  @functional-requirement @non-functional-requirement @not-implemented @adr-0010 @REQ-KMS-PLAINTEXT-CUSTODY-015
+  Scenario: Replay a completed destruction only for its bound operation
+    Given caller "kms-operator" destroyed KeyHandle "KH-001" with DestructionOperationId "destroy-001"
+    And its durable terminal tombstone records:
+      | KeyHandle              | KH-001        |
+      | DestructionOperationId | destroy-001   |
+      | caller identity        | kms-operator  |
+      | completion timestamp   | completed-at  |
+      | terminal outcome       | SUCCESS       |
+      | assurance scope        | logical KMS destruction and provider-scoped namespace removal |
+    When the same caller retries that KeyHandle and DestructionOperationId under distinct network request IDs "request-002" and "request-003"
+    Then each retry receives the exact original completed destruction result reconstructed from the tombstone
+    And replay is bound to the exact caller, KeyHandle, and DestructionOperationId rather than either network request ID
+    When either the caller or KeyHandle differs while DestructionOperationId remains "destroy-001"
+    Then each request is rejected as an operation-binding conflict without replaying the result
+    When the same caller submits fresh DestructionOperationId "destroy-002" for destroyed KeyHandle "KH-001"
+    Then fresh destruction authorization is required before the new operation is rejected because the KeyHandle is already destroyed
+    And across all requests provider destruction is performed exactly once and the durable terminal tombstone and durable KEY_DESTROYED event are each committed exactly once
+    And neither the tombstone nor any response contains private or secret key material
+    And destroyed KeyHandle "KH-001" is never allocated to another key or recovered as live
 
   @non-functional-requirement @not-implemented @adr-0010 @REQ-KMS-PLAINTEXT-CUSTODY-016
   Scenario: Make no physical sanitization claim for restricted plaintext destruction
