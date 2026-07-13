@@ -15,8 +15,7 @@ public record DestroyKeyResult(
         Instant completedAt,
         KeyLifecycleState priorState,
         KeyLifecycleState terminalState,
-        String providerIdentity,
-        String assuranceScope) {
+        DestructionAssuranceReport destructionAssuranceReport) {
     public DestroyKeyResult {
         Objects.requireNonNull(keyHandle, "keyHandle");
         Objects.requireNonNull(operationId, "operationId");
@@ -25,12 +24,9 @@ public record DestroyKeyResult(
         Objects.requireNonNull(completedAt, "completedAt");
         Objects.requireNonNull(priorState, "priorState");
         Objects.requireNonNull(terminalState, "terminalState");
-        Objects.requireNonNull(providerIdentity, "providerIdentity");
-        Objects.requireNonNull(assuranceScope, "assuranceScope");
-        if (originalAuthorizedCallerIdentity.isBlank()
-                || providerIdentity.isBlank()
-                || assuranceScope.isBlank()) {
-            throw new IllegalArgumentException("destruction result identities and scope must not be blank");
+        Objects.requireNonNull(destructionAssuranceReport, "destructionAssuranceReport");
+        if (originalAuthorizedCallerIdentity.isBlank()) {
+            throw new IllegalArgumentException("destruction result caller identity must not be blank");
         }
         if (completedAt.isBefore(requestedAt)) {
             throw new IllegalArgumentException("destruction completion must not precede its request");
@@ -38,6 +34,14 @@ public record DestroyKeyResult(
         if (terminalState != KeyLifecycleState.DESTROYED) {
             throw new IllegalArgumentException("completed destruction result must be terminally DESTROYED");
         }
+    }
+
+    public String providerIdentity() {
+        return destructionAssuranceReport.providerIdentity();
+    }
+
+    public String assuranceScope() {
+        return destructionAssuranceReport.assuranceScope();
     }
 
     public static DestroyKeyResult fromTombstone(KeyDestructionTombstone tombstone) {
@@ -50,7 +54,6 @@ public record DestroyKeyResult(
                 tombstone.completedAt(),
                 tombstone.priorState(),
                 tombstone.terminalState(),
-                tombstone.providerIdentity(),
-                tombstone.assuranceScope());
+                tombstone.destructionAssuranceReport());
     }
 }

@@ -16,8 +16,7 @@ public record KeyDestructionTombstone(
         Instant completedAt,
         KeyLifecycleState priorState,
         KeyMetadata metadata,
-        String providerIdentity,
-        String assuranceScope) {
+        DestructionAssuranceReport destructionAssuranceReport) {
     public KeyDestructionTombstone {
         Objects.requireNonNull(keyHandle, "keyHandle");
         Objects.requireNonNull(operationId, "operationId");
@@ -26,10 +25,9 @@ public record KeyDestructionTombstone(
         Objects.requireNonNull(completedAt, "completedAt");
         Objects.requireNonNull(priorState, "priorState");
         Objects.requireNonNull(metadata, "metadata");
-        Objects.requireNonNull(providerIdentity, "providerIdentity");
-        Objects.requireNonNull(assuranceScope, "assuranceScope");
-        if (callerIdentity.isBlank() || providerIdentity.isBlank() || assuranceScope.isBlank()) {
-            throw new IllegalArgumentException("tombstone identities and assurance scope must not be blank");
+        Objects.requireNonNull(destructionAssuranceReport, "destructionAssuranceReport");
+        if (callerIdentity.isBlank()) {
+            throw new IllegalArgumentException("tombstone caller identity must not be blank");
         }
         if (completedAt.isBefore(requestedAt)) {
             throw new IllegalArgumentException("tombstone completion must not precede its request");
@@ -42,7 +40,37 @@ public record KeyDestructionTombstone(
         }
     }
 
+    public KeyDestructionTombstone(
+            KeyHandle keyHandle,
+            DestructionOperationId operationId,
+            String callerIdentity,
+            Instant requestedAt,
+            Instant completedAt,
+            KeyLifecycleState priorState,
+            KeyMetadata metadata,
+            String providerIdentity,
+            String assuranceScope) {
+        this(
+                keyHandle,
+                operationId,
+                callerIdentity,
+                requestedAt,
+                completedAt,
+                priorState,
+                metadata,
+                DestructionAssuranceReport.forRestrictedPlaintextCompletion(
+                        providerIdentity, assuranceScope));
+    }
+
     public KeyLifecycleState terminalState() {
         return metadata.state();
+    }
+
+    public String providerIdentity() {
+        return destructionAssuranceReport.providerIdentity();
+    }
+
+    public String assuranceScope() {
+        return destructionAssuranceReport.assuranceScope();
     }
 }

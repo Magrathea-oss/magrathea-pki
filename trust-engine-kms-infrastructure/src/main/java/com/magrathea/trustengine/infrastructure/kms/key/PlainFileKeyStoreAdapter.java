@@ -1,6 +1,7 @@
 package com.magrathea.trustengine.infrastructure.kms.key;
 
 import com.magrathea.trustengine.application.kms.key.CustodiedKey;
+import com.magrathea.trustengine.application.kms.key.DestructionAssuranceReport;
 import com.magrathea.trustengine.application.kms.key.KeyCustodyPort;
 import com.magrathea.trustengine.application.kms.key.KeyDestructionLifecyclePort;
 import com.magrathea.trustengine.application.kms.key.KeyDestructionRecoveryState;
@@ -332,8 +333,9 @@ public final class PlainFileKeyStoreAdapter implements
             // DESTROYING identity. Re-force the directory to establish durable namespace absence.
             publicationDurability.forceDirectory(custodyDirectory);
             return new KeyMaterialDestructionReceipt(
-                    "PlainFileKeyStoreAdapter",
-                    "logical KMS destruction and provider-scoped namespace removal");
+                    DestructionAssuranceReport.forRestrictedPlaintextCompletion(
+                            "PlainFileKeyStoreAdapter",
+                            "logical KMS destruction and provider-scoped namespace removal"));
         } catch (GeneralSecurityException | IOException failure) {
             throw new KeyCustodyFailure("Restricted plaintext provider destruction failed", failure);
         }
