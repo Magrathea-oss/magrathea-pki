@@ -97,7 +97,7 @@ Feature: Harden restricted plaintext KMS key custody
       | pending key       | non-regular file  |
       | final key         | non-regular file  |
 
-  @functional-requirement @non-functional-requirement @not-implemented @REQ-KMS-PLAINTEXT-CUSTODY-008
+  @functional-requirement @non-functional-requirement @implemented-and-validated @REQ-KMS-PLAINTEXT-CUSTODY-008
   Scenario: Refuse restricted plaintext custody on a non-POSIX filesystem
     Given PlainFileKeyStoreAdapter is acknowledged and selected
     And the configured custody filesystem cannot enforce the required POSIX permissions and ownership
