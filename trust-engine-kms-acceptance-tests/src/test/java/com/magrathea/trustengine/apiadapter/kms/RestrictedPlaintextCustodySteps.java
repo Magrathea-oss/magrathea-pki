@@ -15,6 +15,7 @@ import com.magrathea.trustengine.application.kms.key.GenerateKeyUseCase;
 import com.magrathea.trustengine.application.kms.key.KeyAuditEvent;
 import com.magrathea.trustengine.application.kms.key.KeyAuditEventType;
 import com.magrathea.trustengine.application.kms.key.PlaintextPrivateKeyCustodyConstraint;
+import com.magrathea.trustengine.application.kms.key.RecoveredCustodiedKey;
 import com.magrathea.trustengine.apiadapter.kms.KmsKeyLifecycleCucumberConfiguration.RecordingKeyAuditPort;
 import com.magrathea.trustengine.infrastructure.kms.key.CustodyFilesystemCapabilityProbe;
 import com.magrathea.trustengine.infrastructure.kms.key.CustodyPublicationDurability;
@@ -24,6 +25,10 @@ import com.magrathea.trustengine.infrastructure.kms.key.OpaqueHandleTokenGenerat
 import com.magrathea.trustengine.infrastructure.kms.key.PlainFileKeyStoreAdapter;
 import com.magrathea.trustengine.infrastructure.kms.key.PlainFileKeyStoreConfiguration;
 import com.magrathea.trustengine.infrastructure.kms.key.PlaintextCustodyConfigurationFailure;
+import com.magrathea.trustengine.kms.key.KeyHandle;
+import com.magrathea.trustengine.kms.key.KeyLifecycleState;
+import com.magrathea.trustengine.kms.key.KeyMetadata;
+import com.magrathea.trustengine.kms.key.KeyOrigin;
 import com.magrathea.trustengine.kms.key.KmsKeyAlgorithm;
 import com.magrathea.trustengine.kms.key.KmsKeyUsage;
 import io.cucumber.java.After;
@@ -40,6 +45,12 @@ import java.nio.file.attribute.PosixFileAttributes;
 import java.nio.file.attribute.PosixFilePermission;
 import java.nio.file.attribute.PosixFilePermissions;
 import java.nio.file.attribute.UserPrincipal;
+import java.security.KeyFactory;
+import java.security.PrivateKey;
+import java.security.PublicKey;
+import java.security.Signature;
+import java.security.spec.PKCS8EncodedKeySpec;
+import java.security.spec.X509EncodedKeySpec;
 import java.time.Clock;
 import java.util.ArrayList;
 import java.util.Base64;
@@ -58,6 +69,7 @@ public class RestrictedPlaintextCustodySteps {
     private static final String OWNERSHIP_PUBLICATION_HANDLE = "QUJDREVGR0hJSktMTU5PUA";
     private static final String UNSAFE_PUBLICATION_HANDLE = "UVJTVFVWV1hZWltcXV5fYA";
     private static final String UNSAFE_PENDING_TOKEN = "YWJjZGVmZ2hpamtsbW5vcA";
+    private static final String RECOVERY_PENDING_NAME = ".pending-key-incomplete-restart-attempt.pk8";
     private static final byte[] OCCUPIED_KEY_BYTES =
             "pre-existing-custody-value".getBytes(java.nio.charset.StandardCharsets.UTF_8);
 
@@ -104,6 +116,15 @@ public class RestrictedPlaintextCustodySteps {
     private CustodyFilesystemCapabilityProbe unsupportedFilesystemProbe;
     private AtomicInteger unsupportedFilesystemProbeCalls;
     private PlaintextCustodyConfigurationFailure unsupportedFilesystemFailure;
+    private String restartHandle;
+    private GenerateKeyResult originalRestartResult;
+    private byte[] originalRestartPrivateKey;
+    private Path restartKeyPath;
+    private Path recoveryPendingPath;
+    private byte[] recoveryPendingBytes;
+    private BasicFileAttributes recoveryPendingAttributes;
+    private PlainFileKeyStoreAdapter restartedAdapter;
+    private RecoveredCustodiedKey recoveredRestartKey;
 
     public RestrictedPlaintextCustodySteps(RecordingKeyAuditPort auditPort, Clock kmsClock) {
         this.auditPort = auditPort;
@@ -230,7 +251,9 @@ public class RestrictedPlaintextCustodySteps {
         assertTrue(Files.isRegularFile(custodyDirectory.resolve(FRESH_HANDLE + ".pk8")));
         try (var files = Files.list(custodyDirectory)) {
             List<Path> custodyFiles = files.toList();
-            assertEquals(2, custodyFiles.size(), "the collision must leave only occupied and fresh final files");
+            assertEquals(2L, custodyFiles.stream()
+                    .filter(path -> path.getFileName().toString().endsWith(".pk8"))
+                    .count(), "the collision must leave only occupied and fresh final key files");
             assertFalse(custodyFiles.stream()
                     .anyMatch(path -> path.getFileName().toString().startsWith(".pending-key-")));
         }
@@ -410,8 +433,10 @@ public class RestrictedPlaintextCustodySteps {
     @Then("restart recovery can safely ignore or recover that pending artifact")
     public void restartHasNoInterruptedArtifactToRecover() throws IOException {
         try (var files = Files.list(custodyDirectory)) {
-            assertEquals(0L, files.count(),
-                    "immediate cleanup must leave neither a final key nor a pending artifact for restart");
+            List<Path> artifacts = files.toList();
+            assertEquals(1, artifacts.size(),
+                    "immediate cleanup must leave only the reserved recovery journal");
+            assertTrue(artifacts.getFirst().getFileName().toString().startsWith(".custody-recovery-index-"));
         }
     }
 
@@ -446,7 +471,13 @@ public class RestrictedPlaintextCustodySteps {
         PlainFileKeyStoreAdapter adapter = PlainFileKeyStoreAdapter.selectedForAcceptance(
                 configuration, () -> OWNERSHIP_PUBLICATION_HANDLE, ownershipObservingDurability);
 
-        CustodiedKey published = adapter.generateAndStore(KmsKeyAlgorithm.EC_P256);
+        CustodiedKey published = adapter.generateAndStore(new KeyMetadata(
+                KmsKeyAlgorithm.EC_P256,
+                Set.of(KmsKeyUsage.SIGN),
+                "ownership-signing-key",
+                KeyLifecycleState.ENABLED,
+                KeyOrigin.GENERATED,
+                kmsClock.instant()));
         assertEquals(OWNERSHIP_PUBLICATION_HANDLE, published.keyHandle().token());
         ownershipPublishedKey = custodyDirectory.resolve(OWNERSHIP_PUBLICATION_HANDLE + ".pk8");
         custodyDirectoryPosixAttributes = Files.readAttributes(
@@ -662,6 +693,107 @@ public class RestrictedPlaintextCustodySteps {
         assertEquals(1, unsupportedFilesystemProbeCalls.get());
         assertFalse(Files.exists(custodyDirectory, LinkOption.NOFOLLOW_LINKS),
                 "unsupported filesystems must be refused before any fallback or artifact creation");
+    }
+
+    @Given("a key with handle {string} was completely and durably published")
+    public void publishRestartRecoveryKey(String handle) throws IOException {
+        restartHandle = handle;
+        PlainFileKeyStoreConfiguration configuration = new PlainFileKeyStoreConfiguration(
+                custodyDirectory,
+                true,
+                PlaintextPrivateKeyCustodyConstraint.PERMITTED,
+                effectiveProcessOwnerName());
+        PlainFileKeyStoreAdapter adapter = PlainFileKeyStoreAdapter.selectedForAcceptance(
+                configuration, () -> handle);
+        GenerateKeyUseCase useCase = new GenerateKeyUseCase(adapter, auditPort, kmsClock);
+        originalRestartResult = useCase.generate(new GenerateKeyCommand(
+                "certificate-service",
+                KmsKeyAlgorithm.EC_P256,
+                Set.of(KmsKeyUsage.SIGN),
+                "restart-signing-key"));
+        restartKeyPath = custodyDirectory.resolve(handle + ".pk8");
+        originalRestartPrivateKey = Files.readAllBytes(restartKeyPath);
+        assertEquals(handle, originalRestartResult.keyHandle().token());
+        assertTrue(originalRestartPrivateKey.length > 0);
+    }
+
+    @Given("its metadata records algorithm EC_P256, usage SIGN, label {string}, state ENABLED, origin GENERATED, and its original createdAt")
+    public void restartMetadataWasDurablyPublished(String label) {
+        KeyMetadata metadata = originalRestartResult.metadata();
+        assertEquals(KmsKeyAlgorithm.EC_P256, metadata.algorithm());
+        assertEquals(Set.of(KmsKeyUsage.SIGN), metadata.usages());
+        assertEquals(label, metadata.label());
+        assertEquals(KeyLifecycleState.ENABLED, metadata.state());
+        assertEquals(KeyOrigin.GENERATED, metadata.origin());
+        assertEquals(kmsClock.instant(), metadata.createdAt());
+    }
+
+    @Given("an incomplete pending file from another generation attempt remains in custody")
+    public void leaveIncompletePendingFile() throws IOException {
+        recoveryPendingPath = custodyDirectory.resolve(RECOVERY_PENDING_NAME);
+        recoveryPendingBytes = "not a PKCS#8 key and never a committed record"
+                .getBytes(java.nio.charset.StandardCharsets.UTF_8);
+        Files.write(
+                recoveryPendingPath,
+                recoveryPendingBytes,
+                java.nio.file.StandardOpenOption.CREATE_NEW,
+                java.nio.file.StandardOpenOption.WRITE);
+        Files.setPosixFilePermissions(recoveryPendingPath, PosixFilePermissions.fromString("rw-------"));
+        recoveryPendingAttributes = Files.readAttributes(
+                recoveryPendingPath, BasicFileAttributes.class, LinkOption.NOFOLLOW_LINKS);
+    }
+
+    @When("the KMS restarts and recovers restricted plaintext custody")
+    public void restartAndRecoverRestrictedCustody() {
+        PlainFileKeyStoreConfiguration configuration = new PlainFileKeyStoreConfiguration(
+                custodyDirectory,
+                true,
+                PlaintextPrivateKeyCustodyConstraint.PERMITTED,
+                effectiveProcessOwnerName());
+        restartedAdapter = PlainFileKeyStoreAdapter.selected(configuration);
+        recoveredRestartKey = restartedAdapter.recoverCommitted(new KeyHandle(restartHandle));
+    }
+
+    @Then("handle {string} identifies the same private and public key pair as before restart")
+    public void restartPreservesKeyPairIdentity(String handle) throws Exception {
+        assertEquals(handle, recoveredRestartKey.keyHandle().token());
+        assertArrayEquals(originalRestartPrivateKey, Files.readAllBytes(restartKeyPath));
+        assertArrayEquals(
+                originalRestartResult.subjectPublicKeyInfo(), recoveredRestartKey.subjectPublicKeyInfo());
+
+        KeyFactory keyFactory = KeyFactory.getInstance("EC");
+        PrivateKey privateKey = keyFactory.generatePrivate(new PKCS8EncodedKeySpec(originalRestartPrivateKey));
+        PublicKey publicKey = keyFactory.generatePublic(
+                new X509EncodedKeySpec(recoveredRestartKey.subjectPublicKeyInfo()));
+        byte[] challenge = "restart-identity-proof".getBytes(java.nio.charset.StandardCharsets.UTF_8);
+        Signature signer = Signature.getInstance("SHA256withECDSA");
+        signer.initSign(privateKey);
+        signer.update(challenge);
+        byte[] signature = signer.sign();
+        Signature verifier = Signature.getInstance("SHA256withECDSA");
+        verifier.initVerify(publicKey);
+        verifier.update(challenge);
+        assertTrue(verifier.verify(signature), "recovered public key must correspond to the original private key");
+    }
+
+    @Then("its recovered metadata is identical, including the original createdAt")
+    public void restartPreservesExactMetadata() {
+        assertEquals(originalRestartResult.metadata(), recoveredRestartKey.metadata());
+        assertEquals(kmsClock.instant(), recoveredRestartKey.metadata().createdAt());
+    }
+
+    @Then("the incomplete pending file is not listed, read, or used as a key")
+    public void pendingFileIsIgnoredDuringRecovery() throws IOException {
+        assertArrayEquals(recoveryPendingBytes, Files.readAllBytes(recoveryPendingPath));
+        BasicFileAttributes attributesAfter = Files.readAttributes(
+                recoveryPendingPath, BasicFileAttributes.class, LinkOption.NOFOLLOW_LINKS);
+        assertEquals(recoveryPendingAttributes.fileKey(), attributesAfter.fileKey());
+        assertEquals(recoveryPendingAttributes.size(), attributesAfter.size());
+        assertEquals(recoveryPendingAttributes.lastModifiedTime(), attributesAfter.lastModifiedTime());
+        assertThrows(
+                KeyCustodyFailure.class,
+                () -> restartedAdapter.recoverCommitted(new KeyHandle("incomplete-restart-attempt")));
+        assertFalse(recoveredRestartKey.keyHandle().token().startsWith(".pending-"));
     }
 
     private static String effectiveProcessOwnerName() {

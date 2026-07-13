@@ -2,7 +2,10 @@ package com.magrathea.trustengine.infrastructure.kms.key;
 
 import com.magrathea.trustengine.application.kms.key.CustodiedKey;
 import com.magrathea.trustengine.application.kms.key.KeyCustodyPort;
+import com.magrathea.trustengine.application.kms.key.RecoverableKeyCustodyPort;
+import com.magrathea.trustengine.application.kms.key.RecoveredCustodiedKey;
 import com.magrathea.trustengine.kms.key.KeyHandle;
+import com.magrathea.trustengine.kms.key.KeyMetadata;
 import com.magrathea.trustengine.kms.key.KmsKeyAlgorithm;
 import java.io.IOException;
 import java.nio.file.FileAlreadyExistsException;
@@ -32,7 +35,7 @@ import java.util.Set;
  * custody or compliance claim and must not be selected where encrypted software custody or
  * hardware-backed custody is required.</p>
  */
-public final class PlainFileKeyStoreAdapter implements KeyCustodyPort {
+public final class PlainFileKeyStoreAdapter implements KeyCustodyPort, RecoverableKeyCustodyPort {
     private static final Set<PosixFilePermission> DIRECTORY_PERMISSIONS =
             PosixFilePermissions.fromString("rwx------");
     private static final Set<PosixFilePermission> FILE_PERMISSIONS =
@@ -44,6 +47,7 @@ public final class PlainFileKeyStoreAdapter implements KeyCustodyPort {
     private final PendingFileTokenGenerator pendingFileTokenGenerator;
     private final CustodyPublicationDurability publicationDurability;
     private final UserPrincipal expectedFilesystemOwner;
+    private final CustodyRecoveryIndex recoveryIndex;
 
     private PlainFileKeyStoreAdapter(
             Path custodyDirectory,
@@ -63,6 +67,14 @@ public final class PlainFileKeyStoreAdapter implements KeyCustodyPort {
         validateExistingCustodyBoundary();
         requireSupportedFilesystem(Objects.requireNonNull(filesystemCapabilityProbe, "filesystemCapabilityProbe"));
         prepareRestrictedDirectory();
+        try {
+            this.recoveryIndex = new CustodyRecoveryIndex(
+                    this.custodyDirectory,
+                    this.expectedFilesystemOwner,
+                    new FileChannelCustodyPublicationDurability());
+        } catch (IOException failure) {
+            throw new KeyCustodyFailure("Cannot initialize restricted custody recovery index", failure);
+        }
     }
 
     /**
@@ -182,15 +194,17 @@ public final class PlainFileKeyStoreAdapter implements KeyCustodyPort {
     }
 
     @Override
-    public CustodiedKey generateAndStore(KmsKeyAlgorithm algorithm) {
+    public CustodiedKey generateAndStore(KeyMetadata metadata) {
         try {
-            KeyPair keyPair = generateKeyPair(algorithm);
+            KeyPair keyPair = generateKeyPair(metadata.algorithm());
             byte[] privateKey = keyPair.getPrivate().getEncoded();
+            byte[] subjectPublicKeyInfo = keyPair.getPublic().getEncoded();
             while (true) {
                 KeyHandle handle = nextHandle();
                 try {
                     publishExclusively(handle, privateKey);
-                    return new CustodiedKey(handle, keyPair.getPublic().getEncoded());
+                    recoveryIndex.appendCommitted(handle, metadata, subjectPublicKeyInfo, privateKey);
+                    return new CustodiedKey(handle, subjectPublicKeyInfo);
                 } catch (FinalPathCollision collision) {
                     // Generate a fresh opaque handle and retry without replacing existing custody.
                 }
@@ -198,6 +212,11 @@ public final class PlainFileKeyStoreAdapter implements KeyCustodyPort {
         } catch (GeneralSecurityException | IOException failure) {
             throw new KeyCustodyFailure("Restricted plaintext key generation or storage failed", failure);
         }
+    }
+
+    @Override
+    public RecoveredCustodiedKey recoverCommitted(KeyHandle keyHandle) {
+        return recoveryIndex.recoverCommitted(keyHandle);
     }
 
     private KeyPair generateKeyPair(KmsKeyAlgorithm algorithm) throws GeneralSecurityException {

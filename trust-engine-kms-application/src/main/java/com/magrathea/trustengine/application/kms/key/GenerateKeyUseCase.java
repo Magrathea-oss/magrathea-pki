@@ -8,8 +8,10 @@ import java.time.Clock;
 /**
  * Generates a provider-neutral KMS key and records its creation.
  *
- * <p>Traceability: REQ-KMS-KEY-LIFECYCLE-001; {@code features/kms/key-lifecycle.feature};
- * ARC42 requirements appendix, KMS Key Lifecycle Management.</p>
+ * <p>Traceability: REQ-KMS-KEY-LIFECYCLE-001 and REQ-KMS-PLAINTEXT-CUSTODY-009;
+ * {@code features/kms/key-lifecycle.feature} and
+ * {@code features/kms/restricted-plaintext-custody.feature}; ARC42 requirements appendix,
+ * KMS Key Lifecycle Management and Restricted Plaintext Custody.</p>
  */
 public final class GenerateKeyUseCase {
     private final KeyCustodyPort custodyPort;
@@ -23,7 +25,6 @@ public final class GenerateKeyUseCase {
     }
 
     public GenerateKeyResult generate(GenerateKeyCommand command) {
-        CustodiedKey custodiedKey = custodyPort.generateAndStore(command.algorithm());
         KeyMetadata metadata = new KeyMetadata(
                 command.algorithm(),
                 command.usages(),
@@ -31,6 +32,7 @@ public final class GenerateKeyUseCase {
                 KeyLifecycleState.ENABLED,
                 KeyOrigin.GENERATED,
                 clock.instant());
+        CustodiedKey custodiedKey = custodyPort.generateAndStore(metadata);
         GenerateKeyResult result = new GenerateKeyResult(
                 custodiedKey.keyHandle(), custodiedKey.subjectPublicKeyInfo(), metadata);
         auditPort.record(new KeyAuditEvent(

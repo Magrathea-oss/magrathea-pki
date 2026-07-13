@@ -95,9 +95,11 @@ public class KmsKeyLifecycleSteps {
                 Set.of(KmsKeyUsage.findByWireToken(request.get("usages")).orElseThrow()),
                 request.get("label")));
         try (var files = Files.list(custodyDirectory)) {
-            List<Path> storedFiles = files.toList();
-            assertEquals(1, storedFiles.size(), "exactly one private key must be stored");
-            storedPrivateKey = storedFiles.getFirst();
+            List<Path> storedKeyFiles = files
+                    .filter(path -> path.getFileName().toString().endsWith(".pk8"))
+                    .toList();
+            assertEquals(1, storedKeyFiles.size(), "exactly one private key must be stored");
+            storedPrivateKey = storedKeyFiles.getFirst();
         }
     }
 
