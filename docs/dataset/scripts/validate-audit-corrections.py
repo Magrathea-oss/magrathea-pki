@@ -172,8 +172,9 @@ def main() -> int:
         DATASET / "curated/sft/0023-key-metadata-audit-backed-activation.json",
         DATASET / "curated/sft/0024-disabled-lifecycle-vocabulary.json",
         DATASET / "curated/sft/0025-operator-disable-transition.json",
+        DATASET / "curated/sft/0026-keymetadata-operator-disable.json",
     ]
-    require(promoted_views == expected_promoted, f"expected only episodes 0020 through 0025 as CURATED_SFT, found {[path.name for path in promoted_views]}")
+    require(promoted_views == expected_promoted, f"expected only episodes 0020 through 0026 as CURATED_SFT, found {[path.name for path in promoted_views]}")
     for path in promoted_views:
         require(has_sft_tool_structure(load(path)), f"{path.name}: promoted SFT lacks faithful structured tool/observation/patch/RED/GREEN evidence")
     quarantined_views = sorted((DATASET / "curated/quarantine").glob("*.json"))
@@ -205,6 +206,7 @@ def main() -> int:
             "0023-key-metadata-audit-backed-activation",
             "0024-disabled-lifecycle-vocabulary",
             "0025-operator-disable-transition",
+            "0026-keymetadata-operator-disable",
         }
         expected_status = "CURATED_SFT" if promoted else "BEHAVIOR_VERIFIED"
         require(entry.get("effectiveCurationStatus") == expected_status, f"{episode_id}: effective curation status mismatch")
@@ -613,6 +615,88 @@ def main() -> int:
             "episode 0025 promotion governance warning mismatch")
     require(promotion_0025.get("outputs") == {"rl": "NOT_EMITTED", "evaluation": "NOT_EMITTED", "preference": "NOT_EMITTED"},
             "episode 0025 promotion emitted an unauthorized output")
+
+    # Episode 0026 was independently reviewed at dataset commit cabbccb and
+    # remains co-partitioned with the complete current KeyMetadata family.
+    promoted_0026 = DATASET / "curated/sft/0026-keymetadata-operator-disable.json"
+    reviewed_0026 = DATASET / "curated/quarantine/0026-keymetadata-operator-disable.json"
+    expected_sft_hash_0026 = "a4f439b1d8b3b712cd11459b9904b33b5c693c9b9688b4f64666106ed2f77276"
+    require(promoted_0026.is_file() and reviewed_0026.is_file(), "episode 0026 promoted/reviewed artifact missing")
+    if promoted_0026.is_file() and reviewed_0026.is_file():
+        require(promoted_0026.read_bytes() == reviewed_0026.read_bytes(), "episode 0026 export differs from byte-reviewed artifact")
+        require(digest(promoted_0026) == expected_sft_hash_0026, "episode 0026 promoted SFT hash differs from curator-approved hash")
+    review_0026 = load(DATASET / "artifacts/final-curation/0026-independent-review.json")
+    require(review_0026.get("decision") == "CURATED_SFT", "episode 0026 independent review decision mismatch")
+    require(review_0026.get("curatorProvenance", {}).get("decision") == "APPROVED",
+            "episode 0026 curator decision status mismatch")
+    require(review_0026.get("curatorProvenance", {}).get("decisionTraceId") == "cb57791c-cf9e-4653-8549-6ef6509dea39",
+            "episode 0026 curator trace provenance mismatch")
+    require(review_0026.get("curatorProvenance", {}).get("reviewedRepositoryHead") == "cabbccb33c6bd1c89540381f79ca8ce26d2e3b10",
+            "episode 0026 reviewed commit mismatch")
+    require(review_0026.get("partitionFamily") == "kms-key-metadata", "episode 0026 partition family mismatch")
+    expected_co_partition_0026 = [
+        "0019-key-metadata-immutable-snapshot",
+        "0023-key-metadata-audit-backed-activation",
+    ]
+    require(review_0026.get("coPartitionWith") == expected_co_partition_0026,
+            "episode 0026 co-partition constraint mismatch")
+    require(review_0026.get("sourceEpisode", {}).get("sha256") == "646e179d5e42c1677c8e9ea1e3dbebfc1f3e920a6f42edcfda177e557a185f2f",
+            "episode 0026 review raw hash mismatch")
+    require(review_0026.get("sourceSealedTrace", {}).get("sealSha256") == "da4a5d651a91b049cc55bbaee4ab674c788850acbb12b6bb079900fffaff5017",
+            "episode 0026 source seal hash mismatch")
+    require(review_0026.get("approvedExport", {}).get("sha256") == expected_sft_hash_0026, "episode 0026 review approved hash mismatch")
+    require(not review_0026.get("blockingFindings"), "episode 0026 review contains blocking findings")
+    require(review_0026.get("nonBlockingExternalGovernanceWarning", {}).get("status") == "PRESERVED_NON_BLOCKING",
+            "episode 0026 external governance warning not preserved as non-blocking")
+    require(review_0026.get("exclusions") == {"rl": "NOT_EMITTED", "evaluation": "NOT_EMITTED", "preference": "NOT_EMITTED"},
+            "episode 0026 emitted an unauthorized RL/evaluation/preference output")
+    for evidence_ref in review_0026.get("reviewedEvidence", []):
+        local_ref(evidence_ref, "episode 0026 reviewed evidence")
+    curator_trace_0026 = review_0026.get("curatorProvenance", {}).get("sealedTrace", {})
+    resolved_curator_0026 = {
+        name: trace_ref(curator_trace_0026.get(name, {}), "episode 0026 curator approval", args.sealed_traces)
+        for name in ("events", "metadata", "seal")
+    }
+    if args.sealed_traces and all(resolved_curator_0026.values()):
+        curator_seal_0026 = load(resolved_curator_0026["seal"])
+        curator_metadata_0026 = load(resolved_curator_0026["metadata"])
+        require(curator_seal_0026.get("complete") is True and curator_seal_0026.get("exitCode") == 0,
+                "episode 0026 curator trace seal is incomplete or failed")
+        require(curator_seal_0026.get("eventsSha256") == curator_trace_0026["events"].get("sha256"),
+                "episode 0026 curator seal/events digest mismatch")
+        require(curator_seal_0026.get("metadataSha256") == curator_trace_0026["metadata"].get("sha256"),
+                "episode 0026 curator seal/metadata digest mismatch")
+        require(curator_metadata_0026.get("agent") == "dataset-curator" and
+                curator_metadata_0026.get("promptVersion") == "bdd-java-dataset-curator-v2" and
+                curator_metadata_0026.get("captureMode") == "RAW_EVENT_STREAM",
+                "episode 0026 curator agent/prompt/capture provenance mismatch")
+        audit_event_chain(resolved_curator_0026["events"], curator_seal_0026, "episode 0026 curator approval")
+        require(audit_event_pairs(resolved_curator_0026["events"], "episode 0026 curator approval") == (48, 48, 48),
+                "episode 0026 curator trace tool proof is not 48/48/48")
+        curator_events_text_0026 = resolved_curator_0026["events"].read_text(encoding="utf-8")
+        for expected_decision_text in (
+            '\\"curatorStatus\\": \\"APPROVED\\"',
+            '\\"sftSuitability\\": \\"CURATED_SFT\\"',
+            "646e179d5e42c1677c8e9ea1e3dbebfc1f3e920a6f42edcfda177e557a185f2f",
+            expected_sft_hash_0026,
+            "kms-key-metadata",
+        ):
+            require(expected_decision_text in curator_events_text_0026,
+                    f"episode 0026 curator trace lacks decision binding {expected_decision_text}")
+
+    promotion_0026 = load(DATASET / "artifacts/0026-keymetadata-operator-disable/sft-promotion.json")
+    require(promotion_0026.get("status") == "CURATED_SFT", "episode 0026 promotion status mismatch")
+    require(promotion_0026.get("promotedArtifact", {}).get("sha256") == expected_sft_hash_0026,
+            "episode 0026 promotion approved hash mismatch")
+    require(promotion_0026.get("independentCuration", {}).get("reviewSha256") == digest(DATASET / "artifacts/final-curation/0026-independent-review.json"),
+            "episode 0026 promotion review hash mismatch")
+    require(promotion_0026.get("partitionFamily") == "kms-key-metadata", "episode 0026 promotion partition mismatch")
+    require(promotion_0026.get("coPartitionWith") == expected_co_partition_0026,
+            "episode 0026 promotion co-partition mismatch")
+    require(promotion_0026.get("externalGovernanceWarning", {}).get("status") == "NON_BLOCKING",
+            "episode 0026 promotion governance warning mismatch")
+    require(promotion_0026.get("outputs") == {"rl": "NOT_EMITTED", "evaluation": "NOT_EMITTED", "preference": "NOT_EMITTED"},
+            "episode 0026 promotion emitted an unauthorized output")
 
     if failures:
         print("validate-audit-corrections: FAIL")

@@ -1,0 +1,137 @@
+{
+  "schemaVersion": "independent-sft-review-v1",
+  "episodeId": "0026-keymetadata-operator-disable",
+  "decision": "CURATED_SFT",
+  "reviewer": "dataset-curator",
+  "reviewedAt": "2026-07-13",
+  "curatorProvenance": {
+    "decision": "APPROVED",
+    "decisionTraceId": "cb57791c-cf9e-4653-8549-6ef6509dea39",
+    "reviewedRepositoryHead": "cabbccb33c6bd1c89540381f79ca8ce26d2e3b10",
+    "promptVersion": "bdd-java-dataset-curator-v2",
+    "captureMode": "RAW_EVENT_STREAM",
+    "sealedTrace": {
+      "events": {
+        "path": "trajectory://019f50dd-38bd-7616-bb56-cd3b05585ba9/cb57791c-cf9e-4653-8549-6ef6509dea39/events.jsonl",
+        "sha256": "5451e1512146320391a42435849ee764ca2537109b574e84b8472c545b3f8ddf",
+        "mediaType": "application/x-ndjson",
+        "byteSize": 1661084
+      },
+      "metadata": {
+        "path": "trajectory://019f50dd-38bd-7616-bb56-cd3b05585ba9/cb57791c-cf9e-4653-8549-6ef6509dea39/metadata.json",
+        "sha256": "124ef46d163ebe2649c189ac016f30172c786e8c97fffe2320074026e0f3ef94",
+        "mediaType": "application/json",
+        "byteSize": 65221
+      },
+      "seal": {
+        "path": "trajectory://019f50dd-38bd-7616-bb56-cd3b05585ba9/cb57791c-cf9e-4653-8549-6ef6509dea39/seal.json",
+        "sha256": "564cf11123229ac48c9c643fe18411477c54dc7745cfa365f023cb8d7fe68fac",
+        "mediaType": "application/json",
+        "byteSize": 129129
+      }
+    }
+  },
+  "sourceCaptureMode": "RAW_EVENT_STREAM",
+  "rawCurationStatus": "BEHAVIOR_VERIFIED",
+  "curationStatus": "CURATED_SFT",
+  "partitionFamily": "kms-key-metadata",
+  "coPartitionWith": [
+    "0019-key-metadata-immutable-snapshot",
+    "0023-key-metadata-audit-backed-activation"
+  ],
+  "sourceEpisode": {
+    "path": "docs/dataset/raw/v2/0026-keymetadata-operator-disable.json",
+    "sha256": "646e179d5e42c1677c8e9ea1e3dbebfc1f3e920a6f42edcfda177e557a185f2f",
+    "byteSize": 40258,
+    "unchanged": true
+  },
+  "sourceSealedTrace": {
+    "traceId": "71d79aae-9aaa-4e9c-beb2-c0cec562d0e0",
+    "eventsSha256": "0c0ac366d41b260290770d67077fe114c6e962f72e5335aafe27c34fd7268684",
+    "metadataSha256": "b2b83d916c4f653aafecf48327999e4c2359089367a160a35187983e14ca8eb2",
+    "sealSha256": "da4a5d651a91b049cc55bbaee4ab674c788850acbb12b6bb079900fffaff5017",
+    "eventCount": 317,
+    "finalEventHash": "f06b15c06edccd90fd7ca5a1156e4f7893730e5df9d5535007a91bd70fab7137"
+  },
+  "implementationEvidence": {
+    "baseCommit": "3c4fd99353208c4bc6142136028aed21cb903436",
+    "finalCommit": "94be9f0f108ab91269be57ff0e1b10a33d19b8cd",
+    "finalTree": "5c5feb1a3205161cbd681fea76fc4daeecc673c6",
+    "patchSha256": "ade997dc1ddee07765ede404be94f5790b912d4428e12bb724d472ae194f96b8"
+  },
+  "reviewedArtifact": {
+    "path": "docs/dataset/curated/quarantine/0026-keymetadata-operator-disable.json",
+    "sha256": "a4f439b1d8b3b712cd11459b9904b33b5c693c9b9688b4f64666106ed2f77276",
+    "byteSize": 13147,
+    "statusAtReview": "QUARANTINED"
+  },
+  "reviewedEvidence": [
+    {
+      "id": "worktree-patch",
+      "path": "docs/dataset/artifacts/0026-keymetadata-operator-disable/worktree.patch",
+      "sha256": "ade997dc1ddee07765ede404be94f5790b912d4428e12bb724d472ae194f96b8",
+      "byteSize": 3211
+    },
+    {
+      "id": "trace-validation",
+      "path": "docs/dataset/artifacts/0026-keymetadata-operator-disable/trace-validation.json",
+      "sha256": "bafb0b971724351acf3b208e9c1ad2a789c2d2d88bbf04948ba915b86d4c0c93",
+      "byteSize": 7772
+    },
+    {
+      "id": "verification-evidence",
+      "path": "docs/dataset/artifacts/0026-keymetadata-operator-disable/verification-evidence.json",
+      "sha256": "9b84d88050bc4ff796215123ddba5ea31833bb5ccd85113168135a6776f94738",
+      "byteSize": 6591
+    }
+  ],
+  "approvedExport": {
+    "path": "docs/dataset/curated/sft/0026-keymetadata-operator-disable.json",
+    "sha256": "a4f439b1d8b3b712cd11459b9904b33b5c693c9b9688b4f64666106ed2f77276",
+    "byteSize": 13147,
+    "byteIdenticalToReviewedArtifact": true
+  },
+  "checks": {
+    "rawByteImmutability": "PASS",
+    "reviewedArtifactHash": "PASS",
+    "exactExportByteEquality": "PASS",
+    "sourceSealAndHashChain": "PASS_317_ENVELOPES",
+    "structuredToolPairing": "PASS_51_OF_51_OF_51",
+    "sftStructuredSubsequence": "PASS_11_EXACT_CHRONOLOGICAL_PAIRS",
+    "chronologicalRedGreen": "PASS",
+    "atomicMetadataDisableBehavior": "PASS",
+    "immutableFieldPreservation": "PASS",
+    "delegatedTypedRejection": "PASS",
+    "cleanReplayAfterNormalSupportGeneration": "PASS",
+    "privacy": "PASS",
+    "partialRequirementCoverage": "PASS",
+    "partitionFamilyPreserved": "PASS",
+    "coPartitionConstraint": "PASS"
+  },
+  "externalWarnings": [
+    {
+      "finding": "The first baseline command used the wrong working directory and exited 127; the second omitted the Java 21 profile and exited 64. The corrected Java 21 baseline passed before editing.",
+      "status": "DISCLOSED_NON_BLOCKING"
+    },
+    {
+      "finding": "The compile RED emitted no JSON report because compilation aborted; the complete compiler failure is sealed.",
+      "status": "DISCLOSED_NON_BLOCKING"
+    }
+  ],
+  "nonBlockingExternalGovernanceWarning": {
+    "status": "PRESERVED_NON_BLOCKING",
+    "source": "installed-agent-contract-validator",
+    "finding": "Four pre-existing AGENTS.md policy-text failures remain in the unchanged repository policy file.",
+    "policyFileSha256": "b9467763735afbf18b94d85e2b91c606738b0a0db4daab99e7b0b9d2b17cf8ec",
+    "effect": "The warning blocks neither raw BEHAVIOR_VERIFIED nor CURATED_SFT because it is external to trace fidelity, JavaSpec behavior evidence, privacy, and SFT derivation.",
+    "remediationAttempted": false
+  },
+  "exclusions": {
+    "rl": "NOT_EMITTED",
+    "evaluation": "NOT_EMITTED",
+    "preference": "NOT_EMITTED"
+  },
+  "blockingFindings": [],
+  "scopeQualification": "This is partial pure-domain evidence for REQ-KMS-KEY-LIFECYCLE-006 and ADR-0006/0007. It proves a distinct DISABLED KeyMetadata snapshot, field preservation, delegated lifecycle legality, and typed rejection only; it does not prove orchestration, persistence, audit, signing adapters, re-enable, destroy, or full requirement completion.",
+  "reason": "Independent curator trace cb57791c-cf9e-4653-8549-6ef6509dea39 approved the exact byte-reviewed SFT artifact for CURATED_SFT without content correction. The export is an exact byte copy; final status is supplied by this append-only review overlay and the mutable manifest without rewriting raw history or the reviewed artifact."
+}

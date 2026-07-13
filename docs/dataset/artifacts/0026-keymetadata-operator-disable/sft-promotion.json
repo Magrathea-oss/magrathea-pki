@@ -1,0 +1,56 @@
+{
+  "schemaVersion": "dataset-sft-promotion-v1",
+  "episodeId": "0026-keymetadata-operator-disable",
+  "status": "CURATED_SFT",
+  "datasetWriterStatus": "ACCEPTED_RAW",
+  "reviewedRepositoryHead": "cabbccb33c6bd1c89540381f79ca8ce26d2e3b10",
+  "rawEpisode": {
+    "path": "docs/dataset/raw/v2/0026-keymetadata-operator-disable.json",
+    "sha256": "646e179d5e42c1677c8e9ea1e3dbebfc1f3e920a6f42edcfda177e557a185f2f",
+    "byteSize": 40258,
+    "unchanged": true
+  },
+  "reviewedArtifact": {
+    "path": "docs/dataset/curated/quarantine/0026-keymetadata-operator-disable.json",
+    "sha256": "a4f439b1d8b3b712cd11459b9904b33b5c693c9b9688b4f64666106ed2f77276",
+    "byteSize": 13147,
+    "statusAtReview": "QUARANTINED"
+  },
+  "promotedArtifact": {
+    "path": "docs/dataset/curated/sft/0026-keymetadata-operator-disable.json",
+    "sha256": "a4f439b1d8b3b712cd11459b9904b33b5c693c9b9688b4f64666106ed2f77276",
+    "byteSize": 13147,
+    "byteIdenticalToReviewedArtifact": true
+  },
+  "independentCuration": {
+    "reviewer": "dataset-curator",
+    "decision": "APPROVED",
+    "decisionTraceId": "cb57791c-cf9e-4653-8549-6ef6509dea39",
+    "reviewPath": "docs/dataset/artifacts/final-curation/0026-independent-review.json",
+    "reviewSha256": "7fd5d691ced32602351bd785ebb3ee5c227ea80f9bf7acd495f5952b5e72245c",
+    "reviewByteSize": 6510
+  },
+  "partitionFamily": "kms-key-metadata",
+  "coPartitionWith": [
+    "0019-key-metadata-immutable-snapshot",
+    "0023-key-metadata-audit-backed-activation"
+  ],
+  "rawImmutable": true,
+  "externalWarnings": [
+    {
+      "finding": "Two disclosed pre-baseline command failures and the absent compile-RED report are non-blocking.",
+      "status": "NON_BLOCKING"
+    }
+  ],
+  "externalGovernanceWarning": {
+    "status": "NON_BLOCKING",
+    "finding": "Four pre-existing installed agent-contract policy-text failures remain in unchanged AGENTS.md.",
+    "policyFileSha256": "b9467763735afbf18b94d85e2b91c606738b0a0db4daab99e7b0b9d2b17cf8ec",
+    "remediationAttempted": false
+  },
+  "outputs": {
+    "rl": "NOT_EMITTED",
+    "evaluation": "NOT_EMITTED",
+    "preference": "NOT_EMITTED"
+  }
+}
