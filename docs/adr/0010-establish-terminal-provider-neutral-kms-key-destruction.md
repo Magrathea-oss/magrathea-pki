@@ -4,7 +4,9 @@
 
 Accepted as an architectural decision.
 
-Implementation status: not implemented. This ADR defines the design required before implementation of `REQ-KMS-KEY-LIFECYCLE-007`, `REQ-KMS-KEY-AUDIT-003`, provider-specific destruction, reconciliation, and retry behavior. Existing generation, read, list, disable, recovery-index, and local audit-outbox evidence does not establish any destruction behavior.
+Implementation status (checked 2026-07-13): the terminal logical-destruction core is implemented and semantically validated for the restricted plaintext provider by `REQ-KMS-KEY-LIFECYCLE-007` and `REQ-KMS-PLAINTEXT-CUSTODY-013`. The implemented slice covers domain `DESTROYING` and `DESTROYED` metadata transitions; a typed stable `DestructionOperationId` carried through durable intent, tombstone, result, and event; in-process per-handle admission closure and drain; configured-owner, regular-file, no-follow path and committed-digest validation; temporary PKCS#8 byte wiping without creating a new `PrivateKey` capability during deletion; unlink followed by containing-directory fsync; a permanent non-reusable tombstone; exactly one local durable `KEY_DESTROYED` append after that tombstone; and restart preservation of ordinary list/read unavailability.
+
+This is an implementation-informed core, not completion of every clause accepted below. `REQ-KMS-PLAINTEXT-CUSTODY-014` crash-window recovery, `REQ-KMS-PLAINTEXT-CUSTODY-015` idempotent replay, and `REQ-KMS-PLAINTEXT-CUSTODY-016` assurance reporting remain `@not-implemented`. Cross-process draining, authorized reconciliation, backup and snapshot sanitization, external unknown-versus-destroyed behavior, server authentication and authorization, successful signing, encrypted-software and HSM-backed providers, and external immutable audit evidence also remain outside the validated slice. `REQ-KMS-KEY-AUDIT-003` remains `@not-implemented`; the validated local `KEY_DESTROYED` ordering and uniqueness exercised through the lifecycle and restricted-custody features do not establish that broader audit feature as complete. The implementation makes no physical- or media-sanitization claim.
 
 ## Context
 
@@ -152,22 +154,33 @@ Treating unknown and destroyed handles as necessarily identical or necessarily d
 
 ## Unresolved Implementation Gaps
 
-All items below are `actionable` and remain not implemented unless another status is stated explicitly:
+The restricted plaintext core above is implemented. The stronger retry, crash, reconciliation, multi-process, provider-assurance, and operational clauses accepted by this ADR remain planned. Unless stated otherwise, the following gaps are `actionable`:
 
-* **Concurrency lock and drain semantics:** define and validate the per-handle lock hierarchy, cross-process coordination, admission lease/token, in-flight operation census, safe cancellation capabilities, timeout behavior, crash ownership, and deadlock avoidance while preserving the durable-intent linearization boundary.
-* **Stable request identity and result replay:** define the inbound idempotency key, its authorization and caller binding, operation-ID allocation/recovery, conflict behavior, durable result lookup, retention, and response after loss between event commit and delivery.
-* **Cross-store tombstone/outbox gap:** implement idempotent event uniqueness and recovery across the separate lifecycle journal and local outbox without claiming an atomic transaction; test every force and crash window.
+* **Concurrency beyond one process:** the implemented coordinator closes and drains admissions only within one process. Cross-process coordination, a durable admission lease/token and census, safe cancellation capabilities, timeout behavior, crash ownership, and deadlock avoidance remain unimplemented.
+* **Stable request identity and result replay:** `DestructionOperationId` is typed and durably propagated by the implemented core, but inbound idempotency-key admission, authorization and caller binding, allocation/recovery after interruption, conflict behavior, durable result lookup, retention, and replay after response loss remain unimplemented. This is tracked by `REQ-KMS-PLAINTEXT-CUSTODY-015`.
+* **Crash-window recovery and the cross-store tombstone/outbox gap:** ordinary restart preserves a completed tombstone's list/read unavailability, but resuming incomplete `DESTROYING`, re-establishing unlink durability, and repairing the tombstone-without-event window with the original identity are not implemented or validated. Every destruction force/crash window in `REQ-KMS-PLAINTEXT-CUSTODY-014` remains open; the lifecycle journal and outbox are not an atomic transaction.
 * **Reconciliation authorization:** define the exact principal, role, command, policy decision, lease/ownership, startup behavior, audit, and limits that authorize resuming `DESTROYING` or appending its missing event. No rule may authorize automatic destruction of `PENDING_AUDIT`.
-* **Provider receipt and evidence schema:** define versioned bounded fields, provider and scope identities, completion evidence, error/unknown states, secrecy constraints, persistence, migration, and provider-specific assurance vocabulary without upgrading claims.
-* **Unknown-versus-destroyed external response:** decide whether each external API collapses these outcomes to prevent handle enumeration or exposes distinct typed results; define status codes, retryability, authorization, and compatibility behavior.
-* **Managed copies and backups:** inventory provider-managed and operator-managed replicas, exports, snapshots, escrow, archives, and backups; define restoration guards, disposition authority, media-specific sanitization, retention, and evidence. This is partly `out-of-scope` for the restricted adapter but remains required for any stronger destruction claim.
-* **Outbox limitations:** add stable event identity and idempotent lookup/append for `KEY_DESTROYED`; define repair, rotation, rollback detection, authenticated integrity, delivery, consumer deduplication, acknowledgement, retention, backup, external immutability, and monitoring. ADR 0009's current local checksummed file does not provide these properties.
-* **Persistent lifecycle format:** define the versioned `DESTROYING` and tombstone frames, bounds, checksums or stronger integrity, sequence validation, force points, migration, compaction that preserves handle non-reuse, and recovery from corrupt or torn records.
-* **Restricted-provider deletion details:** define race-resistant path APIs, validation against the committed PKCS#8 digest and identity, descriptor/private-object tracking, absent-path retry proof, directory-handle lifetime, error mapping, and executable crash tests.
+* **Provider receipt and assurance reporting:** the current restricted adapter persists bounded provider and logical namespace-removal strings. A versioned evidence schema, error and unknown states, migration, provider-specific vocabulary, and externally reported assurance without claim upgrading remain unimplemented. `REQ-KMS-PLAINTEXT-CUSTODY-016` remains `@not-implemented`, and no physical- or media-sanitization assurance is claimed.
+* **External server and response semantics:** no server authentication/authorization surface is validated for destruction. Decide whether each external API collapses unknown and destroyed outcomes to prevent handle enumeration or exposes distinct typed results; define status codes, retryability, authorization, and compatibility behavior.
+* **Managed copies, backups, and snapshots:** inventory provider-managed and operator-managed replicas, exports, snapshots, escrow, archives, and backups; define restoration guards, disposition authority, media-specific sanitization, retention, and evidence. This is partly `out-of-scope` for the restricted adapter but remains required for any stronger destruction claim.
+* **Local outbox and external audit limitations:** the implemented first execution appends one local `KEY_DESTROYED` keyed by the stable operation identity after the tombstone. Idempotent lookup/return, missing-event repair, rotation, rollback detection, authenticated integrity, delivery, consumer deduplication, acknowledgement, retention, backup, external immutability, and monitoring remain unimplemented. The validated slice does not complete `REQ-KMS-KEY-AUDIT-003`, and ADR 0009's local checksummed file is not immutable external audit evidence.
+* **Persistent lifecycle evolution:** versioned bounded checksummed `DESTROYING` and `DESTROYED` frames, sequence validation, force points, and permanent in-journal handle reservation exist for the implemented restricted core. Format migration, compaction that preserves non-reuse, stronger integrity, and complete corrupt/torn-record recovery policy remain open.
+* **Restricted-provider retry details:** the implemented path validates no-follow regular-file type, configured ownership, file identity, and committed PKCS#8 digest; wipes the temporary byte array; creates no new `PrivateKey` capability during deletion; closes its descriptor; unlinks; and fsyncs the containing directory. Race-resistant absent-path retry proof, directory-handle lifetime across retries, retry error mapping, and executable crash tests remain unimplemented.
+* **Other cryptographic and custody behavior:** successful signing remains unimplemented, so denial after destruction is not evidence of a validated successful-signing path. Encrypted-software custody and HSM/PKCS#11-backed destruction providers, including provider-specific idempotency and evidence, remain unimplemented.
 
 ## Evidence
 
-Research status: design research, reviewed 2026-07-13 against repository snapshot `cf46498` (`cf46498fae1547efeacb1a3a17b8e5f6b1e8a8cf`). The canonical research note is `/home/paperboy/.llm-wiki/wiki/analyses/kms-key-destruction-semantics-for-restricted-plaintext-custody.md`. It is decision input, not implementation or semantic-validation evidence.
+Implementation evidence status: checked 2026-07-13 against repository snapshot `d6c2cbf` (`d6c2cbf5afc0f02bf08105dfeae7016bf4d1dab9`). Commit `cb55017` (`cb55017d9ca5e8192f77f48af4565b527b135c42`) implements the ordered terminal core; `195995e` (`195995ee1560c762f05d6a3c8cc4971af36327a9`) strengthens restricted-provider durability and deletion validation; `0f392e2` (`0f392e250200759b087dfcb9145f322d70fd1be2`) marks `REQ-KMS-KEY-LIFECYCLE-007` implemented and validated; and `be96e5e` (`be96e5ecc647b2eaccdb75b5d298bfd7bdc4e3f2`) marks `REQ-KMS-PLAINTEXT-CUSTODY-013` implemented and validated.
+
+Fresh semantic replay on 2026-07-13 used:
+
+```text
+mvn -pl trust-engine-kms-acceptance-tests -am -Dtest=KmsDestroyKeyCucumberTest,RestrictedPlaintextCustodyCucumberTest -Dsurefire.failIfNoSpecifiedTests=false test
+```
+
+The reactor passed. `KmsDestroyKeyCucumberTest` exercised `REQ-KMS-KEY-LIFECYCLE-007` as 1 scenario/14 steps, and the restricted-custody runner passed 20 scenarios/203 steps including `REQ-KMS-PLAINTEXT-CUSTODY-013`. Current feature status is authoritative for scope: `REQ-KMS-KEY-AUDIT-003` and restricted-custody `014` through `016` remain `@not-implemented`.
+
+Research status: design research, reviewed 2026-07-13 against repository snapshot `cf46498` (`cf46498fae1547efeacb1a3a17b8e5f6b1e8a8cf`). The canonical research note is `/home/paperboy/.llm-wiki/wiki/analyses/kms-key-destruction-semantics-for-restricted-plaintext-custody.md`. It remains decision input rather than implementation or semantic-validation evidence.
 
 Authoritative and technical sources reviewed through the cited research:
 
@@ -181,15 +194,18 @@ Authoritative and technical sources reviewed through the cited research:
 * [ADR 0007 — Sequence KMS custody adapters by assurance profile](0007-sequence-kms-custody-adapters-by-assurance-profile.md) establishes provider-neutral KMS custody and the restricted development/bootstrap scope of `PlainFileKeyStoreAdapter`.
 * [ADR 0008 — Persist a restricted plaintext custody recovery index](0008-persist-restricted-plaintext-custody-recovery-index.md) establishes the append-only custody recovery journal and fail-closed lifecycle replay.
 * [ADR 0009 — Gate key-generation success on a durable local audit outbox](0009-gate-key-generation-success-on-durable-local-audit-outbox.md) establishes the separate local outbox durability boundary and its limitations.
-* [`REQ-KMS-KEY-LIFECYCLE-007`](../../features/kms/key-lifecycle.feature) and [`REQ-KMS-KEY-AUDIT-003`](../../features/kms/key-audit.feature) remain `@not-implemented`; their current text does not yet express all invariants accepted here.
-* [Restricted plaintext custody requirements](../../features/kms/restricted-plaintext-custody.feature) establish durable custody, `PENDING_AUDIT`, and read-only reconciliation behavior but contain no implemented destruction scenario.
+* [`REQ-KMS-KEY-LIFECYCLE-007`](../../features/kms/key-lifecycle.feature) is `@implemented-and-validated`; [`REQ-KMS-KEY-AUDIT-003`](../../features/kms/key-audit.feature) remains `@not-implemented`.
+* [Restricted plaintext custody requirements](../../features/kms/restricted-plaintext-custody.feature) mark the ordered unlink-and-fsync core in `REQ-KMS-PLAINTEXT-CUSTODY-013` `@implemented-and-validated`; crash recovery `014`, replay `015`, and assurance reporting `016` remain `@not-implemented`.
 
 ## Related Requirements
 
-* `REQ-KMS-KEY-LIFECYCLE-007` — terminal key destruction; `@not-implemented` and under-specified relative to this decision.
-* `REQ-KMS-KEY-AUDIT-003` — completed destruction audit event; `@not-implemented` and under-specified relative to this decision.
-* `REQ-KMS-PLAINTEXT-CUSTODY-009` through `REQ-KMS-PLAINTEXT-CUSTODY-012` — current recovery, ordered admission, and `PENDING_AUDIT` behavior; implemented evidence does not cover destruction.
-* Future restricted-plaintext destruction, crash recovery, idempotency, and assurance non-claim requirements — not yet present and not implemented.
+* `REQ-KMS-KEY-LIFECYCLE-007` — terminal logical key destruction; `@implemented-and-validated` for the current provider-neutral use case and restricted plaintext provider core.
+* `REQ-KMS-KEY-AUDIT-003` — broader completed-destruction audit scenario; remains `@not-implemented`. The lifecycle/custody validation of one local ordered `KEY_DESTROYED` event is narrower evidence.
+* `REQ-KMS-PLAINTEXT-CUSTODY-009` through `REQ-KMS-PLAINTEXT-CUSTODY-012` — implemented recovery, ordered admission, and `PENDING_AUDIT` behavior; these do not establish destruction crash recovery.
+* `REQ-KMS-PLAINTEXT-CUSTODY-013` — ordered restricted plaintext unlink, directory fsync, tombstone, event, and success boundary; `@implemented-and-validated`.
+* `REQ-KMS-PLAINTEXT-CUSTODY-014` — destruction crash-window recovery; `@not-implemented`.
+* `REQ-KMS-PLAINTEXT-CUSTODY-015` — idempotent destruction replay; `@not-implemented`.
+* `REQ-KMS-PLAINTEXT-CUSTODY-016` — bounded assurance reporting and explicit sanitization non-claims; `@not-implemented`. The implementation and this ADR make no physical- or media-sanitization claim.
 
 ## Related ADRs
 
