@@ -7,13 +7,19 @@
   "derivation": {
     "sourceTraceId": "191a8f10-ebf3-40c9-a27b-d89de021b5b0",
     "format": "structured-tool-call-candidate",
-    "selectedToolCalls": 13,
-    "sanitization": "Private machine paths and host identifiers are omitted or replaced; hidden reasoning is absent; selected assistant calls retain their real bounded tool names and arguments with chronological observations."
+    "selectedToolCalls": 17,
+    "sanitization": "Private machine paths and host identifiers are omitted or replaced; hidden reasoning is absent; selected assistant calls retain their real bounded tool names and arguments with chronological observations.",
+    "correctionProvenance": {
+      "curatorTraceId": "a90ee477-6761-496a-a7c9-e75941fc8469",
+      "reviewedDatasetCommit": "7eb87156f0dc0a092580e838ca6d375f19c6d48f",
+      "disposition": "CORRECTED_PENDING_REREVIEW",
+      "reason": "Restored causally important failed call/result pairs 102–104, 108–110, and 168–170 in source order, and moved the missing RED-report observation to the read/ENOENT pair 180–182 that first established it."
+    }
   },
   "knownIssues": [
-    "The first baseline command used the wrong working directory and exited 127; the next omitted the Java 21 profile and exited 64. The corrected Java 21 baseline preceded all edits.",
-    "The compile RED produced no JSON report because compilation aborted; complete compiler output is sealed.",
-    "The initial module command assumed a missing Maven wrapper and exited 127; the installed Maven rerun passed before commit.",
+    "Source pairs 102–104 and 108–110 retain the wrong-directory exit 127 and wrong-profile exit 64 before the corrected Java 21 baseline and all edits.",
+    "Source result 140 establishes only the missing-method compile RED; the later read/ENOENT result 182 establishes that the requested RED JSON report was absent.",
+    "Source pair 168–170 retains the missing Maven wrapper exit 127 before the installed Maven rerun passed.",
     "The directly captured runtime tool-registry fingerprint differs from delegation metadata and handoff metadata. Both sealed values are disclosed, and independent review is required.",
     "The structured SFT view is quarantined pending independent curator review.",
     "The installed agent-contract validator reports four pre-existing repository-policy text failures; no out-of-scope repair was attempted.",
@@ -53,7 +59,51 @@
     },
     {
       "role": "assistant",
-      "content": "After disclosed wrong-directory and Java 8 attempts, establish the authoritative Java 21 KeyMetadata baseline before editing."
+      "content": "The launcher supports exact class/example selection and JSON reports. Establish the focused baseline for the existing KeyMetadata specification from its module."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_NDvFxPiWn7wP1HJqQdakEmVD|fc_0d5551d82f2d2243016a556da60eec81919a89a1cf36d9647b",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"../bin/javaspec run --compile --formatter pretty --class com.magrathea.trustengine.kms.key.KeyMetadata --report target/javaspec-baseline-keymetadata.json\",\"timeout\":120}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_NDvFxPiWn7wP1HJqQdakEmVD|fc_0d5551d82f2d2243016a556da60eec81919a89a1cf36d9647b",
+      "content": "/bin/bash: riga 1: ../bin/javaspec: File o directory non esistente\n\n\nCommand exited with code 127"
+    },
+    {
+      "role": "assistant",
+      "content": "That command ran from the repository root instead of the module and did not execute JavaSpec. Correct only the working directory and retry the intended baseline."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_lxQ5waqS07jr70zSKysmKCs0|fc_0d5551d82f2d2243016a556dae15b88191a109285f975cea7b",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter pretty --class com.magrathea.trustengine.kms.key.KeyMetadata --report target/javaspec-baseline-keymetadata.json\",\"timeout\":120}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_lxQ5waqS07jr70zSKysmKCs0|fc_0d5551d82f2d2243016a556dae15b88191a109285f975cea7b",
+      "content": "Found 1 specification(s) in src/test/java.\nProfile compatibility error: record requires Java 17 but target profile is Java 8\nSelected profile: java8 (Java 8)\nSpec/type: spec.com.magrathea.trustengine.kms.key.KeyMetadataSpec -> record com.magrathea.trustengine.kms.key.KeyMetadata\n\n\nCommand exited with code 64"
+    },
+    {
+      "role": "assistant",
+      "content": "JavaSpec executed with its default Java 8 profile, which cannot compile the existing record. Use the repository-mandated explicit Java 21 profile."
     },
     {
       "role": "assistant",
@@ -115,7 +165,7 @@
     {
       "role": "tool",
       "tool_call_id": "selected-red",
-      "content": "Exit 1: compilation failed only because permitsContentSigning() was absent at the three assertion sites; no JSON report was emitted."
+      "content": "Found 1 specification(s) in src/test/java.\nspec.com.magrathea.trustengine.kms.key.KeyMetadataSpec describes record com.magrathea.trustengine.kms.key.KeyMetadata; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java\nCompilation failed:\n  src/test/java/spec/com/magrathea/trustengine/kms/key/KeyMetadataSpec.java:149:38: error: cannot find symbol   symbol:   method permitsContentSigning()   location: variable enabledSigningKey of type com.magrathea.trustengine.kms.key.KeyMetadata\n  src/test/java/spec/com/magrathea/trustengine/kms/key/KeyMetadataSpec.java:153:47: error: cannot find symbol   symbol:   method permitsContentSigning()   location: variable enabledKeyWithoutSignUsage of type com.magrathea.trustengine.kms.key.KeyMetadata\n  src/test/java/spec/com/magrathea/trustengine/kms/key/KeyMetadataSpec.java:159:48: error: cannot find symbol   symbol:   method permitsContentSigning()   location: variable nonUsableSigningKey of type com.magrathea.trustengine.kms.key.KeyMetadata\n\n\nCommand exited with code 1"
     },
     {
       "role": "assistant",
@@ -181,7 +231,29 @@
     },
     {
       "role": "assistant",
-      "content": "The repository has no Maven wrapper; after that disclosed exit 127, rerun with the installed Maven launcher."
+      "content": "The full subject specification passes 6/6 with zero pending. Run domain-module Maven verification and retain a compact log digest."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_di1nltPehg7iPkF9MVjMzVnu|fc_0d5551d82f2d2243016a556df2f6908191a26dd417f7c3df09",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"mkdir -p trust-engine-kms-domain/target && ./mvnw -q -pl trust-engine-kms-domain test > trust-engine-kms-domain/target/maven-domain-verification.log 2>&1; rc=$?; tail -n 20 trust-engine-kms-domain/target/maven-domain-verification.log; sha256sum trust-engine-kms-domain/target/maven-domain-verification.log; exit \\\"$rc\\\"\",\"timeout\":240}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_di1nltPehg7iPkF9MVjMzVnu|fc_0d5551d82f2d2243016a556df2f6908191a26dd417f7c3df09",
+      "content": "/bin/bash: riga 1: ./mvnw: File o directory non esistente\n40fc6230f0dd8a6bd938301f4ff20156ccab8419e3686dc3686719a5e3ac4bc6  trust-engine-kms-domain/target/maven-domain-verification.log\n\n\nCommand exited with code 127"
+    },
+    {
+      "role": "assistant",
+      "content": "The repository has no Maven wrapper, so Maven did not run. Repeat the same module verification with the installed mvn launcher."
     },
     {
       "role": "assistant",
@@ -200,6 +272,28 @@
       "role": "tool",
       "tool_call_id": "module-green",
       "content": "Maven domain module test exited 0; quiet log was empty."
+    },
+    {
+      "role": "assistant",
+      "content": "Domain-module Maven verification passes. Inspect the requested RED report before making any claim about whether it exists."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_Q8PXLiE09eGiPkCumpO60WAm|fc_0d5551d82f2d2243016a556e034b908191828f95175704b4dc",
+          "type": "function",
+          "function": {
+            "name": "read",
+            "arguments": "{\"path\":\"trust-engine-kms-domain/target/javaspec-red-permits-content-signing.json\"}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_Q8PXLiE09eGiPkCumpO60WAm|fc_0d5551d82f2d2243016a556e034b908191828f95175704b4dc",
+      "content": "ENOENT: no such file or directory, access '<repository-root>/trust-engine-kms-domain/target/javaspec-red-permits-content-signing.json'"
     },
     {
       "role": "assistant",
@@ -302,7 +396,7 @@
   ],
   "quarantine": {
     "promotionBlocked": true,
-    "reason": "Independent curator must verify sealed trace fidelity, existing-subject continuation chronology, complete conjunction RED/GREEN evidence, exact pure-domain scope, privacy, replay, tool-registry metadata mismatch, and contract-baseline disposition.",
+    "reason": "Curator trace a90ee477-6761-496a-a7c9-e75941fc8469 quality-rejected the prior derivation. This corrected chronology requires fresh independent review; dataset-writer cannot approve it.",
     "disposition": "NEEDS_HUMAN_REVIEW"
   }
 }

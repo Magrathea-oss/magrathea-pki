@@ -1,0 +1,156 @@
+{
+  "schemaVersion": "dataset-curation-correction-overlay-v1",
+  "episodeId": "0033-keymetadata-permits-content-signing",
+  "status": "CORRECTED_PENDING_REREVIEW",
+  "scope": "QUARANTINED_SFT_DERIVATION_AND_MUTABLE_CLASSIFICATION_ONLY",
+  "curatorDecision": {
+    "curatorStatus": "QUALITY_REJECTED",
+    "decision": "SFT_CORRECTION_REQUIRED",
+    "traceId": "a90ee477-6761-496a-a7c9-e75941fc8469",
+    "promptVersion": "bdd-java-dataset-curator-v2",
+    "reviewedDatasetCommit": "7eb87156f0dc0a092580e838ca6d375f19c6d48f",
+    "partitionFamily": "kms-key-metadata",
+    "reviewedArtifacts": [
+      {"id":"raw-v2","path":"docs/dataset/raw/v2/0033-keymetadata-permits-content-signing.json","sha256":"0d9fea787d92b9770f408fdf119942801f0cc701259de76326e5a8f5d24dba56"},
+      {"id":"quarantined-sft","path":"docs/dataset/curated/quarantine/0033-keymetadata-permits-content-signing.json","sha256":"7f86f485295c3d2f1ce15d737a0728e3f865720b9f86050b7a4454ab579d55e1"},
+      {"id":"worktree-patch","path":"docs/dataset/artifacts/0033-keymetadata-permits-content-signing/worktree.patch","sha256":"cff65d1d036cdd4b183a6486778a6a6f4cfe7264bb68967c8e91b900387ed1a8"},
+      {"id":"trace-validation","path":"docs/dataset/artifacts/0033-keymetadata-permits-content-signing/trace-validation.json","sha256":"2146c4a8783acbb4dd2f312523682d6f7ea20aa90af739e1fd294eabc81cdda1"},
+      {"id":"verification-evidence","path":"docs/dataset/artifacts/0033-keymetadata-permits-content-signing/verification-evidence.json","sha256":"a4bf048b5da7c09802eb4e7917e3ba642aa3ebd551b4094f51cf3e08360eac3e"}
+    ],
+    "sealedTrace": {
+      "events": {"path":"trajectory://019f5dc5-436e-7600-9301-15f4d2cd4e03/a90ee477-6761-496a-a7c9-e75941fc8469/events.jsonl","sha256":"70f2db96d80a5bf586c6235bd87aa65ed642b131d8e5d4249e2a04a43338c188","byteSize":2265630},
+      "metadata": {"path":"trajectory://019f5dc5-436e-7600-9301-15f4d2cd4e03/a90ee477-6761-496a-a7c9-e75941fc8469/metadata.json","sha256":"4b00e63e6aae58d56bd66c8df6a5a06c5c5e48bf5e50422d00e5aad8dd9e571c","byteSize":80706},
+      "seal": {"path":"trajectory://019f5dc5-436e-7600-9301-15f4d2cd4e03/a90ee477-6761-496a-a7c9-e75941fc8469/seal.json","sha256":"467625a0ae0ce5a13edc2ba0b71d6b99178bc5adb66e8ed44480a0afabf67d41","byteSize":159321},
+      "eventCount": 235,
+      "finalEventHash": "3529909cd8eb3cf10ec5adbea023ef629201853392f7da9a84dda6a57e67a3d9"
+    }
+  },
+  "immutableSource": {
+    "rawEpisode": {
+      "path": "docs/dataset/raw/v2/0033-keymetadata-permits-content-signing.json",
+      "sha256": "0d9fea787d92b9770f408fdf119942801f0cc701259de76326e5a8f5d24dba56",
+      "byteSize": 33452,
+      "unchanged": true
+    },
+    "sourceTraceId": "191a8f10-ebf3-40c9-a27b-d89de021b5b0",
+    "sourceSealedTrace": {
+      "eventsSha256": "b1afbe1eebb4904a1793ce5bc35ddf59fdba8d3c08558cbbc5419fd756965ecf",
+      "metadataSha256": "868a5bc1b365f3070177c0688dcc0dfc91093436c10b2699f92b7b5a04d4b97f",
+      "sealSha256": "63087895805d180b5a25e79ae8f68cd1eff51982b63b6ef6d5fdab434b5a05a1",
+      "eventCount": 257,
+      "finalEventHash": "067c6ac57fde4c2f049e60ffe0f13d131f5323d1f1631d041f00a8e6a7fa9ef0",
+      "referencesUnchanged": true
+    }
+  },
+  "derivedView": {
+    "path": "docs/dataset/curated/quarantine/0033-keymetadata-permits-content-signing.json",
+    "supersededSha256": "7f86f485295c3d2f1ce15d737a0728e3f865720b9f86050b7a4454ab579d55e1",
+    "correctedSha256": "12272186017d10ae69b6b654fb1a57582c607b91baa6d6673797cd6c43f2f9f9",
+    "byteSize": 20562,
+    "selectedToolCalls": 17,
+    "status": "QUARANTINED"
+  },
+  "chronologyCorrections": [
+    {
+      "classification": "WRONG_DIRECTORY_BASELINE",
+      "assistantToolCallSequence": 102,
+      "toolExecutionStartSequence": 103,
+      "toolExecutionEndSequence": 104,
+      "toolCallId": "call_NDvFxPiWn7wP1HJqQdakEmVD|fc_0d5551d82f2d2243016a556da60eec81919a89a1cf36d9647b",
+      "toolName": "bash",
+      "exitCode": 127,
+      "sourceResultSha256": "e0e2a6e3d7f66b2275ce32322c49accffb26f046db3312f6bdf566242e94b95b",
+      "sourceResultByteSize": 97,
+      "position": "before corrected-working-directory baseline pair 108–110"
+    },
+    {
+      "classification": "WRONG_JAVA_PROFILE_BASELINE",
+      "assistantToolCallSequence": 108,
+      "toolExecutionStartSequence": 109,
+      "toolExecutionEndSequence": 110,
+      "toolCallId": "call_lxQ5waqS07jr70zSKysmKCs0|fc_0d5551d82f2d2243016a556dae15b88191a109285f975cea7b",
+      "toolName": "bash",
+      "exitCode": 64,
+      "sourceResultSha256": "d56beb47e9da647491c69e91e3857415863a3ef35e7469e64525d764fef60b1f",
+      "sourceResultByteSize": 309,
+      "position": "before corrected Java 21 baseline pair 114–116 and all edits"
+    },
+    {
+      "classification": "MISSING_MAVEN_WRAPPER",
+      "assistantToolCallSequence": 168,
+      "toolExecutionStartSequence": 169,
+      "toolExecutionEndSequence": 170,
+      "toolCallId": "call_di1nltPehg7iPkF9MVjMzVnu|fc_0d5551d82f2d2243016a556df2f6908191a26dd417f7c3df09",
+      "toolName": "bash",
+      "exitCode": 127,
+      "sourceResultSha256": "31c4c10b14f35868e3b383044590aa0cbdb802822e17f860f3272a78f79ce1fa",
+      "sourceResultByteSize": 215,
+      "position": "after full-subject GREEN 162–164 and before installed-Maven GREEN 174–176"
+    },
+    {
+      "classification": "RED_REPORT_ABSENCE_OBSERVATION",
+      "assistantToolCallSequence": 180,
+      "toolExecutionStartSequence": 181,
+      "toolExecutionEndSequence": 182,
+      "toolCallId": "call_Q8PXLiE09eGiPkCumpO60WAm|fc_0d5551d82f2d2243016a556e034b908191828f95175704b4dc",
+      "toolName": "read",
+      "result": "ENOENT",
+      "sourceResultSha256": "f5618fb87fd017b16ae4e3b51bdd2bb92cde165536d0ed72d0b6168abc59576d",
+      "sourceResultByteSize": 155,
+      "position": "after installed-Maven GREEN 174–176",
+      "sanitization": "Only the private repository-root prefix in the source ENOENT result is replaced with <repository-root> in the SFT view."
+    }
+  ],
+  "redReportClaim": {
+    "compileRedToolResultSequence": 140,
+    "sourceResultSha256": "9961b1db48bfcd9315980479b7dff59af8afe9d4222a38a10812f6aa13c86a2c",
+    "sourceResultByteSize": 1050,
+    "claimAt140": "MISSING_METHOD_COMPILATION_FAILURE_ONLY",
+    "reportAbsenceFirstEstablishedAtSequence": 182,
+    "status": "CORRECTED"
+  },
+  "blockingFindingsResolution": [
+    {
+      "type": "CAUSALLY_IMPORTANT_FAILURES_OMITTED",
+      "resolution": "Pairs 102–104, 108–110, and 168–170 are now structured call/result messages in their original causal positions."
+    },
+    {
+      "type": "FUTURE_OBSERVATION_MOVED_EARLIER",
+      "resolution": "Result 140 now states only the compiler failure; report absence appears only in the later read/ENOENT pair 180–182."
+    }
+  ],
+  "effectiveStatus": {
+    "recordedCurationStatus": "BEHAVIOR_VERIFIED",
+    "effectiveCurationStatus": "BEHAVIOR_VERIFIED",
+    "derivedSftViewStatus": "QUARANTINED",
+    "sftEligibility": "NEEDS_HUMAN_REVIEW",
+    "promotionBlocked": true,
+    "independentCuratorReviewRequested": true,
+    "curatorRereviewRequired": true,
+    "rlSidecar": "NOT_EMITTED",
+    "preferenceArtifact": "NOT_EMITTED",
+    "evaluationEligibility": "NOT_ELIGIBLE",
+    "evaluationArtifact": "NOT_EMITTED"
+  },
+  "validation": {
+    "status": "PASS_WITH_PRE_EXISTING_GOVERNANCE_WARNINGS",
+    "datasetValidator": "PASS",
+    "rlDatasetValidator": "PASS_NO_0033_SIDECAR",
+    "sealedTraceAudit": "PASS_41_OF_41_OF_41_SOURCE_PAIRS",
+    "correctionChronologyCheck": "PASS_17_SELECTED_TOOL_CALLS_REPORT_ABSENCE_AT_182",
+    "rawEpisodeImmutability": "PASS",
+    "privacyCheck": "PASS",
+    "gitDiffCheck": "PASS",
+    "agentContractValidator": "WARN_4_PRE_EXISTING_AGENTS_MD_POLICY_TEXT_FAILURES"
+  },
+  "freshRereviewHandoff": {
+    "required": true,
+    "reviewer": "dataset-curator",
+    "artifactPath": "docs/dataset/curated/quarantine/0033-keymetadata-permits-content-signing.json",
+    "artifactSha256": "12272186017d10ae69b6b654fb1a57582c607b91baa6d6673797cd6c43f2f9f9",
+    "artifactByteSize": 20562,
+    "rawEpisodeSha256": "0d9fea787d92b9770f408fdf119942801f0cc701259de76326e5a8f5d24dba56",
+    "partitionFamily": "kms-key-metadata",
+    "requestedDecision": "FRESH_INDEPENDENT_SFT_REREVIEW"
+  }
+}
