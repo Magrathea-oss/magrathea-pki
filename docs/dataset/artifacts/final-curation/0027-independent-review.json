@@ -1,0 +1,141 @@
+{
+  "schemaVersion": "independent-sft-review-v1",
+  "episodeId": "0027-destruction-lifecycle-vocabulary",
+  "decision": "CURATED_SFT",
+  "reviewer": "dataset-curator",
+  "reviewedAt": "2026-07-13",
+  "curatorProvenance": {
+    "decision": "APPROVED",
+    "decisionTraceId": "523bcd83-9c90-43f4-8c75-d5364e4f2878",
+    "reviewedRepositoryHead": "35c1d81ebc7465333265101ba7f4e1c31688c2ec",
+    "promptVersion": "bdd-java-dataset-curator-v2",
+    "captureMode": "RAW_EVENT_STREAM",
+    "sealedTrace": {
+      "events": {
+        "path": "trajectory://019f50dd-38bd-7616-bb56-cd3b05585ba9/523bcd83-9c90-43f4-8c75-d5364e4f2878/events.jsonl",
+        "sha256": "170fe6181187cf3f878a0a43b9e787df2968b7b4d1d968480d49cea26e6dc7fb",
+        "mediaType": "application/x-ndjson",
+        "byteSize": 1632802
+      },
+      "metadata": {
+        "path": "trajectory://019f50dd-38bd-7616-bb56-cd3b05585ba9/523bcd83-9c90-43f4-8c75-d5364e4f2878/metadata.json",
+        "sha256": "2bcd3ff59793d7b63f68d4fa6ac83f4adbcfbaa1dd514f8355af50b613d38672",
+        "mediaType": "application/json",
+        "byteSize": 68290
+      },
+      "seal": {
+        "path": "trajectory://019f50dd-38bd-7616-bb56-cd3b05585ba9/523bcd83-9c90-43f4-8c75-d5364e4f2878/seal.json",
+        "sha256": "c9b03b3baefa5e6a1015c94f155c9d23d7b39acb3fc33db1eaaf8192f346232c",
+        "mediaType": "application/json",
+        "byteSize": 135249
+      }
+    }
+  },
+  "sourceCaptureMode": "RAW_EVENT_STREAM",
+  "rawCurationStatus": "BEHAVIOR_VERIFIED",
+  "curationStatus": "CURATED_SFT",
+  "partitionFamily": "kms-key-lifecycle-state",
+  "coPartitionWith": [
+    "0020-pending-audit-lifecycle-identity",
+    "0021-key-lifecycle-cryptographic-usability",
+    "0022-key-lifecycle-audit-backed-activation",
+    "0024-disabled-lifecycle-vocabulary",
+    "0025-operator-disable-transition"
+  ],
+  "sourceEpisode": {
+    "path": "docs/dataset/raw/v2/0027-destruction-lifecycle-vocabulary.json",
+    "sha256": "8ad4406d78eeb971be4a974e4dfcba0e7033d60da53f4a7c846567710ee2974d",
+    "byteSize": 36409,
+    "unchanged": true
+  },
+  "sourceSealedTrace": {
+    "traceId": "480b0f56-2e91-415a-98b4-3415a04a63fb",
+    "eventsSha256": "bb3d4fb72dddd0ffeca653b8c5e110ef1b4fc707c5d608234a23bd0d3952e8b4",
+    "metadataSha256": "a2f850df722b5a375979af6d678c3a2c6df36a1e831688462d4a5a844faff04a",
+    "sealSha256": "80370ebff1d71315d002764bc4f46c565532ba6b38269ede9a1596419e21b814",
+    "eventCount": 236,
+    "finalEventHash": "1345a742c7da70c358a238690996254ff95e1f3998c3154afcaf655cc90f34a6"
+  },
+  "implementationEvidence": {
+    "baseCommit": "b4c14fd9024a92f3a75f23afbfda7e9d2d54904b",
+    "finalCommit": "73762df0d12da2ecb435a7d247623dc029d6af28",
+    "finalTree": "5f887685432f3269c35aca4b97d792dcf208c087",
+    "patchSha256": "ceaddf77855ae11ed6667c0433b1e2f778d5e270b10314d57fa769a3e076417b"
+  },
+  "reviewedArtifact": {
+    "path": "docs/dataset/curated/quarantine/0027-destruction-lifecycle-vocabulary.json",
+    "sha256": "03ca26ced3aaed6f1606e432096c7ccb8e2b49fdf4a43a366e2b435fe89b706b",
+    "byteSize": 13368,
+    "statusAtReview": "QUARANTINED"
+  },
+  "reviewedEvidence": [
+    {
+      "id": "worktree-patch",
+      "path": "docs/dataset/artifacts/0027-destruction-lifecycle-vocabulary/worktree.patch",
+      "sha256": "ceaddf77855ae11ed6667c0433b1e2f778d5e270b10314d57fa769a3e076417b",
+      "byteSize": 2503
+    },
+    {
+      "id": "trace-validation",
+      "path": "docs/dataset/artifacts/0027-destruction-lifecycle-vocabulary/trace-validation.json",
+      "sha256": "ce18318074993da5181339fc627a93f7546bddb4d1d0f9d22124023ef0faed42",
+      "byteSize": 5731
+    },
+    {
+      "id": "verification-evidence",
+      "path": "docs/dataset/artifacts/0027-destruction-lifecycle-vocabulary/verification-evidence.json",
+      "sha256": "768d5a7680df0ede9e3a12d71c2ab10d7de23b2b6851f0d227df2560d0990268",
+      "byteSize": 5275
+    }
+  ],
+  "approvedExport": {
+    "path": "docs/dataset/curated/sft/0027-destruction-lifecycle-vocabulary.json",
+    "sha256": "03ca26ced3aaed6f1606e432096c7ccb8e2b49fdf4a43a366e2b435fe89b706b",
+    "byteSize": 13368,
+    "byteIdenticalToReviewedArtifact": true
+  },
+  "checks": {
+    "rawByteImmutability": "PASS",
+    "reviewedArtifactHash": "PASS",
+    "exactExportByteEquality": "PASS",
+    "curatorSealAndHashChain": "PASS_229_ENVELOPES",
+    "sourceSealAndHashChain": "PASS_236_ENVELOPES",
+    "structuredToolPairing": "PASS_53_OF_53_OF_53",
+    "sftStructuredSubsequence": "PASS_10_EXACT_CHRONOLOGICAL_PAIRS",
+    "chronologicalRedGreen": "PASS",
+    "singleCoherentDestructionVocabulary": "PASS",
+    "transitionOverclaim": "PASS_NONE",
+    "commitAncestryAndTwoFileScope": "PASS",
+    "exactPatchAndSourceHashes": "PASS",
+    "privacyAndHiddenReasoning": "PASS",
+    "partialRequirementCoverage": "PASS",
+    "partitionFamilyPreserved": "PASS",
+    "coPartitionConstraint": "PASS"
+  },
+  "externalWarnings": [
+    {
+      "finding": "The compile RED emitted no JSON report because compilation aborted; the complete compiler failure is sealed.",
+      "status": "DISCLOSED_NON_BLOCKING"
+    },
+    {
+      "finding": "Runtime ownership enforcement blocked dataset-writer from repeating the Maven domain command; the sealed module gate passed and independent selected, subject, and domain JavaSpec replay passed.",
+      "status": "DISCLOSED_NON_BLOCKING"
+    }
+  ],
+  "nonBlockingExternalGovernanceWarning": {
+    "status": "PRESERVED_NON_BLOCKING",
+    "source": "installed-agent-contract-validator",
+    "finding": "Four pre-existing AGENTS.md policy-text failures remain in the unchanged repository policy file.",
+    "policyFileSha256": "b9467763735afbf18b94d85e2b91c606738b0a0db4daab99e7b0b9d2b17cf8ec",
+    "effect": "The warning blocks neither raw BEHAVIOR_VERIFIED nor CURATED_SFT because it is external to trace fidelity, JavaSpec behavior evidence, privacy, and SFT derivation.",
+    "remediationAttempted": false
+  },
+  "exclusions": {
+    "rl": "NOT_EMITTED",
+    "evaluation": "NOT_EMITTED",
+    "preference": "NOT_EMITTED"
+  },
+  "blockingFindings": [],
+  "scopeQualification": "This is partial pure-domain evidence for REQ-KMS-KEY-LIFECYCLE-007 and ADR-0010. It proves stable DESTROYING and DESTROYED identities, matching exact wire tokens, and exact lookup only; it does not prove transitions, tombstones, admission closure, orchestration, provider destruction, persistence, audit, sanitization, or full requirement completion.",
+  "reason": "Independent curator trace 523bcd83-9c90-43f4-8c75-d5364e4f2878 approved the exact byte-reviewed SFT artifact for CURATED_SFT without content correction. The export is an exact byte copy; final status is supplied by this append-only review overlay and the mutable manifest without rewriting raw history or the reviewed artifact."
+}

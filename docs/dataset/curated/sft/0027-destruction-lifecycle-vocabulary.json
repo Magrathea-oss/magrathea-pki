@@ -1,0 +1,234 @@
+{
+  "schemaVersion": "sft-view-v1",
+  "sourceEpisodeId": "0027-destruction-lifecycle-vocabulary",
+  "sourceCaptureMode": "RAW_EVENT_STREAM",
+  "curationStatus": "QUARANTINED",
+  "independentApprovalRequired": true,
+  "derivation": {
+    "sourceTraceId": "480b0f56-2e91-415a-98b4-3415a04a63fb",
+    "format": "structured-tool-call-candidate",
+    "sanitization": "Private machine paths and host identifiers are omitted or replaced; hidden reasoning is absent; selected assistant calls retain their real bounded tool names and arguments with chronological observations."
+  },
+  "knownIssues": [
+    "The compile RED produced no JSON report because compilation aborted; complete compiler output is sealed.",
+    "Runtime ownership enforcement blocked dataset-writer from repeating the Maven domain command; the sealed module gate passed and independent selected/subject/domain JavaSpec replay passed.",
+    "The installed agent-contract validator reports four pre-existing repository-policy text failures; no out-of-scope repair was attempted.",
+    "Dataset-writer cannot self-promote; independent curator review is required.",
+    "No RL, preference, or evaluation artifact was emitted."
+  ],
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are a spec-driven Java domain agent. Implement exactly one authorized pure-domain behavior using JavaSpec RED-GREEN-REFACTOR."
+    },
+    {
+      "role": "user",
+      "content": "For ADR 0010 and REQ-KMS-KEY-LIFECYCLE-007, add one coherent destruction lifecycle vocabulary: stable KeyLifecycleState identities DESTROYING and DESTROYED with matching wire tokens and existing exact lookup semantics. Both identities are mechanically necessary for the single terminal destruction protocol. Exclude transitions, metadata/tombstones, operation identity, use cases, persistence, audit, adapters, and physical sanitization."
+    },
+    {
+      "role": "assistant",
+      "content": "Capture executable provenance before baseline."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "fingerprint",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"bin/javaspec --launcher-fingerprint\",\"timeout\":30}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "fingerprint",
+      "content": "Launcher 1.0.0-RC4-dev-4a140c9; selected JAR path sanitized; SHA-256 09d4270b13c761d76ac27b876b4d883dace290477b3314ffbded008e97c84ba6."
+    },
+    {
+      "role": "assistant",
+      "content": "The subject and specification already exist, so describe/generate are not repeated. Establish the subject baseline before editing."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "baseline",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter pretty --profile java21 --class com.magrathea.trustengine.kms.key.KeyLifecycleState --report target/javaspec-baseline-key-lifecycle-destruction-vocabulary.json\",\"timeout\":120}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "baseline",
+      "content": "Existing KeyLifecycleState specification passed 6/6, zero pending."
+    },
+    {
+      "role": "assistant",
+      "content": "Admit one example covering both protocol-phase identities, both exact tokens, successful exact lookup, and case/whitespace rejection for each token."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "spec-edit",
+          "type": "function",
+          "function": {
+            "name": "edit",
+            "arguments": "{\"path\":\"trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyLifecycleStateSpec.java\",\"edits\":[{\"oldText\":\"    public void it_completes_operator_disable_only_from_enabled() {\\n        shouldEqual(KeyLifecycleState.ENABLED.completeOperatorDisable(), KeyLifecycleState.DISABLED);\\n\\n        try {\\n            KeyLifecycleState.PENDING_AUDIT.completeOperatorDisable();\\n            throw new AssertionError(\\\"Expected a pending-audit key to reject operator disable\\\");\\n        } catch (KeyLifecycleTransitionRejectedException rejection) {\\n            shouldEqual(rejection.getMessage(),\\n                    \\\"Key lifecycle transition from PENDING_AUDIT to DISABLED is not permitted\\\");\\n        }\\n\\n        try {\\n            KeyLifecycleState.DISABLED.completeOperatorDisable();\\n            throw new AssertionError(\\\"Expected a disabled key to reject repeated operator disable\\\");\\n        } catch (KeyLifecycleTransitionRejectedException rejection) {\\n            shouldEqual(rejection.getMessage(),\\n                    \\\"Key lifecycle transition from DISABLED to DISABLED is not permitted\\\");\\n        }\\n    }\\n}\",\"newText\":\"    public void it_completes_operator_disable_only_from_enabled() {\\n        shouldEqual(KeyLifecycleState.ENABLED.completeOperatorDisable(), KeyLifecycleState.DISABLED);\\n\\n        try {\\n            KeyLifecycleState.PENDING_AUDIT.completeOperatorDisable();\\n            throw new AssertionError(\\\"Expected a pending-audit key to reject operator disable\\\");\\n        } catch (KeyLifecycleTransitionRejectedException rejection) {\\n            shouldEqual(rejection.getMessage(),\\n                    \\\"Key lifecycle transition from PENDING_AUDIT to DISABLED is not permitted\\\");\\n        }\\n\\n        try {\\n            KeyLifecycleState.DISABLED.completeOperatorDisable();\\n            throw new AssertionError(\\\"Expected a disabled key to reject repeated operator disable\\\");\\n        } catch (KeyLifecycleTransitionRejectedException rejection) {\\n            shouldEqual(rejection.getMessage(),\\n                    \\\"Key lifecycle transition from DISABLED to DISABLED is not permitted\\\");\\n        }\\n    }\\n\\n    public void it_identifies_the_terminal_destruction_protocol_with_stable_exact_wire_tokens() {\\n        KeyLifecycleState destroying = KeyLifecycleState.DESTROYING;\\n        KeyLifecycleState destroyed = KeyLifecycleState.DESTROYED;\\n\\n        shouldEqual(destroying.wireToken(), \\\"DESTROYING\\\");\\n        shouldEqual(destroyed.wireToken(), \\\"DESTROYED\\\");\\n        shouldEqual(KeyLifecycleState.findByWireToken(\\\"DESTROYING\\\"), Optional.of(destroying));\\n        shouldEqual(KeyLifecycleState.findByWireToken(\\\"DESTROYED\\\"), Optional.of(destroyed));\\n        shouldEqual(KeyLifecycleState.findByWireToken(\\\"destroying\\\"), Optional.empty());\\n        shouldEqual(KeyLifecycleState.findByWireToken(\\\"destroyed\\\"), Optional.empty());\\n        shouldEqual(KeyLifecycleState.findByWireToken(\\\" DESTROYING\\\"), Optional.empty());\\n        shouldEqual(KeyLifecycleState.findByWireToken(\\\" DESTROYED\\\"), Optional.empty());\\n        shouldEqual(KeyLifecycleState.findByWireToken(\\\"DESTROYING \\\"), Optional.empty());\\n        shouldEqual(KeyLifecycleState.findByWireToken(\\\"DESTROYED \\\"), Optional.empty());\\n    }\\n}\"}]}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "spec-edit",
+      "content": "One bounded specification replacement applied."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "red",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter pretty --profile java21 --class com.magrathea.trustengine.kms.key.KeyLifecycleState --example it_identifies_the_terminal_destruction_protocol_with_stable_exact_wire_tokens --report target/javaspec-red-key-lifecycle-destruction-vocabulary.json\",\"timeout\":120}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "red",
+      "content": "Exit 1: compilation failed because KeyLifecycleState.DESTROYING and KeyLifecycleState.DESTROYED were absent. No JSON report was emitted because compilation aborted."
+    },
+    {
+      "role": "assistant",
+      "content": "The RED is MISSING_PRODUCTION_MEMBER. Add only the two approved enum identities and matching tokens; do not alter lookup or add transitions."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "production-edit",
+          "type": "function",
+          "function": {
+            "name": "edit",
+            "arguments": "{\"path\":\"trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyLifecycleState.java\",\"edits\":[{\"oldText\":\"    ENABLED(\\\"ENABLED\\\"),\\n    PENDING_AUDIT(\\\"PENDING_AUDIT\\\"),\\n    DISABLED(\\\"DISABLED\\\");\",\"newText\":\"    ENABLED(\\\"ENABLED\\\"),\\n    PENDING_AUDIT(\\\"PENDING_AUDIT\\\"),\\n    DISABLED(\\\"DISABLED\\\"),\\n    DESTROYING(\\\"DESTROYING\\\"),\\n    DESTROYED(\\\"DESTROYED\\\");\"}]}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "production-edit",
+      "content": "One bounded production replacement applied."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "selected",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter pretty --profile java21 --class com.magrathea.trustengine.kms.key.KeyLifecycleState --example it_identifies_the_terminal_destruction_protocol_with_stable_exact_wire_tokens --report target/javaspec-green-key-lifecycle-destruction-vocabulary.json\",\"timeout\":120}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "selected",
+      "content": "Selected example passed 1/1, zero pending."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "subject",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter pretty --profile java21 --class com.magrathea.trustengine.kms.key.KeyLifecycleState --report target/javaspec-subject-key-lifecycle-destruction-vocabulary.json\",\"timeout\":120}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "subject",
+      "content": "KeyLifecycleState specification passed 7/7, zero pending; all six prior examples remained green."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "domain",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter pretty --profile java21 --report target/javaspec-domain-key-lifecycle-destruction-vocabulary.json\",\"timeout\":120}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "domain",
+      "content": "KMS domain passed 14/14, zero pending."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "module",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"log=trust-engine-kms-domain/target/maven-verify-key-lifecycle-destruction-vocabulary.log; mvn -pl trust-engine-kms-domain -am verify > \\\"$log\\\" 2>&1; status=$?; printf 'exit=%s\\\\nsha256=%s\\\\nlog=%s\\\\n' \\\"$status\\\" \\\"$(sha256sum \\\"$log\\\" | cut -d' ' -f1)\\\" \\\"$log\\\"; grep -E 'Tests run:|Examples:|BUILD (SUCCESS|FAILURE)' \\\"$log\\\" | tail -n 12; exit \\\"$status\\\"\",\"timeout\":240}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "module",
+      "content": "Maven BUILD SUCCESS; 14 tests and JavaSpec 14/14, zero pending."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "stub-check",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"rg -n 'javaspec:stub' trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyLifecycleState.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyLifecycleStateSpec.java || true\"}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "stub-check",
+      "content": "No javaspec:stub marker found in either changed file."
+    },
+    {
+      "role": "assistant",
+      "content": "BEHAVIOR_VERIFIED for one pure-domain terminal destruction protocol vocabulary slice. Transitions, metadata/tombstones, operation identity, use cases, persistence, audit, adapters, physical sanitization, and full requirement completion remain outside this slice. Dataset promotion requires independent curator review."
+    }
+  ],
+  "quarantine": {
+    "promotionBlocked": true,
+    "reason": "Independent curator must verify trace fidelity, single-protocol-vocabulary quality, exact lookup semantics, preservation of existing lifecycle behavior, privacy, and contract-baseline disposition.",
+    "disposition": "NEEDS_HUMAN_REVIEW"
+  }
+}

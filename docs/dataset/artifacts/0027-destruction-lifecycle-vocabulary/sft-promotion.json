@@ -1,0 +1,59 @@
+{
+  "schemaVersion": "dataset-sft-promotion-v1",
+  "episodeId": "0027-destruction-lifecycle-vocabulary",
+  "status": "CURATED_SFT",
+  "datasetWriterStatus": "ACCEPTED_RAW",
+  "reviewedRepositoryHead": "35c1d81ebc7465333265101ba7f4e1c31688c2ec",
+  "rawEpisode": {
+    "path": "docs/dataset/raw/v2/0027-destruction-lifecycle-vocabulary.json",
+    "sha256": "8ad4406d78eeb971be4a974e4dfcba0e7033d60da53f4a7c846567710ee2974d",
+    "byteSize": 36409,
+    "unchanged": true
+  },
+  "reviewedArtifact": {
+    "path": "docs/dataset/curated/quarantine/0027-destruction-lifecycle-vocabulary.json",
+    "sha256": "03ca26ced3aaed6f1606e432096c7ccb8e2b49fdf4a43a366e2b435fe89b706b",
+    "byteSize": 13368,
+    "statusAtReview": "QUARANTINED"
+  },
+  "promotedArtifact": {
+    "path": "docs/dataset/curated/sft/0027-destruction-lifecycle-vocabulary.json",
+    "sha256": "03ca26ced3aaed6f1606e432096c7ccb8e2b49fdf4a43a366e2b435fe89b706b",
+    "byteSize": 13368,
+    "byteIdenticalToReviewedArtifact": true
+  },
+  "independentCuration": {
+    "reviewer": "dataset-curator",
+    "decision": "APPROVED",
+    "decisionTraceId": "523bcd83-9c90-43f4-8c75-d5364e4f2878",
+    "reviewPath": "docs/dataset/artifacts/final-curation/0027-independent-review.json",
+    "reviewSha256": "8c358eb448982864a8efe813cd9b4d3cf511b9973c21cfc374bd5a7537c2c7b3",
+    "reviewByteSize": 6770
+  },
+  "partitionFamily": "kms-key-lifecycle-state",
+  "coPartitionWith": [
+    "0020-pending-audit-lifecycle-identity",
+    "0021-key-lifecycle-cryptographic-usability",
+    "0022-key-lifecycle-audit-backed-activation",
+    "0024-disabled-lifecycle-vocabulary",
+    "0025-operator-disable-transition"
+  ],
+  "rawImmutable": true,
+  "externalWarnings": [
+    {
+      "finding": "The absent compile-RED report and blocked redundant dataset-writer Maven replay are disclosed and non-blocking.",
+      "status": "NON_BLOCKING"
+    }
+  ],
+  "externalGovernanceWarning": {
+    "status": "NON_BLOCKING",
+    "finding": "Four pre-existing installed agent-contract policy-text failures remain in unchanged AGENTS.md.",
+    "policyFileSha256": "b9467763735afbf18b94d85e2b91c606738b0a0db4daab99e7b0b9d2b17cf8ec",
+    "remediationAttempted": false
+  },
+  "outputs": {
+    "rl": "NOT_EMITTED",
+    "evaluation": "NOT_EMITTED",
+    "preference": "NOT_EMITTED"
+  }
+}
