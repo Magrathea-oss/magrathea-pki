@@ -1,0 +1,66 @@
+{
+  "schemaVersion": "dataset-sft-promotion-v1",
+  "episodeId": "0029-complete-terminal-destruction",
+  "status": "CURATED_SFT",
+  "datasetWriterStatus": "ACCEPTED_RAW",
+  "reviewedRepositoryHead": "cc642ad72d15ab01acf945e9f14ff6c35e589d69",
+  "rawEpisode": {
+    "path": "docs/dataset/raw/v2/0029-complete-terminal-destruction.json",
+    "sha256": "03a26f08bdfb463b37596101ca3c3102eb798cddffd2752122088d2f48ddc888",
+    "byteSize": 38324,
+    "unchanged": true
+  },
+  "reviewedArtifact": {
+    "path": "docs/dataset/curated/quarantine/0029-complete-terminal-destruction.json",
+    "sha256": "ad71d69dc8e211a72e44ddd3d3f399d3872c0ea269c0d658fe79a1209f2c90b4",
+    "byteSize": 12069,
+    "statusAtReview": "QUARANTINED"
+  },
+  "promotedArtifact": {
+    "path": "docs/dataset/curated/sft/0029-complete-terminal-destruction.json",
+    "sha256": "ad71d69dc8e211a72e44ddd3d3f399d3872c0ea269c0d658fe79a1209f2c90b4",
+    "byteSize": 12069,
+    "byteIdenticalToReviewedArtifact": true
+  },
+  "independentCuration": {
+    "reviewer": "dataset-curator",
+    "decision": "APPROVED",
+    "decisionTraceId": "2196299d-43b2-4a02-bb2a-2dc8a27d9747",
+    "reviewPath": "docs/dataset/artifacts/final-curation/0029-independent-review.json",
+    "reviewSha256": "96d79b15fde985e306676b940afb6d17772b980b6e46ee8624187c4a534e576c",
+    "reviewByteSize": 7218
+  },
+  "partitionFamily": "kms-key-lifecycle-state",
+  "coPartitionWith": [
+    "0020-pending-audit-lifecycle-identity",
+    "0021-key-lifecycle-cryptographic-usability",
+    "0022-key-lifecycle-audit-backed-activation",
+    "0024-disabled-lifecycle-vocabulary",
+    "0025-operator-disable-transition",
+    "0027-destruction-lifecycle-vocabulary",
+    "0028-begin-terminal-destruction",
+    "incident-0005-terminal-destruction-source-state-conflict"
+  ],
+  "rawImmutable": true,
+  "nonBlockingFindings": [
+    {
+      "finding": "The compile RED emitted no JSON report because compilation aborted; complete compiler output is sealed.",
+      "status": "NON_BLOCKING"
+    },
+    {
+      "finding": "Fresh-archive direct JavaSpec replay requires normal Maven generated-support bootstrap; exact-commit replay passed after that bootstrap.",
+      "status": "NON_BLOCKING"
+    }
+  ],
+  "externalGovernanceWarning": {
+    "status": "NON_BLOCKING",
+    "finding": "Four pre-existing installed agent-contract policy-text failures remain in unchanged AGENTS.md.",
+    "policyFileSha256": "b9467763735afbf18b94d85e2b91c606738b0a0db4daab99e7b0b9d2b17cf8ec",
+    "remediationAttempted": false
+  },
+  "outputs": {
+    "rl": "NOT_EMITTED",
+    "evaluation": "NOT_EMITTED",
+    "preference": "NOT_EMITTED"
+  }
+}

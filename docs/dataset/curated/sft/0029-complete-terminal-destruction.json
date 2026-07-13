@@ -1,0 +1,217 @@
+{
+  "schemaVersion": "sft-view-v1",
+  "sourceEpisodeId": "0029-complete-terminal-destruction",
+  "sourceCaptureMode": "RAW_EVENT_STREAM",
+  "curationStatus": "QUARANTINED",
+  "independentApprovalRequired": true,
+  "derivation": {
+    "sourceTraceId": "c6ec7c4f-b5e4-4518-adbe-aa3fb48673df",
+    "format": "structured-tool-call-candidate",
+    "sanitization": "Private machine paths and host identifiers omitted or replaced; hidden reasoning absent; real bounded tool names/arguments retained."
+  },
+  "knownIssues": [
+    "The compile RED produced no JSON report because compilation aborted; complete compiler output is sealed.",
+    "A clean-archive replay initially lacked ignored generated JavaSpec support; normal Maven verify generated it before exact selected/subject/domain replay passed.",
+    "The structured SFT candidate is quarantined pending independent curator review.",
+    "The installed agent-contract validator reports four pre-existing repository-policy text failures; no out-of-scope repair was attempted.",
+    "Only terminal completion state semantics are verified; metadata/tombstones, identity, orchestration, persistence, audit, retries/reconciliation, sanitization, and full requirement completion remain unclaimed.",
+    "No RL, preference, or evaluation artifact."
+  ],
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are a spec-driven Java domain agent. Implement exactly one authorized pure-domain behavior using JavaSpec RED-GREEN-REFACTOR."
+    },
+    {
+      "role": "user",
+      "content": "Implement one pure-domain terminal-completion source-state table: DESTROYING returns DESTROYED; ENABLED, PENDING_AUDIT, DISABLED, and DESTROYED reject typed. Exclude metadata, use cases, tombstones, persistence, audit, and sanitization."
+    },
+    {
+      "role": "assistant",
+      "content": "Capture executable provenance before baseline."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "fingerprint",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"cd trust-engine-kms-domain && ../bin/javaspec --launcher-fingerprint\"}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "fingerprint",
+      "content": "Launcher version, sanitized selected JAR, and exact SHA-256 captured."
+    },
+    {
+      "role": "assistant",
+      "content": "Existing subject: establish baseline."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "baseline",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter pretty --profile java21 --class com.magrathea.trustengine.kms.key.KeyLifecycleState --report target/javaspec-baseline-key-lifecycle-terminal-completion.json\",\"timeout\":120}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "baseline",
+      "content": "8/8 passed, zero pending."
+    },
+    {
+      "role": "assistant",
+      "content": "Admit one complete source-state example."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "spec-edit",
+          "type": "function",
+          "function": {
+            "name": "edit",
+            "arguments": "{\"path\":\"trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyLifecycleStateSpec.java\",\"edits\":[{\"oldText\":\"    public void it_begins_terminal_destruction_only_from_enabled_or_disabled() {\\n        shouldEqual(KeyLifecycleState.ENABLED.beginTerminalDestruction(), KeyLifecycleState.DESTROYING);\\n        shouldEqual(KeyLifecycleState.DISABLED.beginTerminalDestruction(), KeyLifecycleState.DESTROYING);\\n\\n        for (KeyLifecycleState rejectedSource : new KeyLifecycleState[] {\\n                KeyLifecycleState.PENDING_AUDIT,\\n                KeyLifecycleState.DESTROYING,\\n                KeyLifecycleState.DESTROYED\\n        }) {\\n            try {\\n                rejectedSource.beginTerminalDestruction();\\n                throw new AssertionError(\\\"Expected \\\" + rejectedSource + \\\" to reject terminal destruction\\\");\\n            } catch (KeyLifecycleTransitionRejectedException rejection) {\\n                shouldEqual(rejection.getMessage(),\\n                        \\\"Key lifecycle transition from \\\" + rejectedSource + \\\" to DESTROYING is not permitted\\\");\\n            }\\n        }\\n    }\\n}\",\"newText\":\"    public void it_begins_terminal_destruction_only_from_enabled_or_disabled() {\\n        shouldEqual(KeyLifecycleState.ENABLED.beginTerminalDestruction(), KeyLifecycleState.DESTROYING);\\n        shouldEqual(KeyLifecycleState.DISABLED.beginTerminalDestruction(), KeyLifecycleState.DESTROYING);\\n\\n        for (KeyLifecycleState rejectedSource : new KeyLifecycleState[] {\\n                KeyLifecycleState.PENDING_AUDIT,\\n                KeyLifecycleState.DESTROYING,\\n                KeyLifecycleState.DESTROYED\\n        }) {\\n            try {\\n                rejectedSource.beginTerminalDestruction();\\n                throw new AssertionError(\\\"Expected \\\" + rejectedSource + \\\" to reject terminal destruction\\\");\\n            } catch (KeyLifecycleTransitionRejectedException rejection) {\\n                shouldEqual(rejection.getMessage(),\\n                        \\\"Key lifecycle transition from \\\" + rejectedSource + \\\" to DESTROYING is not permitted\\\");\\n            }\\n        }\\n    }\\n\\n    public void it_completes_terminal_destruction_only_after_provider_scoped_destruction() {\\n        shouldEqual(KeyLifecycleState.DESTROYING.completeTerminalDestruction(), KeyLifecycleState.DESTROYED);\\n\\n        for (KeyLifecycleState rejectedSource : new KeyLifecycleState[] {\\n                KeyLifecycleState.ENABLED,\\n                KeyLifecycleState.PENDING_AUDIT,\\n                KeyLifecycleState.DISABLED,\\n                KeyLifecycleState.DESTROYED\\n        }) {\\n            try {\\n                rejectedSource.completeTerminalDestruction();\\n                throw new AssertionError(\\\"Expected \\\" + rejectedSource + \\\" to reject terminal destruction completion\\\");\\n            } catch (KeyLifecycleTransitionRejectedException rejection) {\\n                shouldEqual(rejection.getMessage(),\\n                        \\\"Key lifecycle transition from \\\" + rejectedSource + \\\" to DESTROYED is not permitted\\\");\\n            }\\n        }\\n    }\\n}\"}]}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "spec-edit",
+      "content": "Bounded specification edit applied."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "red",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"cd trust-engine-kms-domain && ../bin/javaspec run --compile --stop-on-failure --formatter pretty --profile java21 --class com.magrathea.trustengine.kms.key.KeyLifecycleState --example it_completes_terminal_destruction_only_after_provider_scoped_destruction --report target/javaspec-red-key-lifecycle-terminal-completion.json\",\"timeout\":120}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "red",
+      "content": "Exit 1: completeTerminalDestruction() absent; no report emitted."
+    },
+    {
+      "role": "assistant",
+      "content": "Classify MISSING_PRODUCTION_MEMBER; add smallest guarded typed transition."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "production-edit",
+          "type": "function",
+          "function": {
+            "name": "edit",
+            "arguments": "{\"path\":\"trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyLifecycleState.java\",\"edits\":[{\"oldText\":\"    public KeyLifecycleState beginTerminalDestruction() {\\n        if (this != ENABLED && this != DISABLED) {\\n            throw new KeyLifecycleTransitionRejectedException(this, DESTROYING);\\n        }\\n        return DESTROYING;\\n    }\\n\\n    public static Optional<KeyLifecycleState> findByWireToken(String wireToken) {\",\"newText\":\"    public KeyLifecycleState beginTerminalDestruction() {\\n        if (this != ENABLED && this != DISABLED) {\\n            throw new KeyLifecycleTransitionRejectedException(this, DESTROYING);\\n        }\\n        return DESTROYING;\\n    }\\n\\n    public KeyLifecycleState completeTerminalDestruction() {\\n        if (this != DESTROYING) {\\n            throw new KeyLifecycleTransitionRejectedException(this, DESTROYED);\\n        }\\n        return DESTROYED;\\n    }\\n\\n    public static Optional<KeyLifecycleState> findByWireToken(String wireToken) {\"}]}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "production-edit",
+      "content": "Bounded production edit applied."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "selected",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"cd trust-engine-kms-domain && ../bin/javaspec run --compile --stop-on-failure --formatter pretty --profile java21 --class com.magrathea.trustengine.kms.key.KeyLifecycleState --example it_completes_terminal_destruction_only_after_provider_scoped_destruction --report target/javaspec-green-key-lifecycle-terminal-completion.json\",\"timeout\":120}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "selected",
+      "content": "1/1 passed, zero pending."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "subject",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter pretty --profile java21 --class com.magrathea.trustengine.kms.key.KeyLifecycleState --report target/javaspec-subject-key-lifecycle-terminal-completion.json\",\"timeout\":120}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "subject",
+      "content": "9/9 passed, zero pending."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "domain",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter progress --profile java21 --report target/javaspec-domain-key-lifecycle-terminal-completion.json\",\"timeout\":120}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "domain",
+      "content": "16/16 passed, zero pending."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "module",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"mvn -pl trust-engine-kms-domain -am verify -DskipTests=false -Djavaspec.formatter=progress > /tmp/kms-domain-terminal-completion-maven.log 2>&1; status=$?; tail -n 30 /tmp/kms-domain-terminal-completion-maven.log; printf '\\\\nMAVEN_EXIT=%s\\\\n' \\\"$status\\\"; exit \\\"$status\\\"\",\"timeout\":240}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "module",
+      "content": "BUILD SUCCESS; 16/16, zero pending."
+    },
+    {
+      "role": "assistant",
+      "content": "BEHAVIOR_VERIFIED. Broader destruction behavior remains outside this slice; independent curator review is required."
+    }
+  ],
+  "quarantine": {
+    "promotionBlocked": true,
+    "reason": "Independent curator must verify trace fidelity, completion source partition, typed rejection, privacy, and contract warning.",
+    "disposition": "NEEDS_HUMAN_REVIEW"
+  }
+}
