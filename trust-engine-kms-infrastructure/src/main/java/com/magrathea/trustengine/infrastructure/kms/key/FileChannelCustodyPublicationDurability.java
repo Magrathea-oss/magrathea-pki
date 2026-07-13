@@ -29,6 +29,11 @@ public final class FileChannelCustodyPublicationDurability implements CustodyPub
     }
 
     @Override
+    public void unlinkAfterClosingCapabilities(Path target) throws IOException {
+        Files.delete(target);
+    }
+
+    @Override
     public void forceDirectory(Path directory) throws IOException {
         try (FileChannel channel = FileChannel.open(directory, StandardOpenOption.READ)) {
             channel.force(true);

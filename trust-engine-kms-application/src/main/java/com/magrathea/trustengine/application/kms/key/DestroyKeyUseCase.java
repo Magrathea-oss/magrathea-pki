@@ -7,9 +7,10 @@ import java.util.Objects;
 /**
  * Completes one ordered provider-neutral terminal logical key destruction.
  *
- * <p>Traceability: REQ-KMS-KEY-LIFECYCLE-007 and ADR-0010;
- * {@code features/kms/key-lifecycle.feature}; ARC42 requirements appendix,
- * KMS Key Lifecycle Management.</p>
+ * <p>Traceability: REQ-KMS-KEY-LIFECYCLE-007, REQ-KMS-PLAINTEXT-CUSTODY-013,
+ * and ADR-0010; {@code features/kms/key-lifecycle.feature} and
+ * {@code features/kms/restricted-plaintext-custody.feature}; ARC42 requirements appendix,
+ * KMS Key Lifecycle Management and Restricted Plaintext Custody.</p>
  */
 public final class DestroyKeyUseCase {
     private final KeyDestructionAuthorizationPort authorizationPort;

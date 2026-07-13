@@ -27,13 +27,12 @@ import java.nio.file.attribute.PosixFilePermission;
 import java.nio.file.attribute.PosixFilePermissions;
 import java.nio.file.attribute.UserPrincipal;
 import java.security.GeneralSecurityException;
-import java.security.KeyFactory;
 import java.security.KeyPair;
 import java.security.KeyPairGenerator;
 import java.security.MessageDigest;
 import java.security.SecureRandom;
 import java.security.spec.ECGenParameterSpec;
-import java.security.spec.PKCS8EncodedKeySpec;
+import java.util.Arrays;
 import java.util.Base64;
 import java.util.List;
 import java.time.Instant;
@@ -308,18 +307,24 @@ public final class PlainFileKeyStoreAdapter implements
             }
             verifyRestrictedPosixAttributes(keyPath, FILE_PERMISSIONS);
             byte[] privateKeyBytes = readOwnedPrivateKeyDescriptor(keyPath, initial.size());
-            if (!MessageDigest.isEqual(
-                    material.privateKeyDigest(), MessageDigest.getInstance("SHA-256").digest(privateKeyBytes))) {
-                throw new IOException("Destroy target does not match committed PKCS#8 identity");
+            try {
+                if (!MessageDigest.isEqual(
+                        material.privateKeyDigest(),
+                        MessageDigest.getInstance("SHA-256").digest(privateKeyBytes))) {
+                    throw new IOException("Destroy target does not match committed PKCS#8 identity");
+                }
+                // The journal already validated this exact digest as PKCS#8. Do not create a new
+                // usable JCA private-key capability while preparing terminal unlink.
+            } finally {
+                Arrays.fill(privateKeyBytes, (byte) 0);
             }
-            KeyFactory.getInstance("EC").generatePrivate(new PKCS8EncodedKeySpec(privateKeyBytes));
             BasicFileAttributes beforeUnlink = readAttributesWithoutFollowing(keyPath);
             if (!beforeUnlink.isRegularFile()
                     || beforeUnlink.isSymbolicLink()
                     || !Objects.equals(initial.fileKey(), beforeUnlink.fileKey())) {
                 throw new IOException("Destroy target identity changed before unlink");
             }
-            Files.delete(keyPath);
+            publicationDurability.unlinkAfterClosingCapabilities(keyPath);
             publicationDurability.forceDirectory(custodyDirectory);
             return new KeyMaterialDestructionReceipt(
                     "PlainFileKeyStoreAdapter",

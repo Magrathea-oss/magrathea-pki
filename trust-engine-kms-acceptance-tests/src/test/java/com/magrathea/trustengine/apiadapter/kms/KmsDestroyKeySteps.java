@@ -58,6 +58,7 @@ import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
 
 public class KmsDestroyKeySteps {
     private static final Instant COMPLETED_AT = Instant.parse("2026-02-03T04:05:06Z");
@@ -69,11 +70,13 @@ public class KmsDestroyKeySteps {
     private final Path outboxDirectory = custodyDirectory.resolveSibling(
             custodyDirectory.getFileName() + "-outbox");
     private final List<String> durableOrder = new CopyOnWriteArrayList<>();
+    private final List<String> protocolOrder = new CopyOnWriteArrayList<>();
     private final Clock clock = Clock.fixed(COMPLETED_AT, ZoneOffset.UTC);
     private PlainFileKeyStoreConfiguration configuration;
     private PlainFileKeyStoreAdapter custody;
     private RestrictedLocalKeyAuditOutboxAdapter outbox;
     private InProcessKeyUseAdmissionCoordinator admissionCoordinator;
+    private KeyUseAdmissionPort admissionPort;
     private KeyClientAccessUseCase clientAccess;
     private GenerateKeyResult generated;
     private DestructionOperationId operationId;
@@ -82,7 +85,8 @@ public class KmsDestroyKeySteps {
     private KeyUseAdmissionPort.Admission previouslyAdmittedUse;
     private CompletableFuture<DestroyKeyResult> destruction;
     private DestroyKeyResult destructionResult;
-    private boolean authorizationInvoked;
+    private volatile boolean authorizationInvoked;
+    private volatile boolean providerCompletionReported;
     private boolean successReleased;
     private int providerInvocationCount;
     private int cryptographicProviderInvocationCount;
@@ -117,9 +121,11 @@ public class KmsDestroyKeySteps {
         assertTrue(originalPrivateKeyAttributes.isRegularFile());
         assertFalse(originalPrivateKeyAttributes.isSymbolicLink());
         durableOrder.clear();
+        protocolOrder.clear();
 
         admissionCoordinator = new InProcessKeyUseAdmissionCoordinator();
-        clientAccess = new KeyClientAccessUseCase(custody, admissionCoordinator);
+        admissionPort = observingAdmissionPort();
+        clientAccess = new KeyClientAccessUseCase(custody, admissionPort);
         previouslyAdmittedUse = clientAccess.acquireCryptographicUseAdmission(generated.keyHandle());
         operationId = new DestructionOperationId("destroy-operation-007");
 
@@ -132,13 +138,28 @@ public class KmsDestroyKeySteps {
                 custody,
                 (handle, stableOperationId) -> {
                     providerInvocationCount++;
-                    return custody.destroy(handle, stableOperationId);
+                    protocolOrder.add("provider-start");
+                    var receipt = custody.destroy(handle, stableOperationId);
+                    providerCompletionReported = true;
+                    protocolOrder.add("provider-complete");
+                    return receipt;
                 },
                 outbox,
-                admissionCoordinator,
+                admissionPort,
                 clock);
         destruction = CompletableFuture.supplyAsync(() -> useCase.destroy(
                 new DestroyKeyCommand(caller, generated.keyHandle(), operationId)));
+    }
+
+    @Given("restricted plaintext custody contains a durably indexed ENABLED private key")
+    public void restrictedCustodyContainsDurablyIndexedEnabledPrivateKey() throws IOException {
+        authorizedOperatorHasEnabledKey("kms-operator");
+    }
+
+    @And("authenticated caller {string} is authorized to destroy the key")
+    public void authenticatedCallerIsAuthorizedToDestroy(String caller) {
+        assertEquals("kms-operator", caller);
+        assertNotNull(destruction, "the authorization boundary is configured for destruction");
     }
 
     @And("the key has an opaque KeyHandle and provider-scoped custody material")
@@ -157,9 +178,71 @@ public class KmsDestroyKeySteps {
         assertFalse(destruction.isDone(), "destruction must drain a use admitted before intent");
         assertThrows(KeyUseAdmissionClosedException.class,
                 () -> clientAccess.acquireCryptographicUseAdmission(generated.keyHandle()));
+        protocolOrder.add("post-intent-admission-denied");
         previouslyAdmittedUse.close();
         destructionResult = destruction.get(10, TimeUnit.SECONDS);
         successReleased = true;
+        protocolOrder.add("success-released");
+    }
+
+    @Then("DESTROYING is durably committed to the recovery journal before the private-key path is removed")
+    public void destroyingPrecedesPrivateKeyPathRemoval() {
+        assertOrdered("destroying-durable", "capabilities-closed-unlink-boundary", "unlink");
+    }
+
+    @Then("no new cryptographic use is admitted after DESTROYING commits")
+    public void noNewUseIsAdmittedAfterDestroying() {
+        assertOrdered("destroying-durable", "post-intent-admission-denied", "provider-start");
+        assertThrows(KeyUseAdmissionClosedException.class,
+                () -> admissionCoordinator.admitCryptographicUse(generated.keyHandle()));
+    }
+
+    @Then("every previously admitted private-key use has finished or been safely cancelled before provider destruction begins")
+    public void priorPrivateKeyUseFinishesBeforeProviderDestruction() {
+        assertOrdered("destroying-durable", "prior-use-closed", "admission-drained", "provider-start");
+    }
+
+    @Then("every usable custody descriptor and private-key capability under adapter control is closed before unlink")
+    public void adapterCapabilitiesAreClosedBeforeUnlink() {
+        assertOrdered("provider-start", "capabilities-closed-unlink-boundary", "unlink");
+    }
+
+    @Then("the expected configured-owner regular private-key path is unlinked without following or replacing a symbolic link")
+    public void expectedOwnerRegularPathIsUnlinkedWithoutFollowing() {
+        assertTrue(originalPrivateKeyAttributes.isRegularFile());
+        assertFalse(originalPrivateKeyAttributes.isSymbolicLink());
+        assertEquals(ProcessHandle.current().info().user().orElseThrow(),
+                originalPrivateKeyAttributes.owner().getName());
+        assertOrdered("capabilities-closed-unlink-boundary", "unlink");
+        assertFalse(Files.exists(privateKeyPath, LinkOption.NOFOLLOW_LINKS));
+    }
+
+    @Then("the containing custody directory is fsynced after unlink")
+    public void containingDirectoryIsFsyncedAfterUnlink() {
+        assertOrdered("unlink", "custody-directory-fsync-start", "custody-directory-fsync");
+    }
+
+    @Then("provider completion is not reported and DESTROYED is not committed before the custody-directory fsync succeeds")
+    public void providerCompletionAndDestroyedFollowDirectoryFsync() {
+        assertOrdered("custody-directory-fsync", "provider-complete", "destroyed-tombstone-durable");
+    }
+
+    @Then("the durable DESTROYED tombstone precedes the matching durable KEY_DESTROYED event")
+    public void destroyedTombstonePrecedesKeyDestroyedEvent() {
+        assertOrdered("destroyed-tombstone-durable", "key-destroyed-durable");
+    }
+
+    @Then("success is released only after all required durable outcomes are committed")
+    public void successIsLastAfterRequiredDurableOutcomes() {
+        assertOrdered(
+                "destroying-durable",
+                "unlink",
+                "custody-directory-fsync",
+                "provider-complete",
+                "destroyed-tombstone-durable",
+                "key-destroyed-durable",
+                "success-released");
+        assertEquals("success-released", protocolOrder.getLast());
     }
 
     @Then("durable destruction intent closes admission of new cryptographic operations for the KeyHandle")
@@ -280,6 +363,29 @@ public class KmsDestroyKeySteps {
         throw new AssertionError("Durable DESTROYING intent was not observed");
     }
 
+    private KeyUseAdmissionPort observingAdmissionPort() {
+        AtomicInteger admittedUses = new AtomicInteger();
+        return new KeyUseAdmissionPort() {
+            @Override
+            public Admission admitCryptographicUse(KeyHandle keyHandle) {
+                Admission admission = admissionCoordinator.admitCryptographicUse(keyHandle);
+                if (admittedUses.incrementAndGet() != 1) {
+                    return admission;
+                }
+                return () -> {
+                    admission.close();
+                    protocolOrder.add("prior-use-closed");
+                };
+            }
+
+            @Override
+            public void commitIntentCloseAndDrain(KeyHandle keyHandle, Runnable durableIntentCommit) {
+                admissionCoordinator.commitIntentCloseAndDrain(keyHandle, durableIntentCommit);
+                protocolOrder.add("admission-drained");
+            }
+        };
+    }
+
     private CustodyPublicationDurability observingFilesystemDurability() {
         FileChannelCustodyPublicationDurability delegate =
                 new FileChannelCustodyPublicationDurability();
@@ -296,8 +402,32 @@ public class KmsDestroyKeySteps {
             }
 
             @Override
+            public void unlinkAfterClosingCapabilities(Path target) throws IOException {
+                PosixFileAttributes attributes = Files.readAttributes(
+                        target, PosixFileAttributes.class, LinkOption.NOFOLLOW_LINKS);
+                assertTrue(attributes.isRegularFile());
+                assertFalse(attributes.isSymbolicLink());
+                assertEquals(originalPrivateKeyAttributes.fileKey(), attributes.fileKey());
+                assertEquals(originalPrivateKeyAttributes.owner(), attributes.owner());
+                protocolOrder.add("capabilities-closed-unlink-boundary");
+                delegate.unlinkAfterClosingCapabilities(target);
+                assertFalse(Files.exists(target, LinkOption.NOFOLLOW_LINKS));
+                protocolOrder.add("unlink");
+            }
+
+            @Override
             public void forceDirectory(Path directory) throws IOException {
-                delegate.forceDirectory(directory);
+                if (privateKeyPath != null
+                        && protocolOrder.contains("unlink")
+                        && !protocolOrder.contains("custody-directory-fsync")) {
+                    assertFalse(providerCompletionReported);
+                    assertTrue(custody.findTombstone(generated.keyHandle()).isEmpty());
+                    protocolOrder.add("custody-directory-fsync-start");
+                    delegate.forceDirectory(directory);
+                    protocolOrder.add("custody-directory-fsync");
+                } else {
+                    delegate.forceDirectory(directory);
+                }
                 durableOrder.add("custody-directory-fsync");
             }
         };
@@ -308,6 +438,12 @@ public class KmsDestroyKeySteps {
         return (channel, completeFrame) -> {
             delegate.appendAndForce(channel, completeFrame);
             durableOrder.add("recovery-index-force");
+            if (!protocolOrder.contains("destroying-durable")) {
+                protocolOrder.add("destroying-durable");
+            } else if (protocolOrder.contains("provider-complete")
+                    && !protocolOrder.contains("destroyed-tombstone-durable")) {
+                protocolOrder.add("destroyed-tombstone-durable");
+            }
         };
     }
 
@@ -318,6 +454,9 @@ public class KmsDestroyKeySteps {
             public void forceFile(FileChannel channel) throws IOException {
                 delegate.forceFile(channel);
                 durableOrder.add("audit-outbox-force");
+                if (protocolOrder.contains("destroyed-tombstone-durable")) {
+                    protocolOrder.add("key-destroyed-durable");
+                }
             }
 
             @Override
@@ -325,6 +464,16 @@ public class KmsDestroyKeySteps {
                 delegate.forceDirectory(directory);
             }
         };
+    }
+
+    private void assertOrdered(String... events) {
+        int previous = -1;
+        for (String event : events) {
+            int current = protocolOrder.indexOf(event);
+            assertTrue(current > previous,
+                    "Expected ordered event " + event + " after index " + previous + ": " + protocolOrder);
+            previous = current;
+        }
     }
 
     @After
