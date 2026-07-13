@@ -37,6 +37,13 @@ public enum KeyLifecycleState {
         return DISABLED;
     }
 
+    public KeyLifecycleState beginTerminalDestruction() {
+        if (this != ENABLED && this != DISABLED) {
+            throw new KeyLifecycleTransitionRejectedException(this, DESTROYING);
+        }
+        return DESTROYING;
+    }
+
     public static Optional<KeyLifecycleState> findByWireToken(String wireToken) {
         for (KeyLifecycleState state : values()) {
             if (state.wireToken.equals(wireToken)) {
