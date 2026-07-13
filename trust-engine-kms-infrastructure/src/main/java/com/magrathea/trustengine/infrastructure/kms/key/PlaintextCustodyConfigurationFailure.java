@@ -6,7 +6,8 @@ import com.magrathea.trustengine.application.kms.key.PlaintextPrivateKeyCustodyC
 public final class PlaintextCustodyConfigurationFailure extends RuntimeException {
     public enum Reason {
         ACKNOWLEDGEMENT_REQUIRED,
-        PLAINTEXT_PRIVATE_KEY_CUSTODY_PROHIBITED
+        PLAINTEXT_PRIVATE_KEY_CUSTODY_PROHIBITED,
+        UNSUPPORTED_FILESYSTEM
     }
 
     private final Reason reason;
@@ -41,6 +42,14 @@ public final class PlaintextCustodyConfigurationFailure extends RuntimeException
                 custodyConstraint,
                 "Active custody constraint sets plaintext private-key custody to " + custodyConstraint
                         + "; PlainFileKeyStoreAdapter is refused");
+    }
+
+    static PlaintextCustodyConfigurationFailure unsupportedFilesystem() {
+        return new PlaintextCustodyConfigurationFailure(
+                Reason.UNSUPPORTED_FILESYSTEM,
+                null,
+                null,
+                "Configured custody filesystem cannot enforce required POSIX permissions and ownership");
     }
 
     public Reason reason() {

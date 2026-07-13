@@ -16,6 +16,7 @@ import com.magrathea.trustengine.application.kms.key.KeyAuditEvent;
 import com.magrathea.trustengine.application.kms.key.KeyAuditEventType;
 import com.magrathea.trustengine.application.kms.key.PlaintextPrivateKeyCustodyConstraint;
 import com.magrathea.trustengine.apiadapter.kms.KmsKeyLifecycleCucumberConfiguration.RecordingKeyAuditPort;
+import com.magrathea.trustengine.infrastructure.kms.key.CustodyFilesystemCapabilityProbe;
 import com.magrathea.trustengine.infrastructure.kms.key.CustodyPublicationDurability;
 import com.magrathea.trustengine.infrastructure.kms.key.FileChannelCustodyPublicationDurability;
 import com.magrathea.trustengine.infrastructure.kms.key.KeyCustodyFailure;
@@ -100,6 +101,9 @@ public class RestrictedPlaintextCustodySteps {
     private PosixFileAttributes unsafeContentPosixAttributesBeforeValidation;
     private KeyCustodyFailure unsafeBoundaryFailure;
     private int unsafeAuditEventCountBeforeValidation;
+    private CustodyFilesystemCapabilityProbe unsupportedFilesystemProbe;
+    private AtomicInteger unsupportedFilesystemProbeCalls;
+    private PlaintextCustodyConfigurationFailure unsupportedFilesystemFailure;
 
     public RestrictedPlaintextCustodySteps(RecordingKeyAuditPort auditPort, Clock kmsClock) {
         this.auditPort = auditPort;
@@ -609,6 +613,55 @@ public class RestrictedPlaintextCustodySteps {
         assertNull(generationResult);
         assertEquals(unsafeAuditEventCountBeforeValidation, auditPort.events().size(),
                 "unsafe custody refusal must not record KEY_CREATED");
+    }
+
+    @Given("PlainFileKeyStoreAdapter is acknowledged and selected")
+    public void selectAcknowledgedPlainFileKeyStoreAdapter() {
+        plaintextAcknowledged = true;
+        adapterSelected = true;
+    }
+
+    @Given("the configured custody filesystem cannot enforce the required POSIX permissions and ownership")
+    public void reportUnsupportedCustodyFilesystem() {
+        unsupportedFilesystemProbeCalls = new AtomicInteger();
+        unsupportedFilesystemProbe = ignored -> {
+            unsupportedFilesystemProbeCalls.incrementAndGet();
+            return false;
+        };
+    }
+
+    @When("the adapter validates the custody boundary")
+    public void validateUnsupportedFilesystemBoundary() {
+        assertTrue(adapterSelected);
+        assertTrue(plaintextAcknowledged);
+        PlainFileKeyStoreConfiguration configuration = new PlainFileKeyStoreConfiguration(
+                custodyDirectory,
+                true,
+                PlaintextPrivateKeyCustodyConstraint.PERMITTED,
+                effectiveProcessOwnerName());
+        unsupportedFilesystemFailure = assertThrows(
+                PlaintextCustodyConfigurationFailure.class,
+                () -> PlainFileKeyStoreAdapter.selectedForAcceptance(
+                        configuration,
+                        () -> "unused-handle",
+                        () -> "unused-pending",
+                        new FileChannelCustodyPublicationDurability(),
+                        unsupportedFilesystemProbe));
+    }
+
+    @Then("custody initialization is refused with an unsupported-filesystem error")
+    public void unsupportedFilesystemIsRefused() {
+        assertEquals(
+                PlaintextCustodyConfigurationFailure.Reason.UNSUPPORTED_FILESYSTEM,
+                unsupportedFilesystemFailure.reason());
+        assertTrue(unsupportedFilesystemFailure.getMessage().contains("POSIX permissions and ownership"));
+    }
+
+    @Then("the adapter does not apply a weaker permission fallback")
+    public void noWeakerPermissionFallbackIsApplied() {
+        assertEquals(1, unsupportedFilesystemProbeCalls.get());
+        assertFalse(Files.exists(custodyDirectory, LinkOption.NOFOLLOW_LINKS),
+                "unsupported filesystems must be refused before any fallback or artifact creation");
     }
 
     private static String effectiveProcessOwnerName() {
