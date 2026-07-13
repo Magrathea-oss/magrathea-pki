@@ -4,8 +4,8 @@ This directory retains the replacement Magrathea PKI JavaSpec corpus and its aud
 
 ## Current classification
 
-- `raw/v2/` contains 20 immutable structured episode records derived from sealed `spec-driven` raw event streams.
-- All 20 raw behaviors remain historically `BEHAVIOR_VERIFIED`.
+- `raw/v2/` contains 21 immutable structured episode records derived from sealed `spec-driven` raw event streams.
+- All 21 raw behaviors remain historically `BEHAVIOR_VERIFIED`.
 - Episode `0020-pending-audit-lifecycle-identity` has one final `CURATED_SFT`, approved by independent curator trace `343fad50-4b16-49ec-b7a5-757f996a66e9` at reviewed commit `7959223`. Its final export is byte-identical to reviewed SHA-256 `7cbc805e4dca57e12d39df8dbdc6b29f3464cbbbdd605e8826c7f7125741d065` and remains in partition family `kms-key-lifecycle-state`.
 - Other former candidate views remain under `curated/quarantine/` with promotion blocked. The episode 0020 reviewed input is also retained there unchanged as immutable byte-review evidence.
 - No preference or evaluation record exists.

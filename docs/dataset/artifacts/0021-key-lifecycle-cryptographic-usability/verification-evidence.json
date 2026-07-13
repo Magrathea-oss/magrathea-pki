@@ -1,0 +1,135 @@
+{
+  "schemaVersion": "dataset-verification-evidence-v1",
+  "episodeId": "0021-key-lifecycle-cryptographic-usability",
+  "status": "PASS",
+  "behavior": "KeyLifecycleState permits private-key cryptographic use only when ENABLED and fails closed for PENDING_AUDIT.",
+  "chronology": {
+    "fingerprint": {
+      "sequences": [
+        18,
+        19,
+        20
+      ],
+      "result": "Exact launcher version, selected JAR, and SHA-256 captured before baseline."
+    },
+    "baseline": {
+      "sequences": [
+        84,
+        85,
+        86
+      ],
+      "result": "Existing subject 2/2 passed, zero pending."
+    },
+    "specificationEdit": {
+      "sequences": [
+        90,
+        91,
+        92
+      ],
+      "result": "Added one example asserting ENABLED true and PENDING_AUDIT false."
+    },
+    "meaningfulRed": {
+      "sequences": [
+        102,
+        103,
+        104
+      ],
+      "result": "Compilation failed because permitsCryptographicUse() was absent."
+    },
+    "productionChange": {
+      "sequences": [
+        108,
+        109,
+        110
+      ],
+      "result": "Added one predicate returning this == ENABLED."
+    },
+    "selectedGreen": {
+      "sequences": [
+        120,
+        121,
+        122
+      ],
+      "result": "Selected 1/1 passed, zero pending."
+    },
+    "subjectGreen": {
+      "sequences": [
+        126,
+        127,
+        128
+      ],
+      "result": "Subject 3/3 passed, zero pending."
+    },
+    "domainGreen": {
+      "sequences": [
+        138,
+        139,
+        140
+      ],
+      "result": "Java 21 domain 8/8 passed, zero pending."
+    },
+    "moduleGreen": {
+      "sequences": [
+        150,
+        151,
+        152
+      ],
+      "result": "Maven module test exited 0."
+    }
+  },
+  "nonBehavioralCommandIncidents": [
+    {
+      "sequences": [
+        66,
+        67,
+        68
+      ],
+      "exitCode": 127,
+      "classification": "WRONG_DIRECTORY",
+      "disposition": "Help succeeded at 72/74 and baseline at 84/86."
+    },
+    {
+      "sequences": [
+        132,
+        133,
+        134
+      ],
+      "exitCode": 64,
+      "classification": "JAVA_PROFILE_MISMATCH",
+      "disposition": "Java 21 full-domain command passed at 138/140."
+    },
+    {
+      "sequences": [
+        186,
+        187,
+        188
+      ],
+      "exitCode": 1,
+      "classification": "EXPECTED_MISSING_RED_REPORT",
+      "disposition": "Compilation RED writes no report; sealed compiler output at 104 is complete evidence."
+    }
+  ],
+  "singleBehaviorAnalysis": {
+    "status": "PASS",
+    "analysis": "The two assertions define one closed predicate over the complete existing lifecycle vocabulary. The four-line production predicate adds no transition, authorization, visibility, recovery, reconciliation, audit, persistence, or adapter behavior."
+  },
+  "scope": {
+    "base": "37179aa61eb1b5b410a6485ced5910a15834f8d9",
+    "final": "a72f4c65b8a63a94308bec5181f788fa57e17b70",
+    "directChild": true,
+    "changedPaths": [
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyLifecycleState.java",
+      "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyLifecycleStateSpec.java"
+    ],
+    "excludedBehaviorAbsent": true
+  },
+  "fileHashes": {
+    "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyLifecycleState.java": "7de270ad12d20f59047f40ec1c1048d90e7a8475e09c3ebb11c4059d5cbf3f76",
+    "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyLifecycleStateSpec.java": "eb455aa7d390fff59af20b7db66c9c90ba4253356f5c897bfbb6d833b2c8db33"
+  },
+  "independentValidation": [
+    "Exact ancestry, trees, two-path scope, patch, and source hashes verified.",
+    "Final launcher fingerprint, selected 1/1, subject 3/3, domain 8/8, and Maven replay passed.",
+    "Authoritative schema and installed contracts must pass before commit."
+  ]
+}
