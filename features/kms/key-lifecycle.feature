@@ -90,7 +90,7 @@ Feature: KMS Key Lifecycle Management
     Then the key metadata shows state DISABLED
     And a sign operation with the disabled key is denied
 
-  @functional-requirement @not-implemented @adr-0010 @REQ-KMS-KEY-LIFECYCLE-007
+  @functional-requirement @implemented-and-validated @adr-0010 @REQ-KMS-KEY-LIFECYCLE-007
   Scenario: Logically destroy a key and make its handle terminally unusable
     Given authenticated caller "kms-operator" is authorized to destroy an ENABLED key
     And the key has an opaque KeyHandle and provider-scoped custody material
