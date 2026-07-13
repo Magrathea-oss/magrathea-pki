@@ -61,7 +61,7 @@ Feature: KMS Key Lifecycle Management
       | label     | "imported-signing-key" |
       | state     | ENABLED           |
 
-  @functional-requirement @not-implemented @REQ-KMS-KEY-LIFECYCLE-004
+  @functional-requirement @implemented-and-validated @REQ-KMS-KEY-LIFECYCLE-004
   Scenario: List all keys
     Given the KMS contains keys with labels "code-signing-key", "data-encryption-key", and "imported-signing-key"
     When the client lists all keys
