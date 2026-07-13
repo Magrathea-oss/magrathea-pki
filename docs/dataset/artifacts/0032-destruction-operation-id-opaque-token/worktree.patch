@@ -1,0 +1,39 @@
+diff --git a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/DestructionOperationId.java b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/DestructionOperationId.java
+new file mode 100644
+index 0000000..ae132f6
+--- /dev/null
++++ b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/DestructionOperationId.java
+@@ -0,0 +1,9 @@
++package com.magrathea.trustengine.kms.key;
++
++import java.util.Objects;
++
++public record DestructionOperationId(String token) {
++    public DestructionOperationId {
++        Objects.requireNonNull(token, "token must not be null");
++    }
++}
+diff --git a/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/DestructionOperationIdSpec.java b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/DestructionOperationIdSpec.java
+new file mode 100644
+index 0000000..526d3c0
+--- /dev/null
++++ b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/DestructionOperationIdSpec.java
+@@ -0,0 +1,18 @@
++package spec.com.magrathea.trustengine.kms.key;
++
++import com.magrathea.trustengine.kms.key.DestructionOperationId;
++
++public class DestructionOperationIdSpec extends DestructionOperationIdSpecSupport {
++    public void it_preserves_a_non_null_opaque_token() {
++        String opaqueToken = "destroy-operation:01/Exact Value";
++
++        shouldBeARecord();
++        beConstructedWith(opaqueToken);
++
++        token().shouldReturn(opaqueToken);
++
++        DestructionOperationIdSpec nullOperationId = new DestructionOperationIdSpec();
++        nullOperationId.beConstructedWith((String) null);
++        nullOperationId.shouldThrow(NullPointerException.class).duringInstantiation();
++    }
++}

@@ -1,0 +1,231 @@
+{
+  "schemaVersion": "dataset-verification-evidence-v1",
+  "episodeId": "0032-destruction-operation-id-opaque-token",
+  "status": "PASS_WITH_TOOL_REGISTRY_METADATA_WARNING_AND_BASELINE_CONTRACT_WARNING",
+  "behavior": "DestructionOperationId is an immutable Java record that preserves the exact supplied opaque token and rejects null.",
+  "chronology": {
+    "fingerprint": {
+      "sequences": [
+        24,
+        25,
+        26
+      ],
+      "result": "Exact launcher version, selected JAR, and SHA-256 captured before every baseline and authoring action."
+    },
+    "baselineIncidents": {
+      "sequences": [
+        102,
+        103,
+        104,
+        108,
+        109,
+        110
+      ],
+      "result": "Wrong-directory exit 127 and default-Java-8 exit 64 were corrected without source edits."
+    },
+    "baseline": {
+      "sequences": [
+        114,
+        115,
+        116
+      ],
+      "result": "KMS domain baseline passed 18/18, zero pending under Java 21."
+    },
+    "describe": {
+      "sequences": [
+        120,
+        121,
+        122
+      ],
+      "result": "JavaSpec created the initial specification and explicitly created no production class."
+    },
+    "specificationEdit": {
+      "sequences": [
+        138,
+        139,
+        140
+      ],
+      "result": "One example specified record shape, exact opaque-token preservation, and null rejection."
+    },
+    "structuralRed": {
+      "sequences": [
+        168,
+        169,
+        170
+      ],
+      "result": "Dry-run exited 1 for the missing record, predicted the exact production path, and wrote no files."
+    },
+    "generationAndAssertionRed": {
+      "sequences": [
+        174,
+        175,
+        176
+      ],
+      "result": "JavaSpec first created the exact record skeleton and then failed because null construction did not throw NullPointerException."
+    },
+    "productionChange": {
+      "sequences": [
+        198,
+        199,
+        200
+      ],
+      "result": "The generated record gained only a compact constructor with Objects.requireNonNull."
+    },
+    "selectedGreen": {
+      "sequences": [
+        222,
+        223,
+        224
+      ],
+      "result": "Selected behavior passed 1/1, zero pending."
+    },
+    "subjectGreen": {
+      "sequences": [
+        228,
+        229,
+        230
+      ],
+      "result": "DestructionOperationId passed 1/1, zero pending."
+    },
+    "domainGreen": {
+      "sequences": [
+        234,
+        235,
+        236
+      ],
+      "result": "KMS domain passed 19/19, zero pending."
+    },
+    "moduleGreen": {
+      "sequences": [
+        240,
+        241,
+        242,
+        288,
+        289,
+        290
+      ],
+      "result": "Pre-commit and post-commit Maven verification passed with 19 tests and JavaSpec 19/19."
+    },
+    "independentDatasetWriterReplay": {
+      "result": "At exact implementation commit d24d660, selected 1/1, subject 1/1, domain 19/19, Maven verify, ancestry, scope, source hashes, and patch passed."
+    }
+  },
+  "singleBehaviorAnalysis": {
+    "status": "PASS",
+    "analysis": "Record immutability, exact value preservation, and null rejection are coupled value-object outcomes for one opaque identity behavior; no independent generation, formatting, retry, orchestration, or persistence behavior is included."
+  },
+  "opaqueValueAnalysis": {
+    "status": "PASS",
+    "analysis": "The example uses punctuation, a slash, case variation, and an embedded space. The production record stores and returns the supplied String unchanged and adds no trimming, normalization, parsing, or format constraint."
+  },
+  "newSubjectBoundaryAnalysis": {
+    "status": "PASS",
+    "analysis": "Both subject and specification were absent. JavaSpec describe first created the specification, production remained absent through the first spec edit and structural RED, and JavaSpec run --generate was the first production creator with the exact Generated record skeleton output."
+  },
+  "overclaimAnalysis": {
+    "status": "PASS",
+    "analysis": "The episode verifies only an opaque non-null domain identity value object. It does not verify identity allocation, uniqueness, retry or idempotency association, audit uniqueness, use cases, persistence, tombstones, providers, or full destruction completion."
+  },
+  "nonBehavioralIncidents": [
+    {
+      "sequences": [
+        12,
+        13,
+        14
+      ],
+      "classification": "WRONG_RELATIVE_LAUNCHER_PATH",
+      "exitCode": 127,
+      "disposition": "Correct exact launcher fingerprint followed before baseline."
+    },
+    {
+      "sequences": [
+        102,
+        103,
+        104
+      ],
+      "classification": "WRONG_DIRECTORY_BASELINE",
+      "exitCode": 127,
+      "disposition": "Correct Java 21 baseline followed before authoring."
+    },
+    {
+      "sequences": [
+        108,
+        109,
+        110
+      ],
+      "classification": "WRONG_PROFILE_BASELINE",
+      "exitCode": 64,
+      "disposition": "Correct Java 21 baseline followed before authoring."
+    },
+    {
+      "sequences": [
+        168,
+        169,
+        170,
+        294,
+        295,
+        296
+      ],
+      "classification": "EXPECTED_MISSING_STRUCTURAL_RED_REPORT",
+      "exitCode": 1,
+      "disposition": "The dry-run output is sealed; the generated assertion-RED report exists and is complete."
+    },
+    {
+      "classification": "TOOL_REGISTRY_FINGERPRINT_METADATA_MISMATCH",
+      "disposition": "Direct runtime and delegation metadata values are both preserved; SFT remains quarantined for independent curator review."
+    },
+    {
+      "classification": "PRE_EXISTING_AGENT_CONTRACT_BASELINE_FAILURE",
+      "disposition": "Installed validator reports four repository-policy text failures. They predate this two-file slice and remain an external governance warning."
+    }
+  ],
+  "scope": {
+    "base": "a65470fb71aaf9b79a2f2ffb6a7027908ce2493f",
+    "final": "d24d660ffe46c7695a0caca388d971d40877527e",
+    "directChild": true,
+    "changedPaths": [
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/DestructionOperationId.java",
+      "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/DestructionOperationIdSpec.java"
+    ],
+    "excludedBehaviorAbsent": true
+  },
+  "fileHashes": {
+    "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/DestructionOperationId.java": "c0bdb542da31bdfe16193150fd51f4f61386abe22de791b28c18bda1ca1ba69b",
+    "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/DestructionOperationIdSpec.java": "b837a6cd3e6d802445bafb40f203b2a028c65a3c08b614a4ab40f61eef58fdf6"
+  },
+  "sealedReportHashes": {
+    "baseline": "42b385022be3e99e7481954815d0f39db9d0dc60986e08fd525033544f649010",
+    "assertionRed": "37da3eb1fab461b033af7063e48e2cde3e8e52b8c23a59b7aefa6c0f76f7bc2e",
+    "selectedGreen": "a38635634a88a51da82bd9b9faf6d256d2fb9934aec845f22becc4810693c834",
+    "subjectGreen": "65d8f89c596a595478213baf3fa224935d32132e6fe02110049d5f000864cd3d",
+    "domainGreen": "2d118a57592385c89bd16fe9c988ffef413d9a62c2ed0ab9af1739e9e36864e8",
+    "postCommitMavenLog": "07f706d0be8313296fdb4c60cc8ed02fb7f383dcf616fb6bc4410abc77ee96a9"
+  },
+  "independentReplayReports": {
+    "selected": {
+      "sha256": "7697abe6958ddd3ffabc0e5a34be6d79639d3674e4add34cb9dc64a48dac914e",
+      "byteSize": 1984,
+      "result": "1/1"
+    },
+    "subject": {
+      "sha256": "533fbc3543fa9e96e9a7f7dad6b1717e191e2666049db0a7f5da999395fce60b",
+      "byteSize": 1984,
+      "result": "1/1"
+    },
+    "domain": {
+      "sha256": "0727a82ab086b43e456fb856cc9f8644f2972fdf03b5ed0c4f0cc9b30a836884",
+      "byteSize": 23641,
+      "result": "19/19"
+    },
+    "maven": {
+      "result": "exit 0"
+    }
+  },
+  "independentValidation": [
+    "Seal digests, canonical event hash chain, 55/55/55 exact tool pairs, direct-child ancestry, exact two-path scope, patch, and source hashes passed.",
+    "At exact implementation commit d24d660, selected 1/1, subject 1/1, domain 19/19, and Maven replay passed with zero pending.",
+    "The authoritative V2 schema and repository dataset/audit validators are run before the dataset commit.",
+    "The installed agent-contract validator was invoked and failed on four pre-existing repository-policy text requirements; no out-of-scope repair was attempted.",
+    "The sealed runtime/delegation tool-registry fingerprint mismatch is disclosed and blocks self-promotion."
+  ]
+}

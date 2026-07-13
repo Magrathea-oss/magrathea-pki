@@ -1,0 +1,966 @@
+{
+  "schemaVersion": "2.0",
+  "episodeId": "0032-destruction-operation-id-opaque-token",
+  "parentEpisodeId": null,
+  "continuationId": "kms-destruction-operation-identity",
+  "provenance": {
+    "captureMode": "RAW_EVENT_STREAM",
+    "promptVersion": "bdd-java-spec-driven-v9",
+    "toolRegistryVersion": "runtime-sha256:e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5",
+    "initialCommit": "a65470fb71aaf9b79a2f2ffb6a7027908ce2493f",
+    "initialTree": "243ed408e6925e03147c28f91a738df476fa79b3",
+    "finalCommit": "d24d660ffe46c7695a0caca388d971d40877527e",
+    "finalTree": "c2bea629f0c69d7bc1714830754546d31b9462c9",
+    "workflow": "bdd-java",
+    "agent": "spec-driven",
+    "effectiveModel": "openai-codex/gpt-5.6-sol",
+    "javaspec": {
+      "version": "1.0.0-RC4-dev-4a140c9",
+      "commit": "4a140c9",
+      "fingerprint": "launcher=1.0.0-RC4-dev-4a140c9; selectedJar=<maven-repository>/io/github/jvmspec/javaspec/1.0.0-RC4-dev-4a140c9/javaspec-1.0.0-RC4-dev-4a140c9.jar; jarSha256=09d4270b13c761d76ac27b876b4d883dace290477b3314ffbded008e97c84ba6"
+    }
+  },
+  "environment": {
+    "os": "Linux amd64",
+    "javaVersion": "JavaSpec Java 21 target profile; independent replay runtime Java 25.0.3 LTS",
+    "buildTool": "Apache Maven 3.9.16",
+    "repositoryStatus": "Exact implementation commit replayed at HEAD with a clean tracked tree; pre-existing untracked .ide harness output excluded.",
+    "variables": {}
+  },
+  "task": {
+    "userRequest": "For ADR 0010 and REQ-KMS-KEY-LIFECYCLE-007, introduce DestructionOperationId as an immutable opaque non-null token preserving the exact supplied value for stable retry/audit identity. Exclude format, generation, idempotency, use cases, and persistence.",
+    "requirements": [
+      "ADR-0010",
+      "REQ-KMS-KEY-LIFECYCLE-007"
+    ],
+    "requirementIds": [
+      "ADR-0010",
+      "REQ-KMS-KEY-LIFECYCLE-007"
+    ],
+    "scenarioIds": [],
+    "allowedFiles": [
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/DestructionOperationId.java",
+      "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/DestructionOperationIdSpec.java",
+      "trust-engine-kms-domain/target/** (ignored validation output)",
+      "docs/dataset/** (dataset-writer only)"
+    ]
+  },
+  "admission": {
+    "decision": "ACCEPTED",
+    "reason": "Sealed spec-driven raw stream proves one new-subject pure-domain DestructionOperationId value-object behavior with exact launcher provenance, valid describe/generate boundaries, structural and null-invariant RED, minimal Java 21 record GREEN, selected 1/1, subject 1/1, domain 19/19, module GREEN, exact scope, and independent replay. The sealed runtime/delegation tool-registry mismatch is retained as a warning and blocks self-promotion pending independent review.",
+    "checks": [
+      {
+        "name": "trainingTarget",
+        "status": "PASS",
+        "evidence": "spec-driven v9 pure-domain DestructionOperationId behavior; JavaSpec is the RED/GREEN source."
+      },
+      {
+        "name": "sealAndHashChain",
+        "status": "PASS",
+        "evidence": "335 events; exact file digests; canonical chain valid through the sealed final hash."
+      },
+      {
+        "name": "toolChronology",
+        "status": "PASS",
+        "evidence": "55/55/55 exact calls, starts, and ends; every selected observation has its preceding structured call and real arguments."
+      },
+      {
+        "name": "toolRegistryProvenance",
+        "status": "WARN",
+        "evidence": "Direct runtime event fingerprint e18c268c…63d5 differs from delegation metadata and handoff fingerprint 58f9fb4f…776b. Both values are sealed; runtime is authoritative and SFT remains quarantined."
+      },
+      {
+        "name": "launcherProvenance",
+        "status": "PASS",
+        "evidence": "Exact selected JAR path, version, and SHA-256 were captured before all baselines, describe, and edits."
+      },
+      {
+        "name": "authoringAndGenerationBoundary",
+        "status": "PASS",
+        "evidence": "Subject/spec absent; describe created the initial spec only; production remained absent through first spec edit and structural RED; sequences 174/175/176 first created production through run --generate with the exact Generated record skeleton path."
+      },
+      {
+        "name": "baseline",
+        "status": "PASS",
+        "evidence": "After disclosed wrong-directory and Java 8 profile attempts, the authoritative Java 21 domain baseline passed 18/18 before authoring."
+      },
+      {
+        "name": "redGreen",
+        "status": "PASS",
+        "evidence": "Missing-record structural RED, generated-skeleton null-invariant assertion RED, minimal Objects.requireNonNull GREEN, selected 1/1, subject 1/1, domain 19/19, Maven success, and zero pending."
+      },
+      {
+        "name": "singleBehaviorNoBatching",
+        "status": "PASS",
+        "evidence": "Immutable record shape, exact token preservation, and null rejection are coupled outcomes of one opaque identity value object."
+      },
+      {
+        "name": "noOverclaim",
+        "status": "PASS",
+        "evidence": "No format, allocation, generation, uniqueness, idempotency/retry association, use-case, persistence, audit, tombstone, provider, or full destruction-completion behavior is claimed."
+      },
+      {
+        "name": "scopeCommitChronology",
+        "status": "PASS",
+        "evidence": "Direct-child two-file authorized commit; pre-existing .ide remained untracked and untouched."
+      },
+      {
+        "name": "independentReplay",
+        "status": "PASS",
+        "evidence": "At exact final commit, selected 1/1, subject 1/1, domain 19/19, Maven verify, source hashes, tree, ancestry, scope, and patch passed."
+      },
+      {
+        "name": "schemaContractsPrivacy",
+        "status": "WARN",
+        "evidence": "Authoritative schema and repository validators run before commit. Installed agent contracts fail on four pre-existing repository-policy text requirements; SFT promotion remains blocked for independent review."
+      },
+      {
+        "name": "rlContract",
+        "status": "NOT_APPLICABLE",
+        "evidence": "No RL, preference, or evaluation artifact; no temporally bounded reward contract was captured or inferred."
+      }
+    ]
+  },
+  "rawObservableEvents": [
+    {
+      "sequence": 24,
+      "timestamp": "2026-07-13T18:42:09.441Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "./bin/javaspec --launcher-fingerprint",
+        "timeout": 30
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "Pre-baseline launcher fingerprint."
+    },
+    {
+      "sequence": 26,
+      "timestamp": "2026-07-13T18:42:09.458Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "./bin/javaspec --launcher-fingerprint",
+        "timeout": 30
+      },
+      "result": "Launcher 1.0.0-RC4-dev-4a140c9; selected JAR <maven-repository>/io/github/jvmspec/javaspec/1.0.0-RC4-dev-4a140c9/javaspec-1.0.0-RC4-dev-4a140c9.jar; SHA-256 09d4270b13c761d76ac27b876b4d883dace290477b3314ffbded008e97c84ba6.",
+      "exitCode": 0,
+      "summary": "Pre-baseline launcher fingerprint."
+    },
+    {
+      "sequence": 36,
+      "timestamp": "2026-07-13T18:42:15.831Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git status --short --branch && git rev-parse HEAD HEAD^{tree}",
+        "timeout": 30
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "Initial repository status, commit, and tree."
+    },
+    {
+      "sequence": 38,
+      "timestamp": "2026-07-13T18:42:15.853Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git status --short --branch && git rev-parse HEAD HEAD^{tree}",
+        "timeout": 30
+      },
+      "result": "Initial commit a65470fb71aaf9b79a2f2ffb6a7027908ce2493f, tree 243ed408e6925e03147c28f91a738df476fa79b3; only pre-existing untracked .ide harness output.",
+      "exitCode": 0,
+      "summary": "Initial repository status, commit, and tree."
+    },
+    {
+      "sequence": 96,
+      "timestamp": "2026-07-13T18:42:53.770Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "test ! -e trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/DestructionOperationId.java && test ! -e trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/DestructionOperationIdSpec.java && printf 'subject=absent\\nspec=absent\\n'"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "New subject and specification absence check."
+    },
+    {
+      "sequence": 98,
+      "timestamp": "2026-07-13T18:42:53.785Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "test ! -e trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/DestructionOperationId.java && test ! -e trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/DestructionOperationIdSpec.java && printf 'subject=absent\\nspec=absent\\n'"
+      },
+      "result": "subject=absent; spec=absent.",
+      "exitCode": 0,
+      "summary": "New subject and specification absence check."
+    },
+    {
+      "sequence": 102,
+      "timestamp": "2026-07-13T18:42:57.891Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "../bin/javaspec run --compile --formatter progress --report target/javaspec-baseline-destruction-operation-id.json",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "Wrong-directory baseline attempt."
+    },
+    {
+      "sequence": 104,
+      "timestamp": "2026-07-13T18:42:57.909Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "../bin/javaspec run --compile --formatter progress --report target/javaspec-baseline-destruction-operation-id.json",
+        "timeout": 120
+      },
+      "result": "Repository-root invocation could not resolve ../bin/javaspec.",
+      "exitCode": 127,
+      "summary": "Wrong-directory baseline attempt."
+    },
+    {
+      "sequence": 108,
+      "timestamp": "2026-07-13T18:43:05.894Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter progress --report target/javaspec-baseline-destruction-operation-id.json",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "Wrong-profile baseline attempt."
+    },
+    {
+      "sequence": 110,
+      "timestamp": "2026-07-13T18:43:06.447Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter progress --report target/javaspec-baseline-destruction-operation-id.json",
+        "timeout": 120
+      },
+      "result": "Module invocation selected Java 8 and rejected existing Java records before examples.",
+      "exitCode": 64,
+      "summary": "Wrong-profile baseline attempt."
+    },
+    {
+      "sequence": 114,
+      "timestamp": "2026-07-13T18:43:11.918Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter progress --report target/javaspec-baseline-destruction-operation-id.json",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "Correct Java 21 domain baseline."
+    },
+    {
+      "sequence": 116,
+      "timestamp": "2026-07-13T18:43:12.551Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter progress --report target/javaspec-baseline-destruction-operation-id.json",
+        "timeout": 120
+      },
+      "result": "Six specifications; 18/18 examples passed, zero pending.",
+      "exitCode": 0,
+      "summary": "Correct Java 21 domain baseline."
+    },
+    {
+      "sequence": 120,
+      "timestamp": "2026-07-13T18:43:15.838Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec describe com.magrathea.trustengine.kms.key.DestructionOperationId",
+        "timeout": 30
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "Initial specification authoring through JavaSpec describe."
+    },
+    {
+      "sequence": 122,
+      "timestamp": "2026-07-13T18:43:16.204Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec describe com.magrathea.trustengine.kms.key.DestructionOperationId",
+        "timeout": 30
+      },
+      "result": "Generated DestructionOperationIdSpec.java and support; explicitly reported that no production class was generated.",
+      "exitCode": 0,
+      "summary": "Initial specification authoring through JavaSpec describe."
+    },
+    {
+      "sequence": 138,
+      "timestamp": "2026-07-13T18:43:30.331Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/DestructionOperationIdSpec.java",
+        "edits": [
+          {
+            "oldText": "    public void it_is_initializable() {\n        shouldHaveType(DestructionOperationId.class);\n    }",
+            "newText": "    public void it_preserves_a_non_null_opaque_token() {\n        String opaqueToken = \"destroy-operation:01/Exact Value\";\n\n        shouldBeARecord();\n        beConstructedWith(opaqueToken);\n\n        token().shouldReturn(opaqueToken);\n\n        DestructionOperationIdSpec nullOperationId = new DestructionOperationIdSpec();\n        nullOperationId.beConstructedWith((String) null);\n        nullOperationId.shouldThrow(NullPointerException.class).duringInstantiation();\n    }"
+          }
+        ]
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "Replace generated placeholder with one opaque-token example."
+    },
+    {
+      "sequence": 140,
+      "timestamp": "2026-07-13T18:43:30.348Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/DestructionOperationIdSpec.java",
+        "edits": [
+          {
+            "oldText": "    public void it_is_initializable() {\n        shouldHaveType(DestructionOperationId.class);\n    }",
+            "newText": "    public void it_preserves_a_non_null_opaque_token() {\n        String opaqueToken = \"destroy-operation:01/Exact Value\";\n\n        shouldBeARecord();\n        beConstructedWith(opaqueToken);\n\n        token().shouldReturn(opaqueToken);\n\n        DestructionOperationIdSpec nullOperationId = new DestructionOperationIdSpec();\n        nullOperationId.beConstructedWith((String) null);\n        nullOperationId.shouldThrow(NullPointerException.class).duringInstantiation();\n    }"
+          }
+        ]
+      },
+      "result": "One bounded specification replacement applied: record shape, exact supplied token, and null rejection.",
+      "exitCode": 0,
+      "summary": "Replace generated placeholder with one opaque-token example."
+    },
+    {
+      "sequence": 168,
+      "timestamp": "2026-07-13T18:44:02.736Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --dry-run --compile --profile java21 --class com.magrathea.trustengine.kms.key.DestructionOperationId --example it_preserves_a_non_null_opaque_token --formatter pretty --report target/javaspec-red-destruction-operation-id.json",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "Selected structural RED before production generation."
+    },
+    {
+      "sequence": 170,
+      "timestamp": "2026-07-13T18:44:03.258Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --dry-run --compile --profile java21 --class com.magrathea.trustengine.kms.key.DestructionOperationId --example it_preserves_a_non_null_opaque_token --formatter pretty --report target/javaspec-red-destruction-operation-id.json",
+        "timeout": 120
+      },
+      "result": "Exit 1: missing record; exact target skeleton predicted; dry-run wrote no files.",
+      "exitCode": 1,
+      "summary": "Selected structural RED before production generation."
+    },
+    {
+      "sequence": 174,
+      "timestamp": "2026-07-13T18:44:09.591Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --generate --compile --profile java21 --class com.magrathea.trustengine.kms.key.DestructionOperationId --example it_preserves_a_non_null_opaque_token --formatter pretty --report target/javaspec-generated-red-destruction-operation-id.json",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "First production creation through JavaSpec run --generate."
+    },
+    {
+      "sequence": 176,
+      "timestamp": "2026-07-13T18:44:10.712Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --generate --compile --profile java21 --class com.magrathea.trustengine.kms.key.DestructionOperationId --example it_preserves_a_non_null_opaque_token --formatter pretty --report target/javaspec-generated-red-destruction-operation-id.json",
+        "timeout": 120
+      },
+      "result": "Generated record skeleton: src/main/java/com/magrathea/trustengine/kms/key/DestructionOperationId.java; selected example then failed because null construction did not throw NullPointerException.",
+      "exitCode": 1,
+      "summary": "First production creation through JavaSpec run --generate."
+    },
+    {
+      "sequence": 198,
+      "timestamp": "2026-07-13T18:44:28.926Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/DestructionOperationId.java",
+        "edits": [
+          {
+            "oldText": "package com.magrathea.trustengine.kms.key;\n\npublic record DestructionOperationId(String token) { }\n",
+            "newText": "package com.magrathea.trustengine.kms.key;\n\nimport java.util.Objects;\n\npublic record DestructionOperationId(String token) {\n    public DestructionOperationId {\n        Objects.requireNonNull(token, \"token must not be null\");\n    }\n}\n"
+          }
+        ]
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "Minimal GREEN production edit to the generated skeleton."
+    },
+    {
+      "sequence": 200,
+      "timestamp": "2026-07-13T18:44:28.941Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/DestructionOperationId.java",
+        "edits": [
+          {
+            "oldText": "package com.magrathea.trustengine.kms.key;\n\npublic record DestructionOperationId(String token) { }\n",
+            "newText": "package com.magrathea.trustengine.kms.key;\n\nimport java.util.Objects;\n\npublic record DestructionOperationId(String token) {\n    public DestructionOperationId {\n        Objects.requireNonNull(token, \"token must not be null\");\n    }\n}\n"
+          }
+        ]
+      },
+      "result": "Added only a compact record constructor with Objects.requireNonNull; no normalization or format rule.",
+      "exitCode": 0,
+      "summary": "Minimal GREEN production edit to the generated skeleton."
+    },
+    {
+      "sequence": 222,
+      "timestamp": "2026-07-13T18:44:45.888Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --class com.magrathea.trustengine.kms.key.DestructionOperationId --example it_preserves_a_non_null_opaque_token --formatter pretty --report target/javaspec-green-selected-destruction-operation-id.json",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "Selected behavior GREEN."
+    },
+    {
+      "sequence": 224,
+      "timestamp": "2026-07-13T18:44:46.882Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --class com.magrathea.trustengine.kms.key.DestructionOperationId --example it_preserves_a_non_null_opaque_token --formatter pretty --report target/javaspec-green-selected-destruction-operation-id.json",
+        "timeout": 120
+      },
+      "result": "Selected 1/1 passed, zero pending.",
+      "exitCode": 0,
+      "summary": "Selected behavior GREEN."
+    },
+    {
+      "sequence": 228,
+      "timestamp": "2026-07-13T18:44:49.622Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --class com.magrathea.trustengine.kms.key.DestructionOperationId --formatter progress --report target/javaspec-green-subject-destruction-operation-id.json",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "Subject specification GREEN."
+    },
+    {
+      "sequence": 230,
+      "timestamp": "2026-07-13T18:44:50.173Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --class com.magrathea.trustengine.kms.key.DestructionOperationId --formatter progress --report target/javaspec-green-subject-destruction-operation-id.json",
+        "timeout": 120
+      },
+      "result": "DestructionOperationId 1/1 passed, zero pending.",
+      "exitCode": 0,
+      "summary": "Subject specification GREEN."
+    },
+    {
+      "sequence": 234,
+      "timestamp": "2026-07-13T18:44:52.402Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter progress --report target/javaspec-green-domain-destruction-operation-id.json",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "Full KMS domain JavaSpec GREEN."
+    },
+    {
+      "sequence": 236,
+      "timestamp": "2026-07-13T18:44:53.133Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter progress --report target/javaspec-green-domain-destruction-operation-id.json",
+        "timeout": 120
+      },
+      "result": "Seven specifications; 19/19 passed, zero pending.",
+      "exitCode": 0,
+      "summary": "Full KMS domain JavaSpec GREEN."
+    },
+    {
+      "sequence": 240,
+      "timestamp": "2026-07-13T18:44:58.793Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "mvn -pl trust-engine-kms-domain -am verify -DskipTests=false > trust-engine-kms-domain/target/maven-verify-destruction-operation-id.log 2>&1; status=$?; tail -n 25 trust-engine-kms-domain/target/maven-verify-destruction-operation-id.log; exit $status",
+        "timeout": 240
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "Maven reactor GREEN."
+    },
+    {
+      "sequence": 242,
+      "timestamp": "2026-07-13T18:45:02.411Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "mvn -pl trust-engine-kms-domain -am verify -DskipTests=false > trust-engine-kms-domain/target/maven-verify-destruction-operation-id.log 2>&1; status=$?; tail -n 25 trust-engine-kms-domain/target/maven-verify-destruction-operation-id.log; exit $status",
+        "timeout": 240
+      },
+      "result": "Tests 19, failures 0, errors 0, skipped 0; JavaSpec 19/19; BUILD SUCCESS.",
+      "exitCode": 0,
+      "summary": "Maven reactor GREEN."
+    },
+    {
+      "sequence": 264,
+      "timestamp": "2026-07-13T18:45:17.069Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git diff --cached -- trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/DestructionOperationId.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/DestructionOperationIdSpec.java"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "Exact staged two-file patch inspection."
+    },
+    {
+      "sequence": 266,
+      "timestamp": "2026-07-13T18:45:17.085Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git diff --cached -- trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/DestructionOperationId.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/DestructionOperationIdSpec.java"
+      },
+      "result": "Two new files, 27 insertions: DestructionOperationId.java and DestructionOperationIdSpec.java only.",
+      "exitCode": 0,
+      "summary": "Exact staged two-file patch inspection."
+    },
+    {
+      "sequence": 270,
+      "timestamp": "2026-07-13T18:45:21.251Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "sha256sum trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/DestructionOperationId.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/DestructionOperationIdSpec.java"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "Final source SHA-256 capture."
+    },
+    {
+      "sequence": 272,
+      "timestamp": "2026-07-13T18:45:21.269Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "sha256sum trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/DestructionOperationId.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/DestructionOperationIdSpec.java"
+      },
+      "result": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/DestructionOperationId.java: c0bdb542da31bdfe16193150fd51f4f61386abe22de791b28c18bda1ca1ba69b; trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/DestructionOperationIdSpec.java: b837a6cd3e6d802445bafb40f203b2a028c65a3c08b614a4ab40f61eef58fdf6.",
+      "exitCode": 0,
+      "summary": "Final source SHA-256 capture."
+    },
+    {
+      "sequence": 276,
+      "timestamp": "2026-07-13T18:45:24.425Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git commit -m \"Add stable destruction operation identity\"",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "Commit the verified behavior slice."
+    },
+    {
+      "sequence": 278,
+      "timestamp": "2026-07-13T18:45:24.442Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git commit -m \"Add stable destruction operation identity\"",
+        "timeout": 120
+      },
+      "result": "Created commit d24d660 with exactly two new files and 27 insertions.",
+      "exitCode": 0,
+      "summary": "Commit the verified behavior slice."
+    },
+    {
+      "sequence": 282,
+      "timestamp": "2026-07-13T18:45:33.812Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git status --short --branch && git rev-parse HEAD HEAD^{tree} && git show --stat --oneline --decorate --no-renames HEAD",
+        "timeout": 30
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "Final commit, tree, status, and scope."
+    },
+    {
+      "sequence": 284,
+      "timestamp": "2026-07-13T18:45:33.851Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git status --short --branch && git rev-parse HEAD HEAD^{tree} && git show --stat --oneline --decorate --no-renames HEAD",
+        "timeout": 30
+      },
+      "result": "Final commit d24d660ffe46c7695a0caca388d971d40877527e, tree c2bea629f0c69d7bc1714830754546d31b9462c9; only pre-existing untracked .ide harness output remained.",
+      "exitCode": 0,
+      "summary": "Final commit, tree, status, and scope."
+    },
+    {
+      "sequence": 288,
+      "timestamp": "2026-07-13T18:45:38.372Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "mvn -pl trust-engine-kms-domain -am verify -DskipTests=false > trust-engine-kms-domain/target/maven-post-commit-verify-destruction-operation-id.log 2>&1; status=$?; tail -n 20 trust-engine-kms-domain/target/maven-post-commit-verify-destruction-operation-id.log; exit $status",
+        "timeout": 240
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "Post-commit module verification."
+    },
+    {
+      "sequence": 290,
+      "timestamp": "2026-07-13T18:45:41.293Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "mvn -pl trust-engine-kms-domain -am verify -DskipTests=false > trust-engine-kms-domain/target/maven-post-commit-verify-destruction-operation-id.log 2>&1; status=$?; tail -n 20 trust-engine-kms-domain/target/maven-post-commit-verify-destruction-operation-id.log; exit $status",
+        "timeout": 240
+      },
+      "result": "JavaSpec 19/19 and Maven reactor BUILD SUCCESS.",
+      "exitCode": 0,
+      "summary": "Post-commit module verification."
+    },
+    {
+      "sequence": 294,
+      "timestamp": "2026-07-13T18:45:46.356Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "sha256sum trust-engine-kms-domain/target/javaspec-baseline-destruction-operation-id.json trust-engine-kms-domain/target/javaspec-red-destruction-operation-id.json trust-engine-kms-domain/target/javaspec-generated-red-destruction-operation-id.json trust-engine-kms-domain/target/javaspec-green-selected-destruction-operation-id.json trust-engine-kms-domain/target/javaspec-green-subject-destruction-operation-id.json trust-engine-kms-domain/target/javaspec-green-domain-destruction-operation-id.json trust-engine-kms-domain/target/maven-post-commit-verify-destruction-operation-id.log"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "Verification report hash inventory incident."
+    },
+    {
+      "sequence": 296,
+      "timestamp": "2026-07-13T18:45:46.378Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "sha256sum trust-engine-kms-domain/target/javaspec-baseline-destruction-operation-id.json trust-engine-kms-domain/target/javaspec-red-destruction-operation-id.json trust-engine-kms-domain/target/javaspec-generated-red-destruction-operation-id.json trust-engine-kms-domain/target/javaspec-green-selected-destruction-operation-id.json trust-engine-kms-domain/target/javaspec-green-subject-destruction-operation-id.json trust-engine-kms-domain/target/javaspec-green-domain-destruction-operation-id.json trust-engine-kms-domain/target/maven-post-commit-verify-destruction-operation-id.log"
+      },
+      "result": "All existing RED/GREEN/Maven evidence hashes were emitted; combined command exited 1 only because the structural dry-run did not create its requested JSON report.",
+      "exitCode": 1,
+      "summary": "Verification report hash inventory incident."
+    },
+    {
+      "sequence": 300,
+      "timestamp": "2026-07-13T18:45:49.473Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "read",
+      "arguments": {
+        "path": "trust-engine-kms-domain/target/javaspec-green-selected-destruction-operation-id.json"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "Read selected GREEN report."
+    },
+    {
+      "sequence": 302,
+      "timestamp": "2026-07-13T18:45:49.491Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "read",
+      "arguments": {
+        "path": "trust-engine-kms-domain/target/javaspec-green-selected-destruction-operation-id.json"
+      },
+      "result": "Report summary: total 1, passed 1, failed 0, pending 0, successful true.",
+      "exitCode": 0,
+      "summary": "Read selected GREEN report."
+    },
+    {
+      "sequence": 306,
+      "timestamp": "2026-07-13T18:45:52.266Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "read",
+      "arguments": {
+        "path": "trust-engine-kms-domain/target/javaspec-generated-red-destruction-operation-id.json"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "Read assertion RED report."
+    },
+    {
+      "sequence": 308,
+      "timestamp": "2026-07-13T18:45:52.283Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "read",
+      "arguments": {
+        "path": "trust-engine-kms-domain/target/javaspec-generated-red-destruction-operation-id.json"
+      },
+      "result": "Report summary: total 1, failed 1; expected NullPointerException during instantiation but nothing was thrown.",
+      "exitCode": 0,
+      "summary": "Read assertion RED report."
+    }
+  ],
+  "patches": [
+    {
+      "path": "docs/dataset/artifacts/0032-destruction-operation-id-opaque-token/worktree.patch",
+      "sha256": "532f78a34fe8852ba0726345355f0cf5baa875b6a46f1d70403662809fffe039",
+      "byteSize": 1752,
+      "description": "Exact implementation commit patch."
+    }
+  ],
+  "verification": {
+    "commands": [
+      {
+        "command": "sealed launcher/baseline/describe/generate/RED/GREEN chronology",
+        "exitCode": 0,
+        "summary": "Exact toolCallId chronology validated; command incidents and absent structural-RED report are disclosed."
+      },
+      {
+        "command": "sealed selected/subject/full/module gates",
+        "exitCode": 0,
+        "summary": "1/1, 1/1, 19/19, Maven success, and zero pending."
+      },
+      {
+        "command": "independent exact-final-commit replay",
+        "exitCode": 0,
+        "summary": "Selected 1/1, subject 1/1, domain 19/19, Maven verify, ancestry, scope, source hashes, and patch passed."
+      },
+      {
+        "command": "authoritative schema, installed contracts, dataset and audit validators",
+        "exitCode": 1,
+        "summary": "Schema/dataset/audit validation is run before commit; installed agent contracts fail on four pre-existing repository-policy text requirements."
+      }
+    ],
+    "outcome": "PARTIAL",
+    "evidence": [
+      {
+        "path": "docs/dataset/artifacts/0032-destruction-operation-id-opaque-token/trace-validation.json",
+        "sha256": "0c1f2fd33823fbc97d7845718c291f4d6b21a9d1026453e14ec40c7cc4f650b2",
+        "mediaType": "application/json",
+        "byteSize": 10083,
+        "description": "Trace validation."
+      },
+      {
+        "path": "docs/dataset/artifacts/0032-destruction-operation-id-opaque-token/verification-evidence.json",
+        "sha256": "d62eeb23e254d666ad1b90e2317f42b567137301bf5a16af4e7423ef9ef73aae",
+        "mediaType": "application/json",
+        "byteSize": 8456,
+        "description": "Verification evidence."
+      },
+      {
+        "path": "docs/dataset/artifacts/0032-destruction-operation-id-opaque-token/worktree.patch",
+        "sha256": "532f78a34fe8852ba0726345355f0cf5baa875b6a46f1d70403662809fffe039",
+        "mediaType": "text/x-patch",
+        "byteSize": 1752,
+        "description": "Exact implementation commit patch."
+      },
+      {
+        "path": "docs/dataset/artifacts/0032-destruction-operation-id-opaque-token/evidence-summary.md",
+        "sha256": "7a6a3652cbfc53ee5f1256925d49c6b655055521cc6da2df337e85a5b25dd451",
+        "mediaType": "text/markdown",
+        "byteSize": 2951,
+        "description": "Evidence summary."
+      },
+      {
+        "path": "docs/dataset/artifacts/0032-destruction-operation-id-opaque-token/resume-capsule.md",
+        "sha256": "828bb9fa463c51778d0d018cb849a2661dacffaa5b3790c84f725ae6ad733573",
+        "mediaType": "text/markdown",
+        "byteSize": 1973,
+        "description": "Resume capsule."
+      }
+    ]
+  },
+  "termination": {
+    "type": "VERIFIED_SUCCESS",
+    "suspectedOwner": "SPEC_DRIVEN",
+    "summary": "DestructionOperationId is an immutable Java record preserving the exact supplied opaque token and rejecting null; no format, generation, idempotency, use-case, persistence, audit, provider, or broader destruction behavior is claimed."
+  },
+  "contextMetrics": {
+    "metricCollectionStatus": "PARTIAL",
+    "maximumContextTokens": null,
+    "peakContextTokens": null,
+    "totalInputTokens": 68884,
+    "cachedInputTokens": 1236480,
+    "outputTokens": 8173,
+    "uniqueSourceBytesRead": null,
+    "repeatedSourceBytesRead": null,
+    "toolOutputBytesPresentedToModel": null,
+    "compactionCount": 0,
+    "iterationCount": 54
+  },
+  "curation": {
+    "status": "BEHAVIOR_VERIFIED",
+    "reviewers": [
+      "dataset-writer"
+    ],
+    "knownIssues": [
+      "The initial launcher and baseline commands used the wrong relative working-directory path and exited 127; the next baseline omitted the Java 21 profile and exited 64. The corrected exact launcher fingerprint and Java 21 baseline preceded authoring.",
+      "The structural dry-run RED did not create its requested JSON report; complete dry-run output is sealed, and the generated-skeleton assertion RED report is complete.",
+      "The combined report hash command exited 1 only because the structural dry-run report was absent; it emitted hashes for all existing RED/GREEN and Maven evidence.",
+      "The directly captured runtime tool-registry fingerprint differs from delegation metadata and handoff metadata. Both sealed values are disclosed, and independent review is required.",
+      "The structured SFT view is quarantined pending independent curator review.",
+      "The installed agent-contract validator reports four pre-existing repository-policy text failures; no out-of-scope repair was attempted.",
+      "This episode verifies only an opaque non-null domain identity value object; allocation, uniqueness, retry/idempotency association, use cases, persistence, audit, tombstones, providers, and full destruction completion remain unverified and unclaimed.",
+      "No RL, preference, or evaluation artifact was emitted."
+    ],
+    "sftEligibility": {
+      "status": "NEEDS_HUMAN_REVIEW",
+      "reason": "Dataset-writer cannot self-promote; independent curator must review trace fidelity, new-subject describe/generate chronology, structural and assertion RED evidence, opaque-value scope, privacy, the sealed tool-registry metadata mismatch, and contract-baseline disposition."
+    },
+    "evaluationEligibility": {
+      "status": "NOT_ELIGIBLE",
+      "reason": "No independent evaluation approval or evaluation artifact."
+    }
+  },
+  "artifacts": [
+    {
+      "path": "docs/dataset/artifacts/0032-destruction-operation-id-opaque-token/trace-validation.json",
+      "sha256": "0c1f2fd33823fbc97d7845718c291f4d6b21a9d1026453e14ec40c7cc4f650b2",
+      "mediaType": "application/json",
+      "byteSize": 10083,
+      "description": "Trace validation."
+    },
+    {
+      "path": "docs/dataset/artifacts/0032-destruction-operation-id-opaque-token/verification-evidence.json",
+      "sha256": "d62eeb23e254d666ad1b90e2317f42b567137301bf5a16af4e7423ef9ef73aae",
+      "mediaType": "application/json",
+      "byteSize": 8456,
+      "description": "Verification evidence."
+    },
+    {
+      "path": "docs/dataset/artifacts/0032-destruction-operation-id-opaque-token/worktree.patch",
+      "sha256": "532f78a34fe8852ba0726345355f0cf5baa875b6a46f1d70403662809fffe039",
+      "mediaType": "text/x-patch",
+      "byteSize": 1752,
+      "description": "Exact implementation commit patch."
+    },
+    {
+      "path": "docs/dataset/artifacts/0032-destruction-operation-id-opaque-token/evidence-summary.md",
+      "sha256": "7a6a3652cbfc53ee5f1256925d49c6b655055521cc6da2df337e85a5b25dd451",
+      "mediaType": "text/markdown",
+      "byteSize": 2951,
+      "description": "Evidence summary."
+    },
+    {
+      "path": "docs/dataset/artifacts/0032-destruction-operation-id-opaque-token/resume-capsule.md",
+      "sha256": "828bb9fa463c51778d0d018cb849a2661dacffaa5b3790c84f725ae6ad733573",
+      "mediaType": "text/markdown",
+      "byteSize": 1973,
+      "description": "Resume capsule."
+    }
+  ],
+  "resumeCapsule": {
+    "currentCommit": "d24d660ffe46c7695a0caca388d971d40877527e",
+    "currentTree": "c2bea629f0c69d7bc1714830754546d31b9462c9",
+    "requirementIds": [
+      "ADR-0010",
+      "REQ-KMS-KEY-LIFECYCLE-007"
+    ],
+    "scenarioIds": [],
+    "currentBehavior": "DestructionOperationId is an immutable Java record preserving the exact supplied opaque token and rejecting null.",
+    "owningAgent": "spec-driven",
+    "fileHashes": [
+      {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/DestructionOperationId.java",
+        "sha256": "c0bdb542da31bdfe16193150fd51f4f61386abe22de791b28c18bda1ca1ba69b",
+        "byteSize": 233
+      },
+      {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/DestructionOperationIdSpec.java",
+        "sha256": "b837a6cd3e6d802445bafb40f203b2a028c65a3c08b614a4ab40f61eef58fdf6",
+        "byteSize": 674
+      }
+    ],
+    "lastVerifiedResult": "Selected 1/1, subject 1/1, domain 19/19, Maven module verify, zero pending; independent exact-final replay passed.",
+    "lastFailureOrStop": "Generated record accepted null instead of throwing NullPointerException; wrong-path/default-profile baseline incidents, absent structural-RED report, and tool-registry metadata mismatch are disclosed.",
+    "unresolvedWork": [
+      "Independent curator review.",
+      "Sealed direct-runtime/delegation-metadata tool-registry fingerprint mismatch.",
+      "Pre-existing installed agent-contract validator policy-text failures.",
+      "No RL, preference, or evaluation artifact.",
+      "Allocation, uniqueness, idempotency/retry association, use cases, persistence, audit, tombstones, providers, and full destruction completion remain outside this slice."
+    ],
+    "allowedFiles": [
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/DestructionOperationId.java",
+      "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/DestructionOperationIdSpec.java",
+      "docs/dataset/**"
+    ],
+    "javaspecFingerprint": "launcher=1.0.0-RC4-dev-4a140c9; jarSha256=09d4270b13c761d76ac27b876b4d883dace290477b3314ffbded008e97c84ba6",
+    "nextPermittedAction": "Parent requests read-only curator review of episode 0032, including the new-subject boundary and sealed tool-registry metadata mismatch."
+  }
+}
