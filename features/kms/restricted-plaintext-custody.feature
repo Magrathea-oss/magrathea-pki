@@ -81,7 +81,7 @@ Feature: Harden restricted plaintext KMS key custody
     And that owner is the effective KMS process owner
     And no group or other identity can read, write, or traverse custody content
 
-  @functional-requirement @non-functional-requirement @partial @REQ-KMS-PLAINTEXT-CUSTODY-007
+  @functional-requirement @non-functional-requirement @implemented-and-validated @REQ-KMS-PLAINTEXT-CUSTODY-007
   Scenario Outline: Reject symbolic links and non-regular custody paths
     Given acknowledged restricted plaintext custody resolves its "<path-role>" to "<unsafe-type>"
     When the adapter validates the custody boundary without following the unsafe path
