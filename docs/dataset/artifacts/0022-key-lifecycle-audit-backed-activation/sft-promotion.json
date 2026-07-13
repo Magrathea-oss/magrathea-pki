@@ -1,0 +1,45 @@
+{
+  "schemaVersion": "dataset-sft-promotion-v1",
+  "episodeId": "0022-key-lifecycle-audit-backed-activation",
+  "status": "CURATED_SFT",
+  "datasetWriterStatus": "ACCEPTED_RAW",
+  "reviewedRepositoryHead": "fb5df56376f6f7a8c2e7e028202d971e524d2111",
+  "rawEpisode": {
+    "path": "docs/dataset/raw/v2/0022-key-lifecycle-audit-backed-activation.json",
+    "sha256": "b60b2b902497ed2d7729e5e0b45a21a31751350e3d414d981353ac079ea4c20d",
+    "byteSize": 34417,
+    "unchanged": true
+  },
+  "reviewedArtifact": {
+    "path": "docs/dataset/curated/quarantine/0022-key-lifecycle-audit-backed-activation.json",
+    "sha256": "896748d983bddf09b28bd0c31becc11be4958bb63e2905f52196e4753099d453",
+    "byteSize": 12303,
+    "statusAtReview": "QUARANTINED"
+  },
+  "promotedArtifact": {
+    "path": "docs/dataset/curated/sft/0022-key-lifecycle-audit-backed-activation.json",
+    "sha256": "896748d983bddf09b28bd0c31becc11be4958bb63e2905f52196e4753099d453",
+    "byteSize": 12303,
+    "byteIdenticalToReviewedArtifact": true
+  },
+  "independentCuration": {
+    "reviewer": "dataset-curator",
+    "decision": "APPROVED",
+    "decisionTraceId": "99e51796-aaaa-47fd-9b6b-fb76c255f8f8",
+    "reviewPath": "docs/dataset/artifacts/final-curation/0022-independent-review.json",
+    "reviewSha256": "e566e537126241c5600f33f114b0bc4bd9f0348b0936425fead4a99fc9ca39a2",
+    "reviewByteSize": 5195
+  },
+  "partitionFamily": "kms-key-lifecycle-state",
+  "rawImmutable": true,
+  "externalGovernanceWarning": {
+    "status": "NON_BLOCKING",
+    "finding": "Four pre-existing installed agent-contract policy-text failures remain in unchanged AGENTS.md.",
+    "remediationAttempted": false
+  },
+  "outputs": {
+    "rl": "NOT_EMITTED",
+    "evaluation": "NOT_EMITTED",
+    "preference": "NOT_EMITTED"
+  }
+}

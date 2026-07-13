@@ -6,8 +6,8 @@ This directory retains the replacement Magrathea PKI JavaSpec corpus and its aud
 
 - `raw/v2/` contains 22 immutable structured episode records derived from sealed `spec-driven` raw event streams.
 - All 22 raw behaviors remain historically `BEHAVIOR_VERIFIED`.
-- Episodes `0020-pending-audit-lifecycle-identity` and `0021-key-lifecycle-cryptographic-usability` have final `CURATED_SFT` exports approved by independent curator traces `343fad50-4b16-49ec-b7a5-757f996a66e9` and `d71afa5f-ecd0-4ffd-acb8-590be84e25e4`, respectively. Their exports are byte-identical to reviewed SHA-256 values `7cbc805e4dca57e12d39df8dbdc6b29f3464cbbbdd605e8826c7f7125741d065` and `7909998065e36cb35a53f1f40cd8fba4409b787c4f840c5ca0b7c4e8d963e85e`; both remain in partition family `kms-key-lifecycle-state`.
-- Other derived views, including episode 0022 pending independent review, remain under `curated/quarantine/` with promotion blocked. The episode 0020 and 0021 reviewed inputs are also retained there unchanged as immutable byte-review evidence.
+- Episodes `0020-pending-audit-lifecycle-identity`, `0021-key-lifecycle-cryptographic-usability`, and `0022-key-lifecycle-audit-backed-activation` have final `CURATED_SFT` exports approved by independent curator traces `343fad50-4b16-49ec-b7a5-757f996a66e9`, `d71afa5f-ecd0-4ffd-acb8-590be84e25e4`, and `99e51796-aaaa-47fd-9b6b-fb76c255f8f8`, respectively. Their exports are byte-identical to reviewed SHA-256 values `7cbc805e4dca57e12d39df8dbdc6b29f3464cbbbdd605e8826c7f7125741d065`, `7909998065e36cb35a53f1f40cd8fba4409b787c4f840c5ca0b7c4e8d963e85e`, and `896748d983bddf09b28bd0c31becc11be4958bb63e2905f52196e4753099d453`; all remain in partition family `kms-key-lifecycle-state`.
+- Other derived views remain under `curated/quarantine/` with promotion blocked. The episode 0020–0022 reviewed inputs are also retained there unchanged as immutable byte-review evidence. Episode 0022 retains four pre-existing installed agent-contract policy-text failures only as a non-blocking external governance warning.
 - No preference or evaluation record exists.
 - Both RL sidecars are under `rl/v1/quarantine/`. Their shared full `trajectory-boundaries.json` artifacts disclose later actions and observations when referenced from earlier states.
 - Incident `incident-0002-javaspec-boolean-record-component-generation` is quarantined because its original derived cleanup claim contradicted its sealed final worktree. Its trace ended with three untracked slice files even though HEAD and the committed tree were unchanged.
@@ -27,7 +27,7 @@ Canonical requirement IDs never use an invented `-PARTIAL` suffix. Where immutab
 - `artifacts/` — retained evidence plus non-destructive superseding corrections.
 - `curated/sft-candidates/` — active candidates; intentionally empty.
 - `curated/quarantine/` — retained prior derived views, not promotion-eligible.
-- `curated/sft/` — independently approved SFT views; contains episodes 0020 and 0021.
+- `curated/sft/` — independently approved SFT views; contains episodes 0020, 0021, and 0022.
 - `incidents/` — incident records, including explicit quarantine disposition.
 - `rl/v1/sidecars/` — admitted RL sidecars; intentionally empty.
 - `rl/v1/quarantine/` — the two retained, inadmissible RL sidecars.

@@ -1,0 +1,270 @@
+{
+  "schemaVersion": "sft-view-v1",
+  "sourceEpisodeId": "0022-key-lifecycle-audit-backed-activation",
+  "sourceCaptureMode": "RAW_EVENT_STREAM",
+  "curationStatus": "QUARANTINED",
+  "independentApprovalRequired": true,
+  "derivation": {
+    "sourceTraceId": "f68a4b83-605d-4a95-908b-711e7faadb57",
+    "format": "structured-tool-call-candidate",
+    "sanitization": "Private machine paths and host identifiers are omitted or replaced; hidden reasoning is absent; selected assistant calls retain their real bounded tool names and arguments with chronological observations."
+  },
+  "knownIssues": [
+    "Wrong-directory help and missing compile-RED report incidents are retained and are not behavior evidence.",
+    "A post-commit provider WebSocket failure left one wiki_observe call unstarted; that call is excluded from this training view.",
+    "The installed agent-contract validator reports four pre-existing AGENTS.md policy-text failures; promotion remains blocked.",
+    "Dataset-writer cannot self-promote; independent curator review is required.",
+    "No RL, preference, or evaluation artifact was emitted."
+  ],
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are a spec-driven Java domain agent. Implement exactly one authorized pure-domain behavior using JavaSpec RED-GREEN-REFACTOR."
+    },
+    {
+      "role": "user",
+      "content": "For REQ-KMS-PLAINTEXT-CUSTODY-010/011/012 and ADR 0008/0009, add one KeyLifecycleState transition: PENDING_AUDIT completes audit-backed activation to ENABLED, while any other current source state rejects it with the smallest expressive typed domain failure. Exclude persistence, audit orchestration, visibility, recovery, adapters, quarantine, and other transitions."
+    },
+    {
+      "role": "assistant",
+      "content": "Capture executable provenance and establish the existing subject baseline before editing the specification."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "fingerprint",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"./bin/javaspec --launcher-fingerprint\",\"timeout\":30}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "fingerprint",
+      "content": "Launcher 1.0.0-RC4-dev-4a140c9; selected JAR path sanitized; SHA-256 09d4270b13c761d76ac27b876b4d883dace290477b3314ffbded008e97c84ba6."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "wrong-root-help",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"../bin/javaspec --help\",\"timeout\":30}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "wrong-root-help",
+      "content": "Exit 127: ../bin/javaspec does not exist from the repository root."
+    },
+    {
+      "role": "assistant",
+      "content": "Correct the launcher path; the wrong-directory result is not baseline evidence."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "help",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"./bin/javaspec --help\",\"timeout\":30}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "help",
+      "content": "Exit 0; JavaSpec help displayed."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "baseline",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter pretty --profile java21 --class com.magrathea.trustengine.kms.key.KeyLifecycleState --report target/javaspec-baseline-key-lifecycle-state.json\",\"timeout\":120}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "baseline",
+      "content": "Existing KeyLifecycleState specification passed 3/3, zero pending."
+    },
+    {
+      "role": "assistant",
+      "content": "Admit one example covering both source-state outcomes of the same audit-backed activation operation."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "spec-edit",
+          "type": "function",
+          "function": {
+            "name": "edit",
+            "arguments": "{\"path\":\"trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyLifecycleStateSpec.java\",\"edits\":[{\"oldText\":\"import com.magrathea.trustengine.kms.key.KeyLifecycleState;\\n\",\"newText\":\"import com.magrathea.trustengine.kms.key.KeyLifecycleState;\\nimport com.magrathea.trustengine.kms.key.KeyLifecycleTransitionRejectedException;\\n\"},{\"oldText\":\"    public void it_permits_cryptographic_use_only_after_a_key_is_enabled() {\\n        shouldEqual(KeyLifecycleState.ENABLED.permitsCryptographicUse(), true);\\n        shouldEqual(KeyLifecycleState.PENDING_AUDIT.permitsCryptographicUse(), false);\\n    }\\n}\",\"newText\":\"    public void it_permits_cryptographic_use_only_after_a_key_is_enabled() {\\n        shouldEqual(KeyLifecycleState.ENABLED.permitsCryptographicUse(), true);\\n        shouldEqual(KeyLifecycleState.PENDING_AUDIT.permitsCryptographicUse(), false);\\n    }\\n\\n    public void it_completes_only_pending_audit_as_audit_backed_activation() {\\n        shouldEqual(KeyLifecycleState.PENDING_AUDIT.completeAuditBackedActivation(), KeyLifecycleState.ENABLED);\\n\\n        try {\\n            KeyLifecycleState.ENABLED.completeAuditBackedActivation();\\n            throw new AssertionError(\\\"Expected an already enabled key to reject audit-backed activation\\\");\\n        } catch (KeyLifecycleTransitionRejectedException rejection) {\\n            shouldEqual(rejection.getMessage(),\\n                    \\\"Key lifecycle transition from ENABLED to ENABLED is not permitted\\\");\\n        }\\n    }\\n}\"}]}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "spec-edit",
+      "content": "Two bounded specification replacements applied."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "red",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter pretty --profile java21 --class com.magrathea.trustengine.kms.key.KeyLifecycleState --example it_completes_only_pending_audit_as_audit_backed_activation --report target/javaspec-red-key-lifecycle-activation.json\",\"timeout\":120}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "red",
+      "content": "Exit 1: compilation failed because KeyLifecycleTransitionRejectedException and completeAuditBackedActivation() were absent."
+    },
+    {
+      "role": "assistant",
+      "content": "Implement only the guarded transition. The named failure is part of this operation because callers must distinguish transition rejection from unrelated illegal state."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "transition-edit",
+          "type": "function",
+          "function": {
+            "name": "edit",
+            "arguments": "{\"path\":\"trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyLifecycleState.java\",\"edits\":[{\"oldText\":\"    public boolean permitsCryptographicUse() {\\n        return this == ENABLED;\\n    }\\n\\n    public static Optional<KeyLifecycleState> findByWireToken(String wireToken) {\",\"newText\":\"    public boolean permitsCryptographicUse() {\\n        return this == ENABLED;\\n    }\\n\\n    public KeyLifecycleState completeAuditBackedActivation() {\\n        if (this != PENDING_AUDIT) {\\n            throw new KeyLifecycleTransitionRejectedException(this, ENABLED);\\n        }\\n        return ENABLED;\\n    }\\n\\n    public static Optional<KeyLifecycleState> findByWireToken(String wireToken) {\"}]}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "transition-edit",
+      "content": "One bounded production replacement applied."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "typed-error-write",
+          "type": "function",
+          "function": {
+            "name": "write",
+            "arguments": "{\"path\":\"trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyLifecycleTransitionRejectedException.java\",\"content\":\"package com.magrathea.trustengine.kms.key;\\n\\npublic final class KeyLifecycleTransitionRejectedException extends IllegalStateException {\\n    KeyLifecycleTransitionRejectedException(KeyLifecycleState source, KeyLifecycleState target) {\\n        super(\\\"Key lifecycle transition from \\\" + source + \\\" to \\\" + target + \\\" is not permitted\\\");\\n    }\\n}\\n\"}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "typed-error-write",
+      "content": "Wrote the 339-byte behavior-local typed exception."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "selected",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter pretty --profile java21 --class com.magrathea.trustengine.kms.key.KeyLifecycleState --example it_completes_only_pending_audit_as_audit_backed_activation --report target/javaspec-green-key-lifecycle-activation.json\",\"timeout\":120}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "selected",
+      "content": "Selected example passed 1/1, zero pending."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "subject",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter pretty --profile java21 --class com.magrathea.trustengine.kms.key.KeyLifecycleState --report target/javaspec-subject-key-lifecycle-state.json\",\"timeout\":120}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "subject",
+      "content": "Subject passed 4/4, zero pending."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "domain",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter pretty --profile java21 --report target/javaspec-full-domain.json\",\"timeout\":120}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "domain",
+      "content": "KMS domain passed 9/9, zero pending."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "module",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"mvn -pl trust-engine-kms-domain verify > /tmp/key-lifecycle-green-mvn.log 2>&1; status=$?; tail -n 30 /tmp/key-lifecycle-green-mvn.log; printf '\\\\nexit_code=%s\\\\nsha256=' \\\"$status\\\"; sha256sum /tmp/key-lifecycle-green-mvn.log | cut -d' ' -f1; exit \\\"$status\\\"\",\"timeout\":240}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "module",
+      "content": "BUILD SUCCESS; 9 tests, 0 failures, 0 errors; exit 0."
+    },
+    {
+      "role": "assistant",
+      "content": "BEHAVIOR_VERIFIED for one pure-domain transition. Durable audit ordering and broader custody behavior remain outside this slice; promotion requires independent curator review."
+    }
+  ],
+  "quarantine": {
+    "promotionBlocked": true,
+    "reason": "Independent curator must verify trace fidelity, incident handling, privacy, typed-error necessity, one-behavior quality, and disposition of the pre-existing contract-validator baseline failure.",
+    "disposition": "NEEDS_HUMAN_REVIEW"
+  }
+}
