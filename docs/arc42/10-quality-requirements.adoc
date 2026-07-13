@@ -74,6 +74,16 @@ Status: confirmed priorities with planned and implementation-informed validation
 | implemented and validated in-process
 | `REQ-KMS-PLAINTEXT-CUSTODY-012`; three scenario-outline examples with new adapter instances and byte-preserving reconciliation.
 
+| Correctness / Recoverability
+| Ordinary key listing returns every latest committed usable key as opaque handle plus complete metadata without promising order, and metadata lookup by handle preserves the complete snapshot across restart.
+| implemented and validated in-process
+| `REQ-KMS-KEY-LIFECYCLE-004` and `005`; `KeyClientAccessUseCase` delegates single/all recovery to `RecoverableKeyCustodyPort` and exposes only `ENABLED` keys.
+
+| Security / Correctness / Recoverability
+| Disabling an enabled key durably preserves its metadata with state `DISABLED`; restart recovers that state and a subsequent sign-use attempt is denied before the private-key provider boundary.
+| implemented and validated in-process; no successful signing claim
+| `REQ-KMS-KEY-LIFECYCLE-006`; `DisableKeyUseCase`, `KeyCustodyPort`, `RecoverableKeyCustodyPort`, and typed `KeyNotUsableException`. No disable audit event, re-enable, or successful signature is implemented.
+
 | Correctness
 | Destroyed key handles become invalid for future operations.
 | planned
@@ -192,7 +202,7 @@ Status: confirmed priorities with planned and implementation-informed validation
 | Testability
 | Full Maven reactor verification succeeds on the Java 21 / Spring Boot 4.1.0 baseline.
 | implementation-informed
-| Full Maven verification is GREEN. Cucumber passes X.509 35 scenarios/178 steps, KMS lifecycle 1 scenario/12 steps, and restricted plaintext custody 19 scenarios/169 steps: 55 scenarios/359 steps overall. X.509 JavaSpec is GREEN at 16/16 and KMS JavaSpec at 10/10. JaCoCo is 87.38% line / 69.39% branch overall; KMS application is 93.33% / 50.00%, infrastructure 84.65% / 57.89%, and domain 100% line coverage. Defensive I/O/recovery paths remain gaps.
+| Full Maven verification is GREEN. Cucumber passes X.509 35 scenarios/178 steps and KMS 23 scenarios/198 steps: 58 scenarios/376 steps overall. X.509 JavaSpec is GREEN at 16/16 and KMS JavaSpec at 13/13. JaCoCo is 87.49% line / 69.71% branch overall; KMS application is 95.60% line / 100% branch, infrastructure 84.43% / 58.15%, and domain 100% line / branch coverage. Defensive I/O/recovery paths remain gaps.
 
 | Operability
 | Platform dependency versions are managed by Spring Boot rather than explicit Reactor/R2DBC overrides.
@@ -212,7 +222,7 @@ Status: confirmed priorities with planned and implementation-informed validation
 | Status | Gap
 
 | actionable / needs-review
-| Restricted custody `001` through `012` validates opaque handles, non-disclosure, startup constraints, filesystem hardening, latest-state recovery, three-phase admission, ordinary-list/direct-read/all-crypto denial before activation, both persistence failures, read-only reconciliation, and three crash windows. Define and validate stable request/result identity plus idempotent replay for the unresolved post-`ENABLED` pre-response window. Define authorized disposition/repair separately; none is automatic today. Also define production criteria for authentication/authorization, general successful list/read/sign, external immutable/WORM audit evidence, encrypted custody, and assurance-profile controls.
+| KMS lifecycle `001`, `004`, `005`, and `006` plus restricted custody `001` through `012` validate opaque handles, non-disclosure, ordinary enabled-key list/read, durable disable/use denial, startup constraints, filesystem hardening, latest-state recovery, three-phase admission, pending/disabled access denial, both persistence failures, read-only reconciliation, and three crash windows. Define and validate stable request/result identity plus idempotent replay for the unresolved post-`ENABLED` pre-response window. Define authorized disposition/repair separately; none is automatic today. Also define production criteria for authentication/authorization, destroy, successful signing and its audit trail, external immutable/WORM audit evidence, encrypted custody, and assurance-profile controls.
 
 | actionable / blocked remainder
 | Implement and validate product-delivery requirements `001`–`008` before claiming delivery support; resolve placeholder requirements `009`–`010` before implementing offline exchange or removable-media automation.

@@ -40,7 +40,7 @@ ADR bodies are owned by adr-writer and are not generated in this chapter. This c
 
 | link:../adr/0008-persist-restricted-plaintext-custody-recovery-index.md[ADR 0008 — Persist a restricted plaintext custody recovery index]
 | Accepted / implementation-informed
-| Raw complete PKCS#8 final files remain at opaque-handle paths. The checksummed append-only recovery journal now records initial durable `PENDING_AUDIT` and the later durable `ENABLED` transition after the matching event. Replay selects the latest complete state per handle; audit/activation failure and torn-activation restart evidence remains fail-closed at `PENDING_AUDIT`. Pending state is available only to read-only internal reconciliation and is denied ordinary/client use.
+| Raw complete PKCS#8 final files remain at opaque-handle paths. The checksummed append-only recovery journal records initial durable `PENDING_AUDIT`, the later durable `ENABLED` transition after the matching event, and a legal later `DISABLED` transition. Replay selects the latest complete state per handle; audit/activation failure and torn-activation restart evidence remains fail-closed at `PENDING_AUDIT`, while restart preserves committed `DISABLED`. Pending state is available only to read-only internal reconciliation; pending and disabled states are denied ordinary/client use.
 
 | link:../adr/0009-gate-key-generation-success-on-durable-local-audit-outbox.md[ADR 0009 — Gate key-generation success on a durable local audit outbox]
 | Accepted / implementation-informed
@@ -59,7 +59,7 @@ ADR bodies are owned by adr-writer and are not generated in this chapter. This c
 
 | Detailed key custody and cryptographic controls
 | partially addressed / actionable with blocked production remainder
-| ADR 0007 permits initial restricted plaintext bootstrap; amended ADRs 0008/0009 fix the three-phase admission protocol. `REQ-KMS-KEY-LIFECYCLE-001` and custody `001` through `012` implement and validate that restricted path, including failure and crash recovery. Stable request/result IDs and idempotent replay, authorized disposition/repair commands, authentication/authorization, authenticated integrity/rollback protection, general successful list/read/sign, and production encrypted/hardware custody controls remain open.
+| ADR 0007 permits initial restricted plaintext bootstrap; amended ADRs 0008/0009 fix the three-phase admission protocol. `REQ-KMS-KEY-LIFECYCLE-001`, `004`, `005`, and `006` and custody `001` through `012` implement and validate restricted generation/admission, ordinary list/read, durable disable/use denial, failure, and crash recovery through provider-neutral ports. Stable request/result IDs and idempotent replay, authorized disposition/repair commands, authentication/authorization, authenticated integrity/rollback protection, destroy, successful signing, disable audit, and production encrypted/hardware custody controls remain open.
 
 | External audit immutability and evidence model
 | partially addressed / actionable

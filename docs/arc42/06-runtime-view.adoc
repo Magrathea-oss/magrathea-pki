@@ -1,6 +1,6 @@
 = 6. Runtime View
 
-Status: implementation-informed for the in-process Certificate Profile Integrity, lifecycle-envelope, taxonomy, and restricted KMS key-generation flows; planned elsewhere. The C4 workspace now contains a dynamic view for restricted KMS generation.
+Status: implementation-informed for the in-process Certificate Profile Integrity, lifecycle-envelope, taxonomy, restricted KMS generation/admission, ordinary listing, metadata read, and durable disable/use-denial flows; planned elsewhere. The C4 workspace contains dynamic views for the implemented KMS flows.
 
 == 6.1 Validated Certificate Profile Integrity Runtime
 
@@ -66,7 +66,7 @@ All five requirements `REQ-X509-SUBJECT-PUBLIC-KEY-PROFILE-001` through `005` ar
 
 == 6.5 Validated Restricted KMS Key-Generation Runtime
 
-`REQ-KMS-KEY-LIFECYCLE-001` is `@implemented-and-validated`. KMS lifecycle passes 1/1 scenario and 12/12 steps; restricted custody passes 19/19 scenarios and 169/169 steps. The successful interaction is:
+KMS lifecycle requirements `REQ-KMS-KEY-LIFECYCLE-001`, `004`, `005`, and `006` are `@implemented-and-validated`: 4/4 scenarios and 29/29 steps. Restricted custody passes 19/19 scenarios and 169/169 steps, for KMS totals of 23/23 and 198/198. The successful generation interaction is:
 
 [source,text]
 ----
@@ -113,14 +113,14 @@ Caller -> GenerateKeyUseCase
 -> release application success
 ----
 
-`KeyLifecycleState` has stable `PENDING_AUDIT` and `ENABLED` wire identities, permits cryptographic use only in `ENABLED`, and rejects audit-backed activation from any source except `PENDING_AUDIT`. `KeyMetadata.completeAuditBackedActivation()` creates a new immutable snapshot that changes only the lifecycle state. The append-only recovery index records both snapshots and rebuilds a latest-state map per handle from complete consecutively sequenced, checksum-valid frames.
+`KeyLifecycleState` has stable `PENDING_AUDIT`, `ENABLED`, and `DISABLED` wire identities and permits cryptographic use only in `ENABLED`. Audit-backed activation is legal only from `PENDING_AUDIT`; operator disable is legal only from `ENABLED`. `KeyMetadata.completeAuditBackedActivation()` and `completeOperatorDisable()` create immutable snapshots that change only lifecycle state. The append-only recovery index records each transition and rebuilds a latest-state map per handle from complete consecutively sequenced, checksum-valid frames.
 
 Failure behavior is fail-closed:
 
 * if the matching `KEY_CREATED` outbox record cannot be durably committed, the caller receives no success, the latest durable state remains `PENDING_AUDIT`, and reconciliation reports no matching event;
 * if the `ENABLED` recovery-index transition cannot be durably committed after the event, the caller receives no success, the latest durable state remains `PENDING_AUDIT`, and reconciliation reports the exact matching event.
 
-`KeyClientAccessUseCase` omits `PENDING_AUDIT` from ordinary-list visibility and denies direct reads and cryptographic use. This gate does not implement a successful general list, read, or signing operation. `ReconcilePendingKeyAdmissionUseCase` reads committed custody state and queries event type, handle, caller, and occurrence time through `KeyAuditQueryPort`; acceptance evidence verifies custody/index/outbox bytes remain unchanged. Reconciliation and restart do not activate, quarantine, delete, disposition, or repair a key automatically.
+`KeyClientAccessUseCase` omits `PENDING_AUDIT` and `DISABLED` from ordinary lists and denies their direct reads and cryptographic use. For `ENABLED` keys it implements ordinary all-key listing and complete metadata lookup through `RecoverableKeyCustodyPort`; no client-visible list order is promised. The cryptographic-use method is an authorization gate, not a successful signing implementation. `ReconcilePendingKeyAdmissionUseCase` reads committed custody state and queries event type, handle, caller, and occurrence time through `KeyAuditQueryPort`; acceptance evidence verifies custody/index/outbox bytes remain unchanged. Reconciliation and restart do not activate, quarantine, delete, disposition, or repair a key automatically.
 
 `REQ-KMS-PLAINTEXT-CUSTODY-012` restarts with new adapter instances after three crash windows:
 
@@ -130,7 +130,45 @@ Failure behavior is fail-closed:
 
 No successful generation result is released in these windows. A different window remains unresolved: after a complete durable `ENABLED` frame but before the response is observed, the admitted key and event exist but the caller result is ambiguous. There is no stable idempotent request/result replay, so the system must not claim exactly-once generation or automatically create a replacement. The local outbox remains distinct from external immutable/WORM delivery, archival, retention, anchoring, or compliance evidence.
 
-== 6.7 Other Candidate Runtime Scenarios
+== 6.7 Validated Ordinary List, Metadata Read, and Durable Disable Runtime
+
+Status: implementation-informed for `REQ-KMS-KEY-LIFECYCLE-004` through `006`.
+
+Ordinary list and metadata-read interactions use the same provider-neutral recovery boundary:
+
+[source,text]
+----
+Cucumber client/test boundary
+-> KeyClientAccessUseCase
+   -> RecoverableKeyCustodyPort
+      -> PlainFileKeyStoreAdapter / CustodyRecoveryIndex
+         -> recover latest committed state for all handles or one opaque KeyHandle
+   -> permit only ENABLED
+-> KeyListEntry(handle + complete metadata), or complete KeyMetadata
+----
+
+`REQ-KMS-KEY-LIFECYCLE-004` generates three real restricted-custody keys, restarts custody and outbox adapters, and validates exactly three handle-plus-metadata entries by set membership. `recoverAllCommitted()` and `listKeys()` define no client-visible order. `REQ-KMS-KEY-LIFECYCLE-005` restarts the adapters and validates the complete recovered metadata snapshot, including plural usages, `ENABLED`, `GENERATED`, and the original `createdAt`.
+
+Disable and denial are:
+
+[source,text]
+----
+Cucumber client/test boundary
+-> DisableKeyUseCase.disable(KeyHandle)
+   -> RecoverableKeyCustodyPort.recoverCommitted(handle)
+   -> KeyMetadata.completeOperatorDisable()
+      -> permit only ENABLED -> DISABLED and preserve all other metadata
+   -> KeyCustodyPort.commitMetadataTransition(handle, disabledMetadata)
+      -> PlainFileKeyStoreAdapter / CustodyRecoveryIndex append + force
+-> DISABLED metadata
+-> restart adapters and recover DISABLED
+-> KeyClientAccessUseCase.authorizeCryptographicUse(handle)
+   -> typed KeyNotUsableException before instrumented private-key provider boundary
+----
+
+`REQ-KMS-KEY-LIFECYCLE-006` validates durable disable and denial of a subsequent sign-use attempt. It does not execute or validate successful signing, does not add a disable audit event, and does not implement re-enable or destroy.
+
+== 6.8 Other Candidate Runtime Scenarios
 
 [cols="1,1,3",options="header"]
 |===
@@ -169,7 +207,7 @@ No successful generation result is released in these windows. A different window
 | PKI+KMS `desktop-gui` embeds shared UI -> local API -> local certificate context ACL -> local KMS. Certificate requests enter and certificates leave the offline environment; removable-media automation is deferred.
 |===
 
-== 6.8 Runtime View Gaps
+== 6.9 Runtime View Gaps
 
 [cols="1,3",options="header"]
 |===
@@ -185,7 +223,7 @@ No successful generation result is released in these windows. A different window
 | A deployed integrity-to-issuance flow cannot be modeled as implemented until issuance policy and target product assemblies exist.
 
 | actionable / needs-review
-| Restricted generation and custody requirements `001` through `012` validate opaque handles, non-disclosure, filesystem hardening, latest-state recovery, three-phase admission, both persistence failures, read-only reconciliation, and three pre-activation crash windows. Define stable request/result identity and idempotent replay for ambiguous post-`ENABLED` response loss. Define authorized operator disposition/repair separately; current recovery and reconciliation are deliberately read-only. Production use also requires authentication/authorization, general successful list/read/sign operations where required, encrypted custody, external immutable/WORM audit delivery/evidence, and applicable validated hardware/module and operational controls for regulated/public-trust/qualified profiles.
+| KMS lifecycle requirements `001`, `004`, `005`, and `006` plus restricted custody `001` through `012` validate opaque handles, non-disclosure, ordinary enabled-key list/read, durable disable/use denial, filesystem hardening, latest-state recovery, three-phase admission, both persistence failures, read-only reconciliation, and three pre-activation crash windows. Define stable request/result identity and idempotent replay for ambiguous post-`ENABLED` response loss. Define authorized operator disposition/repair separately; current recovery and reconciliation are deliberately read-only. Production use also requires authentication/authorization, destroy and successful signing where required, encrypted custody, external immutable/WORM audit delivery/evidence, and applicable validated hardware/module and operational controls for regulated/public-trust/qualified profiles.
 
 | actionable / blocked remainder
 | Implement and validate product-delivery requirements `001`–`008` before claiming runtime support. Resolve placeholder requirements `009`–`010` before implementing offline exchange or removable-media automation.
