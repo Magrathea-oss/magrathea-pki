@@ -1,0 +1,100 @@
+{
+  "schemaVersion": "dataset-sft-promotion-v1",
+  "episodeId": "0040-signing-terminal-outcome-stable-vocabulary",
+  "status": "CURATED_SFT",
+  "datasetWriterStatus": "ACCEPTED_RAW",
+  "reviewedRepositoryHead": "8a125e2c53746e11b00691b0d4323fc42ef980e7",
+  "reviewedRepositoryTree": "8a3441063cbd222ec42ebc340b3de4fc09c33e18",
+  "rawEpisode": {
+    "path": "docs/dataset/raw/v2/0040-signing-terminal-outcome-stable-vocabulary.json",
+    "sha256": "71bc729c263a2782ca7e1777956abbb1a37262d4296f49292e1119dd62d92df4",
+    "byteSize": 58341,
+    "unchanged": true
+  },
+  "sourceSealedTrace": {
+    "traceId": "a4809b27-6286-4c4a-a85e-4a4bb8280b21",
+    "eventsSha256": "8b48ce1485b59e94fe678e2ecb68ac3b484698d72339f3ff46d529ea254341f8",
+    "metadataSha256": "471ed522e6887f27fbeb396c9f1897ff06f5694b9332fe013034fb3b67161eca",
+    "sealSha256": "f953e441fbd9dede38617696af7459e5e69d289e6346e72488e4b82dad136aa5",
+    "eventCount": 305,
+    "finalEventHash": "82c8ab6e7e4c0f63178f574c13385a7391352733a915adbe25cf72703108f4ca"
+  },
+  "reviewedArtifact": {
+    "path": "docs/dataset/curated/quarantine/0040-signing-terminal-outcome-stable-vocabulary.json",
+    "sha256": "e1da41bea1e248f88728c6ca2336f26edf59f4d9f9224d2c2e5d2e90784dc351",
+    "byteSize": 75475,
+    "statusAtReview": "QUARANTINED"
+  },
+  "promotedArtifact": {
+    "path": "docs/dataset/curated/sft/0040-signing-terminal-outcome-stable-vocabulary.json",
+    "sha256": "e1da41bea1e248f88728c6ca2336f26edf59f4d9f9224d2c2e5d2e90784dc351",
+    "byteSize": 75475,
+    "byteIdenticalToReviewedArtifact": true
+  },
+  "independentCuration": {
+    "reviewer": "dataset-curator",
+    "curatorStatus": "APPROVED",
+    "decision": "PROMOTION_ELIGIBLE",
+    "promotionEligibility": "CURATED_SFT_STATUS_ONLY_PROMOTION",
+    "decisionTraceId": "d7c7df1c-9888-4ca7-be58-6600c5b3e62a",
+    "curatorEventsSha256": "569382d234bdeac229e288617bdfa91c73ea731ec982fd8c9a78c2dace0b3974",
+    "curatorMetadataSha256": "9230b641e8c1bf232fc855ef625850854b86b1792f2c47c3acf01d3623a01ac9",
+    "curatorSealSha256": "07a7fa73bf92236bbcae855719854da04120b8e15aa7b2aa9bcb102f4e62c80a",
+    "curatorEventCount": 204,
+    "curatorFinalEventHash": "3bf0db78af6b9eade5df710e853ad53b945bc2ba416332b0690e20d3247c94c7",
+    "reviewPath": "docs/dataset/artifacts/final-curation/0040-independent-review.json",
+    "reviewSha256": "68e2274e4ebfd297582aeca2263b6136e5444102e1c9e73e96a065b5c91160e6",
+    "reviewByteSize": 10230
+  },
+  "partitionFamily": "kms-signing-operation-identity",
+  "coPartitionWith": [
+    "0035-signing-operation-id-canonical-base64url",
+    "0036-signing-operation-kind-sign-content",
+    "0037-signing-request-fingerprint-opaque-32-byte",
+    "0038-signing-scheme-stable-vocabulary",
+    "0039-signing-request-binding-exact-identity"
+  ],
+  "futureContinuationsMustRemainInFamily": true,
+  "rawImmutable": true,
+  "quarantineImmutable": true,
+  "promotionBlocked": false,
+  "curatorRereviewRequired": false,
+  "replayPrerequisite": {
+    "status": "DISCLOSED_NON_BLOCKING",
+    "requirement": "RUN_NORMAL_MAVEN_GENERATION_AND_TEST_BEFORE_DIRECT_JAVASPEC_REPLAY",
+    "mavenCommand": "mvn -pl trust-engine-kms-domain test",
+    "generatedIgnoredSupport": "trust-engine-kms-domain/target/generated-sources/javaspec/spec/com/magrathea/trustengine/kms/signing/SigningTerminalOutcomeSpecSupport.java",
+    "then": "RUN_DIRECT_SELECTED_SUBJECT_AND_DOMAIN_JAVASPEC_REPLAY",
+    "datasetWriterReplayClaim": "NOT_PERFORMED"
+  },
+  "nonBlockingFindings": [
+    {
+      "finding": "Independent runtime replay was not performed or claimed; the pristine-archive Maven generation prerequisite is accurately disclosed.",
+      "status": "NON_BLOCKING_REPLAY_PREREQUISITE"
+    },
+    {
+      "finding": "Structural and generated compilation RED emitted no JSON reports, but their complete sealed outputs and later absence inventory are retained.",
+      "status": "NON_BLOCKING_RED_REPORT_ABSENCE"
+    },
+    {
+      "finding": "The first bounded production edit omitted Optional import; it was corrected before any GREEN execution.",
+      "status": "NON_BLOCKING_PRE_GREEN_IMPORT_CORRECTION"
+    },
+    {
+      "finding": "The source seal has no patch because implementation was committed before sealing; the exact retained commit patch is hash-bound separately.",
+      "status": "NON_BLOCKING_COMMITTED_PATCH"
+    }
+  ],
+  "externalGovernanceWarning": {
+    "status": "NON_BLOCKING",
+    "finding": "Four pre-existing installed agent-contract policy-text failures remain in unchanged AGENTS.md.",
+    "policyFileSha256": "b9467763735afbf18b94d85e2b91c606738b0a0db4daab99e7b0b9d2b17cf8ec",
+    "remediationAttempted": false
+  },
+  "evaluationEligibility": "NOT_ELIGIBLE",
+  "outputs": {
+    "rl": "NOT_EMITTED",
+    "evaluation": "NOT_EMITTED",
+    "preference": "NOT_EMITTED"
+  }
+}

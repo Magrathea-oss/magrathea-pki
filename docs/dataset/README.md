@@ -6,7 +6,7 @@ This directory retains the replacement Magrathea PKI JavaSpec corpus and its aud
 
 - `raw/v2/` contains 40 immutable structured episode records derived from sealed `spec-driven` raw event streams.
 - All 40 raw behaviors remain historically `BEHAVIOR_VERIFIED`.
-- Episodes `0020` through `0039` have final `CURATED_SFT` exports after independent curator approval. Episode `0040` remains quarantined pending independent review.
+- Episodes `0020` through `0040` have final `CURATED_SFT` exports after independent curator approval.
 - Episode `0031-keymetadata-complete-terminal-destruction` records the metadata-level continuation from `DESTROYING` to `DESTROYED` without claiming operation identity, orchestration, provider destruction, tombstones, persistence, audit, retries, reconciliation, or sanitization.
 - Episode `0032-destruction-operation-id-opaque-token` records the new-subject `DestructionOperationId` value object: an immutable Java record preserving the exact supplied opaque token and rejecting null. No allocation, uniqueness, retry/idempotency association, use-case, persistence, audit, provider, tombstone, or full destruction-completion behavior is claimed.
 - Episode `0033-keymetadata-permits-content-signing` records the pure-domain conjunction of lifecycle cryptographic usability and `KmsKeyUsage.SIGN` membership. Signing execution, typed application denials, provider non-invocation, hashing, ECDSA, DER encoding, adapters, authorization, persistence, audit, and full requirement completion remain unclaimed.
@@ -38,7 +38,7 @@ Canonical requirement IDs never use an invented `-PARTIAL` suffix. Where immutab
 - `artifacts/` — retained evidence plus non-destructive superseding corrections.
 - `curated/sft-candidates/` — active candidates; intentionally empty.
 - `curated/quarantine/` — retained prior derived views, not promotion-eligible.
-- `curated/sft/` — independently approved SFT views; contains episodes 0020 through 0039.
+- `curated/sft/` — independently approved SFT views; contains episodes 0020 through 0040.
 - `incidents/` — incident records, including explicit quarantine disposition.
 - `rl/v1/sidecars/` — admitted RL sidecars; intentionally empty.
 - `rl/v1/quarantine/` — the two retained, inadmissible RL sidecars.
