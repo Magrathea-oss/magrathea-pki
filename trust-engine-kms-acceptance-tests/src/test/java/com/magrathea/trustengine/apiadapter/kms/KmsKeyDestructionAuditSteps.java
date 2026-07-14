@@ -1,10 +1,12 @@
 package com.magrathea.trustengine.apiadapter.kms;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.magrathea.trustengine.application.kms.key.CustodiedKey;
 import com.magrathea.trustengine.application.kms.key.DestroyKeyCommand;
 import com.magrathea.trustengine.application.kms.key.DestroyKeyResult;
 import com.magrathea.trustengine.application.kms.key.DestroyKeyUseCase;
@@ -12,8 +14,10 @@ import com.magrathea.trustengine.application.kms.key.GenerateKeyCommand;
 import com.magrathea.trustengine.application.kms.key.GenerateKeyResult;
 import com.magrathea.trustengine.application.kms.key.GenerateKeyUseCase;
 import com.magrathea.trustengine.application.kms.key.InProcessKeyUseAdmissionCoordinator;
+import com.magrathea.trustengine.application.kms.key.KeyCustodyPort;
 import com.magrathea.trustengine.application.kms.key.KeyDestructionAuditOutcome;
 import com.magrathea.trustengine.application.kms.key.PlaintextPrivateKeyCustodyConstraint;
+import com.magrathea.trustengine.application.kms.key.RecoveredCustodiedKey;
 import com.magrathea.trustengine.infrastructure.kms.key.AuditOutboxDurability;
 import com.magrathea.trustengine.infrastructure.kms.key.CommittedKeyAuditRecord;
 import com.magrathea.trustengine.infrastructure.kms.key.FileChannelAuditOutboxDurability;
@@ -26,8 +30,10 @@ import com.magrathea.trustengine.infrastructure.kms.key.RestrictedLocalKeyAuditO
 import com.magrathea.trustengine.kms.key.DestructionOperationId;
 import com.magrathea.trustengine.kms.key.KeyHandle;
 import com.magrathea.trustengine.kms.key.KeyLifecycleState;
+import com.magrathea.trustengine.kms.key.KeyMetadata;
 import com.magrathea.trustengine.kms.key.KmsKeyAlgorithm;
 import com.magrathea.trustengine.kms.key.KmsKeyUsage;
+import io.cucumber.datatable.DataTable;
 import io.cucumber.java.After;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
@@ -45,12 +51,14 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
 public class KmsKeyDestructionAuditSteps {
     private static final Instant CREATED_AT = Instant.parse("2026-02-03T04:05:06Z");
     private static final Instant DESTROYED_AT = Instant.parse("2026-02-03T04:05:07Z");
+    private static final String CREATION_AUDIT_HANDLE = "YXVkaXQtY3JlYXRpb24tMDE";
     private static final String ASSURANCE_SCOPE =
             "logical KMS destruction and provider-scoped namespace removal";
 
@@ -64,7 +72,12 @@ public class KmsKeyDestructionAuditSteps {
     private PlainFileKeyStoreConfiguration configuration;
     private PlainFileKeyStoreAdapter custody;
     private RestrictedLocalKeyAuditOutboxAdapter outbox;
+    private GenerateKeyUseCase generationUseCase;
     private GenerateKeyResult generated;
+    private RecoveredCustodiedKey pendingBeforeCreatedEvent;
+    private RecoveredCustodiedKey pendingAfterCreatedEvent;
+    private RecoveredCustodiedKey enabledAfterCreatedEvent;
+    private byte[] generatedPrivateKeyMaterial;
     private DestroyKeyResult destructionResult;
     private CommittedKeyAuditRecord createdEvent;
     private CommittedKeyAuditRecord destroyedEvent;
@@ -77,8 +90,134 @@ public class KmsKeyDestructionAuditSteps {
     private int generationIndexForces;
     private int destructionIndexForces;
 
+    @Given("caller identity {string} is supplied by the trusted inbound application context")
+    public void trustedInboundContextSuppliesCaller(String caller) {
+        assertEquals("certificate-service", caller);
+        callerIdentity = caller;
+    }
+
+    @Given("a new restricted plaintext custody store and a new durable local audit outbox")
+    public void prepareCreationAuditStores() {
+        expectedHandle = new KeyHandle(CREATION_AUDIT_HANDLE);
+        configuration = new PlainFileKeyStoreConfiguration(
+                custodyDirectory,
+                true,
+                PlaintextPrivateKeyCustodyConstraint.PERMITTED,
+                ProcessHandle.current().info().user().orElseThrow());
+        custody = PlainFileKeyStoreAdapter.selectedForAcceptance(
+                configuration,
+                expectedHandle::token,
+                new FileChannelCustodyPublicationDurability(),
+                observingRecoveryIndexDurability());
+        outbox = new RestrictedLocalKeyAuditOutboxAdapter(
+                outboxDirectory, observingAuditOutboxDurability());
+
+        KeyCustodyPort observedCustody = new KeyCustodyPort() {
+            @Override
+            public CustodiedKey generateAndStore(KeyMetadata metadata) {
+                CustodiedKey custodiedKey = custody.generateAndStore(metadata);
+                pendingBeforeCreatedEvent = PlainFileKeyStoreAdapter.selected(configuration)
+                        .recoverCommitted(custodiedKey.keyHandle());
+                generationOrder.add("pending-audit-reopened-before-key-created");
+                return custodiedKey;
+            }
+
+            @Override
+            public void commitMetadataTransition(KeyHandle keyHandle, KeyMetadata metadata) {
+                pendingAfterCreatedEvent = PlainFileKeyStoreAdapter.selected(configuration)
+                        .recoverCommitted(keyHandle);
+                generationOrder.add("pending-audit-reopened-after-key-created");
+                custody.commitMetadataTransition(keyHandle, metadata);
+                enabledAfterCreatedEvent = PlainFileKeyStoreAdapter.selected(configuration)
+                        .recoverCommitted(keyHandle);
+                generationOrder.add("enabled-reopened");
+            }
+        };
+        generationUseCase = new GenerateKeyUseCase(
+                observedCustody,
+                outbox,
+                Clock.fixed(CREATED_AT, ZoneOffset.UTC));
+    }
+
+    @When("the caller generates a key with:")
+    public void callerGeneratesKey(DataTable requestedKey) throws IOException {
+        Map<String, String> values = requestedKey.asMap(String.class, String.class);
+        generationInProgress = true;
+        generated = generationUseCase.generate(new GenerateKeyCommand(
+                callerIdentity,
+                KmsKeyAlgorithm.valueOf(values.get("algorithm")),
+                Set.of(KmsKeyUsage.valueOf(values.get("usages"))),
+                values.get("label")));
+        generationInProgress = false;
+        generationOrder.add("generation-success");
+        generatedPrivateKeyMaterial = Files.readAllBytes(
+                custodyDirectory.resolve(generated.keyHandle().token() + ".pk8"));
+    }
+
+    @Then("exactly one durable local KEY_CREATED event identifies the returned opaque KeyHandle and caller {string}")
+    public void exactlyOneCreationEventIdentifiesResult(String expectedCaller) {
+        List<CommittedKeyAuditRecord> committed = durableOutboxRecords();
+        List<CommittedKeyAuditRecord> creationEvents = committed.stream()
+                .filter(record -> record.type().name().equals("KEY_CREATED"))
+                .toList();
+        assertEquals(1, committed.size());
+        assertEquals(1, creationEvents.size());
+        createdEvent = creationEvents.getFirst();
+        assertEquals(expectedHandle, generated.keyHandle());
+        assertEquals(generated.keyHandle(), createdEvent.keyHandle());
+        assertEquals(expectedCaller, createdEvent.callerIdentity());
+    }
+
+    @Then("the event timestamp equals the generated key metadata createdAt timestamp")
+    public void creationEventTimestampEqualsMetadataCreatedAt() {
+        assertNotNull(createdEvent);
+        assertEquals(generated.metadata().createdAt(), createdEvent.occurredAt());
+        assertEquals(CREATED_AT, createdEvent.occurredAt());
+    }
+
+    @Then("the PENDING_AUDIT custody and recovery-index state is durably committed before the KEY_CREATED event")
+    public void pendingCustodyPrecedesCreationEvent() {
+        assertEquals(expectedHandle, pendingBeforeCreatedEvent.keyHandle());
+        assertEquals(KeyLifecycleState.PENDING_AUDIT, pendingBeforeCreatedEvent.metadata().state());
+        assertTrue(Files.isRegularFile(custodyDirectory.resolve(expectedHandle.token() + ".pk8")));
+        assertTrue(generatedPrivateKeyMaterial.length > 0);
+        assertGenerationOrdered(
+                "pending-audit-durable",
+                "pending-audit-reopened-before-key-created",
+                "key-created-durable");
+    }
+
+    @Then("the KEY_CREATED event is durably committed before the key state becomes ENABLED")
+    public void creationEventPrecedesEnabledState() {
+        assertEquals(KeyLifecycleState.PENDING_AUDIT, pendingAfterCreatedEvent.metadata().state());
+        assertEquals(KeyLifecycleState.ENABLED, enabledAfterCreatedEvent.metadata().state());
+        assertEquals(generated.metadata(), enabledAfterCreatedEvent.metadata());
+        assertGenerationOrdered(
+                "key-created-durable",
+                "pending-audit-reopened-after-key-created",
+                "enabled-durable",
+                "enabled-reopened");
+    }
+
+    @Then("generation success is released only after the ENABLED transition is durably committed")
+    public void successFollowsEnabledCommit() {
+        assertEquals(KeyLifecycleState.ENABLED, generated.metadata().state());
+        assertGenerationOrdered("enabled-durable", "enabled-reopened", "generation-success");
+    }
+
+    @Then("reopening the durable local audit outbox yields the same KEY_CREATED event unchanged")
+    public void reopenedOutboxYieldsSameCreationEvent() throws IOException {
+        List<CommittedKeyAuditRecord> beforeReopen = outbox.readCommitted();
+        byte[] rawBeforeReopen = Files.readAllBytes(outbox.outboxPath());
+        RestrictedLocalKeyAuditOutboxAdapter reopened =
+                new RestrictedLocalKeyAuditOutboxAdapter(outboxDirectory);
+        assertEquals(beforeReopen, reopened.readCommitted());
+        assertEquals(createdEvent, reopened.readCommitted().getFirst());
+        assertArrayEquals(rawBeforeReopen, Files.readAllBytes(reopened.outboxPath()));
+    }
+
     @Given("authenticated caller {string} is authorized to destroy a key with KeyHandle {string}")
-    public void authorizedCallerHasDeterministicAcceptanceKey(String caller, String handle) {
+    public void authorizedCallerHasDeterministicAcceptanceKey(String caller, String handle) throws IOException {
         assertEquals("kms-operator", caller);
         assertEquals("KH-001", handle);
         callerIdentity = caller;
@@ -119,6 +258,8 @@ public class KmsKeyDestructionAuditSteps {
                         "enabled-durable",
                         "generation-success"),
                 generationOrder);
+        generatedPrivateKeyMaterial = Files.readAllBytes(
+                custodyDirectory.resolve(generated.keyHandle().token() + ".pk8"));
     }
 
     @Given("the durable audit log contains the KEY_CREATED event for {string}")
@@ -218,6 +359,10 @@ public class KmsKeyDestructionAuditSteps {
         assertFalse(durableBytes.contains("PRIVATE KEY"));
         assertFalse(durableBytes.contains("SECRET KEY"));
         assertFalse(durableBytes.contains("PKCS#8"));
+        assertNotNull(generatedPrivateKeyMaterial);
+        assertFalse(
+                contains(Files.readAllBytes(outbox.outboxPath()), generatedPrivateKeyMaterial),
+                "raw audit outbox must not contain generated PKCS#8 private-key bytes");
     }
 
     @Then("the event is committed after provider-scoped destruction and the durable terminal tombstone")
@@ -291,7 +436,31 @@ public class KmsKeyDestructionAuditSteps {
         }
     }
 
-    @After("@REQ-KMS-KEY-AUDIT-003")
+    private void assertGenerationOrdered(String... events) {
+        int previous = -1;
+        for (String event : events) {
+            int current = generationOrder.indexOf(event);
+            assertTrue(
+                    current > previous,
+                    "Expected ordered event " + event + " after index " + previous + ": " + generationOrder);
+            previous = current;
+        }
+    }
+
+    private static boolean contains(byte[] haystack, byte[] needle) {
+        outer:
+        for (int offset = 0; offset <= haystack.length - needle.length; offset++) {
+            for (int index = 0; index < needle.length; index++) {
+                if (haystack[offset + index] != needle[index]) {
+                    continue outer;
+                }
+            }
+            return true;
+        }
+        return false;
+    }
+
+    @After("@REQ-KMS-KEY-AUDIT-001 or @REQ-KMS-KEY-AUDIT-003")
     public void removeFixtures() throws IOException {
         removeFixture(custodyDirectory);
         removeFixture(outboxDirectory);

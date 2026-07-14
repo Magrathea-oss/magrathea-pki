@@ -13,7 +13,9 @@ import org.junit.platform.suite.api.Suite;
 @IncludeEngines("cucumber")
 @ConfigurationParameter(key = FEATURES_PROPERTY_NAME, value = "../features/kms/key-audit.feature")
 @ConfigurationParameter(key = GLUE_PROPERTY_NAME, value = "com.magrathea.trustengine.apiadapter.kms")
-@ConfigurationParameter(key = FILTER_TAGS_PROPERTY_NAME, value = "@REQ-KMS-KEY-AUDIT-005")
+@ConfigurationParameter(
+        key = FILTER_TAGS_PROPERTY_NAME,
+        value = "@REQ-KMS-KEY-AUDIT-001 or @REQ-KMS-KEY-AUDIT-003 or @REQ-KMS-KEY-AUDIT-005")
 @ConfigurationParameter(key = PLUGIN_PROPERTY_NAME, value = "pretty, summary")
-public class KmsAuditIdentityConflictCucumberTest {
+public class KmsKeyAuditCucumberTest {
 }

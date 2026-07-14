@@ -49,7 +49,8 @@ import java.util.concurrent.locks.ReentrantLock;
  * <p>The outbox is a local durable hand-off boundary, not WORM storage, an external audit archive,
  * or compliance evidence. It never stores private-key material.</p>
  *
- * <p>Traceability: UC-AUDIT-REVIEW, REQ-KMS-KEY-AUDIT-003 and REQ-KMS-KEY-AUDIT-005;
+ * <p>Traceability: UC-AUDIT-REVIEW, REQ-KMS-KEY-AUDIT-001, REQ-KMS-KEY-AUDIT-003,
+ * and REQ-KMS-KEY-AUDIT-005;
  * {@code features/kms/key-audit.feature}; ARC42 requirements appendix, A.7.</p>
  */
 public final class RestrictedLocalKeyAuditOutboxAdapter
