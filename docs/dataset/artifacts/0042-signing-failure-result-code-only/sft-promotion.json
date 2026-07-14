@@ -1,0 +1,102 @@
+{
+  "schemaVersion": "dataset-sft-promotion-v1",
+  "episodeId": "0042-signing-failure-result-code-only",
+  "status": "CURATED_SFT",
+  "datasetWriterStatus": "ACCEPTED_RAW",
+  "reviewedRepositoryHead": "5038bf7f05cad1c8105418a84bfa11e87fbd6a24",
+  "reviewedRepositoryTree": "42fc7c26250df2d9540d078fb2180c366f3868f5",
+  "rawEpisode": {
+    "path": "docs/dataset/raw/v2/0042-signing-failure-result-code-only.json",
+    "sha256": "749b0303b1e58ac593245d71d7b94a140dd72b13c87b5e09aad4bfa8893b3125",
+    "byteSize": 57489,
+    "unchanged": true
+  },
+  "sourceSealedTrace": {
+    "traceId": "180fdd19-676a-41ac-a531-f73a570d35b1",
+    "eventsSha256": "e02d9609dd6de05b5748840fc2862db5fed0f54ce32281a3f26a67ad541b7b88",
+    "metadataSha256": "ebc87f93f9dca487539adbd27bd1016bd28f8765ec0c50948499eb29d57c360d",
+    "sealSha256": "a10860729c0a2d5326409e4e4b25c97fe5afd388c1dfb526598e6a560231de46",
+    "eventCount": 341,
+    "finalEventHash": "475c499131ec51587aa47099b9bdad9f0ef741705c1592bbf251eed6391edca2"
+  },
+  "reviewedArtifact": {
+    "path": "docs/dataset/curated/quarantine/0042-signing-failure-result-code-only.json",
+    "sha256": "dfcc2000a841d9093fc39424ccedb0ec1073a3cc627a5261b255aa890c21e83b",
+    "byteSize": 60521,
+    "statusAtReview": "QUARANTINED"
+  },
+  "promotedArtifact": {
+    "path": "docs/dataset/curated/sft/0042-signing-failure-result-code-only.json",
+    "sha256": "dfcc2000a841d9093fc39424ccedb0ec1073a3cc627a5261b255aa890c21e83b",
+    "byteSize": 60521,
+    "byteIdenticalToReviewedArtifact": true
+  },
+  "independentCuration": {
+    "reviewer": "dataset-curator",
+    "curatorStatus": "APPROVED",
+    "decision": "PROMOTION_ELIGIBLE",
+    "promotionEligibility": "CURATED_SFT_STATUS_ONLY_PROMOTION",
+    "decisionTraceId": "b2c0732e-a97c-4a69-91c4-4c826a51b5f2",
+    "curatorEventsSha256": "f3eb64dd4add25c54de0c8b849ecb99b3201ec9b8e5be85d82dd8f29def9cfcc",
+    "curatorMetadataSha256": "59cd52313f3cc615921ab447d7e54c1e03e0a45ab4a6a3689e84acd2435b241d",
+    "curatorSealSha256": "82cd0f143c153e5120b6e9b7983e77c495c9efafab1c776ccfb9ccc49ae8e1bc",
+    "curatorEventCount": 215,
+    "curatorFinalEventHash": "9e9b2195d45f5adc64dc1cb44916d779f1c9fa0f463d0d5360afaab637d32ffb",
+    "reviewPath": "docs/dataset/artifacts/final-curation/0042-independent-review.json",
+    "reviewSha256": "315be63f16f58a0403509b3975f115390ca268aa3ce99d25e7e9efe81950dbbd",
+    "reviewByteSize": 10445
+  },
+  "partitionFamily": "kms-signing-operation-identity",
+  "coPartitionWith": [
+    "0035-signing-operation-id-canonical-base64url",
+    "0036-signing-operation-kind-sign-content",
+    "0037-signing-request-fingerprint-opaque-32-byte",
+    "0038-signing-scheme-stable-vocabulary",
+    "0039-signing-request-binding-exact-identity",
+    "0040-signing-terminal-outcome-stable-vocabulary",
+    "0041-signing-success-result-exact-p256-der"
+  ],
+  "futureContinuationsMustRemainInFamily": true,
+  "rawImmutable": true,
+  "quarantineImmutable": true,
+  "promotionBlocked": false,
+  "curatorRereviewRequired": false,
+  "replayPrerequisite": {
+    "status": "DISCLOSED_NON_BLOCKING",
+    "requirement": "RUN_NORMAL_MAVEN_GENERATION_AND_VERIFY_BEFORE_DIRECT_JAVASPEC_REPLAY",
+    "mavenCommand": "mvn -pl trust-engine-kms-domain verify",
+    "generatedIgnoredSupport": "trust-engine-kms-domain/target/generated-sources/javaspec/spec/com/magrathea/trustengine/kms/signing/SigningFailureResultSpecSupport.java",
+    "then": "RUN_DIRECT_SELECTED_AND_DOMAIN_JAVASPEC_REPLAY",
+    "datasetWriterReplayClaim": "NOT_PERFORMED"
+  },
+  "nonBlockingFindings": [
+    {
+      "finding": "Independent runtime replay was not performed or claimed; the pristine-archive Maven generation prerequisite is accurately disclosed.",
+      "status": "NON_BLOCKING_REPLAY_PREREQUISITE"
+    },
+    {
+      "finding": "The initial Java 8 compatibility failure was corrected by the authoritative Java 21 baseline before authoring.",
+      "status": "NON_BLOCKING_BASELINE_CORRECTION"
+    },
+    {
+      "finding": "The record-component authoring correction rebound the same enum value to local variable code and preserved every intended assertion before structural RED.",
+      "status": "NON_BLOCKING_BEHAVIOR_PRESERVING_AUTHORING_CORRECTION"
+    },
+    {
+      "finding": "The source seal has no patch because implementation was committed before sealing; the exact direct-child commit patch is retained separately.",
+      "status": "NON_BLOCKING_COMMITTED_PATCH"
+    }
+  ],
+  "externalGovernanceWarning": {
+    "status": "NON_BLOCKING",
+    "finding": "Four pre-existing installed agent-contract policy-text failures remain in unchanged AGENTS.md.",
+    "policyFileSha256": "b9467763735afbf18b94d85e2b91c606738b0a0db4daab99e7b0b9d2b17cf8ec",
+    "remediationAttempted": false
+  },
+  "evaluationEligibility": "NOT_ELIGIBLE",
+  "outputs": {
+    "rl": "NOT_EMITTED",
+    "evaluation": "NOT_EMITTED",
+    "preference": "NOT_EMITTED"
+  }
+}
