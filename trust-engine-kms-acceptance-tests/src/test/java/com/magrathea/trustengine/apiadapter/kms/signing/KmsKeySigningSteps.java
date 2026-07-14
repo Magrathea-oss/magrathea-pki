@@ -24,6 +24,7 @@ import com.magrathea.trustengine.application.kms.key.SignPrehashedUseCase;
 import com.magrathea.trustengine.application.kms.key.VerifyContentUseCase;
 import com.magrathea.trustengine.infrastructure.kms.key.JcaContentSigningAdapter;
 import com.magrathea.trustengine.infrastructure.kms.key.JcaContentVerificationAdapter;
+import com.magrathea.trustengine.infrastructure.kms.key.JcaPrehashedSigningAdapter;
 import com.magrathea.trustengine.infrastructure.kms.key.PlainFileKeyStoreAdapter;
 import com.magrathea.trustengine.infrastructure.kms.key.PlainFileKeyStoreConfiguration;
 import com.magrathea.trustengine.kms.key.KeyHandle;
@@ -58,6 +59,7 @@ public class KmsKeySigningSteps {
     private KeyMetadata metadata;
     private byte[] content;
     private byte[] digest;
+    private byte[] providerDigest;
     private PrehashedDigestAlgorithm digestAlgorithm;
     private RuntimeException denial;
     private Class<? extends RuntimeException> expectedDenialType;
@@ -172,6 +174,18 @@ public class KmsKeySigningSteps {
         clientContentIsUtf8(value);
     }
 
+    @Given("the client has the SHA-256 digest of the UTF-8 bytes of {string}")
+    public void clientHasSha256DigestOfUtf8Content(String value) throws Exception {
+        content = value.getBytes(StandardCharsets.UTF_8);
+        digest = MessageDigest.getInstance("SHA-256").digest(content);
+        digestAlgorithm = PrehashedDigestAlgorithm.SHA_256;
+    }
+
+    @Given("the supplied digest is exactly {int} bytes")
+    public void suppliedDigestHasExactLength(int expectedLength) {
+        assertEquals(expectedLength, digest.length);
+    }
+
     @Given("the client supplies {int} digest bytes labelled with digest algorithm SHA-256")
     public void clientSuppliesSha256DigestBytes(int digestLength) {
         digest = new byte[digestLength];
@@ -265,6 +279,21 @@ public class KmsKeySigningSteps {
                         content));
     }
 
+    @When("the client calls signPrehashed with the key's KeyHandle, SHA-256-with-ECDSA, digest algorithm SHA-256, and the digest")
+    public void clientCallsPrehashedSigning() {
+        PrehashedSigningProviderPort jcaProvider = new JcaPrehashedSigningAdapter(custody);
+        PrehashedSigningProviderPort observedProvider = (requestedHandle, algorithm, validatedDigest) -> {
+            providerDigest = validatedDigest.bytes();
+            return jcaProvider.signPrehashed(requestedHandle, algorithm, validatedDigest);
+        };
+        SignPrehashedUseCase useCase = new SignPrehashedUseCase(custody, observedProvider);
+        signature = useCase.signPrehashed(
+                keyHandle,
+                ContentSigningAlgorithm.SHA_256_WITH_ECDSA,
+                digestAlgorithm,
+                digest);
+    }
+
     @When("the client attempts to call signPrehashed with the key's KeyHandle, SHA-256-with-ECDSA, digest algorithm SHA-256, and the digest")
     public void clientAttemptsPrehashedSigning() {
         PrehashedSigningProviderPort providerPort = (requestedHandle, algorithm, validatedDigest) -> {
@@ -272,7 +301,7 @@ public class KmsKeySigningSteps {
             return new byte[] {1};
         };
 
-        SignPrehashedUseCase useCase = new SignPrehashedUseCase(providerPort);
+        SignPrehashedUseCase useCase = new SignPrehashedUseCase(custody, providerPort);
         denial = assertThrows(
                 InvalidDigestLengthException.class,
                 () -> useCase.signPrehashed(
@@ -306,6 +335,14 @@ public class KmsKeySigningSteps {
         assertSame(assertedState, lifecycleDenial.lifecycleState());
     }
 
+    @Then("the KMS signs the supplied digest without hashing it again")
+    public void kmsSignsSuppliedDigestWithoutHashingAgain() {
+        assertEquals(32, providerDigest.length, "the provider must receive the validated SHA-256 digest length");
+        assertTrue(
+                MessageDigest.isEqual(digest, providerDigest),
+                "the provider must receive exactly the supplied domain-validated digest");
+    }
+
     @Then("the KMS returns a DER-encoded ECDSA-Sig-Value containing r and s")
     public void kmsReturnsDerEncodedEcdsaSignature() {
         ByteBuffer der = ByteBuffer.wrap(signature);
@@ -333,6 +370,11 @@ public class KmsKeySigningSteps {
         assertFalse(
                 prehashedContentVerifier.verify(signature),
                 "the SHA-256 digest must not have been treated as signContent input");
+    }
+
+    @Then("verification against the original content and corresponding public key using SHA-256-with-ECDSA is VALID")
+    public void prehashedSignatureVerifiesAgainstOriginalContent() throws Exception {
+        signatureVerifiesAgainstOriginalContent();
     }
 
     @Then("the verification result is VALID")

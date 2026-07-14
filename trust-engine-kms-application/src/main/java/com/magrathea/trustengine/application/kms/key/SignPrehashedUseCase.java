@@ -1,20 +1,26 @@
 package com.magrathea.trustengine.application.kms.key;
 
 import com.magrathea.trustengine.kms.key.KeyHandle;
+import com.magrathea.trustengine.kms.key.KeyMetadata;
+import com.magrathea.trustengine.kms.key.KmsKeyUsage;
 import com.magrathea.trustengine.kms.signing.Sha256PrehashedDigest;
 import java.util.Objects;
 
 /**
  * Validates explicitly labelled prehashed input before any signing-provider delegation.
  *
- * <p>Traceability: UC-KMS-SIGN, REQ-KMS-SIGNING-007;
+ * <p>Traceability: UC-KMS-SIGN, REQ-KMS-SIGNING-006, and REQ-KMS-SIGNING-007;
  * {@code features/kms/key-signing.feature}; ARC42 requirements appendix,
  * UC-KMS-SIGN.</p>
  */
 public final class SignPrehashedUseCase {
+    private final RecoverableKeyCustodyPort keyMetadataPort;
     private final PrehashedSigningProviderPort signingProviderPort;
 
-    public SignPrehashedUseCase(PrehashedSigningProviderPort signingProviderPort) {
+    public SignPrehashedUseCase(
+            RecoverableKeyCustodyPort keyMetadataPort,
+            PrehashedSigningProviderPort signingProviderPort) {
+        this.keyMetadataPort = Objects.requireNonNull(keyMetadataPort, "keyMetadataPort");
         this.signingProviderPort = Objects.requireNonNull(signingProviderPort, "signingProviderPort");
     }
 
@@ -31,6 +37,15 @@ public final class SignPrehashedUseCase {
         Sha256PrehashedDigest validatedDigest = switch (digestAlgorithm) {
             case SHA_256 -> new Sha256PrehashedDigest(digestBytes);
         };
+
+        KeyMetadata metadata = keyMetadataPort.recoverCommitted(keyHandle).metadata();
+        if (!metadata.state().permitsCryptographicUse()) {
+            throw new KeyNotUsableException(keyHandle, metadata.state());
+        }
+        if (!metadata.permitsContentSigning()) {
+            throw new KeyUsageDeniedException(keyHandle, KmsKeyUsage.SIGN);
+        }
+
         return signingProviderPort.signPrehashed(keyHandle, signingAlgorithm, validatedDigest);
     }
 }

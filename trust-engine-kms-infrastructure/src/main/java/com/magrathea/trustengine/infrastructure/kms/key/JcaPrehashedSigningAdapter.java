@@ -1,0 +1,42 @@
+package com.magrathea.trustengine.infrastructure.kms.key;
+
+import com.magrathea.trustengine.application.kms.key.ContentSigningAlgorithm;
+import com.magrathea.trustengine.application.kms.key.PrehashedSigningProviderPort;
+import com.magrathea.trustengine.kms.key.KeyHandle;
+import com.magrathea.trustengine.kms.signing.Sha256PrehashedDigest;
+import java.security.GeneralSecurityException;
+import java.security.Signature;
+import java.util.Objects;
+
+/** JCA-backed outbound adapter for raw ECDSA signing of a domain-validated SHA-256 digest. */
+public final class JcaPrehashedSigningAdapter implements PrehashedSigningProviderPort {
+    private final PlainFileKeyStoreAdapter keyStore;
+
+    public JcaPrehashedSigningAdapter(PlainFileKeyStoreAdapter keyStore) {
+        this.keyStore = Objects.requireNonNull(keyStore, "keyStore");
+    }
+
+    @Override
+    public byte[] signPrehashed(
+            KeyHandle keyHandle,
+            ContentSigningAlgorithm algorithm,
+            Sha256PrehashedDigest digest) {
+        Objects.requireNonNull(keyHandle, "keyHandle");
+        Objects.requireNonNull(algorithm, "algorithm");
+        Objects.requireNonNull(digest, "digest");
+        try {
+            Signature signer = Signature.getInstance(rawJcaName(algorithm));
+            signer.initSign(keyStore.loadEcPrivateKey(keyHandle));
+            signer.update(digest.bytes());
+            return signer.sign();
+        } catch (GeneralSecurityException failure) {
+            throw new PrehashedSigningFailure("Prehashed signing provider operation failed", failure);
+        }
+    }
+
+    private static String rawJcaName(ContentSigningAlgorithm algorithm) {
+        return switch (algorithm) {
+            case SHA_256_WITH_ECDSA -> "NONEwithECDSA";
+        };
+    }
+}
