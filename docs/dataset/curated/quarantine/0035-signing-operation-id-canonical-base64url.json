@@ -15,8 +15,11 @@
     "selectedToolCalls": 37,
     "messageCount": 74,
     "structuredToolPairs": 37,
-    "messagesCanonicalSha256": "a96275080e1ef96ee792a141187ddca3d269f93fd21244d42422a9e7a131308d",
-    "sanitization": "Private machine roots are replaced with <workspace> or <maven-repository>; hidden reasoning is absent; real bounded tool names, arguments, results, setup failures, generation RED, GREEN, patch, and commit chronology are retained."
+    "messagesCanonicalSha256": "811434b29e2a628e8145ebcb5a7603d829b471d9359efa4ccb2817e55b4dfdfe",
+    "sanitization": "Private machine roots are replaced with <workspace> or <maven-repository>; hidden reasoning is absent; real bounded tool names, arguments, results, setup failures, generation RED, GREEN, patch, and commit chronology are retained.",
+    "correctionStatus": "CORRECTED_PENDING_REREVIEW",
+    "supersededCandidateSha256": "8122072b3d485903460d495383eb29f2d33df8ac9f93d137aad24848f9c8fa70",
+    "curatorCorrectionTraceId": "ec9d6eef-2b39-48aa-a180-ec2e2cd96b93"
   },
   "knownIssues": [
     "The first JavaSpec help command used a wrong relative path and exited 127; the corrected repository launcher help followed before baseline and authoring.",
@@ -26,6 +29,8 @@
     "The Maven wrapper command exited 127 because this repository has no wrapper; the installed Maven command and the post-commit Maven verification both passed.",
     "Workflow ownership enforcement blocked dataset-writer from rerunning domain behavior commands; independent static commit/patch/hash verification passed, while sealed selected 1/1, full 22/22, and Maven exit-0 evidence establishes behavior verification.",
     "The installed agent-contract validator reports four pre-existing repository-policy text failures; no out-of-scope repair was attempted.",
+    "Independent curator trace ec9d6eef-2b39-48aa-a180-ec2e2cd96b93 rejected the superseded quarantined SFT SHA-256 8122072b3d485903460d495383eb29f2d33df8ac9f93d137aad24848f9c8fa70 because tool-result messages 36 and 37 reversed sealed completion sequences 183 and 184; this replacement restores the sealed order and requires fresh rereview.",
+    "A pristine archive requires normal Maven generation and verification with `mvn -q -pl trust-engine-kms-domain verify` to generate ignored SpecSupport before direct selected and full JavaSpec replay.",
     "The structured SFT view is quarantined pending independent dataset-curator review.",
     "No request binding, HMAC, coordinator, state machine, journal, event, persistence, application, adapter, replay, or provider behavior is verified or claimed.",
     "No RL, preference, or evaluation artifact was emitted."
@@ -364,13 +369,13 @@
     },
     {
       "role": "tool",
-      "tool_call_id": "call_D4Ny42rsOo8ulDCz4qSTK6EE|fc_0ab579188459cd82016a563b4ece4881918a4624147e540982",
-      "content": "package com.magrathea.trustengine.kms.signing;\n\npublic record SigningOperationId(String token) { }\n"
+      "tool_call_id": "call_gottkUEIjMaXmfjhdohSVcKE|fc_0ab579188459cd82016a563b4ece648191bf974535c6caf5a3",
+      "content": "package spec.com.magrathea.trustengine.kms.signing;\n\nimport com.magrathea.trustengine.kms.signing.SigningOperationId;\n\npublic class SigningOperationIdSpecSupport extends io.github.jvmspec.api.ObjectBehavior<SigningOperationId> {\n    public SigningOperationIdSpecSupport() {\n        super(SigningOperationId.class);\n        beConstructedWith((String) null);\n    }\n\n    protected io.github.jvmspec.matcher.Matchable<String> token() {\n        return match(subject().token());\n    }\n\n    protected void shouldHaveToken(String expected) {\n        token().shouldReturn(expected);\n    }\n\n    protected void shouldNotHaveToken(String unexpected) {\n        token().shouldNotReturn(unexpected);\n    }\n\n    @Override\n    public SigningOperationIdThrowExpectation shouldThrow(Class<? extends Throwable> expectedType) {\n        return new SigningOperationIdThrowExpectation(expectedType);\n    }\n\n    protected class SigningOperationIdThrowExpectation extends io.github.jvmspec.api.ObjectBehavior.ThrowExpectation {\n        protected SigningOperationIdThrowExpectation(Class<? extends Throwable> expectedType) {\n            super(SigningOperationIdSpecSupport.this, expectedType);\n        }\n\n        public void duringToken() {\n            during(new io.github.jvmspec.api.ObjectBehavior.ThrowingRunnable() {\n                @Override\n                public void run() throws Throwable {\n                    subject().token();\n                }\n            });\n        }\n    }\n}\n"
     },
     {
       "role": "tool",
-      "tool_call_id": "call_gottkUEIjMaXmfjhdohSVcKE|fc_0ab579188459cd82016a563b4ece648191bf974535c6caf5a3",
-      "content": "package spec.com.magrathea.trustengine.kms.signing;\n\nimport com.magrathea.trustengine.kms.signing.SigningOperationId;\n\npublic class SigningOperationIdSpecSupport extends io.github.jvmspec.api.ObjectBehavior<SigningOperationId> {\n    public SigningOperationIdSpecSupport() {\n        super(SigningOperationId.class);\n        beConstructedWith((String) null);\n    }\n\n    protected io.github.jvmspec.matcher.Matchable<String> token() {\n        return match(subject().token());\n    }\n\n    protected void shouldHaveToken(String expected) {\n        token().shouldReturn(expected);\n    }\n\n    protected void shouldNotHaveToken(String unexpected) {\n        token().shouldNotReturn(unexpected);\n    }\n\n    @Override\n    public SigningOperationIdThrowExpectation shouldThrow(Class<? extends Throwable> expectedType) {\n        return new SigningOperationIdThrowExpectation(expectedType);\n    }\n\n    protected class SigningOperationIdThrowExpectation extends io.github.jvmspec.api.ObjectBehavior.ThrowExpectation {\n        protected SigningOperationIdThrowExpectation(Class<? extends Throwable> expectedType) {\n            super(SigningOperationIdSpecSupport.this, expectedType);\n        }\n\n        public void duringToken() {\n            during(new io.github.jvmspec.api.ObjectBehavior.ThrowingRunnable() {\n                @Override\n                public void run() throws Throwable {\n                    subject().token();\n                }\n            });\n        }\n    }\n}\n"
+      "tool_call_id": "call_D4Ny42rsOo8ulDCz4qSTK6EE|fc_0ab579188459cd82016a563b4ece4881918a4624147e540982",
+      "content": "package com.magrathea.trustengine.kms.signing;\n\npublic record SigningOperationId(String token) { }\n"
     },
     {
       "role": "assistant",
@@ -696,5 +701,13 @@
       "tool_call_id": "call_PKonlGTDjdcWbmSGJXGus4cX|fc_0ab579188459cd82016a563bdff1088191b18dbdb1e54523f7",
       "content": "?? .ide/\n .../InvalidSigningOperationIdException.java        | 15 +++++++\n .../kms/signing/SigningOperationId.java            | 28 +++++++++++++\n .../kms/signing/SigningOperationIdSpec.java        | 48 ++++++++++++++++++++++\n 3 files changed, 91 insertions(+)\n"
     }
-  ]
+  ],
+  "replayPrerequisite": {
+    "status": "DISCLOSED_REQUIRED_ORDER",
+    "cleanArchiveRequirement": "RUN_NORMAL_MAVEN_GENERATION_AND_VERIFY_BEFORE_DIRECT_JAVASPEC_REPLAY",
+    "mavenCommand": "mvn -q -pl trust-engine-kms-domain verify",
+    "generatedIgnoredSupport": "SigningOperationIdSpecSupport.java",
+    "then": "RUN_DIRECT_SELECTED_AND_FULL_JAVASPEC_REPLAY",
+    "replayClaim": "NOT_PERFORMED_BY_DATASET_WRITER"
+  }
 }
