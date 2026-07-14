@@ -36,7 +36,7 @@ Feature: KMS Key Signing and Signature Verification
     When the client calls verifyContent with the signature, content, key's KeyHandle, and SHA-256-with-ECDSA
     Then the verification result is VALID
 
-  @functional-requirement @not-implemented @REQ-KMS-SIGNING-003
+  @functional-requirement @implemented-and-validated @REQ-KMS-SIGNING-003
   Scenario: Sign content denied when SIGN usage is absent
     Given an ENABLED EC_P256 key is available to the signing use case
     And the key's effective allowed usages do not contain SIGN
