@@ -67,7 +67,7 @@ Feature: KMS Key Signing and Signature Verification
       | DISABLED      |
       | DESTROYING    |
 
-  @functional-requirement @future-capability @not-implemented @REQ-KMS-SIGNING-006
+  @functional-requirement @implemented-and-validated @REQ-KMS-SIGNING-006
   Scenario: Sign an explicitly bound SHA-256 digest without hashing it again
     Given an ENABLED key exists with algorithm EC_P256 and usages SIGN
     And the client has the SHA-256 digest of the UTF-8 bytes of "hello-world"
