@@ -1,5 +1,6 @@
 package com.magrathea.trustengine.infrastructure.kms.key;
 
+import com.magrathea.trustengine.application.kms.key.AuditEventIdentityConflictException;
 import com.magrathea.trustengine.application.kms.key.KeyAuditEvent;
 import com.magrathea.trustengine.application.kms.key.KeyAuditEventType;
 import com.magrathea.trustengine.application.kms.key.KeyAuditPort;
@@ -47,6 +48,9 @@ import java.util.concurrent.locks.ReentrantLock;
  *
  * <p>The outbox is a local durable hand-off boundary, not WORM storage, an external audit archive,
  * or compliance evidence. It never stores private-key material.</p>
+ *
+ * <p>Traceability: UC-AUDIT-REVIEW, REQ-KMS-KEY-AUDIT-003 and REQ-KMS-KEY-AUDIT-005;
+ * {@code features/kms/key-audit.feature}; ARC42 requirements appendix, A.7.</p>
  */
 public final class RestrictedLocalKeyAuditOutboxAdapter
         implements KeyAuditPort, KeyAuditQueryPort, KeyDestructionAuditPort {
@@ -140,9 +144,18 @@ public final class RestrictedLocalKeyAuditOutboxAdapter
             if (committedBytes != channel.size()) {
                 throw new IOException("Audit outbox has an unrepaired trailing torn append");
             }
-            if (uniqueDestructionOperation && parsed.records().stream().anyMatch(record ->
-                    event.destructionOperationId().equals(record.destructionOperationId()))) {
-                throw new IOException("KEY_DESTROYED operation identity is already committed");
+            if (uniqueDestructionOperation) {
+                CommittedKeyAuditRecord committedIdentity = parsed.records().stream()
+                        .filter(record -> event.destructionOperationId()
+                                .equals(record.destructionOperationId()))
+                        .findFirst()
+                        .orElse(null);
+                if (committedIdentity != null) {
+                    if (sameContent(committedIdentity, event)) {
+                        return;
+                    }
+                    throw new AuditEventIdentityConflictException(event.destructionOperationId());
+                }
             }
             if (committedBytes + frame.length > MAX_OUTBOX_BYTES) {
                 throw new IOException("Audit outbox capacity exceeded");
@@ -160,14 +173,17 @@ public final class RestrictedLocalKeyAuditOutboxAdapter
     @Override
     public boolean containsCommitted(KeyAuditEvent expectedEvent) {
         Objects.requireNonNull(expectedEvent, "expectedEvent");
-        return readCommitted().stream().anyMatch(record ->
-                record.type() == expectedEvent.type()
-                        && record.keyHandle().equals(expectedEvent.keyHandle())
-                        && record.callerIdentity().equals(expectedEvent.callerIdentity())
-                        && record.occurredAt().equals(expectedEvent.occurredAt())
-                        && Objects.equals(record.destructionOperationId(), expectedEvent.destructionOperationId())
-                        && Objects.equals(record.assuranceScope(), expectedEvent.assuranceScope())
-                        && Objects.equals(record.terminalOutcome(), expectedEvent.terminalOutcome()));
+        return readCommitted().stream().anyMatch(record -> sameContent(record, expectedEvent));
+    }
+
+    private static boolean sameContent(CommittedKeyAuditRecord record, KeyAuditEvent event) {
+        return record.type() == event.type()
+                && record.keyHandle().equals(event.keyHandle())
+                && record.callerIdentity().equals(event.callerIdentity())
+                && record.occurredAt().equals(event.occurredAt())
+                && Objects.equals(record.destructionOperationId(), event.destructionOperationId())
+                && Objects.equals(record.assuranceScope(), event.assuranceScope())
+                && Objects.equals(record.terminalOutcome(), event.terminalOutcome());
     }
 
     /** Returns only complete checksum-valid records; malformed or corrupt content is refused. */
