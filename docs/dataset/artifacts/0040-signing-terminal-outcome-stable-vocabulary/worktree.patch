@@ -1,0 +1,85 @@
+diff --git a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningTerminalOutcome.java b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningTerminalOutcome.java
+new file mode 100644
+index 0000000..992b7e1
+--- /dev/null
++++ b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningTerminalOutcome.java
+@@ -0,0 +1,33 @@
++package com.magrathea.trustengine.kms.signing;
++
++import java.util.Optional;
++
++public enum SigningTerminalOutcome {
++    /** The exact signature result is durably known. */
++    SUCCESS("SUCCESS"),
++
++    /** A definite provider failure produced no signature. */
++    FAILURE("FAILURE"),
++
++    /** The provider effect and result cannot be established; retry safety cannot be inferred. */
++    OUTCOME_UNCERTAIN("OUTCOME_UNCERTAIN");
++
++    private final String wireToken;
++
++    SigningTerminalOutcome(String wireToken) {
++        this.wireToken = wireToken;
++    }
++
++    public String wireToken() {
++        return wireToken;
++    }
++
++    public static Optional<SigningTerminalOutcome> findByWireToken(String wireToken) {
++        for (SigningTerminalOutcome outcome : values()) {
++            if (outcome.wireToken.equals(wireToken)) {
++                return Optional.of(outcome);
++            }
++        }
++        return Optional.empty();
++    }
++}
+diff --git a/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningTerminalOutcomeSpec.java b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningTerminalOutcomeSpec.java
+new file mode 100644
+index 0000000..bacdda6
+--- /dev/null
++++ b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningTerminalOutcomeSpec.java
+@@ -0,0 +1,40 @@
++package spec.com.magrathea.trustengine.kms.signing;
++
++import com.magrathea.trustengine.kms.signing.SigningTerminalOutcome;
++
++import java.util.Optional;
++import java.util.Set;
++
++public class SigningTerminalOutcomeSpec extends SigningTerminalOutcomeSpecSupport {
++    /**
++     * ADR 0011; REQ-KMS-KEY-AUDIT-002/006/007/008 — features/kms/key-audit.feature.
++     * SUCCESS means the exact signature result is durably known; FAILURE means a definite
++     * provider failure produced no signature; OUTCOME_UNCERTAIN means the provider effect
++     * and result cannot be established and does not imply that retry is safe.
++     */
++    public void it_defines_the_complete_initial_terminal_result_vocabulary_with_exact_stable_wire_tokens() {
++        shouldBeAnEnum();
++
++        shouldEqual(Set.of(SigningTerminalOutcome.values()), Set.of(
++                SigningTerminalOutcome.SUCCESS,
++                SigningTerminalOutcome.FAILURE,
++                SigningTerminalOutcome.OUTCOME_UNCERTAIN));
++        shouldEqual(SigningTerminalOutcome.SUCCESS.wireToken(), "SUCCESS");
++        shouldEqual(SigningTerminalOutcome.FAILURE.wireToken(), "FAILURE");
++        shouldEqual(SigningTerminalOutcome.OUTCOME_UNCERTAIN.wireToken(), "OUTCOME_UNCERTAIN");
++        shouldEqual(SigningTerminalOutcome.findByWireToken("SUCCESS"),
++                Optional.of(SigningTerminalOutcome.SUCCESS));
++        shouldEqual(SigningTerminalOutcome.findByWireToken("FAILURE"),
++                Optional.of(SigningTerminalOutcome.FAILURE));
++        shouldEqual(SigningTerminalOutcome.findByWireToken("OUTCOME_UNCERTAIN"),
++                Optional.of(SigningTerminalOutcome.OUTCOME_UNCERTAIN));
++        shouldEqual(SigningTerminalOutcome.findByWireToken("success"), Optional.empty());
++        shouldEqual(SigningTerminalOutcome.findByWireToken("failure"), Optional.empty());
++        shouldEqual(SigningTerminalOutcome.findByWireToken("outcome_uncertain"), Optional.empty());
++        shouldEqual(SigningTerminalOutcome.findByWireToken(" SUCCESS"), Optional.empty());
++        shouldEqual(SigningTerminalOutcome.findByWireToken("FAILURE "), Optional.empty());
++        shouldEqual(SigningTerminalOutcome.findByWireToken(" OUTCOME_UNCERTAIN "), Optional.empty());
++        shouldEqual(SigningTerminalOutcome.findByWireToken("UNCERTAIN"), Optional.empty());
++        shouldEqual(SigningTerminalOutcome.findByWireToken(null), Optional.empty());
++    }
++}
