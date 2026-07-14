@@ -9,9 +9,9 @@ import java.util.Objects;
  * Orchestrates provider-neutral content-signature verification after domain-owned eligibility
  * checks.
  *
- * <p>Traceability: UC-KMS-VERIFY-CONTENT, REQ-KMS-SIGNING-002;
- * {@code features/kms/key-signing.feature}; ARC42 requirements appendix,
- * REQ-KMS-SIGNING-002.</p>
+ * <p>Traceability: UC-KMS-VERIFY-CONTENT, REQ-KMS-SIGNING-002, and
+ * REQ-KMS-SIGNING-004; {@code features/kms/key-signing.feature}; ARC42 requirements
+ * appendix, UC-KMS-VERIFY-CONTENT.</p>
  */
 public final class VerifyContentUseCase {
     private final RecoverableKeyCustodyPort keyMetadataPort;

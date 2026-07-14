@@ -3,6 +3,7 @@ package com.magrathea.trustengine.apiadapter.kms.signing;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -44,9 +45,12 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicInteger;
 
 public class KmsKeySigningSteps {
     private KeyHandle keyHandle;
+    private KeyHandle firstKeyHandle;
+    private KeyHandle secondKeyHandle;
     private KeyMetadata metadata;
     private byte[] content;
     private RuntimeException denial;
@@ -80,6 +84,44 @@ public class KmsKeySigningSteps {
         CustodiedKey custodiedKey = custody.generateAndStore(metadata);
         keyHandle = custodiedKey.keyHandle();
         subjectPublicKeyInfo = custodiedKey.subjectPublicKeyInfo();
+    }
+
+    @Given("two different ENABLED EC_P256 keys exist with usages SIGN")
+    public void twoDifferentEnabledEcP256SigningKeysExist() {
+        Path custodyDirectory = Path.of(
+                System.getProperty("java.io.tmpdir"),
+                "magrathea-content-signing-mismatch-" + UUID.randomUUID());
+        PlainFileKeyStoreConfiguration configuration = new PlainFileKeyStoreConfiguration(
+                custodyDirectory,
+                true,
+                PlaintextPrivateKeyCustodyConstraint.PERMITTED,
+                ProcessHandle.current().info().user().orElseThrow());
+        AtomicInteger handleSequence = new AtomicInteger();
+        custody = PlainFileKeyStoreAdapter.selectedForAcceptance(
+                configuration, () -> "content-signing-mismatch-key-" + handleSequence.incrementAndGet());
+
+        CustodiedKey firstKey = custody.generateAndStore(new KeyMetadata(
+                KmsKeyAlgorithm.EC_P256,
+                Set.of(KmsKeyUsage.SIGN),
+                "first-content-signing-key",
+                KeyLifecycleState.ENABLED,
+                KeyOrigin.GENERATED,
+                Instant.parse("2026-07-14T00:00:00Z")));
+        CustodiedKey secondKey = custody.generateAndStore(new KeyMetadata(
+                KmsKeyAlgorithm.EC_P256,
+                Set.of(KmsKeyUsage.SIGN),
+                "second-content-signing-key",
+                KeyLifecycleState.ENABLED,
+                KeyOrigin.GENERATED,
+                Instant.parse("2026-07-14T00:00:00Z")));
+        firstKeyHandle = firstKey.keyHandle();
+        secondKeyHandle = secondKey.keyHandle();
+
+        assertNotEquals(firstKeyHandle, secondKeyHandle, "the two key handles must be distinct");
+        assertFalse(
+                MessageDigest.isEqual(
+                        firstKey.subjectPublicKeyInfo(), secondKey.subjectPublicKeyInfo()),
+                "the two keys must have distinct public key material");
     }
 
     @Given("an ENABLED EC_P256 key is available to the signing use case")
@@ -139,12 +181,44 @@ public class KmsKeySigningSteps {
                 content);
     }
 
+    @Given("a DER ECDSA signature returned by signContent for that content using the first key's KeyHandle")
+    public void signatureReturnedByFirstKeyContentSigning() {
+        SignContentUseCase signingUseCase = new SignContentUseCase(
+                custody, new JcaContentSigningAdapter(custody));
+        signature = signingUseCase.signContent(
+                firstKeyHandle,
+                ContentSigningAlgorithm.SHA_256_WITH_ECDSA,
+                content);
+
+        VerifyContentUseCase verificationUseCase = new VerifyContentUseCase(
+                custody, new JcaContentVerificationAdapter(custody));
+        assertSame(
+                ContentVerificationResult.VALID,
+                verificationUseCase.verifyContent(
+                        firstKeyHandle,
+                        ContentSigningAlgorithm.SHA_256_WITH_ECDSA,
+                        content,
+                        signature),
+                "the signature must be valid for the first key before testing the key mismatch");
+    }
+
     @When("the client calls verifyContent with the signature, content, key's KeyHandle, and SHA-256-with-ECDSA")
     public void clientCallsContentVerification() {
         VerifyContentUseCase useCase = new VerifyContentUseCase(
                 custody, new JcaContentVerificationAdapter(custody));
         verificationResult = useCase.verifyContent(
                 keyHandle,
+                ContentSigningAlgorithm.SHA_256_WITH_ECDSA,
+                content,
+                signature);
+    }
+
+    @When("the client calls verifyContent with the signature, content, second key's KeyHandle, and SHA-256-with-ECDSA")
+    public void clientCallsContentVerificationWithSecondKey() {
+        VerifyContentUseCase useCase = new VerifyContentUseCase(
+                custody, new JcaContentVerificationAdapter(custody));
+        verificationResult = useCase.verifyContent(
+                secondKeyHandle,
                 ContentSigningAlgorithm.SHA_256_WITH_ECDSA,
                 content,
                 signature);
@@ -227,6 +301,11 @@ public class KmsKeySigningSteps {
     @Then("the verification result is VALID")
     public void verificationResultIsValid() {
         assertSame(ContentVerificationResult.VALID, verificationResult);
+    }
+
+    @Then("the verification result is INVALID")
+    public void verificationResultIsInvalid() {
+        assertSame(ContentVerificationResult.INVALID, verificationResult);
     }
 
     @Then("no signing provider operation is attempted")
