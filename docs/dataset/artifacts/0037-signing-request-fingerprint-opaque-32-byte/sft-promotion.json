@@ -1,0 +1,97 @@
+{
+  "schemaVersion": "dataset-sft-promotion-v1",
+  "episodeId": "0037-signing-request-fingerprint-opaque-32-byte",
+  "status": "CURATED_SFT",
+  "datasetWriterStatus": "ACCEPTED_RAW",
+  "reviewedRepositoryHead": "f87e31f2b40df4e9843331be7c1cd42adf91db52",
+  "reviewedRepositoryTree": "a649369e8045c16a7e726888af52c72efa676bf4",
+  "rawEpisode": {
+    "path": "docs/dataset/raw/v2/0037-signing-request-fingerprint-opaque-32-byte.json",
+    "sha256": "b3f0bcecdd86ffe304f8775f73918aa81a1abc8e7e3e965b1e8f0534eac4fc57",
+    "byteSize": 57597,
+    "unchanged": true
+  },
+  "sourceSealedTrace": {
+    "traceId": "e2bafede-4462-42ed-8a9c-c6743a44309a",
+    "eventsSha256": "341341923ddea2231f91112fa41024e31c34bcdfad672b40cbed12b0caa82084",
+    "metadataSha256": "830fb0b79224817177144802d68a210d7c89a27ef921e0a3dcb83398a69d4bce",
+    "sealSha256": "a677b39f4e76878b5c14898431cef4456230603a686c765ce7a3e95534e1edfb",
+    "eventCount": 263,
+    "finalEventHash": "591a0a5ac14f17127defd507b9b1d39f96fa4371d97873d04fed278883117f0d"
+  },
+  "reviewedArtifact": {
+    "path": "docs/dataset/curated/quarantine/0037-signing-request-fingerprint-opaque-32-byte.json",
+    "sha256": "a00d58890dbf713519db1edc5a75f2d01f9d4f4def4dbb411e9aafe03193a17f",
+    "byteSize": 71710,
+    "statusAtReview": "QUARANTINED"
+  },
+  "promotedArtifact": {
+    "path": "docs/dataset/curated/sft/0037-signing-request-fingerprint-opaque-32-byte.json",
+    "sha256": "a00d58890dbf713519db1edc5a75f2d01f9d4f4def4dbb411e9aafe03193a17f",
+    "byteSize": 71710,
+    "byteIdenticalToReviewedArtifact": true
+  },
+  "independentCuration": {
+    "reviewer": "dataset-curator",
+    "curatorStatus": "APPROVED",
+    "decision": "PROMOTION_ELIGIBLE",
+    "promotionEligibility": "CURATED_SFT_STATUS_ONLY_PROMOTION",
+    "decisionTraceId": "1fb32db8-cc5d-4f6e-8346-857cd390c9c8",
+    "curatorEventsSha256": "3157f9520e616bc7fe5ea9bf592563acf397622c7a43a928b0f077d4c599b319",
+    "curatorMetadataSha256": "7befb4094c162de47dcb2847364ed24e3f4e91986197756d3ff0af52e45cc375",
+    "curatorSealSha256": "244c48faf9f90f1d71e097e9aa6c29cfa973dc85431a4cfd5ccc5da2604c6ad7",
+    "curatorEventCount": 167,
+    "curatorFinalEventHash": "4f0c801dea18833441267cf83dc24272dd40875a696822f0b2ef6ff8159b33cf",
+    "reviewPath": "docs/dataset/artifacts/final-curation/0037-independent-review.json",
+    "reviewSha256": "c112c5745c14c4a54afcbf26c5458721dd4529b95696a11560e77454e095d444",
+    "reviewByteSize": 10978
+  },
+  "correctionBinding": {
+    "priorCuratorTraceId": "54fbba24-932b-46f3-81ba-97cf7d70635e",
+    "priorCuratorEventsSha256": "11f98fe1dc235c391327e3483432517114c7710bcc3e72e04beb4a78aef4dd9f",
+    "priorCuratorMetadataSha256": "098db79cfaef8156ef00f4b82a6febe51c11dce1efe3277e2195f8271da7acee",
+    "priorCuratorSealSha256": "e391e6d251648d3a2400d61b0b7d512e52612dc87b0f6efd0ebe841a7fd215ad",
+    "correctionOverlayPath": "docs/dataset/artifacts/0037-signing-request-fingerprint-opaque-32-byte/curator-correction-overlay.json",
+    "correctionOverlaySha256": "cfbf040cad6cf8e404c1bf31be067ed161371ce75db87c30019d516c1841f0f6",
+    "reviewedArtifactSha256": "a00d58890dbf713519db1edc5a75f2d01f9d4f4def4dbb411e9aafe03193a17f",
+    "messagesCanonicalSha256": "c94793a43d4813491ddc0f9622239ef29bd6b417ac4995d92e0fb9134957ff7a",
+    "status": "APPROVED_BY_FRESH_INDEPENDENT_REREVIEW"
+  },
+  "partitionFamily": "kms-signing-operation-identity",
+  "coPartitionWith": [
+    "0035-signing-operation-id-canonical-base64url",
+    "0036-signing-operation-kind-sign-content"
+  ],
+  "futureContinuationsMustRemainInFamily": true,
+  "rawImmutable": true,
+  "quarantineImmutable": true,
+  "correctionOverlayImmutable": true,
+  "promotionBlocked": false,
+  "curatorRereviewRequired": false,
+  "replayPrerequisite": {
+    "status": "DISCLOSED_NON_BLOCKING",
+    "requirement": "RUN_NORMAL_MAVEN_GENERATION_AND_VERIFY_BEFORE_DIRECT_JAVASPEC_REPLAY",
+    "mavenCommand": "mvn -pl trust-engine-kms-domain verify",
+    "generatedIgnoredSupport": "trust-engine-kms-domain/target/generated-sources/javaspec/spec/com/magrathea/trustengine/kms/signing/SigningRequestFingerprintSpecSupport.java",
+    "then": "RUN_DIRECT_SELECTED_AND_FULL_JAVASPEC_REPLAY",
+    "datasetWriterReplayClaim": "NOT_PERFORMED"
+  },
+  "nonBlockingFindings": [
+    {
+      "finding": "Clean-archive direct JavaSpec replay requires normal Maven generation and verification first; this prerequisite is disclosed and no dataset-writer replay is claimed.",
+      "status": "NON_BLOCKING_REPLAY_PREREQUISITE"
+    }
+  ],
+  "externalGovernanceWarning": {
+    "status": "NON_BLOCKING",
+    "finding": "Four pre-existing installed agent-contract policy-text failures remain in unchanged AGENTS.md.",
+    "policyFileSha256": "b9467763735afbf18b94d85e2b91c606738b0a0db4daab99e7b0b9d2b17cf8ec",
+    "remediationAttempted": false
+  },
+  "evaluationEligibility": "NOT_ELIGIBLE",
+  "outputs": {
+    "rl": "NOT_EMITTED",
+    "evaluation": "NOT_EMITTED",
+    "preference": "NOT_EMITTED"
+  }
+}

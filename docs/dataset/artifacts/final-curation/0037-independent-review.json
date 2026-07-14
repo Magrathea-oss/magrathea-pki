@@ -1,0 +1,211 @@
+{
+  "schemaVersion": "independent-sft-review-v1",
+  "episodeId": "0037-signing-request-fingerprint-opaque-32-byte",
+  "decision": "CURATED_SFT",
+  "reviewer": "dataset-curator",
+  "reviewedAt": "2026-07-14",
+  "curatorProvenance": {
+    "curatorStatus": "APPROVED",
+    "decision": "PROMOTION_ELIGIBLE",
+    "promotionEligibility": "CURATED_SFT_STATUS_ONLY_PROMOTION",
+    "decisionTraceId": "1fb32db8-cc5d-4f6e-8346-857cd390c9c8",
+    "reviewedRepositoryHead": "f87e31f2b40df4e9843331be7c1cd42adf91db52",
+    "reviewedRepositoryTree": "a649369e8045c16a7e726888af52c72efa676bf4",
+    "reviewedRepositoryParent": "a5b76aa97f4f628e2da7052dd22e2f5ee052a29d",
+    "promptVersion": "bdd-java-dataset-curator-v2",
+    "captureMode": "RAW_EVENT_STREAM",
+    "sealedTrace": {
+      "events": {
+        "path": "trajectory://019f5dc5-436e-7600-9301-15f4d2cd4e03/1fb32db8-cc5d-4f6e-8346-857cd390c9c8/events.jsonl",
+        "sha256": "3157f9520e616bc7fe5ea9bf592563acf397622c7a43a928b0f077d4c599b319",
+        "mediaType": "application/x-ndjson",
+        "byteSize": 1659796
+      },
+      "metadata": {
+        "path": "trajectory://019f5dc5-436e-7600-9301-15f4d2cd4e03/1fb32db8-cc5d-4f6e-8346-857cd390c9c8/metadata.json",
+        "sha256": "7befb4094c162de47dcb2847364ed24e3f4e91986197756d3ff0af52e45cc375",
+        "mediaType": "application/json",
+        "byteSize": 96605
+      },
+      "seal": {
+        "path": "trajectory://019f5dc5-436e-7600-9301-15f4d2cd4e03/1fb32db8-cc5d-4f6e-8346-857cd390c9c8/seal.json",
+        "sha256": "244c48faf9f90f1d71e097e9aa6c29cfa973dc85431a4cfd5ccc5da2604c6ad7",
+        "mediaType": "application/json",
+        "byteSize": 190737
+      }
+    },
+    "eventCount": 167,
+    "finalEventHash": "4f0c801dea18833441267cf83dc24272dd40875a696822f0b2ef6ff8159b33cf"
+  },
+  "sourceCaptureMode": "RAW_EVENT_STREAM",
+  "rawCurationStatus": "BEHAVIOR_VERIFIED",
+  "curationStatus": "CURATED_SFT",
+  "partitionFamily": "kms-signing-operation-identity",
+  "coPartitionWith": [
+    "0035-signing-operation-id-canonical-base64url",
+    "0036-signing-operation-kind-sign-content"
+  ],
+  "futureContinuationsMustRemainInFamily": true,
+  "sourceEpisode": {
+    "path": "docs/dataset/raw/v2/0037-signing-request-fingerprint-opaque-32-byte.json",
+    "sha256": "b3f0bcecdd86ffe304f8775f73918aa81a1abc8e7e3e965b1e8f0534eac4fc57",
+    "byteSize": 57597,
+    "unchanged": true
+  },
+  "sourceSealedTrace": {
+    "traceId": "e2bafede-4462-42ed-8a9c-c6743a44309a",
+    "eventsSha256": "341341923ddea2231f91112fa41024e31c34bcdfad672b40cbed12b0caa82084",
+    "metadataSha256": "830fb0b79224817177144802d68a210d7c89a27ef921e0a3dcb83398a69d4bce",
+    "sealSha256": "a677b39f4e76878b5c14898431cef4456230603a686c765ce7a3e95534e1edfb",
+    "eventCount": 263,
+    "finalEventHash": "591a0a5ac14f17127defd507b9b1d39f96fa4371d97873d04fed278883117f0d"
+  },
+  "implementationEvidence": {
+    "baseCommit": "f40bc50d511b82a30e3a8f32106f2a0c4e73f678",
+    "baseTree": "da462e791116fa3aefc3d43c60a1f03fb99cd9ce",
+    "finalCommit": "8f6705375f3bf3a9b5132c3f96ddc97ed4307097",
+    "finalTree": "245f247774e4cb8382a41462512f86762f0027d2",
+    "patchSha256": "3873fe79cc9bc95c0e2475499266d167d86515efd3a85738d36bafda4774b5b2"
+  },
+  "correctionHistory": {
+    "priorCuratorDecision": {
+      "status": "QUALITY_REJECTED",
+      "decision": "SFT_REPLAY_PREREQUISITE_CORRECTION_REQUIRED",
+      "traceId": "54fbba24-932b-46f3-81ba-97cf7d70635e",
+      "eventsSha256": "11f98fe1dc235c391327e3483432517114c7710bcc3e72e04beb4a78aef4dd9f",
+      "metadataSha256": "098db79cfaef8156ef00f4b82a6febe51c11dce1efe3277e2195f8271da7acee",
+      "sealSha256": "e391e6d251648d3a2400d61b0b7d512e52612dc87b0f6efd0ebe841a7fd215ad",
+      "eventCount": 172,
+      "finalEventHash": "f965986e55658d507aa2f055e09c11ebbf1da4326e719d6167dc0b94f82f76ab"
+    },
+    "correctionCommit": {
+      "commit": "f87e31f2b40df4e9843331be7c1cd42adf91db52",
+      "tree": "a649369e8045c16a7e726888af52c72efa676bf4",
+      "parent": "a5b76aa97f4f628e2da7052dd22e2f5ee052a29d",
+      "scope": "CORRECTION_OVERLAY_AND_MANIFEST_ONLY"
+    },
+    "correctionOverlay": {
+      "path": "docs/dataset/artifacts/0037-signing-request-fingerprint-opaque-32-byte/curator-correction-overlay.json",
+      "sha256": "cfbf040cad6cf8e404c1bf31be067ed161371ce75db87c30019d516c1841f0f6",
+      "byteSize": 9836,
+      "status": "SUPERSEDED_BY_APPROVED_REREVIEW"
+    },
+    "reviewedArtifactUnchanged": true,
+    "reviewedArtifactSha256": "a00d58890dbf713519db1edc5a75f2d01f9d4f4def4dbb411e9aafe03193a17f",
+    "reviewedMessagesCanonicalSha256": "c94793a43d4813491ddc0f9622239ef29bd6b417ac4995d92e0fb9134957ff7a",
+    "resolution": "The append-only correction discloses that a pristine archive must run normal Maven generation and verification before direct selected and full JavaSpec replay. The raw episode and reviewed quarantine bytes remain unchanged."
+  },
+  "curatorReviewedArtifacts": [
+    {
+      "id": "raw-v2",
+      "path": "docs/dataset/raw/v2/0037-signing-request-fingerprint-opaque-32-byte.json",
+      "sha256": "b3f0bcecdd86ffe304f8775f73918aa81a1abc8e7e3e965b1e8f0534eac4fc57",
+      "byteSize": 57597
+    },
+    {
+      "id": "quarantined-sft",
+      "path": "docs/dataset/curated/quarantine/0037-signing-request-fingerprint-opaque-32-byte.json",
+      "sha256": "a00d58890dbf713519db1edc5a75f2d01f9d4f4def4dbb411e9aafe03193a17f",
+      "byteSize": 71710
+    },
+    {
+      "id": "correction-overlay",
+      "path": "docs/dataset/artifacts/0037-signing-request-fingerprint-opaque-32-byte/curator-correction-overlay.json",
+      "sha256": "cfbf040cad6cf8e404c1bf31be067ed161371ce75db87c30019d516c1841f0f6",
+      "byteSize": 9836
+    },
+    {
+      "id": "implementation-patch",
+      "path": "docs/dataset/artifacts/0037-signing-request-fingerprint-opaque-32-byte/worktree.patch",
+      "sha256": "3873fe79cc9bc95c0e2475499266d167d86515efd3a85738d36bafda4774b5b2",
+      "byteSize": 5026
+    },
+    {
+      "id": "trace-validation",
+      "path": "docs/dataset/artifacts/0037-signing-request-fingerprint-opaque-32-byte/trace-validation.json",
+      "sha256": "e6e34aef33611947f3b3b40d27e5bd86ff09e690c975d09685667b2020dd3b72",
+      "byteSize": 11548
+    },
+    {
+      "id": "verification-evidence",
+      "path": "docs/dataset/artifacts/0037-signing-request-fingerprint-opaque-32-byte/verification-evidence.json",
+      "sha256": "885cff5475e2cefde5889c019fe9406f74a25b6b70cf02e208f89d487c26f915",
+      "byteSize": 8466
+    },
+    {
+      "id": "manifest-at-review",
+      "path": "docs/dataset/manifest.jsonl",
+      "sha256": "ebef3047754afea371d4be3b7ec221214f21b47ecf06c89d1bc59d9e2a977a7d",
+      "byteSize": 207299
+    }
+  ],
+  "reviewedArtifact": {
+    "path": "docs/dataset/curated/quarantine/0037-signing-request-fingerprint-opaque-32-byte.json",
+    "sha256": "a00d58890dbf713519db1edc5a75f2d01f9d4f4def4dbb411e9aafe03193a17f",
+    "byteSize": 71710,
+    "statusAtReview": "QUARANTINED"
+  },
+  "approvedExport": {
+    "path": "docs/dataset/curated/sft/0037-signing-request-fingerprint-opaque-32-byte.json",
+    "sha256": "a00d58890dbf713519db1edc5a75f2d01f9d4f4def4dbb411e9aafe03193a17f",
+    "byteSize": 71710,
+    "byteIdenticalToReviewedArtifact": true
+  },
+  "replayPrerequisite": {
+    "status": "DISCLOSED_NON_BLOCKING",
+    "cleanArchiveRequirement": "RUN_NORMAL_MAVEN_GENERATION_AND_VERIFY_BEFORE_DIRECT_JAVASPEC_REPLAY",
+    "mavenCommand": "mvn -pl trust-engine-kms-domain verify",
+    "generatedIgnoredSupport": "trust-engine-kms-domain/target/generated-sources/javaspec/spec/com/magrathea/trustengine/kms/signing/SigningRequestFingerprintSpecSupport.java",
+    "then": "RUN_DIRECT_SELECTED_AND_FULL_JAVASPEC_REPLAY",
+    "datasetWriterReplayClaim": "NOT_PERFORMED"
+  },
+  "checks": {
+    "rawByteImmutability": "PASS",
+    "quarantineByteImmutability": "PASS",
+    "correctionOverlayByteImmutability": "PASS",
+    "reviewedArtifactHash": "PASS",
+    "exactExportByteEquality": "PASS",
+    "curatorSealAndHashChain": "PASS_167_ENVELOPES",
+    "curatorStructuredToolPairing": "PASS_37_OF_37_OF_37",
+    "sourceSealAndHashChain": "PASS_263_ENVELOPES",
+    "sourceStructuredToolPairing": "PASS_48_OF_48_OF_48",
+    "priorCuratorSealAndHashChain": "PASS_172_ENVELOPES",
+    "priorCuratorStructuredToolPairing": "PASS_42_OF_42_OF_42",
+    "sftStructuredPairing": "PASS_26_OF_26",
+    "candidateChronology": "PASS_54_MESSAGES_STRICT_SOURCE_ORDER",
+    "lateReconstructedHash": "PASS_EXCLUDED",
+    "messagesCanonicalSha256": "c94793a43d4813491ddc0f9622239ef29bd6b417ac4995d92e0fb9134957ff7a",
+    "toolNamesArgumentsAndResults": "PASS_EXACT_WITH_PRIVATE_ROOT_SANITIZATION_ONLY",
+    "correctionAndReviewChain": "PASS_HASH_BOUND",
+    "replayPrerequisite": "PASS_DISCLOSED",
+    "implementationPatchAndAncestry": "PASS_DIRECT_CHILD_EXACT_THREE_FILE_SCOPE",
+    "singleAtomicPureDomainBehavior": "PASS",
+    "requirementCoverage": "PASS_CANONICAL_IDS_WITH_PARTIAL_DOMAIN_EVIDENCE",
+    "privacySecretsHarnessTrailersAndHiddenReasoning": "PASS",
+    "partitionFamilyPreserved": "PASS_CO_PARTITION_0035_0036",
+    "datasetValidators": "PASS"
+  },
+  "nonBlockingFindings": [
+    {
+      "finding": "A pristine archive requires normal Maven generation and verification to generate ignored SigningRequestFingerprintSpecSupport.java before selected and full JavaSpec replay; dataset-writer runtime replay was not performed.",
+      "status": "DISCLOSED_NON_BLOCKING_REPLAY_PREREQUISITE"
+    }
+  ],
+  "nonBlockingExternalGovernanceWarning": {
+    "status": "PRESERVED_NON_BLOCKING",
+    "source": "installed-agent-contract-validator",
+    "finding": "Four pre-existing AGENTS.md policy-text failures remain in the unchanged repository policy file.",
+    "policyFileSha256": "b9467763735afbf18b94d85e2b91c606738b0a0db4daab99e7b0b9d2b17cf8ec",
+    "effect": "The warning blocks neither raw BEHAVIOR_VERIFIED nor CURATED_SFT because it is external to trace fidelity, JavaSpec behavior evidence, privacy, and SFT derivation.",
+    "remediationAttempted": false
+  },
+  "exclusions": {
+    "rl": "NOT_EMITTED",
+    "evaluation": "NOT_EMITTED",
+    "preference": "NOT_EMITTED"
+  },
+  "evaluationEligibility": "NOT_ELIGIBLE",
+  "blockingFindings": [],
+  "scopeQualification": "This is partial pure-domain evidence for ADR-0011 and REQ-KMS-KEY-AUDIT-009/010. It proves only the opaque immutable 32-byte signing-request fingerprint value, not HMAC computation, content handling, request binding, coordination, journaling, persistence, replay, application, or infrastructure behavior.",
+  "reason": "Fresh independent curator trace 1fb32db8-cc5d-4f6e-8346-857cd390c9c8 approved the exact byte-reviewed artifact after the replay-prerequisite correction for CURATED_SFT status-only promotion. The export is an exact byte copy. Final status is supplied by this append-only review overlay, the promotion overlay, and the mutable manifest without rewriting raw history, quarantine evidence, the correction overlay, or sealed traces."
+}
