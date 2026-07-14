@@ -8,11 +8,24 @@
     "sourceTraceId": "c046c7d8-71c3-49a1-8acc-659d98fbd1d7",
     "format": "structured-tool-call-candidate",
     "selectedToolCalls": 38,
-    "sanitization": "Private machine roots are replaced with <workspace> or <maven-repository>; hidden reasoning is absent; real bounded tool names, arguments, results, setup failures, corrections, generation, RED/GREEN, patch, and commit chronology are retained."
+    "sanitization": "Private machine roots are replaced with <workspace> or <maven-repository>; hidden reasoning is absent; real bounded tool names, arguments, results, setup failures, corrections, generation, RED/GREEN, patch, and commit chronology are retained.",
+    "correctionProvenance": {
+      "status": "CORRECTED_PENDING_REREVIEW",
+      "curatorTraceId": "84e1d584-6b2c-40b9-aa7c-0a6b8a3f91d5",
+      "curatorDecision": "SFT_METADATA_CORRECTION_REQUIRED",
+      "reviewedDatasetCommit": "e4c71ab7ab34fbdb480a2b128a3ee1bd4d197d75",
+      "priorCorrectionOverlayPath": "docs/dataset/artifacts/0034-sha256-prehashed-digest/curator-correction-overlay.json",
+      "priorCorrectionOverlaySha256": "945713bd320d104d3ea153e3b7b5f5dac98c5f9d01ea89b5f858987304a5d13e",
+      "supersededArtifactPath": "docs/dataset/artifacts/0034-sha256-prehashed-digest/superseded/quarantined-sft-c8f4725bcbc02303289ff869bc7fda16424d8909a3c36cdb94c5542d5af9619f.json",
+      "supersededArtifactSha256": "c8f4725bcbc02303289ff869bc7fda16424d8909a3c36cdb94c5542d5af9619f",
+      "messageCount": 93,
+      "structuredToolPairs": 38,
+      "messagesCanonicalSha256": "bd63778f665c04c35a221a5d500fbfc852d0183c70086ba9db19c2c5a523c511"
+    }
   },
   "knownIssues": [
     "The first launcher fingerprint and first baseline commands used the wrong relative path and exited 127; corrected launcher discovery/fingerprinting and module commands preceded authoring.",
-    "The next baseline selected Java 8 and exited 64. The first Java 21 baseline executed all 20 examples successfully but exited 1 because the report directory was absent; after creating only that ignored directory, the identical baseline passed fully before authoring.",
+    "The next baseline selected Java 8 and exited 64. The first Java 21 report-bearing baseline executed all 20 examples successfully but exited 70 because the report directory was absent; after creating only that ignored directory, the identical baseline passed fully before authoring.",
     "Structural RED and generated-skeleton compilation RED emitted no requested JSON reports; exact outputs and subsequent ENOENT observations are retained.",
     "The generated skeleton contained one Object-returning javaspec stub because the local variable name was inferred as the record component; the bounded GREEN replaced that generated shell and pending stubs reached zero.",
     "The first candidate GREEN failed because JavaSpec generic shouldReturn compared byte arrays by identity; a specification-only correction used Arrays.equals without weakening content immutability, then selected 1/1 and full 21/21 passed.",

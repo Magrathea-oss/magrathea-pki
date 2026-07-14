@@ -1,0 +1,206 @@
+{
+  "schemaVersion": "dataset-curation-correction-overlay-v1",
+  "episodeId": "0034-sha256-prehashed-digest",
+  "status": "CORRECTED_PENDING_REREVIEW",
+  "scope": "QUARANTINED_SFT_METADATA_AND_MUTABLE_CLASSIFICATION_ONLY",
+  "priorCorrectionOverlay": {
+    "path": "docs/dataset/artifacts/0034-sha256-prehashed-digest/curator-correction-overlay.json",
+    "sha256": "945713bd320d104d3ea153e3b7b5f5dac98c5f9d01ea89b5f858987304a5d13e",
+    "byteSize": 10788,
+    "status": "CORRECTED_PENDING_REREVIEW",
+    "unchanged": true
+  },
+  "curatorDecision": {
+    "curatorStatus": "QUALITY_REJECTED",
+    "decision": "SFT_METADATA_CORRECTION_REQUIRED",
+    "promotionEligible": false,
+    "traceId": "84e1d584-6b2c-40b9-aa7c-0a6b8a3f91d5",
+    "promptVersion": "bdd-java-dataset-curator-v2",
+    "reviewedDatasetCommit": "e4c71ab7ab34fbdb480a2b128a3ee1bd4d197d75",
+    "reviewedDatasetTree": "2f3cf8c6bfbb52fc6714a740f0f16efc425d3a25",
+    "partitionFamily": "kms-sha256-prehashed-digest",
+    "blockingFindings": [
+      {
+        "type": "UNSUPERSEDED_QUARANTINED_SFT_SUMMARY_CONTRADICTION",
+        "jsonPointer": "/knownIssues/1",
+        "finding": "The reviewed quarantined SFT summary recorded exit code 1 for the first Java 21 report-bearing baseline although sealed source sequence 125 and the candidate's own tool observation record exit code 70."
+      }
+    ],
+    "reviewedArtifacts": [
+      {
+        "id": "raw-v2",
+        "path": "docs/dataset/raw/v2/0034-sha256-prehashed-digest.json",
+        "sha256": "edb675529ce9d7e008bdf6e43ced16846663de01fcaec34f8366815cd6501b77",
+        "byteSize": 37864
+      },
+      {
+        "id": "quarantined-sft",
+        "path": "docs/dataset/curated/quarantine/0034-sha256-prehashed-digest.json",
+        "sha256": "c8f4725bcbc02303289ff869bc7fda16424d8909a3c36cdb94c5542d5af9619f",
+        "byteSize": 72513
+      },
+      {
+        "id": "prior-correction-overlay",
+        "path": "docs/dataset/artifacts/0034-sha256-prehashed-digest/curator-correction-overlay.json",
+        "sha256": "945713bd320d104d3ea153e3b7b5f5dac98c5f9d01ea89b5f858987304a5d13e",
+        "byteSize": 10788
+      },
+      {
+        "id": "manifest",
+        "path": "docs/dataset/manifest.jsonl",
+        "sha256": "6fc160ae7c2d7811bc3db77a2dbaceae94fac3a56ac99ef79515801f1b5e38d0",
+        "byteSize": 174967
+      },
+      {
+        "id": "implementation-patch",
+        "path": "docs/dataset/artifacts/0034-sha256-prehashed-digest/worktree.patch",
+        "sha256": "339e7d12266c61a27e5a6f568163483f4967ae5d62423ba1716cc259731fe450",
+        "byteSize": 4265
+      },
+      {
+        "id": "trace-validation",
+        "path": "docs/dataset/artifacts/0034-sha256-prehashed-digest/trace-validation.json",
+        "sha256": "778683833774b2bef7a4e7082b7a75ef24c10ad60dbe38e4953a2d58d0568c10",
+        "byteSize": 8682
+      },
+      {
+        "id": "verification-evidence",
+        "path": "docs/dataset/artifacts/0034-sha256-prehashed-digest/verification-evidence.json",
+        "sha256": "337d8f081f0b6b6f3de50c6ef6c86b616593ee0eab7f482012058c8ffa32bcd6",
+        "byteSize": 7603
+      }
+    ],
+    "sealedTrace": {
+      "events": {
+        "path": "trajectory://019f5dc5-436e-7600-9301-15f4d2cd4e03/84e1d584-6b2c-40b9-aa7c-0a6b8a3f91d5/events.jsonl",
+        "sha256": "9b6f29f304e293cbce59ddc6eb278788727123215a6d44891b7bae82860028af",
+        "byteSize": 2128529
+      },
+      "metadata": {
+        "path": "trajectory://019f5dc5-436e-7600-9301-15f4d2cd4e03/84e1d584-6b2c-40b9-aa7c-0a6b8a3f91d5/metadata.json",
+        "sha256": "d77919ca71aa4faf450eea0f6d2dcebb5f6a87b58e68256401cabf69e6fd4d65",
+        "byteSize": 86302
+      },
+      "seal": {
+        "path": "trajectory://019f5dc5-436e-7600-9301-15f4d2cd4e03/84e1d584-6b2c-40b9-aa7c-0a6b8a3f91d5/seal.json",
+        "sha256": "0fa8abccb1d3503de915b4bb0b24502e08d3f631d0377820d20981eb4952cf40",
+        "byteSize": 169521
+      },
+      "eventCount": 180,
+      "finalEventHash": "a7ce1c2c59e557acd6bf29eaaab596dbbedb7d525ad79ad6916ee70b799168f8",
+      "assistantToolCalls": 43,
+      "toolExecutionStarts": 43,
+      "toolExecutionEnds": 43,
+      "complete": true,
+      "exitCode": 0
+    }
+  },
+  "immutableSources": {
+    "rawEpisode": {
+      "path": "docs/dataset/raw/v2/0034-sha256-prehashed-digest.json",
+      "sha256": "edb675529ce9d7e008bdf6e43ced16846663de01fcaec34f8366815cd6501b77",
+      "byteSize": 37864,
+      "unchanged": true
+    },
+    "sourceTrace": {
+      "traceId": "c046c7d8-71c3-49a1-8acc-659d98fbd1d7",
+      "eventsSha256": "1e5af59c4246c0338282756e003c4323ffe557ddfcb8cf633c0166838519cc9f",
+      "metadataSha256": "1b536197ef4aa80c392da97d33e0e5e61c433723c3880652a80c1dd783f602fe",
+      "sealSha256": "5545213d72d13ba8422b462d8ce630c9c67e4f7f401339133bfaf281ae927365",
+      "eventCount": 518,
+      "finalEventHash": "c6385abbc41d521efa102cdd65726c4d107242fad83d10513afc1aec4cb10236",
+      "referencesUnchanged": true
+    },
+    "implementationPatch": {
+      "path": "docs/dataset/artifacts/0034-sha256-prehashed-digest/worktree.patch",
+      "sha256": "339e7d12266c61a27e5a6f568163483f4967ae5d62423ba1716cc259731fe450",
+      "byteSize": 4265,
+      "unchanged": true
+    },
+    "verificationEvidence": {
+      "path": "docs/dataset/artifacts/0034-sha256-prehashed-digest/verification-evidence.json",
+      "sha256": "337d8f081f0b6b6f3de50c6ef6c86b616593ee0eab7f482012058c8ffa32bcd6",
+      "byteSize": 7603,
+      "unchanged": true
+    }
+  },
+  "supersededDerivedView": {
+    "originalPath": "docs/dataset/curated/quarantine/0034-sha256-prehashed-digest.json",
+    "preservedPath": "docs/dataset/artifacts/0034-sha256-prehashed-digest/superseded/quarantined-sft-c8f4725bcbc02303289ff869bc7fda16424d8909a3c36cdb94c5542d5af9619f.json",
+    "sha256": "c8f4725bcbc02303289ff869bc7fda16424d8909a3c36cdb94c5542d5af9619f",
+    "byteSize": 72513,
+    "immutable": true,
+    "curatorDisposition": "QUALITY_REJECTED"
+  },
+  "replacementDerivedView": {
+    "path": "docs/dataset/curated/quarantine/0034-sha256-prehashed-digest.json",
+    "sha256": "363c255a9457b89809546631b5ad37eaf7f7d31b7f208e43f0838c400caad8ad",
+    "byteSize": 73486,
+    "curationStatus": "QUARANTINED",
+    "independentApprovalRequired": true,
+    "promotionBlocked": true,
+    "messageCount": 93,
+    "structuredToolPairs": 38,
+    "messagesCanonicalSha256": "bd63778f665c04c35a221a5d500fbfc852d0183c70086ba9db19c2c5a523c511",
+    "chronologyByteSemantics": "UNCHANGED_FROM_SUPERSEDED_DERIVED_VIEW",
+    "metadataCorrection": {
+      "jsonPointer": "/knownIssues/1",
+      "supersededExitCode": 1,
+      "correctedExitCode": 70,
+      "sealedSourceSequence": 125,
+      "classification": "MISSING_REPORT_DIRECTORY"
+    },
+    "boundPriorCorrectionOverlaySha256": "945713bd320d104d3ea153e3b7b5f5dac98c5f9d01ea89b5f858987304a5d13e",
+    "boundCuratorTraceId": "84e1d584-6b2c-40b9-aa7c-0a6b8a3f91d5"
+  },
+  "blockingFindingsResolution": [
+    {
+      "type": "UNSUPERSEDED_QUARANTINED_SFT_SUMMARY_CONTRADICTION",
+      "resolution": "The hash-bound superseded candidate is preserved unchanged, while the replacement candidate records sealed exit code 70 at knownIssues[1]. The 93-message, 38-structured-tool-pair chronology remains exactly equal as parsed JSON and retains canonical SHA-256 bd63778f665c04c35a221a5d500fbfc852d0183c70086ba9db19c2c5a523c511."
+    }
+  ],
+  "effectiveStatus": {
+    "recordedCurationStatus": "BEHAVIOR_VERIFIED",
+    "effectiveCurationStatus": "BEHAVIOR_VERIFIED",
+    "derivedSftViewStatus": "QUARANTINED",
+    "correctionStatus": "CORRECTED_PENDING_REREVIEW",
+    "sftEligibility": "NEEDS_HUMAN_REVIEW",
+    "promotionBlocked": true,
+    "independentCuratorReviewRequested": true,
+    "curatorRereviewRequired": true,
+    "rlSidecar": "NOT_EMITTED",
+    "preferenceArtifact": "NOT_EMITTED",
+    "evaluationEligibility": "NOT_ELIGIBLE",
+    "evaluationArtifact": "NOT_EMITTED"
+  },
+  "validation": {
+    "status": "PASS_WITH_PRE_EXISTING_GOVERNANCE_WARNINGS",
+    "rawEpisodeSchemaAndDatasetReferences": "PASS",
+    "sftCandidatePrivacyValidator": "PASS_93_MESSAGES",
+    "candidateChronology": "PASS_93_MESSAGES_38_STRUCTURED_TOOL_PAIRS_UNCHANGED",
+    "rlDatasetValidator": "PASS_NO_0034_SIDECAR",
+    "auditCorrectionValidator": "PASS",
+    "sealedCuratorTraceAudit": "PASS_43_OF_43_OF_43",
+    "rawEpisodeImmutability": "PASS",
+    "sourceTraceImmutability": "PASS",
+    "implementationEvidenceImmutability": "PASS",
+    "priorCorrectionOverlayImmutability": "PASS",
+    "supersededCandidateImmutability": "PASS",
+    "gitDiffCheck": "PASS",
+    "agentContractValidator": "WARN_4_PRE_EXISTING_AGENTS_MD_POLICY_TEXT_FAILURES"
+  },
+  "freshRereviewHandoff": {
+    "required": true,
+    "status": "PENDING_FRESH_INDEPENDENT_REVIEW",
+    "reviewer": "dataset-curator",
+    "artifactPath": "docs/dataset/curated/quarantine/0034-sha256-prehashed-digest.json",
+    "artifactSha256": "363c255a9457b89809546631b5ad37eaf7f7d31b7f208e43f0838c400caad8ad",
+    "artifactByteSize": 73486,
+    "rawEpisodeSha256": "edb675529ce9d7e008bdf6e43ced16846663de01fcaec34f8366815cd6501b77",
+    "priorCorrectionOverlayPath": "docs/dataset/artifacts/0034-sha256-prehashed-digest/curator-correction-overlay.json",
+    "priorCorrectionOverlaySha256": "945713bd320d104d3ea153e3b7b5f5dac98c5f9d01ea89b5f858987304a5d13e",
+    "partitionFamily": "kms-sha256-prehashed-digest",
+    "requestedDecision": "FRESH_INDEPENDENT_SFT_REREVIEW",
+    "prohibitedOutputs": ["RL", "PREFERENCE", "EVALUATION"]
+  }
+}
