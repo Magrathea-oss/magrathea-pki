@@ -43,6 +43,7 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
           "Recovery and disposition" "Audit-persistence failure, activation-persistence failure, and the validated pre-audit, post-audit, and torn-activation crash windows leave the latest complete state PENDING_AUDIT and release no success. Recovery performs no automatic activation, quarantine, deletion, disposition, or torn-frame repair."
           "Destruction result replay" "Completed destruction is replayed exactly from durable tombstone data only when DestructionOperationId, KeyHandle, original caller, and matching committed KEY_DESTROYED evidence agree. Network request identity is not part of replay binding. Other use cases, including key generation, do not claim request/result replay."
           "Implemented terminal destruction" "A supplied DestructionOperationId binds durable irreversible DESTROYING intent, in-process per-handle admission closure and drain, restricted provider namespace removal, a permanent DESTROYED tombstone, and one later local KEY_DESTROYED append before success. Authorized restart recovery resumes or recognizes the established operation without reopening lifecycle state, and completed exact-match retries reconstruct the original non-secret result without repeating provider destruction or durable terminal writes."
+          "Mediated destruction-audit identity" "For KEY_DESTROYED appends through KeyDestructionAuditPort, DestructionOperationId is resolved before append positioning, writing, or forcing. Equivalent content is an idempotent no-op; different content receives AUDIT_EVENT_IDENTITY_CONFLICT without changing the original durable event. This is only mediated local-outbox behavior, not protection from direct storage tampering."
           "Destruction gaps" "Not implemented: cross-process admission closure and drain; race-resistant directory-relative deletion; external immutable audit delivery or archival; actual media sanitization; managed-copy discovery, disposition, or lifecycle process; unknown-versus-destroyed API behavior; deployed API/server; encrypted software custody; or HSM and external-provider custody destruction."
           "Signing evidence" "REQ-KMS-SIGNING-001 through REQ-KMS-SIGNING-007 are implemented and acceptance-validated. Provider-neutral signContent and verifyContent accept original content, and SHA-256-with-ECDSA hashes that content exactly once. The separate signPrehashed contract binds an explicit SHA-256 label to exactly 32 digest bytes and signs that digest without rehashing. ECDSA signatures cross the KMS boundary as DER ECDSA-Sig-Value, and completed content verification returns VALID or INVALID."
           "Signing authorization" "The implemented signing use cases check lifecycle eligibility before SIGN usage. Typed lifecycle or usage denial stops before their configured signing provider port; the signPrehashed denial branches are implemented but not separately acceptance-validated."
@@ -102,8 +103,16 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
         keyDestructionPort = component "KeyMaterialDestructionPort" "Implemented provider-neutral application contract for destruction by opaque handle and DestructionOperationId with a typed non-secret assurance receipt. For a durably matching DESTROYING operation, the restricted plaintext implementation removes a present final path or recognizes absence and re-forces the custody directory before completion. HSM, encrypted-software, and external-provider implementations are not implemented, and no physical-erasure or conformity claim is conveyed." "Java 21 outbound port (implemented restricted slice)" {
           tags "Contract", "Restricted", "Implemented"
         }
-        keyDestructionAuditPort = component "KeyDestructionAuditPort" "Implemented local audit/outbox contract for recording KEY_DESTROYED once and checking exact committed destruction evidence. Authorized recovery writes the event only when exact evidence is absent; completed-result replay requires exact evidence and performs no repair. Exactly-once external delivery and immutable archival are not implemented." "Java 21 outbound port (implemented restricted slice)" {
+        internalKeyAuditPublisher = component "InternalKeyAuditPublisher" "Implemented internal application entry point that accepts one KEY_DESTROYED event and delegates recordDestructionOnce through KeyDestructionAuditPort. It provides no public delivery API, external event delivery, archival, retention, or compliance evidence." "Java 21 application component (implemented restricted slice)" {
+          tags "Restricted", "Implemented"
+        }
+        keyDestructionAuditPort = component "KeyDestructionAuditPort" "Implemented mediated local-outbox contract for recording KEY_DESTROYED once and checking exact committed destruction evidence. DestructionOperationId is the stable append identity: identical content is an idempotent no-op, while different content for the same identity returns typed AUDIT_EVENT_IDENTITY_CONFLICT. The contract does not establish protection against direct storage mutation, external delivery, immutable/WORM archival, retention, or compliance evidence." "Java 21 outbound port (implemented restricted slice)" {
           tags "Contract", "Restricted", "Implemented"
+          properties {
+            "Append ordering" "Stable identity resolution and content comparison precede append positioning, writing, and forcing."
+            "Conflict outcome" "A same-identity/different-content append returns AUDIT_EVENT_IDENTITY_CONFLICT without writing or forcing and leaves the original committed event authoritative."
+            "Replay outcome" "A same-identity/same-content append completes as a no-op without writing or forcing."
+          }
         }
         signingService = component "Signing Service" "Implemented provider-neutral SignContentUseCase, VerifyContentUseCase, and SignPrehashedUseCase orchestration for SHA-256-with-ECDSA. It recovers committed metadata for valid requests, checks lifecycle eligibility before SIGN usage, and returns typed denials before signing-provider invocation. Successful content or prehashed signing returns DER ECDSA-Sig-Value; completed content verification returns the provider-neutral result VALID or INVALID." "Java 21 application components (implemented restricted-custody slice)" {
           tags "Restricted", "Implemented"
@@ -122,7 +131,7 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
         policyService = component "Policy Service" "Evaluates permitted usages, custody constraints, approvals, and operation policy before cryptographic use." "Domain component (planned)" {
           tags "Planned"
         }
-        auditService = component "Audit Service" "Broader audit review, delivery, retention, and immutable archival remain planned. Implemented restricted infrastructure persists KEY_CREATED and one post-tombstone KEY_DESTROYED event locally; only KEY_CREATED has exact matching-event query for read-only admission reconciliation." "Application/domain component (partially implemented infrastructure boundary)" {
+        auditService = component "Audit Service" "Broader audit review, external delivery, retention, and immutable/WORM archival remain planned. Implemented restricted infrastructure persists KEY_CREATED and post-tombstone KEY_DESTROYED events locally; mediated destruction append detects stable-identity conflict or exact replay, while read-only admission reconciliation queries exact KEY_CREATED evidence. The local file is mutable and unauthenticated, so it is not compliance evidence." "Application/domain component (partially implemented infrastructure boundary)" {
           tags "Partial"
         }
         keyRepository = component "Key Metadata Repository" "Planned repository boundary for future custody-independent metadata queries used by broader cryptographic orchestration. The implemented ordinary list, metadata read, disable, admission, and reconciliation paths use RecoverableKeyCustodyPort and KeyCustodyPort instead; no separate repository implementation exists." "Outbound port (planned)" {
@@ -134,8 +143,15 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
         keyAuditPort = component "KeyAuditPort and KeyAuditQueryPort" "Implemented provider-neutral application contracts for recording KEY_CREATED and querying exact committed-event existence during read-only reconciliation. The event identity currently comprises type, opaque handle, supplied caller identity, and occurrence time; it is not an idempotent request/result identity." "Java application outbound ports (implemented restricted slice)" {
           tags "Contract", "Implemented"
         }
-        durableLocalAuditOutboxAdapter = component "RestrictedLocalKeyAuditOutboxAdapter" "Implemented KMS infrastructure adapter that appends and forces bounded checksummed KEY_CREATED and KEY_DESTROYED frames in separate owner-only storage. It supports exact committed-event checks and rejects duplicate KEY_DESTROYED operation identities. Application recovery uses those checks to establish a missing event, while completed-result replay verifies evidence without writing. The adapter does not deliver events or provide immutable/WORM audit evidence." "Java 21 outbound adapter (implemented restricted outbox)" {
+        durableLocalAuditOutboxAdapter = component "RestrictedLocalKeyAuditOutboxAdapter" "Implemented KMS infrastructure adapter that appends and forces bounded checksummed KEY_CREATED and KEY_DESTROYED frames in separate owner-only storage. For mediated KEY_DESTROYED append, it parses committed records and resolves DestructionOperationId before append positioning, writing, or forcing: identical content is a no-op, while different content returns AUDIT_EVENT_IDENTITY_CONFLICT without changing the durable file. Reopen recovers the original checksum-valid event and unchanged bytes. This local outbox remains mutable and unauthenticated and provides no external delivery, immutable/WORM archival, retention, or compliance evidence." "Java 21 outbound adapter (implemented restricted outbox)" {
           tags "Adapter", "Restricted", "Implemented"
+          properties {
+            "Identity-first append" "Under the process and file locks, parse committed records, reject a torn tail, resolve DestructionOperationId, and compare complete event content before capacity checks, append positioning, write, or force."
+            "Conflict preservation" "Same identity with different content returns AUDIT_EVENT_IDENTITY_CONFLICT with no write or force; the original event and file bytes remain authoritative across adapter reopen."
+            "Idempotent replay" "Same identity with identical content returns before capacity checks, append positioning, write, or force."
+            "Security limitation" "Owner-only POSIX permissions and unauthenticated SHA-256 frame checksums do not make the file immutable, tamper-evident against a privileged actor, rollback-protected, or WORM."
+            "Operational limitation" "No external delivery, acknowledgement, archive, retention policy, audit review workflow, or compliance evidence is implemented."
+          }
         }
         clock = component "Clock" "Injected time source used by GenerateKeyUseCase to set key metadata createdAt. The validated acceptance runtime uses a fixed Clock." "java.time.Clock (implemented dependency)" {
           tags "Contract", "Implemented"
@@ -207,8 +223,12 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
         tags "ContainerDb", "DataStore", "Planned"
       }
 
-      durableLocalAuditOutbox = container "Durable Local Audit Outbox" "Implemented restricted append-only local KEY_CREATED and KEY_DESTROYED outbox, physically and logically separate from custody and recovery metadata. Destruction appends KEY_DESTROYED with DestructionOperationId only after the durable tombstone, rejects duplicate operation identities, and supports exact committed-evidence checks used by authorized recovery and completed-result replay. It does not deliver events or provide an external immutable/WORM archive." "Restricted local checksummed file store (implemented local outbox; not deployed)" {
+      durableLocalAuditOutbox = container "Durable Local Audit Outbox" "Implemented restricted append-only local KEY_CREATED and KEY_DESTROYED outbox, physically and logically separate from custody and recovery metadata. For mediated destruction append, the stable DestructionOperationId is resolved before positioning, write, or force; exact replay is a no-op and conflicting content is rejected without changing the original event or bytes. This owner-only checksummed file remains mutable and unauthenticated, with no external delivery, immutable/WORM archive, retention, rollback protection, or compliance evidence." "Restricted local checksummed file store (implemented local outbox; not deployed)" {
         tags "ContainerDb", "DataStore", "Restricted", "Implemented"
+        properties {
+          "Implemented boundary" "Identity-first behavior applies to KEY_DESTROYED append through the KMS KeyDestructionAuditPort."
+          "Not an archive" "Local permissions and unauthenticated checksums do not establish immutable external evidence, WORM storage, privileged-tamper resistance, retention, or compliance."
+        }
       }
 
       hsm = container "HSM" "Generic hardware security device for non-exportable key custody and cryptographic operations. Accessible only through PKCS11Adapter inside KMS. Nitrokey is the initial integration target, not the adapter identity or evidence of certification or compliance." "Cryptographic device (planned)" {
@@ -286,6 +306,9 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
     keyDestruction -> destructionAssurance "returns the typed assurance report embedded in the tombstone-derived result"
     keyDestruction -> plainFileKeyStoreAdapter "uses the selected restricted provider through implemented destruction lifecycle and material ports"
     keyDestruction -> durableLocalAuditOutboxAdapter "uses the selected local KEY_DESTROYED implementation through KeyDestructionAuditPort"
+    internalKeyAuditPublisher -> keyDestructionAuditPort "submits one KEY_DESTROYED event through the mediated recordDestructionOnce contract"
+    keyDestructionAuditPort -> durableLocalAuditOutboxAdapter "delegates mediated KEY_DESTROYED identity-first append to the configured restricted local adapter"
+    keyDestructionAuditPort -> internalKeyAuditPublisher "returns committed no-op completion or typed AUDIT_EVENT_IDENTITY_CONFLICT"
     keyDestructionRecovery -> keyUseAdmissionCoordinator "re-closes and drains in-process admission for the established handle after restart"
     keyDestructionRecovery -> keyDestructionStatePort "loads the established operation and appends the permanent tombstone only when absent"
     keyDestructionRecovery -> keyDestructionPort "resumes or recognizes provider-scoped removal with the established operation identity"
@@ -299,7 +322,7 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
     plainFileKeyStoreAdapter -> keyDestructionStatePort "implements restricted lifecycle-journal persistence and lookup for established DESTROYING operations and permanent replayable DESTROYED tombstones"
     plainFileKeyStoreAdapter -> keyDestructionPort "implements present-path unlink or established absent-path recognition followed by custody-directory fsync"
     plainFileKeyStoreAdapter -> destructionAssurance "constructs the bounded restricted-plaintext assurance report carried by its destruction receipt"
-    durableLocalAuditOutboxAdapter -> keyDestructionAuditPort "implements exact committed-evidence checks, stable-identity duplicate rejection, and KEY_DESTROYED append after the tombstone"
+    durableLocalAuditOutboxAdapter -> keyDestructionAuditPort "implements exact evidence checks, identity-first conditional append, equivalent-content replay no-op, and typed conflicting-content rejection"
     encryptedSoftwareKeyStoreAdapter -> keyDestructionPort "plans idempotent destruction within its declared encrypted-software custody scope"
     pkcs11Adapter -> keyDestructionPort "plans idempotent destruction within its declared HSM custody scope"
     tpmAdapter -> keyDestructionPort "plans idempotent destruction within its declared TPM custody scope"
@@ -401,7 +424,7 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
       autoLayout lr
     }
 
-    component kms "KmsComponents" "C3 KMS component view. Provider-neutral signContent and verifyContent are implemented for restricted plaintext EC P-256 custody with SHA-256-with-ECDSA, DER ECDSA-Sig-Value, typed pre-provider usage/lifecycle denials, and completed VALID/INVALID verification. The separate provider-neutral signPrehashed operation binds SHA-256 to exactly 32 digest bytes, rejects a wrong length before provider access, and uses JCA NONEwithECDSA without rehashing while preserving the DER signature boundary. Restricted plaintext destruction also provides forward-only intent, in-process drain, restart recovery, exact replay, and bounded assurance. Broader malformed-signature/input coverage beyond exact prehashed digest-length rejection, signPrehashed lifecycle/usage denial acceptance coverage, signing-operation audit, PKCS #11 or HSM signing, external API/authentication/server delivery, deployed end-to-end validation, production/compliance support, cross-process drain, external immutable audit, media sanitization, managed-copy lifecycle, and encrypted-software or HSM custody destruction remain outside the validated or implemented boundary as applicable." {
+    component kms "KmsComponents" "C3 KMS component view. Provider-neutral signContent and verifyContent are implemented for restricted plaintext EC P-256 custody with SHA-256-with-ECDSA, DER ECDSA-Sig-Value, typed pre-provider usage/lifecycle denials, and completed VALID/INVALID verification. The separate provider-neutral signPrehashed operation binds SHA-256 to exactly 32 digest bytes, rejects a wrong length before provider access, and uses JCA NONEwithECDSA without rehashing while preserving the DER signature boundary. Restricted plaintext destruction also provides forward-only intent, in-process drain, restart recovery, exact replay, bounded assurance, and identity-first mediated KEY_DESTROYED append. The local audit outbox remains mutable and unauthenticated and lacks external delivery, immutable/WORM archival, retention, rollback protection, and compliance evidence. Broader malformed-signature/input coverage beyond exact prehashed digest-length rejection, signPrehashed lifecycle/usage denial acceptance coverage, signing-operation audit, PKCS #11 or HSM signing, external API/authentication/server delivery, deployed end-to-end validation, production/compliance support, cross-process drain, media sanitization, managed-copy lifecycle, and encrypted-software or HSM custody destruction remain outside the validated or implemented boundary as applicable." {
       include *
       autoLayout lr
     }
@@ -499,7 +522,7 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
       keyDestruction -> plainFileKeyStoreAdapter "10. Requests the permanent DESTROYED tombstone only after provider completion"
       plainFileKeyStoreAdapter -> plainFileKeyStore "11. Appends and forces non-secret replay data and the assurance scope without live key payload, permanently reserving the handle"
       keyDestruction -> durableLocalAuditOutboxAdapter "12. Only after the tombstone, requests the matching KEY_DESTROYED append"
-      durableLocalAuditOutboxAdapter -> durableLocalAuditOutbox "13. Rejects a duplicate DestructionOperationId or appends and forces the bounded non-secret KEY_DESTROYED frame"
+      durableLocalAuditOutboxAdapter -> durableLocalAuditOutbox "13. Resolves DestructionOperationId before append positioning, writing, or forcing; equivalent content is a no-op, conflicting content is rejected, otherwise the bounded non-secret KEY_DESTROYED frame is appended and forced"
       keyDestruction -> destructionAssurance "14. Returns the exact tombstone-derived result and typed report only after terminal lifecycle and audit evidence are durable"
       autoLayout lr
     }
@@ -535,6 +558,35 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
       keyDestruction -> destructionAssurance "3. Reconstructs the original non-secret result, including request and completion times, prior and terminal states, provider scope, typed nonclaims, and operator guidance"
       keyClientAccess -> plainFileKeyStoreAdapter "4. Continues to resolve the reserved handle as DESTROYED while ordinary listing omits it"
       keyClientAccess -> keyLifecycleModel "5. Denies metadata read and cryptographic use, and the reserved handle cannot be allocated to a new live key"
+      autoLayout lr
+    }
+
+    dynamic kms "KmsAuditIdentityFirstAppendRuntime" "Implementation-evidenced REQ-KMS-KEY-AUDIT-005 first mediated KEY_DESTROYED append. InternalKeyAuditPublisher delegates through KeyDestructionAuditPort to the restricted local adapter. Stable DestructionOperationId lookup and complete-content comparison occur before append positioning, writing, or forcing. Only a missing identity reaches append and force. This local mutable, unauthenticated outbox is not external delivery, immutable/WORM archival, retained evidence, or compliance proof." {
+      internalKeyAuditPublisher -> keyDestructionAuditPort "1. Submits the bounded KEY_DESTROYED event through recordDestructionOnce"
+      keyDestructionAuditPort -> durableLocalAuditOutboxAdapter "2. Delegates the mediated append to the configured restricted local adapter"
+      durableLocalAuditOutboxAdapter -> durableLocalAuditOutbox "3. Under process and file locks, parses checksum-valid committed frames and resolves the stable DestructionOperationId before append positioning, writing, or forcing"
+      durableLocalAuditOutboxAdapter -> durableLocalAuditOutbox "4. When the identity is absent, positions at the committed boundary, writes the bounded frame, and forces the local file"
+      durableLocalAuditOutboxAdapter -> keyDestructionAuditPort "5. Reports committed completion through the implemented port"
+      keyDestructionAuditPort -> internalKeyAuditPublisher "6. Completes the internal publication call"
+      autoLayout lr
+    }
+
+    dynamic kms "KmsAuditIdentityConflictRuntime" "Implementation-evidenced REQ-KMS-KEY-AUDIT-005 conflicting mediated KEY_DESTROYED append. Reuse of a committed DestructionOperationId with different event content returns typed AUDIT_EVENT_IDENTITY_CONFLICT before append positioning, write, or force. The original durable event and exact file bytes remain authoritative and are recovered by a freshly opened adapter. Direct filesystem tampering and rollback remain outside this mediated behavior; the local file is mutable and unauthenticated and provides no external archive, retention, or compliance evidence." {
+      internalKeyAuditPublisher -> keyDestructionAuditPort "1. Submits KEY_DESTROYED content for an already committed DestructionOperationId"
+      keyDestructionAuditPort -> durableLocalAuditOutboxAdapter "2. Delegates the mediated append to the configured restricted local adapter"
+      durableLocalAuditOutboxAdapter -> durableLocalAuditOutbox "3. Parses committed frames, resolves the stable identity, and compares complete event content before append positioning, writing, or forcing"
+      durableLocalAuditOutboxAdapter -> keyDestructionAuditPort "4. Returns typed AUDIT_EVENT_IDENTITY_CONFLICT for different content without write or force"
+      keyDestructionAuditPort -> internalKeyAuditPublisher "5. Propagates the bounded typed conflict without exposing event content"
+      durableLocalAuditOutboxAdapter -> durableLocalAuditOutbox "6. On fresh-adapter reopen, reads the unchanged original bytes and recovers the original checksum-valid event"
+      autoLayout lr
+    }
+
+    dynamic kms "KmsAuditIdenticalReplayRuntime" "Implementation-evidenced REQ-KMS-KEY-AUDIT-005 identical mediated KEY_DESTROYED replay. Reuse of a committed DestructionOperationId with identical complete event content is an idempotent no-op before capacity checks, append positioning, write, or force. This is only a KMS-port behavior over a mutable unauthenticated local file; no external delivery, immutable/WORM archival, retention, or compliance evidence is implemented." {
+      internalKeyAuditPublisher -> keyDestructionAuditPort "1. Replays the identical KEY_DESTROYED event through recordDestructionOnce"
+      keyDestructionAuditPort -> durableLocalAuditOutboxAdapter "2. Delegates the mediated replay to the configured restricted local adapter"
+      durableLocalAuditOutboxAdapter -> durableLocalAuditOutbox "3. Parses committed frames, resolves DestructionOperationId, and confirms identical complete event content before append positioning, writing, or forcing"
+      durableLocalAuditOutboxAdapter -> keyDestructionAuditPort "4. Returns successful no-op completion without capacity check, write, or force"
+      keyDestructionAuditPort -> internalKeyAuditPublisher "5. Completes publication without creating another durable event"
       autoLayout lr
     }
 
