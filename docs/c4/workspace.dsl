@@ -30,7 +30,7 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
         tags "DeliveryVariant", "Planned"
       }
 
-      kms = container "KMS" "Foundational upstream bounded context for provider-neutral key lifecycle, content signing and verification, encryption, policy, audit, and custody selection. Standalone-capable and independent of X.509, SSH, and CVC types. Restricted plaintext custody implements fail-closed ordered admission, ordinary enabled-key access, durable disable, SHA-256-with-ECDSA signContent and verifyContent, explicit SHA-256-bound signPrehashed without rehashing, terminal logical destruction with authorized crash recovery, exact completed-result replay, and bounded assurance reporting; broader KMS capabilities remain planned." "Java 21 (partially implemented; no server runtime)" {
+      kms = container "KMS" "Foundational upstream bounded context for provider-neutral key lifecycle, content signing and verification, encryption, policy, audit, and custody selection. Standalone-capable and independent of X.509, SSH, and CVC types. Restricted plaintext custody implements fail-closed ordered admission, ordinary enabled-key access, durable disable, SHA-256-with-ECDSA signContent and verifyContent, explicit SHA-256-bound signPrehashed without rehashing, terminal logical destruction with authorized crash recovery, exact completed-result replay, and bounded assurance reporting. Audited signContent coordination and exact replay from a separate encrypted result journal are PLANNED / NOT IMPLEMENTED; broader KMS capabilities remain planned." "Java 21 (partially implemented; no server runtime)" {
         tags "BoundedContext", "Foundational", "Partial"
         properties {
           "Product families" "Standalone KMS; PKI+KMS"
@@ -48,9 +48,12 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
           "Implemented terminal destruction" "A supplied DestructionOperationId binds durable irreversible DESTROYING intent, in-process per-handle admission closure and drain, restricted provider namespace removal, a permanent DESTROYED tombstone, and one later local KEY_DESTROYED append before success. Authorized restart recovery resumes or recognizes the established operation without reopening lifecycle state, and completed exact-match retries reconstruct the original non-secret result without repeating provider destruction or durable terminal writes."
           "Mediated destruction-audit identity" "For KEY_DESTROYED appends through KeyDestructionAuditPort, DestructionOperationId is resolved before append positioning, writing, or forcing. Equivalent content is an idempotent no-op; different content receives AUDIT_EVENT_IDENTITY_CONFLICT without changing the original durable event. This is only mediated local-outbox behavior, not protection from direct storage tampering."
           "Destruction gaps" "Not implemented: cross-process admission closure and drain; race-resistant directory-relative deletion; external immutable audit delivery or archival; actual media sanitization; managed-copy discovery, disposition, or lifecycle process; unknown-versus-destroyed API behavior; deployed API/server; encrypted software custody; or HSM and external-provider custody destruction."
-          "Signing evidence" "REQ-KMS-SIGNING-001 through REQ-KMS-SIGNING-007 are implemented and acceptance-validated. Provider-neutral signContent and verifyContent accept original content, and SHA-256-with-ECDSA hashes that content exactly once. The separate signPrehashed contract binds an explicit SHA-256 label to exactly 32 digest bytes and signs that digest without rehashing. ECDSA signatures cross the KMS boundary as DER ECDSA-Sig-Value, and completed content verification returns VALID or INVALID."
+          "Signing evidence" "Implemented provider-neutral signContent and verifyContent accept original content, and SHA-256-with-ECDSA hashes that content exactly once. The separate implemented signPrehashed contract binds an explicit SHA-256 label to exactly 32 digest bytes and signs that digest without rehashing. ECDSA signatures cross the KMS boundary as DER ECDSA-Sig-Value, and completed content verification returns VALID or INVALID."
           "Signing authorization" "The implemented signing use cases check lifecycle eligibility before SIGN usage. Typed lifecycle or usage denial stops before their configured signing provider port; the signPrehashed denial branches are implemented but not separately acceptance-validated."
-          "Signing limitations" "Beyond the exact prehashed digest-length rejection, no broader malformed-signature or malformed-input contract is acceptance-validated. No PKCS #11 or HSM signing adapter, signing-operation audit, external signing API or authentication adapter, deployed end-to-end validation, production deployment, compliance support, or production-approved private-key custody is claimed."
+          "Signing limitations" "Beyond the exact prehashed digest-length rejection, no broader malformed-signature or malformed-input contract is acceptance-validated. No PKCS #11 or HSM signing adapter, implemented signing-operation audit, external signing API or authentication adapter, deployed end-to-end validation, production deployment, compliance support, or production-approved private-key custody is claimed."
+          "Audited content-signing design" "PLANNED / NOT IMPLEMENTED: SigningOperationCoordinator will serialize one accepted SIGN_CONTENT operation through bounded encrypted-journal reservation -> durable KEY_SIGNING_INTENT -> provider invocation at most once -> durable exact terminal result -> durable terminal audit -> response release. Matching completed retries replay exact ciphertext-protected success, failure, or uncertainty results without provider invocation; conflicting SigningOperationId reuse fails before either durable store changes."
+          "Audited content-signing recovery" "PLANNED / NOT IMPLEMENTED: committed intent is the conservative no-re-sign boundary. A complete exact result with missing terminal audit is repaired only by committing that audit before replay. Committed intent without a complete exact provider result becomes durable SIGNING_OUTCOME_UNCERTAIN and is never re-signed. A reservation without committed intent is not a completed operation."
+          "Audited content-signing boundaries" "The encrypted Signing Result Journal and Durable Local Audit Outbox are physically and logically separate. SigningResultJournalKeyProvider is an external outbound port for distinct AES-256-GCM and request-binding HMAC keys, not a claimed production HSM implementation. One exclusive local operating-system process lock plus in-process serialization is planned; cross-host ownership and provider idempotency are not implemented guarantees. signPrehashed audit is separate planned debt. Neither local store is WORM or an external immutable archive."
           "Destruction assurance boundary" "The typed restricted-plaintext report claims logical KMS destruction, final PKCS#8 namespace unlink, and custody-directory fsync. It explicitly disclaims NIST SP 800-88 clear, purge, destroy, and cryptographic erase; NIST SP 800-57 removal of all physical or electronic traces; FIPS 140-3 validated zeroization; ETSI conformity; forensic irrecoverability; and removal from filesystem journals, remapped or overprovisioned cells, snapshots, replicas, backups, escrow, swap, crash dumps, or process memory. Guidance directs operators to separate media-sanitization and managed-copy disposition policies without claiming those policies or processes exist."
           "Absent capability" "No deployed inbound server/API or authentication adapter, automatic pending-key repair or disposition, broader acceptance-validated malformed-signature or malformed-input handling beyond exact prehashed digest-length rejection, signing-operation audit trail, external audit delivery, immutable/WORM archive, actual media sanitization or managed-copy lifecycle process, encrypted software custody, PKCS #11 or HSM signing integration, external-provider custody destruction, deployed end-to-end signing validation, compliance support, or production-approved private-key custody."
         }
@@ -120,13 +123,45 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
         signingService = component "Signing Service" "Implemented provider-neutral SignContentUseCase, VerifyContentUseCase, and SignPrehashedUseCase orchestration for SHA-256-with-ECDSA. It recovers committed metadata for valid requests, checks lifecycle eligibility before SIGN usage, and returns typed denials before signing-provider invocation. Successful content or prehashed signing returns DER ECDSA-Sig-Value; completed content verification returns the provider-neutral result VALID or INVALID." "Java 21 application components (implemented restricted-custody slice)" {
           tags "Restricted", "Implemented"
           properties {
-            "Validated scope" "REQ-KMS-SIGNING-001 through REQ-KMS-SIGNING-007 are implemented and acceptance-validated."
+            "Implemented scope" "Provider-neutral original-content signing and verification plus explicit SHA-256-bound prehashed signing are implemented and acceptance-validated for the restricted-custody slice."
             "Content boundary" "signContent and verifyContent receive original content. SHA-256-with-ECDSA hashes it exactly once; a caller-supplied SHA-256 digest is not accepted as signContent input."
             "Prehashed boundary" "signPrehashed is separate from signContent. It requires an explicit SHA-256 digest label and exactly 32 bytes, rejects any other length before custody or signing-provider access, and passes the validated digest to raw ECDSA without hashing it again."
             "Signature boundary" "ECDSA signatures cross the KMS application boundary as DER ECDSA-Sig-Value values containing r and s. Completed verification is VALID or INVALID, including INVALID for a cryptographically mismatched key."
             "Denial ordering" "A non-usable lifecycle state receives typed lifecycle denial before SIGN usage is considered; missing SIGN receives typed usage denial. These implemented checks stop before the corresponding signing-provider invocation; the signPrehashed lifecycle and usage branches are not separately acceptance-validated."
             "Explicit limitations" "Beyond exact prehashed digest-length rejection, no broader malformed-signature or malformed-input contract, signing audit trail, external API or authentication adapter, PKCS #11 or HSM signing adapter, deployed end-to-end validation, production support, or compliance support is claimed."
           }
+        }
+        signingOperationCoordinator = component "SigningOperationCoordinator" "PLANNED / NOT IMPLEMENTED application coordinator for audited SIGN_CONTENT only. It binds one canonical non-derived SigningOperationId to caller, opaque KeyHandle, EC_P256, SHA_256_WITH_ECDSA, and original content through a versioned request-binding HMAC, then enforces the strict durable result-and-audit release protocol. It does not audit signPrehashed." "Java 21 application component (planned; not implemented)" {
+          tags "Planned", "NotImplemented"
+          properties {
+            "Strict order" "Reservation and fsync -> KEY_SIGNING_INTENT append and fsync -> signing provider at most once -> exact terminal result append and fsync -> matching terminal audit append and fsync -> response release. No terminal success, definite provider failure, or uncertainty result crosses the caller boundary earlier."
+            "Replay and conflict" "Matching completed reuse verifies both-store commitments and replays the exact success, stable failure, or uncertainty without provider invocation or store mutation. Different request binding returns SIGNING_OPERATION_ID_CONFLICT before provider invocation and without changing either store."
+            "Pre-intent refusal" "Capacity, key, safe-file, and lock checks complete before durable intent or provider invocation. Failed bounded reservation returns SIGNING_JOURNAL_CAPACITY_EXHAUSTED without changing either durable store, committing intent, or invoking the provider."
+            "Recovery" "A complete terminal result with missing audit causes only the missing terminal audit to be committed before exact replay. Durable intent without a complete exact provider result, including a torn result frame, becomes durable SIGNING_OUTCOME_UNCERTAIN using reserved recovery capacity; provider invocation is never retried after intent."
+            "Concurrency" "One in-process serialization boundary coordinates threads while one exclusive operating-system process lock owned by the local journal adapter protects admission, recovery, append boundaries, and force ordering for the local protocol."
+            "Scope" "Initial scope is signContent for EC_P256 and SHA_256_WITH_ECDSA. Audited signPrehashed remains separate PLANNED / NOT IMPLEMENTED debt and cannot alias SIGN_CONTENT."
+            "Nonclaims" "Cross-host ownership, distributed coordination, provider transactions, and provider idempotency or result lookup are not implemented guarantees."
+          }
+        }
+        signingResultJournalPort = component "SigningResultJournalPort" "PLANNED / NOT IMPLEMENTED outbound contract for bounded reservation, authenticated exact terminal-result commit, lookup, integrity validation, recovery classification, and immutable v1 replay occupancy in the physically separate encrypted signing-result journal." "Java 21 outbound port (planned; not implemented)" {
+          tags "Contract", "Planned", "NotImplemented"
+        }
+        signingResultJournalKeyProvider = component "SigningResultJournalKeyProvider" "PLANNED / NOT IMPLEMENTED external key-custody boundary that supplies distinct AES-256-GCM and request-binding HMAC keys by retained key identifier. This is an outbound port only: no production HSM, KMS service, custody implementation, rotation regime, or historical-key availability is claimed." "External key-provider outbound port (planned; not implemented)" {
+          tags "Contract", "Planned", "NotImplemented"
+        }
+        signingAuditPort = component "SigningAuditPort" "PLANNED / NOT IMPLEMENTED outbound contract for one durable KEY_SIGNING_INTENT and one matching terminal KEY_USED_FOR_SIGN, KEY_SIGNING_FAILED, or KEY_SIGNING_OUTCOME_UNCERTAIN event. It carries cross-store commitments but no content, digest, signature, result ciphertext, provider-specific data, credentials, or trace data." "Java 21 outbound port (planned; not implemented)" {
+          tags "Contract", "Planned", "NotImplemented"
+        }
+        encryptedSigningResultJournalAdapter = component "EncryptedSigningResultJournalAdapter" "PLANNED / NOT IMPLEMENTED restricted local adapter for bounded self-delimiting AES-256-GCM frames, authenticated metadata, exact terminal-result ciphertext, complete-write commit boundaries, file force, startup validation, and conservative recovery. It owns one exclusive operating-system process lock for the local signing protocol and uses owner-only no-follow filesystem handling." "Java 21 outbound adapter (planned; not implemented)" {
+          tags "Adapter", "Restricted", "Planned", "NotImplemented"
+          properties {
+            "Serialization" "Nonce allocation, frame construction, append positioning, complete write, commit marking, and force are serialized with in-process coordination while the single local operating-system process lock is held."
+            "Fail closed" "Invalid authentication, framing, sequence, version, bounds, bindings, or complete-frame commitments return SIGNING_JOURNAL_INTEGRITY_FAILURE and fail closed without scanning forward, truncating, compacting, deleting, repairing, or authorizing another provider invocation."
+            "Assurance limitation" "Authenticated encryption and owner-only local files do not establish WORM, privileged-tamper resistance, rollback protection, non-repudiation, external immutable archival, or compliance."
+          }
+        }
+        signingAuditOutboxAdapter = component "SigningAuditOutboxAdapter" "PLANNED / NOT IMPLEMENTED restricted adapter for appending and forcing signing intent and terminal evidence into the existing Durable Local Audit Outbox through SigningAuditPort. It never stores exact terminal payloads and does not merge the outbox with the encrypted signing-result journal." "Java 21 outbound adapter (planned; not implemented)" {
+          tags "Adapter", "Restricted", "Planned", "NotImplemented"
         }
         encryptionService = component "Encryption Service" "Planned provider-neutral plaintext encryption and ciphertext decryption orchestration. The implemented client-access boundary denies cryptographic use for every non-ENABLED state, including PENDING_AUDIT, DISABLED, DESTROYING, and DESTROYED; no successful encryption or decryption path exists." "Application/domain component (planned)" {
           tags "Planned"
@@ -227,11 +262,22 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
         tags "ContainerDb", "DataStore", "Planned"
       }
 
-      durableLocalAuditOutbox = container "Durable Local Audit Outbox" "Implemented restricted append-only local KEY_CREATED and KEY_DESTROYED outbox, physically and logically separate from custody and recovery metadata. Creation events preserve their non-secret handle, trusted caller input, and timestamp across fresh reopen; mediated destruction append resolves stable DestructionOperationId before positioning, write, or force. This owner-only checksummed file remains mutable and unauthenticated, with no external delivery, immutable/WORM archive, retention, rollback protection, or compliance evidence." "Restricted local checksummed file store (implemented local outbox; not deployed)" {
-        tags "ContainerDb", "DataStore", "Restricted", "Implemented"
+      durableLocalAuditOutbox = container "Durable Local Audit Outbox" "Implemented restricted append-only local KEY_CREATED and KEY_DESTROYED outbox, physically and logically separate from custody and recovery metadata. Creation events preserve their non-secret handle, trusted caller input, and timestamp across fresh reopen; mediated destruction append resolves stable DestructionOperationId before positioning, write, or force. Signing intent and terminal evidence support is PLANNED / NOT IMPLEMENTED. This owner-only checksummed file remains mutable and unauthenticated, with no external delivery, immutable/WORM archive, retention, rollback protection, or compliance evidence." "Restricted local checksummed file store (implemented local outbox; planned signing events; not deployed)" {
+        tags "ContainerDb", "DataStore", "Restricted", "Partial"
         properties {
-          "Implemented boundary" "REQ-KMS-KEY-AUDIT-001 validates bounded KEY_CREATED evidence and exact reopen; identity-first behavior for KEY_DESTROYED applies through KeyDestructionAuditPort under REQ-KMS-KEY-AUDIT-005."
+          "Implemented boundary" "Bounded KEY_CREATED evidence, exact reopen, and identity-first mediated KEY_DESTROYED behavior are implemented in the restricted local adapter."
+          "Planned signing boundary" "KEY_SIGNING_INTENT and matching terminal signing evidence are PLANNED / NOT IMPLEMENTED and remain separate from exact encrypted replay payloads."
           "Not an archive" "Local permissions and unauthenticated checksums do not establish immutable external evidence, WORM storage, authenticated or privileged-tamper resistance, deletion/truncation/rollback protection, external archival or delivery acknowledgement, retention/export, or compliance."
+        }
+      }
+
+      encryptedSigningResultJournal = container "Encrypted Signing Result Journal" "PLANNED / NOT IMPLEMENTED bounded local store dedicated to AES-256-GCM ciphertext for exact audited-signing success, stable failure, and uncertain results. It is physically and logically separate from the Durable Local Audit Outbox and is not an audit archive. Reservation precedes signing intent; v1 committed records and operation-ID occupancy are never reclaimed, rewritten, compacted, or deleted." "Restricted local encrypted journal (planned; not implemented or deployed)" {
+        tags "ContainerDb", "DataStore", "Restricted", "Planned", "NotImplemented"
+        properties {
+          "Key boundary" "Distinct encryption and request-binding HMAC keys come through SigningResultJournalKeyProvider; only the port is designed and no production key-custody implementation is claimed."
+          "Commit boundary" "A result exists only after its complete bounded authenticated frame and commit boundary are forced. A torn final frame is not a commit."
+          "Recovery boundary" "Committed intent without a complete exact provider result becomes durable SIGNING_OUTCOME_UNCERTAIN and never permits re-signing. A complete result missing terminal audit is replayable only after that audit is committed."
+          "Local assurance only" "AES-GCM, cross-store commitments, owner-only paths, and append-only v1 behavior do not make this store WORM, privileged-tamper resistant, rollback protected, externally archived, or compliant."
         }
       }
 
@@ -277,6 +323,20 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
     complianceOfficer -> auditService "reviews key-operation evidence through a future delivery adapter"
 
     signingService -> policyService "will apply broader signing policy when that planned service exists; current eligibility is domain-owned"
+    signingService -> signingOperationCoordinator "will delegate accepted audited SIGN_CONTENT commands; current unaudited signContent and separate signPrehashed paths remain implemented independently"
+    signingOperationCoordinator -> signingService "will release an exact terminal response only after the journal result and matching terminal audit are durable, or withhold it when the release gate is not established"
+    signingOperationCoordinator -> signingResultJournalPort "depends on bounded reservation, terminal commit, replay lookup, integrity validation, and recovery classification"
+    encryptedSigningResultJournalAdapter -> signingResultJournalPort "will implement the restricted local encrypted-journal contract"
+    signingOperationCoordinator -> encryptedSigningResultJournalAdapter "will use the configured restricted implementation through SigningResultJournalPort while one local process lock and in-process serialization protect the protocol"
+    encryptedSigningResultJournalAdapter -> signingResultJournalKeyProvider "will obtain distinct AES-256-GCM and request-binding HMAC keys through the external boundary; no provider implementation is claimed"
+    encryptedSigningResultJournalAdapter -> encryptedSigningResultJournal "will reserve bounded capacity and append, authenticate, commit, force, reopen, and replay exact encrypted terminal results" "Restricted local filesystem access (planned)"
+    signingOperationCoordinator -> signingAuditPort "depends on durable signing intent and matching terminal evidence without exact result payloads"
+    signingAuditOutboxAdapter -> signingAuditPort "will implement planned signing-event append and exact-evidence checks"
+    signingOperationCoordinator -> signingAuditOutboxAdapter "will use the configured signing-audit implementation through SigningAuditPort while keeping audit and replay storage separate"
+    signingAuditOutboxAdapter -> durableLocalAuditOutbox "will append and force KEY_SIGNING_INTENT and matching terminal evidence without content, digest, signature, or result ciphertext" "Restricted local filesystem access (planned)"
+    signingAuditOutboxAdapter -> signingOperationCoordinator "will report commit completion or failure so the coordinator can enforce the strict response-release gate"
+    signingOperationCoordinator -> cryptoOperationPorts "depends on the provider-neutral ContentSigningProviderPort for the one permitted provider invocation"
+    signingOperationCoordinator -> jcaContentSignatureAdapters "will invoke the configured restricted content-signing adapter at most once after durable intent; no provider retry follows committed intent"
     encryptionService -> policyService "checks encryption policy"
     signingService -> keyLifecycleModel "checks lifecycle usability before SIGN usage and returns typed denial before the corresponding signing-provider invocation"
     signingService -> keyCustodyPort "recovers latest committed key metadata through RecoverableKeyCustodyPort"
@@ -358,6 +418,12 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
         deploymentNode "Restricted plaintext storage" "Initial development/bootstrap storage for PlainFileKeyStoreAdapter. Non-compliant and not production-approved for regulated, public-trust, or qualified-CA private keys." "Plain filesystem storage (planned, restricted)" {
           containerInstance plainFileKeyStore
         }
+        deploymentNode "Restricted local audit-outbox storage" "Planned local placement for the implemented audit outbox. It is a separate filesystem store and is not WORM or an external immutable archive." "Owner-only local filesystem storage (planned deployment)" {
+          containerInstance durableLocalAuditOutbox
+        }
+        deploymentNode "Encrypted signing-result journal storage" "PLANNED / NOT IMPLEMENTED local placement for the encrypted exact-result journal. It is a separate filesystem store from the audit outbox and requires an external key-provider port whose production implementation is not claimed." "Owner-only encrypted local journal storage (planned; not implemented)" {
+          containerInstance encryptedSigningResultJournal
+        }
       }
       deploymentNode "Optional HSM device" "Generic optional cryptographic device attached only through KMS." "Device (planned)" {
         containerInstance hsm
@@ -389,6 +455,12 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
         }
         deploymentNode "Encrypted durable storage" "Future durable storage for the planned portable encrypted software custody profile; deployment here is not itself a compliance approval." "Encrypted volume (planned)" {
           containerInstance encryptedSoftwareKeyStore
+        }
+        deploymentNode "Restricted local audit-outbox storage" "Planned storage for the local audit outbox; no WORM or external immutable archive is present." "Owner-only local filesystem storage (planned deployment)" {
+          containerInstance durableLocalAuditOutbox
+        }
+        deploymentNode "Encrypted signing-result journal storage" "PLANNED / NOT IMPLEMENTED storage for the separate exact-result journal. Cross-host ownership and distributed locking are not designed guarantees." "Owner-only encrypted local journal storage (planned; not implemented)" {
+          containerInstance encryptedSigningResultJournal
         }
       }
       deploymentNode "Optional HSM device" "Generic optional cryptographic device attached only through KMS." "Device (planned)" {
@@ -423,6 +495,7 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
       include plainFileKeyStore
       include encryptedSoftwareKeyStore
       include durableLocalAuditOutbox
+      include encryptedSigningResultJournal
       include hsm
       include tpm
       autoLayout lr
@@ -476,6 +549,84 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
       signingService -> keyLifecycleModel "3. Confirms lifecycle usability and SIGN usage before provider invocation"
       signingService -> jcaContentSignatureAdapters "4. Delegates original content and provider-neutral SHA_256_WITH_ECDSA through ContentSigningProviderPort"
       jcaContentSignatureAdapters -> plainFileKeyStoreAdapter "5. Loads the restricted EC private key by opaque handle, internally selects JCA SHA256withECDSA, feeds the original content once, and returns DER ECDSA-Sig-Value"
+      autoLayout lr
+    }
+
+    dynamic kms "KmsPlannedAuditedContentSigningSuccessRuntime" "PLANNED / NOT IMPLEMENTED audited SIGN_CONTENT success. The numbered durable phases preserve the accepted order exactly: reservation -> KEY_SIGNING_INTENT -> provider at most once -> exact terminal result -> terminal audit -> response release. The encrypted result journal and audit outbox remain separate, and signPrehashed is not part of this protocol." {
+      signingService -> signingOperationCoordinator "1. Submits one accepted SIGN_CONTENT command with canonical SigningOperationId, caller, opaque KeyHandle, EC_P256, SHA_256_WITH_ECDSA, and original content"
+      signingOperationCoordinator -> encryptedSigningResultJournalAdapter "2. Under in-process serialization and one exclusive local operating-system process lock, validates bounds, paths, key availability, and the request binding, then requests bounded terminal and recovery capacity"
+      encryptedSigningResultJournalAdapter -> encryptedSigningResultJournal "3. RESERVATION: commits and forces the complete operation binding and sufficient bounded capacity"
+      signingOperationCoordinator -> signingAuditOutboxAdapter "4. KEY_SIGNING_INTENT: submits intent with the reservation commitment and no content, digest, signature, or result payload"
+      signingAuditOutboxAdapter -> durableLocalAuditOutbox "5. KEY_SIGNING_INTENT: appends and forces the matching event before provider entry"
+      signingOperationCoordinator -> jcaContentSignatureAdapters "6. PROVIDER AT MOST ONCE: invokes provider-neutral content signing exactly once only after durable intent"
+      signingOperationCoordinator -> encryptedSigningResultJournalAdapter "7. EXACT TERMINAL RESULT: submits the exact DER ECDSA-Sig-Value and intent commitment for encrypted commit"
+      encryptedSigningResultJournalAdapter -> encryptedSigningResultJournal "8. EXACT TERMINAL RESULT: writes the complete authenticated ciphertext frame and forces its commit boundary"
+      signingOperationCoordinator -> signingAuditOutboxAdapter "9. TERMINAL AUDIT: submits KEY_USED_FOR_SIGN with SUCCESS and a commitment to the complete encrypted result frame"
+      signingAuditOutboxAdapter -> durableLocalAuditOutbox "10. TERMINAL AUDIT: appends and forces KEY_USED_FOR_SIGN"
+      signingOperationCoordinator -> signingService "11. RESPONSE RELEASE: releases the exact signature only after both terminal commitments are durable"
+      autoLayout lr
+    }
+
+    dynamic kms "KmsPlannedAuditedSigningTerminalFailureRuntime" "PLANNED / NOT IMPLEMENTED definite provider-failure path. Reservation and intent still precede the single provider invocation; the stable provider-neutral failure is encrypted as the exact terminal result, KEY_SIGNING_FAILED is forced afterward, and only then is that same typed failure released. Provider exception text and provider-specific data are excluded." {
+      signingService -> signingOperationCoordinator "1. Submits one accepted audited SIGN_CONTENT command"
+      signingOperationCoordinator -> encryptedSigningResultJournalAdapter "2. Requests validated bounded reservation while holding the planned local serialization and operating-system lock boundary"
+      encryptedSigningResultJournalAdapter -> encryptedSigningResultJournal "3. RESERVATION: commits and forces terminal and recovery capacity"
+      signingOperationCoordinator -> signingAuditOutboxAdapter "4. KEY_SIGNING_INTENT: submits the matching non-secret intent"
+      signingAuditOutboxAdapter -> durableLocalAuditOutbox "5. KEY_SIGNING_INTENT: appends and forces intent before provider entry"
+      signingOperationCoordinator -> jcaContentSignatureAdapters "6. PROVIDER AT MOST ONCE: receives one bounded provider-neutral SIGNING_PROVIDER_FAILURE without a signature"
+      signingOperationCoordinator -> encryptedSigningResultJournalAdapter "7. EXACT TERMINAL RESULT: submits the stable failure code and bounded replay fields"
+      encryptedSigningResultJournalAdapter -> encryptedSigningResultJournal "8. EXACT TERMINAL RESULT: encrypts, commits, and forces the complete failure frame"
+      signingOperationCoordinator -> signingAuditOutboxAdapter "9. TERMINAL AUDIT: submits KEY_SIGNING_FAILED with FAILURE and the result-frame commitment"
+      signingAuditOutboxAdapter -> durableLocalAuditOutbox "10. TERMINAL AUDIT: appends and forces KEY_SIGNING_FAILED"
+      signingOperationCoordinator -> signingService "11. RESPONSE RELEASE: releases the exact typed provider failure only after terminal evidence is durable"
+      autoLayout lr
+    }
+
+    dynamic kms "KmsPlannedAuditedSigningReleaseGateRuntime" "PLANNED / NOT IMPLEMENTED strict release gate when an exact terminal result is durable but its matching terminal audit cannot be committed. The coordinator withholds the signature or typed terminal failure; it never converts audit failure into permission to return the result or invoke the provider again." {
+      encryptedSigningResultJournalAdapter -> encryptedSigningResultJournal "1. The exact successful or definite-failure terminal frame is already complete, authenticated, committed, and forced"
+      signingOperationCoordinator -> signingAuditOutboxAdapter "2. Requests the matching terminal audit append with the exact result-frame commitment"
+      signingAuditOutboxAdapter -> durableLocalAuditOutbox "3. The terminal audit commit is not established"
+      signingAuditOutboxAdapter -> signingOperationCoordinator "4. Reports commit failure without claiming terminal evidence"
+      signingOperationCoordinator -> signingService "5. Withholds the exact terminal result; no signature or typed provider failure crosses the release gate"
+      autoLayout lr
+    }
+
+    dynamic kms "KmsPlannedAuditedSigningExactReplayRuntime" "PLANNED / NOT IMPLEMENTED exact response-loss replay. A matching authorized retry verifies the canonical request binding and complete cross-store commitments, performs no write and no provider invocation, and returns the byte-identical signature or same stable terminal failure or uncertainty." {
+      signingService -> signingOperationCoordinator "1. Retries the exact command with the same canonical SigningOperationId and request binding"
+      signingOperationCoordinator -> encryptedSigningResultJournalAdapter "2. Validates the complete authenticated terminal frame and decrypts the exact bounded result through authorized access"
+      encryptedSigningResultJournalAdapter -> encryptedSigningResultJournal "3. Reads the committed frame without mutation"
+      signingOperationCoordinator -> signingAuditOutboxAdapter "4. Requires the one matching committed intent and terminal audit with valid cross-store commitments"
+      signingAuditOutboxAdapter -> durableLocalAuditOutbox "5. Reads exact evidence without append, force, replacement, or deletion"
+      signingOperationCoordinator -> signingService "6. Replays the exact recorded result without invoking the signing provider"
+      autoLayout lr
+    }
+
+    dynamic kms "KmsPlannedAuditedSigningMissingAuditRecoveryRuntime" "PLANNED / NOT IMPLEMENTED authorized recovery when an exact terminal result is durable but terminal audit is absent or torn. Recovery writes only the matching missing terminal audit, then permits exact replay; it does not invoke the provider or replace the encrypted result." {
+      signingOperationCoordinator -> encryptedSigningResultJournalAdapter "1. Under the exclusive local process lock and in-process serialization, validates the complete exact terminal result and its intent commitment"
+      encryptedSigningResultJournalAdapter -> encryptedSigningResultJournal "2. Reads the committed authenticated terminal frame without rewriting it"
+      signingOperationCoordinator -> signingAuditOutboxAdapter "3. Verifies durable KEY_SIGNING_INTENT and determines that the matching terminal audit is absent"
+      signingAuditOutboxAdapter -> durableLocalAuditOutbox "4. Appends and forces only KEY_USED_FOR_SIGN or KEY_SIGNING_FAILED, bound to the existing complete result frame"
+      signingAuditOutboxAdapter -> signingOperationCoordinator "5. Reports that matching terminal audit evidence is durable"
+      signingOperationCoordinator -> signingService "6. Permits exact replay of the existing result without provider invocation"
+      autoLayout lr
+    }
+
+    dynamic kms "KmsPlannedAuditedSigningUncertainRecoveryRuntime" "PLANNED / NOT IMPLEMENTED conservative recovery when KEY_SIGNING_INTENT is durable but no complete exact provider result exists, including a torn result frame or a stop before provider entry. Committed intent is the no-re-sign boundary: recovery uses pre-reserved capacity for SIGNING_OUTCOME_UNCERTAIN, commits matching uncertain audit evidence, and never invokes the provider." {
+      signingOperationCoordinator -> signingAuditOutboxAdapter "1. Under the exclusive local process lock and in-process serialization, verifies committed KEY_SIGNING_INTENT"
+      signingAuditOutboxAdapter -> durableLocalAuditOutbox "2. Reads the complete intent and its journal-reservation commitment"
+      signingOperationCoordinator -> encryptedSigningResultJournalAdapter "3. Finds no complete authenticated exact provider-result frame; any torn final frame is not treated as committed"
+      encryptedSigningResultJournalAdapter -> encryptedSigningResultJournal "4. Uses the pre-reserved recovery capacity to commit and force the exact SIGNING_OUTCOME_UNCERTAIN terminal result"
+      signingOperationCoordinator -> signingAuditOutboxAdapter "5. Submits KEY_SIGNING_OUTCOME_UNCERTAIN with the complete uncertain-result commitment"
+      signingAuditOutboxAdapter -> durableLocalAuditOutbox "6. Appends and forces the matching UNCERTAIN terminal audit"
+      signingOperationCoordinator -> signingService "7. Releases SIGNING_OUTCOME_UNCERTAIN only after both uncertain terminal records are durable and without any recovery provider invocation"
+      autoLayout lr
+    }
+
+    dynamic kms "KmsPlannedAuditedSigningConflictRuntime" "PLANNED / NOT IMPLEMENTED conflicting SigningOperationId reuse. Any different caller, opaque KeyHandle, original content binding, operation kind, or provider-neutral algorithm binding returns SIGNING_OPERATION_ID_CONFLICT before provider invocation and without changing the encrypted result journal or audit outbox." {
+      signingService -> signingOperationCoordinator "1. Reuses a committed SigningOperationId with a different canonical request binding"
+      signingOperationCoordinator -> encryptedSigningResultJournalAdapter "2. Loads and authenticates the existing operation binding before any reservation, append, or provider action"
+      encryptedSigningResultJournalAdapter -> encryptedSigningResultJournal "3. Reads the authoritative committed binding without changing journal bytes"
+      signingOperationCoordinator -> signingService "4. Returns SIGNING_OPERATION_ID_CONFLICT; no provider call or audit-outbox access is authorized"
       autoLayout lr
     }
 
@@ -668,6 +819,12 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
       }
       element "Planned" {
         opacity 70
+      }
+      element "NotImplemented" {
+        background #e0e0e0
+        color #000000
+        border dashed
+        opacity 60
       }
       element "Partial" {
         background #f5a623
