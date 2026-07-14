@@ -16,7 +16,7 @@ Feature: KMS Key Signing and Signature Verification
   - Signing requires a lifecycle state that permits cryptographic use; only ENABLED currently does
   - verifyContent applies the same SHA-256-with-ECDSA scheme to the original content
   - A completed cryptographic mismatch returns INVALID; malformed input and authorization, usage, lifecycle, or availability failures are typed errors
-  - signPrehashed is a separate future operation with an explicit digest algorithm and exact digest-length binding
+  - signPrehashed is a separate operation with an explicit digest algorithm and exact digest-length binding
   - Prehashed-signing adapters use a raw ECDSA operation: CKM_ECDSA for PKCS #11 or NONEwithECDSA for JCA
   - signPrehashed never hashes the supplied digest again and never passes it to a combined hash-and-sign operation
 
