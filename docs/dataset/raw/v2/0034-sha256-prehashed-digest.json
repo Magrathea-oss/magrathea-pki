@@ -1,0 +1,222 @@
+{
+  "schemaVersion": "2.0",
+  "episodeId": "0034-sha256-prehashed-digest",
+  "parentEpisodeId": null,
+  "continuationId": "kms-sha256-prehashed-digest",
+  "provenance": {
+    "captureMode": "RAW_EVENT_STREAM",
+    "promptVersion": "bdd-java-spec-driven-v9",
+    "toolRegistryVersion": "runtime-sha256:e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5",
+    "initialCommit": "23641d02cc877035ae953584b67058494317deb5",
+    "initialTree": "06a9b62f9e8574dc6169f8960d96279cc65a5c85",
+    "finalCommit": "5b4f2ff0ac2513733e99b03dc30b7b88001522ba",
+    "finalTree": "8215f779dcb107304c3526ae0189496cb2183ab8",
+    "workflow": "bdd-java",
+    "agent": "spec-driven",
+    "effectiveModel": "openai-codex/gpt-5.6-sol",
+    "javaspec": {
+      "version": "1.0.0-RC4-dev-4a140c9",
+      "commit": "4a140c9",
+      "fingerprint": "launcher=1.0.0-RC4-dev-4a140c9; selectedJar=<maven-repository>/io/github/jvmspec/javaspec/1.0.0-RC4-dev-4a140c9/javaspec-1.0.0-RC4-dev-4a140c9.jar; jarSha256=09d4270b13c761d76ac27b876b4d883dace290477b3314ffbded008e97c84ba6"
+    }
+  },
+  "environment": {
+    "os": "Linux x86_64",
+    "javaVersion": "JavaSpec Java 21 target profile; independent replay runtime Java 25.0.3 LTS",
+    "buildTool": "Apache Maven 3.9.16",
+    "repositoryStatus": "Exact implementation commit replayed at HEAD with a clean tracked tree; pre-existing untracked .ide harness output excluded.",
+    "variables": {}
+  },
+  "task": {
+    "userRequest": "Implement exactly one pure-domain JavaSpec slice for REQ-KMS-SIGNING-007: an explicitly SHA-256-bound prehashed digest value accepting exactly 32 bytes, rejecting other lengths with a typed domain failure, and providing trustworthy immutable byte-array value semantics. Add no signPrehashed, use-case, adapter, provider, or additional-algorithm behavior.",
+    "requirements": ["REQ-KMS-SIGNING-007"],
+    "requirementIds": ["REQ-KMS-SIGNING-007"],
+    "scenarioIds": [],
+    "allowedFiles": [
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidDigestLengthException.java",
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/Sha256PrehashedDigest.java",
+      "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/Sha256PrehashedDigestSpec.java",
+      "trust-engine-kms-domain/target/** (ignored validation output)",
+      "docs/dataset/** (dataset-writer only)"
+    ]
+  },
+  "admission": {
+    "decision": "ACCEPTED",
+    "reason": "Sealed spec-driven raw stream proves one new-subject pure-domain SHA-256 prehashed-digest value behavior with exact launcher provenance, valid describe/generate boundaries, structural and generated-skeleton compilation RED, bounded typed immutable GREEN, specification-only array-matcher correction, selected 1/1, full 21/21, Maven module 21 tests, zero pending stubs, exact scope, and independent replay. The derived structured view remains quarantined for independent curator review.",
+    "checks": [
+      {"name":"trainingTarget","status":"PASS","evidence":"spec-driven v9 pure-domain Sha256PrehashedDigest behavior; JavaSpec is the RED/GREEN source."},
+      {"name":"sealAndHashChain","status":"PASS","evidence":"518 events; exact file digests; canonical chain valid through the sealed final hash."},
+      {"name":"toolChronology","status":"PASS","evidence":"89/89/89 exact calls, starts, and ends; every selected candidate observation has its preceding structured call and real bounded arguments."},
+      {"name":"toolRegistryProvenance","status":"PASS","evidence":"Direct runtime event, trajectory metadata, and implementation handoff all record e18c268c…63d5."},
+      {"name":"launcherProvenance","status":"PASS","evidence":"Exact selected JAR path, version, and SHA-256 were captured before every baseline, describe, and edit."},
+      {"name":"authoringAndGenerationBoundary","status":"PASS","evidence":"Subject/spec absent; describe created the initial spec only; production remained absent through first spec edit and structural RED; sequences 213/214/215 first created production through run --generate with the exact Generated record skeleton path."},
+      {"name":"baseline","status":"PASS","evidence":"After disclosed wrong-path, Java 8, and report-directory attempts, the authoritative Java 21 baseline passed 20/20 with zero pending before authoring."},
+      {"name":"redGreen","status":"PASS","evidence":"Missing-record structural RED, generated-skeleton compilation RED, bounded typed immutable GREEN, selected 1/1, full 21/21, Maven module 21 tests, and zero pending stubs."},
+      {"name":"singleBehaviorNoBatching","status":"PASS","evidence":"Exact SHA-256 length, typed rejection, defensive copying, and content equality/hashCode are coupled outcomes of one trustworthy immutable digest value."},
+      {"name":"specificationCorrection","status":"PASS","evidence":"The first candidate GREEN exposed JavaSpec reference comparison for byte arrays; the specification-only Arrays.equals correction preserved stronger content checks and made no production change."},
+      {"name":"noOverclaim","status":"PASS","evidence":"No signPrehashed, signContent, use case, adapter, provider mechanism, cryptographic execution, authorization, persistence, audit, or additional digest algorithm is claimed."},
+      {"name":"scopeCommitChronology","status":"PASS","evidence":"Direct-child three-file authorized commit; pre-existing .ide remained untracked and untouched."},
+      {"name":"independentReplay","status":"PASS","evidence":"At exact final commit, selected 1/1, full 21/21, Maven module test, source hashes, tree, ancestry, scope, and patch passed."},
+      {"name":"schemaContractsPrivacy","status":"WARN","evidence":"Authoritative schema, repository validators, candidate privacy validator, and audit validator run before commit. Installed agent contracts fail on four pre-existing repository-policy text requirements; promotion remains blocked for independent review."},
+      {"name":"rlContract","status":"NOT_APPLICABLE","evidence":"No RL, preference, or evaluation artifact; no temporally bounded reward contract was captured or inferred."}
+    ]
+  },
+  "rawObservableEvents": [
+    {"sequence":12,"eventType":"assistant_tool_call","actor":"spec-driven","toolName":"bash","arguments":{"command":"../bin/javaspec --launcher-fingerprint","timeout":120},"result":null,"exitCode":null,"summary":"Wrong relative launcher path attempt."},
+    {"sequence":14,"eventType":"tool_observation","actor":"spec-driven","toolName":"bash","arguments":{"command":"../bin/javaspec --launcher-fingerprint","timeout":120},"result":"Relative launcher path absent at repository root.","exitCode":127,"summary":"Wrong relative launcher path attempt."},
+    {"sequence":24,"eventType":"assistant_tool_call","actor":"spec-driven","toolName":"bash","arguments":{"command":"./bin/javaspec --launcher-fingerprint","timeout":120},"result":null,"exitCode":null,"summary":"Correct pre-baseline launcher fingerprint."},
+    {"sequence":26,"eventType":"tool_observation","actor":"spec-driven","toolName":"bash","arguments":{"command":"./bin/javaspec --launcher-fingerprint","timeout":120},"result":"Launcher 1.0.0-RC4-dev-4a140c9; selected JAR <maven-repository>/io/github/jvmspec/javaspec/1.0.0-RC4-dev-4a140c9/javaspec-1.0.0-RC4-dev-4a140c9.jar; SHA-256 09d4270b13c761d76ac27b876b4d883dace290477b3314ffbded008e97c84ba6.","exitCode":0,"summary":"Correct pre-baseline launcher fingerprint."},
+    {"sequence":42,"eventType":"assistant_tool_call","actor":"spec-driven","toolName":"bash","arguments":{"command":"git rev-parse HEAD HEAD^{tree}"},"result":null,"exitCode":null,"summary":"Initial commit and tree."},
+    {"sequence":44,"eventType":"tool_observation","actor":"spec-driven","toolName":"bash","arguments":{"command":"git rev-parse HEAD HEAD^{tree}"},"result":"Initial commit 23641d02cc877035ae953584b67058494317deb5, tree 06a9b62f9e8574dc6169f8960d96279cc65a5c85.","exitCode":0,"summary":"Initial commit and tree."},
+    {"sequence":111,"eventType":"assistant_tool_call","actor":"spec-driven","toolName":"bash","arguments":{"command":"../bin/javaspec run --compile --formatter pretty --report target/javaspec/baseline-report.json","timeout":120},"result":null,"exitCode":null,"summary":"Wrong-directory baseline attempt."},
+    {"sequence":113,"eventType":"tool_observation","actor":"spec-driven","toolName":"bash","arguments":{"command":"../bin/javaspec run --compile --formatter pretty --report target/javaspec/baseline-report.json","timeout":120},"result":"Repository-root invocation could not resolve ../bin/javaspec.","exitCode":127,"summary":"Wrong-directory baseline attempt."},
+    {"sequence":117,"eventType":"assistant_tool_call","actor":"spec-driven","toolName":"bash","arguments":{"command":"cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter pretty --report target/javaspec/baseline-report.json","timeout":120},"result":null,"exitCode":null,"summary":"Wrong-profile baseline attempt."},
+    {"sequence":119,"eventType":"tool_observation","actor":"spec-driven","toolName":"bash","arguments":{"command":"cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter pretty --report target/javaspec/baseline-report.json","timeout":120},"result":"JavaSpec selected Java 8 and rejected existing records before examples.","exitCode":64,"summary":"Wrong-profile baseline attempt."},
+    {"sequence":123,"eventType":"assistant_tool_call","actor":"spec-driven","toolName":"bash","arguments":{"command":"cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter pretty --report target/javaspec/baseline-report.json","timeout":120},"result":null,"exitCode":null,"summary":"Java 21 baseline with absent report directory."},
+    {"sequence":125,"eventType":"tool_observation","actor":"spec-driven","toolName":"bash","arguments":{"command":"cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter pretty --report target/javaspec/baseline-report.json","timeout":120},"result":"All 20 examples passed with zero pending, then report emission failed because target/javaspec did not exist.","exitCode":1,"summary":"Java 21 baseline with absent report directory."},
+    {"sequence":129,"eventType":"assistant_tool_call","actor":"spec-driven","toolName":"bash","arguments":{"command":"mkdir -p trust-engine-kms-domain/target/javaspec"},"result":null,"exitCode":null,"summary":"Create ignored report directory only."},
+    {"sequence":131,"eventType":"tool_observation","actor":"spec-driven","toolName":"bash","arguments":{"command":"mkdir -p trust-engine-kms-domain/target/javaspec"},"result":"Ignored report directory created.","exitCode":0,"summary":"Create ignored report directory only."},
+    {"sequence":135,"eventType":"assistant_tool_call","actor":"spec-driven","toolName":"bash","arguments":{"command":"cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter pretty --report target/javaspec/baseline-report.json","timeout":120},"result":null,"exitCode":null,"summary":"Authoritative Java 21 baseline."},
+    {"sequence":137,"eventType":"tool_observation","actor":"spec-driven","toolName":"bash","arguments":{"command":"cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter pretty --report target/javaspec/baseline-report.json","timeout":120},"result":"Seven specifications; 20/20 examples passed, zero pending; report written.","exitCode":0,"summary":"Authoritative Java 21 baseline."},
+    {"sequence":141,"eventType":"assistant_tool_call","actor":"spec-driven","toolName":"bash","arguments":{"command":"test ! -e trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/Sha256PrehashedDigest.java && test ! -e trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/Sha256PrehashedDigestSpec.java"},"result":null,"exitCode":null,"summary":"New subject and specification absence check."},
+    {"sequence":143,"eventType":"tool_observation","actor":"spec-driven","toolName":"bash","arguments":{"command":"test ! -e trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/Sha256PrehashedDigest.java && test ! -e trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/Sha256PrehashedDigestSpec.java"},"result":"Subject and specification absent.","exitCode":0,"summary":"New subject and specification absence check."},
+    {"sequence":147,"eventType":"assistant_tool_call","actor":"spec-driven","toolName":"bash","arguments":{"command":"cd trust-engine-kms-domain && ../bin/javaspec describe com.magrathea.trustengine.kms.signing.Sha256PrehashedDigest","timeout":120},"result":null,"exitCode":null,"summary":"Initial specification authoring through JavaSpec describe."},
+    {"sequence":149,"eventType":"tool_observation","actor":"spec-driven","toolName":"bash","arguments":{"command":"cd trust-engine-kms-domain && ../bin/javaspec describe com.magrathea.trustengine.kms.signing.Sha256PrehashedDigest","timeout":120},"result":"Generated Sha256PrehashedDigestSpec.java and support; explicitly reported no production class generated.","exitCode":0,"summary":"Initial specification authoring through JavaSpec describe."},
+    {"sequence":159,"eventType":"assistant_tool_call","actor":"spec-driven","toolName":"bash","arguments":{"command":"test ! -e trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/Sha256PrehashedDigest.java"},"result":null,"exitCode":null,"summary":"Production absence after describe."},
+    {"sequence":161,"eventType":"tool_observation","actor":"spec-driven","toolName":"bash","arguments":{"command":"test ! -e trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/Sha256PrehashedDigest.java"},"result":"Production remained absent.","exitCode":0,"summary":"Production absence after describe."},
+    {"sequence":171,"eventType":"assistant_tool_call","actor":"spec-driven","toolName":"edit","arguments":{"path":"trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/Sha256PrehashedDigestSpec.java","edits":"Replace generated placeholder with one REQ-KMS-SIGNING-007 exact-length immutable value example."},"result":null,"exitCode":null,"summary":"Initial specification edit."},
+    {"sequence":173,"eventType":"tool_observation","actor":"spec-driven","toolName":"edit","arguments":{"path":"trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/Sha256PrehashedDigestSpec.java","edits":"Replace generated placeholder with one REQ-KMS-SIGNING-007 exact-length immutable value example."},"result":"Two bounded specification blocks replaced.","exitCode":0,"summary":"Initial specification edit."},
+    {"sequence":201,"eventType":"assistant_tool_call","actor":"spec-driven","toolName":"bash","arguments":{"command":"cd trust-engine-kms-domain && ../bin/javaspec run --dry-run --compile --profile java21 --class com.magrathea.trustengine.kms.signing.Sha256PrehashedDigest --example it_accepts_only_an_exact_sha256_digest_as_an_immutable_value --stop-on-failure --formatter pretty --report target/javaspec/red-selected-pre-generation-report.json","timeout":120},"result":null,"exitCode":null,"summary":"Selected structural RED before production generation."},
+    {"sequence":203,"eventType":"tool_observation","actor":"spec-driven","toolName":"bash","arguments":{"command":"cd trust-engine-kms-domain && ../bin/javaspec run --dry-run --compile --profile java21 --class com.magrathea.trustengine.kms.signing.Sha256PrehashedDigest --example it_accepts_only_an_exact_sha256_digest_as_an_immutable_value --stop-on-failure --formatter pretty --report target/javaspec/red-selected-pre-generation-report.json","timeout":120},"result":"Exit 1: missing record; exact target skeleton predicted; dry-run wrote no production.","exitCode":1,"summary":"Selected structural RED before production generation."},
+    {"sequence":207,"eventType":"assistant_tool_call","actor":"spec-driven","toolName":"read","arguments":{"path":"trust-engine-kms-domain/target/javaspec/red-selected-pre-generation-report.json"},"result":null,"exitCode":null,"summary":"Inspect requested structural RED report."},
+    {"sequence":209,"eventType":"tool_observation","actor":"spec-driven","toolName":"read","arguments":{"path":"trust-engine-kms-domain/target/javaspec/red-selected-pre-generation-report.json"},"result":"ENOENT: structural dry-run emitted no report.","exitCode":1,"summary":"Inspect requested structural RED report."},
+    {"sequence":213,"eventType":"assistant_tool_call","actor":"spec-driven","toolName":"bash","arguments":{"command":"cd trust-engine-kms-domain && ../bin/javaspec run --generate --compile --profile java21 --class com.magrathea.trustengine.kms.signing.Sha256PrehashedDigest --example it_accepts_only_an_exact_sha256_digest_as_an_immutable_value --stop-on-failure --formatter pretty --report target/javaspec/red-selected-generation-report.json","timeout":120},"result":null,"exitCode":null,"summary":"First production creation through JavaSpec run --generate."},
+    {"sequence":215,"eventType":"tool_observation","actor":"spec-driven","toolName":"bash","arguments":{"command":"cd trust-engine-kms-domain && ../bin/javaspec run --generate --compile --profile java21 --class com.magrathea.trustengine.kms.signing.Sha256PrehashedDigest --example it_accepts_only_an_exact_sha256_digest_as_an_immutable_value --stop-on-failure --formatter pretty --report target/javaspec/red-selected-generation-report.json","timeout":120},"result":"Generated record skeleton: src/main/java/com/magrathea/trustengine/kms/signing/Sha256PrehashedDigest.java; one pending stub; compilation failed because InvalidDigestLengthException was absent.","exitCode":1,"summary":"First production creation and generated-skeleton compilation RED."},
+    {"sequence":255,"eventType":"assistant_tool_call","actor":"spec-driven","toolName":"edit","arguments":{"path":"trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/Sha256PrehashedDigestSpec.java","edits":"Refine the same example with representative invalid lengths and exact typed message checks."},"result":null,"exitCode":null,"summary":"Same-behavior RED refinement before GREEN."},
+    {"sequence":257,"eventType":"tool_observation","actor":"spec-driven","toolName":"edit","arguments":{"path":"trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/Sha256PrehashedDigestSpec.java","edits":"Refine the same example with representative invalid lengths and exact typed message checks."},"result":"One bounded specification block replaced.","exitCode":0,"summary":"Same-behavior RED refinement before GREEN."},
+    {"sequence":279,"eventType":"assistant_tool_call","actor":"spec-driven","toolName":"write","arguments":{"path":"trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidDigestLengthException.java","content":"Typed invalid SHA-256 digest length exception."},"result":null,"exitCode":null,"summary":"Create typed domain failure after subject generation."},
+    {"sequence":281,"eventType":"tool_observation","actor":"spec-driven","toolName":"write","arguments":{"path":"trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidDigestLengthException.java","content":"Typed invalid SHA-256 digest length exception."},"result":"Wrote 275-byte typed domain exception.","exitCode":0,"summary":"Create typed domain failure after subject generation."},
+    {"sequence":303,"eventType":"assistant_tool_call","actor":"spec-driven","toolName":"edit","arguments":{"path":"trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/Sha256PrehashedDigest.java","edits":"Replace only the generated shell with exact-length validation, defensive copying, and array content value semantics."},"result":null,"exitCode":null,"summary":"Bounded GREEN edit to generated subject."},
+    {"sequence":305,"eventType":"tool_observation","actor":"spec-driven","toolName":"edit","arguments":{"path":"trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/Sha256PrehashedDigest.java","edits":"Replace only the generated shell with exact-length validation, defensive copying, and array content value semantics."},"result":"One bounded generated-shell block replaced.","exitCode":0,"summary":"Bounded GREEN edit to generated subject."},
+    {"sequence":327,"eventType":"assistant_tool_call","actor":"spec-driven","toolName":"bash","arguments":{"command":"cd trust-engine-kms-domain && ../bin/javaspec run --generate --compile --profile java21 --class com.magrathea.trustengine.kms.signing.Sha256PrehashedDigest --example it_accepts_only_an_exact_sha256_digest_as_an_immutable_value --stop-on-failure --formatter pretty --report target/javaspec/green-selected-report.json","timeout":120},"result":null,"exitCode":null,"summary":"First candidate GREEN attempt."},
+    {"sequence":329,"eventType":"tool_observation","actor":"spec-driven","toolName":"bash","arguments":{"command":"cd trust-engine-kms-domain && ../bin/javaspec run --generate --compile --profile java21 --class com.magrathea.trustengine.kms.signing.Sha256PrehashedDigest --example it_accepts_only_an_exact_sha256_digest_as_an_immutable_value --stop-on-failure --formatter pretty --report target/javaspec/green-selected-report.json","timeout":120},"result":"Selected example failed because generic shouldReturn compared byte arrays by reference identity.","exitCode":1,"summary":"First candidate GREEN exposed JavaSpec array matcher mismatch."},
+    {"sequence":333,"eventType":"assistant_tool_call","actor":"spec-driven","toolName":"edit","arguments":{"path":"trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/Sha256PrehashedDigestSpec.java","edits":"Use Arrays.equals for byte-array content checks; production remains unchanged."},"result":null,"exitCode":null,"summary":"Specification-only matcher correction."},
+    {"sequence":335,"eventType":"tool_observation","actor":"spec-driven","toolName":"edit","arguments":{"path":"trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/Sha256PrehashedDigestSpec.java","edits":"Use Arrays.equals for byte-array content checks; production remains unchanged."},"result":"Two bounded specification blocks replaced.","exitCode":0,"summary":"Specification-only matcher correction."},
+    {"sequence":357,"eventType":"assistant_tool_call","actor":"spec-driven","toolName":"bash","arguments":{"command":"cd trust-engine-kms-domain && ../bin/javaspec run --generate --compile --profile java21 --class com.magrathea.trustengine.kms.signing.Sha256PrehashedDigest --example it_accepts_only_an_exact_sha256_digest_as_an_immutable_value --stop-on-failure --formatter pretty --report target/javaspec/green-selected-report.json","timeout":120},"result":null,"exitCode":null,"summary":"Selected behavior GREEN."},
+    {"sequence":359,"eventType":"tool_observation","actor":"spec-driven","toolName":"bash","arguments":{"command":"cd trust-engine-kms-domain && ../bin/javaspec run --generate --compile --profile java21 --class com.magrathea.trustengine.kms.signing.Sha256PrehashedDigest --example it_accepts_only_an_exact_sha256_digest_as_an_immutable_value --stop-on-failure --formatter pretty --report target/javaspec/green-selected-report.json","timeout":120},"result":"Selected 1/1 passed, zero pending.","exitCode":0,"summary":"Selected behavior GREEN."},
+    {"sequence":369,"eventType":"assistant_tool_call","actor":"spec-driven","toolName":"bash","arguments":{"command":"cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter pretty --report target/javaspec/green-full-report.json","timeout":120},"result":null,"exitCode":null,"summary":"Full KMS JavaSpec GREEN."},
+    {"sequence":371,"eventType":"tool_observation","actor":"spec-driven","toolName":"bash","arguments":{"command":"cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter pretty --report target/javaspec/green-full-report.json","timeout":120},"result":"Eight specifications; 21/21 passed, zero pending.","exitCode":0,"summary":"Full KMS JavaSpec GREEN."},
+    {"sequence":381,"eventType":"assistant_tool_call","actor":"spec-driven","toolName":"bash","arguments":{"command":"mvn -pl trust-engine-kms-domain verify > trust-engine-kms-domain/target/javaspec/maven-verify.log 2>&1; status=$?; sha256sum trust-engine-kms-domain/target/javaspec/maven-verify.log; tail -n 20 trust-engine-kms-domain/target/javaspec/maven-verify.log; exit $status","timeout":240},"result":null,"exitCode":null,"summary":"Maven domain module GREEN."},
+    {"sequence":383,"eventType":"tool_observation","actor":"spec-driven","toolName":"bash","arguments":{"command":"mvn -pl trust-engine-kms-domain verify > trust-engine-kms-domain/target/javaspec/maven-verify.log 2>&1; status=$?; sha256sum trust-engine-kms-domain/target/javaspec/maven-verify.log; tail -n 20 trust-engine-kms-domain/target/javaspec/maven-verify.log; exit $status","timeout":240},"result":"BUILD SUCCESS; 21 tests, zero failures, errors, or skipped.","exitCode":0,"summary":"Maven domain module GREEN."},
+    {"sequence":399,"eventType":"assistant_tool_call","actor":"spec-driven","toolName":"bash","arguments":{"command":"if rg -n 'javaspec:stub' trust-engine-kms-domain/src/main/java trust-engine-kms-domain/src/test/java; then exit 1; else printf 'pending-stub-count=0\\n'; fi"},"result":null,"exitCode":null,"summary":"Pending-stub check."},
+    {"sequence":401,"eventType":"tool_observation","actor":"spec-driven","toolName":"bash","arguments":{"command":"if rg -n 'javaspec:stub' trust-engine-kms-domain/src/main/java trust-engine-kms-domain/src/test/java; then exit 1; else printf 'pending-stub-count=0\\n'; fi"},"result":"pending-stub-count=0","exitCode":0,"summary":"Pending-stub check."},
+    {"sequence":429,"eventType":"assistant_tool_call","actor":"spec-driven","toolName":"bash","arguments":{"command":"git diff -- trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidDigestLengthException.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/Sha256PrehashedDigest.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/Sha256PrehashedDigestSpec.java"},"result":null,"exitCode":null,"summary":"Complete bounded three-file patch inspection."},
+    {"sequence":431,"eventType":"tool_observation","actor":"spec-driven","toolName":"bash","arguments":{"command":"git diff -- trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidDigestLengthException.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/Sha256PrehashedDigest.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/Sha256PrehashedDigestSpec.java"},"result":"Exact three-file, 85-insertion bounded patch inspected; no unrelated behavior.","exitCode":0,"summary":"Complete bounded three-file patch inspection."},
+    {"sequence":459,"eventType":"assistant_tool_call","actor":"spec-driven","toolName":"bash","arguments":{"command":"git commit -m \"Add immutable SHA-256 prehashed digest\"","timeout":120},"result":null,"exitCode":null,"summary":"Commit verified behavior slice."},
+    {"sequence":461,"eventType":"tool_observation","actor":"spec-driven","toolName":"bash","arguments":{"command":"git commit -m \"Add immutable SHA-256 prehashed digest\"","timeout":120},"result":"Created commit 5b4f2ff with exactly three files and 85 insertions.","exitCode":0,"summary":"Commit verified behavior slice."},
+    {"sequence":465,"eventType":"assistant_tool_call","actor":"spec-driven","toolName":"bash","arguments":{"command":"git rev-parse HEAD HEAD^{tree} && git status --short --branch"},"result":null,"exitCode":null,"summary":"Final commit, tree, and status."},
+    {"sequence":467,"eventType":"tool_observation","actor":"spec-driven","toolName":"bash","arguments":{"command":"git rev-parse HEAD HEAD^{tree} && git status --short --branch"},"result":"Final commit 5b4f2ff0ac2513733e99b03dc30b7b88001522ba, tree 8215f779dcb107304c3526ae0189496cb2183ab8; only pre-existing untracked .ide remained.","exitCode":0,"summary":"Final commit, tree, and status."}
+  ],
+  "patches": [
+    {
+      "path": "docs/dataset/artifacts/0034-sha256-prehashed-digest/worktree.patch",
+      "sha256": "339e7d12266c61a27e5a6f568163483f4967ae5d62423ba1716cc259731fe450",
+      "byteSize": 4265,
+      "description": "Exact implementation commit patch."
+    }
+  ],
+  "verification": {
+    "commands": [
+      {"command":"sealed launcher/baseline/describe/generate/RED/GREEN chronology","exitCode":0,"summary":"Exact toolCallId chronology validated; setup corrections, generated-skeleton RED, absent reports, and matcher correction are disclosed."},
+      {"command":"sealed selected/full/module/zero-stub gates","exitCode":0,"summary":"1/1, 21/21, Maven 21 tests, and zero pending stubs."},
+      {"command":"independent exact-final-commit replay","exitCode":0,"summary":"Selected 1/1, full 21/21, Maven module test, ancestry, scope, source hashes, and patch passed."},
+      {"command":"authoritative schema, repository dataset/audit, and candidate privacy validators","exitCode":0,"summary":"Schema, dataset, audit, and SFT privacy/harness checks pass before commit."},
+      {"command":"installed agent-contract validator","exitCode":1,"summary":"Four pre-existing repository-policy text requirements remain external governance warnings."}
+    ],
+    "outcome": "PARTIAL",
+    "evidence": [
+      {"path":"docs/dataset/artifacts/0034-sha256-prehashed-digest/trace-validation.json","sha256":"778683833774b2bef7a4e7082b7a75ef24c10ad60dbe38e4953a2d58d0568c10","mediaType":"application/json","byteSize":8682,"description":"Trace validation."},
+      {"path":"docs/dataset/artifacts/0034-sha256-prehashed-digest/verification-evidence.json","sha256":"337d8f081f0b6b6f3de50c6ef6c86b616593ee0eab7f482012058c8ffa32bcd6","mediaType":"application/json","byteSize":7603,"description":"Verification evidence."},
+      {"path":"docs/dataset/artifacts/0034-sha256-prehashed-digest/worktree.patch","sha256":"339e7d12266c61a27e5a6f568163483f4967ae5d62423ba1716cc259731fe450","mediaType":"text/x-patch","byteSize":4265,"description":"Exact implementation commit patch."},
+      {"path":"docs/dataset/artifacts/0034-sha256-prehashed-digest/evidence-summary.md","sha256":"f27795a92a5c76239989a8f86fc86b3567f27906590fc64a685035236bbd648a","mediaType":"text/markdown","byteSize":3094,"description":"Evidence summary."},
+      {"path":"docs/dataset/artifacts/0034-sha256-prehashed-digest/resume-capsule.md","sha256":"34c5b21322d7c0911b2fc863b2c96267024d01d1e26577566db5f951cb474de6","mediaType":"text/markdown","byteSize":1972,"description":"Resume capsule."}
+    ]
+  },
+  "termination": {
+    "type": "VERIFIED_SUCCESS",
+    "suspectedOwner": "SPEC_DRIVEN",
+    "summary": "Sha256PrehashedDigest accepts exactly 32 bytes, rejects other lengths with InvalidDigestLengthException, defensively copies arrays, and has content-based value equality/hash semantics. No signing operation or non-domain behavior is claimed."
+  },
+  "contextMetrics": {
+    "metricCollectionStatus": "PARTIAL",
+    "maximumContextTokens": null,
+    "peakContextTokens": null,
+    "totalInputTokens": 107502,
+    "cachedInputTokens": 3251712,
+    "outputTokens": 16536,
+    "uniqueSourceBytesRead": null,
+    "repeatedSourceBytesRead": null,
+    "toolOutputBytesPresentedToModel": null,
+    "compactionCount": 0,
+    "iterationCount": 81
+  },
+  "curation": {
+    "status": "BEHAVIOR_VERIFIED",
+    "reviewers": ["dataset-writer"],
+    "knownIssues": [
+      "The first launcher fingerprint and first baseline commands used the wrong relative path and exited 127; corrected launcher discovery/fingerprinting and module commands preceded authoring.",
+      "The next baseline selected Java 8 and exited 64. The first Java 21 baseline ran 20/20 successfully but report emission failed because its ignored directory was absent; the identical rerun passed fully after creating only that directory.",
+      "Structural RED and generated-skeleton compilation RED emitted no requested JSON reports; exact outputs and subsequent ENOENT observations are retained.",
+      "The JavaSpec-generated skeleton contained one pending Object-returning accessor stub because the local specification variable name was inferred as the record component; the bounded GREEN replaced that shell and pending stubs reached zero.",
+      "The first candidate GREEN failed because JavaSpec generic shouldReturn compared byte arrays by identity; a specification-only Arrays.equals correction preserved the content requirement without production mutation.",
+      "The structured SFT view retains causally important setup and correction chronology and is quarantined pending independent curator review.",
+      "The installed agent-contract validator reports four pre-existing repository-policy text failures; no out-of-scope repair was attempted.",
+      "No signPrehashed, signContent, use case, adapter, provider mechanism, cryptographic execution, authorization, persistence, audit, or additional digest algorithm is verified or claimed.",
+      "No RL, preference, or evaluation artifact was emitted."
+    ],
+    "sftEligibility": {
+      "status": "NEEDS_HUMAN_REVIEW",
+      "reason": "The raw stream and structured candidate pass mechanical trace, pairing, privacy, boundary, scope, and replay checks, but dataset-writer cannot self-promote; independent curator must review exact failure/correction chronology and single-behavior fidelity."
+    },
+    "evaluationEligibility": {
+      "status": "NOT_ELIGIBLE",
+      "reason": "No independent evaluation approval or evaluation artifact."
+    }
+  },
+  "artifacts": [
+    {"path":"docs/dataset/artifacts/0034-sha256-prehashed-digest/trace-validation.json","sha256":"778683833774b2bef7a4e7082b7a75ef24c10ad60dbe38e4953a2d58d0568c10","mediaType":"application/json","byteSize":8682,"description":"Trace validation."},
+    {"path":"docs/dataset/artifacts/0034-sha256-prehashed-digest/verification-evidence.json","sha256":"337d8f081f0b6b6f3de50c6ef6c86b616593ee0eab7f482012058c8ffa32bcd6","mediaType":"application/json","byteSize":7603,"description":"Verification evidence."},
+    {"path":"docs/dataset/artifacts/0034-sha256-prehashed-digest/worktree.patch","sha256":"339e7d12266c61a27e5a6f568163483f4967ae5d62423ba1716cc259731fe450","mediaType":"text/x-patch","byteSize":4265,"description":"Exact implementation commit patch."},
+    {"path":"docs/dataset/artifacts/0034-sha256-prehashed-digest/evidence-summary.md","sha256":"f27795a92a5c76239989a8f86fc86b3567f27906590fc64a685035236bbd648a","mediaType":"text/markdown","byteSize":3094,"description":"Evidence summary."},
+    {"path":"docs/dataset/artifacts/0034-sha256-prehashed-digest/resume-capsule.md","sha256":"34c5b21322d7c0911b2fc863b2c96267024d01d1e26577566db5f951cb474de6","mediaType":"text/markdown","byteSize":1972,"description":"Resume capsule."}
+  ],
+  "resumeCapsule": {
+    "currentCommit": "5b4f2ff0ac2513733e99b03dc30b7b88001522ba",
+    "currentTree": "8215f779dcb107304c3526ae0189496cb2183ab8",
+    "requirementIds": ["REQ-KMS-SIGNING-007"],
+    "scenarioIds": [],
+    "currentBehavior": "Sha256PrehashedDigest accepts exactly 32 bytes, rejects other lengths with InvalidDigestLengthException, defensively copies arrays, and has content-based equality/hash semantics.",
+    "owningAgent": "spec-driven",
+    "fileHashes": [
+      {"path":"trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidDigestLengthException.java","sha256":"a81bb0f09056eaa2fd726632ddb1b6b9b3a7c958b89d63893f0062ac9a4ace94","byteSize":275},
+      {"path":"trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/Sha256PrehashedDigest.java","sha256":"ed5b18c3e5c60cf066a643197dfd438fec73481b22197e7a6e820c4fc137cfd3","byteSize":855},
+      {"path":"trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/Sha256PrehashedDigestSpec.java","sha256":"df3a2ab6d9cfce862fff87ffaaa37b3f0329c4eb18ea7bfc3d4cbb77ce61d393","byteSize":1788}
+    ],
+    "lastVerifiedResult": "Selected 1/1, full KMS JavaSpec 21/21, Maven module 21 tests, zero pending stubs; independent exact-final replay passed.",
+    "lastFailureOrStop": "First candidate GREEN failed on JavaSpec byte-array reference matching and was corrected specification-only with Arrays.equals; earlier wrong-path/profile/report-directory setup failures and absent RED reports are disclosed; no typed stop.",
+    "unresolvedWork": [
+      "Independent curator review.",
+      "Pre-existing installed agent-contract validator policy-text failures.",
+      "No RL, preference, or evaluation artifact.",
+      "No signPrehashed, signContent, use case, adapter, provider mechanism, cryptographic execution, authorization, persistence, audit, or additional digest algorithm is part of this slice."
+    ],
+    "allowedFiles": [
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidDigestLengthException.java",
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/Sha256PrehashedDigest.java",
+      "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/Sha256PrehashedDigestSpec.java",
+      "docs/dataset/**"
+    ],
+    "javaspecFingerprint": "launcher=1.0.0-RC4-dev-4a140c9; jarSha256=09d4270b13c761d76ac27b876b4d883dace290477b3314ffbded008e97c84ba6",
+    "nextPermittedAction": "Parent requests read-only curator review of episode 0034, including new-subject chronology, setup corrections, array-matcher correction, privacy, scope, and single-behavior fidelity."
+  }
+}

@@ -1,0 +1,74 @@
+{
+  "schemaVersion": "dataset-verification-evidence-v1",
+  "episodeId": "0034-sha256-prehashed-digest",
+  "status": "PASS_WITH_NON_BLOCKING_EXTERNAL_GOVERNANCE_WARNING",
+  "behavior": "Sha256PrehashedDigest accepts exactly 32 bytes, rejects other lengths with InvalidDigestLengthException, defensively copies mutable arrays, and has content-based value equality and hash semantics.",
+  "chronology": {
+    "fingerprintSetup": {"sequences":[12,13,14,18,19,20,24,25,26],"result":"Wrong relative path exited 127; launcher discovery then captured exact version, selected JAR, and SHA-256 before every baseline and authoring action."},
+    "baselineSetup": {"sequences":[111,112,113,117,118,119,123,124,125,129,130,131,135,136,137],"result":"Wrong directory exited 127; Java 8 profile exited 64; Java 21 ran 20/20 but report emission failed until the ignored report directory was created; identical corrected baseline then passed 20/20, zero pending."},
+    "newSubjectBoundary": {"sequences":[141,142,143,147,148,149,159,160,161],"result":"Subject and spec absent; describe created only the initial spec/support; production remained absent."},
+    "specificationEdit": {"sequences":[171,172,173],"result":"One requirement-traced example specified exact length, typed rejection, defensive copying, and content value semantics."},
+    "structuralRed": {"sequences":[201,202,203,207,208,209],"result":"Dry-run selected RED predicted exactly the missing record skeleton and wrote no production; requested report was absent."},
+    "generationRed": {"sequences":[213,214,215,219,220,221,222,223,224,225],"result":"JavaSpec first created the exact production path, emitted Generated record skeleton, left one pending accessor stub, and compilation failed because InvalidDigestLengthException was absent; requested report was absent."},
+    "redRefinement": {"sequences":[255,256,257],"result":"The same example added representative lengths below and above 32 plus typed message evidence before hand-written GREEN behavior."},
+    "productionChange": {"sequences":[279,280,281,303,304,305],"result":"Typed failure plus one bounded replacement of the generated subject shell enforced exact length, cloned arrays, and implemented content equality/hashCode."},
+    "candidateGreenCorrection": {"sequences":[327,328,329,333,334,335],"result":"First candidate GREEN failed only because generic shouldReturn compared byte arrays by identity; specification-only Arrays.equals correction retained stronger content checks."},
+    "green": {"sequences":[357,358,359,369,370,371,381,382,383,399,400,401],"result":"Selected 1/1, full 21/21, Maven module 21 tests, and zero pending stubs."},
+    "independentDatasetWriterReplay": {"result":"At exact implementation commit 5b4f2ff, selected 1/1, full 21/21, Maven module test, direct-child ancestry, exact three-path scope, source hashes, and patch passed."}
+  },
+  "singleBehaviorAnalysis": {
+    "status": "PASS",
+    "analysis": "Exact SHA-256 length, typed invalid-length rejection, defensive array boundaries, and content equality/hashCode are coupled outcomes of one trustworthy immutable digest value, not independent signing behaviors."
+  },
+  "newSubjectBoundaryAnalysis": {
+    "status": "PASS",
+    "analysis": "Neither subject nor specification existed at base. JavaSpec describe created the first specification; production stayed absent through its edit and structural RED; run --generate was the first creator of the exact subject path."
+  },
+  "overclaimAnalysis": {
+    "status": "PASS",
+    "analysis": "The episode verifies only a SHA-256 prehashed digest input value. It does not verify signPrehashed, signContent, use cases, adapters, provider mechanisms, cryptographic execution, authorization, persistence, audit, or additional digest algorithms."
+  },
+  "nonBehavioralIncidents": [
+    {"sequences":[12,13,14],"classification":"WRONG_LAUNCHER_PATH","exitCode":127,"disposition":"Correct exact fingerprint followed before baselines or authoring."},
+    {"sequences":[111,112,113],"classification":"WRONG_BASELINE_DIRECTORY","exitCode":127,"disposition":"Correct module invocation followed before authoring."},
+    {"sequences":[117,118,119],"classification":"WRONG_BASELINE_PROFILE","exitCode":64,"disposition":"Correct Java 21 baseline followed before authoring."},
+    {"sequences":[123,124,125,129,130,131,135,136,137],"classification":"MISSING_REPORT_DIRECTORY","exitCode":1,"disposition":"All 20 examples had passed; only ignored report directory was created and the identical baseline passed fully."},
+    {"sequences":[207,208,209,219,222,223],"classification":"EXPECTED_MISSING_RED_REPORTS","disposition":"Exact structural and compilation RED outputs are sealed."},
+    {"sequences":[327,328,329,333,334,335],"classification":"JAVASPEC_ARRAY_MATCHER_IDENTITY_MISMATCH","disposition":"Specification-only content comparison correction passed without production mutation or weaker behavior."},
+    {"classification":"PRE_EXISTING_AGENT_CONTRACT_BASELINE_FAILURE","disposition":"Installed validator reports four repository-policy text failures. They predate this three-file slice and remain an external governance warning."}
+  ],
+  "scope": {
+    "base": "23641d02cc877035ae953584b67058494317deb5",
+    "final": "5b4f2ff0ac2513733e99b03dc30b7b88001522ba",
+    "directChild": true,
+    "changedPaths": [
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidDigestLengthException.java",
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/Sha256PrehashedDigest.java",
+      "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/Sha256PrehashedDigestSpec.java"
+    ],
+    "excludedBehaviorAbsent": true
+  },
+  "fileHashes": {
+    "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidDigestLengthException.java": "a81bb0f09056eaa2fd726632ddb1b6b9b3a7c958b89d63893f0062ac9a4ace94",
+    "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/Sha256PrehashedDigest.java": "ed5b18c3e5c60cf066a643197dfd438fec73481b22197e7a6e820c4fc137cfd3",
+    "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/Sha256PrehashedDigestSpec.java": "df3a2ab6d9cfce862fff87ffaaa37b3f0329c4eb18ea7bfc3d4cbb77ce61d393"
+  },
+  "sealedReportHashes": {
+    "baseline": "3699e79c4947a32523d917d262d42ed4e3550f6b7e2afbb5ee9faa664f1560a8",
+    "selectedGreen": "11dec2048c2035cc2991f42b695d745bdc819c79318fa1f8a0f294aceea4b04b",
+    "fullGreen": "eef919d7ac18a5e07ecc21a7e1f5b658f252789eb4653d788efecb76baadcadd",
+    "mavenVerifyLog": "4d58bd8aa025b1883996f1934eee6e033e244069d6db8fa25d6be0817af0f29b"
+  },
+  "independentReplayReports": {
+    "selected": {"result":"1/1, zero pending"},
+    "full": {"result":"21/21, zero pending"},
+    "maven": {"result":"exit 0"}
+  },
+  "independentValidation": [
+    "Seal digests, canonical event hash chain, 89/89/89 exact tool pairs, direct-child ancestry, exact three-path scope, patch, and source hashes passed.",
+    "At exact implementation commit 5b4f2ff, selected 1/1, full 21/21, and Maven module test independently passed with zero pending.",
+    "The derived structured candidate retained 38 real tool-call/result pairs, passed privacy and harness-trailer validation, and remains quarantined.",
+    "The authoritative V2 schema and repository dataset/audit validators are run before the dataset commit.",
+    "The installed agent-contract validator failed on four pre-existing repository-policy text requirements; no out-of-scope repair was attempted."
+  ]
+}
