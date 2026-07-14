@@ -28,7 +28,7 @@ Feature: KMS Key Signing and Signature Verification
     Then the KMS returns a DER-encoded ECDSA-Sig-Value containing r and s
     And verification of that signature against the original content and corresponding public key using SHA-256-with-ECDSA is VALID
 
-  @functional-requirement @not-implemented @REQ-KMS-SIGNING-002
+  @functional-requirement @implemented-and-validated @REQ-KMS-SIGNING-002
   Scenario: Verify a content signature with the corresponding key
     Given an ENABLED key exists with algorithm EC_P256 and usages SIGN
     And the client has the UTF-8 content bytes of "hello-world"
