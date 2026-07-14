@@ -1,0 +1,241 @@
+{
+  "schemaVersion": "dataset-verification-evidence-v1",
+  "episodeId": "0042-signing-failure-result-code-only",
+  "status": "PASS_WITH_INDEPENDENT_REVIEW_AND_RUNTIME_REPLAY_PENDING",
+  "behavior": "SigningFailureResult is an immutable one-component code-only record for a definite provider failure. It admits only non-null SigningFailureCode.SIGNING_PROVIDER_FAILURE, whose explicit wire token and lookup are exact and null-safe, reports SigningTerminalOutcome.FAILURE, and by shape stores no signature, provider-native detail, exception text, content, digest, or secret.",
+  "chronology": {
+    "fingerprintAndBase": {
+      "sequences": [
+        12,
+        13,
+        14,
+        24,
+        25,
+        26
+      ],
+      "result": "Exact launcher provenance and base commit/tree preceded baseline and authoring."
+    },
+    "baseline": {
+      "sequences": [
+        120,
+        121,
+        122,
+        126,
+        127,
+        128
+      ],
+      "result": "Non-authoritative Java 8 compatibility failure was corrected; authoritative Java 21 baseline passed 28/28 with zero pending."
+    },
+    "newSubjectBoundary": {
+      "sequences": [
+        132,
+        133,
+        134,
+        138,
+        139,
+        140,
+        144,
+        145,
+        146,
+        174,
+        175,
+        176,
+        180,
+        181,
+        182
+      ],
+      "result": "Describe created initial spec/support only; both production paths remained absent through first specification edit."
+    },
+    "authoringCorrection": {
+      "sequences": [
+        192,
+        193,
+        194,
+        198,
+        199,
+        200
+      ],
+      "result": "Inline enum argument caused AMBIGUOUS_RECORD_COMPONENT_NAME; local variable code preserved the same value and assertions."
+    },
+    "structuralRed": {
+      "sequences": [
+        210,
+        211,
+        212
+      ],
+      "result": "Dry-run reported the missing record and exact target, exited 1, and wrote no files."
+    },
+    "generationRed": {
+      "sequences": [
+        216,
+        217,
+        218,
+        222,
+        223,
+        224,
+        228,
+        229,
+        230,
+        234,
+        235,
+        236
+      ],
+      "result": "JavaSpec first generated the exact record skeleton, one outcome stub remained, and compilation stayed RED because SigningFailureCode was absent."
+    },
+    "productionChangeBeforeGreen": {
+      "sequences": [
+        240,
+        241,
+        242,
+        252,
+        253,
+        254
+      ],
+      "result": "Behavior-coupled closed code vocabulary and bounded generated-subject edit completed the smallest coherent GREEN change."
+    },
+    "finalGreen": {
+      "sequences": [
+        264,
+        265,
+        266,
+        270,
+        271,
+        272,
+        282,
+        283,
+        284
+      ],
+      "result": "Selected 1/1, full KMS 29/29, Maven verify 29 tests and JavaSpec 29/29, zero pending."
+    },
+    "hashScopeAndCommit": {
+      "sequences": [
+        288,
+        289,
+        290,
+        294,
+        295,
+        296,
+        300,
+        301,
+        302,
+        306,
+        307,
+        308,
+        312,
+        313,
+        314
+      ],
+      "result": "Exact patch, staged scope, hashes, direct-child commit, and final tree were captured."
+    },
+    "independentDatasetWriterValidation": {
+      "result": "Seal, canonical chain, 55/55/55 exact tool pairs, direct-child ancestry, exact three-path scope, source hashes, patch, and implementation semantics passed. Runtime domain replay was not performed and is not claimed."
+    }
+  },
+  "singleBehaviorAnalysis": {
+    "status": "PASS",
+    "analysis": "Closed failure-code vocabulary, code-only record construction, null invariant, exact value semantics, FAILURE outcome, and shape exclusion are mechanically coupled outcomes of one definite terminal provider-failure result."
+  },
+  "newSubjectBoundaryAnalysis": {
+    "status": "PASS",
+    "analysis": "Subject, code, and spec were absent in the base. JavaSpec describe created the first spec only; production remained absent through first edit and structural RED; run --generate first created the exact result-record path."
+  },
+  "authoringCorrectionAnalysis": {
+    "status": "PASS",
+    "analysis": "The local variable correction supplied the intended component name code for the same SigningFailureCode constant. All vocabulary, lookup, result, shape, null, and outcome assertions remained unchanged."
+  },
+  "implementationSemanticAnalysis": {
+    "status": "PASS",
+    "analysis": "Static inspection confirms exactly one enum constant/token, null-safe exact lookup, one non-null record component, record value semantics, stable fixed null message, FAILURE outcome, and no arbitrary or sensitive result fields."
+  },
+  "overclaimAnalysis": {
+    "status": "PASS",
+    "analysis": "Only a definite provider-failure code/result value is verified. Signature payloads, provider details, free-form parameters, uncertain outcomes, transitions, events, journal, replay, application, infrastructure, RL, preference, and evaluation remain unverified and unclaimed."
+  },
+  "nonBehavioralIncidents": [
+    {
+      "sequences": [
+        120,
+        121,
+        122
+      ],
+      "classification": "NON_AUTHORITATIVE_JAVA8_BASELINE_PROFILE",
+      "exitCode": 64,
+      "disposition": "Corrected before authoring; authoritative Java 21 baseline passed."
+    },
+    {
+      "sequences": [
+        192,
+        193,
+        194,
+        198,
+        199,
+        200
+      ],
+      "classification": "JAVASPEC_RECORD_COMPONENT_AUTHORING_CORRECTION",
+      "exitCode": 1,
+      "disposition": "Rebound the identical enum constant to local variable code; behavior and assertions were preserved."
+    },
+    {
+      "sequences": [
+        216,
+        217,
+        218
+      ],
+      "classification": "GENERATED_RECORD_COMPILATION_RED",
+      "exitCode": 1,
+      "disposition": "Expected RED: generated subject existed, behavior-coupled SigningFailureCode was absent, and one outcome stub remained."
+    },
+    {
+      "classification": "CLEAN_ARCHIVE_GENERATED_SUPPORT_PREREQUISITE",
+      "disposition": "Run mvn -pl trust-engine-kms-domain verify first to generate ignored SigningFailureResultSpecSupport.java, then run direct JavaSpec replay."
+    },
+    {
+      "classification": "DATASET_WRITER_RUNTIME_REPLAY_NOT_PERFORMED",
+      "disposition": "Workflow ownership retains domain command execution with spec-driven; no replay claim is made."
+    },
+    {
+      "classification": "PRE_EXISTING_AGENT_CONTRACT_BASELINE_FAILURE",
+      "disposition": "Installed validator reports four repository-policy text failures predating this slice; no out-of-scope repair was attempted."
+    }
+  ],
+  "scope": {
+    "base": "89f668c98def1304a29eae418365e8fa7ab7f86b",
+    "final": "d3ed8ccf9ce393a5ba3cd2f12f43bb3d600f1aec",
+    "directChild": true,
+    "changedPaths": [
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningFailureCode.java",
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningFailureResult.java",
+      "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningFailureResultSpec.java"
+    ],
+    "excludedBehaviorAbsent": true
+  },
+  "fileHashes": {
+    "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningFailureCode.java": "a4d3122c3f156394a28fe002de46fa4e361bef6160bee7351e621cbd01617c58",
+    "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningFailureResult.java": "f252c43b2f54e45fc29806de16e571b013d300bcfea2493b47a28230c41d12bf",
+    "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningFailureResultSpec.java": "726fc3f2bc07bc7ebbf7e09bdb1090c80ba9e1e50713f022cef27277b8510138"
+  },
+  "sealedReportHashes": {
+    "mavenVerifyLog": "bba0496f897b2e0ccaa426c241216aec21483ea19da0422e1958c707e5d4256d"
+  },
+  "replayPrerequisite": {
+    "status": "DISCLOSED_REQUIRED_ORDER",
+    "requirement": "RUN_NORMAL_MAVEN_GENERATION_AND_VERIFY_BEFORE_DIRECT_JAVASPEC_REPLAY",
+    "firstCommand": "mvn -pl trust-engine-kms-domain verify",
+    "generatedIgnoredSupportPath": "trust-engine-kms-domain/target/generated-sources/javaspec/spec/com/magrathea/trustengine/kms/signing/SigningFailureResultSpecSupport.java",
+    "thenCommands": [
+      "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --class com.magrathea.trustengine.kms.signing.SigningFailureResult --example it_represents_only_a_definite_provider_failure_with_a_stable_code --formatter pretty",
+      "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter progress"
+    ],
+    "datasetWriterReplayClaim": "NOT_PERFORMED"
+  },
+  "independentValidation": [
+    "Seal digests, canonical event hash chain, 55/55/55 exact tool pairs, direct-child ancestry, exact three-path scope, patch, and source hashes passed.",
+    "Static semantics confirm one stable exact failure code/token, null-safe exact lookup, one non-null code-only result component, exact value semantics, FAILURE, and exclusion of arbitrary or sensitive result fields.",
+    "The sealed trajectory records selected 1/1, full KMS 29/29, installed Maven verify 29 tests and JavaSpec 29/29, and zero pending.",
+    "A pristine archive requires Maven verify to regenerate ignored SigningFailureResultSpecSupport.java before direct JavaSpec replay; this order is disclosed.",
+    "The derived structured view retains 26 real tool-call/result pairs, preserves both corrections and RED/GREEN causality, and is quarantined pending independent curator review.",
+    "Runtime domain replay was not performed by dataset-writer under workflow ownership, so replay verification is not claimed.",
+    "The installed agent-contract validator failed on four pre-existing repository-policy text requirements; no out-of-scope repair was attempted.",
+    "No RL, preference, or evaluation artifact was emitted."
+  ]
+}
