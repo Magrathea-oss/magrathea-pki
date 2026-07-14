@@ -16,7 +16,7 @@ Feature: KMS Audit Trail for Key Operations
   - Reusing a committed stable audit-event identity with different content is rejected without changing the durable local outbox
   - Technical debt: the restricted local outbox is not WORM and does not protect against privileged filesystem mutation, deletion, truncation, or rollback
 
-  @functional-requirement @not-implemented @adr-0009 @REQ-KMS-KEY-AUDIT-001
+  @functional-requirement @implemented-and-validated @adr-0009 @REQ-KMS-KEY-AUDIT-001
   Scenario: Successful restricted key admission commits one local KEY_CREATED event
     Given caller identity "certificate-service" is supplied by the trusted inbound application context
     And a new restricted plaintext custody store and a new durable local audit outbox
