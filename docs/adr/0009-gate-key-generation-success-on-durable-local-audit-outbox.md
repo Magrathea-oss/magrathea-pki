@@ -4,7 +4,11 @@
 
 Accepted as an architectural decision.
 
-Implementation status: partially implemented relative to this amended decision. `REQ-KMS-PLAINTEXT-CUSTODY-009` and `REQ-KMS-PLAINTEXT-CUSTODY-010` are `@implemented-and-validated` only for the current two-stage custody/index-then-outbox behavior. The newly approved three-phase admission protocol, including `PENDING_AUDIT`, the durable `ENABLED` transition, and `REQ-KMS-PLAINTEXT-CUSTODY-011`, is not implemented. This ADR does not claim durable audit delivery, an immutable audit archive, or reconciliation commands exist.
+Implementation status (checked 2026-07-14): implemented and semantically validated for the currently supported restricted plaintext custody and restricted local-outbox slice, but not production-complete. `REQ-KMS-PLAINTEXT-CUSTODY-009` through `REQ-KMS-PLAINTEXT-CUSTODY-012` validate recovery, the three ordered durable admission commits, fail-closed `PENDING_AUDIT`, durable `ENABLED` activation, restart behavior, and read-only reconciliation. Operator disposition and repair commands remain absent.
+
+`REQ-KMS-KEY-AUDIT-005` is `@implemented-and-validated` only for this narrow mediated append verdict: `InternalKeyAuditPublisher` → `KeyDestructionAuditPort` → `RestrictedLocalKeyAuditOutboxAdapter` rejects reuse of a committed stable destruction-event identity with different content before selecting or setting the append position, writing, or forcing the outbox; it returns typed `AUDIT_EVENT_IDENTITY_CONFLICT`. Identical replay is a no-op, and the original bytes and event survive reopen. This is not evidence of filesystem tamper resistance, WORM behavior, external archival, or delivery assurance.
+
+**Unresolved high-priority security-relevant PKI debt — status: `actionable`:** The restricted local outbox is not WORM and lacks authenticated tamper evidence/cryptographic anchoring, protection against privileged filesystem mutation/deletion/truncation/rollback, external archival/delivery acknowledgement, retention/export, and compliance evidence. This debt remains unresolved; neither `REQ-KMS-KEY-AUDIT-005` nor the local append behavior implies otherwise.
 
 ## Context
 
@@ -48,7 +52,7 @@ When an inbound correlation identity is already available to the application, th
 
 The checksum detects torn writes and accidental corruption. It is not a MAC, signature, hash-chain anchor, non-repudiation mechanism, or proof that an external audit system accepted the event.
 
-For this protocol, a matching outbox event is a complete, checksum-valid, durably committed `KEY_CREATED` frame for the exact opaque handle returned by the `PENDING_AUDIT` custody commit and the authenticated caller and operation timestamp used by that generation attempt. When an inbound correlation identity exists, it must also match. This is sufficient to bind the current local commits, but it does not make ambiguous retries idempotent; stable request and event identifiers remain required future contracts.
+For this protocol, a matching outbox event is a complete, checksum-valid, durably committed `KEY_CREATED` frame for the exact opaque handle returned by the `PENDING_AUDIT` custody commit and the authenticated caller and operation timestamp used by that generation attempt. When an inbound correlation identity exists, it must also match. This is sufficient to bind the current local commits, but it does not make ambiguous key-generation retries idempotent; stable generation request and event identifiers remain required future contracts. Destruction events separately use the stable destruction operation/event identity defined by ADR 0010; the implemented mediated append boundary treats identical content as a no-op and rejects different content under that identity without changing the durable outbox.
 
 ### Serialization and durable append
 
@@ -115,7 +119,7 @@ Blocking this local success boundary until an external audit archive exists was 
 
 The reserved outbox directory and filename, exact binary widths and magic value, schema version number, maximum frame/field/file sizes, file-lock acquisition timeout, file permission details beyond the required safe local boundary, and whether writing uses gathering I/O or a preassembled frame remain implementation choices. They must be fixed by tests before persistent data is written.
 
-The correlation identity source and shape remain conditional on an existing inbound application context. Stable request identity, stable event identity, idempotent generation retry, and result lookup are unresolved and are required to handle a crash after `ENABLED` commits but before the caller observes the response. This ADR does not invent those contracts.
+The correlation identity source and shape remain conditional on an existing inbound application context. Stable generation request identity, stable generation event identity, idempotent generation retry, and result lookup are unresolved and are required to handle a crash after `ENABLED` commits but before the caller observes the response. The stable destruction operation/event identity is implemented for the narrow ADR 0010 destruction path and does not supply these missing generation contracts.
 
 Outbox repair, rotation, compaction, delivery, acknowledgements, deduplication, external anchoring, authenticated integrity, rollback detection, retention, backup, and compliance evidence need future requirements and decisions.
 
@@ -123,19 +127,34 @@ Internal reconciliation is read-only under this decision. Authorization and comm
 
 ## Evidence
 
+Implementation evidence was checked 2026-07-14 at `10b058acb098250db8cbcbfe60fbc4df8b32211f`. C4-only commit `baad6ebdb2bc14e3faa768aa90132fa783623f1c` sits immediately above that implementation evidence and immediately below this ADR refresh. Commit `b2dabf69fac976f90e60bb3cb9baafb5dee2ee50` implements the mediated destruction-event identity check, typed conflict, identical-replay no-op, and reopen preservation; commit `10b058acb098250db8cbcbfe60fbc4df8b32211f` marks `REQ-KMS-KEY-AUDIT-005` `@implemented-and-validated`.
+
+Fresh selected semantic validation recorded for that snapshot used:
+
+```text
+mvn -pl trust-engine-kms-acceptance-tests -am -Dtest=KmsAuditIdentityConflictCucumberTest -Dsurefire.failIfNoSpecifiedTests=false test
+```
+
+It passed the one selected scenario and all 14 hook-inclusive steps. The same evidence refresh reported 2/2 implemented key-audit scenarios and 31/31 steps, 43/43 implemented KMS scenarios and 571/571 steps, 12 parsed feature files and 168 pickles with zero parse errors, a clean 93-requirement semantic status scan, a passing five-project KMS reactor, and a passing nine-project full reactor. These results validate mediated KMS behavior, not direct or privileged filesystem mutation and not any external audit assurance.
+
 * [ADR 0007 — Sequence KMS custody adapters by assurance profile](0007-sequence-kms-custody-adapters-by-assurance-profile.md) establishes provider-neutral KMS custody and the restricted assurance scope of `PlainFileKeyStoreAdapter`.
 * [ADR 0008 — Persist a restricted plaintext custody recovery index](0008-persist-restricted-plaintext-custody-recovery-index.md) establishes the key-file-then-index recovery commit and explicitly separates that index from audit/outbox storage.
-* [`REQ-KMS-PLAINTEXT-CUSTODY-010`](../../features/kms/restricted-plaintext-custody.feature) requires the same handle and authenticated caller in a durable `KEY_CREATED` audit/outbox record and permits success only after custody and audit outcomes are committed. It is `@implemented-and-validated` for the current two-stage behavior, which is partial relative to this amended three-phase admission protocol.
-* [`REQ-KMS-PLAINTEXT-CUSTODY-011`](../../features/kms/restricted-plaintext-custody.feature) remains `@not-implemented` and `@needs-review`; its current proposed `QUARANTINED` wording does not represent the approved `PENDING_AUDIT` decision.
-* [`REQ-KMS-KEY-LIFECYCLE-001`](../../features/kms/key-lifecycle.feature) validates the provider-neutral generation result and an in-memory audit-port call, but that evidence does not establish durable audit infrastructure.
-* [KMS audit requirements](../../features/kms/key-audit.feature) describe broader append-only audit behavior; those scenarios remain future concerns and are not claimed as implemented by this ADR.
+* [`REQ-KMS-PLAINTEXT-CUSTODY-010`](../../features/kms/restricted-plaintext-custody.feature) validates the three ordered durable admission commits: `PENDING_AUDIT` custody/index, matching `KEY_CREATED` outbox event, and durable `ENABLED` transition before success.
+* [`REQ-KMS-PLAINTEXT-CUSTODY-011`](../../features/kms/restricted-plaintext-custody.feature) validates fail-closed `PENDING_AUDIT` behavior when either the matching outbox commit or later `ENABLED` transition fails.
+* [`REQ-KMS-PLAINTEXT-CUSTODY-012`](../../features/kms/restricted-plaintext-custody.feature) validates fail-closed restart recovery and read-only reconciliation across the specified admission crash windows.
+* [`REQ-KMS-KEY-LIFECYCLE-001`](../../features/kms/key-lifecycle.feature) validates the provider-neutral generation result and an in-memory audit-port call, but that evidence alone does not establish durable audit infrastructure.
+* [`REQ-KMS-KEY-AUDIT-003`](../../features/kms/key-audit.feature) validates one durable local completed-destruction event with the required ordering and fields.
+* [`REQ-KMS-KEY-AUDIT-005`](../../features/kms/key-audit.feature) validates only conflict rejection and identical-replay idempotency at the mediated local destruction-event append boundary, with byte and event preservation across reopen. Other KMS audit scenarios and all external/WORM assurance remain future concerns.
 
 ## Related Requirements
 
-* `REQ-KMS-PLAINTEXT-CUSTODY-009` — `@implemented-and-validated` only for current recovery behavior; partial relative to durable `PENDING_AUDIT` recovery and lifecycle-transition replay.
-* `REQ-KMS-PLAINTEXT-CUSTODY-010` — `@implemented-and-validated` only for the current two-stage custody/index-then-outbox gate; partial relative to the newly approved three-phase protocol.
-* `REQ-KMS-PLAINTEXT-CUSTODY-011` — approved `PENDING_AUDIT` fail-closed protocol not implemented; current feature text remains `@not-implemented` and `@needs-review`.
+* `REQ-KMS-PLAINTEXT-CUSTODY-009` — restart recovery of completely published key identity; `@implemented-and-validated`.
+* `REQ-KMS-PLAINTEXT-CUSTODY-010` — three-phase ordered durable key admission and success boundary; `@implemented-and-validated`.
+* `REQ-KMS-PLAINTEXT-CUSTODY-011` — fail-closed `PENDING_AUDIT` behavior on required-commit failure; `@implemented-and-validated`.
+* `REQ-KMS-PLAINTEXT-CUSTODY-012` — fail-closed crash recovery and read-only reconciliation during ordered admission; `@implemented-and-validated`.
 * `REQ-KMS-KEY-LIFECYCLE-001` — provider-neutral key generation and non-durable audit-port behavior; `@implemented-and-validated`.
+* `REQ-KMS-KEY-AUDIT-003` — narrow durable local `KEY_DESTROYED` ordering and content; `@implemented-and-validated`.
+* `REQ-KMS-KEY-AUDIT-005` — mediated conflicting destruction-event identity rejection, identical-replay no-op, and original byte/event preservation across reopen; `@implemented-and-validated`. No filesystem/WORM/external assurance is implied.
 
 ## Related ADRs
 
