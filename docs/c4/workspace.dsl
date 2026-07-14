@@ -30,12 +30,12 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
         tags "DeliveryVariant", "Planned"
       }
 
-      kms = container "KMS" "Foundational upstream bounded context for provider-neutral key lifecycle, signing, encryption, policy, audit, and custody selection. Standalone-capable and independent of X.509, SSH, and CVC types. Restricted plaintext custody implements fail-closed ordered admission, ordinary enabled-key access, durable disable, terminal logical destruction with authorized crash recovery, exact completed-result replay, and bounded assurance reporting; broader KMS capabilities remain planned." "Java 21 (partially implemented; no server runtime)" {
+      kms = container "KMS" "Foundational upstream bounded context for provider-neutral key lifecycle, content signing and verification, encryption, policy, audit, and custody selection. Standalone-capable and independent of X.509, SSH, and CVC types. Restricted plaintext custody implements fail-closed ordered admission, ordinary enabled-key access, durable disable, SHA-256-with-ECDSA signContent and verifyContent, terminal logical destruction with authorized crash recovery, exact completed-result replay, and bounded assurance reporting; broader KMS capabilities remain planned." "Java 21 (partially implemented; no server runtime)" {
         tags "BoundedContext", "Foundational", "Partial"
         properties {
           "Product families" "Standalone KMS; PKI+KMS"
           "Dependency rule" "Must not depend on certificate protocol types"
-          "Implementation evidence" "Restricted EC P-256 generation, fail-closed custody selection, collision-safe POSIX publication, latest-state restart recovery, durable local KEY_CREATED outbox persistence, ordered activation, ordinary enabled-key access, durable disable, and recoverable and replayable restricted-plaintext terminal logical destruction with bounded assurance reporting are implemented and acceptance-validated."
+          "Implementation evidence" "Restricted EC P-256 generation, fail-closed custody selection, collision-safe POSIX publication, latest-state restart recovery, durable local KEY_CREATED outbox persistence, ordered activation, ordinary enabled-key access, durable disable, provider-neutral content signing and verification, and recoverable and replayable restricted-plaintext terminal logical destruction with bounded assurance reporting are implemented and acceptance-validated."
           "Admission ordering" "Durable custody and recovery-index PENDING_AUDIT commit -> durable exact matching KEY_CREATED outbox commit -> durable recovery-index ENABLED transition -> release success."
           "Lifecycle behavior" "PENDING_AUDIT, ENABLED, DISABLED, DESTROYING, and DESTROYED have stable wire identities. Only ENABLED permits cryptographic use. Normal destruction begins from ENABLED or DISABLED as irreversible DESTROYING and completes only from DESTROYING as DESTROYED; legal transitions create distinct immutable metadata snapshots while invalid sources fail with typed domain rejection."
           "Client access" "Ordinary listing returns opaque handles and complete metadata for latest committed ENABLED keys without an ordering guarantee. Metadata read by opaque handle succeeds for ENABLED keys. PENDING_AUDIT, DISABLED, DESTROYING, and DESTROYED are excluded from ordinary listing and receive typed direct-read and cryptographic-use denial."
@@ -43,9 +43,12 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
           "Recovery and disposition" "Audit-persistence failure, activation-persistence failure, and the validated pre-audit, post-audit, and torn-activation crash windows leave the latest complete state PENDING_AUDIT and release no success. Recovery performs no automatic activation, quarantine, deletion, disposition, or torn-frame repair."
           "Destruction result replay" "Completed destruction is replayed exactly from durable tombstone data only when DestructionOperationId, KeyHandle, original caller, and matching committed KEY_DESTROYED evidence agree. Network request identity is not part of replay binding. Other use cases, including key generation, do not claim request/result replay."
           "Implemented terminal destruction" "A supplied DestructionOperationId binds durable irreversible DESTROYING intent, in-process per-handle admission closure and drain, restricted provider namespace removal, a permanent DESTROYED tombstone, and one later local KEY_DESTROYED append before success. Authorized restart recovery resumes or recognizes the established operation without reopening lifecycle state, and completed exact-match retries reconstruct the original non-secret result without repeating provider destruction or durable terminal writes."
-          "Destruction gaps" "Not implemented: cross-process admission closure and drain; race-resistant directory-relative deletion; external immutable audit delivery or archival; actual media sanitization; managed-copy discovery, disposition, or lifecycle process; unknown-versus-destroyed API behavior; deployed API/server; successful signing; encrypted software custody; or HSM and external-provider custody destruction."
+          "Destruction gaps" "Not implemented: cross-process admission closure and drain; race-resistant directory-relative deletion; external immutable audit delivery or archival; actual media sanitization; managed-copy discovery, disposition, or lifecycle process; unknown-versus-destroyed API behavior; deployed API/server; encrypted software custody; or HSM and external-provider custody destruction."
+          "Signing evidence" "REQ-KMS-SIGNING-001 through REQ-KMS-SIGNING-005 are implemented and semantically validated by 5/5 requirements and 7/7 executable examples. Provider-neutral signContent and verifyContent accept original content; SHA-256-with-ECDSA hashes that content exactly once, ECDSA signatures cross the KMS boundary as DER ECDSA-Sig-Value, and completed verification returns VALID or INVALID."
+          "Signing authorization" "Lifecycle eligibility is checked before SIGN usage. Typed lifecycle or usage denial stops before the configured content-signing provider port is invoked."
+          "Signing limitations" "REQ-KMS-SIGNING-006 and REQ-KMS-SIGNING-007 remain future and not implemented. No malformed-signature-input contract, signPrehashed or caller-supplied-digest operation, PKCS #11 signing adapter, external signing API, signing-operation audit support, production deployment, or production-approved private-key custody is claimed."
           "Destruction assurance boundary" "The typed restricted-plaintext report claims logical KMS destruction, final PKCS#8 namespace unlink, and custody-directory fsync. It explicitly disclaims NIST SP 800-88 clear, purge, destroy, and cryptographic erase; NIST SP 800-57 removal of all physical or electronic traces; FIPS 140-3 validated zeroization; ETSI conformity; forensic irrecoverability; and removal from filesystem journals, remapped or overprovisioned cells, snapshots, replicas, backups, escrow, swap, crash dumps, or process memory. Guidance directs operators to separate media-sanitization and managed-copy disposition policies without claiming those policies or processes exist."
-          "Absent capability" "No deployed inbound server/API or authentication adapter, automatic pending-key repair or disposition, successful signing or signature verification, external audit delivery, immutable/WORM archive, actual media sanitization or managed-copy lifecycle process, encrypted software custody, HSM integration, external-provider custody destruction, or production-approved private-key custody."
+          "Absent capability" "No deployed inbound server/API or authentication adapter, automatic pending-key repair or disposition, prehashed or digest-signing operation, validated malformed-signature-input handling, signing-operation audit trail, external audit delivery, immutable/WORM archive, actual media sanitization or managed-copy lifecycle process, encrypted software custody, PKCS #11 or HSM integration, external-provider custody destruction, or production-approved private-key custody."
         }
 
         keyService = component "GenerateKeyUseCase" "Implemented restricted key-generation entry point. It constructs immutable GENERATED metadata in PENDING_AUDIT, requests durable custody, delegates the remaining ordered admission phases, and releases only the resulting ENABLED handle, public key, and metadata after durable completion." "Java 21 application component (implemented restricted slice)" {
@@ -61,7 +64,7 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
         keyLifecycleModel = component "Key Lifecycle Model" "Implemented provider-neutral domain behavior for stable PENDING_AUDIT, ENABLED, DISABLED, DESTROYING, and DESTROYED identities; cryptographic usability only in ENABLED; normal terminal-destruction entry only from ENABLED or DISABLED; and terminal completion only from DESTROYING. Each legal transition preserves algorithm, usages, label, origin, and createdAt in a distinct immutable metadata snapshot; invalid sources receive a typed transition rejection." "Java 21 domain component (implemented)" {
           tags "Implemented"
         }
-        keyClientAccess = component "KeyClientAccessUseCase" "Implemented provider-neutral client-access use case. It lists opaque handles with complete metadata for all latest committed ENABLED keys without promising order, reads complete metadata for one ENABLED key by opaque handle, and applies typed direct-read or cryptographic-use denial to non-usable lifecycle states, including DESTROYING and DESTROYED. Cryptographic admission can share the in-process per-handle coordinator with destruction and is held until the caller releases usable capabilities; no successful signing implementation exists." "Java 21 application component (implemented restricted-custody slice)" {
+        keyClientAccess = component "KeyClientAccessUseCase" "Implemented provider-neutral client-access use case. It lists opaque handles with complete metadata for all latest committed ENABLED keys without promising order, reads complete metadata for one ENABLED key by opaque handle, and applies typed direct-read or cryptographic-use denial to non-usable lifecycle states, including DESTROYING and DESTROYED. Its explicit admission lease can share the in-process per-handle coordinator with destruction; the implemented content-signing use cases perform their own metadata-first eligibility checks and are not yet integrated with that lease." "Java 21 application component (implemented restricted-custody slice)" {
           tags "Restricted", "Implemented"
         }
         disableKey = component "DisableKeyUseCase" "Implemented provider-neutral lifecycle use case. It recovers the latest committed metadata, requests the immutable ENABLED-to-DISABLED domain transition, durably appends the resulting metadata through KeyCustodyPort, and returns the DISABLED metadata only after that commit. It implements no re-enable, destroy, or lifecycle audit event." "Java 21 application component (implemented restricted-custody slice)" {
@@ -102,8 +105,15 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
         keyDestructionAuditPort = component "KeyDestructionAuditPort" "Implemented local audit/outbox contract for recording KEY_DESTROYED once and checking exact committed destruction evidence. Authorized recovery writes the event only when exact evidence is absent; completed-result replay requires exact evidence and performs no repair. Exactly-once external delivery and immutable archival are not implemented." "Java 21 outbound port (implemented restricted slice)" {
           tags "Contract", "Restricted", "Implemented"
         }
-        signingService = component "Signing Service" "Planned provider-neutral digest signing and signature verification orchestration. The implemented client-access boundary denies cryptographic use for every non-ENABLED state, including PENDING_AUDIT, DISABLED, DESTROYING, and DESTROYED, before a signing-provider invocation; no successful signing or verification path exists." "Application/domain component (planned)" {
-          tags "Planned"
+        signingService = component "Signing Service" "Implemented provider-neutral SignContentUseCase and VerifyContentUseCase orchestration for original content and SHA-256-with-ECDSA. It recovers committed metadata, checks lifecycle eligibility before SIGN usage, and returns typed denials before provider invocation. Successful signing returns DER ECDSA-Sig-Value; completed verification returns the provider-neutral result VALID or INVALID." "Java 21 application components (implemented restricted-custody slice)" {
+          tags "Restricted", "Implemented"
+          properties {
+            "Validated scope" "REQ-KMS-SIGNING-001 through REQ-KMS-SIGNING-005: 5/5 requirements and 7/7 executable examples are implemented and semantically validated."
+            "Content boundary" "signContent and verifyContent receive original content. SHA-256-with-ECDSA hashes it exactly once; a caller-supplied SHA-256 digest is not accepted as signContent input."
+            "Signature boundary" "ECDSA signatures cross the KMS application boundary as DER ECDSA-Sig-Value values containing r and s. Completed verification is VALID or INVALID, including INVALID for a cryptographically mismatched key."
+            "Denial ordering" "A non-usable lifecycle state receives typed lifecycle denial before SIGN usage is considered; missing SIGN receives typed usage denial. Both stop before a content-signing provider invocation."
+            "Explicit future scope" "REQ-KMS-SIGNING-006 and REQ-KMS-SIGNING-007 remain future and not implemented. No malformed-input contract, signPrehashed or digest-signing path, external API, signing audit trail, PKCS #11 implementation, or production support is claimed."
+          }
         }
         encryptionService = component "Encryption Service" "Planned provider-neutral plaintext encryption and ciphertext decryption orchestration. The implemented client-access boundary denies cryptographic use for every non-ENABLED state, including PENDING_AUDIT, DISABLED, DESTROYING, and DESTROYED; no successful encryption or decryption path exists." "Application/domain component (planned)" {
           tags "Planned"
@@ -129,8 +139,16 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
         clock = component "Clock" "Injected time source used by GenerateKeyUseCase to set key metadata createdAt. The validated acceptance runtime uses a fixed Clock." "java.time.Clock (implemented dependency)" {
           tags "Contract", "Implemented"
         }
-        cryptoOperationPorts = component "Provider-Neutral Signing and Encryption Contracts" "Planned KMS-owned contracts for signing and encryption operations. They expose no certificate-protocol types." "Outbound ports (planned)" {
-          tags "Contract", "Planned"
+        cryptoOperationPorts = component "Provider-Neutral Cryptographic Operation Contracts" "KMS-owned application contracts. ContentSigningProviderPort and ContentVerificationProviderPort are implemented with provider-neutral SHA_256_WITH_ECDSA and VALID/INVALID vocabulary; encryption and prehashed-signing contracts remain planned. No certificate-protocol or infrastructure-provider name crosses these ports." "Java 21 outbound ports (partially implemented)" {
+          tags "Contract", "Partial"
+        }
+        jcaContentSignatureAdapters = component "JCA Content Signature Adapters" "Implemented restricted infrastructure adapters for provider-neutral content signing and verification. They map SHA_256_WITH_ECDSA internally to JCA SHA256withECDSA, feed the original content once to the combined hash-and-sign or verify operation, and preserve the DER ECDSA-Sig-Value boundary. Verification maps a completed cryptographic match or mismatch to VALID or INVALID." "Java 21 JCA outbound adapters (implemented restricted-plaintext slice)" {
+          tags "Adapter", "Restricted", "Implemented"
+          properties {
+            "Provider encapsulation" "JCA algorithm and provider selection remain internal to infrastructure; provider names are not exposed to KMS consumers."
+            "Custody scope" "The implemented signing adapter loads an EC private key only from the restricted PlainFileKeyStoreAdapter. Verification recovers DER SubjectPublicKeyInfo through RecoverableKeyCustodyPort."
+            "Not implemented" "No malformed-input contract, prehashed or digest-signing operation, PKCS #11 adapter, HSM path, external API, signing audit trail, or production support is claimed."
+          }
         }
         plainFileKeyStoreAdapter = component "PlainFileKeyStoreAdapter" "Implemented restricted development/bootstrap custody adapter. Public construction validates explicit plaintext acknowledgement and the provider-neutral PERMITTED custody constraint before filesystem initialization. It generates EC P-256 keys, retains unencrypted PKCS#8 behind opaque handles, publishes without replacement under strict POSIX boundaries, and maintains a checksummed latest-state lifecycle journal through permanent terminal destruction. It is non-compliant and not production-approved for regulated, public-trust, or qualified-CA private keys." "Java 21 outbound adapter (implemented, restricted plaintext custody)" {
           tags "Adapter", "Restricted", "Implemented"
@@ -228,14 +246,16 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
     sshCa -> kms "maps SSH key and signing semantics through an explicit anti-corruption layer" "Provider-neutral internal contract"
     cvcCa -> kms "maps CVC key and signing semantics through an explicit anti-corruption layer" "Provider-neutral internal contract"
 
-    consumer -> signingService "requests provider-neutral signing or verification through an exposed delivery adapter"
-    consumer -> encryptionService "requests provider-neutral encryption or decryption through an exposed delivery adapter"
-    kmsOperator -> policyService "configures key usage and custody policy through an exposed delivery adapter"
-    complianceOfficer -> auditService "reviews key-operation evidence through an exposed delivery adapter"
+    consumer -> signingService "invokes provider-neutral signContent or verifyContent in process; no external delivery API is implemented"
+    consumer -> encryptionService "requests provider-neutral encryption or decryption through a future delivery adapter"
+    kmsOperator -> policyService "configures key usage and custody policy through a future delivery adapter"
+    complianceOfficer -> auditService "reviews key-operation evidence through a future delivery adapter"
 
-    signingService -> policyService "checks signing policy"
+    signingService -> policyService "will apply broader signing policy when that planned service exists; current eligibility is domain-owned"
     encryptionService -> policyService "checks encryption policy"
-    signingService -> keyRepository "loads signing-key metadata and custody references"
+    signingService -> keyLifecycleModel "checks lifecycle usability before SIGN usage and returns typed denial before provider invocation"
+    signingService -> keyCustodyPort "recovers latest committed key metadata through RecoverableKeyCustodyPort"
+    signingService -> plainFileKeyStoreAdapter "uses the selected restricted metadata recovery implementation through RecoverableKeyCustodyPort"
     encryptionService -> keyRepository "loads encryption-key metadata and custody references"
     keyService -> keyCustodyPort "depends on the provider-neutral key generation and custody contract"
     plainFileKeyStoreAdapter -> keyCustodyPort "implements restricted generation, one/all recovery, and lifecycle-transition custody contracts"
@@ -273,7 +293,7 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
     keyDestructionRecovery -> plainFileKeyStoreAdapter "uses the selected restricted provider for recovery state, material removal, and tombstone persistence"
     keyDestructionRecovery -> durableLocalAuditOutboxAdapter "uses exact committed-event checks and conditional KEY_DESTROYED append during authorized recovery"
     keyClientAccess -> keyUseAdmissionCoordinator "shares implemented in-process cryptographic-use admission and release with destruction"
-    signingService -> keyUseAdmissionCoordinator "would use the in-process per-handle admission gate before provider capability acquisition"
+    signingService -> keyUseAdmissionCoordinator "has planned integration with the in-process admission lease; the implemented content-signing path does not yet acquire it"
     encryptionService -> keyUseAdmissionCoordinator "would use the in-process per-handle admission gate before provider capability acquisition"
     plainFileKeyStoreAdapter -> keyDestructionStatePort "implements restricted lifecycle-journal persistence and lookup for established DESTROYING operations and permanent replayable DESTROYED tombstones"
     plainFileKeyStoreAdapter -> keyDestructionPort "implements present-path unlink or established absent-path recognition followed by custody-directory fsync"
@@ -282,8 +302,11 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
     encryptedSoftwareKeyStoreAdapter -> keyDestructionPort "plans idempotent destruction within its declared encrypted-software custody scope"
     pkcs11Adapter -> keyDestructionPort "plans idempotent destruction within its declared HSM custody scope"
     tpmAdapter -> keyDestructionPort "plans idempotent destruction within its declared TPM custody scope"
-    signingService -> cryptoOperationPorts "uses provider-neutral signing contracts"
-    encryptionService -> cryptoOperationPorts "uses provider-neutral encryption contracts"
+    signingService -> cryptoOperationPorts "depends on implemented provider-neutral content-signing and verification contracts"
+    signingService -> jcaContentSignatureAdapters "uses the configured JCA implementations through provider-neutral ports"
+    jcaContentSignatureAdapters -> cryptoOperationPorts "implements ContentSigningProviderPort and ContentVerificationProviderPort"
+    jcaContentSignatureAdapters -> plainFileKeyStoreAdapter "loads the restricted EC private key for signing or recovers SubjectPublicKeyInfo for verification"
+    encryptionService -> cryptoOperationPorts "uses planned provider-neutral encryption contracts"
     cryptoOperationPorts -> encryptedSoftwareKeyStoreAdapter "selects planned encrypted software custody"
     cryptoOperationPorts -> pkcs11Adapter "selects HSM custody when policy requires it"
     cryptoOperationPorts -> tpmAdapter "selects TPM custody when policy requires it"
@@ -377,7 +400,7 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
       autoLayout lr
     }
 
-    component kms "KmsComponents" "C3 KMS component view. Restricted plaintext destruction durably establishes forward-only intent, closes and drains in-process admission, removes or recognizes absence of the final PKCS#8 namespace entry, recovers authorized operations after interruption, replays completed results under exact caller-handle-operation binding, and returns typed bounded assurance. Cross-process drain, external immutable audit, actual media sanitization or managed-copy lifecycle processes, encrypted-software or HSM custody destruction, a deployed API/server or authentication/authorization adapter, and successful signing remain outside the implemented boundary." {
+    component kms "KmsComponents" "C3 KMS component view. Provider-neutral signContent and verifyContent are implemented for restricted plaintext EC P-256 custody with SHA-256-with-ECDSA, DER ECDSA-Sig-Value, typed pre-provider usage/lifecycle denials, and completed VALID/INVALID verification. Restricted plaintext destruction also provides forward-only intent, in-process drain, restart recovery, exact replay, and bounded assurance. REQ-KMS-SIGNING-006/007, malformed-input handling, prehashed or digest signing, signing-operation audit, PKCS #11 signing, external API/server delivery, production support, cross-process drain, external immutable audit, media sanitization, managed-copy lifecycle, and encrypted-software or HSM custody destruction remain outside the implemented boundary." {
       include *
       autoLayout lr
     }
@@ -418,14 +441,38 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
       autoLayout lr
     }
 
-    dynamic kms "KmsDurableDisableAndUseDenialRuntime" "Implementation-evidenced durable disable and sign-use denial. Disable recovers an ENABLED key, creates an immutable DISABLED snapshot, and durably appends it before returning. A later acceptance-level sign attempt is denied at the common lifecycle authorization boundary before any private-key provider invocation; this runtime shows no Signing Service, provider call, signature, disable audit event, re-enable, or destruction flow." {
+    dynamic kms "KmsContentSigningRuntime" "Implementation-evidenced REQ-KMS-SIGNING-001 content-signing success path. The in-process use case accepts original content and a provider-neutral algorithm, applies metadata eligibility, and delegates to the configured JCA infrastructure adapter. SHA-256-with-ECDSA hashes the original content exactly once and returns DER ECDSA-Sig-Value. No external API, PKCS #11 path, signing audit, malformed-input contract, prehashed operation, or production support is implied." {
+      signingService -> plainFileKeyStoreAdapter "1. Recovers latest committed metadata for the opaque KeyHandle through RecoverableKeyCustodyPort"
+      plainFileKeyStoreAdapter -> plainFileKeyStore "2. Resolves the complete ENABLED EC P-256 signing-key identity from restricted custody"
+      signingService -> keyLifecycleModel "3. Confirms lifecycle usability and SIGN usage before provider invocation"
+      signingService -> jcaContentSignatureAdapters "4. Delegates original content and provider-neutral SHA_256_WITH_ECDSA through ContentSigningProviderPort"
+      jcaContentSignatureAdapters -> plainFileKeyStoreAdapter "5. Loads the restricted EC private key by opaque handle, internally selects JCA SHA256withECDSA, feeds the original content once, and returns DER ECDSA-Sig-Value"
+      autoLayout lr
+    }
+
+    dynamic kms "KmsContentVerificationRuntime" "Implementation-evidenced REQ-KMS-SIGNING-002 and REQ-KMS-SIGNING-004 verification path. verifyContent accepts original content, DER ECDSA-Sig-Value, an opaque handle, and the provider-neutral SHA-256-with-ECDSA choice. A completed cryptographic check returns VALID for the corresponding key or INVALID for a mismatch; malformed-input behavior is not claimed." {
+      signingService -> plainFileKeyStoreAdapter "1. Recovers latest committed metadata for the verification KeyHandle through RecoverableKeyCustodyPort"
+      plainFileKeyStoreAdapter -> plainFileKeyStore "2. Resolves the complete ENABLED EC P-256 key identity and DER SubjectPublicKeyInfo"
+      signingService -> keyLifecycleModel "3. Confirms lifecycle usability and SIGN usage before provider invocation"
+      signingService -> jcaContentSignatureAdapters "4. Delegates original content, DER signature, and provider-neutral SHA_256_WITH_ECDSA through ContentVerificationProviderPort"
+      jcaContentSignatureAdapters -> plainFileKeyStoreAdapter "5. Recovers SubjectPublicKeyInfo, internally selects JCA SHA256withECDSA, and maps the completed cryptographic result to VALID or INVALID"
+      autoLayout lr
+    }
+
+    dynamic kms "KmsContentSigningDenialRuntime" "Implementation-evidenced REQ-KMS-SIGNING-003 and REQ-KMS-SIGNING-005 denial path. SignContentUseCase evaluates lifecycle before SIGN usage. PENDING_AUDIT, DISABLED, and DESTROYING receive typed lifecycle denial; an ENABLED key without SIGN receives typed usage denial. The provider port is not invoked. DESTROYED is also non-usable by domain policy, but is not one of the three REQ-005 executable examples." {
+      signingService -> plainFileKeyStoreAdapter "1. Recovers latest committed metadata through RecoverableKeyCustodyPort"
+      signingService -> keyLifecycleModel "2. Evaluates lifecycle first and SIGN usage second; a failed check returns its typed denial and stops before the configured provider port"
+      autoLayout lr
+    }
+
+    dynamic kms "KmsDurableDisableAndUseDenialRuntime" "Implementation-evidenced durable disable followed by the implemented signing denial boundary. Disable recovers an ENABLED key, creates an immutable DISABLED snapshot, and durably appends it before returning. A later signContent attempt recovers DISABLED and receives typed lifecycle denial before the JCA content-signing adapter is invoked. No signature, disable audit event, re-enable, external API, or production flow is claimed." {
       disableKey -> plainFileKeyStoreAdapter "1. Recovers the latest committed metadata through RecoverableKeyCustodyPort"
       plainFileKeyStoreAdapter -> plainFileKeyStore "2. Resolves the latest complete lifecycle state as ENABLED"
       disableKey -> keyLifecycleModel "3. Creates the legal metadata-preserving DISABLED snapshot"
       disableKey -> plainFileKeyStoreAdapter "4. Commits the transition through KeyCustodyPort"
       plainFileKeyStoreAdapter -> plainFileKeyStore "5. Appends and forces the DISABLED recovery-journal frame"
-      keyClientAccess -> plainFileKeyStoreAdapter "6. Recovers the DISABLED state for a later cryptographic-use authorization request"
-      keyClientAccess -> keyLifecycleModel "7. Rejects cryptographic use with a typed denial before any private-key provider invocation"
+      signingService -> plainFileKeyStoreAdapter "6. Recovers DISABLED for the later signContent attempt"
+      signingService -> keyLifecycleModel "7. Returns typed lifecycle denial and stops before ContentSigningProviderPort invocation"
       autoLayout lr
     }
 
