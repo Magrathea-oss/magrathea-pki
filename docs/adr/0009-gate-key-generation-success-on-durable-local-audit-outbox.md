@@ -8,7 +8,7 @@ Implementation status (checked 2026-07-14): implemented and semantically validat
 
 `REQ-KMS-KEY-AUDIT-005` is `@implemented-and-validated` only for this narrow mediated append verdict: `InternalKeyAuditPublisher` → `KeyDestructionAuditPort` → `RestrictedLocalKeyAuditOutboxAdapter` rejects reuse of a committed stable destruction-event identity with different content before selecting or setting the append position, writing, or forcing the outbox; it returns typed `AUDIT_EVENT_IDENTITY_CONFLICT`. Identical replay is a no-op, and the original bytes and event survive reopen. This is not evidence of filesystem tamper resistance, WORM behavior, external archival, or delivery assurance.
 
-**Unresolved high-priority security-relevant PKI debt — status: `actionable`:** The restricted local outbox is not WORM and lacks authenticated tamper evidence/cryptographic anchoring, protection against privileged filesystem mutation/deletion/truncation/rollback, external archival/delivery acknowledgement, retention/export, and compliance evidence. This debt remains unresolved; neither `REQ-KMS-KEY-AUDIT-005` nor the local append behavior implies otherwise.
+**Unresolved high-priority security-relevant PKI technical debt — status: `actionable`:** The restricted local outbox is not WORM and lacks authenticated tamper evidence/cryptographic anchoring, protection against privileged filesystem mutation/deletion/truncation/rollback, external archival/delivery acknowledgement, retention/export, and compliance evidence. This debt remains unresolved; neither `REQ-KMS-KEY-AUDIT-005` nor the local append behavior implies otherwise.
 
 ## Context
 
