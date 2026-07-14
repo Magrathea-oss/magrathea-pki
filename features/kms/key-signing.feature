@@ -20,7 +20,7 @@ Feature: KMS Key Signing and Signature Verification
   - Prehashed-signing adapters use a raw ECDSA operation: CKM_ECDSA for PKCS #11 or NONEwithECDSA for JCA
   - signPrehashed never hashes the supplied digest again and never passes it to a combined hash-and-sign operation
 
-  @functional-requirement @not-implemented @REQ-KMS-SIGNING-001
+  @functional-requirement @implemented-and-validated @REQ-KMS-SIGNING-001
   Scenario: Sign content once with an EC P-256 signing key
     Given an ENABLED key exists with algorithm EC_P256 and usages SIGN
     And the client content is the UTF-8 bytes of "hello-world"
