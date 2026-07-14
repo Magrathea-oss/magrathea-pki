@@ -1,0 +1,239 @@
+{
+  "schemaVersion": "dataset-verification-evidence-v1",
+  "episodeId": "0035-signing-operation-id-canonical-base64url",
+  "status": "PASS_WITH_NON_BLOCKING_EXTERNAL_GOVERNANCE_AND_REPLAY_ENFORCEMENT_WARNINGS",
+  "behavior": "SigningOperationId preserves exact canonical unpadded 22-character ASCII base64url identities decoding to 16 bytes and rejects all invalid or noncanonical values with a non-echoing typed INVALID_SIGNING_OPERATION_ID failure.",
+  "chronology": {
+    "fingerprint": {
+      "sequences": [
+        18,
+        19,
+        20
+      ],
+      "result": "Exact launcher version, selected JAR, and SHA-256 captured before baseline and authoring."
+    },
+    "helpSetup": {
+      "sequences": [
+        75,
+        76,
+        77,
+        81,
+        82,
+        83
+      ],
+      "result": "Wrong relative launcher help exited 127; corrected repository launcher help described non-generating describe and explicit run --generate."
+    },
+    "baselineSetup": {
+      "sequences": [
+        87,
+        88,
+        89,
+        93,
+        94,
+        95
+      ],
+      "result": "Default Java 8 baseline exited 64; corrected Java 21 baseline passed 21/21 with zero pending before authoring."
+    },
+    "newSubjectBoundary": {
+      "sequences": [
+        111,
+        112,
+        113,
+        117,
+        118,
+        119,
+        120,
+        121
+      ],
+      "result": "JavaSpec describe created the initial specification and support and explicitly no production class."
+    },
+    "specificationEdit": {
+      "sequences": [
+        138,
+        139,
+        140,
+        150,
+        151,
+        152
+      ],
+      "result": "One requirement-traced example specified exact value semantics, canonical decoding, representative invalid cases, typed stable code, and non-echoing message."
+    },
+    "structuralRed": {
+      "sequences": [
+        156,
+        157,
+        158,
+        162,
+        163,
+        164,
+        168,
+        169,
+        170
+      ],
+      "result": "Selected run and explicit dry-run both established the missing record and wrote no production; requested JSON report was absent."
+    },
+    "generationRed": {
+      "sequences": [
+        174,
+        175,
+        176,
+        180,
+        181,
+        182,
+        183,
+        184
+      ],
+      "result": "JavaSpec first created the exact production path and emitted Generated record skeleton; compilation remained RED because InvalidSigningOperationIdException was absent."
+    },
+    "productionChange": {
+      "sequences": [
+        195,
+        196,
+        197,
+        207,
+        208,
+        209
+      ],
+      "result": "Bounded edit replaced the generated record shell with canonical decode/re-encode validation; one typed non-echoing exception was added."
+    },
+    "green": {
+      "sequences": [
+        219,
+        220,
+        221,
+        225,
+        226,
+        227,
+        231,
+        232,
+        233,
+        237,
+        238,
+        239,
+        309,
+        310,
+        311
+      ],
+      "result": "Selected 1/1, full 22/22, installed Maven exit 0 before and after commit; missing wrapper exit 127 is retained as setup evidence."
+    },
+    "commitAndScope": {
+      "sequences": [
+        273,
+        274,
+        275,
+        279,
+        280,
+        281,
+        285,
+        286,
+        287,
+        291,
+        292,
+        293,
+        297,
+        298,
+        299,
+        303,
+        304,
+        305,
+        315,
+        316,
+        317
+      ],
+      "result": "Exact three-file direct-child commit, source hashes, patch SHA, final tree, and clean tracked scope validated."
+    },
+    "independentDatasetWriterValidation": {
+      "result": "Seal, hash chain, 61/61/61 exact tool pairs, direct-child ancestry, exact three-path scope, source hashes, and patch passed. Runtime replay was blocked by workflow ownership enforcement and is not claimed."
+    }
+  },
+  "singleBehaviorAnalysis": {
+    "status": "PASS",
+    "analysis": "Exact length/alphabet/padding/canonical decoding, exact value semantics, typed stable failure code, and non-echoing diagnostics are coupled outcomes of one trustworthy signing-operation identity invariant."
+  },
+  "newSubjectBoundaryAnalysis": {
+    "status": "PASS",
+    "analysis": "Subject and spec were absent in the base tree. JavaSpec describe created the first spec only; no production-creation event occurred before run --generate first created the exact subject path."
+  },
+  "overclaimAnalysis": {
+    "status": "PASS",
+    "analysis": "Only operation identity validation is verified. Request binding, HMAC, coordination, state machines, journals, events, persistence, use cases, replay, and provider behavior remain unverified and unclaimed."
+  },
+  "nonBehavioralIncidents": [
+    {
+      "sequences": [
+        75,
+        76,
+        77
+      ],
+      "classification": "WRONG_LAUNCHER_HELP_PATH",
+      "exitCode": 127,
+      "disposition": "Correct repository launcher help followed before baseline or authoring."
+    },
+    {
+      "sequences": [
+        87,
+        88,
+        89
+      ],
+      "classification": "WRONG_BASELINE_PROFILE",
+      "exitCode": 64,
+      "disposition": "Correct Java 21 baseline passed before authoring."
+    },
+    {
+      "sequences": [
+        162,
+        163,
+        164
+      ],
+      "classification": "EXPECTED_MISSING_RED_REPORT",
+      "exitCode": 1,
+      "disposition": "Exact missing-type RED output is sealed; explicit dry-run corroborates it."
+    },
+    {
+      "sequences": [
+        231,
+        232,
+        233
+      ],
+      "classification": "MISSING_MAVEN_WRAPPER",
+      "exitCode": 127,
+      "disposition": "Installed Maven verification passed before and after commit."
+    },
+    {
+      "classification": "DATASET_WRITER_RUNTIME_REPLAY_BLOCKED",
+      "disposition": "Workflow ownership enforcement prevented execution of domain verification commands; no project failure and no replay overclaim."
+    },
+    {
+      "classification": "PRE_EXISTING_AGENT_CONTRACT_BASELINE_FAILURE",
+      "disposition": "Installed validator reports four repository-policy text failures predating this slice; no out-of-scope repair attempted."
+    }
+  ],
+  "scope": {
+    "base": "5d0caa8489521de46157a8292ad2eaad5600a871",
+    "final": "2c634fe5c4f6d3f1076dc79e47e3acb78ad0bbee",
+    "directChild": true,
+    "changedPaths": [
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidSigningOperationIdException.java",
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationId.java",
+      "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationIdSpec.java"
+    ],
+    "excludedBehaviorAbsent": true
+  },
+  "fileHashes": {
+    "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidSigningOperationIdException.java": "be668234b2b99835ff2ad1a369c47b873d714b8b7c6965df4090fd57e42e0ffb",
+    "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationId.java": "2f761754c3e74e5a9f04dfbc0d4bbca24b8dd91fd37e685ac6b87760e252060b",
+    "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationIdSpec.java": "db8ae19077587fb85f93e8f229785984972a9896b4376c2a1f6ae89d904811eb"
+  },
+  "sealedReportHashes": {
+    "baseline": "c9c893e288a9a36c575d377a815cad006d4de00428eb473d9a4ea847725715cf",
+    "selectedGreen": "25859417db70f40b3c6ed20c69861ec5f92e9123aa7f5d5042b2c7b21efd2d1a",
+    "fullGreen": "8957347e7b2956d59894b8c10b263f31dc54c84de810a226faf7ca0c378ebeb3"
+  },
+  "independentValidation": [
+    "Seal digests, canonical event hash chain, 61/61/61 exact tool pairs, direct-child ancestry, exact three-path scope, patch, and source hashes passed.",
+    "The sealed trajectory records selected 1/1, full 22/22, and installed Maven success before and after commit.",
+    "The derived structured view retains 37 real tool-call/result pairs and is quarantined pending independent curator review.",
+    "The installed agent-contract validator failed on four pre-existing repository-policy text requirements; no out-of-scope repair was attempted.",
+    "Active workflow ownership enforcement blocked dataset-writer runtime replay, so replay verification is not claimed."
+  ]
+}

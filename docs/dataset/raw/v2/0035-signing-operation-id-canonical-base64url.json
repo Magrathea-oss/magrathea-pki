@@ -1,0 +1,1028 @@
+{
+  "schemaVersion": "2.0",
+  "episodeId": "0035-signing-operation-id-canonical-base64url",
+  "parentEpisodeId": null,
+  "continuationId": "kms-signing-operation-identity",
+  "provenance": {
+    "captureMode": "RAW_EVENT_STREAM",
+    "promptVersion": "bdd-java-spec-driven-v9",
+    "toolRegistryVersion": "runtime-sha256:e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5",
+    "initialCommit": "5d0caa8489521de46157a8292ad2eaad5600a871",
+    "initialTree": "957462fdaa8cdfde9058a2d98ff7fcbad962056b",
+    "finalCommit": "2c634fe5c4f6d3f1076dc79e47e3acb78ad0bbee",
+    "finalTree": "94cb8937458f076d1c880a3a3c5b4c191e7acb50",
+    "workflow": "bdd-java",
+    "agent": "spec-driven",
+    "effectiveModel": "openai-codex/gpt-5.6-sol",
+    "javaspec": {
+      "version": "1.0.0-RC4-dev-4a140c9",
+      "commit": "4a140c9",
+      "fingerprint": "launcher=1.0.0-RC4-dev-4a140c9; selectedJar=<maven-repository>/io/github/jvmspec/javaspec/1.0.0-RC4-dev-4a140c9/javaspec-1.0.0-RC4-dev-4a140c9.jar; jarSha256=09d4270b13c761d76ac27b876b4d883dace290477b3314ffbded008e97c84ba6"
+    }
+  },
+  "environment": {
+    "os": "Linux x86_64",
+    "javaVersion": "JavaSpec Java 21 target profile",
+    "buildTool": "Apache Maven (installed repository command)",
+    "repositoryStatus": "Exact implementation commit at HEAD with a clean tracked tree; pre-existing untracked .ide harness output excluded.",
+    "variables": {}
+  },
+  "task": {
+    "userRequest": "Implement exactly the first ADR-0011 pure-domain slice: SigningOperationId canonical identity and validation, traced to features/kms/key-audit.feature REQ-KMS-KEY-AUDIT-002/007/008/009 and ADR 0011. Admit one externally meaningful JavaSpec behavior: a valid ID is exactly 22 ASCII unpadded base64url characters that decode canonically to exactly 16 bytes, retains exact token/value semantics with no aliases or normalization, and invalid input is rejected with a typed domain failure carrying stable code INVALID_SIGNING_OPERATION_ID without echoing unsafe input. Use a Java 21 record unless tooling/domain constraints require otherwise. Scope must include only what is necessary for this single trustworthy identity behavior (null, length/alphabet/padding/canonical decoding may be cases inside the same invariant); do not implement request binding, HMAC, coordinator/state machine, journal, events, persistence, use cases, replay or provider logic. Follow strict javaspec red-green-refactor: baseline, one meaningful RED, classify, generate only via JavaSpec where required, smallest GREEN, zero pending stubs, selected/full/domain verification, commit atomic change. Do not author dataset artifacts. Return base/final commit/tree, sealed-trajectory handoff details, RED/GREEN commands/counts/hashes, files/hashes, and dataset-writer request; typed stop on framework incoherence.",
+    "requirements": [
+      "ADR-0011",
+      "REQ-KMS-KEY-AUDIT-002",
+      "REQ-KMS-KEY-AUDIT-007",
+      "REQ-KMS-KEY-AUDIT-008",
+      "REQ-KMS-KEY-AUDIT-009"
+    ],
+    "requirementIds": [
+      "ADR-0011",
+      "REQ-KMS-KEY-AUDIT-002",
+      "REQ-KMS-KEY-AUDIT-007",
+      "REQ-KMS-KEY-AUDIT-008",
+      "REQ-KMS-KEY-AUDIT-009"
+    ],
+    "scenarioIds": [],
+    "allowedFiles": [
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidSigningOperationIdException.java",
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationId.java",
+      "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationIdSpec.java",
+      "trust-engine-kms-domain/target/** (ignored validation output)",
+      "docs/dataset/** (dataset-writer only)"
+    ]
+  },
+  "admission": {
+    "decision": "ACCEPTED",
+    "reason": "Sealed spec-driven raw stream proves one new-subject pure-domain canonical SigningOperationId behavior with exact launcher provenance, valid describe/generate boundaries, structural and generated-skeleton compilation RED, bounded typed GREEN, selected 1/1, full 22/22, Maven success, zero pending, exact scope, and static commit integrity. Runtime replay was blocked by active workflow ownership enforcement; the derived structured view remains quarantined for independent curator review.",
+    "checks": [
+      {
+        "name": "trainingTarget",
+        "status": "PASS",
+        "evidence": "spec-driven v9 pure-domain SigningOperationId behavior; JavaSpec is the RED/GREEN source."
+      },
+      {
+        "name": "sealAndHashChain",
+        "status": "PASS",
+        "evidence": "344 events; exact file digests; canonical chain valid through the sealed final hash."
+      },
+      {
+        "name": "toolChronology",
+        "status": "PASS",
+        "evidence": "61/61/61 exact calls, starts, and ends; the quarantined view has 37 exact structured tool/result pairs."
+      },
+      {
+        "name": "toolRegistryProvenance",
+        "status": "PASS",
+        "evidence": "Runtime event, trajectory metadata, and implementation handoff all record e18c268c…63d5."
+      },
+      {
+        "name": "launcherProvenance",
+        "status": "PASS",
+        "evidence": "Exact selected JAR path, version, and SHA-256 were captured before baseline and authoring."
+      },
+      {
+        "name": "authoringAndGenerationBoundary",
+        "status": "PASS",
+        "evidence": "Subject/spec absent in base; describe created initial spec only; no production-creation event preceded run --generate, which emitted the exact Generated record skeleton path."
+      },
+      {
+        "name": "baseline",
+        "status": "PASS",
+        "evidence": "After wrong-path help and Java 8 profile attempts, authoritative Java 21 baseline passed 21/21 with zero pending before authoring."
+      },
+      {
+        "name": "redGreen",
+        "status": "PASS",
+        "evidence": "Missing-record structural RED, explicit dry-run RED, generated-skeleton compilation RED, bounded typed GREEN, selected 1/1, full 22/22, and Maven success."
+      },
+      {
+        "name": "singleBehaviorNoBatching",
+        "status": "PASS",
+        "evidence": "Length/alphabet/padding/canonical decoding, exact value semantics, stable typed code, and non-echoing diagnostics are coupled outcomes of one trustworthy identity invariant."
+      },
+      {
+        "name": "noOverclaim",
+        "status": "PASS",
+        "evidence": "No request binding, HMAC, coordinator, journal, events, persistence, application, replay, adapter, or provider behavior is claimed."
+      },
+      {
+        "name": "scopeCommitChronology",
+        "status": "PASS",
+        "evidence": "Direct-child exact three-file authorized commit; pre-existing .ide remained untracked and untouched."
+      },
+      {
+        "name": "independentStaticVerification",
+        "status": "PASS",
+        "evidence": "Exact commit/tree/ancestry, three-path scope, source hashes, and patch SHA independently verified."
+      },
+      {
+        "name": "independentRuntimeReplay",
+        "status": "WARN",
+        "evidence": "Active workflow ownership enforcement blocked dataset-writer from executing domain verification commands; sealed GREEN is retained and no replay claim is made."
+      },
+      {
+        "name": "schemaContractsPrivacy",
+        "status": "WARN",
+        "evidence": "Authoritative schema, repository validators, candidate privacy validator, and audit validator run before commit. Installed agent contracts retain four pre-existing repository-policy text failures."
+      },
+      {
+        "name": "rlContract",
+        "status": "NOT_APPLICABLE",
+        "evidence": "No RL, preference, or evaluation artifact; no temporally bounded reward contract was captured or inferred."
+      }
+    ]
+  },
+  "rawObservableEvents": [
+    {
+      "sequence": 18,
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "./bin/javaspec --launcher-fingerprint",
+        "timeout": 30
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "Pre-baseline launcher fingerprint."
+    },
+    {
+      "sequence": 20,
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "./bin/javaspec --launcher-fingerprint",
+        "timeout": 30
+      },
+      "result": "Launcher 1.0.0-RC4-dev-4a140c9; selected JAR <maven-repository>/io/github/jvmspec/javaspec/1.0.0-RC4-dev-4a140c9/javaspec-1.0.0-RC4-dev-4a140c9.jar; SHA-256 09d4270b13c761d76ac27b876b4d883dace290477b3314ffbded008e97c84ba6.",
+      "exitCode": 0,
+      "summary": "Pre-baseline launcher fingerprint."
+    },
+    {
+      "sequence": 24,
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git status --short && printf 'HEAD=%s\\nTREE=%s\\n' \"$(git rev-parse HEAD)\" \"$(git rev-parse HEAD^{tree})\" && git branch --show-current"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "Initial Git state."
+    },
+    {
+      "sequence": 26,
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git status --short && printf 'HEAD=%s\\nTREE=%s\\n' \"$(git rev-parse HEAD)\" \"$(git rev-parse HEAD^{tree})\" && git branch --show-current"
+      },
+      "result": "Base commit 5d0caa8489521de46157a8292ad2eaad5600a871, tree 957462fdaa8cdfde9058a2d98ff7fcbad962056b; only pre-existing untracked .ide remained.",
+      "exitCode": 0,
+      "summary": "Initial Git state."
+    },
+    {
+      "sequence": 75,
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "../bin/javaspec --help",
+        "timeout": 30
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "Wrong relative launcher help path."
+    },
+    {
+      "sequence": 77,
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "../bin/javaspec --help",
+        "timeout": 30
+      },
+      "result": "Relative launcher path absent at repository root.",
+      "exitCode": 127,
+      "summary": "Wrong relative launcher help path."
+    },
+    {
+      "sequence": 81,
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "./bin/javaspec --help",
+        "timeout": 30
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "Correct launcher help."
+    },
+    {
+      "sequence": 83,
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "./bin/javaspec --help",
+        "timeout": 30
+      },
+      "result": "Describe explicitly never creates production; run supports --generate and --dry-run.",
+      "exitCode": 0,
+      "summary": "Correct launcher help."
+    },
+    {
+      "sequence": 87,
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter progress --report target/javaspec-baseline.json",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "Wrong-profile baseline attempt."
+    },
+    {
+      "sequence": 89,
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter progress --report target/javaspec-baseline.json",
+        "timeout": 120
+      },
+      "result": "JavaSpec selected Java 8 and rejected existing records.",
+      "exitCode": 64,
+      "summary": "Wrong-profile baseline attempt."
+    },
+    {
+      "sequence": 93,
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter progress --report target/javaspec-baseline.json",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "Authoritative Java 21 baseline."
+    },
+    {
+      "sequence": 95,
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter progress --report target/javaspec-baseline.json",
+        "timeout": 120
+      },
+      "result": "Eight specifications; 21/21 examples passed, zero pending.",
+      "exitCode": 0,
+      "summary": "Authoritative Java 21 baseline."
+    },
+    {
+      "sequence": 111,
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec describe com.magrathea.trustengine.kms.signing.SigningOperationId",
+        "timeout": 30
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "Initial specification authoring through JavaSpec describe."
+    },
+    {
+      "sequence": 113,
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec describe com.magrathea.trustengine.kms.signing.SigningOperationId",
+        "timeout": 30
+      },
+      "result": "Generated SigningOperationIdSpec.java and support; explicitly reported no production class generated.",
+      "exitCode": 0,
+      "summary": "Initial specification authoring through JavaSpec describe."
+    },
+    {
+      "sequence": 138,
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationIdSpec.java",
+        "edits": [
+          {
+            "oldText": "import com.magrathea.trustengine.kms.signing.SigningOperationId;\n\npublic class SigningOperationIdSpec extends SigningOperationIdSpecSupport {\n    public void it_is_initializable() {\n        shouldHaveType(SigningOperationId.class);\n    }\n}\n",
+            "newText": "import com.magrathea.trustengine.kms.signing.InvalidSigningOperationIdException;\nimport com.magrathea.trustengine.kms.signing.SigningOperationId;\n\npublic class SigningOperationIdSpec extends SigningOperationIdSpecSupport {\n    /**\n     * ADR 0011; REQ-KMS-KEY-AUDIT-002/007/008/009 — features/kms/key-audit.feature\n     */\n    public void it_accepts_only_a_canonical_16_byte_base64url_identity_without_normalization() {\n        String canonicalToken = \"c2lnbmluZy1vcC0wMDAwMQ\";\n\n        shouldBeARecord();\n        beConstructedWith(canonicalToken);\n        token().shouldReturn(canonicalToken);\n\n        SigningOperationId identity = new SigningOperationId(canonicalToken);\n        shouldEqual(identity, new SigningOperationId(canonicalToken));\n        shouldEqual(identity.hashCode(), new SigningOperationId(canonicalToken).hashCode());\n        shouldEqual(identity.equals(new SigningOperationId(\"C2lnbmluZy1vcC0wMDAwMQ\")), false);\n\n        String[] invalidTokens = {\n                null,\n                \"\",\n                \"c2lnbmluZy1vcC0wMDAwM\",\n                \"c2lnbmluZy1vcC0wMDAwMQQ\",\n                \"c2lnbmluZy1vcC0wMDAwMQ==\",\n                \"+2lnbmluZy1vcC0wMDAwMQ\",\n                \"é2lnbmluZy1vcC0wMDAwMQ\",\n                \"c2lnbmluZy1vcC0wMDAwMR\"\n        };\n\n        for (String invalidToken : invalidTokens) {\n            try {\n                new SigningOperationId(invalidToken);\n                throw new AssertionError(\"Expected an invalid signing operation identity to be rejected\");\n            } catch (InvalidSigningOperationIdException invalidIdentity) {\n                shouldEqual(invalidIdentity.code(), \"INVALID_SIGNING_OPERATION_ID\");\n                shouldEqual(\n                        invalidIdentity.getMessage(),\n                        \"SigningOperationId must be a canonical 16-byte unpadded base64url token\");\n                if (invalidToken != null && !invalidToken.isEmpty()) {\n                    shouldEqual(invalidIdentity.getMessage().contains(invalidToken), false);\n                }\n            }\n        }\n    }\n}\n"
+          }
+        ]
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "Initial specification edit."
+    },
+    {
+      "sequence": 140,
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationIdSpec.java",
+        "edits": [
+          {
+            "oldText": "import com.magrathea.trustengine.kms.signing.SigningOperationId;\n\npublic class SigningOperationIdSpec extends SigningOperationIdSpecSupport {\n    public void it_is_initializable() {\n        shouldHaveType(SigningOperationId.class);\n    }\n}\n",
+            "newText": "import com.magrathea.trustengine.kms.signing.InvalidSigningOperationIdException;\nimport com.magrathea.trustengine.kms.signing.SigningOperationId;\n\npublic class SigningOperationIdSpec extends SigningOperationIdSpecSupport {\n    /**\n     * ADR 0011; REQ-KMS-KEY-AUDIT-002/007/008/009 — features/kms/key-audit.feature\n     */\n    public void it_accepts_only_a_canonical_16_byte_base64url_identity_without_normalization() {\n        String canonicalToken = \"c2lnbmluZy1vcC0wMDAwMQ\";\n\n        shouldBeARecord();\n        beConstructedWith(canonicalToken);\n        token().shouldReturn(canonicalToken);\n\n        SigningOperationId identity = new SigningOperationId(canonicalToken);\n        shouldEqual(identity, new SigningOperationId(canonicalToken));\n        shouldEqual(identity.hashCode(), new SigningOperationId(canonicalToken).hashCode());\n        shouldEqual(identity.equals(new SigningOperationId(\"C2lnbmluZy1vcC0wMDAwMQ\")), false);\n\n        String[] invalidTokens = {\n                null,\n                \"\",\n                \"c2lnbmluZy1vcC0wMDAwM\",\n                \"c2lnbmluZy1vcC0wMDAwMQQ\",\n                \"c2lnbmluZy1vcC0wMDAwMQ==\",\n                \"+2lnbmluZy1vcC0wMDAwMQ\",\n                \"é2lnbmluZy1vcC0wMDAwMQ\",\n                \"c2lnbmluZy1vcC0wMDAwMR\"\n        };\n\n        for (String invalidToken : invalidTokens) {\n            try {\n                new SigningOperationId(invalidToken);\n                throw new AssertionError(\"Expected an invalid signing operation identity to be rejected\");\n            } catch (InvalidSigningOperationIdException invalidIdentity) {\n                shouldEqual(invalidIdentity.code(), \"INVALID_SIGNING_OPERATION_ID\");\n                shouldEqual(\n                        invalidIdentity.getMessage(),\n                        \"SigningOperationId must be a canonical 16-byte unpadded base64url token\");\n                if (invalidToken != null && !invalidToken.isEmpty()) {\n                    shouldEqual(invalidIdentity.getMessage().contains(invalidToken), false);\n                }\n            }\n        }\n    }\n}\n"
+          }
+        ]
+      },
+      "result": "Replaced generated placeholder with one ADR-0011 canonical identity example.",
+      "exitCode": 0,
+      "summary": "Initial specification edit."
+    },
+    {
+      "sequence": 156,
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter pretty --class com.magrathea.trustengine.kms.signing.SigningOperationId --example it_accepts_only_a_canonical_16_byte_base64url_identity_without_normalization --report target/signing-operation-id-red.json",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "Selected missing-record RED without generation."
+    },
+    {
+      "sequence": 158,
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter pretty --class com.magrathea.trustengine.kms.signing.SigningOperationId --example it_accepts_only_a_canonical_16_byte_base64url_identity_without_normalization --report target/signing-operation-id-red.json",
+        "timeout": 120
+      },
+      "result": "Exit 1: missing record prompt; no production files written.",
+      "exitCode": 1,
+      "summary": "Selected missing-record RED without generation."
+    },
+    {
+      "sequence": 162,
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "read",
+      "arguments": {
+        "path": "trust-engine-kms-domain/target/signing-operation-id-red.json"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "Inspect requested RED report."
+    },
+    {
+      "sequence": 164,
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "read",
+      "arguments": {
+        "path": "trust-engine-kms-domain/target/signing-operation-id-red.json"
+      },
+      "result": "ENOENT: structural missing-record RED emitted no report.",
+      "exitCode": 1,
+      "summary": "Inspect requested RED report."
+    },
+    {
+      "sequence": 168,
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --dry-run --compile --profile java21 --formatter pretty --class com.magrathea.trustengine.kms.signing.SigningOperationId --example it_accepts_only_a_canonical_16_byte_base64url_identity_without_normalization",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "Explicit dry-run structural RED."
+    },
+    {
+      "sequence": 170,
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --dry-run --compile --profile java21 --formatter pretty --class com.magrathea.trustengine.kms.signing.SigningOperationId --example it_accepts_only_a_canonical_16_byte_base64url_identity_without_normalization",
+        "timeout": 120
+      },
+      "result": "Exit 1: would generate exact record skeleton; no files written.",
+      "exitCode": 1,
+      "summary": "Explicit dry-run structural RED."
+    },
+    {
+      "sequence": 174,
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --generate --compile --profile java21 --formatter pretty --class com.magrathea.trustengine.kms.signing.SigningOperationId --example it_accepts_only_a_canonical_16_byte_base64url_identity_without_normalization --report target/signing-operation-id-generated-red.json",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "First production creation through JavaSpec run --generate."
+    },
+    {
+      "sequence": 176,
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --generate --compile --profile java21 --formatter pretty --class com.magrathea.trustengine.kms.signing.SigningOperationId --example it_accepts_only_a_canonical_16_byte_base64url_identity_without_normalization --report target/signing-operation-id-generated-red.json",
+        "timeout": 120
+      },
+      "result": "Generated record skeleton: src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationId.java; compilation failed because InvalidSigningOperationIdException was absent.",
+      "exitCode": 1,
+      "summary": "First production creation through JavaSpec run --generate."
+    },
+    {
+      "sequence": 195,
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationId.java",
+        "edits": [
+          {
+            "oldText": "package com.magrathea.trustengine.kms.signing;\n\npublic record SigningOperationId(String token) { }\n",
+            "newText": "package com.magrathea.trustengine.kms.signing;\n\nimport java.util.Base64;\n\npublic record SigningOperationId(String token) {\n    private static final int TOKEN_LENGTH = 22;\n    private static final int DECODED_LENGTH = 16;\n\n    public SigningOperationId {\n        if (!isCanonical(token)) {\n            throw new InvalidSigningOperationIdException();\n        }\n    }\n\n    private static boolean isCanonical(String token) {\n        if (token == null || token.length() != TOKEN_LENGTH) {\n            return false;\n        }\n\n        try {\n            byte[] decoded = Base64.getUrlDecoder().decode(token);\n            return decoded.length == DECODED_LENGTH\n                    && Base64.getUrlEncoder().withoutPadding().encodeToString(decoded).equals(token);\n        } catch (IllegalArgumentException invalidBase64Url) {\n            return false;\n        }\n    }\n}\n"
+          }
+        ]
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "Bounded GREEN edit to generated subject."
+    },
+    {
+      "sequence": 197,
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationId.java",
+        "edits": [
+          {
+            "oldText": "package com.magrathea.trustengine.kms.signing;\n\npublic record SigningOperationId(String token) { }\n",
+            "newText": "package com.magrathea.trustengine.kms.signing;\n\nimport java.util.Base64;\n\npublic record SigningOperationId(String token) {\n    private static final int TOKEN_LENGTH = 22;\n    private static final int DECODED_LENGTH = 16;\n\n    public SigningOperationId {\n        if (!isCanonical(token)) {\n            throw new InvalidSigningOperationIdException();\n        }\n    }\n\n    private static boolean isCanonical(String token) {\n        if (token == null || token.length() != TOKEN_LENGTH) {\n            return false;\n        }\n\n        try {\n            byte[] decoded = Base64.getUrlDecoder().decode(token);\n            return decoded.length == DECODED_LENGTH\n                    && Base64.getUrlEncoder().withoutPadding().encodeToString(decoded).equals(token);\n        } catch (IllegalArgumentException invalidBase64Url) {\n            return false;\n        }\n    }\n}\n"
+          }
+        ]
+      },
+      "result": "Replaced generated record shell with exact canonical decode/re-encode validation.",
+      "exitCode": 0,
+      "summary": "Bounded GREEN edit to generated subject."
+    },
+    {
+      "sequence": 207,
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "write",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidSigningOperationIdException.java",
+        "content": "package com.magrathea.trustengine.kms.signing;\n\npublic final class InvalidSigningOperationIdException extends IllegalArgumentException {\n    private static final String CODE = \"INVALID_SIGNING_OPERATION_ID\";\n    private static final String MESSAGE =\n            \"SigningOperationId must be a canonical 16-byte unpadded base64url token\";\n\n    InvalidSigningOperationIdException() {\n        super(MESSAGE);\n    }\n\n    public String code() {\n        return CODE;\n    }\n}\n"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "Create typed domain failure after subject generation."
+    },
+    {
+      "sequence": 209,
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "write",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidSigningOperationIdException.java",
+        "content": "package com.magrathea.trustengine.kms.signing;\n\npublic final class InvalidSigningOperationIdException extends IllegalArgumentException {\n    private static final String CODE = \"INVALID_SIGNING_OPERATION_ID\";\n    private static final String MESSAGE =\n            \"SigningOperationId must be a canonical 16-byte unpadded base64url token\";\n\n    InvalidSigningOperationIdException() {\n        super(MESSAGE);\n    }\n\n    public String code() {\n        return CODE;\n    }\n}\n"
+      },
+      "result": "Wrote 468-byte stable-code, non-echoing typed domain exception.",
+      "exitCode": 0,
+      "summary": "Create typed domain failure after subject generation."
+    },
+    {
+      "sequence": 219,
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter pretty --class com.magrathea.trustengine.kms.signing.SigningOperationId --example it_accepts_only_a_canonical_16_byte_base64url_identity_without_normalization --report target/signing-operation-id-green.json",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "Selected behavior GREEN."
+    },
+    {
+      "sequence": 221,
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter pretty --class com.magrathea.trustengine.kms.signing.SigningOperationId --example it_accepts_only_a_canonical_16_byte_base64url_identity_without_normalization --report target/signing-operation-id-green.json",
+        "timeout": 120
+      },
+      "result": "Selected 1/1 passed, zero pending.",
+      "exitCode": 0,
+      "summary": "Selected behavior GREEN."
+    },
+    {
+      "sequence": 225,
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter progress --report target/javaspec-full-green.json",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "Full KMS JavaSpec GREEN."
+    },
+    {
+      "sequence": 227,
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter progress --report target/javaspec-full-green.json",
+        "timeout": 120
+      },
+      "result": "Nine specifications; 22/22 passed, zero pending.",
+      "exitCode": 0,
+      "summary": "Full KMS JavaSpec GREEN."
+    },
+    {
+      "sequence": 231,
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "./mvnw -q -pl trust-engine-kms-domain verify",
+        "timeout": 180
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "Missing Maven wrapper setup attempt."
+    },
+    {
+      "sequence": 233,
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "./mvnw -q -pl trust-engine-kms-domain verify",
+        "timeout": 180
+      },
+      "result": "Repository has no ./mvnw.",
+      "exitCode": 127,
+      "summary": "Missing Maven wrapper setup attempt."
+    },
+    {
+      "sequence": 237,
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "mvn -q -pl trust-engine-kms-domain verify",
+        "timeout": 180
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "Installed Maven domain module GREEN."
+    },
+    {
+      "sequence": 239,
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "mvn -q -pl trust-engine-kms-domain verify",
+        "timeout": 180
+      },
+      "result": "Maven verify exited 0.",
+      "exitCode": 0,
+      "summary": "Installed Maven domain module GREEN."
+    },
+    {
+      "sequence": 243,
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git status --short"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "Pre-commit scope status."
+    },
+    {
+      "sequence": 245,
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git status --short"
+      },
+      "result": "Only three authorized slice files plus pre-existing .ide were untracked.",
+      "exitCode": 0,
+      "summary": "Pre-commit scope status."
+    },
+    {
+      "sequence": 279,
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git diff --check --cached && git diff --stat --cached && git diff --cached -- trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidSigningOperationIdException.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationId.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationIdSpec.java"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "Complete staged patch inspection."
+    },
+    {
+      "sequence": 281,
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git diff --check --cached && git diff --stat --cached && git diff --cached -- trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidSigningOperationIdException.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationId.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationIdSpec.java"
+      },
+      "result": "Exact three-file, 91-insertion bounded patch inspected.",
+      "exitCode": 0,
+      "summary": "Complete staged patch inspection."
+    },
+    {
+      "sequence": 285,
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git commit -m \"Add canonical signing operation identity\"",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "Commit verified behavior slice."
+    },
+    {
+      "sequence": 287,
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git commit -m \"Add canonical signing operation identity\"",
+        "timeout": 120
+      },
+      "result": "Created commit 2c634fe with exactly three files and 91 insertions.",
+      "exitCode": 0,
+      "summary": "Commit verified behavior slice."
+    },
+    {
+      "sequence": 291,
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git status --short && printf 'HEAD=%s\\nTREE=%s\\nPARENT=%s\\nPARENT_TREE=%s\\n' \"$(git rev-parse HEAD)\" \"$(git rev-parse HEAD^{tree})\" \"$(git rev-parse HEAD^)\" \"$(git rev-parse HEAD^^{tree})\""
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "Final commit, tree, and ancestry."
+    },
+    {
+      "sequence": 293,
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git status --short && printf 'HEAD=%s\\nTREE=%s\\nPARENT=%s\\nPARENT_TREE=%s\\n' \"$(git rev-parse HEAD)\" \"$(git rev-parse HEAD^{tree})\" \"$(git rev-parse HEAD^)\" \"$(git rev-parse HEAD^^{tree})\""
+      },
+      "result": "Final commit 2c634fe5c4f6d3f1076dc79e47e3acb78ad0bbee, tree 94cb8937458f076d1c880a3a3c5b4c191e7acb50; direct parent/base matched; only pre-existing .ide remained.",
+      "exitCode": 0,
+      "summary": "Final commit, tree, and ancestry."
+    },
+    {
+      "sequence": 297,
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "sha256sum trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidSigningOperationIdException.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationId.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationIdSpec.java trust-engine-kms-domain/target/javaspec-baseline.json trust-engine-kms-domain/target/signing-operation-id-green.json trust-engine-kms-domain/target/javaspec-full-green.json"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "Final source and report hashes."
+    },
+    {
+      "sequence": 299,
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "sha256sum trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidSigningOperationIdException.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationId.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationIdSpec.java trust-engine-kms-domain/target/javaspec-baseline.json trust-engine-kms-domain/target/signing-operation-id-green.json trust-engine-kms-domain/target/javaspec-full-green.json"
+      },
+      "result": "Three source hashes and baseline/selected/full report hashes matched the handoff.",
+      "exitCode": 0,
+      "summary": "Final source and report hashes."
+    },
+    {
+      "sequence": 303,
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git show --format= --binary HEAD | sha256sum && git show --stat --oneline --summary HEAD"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "Exact commit patch hash."
+    },
+    {
+      "sequence": 305,
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git show --format= --binary HEAD | sha256sum && git show --stat --oneline --summary HEAD"
+      },
+      "result": "Patch SHA-256 bf50d9d40418dfc49b27d38397ff87c800d3310753fa1862aaea5b4c11faad79.",
+      "exitCode": 0,
+      "summary": "Exact commit patch hash."
+    },
+    {
+      "sequence": 309,
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "mvn -q -pl trust-engine-kms-domain verify",
+        "timeout": 180
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "Post-commit Maven verification."
+    },
+    {
+      "sequence": 311,
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "mvn -q -pl trust-engine-kms-domain verify",
+        "timeout": 180
+      },
+      "result": "Maven verify exited 0.",
+      "exitCode": 0,
+      "summary": "Post-commit Maven verification."
+    },
+    {
+      "sequence": 315,
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git status --short && git diff --check HEAD^ HEAD && git diff --stat HEAD^ HEAD"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "Final tracked scope check."
+    },
+    {
+      "sequence": 317,
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git status --short && git diff --check HEAD^ HEAD && git diff --stat HEAD^ HEAD"
+      },
+      "result": "Diff check passed; exact three-file 91-insertion scope; only pre-existing .ide untracked.",
+      "exitCode": 0,
+      "summary": "Final tracked scope check."
+    }
+  ],
+  "patches": [
+    {
+      "path": "docs/dataset/artifacts/0035-signing-operation-id-canonical-base64url/worktree.patch",
+      "sha256": "bf50d9d40418dfc49b27d38397ff87c800d3310753fa1862aaea5b4c11faad79",
+      "byteSize": 4804,
+      "description": "Exact implementation commit patch."
+    }
+  ],
+  "verification": {
+    "commands": [
+      {
+        "command": "sealed launcher/baseline/describe/generate/RED/GREEN chronology",
+        "exitCode": 0,
+        "summary": "Exact toolCallId chronology validated; setup corrections, missing report, explicit dry-run, and generated-skeleton compilation RED are disclosed."
+      },
+      {
+        "command": "sealed selected/full/module gates",
+        "exitCode": 0,
+        "summary": "Selected 1/1, full 22/22, installed Maven success before and after commit, and zero pending."
+      },
+      {
+        "command": "independent static exact-final-commit verification",
+        "exitCode": 0,
+        "summary": "Commit/tree, direct-child ancestry, exact three-path scope, source hashes, and patch passed."
+      },
+      {
+        "command": "independent runtime replay",
+        "exitCode": 1,
+        "summary": "Blocked by active workflow ownership enforcement; not a project behavior failure and replay verification is not claimed."
+      },
+      {
+        "command": "authoritative schema, repository dataset/audit, and candidate privacy validators",
+        "exitCode": 0,
+        "summary": "Schema, dataset, audit, and SFT privacy/harness checks pass before commit."
+      },
+      {
+        "command": "installed agent-contract validator",
+        "exitCode": 1,
+        "summary": "Four pre-existing repository-policy text requirements remain external governance warnings."
+      }
+    ],
+    "outcome": "PARTIAL",
+    "evidence": [
+      {
+        "path": "docs/dataset/artifacts/0035-signing-operation-id-canonical-base64url/trace-validation.json",
+        "sha256": "9a750bb26925ac9c24dbf7aabef1d0dc5b3a0bc84df107107372f7b7199ace59",
+        "mediaType": "application/json",
+        "byteSize": 8778,
+        "description": "Trace validation."
+      },
+      {
+        "path": "docs/dataset/artifacts/0035-signing-operation-id-canonical-base64url/verification-evidence.json",
+        "sha256": "d164a3fada7ec4c8900a20ad19622ffd2436d75f29aa68624d7f0207862f992d",
+        "mediaType": "application/json",
+        "byteSize": 8341,
+        "description": "Verification evidence."
+      },
+      {
+        "path": "docs/dataset/artifacts/0035-signing-operation-id-canonical-base64url/worktree.patch",
+        "sha256": "bf50d9d40418dfc49b27d38397ff87c800d3310753fa1862aaea5b4c11faad79",
+        "mediaType": "text/x-patch",
+        "byteSize": 4804,
+        "description": "Exact implementation commit patch."
+      },
+      {
+        "path": "docs/dataset/artifacts/0035-signing-operation-id-canonical-base64url/evidence-summary.md",
+        "sha256": "11386ccd11c0d80f147d4b8aca95912cd739048ef61878811d3454c10125a633",
+        "mediaType": "text/markdown",
+        "byteSize": 3136,
+        "description": "Evidence summary."
+      },
+      {
+        "path": "docs/dataset/artifacts/0035-signing-operation-id-canonical-base64url/resume-capsule.md",
+        "sha256": "a01cf4c420b5adf8c966e487880ee082999d22f11659b2730e925dfece1f3ffa",
+        "mediaType": "text/markdown",
+        "byteSize": 2304,
+        "description": "Resume capsule."
+      }
+    ]
+  },
+  "termination": {
+    "type": "VERIFIED_SUCCESS",
+    "suspectedOwner": "SPEC_DRIVEN",
+    "summary": "SigningOperationId accepts only exact canonical 22-character ASCII unpadded base64url encodings of 16 bytes, preserves exact token/value semantics, and rejects invalid input with a stable non-echoing typed failure."
+  },
+  "contextMetrics": {
+    "metricCollectionStatus": "PARTIAL",
+    "maximumContextTokens": null,
+    "peakContextTokens": null,
+    "totalInputTokens": 144564,
+    "cachedInputTokens": 1616384,
+    "outputTokens": 13289,
+    "uniqueSourceBytesRead": null,
+    "repeatedSourceBytesRead": null,
+    "toolOutputBytesPresentedToModel": null,
+    "compactionCount": 0,
+    "iterationCount": 51
+  },
+  "curation": {
+    "status": "BEHAVIOR_VERIFIED",
+    "reviewers": [
+      "dataset-writer"
+    ],
+    "knownIssues": [
+      "The first JavaSpec help command used a wrong relative path and exited 127; the corrected repository launcher help followed before baseline and authoring.",
+      "The first baseline omitted the Java 21 profile and exited 64; the corrected Java 21 baseline passed 21/21 with zero pending before authoring.",
+      "The first selected RED used normal non-generating run mode, prompted for the missing record, wrote no production, and emitted no requested JSON report; a subsequent dry-run retained the missing-record structural RED explicitly.",
+      "JavaSpec run --generate first created the production record and then compilation remained RED because InvalidSigningOperationIdException did not yet exist.",
+      "The Maven wrapper command exited 127 because this repository has no wrapper; the installed Maven command and the post-commit Maven verification both passed.",
+      "Workflow ownership enforcement blocked dataset-writer from rerunning domain behavior commands; independent static commit/patch/hash verification passed, while sealed selected 1/1, full 22/22, and Maven exit-0 evidence establishes behavior verification.",
+      "The installed agent-contract validator reports four pre-existing repository-policy text failures; no out-of-scope repair was attempted.",
+      "The structured SFT view is quarantined pending independent dataset-curator review.",
+      "No request binding, HMAC, coordinator, state machine, journal, event, persistence, application, adapter, replay, or provider behavior is verified or claimed.",
+      "No RL, preference, or evaluation artifact was emitted."
+    ],
+    "sftEligibility": {
+      "status": "NEEDS_HUMAN_REVIEW",
+      "reason": "Raw stream and quarantined structured view pass mechanical trace, pairing, privacy, boundary, scope, and static integrity checks, but dataset-writer cannot self-promote and runtime replay was workflow-blocked; independent curator review is required."
+    },
+    "evaluationEligibility": {
+      "status": "NOT_ELIGIBLE",
+      "reason": "No independent evaluation approval or evaluation artifact."
+    }
+  },
+  "artifacts": [
+    {
+      "path": "docs/dataset/artifacts/0035-signing-operation-id-canonical-base64url/trace-validation.json",
+      "sha256": "9a750bb26925ac9c24dbf7aabef1d0dc5b3a0bc84df107107372f7b7199ace59",
+      "mediaType": "application/json",
+      "byteSize": 8778,
+      "description": "Trace validation."
+    },
+    {
+      "path": "docs/dataset/artifacts/0035-signing-operation-id-canonical-base64url/verification-evidence.json",
+      "sha256": "d164a3fada7ec4c8900a20ad19622ffd2436d75f29aa68624d7f0207862f992d",
+      "mediaType": "application/json",
+      "byteSize": 8341,
+      "description": "Verification evidence."
+    },
+    {
+      "path": "docs/dataset/artifacts/0035-signing-operation-id-canonical-base64url/worktree.patch",
+      "sha256": "bf50d9d40418dfc49b27d38397ff87c800d3310753fa1862aaea5b4c11faad79",
+      "mediaType": "text/x-patch",
+      "byteSize": 4804,
+      "description": "Exact implementation commit patch."
+    },
+    {
+      "path": "docs/dataset/artifacts/0035-signing-operation-id-canonical-base64url/evidence-summary.md",
+      "sha256": "11386ccd11c0d80f147d4b8aca95912cd739048ef61878811d3454c10125a633",
+      "mediaType": "text/markdown",
+      "byteSize": 3136,
+      "description": "Evidence summary."
+    },
+    {
+      "path": "docs/dataset/artifacts/0035-signing-operation-id-canonical-base64url/resume-capsule.md",
+      "sha256": "a01cf4c420b5adf8c966e487880ee082999d22f11659b2730e925dfece1f3ffa",
+      "mediaType": "text/markdown",
+      "byteSize": 2304,
+      "description": "Resume capsule."
+    }
+  ],
+  "resumeCapsule": {
+    "currentCommit": "2c634fe5c4f6d3f1076dc79e47e3acb78ad0bbee",
+    "currentTree": "94cb8937458f076d1c880a3a3c5b4c191e7acb50",
+    "requirementIds": [
+      "ADR-0011",
+      "REQ-KMS-KEY-AUDIT-002",
+      "REQ-KMS-KEY-AUDIT-007",
+      "REQ-KMS-KEY-AUDIT-008",
+      "REQ-KMS-KEY-AUDIT-009"
+    ],
+    "scenarioIds": [],
+    "currentBehavior": "SigningOperationId accepts only exact canonical unpadded 22-character ASCII base64url encodings of 16 bytes, preserves exact token/value semantics, and rejects invalid input with a stable non-echoing typed failure.",
+    "owningAgent": "spec-driven",
+    "fileHashes": [
+      {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidSigningOperationIdException.java",
+        "sha256": "be668234b2b99835ff2ad1a369c47b873d714b8b7c6965df4090fd57e42e0ffb",
+        "byteSize": 468
+      },
+      {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationId.java",
+        "sha256": "2f761754c3e74e5a9f04dfbc0d4bbca24b8dd91fd37e685ac6b87760e252060b",
+        "byteSize": 862
+      },
+      {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationIdSpec.java",
+        "sha256": "db8ae19077587fb85f93e8f229785984972a9896b4376c2a1f6ae89d904811eb",
+        "byteSize": 2120
+      }
+    ],
+    "lastVerifiedResult": "Sealed selected 1/1, full KMS JavaSpec 22/22, installed Maven success before and after commit, zero pending; independent static commit/patch/hash validation passed.",
+    "lastFailureOrStop": "Generated-skeleton compilation RED because InvalidSigningOperationIdException was absent; earlier wrong-path/profile setup, missing RED report, and missing Maven wrapper are disclosed; dataset-writer runtime replay was workflow-blocked.",
+    "unresolvedWork": [
+      "Independent curator review.",
+      "Dataset-writer runtime replay blocked by workflow ownership enforcement; replay status not claimed.",
+      "Pre-existing installed agent-contract validator policy-text failures.",
+      "No RL, preference, or evaluation artifact.",
+      "No request binding, HMAC, coordinator, journal, events, persistence, use case, replay, adapter, or provider behavior is part of this slice."
+    ],
+    "allowedFiles": [
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidSigningOperationIdException.java",
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationId.java",
+      "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationIdSpec.java",
+      "trust-engine-kms-domain/target/** (ignored validation output)",
+      "docs/dataset/** (dataset-writer only)"
+    ],
+    "javaspecFingerprint": "launcher=1.0.0-RC4-dev-4a140c9; jarSha256=09d4270b13c761d76ac27b876b4d883dace290477b3314ffbded008e97c84ba6",
+    "nextPermittedAction": "Parent requests read-only curator review of episode 0035, including new-subject chronology, setup/generation failures, privacy, scope, and single-behavior fidelity."
+  }
+}
