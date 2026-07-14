@@ -45,7 +45,7 @@ Inside the Magrathea product boundary:
 * the shared web UI and local desktop runtime where selected;
 * KMS-internal custody adapters.
 
-The restricted Plain File Key Store, planned Encrypted Software Key Store, generic HSM, and generic TPM are modeled as product-associated data-store/device containers, not business bounded contexts. Only KMS accesses them, and consumers see no provider details.
+The restricted Plain File Key Store, planned Encrypted Software Key Store, generic HSM, generic TPM, and planned encrypted Signing Result Journal are modeled as product-associated data-store/device containers, not business bounded contexts. Only KMS accesses them, and consumers see no provider details. The planned `SigningResultJournalKeyProvider` is an outbound key-custody port; no production provider, HSM-backed implementation, rotation regime, or historical-key service is claimed.
 
 Outside the current confirmed system boundary:
 
@@ -88,9 +88,13 @@ Physical placement and co-location are described in Chapter 7 rather than redefi
 | planned optional
 | KMS reaches generic devices only through internal `PKCS11Adapter` and `TPMAdapter`. Nitrokey is the initial PKCS#11 integration target, not a consumer-visible identity or compliance claim. Applicable regulated/public-trust/qualified profiles require validated devices/modules and operational controls; connectivity and provisioning remain open.
 
+| Encrypted signing-result journal and key provider
+| confirmed design / planned / not implemented
+| ADR 0011 places exact audited-signing replay material in a separate bounded local AES-256-GCM journal reached only through KMS. Distinct encryption and request-binding HMAC keys come through the planned `SigningResultJournalKeyProvider` boundary. No external key service, production HSM custody, key rotation/recovery, cross-host ownership, or deployed interface exists.
+
 | Audit evidence export
-| needs-review
-| Compliance stakeholders need audit evidence, but export protocols and storage targets are not yet specified.
+| high-priority actionable / not implemented
+| Compliance stakeholders need acknowledged delivery to an external immutable/WORM archive plus approved retention, legal hold, export, and compliance evidence. No target, protocol, acknowledgement, or archive is modeled as present; the local audit outbox and encrypted result journal are not substitutes.
 |===
 
 == 3.4 Open Context Questions
@@ -103,10 +107,10 @@ Physical placement and co-location are described in Chapter 7 rather than redefi
 | Which external identity and access-management system authenticates operators and consumers?
 
 | needs-review
-| Are external SIEM, audit archive, or evidence-submission systems in scope?
+| Which external SIEM, immutable/WORM audit archive, delivery-acknowledgement, retention/legal-hold, export, or evidence-submission systems are in scope?
 
 | needs-review
-| Which generic HSM/TPM interface profiles, connectivity, provisioning, and operational controls are required?
+| Which generic HSM/TPM interface profiles, connectivity, provisioning, and operational controls are required, including production custody and rotation of signing-result journal encryption/HMAC keys?
 
 | needs-review
 | What exact certificate-request and certificate formats are permitted for offline exchange?
