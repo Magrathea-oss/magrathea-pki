@@ -1,0 +1,117 @@
+diff --git a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidSigningRequestFingerprintException.java b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidSigningRequestFingerprintException.java
+new file mode 100644
+index 0000000..a245a63
+--- /dev/null
++++ b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidSigningRequestFingerprintException.java
+@@ -0,0 +1,15 @@
++package com.magrathea.trustengine.kms.signing;
++
++public final class InvalidSigningRequestFingerprintException extends IllegalArgumentException {
++    private static final String CODE = "INVALID_SIGNING_REQUEST_FINGERPRINT";
++    private static final String MESSAGE =
++            "SigningRequestFingerprint must contain exactly 32 opaque bytes";
++
++    InvalidSigningRequestFingerprintException() {
++        super(MESSAGE);
++    }
++
++    public String code() {
++        return CODE;
++    }
++}
+diff --git a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningRequestFingerprint.java b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningRequestFingerprint.java
+new file mode 100644
+index 0000000..71987a0
+--- /dev/null
++++ b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningRequestFingerprint.java
+@@ -0,0 +1,31 @@
++package com.magrathea.trustengine.kms.signing;
++
++import java.util.Arrays;
++
++public record SigningRequestFingerprint(byte[] bytes) {
++    private static final int REQUIRED_LENGTH = 32;
++
++    public SigningRequestFingerprint {
++        if (bytes == null || bytes.length != REQUIRED_LENGTH) {
++            throw new InvalidSigningRequestFingerprintException();
++        }
++        bytes = bytes.clone();
++    }
++
++    @Override
++    public byte[] bytes() {
++        return bytes.clone();
++    }
++
++    @Override
++    public boolean equals(Object candidate) {
++        return this == candidate
++                || candidate instanceof SigningRequestFingerprint other
++                && Arrays.equals(bytes, other.bytes);
++    }
++
++    @Override
++    public int hashCode() {
++        return Arrays.hashCode(bytes);
++    }
++}
+diff --git a/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningRequestFingerprintSpec.java b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningRequestFingerprintSpec.java
+new file mode 100644
+index 0000000..1f89e70
+--- /dev/null
++++ b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningRequestFingerprintSpec.java
+@@ -0,0 +1,53 @@
++package spec.com.magrathea.trustengine.kms.signing;
++
++import com.magrathea.trustengine.kms.signing.InvalidSigningRequestFingerprintException;
++import com.magrathea.trustengine.kms.signing.SigningRequestFingerprint;
++
++import java.util.Arrays;
++
++public class SigningRequestFingerprintSpec extends SigningRequestFingerprintSpecSupport {
++    /**
++     * ADR 0011; REQ-KMS-KEY-AUDIT-009/010 — features/kms/key-audit.feature
++     */
++    public void it_preserves_only_an_exact_32_byte_opaque_commitment_as_an_immutable_value() {
++        byte[] suppliedBytes = new byte[32];
++        suppliedBytes[0] = 7;
++
++        shouldBeARecord();
++        beConstructedWith(suppliedBytes);
++
++        byte[] expectedBytes = suppliedBytes.clone();
++        SigningRequestFingerprint fingerprint = new SigningRequestFingerprint(suppliedBytes);
++        suppliedBytes[0] = 9;
++        shouldEqual(Arrays.equals(fingerprint.bytes(), expectedBytes), true);
++
++        byte[] exposedBytes = fingerprint.bytes();
++        exposedBytes[0] = 11;
++        shouldEqual(Arrays.equals(fingerprint.bytes(), expectedBytes), true);
++
++        byte[] equalBytes = new byte[32];
++        equalBytes[0] = 7;
++        SigningRequestFingerprint equalFingerprint = new SigningRequestFingerprint(equalBytes);
++        shouldEqual(fingerprint, equalFingerprint);
++        shouldEqual(fingerprint.hashCode(), equalFingerprint.hashCode());
++
++        assertInvalidFingerprint(null);
++        assertInvalidFingerprint(new byte[] {18, 52});
++        assertInvalidFingerprint(new byte[31]);
++        assertInvalidFingerprint(new byte[33]);
++    }
++
++    private void assertInvalidFingerprint(byte[] invalidBytes) {
++        try {
++            new SigningRequestFingerprint(invalidBytes);
++            throw new AssertionError("Expected an invalid signing request fingerprint to be rejected");
++        } catch (InvalidSigningRequestFingerprintException invalidFingerprint) {
++            shouldEqual(invalidFingerprint.code(), "INVALID_SIGNING_REQUEST_FINGERPRINT");
++            shouldEqual(
++                    invalidFingerprint.getMessage(),
++                    "SigningRequestFingerprint must contain exactly 32 opaque bytes");
++            shouldEqual(invalidFingerprint.getMessage().contains("18"), false);
++            shouldEqual(invalidFingerprint.getMessage().contains("52"), false);
++        }
++    }
++}

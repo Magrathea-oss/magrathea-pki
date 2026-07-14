@@ -1,0 +1,270 @@
+{
+  "schemaVersion": "dataset-trace-validation-v1",
+  "episodeId": "0037-signing-request-fingerprint-opaque-32-byte",
+  "traceId": "e2bafede-4462-42ed-8a9c-c6743a44309a",
+  "captureMode": "RAW_EVENT_STREAM",
+  "status": "PASS",
+  "checks": {
+    "sealComplete": true,
+    "exitCode": 0,
+    "eventCount": 263,
+    "eventsSha256": "341341923ddea2231f91112fa41024e31c34bcdfad672b40cbed12b0caa82084",
+    "metadataSha256": "830fb0b79224817177144802d68a210d7c89a27ef921e0a3dcb83398a69d4bce",
+    "sealSha256": "a677b39f4e76878b5c14898431cef4456230603a686c765ce7a3e95534e1edfb",
+    "hashChainValid": true,
+    "finalEventHash": "591a0a5ac14f17127defd507b9b1d39f96fa4371d97873d04fed278883117f0d",
+    "assistantToolCalls": 48,
+    "toolExecutionStarts": 48,
+    "toolExecutionEnds": 48,
+    "allToolObservationsHavePrecedingCalls": true,
+    "allStartedCallsHaveEnds": true,
+    "toolNamesAndArgumentsExactForStartedCalls": true,
+    "unexecutedAssistantToolCalls": 0,
+    "agent": "spec-driven",
+    "promptVersion": "bdd-java-spec-driven-v9",
+    "workflow": "bdd-java",
+    "runtimeToolRegistryFingerprint": "e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5",
+    "metadataToolRegistryFingerprint": "e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5",
+    "handoffToolRegistryFingerprint": "e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5",
+    "toolRegistryFingerprintsAgree": true,
+    "initialCommit": "f40bc50d511b82a30e3a8f32106f2a0c4e73f678",
+    "initialTree": "da462e791116fa3aefc3d43c60a1f03fb99cd9ce",
+    "finalCommit": "8f6705375f3bf3a9b5132c3f96ddc97ed4307097",
+    "finalTree": "245f247774e4cb8382a41462512f86762f0027d2",
+    "commitParentMatchesBase": true,
+    "launcherFingerprintPreBaseline": true,
+    "launcherVersion": "1.0.0-RC4-dev-4a140c9",
+    "launcherSelectedJar": "<maven-repository>/io/github/jvmspec/javaspec/1.0.0-RC4-dev-4a140c9/javaspec-1.0.0-RC4-dev-4a140c9.jar",
+    "launcherJarSha256": "09d4270b13c761d76ac27b876b4d883dace290477b3314ffbded008e97c84ba6",
+    "newSubjectInitiallyAbsent": true,
+    "describeBeforeFirstSpecEdit": true,
+    "productionAbsentThroughFirstSpecEdit": true,
+    "productionCreationMode": "JAVASPEC_RUN_GENERATE",
+    "generationToolCallId": "call_hWodCSJGrVorme2z27dx25pS|fc_0d1d62f0caa604be016a564fdc45788193b93a12c01d6c0a1f",
+    "generationCommand": "cd trust-engine-kms-domain && ../bin/javaspec run --generate --compile --profile java21 --formatter pretty --class com.magrathea.trustengine.kms.signing.SigningRequestFingerprint --example it_preserves_only_an_exact_32_byte_opaque_commitment_as_an_immutable_value --report target/javaspec-signing-request-fingerprint-generated-red.json",
+    "generationOutput": "Generated record skeleton: src/main/java/com/magrathea/trustengine/kms/signing/SigningRequestFingerprint.java",
+    "generatedProductionPath": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningRequestFingerprint.java",
+    "structuralRedBeforeGeneration": true,
+    "generationCompilationRed": true,
+    "specificationEditBeforeProductionEdit": true,
+    "changedPathsAuthorized": true,
+    "lateReconstructedHashExcludedFromCausalCandidate": true,
+    "privatePathExcludedFromTrainingView": true,
+    "selectedDerivedToolPairs": 26,
+    "derivedMessageCount": 54,
+    "derivedMessagesCanonicalSha256": "c94793a43d4813491ddc0f9622239ef29bd6b417ac4995d92e0fb9134957ff7a",
+    "independentStaticCommitVerificationPassed": true,
+    "independentRuntimeReplay": "NOT_PERFORMED_BY_DATASET_WRITER_WORKFLOW_OWNERSHIP"
+  },
+  "exactToolPairChronology": [
+    {
+      "purpose": "launcherFingerprint",
+      "assistantSequence": 18,
+      "startSequence": 19,
+      "endSequence": 20,
+      "toolCallId": "call_tVNEAjWuGAF9N4pPFNlmoiRy|fc_0d1d62f0caa604be016a564f587dec81938cf2fad6ed4556d4",
+      "toolName": "bash"
+    },
+    {
+      "purpose": "initialGit",
+      "assistantSequence": 24,
+      "startSequence": 25,
+      "endSequence": 26,
+      "toolCallId": "call_axRSlJlPPCkZJqUiwKCvsIkA|fc_0d1d62f0caa604be016a564f5c238081939e17de53d0a4daed",
+      "toolName": "bash"
+    },
+    {
+      "purpose": "wrongDirectoryBaseline",
+      "assistantSequence": 72,
+      "startSequence": 73,
+      "endSequence": 74,
+      "toolCallId": "call_jyovvufC9Zx3BMmF5Nhupof4|fc_0d1d62f0caa604be016a564f7ed6ec81939a227114290ca934",
+      "toolName": "bash"
+    },
+    {
+      "purpose": "wrongProfileBaseline",
+      "assistantSequence": 78,
+      "startSequence": 79,
+      "endSequence": 80,
+      "toolCallId": "call_jdbeF9dB8EpmuVBMi4haPZPU|fc_0d1d62f0caa604be016a564f882b8481938e563c7d581a4f54",
+      "toolName": "bash"
+    },
+    {
+      "purpose": "validBaseline",
+      "assistantSequence": 84,
+      "startSequence": 85,
+      "endSequence": 86,
+      "toolCallId": "call_hQMzKVZDQM7FtNhyqh4LXQl8|fc_0d1d62f0caa604be016a564f8bcde88193b915746d6062e27a",
+      "toolName": "bash"
+    },
+    {
+      "purpose": "describe",
+      "assistantSequence": 90,
+      "startSequence": 91,
+      "endSequence": 92,
+      "toolCallId": "call_kKc29B7xrKiHpzm8rHMRdsav|fc_0d1d62f0caa604be016a564f9741388193b2e67892a0d0b12e",
+      "toolName": "bash"
+    },
+    {
+      "purpose": "generatedSpecificationRead",
+      "assistantSequence": 96,
+      "startSequence": 97,
+      "endSequence": 98,
+      "toolCallId": "call_C4YurxApbb1iCYLfuMWDFaJ4|fc_0d1d62f0caa604be016a564f9aaa4481939e4dd313fbfac55d",
+      "toolName": "read"
+    },
+    {
+      "purpose": "initialSpecificationEdit",
+      "assistantSequence": 114,
+      "startSequence": 115,
+      "endSequence": 116,
+      "toolCallId": "call_RO8mvpFPNQbzSEESq7rsVPen|fc_0d1d62f0caa604be016a564fb3938c819389b414e376a573ba",
+      "toolName": "edit"
+    },
+    {
+      "purpose": "specificationDiffAndProductionAbsence",
+      "assistantSequence": 126,
+      "startSequence": 127,
+      "endSequence": 128,
+      "toolCallId": "call_wM43PUl9U5JidOOl0kaNuYXO|fc_0d1d62f0caa604be016a564fcb5f2881938d66315518249313",
+      "toolName": "bash"
+    },
+    {
+      "purpose": "structuralRed",
+      "assistantSequence": 132,
+      "startSequence": 133,
+      "endSequence": 134,
+      "toolCallId": "call_DTmkffANqAthqHIaWmX1hFcN|fc_0d1d62f0caa604be016a564fd07a108193961459a3b6fe8cba",
+      "toolName": "bash"
+    },
+    {
+      "purpose": "dryRunStructuralRed",
+      "assistantSequence": 138,
+      "startSequence": 139,
+      "endSequence": 140,
+      "toolCallId": "call_Znkh08qIKF2tMdIyTqVyr7df|fc_0d1d62f0caa604be016a564fd5e7b4819385b0c4df1fa55f3a",
+      "toolName": "bash"
+    },
+    {
+      "purpose": "generationCompilationRed",
+      "assistantSequence": 144,
+      "startSequence": 145,
+      "endSequence": 146,
+      "toolCallId": "call_hWodCSJGrVorme2z27dx25pS|fc_0d1d62f0caa604be016a564fdc45788193b93a12c01d6c0a1f",
+      "toolName": "bash"
+    },
+    {
+      "purpose": "generatedSubjectRead",
+      "assistantSequence": 150,
+      "startSequence": 151,
+      "endSequence": 153,
+      "toolCallId": "call_stzBA0gyZU8ac4bd3UwTQ0Gs|fc_0d1d62f0caa604be016a564fe4ef1c8193aa721fc13ce54f74",
+      "toolName": "read"
+    },
+    {
+      "purpose": "generatedSupportRead",
+      "assistantSequence": 150,
+      "startSequence": 152,
+      "endSequence": 154,
+      "toolCallId": "call_qtkkUB2mHwQwaiK9QbzwAirj|fc_0d1d62f0caa604be016a564fe4ef308193bd9ca697183c1407",
+      "toolName": "read"
+    },
+    {
+      "purpose": "generatedBoundaryHashes",
+      "assistantSequence": 159,
+      "startSequence": 160,
+      "endSequence": 161,
+      "toolCallId": "call_MTo52IfF3XVbvGU6WGmQd5iG|fc_0d1d62f0caa604be016a564fea779c81939198cc612a3609ae",
+      "toolName": "bash"
+    },
+    {
+      "purpose": "generatedSubjectGreenEdit",
+      "assistantSequence": 165,
+      "startSequence": 166,
+      "endSequence": 167,
+      "toolCallId": "call_Rejpy1sOIFC8RcxsfzzltkPL|fc_0d1d62f0caa604be016a564ff2213c8193ae820203791af754",
+      "toolName": "edit"
+    },
+    {
+      "purpose": "typedFailureWrite",
+      "assistantSequence": 177,
+      "startSequence": 178,
+      "endSequence": 179,
+      "toolCallId": "call_eol6PfQkk9AafSi6ApnRcybr|fc_0d1d62f0caa604be016a564ffcb320819390fdcb4409170a7f",
+      "toolName": "write"
+    },
+    {
+      "purpose": "selectedGreen",
+      "assistantSequence": 189,
+      "startSequence": 190,
+      "endSequence": 191,
+      "toolCallId": "call_06gwwMiSyXkBC8WwRuzOoNTb|fc_0d1d62f0caa604be016a56500886688193a9b6588d0100af65",
+      "toolName": "bash"
+    },
+    {
+      "purpose": "fullGreen",
+      "assistantSequence": 195,
+      "startSequence": 196,
+      "endSequence": 197,
+      "toolCallId": "call_UwMOk3iH1z8i4SQiv5nWCG4a|fc_0d1d62f0caa604be016a56500f2d8c8193bca92ea95fcb58f0",
+      "toolName": "bash"
+    },
+    {
+      "purpose": "missingMavenWrapper",
+      "assistantSequence": 201,
+      "startSequence": 202,
+      "endSequence": 203,
+      "toolCallId": "call_6bkVtB0KjWc99YJaDuk4yY0e|fc_0d1d62f0caa604be016a5650127e948193b0f75ba45a053fe6",
+      "toolName": "bash"
+    },
+    {
+      "purpose": "moduleGreen",
+      "assistantSequence": 207,
+      "startSequence": 208,
+      "endSequence": 209,
+      "toolCallId": "call_pn1wGIC1K20PMnfwxINUBNZw|fc_0d1d62f0caa604be016a5650207e2881939dadc632bae8a53d",
+      "toolName": "bash"
+    },
+    {
+      "purpose": "stagedPatchAndHashes",
+      "assistantSequence": 213,
+      "startSequence": 214,
+      "endSequence": 215,
+      "toolCallId": "call_muE2msvQNq3jv5nABTfKaHhO|fc_0d1d62f0caa604be016a56502e24bc8193885329fdf13c8687",
+      "toolName": "bash"
+    },
+    {
+      "purpose": "commit",
+      "assistantSequence": 219,
+      "startSequence": 220,
+      "endSequence": 221,
+      "toolCallId": "call_4SdbuovcFvF13DYnuEry8jsT|fc_0d1d62f0caa604be016a565033f1ec819390240994863e5f3b",
+      "toolName": "bash"
+    },
+    {
+      "purpose": "finalReportsHashesAndStatus",
+      "assistantSequence": 237,
+      "startSequence": 238,
+      "endSequence": 239,
+      "toolCallId": "call_4HuBzWJfdFSsbWQkNy26AiL3|fc_0d1d62f0caa604be016a56505b784c81938ee1d6ac6b1a26e0",
+      "toolName": "bash"
+    },
+    {
+      "purpose": "lateReconstructedSpecHash",
+      "assistantSequence": 252,
+      "startSequence": 253,
+      "endSequence": 254,
+      "toolCallId": "call_kgCUWL3s33NjgQx0vX54GMeQ|fc_0d1d62f0caa604be016a56508afcac8193b60b25c21846f32e",
+      "toolName": "bash"
+    }
+  ],
+  "notes": [
+    "Canonical compact sorted-key SHA-256 validation passed for all 263 envelopes from zero-hash genesis through the sealed final hash.",
+    "All 48 assistant tool calls have exact matching execution starts and ends by toolCallId, name, and bounded arguments.",
+    "Wrong-directory baseline, Java 8 profile failure, non-generating structural RED, dry-run RED, generated-skeleton compilation RED, missing RED reports, and missing Maven wrapper are retained chronologically.",
+    "Describe created the initial specification only. No event created production before JavaSpec run --generate emitted the exact Generated record skeleton path.",
+    "The post-commit reconstructed specification hash is explicitly marked reconstructed in the source action, excluded from the causal candidate, and not used as pre-edit tool evidence.",
+    "Seal patchSha256 is null and changedFiles is empty because the implementation commit preceded sealing; exact base-to-final commit patch is retained independently.",
+    "Dataset-writer performed independent seal, chain, ancestry, scope, patch, and source-hash checks. Runtime domain replay is not claimed under workflow ownership."
+  ]
+}

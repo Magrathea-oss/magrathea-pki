@@ -1,0 +1,222 @@
+{
+  "schemaVersion": "dataset-verification-evidence-v1",
+  "episodeId": "0037-signing-request-fingerprint-opaque-32-byte",
+  "status": "PASS_WITH_INDEPENDENT_REVIEW_AND_RUNTIME_REPLAY_PENDING",
+  "behavior": "SigningRequestFingerprint accepts exactly 32 opaque bytes, defensively copies input and output, uses content equality/hash semantics, and rejects null or wrong lengths with stable typed non-echoing INVALID_SIGNING_REQUEST_FINGERPRINT.",
+  "chronology": {
+    "fingerprintAndInitialGit": {
+      "sequences": [
+        18,
+        19,
+        20,
+        24,
+        25,
+        26
+      ],
+      "result": "Exact JavaSpec launcher version, selected JAR, and SHA-256 preceded baseline; base commit/tree and pre-existing untracked .ide were captured."
+    },
+    "baselineCorrections": {
+      "sequences": [
+        72,
+        73,
+        74,
+        78,
+        79,
+        80,
+        84,
+        85,
+        86
+      ],
+      "result": "Wrong directory exited 127 and no-profile Java 8 exited 64; authoritative Java 21 baseline passed 23/23 with zero pending before authoring."
+    },
+    "newSubjectBoundary": {
+      "sequences": [
+        90,
+        91,
+        92,
+        96,
+        97,
+        98,
+        114,
+        115,
+        116,
+        126,
+        127,
+        128
+      ],
+      "result": "JavaSpec describe created the initial specification and support only; production remained absent through the first specification edit."
+    },
+    "structuralRed": {
+      "sequences": [
+        132,
+        133,
+        134,
+        138,
+        139,
+        140
+      ],
+      "result": "Selected non-generating run and dry-run both reported the missing record and exact target path, exited 1, and wrote no production."
+    },
+    "generationRed": {
+      "sequences": [
+        144,
+        145,
+        146,
+        150,
+        151,
+        152,
+        153,
+        154,
+        159,
+        160,
+        161
+      ],
+      "result": "JavaSpec first created the exact record path and emitted Generated record skeleton; compilation stayed RED because the typed failure and approved bytes accessor were absent."
+    },
+    "productionChange": {
+      "sequences": [
+        165,
+        166,
+        167,
+        177,
+        178,
+        179
+      ],
+      "result": "A bounded edit replaced the generated shell with exact-length validation, defensive copies, and content equality/hash; a typed stable non-echoing failure was added after generation."
+    },
+    "green": {
+      "sequences": [
+        189,
+        190,
+        191,
+        195,
+        196,
+        197,
+        201,
+        202,
+        203,
+        207,
+        208,
+        209
+      ],
+      "result": "Selected 1/1, full KMS JavaSpec 24/24, and installed Maven module 24/24 passed with zero pending after the missing-wrapper correction."
+    },
+    "commitAndScope": {
+      "sequences": [
+        213,
+        214,
+        215,
+        219,
+        220,
+        221,
+        237,
+        238,
+        239
+      ],
+      "result": "Exact three-file 99-insertion direct-child commit, source/report hashes, final tree, and clean tracked scope validated."
+    },
+    "lateReconstruction": {
+      "sequences": [
+        252,
+        253,
+        254
+      ],
+      "result": "A post-commit action explicitly reconstructed the generated pre-edit spec hash from an earlier captured read. It is disclosed, excluded from the causal candidate, and not treated as contemporaneous pre-edit hash evidence."
+    },
+    "independentDatasetWriterValidation": {
+      "result": "Seal, canonical chain, 48/48/48 exact tool pairs, direct-child ancestry, exact three-path scope, source hashes, and patch passed. Runtime domain replay was not performed by dataset-writer under workflow ownership and is not claimed."
+    }
+  },
+  "singleBehaviorAnalysis": {
+    "status": "PASS",
+    "analysis": "Exact 32-byte admission, defensive input/output copying, content equality/hash semantics, and stable typed rejection are coupled outcomes of one immutable opaque fingerprint value behavior."
+  },
+  "newSubjectBoundaryAnalysis": {
+    "status": "PASS",
+    "analysis": "Subject and spec were absent from the base. JavaSpec describe created the first spec only; production remained absent through first edit and structural RED; run --generate first created the exact record path."
+  },
+  "overclaimAnalysis": {
+    "status": "PASS",
+    "analysis": "Only the opaque fingerprint value is verified. HMAC computation, content handling, digest/correlation identity, request binding, coordination, journaling, application, and infrastructure remain unverified and unclaimed."
+  },
+  "nonBehavioralIncidents": [
+    {
+      "sequences": [
+        72,
+        73,
+        74
+      ],
+      "classification": "WRONG_BASELINE_WORKING_DIRECTORY",
+      "exitCode": 127,
+      "disposition": "Correct module command followed."
+    },
+    {
+      "sequences": [
+        78,
+        79,
+        80
+      ],
+      "classification": "WRONG_BASELINE_PROFILE",
+      "exitCode": 64,
+      "disposition": "Correct Java 21 baseline passed before authoring."
+    },
+    {
+      "sequences": [
+        201,
+        202,
+        203
+      ],
+      "classification": "MISSING_MAVEN_WRAPPER",
+      "exitCode": 127,
+      "disposition": "Installed Maven passed immediately afterward."
+    },
+    {
+      "sequences": [
+        252,
+        253,
+        254
+      ],
+      "classification": "POST_COMMIT_RECONSTRUCTED_HASH",
+      "exitCode": 0,
+      "disposition": "Preserved as reconstruction, excluded from causal candidate, and not used as pre-edit hash evidence."
+    },
+    {
+      "classification": "DATASET_WRITER_RUNTIME_REPLAY_NOT_PERFORMED",
+      "disposition": "Workflow ownership retains domain command execution with spec-driven; no replay claim is made."
+    },
+    {
+      "classification": "PRE_EXISTING_AGENT_CONTRACT_BASELINE_FAILURE",
+      "disposition": "Installed validator reports four repository-policy text failures predating this slice; no out-of-scope repair was attempted."
+    }
+  ],
+  "scope": {
+    "base": "f40bc50d511b82a30e3a8f32106f2a0c4e73f678",
+    "final": "8f6705375f3bf3a9b5132c3f96ddc97ed4307097",
+    "directChild": true,
+    "changedPaths": [
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidSigningRequestFingerprintException.java",
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningRequestFingerprint.java",
+      "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningRequestFingerprintSpec.java"
+    ],
+    "excludedBehaviorAbsent": true
+  },
+  "fileHashes": {
+    "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningRequestFingerprint.java": "7baa69e1abafa00d42f89756a7e5b7ef6fd1e8eaab97c98b5028ea56c0053639",
+    "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidSigningRequestFingerprintException.java": "3cdabb9fccdbd6d4d9cf8e4119f933611493e66df084ce24b1c9197cfc9bb341",
+    "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningRequestFingerprintSpec.java": "e80f720dc889b5b73b478d3649616005a3576d20161de54ad9748aa71ec71c32"
+  },
+  "sealedReportHashes": {
+    "baseline": "cf22bf767037e8f526e79c86c088936385c8981def3ad71007176bd0e279a6d0",
+    "selectedGreen": "13ebd7751573b94927fdfec927b33eefb2cd8c662a993cb7624ec8dee6f7251a",
+    "fullGreen": "f24f00b616e5086fa499326923b13d12441736f9248e94c80b7e5e74cd4965db",
+    "mavenVerifyLog": "17fce58832c516a2a3f8ff389f590c9f45c38fa5dc1f29cb0ecaca9388446659"
+  },
+  "independentValidation": [
+    "Seal digests, canonical event hash chain, 48/48/48 exact tool pairs, direct-child ancestry, exact three-path scope, patch, and source hashes passed.",
+    "The sealed trajectory records selected 1/1, full 24/24, Maven module 24/24, and zero pending.",
+    "The derived structured view retains 26 real tool-call/result pairs, preserves causal corrections, excludes the late reconstructed hash action, and is quarantined pending independent curator review.",
+    "Runtime domain replay was not performed by dataset-writer under workflow ownership, so replay verification is not claimed.",
+    "The installed agent-contract validator failed on four pre-existing repository-policy text requirements; no out-of-scope repair was attempted.",
+    "No RL, preference, or evaluation artifact was emitted."
+  ]
+}

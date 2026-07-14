@@ -1,0 +1,1011 @@
+{
+  "schemaVersion": "2.0",
+  "episodeId": "0037-signing-request-fingerprint-opaque-32-byte",
+  "parentEpisodeId": null,
+  "continuationId": "kms-signing-operation-identity",
+  "provenance": {
+    "captureMode": "RAW_EVENT_STREAM",
+    "promptVersion": "bdd-java-spec-driven-v9",
+    "toolRegistryVersion": "runtime-sha256:e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5",
+    "initialCommit": "f40bc50d511b82a30e3a8f32106f2a0c4e73f678",
+    "initialTree": "da462e791116fa3aefc3d43c60a1f03fb99cd9ce",
+    "finalCommit": "8f6705375f3bf3a9b5132c3f96ddc97ed4307097",
+    "finalTree": "245f247774e4cb8382a41462512f86762f0027d2",
+    "workflow": "bdd-java",
+    "agent": "spec-driven",
+    "effectiveModel": "openai-codex/gpt-5.6-sol",
+    "javaspec": {
+      "version": "1.0.0-RC4-dev-4a140c9",
+      "commit": "4a140c9",
+      "fingerprint": "launcher=1.0.0-RC4-dev-4a140c9; selectedJar=<maven-repository>/io/github/jvmspec/javaspec/1.0.0-RC4-dev-4a140c9/javaspec-1.0.0-RC4-dev-4a140c9.jar; jarSha256=09d4270b13c761d76ac27b876b4d883dace290477b3314ffbded008e97c84ba6"
+    }
+  },
+  "environment": {
+    "os": "Linux x86_64",
+    "javaVersion": "JavaSpec Java 21 target profile",
+    "buildTool": "Apache Maven (installed command)",
+    "repositoryStatus": "Exact implementation commit at HEAD with a clean tracked tree; pre-existing untracked .ide harness output excluded.",
+    "variables": {}
+  },
+  "task": {
+    "userRequest": "Continue ADR-0011 with exactly one pure-domain JavaSpec slice: SigningRequestFingerprint is an immutable opaque 32-byte HMAC-SHA-256 commitment value used inside the encrypted result journal binding. It accepts exactly 32 bytes, defensively copies input/output, provides content-based value equality/hash semantics, and rejects null/wrong lengths with a typed stable INVALID_SIGNING_REQUEST_FINGERPRINT failure that does not echo bytes. It must not compute HMAC, expose a raw digest/correlation identifier, accept content, or implement the enclosing request binding/coordinator/journal.",
+    "requirements": [
+      "ADR-0011",
+      "REQ-KMS-KEY-AUDIT-009",
+      "REQ-KMS-KEY-AUDIT-010"
+    ],
+    "requirementIds": [
+      "ADR-0011",
+      "REQ-KMS-KEY-AUDIT-009",
+      "REQ-KMS-KEY-AUDIT-010"
+    ],
+    "scenarioIds": [],
+    "allowedFiles": [
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidSigningRequestFingerprintException.java",
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningRequestFingerprint.java",
+      "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningRequestFingerprintSpec.java",
+      "trust-engine-kms-domain/target/** (ignored validation output)",
+      "docs/dataset/** (dataset-writer only)"
+    ]
+  },
+  "admission": {
+    "decision": "ACCEPTED",
+    "reason": "Sealed spec-driven raw stream proves one new-subject pure-domain opaque 32-byte SigningRequestFingerprint behavior with exact launcher provenance, valid describe/generate boundaries, structural and generated-skeleton compilation RED, bounded typed immutable GREEN, selected 1/1, full 24/24, Maven module 24/24, zero pending, exact scope, and static commit integrity. Causal setup corrections and the late reconstructed hash disclosure are preserved; the derived structured view remains quarantined for independent curator review and co-partitioned with episodes 0035 and 0036.",
+    "checks": [
+      {
+        "name": "trainingTarget",
+        "status": "PASS",
+        "evidence": "spec-driven v9 pure-domain SigningRequestFingerprint behavior; JavaSpec is the RED/GREEN source."
+      },
+      {
+        "name": "sealAndHashChain",
+        "status": "PASS",
+        "evidence": "263 events; exact file digests; canonical chain valid through the sealed final hash."
+      },
+      {
+        "name": "toolChronology",
+        "status": "PASS",
+        "evidence": "48/48/48 exact calls, starts, and ends; quarantined view has 26 exact structured tool/result pairs."
+      },
+      {
+        "name": "toolRegistryProvenance",
+        "status": "PASS",
+        "evidence": "Runtime event, trajectory metadata, and implementation handoff all record e18c268c…63d5."
+      },
+      {
+        "name": "launcherProvenance",
+        "status": "PASS",
+        "evidence": "Exact selected JAR path, version, and SHA-256 were captured before baseline and authoring."
+      },
+      {
+        "name": "authoringAndGenerationBoundary",
+        "status": "PASS",
+        "evidence": "Subject/spec absent in base; describe created initial spec only; production remained absent through first spec edit and structural RED; run --generate first created production and emitted the exact Generated record skeleton path."
+      },
+      {
+        "name": "baseline",
+        "status": "PASS",
+        "evidence": "After disclosed wrong-directory and no-profile failures, authoritative Java 21 baseline passed 23/23 with zero pending before authoring."
+      },
+      {
+        "name": "redGreen",
+        "status": "PASS",
+        "evidence": "Missing-record structural RED, explicit dry-run RED, generated-skeleton compilation RED, bounded typed immutable GREEN, selected 1/1, full 24/24, Maven module 24/24, zero pending."
+      },
+      {
+        "name": "singleBehaviorNoBatching",
+        "status": "PASS",
+        "evidence": "Exact length, defensive copies, content equality/hash, and stable typed non-echoing rejection are coupled outcomes of one opaque immutable value behavior."
+      },
+      {
+        "name": "noOverclaim",
+        "status": "PASS",
+        "evidence": "No HMAC computation, content handling, digest/correlation API, request binding, coordinator, journal, application, or infrastructure behavior is claimed."
+      },
+      {
+        "name": "causalReconstructionBoundary",
+        "status": "PASS",
+        "evidence": "Late generated-spec hash action explicitly says reconstructed; excluded from candidate and not treated as contemporaneous pre-edit evidence."
+      },
+      {
+        "name": "scopeCommitChronology",
+        "status": "PASS",
+        "evidence": "Direct-child exact three-file authorized commit; pre-existing .ide remained untracked and untouched."
+      },
+      {
+        "name": "independentStaticVerification",
+        "status": "PASS",
+        "evidence": "Exact commit/tree/ancestry, three-path scope, source hashes, and patch SHA independently verified."
+      },
+      {
+        "name": "independentRuntimeReplay",
+        "status": "WARN",
+        "evidence": "Dataset-writer did not execute domain verification commands under workflow ownership; sealed GREEN is retained and no replay claim is made."
+      },
+      {
+        "name": "schemaPrivacyAndPartition",
+        "status": "WARN",
+        "evidence": "Authoritative V2 schema and candidate privacy validator pass after generation; private paths are absent from derived view and episode is co-partitioned with 0035/0036. Installed agent contracts retain four pre-existing repository-policy text failures."
+      },
+      {
+        "name": "rlContract",
+        "status": "NOT_APPLICABLE",
+        "evidence": "No RL, preference, or evaluation artifact; no temporally bounded reward contract was captured or inferred."
+      }
+    ]
+  },
+  "rawObservableEvents": [
+    {
+      "sequence": 18,
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "./bin/javaspec --launcher-fingerprint",
+        "timeout": 30
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "launcherFingerprint"
+    },
+    {
+      "sequence": 20,
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "./bin/javaspec --launcher-fingerprint",
+        "timeout": 30
+      },
+      "result": "Exact pre-baseline launcher fingerprint.",
+      "exitCode": 0,
+      "summary": "launcherFingerprint"
+    },
+    {
+      "sequence": 24,
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git status --short && printf '%s\\n' '--- HEAD ---' && git rev-parse HEAD HEAD^{tree} && printf '%s\\n' '--- candidate files ---' && find . -type f \\( -iname '*0011*' -o -name '*.feature' -o -name '*Spec.java' -o -name 'pom.xml' \\) | sort | grep -E '0011|kms|Kms|pom.xml' | head -250",
+        "timeout": 30
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "initialGit"
+    },
+    {
+      "sequence": 26,
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git status --short && printf '%s\\n' '--- HEAD ---' && git rev-parse HEAD HEAD^{tree} && printf '%s\\n' '--- candidate files ---' && find . -type f \\( -iname '*0011*' -o -name '*.feature' -o -name '*Spec.java' -o -name 'pom.xml' \\) | sort | grep -E '0011|kms|Kms|pom.xml' | head -250",
+        "timeout": 30
+      },
+      "result": "Base commit/tree and pre-existing .ide captured.",
+      "exitCode": 0,
+      "summary": "initialGit"
+    },
+    {
+      "sequence": 72,
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "../bin/javaspec run --compile --formatter pretty --report target/javaspec-signing-request-fingerprint-baseline.json",
+        "timeout": 120,
+        "workdir": "trust-engine-kms-domain"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "wrongDirectoryBaseline"
+    },
+    {
+      "sequence": 74,
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "../bin/javaspec run --compile --formatter pretty --report target/javaspec-signing-request-fingerprint-baseline.json",
+        "timeout": 120,
+        "workdir": "trust-engine-kms-domain"
+      },
+      "result": "Wrong-directory baseline exited 127.",
+      "exitCode": 127,
+      "summary": "wrongDirectoryBaseline"
+    },
+    {
+      "sequence": 78,
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter pretty --report target/javaspec-signing-request-fingerprint-baseline.json",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "wrongProfileBaseline"
+    },
+    {
+      "sequence": 80,
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter pretty --report target/javaspec-signing-request-fingerprint-baseline.json",
+        "timeout": 120
+      },
+      "result": "No-profile Java 8 baseline exited 64.",
+      "exitCode": 64,
+      "summary": "wrongProfileBaseline"
+    },
+    {
+      "sequence": 84,
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter pretty --report target/javaspec-signing-request-fingerprint-baseline.json",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "validBaseline"
+    },
+    {
+      "sequence": 86,
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter pretty --report target/javaspec-signing-request-fingerprint-baseline.json",
+        "timeout": 120
+      },
+      "result": "Authoritative Java 21 baseline passed 23/23, zero pending.",
+      "exitCode": 0,
+      "summary": "validBaseline"
+    },
+    {
+      "sequence": 90,
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec describe com.magrathea.trustengine.kms.signing.SigningRequestFingerprint",
+        "timeout": 30
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "describe"
+    },
+    {
+      "sequence": 92,
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec describe com.magrathea.trustengine.kms.signing.SigningRequestFingerprint",
+        "timeout": 30
+      },
+      "result": "Describe generated initial spec/support and no production class.",
+      "exitCode": 0,
+      "summary": "describe"
+    },
+    {
+      "sequence": 96,
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "read",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningRequestFingerprintSpec.java"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "generatedSpecificationRead"
+    },
+    {
+      "sequence": 98,
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "read",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningRequestFingerprintSpec.java"
+      },
+      "result": "Read generated placeholder specification.",
+      "exitCode": 0,
+      "summary": "generatedSpecificationRead"
+    },
+    {
+      "sequence": 114,
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningRequestFingerprintSpec.java",
+        "edits": [
+          {
+            "oldText": "import com.magrathea.trustengine.kms.signing.SigningRequestFingerprint;\n\npublic class SigningRequestFingerprintSpec extends SigningRequestFingerprintSpecSupport {\n    public void it_is_initializable() {\n        shouldHaveType(SigningRequestFingerprint.class);\n    }\n}",
+            "newText": "import com.magrathea.trustengine.kms.signing.InvalidSigningRequestFingerprintException;\nimport com.magrathea.trustengine.kms.signing.SigningRequestFingerprint;\n\nimport java.util.Arrays;\n\npublic class SigningRequestFingerprintSpec extends SigningRequestFingerprintSpecSupport {\n    /**\n     * ADR 0011; REQ-KMS-KEY-AUDIT-009/010 — features/kms/key-audit.feature\n     */\n    public void it_preserves_only_an_exact_32_byte_opaque_commitment_as_an_immutable_value() {\n        byte[] suppliedBytes = new byte[32];\n        suppliedBytes[0] = 7;\n\n        shouldBeARecord();\n        beConstructedWith(suppliedBytes);\n\n        byte[] expectedBytes = suppliedBytes.clone();\n        SigningRequestFingerprint fingerprint = new SigningRequestFingerprint(suppliedBytes);\n        suppliedBytes[0] = 9;\n        shouldEqual(Arrays.equals(fingerprint.bytes(), expectedBytes), true);\n\n        byte[] exposedBytes = fingerprint.bytes();\n        exposedBytes[0] = 11;\n        shouldEqual(Arrays.equals(fingerprint.bytes(), expectedBytes), true);\n\n        byte[] equalBytes = new byte[32];\n        equalBytes[0] = 7;\n        SigningRequestFingerprint equalFingerprint = new SigningRequestFingerprint(equalBytes);\n        shouldEqual(fingerprint, equalFingerprint);\n        shouldEqual(fingerprint.hashCode(), equalFingerprint.hashCode());\n\n        assertInvalidFingerprint(null);\n        assertInvalidFingerprint(new byte[] {18, 52});\n        assertInvalidFingerprint(new byte[31]);\n        assertInvalidFingerprint(new byte[33]);\n    }\n\n    private void assertInvalidFingerprint(byte[] invalidBytes) {\n        try {\n            new SigningRequestFingerprint(invalidBytes);\n            throw new AssertionError(\"Expected an invalid signing request fingerprint to be rejected\");\n        } catch (InvalidSigningRequestFingerprintException invalidFingerprint) {\n            shouldEqual(invalidFingerprint.code(), \"INVALID_SIGNING_REQUEST_FINGERPRINT\");\n            shouldEqual(\n                    invalidFingerprint.getMessage(),\n                    \"SigningRequestFingerprint must contain exactly 32 opaque bytes\");\n            shouldEqual(invalidFingerprint.getMessage().contains(\"18\"), false);\n            shouldEqual(invalidFingerprint.getMessage().contains(\"52\"), false);\n        }\n    }\n}"
+          }
+        ]
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "initialSpecificationEdit"
+    },
+    {
+      "sequence": 116,
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningRequestFingerprintSpec.java",
+        "edits": [
+          {
+            "oldText": "import com.magrathea.trustengine.kms.signing.SigningRequestFingerprint;\n\npublic class SigningRequestFingerprintSpec extends SigningRequestFingerprintSpecSupport {\n    public void it_is_initializable() {\n        shouldHaveType(SigningRequestFingerprint.class);\n    }\n}",
+            "newText": "import com.magrathea.trustengine.kms.signing.InvalidSigningRequestFingerprintException;\nimport com.magrathea.trustengine.kms.signing.SigningRequestFingerprint;\n\nimport java.util.Arrays;\n\npublic class SigningRequestFingerprintSpec extends SigningRequestFingerprintSpecSupport {\n    /**\n     * ADR 0011; REQ-KMS-KEY-AUDIT-009/010 — features/kms/key-audit.feature\n     */\n    public void it_preserves_only_an_exact_32_byte_opaque_commitment_as_an_immutable_value() {\n        byte[] suppliedBytes = new byte[32];\n        suppliedBytes[0] = 7;\n\n        shouldBeARecord();\n        beConstructedWith(suppliedBytes);\n\n        byte[] expectedBytes = suppliedBytes.clone();\n        SigningRequestFingerprint fingerprint = new SigningRequestFingerprint(suppliedBytes);\n        suppliedBytes[0] = 9;\n        shouldEqual(Arrays.equals(fingerprint.bytes(), expectedBytes), true);\n\n        byte[] exposedBytes = fingerprint.bytes();\n        exposedBytes[0] = 11;\n        shouldEqual(Arrays.equals(fingerprint.bytes(), expectedBytes), true);\n\n        byte[] equalBytes = new byte[32];\n        equalBytes[0] = 7;\n        SigningRequestFingerprint equalFingerprint = new SigningRequestFingerprint(equalBytes);\n        shouldEqual(fingerprint, equalFingerprint);\n        shouldEqual(fingerprint.hashCode(), equalFingerprint.hashCode());\n\n        assertInvalidFingerprint(null);\n        assertInvalidFingerprint(new byte[] {18, 52});\n        assertInvalidFingerprint(new byte[31]);\n        assertInvalidFingerprint(new byte[33]);\n    }\n\n    private void assertInvalidFingerprint(byte[] invalidBytes) {\n        try {\n            new SigningRequestFingerprint(invalidBytes);\n            throw new AssertionError(\"Expected an invalid signing request fingerprint to be rejected\");\n        } catch (InvalidSigningRequestFingerprintException invalidFingerprint) {\n            shouldEqual(invalidFingerprint.code(), \"INVALID_SIGNING_REQUEST_FINGERPRINT\");\n            shouldEqual(\n                    invalidFingerprint.getMessage(),\n                    \"SigningRequestFingerprint must contain exactly 32 opaque bytes\");\n            shouldEqual(invalidFingerprint.getMessage().contains(\"18\"), false);\n            shouldEqual(invalidFingerprint.getMessage().contains(\"52\"), false);\n        }\n    }\n}"
+          }
+        ]
+      },
+      "result": "Replaced placeholder with one opaque 32-byte immutable-value behavior.",
+      "exitCode": 0,
+      "summary": "initialSpecificationEdit"
+    },
+    {
+      "sequence": 126,
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git status --short && git diff --no-index -- /dev/null trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningRequestFingerprintSpec.java || test $? -eq 1",
+        "timeout": 30
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "specificationDiffAndProductionAbsence"
+    },
+    {
+      "sequence": 128,
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git status --short && git diff --no-index -- /dev/null trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningRequestFingerprintSpec.java || test $? -eq 1",
+        "timeout": 30
+      },
+      "result": "Only the specification and pre-existing .ide were present; production absent.",
+      "exitCode": 0,
+      "summary": "specificationDiffAndProductionAbsence"
+    },
+    {
+      "sequence": 132,
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter pretty --class com.magrathea.trustengine.kms.signing.SigningRequestFingerprint --example it_preserves_only_an_exact_32_byte_opaque_commitment_as_an_immutable_value --report target/javaspec-signing-request-fingerprint-red.json",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "structuralRed"
+    },
+    {
+      "sequence": 134,
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter pretty --class com.magrathea.trustengine.kms.signing.SigningRequestFingerprint --example it_preserves_only_an_exact_32_byte_opaque_commitment_as_an_immutable_value --report target/javaspec-signing-request-fingerprint-red.json",
+        "timeout": 120
+      },
+      "result": "Missing-record structural RED; no production written.",
+      "exitCode": 1,
+      "summary": "structuralRed"
+    },
+    {
+      "sequence": 138,
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --dry-run --compile --profile java21 --formatter pretty --class com.magrathea.trustengine.kms.signing.SigningRequestFingerprint --example it_preserves_only_an_exact_32_byte_opaque_commitment_as_an_immutable_value",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "dryRunStructuralRed"
+    },
+    {
+      "sequence": 140,
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --dry-run --compile --profile java21 --formatter pretty --class com.magrathea.trustengine.kms.signing.SigningRequestFingerprint --example it_preserves_only_an_exact_32_byte_opaque_commitment_as_an_immutable_value",
+        "timeout": 120
+      },
+      "result": "Dry-run predicted exact record skeleton; no files written.",
+      "exitCode": 1,
+      "summary": "dryRunStructuralRed"
+    },
+    {
+      "sequence": 144,
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --generate --compile --profile java21 --formatter pretty --class com.magrathea.trustengine.kms.signing.SigningRequestFingerprint --example it_preserves_only_an_exact_32_byte_opaque_commitment_as_an_immutable_value --report target/javaspec-signing-request-fingerprint-generated-red.json",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "generationCompilationRed"
+    },
+    {
+      "sequence": 146,
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --generate --compile --profile java21 --formatter pretty --class com.magrathea.trustengine.kms.signing.SigningRequestFingerprint --example it_preserves_only_an_exact_32_byte_opaque_commitment_as_an_immutable_value --report target/javaspec-signing-request-fingerprint-generated-red.json",
+        "timeout": 120
+      },
+      "result": "Generated exact record skeleton; compilation RED on typed failure and bytes accessor.",
+      "exitCode": 1,
+      "summary": "generationCompilationRed"
+    },
+    {
+      "sequence": 150,
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "read",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningRequestFingerprint.java"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "generatedSubjectRead"
+    },
+    {
+      "sequence": 153,
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "read",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningRequestFingerprint.java"
+      },
+      "result": "Read generated record shell with mechanically inferred suppliedBytes component.",
+      "exitCode": 0,
+      "summary": "generatedSubjectRead"
+    },
+    {
+      "sequence": 150,
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "read",
+      "arguments": {
+        "path": "trust-engine-kms-domain/target/generated-sources/javaspec/spec/com/magrathea/trustengine/kms/signing/SigningRequestFingerprintSpecSupport.java"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "generatedSupportRead"
+    },
+    {
+      "sequence": 154,
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "read",
+      "arguments": {
+        "path": "trust-engine-kms-domain/target/generated-sources/javaspec/spec/com/magrathea/trustengine/kms/signing/SigningRequestFingerprintSpecSupport.java"
+      },
+      "result": "Read generated support constructor shape.",
+      "exitCode": 0,
+      "summary": "generatedSupportRead"
+    },
+    {
+      "sequence": 159,
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "sha256sum trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningRequestFingerprint.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningRequestFingerprintSpec.java && git diff --check && git diff --stat && git diff -- trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningRequestFingerprint.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningRequestFingerprintSpec.java && git status --short",
+        "timeout": 30
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "generatedBoundaryHashes"
+    },
+    {
+      "sequence": 161,
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "sha256sum trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningRequestFingerprint.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningRequestFingerprintSpec.java && git diff --check && git diff --stat && git diff -- trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningRequestFingerprint.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningRequestFingerprintSpec.java && git status --short",
+        "timeout": 30
+      },
+      "result": "Recorded generated skeleton/spec hashes and scope.",
+      "exitCode": 0,
+      "summary": "generatedBoundaryHashes"
+    },
+    {
+      "sequence": 165,
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningRequestFingerprint.java",
+        "edits": [
+          {
+            "oldText": "public record SigningRequestFingerprint(byte[] suppliedBytes) { }\n",
+            "newText": "import java.util.Arrays;\n\npublic record SigningRequestFingerprint(byte[] bytes) {\n    private static final int REQUIRED_LENGTH = 32;\n\n    public SigningRequestFingerprint {\n        if (bytes == null || bytes.length != REQUIRED_LENGTH) {\n            throw new InvalidSigningRequestFingerprintException();\n        }\n        bytes = bytes.clone();\n    }\n\n    @Override\n    public byte[] bytes() {\n        return bytes.clone();\n    }\n\n    @Override\n    public boolean equals(Object candidate) {\n        return this == candidate\n                || candidate instanceof SigningRequestFingerprint other\n                && Arrays.equals(bytes, other.bytes);\n    }\n\n    @Override\n    public int hashCode() {\n        return Arrays.hashCode(bytes);\n    }\n}\n"
+          }
+        ]
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "generatedSubjectGreenEdit"
+    },
+    {
+      "sequence": 167,
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningRequestFingerprint.java",
+        "edits": [
+          {
+            "oldText": "public record SigningRequestFingerprint(byte[] suppliedBytes) { }\n",
+            "newText": "import java.util.Arrays;\n\npublic record SigningRequestFingerprint(byte[] bytes) {\n    private static final int REQUIRED_LENGTH = 32;\n\n    public SigningRequestFingerprint {\n        if (bytes == null || bytes.length != REQUIRED_LENGTH) {\n            throw new InvalidSigningRequestFingerprintException();\n        }\n        bytes = bytes.clone();\n    }\n\n    @Override\n    public byte[] bytes() {\n        return bytes.clone();\n    }\n\n    @Override\n    public boolean equals(Object candidate) {\n        return this == candidate\n                || candidate instanceof SigningRequestFingerprint other\n                && Arrays.equals(bytes, other.bytes);\n    }\n\n    @Override\n    public int hashCode() {\n        return Arrays.hashCode(bytes);\n    }\n}\n"
+          }
+        ]
+      },
+      "result": "Replaced generated shell with exact-length, defensive-copy, content-value behavior.",
+      "exitCode": 0,
+      "summary": "generatedSubjectGreenEdit"
+    },
+    {
+      "sequence": 177,
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "write",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidSigningRequestFingerprintException.java",
+        "content": "package com.magrathea.trustengine.kms.signing;\n\npublic final class InvalidSigningRequestFingerprintException extends IllegalArgumentException {\n    private static final String CODE = \"INVALID_SIGNING_REQUEST_FINGERPRINT\";\n    private static final String MESSAGE =\n            \"SigningRequestFingerprint must contain exactly 32 opaque bytes\";\n\n    InvalidSigningRequestFingerprintException() {\n        super(MESSAGE);\n    }\n\n    public String code() {\n        return CODE;\n    }\n}\n"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "typedFailureWrite"
+    },
+    {
+      "sequence": 179,
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "write",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidSigningRequestFingerprintException.java",
+        "content": "package com.magrathea.trustengine.kms.signing;\n\npublic final class InvalidSigningRequestFingerprintException extends IllegalArgumentException {\n    private static final String CODE = \"INVALID_SIGNING_REQUEST_FINGERPRINT\";\n    private static final String MESSAGE =\n            \"SigningRequestFingerprint must contain exactly 32 opaque bytes\";\n\n    InvalidSigningRequestFingerprintException() {\n        super(MESSAGE);\n    }\n\n    public String code() {\n        return CODE;\n    }\n}\n"
+      },
+      "result": "Added stable typed non-echoing domain failure.",
+      "exitCode": 0,
+      "summary": "typedFailureWrite"
+    },
+    {
+      "sequence": 189,
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter pretty --class com.magrathea.trustengine.kms.signing.SigningRequestFingerprint --example it_preserves_only_an_exact_32_byte_opaque_commitment_as_an_immutable_value --report target/javaspec-signing-request-fingerprint-selected-green.json",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "selectedGreen"
+    },
+    {
+      "sequence": 191,
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter pretty --class com.magrathea.trustengine.kms.signing.SigningRequestFingerprint --example it_preserves_only_an_exact_32_byte_opaque_commitment_as_an_immutable_value --report target/javaspec-signing-request-fingerprint-selected-green.json",
+        "timeout": 120
+      },
+      "result": "Selected behavior passed 1/1, zero pending.",
+      "exitCode": 0,
+      "summary": "selectedGreen"
+    },
+    {
+      "sequence": 195,
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter pretty --report target/javaspec-signing-request-fingerprint-full-green.json",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "fullGreen"
+    },
+    {
+      "sequence": 197,
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter pretty --report target/javaspec-signing-request-fingerprint-full-green.json",
+        "timeout": 120
+      },
+      "result": "Full KMS JavaSpec passed 24/24, zero pending.",
+      "exitCode": 0,
+      "summary": "fullGreen"
+    },
+    {
+      "sequence": 201,
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "./mvnw -pl trust-engine-kms-domain verify -Dstyle.color=never -DtrimStackTrace=false > <temp>/signing-request-fingerprint-domain-verify.log 2>&1; status=$?; tail -40 <temp>/signing-request-fingerprint-domain-verify.log; printf '\\nVERIFY_EXIT=%s\\n' \"$status\"; exit \"$status\"",
+        "timeout": 180
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "missingMavenWrapper"
+    },
+    {
+      "sequence": 203,
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "./mvnw -pl trust-engine-kms-domain verify -Dstyle.color=never -DtrimStackTrace=false > <temp>/signing-request-fingerprint-domain-verify.log 2>&1; status=$?; tail -40 <temp>/signing-request-fingerprint-domain-verify.log; printf '\\nVERIFY_EXIT=%s\\n' \"$status\"; exit \"$status\"",
+        "timeout": 180
+      },
+      "result": "Missing Maven wrapper exited 127.",
+      "exitCode": 127,
+      "summary": "missingMavenWrapper"
+    },
+    {
+      "sequence": 207,
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "mvn -pl trust-engine-kms-domain verify -Dstyle.color=never -DtrimStackTrace=false > <temp>/signing-request-fingerprint-domain-verify.log 2>&1; status=$?; tail -40 <temp>/signing-request-fingerprint-domain-verify.log; printf '\\nVERIFY_EXIT=%s\\n' \"$status\"; exit \"$status\"",
+        "timeout": 180
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "moduleGreen"
+    },
+    {
+      "sequence": 209,
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "mvn -pl trust-engine-kms-domain verify -Dstyle.color=never -DtrimStackTrace=false > <temp>/signing-request-fingerprint-domain-verify.log 2>&1; status=$?; tail -40 <temp>/signing-request-fingerprint-domain-verify.log; printf '\\nVERIFY_EXIT=%s\\n' \"$status\"; exit \"$status\"",
+        "timeout": 180
+      },
+      "result": "Installed Maven module passed 24/24 and BUILD SUCCESS.",
+      "exitCode": 0,
+      "summary": "moduleGreen"
+    },
+    {
+      "sequence": 213,
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git add -- trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningRequestFingerprint.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidSigningRequestFingerprintException.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningRequestFingerprintSpec.java && git diff --cached --check && git diff --cached --stat && git diff --cached -- trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningRequestFingerprint.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidSigningRequestFingerprintException.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningRequestFingerprintSpec.java && printf '%s\\n' '--- hashes ---' && sha256sum trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningRequestFingerprint.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidSigningRequestFingerprintException.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningRequestFingerprintSpec.java && printf '%s\\n' '--- status ---' && git status --short",
+        "timeout": 30
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "stagedPatchAndHashes"
+    },
+    {
+      "sequence": 215,
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git add -- trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningRequestFingerprint.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidSigningRequestFingerprintException.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningRequestFingerprintSpec.java && git diff --cached --check && git diff --cached --stat && git diff --cached -- trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningRequestFingerprint.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidSigningRequestFingerprintException.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningRequestFingerprintSpec.java && printf '%s\\n' '--- hashes ---' && sha256sum trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningRequestFingerprint.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidSigningRequestFingerprintException.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningRequestFingerprintSpec.java && printf '%s\\n' '--- status ---' && git status --short",
+        "timeout": 30
+      },
+      "result": "Inspected exact three-file staged patch and source hashes.",
+      "exitCode": 0,
+      "summary": "stagedPatchAndHashes"
+    },
+    {
+      "sequence": 219,
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git commit -m \"Add opaque signing request fingerprint\" && printf '%s\\n' '--- final provenance ---' && git rev-parse HEAD HEAD^{tree} && git status --short",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "commit"
+    },
+    {
+      "sequence": 221,
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git commit -m \"Add opaque signing request fingerprint\" && printf '%s\\n' '--- final provenance ---' && git rev-parse HEAD HEAD^{tree} && git status --short",
+        "timeout": 120
+      },
+      "result": "Created direct-child commit and recorded final tree/status.",
+      "exitCode": 0,
+      "summary": "commit"
+    },
+    {
+      "sequence": 237,
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "printf '%s\\n' '--- reports ---' && for report in trust-engine-kms-domain/target/javaspec-signing-request-fingerprint-baseline.json trust-engine-kms-domain/target/javaspec-signing-request-fingerprint-red.json trust-engine-kms-domain/target/javaspec-signing-request-fingerprint-generated-red.json trust-engine-kms-domain/target/javaspec-signing-request-fingerprint-selected-green.json trust-engine-kms-domain/target/javaspec-signing-request-fingerprint-full-green.json <temp>/signing-request-fingerprint-domain-verify.log; do if test -f \"$report\"; then sha256sum \"$report\"; else printf 'MISSING  %s\\n' \"$report\"; fi; done && printf '%s\\n' '--- commit ---' && git show --stat --oneline --decorate --no-renames HEAD && printf '%s\\n' '--- final hashes/status ---' && git show HEAD:trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningRequestFingerprint.java | sha256sum && git show HEAD:trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidSigningRequestFingerprintException.java | sha256sum && git show HEAD:trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningRequestFingerprintSpec.java | sha256sum && git status --short",
+        "timeout": 30
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "finalReportsHashesAndStatus"
+    },
+    {
+      "sequence": 239,
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "printf '%s\\n' '--- reports ---' && for report in trust-engine-kms-domain/target/javaspec-signing-request-fingerprint-baseline.json trust-engine-kms-domain/target/javaspec-signing-request-fingerprint-red.json trust-engine-kms-domain/target/javaspec-signing-request-fingerprint-generated-red.json trust-engine-kms-domain/target/javaspec-signing-request-fingerprint-selected-green.json trust-engine-kms-domain/target/javaspec-signing-request-fingerprint-full-green.json <temp>/signing-request-fingerprint-domain-verify.log; do if test -f \"$report\"; then sha256sum \"$report\"; else printf 'MISSING  %s\\n' \"$report\"; fi; done && printf '%s\\n' '--- commit ---' && git show --stat --oneline --decorate --no-renames HEAD && printf '%s\\n' '--- final hashes/status ---' && git show HEAD:trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningRequestFingerprint.java | sha256sum && git show HEAD:trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidSigningRequestFingerprintException.java | sha256sum && git show HEAD:trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningRequestFingerprintSpec.java | sha256sum && git status --short",
+        "timeout": 30
+      },
+      "result": "Recorded report/source hashes, missing RED reports, commit scope, and final status.",
+      "exitCode": 0,
+      "summary": "finalReportsHashesAndStatus"
+    },
+    {
+      "sequence": 252,
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "python3 - <<'PY'\nimport hashlib\ncontent = '''package spec.com.magrathea.trustengine.kms.signing;\\n\\nimport com.magrathea.trustengine.kms.signing.SigningRequestFingerprint;\\n\\npublic class SigningRequestFingerprintSpec extends SigningRequestFingerprintSpecSupport {\\n    public void it_is_initializable() {\\n        shouldHaveType(SigningRequestFingerprint.class);\\n    }\\n}\\n'''.encode()\nprint(hashlib.sha256(content).hexdigest(), 'SigningRequestFingerprintSpec generated pre-edit preimage (reconstructed from captured read)')\nPY"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "lateReconstructedSpecHash"
+    },
+    {
+      "sequence": 254,
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "python3 - <<'PY'\nimport hashlib\ncontent = '''package spec.com.magrathea.trustengine.kms.signing;\\n\\nimport com.magrathea.trustengine.kms.signing.SigningRequestFingerprint;\\n\\npublic class SigningRequestFingerprintSpec extends SigningRequestFingerprintSpecSupport {\\n    public void it_is_initializable() {\\n        shouldHaveType(SigningRequestFingerprint.class);\\n    }\\n}\\n'''.encode()\nprint(hashlib.sha256(content).hexdigest(), 'SigningRequestFingerprintSpec generated pre-edit preimage (reconstructed from captured read)')\nPY"
+      },
+      "result": "Post-commit action explicitly reconstructed generated-spec hash from earlier captured read; non-authoritative for pre-edit chronology.",
+      "exitCode": 0,
+      "summary": "lateReconstructedSpecHash"
+    }
+  ],
+  "patches": [
+    {
+      "path": "docs/dataset/artifacts/0037-signing-request-fingerprint-opaque-32-byte/worktree.patch",
+      "sha256": "3873fe79cc9bc95c0e2475499266d167d86515efd3a85738d36bafda4774b5b2",
+      "byteSize": 5026,
+      "description": "Exact implementation commit patch."
+    }
+  ],
+  "verification": {
+    "commands": [
+      {
+        "command": "sealed launcher/baseline/describe/generate/RED/GREEN chronology",
+        "exitCode": 0,
+        "summary": "Exact toolCallId chronology validated; setup corrections, generated-skeleton RED, missing RED reports, missing wrapper, and reconstruction disclosure are preserved."
+      },
+      {
+        "command": "sealed selected/full/module gates",
+        "exitCode": 0,
+        "summary": "Selected 1/1, full 24/24, installed Maven module 24/24, and zero pending."
+      },
+      {
+        "command": "independent static exact-final-commit verification",
+        "exitCode": 0,
+        "summary": "Commit/tree, direct-child ancestry, exact three-path scope, source hashes, and patch passed."
+      },
+      {
+        "command": "independent runtime replay",
+        "exitCode": 1,
+        "summary": "Not performed under workflow ownership; not a project behavior failure and replay verification is not claimed."
+      },
+      {
+        "command": "authoritative schema, repository dataset/audit, and candidate privacy validators",
+        "exitCode": 0,
+        "summary": "Run after artifact generation; final outcomes recorded in dataset handoff."
+      },
+      {
+        "command": "installed agent-contract validator",
+        "exitCode": 1,
+        "summary": "Four pre-existing repository-policy text requirements remain external governance warnings."
+      }
+    ],
+    "outcome": "PARTIAL",
+    "evidence": [
+      {
+        "path": "docs/dataset/artifacts/0037-signing-request-fingerprint-opaque-32-byte/trace-validation.json",
+        "sha256": "e6e34aef33611947f3b3b40d27e5bd86ff09e690c975d09685667b2020dd3b72",
+        "mediaType": "application/json",
+        "byteSize": 11548,
+        "description": "Trace validation."
+      },
+      {
+        "path": "docs/dataset/artifacts/0037-signing-request-fingerprint-opaque-32-byte/verification-evidence.json",
+        "sha256": "885cff5475e2cefde5889c019fe9406f74a25b6b70cf02e208f89d487c26f915",
+        "mediaType": "application/json",
+        "byteSize": 8466,
+        "description": "Verification evidence."
+      },
+      {
+        "path": "docs/dataset/artifacts/0037-signing-request-fingerprint-opaque-32-byte/worktree.patch",
+        "sha256": "3873fe79cc9bc95c0e2475499266d167d86515efd3a85738d36bafda4774b5b2",
+        "mediaType": "text/x-patch",
+        "byteSize": 5026,
+        "description": "Exact implementation commit patch."
+      },
+      {
+        "path": "docs/dataset/artifacts/0037-signing-request-fingerprint-opaque-32-byte/evidence-summary.md",
+        "sha256": "4faabb2205c677783fcdd3282d1c364ae86534f2aade54401197eae36d964b8a",
+        "mediaType": "text/markdown",
+        "byteSize": 3571,
+        "description": "Evidence summary."
+      },
+      {
+        "path": "docs/dataset/artifacts/0037-signing-request-fingerprint-opaque-32-byte/resume-capsule.md",
+        "sha256": "8d86553605dbb85de3bba59bfc0976b3011c6ca23cc12f10e99f2eef4a48181e",
+        "mediaType": "text/markdown",
+        "byteSize": 2700,
+        "description": "Resume capsule."
+      }
+    ]
+  },
+  "termination": {
+    "type": "VERIFIED_SUCCESS",
+    "suspectedOwner": "SPEC_DRIVEN",
+    "summary": "SigningRequestFingerprint accepts exactly 32 opaque bytes, defensively copies input/output, implements content equality/hash semantics, and rejects invalid input with stable non-echoing typed failure."
+  },
+  "contextMetrics": {
+    "metricCollectionStatus": "PARTIAL",
+    "maximumContextTokens": null,
+    "peakContextTokens": null,
+    "totalInputTokens": 104415,
+    "cachedInputTokens": 1003520,
+    "outputTokens": 13294,
+    "uniqueSourceBytesRead": null,
+    "repeatedSourceBytesRead": null,
+    "toolOutputBytesPresentedToModel": null,
+    "compactionCount": 0,
+    "iterationCount": 37
+  },
+  "curation": {
+    "status": "BEHAVIOR_VERIFIED",
+    "reviewers": [
+      "dataset-writer"
+    ],
+    "knownIssues": [
+      "The first baseline command used the wrong module-relative launcher path from the repository root and exited 127; the corrected module command followed.",
+      "The next baseline omitted the Java 21 profile and exited 64; the authoritative Java 21 baseline passed 23/23 with zero pending before authoring.",
+      "The first selected RED used normal non-generating run mode, prompted for the missing record, exited 1, and wrote no production; a subsequent dry-run retained the structural RED explicitly.",
+      "JavaSpec run --generate first created SigningRequestFingerprint.java with a mechanically inferred suppliedBytes record component; compilation remained RED because the typed exception and approved bytes accessor were absent.",
+      "Structural and generated-skeleton compilation RED emitted no requested JSON reports; exact outputs and final report inventory are retained.",
+      "The Maven wrapper command exited 127 because this repository has no wrapper; installed Maven then passed 24/24 with zero pending.",
+      "The late post-commit specification hash action explicitly reconstructed a hash from the earlier captured read; it is excluded from the causal candidate and is not used as contemporaneous pre-edit hash evidence.",
+      "Dataset-writer independently verified seal, chain, ancestry, patch, scope, and hashes but did not perform runtime domain replay under workflow ownership; replay verification is not claimed.",
+      "The installed agent-contract validator reports four pre-existing repository-policy text failures; no out-of-scope repair was attempted.",
+      "The structured SFT view is quarantined pending independent dataset-curator review and co-partitioned with episodes 0035 and 0036.",
+      "No HMAC computation, content acceptance, digest/correlation identifier, request binding, coordinator, journal, application, infrastructure, RL, preference, or evaluation artifact is verified or claimed."
+    ],
+    "sftEligibility": {
+      "status": "NEEDS_HUMAN_REVIEW",
+      "reason": "Raw stream and quarantined structured view pass mechanical trace, pairing, privacy, boundary, causal-reconstruction, scope, partition, and static integrity checks, but dataset-writer cannot self-promote and runtime replay is not claimed; independent curator review is required."
+    },
+    "evaluationEligibility": {
+      "status": "NOT_ELIGIBLE",
+      "reason": "No independent evaluation approval or evaluation artifact."
+    }
+  },
+  "artifacts": [
+    {
+      "path": "docs/dataset/artifacts/0037-signing-request-fingerprint-opaque-32-byte/trace-validation.json",
+      "sha256": "e6e34aef33611947f3b3b40d27e5bd86ff09e690c975d09685667b2020dd3b72",
+      "mediaType": "application/json",
+      "byteSize": 11548,
+      "description": "Trace validation."
+    },
+    {
+      "path": "docs/dataset/artifacts/0037-signing-request-fingerprint-opaque-32-byte/verification-evidence.json",
+      "sha256": "885cff5475e2cefde5889c019fe9406f74a25b6b70cf02e208f89d487c26f915",
+      "mediaType": "application/json",
+      "byteSize": 8466,
+      "description": "Verification evidence."
+    },
+    {
+      "path": "docs/dataset/artifacts/0037-signing-request-fingerprint-opaque-32-byte/worktree.patch",
+      "sha256": "3873fe79cc9bc95c0e2475499266d167d86515efd3a85738d36bafda4774b5b2",
+      "mediaType": "text/x-patch",
+      "byteSize": 5026,
+      "description": "Exact implementation commit patch."
+    },
+    {
+      "path": "docs/dataset/artifacts/0037-signing-request-fingerprint-opaque-32-byte/evidence-summary.md",
+      "sha256": "4faabb2205c677783fcdd3282d1c364ae86534f2aade54401197eae36d964b8a",
+      "mediaType": "text/markdown",
+      "byteSize": 3571,
+      "description": "Evidence summary."
+    },
+    {
+      "path": "docs/dataset/artifacts/0037-signing-request-fingerprint-opaque-32-byte/resume-capsule.md",
+      "sha256": "8d86553605dbb85de3bba59bfc0976b3011c6ca23cc12f10e99f2eef4a48181e",
+      "mediaType": "text/markdown",
+      "byteSize": 2700,
+      "description": "Resume capsule."
+    }
+  ],
+  "resumeCapsule": {
+    "currentCommit": "8f6705375f3bf3a9b5132c3f96ddc97ed4307097",
+    "currentTree": "245f247774e4cb8382a41462512f86762f0027d2",
+    "requirementIds": [
+      "ADR-0011",
+      "REQ-KMS-KEY-AUDIT-009",
+      "REQ-KMS-KEY-AUDIT-010"
+    ],
+    "scenarioIds": [],
+    "currentBehavior": "SigningRequestFingerprint accepts exactly 32 opaque bytes, defensively copies input and output, uses content equality/hash semantics, and rejects invalid input with stable typed non-echoing INVALID_SIGNING_REQUEST_FINGERPRINT.",
+    "owningAgent": "spec-driven",
+    "fileHashes": [
+      {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidSigningRequestFingerprintException.java",
+        "sha256": "3cdabb9fccdbd6d4d9cf8e4119f933611493e66df084ce24b1c9197cfc9bb341",
+        "byteSize": 480
+      },
+      {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningRequestFingerprint.java",
+        "sha256": "7baa69e1abafa00d42f89756a7e5b7ef6fd1e8eaab97c98b5028ea56c0053639",
+        "byteSize": 794
+      },
+      {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningRequestFingerprintSpec.java",
+        "sha256": "e80f720dc889b5b73b478d3649616005a3576d20161de54ad9748aa71ec71c32",
+        "byteSize": 2327
+      }
+    ],
+    "lastVerifiedResult": "Sealed selected 1/1, full KMS JavaSpec 24/24, installed Maven module 24/24, zero pending; independent static commit/patch/hash validation passed.",
+    "lastFailureOrStop": "Generated-record compilation RED because the typed failure and approved bytes accessor were absent; earlier wrong-directory/no-profile setup, absent RED reports, and missing Maven wrapper are disclosed; no typed stop.",
+    "unresolvedWork": [
+      "Independent curator review.",
+      "Dataset-writer runtime replay not performed under workflow ownership; replay status not claimed.",
+      "Four pre-existing installed agent-contract policy-text failures.",
+      "No RL, preference, or evaluation artifact.",
+      "No HMAC computation, content acceptance, digest/correlation identifier, request binding, coordinator, journal, persistence, application, or infrastructure behavior is part of this slice."
+    ],
+    "allowedFiles": [
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidSigningRequestFingerprintException.java",
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningRequestFingerprint.java",
+      "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningRequestFingerprintSpec.java",
+      "docs/dataset/**"
+    ],
+    "javaspecFingerprint": "launcher=1.0.0-RC4-dev-4a140c9; jarSha256=09d4270b13c761d76ac27b876b4d883dace290477b3314ffbded008e97c84ba6",
+    "nextPermittedAction": "Parent requests read-only curator review of episode 0037 with co-partition family kms-signing-operation-identity; request binding or HMAC computation requires a separate authorized spec-driven slice."
+  }
+}
