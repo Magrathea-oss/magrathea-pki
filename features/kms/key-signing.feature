@@ -53,7 +53,7 @@ Feature: KMS Key Signing and Signature Verification
     When the client calls verifyContent with the signature, content, second key's KeyHandle, and SHA-256-with-ECDSA
     Then the verification result is INVALID
 
-  @functional-requirement @not-implemented @REQ-KMS-SIGNING-005
+  @functional-requirement @implemented-and-validated @REQ-KMS-SIGNING-005
   Scenario Outline: Sign content denied when lifecycle does not permit cryptographic use
     Given an EC_P256 key with usages SIGN is in lifecycle state <state>
     And the client content is the UTF-8 bytes of "hello-world"
