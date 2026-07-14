@@ -4,9 +4,9 @@
 
 Accepted as an architectural decision.
 
-Implementation status (checked 2026-07-13): terminal logical destruction is implemented and semantically validated for the restricted plaintext provider by `REQ-KMS-KEY-LIFECYCLE-007` and `REQ-KMS-PLAINTEXT-CUSTODY-013` through `REQ-KMS-PLAINTEXT-CUSTODY-016`. The supported slice includes durable `DESTROYING` and `DESTROYED` transitions; a stable typed `DestructionOperationId`; in-process per-handle admission closure and drain; validated no-follow unlink plus custody-directory fsync; permanent handle non-reuse; tombstone-before-one-local-`KEY_DESTROYED` ordering; authorized recovery across all five specified post-intent crash windows; exact completed-result replay bound to caller, handle, and operation identity with typed conflicts and fresh authorization for a fresh operation; durable non-secret replay data; and a typed bounded `DestructionAssuranceReport` with explicit standards, forensic, storage-copy, and memory non-claims plus operator guidance.
+Implementation status (destruction evidence checked 2026-07-13; KMS signing evidence checked 2026-07-14): terminal logical destruction is implemented and semantically validated for the restricted plaintext provider by `REQ-KMS-KEY-LIFECYCLE-007` and `REQ-KMS-PLAINTEXT-CUSTODY-013` through `REQ-KMS-PLAINTEXT-CUSTODY-016`. The supported slice includes durable `DESTROYING` and `DESTROYED` transitions; a stable typed `DestructionOperationId`; in-process per-handle admission closure and drain; validated no-follow unlink plus custody-directory fsync; permanent handle non-reuse; tombstone-before-one-local-`KEY_DESTROYED` ordering; authorized recovery across all five specified post-intent crash windows; exact completed-result replay bound to caller, handle, and operation identity with typed conflicts and fresh authorization for a fresh operation; durable non-secret replay data; and a typed bounded `DestructionAssuranceReport` with explicit standards, forensic, storage-copy, and memory non-claims plus operator guidance.
 
-The validated slice remains restricted rather than production-complete. Cross-process drain, external immutable audit, actual media sanitization and managed-copy lifecycle or disposition processes, API/server exposure and authentication or authorization adapters, encrypted-software and HSM-backed custody, and successful signing remain absent. `REQ-KMS-KEY-AUDIT-003` remains `@not-implemented`; the validated local `KEY_DESTROYED` ordering, repair, and uniqueness do not establish that broader audit feature as complete. No physical- or media-sanitization, standards-conformity, or forensic-irrecoverability claim is made.
+The validated destruction slice remains restricted rather than production-complete. Cross-process drain, external immutable audit, actual media sanitization and managed-copy lifecycle or disposition processes, API/server exposure and authentication or authorization adapters, and encrypted-software and HSM-backed custody remain absent. Successful provider-neutral content signing and verification are now separately `@implemented-and-validated` by `REQ-KMS-SIGNING-001` through `005` through 7/7 executable examples; the use cases perform typed usage and lifecycle denial before provider invocation, including `DESTROYING`. This signing evidence does not broaden destruction assurance. `REQ-KMS-KEY-AUDIT-003` remains `@not-implemented`; the validated local `KEY_DESTROYED` ordering, repair, and uniqueness do not establish that broader audit feature as complete. No physical- or media-sanitization, standards-conformity, forensic-irrecoverability, production, or compliance claim is made.
 
 ## Context
 
@@ -167,7 +167,7 @@ Treating unknown and destroyed handles as necessarily identical or necessarily d
 * **External immutable audit:** the local outbox supports one ordered event, authorized missing-event recovery, and exact replay verification, but remains mutable, unauthenticated local storage. External immutable/WORM retention, rollback detection, delivery, consumer deduplication, acknowledgement, monitoring, non-repudiation, and compliance acceptance remain unimplemented. `REQ-KMS-KEY-AUDIT-003` is not complete.
 * **Other custody providers and assurance profiles:** encrypted-software custody and HSM/PKCS#11-backed destruction are unimplemented. Their provider-specific idempotency, managed-copy boundaries, receipts, assurance vocabularies, evidence migration, and any validated zeroization or module claims remain undefined; HSM support must not be inferred from the restricted plaintext report.
 * **Persistent lifecycle evolution:** bounded checksummed `DESTROYING` and `DESTROYED` frames and permanent journal reservation exist, including durable restricted replay fields. Format migration, compaction that preserves permanent non-reuse, stronger integrity, and a complete corrupt/torn-record operations policy remain open.
-* **Successful signing:** successful signing remains unimplemented, so post-destruction use denial is not evidence of a validated successful-signing path.
+* **Signing beyond the validated content slice:** `REQ-KMS-SIGNING-001` through `005` now validate provider-neutral original-content signing and verification, including pre-provider lifecycle denial for `DESTROYING`. Prehashed/digest signing (`REQ-KMS-SIGNING-006` and `007`), malformed-input behavior, PKCS#11/HSM signing, external API exposure, signing audit, and production operation remain unimplemented or unvalidated.
 
 ## Evidence
 
@@ -180,6 +180,14 @@ mvn -pl trust-engine-kms-acceptance-tests -am -Dtest=RestrictedPlaintextCustodyC
 ```
 
 The reactor passed. The runner exercised the five `REQ-KMS-PLAINTEXT-CUSTODY-014` crash-window examples, the `015` exact replay/conflict/fresh-authorization scenario, and the `016` bounded assurance/non-claim scenario. Current feature status is authoritative for scope: restricted-custody `013` through `016` are `@implemented-and-validated`; `REQ-KMS-KEY-AUDIT-003` remains `@not-implemented`.
+
+Separate signing evidence was refreshed on 2026-07-14 at implementation commit `44b20f89ca80841ff4f52367bd318b35b11f7777`; current repository commit `69e70b96dd8d87f9e17595cf9576625e77e1ae88` adds only synchronized C4 documentation above it. Fresh semantic replay used:
+
+```text
+mvn -pl trust-engine-kms-acceptance-tests -am -Dtest=KmsKeySigningCucumberTest -Dsurefire.failIfNoSpecifiedTests=false test
+```
+
+The reactor passed 7/7 executable examples and 78/78 steps for `REQ-KMS-SIGNING-001` through `005`: provider-neutral `signContent`/`verifyContent`, original content exactly once with SHA-256-with-ECDSA, DER ECDSA-Sig-Value output, typed usage and lifecycle denials before provider invocation, and `VALID`/`INVALID` verification. Provider-specific JCA mapping remains internal and provider names do not appear at consumer contracts. The two future `REQ-KMS-SIGNING-006` and `007` scenarios were skipped and remain `@not-implemented`; this is no evidence for malformed-input behavior, prehashed/digest signing, PKCS#11/HSM, external API, signing audit, production, or compliance support.
 
 Research status: design research, reviewed 2026-07-13 against repository snapshot `cf46498` (`cf46498fae1547efeacb1a3a17b8e5f6b1e8a8cf`). The canonical research note is `/home/paperboy/.llm-wiki/wiki/analyses/kms-key-destruction-semantics-for-restricted-plaintext-custody.md`. It remains decision input rather than implementation or semantic-validation evidence.
 
@@ -207,6 +215,8 @@ Authoritative and technical sources reviewed through the cited research:
 * `REQ-KMS-PLAINTEXT-CUSTODY-014` — authorized fail-closed recovery across all five specified destruction crash windows; `@implemented-and-validated` for restricted plaintext custody.
 * `REQ-KMS-PLAINTEXT-CUSTODY-015` — exact completed-result replay bound to caller, handle, and operation identity, with typed conflicts and fresh authorization for a fresh operation; `@implemented-and-validated`.
 * `REQ-KMS-PLAINTEXT-CUSTODY-016` — typed bounded assurance reporting, explicit standards/forensic/storage non-claims, and separate operator guidance; `@implemented-and-validated`. The report and this ADR make no physical- or media-sanitization claim.
+* `REQ-KMS-SIGNING-001` through `005` — separate successful content-signing and verification evidence; `@implemented-and-validated` through 7/7 executable examples. This does not broaden destruction assurance.
+* `REQ-KMS-SIGNING-006` and `007` — future prehashed/digest-signing capabilities; remain `@not-implemented`.
 
 ## Related ADRs
 
