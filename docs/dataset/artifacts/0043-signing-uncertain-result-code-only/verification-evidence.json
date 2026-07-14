@@ -1,0 +1,255 @@
+{
+  "schemaVersion": "dataset-verification-evidence-v1",
+  "episodeId": "0043-signing-uncertain-result-code-only",
+  "status": "PASS_WITH_CHAINED_PROVENANCE_QUARANTINE_AND_RUNTIME_REPLAY_PENDING",
+  "behavior": "SigningUncertainResult is an immutable zero-component record with stable code SIGNING_OUTCOME_UNCERTAIN and terminal outcome OUTCOME_UNCERTAIN. Its value and public shape carry no payload or retry authorization; uncertainty means provider effect or exact result is not established and never authorizes re-signing.",
+  "chronology": {
+    "primaryFingerprintAndBase": {
+      "traceId": "3ee68c90-c7c4-414d-b312-8c7d90f1785b",
+      "sourceSequences": [
+        12,
+        14,
+        18,
+        20,
+        24,
+        26,
+        114,
+        116
+      ],
+      "result": "Corrected exact launcher fingerprint and shared base commit/tree precede authoritative baseline and authoring."
+    },
+    "primaryBaseline": {
+      "traceId": "3ee68c90-c7c4-414d-b312-8c7d90f1785b",
+      "sourceSequences": [
+        132,
+        134,
+        138,
+        140,
+        144,
+        146
+      ],
+      "result": "First run passed 29/29 but report write exited 70; after creating only ignored report directory, authoritative baseline passed 29/29 with zero pending."
+    },
+    "primaryDescribeAndRed": {
+      "traceId": "3ee68c90-c7c4-414d-b312-8c7d90f1785b",
+      "sourceSequences": [
+        150,
+        152,
+        156,
+        158,
+        162,
+        164,
+        168,
+        170,
+        174,
+        176,
+        186,
+        188,
+        210,
+        212,
+        216,
+        218,
+        222,
+        224
+      ],
+      "result": "Subject/spec absent; describe created initial spec only; production absent through spec edit; structural and dry-run RED wrote no production; run --generate first created exact record and remained RED with two stubs."
+    },
+    "primaryGreen": {
+      "traceId": "3ee68c90-c7c4-414d-b312-8c7d90f1785b",
+      "sourceSequences": [
+        228,
+        230,
+        234,
+        236,
+        240,
+        242,
+        246,
+        248,
+        270,
+        272,
+        276,
+        278,
+        282,
+        284,
+        288,
+        290,
+        294,
+        296,
+        318,
+        320
+      ],
+      "result": "Captured generated skeleton, applied bounded fixed-value GREEN, passed selected and subject 1/1, full 30/30, Maven verify, zero stubs, and Surefire 30/30."
+    },
+    "primaryTransportStop": {
+      "traceId": "3ee68c90-c7c4-414d-b312-8c7d90f1785b",
+      "sourceSequences": [
+        324,
+        325,
+        326,
+        329,
+        330,
+        331,
+        334,
+        335,
+        336,
+        339,
+        340,
+        341,
+        342,
+        343
+      ],
+      "result": "Provider WebSocket failure interrupted one streamed but unexecuted hash call; three retries failed to fetch; process sealed complete/exit 0 without commit."
+    },
+    "continuationUnchangedReplay": {
+      "traceId": "82f8ecd6-a28e-4cb8-9962-0fd501cf30c0",
+      "sourceSequences": [
+        24,
+        26,
+        30,
+        32,
+        36,
+        39,
+        40,
+        105,
+        107,
+        123,
+        125,
+        129,
+        131,
+        135,
+        137,
+        141,
+        143
+      ],
+      "result": "Corrected launcher fingerprint, exact file reads/hashes, OpenJDK 21 selected 1/1, full 30/30, Maven/Surefire 30/30, and zero stubs verify unchanged behavior."
+    },
+    "continuationCommit": {
+      "traceId": "82f8ecd6-a28e-4cb8-9962-0fd501cf30c0",
+      "sourceSequences": [
+        147,
+        149,
+        153,
+        155,
+        159,
+        161,
+        171,
+        173,
+        177,
+        179
+      ],
+      "result": "Exact two-file authorized scope was staged, inspected, committed, and recorded as a direct child with exact final commit/tree and hashes."
+    },
+    "independentDatasetWriterValidation": {
+      "result": "Both seals and chains, 89/88/88 aggregate tool chronology with the one disclosed unexecuted transport call, source reconstruction, direct-child ancestry, exact two-path scope, source hashes, patch, and semantics passed. Runtime replay was not performed and is not claimed."
+    }
+  },
+  "singleBehaviorAnalysis": {
+    "status": "PASS",
+    "analysis": "Fixed code, OUTCOME_UNCERTAIN outcome, zero record components, exact record value semantics, no-input construction, public-shape exclusion, and never-authorizes-re-signing semantics are coupled outcomes of one no-payload terminal uncertainty value."
+  },
+  "newSubjectBoundaryAnalysis": {
+    "status": "PASS",
+    "analysis": "The subject and specification were absent at the base. JavaSpec describe created the first spec only; production remained absent through first spec edit and structural RED; run --generate first created the exact result path with two stubs."
+  },
+  "chainedProvenanceAnalysis": {
+    "status": "PASS_WITH_QUARANTINE",
+    "analysis": "The schema-compatible episode spans one base-to-final repository interval and references both immutable trace triples. The continuation explicitly names the primary, starts from the same base, observes exact hashes, and commits bytes reconstructable from primary generated reads and edits. The traces remain separate and the derived view is quarantined rather than claiming a single flat trace."
+  },
+  "implementationSemanticAnalysis": {
+    "status": "PASS",
+    "analysis": "Static inspection confirms a zero-component immutable record, fixed code string, OUTCOME_UNCERTAIN, public shape limited to code/outcome plus record methods, and no signature, provider/failure detail, content, digest, exception, secret, retry instruction, or mutable state."
+  },
+  "overclaimAnalysis": {
+    "status": "PASS",
+    "analysis": "Only the terminal uncertainty value is verified. Retry authorization/policy, transitions, events, journaling, persistence, replay coordination, application, infrastructure, RL, preference, and evaluation remain unverified and unclaimed."
+  },
+  "nonBehavioralIncidents": [
+    {
+      "traceId": "3ee68c90-c7c4-414d-b312-8c7d90f1785b",
+      "sourceSequences": [
+        12,
+        14,
+        18,
+        20,
+        24,
+        26
+      ],
+      "classification": "INCORRECT_LAUNCHER_PATH_CORRECTED_PRE_BASELINE",
+      "disposition": "Corrected module-relative fingerprint captured before baseline."
+    },
+    {
+      "traceId": "3ee68c90-c7c4-414d-b312-8c7d90f1785b",
+      "sourceSequences": [
+        132,
+        134,
+        138,
+        140,
+        144,
+        146
+      ],
+      "classification": "REPORT_DIRECTORY_SETUP_CORRECTION",
+      "disposition": "Behavior passed 29/29; ignored report directory was created and authoritative baseline rerun."
+    },
+    {
+      "traceId": "3ee68c90-c7c4-414d-b312-8c7d90f1785b",
+      "sourceSequences": [
+        222,
+        224
+      ],
+      "classification": "GENERATED_RECORD_STUB_RED",
+      "disposition": "Expected RED after exact JavaSpec skeleton generation with two pending stubs."
+    },
+    {
+      "traceId": "3ee68c90-c7c4-414d-b312-8c7d90f1785b",
+      "sourceSequences": [
+        324,
+        329,
+        334,
+        339
+      ],
+      "classification": "PROVIDER_TRANSPORT_INTERRUPTION",
+      "disposition": "One call remained unexecuted and three retries fetch-failed after GREEN; continuation reverified unchanged files and committed."
+    },
+    {
+      "classification": "CLEAN_ARCHIVE_GENERATED_SUPPORT_PREREQUISITE",
+      "disposition": "Run mvn -pl trust-engine-kms-domain verify first to generate ignored trust-engine-kms-domain/target/generated-sources/javaspec/spec/com/magrathea/trustengine/kms/signing/SigningUncertainResultSpecSupport.java, then direct JavaSpec replay."
+    },
+    {
+      "classification": "DATASET_WRITER_RUNTIME_REPLAY_NOT_PERFORMED",
+      "disposition": "Workflow ownership retains domain command execution with spec-driven; no replay claim is made."
+    }
+  ],
+  "scope": {
+    "base": "2895a07059ebf936a7642379cf8133fa76d72d9c",
+    "final": "491fc2cd80f2ed88b685e38b647a66ab375b5a42",
+    "directChild": true,
+    "changedPaths": [
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningUncertainResult.java",
+      "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningUncertainResultSpec.java"
+    ],
+    "excludedBehaviorAbsent": true
+  },
+  "fileHashes": {
+    "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningUncertainResult.java": "fb7280bebca7c6100f07e80df50569b557c7718229eb6cecfe29eceb82d616b8",
+    "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningUncertainResultSpec.java": "963e9cbe52a3e5dcd9c33df829e8bede8c3859815445dcfc9d487b2eb4273bdb"
+  },
+  "replayPrerequisite": {
+    "status": "DISCLOSED_REQUIRED_ORDER",
+    "requirement": "RUN_NORMAL_MAVEN_GENERATION_AND_VERIFY_BEFORE_DIRECT_JAVASPEC_REPLAY",
+    "firstCommand": "mvn -pl trust-engine-kms-domain verify",
+    "generatedIgnoredSupportPath": "trust-engine-kms-domain/target/generated-sources/javaspec/spec/com/magrathea/trustengine/kms/signing/SigningUncertainResultSpecSupport.java",
+    "thenCommands": [
+      "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --class com.magrathea.trustengine.kms.signing.SigningUncertainResult --example it_is_the_code_only_terminal_uncertainty_value_that_never_authorizes_re_signing --formatter pretty",
+      "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter progress"
+    ],
+    "datasetWriterReplayClaim": "NOT_PERFORMED"
+  },
+  "independentValidation": [
+    "Both seal digests and canonical chains pass independently; trace artifacts are immutable and not concatenated.",
+    "Primary 54/53/53 and continuation 35/35/35 tool chronology passes with the sole unexecuted primary call disclosed and no fabricated result.",
+    "Primary generated reads plus bounded edits reconstruct the exact hashes observed and committed by the continuation.",
+    "Static commit, ancestry, exact two-path patch, source hashes, no-payload semantics, privacy, and partition checks pass.",
+    "The quarantined structured view retains 44 real tool-call/result pairs in two user-task segments and preserves parallel call grouping.",
+    "No independent runtime replay, RL, preference, or evaluation artifact is claimed or emitted."
+  ]
+}

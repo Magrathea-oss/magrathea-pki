@@ -1,0 +1,1610 @@
+{
+  "schemaVersion": "2.0",
+  "episodeId": "0043-signing-uncertain-result-code-only",
+  "parentEpisodeId": null,
+  "continuationId": "kms-signing-operation-identity",
+  "provenance": {
+    "captureMode": "RAW_EVENT_STREAM",
+    "promptVersion": "bdd-java-spec-driven-v9",
+    "toolRegistryVersion": "runtime-sha256:e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5",
+    "initialCommit": "2895a07059ebf936a7642379cf8133fa76d72d9c",
+    "initialTree": "44df301ca24ce576a4354ad25bd314899f414561",
+    "finalCommit": "491fc2cd80f2ed88b685e38b647a66ab375b5a42",
+    "finalTree": "fe4fec1ac367985d0648093d9ad1af1fb6aba858",
+    "workflow": "bdd-java",
+    "agent": "spec-driven",
+    "effectiveModel": "openai-codex/gpt-5.6-sol",
+    "javaspec": {
+      "version": "1.0.0-RC4-dev-4a140c9",
+      "commit": "4a140c9",
+      "fingerprint": "launcher=1.0.0-RC4-dev-4a140c9; selectedJar=<maven-repository>/io/github/jvmspec/javaspec/1.0.0-RC4-dev-4a140c9/javaspec-1.0.0-RC4-dev-4a140c9.jar; jarSha256=09d4270b13c761d76ac27b876b4d883dace290477b3314ffbded008e97c84ba6"
+    }
+  },
+  "environment": {
+    "os": "Linux x86_64",
+    "javaVersion": "OpenJDK 21 continuation verification; JavaSpec Java 21 target profile",
+    "buildTool": "Apache Maven (installed command)",
+    "repositoryStatus": "Exact implementation commit at HEAD with a clean tracked tree; pre-existing untracked .ide harness output excluded.",
+    "variables": {}
+  },
+  "task": {
+    "userRequest": "Implement exactly one ADR-0011 pure-domain JavaSpec slice for terminal uncertainty. SigningUncertainResult is an immutable code-only/no-payload value representing SigningTerminalOutcome.OUTCOME_UNCERTAIN with stable externally/persisted code SIGNING_OUTCOME_UNCERTAIN. Its shape must contain no signature, failure/provider detail, content, digest, exception, secret or retry instruction. Semantics explicitly distinguish it from definite FAILURE and SUCCESS: provider effect or exact result cannot be established, so this value never authorizes re-signing. Use exact value semantics and no input constructor if appropriate. Do not implement transitions/retry policy/events/journal/application/infrastructure. Trace ADR0011 and REQ-KMS-KEY-AUDIT-007/008/010. One meaningful JavaSpec behavior, strict baseline/RED/generation/smallest GREEN/selected-full-module/zero pending, atomic commit/no dataset artifacts; return trace/evidence/hashes or typed stop. Continuation after transport interruption: Resume interrupted ADR-0011 SigningUncertainResult slice from prior sealed trace 3ee68c90-c7c4-414d-b312-8c7d90f1785b. The prior run completed meaningful RED/GREEN and module verification but repeated fetch failures prevented final evidence collection/commit, leaving exactly two untracked owned files: SigningUncertainResult.java and SigningUncertainResultSpec.java. Do not restart or broaden the behavior and do not rewrite unless verification reveals a defect. Inspect the existing files and prior evidence, verify selected example, full JavaSpec and domain module under JDK21 with zero pending, collect hashes, ensure no unrelated changes, and commit the exact coherent slice. Return final commit/tree, hashes/counts and identify both the primary implementation trace and this continuation trace for dataset-writer chained provenance. If existing files do not satisfy the approved behavior, stop with REGRESSION_DETECTED rather than silently redesigning.",
+    "requirements": [
+      "ADR-0011",
+      "REQ-KMS-KEY-AUDIT-007",
+      "REQ-KMS-KEY-AUDIT-008",
+      "REQ-KMS-KEY-AUDIT-010"
+    ],
+    "requirementIds": [
+      "ADR-0011",
+      "REQ-KMS-KEY-AUDIT-007",
+      "REQ-KMS-KEY-AUDIT-008",
+      "REQ-KMS-KEY-AUDIT-010"
+    ],
+    "scenarioIds": [],
+    "allowedFiles": [
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningUncertainResult.java",
+      "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningUncertainResultSpec.java",
+      "trust-engine-kms-domain/target/** (ignored validation output)",
+      "docs/dataset/** (dataset-writer only)"
+    ]
+  },
+  "admission": {
+    "decision": "ACCEPTED",
+    "reason": "Two independently valid sealed spec-driven RAW_EVENT_STREAM segments prove one pure-domain new-subject behavior without flattening: primary launcher/baseline/describe/spec edit/structural and generated RED/smallest GREEN/final gates, followed by a transport interruption; continuation explicitly names the primary, observes exact reconstructed bytes, reruns OpenJDK 21 gates, and commits the unchanged direct-child slice. V2 represents the chain through the repository interval, immutable trace artifacts, source-preserving raw events, and explicit trace-validation map. The derived view remains quarantined.",
+    "checks": [
+      {
+        "name": "trainingTarget",
+        "status": "PASS",
+        "evidence": "Both traces are spec-driven v9 RAW_EVENT_STREAM pure-domain JavaSpec; no Cucumber, application, adapter, or infrastructure behavior."
+      },
+      {
+        "name": "v2ChainedProvenance",
+        "status": "PASS",
+        "evidence": "V2 schema permits a local chain-map artifact and source-preserving observable events. The chain map and manifest preserve both separate immutable trace triples; no synthetic combined seal or stream."
+      },
+      {
+        "name": "sealAndHashChains",
+        "status": "PASS",
+        "evidence": "Primary 344 events / final hash 934380f8…b15b and continuation 209 events / final hash b81a444e…172e validate independently with exact events, metadata, and seal digests."
+      },
+      {
+        "name": "toolChronology",
+        "status": "WARN",
+        "evidence": "Primary is 54 calls / 53 starts / 53 ends because one streamed call never executed after WebSocket failure; continuation is exact 35/35/35. No observation lacks a preceding call and no tool result was fabricated."
+      },
+      {
+        "name": "toolRegistryProvenance",
+        "status": "PASS",
+        "evidence": "Both metadata/runtime streams record e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5."
+      },
+      {
+        "name": "launcherProvenance",
+        "status": "PASS",
+        "evidence": "After disclosed invalid-path attempts, exact selected JAR path, version, and SHA-256 were captured before primary authoritative baseline and continuation replay."
+      },
+      {
+        "name": "authoringAndGenerationBoundary",
+        "status": "PASS",
+        "evidence": "Subject/spec absent at base; describe created spec only; production absent through first spec edit and structural RED; primary tool call call_CiRRWTjy22cpR6bdOvXabTbM|fc_0c47b6615e227f19016a56a05c1dc88191aa0e4189ab015b2c first generated exact skeleton path."
+      },
+      {
+        "name": "baseline",
+        "status": "PASS",
+        "evidence": "After report-directory exit 70 despite 29/29, authoritative Java 21 baseline passed 29/29 with zero pending before authoring."
+      },
+      {
+        "name": "redGreen",
+        "status": "PASS",
+        "evidence": "Missing-record structural/dry-run RED; exact generated zero-component record with two-stub RED; bounded fixed-value GREEN; primary selected/subject 1/1, full/module 30; continuation OpenJDK 21 selected 1/1, full/module 30; zero pending/stubs."
+      },
+      {
+        "name": "sourceContinuity",
+        "status": "PASS",
+        "evidence": "Exact primary generated reads plus bounded edits reconstruct hashes fb7280be…16b8 and 963e9cbe…3bdb observed by continuation and final commit."
+      },
+      {
+        "name": "singleBehaviorNoBatching",
+        "status": "PASS",
+        "evidence": "Fixed uncertainty code/outcome, zero-component shape, exact value semantics, and no retry authorization are coupled outcomes of one terminal uncertainty value."
+      },
+      {
+        "name": "scopeCommitChronology",
+        "status": "PASS",
+        "evidence": "Continuation committed exactly two authorized files as direct child of the common base; pre-existing .ide output remained untracked."
+      },
+      {
+        "name": "independentStaticVerification",
+        "status": "PASS",
+        "evidence": "Exact commit/tree/ancestry, source reconstruction, two-path scope, source hashes, patch, and no-payload semantics independently verified."
+      },
+      {
+        "name": "cleanArchiveReplayPrerequisite",
+        "status": "WARN",
+        "evidence": "Pristine archive omits ignored SigningUncertainResultSpecSupport.java; normal Maven verify must precede direct JavaSpec replay."
+      },
+      {
+        "name": "independentRuntimeReplay",
+        "status": "WARN",
+        "evidence": "Dataset-writer did not execute domain commands under workflow ownership; sealed GREEN is retained and no replay claim is made."
+      },
+      {
+        "name": "derivedView",
+        "status": "WARN",
+        "evidence": "Faithful 90-message / 44-pair two-segment view is privacy-validated and quarantined due split seals and the primary unexecuted transport-interrupted call."
+      },
+      {
+        "name": "rlContract",
+        "status": "NOT_APPLICABLE",
+        "evidence": "No RL, preference, or evaluation artifact; no temporally bounded reward contract was captured or inferred."
+      }
+    ]
+  },
+  "rawObservableEvents": [
+    {
+      "sequence": 12,
+      "timestamp": "2026-07-14T20:43:57.325Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "../bin/javaspec --launcher-fingerprint",
+        "timeout": 30
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "primary:3ee68c90-c7c4-414d-b312-8c7d90f1785b:incorrectLauncherPath"
+    },
+    {
+      "sequence": 14,
+      "timestamp": "2026-07-14T20:43:57.334Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "../bin/javaspec --launcher-fingerprint",
+        "timeout": 30
+      },
+      "result": "Command exited with code 127",
+      "exitCode": 127,
+      "summary": "primary:3ee68c90-c7c4-414d-b312-8c7d90f1785b:incorrectLauncherPath"
+    },
+    {
+      "sequence": 18,
+      "timestamp": "2026-07-14T20:44:02.166Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "find . -maxdepth 3 -type f \\( -path '*/bin/javaspec' -o -name pom.xml \\) -print | sort"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "primary:3ee68c90-c7c4-414d-b312-8c7d90f1785b:locateLauncher"
+    },
+    {
+      "sequence": 20,
+      "timestamp": "2026-07-14T20:44:02.182Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "find . -maxdepth 3 -type f \\( -path '*/bin/javaspec' -o -name pom.xml \\) -print | sort"
+      },
+      "result": "./bin/javaspec\n./coverage-report/pom.xml\n./pom.xml\n./trust-engine-kms-acceptance-tests/pom.xml\n./trust-engine-kms-application/pom.xml\n./trust-engine-kms-domain/pom.xml",
+      "exitCode": 0,
+      "summary": "primary:3ee68c90-c7c4-414d-b312-8c7d90f1785b:locateLauncher"
+    },
+    {
+      "sequence": 24,
+      "timestamp": "2026-07-14T20:44:04.737Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec --launcher-fingerprint",
+        "timeout": 30
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "primary:3ee68c90-c7c4-414d-b312-8c7d90f1785b:launcherFingerprint"
+    },
+    {
+      "sequence": 26,
+      "timestamp": "2026-07-14T20:44:04.748Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec --launcher-fingerprint",
+        "timeout": 30
+      },
+      "result": "javaspec.launcher.version=1.0.0-RC4-dev-4a140c9\njavaspec.launcher.jar=<maven-repository>/io/github/jvmspec/javaspec/1.0.0-RC4-dev-4a140c9/javaspec-1.0.0-RC4-dev-4a140c9.jar\njavaspec.launcher.sha256=09d4270b13c761d76ac27b876b4d883dace290477b3314ffbded008e97c84ba6",
+      "exitCode": 0,
+      "summary": "primary:3ee68c90-c7c4-414d-b312-8c7d90f1785b:launcherFingerprint"
+    },
+    {
+      "sequence": 114,
+      "timestamp": "2026-07-14T20:45:04.715Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git status --short --branch && printf 'HEAD=' && git rev-parse HEAD && printf 'TREE=' && git rev-parse HEAD^{tree}",
+        "timeout": 30
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "primary:3ee68c90-c7c4-414d-b312-8c7d90f1785b:initialRepositoryStatus"
+    },
+    {
+      "sequence": 116,
+      "timestamp": "2026-07-14T20:45:04.728Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git status --short --branch && printf 'HEAD=' && git rev-parse HEAD && printf 'TREE=' && git rev-parse HEAD^{tree}",
+        "timeout": 30
+      },
+      "result": "HEAD=2895a07059ebf936a7642379cf8133fa76d72d9c\nTREE=44df301ca24ce576a4354ad25bd314899f414561",
+      "exitCode": 0,
+      "summary": "primary:3ee68c90-c7c4-414d-b312-8c7d90f1785b:initialRepositoryStatus"
+    },
+    {
+      "sequence": 132,
+      "timestamp": "2026-07-14T20:45:18.305Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter progress --profile java21 --report target/javaspec-reports/baseline.json",
+        "timeout": 180
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "primary:3ee68c90-c7c4-414d-b312-8c7d90f1785b:baselineReportDirectoryFailure"
+    },
+    {
+      "sequence": 134,
+      "timestamp": "2026-07-14T20:45:18.818Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter progress --profile java21 --report target/javaspec-reports/baseline.json",
+        "timeout": 180
+      },
+      "result": "Examples: 29 total, 29 passed, 0 failed, 0 broken, 0 skipped, 0 pending.\nI/O error while writing run report: target/javaspec-reports/baseline.json (No such file or directory)\nCommand exited with code 70",
+      "exitCode": 70,
+      "summary": "primary:3ee68c90-c7c4-414d-b312-8c7d90f1785b:baselineReportDirectoryFailure"
+    },
+    {
+      "sequence": 138,
+      "timestamp": "2026-07-14T20:45:24.715Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "mkdir -p trust-engine-kms-domain/target/javaspec-reports"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "primary:3ee68c90-c7c4-414d-b312-8c7d90f1785b:createReportDirectory"
+    },
+    {
+      "sequence": 140,
+      "timestamp": "2026-07-14T20:45:24.725Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "mkdir -p trust-engine-kms-domain/target/javaspec-reports"
+      },
+      "result": "(no output)",
+      "exitCode": 0,
+      "summary": "primary:3ee68c90-c7c4-414d-b312-8c7d90f1785b:createReportDirectory"
+    },
+    {
+      "sequence": 144,
+      "timestamp": "2026-07-14T20:45:32.355Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter progress --profile java21 --report target/javaspec-reports/baseline.json",
+        "timeout": 180
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "primary:3ee68c90-c7c4-414d-b312-8c7d90f1785b:authoritativeJava21Baseline"
+    },
+    {
+      "sequence": 146,
+      "timestamp": "2026-07-14T20:45:32.914Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter progress --profile java21 --report target/javaspec-reports/baseline.json",
+        "timeout": 180
+      },
+      "result": "Examples: 29 total, 29 passed, 0 failed, 0 broken, 0 skipped, 0 pending.",
+      "exitCode": 0,
+      "summary": "primary:3ee68c90-c7c4-414d-b312-8c7d90f1785b:authoritativeJava21Baseline"
+    },
+    {
+      "sequence": 150,
+      "timestamp": "2026-07-14T20:45:43.354Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "test ! -e trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningUncertainResult.java && test ! -e trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningUncertainResultSpec.java && printf 'production=ABSENT\\nspecification=ABSENT\\n'"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "primary:3ee68c90-c7c4-414d-b312-8c7d90f1785b:newSubjectAbsence"
+    },
+    {
+      "sequence": 152,
+      "timestamp": "2026-07-14T20:45:43.362Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "test ! -e trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningUncertainResult.java && test ! -e trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningUncertainResultSpec.java && printf 'production=ABSENT\\nspecification=ABSENT\\n'"
+      },
+      "result": "production=ABSENT\nspecification=ABSENT",
+      "exitCode": 0,
+      "summary": "primary:3ee68c90-c7c4-414d-b312-8c7d90f1785b:newSubjectAbsence"
+    },
+    {
+      "sequence": 156,
+      "timestamp": "2026-07-14T20:45:47.386Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec describe com.magrathea.trustengine.kms.signing.SigningUncertainResult",
+        "timeout": 30
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "primary:3ee68c90-c7c4-414d-b312-8c7d90f1785b:describe"
+    },
+    {
+      "sequence": 158,
+      "timestamp": "2026-07-14T20:45:47.649Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec describe com.magrathea.trustengine.kms.signing.SigningUncertainResult",
+        "timeout": 30
+      },
+      "result": "Generated specification support: target/generated-sources/javaspec/spec/com/magrathea/trustengine/kms/signing/SigningUncertainResultSpecSupport.java\nGenerated specification: src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningUncertainResultSpec.java\nNo production class was generated. Run `javaspec run` to continue the PHPSpec-style workflow.",
+      "exitCode": 0,
+      "summary": "primary:3ee68c90-c7c4-414d-b312-8c7d90f1785b:describe"
+    },
+    {
+      "sequence": 162,
+      "timestamp": "2026-07-14T20:45:50.818Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "read",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningUncertainResultSpec.java"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "primary:3ee68c90-c7c4-414d-b312-8c7d90f1785b:generatedSpecificationRead"
+    },
+    {
+      "sequence": 164,
+      "timestamp": "2026-07-14T20:45:50.826Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "read",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningUncertainResultSpec.java"
+      },
+      "result": "package spec.com.magrathea.trustengine.kms.signing;\nimport com.magrathea.trustengine.kms.signing.SigningUncertainResult;\npublic class SigningUncertainResultSpec extends SigningUncertainResultSpecSupport {\n    public void it_is_initializable() {\n        shouldHaveType(SigningUncertainResult.class);\n    }",
+      "exitCode": 0,
+      "summary": "primary:3ee68c90-c7c4-414d-b312-8c7d90f1785b:generatedSpecificationRead"
+    },
+    {
+      "sequence": 168,
+      "timestamp": "2026-07-14T20:45:56.988Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "read",
+      "arguments": {
+        "path": "trust-engine-kms-domain/target/generated-sources/javaspec/spec/com/magrathea/trustengine/kms/signing/SigningUncertainResultSpecSupport.java"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "primary:3ee68c90-c7c4-414d-b312-8c7d90f1785b:generatedSupportRead"
+    },
+    {
+      "sequence": 170,
+      "timestamp": "2026-07-14T20:45:56.996Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "read",
+      "arguments": {
+        "path": "trust-engine-kms-domain/target/generated-sources/javaspec/spec/com/magrathea/trustengine/kms/signing/SigningUncertainResultSpecSupport.java"
+      },
+      "result": "package spec.com.magrathea.trustengine.kms.signing;\nimport com.magrathea.trustengine.kms.signing.SigningUncertainResult;\npublic class SigningUncertainResultSpecSupport extends io.github.jvmspec.api.ObjectBehavior<SigningUncertainResult> {\n    public SigningUncertainResultSpecSupport() {\n        super(SigningUncertainResult.class);\n    }",
+      "exitCode": 0,
+      "summary": "primary:3ee68c90-c7c4-414d-b312-8c7d90f1785b:generatedSupportRead"
+    },
+    {
+      "sequence": 174,
+      "timestamp": "2026-07-14T20:46:24.484Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "sha256sum trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningUncertainResultSpec.java && test ! -e trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningUncertainResult.java && printf 'SigningUncertainResult.java ABSENT\\n'"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "primary:3ee68c90-c7c4-414d-b312-8c7d90f1785b:preEditBoundaryHash"
+    },
+    {
+      "sequence": 176,
+      "timestamp": "2026-07-14T20:46:24.494Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "sha256sum trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningUncertainResultSpec.java && test ! -e trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningUncertainResult.java && printf 'SigningUncertainResult.java ABSENT\\n'"
+      },
+      "result": "SigningUncertainResult.java ABSENT",
+      "exitCode": 0,
+      "summary": "primary:3ee68c90-c7c4-414d-b312-8c7d90f1785b:preEditBoundaryHash"
+    },
+    {
+      "sequence": 186,
+      "timestamp": "2026-07-14T20:46:54.833Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningUncertainResultSpec.java",
+        "edits": [
+          {
+            "oldText": "import com.magrathea.trustengine.kms.signing.SigningUncertainResult;\n\npublic class SigningUncertainResultSpec extends SigningUncertainResultSpecSupport {\n    public void it_is_initializable() {\n        shouldHaveType(SigningUncertainResult.class);\n    }\n}",
+            "newText": "import com.magrathea.trustengine.kms.signing.SigningTerminalOutcome;\nimport com.magrathea.trustengine.kms.signing.SigningUncertainResult;\n\nimport java.lang.reflect.Modifier;\nimport java.util.Arrays;\nimport java.util.Set;\nimport java.util.stream.Collectors;\n\npublic class SigningUncertainResultSpec extends SigningUncertainResultSpecSupport {\n    /**\n     * ADR 0011; REQ-KMS-KEY-AUDIT-007/008/010 — features/kms/key-audit.feature.\n     * Uncertainty means the provider effect or exact result cannot be established. It is\n     * neither definite failure nor success and never authorizes another signing attempt.\n     */\n    public void it_is_the_code_only_terminal_uncertainty_value_that_never_authorizes_re_signing() {\n        shouldBeARecord();\n        beConstructedWith();\n        outcome().shouldReturn(SigningTerminalOutcome.OUTCOME_UNCERTAIN);\n        code().shouldReturn(\"SIGNING_OUTCOME_UNCERTAIN\");\n\n        SigningUncertainResult result = new SigningUncertainResult();\n        SigningUncertainResult equalResult = new SigningUncertainResult();\n        shouldEqual(result.outcome(), SigningTerminalOutcome.OUTCOME_UNCERTAIN);\n        shouldEqual(result.code(), \"SIGNING_OUTCOME_UNCERTAIN\");\n        shouldEqual(result, equalResult);\n        shouldEqual(result.hashCode(), equalResult.hashCode());\n        shouldEqual(SigningUncertainResult.class.getRecordComponents().length, 0);\n\n        Set<String> publicShape = Arrays.stream(SigningUncertainResult.class.getDeclaredMethods())\n                .filter(method -> Modifier.isPublic(method.getModifiers()))\n                .map(method -> method.getName())\n                .collect(Collectors.toSet());\n        shouldEqual(publicShape, Set.of(\"code\", \"outcome\", \"equals\", \"hashCode\", \"toString\"));\n    }\n}"
+          }
+        ]
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "primary:3ee68c90-c7c4-414d-b312-8c7d90f1785b:initialSpecificationEdit"
+    },
+    {
+      "sequence": 188,
+      "timestamp": "2026-07-14T20:46:54.842Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningUncertainResultSpec.java",
+        "edits": [
+          {
+            "oldText": "import com.magrathea.trustengine.kms.signing.SigningUncertainResult;\n\npublic class SigningUncertainResultSpec extends SigningUncertainResultSpecSupport {\n    public void it_is_initializable() {\n        shouldHaveType(SigningUncertainResult.class);\n    }\n}",
+            "newText": "import com.magrathea.trustengine.kms.signing.SigningTerminalOutcome;\nimport com.magrathea.trustengine.kms.signing.SigningUncertainResult;\n\nimport java.lang.reflect.Modifier;\nimport java.util.Arrays;\nimport java.util.Set;\nimport java.util.stream.Collectors;\n\npublic class SigningUncertainResultSpec extends SigningUncertainResultSpecSupport {\n    /**\n     * ADR 0011; REQ-KMS-KEY-AUDIT-007/008/010 — features/kms/key-audit.feature.\n     * Uncertainty means the provider effect or exact result cannot be established. It is\n     * neither definite failure nor success and never authorizes another signing attempt.\n     */\n    public void it_is_the_code_only_terminal_uncertainty_value_that_never_authorizes_re_signing() {\n        shouldBeARecord();\n        beConstructedWith();\n        outcome().shouldReturn(SigningTerminalOutcome.OUTCOME_UNCERTAIN);\n        code().shouldReturn(\"SIGNING_OUTCOME_UNCERTAIN\");\n\n        SigningUncertainResult result = new SigningUncertainResult();\n        SigningUncertainResult equalResult = new SigningUncertainResult();\n        shouldEqual(result.outcome(), SigningTerminalOutcome.OUTCOME_UNCERTAIN);\n        shouldEqual(result.code(), \"SIGNING_OUTCOME_UNCERTAIN\");\n        shouldEqual(result, equalResult);\n        shouldEqual(result.hashCode(), equalResult.hashCode());\n        shouldEqual(SigningUncertainResult.class.getRecordComponents().length, 0);\n\n        Set<String> publicShape = Arrays.stream(SigningUncertainResult.class.getDeclaredMethods())\n                .filter(method -> Modifier.isPublic(method.getModifiers()))\n                .map(method -> method.getName())\n                .collect(Collectors.toSet());\n        shouldEqual(publicShape, Set.of(\"code\", \"outcome\", \"equals\", \"hashCode\", \"toString\"));\n    }\n}"
+          }
+        ]
+      },
+      "result": "Successfully replaced 1 block(s) in trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningUncertainResultSpec.java.",
+      "exitCode": 0,
+      "summary": "primary:3ee68c90-c7c4-414d-b312-8c7d90f1785b:initialSpecificationEdit"
+    },
+    {
+      "sequence": 198,
+      "timestamp": "2026-07-14T20:47:03.609Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git status --short"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "primary:3ee68c90-c7c4-414d-b312-8c7d90f1785b:specificationOnlyStatus"
+    },
+    {
+      "sequence": 200,
+      "timestamp": "2026-07-14T20:47:03.619Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git status --short"
+      },
+      "result": "?? .ide/\n?? trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningUncertainResultSpec.java",
+      "exitCode": 0,
+      "summary": "primary:3ee68c90-c7c4-414d-b312-8c7d90f1785b:specificationOnlyStatus"
+    },
+    {
+      "sequence": 204,
+      "timestamp": "2026-07-14T20:47:06.839Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git diff --no-index -- /dev/null trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningUncertainResultSpec.java || test $? -eq 1"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "primary:3ee68c90-c7c4-414d-b312-8c7d90f1785b:specificationPatchInspection"
+    },
+    {
+      "sequence": 206,
+      "timestamp": "2026-07-14T20:47:06.849Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git diff --no-index -- /dev/null trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningUncertainResultSpec.java || test $? -eq 1"
+      },
+      "result": "diff --git a/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningUncertainResultSpec.java b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningUncertainResultSpec.java\nnew file mode 100644\nindex 0000000..5223367\n--- /dev/null\n+++ b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningUncertainResultSpec.java\n@@ -0,0 +1,37 @@",
+      "exitCode": 0,
+      "summary": "primary:3ee68c90-c7c4-414d-b312-8c7d90f1785b:specificationPatchInspection"
+    },
+    {
+      "sequence": 210,
+      "timestamp": "2026-07-14T20:47:12.883Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter pretty --profile java21 --class com.magrathea.trustengine.kms.signing.SigningUncertainResult --example it_is_the_code_only_terminal_uncertainty_value_that_never_authorizes_re_signing --stop-on-failure --report target/javaspec-reports/uncertain-red.json",
+        "timeout": 180
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "primary:3ee68c90-c7c4-414d-b312-8c7d90f1785b:structuralRed"
+    },
+    {
+      "sequence": 212,
+      "timestamp": "2026-07-14T20:47:13.285Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter pretty --profile java21 --class com.magrathea.trustengine.kms.signing.SigningUncertainResult --example it_is_the_code_only_terminal_uncertainty_value_that_never_authorizes_re_signing --stop-on-failure --report target/javaspec-reports/uncertain-red.json",
+        "timeout": 180
+      },
+      "result": "Command exited with code 1",
+      "exitCode": 1,
+      "summary": "primary:3ee68c90-c7c4-414d-b312-8c7d90f1785b:structuralRed"
+    },
+    {
+      "sequence": 216,
+      "timestamp": "2026-07-14T20:47:19.548Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --generate --dry-run --compile --formatter pretty --profile java21 --class com.magrathea.trustengine.kms.signing.SigningUncertainResult --example it_is_the_code_only_terminal_uncertainty_value_that_never_authorizes_re_signing --stop-on-failure",
+        "timeout": 180
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "primary:3ee68c90-c7c4-414d-b312-8c7d90f1785b:generationDryRunRed"
+    },
+    {
+      "sequence": 218,
+      "timestamp": "2026-07-14T20:47:19.945Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --generate --dry-run --compile --formatter pretty --profile java21 --class com.magrathea.trustengine.kms.signing.SigningUncertainResult --example it_is_the_code_only_terminal_uncertainty_value_that_never_authorizes_re_signing --stop-on-failure",
+        "timeout": 180
+      },
+      "result": "Command exited with code 1",
+      "exitCode": 1,
+      "summary": "primary:3ee68c90-c7c4-414d-b312-8c7d90f1785b:generationDryRunRed"
+    },
+    {
+      "sequence": 222,
+      "timestamp": "2026-07-14T20:47:25.570Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --generate --compile --formatter pretty --profile java21 --class com.magrathea.trustengine.kms.signing.SigningUncertainResult --example it_is_the_code_only_terminal_uncertainty_value_that_never_authorizes_re_signing --stop-on-failure --report target/javaspec-reports/uncertain-generated-red.json",
+        "timeout": 180
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "primary:3ee68c90-c7c4-414d-b312-8c7d90f1785b:generationStubRed"
+    },
+    {
+      "sequence": 224,
+      "timestamp": "2026-07-14T20:47:26.340Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --generate --compile --formatter pretty --profile java21 --class com.magrathea.trustengine.kms.signing.SigningUncertainResult --example it_is_the_code_only_terminal_uncertainty_value_that_never_authorizes_re_signing --stop-on-failure --report target/javaspec-reports/uncertain-generated-red.json",
+        "timeout": 180
+      },
+      "result": "Generated record skeleton: src/main/java/com/magrathea/trustengine/kms/signing/SigningUncertainResult.java\nPending stubs: 2 (implement and remove the // javaspec:stub marker)\nExamples: 2 total, 0 passed, 1 failed, 1 broken, 0 skipped, 0 pending.\nCommand exited with code 1",
+      "exitCode": 1,
+      "summary": "primary:3ee68c90-c7c4-414d-b312-8c7d90f1785b:generationStubRed"
+    },
+    {
+      "sequence": 228,
+      "timestamp": "2026-07-14T20:47:30.600Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "read",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningUncertainResult.java"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "primary:3ee68c90-c7c4-414d-b312-8c7d90f1785b:generatedSubjectRead"
+    },
+    {
+      "sequence": 230,
+      "timestamp": "2026-07-14T20:47:30.612Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "read",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningUncertainResult.java"
+      },
+      "result": "package com.magrathea.trustengine.kms.signing;\npublic record SigningUncertainResult() {\n    public SigningTerminalOutcome outcome() {\n        // javaspec:stub\n        return null;\n    }",
+      "exitCode": 0,
+      "summary": "primary:3ee68c90-c7c4-414d-b312-8c7d90f1785b:generatedSubjectRead"
+    },
+    {
+      "sequence": 234,
+      "timestamp": "2026-07-14T20:47:34.490Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "read",
+      "arguments": {
+        "path": "trust-engine-kms-domain/target/generated-sources/javaspec/spec/com/magrathea/trustengine/kms/signing/SigningUncertainResultSpecSupport.java"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "primary:3ee68c90-c7c4-414d-b312-8c7d90f1785b:generatedSupportAfterGenerationRead"
+    },
+    {
+      "sequence": 236,
+      "timestamp": "2026-07-14T20:47:34.504Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "read",
+      "arguments": {
+        "path": "trust-engine-kms-domain/target/generated-sources/javaspec/spec/com/magrathea/trustengine/kms/signing/SigningUncertainResultSpecSupport.java"
+      },
+      "result": "package spec.com.magrathea.trustengine.kms.signing;\nimport com.magrathea.trustengine.kms.signing.SigningTerminalOutcome;\nimport com.magrathea.trustengine.kms.signing.SigningUncertainResult;\npublic class SigningUncertainResultSpecSupport extends io.github.jvmspec.api.ObjectBehavior<SigningUncertainResult> {\n    public SigningUncertainResultSpecSupport() {\n        super(SigningUncertainResult.class);",
+      "exitCode": 0,
+      "summary": "primary:3ee68c90-c7c4-414d-b312-8c7d90f1785b:generatedSupportAfterGenerationRead"
+    },
+    {
+      "sequence": 240,
+      "timestamp": "2026-07-14T20:47:38.640Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "sha256sum trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningUncertainResult.java"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "primary:3ee68c90-c7c4-414d-b312-8c7d90f1785b:generatedSubjectHash"
+    },
+    {
+      "sequence": 242,
+      "timestamp": "2026-07-14T20:47:38.652Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "sha256sum trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningUncertainResult.java"
+      },
+      "result": "9c56d5251c7ca6cff387e9602c539cc609de774b29da85dc3ee2b7263dcbc7a7  trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningUncertainResult.java",
+      "exitCode": 0,
+      "summary": "primary:3ee68c90-c7c4-414d-b312-8c7d90f1785b:generatedSubjectHash"
+    },
+    {
+      "sequence": 246,
+      "timestamp": "2026-07-14T20:47:43.912Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningUncertainResult.java",
+        "edits": [
+          {
+            "oldText": "    public SigningTerminalOutcome outcome() {\n        // javaspec:stub\n        return null;\n    }\n\n    public String code() {\n        // javaspec:stub\n        return null;\n    }",
+            "newText": "    public SigningTerminalOutcome outcome() {\n        return SigningTerminalOutcome.OUTCOME_UNCERTAIN;\n    }\n\n    public String code() {\n        return \"SIGNING_OUTCOME_UNCERTAIN\";\n    }"
+          }
+        ]
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "primary:3ee68c90-c7c4-414d-b312-8c7d90f1785b:generatedSubjectGreenEdit"
+    },
+    {
+      "sequence": 248,
+      "timestamp": "2026-07-14T20:47:43.922Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningUncertainResult.java",
+        "edits": [
+          {
+            "oldText": "    public SigningTerminalOutcome outcome() {\n        // javaspec:stub\n        return null;\n    }\n\n    public String code() {\n        // javaspec:stub\n        return null;\n    }",
+            "newText": "    public SigningTerminalOutcome outcome() {\n        return SigningTerminalOutcome.OUTCOME_UNCERTAIN;\n    }\n\n    public String code() {\n        return \"SIGNING_OUTCOME_UNCERTAIN\";\n    }"
+          }
+        ]
+      },
+      "result": "Successfully replaced 1 block(s) in trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningUncertainResult.java.",
+      "exitCode": 0,
+      "summary": "primary:3ee68c90-c7c4-414d-b312-8c7d90f1785b:generatedSubjectGreenEdit"
+    },
+    {
+      "sequence": 258,
+      "timestamp": "2026-07-14T20:48:02.713Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git diff --no-index --check -- /dev/null trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningUncertainResult.java || test $? -eq 1; git diff --no-index --stat -- /dev/null trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningUncertainResult.java || test $? -eq 1; git diff --no-index -- /dev/null trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningUncertainResult.java || test $? -eq 1",
+        "timeout": 30
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "primary:3ee68c90-c7c4-414d-b312-8c7d90f1785b:productionPatchInspection"
+    },
+    {
+      "sequence": 260,
+      "timestamp": "2026-07-14T20:48:02.725Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git diff --no-index --check -- /dev/null trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningUncertainResult.java || test $? -eq 1; git diff --no-index --stat -- /dev/null trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningUncertainResult.java || test $? -eq 1; git diff --no-index -- /dev/null trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningUncertainResult.java || test $? -eq 1",
+        "timeout": 30
+      },
+      "result": " .../trustengine/kms/signing/SigningUncertainResult.java       | 11 +++++++++++\n 1 file changed, 11 insertions(+)\ndiff --git a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningUncertainResult.java b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningUncertainResult.java\nnew file mode 100644\nindex 0000000..b039881\n--- /dev/null",
+      "exitCode": 0,
+      "summary": "primary:3ee68c90-c7c4-414d-b312-8c7d90f1785b:productionPatchInspection"
+    },
+    {
+      "sequence": 264,
+      "timestamp": "2026-07-14T20:48:07.973Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git diff --no-index --check -- /dev/null trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningUncertainResultSpec.java || test $? -eq 1; git diff --no-index --stat -- /dev/null trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningUncertainResultSpec.java || test $? -eq 1; git diff --no-index -- /dev/null trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningUncertainResultSpec.java || test $? -eq 1",
+        "timeout": 30
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "primary:3ee68c90-c7c4-414d-b312-8c7d90f1785b:specificationPatchInspectionAfterGreen"
+    },
+    {
+      "sequence": 266,
+      "timestamp": "2026-07-14T20:48:07.984Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git diff --no-index --check -- /dev/null trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningUncertainResultSpec.java || test $? -eq 1; git diff --no-index --stat -- /dev/null trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningUncertainResultSpec.java || test $? -eq 1; git diff --no-index -- /dev/null trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningUncertainResultSpec.java || test $? -eq 1",
+        "timeout": 30
+      },
+      "result": " .../kms/signing/SigningUncertainResultSpec.java    | 37 ++++++++++++++++++++++\n 1 file changed, 37 insertions(+)\ndiff --git a/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningUncertainResultSpec.java b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningUncertainResultSpec.java\nnew file mode 100644\nindex 0000000..5223367\n--- /dev/null",
+      "exitCode": 0,
+      "summary": "primary:3ee68c90-c7c4-414d-b312-8c7d90f1785b:specificationPatchInspectionAfterGreen"
+    },
+    {
+      "sequence": 270,
+      "timestamp": "2026-07-14T20:48:13.349Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter pretty --profile java21 --class com.magrathea.trustengine.kms.signing.SigningUncertainResult --example it_is_the_code_only_terminal_uncertainty_value_that_never_authorizes_re_signing --stop-on-failure --report target/javaspec-reports/uncertain-green.json",
+        "timeout": 180
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "primary:3ee68c90-c7c4-414d-b312-8c7d90f1785b:selectedGreen"
+    },
+    {
+      "sequence": 272,
+      "timestamp": "2026-07-14T20:48:14.100Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter pretty --profile java21 --class com.magrathea.trustengine.kms.signing.SigningUncertainResult --example it_is_the_code_only_terminal_uncertainty_value_that_never_authorizes_re_signing --stop-on-failure --report target/javaspec-reports/uncertain-green.json",
+        "timeout": 180
+      },
+      "result": "Examples: 1 total, 1 passed, 0 failed, 0 broken, 0 skipped, 0 pending.",
+      "exitCode": 0,
+      "summary": "primary:3ee68c90-c7c4-414d-b312-8c7d90f1785b:selectedGreen"
+    },
+    {
+      "sequence": 276,
+      "timestamp": "2026-07-14T20:48:20.521Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter pretty --profile java21 --class com.magrathea.trustengine.kms.signing.SigningUncertainResult --report target/javaspec-reports/uncertain-subject.json",
+        "timeout": 180
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "primary:3ee68c90-c7c4-414d-b312-8c7d90f1785b:subjectGreen"
+    },
+    {
+      "sequence": 278,
+      "timestamp": "2026-07-14T20:48:20.991Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter pretty --profile java21 --class com.magrathea.trustengine.kms.signing.SigningUncertainResult --report target/javaspec-reports/uncertain-subject.json",
+        "timeout": 180
+      },
+      "result": "Examples: 1 total, 1 passed, 0 failed, 0 broken, 0 skipped, 0 pending.",
+      "exitCode": 0,
+      "summary": "primary:3ee68c90-c7c4-414d-b312-8c7d90f1785b:subjectGreen"
+    },
+    {
+      "sequence": 282,
+      "timestamp": "2026-07-14T20:48:23.730Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter progress --profile java21 --report target/javaspec-reports/full-green.json",
+        "timeout": 180
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "primary:3ee68c90-c7c4-414d-b312-8c7d90f1785b:fullGreen"
+    },
+    {
+      "sequence": 284,
+      "timestamp": "2026-07-14T20:48:24.256Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter progress --profile java21 --report target/javaspec-reports/full-green.json",
+        "timeout": 180
+      },
+      "result": "Examples: 30 total, 30 passed, 0 failed, 0 broken, 0 skipped, 0 pending.",
+      "exitCode": 0,
+      "summary": "primary:3ee68c90-c7c4-414d-b312-8c7d90f1785b:fullGreen"
+    },
+    {
+      "sequence": 288,
+      "timestamp": "2026-07-14T20:48:28.831Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "mvn -q -pl trust-engine-kms-domain verify",
+        "timeout": 300
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "primary:3ee68c90-c7c4-414d-b312-8c7d90f1785b:moduleGreen"
+    },
+    {
+      "sequence": 290,
+      "timestamp": "2026-07-14T20:48:31.524Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "mvn -q -pl trust-engine-kms-domain verify",
+        "timeout": 300
+      },
+      "result": "(no output)",
+      "exitCode": 0,
+      "summary": "primary:3ee68c90-c7c4-414d-b312-8c7d90f1785b:moduleGreen"
+    },
+    {
+      "sequence": 294,
+      "timestamp": "2026-07-14T20:48:41.338Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "if rg -n 'javaspec:stub' trust-engine-kms-domain/src/main/java; then exit 1; else printf 'pending-production-stubs=0\\n'; fi"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "primary:3ee68c90-c7c4-414d-b312-8c7d90f1785b:zeroProductionStubs"
+    },
+    {
+      "sequence": 296,
+      "timestamp": "2026-07-14T20:48:41.348Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "if rg -n 'javaspec:stub' trust-engine-kms-domain/src/main/java; then exit 1; else printf 'pending-production-stubs=0\\n'; fi"
+      },
+      "result": "pending-production-stubs=0",
+      "exitCode": 0,
+      "summary": "primary:3ee68c90-c7c4-414d-b312-8c7d90f1785b:zeroProductionStubs"
+    },
+    {
+      "sequence": 318,
+      "timestamp": "2026-07-14T20:49:08.360Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "python3 - <<'PY'\nfrom pathlib import Path\nimport xml.etree.ElementTree as ET\nreports = Path('trust-engine-kms-domain/target/surefire-reports').glob('TEST-*.xml')\ntests = failures = errors = skipped = suites = 0\nfor report in reports:\n    root = ET.parse(report).getroot()\n    suites += 1\n    tests += int(root.attrib.get('tests', 0))\n    failures += int(root.attrib.get('failures', 0))\n    errors += int(root.attrib.get('errors', 0))\n    skipped += int(root.attrib.get('skipped', 0))\nprint(f'suites={suites} tests={tests} failures={failures} errors={errors} skipped={skipped}')\nPY"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "primary:3ee68c90-c7c4-414d-b312-8c7d90f1785b:surefireSummary"
+    },
+    {
+      "sequence": 320,
+      "timestamp": "2026-07-14T20:49:08.384Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "python3 - <<'PY'\nfrom pathlib import Path\nimport xml.etree.ElementTree as ET\nreports = Path('trust-engine-kms-domain/target/surefire-reports').glob('TEST-*.xml')\ntests = failures = errors = skipped = suites = 0\nfor report in reports:\n    root = ET.parse(report).getroot()\n    suites += 1\n    tests += int(root.attrib.get('tests', 0))\n    failures += int(root.attrib.get('failures', 0))\n    errors += int(root.attrib.get('errors', 0))\n    skipped += int(root.attrib.get('skipped', 0))\nprint(f'suites={suites} tests={tests} failures={failures} errors={errors} skipped={skipped}')\nPY"
+      },
+      "result": "suites=17 tests=30 failures=0 errors=0 skipped=0",
+      "exitCode": 0,
+      "summary": "primary:3ee68c90-c7c4-414d-b312-8c7d90f1785b:surefireSummary"
+    },
+    {
+      "sequence": 324,
+      "timestamp": "2026-07-14T21:17:43.465Z",
+      "eventType": "provider_transport_failure",
+      "actor": "spec-driven",
+      "toolName": null,
+      "arguments": null,
+      "result": "WebSocket error",
+      "exitCode": null,
+      "summary": "primary:3ee68c90-c7c4-414d-b312-8c7d90f1785b:websocket failure after streamed unexecuted tool call"
+    },
+    {
+      "sequence": 329,
+      "timestamp": "2026-07-14T21:17:45.618Z",
+      "eventType": "provider_transport_failure",
+      "actor": "spec-driven",
+      "toolName": null,
+      "arguments": null,
+      "result": "fetch failed",
+      "exitCode": null,
+      "summary": "primary:3ee68c90-c7c4-414d-b312-8c7d90f1785b:automatic retry 1 fetch failed"
+    },
+    {
+      "sequence": 334,
+      "timestamp": "2026-07-14T21:17:49.643Z",
+      "eventType": "provider_transport_failure",
+      "actor": "spec-driven",
+      "toolName": null,
+      "arguments": null,
+      "result": "fetch failed",
+      "exitCode": null,
+      "summary": "primary:3ee68c90-c7c4-414d-b312-8c7d90f1785b:automatic retry 2 fetch failed"
+    },
+    {
+      "sequence": 339,
+      "timestamp": "2026-07-14T21:17:57.750Z",
+      "eventType": "provider_transport_failure",
+      "actor": "spec-driven",
+      "toolName": null,
+      "arguments": null,
+      "result": "fetch failed",
+      "exitCode": null,
+      "summary": "primary:3ee68c90-c7c4-414d-b312-8c7d90f1785b:automatic retry 3 fetch failed"
+    },
+    {
+      "sequence": 24,
+      "timestamp": "2026-07-14T23:17:12.435Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "../bin/javaspec --launcher-fingerprint",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "continuation:82f8ecd6-a28e-4cb8-9962-0fd501cf30c0:incorrectContinuationLauncherPath"
+    },
+    {
+      "sequence": 26,
+      "timestamp": "2026-07-14T23:17:12.445Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "../bin/javaspec --launcher-fingerprint",
+        "timeout": 120
+      },
+      "result": "Command exited with code 127",
+      "exitCode": 127,
+      "summary": "continuation:82f8ecd6-a28e-4cb8-9962-0fd501cf30c0:incorrectContinuationLauncherPath"
+    },
+    {
+      "sequence": 30,
+      "timestamp": "2026-07-14T23:17:14.916Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec --launcher-fingerprint",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "continuation:82f8ecd6-a28e-4cb8-9962-0fd501cf30c0:continuationLauncherFingerprint"
+    },
+    {
+      "sequence": 32,
+      "timestamp": "2026-07-14T23:17:14.927Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec --launcher-fingerprint",
+        "timeout": 120
+      },
+      "result": "javaspec.launcher.version=1.0.0-RC4-dev-4a140c9\njavaspec.launcher.jar=<maven-repository>/io/github/jvmspec/javaspec/1.0.0-RC4-dev-4a140c9/javaspec-1.0.0-RC4-dev-4a140c9.jar\njavaspec.launcher.sha256=09d4270b13c761d76ac27b876b4d883dace290477b3314ffbded008e97c84ba6",
+      "exitCode": 0,
+      "summary": "continuation:82f8ecd6-a28e-4cb8-9962-0fd501cf30c0:continuationLauncherFingerprint"
+    },
+    {
+      "sequence": 36,
+      "timestamp": "2026-07-14T23:17:21.336Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "read",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningUncertainResult.java"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "continuation:82f8ecd6-a28e-4cb8-9962-0fd501cf30c0:unchangedFilesRead"
+    },
+    {
+      "sequence": 36,
+      "timestamp": "2026-07-14T23:17:21.336Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "read",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningUncertainResultSpec.java"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "continuation:82f8ecd6-a28e-4cb8-9962-0fd501cf30c0:unchangedFilesRead"
+    },
+    {
+      "sequence": 39,
+      "timestamp": "2026-07-14T23:17:21.346Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "read",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningUncertainResult.java"
+      },
+      "result": "package com.magrathea.trustengine.kms.signing;\npublic record SigningUncertainResult() {\n    public SigningTerminalOutcome outcome() {\n        return SigningTerminalOutcome.OUTCOME_UNCERTAIN;\n    }\n    public String code() {",
+      "exitCode": 0,
+      "summary": "continuation:82f8ecd6-a28e-4cb8-9962-0fd501cf30c0:unchangedFilesRead"
+    },
+    {
+      "sequence": 40,
+      "timestamp": "2026-07-14T23:17:21.346Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "read",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningUncertainResultSpec.java"
+      },
+      "result": "package spec.com.magrathea.trustengine.kms.signing;\nimport com.magrathea.trustengine.kms.signing.SigningTerminalOutcome;\nimport com.magrathea.trustengine.kms.signing.SigningUncertainResult;\nimport java.lang.reflect.Modifier;\nimport java.util.Arrays;\nimport java.util.Set;",
+      "exitCode": 0,
+      "summary": "continuation:82f8ecd6-a28e-4cb8-9962-0fd501cf30c0:unchangedFilesRead"
+    },
+    {
+      "sequence": 105,
+      "timestamp": "2026-07-14T23:18:12.694Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "printf 'BASE_COMMIT='; git rev-parse HEAD; printf 'BASE_TREE='; git rev-parse HEAD^{tree}; printf 'BRANCH='; git branch --show-current; sha256sum trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningUncertainResult.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningUncertainResultSpec.java docs/adr/0011-establish-durable-audited-kms-content-signing-and-exact-result-replay.md features/kms/key-audit.feature"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "continuation:82f8ecd6-a28e-4cb8-9962-0fd501cf30c0:continuationBaseAndFileHashes"
+    },
+    {
+      "sequence": 107,
+      "timestamp": "2026-07-14T23:18:12.708Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "printf 'BASE_COMMIT='; git rev-parse HEAD; printf 'BASE_TREE='; git rev-parse HEAD^{tree}; printf 'BRANCH='; git branch --show-current; sha256sum trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningUncertainResult.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningUncertainResultSpec.java docs/adr/0011-establish-durable-audited-kms-content-signing-and-exact-result-replay.md features/kms/key-audit.feature"
+      },
+      "result": "BASE_TREE=44df301ca24ce576a4354ad25bd314899f414561",
+      "exitCode": 0,
+      "summary": "continuation:82f8ecd6-a28e-4cb8-9962-0fd501cf30c0:continuationBaseAndFileHashes"
+    },
+    {
+      "sequence": 123,
+      "timestamp": "2026-07-14T23:18:24.574Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && JAVA_HOME=/usr/lib/jvm/java-21-openjdk PATH=/usr/lib/jvm/java-21-openjdk/bin:$PATH ../bin/javaspec run --compile --formatter pretty --profile java21 --class com.magrathea.trustengine.kms.signing.SigningUncertainResult --example it_is_the_code_only_terminal_uncertainty_value_that_never_authorizes_re_signing --stop-on-failure --report target/javaspec-reports/uncertain-continuation-selected.json",
+        "timeout": 300
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "continuation:82f8ecd6-a28e-4cb8-9962-0fd501cf30c0:continuationSelectedGreen"
+    },
+    {
+      "sequence": 125,
+      "timestamp": "2026-07-14T23:18:25.043Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && JAVA_HOME=/usr/lib/jvm/java-21-openjdk PATH=/usr/lib/jvm/java-21-openjdk/bin:$PATH ../bin/javaspec run --compile --formatter pretty --profile java21 --class com.magrathea.trustengine.kms.signing.SigningUncertainResult --example it_is_the_code_only_terminal_uncertainty_value_that_never_authorizes_re_signing --stop-on-failure --report target/javaspec-reports/uncertain-continuation-selected.json",
+        "timeout": 300
+      },
+      "result": "Examples: 1 total, 1 passed, 0 failed, 0 broken, 0 skipped, 0 pending.",
+      "exitCode": 0,
+      "summary": "continuation:82f8ecd6-a28e-4cb8-9962-0fd501cf30c0:continuationSelectedGreen"
+    },
+    {
+      "sequence": 129,
+      "timestamp": "2026-07-14T23:18:29.664Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && JAVA_HOME=/usr/lib/jvm/java-21-openjdk PATH=/usr/lib/jvm/java-21-openjdk/bin:$PATH ../bin/javaspec run --compile --formatter progress --profile java21 --report target/javaspec-reports/uncertain-continuation-full.json",
+        "timeout": 300
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "continuation:82f8ecd6-a28e-4cb8-9962-0fd501cf30c0:continuationFullGreen"
+    },
+    {
+      "sequence": 131,
+      "timestamp": "2026-07-14T23:18:30.238Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && JAVA_HOME=/usr/lib/jvm/java-21-openjdk PATH=/usr/lib/jvm/java-21-openjdk/bin:$PATH ../bin/javaspec run --compile --formatter progress --profile java21 --report target/javaspec-reports/uncertain-continuation-full.json",
+        "timeout": 300
+      },
+      "result": "Examples: 30 total, 30 passed, 0 failed, 0 broken, 0 skipped, 0 pending.",
+      "exitCode": 0,
+      "summary": "continuation:82f8ecd6-a28e-4cb8-9962-0fd501cf30c0:continuationFullGreen"
+    },
+    {
+      "sequence": 135,
+      "timestamp": "2026-07-14T23:18:33.373Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "JAVA_HOME=/usr/lib/jvm/java-21-openjdk PATH=/usr/lib/jvm/java-21-openjdk/bin:$PATH mvn -q -pl trust-engine-kms-domain verify",
+        "timeout": 600
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "continuation:82f8ecd6-a28e-4cb8-9962-0fd501cf30c0:continuationModuleGreen"
+    },
+    {
+      "sequence": 137,
+      "timestamp": "2026-07-14T23:18:35.621Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "JAVA_HOME=/usr/lib/jvm/java-21-openjdk PATH=/usr/lib/jvm/java-21-openjdk/bin:$PATH mvn -q -pl trust-engine-kms-domain verify",
+        "timeout": 600
+      },
+      "result": "(no output)",
+      "exitCode": 0,
+      "summary": "continuation:82f8ecd6-a28e-4cb8-9962-0fd501cf30c0:continuationModuleGreen"
+    },
+    {
+      "sequence": 141,
+      "timestamp": "2026-07-14T23:18:47.785Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "JAVA_HOME=/usr/lib/jvm/java-21-openjdk PATH=/usr/lib/jvm/java-21-openjdk/bin:$PATH python3 - <<'PY'\nimport json, os, subprocess\nfrom pathlib import Path\nimport xml.etree.ElementTree as ET\nprint(subprocess.run([os.environ['JAVA_HOME'] + '/bin/java', '-version'], text=True, capture_output=True).stderr.splitlines()[0])\nbase=Path('trust-engine-kms-domain/target/javaspec-reports')\nfor name in ('uncertain-continuation-selected.json','uncertain-continuation-full.json'):\n    summary=json.loads((base/name).read_text())['summary']\n    print(f\"{name}: total={summary['total']} passed={summary['passed']} failed={summary['failed']} broken={summary['broken']} skipped={summary['skipped']} pending={summary['pending']} successful={str(summary['successful']).lower()}\")\nsuites=tests=failures=errors=skipped=0\nfor report in Path('trust-engine-kms-domain/target/surefire-reports').glob('TEST-*.xml'):\n    root=ET.parse(report).getroot(); suites+=1\n    tests+=int(root.attrib.get('tests',0)); failures+=int(root.attrib.get('failures',0)); errors+=int(root.attrib.get('errors',0)); skipped+=int(root.attrib.get('skipped',0))\nprint(f'maven-surefire: suites={suites} tests={tests} failures={failures} errors={errors} skipped={skipped}')\nstubs=[]\nfor p in Path('trust-engine-kms-domain/src/main/java').rglob('*.java'):\n    if 'javaspec:stub' in p.read_text(): stubs.append(str(p))\nprint(f'pending-production-stubs={len(stubs)}')\nPY"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "continuation:82f8ecd6-a28e-4cb8-9962-0fd501cf30c0:continuationReportAndSurefireSummary"
+    },
+    {
+      "sequence": 143,
+      "timestamp": "2026-07-14T23:18:47.832Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "JAVA_HOME=/usr/lib/jvm/java-21-openjdk PATH=/usr/lib/jvm/java-21-openjdk/bin:$PATH python3 - <<'PY'\nimport json, os, subprocess\nfrom pathlib import Path\nimport xml.etree.ElementTree as ET\nprint(subprocess.run([os.environ['JAVA_HOME'] + '/bin/java', '-version'], text=True, capture_output=True).stderr.splitlines()[0])\nbase=Path('trust-engine-kms-domain/target/javaspec-reports')\nfor name in ('uncertain-continuation-selected.json','uncertain-continuation-full.json'):\n    summary=json.loads((base/name).read_text())['summary']\n    print(f\"{name}: total={summary['total']} passed={summary['passed']} failed={summary['failed']} broken={summary['broken']} skipped={summary['skipped']} pending={summary['pending']} successful={str(summary['successful']).lower()}\")\nsuites=tests=failures=errors=skipped=0\nfor report in Path('trust-engine-kms-domain/target/surefire-reports').glob('TEST-*.xml'):\n    root=ET.parse(report).getroot(); suites+=1\n    tests+=int(root.attrib.get('tests',0)); failures+=int(root.attrib.get('failures',0)); errors+=int(root.attrib.get('errors',0)); skipped+=int(root.attrib.get('skipped',0))\nprint(f'maven-surefire: suites={suites} tests={tests} failures={failures} errors={errors} skipped={skipped}')\nstubs=[]\nfor p in Path('trust-engine-kms-domain/src/main/java').rglob('*.java'):\n    if 'javaspec:stub' in p.read_text(): stubs.append(str(p))\nprint(f'pending-production-stubs={len(stubs)}')\nPY"
+      },
+      "result": "uncertain-continuation-selected.json: total=1 passed=1 failed=0 broken=0 skipped=0 pending=0 successful=true\nuncertain-continuation-full.json: total=30 passed=30 failed=0 broken=0 skipped=0 pending=0 successful=true\nmaven-surefire: suites=17 tests=30 failures=0 errors=0 skipped=0\npending-production-stubs=0",
+      "exitCode": 0,
+      "summary": "continuation:82f8ecd6-a28e-4cb8-9962-0fd501cf30c0:continuationReportAndSurefireSummary"
+    },
+    {
+      "sequence": 147,
+      "timestamp": "2026-07-14T23:18:57.045Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git diff --check; printf '%s\\n' '--- tracked changes ---'; git status --short --untracked-files=no; printf '%s\\n' '--- untracked outside harness captures ---'; git ls-files --others --exclude-standard | grep -v '^\\.ide/agent-runs/' | LC_ALL=C sort; printf '%s\\n' '--- owned slice stat ---'; for p in trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningUncertainResult.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningUncertainResultSpec.java; do git diff --no-index --check -- /dev/null \"$p\" || test $? -eq 1; git diff --no-index --stat -- /dev/null \"$p\" || test $? -eq 1; done; printf '%s\\n' '--- owned slice patch ---'; for p in trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningUncertainResult.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningUncertainResultSpec.java; do git diff --no-index -- /dev/null \"$p\" || test $? -eq 1; done",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "continuation:82f8ecd6-a28e-4cb8-9962-0fd501cf30c0:continuationScopeInspection"
+    },
+    {
+      "sequence": 149,
+      "timestamp": "2026-07-14T23:18:57.071Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git diff --check; printf '%s\\n' '--- tracked changes ---'; git status --short --untracked-files=no; printf '%s\\n' '--- untracked outside harness captures ---'; git ls-files --others --exclude-standard | grep -v '^\\.ide/agent-runs/' | LC_ALL=C sort; printf '%s\\n' '--- owned slice stat ---'; for p in trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningUncertainResult.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningUncertainResultSpec.java; do git diff --no-index --check -- /dev/null \"$p\" || test $? -eq 1; git diff --no-index --stat -- /dev/null \"$p\" || test $? -eq 1; done; printf '%s\\n' '--- owned slice patch ---'; for p in trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningUncertainResult.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningUncertainResultSpec.java; do git diff --no-index -- /dev/null \"$p\" || test $? -eq 1; done",
+        "timeout": 120
+      },
+      "result": "--- tracked changes ---\n--- untracked outside harness captures ---\ntrust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningUncertainResult.java\ntrust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningUncertainResultSpec.java\n--- owned slice stat ---\n .../trustengine/kms/signing/SigningUncertainResult.java       | 11 +++++++++++",
+      "exitCode": 0,
+      "summary": "continuation:82f8ecd6-a28e-4cb8-9962-0fd501cf30c0:continuationScopeInspection"
+    },
+    {
+      "sequence": 153,
+      "timestamp": "2026-07-14T23:19:01.713Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git add -- trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningUncertainResult.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningUncertainResultSpec.java"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "continuation:82f8ecd6-a28e-4cb8-9962-0fd501cf30c0:stageOwnedFiles"
+    },
+    {
+      "sequence": 155,
+      "timestamp": "2026-07-14T23:19:01.723Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git add -- trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningUncertainResult.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningUncertainResultSpec.java"
+      },
+      "result": "(no output)",
+      "exitCode": 0,
+      "summary": "continuation:82f8ecd6-a28e-4cb8-9962-0fd501cf30c0:stageOwnedFiles"
+    },
+    {
+      "sequence": 159,
+      "timestamp": "2026-07-14T23:19:04.484Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git diff --cached --check && git diff --cached --stat && git diff --cached --name-status && git diff --cached -- trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningUncertainResult.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningUncertainResultSpec.java"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "continuation:82f8ecd6-a28e-4cb8-9962-0fd501cf30c0:stagedPatchInspection"
+    },
+    {
+      "sequence": 161,
+      "timestamp": "2026-07-14T23:19:04.498Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git diff --cached --check && git diff --cached --stat && git diff --cached --name-status && git diff --cached -- trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningUncertainResult.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningUncertainResultSpec.java"
+      },
+      "result": " 2 files changed, 48 insertions(+)",
+      "exitCode": 0,
+      "summary": "continuation:82f8ecd6-a28e-4cb8-9962-0fd501cf30c0:stagedPatchInspection"
+    },
+    {
+      "sequence": 171,
+      "timestamp": "2026-07-14T23:19:10.062Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git commit -m \"Add uncertain signing terminal result\"",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "continuation:82f8ecd6-a28e-4cb8-9962-0fd501cf30c0:atomicCommit"
+    },
+    {
+      "sequence": 173,
+      "timestamp": "2026-07-14T23:19:10.073Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git commit -m \"Add uncertain signing terminal result\"",
+        "timeout": 120
+      },
+      "result": " 2 files changed, 48 insertions(+)\n create mode 100644 trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningUncertainResult.java\n create mode 100644 trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningUncertainResultSpec.java",
+      "exitCode": 0,
+      "summary": "continuation:82f8ecd6-a28e-4cb8-9962-0fd501cf30c0:atomicCommit"
+    },
+    {
+      "sequence": 177,
+      "timestamp": "2026-07-14T23:19:19.643Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "printf 'FINAL_COMMIT='; git rev-parse HEAD; printf 'FINAL_TREE='; git rev-parse HEAD^{tree}; printf 'PARENT_COMMIT='; git rev-parse HEAD^; printf 'PARENT_TREE='; git rev-parse HEAD^^{tree}; git diff HEAD^ HEAD --check; printf '%s\\n' '--- committed files ---'; git diff-tree --no-commit-id --name-status -r HEAD; printf '%s\\n' '--- commit stat ---'; git show --stat --oneline --no-renames --format='%H %s' HEAD; printf '%s\\n' '--- SHA-256 post-commit ---'; sha256sum trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningUncertainResult.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningUncertainResultSpec.java; printf '%s\\n' '--- tracked residue ---'; git status --short --untracked-files=no; printf '%s\\n' '--- non-harness untracked residue ---'; git ls-files --others --exclude-standard | grep -v '^\\.ide/agent-runs/' | LC_ALL=C sort",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "continuation:82f8ecd6-a28e-4cb8-9962-0fd501cf30c0:finalCommitTreeAndHashes"
+    },
+    {
+      "sequence": 179,
+      "timestamp": "2026-07-14T23:19:19.668Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "printf 'FINAL_COMMIT='; git rev-parse HEAD; printf 'FINAL_TREE='; git rev-parse HEAD^{tree}; printf 'PARENT_COMMIT='; git rev-parse HEAD^; printf 'PARENT_TREE='; git rev-parse HEAD^^{tree}; git diff HEAD^ HEAD --check; printf '%s\\n' '--- committed files ---'; git diff-tree --no-commit-id --name-status -r HEAD; printf '%s\\n' '--- commit stat ---'; git show --stat --oneline --no-renames --format='%H %s' HEAD; printf '%s\\n' '--- SHA-256 post-commit ---'; sha256sum trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningUncertainResult.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningUncertainResultSpec.java; printf '%s\\n' '--- tracked residue ---'; git status --short --untracked-files=no; printf '%s\\n' '--- non-harness untracked residue ---'; git ls-files --others --exclude-standard | grep -v '^\\.ide/agent-runs/' | LC_ALL=C sort",
+        "timeout": 120
+      },
+      "result": "FINAL_COMMIT=491fc2cd80f2ed88b685e38b647a66ab375b5a42\nFINAL_TREE=fe4fec1ac367985d0648093d9ad1af1fb6aba858\nPARENT_TREE=44df301ca24ce576a4354ad25bd314899f414561\n 2 files changed, 48 insertions(+)",
+      "exitCode": 0,
+      "summary": "continuation:82f8ecd6-a28e-4cb8-9962-0fd501cf30c0:finalCommitTreeAndHashes"
+    }
+  ],
+  "patches": [
+    {
+      "path": "docs/dataset/artifacts/0043-signing-uncertain-result-code-only/worktree.patch",
+      "sha256": "0b4d8b6517924904bcdbe801cc459c80c25109efb1779b2a8e30203e221fe85c",
+      "byteSize": 2986,
+      "description": "Exact direct-child implementation commit patch."
+    }
+  ],
+  "verification": {
+    "commands": [
+      {
+        "command": "validate two sealed event streams and canonical chains independently",
+        "exitCode": 0,
+        "summary": "Primary and continuation events/metadata/seal digests, final hashes, and chain linkage passed."
+      },
+      {
+        "command": "validate sealed launcher/baseline/describe/generate/RED/GREEN/transport/continuation chronology",
+        "exitCode": 0,
+        "summary": "New-subject boundary, meaningful RED/GREEN, fetch-failure chronology, unchanged source continuity, and commit are preserved."
+      },
+      {
+        "command": "sealed final primary and OpenJDK 21 continuation gates",
+        "exitCode": 0,
+        "summary": "Primary and continuation each prove selected 1/1, full KMS 30/30, Maven/Surefire 30/30, and zero pending/stubs."
+      },
+      {
+        "command": "independent static exact-final-commit and primary-source-reconstruction verification",
+        "exitCode": 0,
+        "summary": "Commit/tree, direct-child ancestry, exact two-path scope, source reconstruction/hashes, patch, and semantics passed."
+      },
+      {
+        "command": "clean archive replay prerequisite disclosure",
+        "exitCode": 0,
+        "summary": "Run Maven verify first to generate ignored SigningUncertainResultSpecSupport.java, then direct JavaSpec replay."
+      },
+      {
+        "command": "independent runtime replay",
+        "exitCode": 1,
+        "summary": "Not performed under workflow ownership; not a project behavior failure and replay verification is not claimed."
+      },
+      {
+        "command": "authoritative V2 schema, candidate privacy, references, JSON/JSONL, manifest uniqueness, and git diff checks",
+        "exitCode": 0,
+        "summary": "Run after artifact generation; final outcomes reported in handoff."
+      }
+    ],
+    "outcome": "PARTIAL",
+    "evidence": [
+      {
+        "path": "docs/dataset/artifacts/0043-signing-uncertain-result-code-only/trace-validation.json",
+        "sha256": "1d746f9f98f8125c163fe95127b75b427b7bf0cb623edf91594f7d7651e9dc54",
+        "mediaType": "application/json",
+        "byteSize": 10710,
+        "description": "Two-trace seal, chain, chronology, schema compatibility, source continuity, and commit validation."
+      },
+      {
+        "path": "docs/dataset/artifacts/0043-signing-uncertain-result-code-only/verification-evidence.json",
+        "sha256": "b32a4153f5d4cea6f214b9539a1fc949847570bd0aebb8149e3189ad2ae6fbaf",
+        "mediaType": "application/json",
+        "byteSize": 10417,
+        "description": "Behavior, RED/GREEN, transport interruption, continuation, scope, and static verification evidence."
+      },
+      {
+        "path": "docs/dataset/artifacts/0043-signing-uncertain-result-code-only/worktree.patch",
+        "sha256": "0b4d8b6517924904bcdbe801cc459c80c25109efb1779b2a8e30203e221fe85c",
+        "mediaType": "text/x-patch",
+        "byteSize": 2986,
+        "description": "Exact direct-child implementation commit patch."
+      },
+      {
+        "path": "docs/dataset/artifacts/0043-signing-uncertain-result-code-only/evidence-summary.md",
+        "sha256": "6bc7658f5b49c31357482611844a31018e2d7b9e092a374656c8723e94dca678",
+        "mediaType": "text/markdown",
+        "byteSize": 5206,
+        "description": "Human-readable chained-provenance evidence summary."
+      },
+      {
+        "path": "docs/dataset/artifacts/0043-signing-uncertain-result-code-only/resume-capsule.md",
+        "sha256": "b5704da801ab25feb27533b0f6175834a355512aa105bc4730f8b3ac40bbdad1",
+        "mediaType": "text/markdown",
+        "byteSize": 2920,
+        "description": "Compact safe-resume capsule."
+      }
+    ]
+  },
+  "termination": {
+    "type": "VERIFIED_SUCCESS",
+    "suspectedOwner": "SPEC_DRIVEN",
+    "summary": "SigningUncertainResult is an immutable no-payload terminal uncertainty value with stable code SIGNING_OUTCOME_UNCERTAIN and OUTCOME_UNCERTAIN. It never authorizes re-signing; transport interruption affected only final evidence/commit and was closed by unchanged continuation verification and direct-child commit."
+  },
+  "contextMetrics": {
+    "metricCollectionStatus": "PARTIAL",
+    "maximumContextTokens": null,
+    "peakContextTokens": 91547,
+    "totalInputTokens": 235443,
+    "cachedInputTokens": 3892736,
+    "outputTokens": 17549,
+    "uniqueSourceBytesRead": null,
+    "repeatedSourceBytesRead": null,
+    "toolOutputBytesPresentedToModel": null,
+    "compactionCount": 0,
+    "iterationCount": 89
+  },
+  "curation": {
+    "status": "BEHAVIOR_VERIFIED",
+    "reviewers": [
+      "dataset-writer"
+    ],
+    "knownIssues": [
+      "The first launcher-fingerprint command in each trace used an invalid repository-root-relative path and exited 127; each corrected module-relative command then captured the exact selected JAR path, version, and SHA-256 before the authoritative baseline or continuation replay.",
+      "The first primary baseline passed 29/29 behaviorally but exited 70 because its requested report directory did not exist. The agent created only the ignored report directory and reran the authoritative Java 21 baseline, which passed 29/29 with zero pending.",
+      "JavaSpec describe created the initial specification and ignored support. Production remained absent through the first specification edit and both structural RED commands. JavaSpec run --generate first created SigningUncertainResult.java as the exact zero-component record skeleton, retained two stubs, and remained RED with one failed behavior plus the generated-stub guard.",
+      "The primary trace passed selected 1/1, subject 1/1, full KMS 30/30, Maven verify, zero production stubs, and Surefire 30/30 before a WebSocket failure left one assistant bash call unexecuted. Three automatic retry turns then ended with fetch failed, so the primary trace did not commit.",
+      "The continuation trace explicitly references the primary trace, reads the exact files whose bytes reconstruct from the primary generated reads and bounded edits, verifies identical hashes, reruns selected 1/1, full 30/30, Maven/Surefire 30/30 under OpenJDK 21, and commits the unchanged two-file slice as a direct child of the shared base.",
+      "The authoritative V2 schema has no dedicated traceChain property. Chained provenance is represented without flattening by the episode-wide initial/final repository interval, a local trace-validation artifact that records both immutable trace triples, per-trace source sequences/timestamps in rawObservableEvents, and manifest external references.",
+      "A pristine archive omits ignored trust-engine-kms-domain/target/generated-sources/javaspec/spec/com/magrathea/trustengine/kms/signing/SigningUncertainResultSpecSupport.java. Normal Maven verify must run before direct selected or full JavaSpec replay.",
+      "Dataset-writer independently verified both seals, both canonical chains, exact tool pairing, source reconstruction, ancestry, patch, scope, source hashes, and implementation semantics but did not execute runtime domain commands under workflow ownership; independent replay is not claimed.",
+      "The structured SFT view is quarantined because the behavior spans two separately sealed traces and the primary contains one unexecuted transport-interrupted tool call; independent dataset-curator review is required before any promotion decision.",
+      "No retry authorization, retry policy, signature payload, failure/provider detail, content, digest, exception, secret, transition, event, journal, application, infrastructure, RL, preference, or evaluation artifact is verified or claimed."
+    ],
+    "sftEligibility": {
+      "status": "NEEDS_HUMAN_REVIEW",
+      "reason": "Raw chained provenance and quarantined structured view pass seal/chain, boundary, RED/GREEN, source-continuity, privacy, scope, partition, replay-prerequisite, schema, and static checks. Split seals plus the primary unexecuted transport call require independent curator review; dataset-writer cannot self-promote."
+    },
+    "evaluationEligibility": {
+      "status": "NOT_ELIGIBLE",
+      "reason": "No independent evaluation approval or evaluation artifact."
+    }
+  },
+  "artifacts": [
+    {
+      "path": "docs/dataset/artifacts/0043-signing-uncertain-result-code-only/trace-validation.json",
+      "sha256": "1d746f9f98f8125c163fe95127b75b427b7bf0cb623edf91594f7d7651e9dc54",
+      "mediaType": "application/json",
+      "byteSize": 10710,
+      "description": "Two-trace seal, chain, chronology, schema compatibility, source continuity, and commit validation."
+    },
+    {
+      "path": "docs/dataset/artifacts/0043-signing-uncertain-result-code-only/verification-evidence.json",
+      "sha256": "b32a4153f5d4cea6f214b9539a1fc949847570bd0aebb8149e3189ad2ae6fbaf",
+      "mediaType": "application/json",
+      "byteSize": 10417,
+      "description": "Behavior, RED/GREEN, transport interruption, continuation, scope, and static verification evidence."
+    },
+    {
+      "path": "docs/dataset/artifacts/0043-signing-uncertain-result-code-only/worktree.patch",
+      "sha256": "0b4d8b6517924904bcdbe801cc459c80c25109efb1779b2a8e30203e221fe85c",
+      "mediaType": "text/x-patch",
+      "byteSize": 2986,
+      "description": "Exact direct-child implementation commit patch."
+    },
+    {
+      "path": "docs/dataset/artifacts/0043-signing-uncertain-result-code-only/evidence-summary.md",
+      "sha256": "6bc7658f5b49c31357482611844a31018e2d7b9e092a374656c8723e94dca678",
+      "mediaType": "text/markdown",
+      "byteSize": 5206,
+      "description": "Human-readable chained-provenance evidence summary."
+    },
+    {
+      "path": "docs/dataset/artifacts/0043-signing-uncertain-result-code-only/resume-capsule.md",
+      "sha256": "b5704da801ab25feb27533b0f6175834a355512aa105bc4730f8b3ac40bbdad1",
+      "mediaType": "text/markdown",
+      "byteSize": 2920,
+      "description": "Compact safe-resume capsule."
+    }
+  ],
+  "resumeCapsule": {
+    "currentCommit": "491fc2cd80f2ed88b685e38b647a66ab375b5a42",
+    "currentTree": "fe4fec1ac367985d0648093d9ad1af1fb6aba858",
+    "requirementIds": [
+      "ADR-0011",
+      "REQ-KMS-KEY-AUDIT-007",
+      "REQ-KMS-KEY-AUDIT-008",
+      "REQ-KMS-KEY-AUDIT-010"
+    ],
+    "scenarioIds": [],
+    "currentBehavior": "SigningUncertainResult is an immutable zero-component record with fixed code SIGNING_OUTCOME_UNCERTAIN, OUTCOME_UNCERTAIN, exact value semantics, no payload/retry instruction, and never-authorizes-re-signing semantics.",
+    "owningAgent": "spec-driven",
+    "fileHashes": [
+      {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningUncertainResult.java",
+        "sha256": "fb7280bebca7c6100f07e80df50569b557c7718229eb6cecfe29eceb82d616b8",
+        "byteSize": 278
+      },
+      {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningUncertainResultSpec.java",
+        "sha256": "963e9cbe52a3e5dcd9c33df829e8bede8c3859815445dcfc9d487b2eb4273bdb",
+        "byteSize": 1817
+      }
+    ],
+    "lastVerifiedResult": "Primary selected/subject 1/1, full KMS/Maven/Surefire 30/30 and zero stubs; continuation OpenJDK 21 selected 1/1, full KMS/Maven/Surefire 30/30 and zero pending/stubs; independent chained seal/source/commit validation passed.",
+    "lastFailureOrStop": "Primary provider WebSocket failure left source-sequence-324 hash call unexecuted; three retry turns fetch-failed. Continuation reverified exact unchanged files and committed.",
+    "unresolvedWork": [
+      "Independent dataset-curator review is required before any SFT promotion.",
+      "Dataset-writer runtime replay was not performed under workflow ownership.",
+      "A pristine archive requires normal Maven verify before direct JavaSpec replay.",
+      "Retry authorization/policy, transitions, events, journal, application, infrastructure, RL, preference, and evaluation remain outside this episode."
+    ],
+    "allowedFiles": [
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningUncertainResult.java",
+      "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningUncertainResultSpec.java",
+      "trust-engine-kms-domain/target/** (ignored validation output)",
+      "docs/dataset/** (dataset-writer only)"
+    ],
+    "javaspecFingerprint": "launcher=1.0.0-RC4-dev-4a140c9; selectedJar=<maven-repository>/io/github/jvmspec/javaspec/1.0.0-RC4-dev-4a140c9/javaspec-1.0.0-RC4-dev-4a140c9.jar; jarSha256=09d4270b13c761d76ac27b876b4d883dace290477b3314ffbded008e97c84ba6",
+    "nextPermittedAction": "Parent delegates read-only review of episode 0043 and both sealed trace segments to dataset-curator; any further domain behavior requires a separate authorized spec-driven slice."
+  }
+}

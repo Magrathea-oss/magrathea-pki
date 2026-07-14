@@ -1,0 +1,183 @@
+{
+  "schemaVersion": "dataset-trace-chain-validation-v1",
+  "episodeId": "0043-signing-uncertain-result-code-only",
+  "captureMode": "RAW_EVENT_STREAM",
+  "status": "PASS_WITH_CHAINED_PROVENANCE_QUARANTINE",
+  "traceChain": {
+    "primaryTraceId": "3ee68c90-c7c4-414d-b312-8c7d90f1785b",
+    "continuationTraceId": "82f8ecd6-a28e-4cb8-9962-0fd501cf30c0",
+    "linkEvidence": "Continuation canonical task explicitly names primary trace 3ee68c90-c7c4-414d-b312-8c7d90f1785b; both start at the same base; continuation exact source hashes match bytes reconstructed solely from primary generated reads and bounded edits.",
+    "segments": {
+      "3ee68c90-c7c4-414d-b312-8c7d90f1785b": {
+        "role": "PRIMARY_IMPLEMENTATION_RED_GREEN",
+        "complete": true,
+        "exitCode": 0,
+        "eventCount": 344,
+        "traceArtifacts": {
+          "events": {
+            "path": "trajectory://019f5dc5-436e-7600-9301-15f4d2cd4e03/3ee68c90-c7c4-414d-b312-8c7d90f1785b/events.jsonl",
+            "sha256": "80b66d6b03ce9528bd0f93946eae0d6497d0ce179ff546f9db7e4fc26e29df75",
+            "byteSize": 1174243
+          },
+          "metadata": {
+            "path": "trajectory://019f5dc5-436e-7600-9301-15f4d2cd4e03/3ee68c90-c7c4-414d-b312-8c7d90f1785b/metadata.json",
+            "sha256": "098936c22d26418fb0bcf7dbe3e0b2101b147cbc50d213c79fe0890ae43847bb",
+            "byteSize": 101857
+          },
+          "seal": {
+            "path": "trajectory://019f5dc5-436e-7600-9301-15f4d2cd4e03/3ee68c90-c7c4-414d-b312-8c7d90f1785b/seal.json",
+            "sha256": "618c930dae4c3a0050a24e33c289d567f7ab1c66226e98e8d7440d15bf369937",
+            "byteSize": 201495
+          }
+        },
+        "eventsSha256": "80b66d6b03ce9528bd0f93946eae0d6497d0ce179ff546f9db7e4fc26e29df75",
+        "metadataSha256": "098936c22d26418fb0bcf7dbe3e0b2101b147cbc50d213c79fe0890ae43847bb",
+        "sealSha256": "618c930dae4c3a0050a24e33c289d567f7ab1c66226e98e8d7440d15bf369937",
+        "finalEventHash": "934380f826da9de1ddb714d48d993e1d96c3a3dbb04139f22d4e60c7aaaeb15b",
+        "hashChainValid": true,
+        "assistantToolCalls": 54,
+        "toolExecutionStarts": 53,
+        "toolExecutionEnds": 53,
+        "unexecutedAssistantToolCalls": [
+          {
+            "sourceSequence": 324,
+            "toolCallId": "call_0HXGOeVpF8Y1tdMb74DrVNfZ|fc_0c47b6615e227f19016a56a0c96f388191bf33a50577311f40",
+            "toolName": "bash",
+            "reason": "provider WebSocket failure before execution"
+          }
+        ],
+        "agent": "spec-driven",
+        "promptVersion": "bdd-java-spec-driven-v9",
+        "workflow": "bdd-java",
+        "toolRegistryFingerprint": "e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5",
+        "initialCommit": "2895a07059ebf936a7642379cf8133fa76d72d9c",
+        "initialTree": "44df301ca24ce576a4354ad25bd314899f414561"
+      },
+      "82f8ecd6-a28e-4cb8-9962-0fd501cf30c0": {
+        "role": "UNCHANGED_REVERIFICATION_AND_COMMIT",
+        "complete": true,
+        "exitCode": 0,
+        "eventCount": 209,
+        "traceArtifacts": {
+          "events": {
+            "path": "trajectory://019f5dc5-436e-7600-9301-15f4d2cd4e03/82f8ecd6-a28e-4cb8-9962-0fd501cf30c0/events.jsonl",
+            "sha256": "d1ceb9caca0f2512be55975e1e93157ff42b182ec11c4140a86e47d55d6422a8",
+            "byteSize": 1520464
+          },
+          "metadata": {
+            "path": "trajectory://019f5dc5-436e-7600-9301-15f4d2cd4e03/82f8ecd6-a28e-4cb8-9962-0fd501cf30c0/metadata.json",
+            "sha256": "4b17494ff35c91e8a15c1ee469dbc04eb8e5d643ba9c5230089479c8d993a39e",
+            "byteSize": 102290
+          },
+          "seal": {
+            "path": "trajectory://019f5dc5-436e-7600-9301-15f4d2cd4e03/82f8ecd6-a28e-4cb8-9962-0fd501cf30c0/seal.json",
+            "sha256": "9e9a203b6b245f2df69061ff06074ad7b134478d11244cc1f4b3e9c43daa3ffa",
+            "byteSize": 201568
+          }
+        },
+        "eventsSha256": "d1ceb9caca0f2512be55975e1e93157ff42b182ec11c4140a86e47d55d6422a8",
+        "metadataSha256": "4b17494ff35c91e8a15c1ee469dbc04eb8e5d643ba9c5230089479c8d993a39e",
+        "sealSha256": "9e9a203b6b245f2df69061ff06074ad7b134478d11244cc1f4b3e9c43daa3ffa",
+        "finalEventHash": "b81a444ecf3c2a758107eac03d54c73c19606e969c7c57cf131e0ce682c1172e",
+        "hashChainValid": true,
+        "assistantToolCalls": 35,
+        "toolExecutionStarts": 35,
+        "toolExecutionEnds": 35,
+        "unexecutedAssistantToolCalls": [],
+        "agent": "spec-driven",
+        "promptVersion": "bdd-java-spec-driven-v9",
+        "workflow": "bdd-java",
+        "toolRegistryFingerprint": "e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5",
+        "initialCommit": "2895a07059ebf936a7642379cf8133fa76d72d9c",
+        "initialTree": "44df301ca24ce576a4354ad25bd314899f414561"
+      }
+    }
+  },
+  "checks": {
+    "v2SchemaChainedProvenanceRepresentation": {
+      "status": "PASS",
+      "evidence": "V2 provenance records the single base-to-final repository interval; artifacts references this local chain map, which records both immutable events/metadata/seal triples; rawObservableEvents retains each source sequence and timestamp with the source trace ID in summary; the manifest retains external trace references. No seals or streams are concatenated, rewritten, or presented as one trace. The schema has no dedicated traceChain field."
+    },
+    "aggregateToolChronology": {
+      "assistantToolCalls": 89,
+      "toolExecutionStarts": 88,
+      "toolExecutionEnds": 88,
+      "allToolObservationsHavePrecedingCalls": true,
+      "allStartedCallsHaveEnds": true,
+      "onlyUnexecutedCall": "primary source sequence 324 after provider WebSocket failure"
+    },
+    "toolRegistryProvenance": {
+      "status": "PASS",
+      "primary": "e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5",
+      "continuation": "e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5",
+      "valuesAgree": true
+    },
+    "launcherProvenance": {
+      "status": "PASS",
+      "version": "1.0.0-RC4-dev-4a140c9",
+      "selectedJar": "<maven-repository>/io/github/jvmspec/javaspec/1.0.0-RC4-dev-4a140c9/javaspec-1.0.0-RC4-dev-4a140c9.jar",
+      "jarSha256": "09d4270b13c761d76ac27b876b4d883dace290477b3314ffbded008e97c84ba6",
+      "primaryPreBaseline": true,
+      "continuationPreReplay": true
+    },
+    "newSubjectBoundary": {
+      "status": "PASS",
+      "initiallyAbsent": true,
+      "describeBeforeFirstSpecEdit": true,
+      "productionAbsentThroughFirstSpecEdit": true,
+      "productionCreationMode": "JAVASPEC_RUN_GENERATE",
+      "generationTraceId": "3ee68c90-c7c4-414d-b312-8c7d90f1785b",
+      "generationSourceSequence": 222,
+      "generationToolCallId": "call_CiRRWTjy22cpR6bdOvXabTbM|fc_0c47b6615e227f19016a56a05c1dc88191aa0e4189ab015b2c",
+      "generationCommand": "cd trust-engine-kms-domain && ../bin/javaspec run --generate --compile --formatter pretty --profile java21 --class com.magrathea.trustengine.kms.signing.SigningUncertainResult --example it_is_the_code_only_terminal_uncertainty_value_that_never_authorizes_re_signing --stop-on-failure --report target/javaspec-reports/uncertain-generated-red.json",
+      "generationOutput": "Generated record skeleton: src/main/java/com/magrathea/trustengine/kms/signing/SigningUncertainResult.java",
+      "productionPath": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningUncertainResult.java"
+    },
+    "redGreen": {
+      "status": "PASS",
+      "baseline": "authoritative 29/29 zero pending after report-directory correction",
+      "structuralRed": "missing record, exit 1, no production",
+      "generationRed": "generated exact record with two stubs; 0 passed, 1 failed, 1 broken",
+      "primaryGreen": "selected 1/1, subject 1/1, full 30/30, Maven verify exit 0, Surefire 30/30, zero stubs",
+      "continuationGreen": "OpenJDK 21 selected 1/1, full 30/30, Maven/Surefire 30/30, zero stubs"
+    },
+    "sourceContinuity": {
+      "status": "PASS",
+      "primaryReconstructedProductionSha256": "fb7280bebca7c6100f07e80df50569b557c7718229eb6cecfe29eceb82d616b8",
+      "primaryReconstructedSpecificationSha256": "963e9cbe52a3e5dcd9c33df829e8bede8c3859815445dcfc9d487b2eb4273bdb",
+      "continuationObservedProductionSha256": "fb7280bebca7c6100f07e80df50569b557c7718229eb6cecfe29eceb82d616b8",
+      "continuationObservedSpecificationSha256": "963e9cbe52a3e5dcd9c33df829e8bede8c3859815445dcfc9d487b2eb4273bdb",
+      "exactBytesMatch": true
+    },
+    "commitIntegrity": {
+      "status": "PASS",
+      "baseCommit": "2895a07059ebf936a7642379cf8133fa76d72d9c",
+      "baseTree": "44df301ca24ce576a4354ad25bd314899f414561",
+      "finalCommit": "491fc2cd80f2ed88b685e38b647a66ab375b5a42",
+      "finalTree": "fe4fec1ac367985d0648093d9ad1af1fb6aba858",
+      "directChild": true,
+      "changedPaths": [
+        "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningUncertainResult.java",
+        "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningUncertainResultSpec.java"
+      ],
+      "patchSha256": "0b4d8b6517924904bcdbe801cc459c80c25109efb1779b2a8e30203e221fe85c"
+    },
+    "derivedView": {
+      "status": "QUARANTINED",
+      "selectedToolPairs": 44,
+      "messageCount": 90,
+      "messagesCanonicalSha256": "34de6fa59ca0ec012d6d35033c41585bb703c03e9c283aaf8c5924d85cd35e04",
+      "parallelCallsPreserved": true,
+      "privatePathsExcluded": true,
+      "harnessTrailersExcluded": true
+    },
+    "independentRuntimeReplay": "NOT_PERFORMED_BY_DATASET_WRITER_WORKFLOW_OWNERSHIP"
+  },
+  "notes": [
+    "Both canonical compact sorted-key event hash chains validate independently from zero-hash genesis through their sealed final hashes.",
+    "Primary tool proof is 54 assistant calls / 53 starts / 53 ends because source sequence 324 streamed a call before a provider WebSocket error; that call never executed and has no fabricated observation. Continuation tool proof is 35/35/35.",
+    "Primary source sequences 324, 329, 334, and 339 preserve the WebSocket failure and three fetch-failed retries. The continuation is not mislabeled as a parent-linked harness trace; its explicit canonical task and exact source reconstruction establish the behavior-level chain.",
+    "The derived view keeps the primary and continuation as two separate user-task segments and preserves the continuation parallel read group. It does not flatten two seals or invent a tool result for the unexecuted call.",
+    "A pristine archive requires normal Maven verify to regenerate ignored SigningUncertainResultSpecSupport.java before direct JavaSpec replay."
+  ]
+}
