@@ -77,7 +77,7 @@ Feature: KMS Key Signing and Signature Verification
     And the KMS returns a DER-encoded ECDSA-Sig-Value containing r and s
     And verification against the original content and corresponding public key using SHA-256-with-ECDSA is VALID
 
-  @functional-requirement @future-capability @not-implemented @REQ-KMS-SIGNING-007
+  @functional-requirement @implemented-and-validated @REQ-KMS-SIGNING-007
   Scenario: Reject a SHA-256 prehashed request with the wrong digest length
     Given an ENABLED key exists with algorithm EC_P256 and usages SIGN
     And the client supplies 31 digest bytes labelled with digest algorithm SHA-256
