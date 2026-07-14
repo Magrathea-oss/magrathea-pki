@@ -183,7 +183,7 @@ The reactor passed. The runner exercised the five `REQ-KMS-PLAINTEXT-CUSTODY-014
 
 Destruction-audit evidence was checked 2026-07-14. Commit `2dba4c4f918f2c29c4f774c523c088e6bb671939` implements the dedicated `REQ-KMS-KEY-AUDIT-003` acceptance glue and the required durable outcome field; its semantic validation passed 1 scenario and 17 steps. Commit `df3afcff666e68fc8d0a84fa4f047925bc8677ba` marks the requirement `@implemented-and-validated`. The authoritative scenario validates exactly one durable local `KEY_DESTROYED` event identifying the opaque handle, authorized caller, stable destruction operation identity, achieved provider-scoped assurance, completion timestamp, and successful terminal outcome; absence of private or secret material; durable provider-destruction then tombstone then event ordering; and event time after `KEY_CREATED`. This evidence does not validate other scenarios in the KMS audit feature, external immutable/WORM archival or delivery, production operation, or compliance.
 
-Separate signing evidence was refreshed on 2026-07-14 at implementation commit `44b20f89ca80841ff4f52367bd318b35b11f7777`; current repository commit `69e70b96dd8d87f9e17595cf9576625e77e1ae88` adds only synchronized C4 documentation above it. Fresh semantic replay used:
+Separate signing evidence was refreshed on 2026-07-14 at implementation commit `44b20f89ca80841ff4f52367bd318b35b11f7777`; C4 synchronization commit `69e70b96dd8d87f9e17595cf9576625e77e1ae88` changed only the C4 model above that implementation evidence. Fresh semantic replay used:
 
 ```text
 mvn -pl trust-engine-kms-acceptance-tests -am -Dtest=KmsKeySigningCucumberTest -Dsurefire.failIfNoSpecifiedTests=false test
