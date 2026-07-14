@@ -9,6 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.magrathea.trustengine.application.kms.key.ContentSigningAlgorithm;
 import com.magrathea.trustengine.application.kms.key.ContentSigningProviderPort;
+import com.magrathea.trustengine.application.kms.key.ContentVerificationResult;
 import com.magrathea.trustengine.application.kms.key.CustodiedKey;
 import com.magrathea.trustengine.application.kms.key.KeyNotUsableException;
 import com.magrathea.trustengine.application.kms.key.KeyUsageDeniedException;
@@ -16,7 +17,9 @@ import com.magrathea.trustengine.application.kms.key.RecoverableKeyCustodyPort;
 import com.magrathea.trustengine.application.kms.key.PlaintextPrivateKeyCustodyConstraint;
 import com.magrathea.trustengine.application.kms.key.RecoveredCustodiedKey;
 import com.magrathea.trustengine.application.kms.key.SignContentUseCase;
+import com.magrathea.trustengine.application.kms.key.VerifyContentUseCase;
 import com.magrathea.trustengine.infrastructure.kms.key.JcaContentSigningAdapter;
+import com.magrathea.trustengine.infrastructure.kms.key.JcaContentVerificationAdapter;
 import com.magrathea.trustengine.infrastructure.kms.key.PlainFileKeyStoreAdapter;
 import com.magrathea.trustengine.infrastructure.kms.key.PlainFileKeyStoreConfiguration;
 import com.magrathea.trustengine.kms.key.KeyHandle;
@@ -53,6 +56,7 @@ public class KmsKeySigningSteps {
     private PlainFileKeyStoreAdapter custody;
     private byte[] subjectPublicKeyInfo;
     private byte[] signature;
+    private ContentVerificationResult verificationResult;
 
     @Given("an ENABLED key exists with algorithm EC_P256 and usages SIGN")
     public void enabledEcP256SigningKeyExists() {
@@ -115,6 +119,16 @@ public class KmsKeySigningSteps {
         content = value.getBytes(StandardCharsets.UTF_8);
     }
 
+    @Given("the client has the UTF-8 content bytes of {string}")
+    public void clientHasUtf8Content(String value) {
+        clientContentIsUtf8(value);
+    }
+
+    @Given("a DER ECDSA signature returned by signContent for that content and key")
+    public void signatureReturnedByContentSigning() {
+        clientCallsContentSigning();
+    }
+
     @When("the client calls signContent using the key's KeyHandle and SHA-256-with-ECDSA")
     public void clientCallsContentSigning() {
         SignContentUseCase useCase = new SignContentUseCase(
@@ -123,6 +137,17 @@ public class KmsKeySigningSteps {
                 keyHandle,
                 ContentSigningAlgorithm.SHA_256_WITH_ECDSA,
                 content);
+    }
+
+    @When("the client calls verifyContent with the signature, content, key's KeyHandle, and SHA-256-with-ECDSA")
+    public void clientCallsContentVerification() {
+        VerifyContentUseCase useCase = new VerifyContentUseCase(
+                custody, new JcaContentVerificationAdapter(custody));
+        verificationResult = useCase.verifyContent(
+                keyHandle,
+                ContentSigningAlgorithm.SHA_256_WITH_ECDSA,
+                content,
+                signature);
     }
 
     @When("the client attempts to call signContent using the key's KeyHandle and SHA-256-with-ECDSA")
@@ -197,6 +222,11 @@ public class KmsKeySigningSteps {
         assertFalse(
                 prehashedContentVerifier.verify(signature),
                 "the SHA-256 digest must not have been treated as signContent input");
+    }
+
+    @Then("the verification result is VALID")
+    public void verificationResultIsValid() {
+        assertSame(ContentVerificationResult.VALID, verificationResult);
     }
 
     @Then("no signing provider operation is attempted")

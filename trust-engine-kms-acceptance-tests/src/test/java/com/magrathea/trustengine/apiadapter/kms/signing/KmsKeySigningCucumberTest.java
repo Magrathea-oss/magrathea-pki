@@ -15,7 +15,7 @@ import org.junit.platform.suite.api.Suite;
 @ConfigurationParameter(key = GLUE_PROPERTY_NAME, value = "com.magrathea.trustengine.apiadapter.kms")
 @ConfigurationParameter(
         key = FILTER_TAGS_PROPERTY_NAME,
-        value = "@REQ-KMS-SIGNING-001 or @REQ-KMS-SIGNING-003 or @REQ-KMS-SIGNING-005")
+        value = "@REQ-KMS-SIGNING-001 or @REQ-KMS-SIGNING-002 or @REQ-KMS-SIGNING-003 or @REQ-KMS-SIGNING-005")
 @ConfigurationParameter(key = PLUGIN_PROPERTY_NAME, value = "pretty, summary")
 public class KmsKeySigningCucumberTest {
 }
