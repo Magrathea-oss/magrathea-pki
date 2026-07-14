@@ -1,0 +1,90 @@
+{
+  "schemaVersion": "dataset-sft-promotion-v1",
+  "episodeId": "0038-signing-scheme-stable-vocabulary",
+  "status": "CURATED_SFT",
+  "datasetWriterStatus": "ACCEPTED_RAW",
+  "reviewedRepositoryHead": "3aebfd77e20e20ffd458c81a4a3ab41af84423d3",
+  "reviewedRepositoryTree": "c4801414a5f9857f5cf54060ffb5f86f339aef9a",
+  "rawEpisode": {
+    "path": "docs/dataset/raw/v2/0038-signing-scheme-stable-vocabulary.json",
+    "sha256": "589f31eafa65b77fde1a684a5e89e868c5b9e71de23c0d5699991b702459aa07",
+    "byteSize": 52848,
+    "unchanged": true
+  },
+  "sourceSealedTrace": {
+    "traceId": "7be8abe7-8df0-4235-9e03-232ed1b50909",
+    "eventsSha256": "5be743778ecc56b597e8b6cd617a47daa43826e21c56d022efaa5e67ecebe315",
+    "metadataSha256": "532eaf17cd3fc00cae3769bccf8f7ce2d8ae00856295a19ac55f349542012ed2",
+    "sealSha256": "f2edbf49594502c51d474ee26fca9871b4a0404c01770ff7cd75f4d49fffda99",
+    "eventCount": 323,
+    "finalEventHash": "bd5c402fdcad3760b56c92efde1852fe00fc6643f5ad8e70df8335608771225d"
+  },
+  "reviewedArtifact": {
+    "path": "docs/dataset/curated/quarantine/0038-signing-scheme-stable-vocabulary.json",
+    "sha256": "2a974b82377e3dd47feaf79ab95ce3e15b0c06693ab02ea1e478e6c23c82f561",
+    "byteSize": 64618,
+    "statusAtReview": "QUARANTINED"
+  },
+  "promotedArtifact": {
+    "path": "docs/dataset/curated/sft/0038-signing-scheme-stable-vocabulary.json",
+    "sha256": "2a974b82377e3dd47feaf79ab95ce3e15b0c06693ab02ea1e478e6c23c82f561",
+    "byteSize": 64618,
+    "byteIdenticalToReviewedArtifact": true
+  },
+  "independentCuration": {
+    "reviewer": "dataset-curator",
+    "curatorStatus": "APPROVED",
+    "decision": "PROMOTION_ELIGIBLE",
+    "promotionEligibility": "CURATED_SFT_STATUS_ONLY_PROMOTION",
+    "decisionTraceId": "c27d92e5-3d37-44b4-9ab3-aea779c2a277",
+    "curatorEventsSha256": "5e63a1952ef3abf53297fe55e17ec3bbdd0120952a71233035581e1ded514d40",
+    "curatorMetadataSha256": "81d1e375bcc17206859e9864b4528dac20429186053f41efb8a01e00002cf6ad",
+    "curatorSealSha256": "e1504b29f1f9311d39fb88ba4e6f399638babc9a540c5ee7139dccdeded452f4",
+    "curatorEventCount": 163,
+    "curatorFinalEventHash": "0ecb9694a4fc54ae99a8d523959c8f68a1bcce044a4eddb8d339b038fc59e415",
+    "reviewPath": "docs/dataset/artifacts/final-curation/0038-independent-review.json",
+    "reviewSha256": "b6a0e9ad286062207727282d647c1cc48c6867580af0dd78be44f7002627d511",
+    "reviewByteSize": 9077
+  },
+  "partitionFamily": "kms-signing-operation-identity",
+  "coPartitionWith": [
+    "0035-signing-operation-id-canonical-base64url",
+    "0036-signing-operation-kind-sign-content",
+    "0037-signing-request-fingerprint-opaque-32-byte"
+  ],
+  "futureContinuationsMustRemainInFamily": true,
+  "rawImmutable": true,
+  "quarantineImmutable": true,
+  "promotionBlocked": false,
+  "curatorRereviewRequired": false,
+  "replayPrerequisite": {
+    "status": "DISCLOSED_NON_BLOCKING",
+    "requirement": "RUN_NORMAL_MAVEN_GENERATION_AND_VERIFY_BEFORE_DIRECT_JAVASPEC_REPLAY",
+    "mavenCommand": "mvn -pl trust-engine-kms-domain verify",
+    "generatedIgnoredSupport": "trust-engine-kms-domain/target/generated-sources/javaspec/spec/com/magrathea/trustengine/kms/signing/SigningSchemeSpecSupport.java",
+    "then": "RUN_DIRECT_SELECTED_SUBJECT_AND_DOMAIN_JAVASPEC_REPLAY",
+    "datasetWriterReplayClaim": "NOT_PERFORMED"
+  },
+  "nonBlockingFindings": [
+    {
+      "finding": "Clean-archive direct JavaSpec replay requires normal Maven generation and verification first; this prerequisite is disclosed and no dataset-writer replay is claimed.",
+      "status": "NON_BLOCKING_REPLAY_PREREQUISITE"
+    },
+    {
+      "finding": "The source seal has no patch because implementation was committed before sealing; the exact retained commit patch is hash-bound separately.",
+      "status": "NON_BLOCKING_COMMITTED_PATCH"
+    }
+  ],
+  "externalGovernanceWarning": {
+    "status": "NON_BLOCKING",
+    "finding": "Four pre-existing installed agent-contract policy-text failures remain in unchanged AGENTS.md.",
+    "policyFileSha256": "b9467763735afbf18b94d85e2b91c606738b0a0db4daab99e7b0b9d2b17cf8ec",
+    "remediationAttempted": false
+  },
+  "evaluationEligibility": "NOT_ELIGIBLE",
+  "outputs": {
+    "rl": "NOT_EMITTED",
+    "evaluation": "NOT_EMITTED",
+    "preference": "NOT_EMITTED"
+  }
+}
