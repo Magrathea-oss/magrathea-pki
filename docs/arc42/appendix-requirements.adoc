@@ -2,9 +2,9 @@
 
 Status: implementation-informed from all current Gherkin under `features/x509`, `features/kms`, `features/platform`, and `features/documentation`, with anti-fake implementation status.
 
-The repository contains 90 repository-unique requirement declarations across 12 feature files: 41 `@implemented-and-validated`, 40 `@not-implemented`, and 9 `@placeholder`, each with at least one functional/non-functional classification tag and exactly one effective status. The X.509 suite passes 35/35 scenarios and 178/178 steps. KMS lifecycle requirements `REQ-KMS-KEY-LIFECYCLE-001` and `004` through `007`, plus restricted plaintext custody `001` through `016`, are `@implemented-and-validated`. The KMS suite passes 32/32 scenarios and 438/438 steps, and all executable suites total 67 scenarios and 616 steps. X.509 JavaSpec passes 16/16, KMS JavaSpec passes 19/19, and full Maven verification is GREEN. JaCoCo is 88.76% line / 69.05% branch overall; KMS application is 93.09% / 63.24%, KMS infrastructure 86.27% / 62.55%, and KMS domain 100% line / branch coverage. Coverage is evidence, not a sanitization or production-assurance claim.
+The repository contains 93 repository-unique requirement declarations across 12 feature files: 47 `@implemented-and-validated`, 37 `@not-implemented`, and 9 `@placeholder`, each with at least one functional/non-functional classification tag and exactly one effective status. The X.509 suite passes 35/35 scenarios and 178/178 steps. KMS lifecycle requirements `REQ-KMS-KEY-LIFECYCLE-001` and `004` through `007`, restricted plaintext custody `001` through `016`, and content-signing requirements `REQ-KMS-SIGNING-001` through `005` are `@implemented-and-validated`. The regular KMS suite passes 39/39 executable scenarios and 516/516 steps while the two future signing scenarios remain skipped; all regular executable suites total 74 scenarios and 694 steps. `REQ-KMS-KEY-AUDIT-003` is also `@implemented-and-validated` from its separate 1-scenario/17-step destruction-audit evidence; that evidence is not double-counted in the regular-suite totals. X.509 JavaSpec passes 16/16, KMS JavaSpec passes 19/19, and full Maven verification is GREEN. Latest aggregate JaCoCo evidence is 88.59% line / 68.98% branch overall; KMS application is 92.27% / 62.50%, KMS infrastructure 86.20% / 62.75%, and KMS domain 100% line / branch coverage. The signing coverage verdict is 5/5 requirements and 7/7 executable examples semantically covered. Coverage is evidence, not a production-assurance claim.
 
-The restricted adapter validates hardened generation/admission and complete single-process terminal logical destruction. Lifecycle `007` and custody `013` through `016` validate ordered intent/unlink/tombstone/event completion, authorized recovery across all five specified crash windows, durable non-secret replay data, exact caller/handle/operation-bound result replay with typed conflicts and fresh authorization, and typed bounded assurance reporting with explicit NIST/FIPS/ETSI/forensic/storage nonclaims and operator guidance. Temporary PKCS#8 bytes are wiped without creating a new `PrivateKey` capability. This is in-process semantic validation and logical namespace removal, not deployed e2e, regulated production custody, actual media/managed-copy sanitization, successful signing, external immutable/WORM audit evidence, or compliance support. Cross-process draining, API/server behavior and authentication adapters, encrypted/HSM custody, and managed-copy process execution remain absent.
+The restricted adapter validates hardened generation/admission, provider-neutral JCA-backed content signing/verification, and complete single-process terminal logical destruction. Signing requirements `001` through `005` validate original-content `signContent`/`verifyContent`, one SHA-256 application inside SHA-256-with-ECDSA, DER ECDSA-Sig-Value output, typed usage/lifecycle denials before provider invocation, and completed `VALID`/`INVALID` verification. Requirements `006`/`007` remain future and `@not-implemented`; malformed-input handling, prehashed signing, PKCS #11, signing audit, and external APIs are not claimed. Lifecycle `007` and custody `013` through `016` validate ordered intent/unlink/tombstone/event completion, authorized recovery across all five specified crash windows, durable non-secret replay data, exact caller/handle/operation-bound result replay with typed conflicts and fresh authorization, and typed bounded assurance reporting with explicit NIST/FIPS/ETSI/forensic/storage nonclaims and operator guidance. Temporary PKCS#8 bytes are wiped without creating a new `PrivateKey` capability. This remains in-process semantic validation, not deployed e2e, regulated production custody, actual media/managed-copy sanitization, external immutable/WORM audit evidence, or compliance support. Cross-process draining, API/server behavior and authentication adapters, encrypted/HSM custody, and managed-copy process execution remain absent.
 
 == A.1 Documentation Ownership and Status
 
@@ -58,8 +58,8 @@ Use cases, orchestration, Cucumber validation, and adapters belong to `story-dri
 
 | KMS
 | foundational upstream / standalone-capable
-| Six feature files under `features/kms`; ADRs 0006 through 0010; KMS domain/application/infrastructure/acceptance modules; KMS total 32 scenarios/438 steps; KMS JavaSpec 19/19.
-| `REQ-KMS-KEY-LIFECYCLE-001`, `004` through `007` and `REQ-KMS-PLAINTEXT-CUSTODY-001` through `016` are `@implemented-and-validated`. Other KMS declarations retain non-complete statuses.
+| Six feature files under `features/kms`; ADRs 0006 through 0010; KMS domain/application/infrastructure/acceptance modules; KMS total 39 executable scenarios/516 steps plus two skipped future signing scenarios; KMS JavaSpec 19/19.
+| `REQ-KMS-KEY-LIFECYCLE-001`, `004` through `007`, `REQ-KMS-PLAINTEXT-CUSTODY-001` through `016`, and `REQ-KMS-SIGNING-001` through `005` are `@implemented-and-validated`. Signing `006`/`007` and all other incomplete KMS declarations retain explicit non-complete statuses.
 
 | Plain / encrypted software, HSM, and TPM custody paths
 | KMS integrations
@@ -113,8 +113,8 @@ Use cases, orchestration, Cucumber validation, and adapters belong to `story-dri
 
 | KMS Signing and Verification
 | `features/kms/key-signing.feature`
-| 4
-| `@not-implemented`
+| 7
+| `001`–`005` are `@implemented-and-validated` (7 executable examples/78 steps); future `006`–`007` are `@not-implemented` and skipped.
 
 | KMS Encryption and Decryption
 | `features/kms/key-encryption.feature`
@@ -129,7 +129,7 @@ Use cases, orchestration, Cucumber validation, and adapters belong to `story-dri
 | KMS Audit Trail
 | `features/kms/key-audit.feature`
 | 5
-| `@not-implemented`
+| `003` is `@implemented-and-validated`; `001`, `002`, `004`, and `005` are `@not-implemented`.
 
 | Product Delivery Variants
 | `features/platform/product-delivery-variants.feature`
@@ -205,8 +205,8 @@ note bottom
   X.509 is first; CVC and SSH are planned later.
   Profile Integrity, the lifecycle envelope, and all five taxonomy declarations are @implemented-and-validated in-process.
   Deployment policy remains @not-implemented with four @placeholder decisions.
-  Restricted KMS generation, list/read, disable/use denial, terminal logical destruction, and custody 001 through 013 are @implemented-and-validated.
-  Destruction crash/replay/assurance behavior, successful signing, and other KMS/product-delivery behavior remain @not-implemented or @placeholder.
+  Restricted KMS generation, list/read, disable/use denial, content signing/verification 001 through 005, terminal logical destruction, and custody 001 through 016 are @implemented-and-validated.
+  Prehashed signing 006/007 and other incomplete KMS/product-delivery behavior remain @not-implemented or @placeholder.
   Three user-manual appendix planning requirements remain @placeholder.
 end note
 @enduml
@@ -268,9 +268,9 @@ end note
 
 | [[UC-KMS-SIGN]]`UC-KMS-SIGN`
 | PKI Consumer
-| Sign digests and verify signatures using permitted keys.
-| successful signing/verification requirements exist / not implemented; lifecycle `006` validates only denial of disabled-key sign use before the provider boundary
-| `features/kms/key-signing.feature`; `REQ-KMS-KEY-LIFECYCLE-006`.
+| Sign original content and verify content signatures using permitted keys through provider-neutral contracts.
+| `signContent`/`verifyContent` requirements `001`–`005` implemented and validated in-process; future prehashed signing `006`/`007` not implemented
+| `features/kms/key-signing.feature`; `REQ-KMS-SIGNING-001` through `007`; `REQ-KMS-KEY-LIFECYCLE-006`.
 
 | [[UC-KMS-ENCRYPT]]`UC-KMS-ENCRYPT`
 | PKI Consumer
@@ -281,7 +281,7 @@ end note
 | [[UC-AUDIT-REVIEW]]`UC-AUDIT-REVIEW`
 | Compliance Officer
 | Review security and operation evidence.
-| restricted local `KEY_CREATED` and successful-path `KEY_DESTROYED` durability exist; general audit requirements, disable/signing events, external evidence, and review workflow are not implemented
+| `REQ-KMS-KEY-AUDIT-003` durable local `KEY_DESTROYED` is implemented and validated; `001`, `002`, `004`, `005`, disable/signing events, external evidence, and review workflow are not implemented
 | `features/kms/key-audit.feature`; ADRs 0009 and 0010.
 
 | [[UC-CUSTODY-CONFIG]]`UC-CUSTODY-CONFIG`
@@ -346,8 +346,8 @@ end note
 
 | <<UC-KMS-SIGN,UC-KMS-SIGN>>
 | `features/kms/key-signing.feature`
-| 4 signing/verification scenarios
-| `@not-implemented`; successful signing and verification are absent. Lifecycle `006` validates only disabled-key use denial before the provider boundary.
+| `REQ-KMS-SIGNING-001` through `007`
+| `001`–`005`: `@implemented-and-validated` (7 executable examples/78 steps); `006`–`007`: `@future-capability` and `@not-implemented`. The implemented boundary signs/verifies original content; it does not implement `signPrehashed` or malformed-input behavior.
 
 | <<UC-KMS-ENCRYPT,UC-KMS-ENCRYPT>>
 | `features/kms/key-encryption.feature`
@@ -361,8 +361,8 @@ end note
 
 | <<UC-AUDIT-REVIEW,UC-AUDIT-REVIEW>>
 | `features/kms/key-audit.feature`
-| 5 audit-production/immutability scenarios
-| `@not-implemented`; restricted local `KEY_CREATED` and lifecycle/custody-validated `KEY_DESTROYED` durability do not complete these general audit requirements, external evidence, or the review workflow.
+| `REQ-KMS-KEY-AUDIT-001` through `005`
+| `003` is `@implemented-and-validated` for one durable local `KEY_DESTROYED` with required fields and ordering; `001`, `002`, `004`, and `005` remain `@not-implemented`. This does not establish external immutable/WORM evidence or a review workflow.
 
 | <<UC-PLATFORM-DELIVERY,UC-PLATFORM-DELIVERY>>
 | `features/platform/product-delivery-variants.feature`
@@ -645,7 +645,7 @@ Implementation evidence boundary: no deployment-policy schema, canonicalizer, ID
 
 == A.7 KMS Scenario Catalogue
 
-`REQ-KMS-KEY-LIFECYCLE-001`, `004` through `007` and `REQ-KMS-PLAINTEXT-CUSTODY-001` through `016` are `@implemented-and-validated`. Existing generation/list/read/disable behavior is joined by complete restricted terminal destruction: `DestroyKeyUseCase`, `RecoverKeyDestructionUseCase`, provider-neutral ports, and the in-process admission coordinator. `DESTROYING` and `DESTROYED` never return to live state. Durable records bind caller, handle, and operation, retain exact non-secret result/report data, support all five crash-window recoveries, verify event evidence on replay, expose typed conflicts, and require fresh authorization for a fresh operation. KMS passes 32 scenarios/438 steps and JavaSpec 19/19. This is an in-process development/bootstrap boundary, not a deployed endpoint, regulated-production claim, physical sanitization, or managed-copy process. Cross-process draining, authentication/API adapters, encrypted/HSM custody, successful signing, and external immutable audit remain absent.
+`REQ-KMS-KEY-LIFECYCLE-001`, `004` through `007`, `REQ-KMS-PLAINTEXT-CUSTODY-001` through `016`, and `REQ-KMS-SIGNING-001` through `005` are `@implemented-and-validated`. Provider-neutral `SignContentUseCase`/`VerifyContentUseCase` and JCA outbound adapters add content signing/verification without exposing JCA names to consumers. Complete restricted terminal destruction remains implemented through `DestroyKeyUseCase`, `RecoverKeyDestructionUseCase`, provider-neutral ports, and the in-process admission coordinator. `DESTROYING` and `DESTROYED` never return to live state. Durable records bind caller, handle, and operation, retain exact non-secret result/report data, support all five crash-window recoveries, verify event evidence on replay, expose typed conflicts, and require fresh authorization for a fresh operation. KMS passes 39 executable scenarios/516 steps with two future scenarios skipped; JavaSpec remains 19/19. This is an in-process development/bootstrap boundary, not a deployed endpoint, regulated-production claim, physical sanitization, or managed-copy process. Cross-process draining, authentication/API adapters, encrypted/HSM custody, prehashed signing, malformed-input signing behavior, signing audit, and external immutable audit remain absent.
 
 [cols="2,2,2",options="header"]
 |===
@@ -661,7 +661,7 @@ Implementation evidence boundary: no deployment-policy schema, canonicalizer, ID
 
 | `features/kms/key-signing.feature`
 | <<UC-KMS-SIGN,UC-KMS-SIGN>>
-| Functional and `@not-implemented`: `REQ-KMS-SIGNING-001` sign a digest; `REQ-KMS-SIGNING-002` verify a signature; `REQ-KMS-SIGNING-003` deny signing without `SIGN`; `REQ-KMS-SIGNING-004` reject verification with the wrong key.
+| Functional: `REQ-KMS-SIGNING-001` through `005` are `@implemented-and-validated` (7 executable examples): sign original content once, verify corresponding content/signature as `VALID`, deny missing `SIGN` before provider invocation, return `INVALID` for the wrong key after completed verification, and deny `PENDING_AUDIT`/`DISABLED`/`DESTROYING` before provider invocation. Future prehashed `006`/`007` remain `@not-implemented`.
 
 | `features/kms/key-encryption.feature`
 | <<UC-KMS-ENCRYPT,UC-KMS-ENCRYPT>>
@@ -673,7 +673,7 @@ Implementation evidence boundary: no deployment-policy schema, canonicalizer, ID
 
 | `features/kms/key-audit.feature`
 | <<UC-AUDIT-REVIEW,UC-AUDIT-REVIEW>>
-| Functional and `@not-implemented` as general audit requirements: `REQ-KMS-KEY-AUDIT-001` `KEY_CREATED`; `002` `KEY_USED_FOR_SIGN`; `003` `KEY_DESTROYED`; `004` `POLICY_DENIED_OPERATION`; `005` append-only immutability. Restricted local `KEY_CREATED` and successful-path `KEY_DESTROYED` evidence under lifecycle/custody requirements do not complete this broader feature.
+| Functional: `REQ-KMS-KEY-AUDIT-003` is `@implemented-and-validated` for exactly one durable local `KEY_DESTROYED` after provider destruction and the durable tombstone, with caller/handle/operation, assurance, completion time/outcome, and no secret material. `001` `KEY_CREATED`, `002` `KEY_USED_FOR_SIGN`, `004` `POLICY_DENIED_OPERATION`, and `005` append-only immutability remain `@not-implemented`. This narrow local event does not establish external immutable/WORM evidence or the broader review workflow.
 |===
 
 === A.7.1 KMS Key Lifecycle Requirements
@@ -706,7 +706,7 @@ Source: `features/kms/key-lifecycle.feature`. All seven declarations are functio
 
 | `REQ-KMS-KEY-LIFECYCLE-006`
 | implemented and validated
-| `DisableKeyUseCase` commits a metadata-preserving `ENABLED` to `DISABLED` recovery-index transition through provider-neutral ports. Restart recovers `DISABLED`; a subsequent sign-use authorization attempt raises typed `KeyNotUsableException` before the instrumented private-key provider boundary. No successful signing or disable audit event is claimed.
+| `DisableKeyUseCase` commits a metadata-preserving `ENABLED` to `DISABLED` recovery-index transition through provider-neutral ports. Restart recovers `DISABLED`; a subsequent sign-use authorization attempt raises typed `KeyNotUsableException` before the instrumented private-key provider boundary. Successful signing is validated separately by signing `001`/`002`; this lifecycle scenario itself claims no signature or disable audit event.
 
 | `REQ-KMS-KEY-LIFECYCLE-007`
 | implemented and validated
@@ -786,7 +786,46 @@ Source: `features/kms/restricted-plaintext-custody.feature`. Requirements `001` 
 | Typed `DestructionAssuranceReport` limits achieved assurance to logical destruction, namespace unlink, and directory fsync; enumerates NIST SP 800-88/SP 800-57, FIPS 140-3, ETSI, forensic, journal/storage-copy, backup, dump, and process-memory nonclaims; and supplies separate-policy guidance without claiming those processes exist.
 |===
 
-The complete restricted single-process destruction capability is implemented, including crash recovery, bound replay, and bounded assurance reporting. In-process admission does not establish cross-process draining. Unlink plus directory fsync and the report do not sanitize journals, SSD cells, snapshots, replicas, backups, process memory, or other managed copies. Successful signing, general `REQ-KMS-KEY-AUDIT-003`, external immutable/WORM audit delivery, encrypted custody, HSM custody, and actual sanitization/disposition processes remain absent.
+The complete restricted single-process destruction capability is implemented, including crash recovery, bound replay, bounded assurance reporting, and the narrow durable local `KEY_DESTROYED` event required by `REQ-KMS-KEY-AUDIT-003`. In-process admission does not establish cross-process draining. Unlink plus directory fsync and the report do not sanitize journals, SSD cells, snapshots, replicas, backups, process memory, or other managed copies. Signing audit, audit requirements `001`/`002`/`004`/`005`, external immutable/WORM audit delivery, encrypted custody, HSM custody, and actual sanitization/disposition processes remain absent.
+
+=== A.7.3 KMS Content Signing and Verification Requirements
+
+Source: `features/kms/key-signing.feature`. All seven declarations are functional. Requirements `001` through `005` are declared and observed `@implemented-and-validated`; their five declarations expand to seven executable examples and 78 passing steps. Requirements `006` and `007` are explicit future capabilities, remain `@not-implemented`, and are skipped by the implemented runner.
+
+[cols="2,1,3",options="header"]
+|===
+| Requirement | Status | Implementation-informed evidence
+
+| `REQ-KMS-SIGNING-001`
+| implemented and validated
+| `SignContentUseCase.signContent` accepts original content plus opaque `KeyHandle` and provider-neutral `SHA_256_WITH_ECDSA`. After lifecycle and usage admission, `JcaContentSigningAdapter` supplies those original bytes exactly once to JCA `SHA256withECDSA`; independent verification proves the signature is valid for the original content and invalid when the caller-computed digest is substituted as content. The returned boundary value is a DER ECDSA-Sig-Value with positive `r` and `s`.
+
+| `REQ-KMS-SIGNING-002`
+| implemented and validated
+| `VerifyContentUseCase.verifyContent` applies the same provider-neutral scheme to original content and a DER signature. The JCA adapter recovers DER SPKI internally and returns the provider-neutral completed result `VALID` for the corresponding key.
+
+| `REQ-KMS-SIGNING-003`
+| implemented and validated
+| An `ENABLED` key whose effective usages omit `SIGN` raises typed `KeyUsageDeniedException` before any signing-provider invocation.
+
+| `REQ-KMS-SIGNING-004`
+| implemented and validated
+| A well-formed signature verified against a different `ENABLED` EC P-256 key completes cryptographic verification and returns `INVALID`; mismatch is not reported as an exception.
+
+| `REQ-KMS-SIGNING-005`
+| implemented and validated
+| Three examples prove `PENDING_AUDIT`, `DISABLED`, and `DESTROYING` each raise typed `KeyNotUsableException` before any signing-provider invocation. `ENABLED` is currently the only lifecycle state permitting cryptographic use.
+
+| `REQ-KMS-SIGNING-006`
+| future / not implemented
+| `signPrehashed` with explicit digest-algorithm and exact-length binding is intentionally separate from `signContent`; no raw-ECDSA adapter path or prehashed support is claimed.
+
+| `REQ-KMS-SIGNING-007`
+| future / not implemented
+| Typed rejection of a wrongly sized SHA-256 digest is specified for future `signPrehashed`; it is not implemented.
+|===
+
+Provider neutrality is explicit: KMS consumer contracts expose `signContent`, `verifyContent`, `SHA_256_WITH_ECDSA`, opaque handles, DER ECDSA-Sig-Value bytes, and `VALID`/`INVALID`. The infrastructure adapter alone maps that scheme to JCA `SHA256withECDSA`; no JCA provider name or native mechanism is consumer-visible. Acceptance evidence uses restricted plaintext custody and JCA in-process. It does not establish malformed-signature/content-input handling, authorization/authentication adapters, signing audit, prehashed signing, PKCS #11/HSM support, external APIs, deployed e2e behavior, or production approval.
 
 == A.8 User Manual Appendix Planning Catalogue
 
@@ -881,7 +920,7 @@ Source: `features/platform/product-delivery-variants.feature`. These scenarios d
 | Complete the production integration edges around validated Certificate Profile Integrity: manifest YAML parsing, filesystem/Git content loading, audit persistence/delivery, approved HTTP/CLI exposure, separate issuance-policy integration, and deployed e2e validation.
 
 | blocked / needs-review
-| KMS lifecycle `001`, `004` through `007` and custody `001`–`016` validate the restricted lifecycle through complete single-process terminal logical destruction. Production still requires concrete API/server authentication and authorization, cross-process draining, actual media sanitization and managed-copy lifecycle execution, external API semantics, successful signing, external immutable/WORM audit evidence, encrypted/applicable hardware custody, and assurance-profile evidence. Do not infer physical sanitization or production support from unlink, the bounded report, the restricted adapter, or coverage.
+| KMS lifecycle `001`, `004` through `007`, custody `001`–`016`, and content-signing `001`–`005` validate the restricted in-process lifecycle, JCA-backed original-content signing/verification, and complete single-process terminal logical destruction. Production still requires concrete API/server authentication and authorization, cross-process draining, actual media sanitization and managed-copy lifecycle execution, external API semantics, signing audit, malformed-input contracts, external immutable/WORM audit evidence, encrypted/applicable hardware custody, and assurance-profile evidence. Prehashed signing `006`/`007` remains future/not implemented. Do not infer PKCS #11, physical sanitization, deployed e2e, or production support from the JCA adapter, unlink, the bounded report, the restricted adapter, or coverage.
 
 | blocked / needs-review
 | Resolve deployment-policy placeholders `REQ-X509-DEPLOYMENT-POLICY-013` through `016` before implementing dependent identity, publication, recovery, evidence, catalog, or named-policy behavior. Requirements `001` through `012` remain not implemented.

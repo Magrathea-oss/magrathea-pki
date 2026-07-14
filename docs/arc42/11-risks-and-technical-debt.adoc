@@ -48,10 +48,10 @@ Status: implementation-informed and needs-review.
 | Treat envelope validation as complete but define stream layout, trust controls, persistence, publication, and projection/replay requirements before claiming event-store or runtime support.
 | security architect / story-driven / adr-writer
 
-| Restricted KMS generation could be overstated as production custody
+| Restricted KMS behavior could be overstated as production custody/signing
 | security risk / implementation-informed
-| `REQ-KMS-KEY-LIFECYCLE-001`, `004` through `007` and restricted custody `001` through `016` validate restricted generation/list/read, durable disable/use denial, hardened persistence/admission, and complete restricted single-process terminal logical destruction. `PlainFileKeyStoreAdapter` still stores plaintext PKCS#8 and is restricted to development/bootstrap; unlink plus directory fsync and its assurance report do not sanitize physical media or managed copies. No server assembly, concrete authentication adapter, successful signing, disable audit, external immutable/WORM audit evidence, encrypted/HSM/TPM custody, cross-process drain, or deployed endpoint exists.
-| Keep ADR 0007 restrictions explicit in configuration and reporting. Preserve both implemented fail-closed startup paths. Named assurance-profile tokens were rejected as ambiguous; define governed selection that derives the provider-neutral constraint from applicable policy and evidence before any assembly can select this adapter. Never select it where plaintext custody is prohibited. Add separate requirements and validation for each missing production control; do not infer assurance from P-256, filesystem permissions, or test coverage.
+| Lifecycle `001`, `004` through `007`, custody `001` through `016`, and signing `001` through `005` validate restricted generation/list/read, durable disable/use denial, content signing/verification, persistence/admission, and terminal logical destruction. `PlainFileKeyStoreAdapter` still stores plaintext PKCS#8 and is development/bootstrap only. JCA success does not establish production custody, external API security, provider assurance, or compliance. No server assembly, concrete authentication adapter, signing audit, malformed-input/prehashed/PKCS #11 signing, disable audit, external immutable/WORM audit evidence, encrypted/HSM/TPM custody, cross-process drain, or deployed endpoint exists.
+| Keep ADR 0007 restrictions explicit. Preserve fail-closed startup and pre-provider denial paths. Define governed provider selection and production controls before assembly use. Keep signing `006`/`007` future/not implemented and do not infer assurance from P-256, JCA success, filesystem permissions, or coverage.
 | security architect / product owner / story-driven / operations
 
 | Deployment-policy trust and runtime model not implemented
@@ -80,7 +80,7 @@ Status: implementation-informed and needs-review.
 
 | KMS custody and audit controls incomplete
 | high-impact residual risk / implementation-informed restricted protocol
-| ADR 0008/0009 admission remains implemented through custody `012`; lifecycle `004` through `006` add list/read and durable disable/use denial. Lifecycle `007` and custody `013` through `016` add complete restricted destruction, including five-window recovery, missing-event repair, exact bound replay, and bounded assurance reporting. Separate journal and outbox commits are coordinated by recovery rather than atomic. Generation response loss remains ambiguous. Recovery performs no automatic pending-key disposition. Successful signing, disable audit, cross-process drain, actual sanitization, and external immutable audit remain absent.
+| ADR 0008/0009 admission remains implemented through custody `012`; lifecycle `004` through `006` add list/read and durable disable/use denial. Lifecycle `007` and custody `013` through `016` add complete restricted destruction. Signing `001` through `005` adds JCA-backed original-content signing/verification and typed pre-provider denials, but no signing audit. Separate journal and outbox commits are coordinated by recovery rather than atomic. Generation response loss remains ambiguous. Recovery performs no automatic pending-key disposition. Prehashed/malformed-input/PKCS #11 signing, disable/signing audit, cross-process drain, actual sanitization, and external immutable audit remain absent.
 | Define generation request/result identity separately. Specify authorized pending-key disposition/repair while preserving read-only default admission reconciliation and custody-index/outbox separation. Keep `QUARANTINED` for a future authorized operator/security disposition and do not infer compliance from plaintext custody, checksums, a local append-only file, or the bounded report.
 | security architect / product owner / compliance officer / operations
 
@@ -122,7 +122,7 @@ Status: implementation-informed and needs-review.
 
 | Uneven implementation depth beyond Profile Integrity
 | debt / implementation-informed
-| Integrity is validated across domain, application, and direct YAML admission; lifecycle envelope creation, all five taxonomy requirements, KMS generation/list/read/disable/use-denial/destruction, and restricted custody `001`–`016` are validated in-process. Deployment policy, lifecycle persistence/publication, issuance, successful signing, automatic pending-key disposition/repair, product delivery, cross-process coordination, actual sanitization, and external runtime integrations remain incomplete. Integrity and KMS both lack deployed e2e edges.
+| Integrity is validated across domain, application, and direct YAML admission; lifecycle envelope creation, all five taxonomy requirements, KMS generation/list/read/disable/use-denial/destruction, restricted custody `001`–`016`, and signing `001`–`005` are validated in-process. Deployment policy, lifecycle persistence/publication, issuance, prehashed/malformed-input/PKCS #11 signing, signing audit, automatic pending-key disposition/repair, product delivery, cross-process coordination, actual sanitization, and external runtime integrations remain incomplete. Integrity and KMS both lack deployed e2e edges.
 | Continue requirement-traced slices and preserve the distinction among validated in-process behavior, production adapter completion, production custody, and deployed e2e support.
 | bdd-java-planner / spec-driven / story-driven / operations
 |===
@@ -140,7 +140,7 @@ Status: implementation-informed and needs-review.
 | Confirm compliance scope and whether certification is a product goal or design-alignment target; do not infer certification from taxonomy values or policy decisions.
 
 | needs-review
-| Fail-closed admission is validated through custody `012`; list/read and disable/use denial through lifecycle `004`–`006`; complete restricted single-process destruction through lifecycle `007` and custody `013`–`016`. Review cross-process drain, concrete external recovery principal/role and API response semantics, actual media sanitization, and managed-copy lifecycle. Explicit disposition remains required for `PENDING_AUDIT`. Successful signing, external immutable/WORM audit evidence, authenticated rollback protection, and production encrypted/hardware custody remain open.
+| Fail-closed admission is validated through custody `012`; list/read and disable/use denial through lifecycle `004`–`006`; signing `001`–`005` validates original-content JCA-backed signing/verification; complete restricted single-process destruction is validated through lifecycle `007` and custody `013`–`016`. Review signing audit, malformed-input and external API semantics, prehashed signing `006`/`007`, PKCS #11/HSM support, cross-process drain, actual media sanitization, and managed-copy lifecycle. Explicit disposition remains required for `PENDING_AUDIT`; external immutable/WORM audit, authenticated rollback protection, and production encrypted/hardware custody remain open.
 
 | needs-review
 | Approve deployment-policy canonical identity, signing/trust distribution, monotonic recovery and break-glass, evidence schemas/retention, validator compatibility, and first named editions (`REQ-X509-DEPLOYMENT-POLICY-013`–`016`).
@@ -173,7 +173,11 @@ Status: implementation-informed and needs-review.
 
 | Initial KMS custody sequencing, plaintext startup constraint, restricted restart recovery, and fail-closed admission design
 | resolved as design / implementation-informed
-| ADR 0007 permits restricted plaintext development/bootstrap custody. Custody `001` through `016` validate startup refusal, hardened durable custody/admission/recovery, ordered terminal logical destruction, five crash windows, exact bound replay, and bounded assurance reporting; lifecycle `004` through `007` validate list/read, disable/use denial, and terminal handle unavailability. External immutable/WORM audit evidence, cross-process drain, actual sanitization/managed-copy process, operator pending-key disposition, successful signing, governed selection, encrypted/hardware custody, and production controls remain unresolved.
+| ADR 0007 permits restricted plaintext development/bootstrap custody. Custody `001` through `016` validate startup refusal, hardened durable custody/admission/recovery, ordered terminal logical destruction, five crash windows, exact bound replay, and bounded assurance reporting; lifecycle `004` through `007` validate list/read, disable/use denial, and terminal handle unavailability. Signing `001` through `005` separately validates original-content signing/verification through provider-neutral contracts and internal JCA adapters. External immutable/WORM audit evidence, signing audit, prehashed/malformed-input/PKCS #11 signing, cross-process drain, actual sanitization/managed-copy process, operator pending-key disposition, governed selection, encrypted/hardware custody, and production controls remain unresolved.
+
+| Provider-neutral KMS content signing and verification
+| resolved for requirements `001`–`005` / implementation-informed restricted capability
+| Signing `001` through `005` pass 7/7 executable examples and 78/78 steps for `signContent`/`verifyContent`, original content exactly once with SHA-256-with-ECDSA, DER ECDSA-Sig-Value, typed usage/lifecycle denials before provider invocation, and `VALID`/`INVALID`. JCA names remain infrastructure-only. Future `006`/`007`, malformed input, signing audit, PKCS #11/HSM, API/e2e, and production remain unresolved.
 
 | Provider-neutral restricted terminal key destruction
 | resolved as design / implementation-informed restricted capability

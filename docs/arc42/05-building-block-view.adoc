@@ -12,7 +12,7 @@ The C2 views distinguish bounded contexts, delivery variants, and data-store/dev
 
 | KMS
 | confirmed design / implementation-informed / standalone-capable
-| Foundational upstream bounded context owning provider-neutral key lifecycle, signing, encryption, policy, audit, and custody selection. It must not depend on certificate types. `REQ-KMS-KEY-LIFECYCLE-001`, `004` through `007` and restricted custody `001` through `016` validate generation, list/read, durable disable/use denial, hardened filesystem custody/admission, and complete restricted ADR 0010 destruction behavior. Successful signing, encryption, policy, external immutable audit delivery, automatic pending-key disposition/repair, cross-process draining, actual sanitization/managed-copy execution, and other custody providers are not implemented.
+| Foundational upstream bounded context owning provider-neutral key lifecycle, signing, encryption, policy, audit, and custody selection. It must not depend on certificate types. `REQ-KMS-KEY-LIFECYCLE-001`, `004` through `007`, restricted custody `001` through `016`, and signing `001` through `005` validate generation, list/read, durable disable/use denial, hardened filesystem custody/admission, original-content signing/verification, and complete restricted ADR 0010 destruction behavior. Encryption, policy, signing audit, prehashed/malformed-input/PKCS #11 signing support, external immutable audit delivery, automatic pending-key disposition/repair, cross-process draining, actual sanitization/managed-copy execution, and other custody providers are not implemented.
 
 | X.509 CA
 | partially implementation-informed
@@ -111,7 +111,7 @@ These responsibilities preserve the boundary among CertificateProfile identity, 
 
 == 5.4 KMS Component View
 
-Status: implementation-informed for KMS lifecycle requirements `001`, `004` through `007` and plaintext-custody requirements `001` through `016`; planned elsewhere. The C4 KMS C3 and dynamic views show implemented generation/admission, list/read, durable disable/use denial, and complete restricted terminal logical destruction, while preserving production and cross-process gaps.
+Status: implementation-informed for KMS lifecycle requirements `001`, `004` through `007`, plaintext-custody requirements `001` through `016`, and content-signing requirements `001` through `005`; planned elsewhere. The C4 KMS C3 and dynamic views show implemented generation/admission, list/read, durable disable/use denial, content signing/verification, and complete restricted terminal logical destruction while preserving future and production gaps.
 
 [cols="1,3",options="header"]
 |===
@@ -129,8 +129,8 @@ Status: implementation-informed for KMS lifecycle requirements `001`, `004` thro
 | `DestroyKeyUseCase`
 | Implements ADR 0010 restricted orchestration: authorizes an `ENABLED` or `DISABLED` key, durably records metadata-preserving `DESTROYING`, closes and drains in-process admission, invokes provider destruction, commits a permanent tombstone and one local event, and then returns the typed result. It also replays completed results only for the exact durable caller/handle/operation binding, verifies matching event evidence, raises typed binding/replay conflicts, freshly authorizes a fresh operation, and exposes the typed bounded assurance report. Cross-process drain, external adapters, other providers, and physical sanitization remain absent.
 
-| Signing Service
-| Coordinates digest signing and signature verification with asymmetric keys.
+| `SignContentUseCase` / `VerifyContentUseCase` / Signing Service
+| Implement provider-neutral original-content `signContent` and `verifyContent`. Both recover metadata and deny lifecycle or missing-`SIGN` usage with typed errors before provider invocation. The exposed scheme is `SHA_256_WITH_ECDSA`; completed verification returns `VALID` or `INVALID`, and ECDSA signature bytes cross the application boundary as DER ECDSA-Sig-Value. `signPrehashed` is a separate future operation.
 
 | Encryption Service
 | Coordinates plaintext encryption and ciphertext decryption with symmetric keys.
@@ -139,16 +139,16 @@ Status: implementation-informed for KMS lifecycle requirements `001`, `004` thro
 | Evaluates allowed usage, custody backend constraints, approvals, and operation policy.
 
 | Audit Service / `RestrictedLocalKeyAuditOutboxAdapter`
-| `CompletePendingKeyAdmissionUseCase` commits `KEY_CREATED` through `KeyAuditPort`; destruction commits `KEY_DESTROYED` through `KeyDestructionAuditPort`. The adapter persists bounded versioned frames, provides exact committed-event lookup, appends a missing event during authorized recovery, and rejects duplicate operation effects. Completed replay requires the matching committed event. This does not complete general `REQ-KMS-KEY-AUDIT-003` or provide external immutable/WORM evidence, delivery, retention, authenticated rollback protection, or compliance proof.
+| `CompletePendingKeyAdmissionUseCase` commits `KEY_CREATED` through `KeyAuditPort`; destruction commits `KEY_DESTROYED` through `KeyDestructionAuditPort`. The adapter persists bounded versioned frames, provides exact committed-event lookup, appends a missing event during authorized recovery, and rejects duplicate operation effects. Completed replay requires the matching committed event. `REQ-KMS-KEY-AUDIT-003` is implemented and validated for this narrow local destruction event; this does not provide signing audit, broader event coverage, external immutable/WORM evidence, delivery, retention, authenticated rollback protection, or compliance proof.
 
 | Key Repository / recovery index
 | `PlainFileKeyStoreAdapter` persists versioned append-only checksummed lifecycle frames. `DESTROYING` retains the stable operation and original caller; `DESTROYED` retains the non-secret caller/handle/operation binding, request/completion times, prior and terminal state, provider identity, bounded assurance report, and metadata needed to reconstruct the exact result. Recovery exposes destruction progress without returning either state to live projections, permanently reserves the handle, and supports all five specified crash windows and completed replay.
 
 | Provider-neutral contracts
-| Existing custody/audit ports plus destruction lifecycle, material, audit, authorization, recovery-authorization, and admission ports keep filesystem details outside application commands and results. `RecoverKeyDestructionUseCase` resumes or recognizes established intent after fresh recovery authorization. `InProcessKeyUseAdmissionCoordinator` deliberately coordinates only one process. Successful signing, encryption, cross-process admission, API/server authentication, and HSM/encrypted-provider destruction remain planned. No X.509, SSH, or CVC types enter KMS.
+| Custody/audit/destruction ports plus `ContentSigningProviderPort` and `ContentVerificationProviderPort` keep filesystem and crypto-provider details outside application commands/results. Consumer-visible signing uses opaque handles, original content, `SHA_256_WITH_ECDSA`, DER ECDSA-Sig-Value, and `VALID`/`INVALID`; JCA names are not exposed. `RecoverKeyDestructionUseCase` resumes or recognizes established intent after fresh recovery authorization. `InProcessKeyUseAdmissionCoordinator` deliberately coordinates only one process. Encryption, prehashed signing, malformed-input contracts, cross-process admission, API/server authentication, and HSM/encrypted-provider operations remain planned. No X.509, SSH, or CVC types enter KMS.
 
-| `PlainFileKeyStoreAdapter`
-| Implemented restricted development/bootstrap custody adapter. In addition to hardened generation/recovery, destruction verifies the expected configured-owner regular final path without following links, validates its PKCS#8 identity through temporary bytes, wipes those bytes in `finally`, creates no new JCA `PrivateKey` capability for deletion, unlinks the path, and fsyncs the containing custody directory before provider completion. The journal then records the permanent tombstone. This proves durable logical namespace removal only; it is not overwrite, media, journal, SSD-cell, snapshot, backup, process-memory, or forensic sanitization.
+| `PlainFileKeyStoreAdapter` and JCA content adapters
+| Implemented restricted development/bootstrap custody plus JCA-backed signing/verification infrastructure. `JcaContentSigningAdapter` loads the EC private key inside custody and supplies original content once to JCA `SHA256withECDSA`; `JcaContentVerificationAdapter` reconstructs the EC public key from DER SPKI and maps completed verification to `VALID`/`INVALID`. JCA names stay internal. Destruction separately verifies and unlinks the expected final path and fsyncs the directory. Plaintext custody remains non-production; no PKCS #11/HSM or prehashed path is implemented.
 
 | `EncryptedSoftwareKeyStoreAdapter`
 | Planned portable software-custody outbound adapter to the Encrypted Software Key Store.
@@ -160,7 +160,7 @@ Status: implementation-informed for KMS lifecycle requirements `001`, `004` thro
 | Internal outbound KMS adapter to a generic TPM.
 |===
 
-Restricted generation/list/read, durable disable/use denial, hardened three-phase admission, and complete restricted terminal logical destruction are implemented; other displayed services and adapters remain design elements. KMS passes 32 scenarios/438 steps for lifecycle `001`, `004` through `007` and restricted custody `001` through `016`; KMS JavaSpec passes 19/19. Destruction includes five-window authorized recovery, exact caller/handle/operation-bound replay, durable tombstone result data, typed conflicts/fresh authorization, and a bounded typed assurance report in addition to ordered unlink/tombstone/event completion. No automatic pending-key disposition is authorized. Plaintext custody remains development/bootstrap only. Cross-process admission, actual sanitization and managed-copy lifecycle, successful signing, deployed authentication, external immutable/WORM audit evidence, encrypted/HSM/TPM integration, server/API, and assemblies remain absent.
+Restricted generation/list/read, durable disable/use denial, hardened three-phase admission, content signing/verification `001` through `005`, and complete restricted terminal logical destruction are implemented; other displayed services and adapters remain design elements. KMS passes 39 executable scenarios/516 steps with signing `006`/`007` skipped; KMS JavaSpec passes 19/19. Signing contributes 7/7 executable examples for original-content SHA-256-with-ECDSA, DER output, typed pre-provider denials, and `VALID`/`INVALID`. Destruction includes five-window authorized recovery, exact bound replay, durable tombstone result data, typed conflicts/fresh authorization, and bounded assurance reporting. No automatic pending-key disposition is authorized. Plaintext custody remains development/bootstrap only. Cross-process admission, actual sanitization/managed-copy lifecycle, signing audit, malformed-input/prehashed/PKCS #11 signing, deployed authentication, external immutable/WORM audit evidence, encrypted/HSM/TPM integration, server/API, and assemblies remain absent.
 
 == 5.5 Current Scaffold Mapping
 
@@ -177,4 +177,4 @@ The current Maven scaffold contains:
 * `trust-engine-x509-infrastructure`;
 * `trust-engine-x509-acceptance-tests`.
 
-The X.509 layer sources and tests were moved byte-identically into context-specific modules; the generic bootstrap and empty old layer/adapter modules were removed. KMS now has domain, application, infrastructure, and acceptance-test modules for restricted generation, list/read, durable disable/use denial, pending admission/recovery, and the terminal logical-destruction core. This mapping reflects context boundaries but must not be confused with C2 or product completion. No standalone KMS or PKI+KMS assembly, delivery variant, SSH/CVC module family, production API, GUI, or deployable end-to-end product exists.
+The X.509 layer sources and tests were moved byte-identically into context-specific modules; the generic bootstrap and empty old layer/adapter modules were removed. KMS now has domain, application, infrastructure, and acceptance-test modules for restricted generation, list/read, durable disable/use denial, provider-neutral content signing/verification with JCA infrastructure, pending admission/recovery, and the terminal logical-destruction core. This mapping reflects context boundaries but must not be confused with C2 or product completion. No standalone KMS or PKI+KMS assembly, delivery variant, SSH/CVC module family, production API, GUI, or deployable end-to-end product exists.

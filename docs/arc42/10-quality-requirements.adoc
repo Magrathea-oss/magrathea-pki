@@ -39,10 +39,10 @@ Status: confirmed priorities with planned and implementation-informed validation
 |===
 | Quality | Scenario | Status | Source / Notes
 
-| Security
-| A key without `SIGN` usage cannot sign a digest.
-| planned
-| `features/kms/key-signing.feature`, `@not-implemented`.
+| Security / Correctness
+| `signContent` processes original content exactly once with SHA-256-with-ECDSA, returns DER ECDSA-Sig-Value, and refuses missing `SIGN` usage or a non-usable lifecycle before provider invocation; completed verification returns `VALID` or `INVALID`.
+| implemented and validated in-process
+| `REQ-KMS-SIGNING-001` through `005`; 7/7 executable examples and 78/78 steps. JCA mapping is infrastructure-only. Malformed input, prehashed signing `006`/`007`, PKCS #11, signing audit, external APIs, and production support remain absent.
 
 | Security
 | A key policy requiring HSM denies use when only software custody is available.
@@ -81,8 +81,8 @@ Status: confirmed priorities with planned and implementation-informed validation
 
 | Security / Correctness / Recoverability
 | Disabling an enabled key durably preserves its metadata with state `DISABLED`; restart recovers that state and a subsequent sign-use attempt is denied before the private-key provider boundary.
-| implemented and validated in-process; no successful signing claim
-| `REQ-KMS-KEY-LIFECYCLE-006`; `DisableKeyUseCase`, `KeyCustodyPort`, `RecoverableKeyCustodyPort`, and typed `KeyNotUsableException`. No disable audit event, re-enable, or successful signature is implemented.
+| implemented and validated in-process; scenario-scoped denial claim
+| `REQ-KMS-KEY-LIFECYCLE-006`; `DisableKeyUseCase`, `KeyCustodyPort`, `RecoverableKeyCustodyPort`, and typed `KeyNotUsableException`. Successful content signing exists under signing `001`/`002`, but this lifecycle scenario itself produces no signature and implements no disable audit event or re-enable path.
 
 | Security / Correctness / Reliability / Auditability
 | Destruction durably commits stable `DESTROYING`, closes and drains key-use admission, completes provider-scoped destruction, commits a permanent `DESTROYED` tombstone, then commits exactly one local `KEY_DESTROYED` before success; restart never exposes or reuses the handle.
@@ -101,8 +101,8 @@ Status: confirmed priorities with planned and implementation-informed validation
 
 | Auditability
 | Key creation, signing, destruction, and policy denial create audit events.
-| local key creation and completed-destruction events implemented; remainder not implemented
-| Custody `010`–`012` validate local `KEY_CREATED`; lifecycle `007` and custody `013` validate one local `KEY_DESTROYED` after the tombstone. General `REQ-KMS-KEY-AUDIT-003`, signing, policy denial, external immutable/WORM delivery, and complete audit-review behavior remain `@not-implemented`.
+| local key creation and completed-destruction events implemented; signing/policy audit remainder not implemented
+| Custody `010`–`012` validate local `KEY_CREATED`; lifecycle `007`, custody `013`, and `REQ-KMS-KEY-AUDIT-003` validate one narrowly specified durable local `KEY_DESTROYED` after the tombstone. Successful content signing does not emit `KEY_USED_FOR_SIGN`; audit `001`, `002`, `004`, `005`, external immutable/WORM delivery, and complete audit-review behavior remain `@not-implemented`.
 
 | Auditability
 | Audit events are append-only and cannot be modified or deleted.
@@ -212,7 +212,7 @@ Status: confirmed priorities with planned and implementation-informed validation
 | Testability
 | Full Maven reactor verification succeeds on the Java 21 / Spring Boot 4.1.0 baseline.
 | implementation-informed
-| Full Maven verification is GREEN. Cucumber passes X.509 35 scenarios/178 steps and KMS 32 scenarios/438 steps: 67 scenarios/616 steps overall. X.509 JavaSpec is GREEN at 16/16 and KMS JavaSpec at 19/19. JaCoCo is 88.76% line / 69.05% branch overall; KMS application is 93.09% / 63.24%, infrastructure 86.27% / 62.55%, and domain 100% line / branch coverage. Cross-process, external adapter, and defensive I/O paths remain gaps.
+| Full Maven verification is GREEN. Cucumber passes X.509 35 scenarios/178 steps and KMS 39 executable scenarios/516 steps with two future signing scenarios skipped: 74 scenarios/694 steps overall. X.509 JavaSpec is GREEN at 16/16 and KMS JavaSpec at 19/19. Latest aggregate JaCoCo is 88.59% line / 68.98% branch overall; KMS application is 92.27% / 62.50%, infrastructure 86.20% / 62.75%, and domain 100% line / branch coverage. Signing semantic coverage is 5/5 requirements and 7/7 executable examples. Cross-process, malformed-input, external adapter, and defensive I/O paths remain gaps.
 
 | Operability
 | Platform dependency versions are managed by Spring Boot rather than explicit Reactor/R2DBC overrides.
@@ -232,7 +232,7 @@ Status: confirmed priorities with planned and implementation-informed validation
 | Status | Gap
 
 | actionable / needs-review
-| KMS lifecycle `001`, `004` through `007` plus restricted custody `001` through `016` validate the restricted lifecycle through complete single-process terminal logical destruction. Define and validate cross-process draining, actual media sanitization and managed-copy disposition processes, and external API semantics. Production criteria still require concrete API/server authentication and authorization, successful signing and its audit trail, external immutable/WORM audit evidence, encrypted/applicable hardware custody, and assurance-profile controls. Pending-key disposition remains separately authorized and absent.
+| KMS lifecycle `001`, `004` through `007`, restricted custody `001` through `016`, and signing `001` through `005` validate the restricted lifecycle, original-content JCA-backed signing/verification, and complete single-process terminal logical destruction. Define and validate cross-process draining, actual media sanitization/managed-copy disposition, and external API semantics. Production criteria still require concrete API/server authentication/authorization, signing audit and malformed-input contracts, external immutable/WORM audit evidence, encrypted/applicable hardware custody, and assurance-profile controls. Prehashed signing `006`/`007` and pending-key disposition remain absent.
 
 | actionable / blocked remainder
 | Implement and validate product-delivery requirements `001`–`008` before claiming delivery support; resolve placeholder requirements `009`–`010` before implementing offline exchange or removable-media automation.

@@ -1,6 +1,6 @@
 = 6. Runtime View
 
-Status: implementation-informed for the in-process Certificate Profile Integrity, lifecycle-envelope, taxonomy, restricted KMS generation/admission, list/read, durable disable/use-denial, and terminal logical-destruction flows; planned elsewhere. The C4 workspace contains corresponding implementation-informed KMS dynamic views.
+Status: implementation-informed for the in-process Certificate Profile Integrity, lifecycle-envelope, taxonomy, restricted KMS generation/admission, list/read, durable disable/use-denial, content signing/verification, and terminal logical-destruction flows; planned elsewhere. The C4 workspace contains corresponding implementation-informed KMS dynamic views.
 
 == 6.1 Validated Certificate Profile Integrity Runtime
 
@@ -66,7 +66,7 @@ All five requirements `REQ-X509-SUBJECT-PUBLIC-KEY-PROFILE-001` through `005` ar
 
 == 6.5 Validated Restricted KMS Key-Generation Runtime
 
-KMS lifecycle requirements `REQ-KMS-KEY-LIFECYCLE-001`, `004` through `007` are `@implemented-and-validated`. Restricted custody requirements `001` through `016` are also validated; the complete KMS suite passes 32/32 scenarios and 438/438 steps. The successful generation interaction is:
+KMS lifecycle requirements `REQ-KMS-KEY-LIFECYCLE-001`, `004` through `007`, restricted custody requirements `001` through `016`, and signing requirements `001` through `005` are `@implemented-and-validated`; the complete KMS suite passes 39/39 executable scenarios and 516/516 steps while future signing `006`/`007` remain skipped. The successful generation interaction is:
 
 [source,text]
 ----
@@ -120,7 +120,7 @@ Failure behavior is fail-closed:
 * if the matching `KEY_CREATED` outbox record cannot be durably committed, the caller receives no success, the latest durable state remains `PENDING_AUDIT`, and reconciliation reports no matching event;
 * if the `ENABLED` recovery-index transition cannot be durably committed after the event, the caller receives no success, the latest durable state remains `PENDING_AUDIT`, and reconciliation reports the exact matching event.
 
-`KeyClientAccessUseCase` omits `PENDING_AUDIT` and `DISABLED` from ordinary lists and denies their direct reads and cryptographic use. For `ENABLED` keys it implements ordinary all-key listing and complete metadata lookup through `RecoverableKeyCustodyPort`; no client-visible list order is promised. The cryptographic-use method is an authorization gate, not a successful signing implementation. `ReconcilePendingKeyAdmissionUseCase` reads committed custody state and queries event type, handle, caller, and occurrence time through `KeyAuditQueryPort`; acceptance evidence verifies custody/index/outbox bytes remain unchanged. Reconciliation and restart do not activate, quarantine, delete, disposition, or repair a key automatically.
+`KeyClientAccessUseCase` omits `PENDING_AUDIT` and `DISABLED` from ordinary lists and denies their direct reads and cryptographic use. For `ENABLED` keys it implements ordinary all-key listing and complete metadata lookup through `RecoverableKeyCustodyPort`; no client-visible list order is promised. Content signing now uses separate `SignContentUseCase`/`VerifyContentUseCase` orchestration described below. `ReconcilePendingKeyAdmissionUseCase` reads committed custody state and queries event type, handle, caller, and occurrence time through `KeyAuditQueryPort`; acceptance evidence verifies custody/index/outbox bytes remain unchanged. Reconciliation and restart do not activate, quarantine, delete, disposition, or repair a key automatically.
 
 `REQ-KMS-PLAINTEXT-CUSTODY-012` restarts with new adapter instances after three crash windows:
 
@@ -166,9 +166,51 @@ Cucumber client/test boundary
    -> typed KeyNotUsableException before instrumented private-key provider boundary
 ----
 
-`REQ-KMS-KEY-LIFECYCLE-006` validates durable disable and denial of a subsequent sign-use attempt. It does not execute or validate successful signing or add a disable audit event.
+`REQ-KMS-KEY-LIFECYCLE-006` validates durable disable and denial of a subsequent sign-use attempt. Successful signing is validated separately by signing `001`/`002`; the lifecycle scenario itself does not execute a signature or add a disable audit event.
 
-== 6.8 Validated Terminal Logical-Destruction Runtime
+== 6.8 Validated KMS Content-Signing Runtime
+
+Status: implementation-informed for `REQ-KMS-SIGNING-001` through `005`; future `006`/`007` remain `@not-implemented`.
+
+The implemented original-content signing interaction is:
+
+[source,text]
+----
+KMS consumer/test boundary
+-> SignContentUseCase.signContent(KeyHandle, SHA_256_WITH_ECDSA, originalContent)
+   -> RecoverableKeyCustodyPort.recoverCommitted(handle)
+   -> require lifecycle permits cryptographic use (currently ENABLED)
+   -> require effective usages contain SIGN
+   -> ContentSigningProviderPort
+      -> JcaContentSigningAdapter
+         -> PlainFileKeyStoreAdapter loads the EC private key inside custody
+         -> JCA SHA256withECDSA receives originalContent exactly once
+         -> DER ECDSA-Sig-Value { r, s }
+-> DER signature bytes
+----
+
+`REQ-KMS-SIGNING-001` independently verifies the returned DER signature against the original content and corresponding SPKI and proves that substituting the caller-computed SHA-256 digest as `signContent` input is invalid. This distinguishes one combined SHA-256-with-ECDSA operation from double hashing or digest signing. JCA `SHA256withECDSA` is an infrastructure mapping of provider-neutral `SHA_256_WITH_ECDSA`; no JCA provider name or native mechanism crosses the KMS consumer boundary.
+
+Verification is:
+
+[source,text]
+----
+KMS consumer/test boundary
+-> VerifyContentUseCase.verifyContent(KeyHandle, SHA_256_WITH_ECDSA, originalContent, DER signature)
+   -> recover metadata; require usable lifecycle and SIGN usage
+   -> ContentVerificationProviderPort
+      -> JcaContentVerificationAdapter
+         -> recover DER SubjectPublicKeyInfo and reconstruct EC public key
+         -> JCA SHA256withECDSA receives originalContent
+         -> completed result
+-> VALID or INVALID
+----
+
+A corresponding key returns `VALID` (`002`); a different well-formed EC key returns `INVALID` after completed verification (`004`). Missing `SIGN` returns typed `KeyUsageDeniedException` before the signing provider (`003`). `PENDING_AUDIT`, `DISABLED`, and `DESTROYING` each return typed `KeyNotUsableException` before the provider (`005`, three examples). The five declarations therefore expand to seven passing examples and 78 steps.
+
+Anti-fake boundary: malformed-input behavior, authorization/authentication adapters, signing audit, `signPrehashed`, wrong-digest-length handling, PKCS #11/HSM signing, external APIs, and deployed e2e/production support are not implemented. Signing `006` and `007` remain future, `@not-implemented`, and skipped.
+
+== 6.9 Validated Terminal Logical-Destruction Runtime
 
 Status: implementation-informed for `REQ-KMS-KEY-LIFECYCLE-007` and `REQ-KMS-PLAINTEXT-CUSTODY-013` through `016`.
 
@@ -200,9 +242,9 @@ Authorized caller -> DestroyKeyUseCase
 
 The tombstone retains only durable non-secret replay data: handle, operation identity, original caller, request/completion times, prior/terminal states, preserved metadata, provider identity, assurance scope, and the typed report. `DestructionAssuranceReport` reports achieved logical KMS destruction, final restricted PKCS#8 namespace unlink, and custody-directory fsync. Its typed nonclaims cover NIST SP 800-88 clear/purge/destroy/cryptographic erase, NIST SP 800-57 all-trace removal, FIPS 140-3 validated zeroization, ETSI conformity, forensic irrecoverability, filesystem journals, remapped/overprovisioned cells, snapshots, replicas, backups, escrow, swap, crash dumps, and process memory. Guidance points operators to separate media-sanitization and managed-copy disposition policies while explicitly not claiming either process exists.
 
-The validated capability remains restricted and in-process. Cross-process draining, external API/server and authentication adapters, external immutable/WORM audit evidence, actual sanitization or managed-copy process execution, successful signing, and encrypted/HSM-provider destruction remain absent.
+The validated capability remains restricted and in-process. Cross-process draining, external API/server and authentication adapters, external immutable/WORM audit evidence, actual sanitization or managed-copy process execution, and encrypted/HSM-provider destruction remain absent.
 
-== 6.9 Other Candidate Runtime Scenarios
+== 6.10 Other Candidate Runtime Scenarios
 
 [cols="1,1,3",options="header"]
 |===
@@ -212,9 +254,9 @@ The validated capability remains restricted and in-process. Cross-process draini
 | implemented and semantically validated in-process; not e2e
 | Future production edge -> manifest parser/content loader -> implemented application use cases and SnakeYAML adapter -> implemented domain identity/comparison -> future audit delivery on mismatch -> separate future issuance-policy engine on match.
 
-| Sign for a certificate context
-| planned
-| X.509, SSH, or CVC use case -> context-owned ACL -> provider-neutral KMS signing contract -> Policy Service -> selected KMS custody adapter -> Audit Service. No certificate type enters KMS.
+| Sign content within the current KMS boundary
+| implemented and semantically validated in-process; certificate ACL/API/audit integration absent
+| KMS consumer/test boundary -> `SignContentUseCase`/`VerifyContentUseCase` -> provider-neutral ports -> JCA adapters -> restricted custody. Original content is processed once with SHA-256-with-ECDSA; DER signatures and `VALID`/`INVALID` cross the boundary. No certificate type or JCA provider name enters consumer contracts.
 
 | Sign with optional hardware custody
 | planned
@@ -241,7 +283,7 @@ The validated capability remains restricted and in-process. Cross-process draini
 | PKI+KMS `desktop-gui` embeds shared UI -> local API -> local certificate context ACL -> local KMS. Certificate requests enter and certificates leave the offline environment; removable-media automation is deferred.
 |===
 
-== 6.10 Runtime View Gaps
+== 6.11 Runtime View Gaps
 
 [cols="1,3",options="header"]
 |===
@@ -257,7 +299,7 @@ The validated capability remains restricted and in-process. Cross-process draini
 | A deployed integrity-to-issuance flow cannot be modeled as implemented until issuance policy and target product assemblies exist.
 
 | actionable / needs-review
-| KMS lifecycle `001`, `004` through `007` and restricted custody `001` through `016` validate the restricted lifecycle through complete single-process terminal logical destruction, including crash recovery, exact bound replay, and bounded assurance reporting. Define and validate cross-process admission coordination, actual media sanitization and managed-copy disposition processes, and external unknown-versus-destroyed semantics. Production use also requires concrete API/server authentication and authorization, successful signing where required, encrypted/applicable hardware custody, and external immutable/WORM audit evidence. Pending-key disposition remains separately authorized and absent.
+| KMS lifecycle `001`, `004` through `007`, restricted custody `001` through `016`, and signing `001` through `005` validate the restricted lifecycle, original-content JCA-backed signing/verification, and complete single-process terminal logical destruction. Define and validate cross-process admission, actual media sanitization/managed-copy disposition, and external unknown-versus-destroyed semantics. Production use also requires concrete API/server authentication/authorization, signing audit, malformed-input contracts, encrypted/applicable hardware custody, and external immutable/WORM audit evidence. Prehashed signing `006`/`007` and pending-key disposition remain absent.
 
 | actionable / blocked remainder
 | Implement and validate product-delivery requirements `001`–`008` before claiming runtime support. Resolve placeholder requirements `009`–`010` before implementing offline exchange or removable-media automation.

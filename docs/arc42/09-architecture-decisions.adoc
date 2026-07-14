@@ -20,7 +20,7 @@ ADR bodies are owned by adr-writer and are not generated in this chapter. This c
 
 | link:../adr/0003-use-enriched-enums-for-stable-algorithm-wire-identities.md[ADR 0003 — Use enriched enums for stable algorithm wire identities]
 | Accepted / implementation-informed
-| All five taxonomy requirements validate stable subject-profile wire identities, exact parsing, governed cross-taxonomy rejection, rename-compatible identity, and intrinsic-only enum data (9 Cucumber scenarios/47 steps). Provider mechanisms remain infrastructure-only details; deployment-policy enforcement remains absent.
+| All five taxonomy requirements validate stable subject-profile wire identities, exact parsing, governed cross-taxonomy rejection, rename-compatible identity, and intrinsic-only enum data (9 Cucumber scenarios/47 steps). KMS signing `001` through `005` additionally validate provider-neutral `SHA_256_WITH_ECDSA` contracts while JCA names remain infrastructure-only. Prehashed signing `006`/`007` and deployment-policy enforcement remain absent.
 
 | link:../adr/0004-use-governed-content-addressed-yaml-deployment-policy-snapshots.md[ADR 0004 — Use governed content-addressed YAML deployment-policy snapshots]
 | Accepted / not implemented
@@ -32,11 +32,11 @@ ADR bodies are owned by adr-writer and are not generated in this chapter. This c
 
 | link:../adr/0006-separate-kms-and-certificate-contexts-from-product-deployment.md[ADR 0006 — Separate KMS and certificate bounded contexts from product deployment]
 | Accepted / partially implementation-informed
-| KMS is foundational and standalone-capable; X.509, SSH, and CVC remain separate downstream contexts with ACLs. Custody devices are KMS-only dependencies. The reactor contains X.509 and KMS context-layer modules. `REQ-KMS-KEY-LIFECYCLE-001` validates restricted generation behind provider-neutral contracts; product families, delivery variants, production custody/exposure, and deployment remain unimplemented.
+| KMS is foundational and standalone-capable; X.509, SSH, and CVC remain separate downstream contexts with ACLs. Custody devices are KMS-only dependencies. The reactor contains X.509 and KMS context-layer modules. Restricted generation and signing `001` through `005` validate provider-neutral contracts with internal JCA adapters; product families, delivery variants, production custody/exposure, and deployment remain unimplemented.
 
 | link:../adr/0007-sequence-kms-custody-adapters-by-assurance-profile.md[ADR 0007 — Sequence KMS custody adapters by assurance profile]
 | Accepted / partially implementation-informed
-| The restricted `PlainFileKeyStoreAdapter` generation path is implemented for development/bootstrap behind provider-neutral contracts. Encrypted software custody and generic `PKCS11Adapter`/Nitrokey integration remain planned. The adapter is non-compliant for regulated CA custody; algorithms, filesystem controls, or PKCS#11 cannot establish assurance.
+| The restricted `PlainFileKeyStoreAdapter` generation/custody path and JCA content-signing/verification adapters are implemented for development/bootstrap behind provider-neutral contracts. Signing `001` through `005` pass 7/7 executable examples; prehashed `006`/`007`, malformed-input behavior, encrypted software custody, and generic `PKCS11Adapter`/Nitrokey integration remain planned. The adapter is non-compliant for regulated CA custody; algorithms, filesystem controls, JCA success, or PKCS #11 cannot establish assurance.
 
 | link:../adr/0008-persist-restricted-plaintext-custody-recovery-index.md[ADR 0008 — Persist a restricted plaintext custody recovery index]
 | Accepted / implementation-informed
@@ -48,7 +48,7 @@ ADR bodies are owned by adr-writer and are not generated in this chapter. This c
 
 | link:../adr/0010-establish-terminal-provider-neutral-kms-key-destruction.md[ADR 0010 — Establish terminal provider-neutral KMS key destruction]
 | Accepted / partially implementation-informed
-| Lifecycle `007` and custody `013` through `016` implement complete restricted single-process terminal destruction: ordered intent/unlink/tombstone/event completion, authorized five-window recovery, exact caller/handle/operation-bound replay with typed conflicts and fresh authorization, durable non-secret replay data, and typed bounded assurance reporting with explicit standards/forensic/storage nonclaims and operator guidance. This remains logical namespace removal, not physical-media sanitization. Cross-process drain, actual managed-copy disposition, external API/server and authentication behavior, external immutable audit, and other providers remain gaps; general audit requirement `REQ-KMS-KEY-AUDIT-003` remains incomplete.
+| Lifecycle `007`, custody `013` through `016`, and audit `003` implement complete restricted single-process terminal destruction plus one narrowly specified durable local `KEY_DESTROYED`. Signing `001` through `005` separately prove content signing/verification and typed `DESTROYING` denial without broadening destruction assurance. Logical namespace removal remains distinct from physical-media sanitization. Cross-process drain, actual managed-copy disposition, external API/server and authentication behavior, signing audit, external immutable audit, and other providers remain gaps.
 |===
 
 == 9.2 Decisions That Need ADRs
@@ -63,7 +63,7 @@ ADR bodies are owned by adr-writer and are not generated in this chapter. This c
 
 | Detailed key custody and cryptographic controls
 | partially addressed / actionable with blocked production remainder
-| ADR 0007 permits initial restricted plaintext bootstrap; amended ADRs 0008/0009 fix three-phase admission. `REQ-KMS-KEY-LIFECYCLE-001`, `004` through `007` and custody `001` through `016` implement generation/admission, list/read, durable disable/use denial, and complete restricted terminal logical destruction. ADR 0010's remaining cross-process coordination, external API/server authentication, actual media/managed-copy process, external immutable audit, and other-provider decisions remain open, as do authenticated integrity/rollback protection, successful signing, disable audit, and production encrypted/hardware custody.
+| ADR 0007 permits initial restricted plaintext bootstrap; amended ADRs 0008/0009 fix three-phase admission. Lifecycle `001`, `004` through `007`, custody `001` through `016`, and signing `001` through `005` implement generation/admission, list/read, durable disable/use denial, original-content signing/verification, and complete restricted terminal logical destruction. Remaining decisions include cross-process coordination, external API/server authentication, signing audit and malformed-input contracts, actual media/managed-copy process, external immutable audit, other providers, authenticated integrity/rollback protection, and production encrypted/hardware custody. Prehashed signing `006`/`007` remains future.
 
 | External audit immutability and evidence model
 | partially addressed / actionable
