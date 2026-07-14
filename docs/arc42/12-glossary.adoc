@@ -38,7 +38,7 @@ Status: confirmed/planned terms from Chapter 1, repository policy, C4 model, and
 
 | KMS
 | confirmed design / partially implemented runtime
-| Foundational upstream, standalone-capable bounded context that owns provider-neutral key lifecycle, signing, encryption, policy, audit, and custody contracts; it has no certificate-type dependency. Restricted generation, list/read, durable disable/use denial, content signing/verification `001`–`005`, and complete restricted single-process terminal logical destruction are implemented. Encryption, prehashed/PKCS #11 signing, cross-process destruction, and broader production operations remain planned.
+| Foundational upstream, standalone-capable bounded context that owns provider-neutral key lifecycle, signing, encryption, policy, audit, and custody contracts; it has no certificate-type dependency. Restricted generation, list/read, durable disable/use denial, original-content signing/verification and SHA-256-bound prehashed signing `001`–`007`, and complete restricted single-process terminal logical destruction are implemented. Encryption, PKCS #11/HSM signing, cross-process destruction, and broader production operations remain planned.
 | ADRs 0006, 0007, and 0010; C4; `REQ-KMS-KEY-LIFECYCLE-001`, `004` through `007`
 
 | Anti-corruption layer (ACL)
@@ -158,7 +158,7 @@ Status: confirmed/planned terms from Chapter 1, repository policy, C4 model, and
 
 | KMS key usage
 | implementation-informed / minimal vocabulary
-| Provider-neutral permitted-operation vocabulary. `KmsKeyUsage.SIGN` gates both content signing and verification; absence raises typed `KeyUsageDeniedException` before provider invocation.
+| Provider-neutral permitted-operation vocabulary. `KmsKeyUsage.SIGN` gates original-content signing, verification, and prehashed signing; absence raises typed `KeyUsageDeniedException` before provider invocation. Original-content denial is acceptance-validated; the corresponding prehashed branch exists in orchestration but is not separately acceptance-validated.
 | `KeyMetadata`, `REQ-KMS-SIGNING-003`, JavaSpec and Cucumber evidence
 
 | `signContent`
@@ -173,23 +173,28 @@ Status: confirmed/planned terms from Chapter 1, repository policy, C4 model, and
 
 | SHA-256-with-ECDSA
 | implementation-informed content-signing scheme
-| Provider-neutral scheme `SHA_256_WITH_ECDSA` for EC P-256 content signing. The current JCA infrastructure maps it internally to `SHA256withECDSA`; provider names and mechanisms are not consumer-visible.
-| `ContentSigningAlgorithm`, signing `001`–`005`, ADRs 0003/0007
+| Provider-neutral scheme `SHA_256_WITH_ECDSA` for EC P-256 signing. The current JCA infrastructure maps original content internally to combined `SHA256withECDSA` and an explicitly SHA-256-bound 32-byte digest to raw `NONEwithECDSA`; provider names and mechanisms are not consumer-visible.
+| `ContentSigningAlgorithm`, signing `001`–`007`, ADRs 0003/0007
 
 | DER ECDSA-Sig-Value
 | implementation-informed boundary format
-| DER sequence containing positive ECDSA integers `r` and `s`. This is the KMS signature boundary format for the validated content-signing slice, independent of provider-native encodings.
-| `REQ-KMS-SIGNING-001`
+| DER sequence containing positive ECDSA integers `r` and `s`. This is the KMS signature boundary format for validated original-content and prehashed signing, independent of provider-native encodings.
+| `REQ-KMS-SIGNING-001`/`006`
 
 | `signPrehashed`
-| future / not implemented
-| Separate planned operation accepting an explicitly identified, exactly sized digest without hashing it again. It is not an alias for `signContent`; requirements `006`/`007` remain future and `@not-implemented`.
-| `REQ-KMS-SIGNING-006`/`007`
+| implementation-informed
+| Separate provider-neutral operation accepting `KeyHandle`, `SHA_256_WITH_ECDSA`, explicit digest algorithm `SHA_256`, and exactly 32 digest bytes. `Sha256PrehashedDigest` validates length before provider access; JCA infrastructure uses raw `NONEwithECDSA`, signs exactly those bytes without rehashing, and returns DER ECDSA-Sig-Value. It is not an alias for `signContent`. Prehashed lifecycle/usage denial branches are not separately acceptance-validated.
+| `REQ-KMS-SIGNING-006`/`007`, `SignPrehashedUseCase`, `JcaPrehashedSigningAdapter`
+
+| SHA-256 prehashed digest
+| implementation-informed
+| Immutable provider-neutral digest value bound specifically to SHA-256 and exactly 32 bytes. A 31-byte value raises typed `InvalidDigestLengthException` with exact message `SHA-256 digest must be exactly 32 bytes, but was 31` before provider access. It does not generalize support to other digest algorithms or malformed-input classes.
+| `Sha256PrehashedDigest`, `PrehashedDigestAlgorithm.SHA_256`, `REQ-KMS-SIGNING-006`/`007`
 
 | KMS key lifecycle state
 | implementation-informed / lifecycle vocabulary
 | Provider-neutral lifecycle vocabulary with stable wire identities `PENDING_AUDIT`, `ENABLED`, `DISABLED`, `DESTROYING`, and `DESTROYED`. Only `ENABLED` permits cryptographic use. Terminal destruction starts only from `ENABLED` or `DISABLED` and completes only from `DESTROYING`; invalid source transitions are rejected.
-| `trust-engine-kms-domain`, KMS JavaSpec 19/19, lifecycle `006`/`007`, custody `010` through `013`
+| `trust-engine-kms-domain`, KMS JavaSpec 21/21, lifecycle `006`/`007`, custody `010` through `013`
 
 | KMS key origin
 | implementation-informed / minimal vocabulary
@@ -204,7 +209,7 @@ Status: confirmed/planned terms from Chapter 1, repository policy, C4 model, and
 | Key metadata
 | implementation-informed
 | Immutable snapshot of algorithm, allowed usages, label, lifecycle state, origin, and creation time. Admission, disable, and terminal-destruction transitions create snapshots that change only lifecycle state and preserve all other fields, including across `ENABLED` or `DISABLED` -> `DESTROYING` -> `DESTROYED`.
-| `KeyMetadata`, KMS JavaSpec 19/19, lifecycle `005` through `007`, custody `010`/`013`
+| `KeyMetadata`, KMS JavaSpec 21/21, lifecycle `005` through `007`, custody `010`/`013`
 
 | Ordinary key list
 | implementation-informed

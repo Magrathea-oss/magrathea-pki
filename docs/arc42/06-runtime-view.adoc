@@ -1,6 +1,6 @@
 = 6. Runtime View
 
-Status: implementation-informed for the in-process Certificate Profile Integrity, lifecycle-envelope, taxonomy, restricted KMS generation/admission, list/read, durable disable/use-denial, content signing/verification, and terminal logical-destruction flows; planned elsewhere. The C4 workspace contains corresponding implementation-informed KMS dynamic views.
+Status: implementation-informed for the in-process Certificate Profile Integrity, lifecycle-envelope, taxonomy, restricted KMS generation/admission, list/read, durable disable/use-denial, original-content signing/verification, prehashed signing, and terminal logical-destruction flows; planned elsewhere. The C4 workspace contains corresponding implementation-informed KMS dynamic views.
 
 == 6.1 Validated Certificate Profile Integrity Runtime
 
@@ -66,7 +66,7 @@ All five requirements `REQ-X509-SUBJECT-PUBLIC-KEY-PROFILE-001` through `005` ar
 
 == 6.5 Validated Restricted KMS Key-Generation Runtime
 
-KMS lifecycle requirements `REQ-KMS-KEY-LIFECYCLE-001`, `004` through `007`, restricted custody requirements `001` through `016`, and signing requirements `001` through `005` are `@implemented-and-validated`; the complete KMS suite passes 39/39 executable scenarios and 516/516 steps while future signing `006`/`007` remain skipped. The successful generation interaction is:
+KMS lifecycle requirements `REQ-KMS-KEY-LIFECYCLE-001`, `004` through `007`, restricted custody requirements `001` through `016`, and signing requirements `001` through `007` are `@implemented-and-validated`; the complete KMS suite passes 41/41 scenarios and 540/540 steps. The successful generation interaction is:
 
 [source,text]
 ----
@@ -170,7 +170,7 @@ Cucumber client/test boundary
 
 == 6.8 Validated KMS Content-Signing Runtime
 
-Status: implementation-informed for `REQ-KMS-SIGNING-001` through `005`; future `006`/`007` remain `@not-implemented`.
+Status: implementation-informed for `REQ-KMS-SIGNING-001` through `007`.
 
 The implemented original-content signing interaction is:
 
@@ -191,6 +191,26 @@ KMS consumer/test boundary
 
 `REQ-KMS-SIGNING-001` independently verifies the returned DER signature against the original content and corresponding SPKI and proves that substituting the caller-computed SHA-256 digest as `signContent` input is invalid. This distinguishes one combined SHA-256-with-ECDSA operation from double hashing or digest signing. JCA `SHA256withECDSA` is an infrastructure mapping of provider-neutral `SHA_256_WITH_ECDSA`; no JCA provider name or native mechanism crosses the KMS consumer boundary.
 
+The distinct prehashed interaction is:
+
+[source,text]
+----
+KMS consumer/test boundary
+-> SignPrehashedUseCase.signPrehashed(KeyHandle, SHA_256_WITH_ECDSA, SHA_256, digestBytes)
+   -> construct Sha256PrehashedDigest
+      -> require exactly 32 bytes; otherwise InvalidDigestLengthException before provider access
+   -> recover metadata; require usable lifecycle and SIGN usage
+   -> PrehashedSigningProviderPort
+      -> JcaPrehashedSigningAdapter
+         -> PlainFileKeyStoreAdapter loads the EC private key inside custody
+         -> JCA NONEwithECDSA receives exactly the validated 32-byte digest
+         -> no digest rehash
+         -> DER ECDSA-Sig-Value { r, s }
+-> DER signature bytes
+----
+
+`REQ-KMS-SIGNING-006` verifies that the provider receives exactly the supplied SHA-256 digest, raw ECDSA produces a DER signature that verifies against the original content under SHA-256-with-ECDSA, and treating the digest itself as original content fails verification. `REQ-KMS-SIGNING-007` rejects a 31-byte input with typed `InvalidDigestLengthException` and exact message `SHA-256 digest must be exactly 32 bytes, but was 31`; the signing provider receives zero calls. JCA `NONEwithECDSA` is infrastructure-only. The operation does not expose a raw provider mechanism or weaken the explicit provider-neutral SHA-256 binding.
+
 Verification is:
 
 [source,text]
@@ -206,9 +226,9 @@ KMS consumer/test boundary
 -> VALID or INVALID
 ----
 
-A corresponding key returns `VALID` (`002`); a different well-formed EC key returns `INVALID` after completed verification (`004`). Missing `SIGN` returns typed `KeyUsageDeniedException` before the signing provider (`003`). `PENDING_AUDIT`, `DISABLED`, and `DESTROYING` each return typed `KeyNotUsableException` before the provider (`005`, three examples). The five declarations therefore expand to seven passing examples and 78 steps.
+A corresponding key returns `VALID` (`002`); a different well-formed EC key returns `INVALID` after completed verification (`004`). Missing `SIGN` returns typed `KeyUsageDeniedException` before the signing provider (`003`). `PENDING_AUDIT`, `DISABLED`, and `DESTROYING` each return typed `KeyNotUsableException` before the provider (`005`, three examples). All seven declarations therefore expand to nine passing cases and 102 steps.
 
-Anti-fake boundary: malformed-input behavior, authorization/authentication adapters, signing audit, `signPrehashed`, wrong-digest-length handling, PKCS #11/HSM signing, external APIs, and deployed e2e/production support are not implemented. Signing `006` and `007` remain future, `@not-implemented`, and skipped.
+Anti-fake boundary: prehashed lifecycle and usage denials are present in application orchestration but are not separately acceptance-validated. Broader malformed-signature/input behavior, authorization/authentication adapters, signing audit, PKCS #11/HSM signing, external APIs, deployed e2e/production support, and compliance remain absent.
 
 == 6.9 Validated Terminal Logical-Destruction Runtime
 
@@ -254,9 +274,9 @@ The validated capability remains restricted and in-process. Cross-process draini
 | implemented and semantically validated in-process; not e2e
 | Future production edge -> manifest parser/content loader -> implemented application use cases and SnakeYAML adapter -> implemented domain identity/comparison -> future audit delivery on mismatch -> separate future issuance-policy engine on match.
 
-| Sign content within the current KMS boundary
+| Sign content or an explicitly bound SHA-256 digest within the current KMS boundary
 | implemented and semantically validated in-process; certificate ACL/API/audit integration absent
-| KMS consumer/test boundary -> `SignContentUseCase`/`VerifyContentUseCase` -> provider-neutral ports -> JCA adapters -> restricted custody. Original content is processed once with SHA-256-with-ECDSA; DER signatures and `VALID`/`INVALID` cross the boundary. No certificate type or JCA provider name enters consumer contracts.
+| KMS consumer/test boundary -> `SignContentUseCase`/`VerifyContentUseCase` or `SignPrehashedUseCase` -> provider-neutral ports -> JCA adapters -> restricted custody. Original content is processed once with `SHA256withECDSA`; an exactly 32-byte SHA-256 digest is signed raw with `NONEwithECDSA` and no rehash. DER signatures and `VALID`/`INVALID` cross the boundary; JCA names do not.
 
 | Sign with optional hardware custody
 | planned
@@ -299,7 +319,7 @@ The validated capability remains restricted and in-process. Cross-process draini
 | A deployed integrity-to-issuance flow cannot be modeled as implemented until issuance policy and target product assemblies exist.
 
 | actionable / needs-review
-| KMS lifecycle `001`, `004` through `007`, restricted custody `001` through `016`, and signing `001` through `005` validate the restricted lifecycle, original-content JCA-backed signing/verification, and complete single-process terminal logical destruction. Define and validate cross-process admission, actual media sanitization/managed-copy disposition, and external unknown-versus-destroyed semantics. Production use also requires concrete API/server authentication/authorization, signing audit, malformed-input contracts, encrypted/applicable hardware custody, and external immutable/WORM audit evidence. Prehashed signing `006`/`007` and pending-key disposition remain absent.
+| KMS lifecycle `001`, `004` through `007`, restricted custody `001` through `016`, and signing `001` through `007` validate the restricted lifecycle, original-content JCA-backed signing/verification, SHA-256-bound raw prehashed signing, exact pre-provider digest-length rejection, and complete single-process terminal logical destruction. Define and validate cross-process admission, actual media sanitization/managed-copy disposition, and external unknown-versus-destroyed semantics. Production use also requires concrete API/server authentication/authorization, signing audit, broader malformed-signature/input contracts, encrypted/applicable hardware custody, external immutable/WORM audit evidence, PKCS #11/HSM signing, and compliance evidence. Prehashed lifecycle/usage denial branches are not separately acceptance-validated; pending-key disposition remains absent.
 
 | actionable / blocked remainder
 | Implement and validate product-delivery requirements `001`–`008` before claiming runtime support. Resolve placeholder requirements `009`–`010` before implementing offline exchange or removable-media automation.
