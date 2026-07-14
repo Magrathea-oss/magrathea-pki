@@ -1,0 +1,302 @@
+{
+  "schemaVersion": "dataset-curation-correction-overlay-v1",
+  "episodeId": "0041-signing-success-result-exact-p256-der",
+  "status": "CORRECTED_PENDING_REREVIEW",
+  "scope": "QUARANTINED_SFT_PARALLEL_ACTION_CHRONOLOGY_AND_MUTABLE_CLASSIFICATION_ONLY",
+  "curatorDecision": {
+    "curatorStatus": "QUALITY_REJECTED",
+    "decision": "SFT_PARALLEL_TOOL_CHRONOLOGY_CORRECTION_REQUIRED",
+    "promotionEligible": false,
+    "traceId": "f0daa340-5cc4-46b1-9a7b-036d88741f3b",
+    "promptVersion": "bdd-java-dataset-curator-v2",
+    "reviewedDatasetCommit": "8fc96a53cbe5bf61a8657388fc6699cb3b1cec29",
+    "reviewedDatasetTree": "bcd28c935e28c4f006bea4d59f57a81617d0a72f",
+    "implementationCommit": "c4d181ec8b0c99bb7f35aa9ab56be792b15aaa84",
+    "partitionFamily": "kms-signing-operation-identity",
+    "coPartitionWith": [
+      "0035-signing-operation-id-canonical-base64url",
+      "0036-signing-operation-kind-sign-content",
+      "0037-signing-request-fingerprint-opaque-32-byte",
+      "0038-signing-scheme-stable-vocabulary",
+      "0039-signing-request-binding-exact-identity",
+      "0040-signing-terminal-outcome-stable-vocabulary"
+    ],
+    "blockingFindings": [
+      {
+        "type": "PARALLEL_ASSISTANT_ACTION_SPLIT_INTO_FABRICATED_SEQUENTIAL_TURNS",
+        "finding": "Raw assistant sequences 147, 238, and 274 became candidate assistant-message groups [20,22,24], [42,44,46,48,50], and [58,60] instead of one assistant message per selected source action."
+      },
+      {
+        "type": "TOOL_COMPLETION_CHRONOLOGY_REVERSED",
+        "finding": "Within source assistant sequence 238, the rejected candidate placed completion sequence 246 before completion sequence 245."
+      },
+      {
+        "type": "ASSISTANT_TOOL_CALL_ORDER_REVERSED",
+        "finding": "For source assistant sequence 274, the rejected candidate placed the selected hash call before the Git/tree call, contrary to sealed source call order."
+      }
+    ],
+    "reviewedArtifacts": [
+      {
+        "id": "raw-v2",
+        "path": "docs/dataset/raw/v2/0041-signing-success-result-exact-p256-der.json",
+        "sha256": "e9d92c47deb4578668fdbc238244077e51ea9bb8276517ef51305835930af8a6",
+        "byteSize": 67120
+      },
+      {
+        "id": "quarantined-sft",
+        "path": "docs/dataset/curated/quarantine/0041-signing-success-result-exact-p256-der.json",
+        "sha256": "2cf47c9d7ad7672b11b410ed291eaeb99b5df62640469f98aaa159f75d3a5236",
+        "byteSize": 73086
+      },
+      {
+        "id": "canonical-messages",
+        "sha256": "b60614af89f7387148c8ada1a5546f5ee050502b92d052015c88f35bb86d7710"
+      },
+      {
+        "id": "implementation-patch",
+        "path": "docs/dataset/artifacts/0041-signing-success-result-exact-p256-der/worktree.patch",
+        "sha256": "5fb5e025dfa9cd531aefd5f924c038b9c6b5f399ca057b9f9551577bb771abdb",
+        "byteSize": 8063
+      },
+      {
+        "id": "trace-validation",
+        "path": "docs/dataset/artifacts/0041-signing-success-result-exact-p256-der/trace-validation.json",
+        "sha256": "3549fc8b74b963149e7d7ef4991f5123a28029b1b6fd3712bd38f005edd9e357",
+        "byteSize": 13581
+      },
+      {
+        "id": "verification-evidence",
+        "path": "docs/dataset/artifacts/0041-signing-success-result-exact-p256-der/verification-evidence.json",
+        "sha256": "bbf54c1ffceb4c4541e4adaa1745b1f43b5bca799aabd3c493f8a03dd6f5e2a3",
+        "byteSize": 10920
+      },
+      {
+        "id": "manifest-at-review",
+        "path": "docs/dataset/manifest.jsonl",
+        "sha256": "90d538cd4c5a2ecdb75d76f73f20c50ddb2fcf0c714de870ccfa72c2dc200624",
+        "byteSize": 243801
+      }
+    ],
+    "sealedTrace": {
+      "events": {
+        "path": "trajectory://019f5dc5-436e-7600-9301-15f4d2cd4e03/f0daa340-5cc4-46b1-9a7b-036d88741f3b/events.jsonl",
+        "sha256": "c63e4535ee976e5a71958c6baa3145c3acd5abc5f6da140f01bcc9bd2e0e2ce6",
+        "byteSize": 1467237
+      },
+      "metadata": {
+        "path": "trajectory://019f5dc5-436e-7600-9301-15f4d2cd4e03/f0daa340-5cc4-46b1-9a7b-036d88741f3b/metadata.json",
+        "sha256": "e3cc0e62b08d4790220a3464e525767b36bac2935b356d71fa05157f05ef3bfd",
+        "byteSize": 99892
+      },
+      "seal": {
+        "path": "trajectory://019f5dc5-436e-7600-9301-15f4d2cd4e03/f0daa340-5cc4-46b1-9a7b-036d88741f3b/seal.json",
+        "sha256": "dfc822847ba91e2e84b9757cc1d2fc50adc29915faa2863c9edd1528b4bd31fc",
+        "byteSize": 197265
+      },
+      "eventCount": 205,
+      "finalEventHash": "fde290068a809e5ec2284789a824c6f3384ba4231b66ec62e05fb735bea69ac3",
+      "assistantToolCalls": 50,
+      "toolExecutionStarts": 50,
+      "toolExecutionEnds": 50,
+      "complete": true,
+      "exitCode": 0,
+      "changedFiles": []
+    }
+  },
+  "immutableSources": {
+    "rawEpisode": {
+      "path": "docs/dataset/raw/v2/0041-signing-success-result-exact-p256-der.json",
+      "sha256": "e9d92c47deb4578668fdbc238244077e51ea9bb8276517ef51305835930af8a6",
+      "byteSize": 67120,
+      "unchanged": true
+    },
+    "sourceTrace": {
+      "traceId": "768b2d49-947e-4b78-a6ba-a7a08c145cf4",
+      "eventsSha256": "e8504992e224e30c514b712a04d5e3ad1d14c8c4032d9523a8e2fbb8107d9a75",
+      "metadataSha256": "53ab127f95db78cdc6b61ccc91246bf723615f1b3ee1af54d37a09ac45cc3215",
+      "sealSha256": "c01b3e96e0bc671c37732a51cee97d2f0f2788935c7963e1bcaa5e020fea65f3",
+      "eventCount": 315,
+      "finalEventHash": "8835e772d21061a784f8588a0e0a9e757148c8b01910c82ca82085602d6db820",
+      "referencesUnchanged": true
+    },
+    "implementationPatch": {
+      "path": "docs/dataset/artifacts/0041-signing-success-result-exact-p256-der/worktree.patch",
+      "sha256": "5fb5e025dfa9cd531aefd5f924c038b9c6b5f399ca057b9f9551577bb771abdb",
+      "byteSize": 8063,
+      "unchanged": true
+    },
+    "traceValidation": {
+      "path": "docs/dataset/artifacts/0041-signing-success-result-exact-p256-der/trace-validation.json",
+      "sha256": "3549fc8b74b963149e7d7ef4991f5123a28029b1b6fd3712bd38f005edd9e357",
+      "byteSize": 13581,
+      "unchanged": true
+    },
+    "verificationEvidence": {
+      "path": "docs/dataset/artifacts/0041-signing-success-result-exact-p256-der/verification-evidence.json",
+      "sha256": "bbf54c1ffceb4c4541e4adaa1745b1f43b5bca799aabd3c493f8a03dd6f5e2a3",
+      "byteSize": 10920,
+      "unchanged": true
+    }
+  },
+  "supersededDerivedView": {
+    "originalPath": "docs/dataset/curated/quarantine/0041-signing-success-result-exact-p256-der.json",
+    "preservedPath": "docs/dataset/artifacts/0041-signing-success-result-exact-p256-der/superseded/quarantined-sft-2cf47c9d7ad7672b11b410ed291eaeb99b5df62640469f98aaa159f75d3a5236.json",
+    "sha256": "2cf47c9d7ad7672b11b410ed291eaeb99b5df62640469f98aaa159f75d3a5236",
+    "byteSize": 73086,
+    "messagesCanonicalSha256": "b60614af89f7387148c8ada1a5546f5ee050502b92d052015c88f35bb86d7710",
+    "immutable": true,
+    "curatorDisposition": "QUALITY_REJECTED"
+  },
+  "replacementDerivedView": {
+    "path": "docs/dataset/curated/quarantine/0041-signing-success-result-exact-p256-der.json",
+    "sha256": "7a972241a94330107bcc204f943521fce35873caf2098988d3b0160cb28d5e7f",
+    "byteSize": 72603,
+    "curationStatus": "QUARANTINED",
+    "independentApprovalRequired": true,
+    "promotionBlocked": true,
+    "messageCount": 55,
+    "roleCounts": {
+      "system": 1,
+      "user": 1,
+      "assistant": 23,
+      "tool": 30
+    },
+    "selectedToolCalls": 30,
+    "structuredToolPairs": 30,
+    "messagesCanonicalSha256": "9e5d0a54ced7b99b16fccf2d861301e169925ab88df7a2201055c582c2a4bfb8",
+    "allNonGroupingContentUnchanged": true,
+    "boundCuratorTraceId": "f0daa340-5cc4-46b1-9a7b-036d88741f3b"
+  },
+  "parallelChronologyCorrections": [
+    {
+      "sourceAssistantSequence": 147,
+      "sourceAssistantEventHash": "14bc00230cb237f0c651fc0414fa7deffc1066d6cb2c5254c853b6b545986828",
+      "replacementAssistantMessageIndex": 20,
+      "selectedCallsInSourceOrder": [
+        "call_K6YwRWPqsPavEdX27o5mhLNe|fc_0729b93843b51522016a5672b7bc84819196478dbc55efccd2",
+        "call_HKBdpIAIa3qJhYMcu3ZAUo3C|fc_0729b93843b51522016a5672b7bca481918b337f44e771e357",
+        "call_RUH0RuWkehkBjAFdhuJ3gQYQ|fc_0729b93843b51522016a5672b7bcac8191b6057e4923d57053"
+      ],
+      "resultsInCompletionOrder": [152, 153, 155],
+      "replacementToolMessageIndexes": [21, 22, 23],
+      "resultEventHashes": [
+        "ecca2e0a41e3bb397e7c38a9ab466f928c995579db9dcac259d44c6af1f7f555",
+        "70cbd4d2047509e7b8628a0e2f9f911e211c989cffe80579b8c2fd979bd82ea1",
+        "a0547aa4a6439b265923b27fd20edb4504dff2bf24c37a8cbb7ff77fb98f4275"
+      ]
+    },
+    {
+      "sourceAssistantSequence": 238,
+      "sourceAssistantEventHash": "dabe8a30a1f39baeabcaaf1d2b39bca401ecc4eed56cc39a2764f06787e47966",
+      "replacementAssistantMessageIndex": 40,
+      "selectedCallsInSourceOrder": [
+        "call_X10dhB91y7Opdqfph2BlcUeV|fc_0729b93843b51522016a56733a459081918a313b77825196ad",
+        "call_FqZTg9D7AwgJmecOWOheXGSK|fc_0729b93843b51522016a56733a45a481919bd9f84c2ab8a2e8",
+        "call_YsrMpmgNVOntYl9ePQciNi3M|fc_0729b93843b51522016a56733a45a88191822720551159c471",
+        "call_yV6oPncVXEtSSjiBgK3d2aeV|fc_0729b93843b51522016a56733a45b08191a59b2a546780bfb9",
+        "call_wk62rNHzvWI0wwXI0hOhwBLw|fc_0729b93843b51522016a56733a45b88191908600b4c029e1ae"
+      ],
+      "resultsInCompletionOrder": [244, 245, 246, 247, 248],
+      "replacementToolMessageIndexes": [41, 42, 43, 44, 45],
+      "resultEventHashes": [
+        "93db494a9e768296cfa12d636a6aa2350c54382e8aaa6082c1bfbe38324b2976",
+        "1e60aefdcea3516d169785402e412685a0af2958358637906e9ac53ba1a91114",
+        "cccc28d063192cacb3e62c72d8d111a7209e5930eb5e03b75fc24af478ade7e1",
+        "35421a5e1067a685adc179ce1e42db16aee03d9f92340babe9148bbc6c4344ae",
+        "1fc44511d10919a789b8ff05cd8687fa9f5f8a873a6d9505dde281c8b583db66"
+      ]
+    },
+    {
+      "sourceAssistantSequence": 274,
+      "sourceAssistantEventHash": "47999afaf16c6cd97b5a76796475e68d0c6ff9806bc572cea2b1c1137c2c7e6e",
+      "replacementAssistantMessageIndex": 52,
+      "selectedCallsInSourceOrder": [
+        "call_YCpYT8lt6haKKlm3i5wrgiw3|fc_0729b93843b51522016a56735ec1e88191bee2962914dd0058",
+        "call_e8aheNUZZPvJif8u7E9wdbkK|fc_0729b93843b51522016a56735ec1f4819187b17a924ee9b84a"
+      ],
+      "resultsInCompletionOrder": [279, 280],
+      "replacementToolMessageIndexes": [53, 54],
+      "resultToolCallOrder": [
+        "call_e8aheNUZZPvJif8u7E9wdbkK|fc_0729b93843b51522016a56735ec1f4819187b17a924ee9b84a",
+        "call_YCpYT8lt6haKKlm3i5wrgiw3|fc_0729b93843b51522016a56735ec1e88191bee2962914dd0058"
+      ],
+      "resultEventHashes": [
+        "0200008ff74f8d38874629298f55376cacc11fec3ffd0b3548bb4e1f3695ab76",
+        "33460f837902823d4cab1f8a00b7dfbdc5704f385c9d88ccdac52b2d53db1bf6"
+      ]
+    }
+  ],
+  "blockingFindingsResolution": [
+    {
+      "type": "PARALLEL_ASSISTANT_ACTION_SPLIT_INTO_FABRICATED_SEQUENTIAL_TURNS",
+      "resolution": "Each selected subset from source assistant sequences 147, 238, and 274 is now represented by exactly one assistant message with multiple structured tool calls."
+    },
+    {
+      "type": "TOOL_COMPLETION_CHRONOLOGY_REVERSED",
+      "resolution": "Source sequence 238 results now occur in sealed completion order 244, 245, 246, 247, 248."
+    },
+    {
+      "type": "ASSISTANT_TOOL_CALL_ORDER_REVERSED",
+      "resolution": "Source sequence 274 selected calls now remain Git/tree then hashes, while result messages retain sealed completion order hashes 279 then Git/tree 280."
+    }
+  ],
+  "effectiveStatus": {
+    "recordedCurationStatus": "BEHAVIOR_VERIFIED",
+    "effectiveCurationStatus": "BEHAVIOR_VERIFIED",
+    "derivedSftViewStatus": "QUARANTINED",
+    "correctionStatus": "CORRECTED_PENDING_REREVIEW",
+    "sftEligibility": "NEEDS_HUMAN_REVIEW",
+    "promotionBlocked": true,
+    "independentCuratorReviewRequested": true,
+    "curatorRereviewRequired": true,
+    "rlSidecar": "NOT_EMITTED",
+    "preferenceArtifact": "NOT_EMITTED",
+    "evaluationEligibility": "NOT_ELIGIBLE",
+    "evaluationArtifact": "NOT_EMITTED"
+  },
+  "validation": {
+    "status": "PASS_WITH_PRE_EXISTING_GOVERNANCE_WARNINGS",
+    "rawEpisodeSchemaAndImmutability": "PASS",
+    "sourceTraceImmutability": "PASS",
+    "implementationEvidenceImmutability": "PASS",
+    "curatorSealAndHashChain": "PASS_205_EVENTS",
+    "curatorStructuredToolPairing": "PASS_50_OF_50_OF_50",
+    "sourceSealAndHashChain": "PASS_315_EVENTS",
+    "sourceStructuredToolPairing": "PASS_65_OF_65_OF_65",
+    "supersededCandidateImmutability": "PASS",
+    "candidateShape": "PASS_55_MESSAGES_23_ASSISTANT_30_TOOL_30_STRUCTURED_PAIRS",
+    "candidateParallelActionGrouping": "PASS_SOURCE_ACTIONS_147_238_274",
+    "candidateCompletionChronology": "PASS_152_153_155__244_245_246_247_248__279_280",
+    "allNonGroupingContentUnchanged": "PASS",
+    "messagesCanonicalSha256": "9e5d0a54ced7b99b16fccf2d861301e169925ab88df7a2201055c582c2a4bfb8",
+    "privacyCheck": "PASS_55_MESSAGES",
+    "datasetValidator": "PASS",
+    "rlDatasetValidator": "PASS_NO_0041_SIDECAR",
+    "auditCorrectionValidator": "PASS_WITH_SEALED_TRACES",
+    "gitDiffCheck": "PASS_DATASET_CORRECTION_ONLY",
+    "agentContractValidator": "WARN_4_PRE_EXISTING_AGENTS_MD_POLICY_TEXT_FAILURES"
+  },
+  "freshRereviewHandoff": {
+    "required": true,
+    "status": "PENDING_FRESH_INDEPENDENT_REVIEW",
+    "reviewer": "dataset-curator",
+    "artifactPath": "docs/dataset/curated/quarantine/0041-signing-success-result-exact-p256-der.json",
+    "artifactSha256": "7a972241a94330107bcc204f943521fce35873caf2098988d3b0160cb28d5e7f",
+    "artifactByteSize": 72603,
+    "messagesCanonicalSha256": "9e5d0a54ced7b99b16fccf2d861301e169925ab88df7a2201055c582c2a4bfb8",
+    "rawEpisodeSha256": "e9d92c47deb4578668fdbc238244077e51ea9bb8276517ef51305835930af8a6",
+    "supersededArtifactPath": "docs/dataset/artifacts/0041-signing-success-result-exact-p256-der/superseded/quarantined-sft-2cf47c9d7ad7672b11b410ed291eaeb99b5df62640469f98aaa159f75d3a5236.json",
+    "supersededArtifactSha256": "2cf47c9d7ad7672b11b410ed291eaeb99b5df62640469f98aaa159f75d3a5236",
+    "partitionFamily": "kms-signing-operation-identity",
+    "coPartitionWith": [
+      "0035-signing-operation-id-canonical-base64url",
+      "0036-signing-operation-kind-sign-content",
+      "0037-signing-request-fingerprint-opaque-32-byte",
+      "0038-signing-scheme-stable-vocabulary",
+      "0039-signing-request-binding-exact-identity",
+      "0040-signing-terminal-outcome-stable-vocabulary"
+    ],
+    "requestedDecision": "FRESH_INDEPENDENT_SFT_REREVIEW",
+    "prohibitedOutputs": ["RL", "PREFERENCE", "EVALUATION"]
+  }
+}

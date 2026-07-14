@@ -13,9 +13,9 @@
     "sourceTraceId": "768b2d49-947e-4b78-a6ba-a7a08c145cf4",
     "format": "structured-tool-call-candidate",
     "selectedToolCalls": 30,
-    "messageCount": 62,
+    "messageCount": 55,
     "structuredToolPairs": 30,
-    "messagesCanonicalSha256": "b60614af89f7387148c8ada1a5546f5ee050502b92d052015c88f35bb86d7710",
+    "messagesCanonicalSha256": "9e5d0a54ced7b99b16fccf2d861301e169925ab88df7a2201055c582c2a4bfb8",
     "sanitization": "Private trajectory, Maven-repository, workspace, and temporary-directory roots are replaced with explicit neutral placeholders; hidden reasoning is absent; harness-only truncation trailers are excluded; real bounded tool names, arguments, results, new-subject boundary, structural/generated RED, matcher correction, GREEN gates, patch, and commit chronology are retained."
   },
   "knownIssues": [
@@ -230,17 +230,7 @@
             "name": "read",
             "arguments": "{\"path\":\"trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningSuccessResult.java\"}"
           }
-        }
-      ]
-    },
-    {
-      "role": "tool",
-      "tool_call_id": "call_K6YwRWPqsPavEdX27o5mhLNe|fc_0729b93843b51522016a5672b7bc84819196478dbc55efccd2",
-      "content": "package com.magrathea.trustengine.kms.signing;\n\npublic record SigningSuccessResult(byte[] derSignature) {\n    public SigningTerminalOutcome outcome() {\n        // javaspec:stub\n        return null;\n    }\n}\n"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
+        },
         {
           "id": "call_HKBdpIAIa3qJhYMcu3ZAUo3C|fc_0729b93843b51522016a5672b7bca481918b337f44e771e357",
           "type": "function",
@@ -248,17 +238,7 @@
             "name": "read",
             "arguments": "{\"path\":\"trust-engine-kms-domain/target/generated-sources/javaspec/spec/com/magrathea/trustengine/kms/signing/SigningSuccessResultSpecSupport.java\"}"
           }
-        }
-      ]
-    },
-    {
-      "role": "tool",
-      "tool_call_id": "call_HKBdpIAIa3qJhYMcu3ZAUo3C|fc_0729b93843b51522016a5672b7bca481918b337f44e771e357",
-      "content": "package spec.com.magrathea.trustengine.kms.signing;\n\nimport com.magrathea.trustengine.kms.signing.SigningSuccessResult;\nimport com.magrathea.trustengine.kms.signing.SigningTerminalOutcome;\n\npublic class SigningSuccessResultSpecSupport extends io.github.jvmspec.api.ObjectBehavior<SigningSuccessResult> {\n    public SigningSuccessResultSpecSupport() {\n        super(SigningSuccessResult.class);\n        beConstructedWith((byte[]) null);\n    }\n\n    protected io.github.jvmspec.matcher.Matchable<byte[]> derSignature() {\n        return match(subject().derSignature());\n    }\n\n    protected io.github.jvmspec.matcher.Matchable<SigningTerminalOutcome> outcome() {\n        return match(subject().outcome());\n    }\n\n    protected void shouldHaveDerSignature(byte[] expected) {\n        derSignature().shouldReturn(expected);\n    }\n\n    protected void shouldNotHaveDerSignature(byte[] unexpected) {\n        derSignature().shouldNotReturn(unexpected);\n    }\n\n    protected void shouldHaveOutcome(com.magrathea.trustengine.kms.signing.SigningTerminalOutcome expected) {\n        outcome().shouldReturn(expected);\n    }\n\n    protected void shouldNotHaveOutcome(com.magrathea.trustengine.kms.signing.SigningTerminalOutcome unexpected) {\n        outcome().shouldNotReturn(unexpected);\n    }\n\n    @Override\n    public SigningSuccessResultThrowExpectation shouldThrow(Class<? extends Throwable> expectedType) {\n        return new SigningSuccessResultThrowExpectation(expectedType);\n    }\n\n    protected class SigningSuccessResultThrowExpectation extends io.github.jvmspec.api.ObjectBehavior.ThrowExpectation {\n        protected SigningSuccessResultThrowExpectation(Class<? extends Throwable> expectedType) {\n            super(SigningSuccessResultSpecSupport.this, expectedType);\n        }\n\n        public void duringDerSignature() {\n            during(new io.github.jvmspec.api.ObjectBehavior.ThrowingRunnable() {\n                @Override\n                public void run() throws Throwable {\n                    subject().derSignature();\n                }\n            });\n        }\n\n        public void duringOutcome() {\n            during(new io.github.jvmspec.api.ObjectBehavior.ThrowingRunnable() {\n                @Override\n                public void run() throws Throwable {\n                    subject().outcome();\n                }\n            });\n        }\n    }\n}\n"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
+        },
         {
           "id": "call_RUH0RuWkehkBjAFdhuJ3gQYQ|fc_0729b93843b51522016a5672b7bcac8191b6057e4923d57053",
           "type": "function",
@@ -268,6 +248,16 @@
           }
         }
       ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_K6YwRWPqsPavEdX27o5mhLNe|fc_0729b93843b51522016a5672b7bc84819196478dbc55efccd2",
+      "content": "package com.magrathea.trustengine.kms.signing;\n\npublic record SigningSuccessResult(byte[] derSignature) {\n    public SigningTerminalOutcome outcome() {\n        // javaspec:stub\n        return null;\n    }\n}\n"
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_HKBdpIAIa3qJhYMcu3ZAUo3C|fc_0729b93843b51522016a5672b7bca481918b337f44e771e357",
+      "content": "package spec.com.magrathea.trustengine.kms.signing;\n\nimport com.magrathea.trustengine.kms.signing.SigningSuccessResult;\nimport com.magrathea.trustengine.kms.signing.SigningTerminalOutcome;\n\npublic class SigningSuccessResultSpecSupport extends io.github.jvmspec.api.ObjectBehavior<SigningSuccessResult> {\n    public SigningSuccessResultSpecSupport() {\n        super(SigningSuccessResult.class);\n        beConstructedWith((byte[]) null);\n    }\n\n    protected io.github.jvmspec.matcher.Matchable<byte[]> derSignature() {\n        return match(subject().derSignature());\n    }\n\n    protected io.github.jvmspec.matcher.Matchable<SigningTerminalOutcome> outcome() {\n        return match(subject().outcome());\n    }\n\n    protected void shouldHaveDerSignature(byte[] expected) {\n        derSignature().shouldReturn(expected);\n    }\n\n    protected void shouldNotHaveDerSignature(byte[] unexpected) {\n        derSignature().shouldNotReturn(unexpected);\n    }\n\n    protected void shouldHaveOutcome(com.magrathea.trustengine.kms.signing.SigningTerminalOutcome expected) {\n        outcome().shouldReturn(expected);\n    }\n\n    protected void shouldNotHaveOutcome(com.magrathea.trustengine.kms.signing.SigningTerminalOutcome unexpected) {\n        outcome().shouldNotReturn(unexpected);\n    }\n\n    @Override\n    public SigningSuccessResultThrowExpectation shouldThrow(Class<? extends Throwable> expectedType) {\n        return new SigningSuccessResultThrowExpectation(expectedType);\n    }\n\n    protected class SigningSuccessResultThrowExpectation extends io.github.jvmspec.api.ObjectBehavior.ThrowExpectation {\n        protected SigningSuccessResultThrowExpectation(Class<? extends Throwable> expectedType) {\n            super(SigningSuccessResultSpecSupport.this, expectedType);\n        }\n\n        public void duringDerSignature() {\n            during(new io.github.jvmspec.api.ObjectBehavior.ThrowingRunnable() {\n                @Override\n                public void run() throws Throwable {\n                    subject().derSignature();\n                }\n            });\n        }\n\n        public void duringOutcome() {\n            during(new io.github.jvmspec.api.ObjectBehavior.ThrowingRunnable() {\n                @Override\n                public void run() throws Throwable {\n                    subject().outcome();\n                }\n            });\n        }\n    }\n}\n"
     },
     {
       "role": "tool",
@@ -428,17 +418,7 @@
             "name": "read",
             "arguments": "{\"path\":\"trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningSuccessResult.java\"}"
           }
-        }
-      ]
-    },
-    {
-      "role": "tool",
-      "tool_call_id": "call_X10dhB91y7Opdqfph2BlcUeV|fc_0729b93843b51522016a56733a459081918a313b77825196ad",
-      "content": "package com.magrathea.trustengine.kms.signing;\n\nimport java.math.BigInteger;\nimport java.util.Arrays;\n\npublic record SigningSuccessResult(byte[] derSignature) {\n    private static final int MAX_DER_BYTES = 72;\n    private static final BigInteger P256_ORDER = new BigInteger(\n            \"ffffffff00000000ffffffffffffffffbce6faada7179e84f3b9cac2fc632551\",\n            16);\n\n    public SigningSuccessResult {\n        if (derSignature == null) {\n            throw new InvalidSigningProviderResultException();\n        }\n        derSignature = derSignature.clone();\n        if (!isValidP256DerSignature(derSignature)) {\n            throw new InvalidSigningProviderResultException();\n        }\n    }\n\n    @Override\n    public byte[] derSignature() {\n        return derSignature.clone();\n    }\n\n    @Override\n    public boolean equals(Object candidate) {\n        return this == candidate\n                || candidate instanceof SigningSuccessResult other\n                && Arrays.equals(derSignature, other.derSignature);\n    }\n\n    @Override\n    public int hashCode() {\n        return Arrays.hashCode(derSignature);\n    }\n\n    public SigningTerminalOutcome outcome() {\n        return SigningTerminalOutcome.SUCCESS;\n    }\n\n    private static boolean isValidP256DerSignature(byte[] derSignature) {\n        if (derSignature.length < 8\n                || derSignature.length > MAX_DER_BYTES\n                || unsigned(derSignature[0]) != 0x30\n                || unsigned(derSignature[1]) != derSignature.length - 2) {\n            return false;\n        }\n\n        int secondIntegerOffset = endOfValidScalar(derSignature, 2);\n        return secondIntegerOffset >= 0\n                && endOfValidScalar(derSignature, secondIntegerOffset) == derSignature.length;\n    }\n\n    private static int endOfValidScalar(byte[] derSignature, int offset) {\n        if (offset + 2 > derSignature.length || unsigned(derSignature[offset]) != 0x02) {\n            return -1;\n        }\n\n        int scalarLength = unsigned(derSignature[offset + 1]);\n        int scalarOffset = offset + 2;\n        int scalarEnd = scalarOffset + scalarLength;\n        if (scalarLength == 0 || scalarLength > 33 || scalarEnd > derSignature.length) {\n            return -1;\n        }\n\n        int first = unsigned(derSignature[scalarOffset]);\n        if ((first & 0x80) != 0\n                || first == 0 && (scalarLength == 1\n                || (unsigned(derSignature[scalarOffset + 1]) & 0x80) == 0)) {\n            return -1;\n        }\n\n        BigInteger scalar = new BigInteger(\n                1,\n                Arrays.copyOfRange(derSignature, scalarOffset, scalarEnd));\n        return scalar.signum() > 0 && scalar.compareTo(P256_ORDER) < 0 ? scalarEnd : -1;\n    }\n\n    private static int unsigned(byte value) {\n        return value & 0xff;\n    }\n}\n"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
+        },
         {
           "id": "call_FqZTg9D7AwgJmecOWOheXGSK|fc_0729b93843b51522016a56733a45a481919bd9f84c2ab8a2e8",
           "type": "function",
@@ -446,17 +426,7 @@
             "name": "read",
             "arguments": "{\"path\":\"trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidSigningProviderResultException.java\"}"
           }
-        }
-      ]
-    },
-    {
-      "role": "tool",
-      "tool_call_id": "call_FqZTg9D7AwgJmecOWOheXGSK|fc_0729b93843b51522016a56733a45a481919bd9f84c2ab8a2e8",
-      "content": "package com.magrathea.trustengine.kms.signing;\n\npublic final class InvalidSigningProviderResultException extends IllegalArgumentException {\n    private static final String CODE = \"SIGNING_PROVIDER_INVALID_RESULT\";\n    private static final String MESSAGE =\n            \"Signing provider returned an invalid EC P-256 DER ECDSA-Sig-Value\";\n\n    InvalidSigningProviderResultException() {\n        super(MESSAGE);\n    }\n\n    public String code() {\n        return CODE;\n    }\n}\n"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
+        },
         {
           "id": "call_YsrMpmgNVOntYl9ePQciNi3M|fc_0729b93843b51522016a56733a45a88191822720551159c471",
           "type": "function",
@@ -464,17 +434,7 @@
             "name": "read",
             "arguments": "{\"path\":\"trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningSuccessResultSpec.java\"}"
           }
-        }
-      ]
-    },
-    {
-      "role": "tool",
-      "tool_call_id": "call_YsrMpmgNVOntYl9ePQciNi3M|fc_0729b93843b51522016a56733a45a88191822720551159c471",
-      "content": "package spec.com.magrathea.trustengine.kms.signing;\n\nimport com.magrathea.trustengine.kms.signing.InvalidSigningProviderResultException;\nimport com.magrathea.trustengine.kms.signing.SigningSuccessResult;\nimport com.magrathea.trustengine.kms.signing.SigningTerminalOutcome;\n\nimport java.util.Arrays;\nimport java.util.HexFormat;\n\npublic class SigningSuccessResultSpec extends SigningSuccessResultSpecSupport {\n    private static final String P256_ORDER =\n            \"ffffffff00000000ffffffffffffffffbce6faada7179e84f3b9cac2fc632551\";\n\n    /**\n     * ADR 0011; REQ-KMS-KEY-AUDIT-002/007/008/010 — features/kms/key-audit.feature.\n     */\n    public void it_is_the_exact_immutable_validated_ec_p256_der_success_payload() {\n        byte[] suppliedDer = der(\"3006020101020101\");\n\n        shouldBeARecord();\n        beConstructedWith(suppliedDer);\n        outcome().shouldReturn(SigningTerminalOutcome.SUCCESS);\n\n        byte[] expectedDer = suppliedDer.clone();\n        SigningSuccessResult result = new SigningSuccessResult(suppliedDer);\n        suppliedDer[4] = 2;\n        shouldEqual(Arrays.equals(result.derSignature(), expectedDer), true);\n\n        byte[] exposedDer = result.derSignature();\n        exposedDer[4] = 3;\n        shouldEqual(Arrays.equals(result.derSignature(), expectedDer), true);\n\n        SigningSuccessResult equalResult = new SigningSuccessResult(expectedDer.clone());\n        shouldEqual(result, equalResult);\n        shouldEqual(result.hashCode(), equalResult.hashCode());\n        shouldEqual(result.outcome(), SigningTerminalOutcome.SUCCESS);\n\n        byte[] maximumValidDer = scalarPair(P256_ORDER.substring(0, 63) + \"0\");\n        shouldEqual(maximumValidDer.length, 72);\n        shouldEqual(Arrays.equals(\n                new SigningSuccessResult(maximumValidDer).derSignature(), maximumValidDer), true);\n\n        assertInvalid(null);\n        assertInvalid(new byte[0]);\n        assertInvalid(new byte[73]);\n        assertInvalid(der(\"3000\"));\n        assertInvalid(der(\"3106020101020101\"));\n        assertInvalid(der(\"300602010102010100\"));\n        assertInvalid(der(\"3007020101020101\"));\n        assertInvalid(der(\"308106020101020101\"));\n        assertInvalid(der(\"3003020101\"));\n        assertInvalid(der(\"3009020101020101020101\"));\n        assertInvalid(der(\"3006020100020101\"));\n        assertInvalid(der(\"3006020180020101\"));\n        assertInvalid(der(\"300702020001020101\"));\n        assertInvalid(der(\"3006030101020101\"));\n        assertInvalid(der(\"30050200020101\"));\n        assertInvalid(scalarPair(P256_ORDER));\n    }\n\n    private byte[] scalarPair(String scalarHex) {\n        return der(\"3046022100\" + scalarHex + \"022100\" + scalarHex);\n    }\n\n    private byte[] der(String hex) {\n        return HexFormat.of().parseHex(hex);\n    }\n\n    private void assertInvalid(byte[] invalidDer) {\n        try {\n            new SigningSuccessResult(invalidDer);\n            throw new AssertionError(\"Expected an invalid signing provider result to be rejected\");\n        } catch (InvalidSigningProviderResultException invalidResult) {\n            shouldEqual(invalidResult.code(), \"SIGNING_PROVIDER_INVALID_RESULT\");\n            shouldEqual(\n                    invalidResult.getMessage(),\n                    \"Signing provider returned an invalid EC P-256 DER ECDSA-Sig-Value\");\n        }\n    }\n}\n"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
+        },
         {
           "id": "call_yV6oPncVXEtSSjiBgK3d2aeV|fc_0729b93843b51522016a56733a45b08191a59b2a546780bfb9",
           "type": "function",
@@ -482,17 +442,7 @@
             "name": "bash",
             "arguments": "{\"command\":\"for f in <temp>/signing-success-baseline.json <temp>/signing-success-structural-red.json <temp>/signing-success-generated-red.json <temp>/signing-success-selected-green.json <temp>/signing-success-full-green.json <temp>/signing-success-maven-verify.log; do if test -f \\\"$f\\\"; then sha256sum \\\"$f\\\"; else printf 'ABSENT %s\\\\n' \\\"$f\\\"; fi; done\"}"
           }
-        }
-      ]
-    },
-    {
-      "role": "tool",
-      "tool_call_id": "call_yV6oPncVXEtSSjiBgK3d2aeV|fc_0729b93843b51522016a56733a45b08191a59b2a546780bfb9",
-      "content": "ABSENT <temp>/signing-success-baseline.json\nABSENT <temp>/signing-success-structural-red.json\nABSENT <temp>/signing-success-generated-red.json\nABSENT <temp>/signing-success-selected-green.json\nABSENT <temp>/signing-success-full-green.json\nb07b7b7095149320f6e3251692174a7779d773cb63de5a0b38b2bd712f60b340  <temp>/signing-success-maven-verify.log\n"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
+        },
         {
           "id": "call_wk62rNHzvWI0wwXI0hOhwBLw|fc_0729b93843b51522016a56733a45b88191908600b4c029e1ae",
           "type": "function",
@@ -502,6 +452,26 @@
           }
         }
       ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_X10dhB91y7Opdqfph2BlcUeV|fc_0729b93843b51522016a56733a459081918a313b77825196ad",
+      "content": "package com.magrathea.trustengine.kms.signing;\n\nimport java.math.BigInteger;\nimport java.util.Arrays;\n\npublic record SigningSuccessResult(byte[] derSignature) {\n    private static final int MAX_DER_BYTES = 72;\n    private static final BigInteger P256_ORDER = new BigInteger(\n            \"ffffffff00000000ffffffffffffffffbce6faada7179e84f3b9cac2fc632551\",\n            16);\n\n    public SigningSuccessResult {\n        if (derSignature == null) {\n            throw new InvalidSigningProviderResultException();\n        }\n        derSignature = derSignature.clone();\n        if (!isValidP256DerSignature(derSignature)) {\n            throw new InvalidSigningProviderResultException();\n        }\n    }\n\n    @Override\n    public byte[] derSignature() {\n        return derSignature.clone();\n    }\n\n    @Override\n    public boolean equals(Object candidate) {\n        return this == candidate\n                || candidate instanceof SigningSuccessResult other\n                && Arrays.equals(derSignature, other.derSignature);\n    }\n\n    @Override\n    public int hashCode() {\n        return Arrays.hashCode(derSignature);\n    }\n\n    public SigningTerminalOutcome outcome() {\n        return SigningTerminalOutcome.SUCCESS;\n    }\n\n    private static boolean isValidP256DerSignature(byte[] derSignature) {\n        if (derSignature.length < 8\n                || derSignature.length > MAX_DER_BYTES\n                || unsigned(derSignature[0]) != 0x30\n                || unsigned(derSignature[1]) != derSignature.length - 2) {\n            return false;\n        }\n\n        int secondIntegerOffset = endOfValidScalar(derSignature, 2);\n        return secondIntegerOffset >= 0\n                && endOfValidScalar(derSignature, secondIntegerOffset) == derSignature.length;\n    }\n\n    private static int endOfValidScalar(byte[] derSignature, int offset) {\n        if (offset + 2 > derSignature.length || unsigned(derSignature[offset]) != 0x02) {\n            return -1;\n        }\n\n        int scalarLength = unsigned(derSignature[offset + 1]);\n        int scalarOffset = offset + 2;\n        int scalarEnd = scalarOffset + scalarLength;\n        if (scalarLength == 0 || scalarLength > 33 || scalarEnd > derSignature.length) {\n            return -1;\n        }\n\n        int first = unsigned(derSignature[scalarOffset]);\n        if ((first & 0x80) != 0\n                || first == 0 && (scalarLength == 1\n                || (unsigned(derSignature[scalarOffset + 1]) & 0x80) == 0)) {\n            return -1;\n        }\n\n        BigInteger scalar = new BigInteger(\n                1,\n                Arrays.copyOfRange(derSignature, scalarOffset, scalarEnd));\n        return scalar.signum() > 0 && scalar.compareTo(P256_ORDER) < 0 ? scalarEnd : -1;\n    }\n\n    private static int unsigned(byte value) {\n        return value & 0xff;\n    }\n}\n"
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_YsrMpmgNVOntYl9ePQciNi3M|fc_0729b93843b51522016a56733a45a88191822720551159c471",
+      "content": "package spec.com.magrathea.trustengine.kms.signing;\n\nimport com.magrathea.trustengine.kms.signing.InvalidSigningProviderResultException;\nimport com.magrathea.trustengine.kms.signing.SigningSuccessResult;\nimport com.magrathea.trustengine.kms.signing.SigningTerminalOutcome;\n\nimport java.util.Arrays;\nimport java.util.HexFormat;\n\npublic class SigningSuccessResultSpec extends SigningSuccessResultSpecSupport {\n    private static final String P256_ORDER =\n            \"ffffffff00000000ffffffffffffffffbce6faada7179e84f3b9cac2fc632551\";\n\n    /**\n     * ADR 0011; REQ-KMS-KEY-AUDIT-002/007/008/010 — features/kms/key-audit.feature.\n     */\n    public void it_is_the_exact_immutable_validated_ec_p256_der_success_payload() {\n        byte[] suppliedDer = der(\"3006020101020101\");\n\n        shouldBeARecord();\n        beConstructedWith(suppliedDer);\n        outcome().shouldReturn(SigningTerminalOutcome.SUCCESS);\n\n        byte[] expectedDer = suppliedDer.clone();\n        SigningSuccessResult result = new SigningSuccessResult(suppliedDer);\n        suppliedDer[4] = 2;\n        shouldEqual(Arrays.equals(result.derSignature(), expectedDer), true);\n\n        byte[] exposedDer = result.derSignature();\n        exposedDer[4] = 3;\n        shouldEqual(Arrays.equals(result.derSignature(), expectedDer), true);\n\n        SigningSuccessResult equalResult = new SigningSuccessResult(expectedDer.clone());\n        shouldEqual(result, equalResult);\n        shouldEqual(result.hashCode(), equalResult.hashCode());\n        shouldEqual(result.outcome(), SigningTerminalOutcome.SUCCESS);\n\n        byte[] maximumValidDer = scalarPair(P256_ORDER.substring(0, 63) + \"0\");\n        shouldEqual(maximumValidDer.length, 72);\n        shouldEqual(Arrays.equals(\n                new SigningSuccessResult(maximumValidDer).derSignature(), maximumValidDer), true);\n\n        assertInvalid(null);\n        assertInvalid(new byte[0]);\n        assertInvalid(new byte[73]);\n        assertInvalid(der(\"3000\"));\n        assertInvalid(der(\"3106020101020101\"));\n        assertInvalid(der(\"300602010102010100\"));\n        assertInvalid(der(\"3007020101020101\"));\n        assertInvalid(der(\"308106020101020101\"));\n        assertInvalid(der(\"3003020101\"));\n        assertInvalid(der(\"3009020101020101020101\"));\n        assertInvalid(der(\"3006020100020101\"));\n        assertInvalid(der(\"3006020180020101\"));\n        assertInvalid(der(\"300702020001020101\"));\n        assertInvalid(der(\"3006030101020101\"));\n        assertInvalid(der(\"30050200020101\"));\n        assertInvalid(scalarPair(P256_ORDER));\n    }\n\n    private byte[] scalarPair(String scalarHex) {\n        return der(\"3046022100\" + scalarHex + \"022100\" + scalarHex);\n    }\n\n    private byte[] der(String hex) {\n        return HexFormat.of().parseHex(hex);\n    }\n\n    private void assertInvalid(byte[] invalidDer) {\n        try {\n            new SigningSuccessResult(invalidDer);\n            throw new AssertionError(\"Expected an invalid signing provider result to be rejected\");\n        } catch (InvalidSigningProviderResultException invalidResult) {\n            shouldEqual(invalidResult.code(), \"SIGNING_PROVIDER_INVALID_RESULT\");\n            shouldEqual(\n                    invalidResult.getMessage(),\n                    \"Signing provider returned an invalid EC P-256 DER ECDSA-Sig-Value\");\n        }\n    }\n}\n"
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_FqZTg9D7AwgJmecOWOheXGSK|fc_0729b93843b51522016a56733a45a481919bd9f84c2ab8a2e8",
+      "content": "package com.magrathea.trustengine.kms.signing;\n\npublic final class InvalidSigningProviderResultException extends IllegalArgumentException {\n    private static final String CODE = \"SIGNING_PROVIDER_INVALID_RESULT\";\n    private static final String MESSAGE =\n            \"Signing provider returned an invalid EC P-256 DER ECDSA-Sig-Value\";\n\n    InvalidSigningProviderResultException() {\n        super(MESSAGE);\n    }\n\n    public String code() {\n        return CODE;\n    }\n}\n"
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_yV6oPncVXEtSSjiBgK3d2aeV|fc_0729b93843b51522016a56733a45b08191a59b2a546780bfb9",
+      "content": "ABSENT <temp>/signing-success-baseline.json\nABSENT <temp>/signing-success-structural-red.json\nABSENT <temp>/signing-success-generated-red.json\nABSENT <temp>/signing-success-selected-green.json\nABSENT <temp>/signing-success-full-green.json\nb07b7b7095149320f6e3251692174a7779d773cb63de5a0b38b2bd712f60b340  <temp>/signing-success-maven-verify.log\n"
     },
     {
       "role": "tool",
@@ -566,6 +536,14 @@
       "role": "assistant",
       "tool_calls": [
         {
+          "id": "call_YCpYT8lt6haKKlm3i5wrgiw3|fc_0729b93843b51522016a56735ec1e88191bee2962914dd0058",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"git status --short --branch; git rev-parse HEAD; git rev-parse HEAD^{tree}; git show --stat --oneline --decorate --no-renames HEAD; git diff --name-only HEAD^ HEAD -- docs/dataset\"}"
+          }
+        },
+        {
           "id": "call_e8aheNUZZPvJif8u7E9wdbkK|fc_0729b93843b51522016a56735ec1f4819187b17a924ee9b84a",
           "type": "function",
           "function": {
@@ -579,19 +557,6 @@
       "role": "tool",
       "tool_call_id": "call_e8aheNUZZPvJif8u7E9wdbkK|fc_0729b93843b51522016a56735ec1f4819187b17a924ee9b84a",
       "content": "e11dc93de47ff42d8a9406e2ee4bc5dc3ee9564e124bf237e3185756820e5806  trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidSigningProviderResultException.java\n20250f801ea7c2e4b5b85b67f15d2561d802cc6d6a2cb9cf245c69f45269e536  trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningSuccessResult.java\n39a0dbe5f877fd9408bc20ccc02d4a2a93a897f8da84030d3e08698f7cbc9b7b  trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningSuccessResultSpec.java\nb07b7b7095149320f6e3251692174a7779d773cb63de5a0b38b2bd712f60b340  <temp>/signing-success-maven-verify.log\n"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "id": "call_YCpYT8lt6haKKlm3i5wrgiw3|fc_0729b93843b51522016a56735ec1e88191bee2962914dd0058",
-          "type": "function",
-          "function": {
-            "name": "bash",
-            "arguments": "{\"command\":\"git status --short --branch; git rev-parse HEAD; git rev-parse HEAD^{tree}; git show --stat --oneline --decorate --no-renames HEAD; git diff --name-only HEAD^ HEAD -- docs/dataset\"}"
-          }
-        }
-      ]
     },
     {
       "role": "tool",
