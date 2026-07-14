@@ -16,8 +16,11 @@ import com.magrathea.trustengine.application.kms.key.KeyNotUsableException;
 import com.magrathea.trustengine.application.kms.key.KeyUsageDeniedException;
 import com.magrathea.trustengine.application.kms.key.RecoverableKeyCustodyPort;
 import com.magrathea.trustengine.application.kms.key.PlaintextPrivateKeyCustodyConstraint;
+import com.magrathea.trustengine.application.kms.key.PrehashedDigestAlgorithm;
+import com.magrathea.trustengine.application.kms.key.PrehashedSigningProviderPort;
 import com.magrathea.trustengine.application.kms.key.RecoveredCustodiedKey;
 import com.magrathea.trustengine.application.kms.key.SignContentUseCase;
+import com.magrathea.trustengine.application.kms.key.SignPrehashedUseCase;
 import com.magrathea.trustengine.application.kms.key.VerifyContentUseCase;
 import com.magrathea.trustengine.infrastructure.kms.key.JcaContentSigningAdapter;
 import com.magrathea.trustengine.infrastructure.kms.key.JcaContentVerificationAdapter;
@@ -29,6 +32,7 @@ import com.magrathea.trustengine.kms.key.KeyMetadata;
 import com.magrathea.trustengine.kms.key.KeyOrigin;
 import com.magrathea.trustengine.kms.key.KmsKeyAlgorithm;
 import com.magrathea.trustengine.kms.key.KmsKeyUsage;
+import com.magrathea.trustengine.kms.signing.InvalidDigestLengthException;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
@@ -53,6 +57,8 @@ public class KmsKeySigningSteps {
     private KeyHandle secondKeyHandle;
     private KeyMetadata metadata;
     private byte[] content;
+    private byte[] digest;
+    private PrehashedDigestAlgorithm digestAlgorithm;
     private RuntimeException denial;
     private Class<? extends RuntimeException> expectedDenialType;
     private KeyLifecycleState expectedLifecycleState;
@@ -166,6 +172,12 @@ public class KmsKeySigningSteps {
         clientContentIsUtf8(value);
     }
 
+    @Given("the client supplies {int} digest bytes labelled with digest algorithm SHA-256")
+    public void clientSuppliesSha256DigestBytes(int digestLength) {
+        digest = new byte[digestLength];
+        digestAlgorithm = PrehashedDigestAlgorithm.SHA_256;
+    }
+
     @Given("a DER ECDSA signature returned by signContent for that content and key")
     public void signatureReturnedByContentSigning() {
         clientCallsContentSigning();
@@ -251,6 +263,31 @@ public class KmsKeySigningSteps {
                         keyHandle,
                         ContentSigningAlgorithm.SHA_256_WITH_ECDSA,
                         content));
+    }
+
+    @When("the client attempts to call signPrehashed with the key's KeyHandle, SHA-256-with-ECDSA, digest algorithm SHA-256, and the digest")
+    public void clientAttemptsPrehashedSigning() {
+        PrehashedSigningProviderPort providerPort = (requestedHandle, algorithm, validatedDigest) -> {
+            providerCalls++;
+            return new byte[] {1};
+        };
+
+        SignPrehashedUseCase useCase = new SignPrehashedUseCase(providerPort);
+        denial = assertThrows(
+                InvalidDigestLengthException.class,
+                () -> useCase.signPrehashed(
+                        keyHandle,
+                        ContentSigningAlgorithm.SHA_256_WITH_ECDSA,
+                        digestAlgorithm,
+                        digest));
+    }
+
+    @Then("the KMS returns a typed invalid-digest-length error requiring exactly {int} bytes")
+    public void kmsReturnsTypedInvalidDigestLength(int expectedLength) {
+        InvalidDigestLengthException invalidLength = assertInstanceOf(InvalidDigestLengthException.class, denial);
+        assertEquals(
+                "SHA-256 digest must be exactly " + expectedLength + " bytes, but was " + digest.length,
+                invalidLength.getMessage());
     }
 
     @Then("the KMS returns a typed key-usage denial")
