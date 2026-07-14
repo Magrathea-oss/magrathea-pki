@@ -1,0 +1,83 @@
+{
+  "schemaVersion": "dataset-sft-promotion-v1",
+  "episodeId": "0036-signing-operation-kind-sign-content",
+  "status": "CURATED_SFT",
+  "datasetWriterStatus": "ACCEPTED_RAW",
+  "reviewedRepositoryHead": "d9485a6d0b374644c3d112e6b317a05f15d20cc7",
+  "reviewedRepositoryTree": "986df0407cc6429ddc0afdefb3205a0bec2cdd3d",
+  "rawEpisode": {
+    "path": "docs/dataset/raw/v2/0036-signing-operation-kind-sign-content.json",
+    "sha256": "1bc468a4303685dc0fa9b2f6dadc7eb7cd8b00a0e009016755789f3e70a8b1f5",
+    "byteSize": 47947,
+    "unchanged": true
+  },
+  "sourceSealedTrace": {
+    "traceId": "3e2d7ba9-d10b-4acd-b0f2-9689cc536eed",
+    "eventsSha256": "894ccb1a9f4b0b0b5193ca0f85efc184eb345474c32d84ad4370ea8cfe67b465",
+    "metadataSha256": "631dee7bcef7b89f82f55eff51483cb033d5692611a352b7c0e3b1562a65c53f",
+    "sealSha256": "ae97eafb44d72f69a0739522ec056b64701cdc068e684a58e53184b592c89ad9",
+    "eventCount": 317,
+    "finalEventHash": "73a79a4d8e2781a01219e21d905e08de6ffd5bf02f14cd6749edd87a3daf9674"
+  },
+  "reviewedArtifact": {
+    "path": "docs/dataset/curated/quarantine/0036-signing-operation-kind-sign-content.json",
+    "sha256": "f202ac89e6d3588240c2efd63fc34480f3eeae4460624c2b29c4e58b0f508263",
+    "byteSize": 64270,
+    "statusAtReview": "QUARANTINED"
+  },
+  "promotedArtifact": {
+    "path": "docs/dataset/curated/sft/0036-signing-operation-kind-sign-content.json",
+    "sha256": "f202ac89e6d3588240c2efd63fc34480f3eeae4460624c2b29c4e58b0f508263",
+    "byteSize": 64270,
+    "byteIdenticalToReviewedArtifact": true
+  },
+  "independentCuration": {
+    "reviewer": "dataset-curator",
+    "curatorStatus": "APPROVED",
+    "decision": "PROMOTION_ELIGIBLE",
+    "promotionEligibility": "CURATED_SFT_STATUS_ONLY_PROMOTION",
+    "decisionTraceId": "6891cd0a-f2b5-46b6-be61-d778a4bc49a4",
+    "curatorEventsSha256": "c97366e872c735ff82f0b6e747296997872e059e408dff56266a8051b63375c7",
+    "curatorMetadataSha256": "b522e41634228960d2ece022b6fa3a82a54a5c677faf1d2f845631d7bdd4ce45",
+    "curatorSealSha256": "c3a892a56dbb9a5ef54c833cca749ea0fd549d5852437349c3ef4f996851c538",
+    "curatorEventCount": 178,
+    "curatorFinalEventHash": "e1512e5b2502321af858c7989b85414a9d38ac0b7fc7189b25edf94688ef0a06",
+    "reviewPath": "docs/dataset/artifacts/final-curation/0036-independent-review.json",
+    "reviewSha256": "6dede8fcf35737c4ee5353757fd1e639ae9b7b9304a36d667afb658eec9b36bf",
+    "reviewByteSize": 8478
+  },
+  "partitionFamily": "kms-signing-operation-identity",
+  "coPartitionWith": [
+    "0035-signing-operation-id-canonical-base64url"
+  ],
+  "futureContinuationsMustRemainInFamily": true,
+  "rawImmutable": true,
+  "promotionBlocked": false,
+  "curatorRereviewRequired": false,
+  "replayPrerequisite": {
+    "status": "DISCLOSED_NON_BLOCKING",
+    "requirement": "RUN_NORMAL_MAVEN_GENERATION_AND_VERIFY_BEFORE_DIRECT_JAVASPEC_REPLAY",
+    "mavenCommand": "mvn -pl trust-engine-kms-domain verify",
+    "generatedIgnoredSupport": "SigningOperationKindSpecSupport.java",
+    "then": "RUN_DIRECT_SELECTED_AND_FULL_JAVASPEC_REPLAY",
+    "datasetWriterReplayClaim": "NOT_PERFORMED"
+  },
+  "nonBlockingFindings": [
+    {
+      "finding": "Dataset-writer runtime replay was not performed; the clean-archive Maven generation prerequisite is disclosed before direct JavaSpec replay.",
+      "status": "NON_BLOCKING_REPLAY_PREREQUISITE"
+    }
+  ],
+  "externalGovernanceWarning": {
+    "status": "NON_BLOCKING",
+    "finding": "Four pre-existing installed agent-contract policy-text failures remain in unchanged AGENTS.md.",
+    "policyFileSha256": "b9467763735afbf18b94d85e2b91c606738b0a0db4daab99e7b0b9d2b17cf8ec",
+    "remediationAttempted": false
+  },
+  "evaluationEligibility": "NOT_ELIGIBLE",
+  "outputs": {
+    "rl": "NOT_EMITTED",
+    "evaluation": "NOT_EMITTED",
+    "preference": "NOT_EMITTED"
+  }
+}
