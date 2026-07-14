@@ -9,7 +9,9 @@ Feature: KMS Audit Trail for Key Operations
   Rules:
   - Every key lifecycle operation generates an audit event with a specific event type
   - Audit events include the KeyHandle, operation type, timestamp, and identity
-  - Audit events are append-only and cannot be modified or deleted after creation
+  - Through KMS audit ports, committed local events can only be read or appended; they cannot be replaced or deleted
+  - Reusing a committed stable audit-event identity with different content is rejected without changing the durable local outbox
+  - Technical debt: the restricted local outbox is not WORM and does not protect against privileged filesystem mutation, deletion, truncation, or rollback
 
   @functional-requirement @not-implemented @needs-review @REQ-KMS-KEY-AUDIT-001
   Scenario: Key creation generates KEY_CREATED event
@@ -52,10 +54,12 @@ Feature: KMS Audit Trail for Key Operations
     And the event includes the denied operation type "ENCRYPT"
     And the event includes the policy rule that was violated
 
-  @functional-requirement @not-implemented @REQ-KMS-KEY-AUDIT-005
-  Scenario: Audit events are append-only and immutable
-    Given the audit log contains events for a key's lifecycle
-    When an external actor attempts to delete or modify an existing audit event
-    Then the KMS rejects the modification
-    And the audit log content remains unchanged
-    And an audit error is returned indicating immutability violation
+  @functional-requirement @not-implemented @adr-0009 @adr-0010 @REQ-KMS-KEY-AUDIT-005
+  Scenario: Conflicting reuse of a committed audit-event identity preserves the durable local outbox
+    Given the durable local outbox contains a committed KEY_DESTROYED event for KeyHandle "KH-001", caller "kms-operator", and destruction operation identity "destroy-001"
+    And the durable local outbox bytes are recorded
+    When the internal KMS audit publisher attempts to append a different KEY_DESTROYED event with destruction operation identity "destroy-001"
+    Then the typed audit error "AUDIT_EVENT_IDENTITY_CONFLICT" is returned
+    And exactly one committed KEY_DESTROYED event has destruction operation identity "destroy-001"
+    And the durable local outbox bytes are unchanged
+    And reopening the durable local outbox yields the original KEY_DESTROYED event unchanged
