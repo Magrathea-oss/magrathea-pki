@@ -1,0 +1,98 @@
+{
+  "schemaVersion": "dataset-sft-promotion-v1",
+  "episodeId": "0034-sha256-prehashed-digest",
+  "status": "CURATED_SFT",
+  "datasetWriterStatus": "ACCEPTED_RAW",
+  "reviewedRepositoryHead": "d40fdaf3d8fcbf5cc2c3876df117de6c97b4702e",
+  "reviewedRepositoryTree": "e32e53097ffc80eceaac56d37e1142284303e43d",
+  "rawEpisode": {
+    "path": "docs/dataset/raw/v2/0034-sha256-prehashed-digest.json",
+    "sha256": "edb675529ce9d7e008bdf6e43ced16846663de01fcaec34f8366815cd6501b77",
+    "byteSize": 37864,
+    "unchanged": true
+  },
+  "sourceSealedTrace": {
+    "traceId": "c046c7d8-71c3-49a1-8acc-659d98fbd1d7",
+    "eventsSha256": "1e5af59c4246c0338282756e003c4323ffe557ddfcb8cf633c0166838519cc9f",
+    "metadataSha256": "1b536197ef4aa80c392da97d33e0e5e61c433723c3880652a80c1dd783f602fe",
+    "sealSha256": "5545213d72d13ba8422b462d8ce630c9c67e4f7f401339133bfaf281ae927365",
+    "eventCount": 518,
+    "finalEventHash": "c6385abbc41d521efa102cdd65726c4d107242fad83d10513afc1aec4cb10236"
+  },
+  "reviewedArtifact": {
+    "path": "docs/dataset/curated/quarantine/0034-sha256-prehashed-digest.json",
+    "sha256": "363c255a9457b89809546631b5ad37eaf7f7d31b7f208e43f0838c400caad8ad",
+    "byteSize": 73486,
+    "statusAtReview": "QUARANTINED"
+  },
+  "promotedArtifact": {
+    "path": "docs/dataset/curated/sft/0034-sha256-prehashed-digest.json",
+    "sha256": "363c255a9457b89809546631b5ad37eaf7f7d31b7f208e43f0838c400caad8ad",
+    "byteSize": 73486,
+    "byteIdenticalToReviewedArtifact": true
+  },
+  "independentCuration": {
+    "reviewer": "dataset-curator",
+    "curatorStatus": "APPROVED",
+    "decision": "PROMOTION_ELIGIBLE",
+    "promotionEligibility": "CURATED_SFT_STATUS_ONLY_PROMOTION",
+    "decisionTraceId": "ca0ceb32-81df-4715-ab17-c0c3579cf1f2",
+    "curatorEventsSha256": "a268b97e2e8c563b0dcd0d0412b27255b727890690f21477cd9f63e1b4afe9a5",
+    "curatorMetadataSha256": "cf385b86fc43b0134e3c9cd8afa038f912d7276dba5ca3aeb46fc36fdb136e55",
+    "curatorSealSha256": "77cc3a18a3c14ceb7ddcc42aad9434c061002e7d9d6f85342d086c28faa852a5",
+    "curatorEventCount": 217,
+    "curatorFinalEventHash": "77ded93e641872c0df9108cf9587183896e874463cd6dc97efb7dd2a0d685c98",
+    "reviewPath": "docs/dataset/artifacts/final-curation/0034-independent-review.json",
+    "reviewSha256": "d4fa4ebaf1eabf6c51fb83f9ccdcd784633faeb854b3f03ead23facd4c661adf",
+    "reviewByteSize": 12139
+  },
+  "correctionBinding": {
+    "firstCuratorTraceId": "1ef6592c-6cf9-46ab-b3a6-54bbf08f3640",
+    "evidenceCorrectionOverlayPath": "docs/dataset/artifacts/0034-sha256-prehashed-digest/curator-correction-overlay.json",
+    "evidenceCorrectionOverlaySha256": "945713bd320d104d3ea153e3b7b5f5dac98c5f9d01ea89b5f858987304a5d13e",
+    "secondCuratorTraceId": "84e1d584-6b2c-40b9-aa7c-0a6b8a3f91d5",
+    "metadataCorrectionOverlayPath": "docs/dataset/artifacts/0034-sha256-prehashed-digest/curator-sft-metadata-correction-overlay.json",
+    "metadataCorrectionOverlaySha256": "e073ff990137621872f5e733bfe35b72c498c01623d3b6e594521c4815f80c17",
+    "supersededArtifactPath": "docs/dataset/artifacts/0034-sha256-prehashed-digest/superseded/quarantined-sft-c8f4725bcbc02303289ff869bc7fda16424d8909a3c36cdb94c5542d5af9619f.json",
+    "supersededArtifactSha256": "c8f4725bcbc02303289ff869bc7fda16424d8909a3c36cdb94c5542d5af9619f",
+    "correctedArtifactSha256": "363c255a9457b89809546631b5ad37eaf7f7d31b7f208e43f0838c400caad8ad",
+    "status": "APPROVED_BY_FRESH_INDEPENDENT_REREVIEW"
+  },
+  "partitionFamily": "kms-sha256-prehashed-digest",
+  "coPartitionFutureContinuations": true,
+  "rawImmutable": true,
+  "promotionBlocked": false,
+  "curatorRereviewRequired": false,
+  "replayPrerequisite": {
+    "status": "DISCLOSED_NON_BLOCKING",
+    "requirement": "RUN_NORMAL_MAVEN_GENERATION_BEFORE_DIRECT_JAVASPEC_REPLAY",
+    "reportRule": "CREATE_TARGET_JAVASPEC_BEFORE_REPORT_BEARING_COMMAND_OR_OMIT_REPORT",
+    "resultAfterPrerequisite": "PASS_MAVEN_21_TESTS_SELECTED_1_OF_1_FULL_21_OF_21_ZERO_PENDING"
+  },
+  "nonBlockingFindings": [
+    {
+      "finding": "The first correction overlay supersedes immutable raw-V2 and verification-evidence exit-code summaries with sealed exit code 70.",
+      "status": "NON_BLOCKING"
+    },
+    {
+      "finding": "The second correction overlay preserves the superseded candidate and corrects only the separately derived candidate metadata while retaining exact message chronology.",
+      "status": "NON_BLOCKING"
+    },
+    {
+      "finding": "Clean-checkout direct JavaSpec replay requires normal Maven generation first; report-bearing commands require target/javaspec or omission of --report.",
+      "status": "NON_BLOCKING_REPLAY_PREREQUISITE"
+    }
+  ],
+  "externalGovernanceWarning": {
+    "status": "NON_BLOCKING",
+    "finding": "Four pre-existing installed agent-contract policy-text failures remain in unchanged AGENTS.md.",
+    "policyFileSha256": "b9467763735afbf18b94d85e2b91c606738b0a0db4daab99e7b0b9d2b17cf8ec",
+    "remediationAttempted": false
+  },
+  "evaluationEligibility": "NOT_ELIGIBLE",
+  "outputs": {
+    "rl": "NOT_EMITTED",
+    "evaluation": "NOT_EMITTED",
+    "preference": "NOT_EMITTED"
+  }
+}

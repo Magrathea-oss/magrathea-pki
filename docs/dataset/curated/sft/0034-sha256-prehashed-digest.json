@@ -1,0 +1,794 @@
+{
+  "schemaVersion": "sft-view-v1",
+  "sourceEpisodeId": "0034-sha256-prehashed-digest",
+  "sourceCaptureMode": "RAW_EVENT_STREAM",
+  "curationStatus": "QUARANTINED",
+  "independentApprovalRequired": true,
+  "derivation": {
+    "sourceTraceId": "c046c7d8-71c3-49a1-8acc-659d98fbd1d7",
+    "format": "structured-tool-call-candidate",
+    "selectedToolCalls": 38,
+    "sanitization": "Private machine roots are replaced with <workspace> or <maven-repository>; hidden reasoning is absent; real bounded tool names, arguments, results, setup failures, corrections, generation, RED/GREEN, patch, and commit chronology are retained.",
+    "correctionProvenance": {
+      "status": "CORRECTED_PENDING_REREVIEW",
+      "curatorTraceId": "84e1d584-6b2c-40b9-aa7c-0a6b8a3f91d5",
+      "curatorDecision": "SFT_METADATA_CORRECTION_REQUIRED",
+      "reviewedDatasetCommit": "e4c71ab7ab34fbdb480a2b128a3ee1bd4d197d75",
+      "priorCorrectionOverlayPath": "docs/dataset/artifacts/0034-sha256-prehashed-digest/curator-correction-overlay.json",
+      "priorCorrectionOverlaySha256": "945713bd320d104d3ea153e3b7b5f5dac98c5f9d01ea89b5f858987304a5d13e",
+      "supersededArtifactPath": "docs/dataset/artifacts/0034-sha256-prehashed-digest/superseded/quarantined-sft-c8f4725bcbc02303289ff869bc7fda16424d8909a3c36cdb94c5542d5af9619f.json",
+      "supersededArtifactSha256": "c8f4725bcbc02303289ff869bc7fda16424d8909a3c36cdb94c5542d5af9619f",
+      "messageCount": 93,
+      "structuredToolPairs": 38,
+      "messagesCanonicalSha256": "bd63778f665c04c35a221a5d500fbfc852d0183c70086ba9db19c2c5a523c511"
+    }
+  },
+  "knownIssues": [
+    "The first launcher fingerprint and first baseline commands used the wrong relative path and exited 127; corrected launcher discovery/fingerprinting and module commands preceded authoring.",
+    "The next baseline selected Java 8 and exited 64. The first Java 21 report-bearing baseline executed all 20 examples successfully but exited 70 because the report directory was absent; after creating only that ignored directory, the identical baseline passed fully before authoring.",
+    "Structural RED and generated-skeleton compilation RED emitted no requested JSON reports; exact outputs and subsequent ENOENT observations are retained.",
+    "The generated skeleton contained one Object-returning javaspec stub because the local variable name was inferred as the record component; the bounded GREEN replaced that generated shell and pending stubs reached zero.",
+    "The first candidate GREEN failed because JavaSpec generic shouldReturn compared byte arrays by identity; a specification-only correction used Arrays.equals without weakening content immutability, then selected 1/1 and full 21/21 passed.",
+    "The installed agent-contract validator reports four pre-existing repository-policy text failures; no out-of-scope repair was attempted.",
+    "The structured SFT view is quarantined pending independent curator review.",
+    "No signPrehashed operation, use case, adapter, provider mechanism, or additional digest algorithm is verified or claimed.",
+    "No RL, preference, or evaluation artifact was emitted."
+  ],
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are a spec-driven Java domain agent. Implement exactly one authorized pure-domain behavior using JavaSpec RED-GREEN-REFACTOR."
+    },
+    {
+      "role": "user",
+      "content": "For REQ-KMS-SIGNING-007, introduce an explicitly SHA-256-bound prehashed digest value that accepts exactly 32 bytes, rejects other lengths with a typed domain exception, and has trustworthy immutable byte-array value semantics. Add no signPrehashed, use-case, adapter, provider, or additional-algorithm behavior."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_9Xoa3UJWQj8UGv5RvH53Ye8z|fc_053846a198065784016a55dd4b10e481919ae140c9b03541b7",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"../bin/javaspec --launcher-fingerprint\",\"timeout\":120}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_9Xoa3UJWQj8UGv5RvH53Ye8z|fc_053846a198065784016a55dd4b10e481919ae140c9b03541b7",
+      "content": "/bin/bash: riga 1: ../bin/javaspec: File o directory non esistente\n\n\nCommand exited with code 127"
+    },
+    {
+      "role": "assistant",
+      "content": "The repository root is not a module directory, so `../bin/javaspec` is absent there. I’ll locate the project launcher and fingerprint that executable before proceeding."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_ikXYlExRnjt5WWrTM7YEzW3x|fc_053846a198065784016a55dd4e3ec48191bf18aa453dfb7caf",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"find . -path '*/bin/javaspec' -type f -o -path './bin/javaspec' -type f\"}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_ikXYlExRnjt5WWrTM7YEzW3x|fc_053846a198065784016a55dd4e3ec48191bf18aa453dfb7caf",
+      "content": "./bin/javaspec\n"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_aPvuaoXgyJUQuA6zXEAeHZeb|fc_053846a198065784016a55dd5087048191933049ca51a57579",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"./bin/javaspec --launcher-fingerprint\",\"timeout\":120}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_aPvuaoXgyJUQuA6zXEAeHZeb|fc_053846a198065784016a55dd5087048191933049ca51a57579",
+      "content": "javaspec.launcher.version=1.0.0-RC4-dev-4a140c9\njavaspec.launcher.jar=<maven-repository>/io/github/jvmspec/javaspec/1.0.0-RC4-dev-4a140c9/javaspec-1.0.0-RC4-dev-4a140c9.jar\njavaspec.launcher.sha256=09d4270b13c761d76ac27b876b4d883dace290477b3314ffbded008e97c84ba6\n"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_J0ZrL6Okxq6RVoL5pU1nyqbe|fc_053846a198065784016a55dd5548a88191955fc3db8a39926f",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"git status --short --branch\"}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_J0ZrL6Okxq6RVoL5pU1nyqbe|fc_053846a198065784016a55dd5548a88191955fc3db8a39926f",
+      "content": "## master...origin/master [avanti 274]\n?? .ide/\n"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_RrhyAcVZJZv1rs5aNgpxdxto|fc_053846a198065784016a55dd577300819193bfbee242f89490",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"git rev-parse HEAD HEAD^{tree}\"}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_RrhyAcVZJZv1rs5aNgpxdxto|fc_053846a198065784016a55dd577300819193bfbee242f89490",
+      "content": "23641d02cc877035ae953584b67058494317deb5\n06a9b62f9e8574dc6169f8960d96279cc65a5c85\n"
+    },
+    {
+      "role": "assistant",
+      "content": "Admission decision: `Sha256PrehashedDigest` will make the SHA-256 binding explicit in its domain type; one behavior will admit exactly 32 bytes, preserve immutable value semantics, and throw a public typed `InvalidDigestLengthException` for any other length. No provider or signing API is introduced. Allowed tracked files are the new subject, its typed failure, and one JavaSpec."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_GXoFqECX3j3py6ITxvrjsfNs|fc_053846a198065784016a55dd80d7288191babca71edb16317f",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"../bin/javaspec run --compile --formatter pretty --report target/javaspec/baseline-report.json\",\"timeout\":120}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_GXoFqECX3j3py6ITxvrjsfNs|fc_053846a198065784016a55dd80d7288191babca71edb16317f",
+      "content": "/bin/bash: riga 1: ../bin/javaspec: File o directory non esistente\n\n\nCommand exited with code 127"
+    },
+    {
+      "role": "assistant",
+      "content": "The tool runs commands at repository root rather than retaining a module working directory. I’ll rerun the baseline with an explicit module `cd`; the prior exit 127 is command-location noise, not product RED."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_panzJ7osPx3O75NX4pEphvMG|fc_053846a198065784016a55dd84fc6c81918dc5487909c93fdc",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter pretty --report target/javaspec/baseline-report.json\",\"timeout\":120}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_panzJ7osPx3O75NX4pEphvMG|fc_053846a198065784016a55dd84fc6c81918dc5487909c93fdc",
+      "content": "Found 7 specification(s) in src/test/java.\nProfile compatibility error: record requires Java 17 but target profile is Java 8\nSelected profile: java8 (Java 8)\nSpec/type: spec.com.magrathea.trustengine.kms.key.DestructionOperationIdSpec -> record com.magrathea.trustengine.kms.key.DestructionOperationId\nViolations:\n  - spec.com.magrathea.trustengine.kms.key.DestructionOperationIdSpec -> record com.magrathea.trustengine.kms.key.DestructionOperationId: type kind: record requires Java 17 but target profile is Java 8\n  - spec.com.magrathea.trustengine.kms.key.KeyHandleSpec -> record com.magrathea.trustengine.kms.key.KeyHandle: type kind: record requires Java 17 but target profile is Java 8\n  - spec.com.magrathea.trustengine.kms.key.KeyMetadataSpec -> record com.magrathea.trustengine.kms.key.KeyMetadata: type kind: record requires Java 17 but target profile is Java 8\n\n\nCommand exited with code 64"
+    },
+    {
+      "role": "assistant",
+      "content": "The launcher defaults to Java 8 without a config file; that setup mismatch is expected for this Java 21 module. I’ll establish the real baseline with the supported explicit `--profile java21`."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_8AcXmTxBFHEPRGV67xrdrYF1|fc_053846a198065784016a55dd8961088191be8589ca8e53dbac",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter pretty --report target/javaspec/baseline-report.json\",\"timeout\":120}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_8AcXmTxBFHEPRGV67xrdrYF1|fc_053846a198065784016a55dd8961088191be8589ca8e53dbac",
+      "content": "Found 7 specification(s) in src/test/java.\nspec.com.magrathea.trustengine.kms.key.DestructionOperationIdSpec describes record com.magrathea.trustengine.kms.key.DestructionOperationId; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/DestructionOperationId.java\nspec.com.magrathea.trustengine.kms.key.KeyHandleSpec describes record com.magrathea.trustengine.kms.key.KeyHandle; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KeyHandle.java\nspec.com.magrathea.trustengine.kms.key.KeyLifecycleStateSpec describes enum com.magrathea.trustengine.kms.key.KeyLifecycleState; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KeyLifecycleState.java\nspec.com.magrathea.trustengine.kms.key.KeyMetadataSpec describes record com.magrathea.trustengine.kms.key.KeyMetadata; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java\nspec.com.magrathea.trustengine.kms.key.KeyOriginSpec describes enum com.magrathea.trustengine.kms.key.KeyOrigin; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KeyOrigin.java\nspec.com.magrathea.trustengine.kms.key.KmsKeyAlgorithmSpec describes enum com.magrathea.trustengine.kms.key.KmsKeyAlgorithm; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KmsKeyAlgorithm.java\nspec.com.magrathea.trustengine.kms.key.KmsKeyUsageSpec describes enum com.magrathea.trustengine.kms.key.KmsKeyUsage; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KmsKeyUsage.java\nCompiled 15 source file(s) to target/javaspec-classes.\nExample results:\n  PASSED spec.com.magrathea.trustengine.kms.key.DestructionOperationIdSpec#it_preserves_a_non_null_opaque_token (it preserves a non null opaque token)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyHandleSpec#it_preserves_a_non_null_opaque_token (it preserves a non null opaque token)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyLifecycleStateSpec#it_preserves_enabled_and_the_key_lifecycle_state_contract (it preserves enabled and the key lifecycle state contract)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyLifecycleStateSpec#it_identifies_pending_audit_with_its_stable_wire_token (it identifies pending audit with its stable wire token)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyLifecycleStateSpec#it_permits_cryptographic_use_only_after_a_key_is_enabled (it permits cryptographic use only after a key is enabled)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyLifecycleStateSpec#it_completes_only_pending_audit_as_audit_backed_activation (it completes only pending audit as audit backed activation)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyLifecycleStateSpec#it_identifies_disabled_with_its_stable_exact_wire_token (it identifies disabled with its stable exact wire token)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyLifecycleStateSpec#it_completes_operator_disable_only_from_enabled (it completes operator disable only from enabled)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyLifecycleStateSpec#it_identifies_the_terminal_destruction_protocol_with_stable_exact_wire_tokens (it identifies the terminal destruction protocol with stable exact wire tokens)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyLifecycleStateSpec#it_begins_terminal_destruction_only_from_enabled_or_disabled (it begins terminal destruction only from enabled or disabled)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyLifecycleStateSpec#it_completes_terminal_destruction_only_after_provider_scoped_destruction (it completes terminal destruction only after provider scoped destruction)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyMetadataSpec#it_preserves_generated_key_metadata_as_an_immutable_snapshot (it preserves generated key metadata as an immutable snapshot)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyMetadataSpec#it_completes_audit_backed_activation_as_a_new_preserved_metadata_snapshot (it completes audit backed activation as a new preserved metadata snapshot)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyMetadataSpec#it_completes_operator_disable_as_a_new_preserved_metadata_snapshot (it completes operator disable as a new preserved metadata snapshot)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyMetadataSpec#it_begins_terminal_destruction_as_a_new_preserved_metadata_snapshot (it begins terminal destruction as a new preserved metadata snapshot)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyMetadataSpec#it_permits_content_signing_only_for_a_usable_key_with_sign_usage (it permits content signing only for a usable key with sign usage)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyMetadataSpec#it_completes_terminal_destruction_as_a_new_preserved_metadata_snapshot (it completes terminal destruction as a new preserved metadata snapshot)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyOriginSpec#it_defines_generated_as_the_initial_key_origin (it defines generated as the initial key origin)\n  PASSED spec.com.magrathea.trustengine.kms.key.KmsKeyAlgorithmSpec#it_defines_the_initial_provider_neutral_kms_key_algorithm_taxonomy (it defines the initial provider neutral kms key algorithm taxonomy)\n  PASSED spec.com.magrathea.trustengine.kms.key.KmsKeyUsageSpec#it_defines_the_initial_kms_key_usage_taxonomy (it defines the initial kms key usage taxonomy)\nExamples: 20 total, 20 passed, 0 failed, 0 broken, 0 skipped, 0 pending.\nI/O error while writing run report: target/javaspec/baseline-report.json (No such file or directory)\nReport path: target/javaspec/baseline-report.json\n\n\nCommand exited with code 70"
+    },
+    {
+      "role": "assistant",
+      "content": "All 20 baseline examples passed, but report emission failed because `target/javaspec/` did not exist. I’ll create that ignored report directory and rerun the identical baseline so the command itself is fully green."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_ZKomiGg81QVkRTcHkT8X97CB|fc_053846a198065784016a55dd9123808191a4025680ad755b68",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"mkdir -p trust-engine-kms-domain/target/javaspec\"}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_ZKomiGg81QVkRTcHkT8X97CB|fc_053846a198065784016a55dd9123808191a4025680ad755b68",
+      "content": "(no output)"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_qlmIZWqY4h6bnXrp5uvhJDJD|fc_053846a198065784016a55dd93ba78819196dc06d4ed97c0d8",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter pretty --report target/javaspec/baseline-report.json\",\"timeout\":120}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_qlmIZWqY4h6bnXrp5uvhJDJD|fc_053846a198065784016a55dd93ba78819196dc06d4ed97c0d8",
+      "content": "Found 7 specification(s) in src/test/java.\nspec.com.magrathea.trustengine.kms.key.DestructionOperationIdSpec describes record com.magrathea.trustengine.kms.key.DestructionOperationId; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/DestructionOperationId.java\nspec.com.magrathea.trustengine.kms.key.KeyHandleSpec describes record com.magrathea.trustengine.kms.key.KeyHandle; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KeyHandle.java\nspec.com.magrathea.trustengine.kms.key.KeyLifecycleStateSpec describes enum com.magrathea.trustengine.kms.key.KeyLifecycleState; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KeyLifecycleState.java\nspec.com.magrathea.trustengine.kms.key.KeyMetadataSpec describes record com.magrathea.trustengine.kms.key.KeyMetadata; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java\nspec.com.magrathea.trustengine.kms.key.KeyOriginSpec describes enum com.magrathea.trustengine.kms.key.KeyOrigin; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KeyOrigin.java\nspec.com.magrathea.trustengine.kms.key.KmsKeyAlgorithmSpec describes enum com.magrathea.trustengine.kms.key.KmsKeyAlgorithm; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KmsKeyAlgorithm.java\nspec.com.magrathea.trustengine.kms.key.KmsKeyUsageSpec describes enum com.magrathea.trustengine.kms.key.KmsKeyUsage; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KmsKeyUsage.java\nCompilation up to date (15 source file(s), target/javaspec-classes).\nExample results:\n  PASSED spec.com.magrathea.trustengine.kms.key.DestructionOperationIdSpec#it_preserves_a_non_null_opaque_token (it preserves a non null opaque token)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyHandleSpec#it_preserves_a_non_null_opaque_token (it preserves a non null opaque token)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyLifecycleStateSpec#it_preserves_enabled_and_the_key_lifecycle_state_contract (it preserves enabled and the key lifecycle state contract)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyLifecycleStateSpec#it_identifies_pending_audit_with_its_stable_wire_token (it identifies pending audit with its stable wire token)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyLifecycleStateSpec#it_permits_cryptographic_use_only_after_a_key_is_enabled (it permits cryptographic use only after a key is enabled)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyLifecycleStateSpec#it_completes_only_pending_audit_as_audit_backed_activation (it completes only pending audit as audit backed activation)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyLifecycleStateSpec#it_identifies_disabled_with_its_stable_exact_wire_token (it identifies disabled with its stable exact wire token)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyLifecycleStateSpec#it_completes_operator_disable_only_from_enabled (it completes operator disable only from enabled)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyLifecycleStateSpec#it_identifies_the_terminal_destruction_protocol_with_stable_exact_wire_tokens (it identifies the terminal destruction protocol with stable exact wire tokens)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyLifecycleStateSpec#it_begins_terminal_destruction_only_from_enabled_or_disabled (it begins terminal destruction only from enabled or disabled)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyLifecycleStateSpec#it_completes_terminal_destruction_only_after_provider_scoped_destruction (it completes terminal destruction only after provider scoped destruction)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyMetadataSpec#it_preserves_generated_key_metadata_as_an_immutable_snapshot (it preserves generated key metadata as an immutable snapshot)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyMetadataSpec#it_completes_audit_backed_activation_as_a_new_preserved_metadata_snapshot (it completes audit backed activation as a new preserved metadata snapshot)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyMetadataSpec#it_completes_operator_disable_as_a_new_preserved_metadata_snapshot (it completes operator disable as a new preserved metadata snapshot)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyMetadataSpec#it_begins_terminal_destruction_as_a_new_preserved_metadata_snapshot (it begins terminal destruction as a new preserved metadata snapshot)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyMetadataSpec#it_permits_content_signing_only_for_a_usable_key_with_sign_usage (it permits content signing only for a usable key with sign usage)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyMetadataSpec#it_completes_terminal_destruction_as_a_new_preserved_metadata_snapshot (it completes terminal destruction as a new preserved metadata snapshot)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyOriginSpec#it_defines_generated_as_the_initial_key_origin (it defines generated as the initial key origin)\n  PASSED spec.com.magrathea.trustengine.kms.key.KmsKeyAlgorithmSpec#it_defines_the_initial_provider_neutral_kms_key_algorithm_taxonomy (it defines the initial provider neutral kms key algorithm taxonomy)\n  PASSED spec.com.magrathea.trustengine.kms.key.KmsKeyUsageSpec#it_defines_the_initial_kms_key_usage_taxonomy (it defines the initial kms key usage taxonomy)\nExamples: 20 total, 20 passed, 0 failed, 0 broken, 0 skipped, 0 pending.\n"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_Cq4ckepZBHBJd5Oj8ZWocyBZ|fc_053846a198065784016a55dd977cc48191a4bef7a86f9c7b99",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"test ! -e trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/Sha256PrehashedDigest.java && test ! -e trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/Sha256PrehashedDigestSpec.java\"}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_Cq4ckepZBHBJd5Oj8ZWocyBZ|fc_053846a198065784016a55dd977cc48191a4bef7a86f9c7b99",
+      "content": "(no output)"
+    },
+    {
+      "role": "assistant",
+      "content": "The new subject and spec are absent. Per the new-subject boundary, the first authoring action is JavaSpec `describe`; production must remain absent until `run --generate`."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_uV4HGh6Zqfa15VzOidPFMcfA|fc_053846a198065784016a55dd9bfb6881919dfca38fb7d1c6f6",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"cd trust-engine-kms-domain && ../bin/javaspec describe com.magrathea.trustengine.kms.signing.Sha256PrehashedDigest\",\"timeout\":120}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_uV4HGh6Zqfa15VzOidPFMcfA|fc_053846a198065784016a55dd9bfb6881919dfca38fb7d1c6f6",
+      "content": "Generated specification support: target/generated-sources/javaspec/spec/com/magrathea/trustengine/kms/signing/Sha256PrehashedDigestSpecSupport.java\nGenerated specification: src/test/java/spec/com/magrathea/trustengine/kms/signing/Sha256PrehashedDigestSpec.java\nSpecification class: spec.com.magrathea.trustengine.kms.signing.Sha256PrehashedDigestSpec\nDescribed class: com.magrathea.trustengine.kms.signing.Sha256PrehashedDigest\nNo production class was generated. Run `javaspec run` to continue the PHPSpec-style workflow.\n"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_gOSlA7dtOkfjFzi8onQtnUE9|fc_053846a198065784016a55dda139e48191a5cdc701438aac3a",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"test ! -e trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/Sha256PrehashedDigest.java\"}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_gOSlA7dtOkfjFzi8onQtnUE9|fc_053846a198065784016a55dda139e48191a5cdc701438aac3a",
+      "content": "(no output)"
+    },
+    {
+      "role": "assistant",
+      "content": "I’ll replace the generated initialization placeholder with one requirement-traced example. It specifies one externally meaningful value behavior: a SHA-256 prehash is valid only at 32 bytes and remains immutable with content-based value equality; wrong lengths raise the required typed domain failure."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_qbkvVlTyRZITOuOtBgjiRd6H|fc_053846a198065784016a55ddc0df688191a19802a44291431b",
+          "type": "function",
+          "function": {
+            "name": "edit",
+            "arguments": "{\"path\":\"trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/Sha256PrehashedDigestSpec.java\",\"edits\":[{\"oldText\":\"import com.magrathea.trustengine.kms.signing.Sha256PrehashedDigest;\\n\",\"newText\":\"import com.magrathea.trustengine.kms.signing.InvalidDigestLengthException;\\nimport com.magrathea.trustengine.kms.signing.Sha256PrehashedDigest;\\n\"},{\"oldText\":\"    public void it_is_initializable() {\\n        shouldHaveType(Sha256PrehashedDigest.class);\\n    }\\n\",\"newText\":\"    /**\\n     * REQ-KMS-SIGNING-007 — features/kms/key-signing.feature\\n     */\\n    public void it_accepts_only_an_exact_sha256_digest_as_an_immutable_value() {\\n        byte[] suppliedBytes = new byte[32];\\n        suppliedBytes[0] = 7;\\n\\n        shouldBeARecord();\\n        beConstructedWith(suppliedBytes);\\n        bytes().shouldReturn(suppliedBytes.clone());\\n\\n        Sha256PrehashedDigest digest = new Sha256PrehashedDigest(suppliedBytes);\\n        suppliedBytes[0] = 9;\\n        shouldEqual(digest.bytes()[0], (byte) 7);\\n\\n        byte[] exposedBytes = digest.bytes();\\n        exposedBytes[0] = 11;\\n        shouldEqual(digest.bytes()[0], (byte) 7);\\n\\n        byte[] equalBytes = new byte[32];\\n        equalBytes[0] = 7;\\n        Sha256PrehashedDigest equalDigest = new Sha256PrehashedDigest(equalBytes);\\n        shouldEqual(digest, equalDigest);\\n        shouldEqual(digest.hashCode(), equalDigest.hashCode());\\n\\n        Sha256PrehashedDigestSpec invalidDigest = new Sha256PrehashedDigestSpec();\\n        invalidDigest.beConstructedWith(new byte[31]);\\n        invalidDigest.shouldThrow(InvalidDigestLengthException.class).duringInstantiation();\\n    }\\n\"}]}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_qbkvVlTyRZITOuOtBgjiRd6H|fc_053846a198065784016a55ddc0df688191a19802a44291431b",
+      "content": "Successfully replaced 2 block(s) in trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/Sha256PrehashedDigestSpec.java."
+    },
+    {
+      "role": "assistant",
+      "content": "The specification is now the sole tracked candidate change and production remains absent. I’ll execute the selected example in dry-run/compile mode to capture structural RED without permitting generation."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_v8yTV9Bz6oEvnP9rYHcP007e|fc_053846a198065784016a55ddd90f848191aa7f3c6e35e38bf2",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"cd trust-engine-kms-domain && ../bin/javaspec run --dry-run --compile --profile java21 --class com.magrathea.trustengine.kms.signing.Sha256PrehashedDigest --example it_accepts_only_an_exact_sha256_digest_as_an_immutable_value --stop-on-failure --formatter pretty --report target/javaspec/red-selected-pre-generation-report.json\",\"timeout\":120}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_v8yTV9Bz6oEvnP9rYHcP007e|fc_053846a198065784016a55ddd90f848191aa7f3c6e35e38bf2",
+      "content": "Found 1 specification(s) in src/test/java.\nWould update specification support: target/generated-sources/javaspec/spec/com/magrathea/trustengine/kms/signing/Sha256PrehashedDigestSpecSupport.java\nspec.com.magrathea.trustengine.kms.signing.Sha256PrehashedDigestSpec describes missing record com.magrathea.trustengine.kms.signing.Sha256PrehashedDigest.\nSpec file: src/test/java/spec/com/magrathea/trustengine/kms/signing/Sha256PrehashedDigestSpec.java\nTarget path: src/main/java/com/magrathea/trustengine/kms/signing/Sha256PrehashedDigest.java\nWould generate record skeleton: src/main/java/com/magrathea/trustengine/kms/signing/Sha256PrehashedDigest.java\nDry-run found pending generation/update work; no files were written.\n\n\nCommand exited with code 1"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_9NnxXvNXd7T1J4Mxi4pBnJMB|fc_053846a198065784016a55dddcf4ac8191913e989d22b60d8a",
+          "type": "function",
+          "function": {
+            "name": "read",
+            "arguments": "{\"path\":\"trust-engine-kms-domain/target/javaspec/red-selected-pre-generation-report.json\"}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_9NnxXvNXd7T1J4Mxi4pBnJMB|fc_053846a198065784016a55dddcf4ac8191913e989d22b60d8a",
+      "content": "ENOENT: no such file or directory, access '<workspace>/trust-engine-kms-domain/target/javaspec/red-selected-pre-generation-report.json'"
+    },
+    {
+      "role": "assistant",
+      "content": "RED is classified `MISSING_PRODUCTION_MEMBER`: the selected dry-run found exactly one missing record and planned only its skeleton/support update. I’ll now apply that inspected generation; compilation may remain RED because the typed failure is intentionally not generated."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_M1cbSfmGTMpV3tiygdlIL8d0|fc_053846a198065784016a55dde319d88191b103498641cc2991",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"cd trust-engine-kms-domain && ../bin/javaspec run --generate --compile --profile java21 --class com.magrathea.trustengine.kms.signing.Sha256PrehashedDigest --example it_accepts_only_an_exact_sha256_digest_as_an_immutable_value --stop-on-failure --formatter pretty --report target/javaspec/red-selected-generation-report.json\",\"timeout\":120}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_M1cbSfmGTMpV3tiygdlIL8d0|fc_053846a198065784016a55dde319d88191b103498641cc2991",
+      "content": "Found 1 specification(s) in src/test/java.\nUpdated specification support: target/generated-sources/javaspec/spec/com/magrathea/trustengine/kms/signing/Sha256PrehashedDigestSpecSupport.java\nspec.com.magrathea.trustengine.kms.signing.Sha256PrehashedDigestSpec describes missing record com.magrathea.trustengine.kms.signing.Sha256PrehashedDigest.\nSpec file: src/test/java/spec/com/magrathea/trustengine/kms/signing/Sha256PrehashedDigestSpec.java\nTarget path: src/main/java/com/magrathea/trustengine/kms/signing/Sha256PrehashedDigest.java\nGenerated record skeleton: src/main/java/com/magrathea/trustengine/kms/signing/Sha256PrehashedDigest.java\nPending stubs: 1 (implement and remove the // javaspec:stub marker)\n  src/main/java/com/magrathea/trustengine/kms/signing/Sha256PrehashedDigest.java:5\nCompilation failed:\n  src/test/java/spec/com/magrathea/trustengine/kms/signing/Sha256PrehashedDigestSpec.java:3:45: error: cannot find symbol   symbol:   class InvalidDigestLengthException   location: package com.magrathea.trustengine.kms.signing\n  src/test/java/spec/com/magrathea/trustengine/kms/signing/Sha256PrehashedDigestSpec.java:20:35: error: array required, but java.lang.Object found\n  src/test/java/spec/com/magrathea/trustengine/kms/signing/Sha256PrehashedDigestSpec.java:22:43: error: incompatible types: java.lang.Object cannot be converted to byte[]\n  src/test/java/spec/com/magrathea/trustengine/kms/signing/Sha256PrehashedDigestSpec.java:24:35: error: array required, but java.lang.Object found\n  src/test/java/spec/com/magrathea/trustengine/kms/signing/Sha256PrehashedDigestSpec.java:34:35: error: cannot find symbol   symbol:   class InvalidDigestLengthException   location: class spec.com.magrathea.trustengine.kms.signing.Sha256PrehashedDigestSpec\n\n\nCommand exited with code 1"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_OLFUkWHSklERBjXC7awIyEa6|fc_053846a198065784016a55dde9ce608191a1cd83774ff27d6c",
+          "type": "function",
+          "function": {
+            "name": "read",
+            "arguments": "{\"path\":\"trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/Sha256PrehashedDigest.java\"}"
+          }
+        },
+        {
+          "id": "call_rDHjUl4wsS5h8HIUQzzz77f0|fc_053846a198065784016a55dde9ce788191984d80e63e557d85",
+          "type": "function",
+          "function": {
+            "name": "read",
+            "arguments": "{\"path\":\"trust-engine-kms-domain/target/generated-sources/javaspec/spec/com/magrathea/trustengine/kms/signing/Sha256PrehashedDigestSpecSupport.java\"}"
+          }
+        },
+        {
+          "id": "call_ChjlWPTSuvIfWXrZRyg4ujW1|fc_053846a198065784016a55dde9cfdc8191867a8536b6a5b4d4",
+          "type": "function",
+          "function": {
+            "name": "read",
+            "arguments": "{\"path\":\"trust-engine-kms-domain/target/javaspec/red-selected-generation-report.json\"}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_ChjlWPTSuvIfWXrZRyg4ujW1|fc_053846a198065784016a55dde9cfdc8191867a8536b6a5b4d4",
+      "content": "ENOENT: no such file or directory, access '<workspace>/trust-engine-kms-domain/target/javaspec/red-selected-generation-report.json'"
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_OLFUkWHSklERBjXC7awIyEa6|fc_053846a198065784016a55dde9ce608191a1cd83774ff27d6c",
+      "content": "package com.magrathea.trustengine.kms.signing;\n\npublic record Sha256PrehashedDigest(byte[] suppliedBytes) {\n    public Object bytes() {\n        // javaspec:stub\n        return null;\n    }\n}\n"
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_rDHjUl4wsS5h8HIUQzzz77f0|fc_053846a198065784016a55dde9ce788191984d80e63e557d85",
+      "content": "package spec.com.magrathea.trustengine.kms.signing;\n\nimport com.magrathea.trustengine.kms.signing.Sha256PrehashedDigest;\n\npublic class Sha256PrehashedDigestSpecSupport extends io.github.jvmspec.api.ObjectBehavior<Sha256PrehashedDigest> {\n    public Sha256PrehashedDigestSpecSupport() {\n        super(Sha256PrehashedDigest.class);\n        beConstructedWith((byte[]) null);\n    }\n\n    protected io.github.jvmspec.matcher.Matchable<Object> bytes() {\n        return match(subject().bytes());\n    }\n\n    protected void shouldHaveBytes(Object expected) {\n        bytes().shouldReturn(expected);\n    }\n\n    protected void shouldNotHaveBytes(Object unexpected) {\n        bytes().shouldNotReturn(unexpected);\n    }\n\n    @Override\n    public Sha256PrehashedDigestThrowExpectation shouldThrow(Class<? extends Throwable> expectedType) {\n        return new Sha256PrehashedDigestThrowExpectation(expectedType);\n    }\n\n    protected class Sha256PrehashedDigestThrowExpectation extends io.github.jvmspec.api.ObjectBehavior.ThrowExpectation {\n        protected Sha256PrehashedDigestThrowExpectation(Class<? extends Throwable> expectedType) {\n            super(Sha256PrehashedDigestSpecSupport.this, expectedType);\n        }\n\n        public void duringBytes() {\n            during(new io.github.jvmspec.api.ObjectBehavior.ThrowingRunnable() {\n                @Override\n                public void run() throws Throwable {\n                    subject().bytes();\n                }\n            });\n        }\n    }\n}\n"
+    },
+    {
+      "role": "assistant",
+      "content": "Before GREEN, I’ll tighten the same single example so “any other length” is represented on both sides of 32 and the typed failure’s message states the exact required and actual lengths. This does not add a second behavior/example."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_TKwvoA6uqjIN8Juzp95sjc2O|fc_053846a198065784016a55de18e75c8191bc5fe42172dbd3b2",
+          "type": "function",
+          "function": {
+            "name": "edit",
+            "arguments": "{\"path\":\"trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/Sha256PrehashedDigestSpec.java\",\"edits\":[{\"oldText\":\"        Sha256PrehashedDigestSpec invalidDigest = new Sha256PrehashedDigestSpec();\\n        invalidDigest.beConstructedWith(new byte[31]);\\n        invalidDigest.shouldThrow(InvalidDigestLengthException.class).duringInstantiation();\\n\",\"newText\":\"        for (int invalidLength : new int[] {0, 31, 33}) {\\n            try {\\n                new Sha256PrehashedDigest(new byte[invalidLength]);\\n                throw new AssertionError(\\\"Expected a non-32-byte SHA-256 digest to be rejected\\\");\\n            } catch (InvalidDigestLengthException invalidDigestLength) {\\n                shouldEqual(\\n                        invalidDigestLength.getMessage(),\\n                        \\\"SHA-256 digest must be exactly 32 bytes, but was \\\" + invalidLength);\\n            }\\n        }\\n\"}]}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_TKwvoA6uqjIN8Juzp95sjc2O|fc_053846a198065784016a55de18e75c8191bc5fe42172dbd3b2",
+      "content": "Successfully replaced 1 block(s) in trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/Sha256PrehashedDigestSpec.java."
+    },
+    {
+      "role": "assistant",
+      "content": "I’ll implement the typed failure first as a genuinely new domain type, then replace only the generated record header/stub with the immutable 32-byte invariant and array value semantics."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_qNhUhvdVTrbIg3ZO0qidbbOP|fc_053846a198065784016a55de2859908191a776076ccd41e365",
+          "type": "function",
+          "function": {
+            "name": "write",
+            "arguments": "{\"path\":\"trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidDigestLengthException.java\",\"content\":\"package com.magrathea.trustengine.kms.signing;\\n\\npublic final class InvalidDigestLengthException extends IllegalArgumentException {\\n    InvalidDigestLengthException(int actualLength) {\\n        super(\\\"SHA-256 digest must be exactly 32 bytes, but was \\\" + actualLength);\\n    }\\n}\\n\"}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_qNhUhvdVTrbIg3ZO0qidbbOP|fc_053846a198065784016a55de2859908191a776076ccd41e365",
+      "content": "Successfully wrote 275 bytes to trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidDigestLengthException.java"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_NyHTQSXLqO7Bn93Nu9VzmnIK|fc_053846a198065784016a55de3b44c4819191a6da84a3f19dfd",
+          "type": "function",
+          "function": {
+            "name": "edit",
+            "arguments": "{\"path\":\"trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/Sha256PrehashedDigest.java\",\"edits\":[{\"oldText\":\"package com.magrathea.trustengine.kms.signing;\\n\\npublic record Sha256PrehashedDigest(byte[] suppliedBytes) {\\n    public Object bytes() {\\n        // javaspec:stub\\n        return null;\\n    }\\n}\\n\",\"newText\":\"package com.magrathea.trustengine.kms.signing;\\n\\nimport java.util.Arrays;\\nimport java.util.Objects;\\n\\npublic record Sha256PrehashedDigest(byte[] bytes) {\\n    private static final int REQUIRED_LENGTH = 32;\\n\\n    public Sha256PrehashedDigest {\\n        Objects.requireNonNull(bytes, \\\"bytes must not be null\\\");\\n        if (bytes.length != REQUIRED_LENGTH) {\\n            throw new InvalidDigestLengthException(bytes.length);\\n        }\\n        bytes = bytes.clone();\\n    }\\n\\n    @Override\\n    public byte[] bytes() {\\n        return bytes.clone();\\n    }\\n\\n    @Override\\n    public boolean equals(Object candidate) {\\n        return this == candidate\\n                || candidate instanceof Sha256PrehashedDigest other\\n                && Arrays.equals(bytes, other.bytes);\\n    }\\n\\n    @Override\\n    public int hashCode() {\\n        return Arrays.hashCode(bytes);\\n    }\\n}\\n\"}]}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_NyHTQSXLqO7Bn93Nu9VzmnIK|fc_053846a198065784016a55de3b44c4819191a6da84a3f19dfd",
+      "content": "Successfully replaced 1 block(s) in trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/Sha256PrehashedDigest.java."
+    },
+    {
+      "role": "assistant",
+      "content": "The candidate GREEN now has no stub marker and preserves invalid-state exclusion. I’ll run the selected example through JavaSpec generation/compilation so support is regenerated from the implemented byte-array accessor."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_fLPUST5pJglq8gkWwXOr0GxV|fc_053846a198065784016a55de4e3e9881919edc48f9e2d88571",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"cd trust-engine-kms-domain && ../bin/javaspec run --generate --compile --profile java21 --class com.magrathea.trustengine.kms.signing.Sha256PrehashedDigest --example it_accepts_only_an_exact_sha256_digest_as_an_immutable_value --stop-on-failure --formatter pretty --report target/javaspec/green-selected-report.json\",\"timeout\":120}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_fLPUST5pJglq8gkWwXOr0GxV|fc_053846a198065784016a55de4e3e9881919edc48f9e2d88571",
+      "content": "Found 1 specification(s) in src/test/java.\nUpdated specification support: target/generated-sources/javaspec/spec/com/magrathea/trustengine/kms/signing/Sha256PrehashedDigestSpecSupport.java\nspec.com.magrathea.trustengine.kms.signing.Sha256PrehashedDigestSpec describes record com.magrathea.trustengine.kms.signing.Sha256PrehashedDigest; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/Sha256PrehashedDigest.java\nCompiled 18 source file(s) to target/javaspec-classes.\nExample results:\n  FAILED spec.com.magrathea.trustengine.kms.signing.Sha256PrehashedDigestSpec#it_accepts_only_an_exact_sha256_digest_as_an_immutable_value (it accepts only an exact sha256 digest as an immutable value): Assertion failed - java.lang.AssertionError: Expected equality([B@bdecc21) but got [B@5e3a39cd\nExamples: 1 total, 0 passed, 1 failed, 0 broken, 0 skipped, 0 pending.\nFailed examples:\n  FAILED spec.com.magrathea.trustengine.kms.signing.Sha256PrehashedDigestSpec#it_accepts_only_an_exact_sha256_digest_as_an_immutable_value (it accepts only an exact sha256 digest as an immutable value): Assertion failed - java.lang.AssertionError: Expected equality([B@bdecc21) but got [B@5e3a39cd\n\n\nCommand exited with code 1"
+    },
+    {
+      "role": "assistant",
+      "content": "The selected run exposed a Java array-matcher identity mismatch, not a domain failure: JavaSpec’s generic `shouldReturn` compares `byte[]` references. I’ll preserve the same content-level requirement using `Arrays.equals`, which is stricter for this value and does not weaken the example."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_563LS36yZ7y6aMCsw4rA2tjo|fc_053846a198065784016a55de61ab788191898cc01a2fc5052c",
+          "type": "function",
+          "function": {
+            "name": "edit",
+            "arguments": "{\"path\":\"trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/Sha256PrehashedDigestSpec.java\",\"edits\":[{\"oldText\":\"import com.magrathea.trustengine.kms.signing.Sha256PrehashedDigest;\\n\\n\",\"newText\":\"import com.magrathea.trustengine.kms.signing.Sha256PrehashedDigest;\\n\\nimport java.util.Arrays;\\n\\n\"},{\"oldText\":\"        shouldBeARecord();\\n        beConstructedWith(suppliedBytes);\\n        bytes().shouldReturn(suppliedBytes.clone());\\n\\n        Sha256PrehashedDigest digest = new Sha256PrehashedDigest(suppliedBytes);\\n        suppliedBytes[0] = 9;\\n        shouldEqual(digest.bytes()[0], (byte) 7);\\n\\n        byte[] exposedBytes = digest.bytes();\\n        exposedBytes[0] = 11;\\n        shouldEqual(digest.bytes()[0], (byte) 7);\\n\",\"newText\":\"        shouldBeARecord();\\n        beConstructedWith(suppliedBytes);\\n\\n        byte[] expectedBytes = suppliedBytes.clone();\\n        Sha256PrehashedDigest digest = new Sha256PrehashedDigest(suppliedBytes);\\n        suppliedBytes[0] = 9;\\n        shouldEqual(Arrays.equals(digest.bytes(), expectedBytes), true);\\n\\n        byte[] exposedBytes = digest.bytes();\\n        exposedBytes[0] = 11;\\n        shouldEqual(Arrays.equals(digest.bytes(), expectedBytes), true);\\n\"}]}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_563LS36yZ7y6aMCsw4rA2tjo|fc_053846a198065784016a55de61ab788191898cc01a2fc5052c",
+      "content": "Successfully replaced 2 block(s) in trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/Sha256PrehashedDigestSpec.java."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_Iy7A18CFzMl7M4ufqAWYlUL2|fc_053846a198065784016a55de6f79288191920fb08cd833ba70",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"cd trust-engine-kms-domain && ../bin/javaspec run --generate --compile --profile java21 --class com.magrathea.trustengine.kms.signing.Sha256PrehashedDigest --example it_accepts_only_an_exact_sha256_digest_as_an_immutable_value --stop-on-failure --formatter pretty --report target/javaspec/green-selected-report.json\",\"timeout\":120}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_Iy7A18CFzMl7M4ufqAWYlUL2|fc_053846a198065784016a55de6f79288191920fb08cd833ba70",
+      "content": "Found 1 specification(s) in src/test/java.\nUpdated specification support: target/generated-sources/javaspec/spec/com/magrathea/trustengine/kms/signing/Sha256PrehashedDigestSpecSupport.java\nspec.com.magrathea.trustengine.kms.signing.Sha256PrehashedDigestSpec describes record com.magrathea.trustengine.kms.signing.Sha256PrehashedDigest; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/Sha256PrehashedDigest.java\nCompiled 18 source file(s) to target/javaspec-classes.\nExample results:\n  PASSED spec.com.magrathea.trustengine.kms.signing.Sha256PrehashedDigestSpec#it_accepts_only_an_exact_sha256_digest_as_an_immutable_value (it accepts only an exact sha256 digest as an immutable value)\nExamples: 1 total, 1 passed, 0 failed, 0 broken, 0 skipped, 0 pending.\n"
+    },
+    {
+      "role": "assistant",
+      "content": "Selected GREEN is 1/1 with zero pending. I’ll now verify the complete KMS JavaSpec suite without generation."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_tDz4xj4iJVf3gHWP4zxE0FYJ|fc_053846a198065784016a55de7740fc8191b2894a4268503549",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter pretty --report target/javaspec/green-full-report.json\",\"timeout\":120}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_tDz4xj4iJVf3gHWP4zxE0FYJ|fc_053846a198065784016a55de7740fc8191b2894a4268503549",
+      "content": "Found 8 specification(s) in src/test/java.\nspec.com.magrathea.trustengine.kms.key.DestructionOperationIdSpec describes record com.magrathea.trustengine.kms.key.DestructionOperationId; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/DestructionOperationId.java\nspec.com.magrathea.trustengine.kms.key.KeyHandleSpec describes record com.magrathea.trustengine.kms.key.KeyHandle; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KeyHandle.java\nspec.com.magrathea.trustengine.kms.key.KeyLifecycleStateSpec describes enum com.magrathea.trustengine.kms.key.KeyLifecycleState; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KeyLifecycleState.java\nspec.com.magrathea.trustengine.kms.key.KeyMetadataSpec describes record com.magrathea.trustengine.kms.key.KeyMetadata; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java\nspec.com.magrathea.trustengine.kms.key.KeyOriginSpec describes enum com.magrathea.trustengine.kms.key.KeyOrigin; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KeyOrigin.java\nspec.com.magrathea.trustengine.kms.key.KmsKeyAlgorithmSpec describes enum com.magrathea.trustengine.kms.key.KmsKeyAlgorithm; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KmsKeyAlgorithm.java\nspec.com.magrathea.trustengine.kms.key.KmsKeyUsageSpec describes enum com.magrathea.trustengine.kms.key.KmsKeyUsage; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KmsKeyUsage.java\nspec.com.magrathea.trustengine.kms.signing.Sha256PrehashedDigestSpec describes record com.magrathea.trustengine.kms.signing.Sha256PrehashedDigest; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/Sha256PrehashedDigest.java\nCompilation up to date (18 source file(s), target/javaspec-classes).\nExample results:\n  PASSED spec.com.magrathea.trustengine.kms.key.DestructionOperationIdSpec#it_preserves_a_non_null_opaque_token (it preserves a non null opaque token)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyHandleSpec#it_preserves_a_non_null_opaque_token (it preserves a non null opaque token)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyLifecycleStateSpec#it_preserves_enabled_and_the_key_lifecycle_state_contract (it preserves enabled and the key lifecycle state contract)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyLifecycleStateSpec#it_identifies_pending_audit_with_its_stable_wire_token (it identifies pending audit with its stable wire token)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyLifecycleStateSpec#it_permits_cryptographic_use_only_after_a_key_is_enabled (it permits cryptographic use only after a key is enabled)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyLifecycleStateSpec#it_completes_only_pending_audit_as_audit_backed_activation (it completes only pending audit as audit backed activation)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyLifecycleStateSpec#it_identifies_disabled_with_its_stable_exact_wire_token (it identifies disabled with its stable exact wire token)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyLifecycleStateSpec#it_completes_operator_disable_only_from_enabled (it completes operator disable only from enabled)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyLifecycleStateSpec#it_identifies_the_terminal_destruction_protocol_with_stable_exact_wire_tokens (it identifies the terminal destruction protocol with stable exact wire tokens)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyLifecycleStateSpec#it_begins_terminal_destruction_only_from_enabled_or_disabled (it begins terminal destruction only from enabled or disabled)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyLifecycleStateSpec#it_completes_terminal_destruction_only_after_provider_scoped_destruction (it completes terminal destruction only after provider scoped destruction)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyMetadataSpec#it_preserves_generated_key_metadata_as_an_immutable_snapshot (it preserves generated key metadata as an immutable snapshot)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyMetadataSpec#it_completes_audit_backed_activation_as_a_new_preserved_metadata_snapshot (it completes audit backed activation as a new preserved metadata snapshot)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyMetadataSpec#it_completes_operator_disable_as_a_new_preserved_metadata_snapshot (it completes operator disable as a new preserved metadata snapshot)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyMetadataSpec#it_begins_terminal_destruction_as_a_new_preserved_metadata_snapshot (it begins terminal destruction as a new preserved metadata snapshot)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyMetadataSpec#it_permits_content_signing_only_for_a_usable_key_with_sign_usage (it permits content signing only for a usable key with sign usage)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyMetadataSpec#it_completes_terminal_destruction_as_a_new_preserved_metadata_snapshot (it completes terminal destruction as a new preserved metadata snapshot)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyOriginSpec#it_defines_generated_as_the_initial_key_origin (it defines generated as the initial key origin)\n  PASSED spec.com.magrathea.trustengine.kms.key.KmsKeyAlgorithmSpec#it_defines_the_initial_provider_neutral_kms_key_algorithm_taxonomy (it defines the initial provider neutral kms key algorithm taxonomy)\n  PASSED spec.com.magrathea.trustengine.kms.key.KmsKeyUsageSpec#it_defines_the_initial_kms_key_usage_taxonomy (it defines the initial kms key usage taxonomy)\n  PASSED spec.com.magrathea.trustengine.kms.signing.Sha256PrehashedDigestSpec#it_accepts_only_an_exact_sha256_digest_as_an_immutable_value (it accepts only an exact sha256 digest as an immutable value)\nExamples: 21 total, 21 passed, 0 failed, 0 broken, 0 skipped, 0 pending.\n"
+    },
+    {
+      "role": "assistant",
+      "content": "The full JavaSpec suite passes 21/21 with zero pending. I’ll run Maven verification for the domain module, retaining the full log as an ignored artifact and returning only its digest and summary."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_EsUHeRM0L1sIWKQVQkjjSi3R|fc_053846a198065784016a55de7fd7008191984d89776f4fbf23",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"mvn -pl trust-engine-kms-domain verify > trust-engine-kms-domain/target/javaspec/maven-verify.log 2>&1; status=$?; sha256sum trust-engine-kms-domain/target/javaspec/maven-verify.log; tail -n 20 trust-engine-kms-domain/target/javaspec/maven-verify.log; exit $status\",\"timeout\":240}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_EsUHeRM0L1sIWKQVQkjjSi3R|fc_053846a198065784016a55de7fd7008191984d89776f4fbf23",
+      "content": "4d58bd8aa025b1883996f1934eee6e033e244069d6db8fa25d6be0817af0f29b  trust-engine-kms-domain/target/javaspec/maven-verify.log\n[INFO] Results:\n[INFO] \n[INFO] Tests run: 21, Failures: 0, Errors: 0, Skipped: 0\n[INFO] \n[INFO] \n[INFO] --- jar:3.5.0:jar (default-jar) @ trust-engine-kms-domain ---\n[INFO] Building jar: <workspace>/trust-engine-kms-domain/target/trust-engine-kms-domain-1.0.0-SNAPSHOT.jar\n[INFO] \n[INFO] --- javaspec:1.0.0-RC4-dev-4a140c9:run (javaspec-verify) @ trust-engine-kms-domain ---\n[INFO] javaspec: running suite 'default' from <workspace>/trust-engine-kms-domain/src/test/java.\n[INFO] javaspec: formatter progress.\n[INFO] javaspec: found 8 specification(s).\n[INFO] javaspec: examples total=21, passed=21, failed=0, broken=0, skipped=0, pending=0.\n[INFO] javaspec: Examples: 21 total, 21 passed, 0 failed, 0 broken, 0 skipped, 0 pending.\n[INFO] ------------------------------------------------------------------------\n[INFO] BUILD SUCCESS\n[INFO] ------------------------------------------------------------------------\n[INFO] Total time:  2.870 s\n[INFO] Finished at: 2026-07-14T09:00:21+02:00\n[INFO] ------------------------------------------------------------------------\n"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_xD0TgQA5AHtKUh2XWUSj0KC2|fc_053846a198065784016a55de9555c481919bbb3e2703163249",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"if rg -n 'javaspec:stub' trust-engine-kms-domain/src/main/java trust-engine-kms-domain/src/test/java; then exit 1; else printf 'pending-stub-count=0\\\\n'; fi\"}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_xD0TgQA5AHtKUh2XWUSj0KC2|fc_053846a198065784016a55de9555c481919bbb3e2703163249",
+      "content": "pending-stub-count=0\n"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_rdzm31PaJoKQwwls0qovhoWT|fc_053846a198065784016a55de987e2c8191816c2b3cda817e6e",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"sha256sum trust-engine-kms-domain/target/javaspec/baseline-report.json trust-engine-kms-domain/target/javaspec/green-selected-report.json trust-engine-kms-domain/target/javaspec/green-full-report.json trust-engine-kms-domain/target/javaspec/maven-verify.log trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidDigestLengthException.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/Sha256PrehashedDigest.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/Sha256PrehashedDigestSpec.java\"}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_rdzm31PaJoKQwwls0qovhoWT|fc_053846a198065784016a55de987e2c8191816c2b3cda817e6e",
+      "content": "3699e79c4947a32523d917d262d42ed4e3550f6b7e2afbb5ee9faa664f1560a8  trust-engine-kms-domain/target/javaspec/baseline-report.json\n11dec2048c2035cc2991f42b695d745bdc819c79318fa1f8a0f294aceea4b04b  trust-engine-kms-domain/target/javaspec/green-selected-report.json\neef919d7ac18a5e07ecc21a7e1f5b658f252789eb4653d788efecb76baadcadd  trust-engine-kms-domain/target/javaspec/green-full-report.json\n4d58bd8aa025b1883996f1934eee6e033e244069d6db8fa25d6be0817af0f29b  trust-engine-kms-domain/target/javaspec/maven-verify.log\na81bb0f09056eaa2fd726632ddb1b6b9b3a7c958b89d63893f0062ac9a4ace94  trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidDigestLengthException.java\ned5b18c3e5c60cf066a643197dfd438fec73481b22197e7a6e820c4fc137cfd3  trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/Sha256PrehashedDigest.java\ndf3a2ab6d9cfce862fff87ffaaa37b3f0329c4eb18ea7bfc3d4cbb77ce61d393  trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/Sha256PrehashedDigestSpec.java\n"
+    },
+    {
+      "role": "assistant",
+      "content": "Verification is complete and pending stubs are zero. I’ll mark only the three allowed new files as intent-to-add so Git can show a complete bounded patch before staging and committing; `.ide/` remains untouched."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_NyfR4Jec40rJc1yz1xAmZhZd|fc_053846a198065784016a55de9fe6a08191a4ae584304d636b9",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"git add -N -- trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidDigestLengthException.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/Sha256PrehashedDigest.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/Sha256PrehashedDigestSpec.java\"}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_NyfR4Jec40rJc1yz1xAmZhZd|fc_053846a198065784016a55de9fe6a08191a4ae584304d636b9",
+      "content": "(no output)"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_yhZO0k4EiTvDSnYbodprRS1f|fc_053846a198065784016a55dea77ca08191b259a34f614c8db5",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"git diff -- trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidDigestLengthException.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/Sha256PrehashedDigest.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/Sha256PrehashedDigestSpec.java\"}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_yhZO0k4EiTvDSnYbodprRS1f|fc_053846a198065784016a55dea77ca08191b259a34f614c8db5",
+      "content": "diff --git a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidDigestLengthException.java b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidDigestLengthException.java\nnew file mode 100644\nindex 0000000..e4ea1ba\n--- /dev/null\n+++ b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidDigestLengthException.java\n@@ -0,0 +1,7 @@\n+package com.magrathea.trustengine.kms.signing;\n+\n+public final class InvalidDigestLengthException extends IllegalArgumentException {\n+    InvalidDigestLengthException(int actualLength) {\n+        super(\"SHA-256 digest must be exactly 32 bytes, but was \" + actualLength);\n+    }\n+}\ndiff --git a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/Sha256PrehashedDigest.java b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/Sha256PrehashedDigest.java\nnew file mode 100644\nindex 0000000..a863f71\n--- /dev/null\n+++ b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/Sha256PrehashedDigest.java\n@@ -0,0 +1,33 @@\n+package com.magrathea.trustengine.kms.signing;\n+\n+import java.util.Arrays;\n+import java.util.Objects;\n+\n+public record Sha256PrehashedDigest(byte[] bytes) {\n+    private static final int REQUIRED_LENGTH = 32;\n+\n+    public Sha256PrehashedDigest {\n+        Objects.requireNonNull(bytes, \"bytes must not be null\");\n+        if (bytes.length != REQUIRED_LENGTH) {\n+            throw new InvalidDigestLengthException(bytes.length);\n+        }\n+        bytes = bytes.clone();\n+    }\n+\n+    @Override\n+    public byte[] bytes() {\n+        return bytes.clone();\n+    }\n+\n+    @Override\n+    public boolean equals(Object candidate) {\n+        return this == candidate\n+                || candidate instanceof Sha256PrehashedDigest other\n+                && Arrays.equals(bytes, other.bytes);\n+    }\n+\n+    @Override\n+    public int hashCode() {\n+        return Arrays.hashCode(bytes);\n+    }\n+}\ndiff --git a/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/Sha256PrehashedDigestSpec.java b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/Sha256PrehashedDigestSpec.java\nnew file mode 100644\nindex 0000000..47405d5\n--- /dev/null\n+++ b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/Sha256PrehashedDigestSpec.java\n@@ -0,0 +1,45 @@\n+package spec.com.magrathea.trustengine.kms.signing;\n+\n+import com.magrathea.trustengine.kms.signing.InvalidDigestLengthException;\n+import com.magrathea.trustengine.kms.signing.Sha256PrehashedDigest;\n+\n+import java.util.Arrays;\n+\n+public class Sha256PrehashedDigestSpec extends Sha256PrehashedDigestSpecSupport {\n+    /**\n+     * REQ-KMS-SIGNING-007 — features/kms/key-signing.feature\n+     */\n+    public void it_accepts_only_an_exact_sha256_digest_as_an_immutable_value() {\n+        byte[] suppliedBytes = new byte[32];\n+        suppliedBytes[0] = 7;\n+\n+        shouldBeARecord();\n+        beConstructedWith(suppliedBytes);\n+\n+        byte[] expectedBytes = suppliedBytes.clone();\n+        Sha256PrehashedDigest digest = new Sha256PrehashedDigest(suppliedBytes);\n+        suppliedBytes[0] = 9;\n+        shouldEqual(Arrays.equals(digest.bytes(), expectedBytes), true);\n+\n+        byte[] exposedBytes = digest.bytes();\n+        exposedBytes[0] = 11;\n+        shouldEqual(Arrays.equals(digest.bytes(), expectedBytes), true);\n+\n+        byte[] equalBytes = new byte[32];\n+        equalBytes[0] = 7;\n+        Sha256PrehashedDigest equalDigest = new Sha256PrehashedDigest(equalBytes);\n+        shouldEqual(digest, equalDigest);\n+        shouldEqual(digest.hashCode(), equalDigest.hashCode());\n+\n+        for (int invalidLength : new int[] {0, 31, 33}) {\n+            try {\n+                new Sha256PrehashedDigest(new byte[invalidLength]);\n+                throw new AssertionError(\"Expected a non-32-byte SHA-256 digest to be rejected\");\n+            } catch (InvalidDigestLengthException invalidDigestLength) {\n+                shouldEqual(\n+                        invalidDigestLength.getMessage(),\n+                        \"SHA-256 digest must be exactly 32 bytes, but was \" + invalidLength);\n+            }\n+        }\n+    }\n+}\n"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_4igpeBBxKECYEHNSa40v15Lu|fc_053846a198065784016a55deae00cc8191a15d24acaba9486f",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"git status --short\"}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_4igpeBBxKECYEHNSa40v15Lu|fc_053846a198065784016a55deae00cc8191a15d24acaba9486f",
+      "content": " A trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidDigestLengthException.java\n A trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/Sha256PrehashedDigest.java\n A trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/Sha256PrehashedDigestSpec.java\n?? .ide/\n"
+    },
+    {
+      "role": "assistant",
+      "content": "The bounded patch contains exactly the three allowed files; the pre-existing untracked `.ide/` remains outside the change. I’ll stage only those files, inspect the index, and commit the atomic slice."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_L04tbD8q7YiRroyikM2Zg66z|fc_053846a198065784016a55deb1e7488191b0863a421f2119e3",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"git add -- trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidDigestLengthException.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/Sha256PrehashedDigest.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/Sha256PrehashedDigestSpec.java\"}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_L04tbD8q7YiRroyikM2Zg66z|fc_053846a198065784016a55deb1e7488191b0863a421f2119e3",
+      "content": "(no output)"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_bd4mAIn5iQchxLkLBZ4wbONz|fc_053846a198065784016a55deba2f5881918c43fcc332b0abc4",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"git diff --cached --check && git diff --cached --stat\"}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_bd4mAIn5iQchxLkLBZ4wbONz|fc_053846a198065784016a55deba2f5881918c43fcc332b0abc4",
+      "content": " .../kms/signing/InvalidDigestLengthException.java  |  7 ++++\n .../kms/signing/Sha256PrehashedDigest.java         | 33 ++++++++++++++++\n .../kms/signing/Sha256PrehashedDigestSpec.java     | 45 ++++++++++++++++++++++\n 3 files changed, 85 insertions(+)\n"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_M2g5D5iuLWvFxDSl9b8Ido75|fc_053846a198065784016a55debd319881918dfcf41c2e576758",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"git diff --cached --name-only\"}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_M2g5D5iuLWvFxDSl9b8Ido75|fc_053846a198065784016a55debd319881918dfcf41c2e576758",
+      "content": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidDigestLengthException.java\ntrust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/Sha256PrehashedDigest.java\ntrust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/Sha256PrehashedDigestSpec.java\n"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_uJMnlIXL1pBIYrbRV1UQ4vMQ|fc_053846a198065784016a55debefce8819188b38acb598a6fe9",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"git commit -m \\\"Add immutable SHA-256 prehashed digest\\\"\",\"timeout\":120}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_uJMnlIXL1pBIYrbRV1UQ4vMQ|fc_053846a198065784016a55debefce8819188b38acb598a6fe9",
+      "content": "[master 5b4f2ff] Add immutable SHA-256 prehashed digest\n 3 files changed, 85 insertions(+)\n create mode 100644 trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidDigestLengthException.java\n create mode 100644 trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/Sha256PrehashedDigest.java\n create mode 100644 trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/Sha256PrehashedDigestSpec.java\n"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_Kg93YJSD8huJHOf1OVjDMwCl|fc_053846a198065784016a55dec22c148191bf9eda7c512a3021",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"git rev-parse HEAD HEAD^{tree} && git status --short --branch\"}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_Kg93YJSD8huJHOf1OVjDMwCl|fc_053846a198065784016a55dec22c148191bf9eda7c512a3021",
+      "content": "5b4f2ff0ac2513733e99b03dc30b7b88001522ba\n8215f779dcb107304c3526ae0189496cb2183ab8\n## master...origin/master [avanti 275]\n?? .ide/\n"
+    }
+  ],
+  "quarantine": {
+    "promotionBlocked": true,
+    "reason": "Independent curator must review exact sealed-trace fidelity, new-subject describe/generate boundaries, setup corrections, generated-skeleton and matcher-failure chronology, single-behavior scope, privacy, and replay.",
+    "disposition": "NEEDS_HUMAN_REVIEW"
+  }
+}

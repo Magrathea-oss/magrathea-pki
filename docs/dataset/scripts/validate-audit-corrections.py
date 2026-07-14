@@ -185,8 +185,9 @@ def main() -> int:
         DATASET / "curated/sft/0031-keymetadata-complete-terminal-destruction.json",
         DATASET / "curated/sft/0032-destruction-operation-id-opaque-token.json",
         DATASET / "curated/sft/0033-keymetadata-permits-content-signing.json",
+        DATASET / "curated/sft/0034-sha256-prehashed-digest.json",
     ]
-    require(promoted_views == expected_promoted, f"expected only episodes 0020 through 0033 as CURATED_SFT, found {[path.name for path in promoted_views]}")
+    require(promoted_views == expected_promoted, f"expected only episodes 0020 through 0034 as CURATED_SFT, found {[path.name for path in promoted_views]}")
     for path in promoted_views:
         require(has_sft_tool_structure(load(path)), f"{path.name}: promoted SFT lacks faithful structured tool/observation/patch/RED/GREEN evidence")
     quarantined_views = sorted((DATASET / "curated/quarantine").glob("*.json"))
@@ -226,6 +227,7 @@ def main() -> int:
             "0031-keymetadata-complete-terminal-destruction",
             "0032-destruction-operation-id-opaque-token",
             "0033-keymetadata-permits-content-signing",
+            "0034-sha256-prehashed-digest",
         }
         expected_status = "CURATED_SFT" if promoted else "BEHAVIOR_VERIFIED"
         require(entry.get("effectiveCurationStatus") == expected_status, f"{episode_id}: effective curation status mismatch")
@@ -1773,15 +1775,15 @@ def main() -> int:
     require(promotion_ref_0033.get("sha256") == digest(promotion_0033_path),
             "episode 0033 manifest promotion hash mismatch")
 
-    # Episode 0034 remains BEHAVIOR_VERIFIED and quarantined after two
-    # independent correction decisions. Preserve the first candidate bytes as
-    # hash-bound superseded evidence and require a fresh review of the metadata-
-    # corrected replacement; no promotion or RL/preference/evaluation output is
-    # authorized here.
+    # Episode 0034 is promoted only through the fresh independent curator
+    # decision. Raw V2, both correction overlays, the superseded candidate, and
+    # the reviewed quarantine artifact remain hash-bound and unchanged. No
+    # RL/preference/evaluation output is authorized.
     episode_0034_id = "0034-sha256-prehashed-digest"
     entry_0034 = by_id.get(episode_0034_id, {})
     raw_0034 = DATASET / "raw/v2/0034-sha256-prehashed-digest.json"
-    replacement_0034 = DATASET / "curated/quarantine/0034-sha256-prehashed-digest.json"
+    reviewed_0034 = DATASET / "curated/quarantine/0034-sha256-prehashed-digest.json"
+    promoted_0034 = DATASET / "curated/sft/0034-sha256-prehashed-digest.json"
     superseded_0034 = DATASET / (
         "artifacts/0034-sha256-prehashed-digest/superseded/"
         "quarantined-sft-c8f4725bcbc02303289ff869bc7fda16424d8909a3c36cdb94c5542d5af9619f.json"
@@ -1790,14 +1792,18 @@ def main() -> int:
     latest_overlay_0034 = DATASET / (
         "artifacts/0034-sha256-prehashed-digest/curator-sft-metadata-correction-overlay.json"
     )
+    review_0034_path = DATASET / "artifacts/final-curation/0034-independent-review.json"
+    promotion_0034_path = DATASET / "artifacts/0034-sha256-prehashed-digest/sft-promotion.json"
     expected_raw_hash_0034 = "edb675529ce9d7e008bdf6e43ced16846663de01fcaec34f8366815cd6501b77"
     expected_superseded_hash_0034 = "c8f4725bcbc02303289ff869bc7fda16424d8909a3c36cdb94c5542d5af9619f"
-    expected_replacement_hash_0034 = "363c255a9457b89809546631b5ad37eaf7f7d31b7f208e43f0838c400caad8ad"
+    expected_sft_hash_0034 = "363c255a9457b89809546631b5ad37eaf7f7d31b7f208e43f0838c400caad8ad"
     expected_prior_overlay_hash_0034 = "945713bd320d104d3ea153e3b7b5f5dac98c5f9d01ea89b5f858987304a5d13e"
     expected_latest_overlay_hash_0034 = "e073ff990137621872f5e733bfe35b72c498c01623d3b6e594521c4815f80c17"
     expected_messages_hash_0034 = "bd63778f665c04c35a221a5d500fbfc852d0183c70086ba9db19c2c5a523c511"
-    expected_curator_trace_0034 = "84e1d584-6b2c-40b9-aa7c-0a6b8a3f91d5"
-    expected_curator_seal_0034 = "0fa8abccb1d3503de915b4bb0b24502e08d3f631d0377820d20981eb4952cf40"
+    expected_curator_trace_0034 = "ca0ceb32-81df-4715-ab17-c0c3579cf1f2"
+    expected_curator_events_0034 = "a268b97e2e8c563b0dcd0d0412b27255b727890690f21477cd9f63e1b4afe9a5"
+    expected_curator_metadata_0034 = "cf385b86fc43b0134e3c9cd8afa038f912d7276dba5ca3aeb46fc36fdb136e55"
+    expected_curator_seal_0034 = "77cc3a18a3c14ceb7ddcc42aad9434c061002e7d9d6f85342d086c28faa852a5"
 
     require(raw_0034.is_file() and digest(raw_0034) == expected_raw_hash_0034 and
             raw_0034.stat().st_size == 37864,
@@ -1805,65 +1811,63 @@ def main() -> int:
     require(prior_overlay_0034.is_file() and digest(prior_overlay_0034) == expected_prior_overlay_hash_0034 and
             prior_overlay_0034.stat().st_size == 10788,
             "episode 0034 prior correction overlay changed")
+    require(latest_overlay_0034.is_file() and digest(latest_overlay_0034) == expected_latest_overlay_hash_0034 and
+            latest_overlay_0034.stat().st_size == 9488,
+            "episode 0034 latest correction overlay changed")
     require(superseded_0034.is_file() and digest(superseded_0034) == expected_superseded_hash_0034 and
             superseded_0034.stat().st_size == 72513,
             "episode 0034 superseded candidate bytes are not preserved")
-    require(replacement_0034.is_file() and digest(replacement_0034) == expected_replacement_hash_0034 and
-            replacement_0034.stat().st_size == 73486,
-            "episode 0034 replacement candidate hash or size mismatch")
-    require(latest_overlay_0034.is_file() and digest(latest_overlay_0034) == expected_latest_overlay_hash_0034 and
-            latest_overlay_0034.stat().st_size == 9488,
-            "episode 0034 latest correction overlay hash or size mismatch")
+    require(reviewed_0034.is_file() and digest(reviewed_0034) == expected_sft_hash_0034 and
+            reviewed_0034.stat().st_size == 73486,
+            "episode 0034 reviewed candidate hash or size mismatch")
+    require(promoted_0034.is_file() and digest(promoted_0034) == expected_sft_hash_0034 and
+            promoted_0034.stat().st_size == 73486 and
+            promoted_0034.read_bytes() == reviewed_0034.read_bytes(),
+            "episode 0034 export is not byte-identical to the reviewed candidate")
 
-    replacement_view_0034 = load(replacement_0034)
+    reviewed_view_0034 = load(reviewed_0034)
     superseded_view_0034 = load(superseded_0034)
-    replacement_messages_0034 = replacement_view_0034.get("messages", [])
+    reviewed_messages_0034 = reviewed_view_0034.get("messages", [])
     superseded_messages_0034 = superseded_view_0034.get("messages", [])
     canonical_messages_0034 = hashlib.sha256(json.dumps(
-        replacement_messages_0034, sort_keys=True, separators=(",", ":"), ensure_ascii=False
+        reviewed_messages_0034, sort_keys=True, separators=(",", ":"), ensure_ascii=False
     ).encode("utf-8")).hexdigest()
-    replacement_call_ids_0034 = {
+    reviewed_call_ids_0034 = {
         call.get("id")
-        for message in replacement_messages_0034 if message.get("role") == "assistant"
+        for message in reviewed_messages_0034 if message.get("role") == "assistant"
         for call in message.get("tool_calls", [])
     }
-    replacement_observation_ids_0034 = {
+    reviewed_observation_ids_0034 = {
         message.get("tool_call_id")
-        for message in replacement_messages_0034 if message.get("role") == "tool"
+        for message in reviewed_messages_0034 if message.get("role") == "tool"
     }
-    require(replacement_messages_0034 == superseded_messages_0034 and
-            len(replacement_messages_0034) == 93 and
+    require(reviewed_messages_0034 == superseded_messages_0034 and
+            len(reviewed_messages_0034) == 93 and
             canonical_messages_0034 == expected_messages_hash_0034,
-            "episode 0034 replacement did not preserve exact 93-message chronology")
-    require(len(replacement_call_ids_0034) == 38 and
-            replacement_call_ids_0034 == replacement_observation_ids_0034,
-            "episode 0034 replacement does not preserve 38 structured tool pairs")
-    require(replacement_view_0034.get("curationStatus") == "QUARANTINED" and
-            replacement_view_0034.get("quarantine", {}).get("promotionBlocked") is True and
-            replacement_view_0034.get("quarantine", {}).get("disposition") == "NEEDS_HUMAN_REVIEW",
-            "episode 0034 replacement quarantine gate mismatch")
-    require("exited 70 because the report directory was absent" in replacement_view_0034.get("knownIssues", ["", ""])[1] and
-            "exited 1 because the report directory was absent" not in replacement_view_0034.get("knownIssues", ["", ""])[1],
-            "episode 0034 replacement knownIssues exit-code correction missing")
-    correction_provenance_0034 = replacement_view_0034.get("derivation", {}).get("correctionProvenance", {})
-    require(correction_provenance_0034.get("status") == "CORRECTED_PENDING_REREVIEW" and
-            correction_provenance_0034.get("curatorTraceId") == expected_curator_trace_0034 and
-            correction_provenance_0034.get("priorCorrectionOverlaySha256") == expected_prior_overlay_hash_0034 and
-            correction_provenance_0034.get("supersededArtifactSha256") == expected_superseded_hash_0034 and
-            correction_provenance_0034.get("messagesCanonicalSha256") == expected_messages_hash_0034,
-            "episode 0034 replacement correction provenance mismatch")
+            "episode 0034 corrected candidate did not preserve exact 93-message chronology")
+    require(len(reviewed_call_ids_0034) == 38 and
+            reviewed_call_ids_0034 == reviewed_observation_ids_0034,
+            "episode 0034 corrected candidate does not preserve 38 structured tool pairs")
+    require(reviewed_view_0034.get("curationStatus") == "QUARANTINED" and
+            reviewed_view_0034.get("quarantine", {}).get("promotionBlocked") is True and
+            reviewed_view_0034.get("quarantine", {}).get("disposition") == "NEEDS_HUMAN_REVIEW",
+            "episode 0034 reviewed artifact history was rewritten")
+    require("exited 70 because the report directory was absent" in reviewed_view_0034.get("knownIssues", ["", ""])[1] and
+            "exited 1 because the report directory was absent" not in reviewed_view_0034.get("knownIssues", ["", ""])[1],
+            "episode 0034 corrected knownIssues exit code is missing")
 
-    require(entry_0034.get("effectiveCurationStatus") == "BEHAVIOR_VERIFIED" and
-            entry_0034.get("promotionBlocked") is True and
-            entry_0034.get("independentCuratorReviewRequested") is True and
-            entry_0034.get("curatorRereviewRequired") is True,
-            "episode 0034 manifest curation gate mismatch")
+    require(entry_0034.get("effectiveCurationStatus") == "CURATED_SFT" and
+            entry_0034.get("promotionBlocked") is False and
+            entry_0034.get("independentCuratorReviewRequested") is False and
+            entry_0034.get("curatorRereviewRequired") is False,
+            "episode 0034 manifest promotion gate mismatch")
     derived_0034 = entry_0034.get("derivedSftView", {})
-    require(derived_0034.get("status") == "QUARANTINED" and
-            derived_0034.get("sha256") == expected_replacement_hash_0034 and
-            derived_0034.get("byteSize") == 73486 and
-            derived_0034.get("correctionStatus") == "CORRECTED_PENDING_REREVIEW",
-            "episode 0034 manifest replacement reference mismatch")
+    local_ref(derived_0034, "episode 0034 promoted SFT")
+    require(derived_0034.get("status") == "CURATED_SFT" and
+            derived_0034.get("sha256") == expected_sft_hash_0034 and
+            derived_0034.get("reviewedArtifactSha256") == expected_sft_hash_0034 and
+            derived_0034.get("correctionStatus") == "APPROVED_BY_FRESH_INDEPENDENT_REREVIEW",
+            "episode 0034 manifest promoted SFT reference mismatch")
     superseded_ref_0034 = entry_0034.get("supersededDerivedSftView", {})
     local_ref(superseded_ref_0034, "episode 0034 superseded SFT evidence")
     require(superseded_ref_0034.get("sha256") == expected_superseded_hash_0034 and
@@ -1876,69 +1880,108 @@ def main() -> int:
     for correction_ref_0034 in corrections_0034:
         local_ref(correction_ref_0034, "episode 0034 correction overlay")
     curator_decision_0034 = entry_0034.get("curatorDecision", {})
-    require(curator_decision_0034.get("status") == "QUALITY_REJECTED" and
-            curator_decision_0034.get("decision") == "SFT_METADATA_CORRECTION_REQUIRED" and
+    require(curator_decision_0034.get("status") == "APPROVED" and
+            curator_decision_0034.get("decision") == "PROMOTION_ELIGIBLE" and
             curator_decision_0034.get("traceId") == expected_curator_trace_0034 and
-            curator_decision_0034.get("reviewedDatasetCommit") == "e4c71ab7ab34fbdb480a2b128a3ee1bd4d197d75" and
-            curator_decision_0034.get("reviewedPriorCorrectionOverlaySha256") == expected_prior_overlay_hash_0034 and
+            curator_decision_0034.get("reviewedRepositoryHead") == "d40fdaf3d8fcbf5cc2c3876df117de6c97b4702e" and
+            curator_decision_0034.get("reviewedRepositoryTree") == "e32e53097ffc80eceaac56d37e1142284303e43d" and
+            curator_decision_0034.get("reviewedSftSha256") == expected_sft_hash_0034 and
             curator_decision_0034.get("curatorSealSha256") == expected_curator_seal_0034,
-            "episode 0034 latest curator decision binding mismatch")
+            "episode 0034 approved curator decision binding mismatch")
     rereview_0034 = entry_0034.get("freshRereviewHandoff", {})
-    require(rereview_0034.get("required") is True and
-            rereview_0034.get("status") == "PENDING_FRESH_INDEPENDENT_REVIEW" and
-            rereview_0034.get("artifactSha256") == expected_replacement_hash_0034 and
-            rereview_0034.get("priorCorrectionOverlaySha256") == expected_prior_overlay_hash_0034 and
-            rereview_0034.get("latestCorrectionOverlaySha256") == expected_latest_overlay_hash_0034 and
+    require(rereview_0034.get("required") is False and
+            rereview_0034.get("status") == "COMPLETED_APPROVED" and
+            rereview_0034.get("decisionTraceId") == expected_curator_trace_0034 and
+            rereview_0034.get("artifactSha256") == expected_sft_hash_0034 and
             rereview_0034.get("partitionFamily") == "kms-sha256-prehashed-digest",
-            "episode 0034 fresh rereview handoff mismatch")
-    require(entry_0034.get("evaluationEligibility", {}).get("status") == "NOT_ELIGIBLE" and
-            entry_0034.get("rlSidecar", {}).get("status") == "NOT_EMITTED" and
-            not (DATASET / "evaluation/0034-sha256-prehashed-digest.json").exists() and
-            not (DATASET / "rl/v1/sidecars/0034-sha256-prehashed-digest.json").exists() and
-            not (DATASET / "rl/v1/preferences/0034-sha256-prehashed-digest.json").exists(),
-            "episode 0034 emitted an unauthorized RL/preference/evaluation artifact")
+            "episode 0034 completed rereview handoff mismatch")
 
-    latest_overlay_document_0034 = load(latest_overlay_0034)
-    require(latest_overlay_document_0034.get("status") == "CORRECTED_PENDING_REREVIEW" and
-            latest_overlay_document_0034.get("priorCorrectionOverlay", {}).get("sha256") == expected_prior_overlay_hash_0034 and
-            latest_overlay_document_0034.get("replacementDerivedView", {}).get("sha256") == expected_replacement_hash_0034 and
-            latest_overlay_document_0034.get("supersededDerivedView", {}).get("sha256") == expected_superseded_hash_0034 and
-            latest_overlay_document_0034.get("effectiveStatus", {}).get("promotionBlocked") is True,
-            "episode 0034 latest correction overlay status or hash binding mismatch")
-    curator_trace_0034 = latest_overlay_document_0034.get("curatorDecision", {}).get("sealedTrace", {})
-    require(curator_trace_0034.get("seal", {}).get("sha256") == expected_curator_seal_0034,
-            "episode 0034 curator correction trace seal hash mismatch")
+    review_0034 = load(review_0034_path)
+    require(review_0034.get("decision") == "CURATED_SFT" and
+            review_0034.get("curationStatus") == "CURATED_SFT" and
+            review_0034.get("partitionFamily") == "kms-sha256-prehashed-digest" and
+            review_0034.get("blockingFindings") == [],
+            "episode 0034 final review status or partition mismatch")
+    require(review_0034.get("approvedExport", {}).get("sha256") == expected_sft_hash_0034 and
+            review_0034.get("approvedExport", {}).get("byteIdenticalToReviewedArtifact") is True and
+            review_0034.get("correctionHistory", {}).get("evidenceCorrectionOverlay", {}).get("sha256") == expected_prior_overlay_hash_0034 and
+            review_0034.get("correctionHistory", {}).get("metadataCorrectionOverlay", {}).get("sha256") == expected_latest_overlay_hash_0034 and
+            review_0034.get("correctionHistory", {}).get("supersededArtifact", {}).get("sha256") == expected_superseded_hash_0034,
+            "episode 0034 final review artifact or correction binding mismatch")
+    require(review_0034.get("exclusions") ==
+            {"rl": "NOT_EMITTED", "evaluation": "NOT_EMITTED", "preference": "NOT_EMITTED"} and
+            review_0034.get("evaluationEligibility") == "NOT_ELIGIBLE",
+            "episode 0034 final review emitted an unauthorized output")
+
+    curator_trace_0034 = review_0034.get("curatorProvenance", {}).get("sealedTrace", {})
+    require(review_0034.get("curatorProvenance", {}).get("decisionTraceId") == expected_curator_trace_0034 and
+            curator_trace_0034.get("events", {}).get("sha256") == expected_curator_events_0034 and
+            curator_trace_0034.get("metadata", {}).get("sha256") == expected_curator_metadata_0034 and
+            curator_trace_0034.get("seal", {}).get("sha256") == expected_curator_seal_0034,
+            "episode 0034 final curator trace hash binding mismatch")
     resolved_curator_0034 = {
-        name: trace_ref(curator_trace_0034.get(name, {}), "episode 0034 curator correction", args.sealed_traces)
+        name: trace_ref(curator_trace_0034.get(name, {}), "episode 0034 final curator", args.sealed_traces)
         for name in ("events", "metadata", "seal")
     }
     if args.sealed_traces and all(resolved_curator_0034.values()):
         curator_seal_0034 = load(resolved_curator_0034["seal"])
         curator_metadata_0034 = load(resolved_curator_0034["metadata"])
-        require(curator_seal_0034.get("complete") is True and curator_seal_0034.get("exitCode") == 0,
-                "episode 0034 curator correction trace is incomplete or failed")
+        require(curator_seal_0034.get("complete") is True and curator_seal_0034.get("exitCode") == 0 and
+                curator_seal_0034.get("changedFiles") == [],
+                "episode 0034 final curator trace is incomplete, failed, or mutating")
         require(curator_metadata_0034.get("agent") == "dataset-curator" and
                 curator_metadata_0034.get("promptVersion") == "bdd-java-dataset-curator-v2" and
                 curator_metadata_0034.get("captureMode") == "RAW_EVENT_STREAM" and
-                curator_metadata_0034.get("initialGit", {}).get("head") == "e4c71ab7ab34fbdb480a2b128a3ee1bd4d197d75" and
-                curator_metadata_0034.get("initialGit", {}).get("tree") == "2f3cf8c6bfbb52fc6714a740f0f16efc425d3a25",
-                "episode 0034 curator agent/prompt/capture/repository provenance mismatch")
+                curator_metadata_0034.get("initialGit", {}).get("head") == "d40fdaf3d8fcbf5cc2c3876df117de6c97b4702e" and
+                curator_metadata_0034.get("initialGit", {}).get("tree") == "e32e53097ffc80eceaac56d37e1142284303e43d",
+                "episode 0034 final curator agent/prompt/capture/repository provenance mismatch")
         audit_event_chain(resolved_curator_0034["events"], curator_seal_0034,
-                          "episode 0034 curator correction")
+                          "episode 0034 final curator")
         require(audit_event_pairs(resolved_curator_0034["events"],
-                                  "episode 0034 curator correction") == (43, 43, 43),
-                "episode 0034 curator correction tool proof is not 43/43/43")
+                                  "episode 0034 final curator") == (50, 50, 50),
+                "episode 0034 final curator tool proof is not 50/50/50")
         curator_events_text_0034 = resolved_curator_0034["events"].read_text(encoding="utf-8")
         for expected_decision_text in (
-            '\\"curatorStatus\\": \\"QUALITY_REJECTED\\"',
-            '\\"decision\\": \\"SFT_METADATA_CORRECTION_REQUIRED\\"',
+            '\\"curatorStatus\\": \\"APPROVED\\"',
+            '\\"decision\\": \\"PROMOTION_ELIGIBLE\\"',
             expected_raw_hash_0034,
-            expected_superseded_hash_0034,
+            expected_sft_hash_0034,
             expected_prior_overlay_hash_0034,
+            expected_latest_overlay_hash_0034,
             "kms-sha256-prehashed-digest",
         ):
             require(expected_decision_text in curator_events_text_0034,
-                    f"episode 0034 curator trace lacks decision binding {expected_decision_text}")
+                    f"episode 0034 final curator trace lacks decision binding {expected_decision_text}")
+
+    promotion_0034 = load(promotion_0034_path)
+    require(promotion_0034.get("status") == "CURATED_SFT" and
+            promotion_0034.get("partitionFamily") == "kms-sha256-prehashed-digest" and
+            promotion_0034.get("promotionBlocked") is False and
+            promotion_0034.get("curatorRereviewRequired") is False,
+            "episode 0034 promotion status or partition mismatch")
+    require(promotion_0034.get("promotedArtifact", {}).get("sha256") == expected_sft_hash_0034 and
+            promotion_0034.get("promotedArtifact", {}).get("byteIdenticalToReviewedArtifact") is True and
+            promotion_0034.get("independentCuration", {}).get("reviewSha256") == digest(review_0034_path) and
+            promotion_0034.get("independentCuration", {}).get("curatorSealSha256") == expected_curator_seal_0034 and
+            promotion_0034.get("correctionBinding", {}).get("evidenceCorrectionOverlaySha256") == expected_prior_overlay_hash_0034 and
+            promotion_0034.get("correctionBinding", {}).get("metadataCorrectionOverlaySha256") == expected_latest_overlay_hash_0034,
+            "episode 0034 promotion hash binding mismatch")
+    require(promotion_0034.get("evaluationEligibility") == "NOT_ELIGIBLE" and
+            promotion_0034.get("outputs") ==
+            {"rl": "NOT_EMITTED", "evaluation": "NOT_EMITTED", "preference": "NOT_EMITTED"} and
+            not (DATASET / "evaluation/0034-sha256-prehashed-digest.json").exists() and
+            not (DATASET / "rl/v1/sidecars/0034-sha256-prehashed-digest.json").exists() and
+            not (DATASET / "rl/v1/preferences/0034-sha256-prehashed-digest.json").exists(),
+            "episode 0034 emitted an unauthorized RL/preference/evaluation artifact")
+    review_ref_0034 = entry_0034.get("independentCuration", {})
+    local_ref({"path": review_ref_0034.get("reviewPath"),
+               "sha256": review_ref_0034.get("reviewSha256"),
+               "byteSize": review_ref_0034.get("reviewByteSize")},
+              "episode 0034 final review")
+    promotion_ref_0034 = entry_0034.get("promotionEvidence", {})
+    local_ref(promotion_ref_0034, "episode 0034 promotion evidence")
+    require(promotion_ref_0034.get("sha256") == digest(promotion_0034_path),
+            "episode 0034 manifest promotion hash mismatch")
 
     if failures:
         print("validate-audit-corrections: FAIL")

@@ -1,0 +1,234 @@
+{
+  "schemaVersion": "independent-sft-review-v1",
+  "episodeId": "0034-sha256-prehashed-digest",
+  "decision": "CURATED_SFT",
+  "reviewer": "dataset-curator",
+  "reviewedAt": "2026-07-14",
+  "curatorProvenance": {
+    "curatorStatus": "APPROVED",
+    "decision": "PROMOTION_ELIGIBLE",
+    "promotionEligibility": "CURATED_SFT_STATUS_ONLY_PROMOTION",
+    "decisionTraceId": "ca0ceb32-81df-4715-ab17-c0c3579cf1f2",
+    "reviewedRepositoryHead": "d40fdaf3d8fcbf5cc2c3876df117de6c97b4702e",
+    "reviewedRepositoryTree": "e32e53097ffc80eceaac56d37e1142284303e43d",
+    "reviewedRepositoryParent": "e4c71ab7ab34fbdb480a2b128a3ee1bd4d197d75",
+    "promptVersion": "bdd-java-dataset-curator-v2",
+    "captureMode": "RAW_EVENT_STREAM",
+    "sealedTrace": {
+      "events": {
+        "path": "trajectory://019f5dc5-436e-7600-9301-15f4d2cd4e03/ca0ceb32-81df-4715-ab17-c0c3579cf1f2/events.jsonl",
+        "sha256": "a268b97e2e8c563b0dcd0d0412b27255b727890690f21477cd9f63e1b4afe9a5",
+        "mediaType": "application/x-ndjson",
+        "byteSize": 2915666
+      },
+      "metadata": {
+        "path": "trajectory://019f5dc5-436e-7600-9301-15f4d2cd4e03/ca0ceb32-81df-4715-ab17-c0c3579cf1f2/metadata.json",
+        "sha256": "cf385b86fc43b0134e3c9cd8afa038f912d7276dba5ca3aeb46fc36fdb136e55",
+        "mediaType": "application/json",
+        "byteSize": 86803
+      },
+      "seal": {
+        "path": "trajectory://019f5dc5-436e-7600-9301-15f4d2cd4e03/ca0ceb32-81df-4715-ab17-c0c3579cf1f2/seal.json",
+        "sha256": "77cc3a18a3c14ceb7ddcc42aad9434c061002e7d9d6f85342d086c28faa852a5",
+        "mediaType": "application/json",
+        "byteSize": 170337
+      }
+    },
+    "eventCount": 217,
+    "finalEventHash": "77ded93e641872c0df9108cf9587183896e874463cd6dc97efb7dd2a0d685c98"
+  },
+  "sourceCaptureMode": "RAW_EVENT_STREAM",
+  "rawCurationStatus": "BEHAVIOR_VERIFIED",
+  "curationStatus": "CURATED_SFT",
+  "partitionFamily": "kms-sha256-prehashed-digest",
+  "sourceEpisode": {
+    "path": "docs/dataset/raw/v2/0034-sha256-prehashed-digest.json",
+    "sha256": "edb675529ce9d7e008bdf6e43ced16846663de01fcaec34f8366815cd6501b77",
+    "byteSize": 37864,
+    "unchanged": true
+  },
+  "sourceSealedTrace": {
+    "traceId": "c046c7d8-71c3-49a1-8acc-659d98fbd1d7",
+    "eventsSha256": "1e5af59c4246c0338282756e003c4323ffe557ddfcb8cf633c0166838519cc9f",
+    "metadataSha256": "1b536197ef4aa80c392da97d33e0e5e61c433723c3880652a80c1dd783f602fe",
+    "sealSha256": "5545213d72d13ba8422b462d8ce630c9c67e4f7f401339133bfaf281ae927365",
+    "eventCount": 518,
+    "finalEventHash": "c6385abbc41d521efa102cdd65726c4d107242fad83d10513afc1aec4cb10236"
+  },
+  "implementationEvidence": {
+    "baseCommit": "23641d02cc877035ae953584b67058494317deb5",
+    "baseTree": "06a9b62f9e8574dc6169f8960d96279cc65a5c85",
+    "finalCommit": "5b4f2ff0ac2513733e99b03dc30b7b88001522ba",
+    "finalTree": "8215f779dcb107304c3526ae0189496cb2183ab8",
+    "patchSha256": "339e7d12266c61a27e5a6f568163483f4967ae5d62423ba1716cc259731fe450"
+  },
+  "correctionHistory": {
+    "firstCuratorDecision": {
+      "status": "QUALITY_REJECTED",
+      "decision": "SFT_EVIDENCE_CORRECTION_REQUIRED",
+      "traceId": "1ef6592c-6cf9-46ab-b3a6-54bbf08f3640",
+      "eventsSha256": "3e632939b45c528b68ff49370439c8420d487014df7381c46790cb8fcc80daa1",
+      "metadataSha256": "f2f7d217856c18d3a72709a2fea1ddc745d038e9accaa83999f71cbcd59f1f6d",
+      "sealSha256": "dfaf30dec2a1e7bd60618b266e74f5b5c3d9ad73d102990682f8579dc04287b2",
+      "eventCount": 250,
+      "finalEventHash": "23ba9613189f08440920abb87e33cb5a68e4a3901d272b510dc17554b62336ad"
+    },
+    "evidenceCorrectionOverlay": {
+      "path": "docs/dataset/artifacts/0034-sha256-prehashed-digest/curator-correction-overlay.json",
+      "sha256": "945713bd320d104d3ea153e3b7b5f5dac98c5f9d01ea89b5f858987304a5d13e",
+      "byteSize": 10788,
+      "status": "SUPERSEDED_BY_APPROVED_REREVIEW"
+    },
+    "secondCuratorDecision": {
+      "status": "QUALITY_REJECTED",
+      "decision": "SFT_METADATA_CORRECTION_REQUIRED",
+      "traceId": "84e1d584-6b2c-40b9-aa7c-0a6b8a3f91d5",
+      "eventsSha256": "9b6f29f304e293cbce59ddc6eb278788727123215a6d44891b7bae82860028af",
+      "metadataSha256": "d77919ca71aa4faf450eea0f6d2dcebb5f6a87b58e68256401cabf69e6fd4d65",
+      "sealSha256": "0fa8abccb1d3503de915b4bb0b24502e08d3f631d0377820d20981eb4952cf40",
+      "eventCount": 180,
+      "finalEventHash": "a7ce1c2c59e557acd6bf29eaaab596dbbedb7d525ad79ad6916ee70b799168f8"
+    },
+    "metadataCorrectionOverlay": {
+      "path": "docs/dataset/artifacts/0034-sha256-prehashed-digest/curator-sft-metadata-correction-overlay.json",
+      "sha256": "e073ff990137621872f5e733bfe35b72c498c01623d3b6e594521c4815f80c17",
+      "byteSize": 9488,
+      "status": "SUPERSEDED_BY_APPROVED_REREVIEW"
+    },
+    "supersededArtifact": {
+      "path": "docs/dataset/artifacts/0034-sha256-prehashed-digest/superseded/quarantined-sft-c8f4725bcbc02303289ff869bc7fda16424d8909a3c36cdb94c5542d5af9619f.json",
+      "sha256": "c8f4725bcbc02303289ff869bc7fda16424d8909a3c36cdb94c5542d5af9619f",
+      "byteSize": 72513,
+      "unchanged": true
+    },
+    "correctedArtifactSha256": "363c255a9457b89809546631b5ad37eaf7f7d31b7f208e43f0838c400caad8ad",
+    "resolution": "The evidence overlay supersedes immutable raw and verification exit-code summaries with sealed exit code 70. The metadata overlay corrects knownIssues[1] in a separately derived candidate while preserving the exact 93-message, 38-tool-pair chronology and the superseded candidate bytes."
+  },
+  "curatorReviewedArtifacts": [
+    {
+      "id": "corrected-quarantined-sft",
+      "path": "docs/dataset/curated/quarantine/0034-sha256-prehashed-digest.json",
+      "sha256": "363c255a9457b89809546631b5ad37eaf7f7d31b7f208e43f0838c400caad8ad",
+      "byteSize": 73486
+    },
+    {
+      "id": "superseded-quarantined-sft",
+      "path": "docs/dataset/artifacts/0034-sha256-prehashed-digest/superseded/quarantined-sft-c8f4725bcbc02303289ff869bc7fda16424d8909a3c36cdb94c5542d5af9619f.json",
+      "sha256": "c8f4725bcbc02303289ff869bc7fda16424d8909a3c36cdb94c5542d5af9619f",
+      "byteSize": 72513
+    },
+    {
+      "id": "raw-v2",
+      "path": "docs/dataset/raw/v2/0034-sha256-prehashed-digest.json",
+      "sha256": "edb675529ce9d7e008bdf6e43ced16846663de01fcaec34f8366815cd6501b77",
+      "byteSize": 37864
+    },
+    {
+      "id": "prior-correction-overlay",
+      "path": "docs/dataset/artifacts/0034-sha256-prehashed-digest/curator-correction-overlay.json",
+      "sha256": "945713bd320d104d3ea153e3b7b5f5dac98c5f9d01ea89b5f858987304a5d13e",
+      "byteSize": 10788
+    },
+    {
+      "id": "latest-metadata-correction-overlay",
+      "path": "docs/dataset/artifacts/0034-sha256-prehashed-digest/curator-sft-metadata-correction-overlay.json",
+      "sha256": "e073ff990137621872f5e733bfe35b72c498c01623d3b6e594521c4815f80c17",
+      "byteSize": 9488
+    },
+    {
+      "id": "implementation-patch",
+      "path": "docs/dataset/artifacts/0034-sha256-prehashed-digest/worktree.patch",
+      "sha256": "339e7d12266c61a27e5a6f568163483f4967ae5d62423ba1716cc259731fe450",
+      "byteSize": 4265
+    },
+    {
+      "id": "trace-validation",
+      "path": "docs/dataset/artifacts/0034-sha256-prehashed-digest/trace-validation.json",
+      "sha256": "778683833774b2bef7a4e7082b7a75ef24c10ad60dbe38e4953a2d58d0568c10",
+      "byteSize": 8682
+    },
+    {
+      "id": "verification-evidence",
+      "path": "docs/dataset/artifacts/0034-sha256-prehashed-digest/verification-evidence.json",
+      "sha256": "337d8f081f0b6b6f3de50c6ef6c86b616593ee0eab7f482012058c8ffa32bcd6",
+      "byteSize": 7603
+    },
+    {
+      "id": "manifest-at-review",
+      "path": "docs/dataset/manifest.jsonl",
+      "sha256": "589f6239e809bf2530b03e0950e562c786ea8fba22ad4e1e4dfc438558e8e59a",
+      "byteSize": 177396
+    }
+  ],
+  "reviewedArtifact": {
+    "path": "docs/dataset/curated/quarantine/0034-sha256-prehashed-digest.json",
+    "sha256": "363c255a9457b89809546631b5ad37eaf7f7d31b7f208e43f0838c400caad8ad",
+    "byteSize": 73486,
+    "statusAtReview": "QUARANTINED"
+  },
+  "approvedExport": {
+    "path": "docs/dataset/curated/sft/0034-sha256-prehashed-digest.json",
+    "sha256": "363c255a9457b89809546631b5ad37eaf7f7d31b7f208e43f0838c400caad8ad",
+    "byteSize": 73486,
+    "byteIdenticalToReviewedArtifact": true
+  },
+  "replayPrerequisite": {
+    "status": "DISCLOSED_NON_BLOCKING",
+    "cleanArchiveRequirement": "RUN_NORMAL_MAVEN_GENERATION_BEFORE_DIRECT_JAVASPEC_REPLAY",
+    "reportRule": "CREATE_TARGET_JAVASPEC_BEFORE_REPORT_BEARING_COMMAND_OR_OMIT_REPORT",
+    "resultAfterPrerequisite": "PASS_MAVEN_21_TESTS_SELECTED_1_OF_1_FULL_21_OF_21_ZERO_PENDING"
+  },
+  "checks": {
+    "rawByteImmutability": "PASS",
+    "correctionOverlaysByteImmutability": "PASS",
+    "supersededCandidateByteImmutability": "PASS",
+    "reviewedArtifactHash": "PASS",
+    "exactExportByteEquality": "PASS",
+    "curatorSealAndHashChain": "PASS_217_ENVELOPES",
+    "curatorStructuredToolPairing": "PASS_50_OF_50_OF_50",
+    "sourceSealAndHashChain": "PASS_518_ENVELOPES",
+    "sourceStructuredToolPairing": "PASS_89_OF_89_OF_89",
+    "correctedSftStructuredPairing": "PASS_38_OF_38",
+    "candidateChronology": "PASS_93_MESSAGES",
+    "messagesCanonicalSha256": "bd63778f665c04c35a221a5d500fbfc852d0183c70086ba9db19c2c5a523c511",
+    "messagesIdenticalToSupersededCandidate": true,
+    "toolNamesArgumentsAndObservations": "PASS_EXACT_WITH_ONLY_PRIVATE_ROOT_SANITIZATION",
+    "knownIssuesSealedExitCode": "PASS_EXIT_70",
+    "supersessionAndOverlayChain": "PASS_HASH_BOUND",
+    "replayPrerequisites": "PASS_DISCLOSED",
+    "independentReplay": "PASS_MAVEN_21_TESTS_SELECTED_1_OF_1_FULL_21_OF_21_ZERO_PENDING",
+    "implementationPatchAndAncestry": "PASS_DIRECT_CHILD_EXACT_THREE_FILE_SCOPE",
+    "singleAtomicPureDomainBehavior": "PASS",
+    "requirementCoverage": "PASS_REQ_KMS_SIGNING_007_PARTIAL_DOMAIN_EVIDENCE",
+    "privacySecretsHarnessTrailersAndHiddenReasoning": "PASS",
+    "partitionFamilyPreserved": "PASS",
+    "datasetValidators": "PASS"
+  },
+  "nonBlockingFindings": [
+    {
+      "finding": "Immutable raw V2 and verification evidence retain exit code 1; correction overlay 945713bd320d104d3ea153e3b7b5f5dac98c5f9d01ea89b5f858987304a5d13e supersedes those fields with sealed exit code 70.",
+      "status": "DISCLOSED_NON_BLOCKING"
+    },
+    {
+      "finding": "Clean-archive direct JavaSpec replay requires normal Maven generation first; report-bearing commands require target/javaspec or omission of --report.",
+      "status": "DISCLOSED_NON_BLOCKING_REPLAY_PREREQUISITE"
+    }
+  ],
+  "nonBlockingExternalGovernanceWarning": {
+    "status": "PRESERVED_NON_BLOCKING",
+    "source": "installed-agent-contract-validator",
+    "finding": "Four pre-existing AGENTS.md policy-text failures remain in the unchanged repository policy file.",
+    "policyFileSha256": "b9467763735afbf18b94d85e2b91c606738b0a0db4daab99e7b0b9d2b17cf8ec",
+    "effect": "The warning blocks neither raw BEHAVIOR_VERIFIED nor CURATED_SFT because it is external to trace fidelity, JavaSpec behavior evidence, privacy, and SFT derivation.",
+    "remediationAttempted": false
+  },
+  "exclusions": {
+    "rl": "NOT_EMITTED",
+    "evaluation": "NOT_EMITTED",
+    "preference": "NOT_EMITTED"
+  },
+  "evaluationEligibility": "NOT_ELIGIBLE",
+  "blockingFindings": [],
+  "scopeQualification": "This is partial pure-domain evidence for REQ-KMS-SIGNING-007. It proves only an immutable, exactly 32-byte SHA-256 prehashed digest value and typed invalid-length rejection. It does not prove signPrehashed, signing execution, use cases, adapters, provider mechanisms, authorization, persistence, audit, or additional digest algorithms.",
+  "reason": "Independent curator trace ca0ceb32-81df-4715-ab17-c0c3579cf1f2 approved the exact corrected, byte-reviewed SFT artifact for CURATED_SFT status-only promotion. The export is an exact byte copy. Final status is supplied by this append-only review overlay, the promotion overlay, and the mutable manifest without rewriting raw history, either correction overlay, the superseded candidate, or the reviewed artifact."
+}
