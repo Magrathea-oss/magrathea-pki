@@ -1,0 +1,1138 @@
+{
+  "schemaVersion": "2.0",
+  "episodeId": "0041-signing-success-result-exact-p256-der",
+  "parentEpisodeId": null,
+  "continuationId": "kms-signing-operation-identity",
+  "provenance": {
+    "captureMode": "RAW_EVENT_STREAM",
+    "promptVersion": "bdd-java-spec-driven-v9",
+    "toolRegistryVersion": "runtime-sha256:e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5",
+    "initialCommit": "c4595bcd8f11e599c993f5e8a056919a281aca97",
+    "initialTree": "6fdfbbf29f868d4e879029400206845e3cbab0be",
+    "finalCommit": "c4d181ec8b0c99bb7f35aa9ab56be792b15aaa84",
+    "finalTree": "4974025c363d24a6c96d3898d13b5174d344783e",
+    "workflow": "bdd-java",
+    "agent": "spec-driven",
+    "effectiveModel": "openai-codex/gpt-5.6-sol",
+    "javaspec": {
+      "version": "1.0.0-RC4-dev-4a140c9",
+      "commit": "4a140c9",
+      "fingerprint": "launcher=1.0.0-RC4-dev-4a140c9; selectedJar=<maven-repository>/io/github/jvmspec/javaspec/1.0.0-RC4-dev-4a140c9/javaspec-1.0.0-RC4-dev-4a140c9.jar; jarSha256=09d4270b13c761d76ac27b876b4d883dace290477b3314ffbded008e97c84ba6"
+    }
+  },
+  "environment": {
+    "os": "Linux x86_64",
+    "javaVersion": "JavaSpec Java 21 target profile",
+    "buildTool": "Apache Maven (installed command)",
+    "repositoryStatus": "Exact implementation commit at HEAD with a clean tracked tree; pre-existing untracked .ide harness output excluded.",
+    "variables": {}
+  },
+  "task": {
+    "userRequest": "Implement exactly one ADR-0011 pure-domain JavaSpec slice for the terminal SUCCESS payload: SigningSuccessResult is an immutable exact DER ECDSA-Sig-Value for EC P-256. It defensively copies input/output, uses content equality/hash semantics, admits only a nonempty DER SEQUENCE with exactly two minimally encoded positive INTEGERs r and s, no trailing bytes, and total size within ADR-0011 maximum 72 bytes; malformed/null/oversized/provider-invalid values fail with stable typed code SIGNING_PROVIDER_INVALID_RESULT and never echo signature bytes. It semantically represents SigningTerminalOutcome.SUCCESS; do not add operation IDs, journal commitments, failure/uncertain types, state transitions, release/replay, application or infrastructure. Trace ADR0011 and REQ-KMS-KEY-AUDIT-002/007/008/010. Follow one meaningful JavaSpec behavior and strict baseline/RED/framework generation/smallest GREEN/selected-full-module/zero pending, commit/no dataset artifacts, return trace/evidence/hashes or typed stop.",
+    "requirements": [
+      "ADR-0011",
+      "REQ-KMS-KEY-AUDIT-002",
+      "REQ-KMS-KEY-AUDIT-007",
+      "REQ-KMS-KEY-AUDIT-008",
+      "REQ-KMS-KEY-AUDIT-010"
+    ],
+    "requirementIds": [
+      "ADR-0011",
+      "REQ-KMS-KEY-AUDIT-002",
+      "REQ-KMS-KEY-AUDIT-007",
+      "REQ-KMS-KEY-AUDIT-008",
+      "REQ-KMS-KEY-AUDIT-010"
+    ],
+    "scenarioIds": [],
+    "allowedFiles": [
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidSigningProviderResultException.java",
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningSuccessResult.java",
+      "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningSuccessResultSpec.java",
+      "trust-engine-kms-domain/target/** (ignored validation output)",
+      "docs/dataset/** (dataset-writer only)"
+    ]
+  },
+  "admission": {
+    "decision": "ACCEPTED",
+    "reason": "Sealed spec-driven raw stream proves one new-subject pure-domain SigningSuccessResult behavior with exact launcher provenance, valid describe/generate boundaries, structural and JavaSpec-generated compilation RED, bounded exact DER/P-256 GREEN, behavior-preserving matcher correction, final selected 1/1, full KMS 28/28, Maven module 28 tests plus JavaSpec 28/28, zero pending, exact scope, and static commit integrity. Replay prerequisite and correction chronology are preserved. The derived structured view remains quarantined for independent curator review and co-partitioned with episodes 0035–0040.",
+    "checks": [
+      {
+        "name": "trainingTarget",
+        "status": "PASS",
+        "evidence": "spec-driven v9 pure-domain SigningSuccessResult behavior; JavaSpec is the RED/GREEN source."
+      },
+      {
+        "name": "sealAndHashChain",
+        "status": "PASS",
+        "evidence": "315 events; exact file digests; canonical chain valid through the sealed final hash."
+      },
+      {
+        "name": "toolChronology",
+        "status": "PASS",
+        "evidence": "65/65/65 exact calls, starts, and ends; quarantined view has 30 structured tool/result pairs."
+      },
+      {
+        "name": "toolRegistryProvenance",
+        "status": "PASS",
+        "evidence": "Runtime event, trajectory metadata, and implementation handoff all record e18c268c8029…63d5."
+      },
+      {
+        "name": "launcherProvenance",
+        "status": "PASS",
+        "evidence": "Exact selected JAR path, version, and SHA-256 were captured before baseline and authoring."
+      },
+      {
+        "name": "authoringAndGenerationBoundary",
+        "status": "PASS",
+        "evidence": "Subject/spec absent in base; describe created initial spec only; production remained absent through first spec edit and structural RED; run --generate first created production and emitted the exact Generated record skeleton path."
+      },
+      {
+        "name": "baseline",
+        "status": "PASS",
+        "evidence": "Authoritative Java 21 baseline passed 27/27 with zero pending before authoring."
+      },
+      {
+        "name": "redGreen",
+        "status": "PASS",
+        "evidence": "Missing-record structural RED, generated-record compilation RED with one stub, bounded GREEN, matcher correction without production change, final selected 1/1, full KMS 28/28, Maven 28 plus JavaSpec 28/28, zero pending."
+      },
+      {
+        "name": "specificationIntegrity",
+        "status": "PASS",
+        "evidence": "The removed fluent byte-array assertion used reference equality and contradicted defensive copying; explicit content and mutation checks remained, so intended behavior was not weakened."
+      },
+      {
+        "name": "singleBehaviorNoBatching",
+        "status": "PASS",
+        "evidence": "Strict DER/P-256 validation, defensive content-value semantics, SUCCESS outcome, and typed rejection are coupled outcomes of one exact terminal-success payload."
+      },
+      {
+        "name": "noOverclaim",
+        "status": "PASS",
+        "evidence": "No operation identity, journal commitment, failure/uncertain result, state transition, release/replay, application, or infrastructure behavior is claimed."
+      },
+      {
+        "name": "scopeCommitChronology",
+        "status": "PASS",
+        "evidence": "Direct-child exact three-file authorized commit; pre-existing .ide remained untracked and untouched."
+      },
+      {
+        "name": "independentStaticVerification",
+        "status": "PASS",
+        "evidence": "Exact commit/tree/ancestry, three-path scope, source hashes, patch SHA, and implementation semantics independently verified."
+      },
+      {
+        "name": "cleanArchiveReplayPrerequisite",
+        "status": "WARN",
+        "evidence": "Pristine archive omits ignored trust-engine-kms-domain/target/generated-sources/javaspec/spec/com/magrathea/trustengine/kms/signing/SigningSuccessResultSpecSupport.java; normal Maven verify must precede direct JavaSpec replay."
+      },
+      {
+        "name": "independentRuntimeReplay",
+        "status": "WARN",
+        "evidence": "Dataset-writer did not execute domain verification commands under workflow ownership; sealed GREEN is retained and no replay claim is made."
+      },
+      {
+        "name": "schemaPrivacyAndPartition",
+        "status": "WARN",
+        "evidence": "Authoritative V2 schema and candidate privacy validator run after generation; private paths and harness trailers are absent from the derived view; episode is co-partitioned with 0035–0040. Installed agent contracts retain four pre-existing repository-policy text failures."
+      },
+      {
+        "name": "rlContract",
+        "status": "NOT_APPLICABLE",
+        "evidence": "No RL, preference, or evaluation artifact; no temporally bounded reward contract was captured or inferred."
+      }
+    ]
+  },
+  "rawObservableEvents": [
+    {
+      "sequence": 6,
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "printf 'TRACE_ID=%s\\nTRACE_PATH=%s\\nTRACE_METADATA=%s\\n' \"$MULTI_AGENT_TRACE_ID\" \"$MULTI_AGENT_TRACE_PATH\" \"$MULTI_AGENT_TRACE_METADATA_PATH\"; git status --short --branch; git rev-parse HEAD; git rev-parse HEAD^{tree}; pwd"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "initialRepositoryStatus"
+    },
+    {
+      "sequence": 13,
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "printf 'TRACE_ID=%s\\nTRACE_PATH=%s\\nTRACE_METADATA=%s\\n' \"$MULTI_AGENT_TRACE_ID\" \"$MULTI_AGENT_TRACE_PATH\" \"$MULTI_AGENT_TRACE_METADATA_PATH\"; git status --short --branch; git rev-parse HEAD; git rev-parse HEAD^{tree}; pwd"
+      },
+      "result": "Captured trace identity, base commit/tree, repository status, and workspace.",
+      "exitCode": 0,
+      "summary": "initialRepositoryStatus"
+    },
+    {
+      "sequence": 21,
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec --launcher-fingerprint"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "launcherFingerprint"
+    },
+    {
+      "sequence": 23,
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec --launcher-fingerprint"
+      },
+      "result": "Captured exact pre-baseline launcher version, selected JAR, and SHA-256.",
+      "exitCode": 0,
+      "summary": "launcherFingerprint"
+    },
+    {
+      "sequence": 45,
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git status --short; test ! -e trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningSuccessResult.java && echo production-absent; test ! -e trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningSuccessResultSpec.java && echo spec-absent"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "newSubjectAbsence"
+    },
+    {
+      "sequence": 62,
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git status --short; test ! -e trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningSuccessResult.java && echo production-absent; test ! -e trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningSuccessResultSpec.java && echo spec-absent"
+      },
+      "result": "Confirmed subject and specification were absent before baseline and authoring.",
+      "exitCode": 0,
+      "summary": "newSubjectAbsence"
+    },
+    {
+      "sequence": 75,
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter progress --profile java21 --report /tmp/signing-success-baseline.json",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "validBaseline"
+    },
+    {
+      "sequence": 77,
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter progress --profile java21 --report /tmp/signing-success-baseline.json",
+        "timeout": 120
+      },
+      "result": "Java 21 baseline passed 27/27 with zero pending before authoring.",
+      "exitCode": 0,
+      "summary": "validBaseline"
+    },
+    {
+      "sequence": 81,
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec describe com.magrathea.trustengine.kms.signing.SigningSuccessResult --spec-dir src/test/java"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "describe"
+    },
+    {
+      "sequence": 83,
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec describe com.magrathea.trustengine.kms.signing.SigningSuccessResult --spec-dir src/test/java"
+      },
+      "result": "JavaSpec describe generated the initial specification/support and explicitly no production class.",
+      "exitCode": 0,
+      "summary": "describe"
+    },
+    {
+      "sequence": 87,
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "read",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningSuccessResultSpec.java"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "generatedSpecificationRead"
+    },
+    {
+      "sequence": 91,
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "read",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningSuccessResultSpec.java"
+      },
+      "result": "Read the JavaSpec-generated placeholder specification before its first edit.",
+      "exitCode": 0,
+      "summary": "generatedSpecificationRead"
+    },
+    {
+      "sequence": 117,
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningSuccessResultSpec.java",
+        "edits": [
+          {
+            "oldText": "import com.magrathea.trustengine.kms.signing.SigningSuccessResult;\n\npublic class SigningSuccessResultSpec extends SigningSuccessResultSpecSupport {\n    public void it_is_initializable() {\n        shouldHaveType(SigningSuccessResult.class);\n    }\n}",
+            "newText": "import com.magrathea.trustengine.kms.signing.InvalidSigningProviderResultException;\nimport com.magrathea.trustengine.kms.signing.SigningSuccessResult;\nimport com.magrathea.trustengine.kms.signing.SigningTerminalOutcome;\n\nimport java.util.Arrays;\nimport java.util.HexFormat;\n\npublic class SigningSuccessResultSpec extends SigningSuccessResultSpecSupport {\n    private static final String P256_ORDER =\n            \"ffffffff00000000ffffffffffffffffbce6faada7179e84f3b9cac2fc632551\";\n\n    /**\n     * ADR 0011; REQ-KMS-KEY-AUDIT-002/007/008/010 — features/kms/key-audit.feature.\n     */\n    public void it_is_the_exact_immutable_validated_ec_p256_der_success_payload() {\n        byte[] suppliedDer = der(\"3006020101020101\");\n\n        shouldBeARecord();\n        beConstructedWith(suppliedDer);\n        derSignature().shouldReturn(suppliedDer);\n        outcome().shouldReturn(SigningTerminalOutcome.SUCCESS);\n\n        byte[] expectedDer = suppliedDer.clone();\n        SigningSuccessResult result = new SigningSuccessResult(suppliedDer);\n        suppliedDer[4] = 2;\n        shouldEqual(Arrays.equals(result.derSignature(), expectedDer), true);\n\n        byte[] exposedDer = result.derSignature();\n        exposedDer[4] = 3;\n        shouldEqual(Arrays.equals(result.derSignature(), expectedDer), true);\n\n        SigningSuccessResult equalResult = new SigningSuccessResult(expectedDer.clone());\n        shouldEqual(result, equalResult);\n        shouldEqual(result.hashCode(), equalResult.hashCode());\n        shouldEqual(result.outcome(), SigningTerminalOutcome.SUCCESS);\n\n        byte[] maximumValidDer = scalarPair(P256_ORDER.substring(0, 63) + \"0\");\n        shouldEqual(maximumValidDer.length, 72);\n        shouldEqual(Arrays.equals(\n                new SigningSuccessResult(maximumValidDer).derSignature(), maximumValidDer), true);\n\n        assertInvalid(null);\n        assertInvalid(new byte[0]);\n        assertInvalid(new byte[73]);\n        assertInvalid(der(\"3000\"));\n        assertInvalid(der(\"3106020101020101\"));\n        assertInvalid(der(\"300602010102010100\"));\n        assertInvalid(der(\"3007020101020101\"));\n        assertInvalid(der(\"308106020101020101\"));\n        assertInvalid(der(\"3003020101\"));\n        assertInvalid(der(\"3009020101020101020101\"));\n        assertInvalid(der(\"3006020100020101\"));\n        assertInvalid(der(\"3006020180020101\"));\n        assertInvalid(der(\"300702020001020101\"));\n        assertInvalid(der(\"3006030101020101\"));\n        assertInvalid(der(\"30050200020101\"));\n        assertInvalid(scalarPair(P256_ORDER));\n    }\n\n    private byte[] scalarPair(String scalarHex) {\n        return der(\"3046022100\" + scalarHex + \"022100\" + scalarHex);\n    }\n\n    private byte[] der(String hex) {\n        return HexFormat.of().parseHex(hex);\n    }\n\n    private void assertInvalid(byte[] invalidDer) {\n        try {\n            new SigningSuccessResult(invalidDer);\n            throw new AssertionError(\"Expected an invalid signing provider result to be rejected\");\n        } catch (InvalidSigningProviderResultException invalidResult) {\n            shouldEqual(invalidResult.code(), \"SIGNING_PROVIDER_INVALID_RESULT\");\n            shouldEqual(\n                    invalidResult.getMessage(),\n                    \"Signing provider returned an invalid EC P-256 DER ECDSA-Sig-Value\");\n        }\n    }\n}"
+          }
+        ]
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "initialSpecificationEdit"
+    },
+    {
+      "sequence": 119,
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningSuccessResultSpec.java",
+        "edits": [
+          {
+            "oldText": "import com.magrathea.trustengine.kms.signing.SigningSuccessResult;\n\npublic class SigningSuccessResultSpec extends SigningSuccessResultSpecSupport {\n    public void it_is_initializable() {\n        shouldHaveType(SigningSuccessResult.class);\n    }\n}",
+            "newText": "import com.magrathea.trustengine.kms.signing.InvalidSigningProviderResultException;\nimport com.magrathea.trustengine.kms.signing.SigningSuccessResult;\nimport com.magrathea.trustengine.kms.signing.SigningTerminalOutcome;\n\nimport java.util.Arrays;\nimport java.util.HexFormat;\n\npublic class SigningSuccessResultSpec extends SigningSuccessResultSpecSupport {\n    private static final String P256_ORDER =\n            \"ffffffff00000000ffffffffffffffffbce6faada7179e84f3b9cac2fc632551\";\n\n    /**\n     * ADR 0011; REQ-KMS-KEY-AUDIT-002/007/008/010 — features/kms/key-audit.feature.\n     */\n    public void it_is_the_exact_immutable_validated_ec_p256_der_success_payload() {\n        byte[] suppliedDer = der(\"3006020101020101\");\n\n        shouldBeARecord();\n        beConstructedWith(suppliedDer);\n        derSignature().shouldReturn(suppliedDer);\n        outcome().shouldReturn(SigningTerminalOutcome.SUCCESS);\n\n        byte[] expectedDer = suppliedDer.clone();\n        SigningSuccessResult result = new SigningSuccessResult(suppliedDer);\n        suppliedDer[4] = 2;\n        shouldEqual(Arrays.equals(result.derSignature(), expectedDer), true);\n\n        byte[] exposedDer = result.derSignature();\n        exposedDer[4] = 3;\n        shouldEqual(Arrays.equals(result.derSignature(), expectedDer), true);\n\n        SigningSuccessResult equalResult = new SigningSuccessResult(expectedDer.clone());\n        shouldEqual(result, equalResult);\n        shouldEqual(result.hashCode(), equalResult.hashCode());\n        shouldEqual(result.outcome(), SigningTerminalOutcome.SUCCESS);\n\n        byte[] maximumValidDer = scalarPair(P256_ORDER.substring(0, 63) + \"0\");\n        shouldEqual(maximumValidDer.length, 72);\n        shouldEqual(Arrays.equals(\n                new SigningSuccessResult(maximumValidDer).derSignature(), maximumValidDer), true);\n\n        assertInvalid(null);\n        assertInvalid(new byte[0]);\n        assertInvalid(new byte[73]);\n        assertInvalid(der(\"3000\"));\n        assertInvalid(der(\"3106020101020101\"));\n        assertInvalid(der(\"300602010102010100\"));\n        assertInvalid(der(\"3007020101020101\"));\n        assertInvalid(der(\"308106020101020101\"));\n        assertInvalid(der(\"3003020101\"));\n        assertInvalid(der(\"3009020101020101020101\"));\n        assertInvalid(der(\"3006020100020101\"));\n        assertInvalid(der(\"3006020180020101\"));\n        assertInvalid(der(\"300702020001020101\"));\n        assertInvalid(der(\"3006030101020101\"));\n        assertInvalid(der(\"30050200020101\"));\n        assertInvalid(scalarPair(P256_ORDER));\n    }\n\n    private byte[] scalarPair(String scalarHex) {\n        return der(\"3046022100\" + scalarHex + \"022100\" + scalarHex);\n    }\n\n    private byte[] der(String hex) {\n        return HexFormat.of().parseHex(hex);\n    }\n\n    private void assertInvalid(byte[] invalidDer) {\n        try {\n            new SigningSuccessResult(invalidDer);\n            throw new AssertionError(\"Expected an invalid signing provider result to be rejected\");\n        } catch (InvalidSigningProviderResultException invalidResult) {\n            shouldEqual(invalidResult.code(), \"SIGNING_PROVIDER_INVALID_RESULT\");\n            shouldEqual(\n                    invalidResult.getMessage(),\n                    \"Signing provider returned an invalid EC P-256 DER ECDSA-Sig-Value\");\n        }\n    }\n}"
+          }
+        ]
+      },
+      "result": "Replaced the placeholder with one exact immutable validated EC P-256 DER success-payload behavior.",
+      "exitCode": 0,
+      "summary": "initialSpecificationEdit"
+    },
+    {
+      "sequence": 135,
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --dry-run --compile --formatter pretty --profile java21 --class com.magrathea.trustengine.kms.signing.SigningSuccessResult --example it_is_the_exact_immutable_validated_ec_p256_der_success_payload --report /tmp/signing-success-structural-red.json",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "structuralDryRunRed"
+    },
+    {
+      "sequence": 137,
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --dry-run --compile --formatter pretty --profile java21 --class com.magrathea.trustengine.kms.signing.SigningSuccessResult --example it_is_the_exact_immutable_validated_ec_p256_der_success_payload --report /tmp/signing-success-structural-red.json",
+        "timeout": 120
+      },
+      "result": "Dry-run reported the missing record and exact path, exited 1, and wrote no files.",
+      "exitCode": 1,
+      "summary": "structuralDryRunRed"
+    },
+    {
+      "sequence": 141,
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --generate --compile --formatter pretty --profile java21 --class com.magrathea.trustengine.kms.signing.SigningSuccessResult --example it_is_the_exact_immutable_validated_ec_p256_der_success_payload --report /tmp/signing-success-generated-red.json",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "generationCompilationRed"
+    },
+    {
+      "sequence": 143,
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --generate --compile --formatter pretty --profile java21 --class com.magrathea.trustengine.kms.signing.SigningSuccessResult --example it_is_the_exact_immutable_validated_ec_p256_der_success_payload --report /tmp/signing-success-generated-red.json",
+        "timeout": 120
+      },
+      "result": "JavaSpec first generated the record skeleton, retained one outcome stub, and compilation stayed RED because the typed exception was absent.",
+      "exitCode": 1,
+      "summary": "generationCompilationRed"
+    },
+    {
+      "sequence": 147,
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "read",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningSuccessResult.java"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "generatedSubjectRead"
+    },
+    {
+      "sequence": 152,
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "read",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningSuccessResult.java"
+      },
+      "result": "Read the exact JavaSpec-generated record skeleton with its outcome stub.",
+      "exitCode": 0,
+      "summary": "generatedSubjectRead"
+    },
+    {
+      "sequence": 147,
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "read",
+      "arguments": {
+        "path": "trust-engine-kms-domain/target/generated-sources/javaspec/spec/com/magrathea/trustengine/kms/signing/SigningSuccessResultSpecSupport.java"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "generatedSupportRead"
+    },
+    {
+      "sequence": 153,
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "read",
+      "arguments": {
+        "path": "trust-engine-kms-domain/target/generated-sources/javaspec/spec/com/magrathea/trustengine/kms/signing/SigningSuccessResultSpecSupport.java"
+      },
+      "result": "Read generated typed JavaSpec support after generation.",
+      "exitCode": 0,
+      "summary": "generatedSupportRead"
+    },
+    {
+      "sequence": 147,
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "sha256sum trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningSuccessResultSpec.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningSuccessResult.java; git status --short"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "generatedBoundaryHashes"
+    },
+    {
+      "sequence": 155,
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "sha256sum trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningSuccessResultSpec.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningSuccessResult.java; git status --short"
+      },
+      "result": "Captured the edited specification and generated production-skeleton hashes and status.",
+      "exitCode": 0,
+      "summary": "generatedBoundaryHashes"
+    },
+    {
+      "sequence": 162,
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningSuccessResult.java",
+        "edits": [
+          {
+            "oldText": "package com.magrathea.trustengine.kms.signing;\n\npublic record SigningSuccessResult(byte[] derSignature) {\n    public SigningTerminalOutcome outcome() {\n        // javaspec:stub\n        return null;\n    }\n}\n",
+            "newText": "package com.magrathea.trustengine.kms.signing;\n\nimport java.math.BigInteger;\nimport java.util.Arrays;\n\npublic record SigningSuccessResult(byte[] derSignature) {\n    private static final int MAX_DER_BYTES = 72;\n    private static final BigInteger P256_ORDER = new BigInteger(\n            \"ffffffff00000000ffffffffffffffffbce6faada7179e84f3b9cac2fc632551\",\n            16);\n\n    public SigningSuccessResult {\n        if (derSignature == null) {\n            throw new InvalidSigningProviderResultException();\n        }\n        derSignature = derSignature.clone();\n        if (!isValidP256DerSignature(derSignature)) {\n            throw new InvalidSigningProviderResultException();\n        }\n    }\n\n    @Override\n    public byte[] derSignature() {\n        return derSignature.clone();\n    }\n\n    @Override\n    public boolean equals(Object candidate) {\n        return this == candidate\n                || candidate instanceof SigningSuccessResult other\n                && Arrays.equals(derSignature, other.derSignature);\n    }\n\n    @Override\n    public int hashCode() {\n        return Arrays.hashCode(derSignature);\n    }\n\n    public SigningTerminalOutcome outcome() {\n        return SigningTerminalOutcome.SUCCESS;\n    }\n\n    private static boolean isValidP256DerSignature(byte[] derSignature) {\n        if (derSignature.length < 8\n                || derSignature.length > MAX_DER_BYTES\n                || unsigned(derSignature[0]) != 0x30\n                || unsigned(derSignature[1]) != derSignature.length - 2) {\n            return false;\n        }\n\n        int secondIntegerOffset = endOfValidScalar(derSignature, 2);\n        return secondIntegerOffset >= 0\n                && endOfValidScalar(derSignature, secondIntegerOffset) == derSignature.length;\n    }\n\n    private static int endOfValidScalar(byte[] derSignature, int offset) {\n        if (offset + 2 > derSignature.length || unsigned(derSignature[offset]) != 0x02) {\n            return -1;\n        }\n\n        int scalarLength = unsigned(derSignature[offset + 1]);\n        int scalarOffset = offset + 2;\n        int scalarEnd = scalarOffset + scalarLength;\n        if (scalarLength == 0 || scalarLength > 33 || scalarEnd > derSignature.length) {\n            return -1;\n        }\n\n        int first = unsigned(derSignature[scalarOffset]);\n        if ((first & 0x80) != 0\n                || first == 0 && (scalarLength == 1\n                || (unsigned(derSignature[scalarOffset + 1]) & 0x80) == 0)) {\n            return -1;\n        }\n\n        BigInteger scalar = new BigInteger(\n                1,\n                Arrays.copyOfRange(derSignature, scalarOffset, scalarEnd));\n        return scalar.signum() > 0 && scalar.compareTo(P256_ORDER) < 0 ? scalarEnd : -1;\n    }\n\n    private static int unsigned(byte value) {\n        return value & 0xff;\n    }\n}\n"
+          }
+        ]
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "generatedSubjectGreenEdit"
+    },
+    {
+      "sequence": 164,
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningSuccessResult.java",
+        "edits": [
+          {
+            "oldText": "package com.magrathea.trustengine.kms.signing;\n\npublic record SigningSuccessResult(byte[] derSignature) {\n    public SigningTerminalOutcome outcome() {\n        // javaspec:stub\n        return null;\n    }\n}\n",
+            "newText": "package com.magrathea.trustengine.kms.signing;\n\nimport java.math.BigInteger;\nimport java.util.Arrays;\n\npublic record SigningSuccessResult(byte[] derSignature) {\n    private static final int MAX_DER_BYTES = 72;\n    private static final BigInteger P256_ORDER = new BigInteger(\n            \"ffffffff00000000ffffffffffffffffbce6faada7179e84f3b9cac2fc632551\",\n            16);\n\n    public SigningSuccessResult {\n        if (derSignature == null) {\n            throw new InvalidSigningProviderResultException();\n        }\n        derSignature = derSignature.clone();\n        if (!isValidP256DerSignature(derSignature)) {\n            throw new InvalidSigningProviderResultException();\n        }\n    }\n\n    @Override\n    public byte[] derSignature() {\n        return derSignature.clone();\n    }\n\n    @Override\n    public boolean equals(Object candidate) {\n        return this == candidate\n                || candidate instanceof SigningSuccessResult other\n                && Arrays.equals(derSignature, other.derSignature);\n    }\n\n    @Override\n    public int hashCode() {\n        return Arrays.hashCode(derSignature);\n    }\n\n    public SigningTerminalOutcome outcome() {\n        return SigningTerminalOutcome.SUCCESS;\n    }\n\n    private static boolean isValidP256DerSignature(byte[] derSignature) {\n        if (derSignature.length < 8\n                || derSignature.length > MAX_DER_BYTES\n                || unsigned(derSignature[0]) != 0x30\n                || unsigned(derSignature[1]) != derSignature.length - 2) {\n            return false;\n        }\n\n        int secondIntegerOffset = endOfValidScalar(derSignature, 2);\n        return secondIntegerOffset >= 0\n                && endOfValidScalar(derSignature, secondIntegerOffset) == derSignature.length;\n    }\n\n    private static int endOfValidScalar(byte[] derSignature, int offset) {\n        if (offset + 2 > derSignature.length || unsigned(derSignature[offset]) != 0x02) {\n            return -1;\n        }\n\n        int scalarLength = unsigned(derSignature[offset + 1]);\n        int scalarOffset = offset + 2;\n        int scalarEnd = scalarOffset + scalarLength;\n        if (scalarLength == 0 || scalarLength > 33 || scalarEnd > derSignature.length) {\n            return -1;\n        }\n\n        int first = unsigned(derSignature[scalarOffset]);\n        if ((first & 0x80) != 0\n                || first == 0 && (scalarLength == 1\n                || (unsigned(derSignature[scalarOffset + 1]) & 0x80) == 0)) {\n            return -1;\n        }\n\n        BigInteger scalar = new BigInteger(\n                1,\n                Arrays.copyOfRange(derSignature, scalarOffset, scalarEnd));\n        return scalar.signum() > 0 && scalar.compareTo(P256_ORDER) < 0 ? scalarEnd : -1;\n    }\n\n    private static int unsigned(byte value) {\n        return value & 0xff;\n    }\n}\n"
+          }
+        ]
+      },
+      "result": "Replaced only the generated record skeleton with defensive value semantics, strict DER/P-256 validation, and SUCCESS outcome.",
+      "exitCode": 0,
+      "summary": "generatedSubjectGreenEdit"
+    },
+    {
+      "sequence": 174,
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "write",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidSigningProviderResultException.java",
+        "content": "package com.magrathea.trustengine.kms.signing;\n\npublic final class InvalidSigningProviderResultException extends IllegalArgumentException {\n    private static final String CODE = \"SIGNING_PROVIDER_INVALID_RESULT\";\n    private static final String MESSAGE =\n            \"Signing provider returned an invalid EC P-256 DER ECDSA-Sig-Value\";\n\n    InvalidSigningProviderResultException() {\n        super(MESSAGE);\n    }\n\n    public String code() {\n        return CODE;\n    }\n}\n"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "typedExceptionWrite"
+    },
+    {
+      "sequence": 176,
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "write",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidSigningProviderResultException.java",
+        "content": "package com.magrathea.trustengine.kms.signing;\n\npublic final class InvalidSigningProviderResultException extends IllegalArgumentException {\n    private static final String CODE = \"SIGNING_PROVIDER_INVALID_RESULT\";\n    private static final String MESSAGE =\n            \"Signing provider returned an invalid EC P-256 DER ECDSA-Sig-Value\";\n\n    InvalidSigningProviderResultException() {\n        super(MESSAGE);\n    }\n\n    public String code() {\n        return CODE;\n    }\n}\n"
+      },
+      "result": "Added the behavior-coupled stable non-echoing invalid-provider-result exception.",
+      "exitCode": 0,
+      "summary": "typedExceptionWrite"
+    },
+    {
+      "sequence": 186,
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter pretty --profile java21 --class com.magrathea.trustengine.kms.signing.SigningSuccessResult --example it_is_the_exact_immutable_validated_ec_p256_der_success_payload --report /tmp/signing-success-selected-green.json",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "arrayMatcherFailure"
+    },
+    {
+      "sequence": 188,
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter pretty --profile java21 --class com.magrathea.trustengine.kms.signing.SigningSuccessResult --example it_is_the_exact_immutable_validated_ec_p256_der_success_payload --report /tmp/signing-success-selected-green.json",
+        "timeout": 120
+      },
+      "result": "First selected run failed only on Java array reference equality in a generated fluent assertion; all direct content checks remained.",
+      "exitCode": 1,
+      "summary": "arrayMatcherFailure"
+    },
+    {
+      "sequence": 192,
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningSuccessResultSpec.java",
+        "edits": [
+          {
+            "oldText": "        beConstructedWith(suppliedDer);\n        derSignature().shouldReturn(suppliedDer);\n        outcome().shouldReturn(SigningTerminalOutcome.SUCCESS);\n",
+            "newText": "        beConstructedWith(suppliedDer);\n        outcome().shouldReturn(SigningTerminalOutcome.SUCCESS);\n"
+          }
+        ]
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "specMatcherCorrection"
+    },
+    {
+      "sequence": 194,
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningSuccessResultSpec.java",
+        "edits": [
+          {
+            "oldText": "        beConstructedWith(suppliedDer);\n        derSignature().shouldReturn(suppliedDer);\n        outcome().shouldReturn(SigningTerminalOutcome.SUCCESS);\n",
+            "newText": "        beConstructedWith(suppliedDer);\n        outcome().shouldReturn(SigningTerminalOutcome.SUCCESS);\n"
+          }
+        ]
+      },
+      "result": "Removed only the identity-based duplicate array assertion; retained explicit content and defensive-copy checks.",
+      "exitCode": 0,
+      "summary": "specMatcherCorrection"
+    },
+    {
+      "sequence": 204,
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter pretty --profile java21 --class com.magrathea.trustengine.kms.signing.SigningSuccessResult --example it_is_the_exact_immutable_validated_ec_p256_der_success_payload --report /tmp/signing-success-selected-green.json",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "selectedGreen"
+    },
+    {
+      "sequence": 206,
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter pretty --profile java21 --class com.magrathea.trustengine.kms.signing.SigningSuccessResult --example it_is_the_exact_immutable_validated_ec_p256_der_success_payload --report /tmp/signing-success-selected-green.json",
+        "timeout": 120
+      },
+      "result": "Corrected selected behavior passed 1/1 with zero pending.",
+      "exitCode": 0,
+      "summary": "selectedGreen"
+    },
+    {
+      "sequence": 210,
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "rg -n \"javaspec:stub\" trust-engine-kms-domain/src/main trust-engine-kms-domain/src/test || true; git status --short"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "zeroPendingStatus"
+    },
+    {
+      "sequence": 212,
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "rg -n \"javaspec:stub\" trust-engine-kms-domain/src/main trust-engine-kms-domain/src/test || true; git status --short"
+      },
+      "result": "Confirmed zero javaspec stubs and exact three untracked slice files before staging.",
+      "exitCode": 0,
+      "summary": "zeroPendingStatus"
+    },
+    {
+      "sequence": 216,
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter progress --profile java21 --report /tmp/signing-success-full-green.json",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "fullDomainGreen"
+    },
+    {
+      "sequence": 218,
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter progress --profile java21 --report /tmp/signing-success-full-green.json",
+        "timeout": 120
+      },
+      "result": "Full KMS JavaSpec passed 28/28 with zero pending.",
+      "exitCode": 0,
+      "summary": "fullDomainGreen"
+    },
+    {
+      "sequence": 232,
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "mvn -pl trust-engine-kms-domain verify > /tmp/signing-success-maven-verify.log 2>&1; status=$?; tail -45 /tmp/signing-success-maven-verify.log; exit $status",
+        "timeout": 240
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "moduleGreen"
+    },
+    {
+      "sequence": 234,
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "mvn -pl trust-engine-kms-domain verify > /tmp/signing-success-maven-verify.log 2>&1; status=$?; tail -45 /tmp/signing-success-maven-verify.log; exit $status",
+        "timeout": 240
+      },
+      "result": "Installed Maven module verify passed 28 tests and JavaSpec 28/28 with zero pending.",
+      "exitCode": 0,
+      "summary": "moduleGreen"
+    },
+    {
+      "sequence": 238,
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "read",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningSuccessResult.java"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "finalSubjectRead"
+    },
+    {
+      "sequence": 244,
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "read",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningSuccessResult.java"
+      },
+      "result": "Read the complete final SigningSuccessResult source.",
+      "exitCode": 0,
+      "summary": "finalSubjectRead"
+    },
+    {
+      "sequence": 238,
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "read",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidSigningProviderResultException.java"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "finalExceptionRead"
+    },
+    {
+      "sequence": 246,
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "read",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidSigningProviderResultException.java"
+      },
+      "result": "Read the complete final non-echoing typed exception source.",
+      "exitCode": 0,
+      "summary": "finalExceptionRead"
+    },
+    {
+      "sequence": 238,
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "read",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningSuccessResultSpec.java"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "finalSpecificationRead"
+    },
+    {
+      "sequence": 245,
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "read",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningSuccessResultSpec.java"
+      },
+      "result": "Read the complete final specification after the matcher correction.",
+      "exitCode": 0,
+      "summary": "finalSpecificationRead"
+    },
+    {
+      "sequence": 238,
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "for f in /tmp/signing-success-baseline.json /tmp/signing-success-structural-red.json /tmp/signing-success-generated-red.json /tmp/signing-success-selected-green.json /tmp/signing-success-full-green.json /tmp/signing-success-maven-verify.log; do if test -f \"$f\"; then sha256sum \"$f\"; else printf 'ABSENT %s\\n' \"$f\"; fi; done"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "reportHashInventory"
+    },
+    {
+      "sequence": 247,
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "for f in /tmp/signing-success-baseline.json /tmp/signing-success-structural-red.json /tmp/signing-success-generated-red.json /tmp/signing-success-selected-green.json /tmp/signing-success-full-green.json /tmp/signing-success-maven-verify.log; do if test -f \"$f\"; then sha256sum \"$f\"; else printf 'ABSENT %s\\n' \"$f\"; fi; done"
+      },
+      "result": "Disclosed absent requested JavaSpec JSON reports and captured the Maven verification-log hash.",
+      "exitCode": 0,
+      "summary": "reportHashInventory"
+    },
+    {
+      "sequence": 238,
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "python3 - <<'PY'\nimport json, os\npath=os.environ['MULTI_AGENT_TRACE_METADATA_PATH']\nwith open(path) as f: data=json.load(f)\nfor key in sorted(data):\n    if 'fingerprint' in key.lower() or key in ('traceId','model'):\n        print(f'{key}={data[key]}')\nPY"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "toolRegistryMetadata"
+    },
+    {
+      "sequence": 248,
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "python3 - <<'PY'\nimport json, os\npath=os.environ['MULTI_AGENT_TRACE_METADATA_PATH']\nwith open(path) as f: data=json.load(f)\nfor key in sorted(data):\n    if 'fingerprint' in key.lower() or key in ('traceId','model'):\n        print(f'{key}={data[key]}')\nPY"
+      },
+      "result": "Recorded trace ID and matching metadata tool-registry fingerprint.",
+      "exitCode": 0,
+      "summary": "toolRegistryMetadata"
+    },
+    {
+      "sequence": 256,
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git add trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidSigningProviderResultException.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningSuccessResult.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningSuccessResultSpec.java && git status --short"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "stageScope"
+    },
+    {
+      "sequence": 258,
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git add trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidSigningProviderResultException.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningSuccessResult.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningSuccessResultSpec.java && git status --short"
+      },
+      "result": "Staged exactly the three authorized Java files.",
+      "exitCode": 0,
+      "summary": "stageScope"
+    },
+    {
+      "sequence": 262,
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git diff --cached --check && git diff --cached --stat && git diff --cached -- trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidSigningProviderResultException.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningSuccessResult.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningSuccessResultSpec.java",
+        "timeout": 30
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "finalPatchInspection"
+    },
+    {
+      "sequence": 264,
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git diff --cached --check && git diff --cached --stat && git diff --cached -- trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidSigningProviderResultException.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningSuccessResult.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningSuccessResultSpec.java",
+        "timeout": 30
+      },
+      "result": "Inspected the complete staged three-file patch and clean diff checks.",
+      "exitCode": 0,
+      "summary": "finalPatchInspection"
+    },
+    {
+      "sequence": 268,
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git commit -m \"Add validated signing success result\"",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "commit"
+    },
+    {
+      "sequence": 270,
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git commit -m \"Add validated signing success result\"",
+        "timeout": 120
+      },
+      "result": "Created the direct-child atomic implementation commit with exactly three Java files.",
+      "exitCode": 0,
+      "summary": "commit"
+    },
+    {
+      "sequence": 274,
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "sha256sum trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidSigningProviderResultException.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningSuccessResult.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningSuccessResultSpec.java /tmp/signing-success-maven-verify.log"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "finalHashes"
+    },
+    {
+      "sequence": 279,
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "sha256sum trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidSigningProviderResultException.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningSuccessResult.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningSuccessResultSpec.java /tmp/signing-success-maven-verify.log"
+      },
+      "result": "Captured final source/specification and Maven-log hashes.",
+      "exitCode": 0,
+      "summary": "finalHashes"
+    },
+    {
+      "sequence": 274,
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git status --short --branch; git rev-parse HEAD; git rev-parse HEAD^{tree}; git show --stat --oneline --decorate --no-renames HEAD; git diff --name-only HEAD^ HEAD -- docs/dataset"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "finalGitAndTree"
+    },
+    {
+      "sequence": 280,
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git status --short --branch; git rev-parse HEAD; git rev-parse HEAD^{tree}; git show --stat --oneline --decorate --no-renames HEAD; git diff --name-only HEAD^ HEAD -- docs/dataset"
+      },
+      "result": "Recorded final commit/tree, exact three-path stat, no dataset changes, and pre-existing .ide untouched.",
+      "exitCode": 0,
+      "summary": "finalGitAndTree"
+    }
+  ],
+  "patches": [
+    {
+      "path": "docs/dataset/artifacts/0041-signing-success-result-exact-p256-der/worktree.patch",
+      "sha256": "5fb5e025dfa9cd531aefd5f924c038b9c6b5f399ca057b9f9551577bb771abdb",
+      "byteSize": 8063,
+      "description": "Exact implementation commit patch."
+    }
+  ],
+  "verification": {
+    "commands": [
+      {
+        "command": "sealed launcher/baseline/describe/generate/RED/GREEN chronology",
+        "exitCode": 0,
+        "summary": "Exact toolCallId chronology validated; subject absence, baseline, describe, first spec edit, structural RED, generated-record compilation RED, bounded production, matcher correction, GREEN, and commit are preserved."
+      },
+      {
+        "command": "sealed final selected/full/module gates",
+        "exitCode": 0,
+        "summary": "Selected 1/1, full KMS 28/28, installed Maven verify 28 tests and JavaSpec 28/28, zero pending."
+      },
+      {
+        "command": "independent static exact-final-commit verification",
+        "exitCode": 0,
+        "summary": "Commit/tree, direct-child ancestry, exact three-path scope, source hashes, strict DER/P-256 semantics, and patch passed."
+      },
+      {
+        "command": "clean archive replay prerequisite disclosure",
+        "exitCode": 0,
+        "summary": "Run Maven verify first to generate ignored trust-engine-kms-domain/target/generated-sources/javaspec/spec/com/magrathea/trustengine/kms/signing/SigningSuccessResultSpecSupport.java, then direct JavaSpec replay."
+      },
+      {
+        "command": "independent runtime replay",
+        "exitCode": 1,
+        "summary": "Not performed under workflow ownership; not a project behavior failure and replay verification is not claimed."
+      },
+      {
+        "command": "authoritative schema, repository dataset/audit, and candidate privacy validators",
+        "exitCode": 0,
+        "summary": "Run after artifact generation; final outcomes recorded in dataset handoff."
+      },
+      {
+        "command": "installed agent-contract validator",
+        "exitCode": 1,
+        "summary": "Four pre-existing repository-policy text requirements remain external governance warnings."
+      }
+    ],
+    "outcome": "PARTIAL",
+    "evidence": [
+      {
+        "path": "docs/dataset/artifacts/0041-signing-success-result-exact-p256-der/trace-validation.json",
+        "sha256": "3549fc8b74b963149e7d7ef4991f5123a28029b1b6fd3712bd38f005edd9e357",
+        "mediaType": "application/json",
+        "byteSize": 13581,
+        "description": "Trace validation."
+      },
+      {
+        "path": "docs/dataset/artifacts/0041-signing-success-result-exact-p256-der/verification-evidence.json",
+        "sha256": "bbf54c1ffceb4c4541e4adaa1745b1f43b5bca799aabd3c493f8a03dd6f5e2a3",
+        "mediaType": "application/json",
+        "byteSize": 10920,
+        "description": "Verification evidence."
+      },
+      {
+        "path": "docs/dataset/artifacts/0041-signing-success-result-exact-p256-der/worktree.patch",
+        "sha256": "5fb5e025dfa9cd531aefd5f924c038b9c6b5f399ca057b9f9551577bb771abdb",
+        "mediaType": "text/x-patch",
+        "byteSize": 8063,
+        "description": "Exact implementation commit patch."
+      },
+      {
+        "path": "docs/dataset/artifacts/0041-signing-success-result-exact-p256-der/evidence-summary.md",
+        "sha256": "a7fe9c53f7b9db6613a940cbb41ef604b7eee2f944f0f6d45ffff63ca06afee2",
+        "mediaType": "text/markdown",
+        "byteSize": 4332,
+        "description": "Evidence summary."
+      },
+      {
+        "path": "docs/dataset/artifacts/0041-signing-success-result-exact-p256-der/resume-capsule.md",
+        "sha256": "bad4d35cf8fe8db8ca902423c0fef4c18d6950bb4d5ac46d2bc9fffa59834dd4",
+        "mediaType": "text/markdown",
+        "byteSize": 2907,
+        "description": "Resume capsule."
+      }
+    ]
+  },
+  "termination": {
+    "type": "VERIFIED_SUCCESS",
+    "suspectedOwner": "SPEC_DRIVEN",
+    "summary": "SigningSuccessResult is an immutable exact EC P-256 DER ECDSA-Sig-Value with defensive input/output copying and content equality/hash semantics. It admits only a DER SEQUENCE of exactly two minimally encoded positive r/s INTEGERs in the P-256 scalar range, no trailing bytes, and at most 72 bytes; it represents SUCCESS and rejects invalid provider values with stable non-echoing SIGNING_PROVIDER_INVALID_RESULT."
+  },
+  "contextMetrics": {
+    "metricCollectionStatus": "PARTIAL",
+    "maximumContextTokens": null,
+    "peakContextTokens": null,
+    "totalInputTokens": 142056,
+    "cachedInputTokens": 1572864,
+    "outputTokens": 14509,
+    "uniqueSourceBytesRead": null,
+    "repeatedSourceBytesRead": null,
+    "toolOutputBytesPresentedToModel": null,
+    "compactionCount": 0,
+    "iterationCount": 36
+  },
+  "curation": {
+    "status": "BEHAVIOR_VERIFIED",
+    "reviewers": [
+      "dataset-writer"
+    ],
+    "knownIssues": [
+      "The requested JavaSpec JSON reports under the temporary directory were not emitted; exact sealed baseline, RED, selected, and full command outputs are retained, and the Maven verification log is hash-bound.",
+      "JavaSpec describe created the initial specification and ignored support; run --generate first created SigningSuccessResult.java as the mechanically inferred record skeleton and compilation remained RED because InvalidSigningProviderResultException was absent, with one outcome stub pending.",
+      "The first selected execution after the production change failed on Java array reference equality in derSignature().shouldReturn(suppliedDer), not on domain behavior. The specification removed only this semantically incorrect duplicate; explicit Arrays.equals content and defensive-copy checks remained, no production change followed, and selected/full/module gates were rerun.",
+      "The late post-commit generated-placeholder hash action reconstructed the initial spec hash from its earlier captured read. It is excluded from the causal derived view and is not treated as contemporaneous hash evidence; the pre-edit read itself remains directly captured.",
+      "A pristine archive omits ignored trust-engine-kms-domain/target/generated-sources/javaspec/spec/com/magrathea/trustengine/kms/signing/SigningSuccessResultSpecSupport.java. Normal Maven verify must run before direct selected or full JavaSpec replay.",
+      "Dataset-writer independently verified seal, chain, ancestry, patch, scope, source hashes, and implementation semantics but did not perform runtime domain replay under workflow ownership; replay verification is not claimed.",
+      "The installed agent-contract validator retains four pre-existing repository-policy text failures; no out-of-scope repair was attempted.",
+      "The structured SFT view is quarantined pending independent dataset-curator review and co-partitioned with episodes 0035–0040.",
+      "No operation identity, journal commitment, failure or uncertain result type, state transition, release/replay, application, infrastructure, RL, preference, or evaluation artifact is verified or claimed."
+    ],
+    "sftEligibility": {
+      "status": "NEEDS_HUMAN_REVIEW",
+      "reason": "Raw stream and quarantined structured view pass mechanical trace, pairing, privacy, new-subject boundary, specification-integrity, scope, partition, replay-prerequisite disclosure, and static integrity checks, but dataset-writer cannot self-promote and runtime replay is not claimed; independent curator review is required."
+    },
+    "evaluationEligibility": {
+      "status": "NOT_ELIGIBLE",
+      "reason": "No independent evaluation approval or evaluation artifact."
+    }
+  },
+  "artifacts": [
+    {
+      "path": "docs/dataset/artifacts/0041-signing-success-result-exact-p256-der/trace-validation.json",
+      "sha256": "3549fc8b74b963149e7d7ef4991f5123a28029b1b6fd3712bd38f005edd9e357",
+      "mediaType": "application/json",
+      "byteSize": 13581,
+      "description": "Trace validation."
+    },
+    {
+      "path": "docs/dataset/artifacts/0041-signing-success-result-exact-p256-der/verification-evidence.json",
+      "sha256": "bbf54c1ffceb4c4541e4adaa1745b1f43b5bca799aabd3c493f8a03dd6f5e2a3",
+      "mediaType": "application/json",
+      "byteSize": 10920,
+      "description": "Verification evidence."
+    },
+    {
+      "path": "docs/dataset/artifacts/0041-signing-success-result-exact-p256-der/worktree.patch",
+      "sha256": "5fb5e025dfa9cd531aefd5f924c038b9c6b5f399ca057b9f9551577bb771abdb",
+      "mediaType": "text/x-patch",
+      "byteSize": 8063,
+      "description": "Exact implementation commit patch."
+    },
+    {
+      "path": "docs/dataset/artifacts/0041-signing-success-result-exact-p256-der/evidence-summary.md",
+      "sha256": "a7fe9c53f7b9db6613a940cbb41ef604b7eee2f944f0f6d45ffff63ca06afee2",
+      "mediaType": "text/markdown",
+      "byteSize": 4332,
+      "description": "Evidence summary."
+    },
+    {
+      "path": "docs/dataset/artifacts/0041-signing-success-result-exact-p256-der/resume-capsule.md",
+      "sha256": "bad4d35cf8fe8db8ca902423c0fef4c18d6950bb4d5ac46d2bc9fffa59834dd4",
+      "mediaType": "text/markdown",
+      "byteSize": 2907,
+      "description": "Resume capsule."
+    }
+  ],
+  "resumeCapsule": {
+    "currentCommit": "c4d181ec8b0c99bb7f35aa9ab56be792b15aaa84",
+    "currentTree": "4974025c363d24a6c96d3898d13b5174d344783e",
+    "requirementIds": [
+      "ADR-0011",
+      "REQ-KMS-KEY-AUDIT-002",
+      "REQ-KMS-KEY-AUDIT-007",
+      "REQ-KMS-KEY-AUDIT-008",
+      "REQ-KMS-KEY-AUDIT-010"
+    ],
+    "scenarioIds": [],
+    "currentBehavior": "SigningSuccessResult is an immutable exact EC P-256 DER ECDSA-Sig-Value with defensive input/output copying and content equality/hash semantics. It admits only a DER SEQUENCE of exactly two minimally encoded positive r/s INTEGERs in the P-256 scalar range, no trailing bytes, and at most 72 bytes; it represents SUCCESS and rejects invalid provider values with stable non-echoing SIGNING_PROVIDER_INVALID_RESULT.",
+    "owningAgent": "spec-driven",
+    "fileHashes": [
+      {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidSigningProviderResultException.java",
+        "sha256": "e11dc93de47ff42d8a9406e2ee4bc5dc3ee9564e124bf237e3185756820e5806",
+        "byteSize": 471
+      },
+      {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningSuccessResult.java",
+        "sha256": "20250f801ea7c2e4b5b85b67f15d2561d802cc6d6a2cb9cf245c69f45269e536",
+        "byteSize": 2808
+      },
+      {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningSuccessResultSpec.java",
+        "sha256": "39a0dbe5f877fd9408bc20ccc02d4a2a93a897f8da84030d3e08698f7cbc9b7b",
+        "byteSize": 3321
+      }
+    ],
+    "lastVerifiedResult": "Sealed selected 1/1, full KMS 28/28, installed Maven module verify 28 tests plus JavaSpec 28/28, zero pending; independent static commit/patch/hash/semantics checks passed.",
+    "lastFailureOrStop": "JavaSpec-generated record compilation RED because the typed exception was absent with one outcome stub; later selected failure was a duplicate Java byte-array reference assertion and was corrected without production change.",
+    "unresolvedWork": [
+      "Independent dataset-curator review is required before SFT promotion.",
+      "Dataset-writer runtime replay was not performed under workflow ownership.",
+      "A pristine archive requires normal Maven verify before direct JavaSpec replay.",
+      "Four pre-existing installed agent-contract policy-text failures remain.",
+      "Operation identity, journal commitments, failure/uncertain result types, state transitions, release/replay, application, infrastructure, RL, preference, and evaluation remain outside this episode."
+    ],
+    "allowedFiles": [
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidSigningProviderResultException.java",
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningSuccessResult.java",
+      "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningSuccessResultSpec.java",
+      "trust-engine-kms-domain/target/** (ignored validation output)",
+      "docs/dataset/** (dataset-writer only)"
+    ],
+    "javaspecFingerprint": "launcher=1.0.0-RC4-dev-4a140c9; selectedJar=<maven-repository>/io/github/jvmspec/javaspec/1.0.0-RC4-dev-4a140c9/javaspec-1.0.0-RC4-dev-4a140c9.jar; jarSha256=09d4270b13c761d76ac27b876b4d883dace290477b3314ffbded008e97c84ba6",
+    "nextPermittedAction": "Parent delegates read-only review of episode 0041 to dataset-curator; any further domain behavior requires a separate authorized spec-driven slice."
+  }
+}

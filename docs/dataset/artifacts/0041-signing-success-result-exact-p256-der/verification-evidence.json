@@ -1,0 +1,255 @@
+{
+  "schemaVersion": "dataset-verification-evidence-v1",
+  "episodeId": "0041-signing-success-result-exact-p256-der",
+  "status": "PASS_WITH_INDEPENDENT_REVIEW_AND_RUNTIME_REPLAY_PENDING",
+  "behavior": "SigningSuccessResult is an immutable exact EC P-256 DER ECDSA-Sig-Value with defensive input/output copying and content equality/hash semantics. It admits only a DER SEQUENCE of exactly two minimally encoded positive r/s INTEGERs in the P-256 scalar range, no trailing bytes, and at most 72 bytes; it represents SUCCESS and rejects invalid provider values with stable non-echoing SIGNING_PROVIDER_INVALID_RESULT.",
+  "chronology": {
+    "fingerprintRepositoryAndAbsence": {
+      "sequences": [
+        6,
+        9,
+        13,
+        21,
+        22,
+        23,
+        45,
+        54,
+        62
+      ],
+      "result": "Base state and subject/spec absence were captured; exact launcher provenance preceded baseline."
+    },
+    "baseline": {
+      "sequences": [
+        75,
+        76,
+        77
+      ],
+      "result": "Authoritative Java 21 baseline passed 27/27 with zero pending before authoring."
+    },
+    "newSubjectBoundary": {
+      "sequences": [
+        81,
+        82,
+        83,
+        87,
+        88,
+        91,
+        117,
+        118,
+        119
+      ],
+      "result": "JavaSpec describe created initial spec/support only; production remained absent through first specification edit."
+    },
+    "structuralRed": {
+      "sequences": [
+        135,
+        136,
+        137
+      ],
+      "result": "Dry-run reported the missing record and exact target, exited 1, and wrote no files."
+    },
+    "generationRed": {
+      "sequences": [
+        141,
+        142,
+        143,
+        147,
+        148,
+        149,
+        150,
+        152,
+        153,
+        155
+      ],
+      "result": "JavaSpec first generated the exact record skeleton, one outcome stub remained, and compilation stayed RED because the typed exception was absent."
+    },
+    "productionChangeBeforeGreen": {
+      "sequences": [
+        162,
+        163,
+        164,
+        174,
+        175,
+        176
+      ],
+      "result": "Bounded generated-subject edit and behavior-coupled stable non-echoing exception completed the smallest coherent GREEN change."
+    },
+    "matcherCorrection": {
+      "sequences": [
+        186,
+        187,
+        188,
+        192,
+        193,
+        194
+      ],
+      "result": "First selected run exposed Java array reference equality; only the duplicate identity assertion was removed, explicit content checks remained, and production was unchanged."
+    },
+    "finalGreen": {
+      "sequences": [
+        204,
+        205,
+        206,
+        210,
+        211,
+        212,
+        216,
+        217,
+        218,
+        232,
+        233,
+        234
+      ],
+      "result": "Selected 1/1, full KMS 28/28, Maven verify 28 tests and JavaSpec 28/28, zero pending."
+    },
+    "hashScopeAndCommit": {
+      "sequences": [
+        238,
+        239,
+        240,
+        241,
+        242,
+        243,
+        244,
+        245,
+        246,
+        247,
+        248,
+        256,
+        257,
+        258,
+        262,
+        263,
+        264,
+        268,
+        269,
+        270,
+        274,
+        275,
+        276,
+        279,
+        280
+      ],
+      "result": "Final sources, absent-report disclosure, hashes, exact staged scope/patch, direct-child commit, and final tree were captured."
+    },
+    "independentDatasetWriterValidation": {
+      "result": "Seal, canonical chain, 65/65/65 exact tool pairs, direct-child ancestry, exact three-path scope, source hashes, patch, and implementation semantics passed. Runtime domain replay was not performed and is not claimed."
+    }
+  },
+  "singleBehaviorAnalysis": {
+    "status": "PASS",
+    "analysis": "Record construction, strict exact DER/P-256 scalar validation, defensive byte value semantics, SUCCESS outcome, and one stable non-echoing typed rejection are mechanically coupled outcomes of one terminal-success payload behavior."
+  },
+  "newSubjectBoundaryAnalysis": {
+    "status": "PASS",
+    "analysis": "Subject and spec were absent in the base. JavaSpec describe created the first spec only; production remained absent through first edit and structural RED; run --generate first created the exact record path."
+  },
+  "specificationCorrectionAnalysis": {
+    "status": "PASS",
+    "analysis": "The removed fluent assertion compared byte arrays by reference and contradicted the required defensive accessor. Explicit Arrays.equals checks before and after caller/accessor mutation remained; no intended behavior was weakened and no production changed after the failure."
+  },
+  "implementationSemanticAnalysis": {
+    "status": "PASS",
+    "analysis": "Static inspection confirms short-form DER is exact within the 72-byte bound, exactly two INTEGER TLVs consume the sequence, INTEGERs are minimally encoded positive values, r/s are each 1..P-256-order-1, and input/output arrays use clones with content equality/hash."
+  },
+  "overclaimAnalysis": {
+    "status": "PASS",
+    "analysis": "Only the exact terminal SUCCESS payload value is verified. Operation identity, commitments, journaling, failure/uncertain results, transitions, release/replay, application, infrastructure, RL, preference, and evaluation remain unverified and unclaimed."
+  },
+  "nonBehavioralIncidents": [
+    {
+      "sequences": [
+        141,
+        142,
+        143
+      ],
+      "classification": "GENERATED_RECORD_COMPILATION_RED",
+      "exitCode": 1,
+      "disposition": "Expected RED: generated subject existed, typed exception was absent, and one outcome stub remained."
+    },
+    {
+      "sequences": [
+        186,
+        187,
+        188,
+        192,
+        193,
+        194
+      ],
+      "classification": "JAVA_ARRAY_REFERENCE_MATCHER_CORRECTION",
+      "exitCode": 1,
+      "disposition": "Removed only the semantically incorrect duplicate reference assertion; retained direct content/defensive-copy checks and reran every gate."
+    },
+    {
+      "sequences": [
+        238,
+        242,
+        247
+      ],
+      "classification": "JAVASPEC_JSON_REPORTS_ABSENT",
+      "exitCode": 0,
+      "disposition": "Complete sealed command outputs are retained; Maven log hash was captured."
+    },
+    {
+      "classification": "LATE_RECONSTRUCTED_PLACEHOLDER_HASH_EXCLUDED",
+      "disposition": "Late reconstruction is not causal evidence and is excluded from the derived messages; the original pre-edit read is directly captured."
+    },
+    {
+      "classification": "CLEAN_ARCHIVE_GENERATED_SUPPORT_PREREQUISITE",
+      "disposition": "Run mvn -pl trust-engine-kms-domain verify first to generate ignored trust-engine-kms-domain/target/generated-sources/javaspec/spec/com/magrathea/trustengine/kms/signing/SigningSuccessResultSpecSupport.java, then run direct JavaSpec replay."
+    },
+    {
+      "classification": "DATASET_WRITER_RUNTIME_REPLAY_NOT_PERFORMED",
+      "disposition": "Workflow ownership retains domain command execution with spec-driven; no replay claim is made."
+    },
+    {
+      "classification": "PRE_EXISTING_AGENT_CONTRACT_BASELINE_FAILURE",
+      "disposition": "Installed validator reports four repository-policy text failures predating this slice; no out-of-scope repair was attempted."
+    }
+  ],
+  "scope": {
+    "base": "c4595bcd8f11e599c993f5e8a056919a281aca97",
+    "final": "c4d181ec8b0c99bb7f35aa9ab56be792b15aaa84",
+    "directChild": true,
+    "changedPaths": [
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidSigningProviderResultException.java",
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningSuccessResult.java",
+      "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningSuccessResultSpec.java"
+    ],
+    "excludedBehaviorAbsent": true
+  },
+  "fileHashes": {
+    "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidSigningProviderResultException.java": "e11dc93de47ff42d8a9406e2ee4bc5dc3ee9564e124bf237e3185756820e5806",
+    "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningSuccessResult.java": "20250f801ea7c2e4b5b85b67f15d2561d802cc6d6a2cb9cf245c69f45269e536",
+    "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningSuccessResultSpec.java": "39a0dbe5f877fd9408bc20ccc02d4a2a93a897f8da84030d3e08698f7cbc9b7b"
+  },
+  "sealedReportHashes": {
+    "baseline": "ABSENT",
+    "structuralRed": "ABSENT",
+    "generatedRed": "ABSENT",
+    "selectedGreen": "ABSENT",
+    "fullGreen": "ABSENT",
+    "mavenVerifyLog": "b07b7b7095149320f6e3251692174a7779d773cb63de5a0b38b2bd712f60b340"
+  },
+  "replayPrerequisite": {
+    "status": "DISCLOSED_REQUIRED_ORDER",
+    "requirement": "RUN_NORMAL_MAVEN_GENERATION_AND_VERIFY_BEFORE_DIRECT_JAVASPEC_REPLAY",
+    "firstCommand": "mvn -pl trust-engine-kms-domain verify",
+    "generatedIgnoredSupportPath": "trust-engine-kms-domain/target/generated-sources/javaspec/spec/com/magrathea/trustengine/kms/signing/SigningSuccessResultSpecSupport.java",
+    "thenCommands": [
+      "cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter pretty --profile java21 --class com.magrathea.trustengine.kms.signing.SigningSuccessResult --example it_is_the_exact_immutable_validated_ec_p256_der_success_payload",
+      "cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter progress --profile java21"
+    ],
+    "datasetWriterReplayClaim": "NOT_PERFORMED"
+  },
+  "independentValidation": [
+    "Seal digests, canonical event hash chain, 65/65/65 exact tool pairs, direct-child ancestry, exact three-path scope, patch, and source hashes passed.",
+    "Static semantics confirm exact strict DER framing, two minimal positive in-range P-256 scalars, no trailing bytes, maximum 72 bytes, defensive copying, content equality/hash, SUCCESS, and non-echoing typed failure.",
+    "The sealed trajectory records selected 1/1, full KMS 28/28, installed Maven verify 28 tests and JavaSpec 28/28, and zero pending.",
+    "A pristine archive requires Maven verify to regenerate ignored trust-engine-kms-domain/target/generated-sources/javaspec/spec/com/magrathea/trustengine/kms/signing/SigningSuccessResultSpecSupport.java before direct JavaSpec replay; this order is disclosed.",
+    "The derived structured view retains 30 real tool-call/result pairs, preserves the causal matcher correction, and is quarantined pending independent curator review.",
+    "Runtime domain replay was not performed by dataset-writer under workflow ownership, so replay verification is not claimed.",
+    "The installed agent-contract validator failed on four pre-existing repository-policy text requirements; no out-of-scope repair was attempted.",
+    "No RL, preference, or evaluation artifact was emitted."
+  ]
+}

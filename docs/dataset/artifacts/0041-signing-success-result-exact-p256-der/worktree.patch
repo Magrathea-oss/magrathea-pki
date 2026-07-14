@@ -1,0 +1,197 @@
+diff --git a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidSigningProviderResultException.java b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidSigningProviderResultException.java
+new file mode 100644
+index 0000000..e34906f
+--- /dev/null
++++ b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidSigningProviderResultException.java
+@@ -0,0 +1,15 @@
++package com.magrathea.trustengine.kms.signing;
++
++public final class InvalidSigningProviderResultException extends IllegalArgumentException {
++    private static final String CODE = "SIGNING_PROVIDER_INVALID_RESULT";
++    private static final String MESSAGE =
++            "Signing provider returned an invalid EC P-256 DER ECDSA-Sig-Value";
++
++    InvalidSigningProviderResultException() {
++        super(MESSAGE);
++    }
++
++    public String code() {
++        return CODE;
++    }
++}
+diff --git a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningSuccessResult.java b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningSuccessResult.java
+new file mode 100644
+index 0000000..cf6dfb7
+--- /dev/null
++++ b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningSuccessResult.java
+@@ -0,0 +1,84 @@
++package com.magrathea.trustengine.kms.signing;
++
++import java.math.BigInteger;
++import java.util.Arrays;
++
++public record SigningSuccessResult(byte[] derSignature) {
++    private static final int MAX_DER_BYTES = 72;
++    private static final BigInteger P256_ORDER = new BigInteger(
++            "ffffffff00000000ffffffffffffffffbce6faada7179e84f3b9cac2fc632551",
++            16);
++
++    public SigningSuccessResult {
++        if (derSignature == null) {
++            throw new InvalidSigningProviderResultException();
++        }
++        derSignature = derSignature.clone();
++        if (!isValidP256DerSignature(derSignature)) {
++            throw new InvalidSigningProviderResultException();
++        }
++    }
++
++    @Override
++    public byte[] derSignature() {
++        return derSignature.clone();
++    }
++
++    @Override
++    public boolean equals(Object candidate) {
++        return this == candidate
++                || candidate instanceof SigningSuccessResult other
++                && Arrays.equals(derSignature, other.derSignature);
++    }
++
++    @Override
++    public int hashCode() {
++        return Arrays.hashCode(derSignature);
++    }
++
++    public SigningTerminalOutcome outcome() {
++        return SigningTerminalOutcome.SUCCESS;
++    }
++
++    private static boolean isValidP256DerSignature(byte[] derSignature) {
++        if (derSignature.length < 8
++                || derSignature.length > MAX_DER_BYTES
++                || unsigned(derSignature[0]) != 0x30
++                || unsigned(derSignature[1]) != derSignature.length - 2) {
++            return false;
++        }
++
++        int secondIntegerOffset = endOfValidScalar(derSignature, 2);
++        return secondIntegerOffset >= 0
++                && endOfValidScalar(derSignature, secondIntegerOffset) == derSignature.length;
++    }
++
++    private static int endOfValidScalar(byte[] derSignature, int offset) {
++        if (offset + 2 > derSignature.length || unsigned(derSignature[offset]) != 0x02) {
++            return -1;
++        }
++
++        int scalarLength = unsigned(derSignature[offset + 1]);
++        int scalarOffset = offset + 2;
++        int scalarEnd = scalarOffset + scalarLength;
++        if (scalarLength == 0 || scalarLength > 33 || scalarEnd > derSignature.length) {
++            return -1;
++        }
++
++        int first = unsigned(derSignature[scalarOffset]);
++        if ((first & 0x80) != 0
++                || first == 0 && (scalarLength == 1
++                || (unsigned(derSignature[scalarOffset + 1]) & 0x80) == 0)) {
++            return -1;
++        }
++
++        BigInteger scalar = new BigInteger(
++                1,
++                Arrays.copyOfRange(derSignature, scalarOffset, scalarEnd));
++        return scalar.signum() > 0 && scalar.compareTo(P256_ORDER) < 0 ? scalarEnd : -1;
++    }
++
++    private static int unsigned(byte value) {
++        return value & 0xff;
++    }
++}
+diff --git a/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningSuccessResultSpec.java b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningSuccessResultSpec.java
+new file mode 100644
+index 0000000..8838e9a
+--- /dev/null
++++ b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningSuccessResultSpec.java
+@@ -0,0 +1,80 @@
++package spec.com.magrathea.trustengine.kms.signing;
++
++import com.magrathea.trustengine.kms.signing.InvalidSigningProviderResultException;
++import com.magrathea.trustengine.kms.signing.SigningSuccessResult;
++import com.magrathea.trustengine.kms.signing.SigningTerminalOutcome;
++
++import java.util.Arrays;
++import java.util.HexFormat;
++
++public class SigningSuccessResultSpec extends SigningSuccessResultSpecSupport {
++    private static final String P256_ORDER =
++            "ffffffff00000000ffffffffffffffffbce6faada7179e84f3b9cac2fc632551";
++
++    /**
++     * ADR 0011; REQ-KMS-KEY-AUDIT-002/007/008/010 — features/kms/key-audit.feature.
++     */
++    public void it_is_the_exact_immutable_validated_ec_p256_der_success_payload() {
++        byte[] suppliedDer = der("3006020101020101");
++
++        shouldBeARecord();
++        beConstructedWith(suppliedDer);
++        outcome().shouldReturn(SigningTerminalOutcome.SUCCESS);
++
++        byte[] expectedDer = suppliedDer.clone();
++        SigningSuccessResult result = new SigningSuccessResult(suppliedDer);
++        suppliedDer[4] = 2;
++        shouldEqual(Arrays.equals(result.derSignature(), expectedDer), true);
++
++        byte[] exposedDer = result.derSignature();
++        exposedDer[4] = 3;
++        shouldEqual(Arrays.equals(result.derSignature(), expectedDer), true);
++
++        SigningSuccessResult equalResult = new SigningSuccessResult(expectedDer.clone());
++        shouldEqual(result, equalResult);
++        shouldEqual(result.hashCode(), equalResult.hashCode());
++        shouldEqual(result.outcome(), SigningTerminalOutcome.SUCCESS);
++
++        byte[] maximumValidDer = scalarPair(P256_ORDER.substring(0, 63) + "0");
++        shouldEqual(maximumValidDer.length, 72);
++        shouldEqual(Arrays.equals(
++                new SigningSuccessResult(maximumValidDer).derSignature(), maximumValidDer), true);
++
++        assertInvalid(null);
++        assertInvalid(new byte[0]);
++        assertInvalid(new byte[73]);
++        assertInvalid(der("3000"));
++        assertInvalid(der("3106020101020101"));
++        assertInvalid(der("300602010102010100"));
++        assertInvalid(der("3007020101020101"));
++        assertInvalid(der("308106020101020101"));
++        assertInvalid(der("3003020101"));
++        assertInvalid(der("3009020101020101020101"));
++        assertInvalid(der("3006020100020101"));
++        assertInvalid(der("3006020180020101"));
++        assertInvalid(der("300702020001020101"));
++        assertInvalid(der("3006030101020101"));
++        assertInvalid(der("30050200020101"));
++        assertInvalid(scalarPair(P256_ORDER));
++    }
++
++    private byte[] scalarPair(String scalarHex) {
++        return der("3046022100" + scalarHex + "022100" + scalarHex);
++    }
++
++    private byte[] der(String hex) {
++        return HexFormat.of().parseHex(hex);
++    }
++
++    private void assertInvalid(byte[] invalidDer) {
++        try {
++            new SigningSuccessResult(invalidDer);
++            throw new AssertionError("Expected an invalid signing provider result to be rejected");
++        } catch (InvalidSigningProviderResultException invalidResult) {
++            shouldEqual(invalidResult.code(), "SIGNING_PROVIDER_INVALID_RESULT");
++            shouldEqual(
++                    invalidResult.getMessage(),
++                    "Signing provider returned an invalid EC P-256 DER ECDSA-Sig-Value");
++        }
++    }
++}
