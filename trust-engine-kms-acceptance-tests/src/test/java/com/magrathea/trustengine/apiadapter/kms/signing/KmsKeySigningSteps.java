@@ -2,10 +2,13 @@ package com.magrathea.trustengine.apiadapter.kms.signing;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import com.magrathea.trustengine.application.kms.key.ContentSigningAlgorithm;
 import com.magrathea.trustengine.application.kms.key.ContentSigningProviderPort;
+import com.magrathea.trustengine.application.kms.key.KeyNotUsableException;
 import com.magrathea.trustengine.application.kms.key.KeyUsageDeniedException;
 import com.magrathea.trustengine.application.kms.key.RecoverableKeyCustodyPort;
 import com.magrathea.trustengine.application.kms.key.RecoveredCustodiedKey;
@@ -28,7 +31,9 @@ public class KmsKeySigningSteps {
     private KeyHandle keyHandle;
     private KeyMetadata metadata;
     private byte[] content;
-    private KeyUsageDeniedException denial;
+    private RuntimeException denial;
+    private Class<? extends RuntimeException> expectedDenialType;
+    private KeyLifecycleState expectedLifecycleState;
     private int providerCalls;
 
     @Given("an ENABLED EC_P256 key is available to the signing use case")
@@ -41,6 +46,21 @@ public class KmsKeySigningSteps {
                 KeyLifecycleState.ENABLED,
                 KeyOrigin.GENERATED,
                 Instant.parse("2026-07-14T00:00:00Z"));
+        expectedDenialType = KeyUsageDeniedException.class;
+    }
+
+    @Given("an EC_P256 key with usages SIGN is in lifecycle state {word}")
+    public void signingKeyIsInLifecycleState(String stateToken) {
+        expectedLifecycleState = KeyLifecycleState.findByWireToken(stateToken).orElseThrow();
+        keyHandle = new KeyHandle("lifecycle-denied-signing-key-" + stateToken);
+        metadata = new KeyMetadata(
+                KmsKeyAlgorithm.EC_P256,
+                Set.of(KmsKeyUsage.SIGN),
+                "lifecycle-denied-signing-key",
+                expectedLifecycleState,
+                KeyOrigin.GENERATED,
+                Instant.parse("2026-07-14T00:00:00Z"));
+        expectedDenialType = KeyNotUsableException.class;
     }
 
     @Given("the key's effective allowed usages do not contain SIGN")
@@ -75,7 +95,7 @@ public class KmsKeySigningSteps {
 
         SignContentUseCase useCase = new SignContentUseCase(metadataPort, providerPort);
         denial = assertThrows(
-                KeyUsageDeniedException.class,
+                expectedDenialType,
                 () -> useCase.signContent(
                         keyHandle,
                         ContentSigningAlgorithm.SHA_256_WITH_ECDSA,
@@ -84,8 +104,18 @@ public class KmsKeySigningSteps {
 
     @Then("the KMS returns a typed key-usage denial")
     public void kmsReturnsTypedKeyUsageDenial() {
-        assertEquals(keyHandle, denial.keyHandle());
-        assertEquals(KmsKeyUsage.SIGN, denial.requiredUsage());
+        KeyUsageDeniedException usageDenial = assertInstanceOf(KeyUsageDeniedException.class, denial);
+        assertEquals(keyHandle, usageDenial.keyHandle());
+        assertEquals(KmsKeyUsage.SIGN, usageDenial.requiredUsage());
+    }
+
+    @Then("the KMS returns a typed key-lifecycle denial for state {word}")
+    public void kmsReturnsTypedKeyLifecycleDenial(String stateToken) {
+        KeyNotUsableException lifecycleDenial = assertInstanceOf(KeyNotUsableException.class, denial);
+        KeyLifecycleState assertedState = KeyLifecycleState.findByWireToken(stateToken).orElseThrow();
+        assertSame(expectedLifecycleState, assertedState);
+        assertEquals(keyHandle, lifecycleDenial.keyHandle());
+        assertSame(assertedState, lifecycleDenial.lifecycleState());
     }
 
     @Then("no signing provider operation is attempted")
