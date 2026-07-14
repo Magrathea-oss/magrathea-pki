@@ -45,7 +45,7 @@ Feature: KMS Key Signing and Signature Verification
     Then the KMS returns a typed key-usage denial
     And no signing provider operation is attempted
 
-  @functional-requirement @not-implemented @REQ-KMS-SIGNING-004
+  @functional-requirement @implemented-and-validated @REQ-KMS-SIGNING-004
   Scenario: Verify content signature with a different key
     Given two different ENABLED EC_P256 keys exist with usages SIGN
     And the client has the UTF-8 content bytes of "hello-world"
