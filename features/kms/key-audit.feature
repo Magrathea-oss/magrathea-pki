@@ -54,7 +54,7 @@ Feature: KMS Audit Trail for Key Operations
     And the event includes the denied operation type "ENCRYPT"
     And the event includes the policy rule that was violated
 
-  @functional-requirement @not-implemented @adr-0009 @adr-0010 @REQ-KMS-KEY-AUDIT-005
+  @functional-requirement @implemented-and-validated @adr-0009 @adr-0010 @REQ-KMS-KEY-AUDIT-005
   Scenario: Conflicting reuse of a committed audit-event identity preserves the durable local outbox
     Given the durable local outbox contains a committed KEY_DESTROYED event for KeyHandle "KH-001", caller "kms-operator", and destruction operation identity "destroy-001"
     And the durable local outbox bytes are recorded
