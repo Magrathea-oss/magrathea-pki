@@ -1,0 +1,129 @@
+{
+  "schemaVersion": "dataset-verification-evidence-v1",
+  "episodeId": "0036-signing-operation-kind-sign-content",
+  "status": "PASS_WITH_INDEPENDENT_REVIEW_AND_RUNTIME_REPLAY_PENDING",
+  "behavior": "SigningOperationKind defines only SIGN_CONTENT, exposes the explicit stable wire token SIGN_CONTENT, performs exact case-sensitive Optional lookup, and leaves SIGN_PREHASHED unknown.",
+  "chronology": {
+    "fingerprintSetup": {
+      "sequences": [24, 25, 26, 30, 31, 32],
+      "result": "Wrong repository-root relative path exited 127; corrected module-relative launcher captured the exact version, selected JAR, and SHA-256 before baseline and authoring."
+    },
+    "initialGit": {
+      "sequences": [54, 55, 56],
+      "result": "Base commit 2840d5cdcbd54d4656547007b5989f1a5a85aadc and tree bab7a172d3584ea821243f533df29fbc99f3abee; only pre-existing .ide harness output was untracked."
+    },
+    "baselineSetup": {
+      "sequences": [108, 109, 110, 114, 115, 116, 120, 121, 122, 132, 133, 134],
+      "result": "Two no-profile JavaSpec invocations selected Java 8 and exited 64. After CLI inspection, the authoritative Java 21 baseline passed 22/22 with zero pending before authoring."
+    },
+    "newSubjectBoundary": {
+      "sequences": [138, 139, 140, 144, 145, 146, 150, 151, 152],
+      "result": "JavaSpec describe created the initial specification and support, explicitly created no production class, and the production path remained absent before the first specification edit."
+    },
+    "specificationEdit": {
+      "sequences": [156, 157, 158, 168, 169, 170],
+      "result": "One example specified the only admitted constant, exact token, exact case-sensitive lookup, whitespace/case/null unknown handling, and explicit SIGN_PREHASHED exclusion."
+    },
+    "structuralRed": {
+      "sequences": [174, 175, 176],
+      "result": "Selected JavaSpec dry-run reported one missing enum and the exact predicted skeleton path, exited 1, and wrote no production."
+    },
+    "generationRed": {
+      "sequences": [180, 181, 182, 186, 187, 188, 192, 193, 194],
+      "result": "JavaSpec first created the exact production enum path and emitted Generated enum skeleton; compilation remained RED with nine missing SIGN_CONTENT/findByWireToken diagnostics."
+    },
+    "productionChange": {
+      "sequences": [198, 199, 200, 204, 205, 206],
+      "result": "One bounded edit replaced the generated empty enum with SIGN_CONTENT, explicit wireToken, and exact Optional lookup."
+    },
+    "green": {
+      "sequences": [210, 211, 212, 216, 217, 218, 222, 223, 224],
+      "result": "Selected 1/1, full KMS JavaSpec 23/23, Maven module 23 tests/examples, and zero failed, broken, skipped, or pending."
+    },
+    "reportInventory": {
+      "sequences": [240, 241, 242, 246, 247, 248],
+      "result": "Requested RED report was absent because JavaSpec stopped during pending generation/compilation; baseline, selected GREEN, full GREEN, and Maven evidence existed."
+    },
+    "commitAndScope": {
+      "sequences": [252, 253, 254, 258, 259, 260, 288, 289, 290, 294, 295, 296],
+      "result": "Exact two-file 48-insertion direct-child commit, source/report hashes, final tree, and clean tracked scope validated."
+    },
+    "independentDatasetWriterValidation": {
+      "result": "Seal, canonical chain, 51/51/51 exact tool pairs, direct-child ancestry, exact two-path scope, source hashes, and patch passed. Runtime domain replay was not performed by dataset-writer under workflow ownership and is not claimed."
+    }
+  },
+  "singleBehaviorAnalysis": {
+    "status": "PASS",
+    "analysis": "The sole admitted constant, explicit persisted token, exact lookup, typed Optional unknown handling, and exclusion of SIGN_PREHASHED are coupled outcomes of one stable audited-operation vocabulary identity."
+  },
+  "newSubjectBoundaryAnalysis": {
+    "status": "PASS",
+    "analysis": "Subject and spec were absent from the base tree. JavaSpec describe created the first spec only; production remained absent through the first spec edit and structural RED; run --generate first created the exact enum path."
+  },
+  "overclaimAnalysis": {
+    "status": "PASS",
+    "analysis": "Only provider-neutral audited operation vocabulary is verified. Request binding, fingerprint/HMAC, schemes, signing execution, signPrehashed support, coordination, state transitions, events, journals, persistence, application, and infrastructure remain unverified and unclaimed."
+  },
+  "nonBehavioralIncidents": [
+    {
+      "sequences": [24, 25, 26],
+      "classification": "WRONG_LAUNCHER_FINGERPRINT_PATH",
+      "exitCode": 127,
+      "disposition": "Correct module-relative fingerprint followed before baseline and authoring."
+    },
+    {
+      "sequences": [108, 109, 110],
+      "classification": "WRONG_BASELINE_PROFILE",
+      "exitCode": 64,
+      "disposition": "Correct Java 21 baseline passed before authoring."
+    },
+    {
+      "sequences": [114, 115, 116],
+      "classification": "WRONG_BASELINE_PROFILE_WITH_GENERATE_FLAG",
+      "exitCode": 64,
+      "disposition": "Profile validation stopped before generation; the later Java 21 baseline found every existing subject and passed before new-subject authoring."
+    },
+    {
+      "sequences": [240, 241, 242],
+      "classification": "EXPECTED_MISSING_RED_REPORT",
+      "exitCode": 1,
+      "disposition": "Exact structural and generation RED outputs are sealed; existing report inventory was recorded."
+    },
+    {
+      "classification": "DATASET_WRITER_RUNTIME_REPLAY_NOT_PERFORMED",
+      "disposition": "Workflow ownership retains domain command execution with spec-driven; no replay claim is made."
+    },
+    {
+      "classification": "PRE_EXISTING_AGENT_CONTRACT_BASELINE_FAILURE",
+      "disposition": "Installed validator reports four repository-policy text failures predating this slice; no out-of-scope repair was attempted."
+    }
+  ],
+  "scope": {
+    "base": "2840d5cdcbd54d4656547007b5989f1a5a85aadc",
+    "final": "702c5f134a1357105de1be943ad0b902089d826c",
+    "directChild": true,
+    "changedPaths": [
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationKind.java",
+      "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationKindSpec.java"
+    ],
+    "excludedBehaviorAbsent": true
+  },
+  "fileHashes": {
+    "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationKind.java": "8ff966dd154492db49fb57c92457ca6b6a7a8b046b8ced7e7f538e6072c96e9d",
+    "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationKindSpec.java": "28d23220de998bc1956c93771a172efb2b745bc192822eaef89c5ba3a67c6084"
+  },
+  "sealedReportHashes": {
+    "baseline": "f98eefd90022a14c19e167a44932fc9beef5830ac4310a1ccc73c8cba59fba28",
+    "selectedGreen": "72b7219a0d3e8e397be52b1026cb6a5885d6d313eb07459e2a92a4cc569af194",
+    "fullGreen": "915a8b019282331dda5a762c9b360b909ffd2b5dd3bb2442909bf5f4dea316b1",
+    "mavenVerifyLog": "0ce36b72fae3bec2759b152146634c95f0ea2695a8579dfc10a97ba7c93cbfb4"
+  },
+  "independentValidation": [
+    "Seal digests, canonical event hash chain, 51/51/51 exact tool pairs, direct-child ancestry, exact two-path scope, patch, and source hashes passed.",
+    "The sealed trajectory records selected 1/1, full 23/23, Maven module 23 tests/examples, and zero pending.",
+    "The derived structured view retains 29 real tool-call/result pairs and is quarantined pending independent curator review.",
+    "Runtime domain replay was not performed by dataset-writer under workflow ownership, so replay verification is not claimed.",
+    "The installed agent-contract validator failed on four pre-existing repository-policy text requirements; no out-of-scope repair was attempted.",
+    "No RL, preference, or evaluation artifact was emitted."
+  ]
+}

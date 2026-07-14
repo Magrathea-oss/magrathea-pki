@@ -1,0 +1,60 @@
+diff --git a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationKind.java b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationKind.java
+new file mode 100644
+index 0000000..17d4013
+--- /dev/null
++++ b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationKind.java
+@@ -0,0 +1,26 @@
++package com.magrathea.trustengine.kms.signing;
++
++import java.util.Optional;
++
++public enum SigningOperationKind {
++    SIGN_CONTENT("SIGN_CONTENT");
++
++    private final String wireToken;
++
++    private SigningOperationKind(String wireToken) {
++        this.wireToken = wireToken;
++    }
++
++    public String wireToken() {
++        return wireToken;
++    }
++
++    public static Optional<SigningOperationKind> findByWireToken(String wireToken) {
++        for (SigningOperationKind kind : values()) {
++            if (kind.wireToken.equals(wireToken)) {
++                return Optional.of(kind);
++            }
++        }
++        return Optional.empty();
++    }
++}
+diff --git a/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationKindSpec.java b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationKindSpec.java
+new file mode 100644
+index 0000000..5d523ad
+--- /dev/null
++++ b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationKindSpec.java
+@@ -0,0 +1,22 @@
++package spec.com.magrathea.trustengine.kms.signing;
++
++import com.magrathea.trustengine.kms.signing.SigningOperationKind;
++
++import java.util.Optional;
++import java.util.Set;
++
++public class SigningOperationKindSpec extends SigningOperationKindSpecSupport {
++    public void it_identifies_only_audited_content_signing_with_an_exact_stable_wire_token() {
++        shouldBeAnEnum();
++
++        shouldEqual(Set.of(SigningOperationKind.values()), Set.of(SigningOperationKind.SIGN_CONTENT));
++        shouldEqual(SigningOperationKind.SIGN_CONTENT.wireToken(), "SIGN_CONTENT");
++        shouldEqual(SigningOperationKind.findByWireToken("SIGN_CONTENT"),
++                Optional.of(SigningOperationKind.SIGN_CONTENT));
++        shouldEqual(SigningOperationKind.findByWireToken("sign_content"), Optional.empty());
++        shouldEqual(SigningOperationKind.findByWireToken(" SIGN_CONTENT"), Optional.empty());
++        shouldEqual(SigningOperationKind.findByWireToken("SIGN_CONTENT "), Optional.empty());
++        shouldEqual(SigningOperationKind.findByWireToken("SIGN_PREHASHED"), Optional.empty());
++        shouldEqual(SigningOperationKind.findByWireToken(null), Optional.empty());
++    }
++}

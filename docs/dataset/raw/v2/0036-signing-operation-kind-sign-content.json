@@ -1,0 +1,974 @@
+{
+  "schemaVersion": "2.0",
+  "episodeId": "0036-signing-operation-kind-sign-content",
+  "parentEpisodeId": null,
+  "continuationId": "kms-signing-operation-identity",
+  "provenance": {
+    "captureMode": "RAW_EVENT_STREAM",
+    "promptVersion": "bdd-java-spec-driven-v9",
+    "toolRegistryVersion": "runtime-sha256:e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5",
+    "initialCommit": "2840d5cdcbd54d4656547007b5989f1a5a85aadc",
+    "initialTree": "bab7a172d3584ea821243f533df29fbc99f3abee",
+    "finalCommit": "702c5f134a1357105de1be943ad0b902089d826c",
+    "finalTree": "970c8ea9cd28e66fb0d4ce6c2391a39e37ed0da2",
+    "workflow": "bdd-java",
+    "agent": "spec-driven",
+    "effectiveModel": "openai-codex/gpt-5.6-sol",
+    "javaspec": {
+      "version": "1.0.0-RC4-dev-4a140c9",
+      "commit": "4a140c9",
+      "fingerprint": "launcher=1.0.0-RC4-dev-4a140c9; selectedJar=<maven-repository>/io/github/jvmspec/javaspec/1.0.0-RC4-dev-4a140c9/javaspec-1.0.0-RC4-dev-4a140c9.jar; jarSha256=09d4270b13c761d76ac27b876b4d883dace290477b3314ffbded008e97c84ba6"
+    }
+  },
+  "environment": {
+    "os": "Linux x86_64",
+    "javaVersion": "JavaSpec Java 21 target profile",
+    "buildTool": "Apache Maven (installed command)",
+    "repositoryStatus": "Exact implementation commit at HEAD with a clean tracked tree; pre-existing untracked .ide harness output excluded.",
+    "variables": {}
+  },
+  "task": {
+    "userRequest": "Continue ADR-0011 with exactly one pure-domain JavaSpec slice: define the initial provider-neutral audited SigningOperationKind vocabulary as only SIGN_CONTENT with explicit stable wire token SIGN_CONTENT and exact case-sensitive Optional lookup, while leaving SIGN_PREHASHED unknown and adding no request binding, fingerprints/HMAC, schemes, state machines, events, journals, application, or infrastructure.",
+    "requirements": [
+      "ADR-0011",
+      "ADR-0003",
+      "REQ-KMS-KEY-AUDIT-002",
+      "REQ-KMS-KEY-AUDIT-006",
+      "REQ-KMS-KEY-AUDIT-007",
+      "REQ-KMS-KEY-AUDIT-008",
+      "REQ-KMS-KEY-AUDIT-009",
+      "REQ-KMS-KEY-AUDIT-010",
+      "REQ-KMS-KEY-AUDIT-011"
+    ],
+    "requirementIds": [
+      "ADR-0011",
+      "ADR-0003",
+      "REQ-KMS-KEY-AUDIT-002",
+      "REQ-KMS-KEY-AUDIT-006",
+      "REQ-KMS-KEY-AUDIT-007",
+      "REQ-KMS-KEY-AUDIT-008",
+      "REQ-KMS-KEY-AUDIT-009",
+      "REQ-KMS-KEY-AUDIT-010",
+      "REQ-KMS-KEY-AUDIT-011"
+    ],
+    "scenarioIds": [],
+    "allowedFiles": [
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationKind.java",
+      "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationKindSpec.java",
+      "trust-engine-kms-domain/target/** (ignored validation output)",
+      "docs/dataset/** (dataset-writer only)"
+    ]
+  },
+  "admission": {
+    "decision": "ACCEPTED",
+    "reason": "Sealed spec-driven raw stream proves one new-subject pure-domain stable audited signing-operation vocabulary behavior with exact launcher provenance, valid describe/generate boundaries, structural and generated-skeleton compilation RED, bounded enriched-enum GREEN, selected 1/1, full 23/23, Maven module 23 tests/examples, zero pending, exact scope, and static commit integrity. The derived structured view remains quarantined for independent curator review and co-partitioned with episode 0035.",
+    "checks": [
+      {
+        "name": "trainingTarget",
+        "status": "PASS",
+        "evidence": "spec-driven v9 pure-domain SigningOperationKind behavior; JavaSpec is the RED/GREEN source."
+      },
+      {
+        "name": "sealAndHashChain",
+        "status": "PASS",
+        "evidence": "317 events; exact file digests; canonical chain valid through the sealed final hash."
+      },
+      {
+        "name": "toolChronology",
+        "status": "PASS",
+        "evidence": "51/51/51 exact calls, starts, and ends; the quarantined view has 29 exact structured tool/result pairs."
+      },
+      {
+        "name": "toolRegistryProvenance",
+        "status": "PASS",
+        "evidence": "Runtime event, trajectory metadata, and implementation handoff all record e18c268c…63d5."
+      },
+      {
+        "name": "launcherProvenance",
+        "status": "PASS",
+        "evidence": "Exact selected JAR path, version, and SHA-256 were captured before baseline and authoring."
+      },
+      {
+        "name": "authoringAndGenerationBoundary",
+        "status": "PASS",
+        "evidence": "Subject/spec absent in base; describe created initial spec only; production remained absent through first spec edit and structural RED; run --generate first created production and emitted the exact Generated enum skeleton path."
+      },
+      {
+        "name": "baseline",
+        "status": "PASS",
+        "evidence": "After two disclosed no-profile exit-64 attempts, the authoritative Java 21 baseline passed 22/22 with zero pending before authoring."
+      },
+      {
+        "name": "redGreen",
+        "status": "PASS",
+        "evidence": "Missing-enum structural RED, generated-empty-enum compilation RED with nine diagnostics, bounded enriched-enum GREEN, selected 1/1, full 23/23, Maven module 23, and zero pending."
+      },
+      {
+        "name": "singleBehaviorNoBatching",
+        "status": "PASS",
+        "evidence": "Sole constant, explicit persisted token, exact lookup, Optional unknown handling, and SIGN_PREHASHED exclusion are coupled outcomes of one stable vocabulary identity."
+      },
+      {
+        "name": "noOverclaim",
+        "status": "PASS",
+        "evidence": "No request binding, fingerprint/HMAC, scheme, signing execution, signPrehashed support, state machine, event, journal, application, or infrastructure is claimed."
+      },
+      {
+        "name": "scopeCommitChronology",
+        "status": "PASS",
+        "evidence": "Direct-child exact two-file authorized commit; pre-existing .ide remained untracked and untouched."
+      },
+      {
+        "name": "independentStaticVerification",
+        "status": "PASS",
+        "evidence": "Exact commit/tree/ancestry, two-path scope, source hashes, and patch SHA independently verified."
+      },
+      {
+        "name": "independentRuntimeReplay",
+        "status": "WARN",
+        "evidence": "Dataset-writer did not execute domain verification commands under workflow ownership; sealed GREEN is retained and no replay claim is made."
+      },
+      {
+        "name": "schemaPrivacyAndPartition",
+        "status": "WARN",
+        "evidence": "Authoritative V2 schema and candidate privacy validator pass; private paths are absent from the derived view and episode is co-partitioned with 0035. Installed agent contracts retain four pre-existing repository-policy text failures."
+      },
+      {
+        "name": "rlContract",
+        "status": "NOT_APPLICABLE",
+        "evidence": "No RL, preference, or evaluation artifact; no temporally bounded reward contract was captured or inferred."
+      }
+    ]
+  },
+  "rawObservableEvents": [
+    {
+      "sequence": 24,
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "../bin/javaspec --launcher-fingerprint",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "Wrong relative launcher fingerprint path."
+    },
+    {
+      "sequence": 26,
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "../bin/javaspec --launcher-fingerprint",
+        "timeout": 120
+      },
+      "result": "Relative launcher path absent at repository root.",
+      "exitCode": 127,
+      "summary": "Wrong relative launcher fingerprint path."
+    },
+    {
+      "sequence": 30,
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec --launcher-fingerprint",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "Correct pre-baseline launcher fingerprint."
+    },
+    {
+      "sequence": 32,
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec --launcher-fingerprint",
+        "timeout": 120
+      },
+      "result": "Launcher 1.0.0-RC4-dev-4a140c9; selected JAR <maven-repository>/io/github/jvmspec/javaspec/1.0.0-RC4-dev-4a140c9/javaspec-1.0.0-RC4-dev-4a140c9.jar; SHA-256 09d4270b13c761d76ac27b876b4d883dace290477b3314ffbded008e97c84ba6.",
+      "exitCode": 0,
+      "summary": "Correct pre-baseline launcher fingerprint."
+    },
+    {
+      "sequence": 54,
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git status --short && printf 'HEAD=' && git rev-parse HEAD && printf 'TREE=' && git rev-parse HEAD^{tree}"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "Initial Git state."
+    },
+    {
+      "sequence": 56,
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git status --short && printf 'HEAD=' && git rev-parse HEAD && printf 'TREE=' && git rev-parse HEAD^{tree}"
+      },
+      "result": "Base commit 2840d5cdcbd54d4656547007b5989f1a5a85aadc, tree bab7a172d3584ea821243f533df29fbc99f3abee; only pre-existing .ide remained untracked.",
+      "exitCode": 0,
+      "summary": "Initial Git state."
+    },
+    {
+      "sequence": 108,
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter pretty",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "First wrong-profile baseline attempt."
+    },
+    {
+      "sequence": 110,
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter pretty",
+        "timeout": 120
+      },
+      "result": "JavaSpec selected Java 8 and rejected existing records before examples.",
+      "exitCode": 64,
+      "summary": "First wrong-profile baseline attempt."
+    },
+    {
+      "sequence": 114,
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --generate --compile --formatter pretty",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "Second wrong-profile baseline attempt with generation flag."
+    },
+    {
+      "sequence": 116,
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --generate --compile --formatter pretty",
+        "timeout": 120
+      },
+      "result": "JavaSpec selected Java 8 and rejected existing records before any generation or examples.",
+      "exitCode": 64,
+      "summary": "Second wrong-profile baseline attempt with generation flag."
+    },
+    {
+      "sequence": 120,
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec --help",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "Inspect JavaSpec CLI after setup failures."
+    },
+    {
+      "sequence": 122,
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec --help",
+        "timeout": 120
+      },
+      "result": "Help confirmed explicit --profile, --generate, --dry-run, class, example, and report options.",
+      "exitCode": 0,
+      "summary": "Inspect JavaSpec CLI after setup failures."
+    },
+    {
+      "sequence": 132,
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --generate --compile --formatter pretty --profile java21 --report target/javaspec-baseline.json",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "Authoritative Java 21 baseline."
+    },
+    {
+      "sequence": 134,
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --generate --compile --formatter pretty --profile java21 --report target/javaspec-baseline.json",
+        "timeout": 120
+      },
+      "result": "Nine specifications; 22/22 examples passed, zero pending.",
+      "exitCode": 0,
+      "summary": "Authoritative Java 21 baseline."
+    },
+    {
+      "sequence": 138,
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec describe com.magrathea.trustengine.kms.signing.SigningOperationKind",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "Initial specification authoring through JavaSpec describe."
+    },
+    {
+      "sequence": 140,
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec describe com.magrathea.trustengine.kms.signing.SigningOperationKind",
+        "timeout": 120
+      },
+      "result": "Generated SigningOperationKindSpec.java and support; explicitly reported no production class generated.",
+      "exitCode": 0,
+      "summary": "Initial specification authoring through JavaSpec describe."
+    },
+    {
+      "sequence": 150,
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "sha256sum trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationKindSpec.java && test ! -e trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationKind.java && printf 'production_path=ABSENT\\n'"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "Verify describe skeleton and production absence."
+    },
+    {
+      "sequence": 152,
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "sha256sum trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationKindSpec.java && test ! -e trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationKind.java && printf 'production_path=ABSENT\\n'"
+      },
+      "result": "Initial spec hash 06413d8d…add4d; production path ABSENT.",
+      "exitCode": 0,
+      "summary": "Verify describe skeleton and production absence."
+    },
+    {
+      "sequence": 156,
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationKindSpec.java",
+        "edits": [
+          {
+            "oldText": "import com.magrathea.trustengine.kms.signing.SigningOperationKind;\n\npublic class SigningOperationKindSpec extends SigningOperationKindSpecSupport {\n    public void it_is_initializable() {\n        shouldHaveType(SigningOperationKind.class);\n    }\n}",
+            "newText": "import com.magrathea.trustengine.kms.signing.SigningOperationKind;\n\nimport java.util.Optional;\nimport java.util.Set;\n\npublic class SigningOperationKindSpec extends SigningOperationKindSpecSupport {\n    public void it_identifies_only_audited_content_signing_with_an_exact_stable_wire_token() {\n        shouldBeAnEnum();\n\n        shouldEqual(Set.of(SigningOperationKind.values()), Set.of(SigningOperationKind.SIGN_CONTENT));\n        shouldEqual(SigningOperationKind.SIGN_CONTENT.wireToken(), \"SIGN_CONTENT\");\n        shouldEqual(SigningOperationKind.findByWireToken(\"SIGN_CONTENT\"),\n                Optional.of(SigningOperationKind.SIGN_CONTENT));\n        shouldEqual(SigningOperationKind.findByWireToken(\"sign_content\"), Optional.empty());\n        shouldEqual(SigningOperationKind.findByWireToken(\" SIGN_CONTENT\"), Optional.empty());\n        shouldEqual(SigningOperationKind.findByWireToken(\"SIGN_CONTENT \"), Optional.empty());\n        shouldEqual(SigningOperationKind.findByWireToken(\"SIGN_PREHASHED\"), Optional.empty());\n        shouldEqual(SigningOperationKind.findByWireToken(null), Optional.empty());\n    }\n}"
+          }
+        ]
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "Initial specification edit."
+    },
+    {
+      "sequence": 158,
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationKindSpec.java",
+        "edits": [
+          {
+            "oldText": "import com.magrathea.trustengine.kms.signing.SigningOperationKind;\n\npublic class SigningOperationKindSpec extends SigningOperationKindSpecSupport {\n    public void it_is_initializable() {\n        shouldHaveType(SigningOperationKind.class);\n    }\n}",
+            "newText": "import com.magrathea.trustengine.kms.signing.SigningOperationKind;\n\nimport java.util.Optional;\nimport java.util.Set;\n\npublic class SigningOperationKindSpec extends SigningOperationKindSpecSupport {\n    public void it_identifies_only_audited_content_signing_with_an_exact_stable_wire_token() {\n        shouldBeAnEnum();\n\n        shouldEqual(Set.of(SigningOperationKind.values()), Set.of(SigningOperationKind.SIGN_CONTENT));\n        shouldEqual(SigningOperationKind.SIGN_CONTENT.wireToken(), \"SIGN_CONTENT\");\n        shouldEqual(SigningOperationKind.findByWireToken(\"SIGN_CONTENT\"),\n                Optional.of(SigningOperationKind.SIGN_CONTENT));\n        shouldEqual(SigningOperationKind.findByWireToken(\"sign_content\"), Optional.empty());\n        shouldEqual(SigningOperationKind.findByWireToken(\" SIGN_CONTENT\"), Optional.empty());\n        shouldEqual(SigningOperationKind.findByWireToken(\"SIGN_CONTENT \"), Optional.empty());\n        shouldEqual(SigningOperationKind.findByWireToken(\"SIGN_PREHASHED\"), Optional.empty());\n        shouldEqual(SigningOperationKind.findByWireToken(null), Optional.empty());\n    }\n}"
+          }
+        ]
+      },
+      "result": "Replaced generated placeholder with one exact audited-operation vocabulary example.",
+      "exitCode": 0,
+      "summary": "Initial specification edit."
+    },
+    {
+      "sequence": 174,
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --dry-run --compile --formatter pretty --profile java21 --class com.magrathea.trustengine.kms.signing.SigningOperationKind --example it_identifies_only_audited_content_signing_with_an_exact_stable_wire_token --report target/javaspec-signing-operation-kind-red.json",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "Selected structural dry-run RED."
+    },
+    {
+      "sequence": 176,
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --dry-run --compile --formatter pretty --profile java21 --class com.magrathea.trustengine.kms.signing.SigningOperationKind --example it_identifies_only_audited_content_signing_with_an_exact_stable_wire_token --report target/javaspec-signing-operation-kind-red.json",
+        "timeout": 120
+      },
+      "result": "Exit 1: missing enum; exact skeleton predicted; no files written.",
+      "exitCode": 1,
+      "summary": "Selected structural dry-run RED."
+    },
+    {
+      "sequence": 180,
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --generate --compile --formatter pretty --profile java21 --class com.magrathea.trustengine.kms.signing.SigningOperationKind --example it_identifies_only_audited_content_signing_with_an_exact_stable_wire_token --report target/javaspec-signing-operation-kind-generated-red.json",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "First production creation through JavaSpec run --generate."
+    },
+    {
+      "sequence": 182,
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --generate --compile --formatter pretty --profile java21 --class com.magrathea.trustengine.kms.signing.SigningOperationKind --example it_identifies_only_audited_content_signing_with_an_exact_stable_wire_token --report target/javaspec-signing-operation-kind-generated-red.json",
+        "timeout": 120
+      },
+      "result": "Generated enum skeleton: src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationKind.java; compilation failed with nine missing SIGN_CONTENT/findByWireToken diagnostics.",
+      "exitCode": 1,
+      "summary": "First production creation through JavaSpec run --generate."
+    },
+    {
+      "sequence": 186,
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "read",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationKind.java"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "Inspect generated enum skeleton."
+    },
+    {
+      "sequence": 188,
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "read",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationKind.java"
+      },
+      "result": "Generated empty enum skeleton exactly matched the claimed generation boundary.",
+      "exitCode": 0,
+      "summary": "Inspect generated enum skeleton."
+    },
+    {
+      "sequence": 192,
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "sha256sum trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationKind.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationKindSpec.java"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "Hash generated skeleton and specification."
+    },
+    {
+      "sequence": 194,
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "sha256sum trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationKind.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationKindSpec.java"
+      },
+      "result": "Generated enum hash 519f60cc…20f5; specification hash 28d23220…6084.",
+      "exitCode": 0,
+      "summary": "Hash generated skeleton and specification."
+    },
+    {
+      "sequence": 198,
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationKind.java",
+        "edits": [
+          {
+            "oldText": "package com.magrathea.trustengine.kms.signing;\n\npublic enum SigningOperationKind { }\n",
+            "newText": "package com.magrathea.trustengine.kms.signing;\n\nimport java.util.Optional;\n\npublic enum SigningOperationKind {\n    SIGN_CONTENT(\"SIGN_CONTENT\");\n\n    private final String wireToken;\n\n    private SigningOperationKind(String wireToken) {\n        this.wireToken = wireToken;\n    }\n\n    public String wireToken() {\n        return wireToken;\n    }\n\n    public static Optional<SigningOperationKind> findByWireToken(String wireToken) {\n        for (SigningOperationKind kind : values()) {\n            if (kind.wireToken.equals(wireToken)) {\n                return Optional.of(kind);\n            }\n        }\n        return Optional.empty();\n    }\n}\n"
+          }
+        ]
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "Bounded GREEN edit to generated subject."
+    },
+    {
+      "sequence": 200,
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationKind.java",
+        "edits": [
+          {
+            "oldText": "package com.magrathea.trustengine.kms.signing;\n\npublic enum SigningOperationKind { }\n",
+            "newText": "package com.magrathea.trustengine.kms.signing;\n\nimport java.util.Optional;\n\npublic enum SigningOperationKind {\n    SIGN_CONTENT(\"SIGN_CONTENT\");\n\n    private final String wireToken;\n\n    private SigningOperationKind(String wireToken) {\n        this.wireToken = wireToken;\n    }\n\n    public String wireToken() {\n        return wireToken;\n    }\n\n    public static Optional<SigningOperationKind> findByWireToken(String wireToken) {\n        for (SigningOperationKind kind : values()) {\n            if (kind.wireToken.equals(wireToken)) {\n                return Optional.of(kind);\n            }\n        }\n        return Optional.empty();\n    }\n}\n"
+          }
+        ]
+      },
+      "result": "Replaced the empty generated enum with only SIGN_CONTENT, explicit wireToken, and exact Optional lookup.",
+      "exitCode": 0,
+      "summary": "Bounded GREEN edit to generated subject."
+    },
+    {
+      "sequence": 210,
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter pretty --profile java21 --class com.magrathea.trustengine.kms.signing.SigningOperationKind --example it_identifies_only_audited_content_signing_with_an_exact_stable_wire_token --report target/javaspec-signing-operation-kind-green.json",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "Selected behavior GREEN."
+    },
+    {
+      "sequence": 212,
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter pretty --profile java21 --class com.magrathea.trustengine.kms.signing.SigningOperationKind --example it_identifies_only_audited_content_signing_with_an_exact_stable_wire_token --report target/javaspec-signing-operation-kind-green.json",
+        "timeout": 120
+      },
+      "result": "Selected 1/1 passed, zero pending.",
+      "exitCode": 0,
+      "summary": "Selected behavior GREEN."
+    },
+    {
+      "sequence": 216,
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --generate --compile --formatter pretty --profile java21 --report target/javaspec-full-green.json",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "Full KMS JavaSpec GREEN."
+    },
+    {
+      "sequence": 218,
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --generate --compile --formatter pretty --profile java21 --report target/javaspec-full-green.json",
+        "timeout": 120
+      },
+      "result": "Ten specifications; 23/23 passed, zero pending.",
+      "exitCode": 0,
+      "summary": "Full KMS JavaSpec GREEN."
+    },
+    {
+      "sequence": 222,
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "mvn -pl trust-engine-kms-domain verify > trust-engine-kms-domain/target/maven-verify.log 2>&1; rc=$?; printf 'exit_code=%s\\n' \"$rc\"; sha256sum trust-engine-kms-domain/target/maven-verify.log; grep -E 'Tests run:|Examples:|BUILD (SUCCESS|FAILURE)|Total time:' trust-engine-kms-domain/target/maven-verify.log | tail -12; exit \"$rc\"",
+        "timeout": 180
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "KMS domain Maven GREEN."
+    },
+    {
+      "sequence": 224,
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "mvn -pl trust-engine-kms-domain verify > trust-engine-kms-domain/target/maven-verify.log 2>&1; rc=$?; printf 'exit_code=%s\\n' \"$rc\"; sha256sum trust-engine-kms-domain/target/maven-verify.log; grep -E 'Tests run:|Examples:|BUILD (SUCCESS|FAILURE)|Total time:' trust-engine-kms-domain/target/maven-verify.log | tail -12; exit \"$rc\"",
+        "timeout": 180
+      },
+      "result": "Maven verify exited 0; 23 tests/examples passed; zero failures, errors, skipped, or pending.",
+      "exitCode": 0,
+      "summary": "KMS domain Maven GREEN."
+    },
+    {
+      "sequence": 240,
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "read",
+      "arguments": {
+        "path": "trust-engine-kms-domain/target/javaspec-signing-operation-kind-red.json"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "Inspect requested structural RED report."
+    },
+    {
+      "sequence": 242,
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "read",
+      "arguments": {
+        "path": "trust-engine-kms-domain/target/javaspec-signing-operation-kind-red.json"
+      },
+      "result": "ENOENT: structural/generation RED emitted no report.",
+      "exitCode": 1,
+      "summary": "Inspect requested structural RED report."
+    },
+    {
+      "sequence": 246,
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "find trust-engine-kms-domain/target -maxdepth 1 -type f -printf '%f\\n' | sort | rg 'javaspec|verify'"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "Inventory available reports."
+    },
+    {
+      "sequence": 248,
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "find trust-engine-kms-domain/target -maxdepth 1 -type f -printf '%f\\n' | sort | rg 'javaspec|verify'"
+      },
+      "result": "Baseline, selected GREEN, full GREEN, and Maven log present; RED report absent.",
+      "exitCode": 0,
+      "summary": "Inventory available reports."
+    },
+    {
+      "sequence": 252,
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git add trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationKind.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationKindSpec.java && git diff --cached --check && git diff --cached --stat && git diff --cached -- trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationKind.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationKindSpec.java && git status --short",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "Stage and inspect exact patch."
+    },
+    {
+      "sequence": 254,
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git add trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationKind.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationKindSpec.java && git diff --cached --check && git diff --cached --stat && git diff --cached -- trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationKind.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationKindSpec.java && git status --short",
+        "timeout": 120
+      },
+      "result": "Exact two-file, 48-insertion bounded patch inspected; only pre-existing .ide remained untracked.",
+      "exitCode": 0,
+      "summary": "Stage and inspect exact patch."
+    },
+    {
+      "sequence": 258,
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git commit -m \"feat(kms): define audited signing operation kind\"",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "Commit verified behavior slice."
+    },
+    {
+      "sequence": 260,
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git commit -m \"feat(kms): define audited signing operation kind\"",
+        "timeout": 120
+      },
+      "result": "Created commit 702c5f1 with exactly two files and 48 insertions.",
+      "exitCode": 0,
+      "summary": "Commit verified behavior slice."
+    },
+    {
+      "sequence": 288,
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "printf 'FINAL_COMMIT=' && git rev-parse HEAD && printf 'FINAL_TREE=' && git rev-parse HEAD^{tree} && git status --short && sha256sum trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationKind.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationKindSpec.java trust-engine-kms-domain/target/javaspec-baseline.json trust-engine-kms-domain/target/javaspec-signing-operation-kind-green.json trust-engine-kms-domain/target/javaspec-full-green.json trust-engine-kms-domain/target/maven-verify.log"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "Final commit, tree, source, report, and module-log hashes."
+    },
+    {
+      "sequence": 290,
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "printf 'FINAL_COMMIT=' && git rev-parse HEAD && printf 'FINAL_TREE=' && git rev-parse HEAD^{tree} && git status --short && sha256sum trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationKind.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationKindSpec.java trust-engine-kms-domain/target/javaspec-baseline.json trust-engine-kms-domain/target/javaspec-signing-operation-kind-green.json trust-engine-kms-domain/target/javaspec-full-green.json trust-engine-kms-domain/target/maven-verify.log"
+      },
+      "result": "Final commit/tree and all handoff hashes matched; only pre-existing .ide remained untracked.",
+      "exitCode": 0,
+      "summary": "Final commit, tree, source, report, and module-log hashes."
+    },
+    {
+      "sequence": 294,
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git show --format='commit=%H%nparent=%P%ntree=%T%nsubject=%s' --stat --oneline HEAD && git diff --quiet HEAD -- trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationKind.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationKindSpec.java; printf 'tracked_paths_clean=%s\\n' \"$?\""
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "Final commit ancestry and tracked-path cleanliness."
+    },
+    {
+      "sequence": 296,
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git show --format='commit=%H%nparent=%P%ntree=%T%nsubject=%s' --stat --oneline HEAD && git diff --quiet HEAD -- trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationKind.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationKindSpec.java; printf 'tracked_paths_clean=%s\\n' \"$?\""
+      },
+      "result": "Commit has direct base parent, exact two-path scope, and tracked_paths_clean=0.",
+      "exitCode": 0,
+      "summary": "Final commit ancestry and tracked-path cleanliness."
+    }
+  ],
+  "patches": [
+    {
+      "path": "docs/dataset/artifacts/0036-signing-operation-kind-sign-content/worktree.patch",
+      "sha256": "75aba8d275793e6a4c0d2c0dada44bdcb0a45a2922f04cf0827f45b58f80fe1c",
+      "byteSize": 2686,
+      "description": "Exact implementation commit patch."
+    }
+  ],
+  "verification": {
+    "commands": [
+      {
+        "command": "sealed launcher/baseline/describe/generate/RED/GREEN chronology",
+        "exitCode": 0,
+        "summary": "Exact toolCallId chronology validated; wrong-path and no-profile corrections, generated-skeleton RED, and absent RED reports are disclosed."
+      },
+      {
+        "command": "sealed selected/full/module gates",
+        "exitCode": 0,
+        "summary": "Selected 1/1, full 23/23, Maven module 23 tests/examples, and zero pending."
+      },
+      {
+        "command": "independent static exact-final-commit verification",
+        "exitCode": 0,
+        "summary": "Commit/tree, direct-child ancestry, exact two-path scope, source hashes, and patch passed."
+      },
+      {
+        "command": "authoritative schema, repository dataset/audit, and candidate privacy validators",
+        "exitCode": 0,
+        "summary": "Schema, dataset, audit, and SFT privacy/harness checks pass before commit."
+      },
+      {
+        "command": "installed agent-contract validator",
+        "exitCode": 1,
+        "summary": "Four pre-existing repository-policy text requirements remain external governance warnings."
+      }
+    ],
+    "outcome": "PARTIAL",
+    "evidence": [
+      {
+        "path": "docs/dataset/artifacts/0036-signing-operation-kind-sign-content/trace-validation.json",
+        "sha256": "73c09fbde6e825f51d618d4fbc35e098ca34bcc5451fbc24f8fc31fd00cda474",
+        "mediaType": "application/json",
+        "byteSize": 7686,
+        "description": "Trace validation."
+      },
+      {
+        "path": "docs/dataset/artifacts/0036-signing-operation-kind-sign-content/verification-evidence.json",
+        "sha256": "a7c72ab046154262834103e98172eb740d36e5a27ee88df58739f9a8820eb970",
+        "mediaType": "application/json",
+        "byteSize": 7892,
+        "description": "Verification evidence."
+      },
+      {
+        "path": "docs/dataset/artifacts/0036-signing-operation-kind-sign-content/worktree.patch",
+        "sha256": "75aba8d275793e6a4c0d2c0dada44bdcb0a45a2922f04cf0827f45b58f80fe1c",
+        "mediaType": "text/x-patch",
+        "byteSize": 2686,
+        "description": "Exact implementation commit patch."
+      },
+      {
+        "path": "docs/dataset/artifacts/0036-signing-operation-kind-sign-content/evidence-summary.md",
+        "sha256": "5eb97407cf8a2994830f053bfe06aa6107a768c6b6c636e16f0bef517387ad13",
+        "mediaType": "text/markdown",
+        "byteSize": 3337,
+        "description": "Evidence summary."
+      },
+      {
+        "path": "docs/dataset/artifacts/0036-signing-operation-kind-sign-content/resume-capsule.md",
+        "sha256": "4686a893d85df27b806051a6c14fb05006e4ad5819c7465b355562816f58a5fd",
+        "mediaType": "text/markdown",
+        "byteSize": 2444,
+        "description": "Resume capsule."
+      }
+    ]
+  },
+  "termination": {
+    "type": "VERIFIED_SUCCESS",
+    "suspectedOwner": "SPEC_DRIVEN",
+    "summary": "SigningOperationKind admits only SIGN_CONTENT with explicit stable wire token SIGN_CONTENT and exact case-sensitive Optional lookup; SIGN_PREHASHED remains unknown and unsupported."
+  },
+  "contextMetrics": {
+    "metricCollectionStatus": "PARTIAL",
+    "maximumContextTokens": null,
+    "peakContextTokens": null,
+    "totalInputTokens": 89457,
+    "cachedInputTokens": 1978880,
+    "outputTokens": 10631,
+    "uniqueSourceBytesRead": null,
+    "repeatedSourceBytesRead": null,
+    "toolOutputBytesPresentedToModel": null,
+    "compactionCount": 0,
+    "iterationCount": 52
+  },
+  "curation": {
+    "status": "BEHAVIOR_VERIFIED",
+    "reviewers": [
+      "dataset-writer"
+    ],
+    "knownIssues": [
+      "The first launcher fingerprint used a wrong relative path and exited 127; the corrected module-relative launcher fingerprint preceded baseline and authoring.",
+      "Two initial baseline invocations omitted the Java 21 profile and exited 64; the authoritative Java 21 baseline passed 22/22 with zero pending before authoring.",
+      "The authoritative baseline used run --generate after confirming the existing nine specifications and production types; no missing production subject was generated and SigningOperationKind remained absent until its explicit generation boundary.",
+      "Structural dry-run RED and generated-skeleton compilation RED emitted no requested JSON reports; exact outputs and the later ENOENT/report inventory are retained.",
+      "JavaSpec run --generate first created SigningOperationKind.java as an empty enum skeleton; compilation remained RED with nine missing SIGN_CONTENT/findByWireToken diagnostics.",
+      "Dataset-writer independently verified seal, chain, ancestry, patch, scope, and hashes but did not perform runtime domain replay under workflow ownership; replay verification is not claimed.",
+      "The installed agent-contract validator reports four pre-existing repository-policy text failures; no out-of-scope repair was attempted.",
+      "The structured SFT view is quarantined pending independent dataset-curator review and co-partitioned with episode 0035.",
+      "No request binding, fingerprint/HMAC, signing scheme, signing execution, signPrehashed support, state machine, event, journal, application, infrastructure, RL, preference, or evaluation artifact is verified or claimed."
+    ],
+    "sftEligibility": {
+      "status": "NEEDS_HUMAN_REVIEW",
+      "reason": "Raw stream and quarantined structured view pass mechanical trace, pairing, privacy, boundary, scope, partition, and static integrity checks, but dataset-writer cannot self-promote and runtime replay is not claimed; independent curator review is required."
+    },
+    "evaluationEligibility": {
+      "status": "NOT_ELIGIBLE",
+      "reason": "No independent evaluation approval or evaluation artifact."
+    }
+  },
+  "artifacts": [
+    {
+      "path": "docs/dataset/artifacts/0036-signing-operation-kind-sign-content/trace-validation.json",
+      "sha256": "73c09fbde6e825f51d618d4fbc35e098ca34bcc5451fbc24f8fc31fd00cda474",
+      "mediaType": "application/json",
+      "byteSize": 7686,
+      "description": "Trace validation."
+    },
+    {
+      "path": "docs/dataset/artifacts/0036-signing-operation-kind-sign-content/verification-evidence.json",
+      "sha256": "a7c72ab046154262834103e98172eb740d36e5a27ee88df58739f9a8820eb970",
+      "mediaType": "application/json",
+      "byteSize": 7892,
+      "description": "Verification evidence."
+    },
+    {
+      "path": "docs/dataset/artifacts/0036-signing-operation-kind-sign-content/worktree.patch",
+      "sha256": "75aba8d275793e6a4c0d2c0dada44bdcb0a45a2922f04cf0827f45b58f80fe1c",
+      "mediaType": "text/x-patch",
+      "byteSize": 2686,
+      "description": "Exact implementation commit patch."
+    },
+    {
+      "path": "docs/dataset/artifacts/0036-signing-operation-kind-sign-content/evidence-summary.md",
+      "sha256": "5eb97407cf8a2994830f053bfe06aa6107a768c6b6c636e16f0bef517387ad13",
+      "mediaType": "text/markdown",
+      "byteSize": 3337,
+      "description": "Evidence summary."
+    },
+    {
+      "path": "docs/dataset/artifacts/0036-signing-operation-kind-sign-content/resume-capsule.md",
+      "sha256": "4686a893d85df27b806051a6c14fb05006e4ad5819c7465b355562816f58a5fd",
+      "mediaType": "text/markdown",
+      "byteSize": 2444,
+      "description": "Resume capsule."
+    }
+  ],
+  "resumeCapsule": {
+    "currentCommit": "702c5f134a1357105de1be943ad0b902089d826c",
+    "currentTree": "970c8ea9cd28e66fb0d4ce6c2391a39e37ed0da2",
+    "requirementIds": [
+      "ADR-0011",
+      "ADR-0003",
+      "REQ-KMS-KEY-AUDIT-002",
+      "REQ-KMS-KEY-AUDIT-006",
+      "REQ-KMS-KEY-AUDIT-007",
+      "REQ-KMS-KEY-AUDIT-008",
+      "REQ-KMS-KEY-AUDIT-009",
+      "REQ-KMS-KEY-AUDIT-010",
+      "REQ-KMS-KEY-AUDIT-011"
+    ],
+    "scenarioIds": [],
+    "currentBehavior": "SigningOperationKind contains only SIGN_CONTENT, exposes explicit stable wire token SIGN_CONTENT, resolves exact case-sensitive tokens through Optional, and leaves SIGN_PREHASHED unknown.",
+    "owningAgent": "spec-driven",
+    "fileHashes": [
+      {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationKind.java",
+        "sha256": "8ff966dd154492db49fb57c92457ca6b6a7a8b046b8ced7e7f538e6072c96e9d",
+        "byteSize": 641
+      },
+      {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationKindSpec.java",
+        "sha256": "28d23220de998bc1956c93771a172efb2b745bc192822eaef89c5ba3a67c6084",
+        "byteSize": 1166
+      }
+    ],
+    "lastVerifiedResult": "Sealed selected 1/1, full KMS JavaSpec 23/23, Maven module 23 tests/examples, zero pending; independent static commit/patch/hash validation passed.",
+    "lastFailureOrStop": "Generated empty-enum compilation RED with nine missing SIGN_CONTENT/findByWireToken diagnostics; earlier wrong-path and two no-profile exit-64 setup failures and absent RED reports are disclosed; no typed stop.",
+    "unresolvedWork": [
+      "Independent curator review.",
+      "Dataset-writer runtime replay not performed under workflow ownership; replay status not claimed.",
+      "Four pre-existing installed agent-contract policy-text failures.",
+      "No RL, preference, or evaluation artifact.",
+      "No request binding, fingerprint/HMAC, scheme, signing execution, signPrehashed support, coordinator, state machine, event, journal, persistence, application, or infrastructure behavior is part of this slice."
+    ],
+    "allowedFiles": [
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationKind.java",
+      "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationKindSpec.java",
+      "docs/dataset/**"
+    ],
+    "javaspecFingerprint": "launcher=1.0.0-RC4-dev-4a140c9; jarSha256=09d4270b13c761d76ac27b876b4d883dace290477b3314ffbded008e97c84ba6",
+    "nextPermittedAction": "Parent requests read-only curator review of episode 0036 with co-partition family kms-signing-operation-identity; any request-binding precursor requires a separate authorized spec-driven slice."
+  }
+}
