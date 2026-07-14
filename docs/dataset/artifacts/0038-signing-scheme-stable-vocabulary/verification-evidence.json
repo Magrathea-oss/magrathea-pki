@@ -1,0 +1,223 @@
+{
+  "schemaVersion": "dataset-verification-evidence-v1",
+  "episodeId": "0038-signing-scheme-stable-vocabulary",
+  "status": "PASS_WITH_INDEPENDENT_REVIEW_AND_RUNTIME_REPLAY_PENDING",
+  "behavior": "SigningScheme contains only SHA_256_WITH_ECDSA, exposes the exact stable wire token SHA_256_WITH_ECDSA, and performs exact case- and whitespace-sensitive null-safe Optional lookup.",
+  "chronology": {
+    "fingerprintAndInitialGit": {
+      "sequences": [
+        24,
+        25,
+        26,
+        42,
+        43,
+        44
+      ],
+      "result": "Exact JavaSpec launcher version, selected JAR, and SHA-256 preceded baseline; base commit/tree and pre-existing untracked .ide were captured."
+    },
+    "baselineCorrections": {
+      "sequences": [
+        132,
+        133,
+        134,
+        138,
+        139,
+        140,
+        144,
+        145,
+        146
+      ],
+      "result": "Wrong directory exited 127 and no-profile Java 8 exited 64; authoritative Java 21 baseline passed 24/24 with zero pending before authoring."
+    },
+    "newSubjectBoundary": {
+      "sequences": [
+        150,
+        151,
+        152,
+        156,
+        157,
+        158,
+        162,
+        163,
+        164,
+        168,
+        169,
+        170,
+        180,
+        181,
+        182
+      ],
+      "result": "JavaSpec describe created the initial specification and support only; production remained absent through the first specification edit."
+    },
+    "structuralRed": {
+      "sequences": [
+        186,
+        187,
+        188,
+        192,
+        193,
+        194
+      ],
+      "result": "Selected non-generating run and dry-run both reported the missing enum and exact target path, exited 1, and wrote no production."
+    },
+    "generationRed": {
+      "sequences": [
+        198,
+        199,
+        200,
+        204,
+        205,
+        206,
+        210,
+        211,
+        212
+      ],
+      "result": "JavaSpec first created the exact enum path and emitted Generated enum skeleton; compilation stayed RED with nine missing-constant or missing-finder diagnostics."
+    },
+    "productionChange": {
+      "sequences": [
+        216,
+        217,
+        218,
+        228,
+        229,
+        230
+      ],
+      "result": "A bounded edit replaced the generated empty enum with the sole approved constant, exact stable token, and null-safe exact Optional finder; both new-file patches were inspected."
+    },
+    "green": {
+      "sequences": [
+        234,
+        235,
+        236,
+        240,
+        241,
+        242,
+        246,
+        247,
+        248,
+        252,
+        253,
+        254,
+        258,
+        259,
+        260
+      ],
+      "result": "Selected 1/1, full subject 1/1, full KMS JavaSpec 25/25, and installed Maven module 25/25 passed with zero pending; no wrapper exists."
+    },
+    "commitAndScope": {
+      "sequences": [
+        264,
+        265,
+        266,
+        270,
+        271,
+        272,
+        276,
+        277,
+        278,
+        282,
+        283,
+        284,
+        288,
+        289,
+        290,
+        294,
+        295,
+        296
+      ],
+      "result": "No application dependency or extra behavior, exact two-file commit, source/report hashes, final tree, and clean tracked scope validated."
+    },
+    "independentDatasetWriterValidation": {
+      "result": "Seal, canonical chain, 52/52/52 exact tool pairs, direct-child ancestry, exact two-path scope, source hashes, and patch passed. Runtime domain replay was not performed by dataset-writer and is not claimed."
+    }
+  },
+  "singleBehaviorAnalysis": {
+    "status": "PASS",
+    "analysis": "The sole enum member, explicit persisted token, exact lookup, null/unknown exclusion, and closed vocabulary are coupled outcomes of one stable signing-scheme identity behavior."
+  },
+  "newSubjectBoundaryAnalysis": {
+    "status": "PASS",
+    "analysis": "Subject and spec were absent from the base. JavaSpec describe created the first spec only; production remained absent through first edit and structural RED; run --generate first created the exact enum path."
+  },
+  "overclaimAnalysis": {
+    "status": "PASS",
+    "analysis": "Only stable SigningScheme vocabulary identity and lookup are verified. Application mapping, additional algorithms, request binding, HMAC, signing execution, state machines, journals, events, application, and infrastructure remain unverified and unclaimed."
+  },
+  "nonBehavioralIncidents": [
+    {
+      "sequences": [
+        132,
+        133,
+        134
+      ],
+      "classification": "WRONG_BASELINE_WORKING_DIRECTORY",
+      "exitCode": 127,
+      "disposition": "Correct module command followed."
+    },
+    {
+      "sequences": [
+        138,
+        139,
+        140
+      ],
+      "classification": "WRONG_BASELINE_PROFILE",
+      "exitCode": 64,
+      "disposition": "Correct Java 21 baseline passed before authoring."
+    },
+    {
+      "classification": "CLEAN_ARCHIVE_GENERATED_SUPPORT_PREREQUISITE",
+      "disposition": "Run mvn -pl trust-engine-kms-domain verify first to generate ignored trust-engine-kms-domain/target/generated-sources/javaspec/spec/com/magrathea/trustengine/kms/signing/SigningSchemeSpecSupport.java, then run direct JavaSpec replay."
+    },
+    {
+      "classification": "DATASET_WRITER_RUNTIME_REPLAY_NOT_PERFORMED",
+      "disposition": "Workflow ownership retains domain command execution with spec-driven; no replay claim is made."
+    },
+    {
+      "classification": "PRE_EXISTING_AGENT_CONTRACT_BASELINE_FAILURE",
+      "disposition": "Installed validator reports four repository-policy text failures predating this slice; no out-of-scope repair was attempted."
+    }
+  ],
+  "scope": {
+    "base": "9963409c575e72282428ebe7cf562bc96dd1bf5d",
+    "final": "2828df8a5ce1a62d1f860fae36466b4b796f42b0",
+    "directChild": true,
+    "changedPaths": [
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningScheme.java",
+      "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningSchemeSpec.java"
+    ],
+    "excludedBehaviorAbsent": true
+  },
+  "fileHashes": {
+    "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningScheme.java": "8e53674d5a991eac7f2810fd11ac6209fbe19d6f5db930e4526b697549e7e5fb",
+    "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningSchemeSpec.java": "4fbf3f5dd535986b6825cf1ad55415aff836ceab878bb40d4c6f8124f0f4a4b5"
+  },
+  "sealedReportHashes": {
+    "baseline": "18596c19c306a45f3b1731aedbb59cc3fefa94fef1468b228bd15a1693d9faa8",
+    "selectedGreen": "2ef54924a19fe1aed1b049b24aee1445f8417281d609b8d8b0f116596dd2e867",
+    "fullSubjectGreen": "115eb10f5d6d6de87202de4862136ac82b83a065e2dc8f0a8ba872ddfc60b627",
+    "domainSuiteGreen": "ce8456721646c7b355883a79e75b5e06471d9d8c98ed48770a6b8bb76b294eec",
+    "mavenVerifyLog": "30cc9b4bc6682a4f1b82a05d8e259914e6839d028e1b0aef9f778ce0d42ea645"
+  },
+  "replayPrerequisite": {
+    "status": "DISCLOSED_REQUIRED_ORDER",
+    "requirement": "RUN_NORMAL_MAVEN_GENERATION_AND_VERIFY_BEFORE_DIRECT_JAVASPEC_REPLAY",
+    "firstCommand": "mvn -pl trust-engine-kms-domain verify",
+    "generatedIgnoredSupportPath": "trust-engine-kms-domain/target/generated-sources/javaspec/spec/com/magrathea/trustengine/kms/signing/SigningSchemeSpecSupport.java",
+    "thenCommands": [
+      "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --class com.magrathea.trustengine.kms.signing.SigningScheme --example it_identifies_the_initial_audited_signing_scheme_with_an_exact_stable_wire_token --formatter pretty",
+      "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --class com.magrathea.trustengine.kms.signing.SigningScheme --formatter pretty",
+      "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter pretty"
+    ],
+    "datasetWriterReplayClaim": "NOT_PERFORMED"
+  },
+  "independentValidation": [
+    "Seal digests, canonical event hash chain, 52/52/52 exact tool pairs, direct-child ancestry, exact two-path scope, patch, and source hashes passed.",
+    "The sealed trajectory records selected 1/1, full subject 1/1, full KMS 25/25, Maven module 25/25, and zero pending.",
+    "A pristine archive requires Maven verify to regenerate ignored trust-engine-kms-domain/target/generated-sources/javaspec/spec/com/magrathea/trustengine/kms/signing/SigningSchemeSpecSupport.java before direct JavaSpec replay; this order is disclosed.",
+    "The derived structured view retains 28 real tool-call/result pairs, preserves causal setup failures, and is quarantined pending independent curator review.",
+    "Runtime domain replay was not performed by dataset-writer under workflow ownership, so replay verification is not claimed.",
+    "The installed agent-contract validator failed on four pre-existing repository-policy text requirements; no out-of-scope repair was attempted.",
+    "No RL, preference, or evaluation artifact was emitted."
+  ]
+}

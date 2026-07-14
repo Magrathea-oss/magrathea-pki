@@ -1,0 +1,60 @@
+diff --git a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningScheme.java b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningScheme.java
+new file mode 100644
+index 0000000..2c4e3cf
+--- /dev/null
++++ b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningScheme.java
+@@ -0,0 +1,26 @@
++package com.magrathea.trustengine.kms.signing;
++
++import java.util.Optional;
++
++public enum SigningScheme {
++    SHA_256_WITH_ECDSA("SHA_256_WITH_ECDSA");
++
++    private final String wireToken;
++
++    SigningScheme(String wireToken) {
++        this.wireToken = wireToken;
++    }
++
++    public String wireToken() {
++        return wireToken;
++    }
++
++    public static Optional<SigningScheme> findByWireToken(String wireToken) {
++        for (SigningScheme scheme : values()) {
++            if (scheme.wireToken.equals(wireToken)) {
++                return Optional.of(scheme);
++            }
++        }
++        return Optional.empty();
++    }
++}
+diff --git a/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningSchemeSpec.java b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningSchemeSpec.java
+new file mode 100644
+index 0000000..578ead8
+--- /dev/null
++++ b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningSchemeSpec.java
+@@ -0,0 +1,22 @@
++package spec.com.magrathea.trustengine.kms.signing;
++
++import com.magrathea.trustengine.kms.signing.SigningScheme;
++
++import java.util.Optional;
++import java.util.Set;
++
++public class SigningSchemeSpec extends SigningSchemeSpecSupport {
++    public void it_identifies_the_initial_audited_signing_scheme_with_an_exact_stable_wire_token() {
++        shouldBeAnEnum();
++
++        shouldEqual(Set.of(SigningScheme.values()), Set.of(SigningScheme.SHA_256_WITH_ECDSA));
++        shouldEqual(SigningScheme.SHA_256_WITH_ECDSA.wireToken(), "SHA_256_WITH_ECDSA");
++        shouldEqual(SigningScheme.findByWireToken("SHA_256_WITH_ECDSA"),
++                Optional.of(SigningScheme.SHA_256_WITH_ECDSA));
++        shouldEqual(SigningScheme.findByWireToken("sha_256_with_ecdsa"), Optional.empty());
++        shouldEqual(SigningScheme.findByWireToken(" SHA_256_WITH_ECDSA"), Optional.empty());
++        shouldEqual(SigningScheme.findByWireToken("SHA_256_WITH_ECDSA "), Optional.empty());
++        shouldEqual(SigningScheme.findByWireToken("SHA_384_WITH_ECDSA"), Optional.empty());
++        shouldEqual(SigningScheme.findByWireToken(null), Optional.empty());
++    }
++}
