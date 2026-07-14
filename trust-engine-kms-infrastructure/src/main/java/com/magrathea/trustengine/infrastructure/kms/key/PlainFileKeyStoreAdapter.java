@@ -29,11 +29,14 @@ import java.nio.file.attribute.PosixFilePermission;
 import java.nio.file.attribute.PosixFilePermissions;
 import java.nio.file.attribute.UserPrincipal;
 import java.security.GeneralSecurityException;
+import java.security.KeyFactory;
 import java.security.KeyPair;
 import java.security.KeyPairGenerator;
 import java.security.MessageDigest;
+import java.security.PrivateKey;
 import java.security.SecureRandom;
 import java.security.spec.ECGenParameterSpec;
+import java.security.spec.PKCS8EncodedKeySpec;
 import java.util.Arrays;
 import java.util.Base64;
 import java.util.List;
@@ -279,6 +282,29 @@ public final class PlainFileKeyStoreAdapter implements
     @Override
     public List<RecoveredCustodiedKey> recoverAllCommitted() {
         return recoveryIndex.recoverAllCommitted();
+    }
+
+    PrivateKey loadEcPrivateKey(KeyHandle keyHandle) {
+        Objects.requireNonNull(keyHandle, "keyHandle");
+        Path keyPath = custodyDirectory.resolve(keyHandle.token() + ".pk8");
+        byte[] privateKeyBytes = null;
+        try {
+            verifyCustodyDirectoryBoundary();
+            BasicFileAttributes attributes = readAttributesWithoutFollowing(keyPath);
+            if (!attributes.isRegularFile() || attributes.isSymbolicLink()) {
+                throw new IOException("Signing key path is symbolic or non-regular");
+            }
+            verifyRestrictedPosixAttributes(keyPath, FILE_PERMISSIONS);
+            privateKeyBytes = readOwnedPrivateKeyDescriptor(keyPath, attributes.size());
+            return KeyFactory.getInstance("EC")
+                    .generatePrivate(new PKCS8EncodedKeySpec(privateKeyBytes));
+        } catch (GeneralSecurityException | IOException failure) {
+            throw new KeyCustodyFailure("Restricted plaintext signing key recovery failed", failure);
+        } finally {
+            if (privateKeyBytes != null) {
+                Arrays.fill(privateKeyBytes, (byte) 0);
+            }
+        }
     }
 
     @Override

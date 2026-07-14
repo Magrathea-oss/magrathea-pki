@@ -5,14 +5,20 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.magrathea.trustengine.application.kms.key.ContentSigningAlgorithm;
 import com.magrathea.trustengine.application.kms.key.ContentSigningProviderPort;
+import com.magrathea.trustengine.application.kms.key.CustodiedKey;
 import com.magrathea.trustengine.application.kms.key.KeyNotUsableException;
 import com.magrathea.trustengine.application.kms.key.KeyUsageDeniedException;
 import com.magrathea.trustengine.application.kms.key.RecoverableKeyCustodyPort;
+import com.magrathea.trustengine.application.kms.key.PlaintextPrivateKeyCustodyConstraint;
 import com.magrathea.trustengine.application.kms.key.RecoveredCustodiedKey;
 import com.magrathea.trustengine.application.kms.key.SignContentUseCase;
+import com.magrathea.trustengine.infrastructure.kms.key.JcaContentSigningAdapter;
+import com.magrathea.trustengine.infrastructure.kms.key.PlainFileKeyStoreAdapter;
+import com.magrathea.trustengine.infrastructure.kms.key.PlainFileKeyStoreConfiguration;
 import com.magrathea.trustengine.kms.key.KeyHandle;
 import com.magrathea.trustengine.kms.key.KeyLifecycleState;
 import com.magrathea.trustengine.kms.key.KeyMetadata;
@@ -22,10 +28,19 @@ import com.magrathea.trustengine.kms.key.KmsKeyUsage;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
+import java.math.BigInteger;
+import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Path;
+import java.security.KeyFactory;
+import java.security.MessageDigest;
+import java.security.PublicKey;
+import java.security.Signature;
+import java.security.spec.X509EncodedKeySpec;
 import java.time.Instant;
 import java.util.List;
 import java.util.Set;
+import java.util.UUID;
 
 public class KmsKeySigningSteps {
     private KeyHandle keyHandle;
@@ -35,6 +50,33 @@ public class KmsKeySigningSteps {
     private Class<? extends RuntimeException> expectedDenialType;
     private KeyLifecycleState expectedLifecycleState;
     private int providerCalls;
+    private PlainFileKeyStoreAdapter custody;
+    private byte[] subjectPublicKeyInfo;
+    private byte[] signature;
+
+    @Given("an ENABLED key exists with algorithm EC_P256 and usages SIGN")
+    public void enabledEcP256SigningKeyExists() {
+        Path custodyDirectory = Path.of(
+                System.getProperty("java.io.tmpdir"),
+                "magrathea-content-signing-" + UUID.randomUUID());
+        PlainFileKeyStoreConfiguration configuration = new PlainFileKeyStoreConfiguration(
+                custodyDirectory,
+                true,
+                PlaintextPrivateKeyCustodyConstraint.PERMITTED,
+                ProcessHandle.current().info().user().orElseThrow());
+        custody = PlainFileKeyStoreAdapter.selectedForAcceptance(
+                configuration, () -> "content-signing-key");
+        metadata = new KeyMetadata(
+                KmsKeyAlgorithm.EC_P256,
+                Set.of(KmsKeyUsage.SIGN),
+                "content-signing-key",
+                KeyLifecycleState.ENABLED,
+                KeyOrigin.GENERATED,
+                Instant.parse("2026-07-14T00:00:00Z"));
+        CustodiedKey custodiedKey = custody.generateAndStore(metadata);
+        keyHandle = custodiedKey.keyHandle();
+        subjectPublicKeyInfo = custodiedKey.subjectPublicKeyInfo();
+    }
 
     @Given("an ENABLED EC_P256 key is available to the signing use case")
     public void enabledEcP256KeyIsAvailable() {
@@ -71,6 +113,16 @@ public class KmsKeySigningSteps {
     @Given("the client content is the UTF-8 bytes of {string}")
     public void clientContentIsUtf8(String value) {
         content = value.getBytes(StandardCharsets.UTF_8);
+    }
+
+    @When("the client calls signContent using the key's KeyHandle and SHA-256-with-ECDSA")
+    public void clientCallsContentSigning() {
+        SignContentUseCase useCase = new SignContentUseCase(
+                custody, new JcaContentSigningAdapter(custody));
+        signature = useCase.signContent(
+                keyHandle,
+                ContentSigningAlgorithm.SHA_256_WITH_ECDSA,
+                content);
     }
 
     @When("the client attempts to call signContent using the key's KeyHandle and SHA-256-with-ECDSA")
@@ -118,8 +170,48 @@ public class KmsKeySigningSteps {
         assertSame(assertedState, lifecycleDenial.lifecycleState());
     }
 
+    @Then("the KMS returns a DER-encoded ECDSA-Sig-Value containing r and s")
+    public void kmsReturnsDerEncodedEcdsaSignature() {
+        ByteBuffer der = ByteBuffer.wrap(signature);
+        assertEquals(0x30, Byte.toUnsignedInt(der.get()), "ECDSA-Sig-Value must be a sequence");
+        assertEquals(der.remaining() - 1, Byte.toUnsignedInt(der.get()), "sequence length must be exact");
+        BigInteger r = readPositiveDerInteger(der, "r");
+        BigInteger s = readPositiveDerInteger(der, "s");
+        assertTrue(r.signum() > 0, "r must be positive");
+        assertTrue(s.signum() > 0, "s must be positive");
+        assertFalse(der.hasRemaining(), "ECDSA-Sig-Value must not contain trailing bytes");
+    }
+
+    @Then("verification of that signature against the original content and corresponding public key using SHA-256-with-ECDSA is VALID")
+    public void signatureVerifiesAgainstOriginalContent() throws Exception {
+        PublicKey publicKey = KeyFactory.getInstance("EC")
+                .generatePublic(new X509EncodedKeySpec(subjectPublicKeyInfo));
+        Signature verifier = Signature.getInstance("SHA256withECDSA");
+        verifier.initVerify(publicKey);
+        verifier.update(content);
+        assertTrue(verifier.verify(signature), "independent verification must be VALID");
+
+        Signature prehashedContentVerifier = Signature.getInstance("SHA256withECDSA");
+        prehashedContentVerifier.initVerify(publicKey);
+        prehashedContentVerifier.update(MessageDigest.getInstance("SHA-256").digest(content));
+        assertFalse(
+                prehashedContentVerifier.verify(signature),
+                "the SHA-256 digest must not have been treated as signContent input");
+    }
+
     @Then("no signing provider operation is attempted")
     public void noSigningProviderOperationIsAttempted() {
         assertEquals(0, providerCalls);
+    }
+
+    private static BigInteger readPositiveDerInteger(ByteBuffer der, String component) {
+        assertTrue(der.hasRemaining(), component + " tag must be present");
+        assertEquals(0x02, Byte.toUnsignedInt(der.get()), component + " must be an INTEGER");
+        assertTrue(der.hasRemaining(), component + " length must be present");
+        int length = Byte.toUnsignedInt(der.get());
+        assertTrue(length > 0 && length <= der.remaining(), component + " length must be valid");
+        byte[] value = new byte[length];
+        der.get(value);
+        return new BigInteger(value);
     }
 }

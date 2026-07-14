@@ -8,7 +8,8 @@ import java.util.Objects;
 /**
  * Orchestrates provider-neutral content signing after domain-owned eligibility checks.
  *
- * <p>Traceability: UC-KMS-SIGN, REQ-KMS-SIGNING-003, and REQ-KMS-SIGNING-005;
+ * <p>Traceability: UC-KMS-SIGN, REQ-KMS-SIGNING-001, REQ-KMS-SIGNING-003, and
+ * REQ-KMS-SIGNING-005;
  * {@code features/kms/key-signing.feature}; ARC42 requirements appendix,
  * UC-KMS-SIGN.</p>
  */
