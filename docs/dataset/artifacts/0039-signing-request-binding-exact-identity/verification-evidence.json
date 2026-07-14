@@ -1,0 +1,231 @@
+{
+  "schemaVersion": "dataset-verification-evidence-v1",
+  "episodeId": "0039-signing-request-binding-exact-identity",
+  "status": "PASS_WITH_INDEPENDENT_REVIEW_AND_RUNTIME_REPLAY_PENDING",
+  "behavior": "SigningRequestBinding is an immutable six-component audited signContent identity with exact record equality and hash semantics, no normalization or derived data, and stable non-echoing typed rejection of null components or caller identities that are blank or exceed 512 UTF-8 bytes.",
+  "chronology": {
+    "fingerprintAndRepository": {
+      "sequences": [
+        18,
+        19,
+        20,
+        24,
+        25,
+        26,
+        174,
+        175,
+        176
+      ],
+      "result": "Exact launcher provenance preceded baseline; base commit/tree, pre-existing .ide, all three initially absent files, and baseline hash were captured."
+    },
+    "baselineCorrection": {
+      "sequences": [
+        162,
+        163,
+        164,
+        168,
+        169,
+        170
+      ],
+      "result": "No-profile Java 8 exited 64; authoritative Java 21 baseline passed 25/25 with zero pending before authoring."
+    },
+    "newSubjectBoundary": {
+      "sequences": [
+        180,
+        181,
+        182,
+        186,
+        187,
+        188,
+        198,
+        199,
+        200,
+        210,
+        211,
+        212
+      ],
+      "result": "JavaSpec describe created the initial spec/support only; production remained absent through the first specification edit."
+    },
+    "structuralRed": {
+      "sequences": [
+        216,
+        217,
+        218
+      ],
+      "result": "Dry-run reported the missing record and exact target, exited 1, and wrote no files."
+    },
+    "generationRed": {
+      "sequences": [
+        222,
+        223,
+        224,
+        228,
+        229,
+        230,
+        240,
+        241,
+        242
+      ],
+      "result": "JavaSpec first created the exact six-component record skeleton and emitted Generated record skeleton; assertion RED proved invalid construction was accepted."
+    },
+    "productionChangeAndFirstGreen": {
+      "sequences": [
+        246,
+        247,
+        248,
+        258,
+        259,
+        260,
+        270,
+        271,
+        272
+      ],
+      "result": "Bounded compact-constructor GREEN plus behavior-coupled typed failure produced selected 1/1 with zero pending."
+    },
+    "refactorAndFinalBoundaryExample": {
+      "sequences": [
+        276,
+        277,
+        278,
+        288,
+        289,
+        290,
+        294,
+        295,
+        296,
+        300,
+        301,
+        302,
+        318,
+        319,
+        320,
+        324,
+        325,
+        326
+      ],
+      "result": "Typed-exception spec refactor stayed green; full/module passed; the missing 513-ASCII-byte boundary example was then added before final verification."
+    },
+    "finalGreen": {
+      "sequences": [
+        330,
+        331,
+        332,
+        336,
+        337,
+        338,
+        342,
+        343,
+        344
+      ],
+      "result": "Final selected 1/1, full KMS 26/26, and Maven module 26 tests plus JavaSpec 26/26 passed with zero pending."
+    },
+    "commitAndScope": {
+      "sequences": [
+        348,
+        349,
+        350,
+        354,
+        355,
+        356,
+        360,
+        361,
+        362
+      ],
+      "result": "Exactly three authorized Java files were staged and committed; final commit/tree, source/report hashes, and clean tracked scope were captured."
+    },
+    "independentDatasetWriterValidation": {
+      "result": "Seal, canonical chain, 64/64/64 exact tool pairs, direct-child ancestry, exact three-path scope, source hashes, and patch passed. Runtime domain replay was not performed by dataset-writer and is not claimed."
+    }
+  },
+  "singleBehaviorAnalysis": {
+    "status": "PASS",
+    "analysis": "The six record components, exact equality/hash semantics, and complete invalid-construction boundary are coupled outcomes of one immutable audited request-binding identity behavior."
+  },
+  "newSubjectBoundaryAnalysis": {
+    "status": "PASS",
+    "analysis": "Subject, typed failure, and spec were absent from the base. JavaSpec describe created the first spec only; production remained absent through first edit and structural RED; run --generate first created the exact record path. The typed failure was added only as a behavior-coupled GREEN member."
+  },
+  "overclaimAnalysis": {
+    "status": "PASS",
+    "analysis": "Only logical audited request-binding identity and construction validation are verified. HMAC computation, content handling, conflict classification, state, events, journaling, application, infrastructure, RL, preference, and evaluation remain unverified and unclaimed."
+  },
+  "nonBehavioralIncidents": [
+    {
+      "sequences": [
+        162,
+        163,
+        164
+      ],
+      "classification": "WRONG_BASELINE_PROFILE",
+      "exitCode": 64,
+      "disposition": "Correct Java 21 baseline passed before authoring."
+    },
+    {
+      "sequences": [
+        216,
+        217,
+        218
+      ],
+      "classification": "STRUCTURAL_DRY_RUN_REPORT_ABSENT",
+      "exitCode": 1,
+      "disposition": "Complete sealed output proves non-writing structural RED; generated assertion RED report is retained."
+    },
+    {
+      "classification": "CLEAN_ARCHIVE_GENERATED_SUPPORT_PREREQUISITE",
+      "disposition": "Run mvn -pl trust-engine-kms-domain verify first to generate ignored SigningRequestBindingSpecSupport.java, then run direct JavaSpec replay."
+    },
+    {
+      "classification": "DATASET_WRITER_RUNTIME_REPLAY_NOT_PERFORMED",
+      "disposition": "Workflow ownership retains domain command execution with spec-driven; no replay claim is made."
+    },
+    {
+      "classification": "PRE_EXISTING_AGENT_CONTRACT_BASELINE_FAILURE",
+      "disposition": "Installed validator reports four repository-policy text failures predating this slice; no out-of-scope repair was attempted."
+    }
+  ],
+  "scope": {
+    "base": "b622e2eb5b8d0d85b921ef30d6a75b0b6d077ffc",
+    "final": "859287d3d8e45c37f7bc111780b56ad97e7f31b1",
+    "directChild": true,
+    "changedPaths": [
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidSigningRequestBindingException.java",
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningRequestBinding.java",
+      "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningRequestBindingSpec.java"
+    ],
+    "excludedBehaviorAbsent": true
+  },
+  "fileHashes": {
+    "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidSigningRequestBindingException.java": "3ca369c4dd9cdf14d72572f8d3aab37fcc0db832766063525d7645656dcf8d32",
+    "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningRequestBinding.java": "9dfc394c16ed3bd1bfa844116b97cb2ca4f7d70eb431bad5f1076933c4cb8b85",
+    "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningRequestBindingSpec.java": "b5e8c4d45642d04b15eca246284ad735976a722bf80cf5e3e594d14655c7f5c0"
+  },
+  "sealedReportHashes": {
+    "baseline": "257c9425d6bad9545dd1856af3b47b3776dc1aa471c668529dc52e17d30429a0",
+    "structuralDryRun": "ABSENT",
+    "generatedRed": "55a4f87d7f64fd333938485d36f155e4169ef1a5cc53d9ae0f5e07e3aefcbba0",
+    "selectedGreen": "bec1e1aec3e269397c6a32d294df606fb7d99df6f71d82900e35fae34bcc785a",
+    "fullGreen": "a22e0e68c5dc9a8f6f39c91f89954bb4be09ace087e93f21388326cb0db7a573",
+    "mavenVerifyLog": "20f75dc596625ead62453bc0e35ce40bb17020eaa5823953cc63195dc6390fc4"
+  },
+  "replayPrerequisite": {
+    "status": "DISCLOSED_REQUIRED_ORDER",
+    "requirement": "RUN_NORMAL_MAVEN_GENERATION_AND_VERIFY_BEFORE_DIRECT_JAVASPEC_REPLAY",
+    "firstCommand": "mvn -pl trust-engine-kms-domain verify",
+    "generatedIgnoredSupportPath": "trust-engine-kms-domain/target/generated-sources/javaspec/spec/com/magrathea/trustengine/kms/signing/SigningRequestBindingSpecSupport.java",
+    "thenCommands": [
+      "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --class com.magrathea.trustengine.kms.signing.SigningRequestBinding --example it_composes_the_exact_complete_logical_audited_sign_content_identity --formatter pretty",
+      "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --class com.magrathea.trustengine.kms.signing.SigningRequestBinding --formatter pretty",
+      "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter progress"
+    ],
+    "datasetWriterReplayClaim": "NOT_PERFORMED"
+  },
+  "independentValidation": [
+    "Seal digests, canonical event hash chain, 64/64/64 exact tool pairs, direct-child ancestry, exact three-path scope, patch, and source hashes passed.",
+    "The sealed trajectory records final selected 1/1, full KMS 26/26, Maven module 26 tests plus JavaSpec 26/26, and zero pending.",
+    "A pristine archive requires Maven verify to regenerate ignored SigningRequestBindingSpecSupport.java before direct JavaSpec replay; this order is disclosed.",
+    "The derived structured view retains 28 real tool-call/result pairs, preserves causal baseline correction, RED, generation, refactors, final GREEN, and commit chronology, and is quarantined pending independent curator review.",
+    "Runtime domain replay was not performed by dataset-writer under workflow ownership, so replay verification is not claimed.",
+    "The installed agent-contract validator failed on four pre-existing repository-policy text requirements; no out-of-scope repair was attempted.",
+    "No RL, preference, or evaluation artifact was emitted."
+  ]
+}

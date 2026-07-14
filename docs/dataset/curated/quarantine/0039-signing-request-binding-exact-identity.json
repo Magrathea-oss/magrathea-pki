@@ -1,0 +1,567 @@
+{
+  "schemaVersion": "sft-view-v1",
+  "sourceEpisodeId": "0039-signing-request-binding-exact-identity",
+  "sourceCaptureMode": "RAW_EVENT_STREAM",
+  "curationStatus": "QUARANTINED",
+  "independentApprovalRequired": true,
+  "quarantine": {
+    "promotionBlocked": true,
+    "disposition": "NEEDS_HUMAN_REVIEW",
+    "reason": "Independent dataset-curator review is required; dataset-writer cannot self-promote this derived view."
+  },
+  "derivation": {
+    "sourceTraceId": "394dc053-8fad-4bf7-a5be-2748760a67cf",
+    "format": "structured-tool-call-candidate",
+    "selectedToolCalls": 28,
+    "messageCount": 58,
+    "structuredToolPairs": 28,
+    "messagesCanonicalSha256": "ff37d8b566ef4b98984b8d47142d1e727fc8465bcaf79ba29a6c00d553856af7",
+    "sanitization": "Private machine roots are replaced with <workspace>, <maven-repository>, <trajectory>, or <wiki>; hidden reasoning is absent; harness-only truncation trailers are excluded; real bounded tool names, arguments, results, causal baseline correction, describe/generation RED, refactors, final GREEN, patch, and commit chronology are retained."
+  },
+  "knownIssues": [
+    "The initial no-profile baseline selected Java 8 and exited 64; the authoritative Java 21 baseline passed 25/25 with zero pending before authoring.",
+    "The structural dry-run RED reported the missing record and exact target path, exited 1, wrote no files, and did not emit the requested JSON report.",
+    "JavaSpec run --generate first created SigningRequestBinding.java as the exact six-component record skeleton; the behavior remained RED because the generated record accepted invalid construction.",
+    "The generated-skeleton assertion RED report is complete and hash-bound. The combined hash command also disclosed the absent structural dry-run report while returning success because a later git-status command completed.",
+    "The first GREEN was followed by a specification-only refactor to the public typed exception and a final ASCII 513-byte boundary example; selected, full, and module gates were rerun afterward.",
+    "The stable typed exception is mechanically coupled to invalid construction and does not echo invalid caller input.",
+    "A pristine archive omits ignored trust-engine-kms-domain/target/generated-sources/javaspec/spec/com/magrathea/trustengine/kms/signing/SigningRequestBindingSpecSupport.java. Normal Maven generation and verification must run before direct JavaSpec replay.",
+    "Dataset-writer independently verified seal, chain, ancestry, patch, scope, and hashes but did not perform runtime domain replay under workflow ownership; replay verification is not claimed.",
+    "The installed agent-contract validator retains four pre-existing repository-policy text failures; no out-of-scope repair was attempted.",
+    "The structured SFT view is quarantined pending independent dataset-curator review and co-partitioned with episodes 0035, 0036, 0037, and 0038.",
+    "No HMAC computation, content acceptance, conflict classification, state transition, event, journal, application, infrastructure, RL, preference, or evaluation artifact is verified or claimed."
+  ],
+  "replayPrerequisite": {
+    "status": "DISCLOSED_REQUIRED_ORDER",
+    "requirement": "RUN_NORMAL_MAVEN_GENERATION_AND_VERIFY_BEFORE_DIRECT_JAVASPEC_REPLAY",
+    "firstCommand": "mvn -pl trust-engine-kms-domain verify",
+    "generatedIgnoredSupportPath": "trust-engine-kms-domain/target/generated-sources/javaspec/spec/com/magrathea/trustengine/kms/signing/SigningRequestBindingSpecSupport.java",
+    "thenCommands": [
+      "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --class com.magrathea.trustengine.kms.signing.SigningRequestBinding --example it_composes_the_exact_complete_logical_audited_sign_content_identity --formatter pretty",
+      "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --class com.magrathea.trustengine.kms.signing.SigningRequestBinding --formatter pretty",
+      "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter progress"
+    ],
+    "datasetWriterReplayClaim": "NOT_PERFORMED"
+  },
+  "partitionFamily": "kms-signing-operation-identity",
+  "coPartitionWith": [
+    "0035-signing-operation-id-canonical-base64url",
+    "0036-signing-operation-kind-sign-content",
+    "0037-signing-request-fingerprint-opaque-32-byte",
+    "0038-signing-scheme-stable-vocabulary"
+  ],
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are a spec-driven Java domain agent. Implement exactly one authorized pure-domain behavior using JavaSpec RED-GREEN-REFACTOR."
+    },
+    {
+      "role": "user",
+      "content": "Implement exactly one ADR-0011 pure-domain JavaSpec slice: immutable SigningRequestBinding composes SigningOperationId, exact trusted caller identity string, KeyHandle, SigningOperationKind, SigningScheme, and SigningRequestFingerprint into the complete logical audited signContent identity. Equality/hash semantics must be exact across every component: same values are the same binding; changing any one component is a different binding; no normalization or derived data. Require all components non-null and caller identity nonblank/bounded to ADR-0011 max 512 UTF-8 bytes without echoing invalid input; use a stable typed INVALID_SIGNING_REQUEST_BINDING failure if invalid construction needs classification. Existing component value objects own their own invariants. Do not compute HMAC, accept content, perform conflict classification, add state transitions/events/journal/application/infrastructure. Trace to ADR0011 and REQ-KMS-KEY-AUDIT-002/007/008/009. Follow one meaningful JavaSpec behavior baseline→RED→generate only via JavaSpec→smallest GREEN→selected/full/module verify/zero pending; commit atomic changes, no dataset artifacts. Return sealed trace/evidence/commits/files/hashes or typed stop."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_5F8fNrUkiYhgwyvsGZ1TjgRt|fc_0c2e4e4e7e98fe9d016a5660e10b748191b77b25c81f4b835a",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"./bin/javaspec --launcher-fingerprint\",\"timeout\":30}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_5F8fNrUkiYhgwyvsGZ1TjgRt|fc_0c2e4e4e7e98fe9d016a5660e10b748191b77b25c81f4b835a",
+      "content": "javaspec.launcher.version=1.0.0-RC4-dev-4a140c9\njavaspec.launcher.jar=<maven-repository>/io/github/jvmspec/javaspec/1.0.0-RC4-dev-4a140c9/javaspec-1.0.0-RC4-dev-4a140c9.jar\njavaspec.launcher.sha256=09d4270b13c761d76ac27b876b4d883dace290477b3314ffbded008e97c84ba6\n"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_vLPnOBaqEwq2AakFafaicVnz|fc_0c2e4e4e7e98fe9d016a5660ec5d788191b8fe16ce67bee81c",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"git status --short --branch && printf '\\\\nTop-level entries:\\\\n' && find . -maxdepth 2 -type f | sort | head -200\",\"timeout\":30}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_vLPnOBaqEwq2AakFafaicVnz|fc_0c2e4e4e7e98fe9d016a5660ec5d788191b8fe16ce67bee81c",
+      "content": "## master...origin/master [avanti 319]\n?? .ide/\n\nTop-level entries:\n./AGENTS.md\n./bin/javaspec\n./coverage-report/pom.xml\n./Dockerfile\n./.dockerignore\n./.git/COMMIT_EDITMSG\n./.git/config\n./.git/description\n./.git/HEAD\n./.gitignore\n./.git/index\n./.git/ORIG_HEAD\n./pom.xml\n./README.md\n./scripts/validate-dataset\n./scripts/validate-rl-dataset\n./trust-engine-kms-acceptance-tests/pom.xml\n./trust-engine-kms-application/pom.xml\n./trust-engine-kms-domain/pom.xml\n./trust-engine-kms-infrastructure/pom.xml\n./trust-engine-x509-acceptance-tests/pom.xml\n./trust-engine-x509-application/pom.xml\n./trust-engine-x509-domain/pom.xml\n./trust-engine-x509-infrastructure/pom.xml\n"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_EBCdDKu8c227yQvi4cPIjB5X|fc_0c2e4e4e7e98fe9d016a56616617308191b47bbfbe0e37c0e2",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter progress --report target/javaspec-signing-request-binding-baseline.json\",\"timeout\":120}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_EBCdDKu8c227yQvi4cPIjB5X|fc_0c2e4e4e7e98fe9d016a56616617308191b47bbfbe0e37c0e2",
+      "content": "Found 12 specification(s) in src/test/java.\nProfile compatibility error: record requires Java 17 but target profile is Java 8\nSelected profile: java8 (Java 8)\nSpec/type: spec.com.magrathea.trustengine.kms.key.DestructionOperationIdSpec -> record com.magrathea.trustengine.kms.key.DestructionOperationId\nViolations:\n  - spec.com.magrathea.trustengine.kms.key.DestructionOperationIdSpec -> record com.magrathea.trustengine.kms.key.DestructionOperationId: type kind: record requires Java 17 but target profile is Java 8\n  - spec.com.magrathea.trustengine.kms.key.KeyHandleSpec -> record com.magrathea.trustengine.kms.key.KeyHandle: type kind: record requires Java 17 but target profile is Java 8\n  - spec.com.magrathea.trustengine.kms.key.KeyMetadataSpec -> record com.magrathea.trustengine.kms.key.KeyMetadata: type kind: record requires Java 17 but target profile is Java 8\n  - spec.com.magrathea.trustengine.kms.signing.Sha256PrehashedDigestSpec -> record com.magrathea.trustengine.kms.signing.Sha256PrehashedDigest: type kind: record requires Java 17 but target profile is Java 8\n  - spec.com.magrathea.trustengine.kms.signing.SigningOperationIdSpec -> record com.magrathea.trustengine.kms.signing.SigningOperationId: type kind: record requires Java 17 but target profile is Java 8\n  - spec.com.magrathea.trustengine.kms.signing.SigningRequestFingerprintSpec -> record com.magrathea.trustengine.kms.signing.SigningRequestFingerprint: type kind: record requires Java 17 but target profile is Java 8\n\n\nCommand exited with code 64"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_v7KWoufq0oQxmgY4quaIO4uw|fc_0c2e4e4e7e98fe9d016a56616c9af4819183c00b47ea291489",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter progress --report target/javaspec-signing-request-binding-baseline.json\",\"timeout\":120}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_v7KWoufq0oQxmgY4quaIO4uw|fc_0c2e4e4e7e98fe9d016a56616c9af4819183c00b47ea291489",
+      "content": "Found 12 specification(s) in src/test/java.\nspec.com.magrathea.trustengine.kms.key.DestructionOperationIdSpec describes record com.magrathea.trustengine.kms.key.DestructionOperationId; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/DestructionOperationId.java\nspec.com.magrathea.trustengine.kms.key.KeyHandleSpec describes record com.magrathea.trustengine.kms.key.KeyHandle; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KeyHandle.java\nspec.com.magrathea.trustengine.kms.key.KeyLifecycleStateSpec describes enum com.magrathea.trustengine.kms.key.KeyLifecycleState; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KeyLifecycleState.java\nspec.com.magrathea.trustengine.kms.key.KeyMetadataSpec describes record com.magrathea.trustengine.kms.key.KeyMetadata; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java\nspec.com.magrathea.trustengine.kms.key.KeyOriginSpec describes enum com.magrathea.trustengine.kms.key.KeyOrigin; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KeyOrigin.java\nspec.com.magrathea.trustengine.kms.key.KmsKeyAlgorithmSpec describes enum com.magrathea.trustengine.kms.key.KmsKeyAlgorithm; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KmsKeyAlgorithm.java\nspec.com.magrathea.trustengine.kms.key.KmsKeyUsageSpec describes enum com.magrathea.trustengine.kms.key.KmsKeyUsage; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KmsKeyUsage.java\nspec.com.magrathea.trustengine.kms.signing.Sha256PrehashedDigestSpec describes record com.magrathea.trustengine.kms.signing.Sha256PrehashedDigest; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/Sha256PrehashedDigest.java\nspec.com.magrathea.trustengine.kms.signing.SigningOperationIdSpec describes record com.magrathea.trustengine.kms.signing.SigningOperationId; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationId.java\nspec.com.magrathea.trustengine.kms.signing.SigningOperationKindSpec describes enum com.magrathea.trustengine.kms.signing.SigningOperationKind; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationKind.java\nspec.com.magrathea.trustengine.kms.signing.SigningRequestFingerprintSpec describes record com.magrathea.trustengine.kms.signing.SigningRequestFingerprint; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningRequestFingerprint.java\nspec.com.magrathea.trustengine.kms.signing.SigningSchemeSpec describes enum com.magrathea.trustengine.kms.signing.SigningScheme; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningScheme.java\nCompilation up to date (28 source file(s), target/javaspec-classes).\nExamples: 25 total, 25 passed, 0 failed, 0 broken, 0 skipped, 0 pending.\n"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_aVzKemDKqF2vA9kg8G6to53e|fc_0c2e4e4e7e98fe9d016a5661709aac819191b5f0b939be3de5",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"printf 'baseCommit=%s\\\\nbaseTree=%s\\\\n' \\\"$(git rev-parse HEAD)\\\" \\\"$(git rev-parse HEAD^{tree})\\\"; for path in trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningRequestBinding.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidSigningRequestBindingException.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningRequestBindingSpec.java; do if test -e \\\"$path\\\"; then sha256sum \\\"$path\\\"; else printf 'ABSENT %s\\\\n' \\\"$path\\\"; fi; done; sha256sum trust-engine-kms-domain/target/javaspec-signing-request-binding-baseline.json; git status --short\",\"timeout\":30}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_aVzKemDKqF2vA9kg8G6to53e|fc_0c2e4e4e7e98fe9d016a5661709aac819191b5f0b939be3de5",
+      "content": "baseCommit=b622e2eb5b8d0d85b921ef30d6a75b0b6d077ffc\nbaseTree=113e9e6efe638af11007e32c91be3025483449fc\nABSENT trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningRequestBinding.java\nABSENT trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidSigningRequestBindingException.java\nABSENT trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningRequestBindingSpec.java\n257c9425d6bad9545dd1856af3b47b3776dc1aa471c668529dc52e17d30429a0  trust-engine-kms-domain/target/javaspec-signing-request-binding-baseline.json\n?? .ide/\n"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_Hr1IIJt6C4ip2f7sHL2P7wSP|fc_0c2e4e4e7e98fe9d016a5661763cf08191bc6a886cae87631a",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"cd trust-engine-kms-domain && ../bin/javaspec describe com.magrathea.trustengine.kms.signing.SigningRequestBinding\",\"timeout\":30}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_Hr1IIJt6C4ip2f7sHL2P7wSP|fc_0c2e4e4e7e98fe9d016a5661763cf08191bc6a886cae87631a",
+      "content": "Generated specification support: target/generated-sources/javaspec/spec/com/magrathea/trustengine/kms/signing/SigningRequestBindingSpecSupport.java\nGenerated specification: src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningRequestBindingSpec.java\nSpecification class: spec.com.magrathea.trustengine.kms.signing.SigningRequestBindingSpec\nDescribed class: com.magrathea.trustengine.kms.signing.SigningRequestBinding\nNo production class was generated. Run `javaspec run` to continue the PHPSpec-style workflow.\n"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_cV5vhbgjWaF4Gi0XZsNSkjP4|fc_0c2e4e4e7e98fe9d016a566183cbfc8191bef83c02aca04443",
+          "type": "function",
+          "function": {
+            "name": "read",
+            "arguments": "{\"path\":\"<workspace>/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningRequestBindingSpec.java\"}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_cV5vhbgjWaF4Gi0XZsNSkjP4|fc_0c2e4e4e7e98fe9d016a566183cbfc8191bef83c02aca04443",
+      "content": "package spec.com.magrathea.trustengine.kms.signing;\n\nimport com.magrathea.trustengine.kms.signing.SigningRequestBinding;\n\npublic class SigningRequestBindingSpec extends SigningRequestBindingSpecSupport {\n    public void it_is_initializable() {\n        shouldHaveType(SigningRequestBinding.class);\n    }\n}\n"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_wIH5LuT5W9N0x89rKe1U1E9b|fc_0c2e4e4e7e98fe9d016a5661b3d8e481919553a33f836763d9",
+          "type": "function",
+          "function": {
+            "name": "edit",
+            "arguments": "{\"path\":\"<workspace>/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningRequestBindingSpec.java\",\"edits\":[{\"oldText\":\"import com.magrathea.trustengine.kms.signing.SigningRequestBinding;\\n\\npublic class SigningRequestBindingSpec extends SigningRequestBindingSpecSupport {\\n    public void it_is_initializable() {\\n        shouldHaveType(SigningRequestBinding.class);\\n    }\\n}\\n\",\"newText\":\"import com.magrathea.trustengine.kms.key.KeyHandle;\\nimport com.magrathea.trustengine.kms.signing.SigningOperationId;\\nimport com.magrathea.trustengine.kms.signing.SigningOperationKind;\\nimport com.magrathea.trustengine.kms.signing.SigningRequestBinding;\\nimport com.magrathea.trustengine.kms.signing.SigningRequestFingerprint;\\nimport com.magrathea.trustengine.kms.signing.SigningScheme;\\n\\nimport java.lang.reflect.InvocationTargetException;\\nimport java.nio.charset.StandardCharsets;\\n\\npublic class SigningRequestBindingSpec extends SigningRequestBindingSpecSupport {\\n    /**\\n     * ADR 0011; REQ-KMS-KEY-AUDIT-002/007/008/009 — features/kms/key-audit.feature\\n     */\\n    public void it_composes_the_exact_complete_logical_audited_sign_content_identity() {\\n        SigningOperationId operationId = new SigningOperationId(\\\"c2lnbmluZy1vcC0wMDAwMQ\\\");\\n        String callerIdentity = \\\"certificate-service\\\";\\n        KeyHandle keyHandle = new KeyHandle(\\\"KH-001\\\");\\n        SigningOperationKind operationKind = SigningOperationKind.SIGN_CONTENT;\\n        SigningScheme signingScheme = SigningScheme.SHA_256_WITH_ECDSA;\\n        SigningRequestFingerprint fingerprint = fingerprintWithFirstByte(1);\\n\\n        shouldBeARecord();\\n        beConstructedWith(\\n                operationId,\\n                callerIdentity,\\n                keyHandle,\\n                operationKind,\\n                signingScheme,\\n                fingerprint);\\n        operationId().shouldReturn(operationId);\\n        callerIdentity().shouldReturn(callerIdentity);\\n        keyHandle().shouldReturn(keyHandle);\\n        operationKind().shouldReturn(operationKind);\\n        signingScheme().shouldReturn(signingScheme);\\n        fingerprint().shouldReturn(fingerprint);\\n\\n        SigningRequestBinding binding = binding(\\n                operationId, callerIdentity, keyHandle, operationKind, signingScheme, fingerprint);\\n        SigningRequestBinding sameBinding = binding(\\n                new SigningOperationId(\\\"c2lnbmluZy1vcC0wMDAwMQ\\\"),\\n                callerIdentity,\\n                new KeyHandle(\\\"KH-001\\\"),\\n                operationKind,\\n                signingScheme,\\n                fingerprintWithFirstByte(1));\\n        shouldEqual(binding, sameBinding);\\n        shouldEqual(binding.hashCode(), sameBinding.hashCode());\\n\\n        shouldEqual(binding.equals(binding(\\n                new SigningOperationId(\\\"C2lnbmluZy1vcC0wMDAwMQ\\\"),\\n                callerIdentity,\\n                keyHandle,\\n                operationKind,\\n                signingScheme,\\n                fingerprint)), false);\\n        shouldEqual(binding.equals(binding(\\n                operationId,\\n                \\\" certificate-service \\\",\\n                keyHandle,\\n                operationKind,\\n                signingScheme,\\n                fingerprint)), false);\\n        shouldEqual(binding.equals(binding(\\n                operationId,\\n                callerIdentity,\\n                new KeyHandle(\\\"KH-002\\\"),\\n                operationKind,\\n                signingScheme,\\n                fingerprint)), false);\\n        shouldEqual(binding.equals(binding(\\n                operationId,\\n                callerIdentity,\\n                keyHandle,\\n                operationKind,\\n                signingScheme,\\n                fingerprintWithFirstByte(2))), false);\\n\\n        String maximumCallerIdentity = \\\"é\\\".repeat(256);\\n        shouldEqual(maximumCallerIdentity.getBytes(StandardCharsets.UTF_8).length, 512);\\n        shouldEqual(binding(\\n                operationId,\\n                maximumCallerIdentity,\\n                keyHandle,\\n                operationKind,\\n                signingScheme,\\n                fingerprint).callerIdentity(), maximumCallerIdentity);\\n\\n        assertInvalidBinding(null, callerIdentity, keyHandle, operationKind, signingScheme, fingerprint);\\n        assertInvalidBinding(operationId, null, keyHandle, operationKind, signingScheme, fingerprint);\\n        assertInvalidBinding(operationId, \\\"\\\", keyHandle, operationKind, signingScheme, fingerprint);\\n        assertInvalidBinding(operationId, \\\" \\\\t\\\\n\\\", keyHandle, operationKind, signingScheme, fingerprint);\\n        assertInvalidBinding(operationId, \\\"é\\\".repeat(257), keyHandle, operationKind, signingScheme, fingerprint);\\n        assertInvalidBinding(operationId, callerIdentity, null, operationKind, signingScheme, fingerprint);\\n        assertInvalidBinding(operationId, callerIdentity, keyHandle, null, signingScheme, fingerprint);\\n        assertInvalidBinding(operationId, callerIdentity, keyHandle, operationKind, null, fingerprint);\\n        assertInvalidBinding(operationId, callerIdentity, keyHandle, operationKind, signingScheme, null);\\n    }\\n\\n    private SigningRequestBinding binding(\\n            SigningOperationId operationId,\\n            String callerIdentity,\\n            KeyHandle keyHandle,\\n            SigningOperationKind operationKind,\\n            SigningScheme signingScheme,\\n            SigningRequestFingerprint fingerprint) {\\n        return new SigningRequestBinding(\\n                operationId,\\n                callerIdentity,\\n                keyHandle,\\n                operationKind,\\n                signingScheme,\\n                fingerprint);\\n    }\\n\\n    private SigningRequestFingerprint fingerprintWithFirstByte(int firstByte) {\\n        byte[] bytes = new byte[32];\\n        bytes[0] = (byte) firstByte;\\n        return new SigningRequestFingerprint(bytes);\\n    }\\n\\n    private void assertInvalidBinding(\\n            SigningOperationId operationId,\\n            String callerIdentity,\\n            KeyHandle keyHandle,\\n            SigningOperationKind operationKind,\\n            SigningScheme signingScheme,\\n            SigningRequestFingerprint fingerprint) {\\n        try {\\n            binding(operationId, callerIdentity, keyHandle, operationKind, signingScheme, fingerprint);\\n            throw new AssertionError(\\\"Expected an invalid signing request binding to be rejected\\\");\\n        } catch (IllegalArgumentException invalidBinding) {\\n            shouldEqual(\\n                    invalidBinding.getClass().getName(),\\n                    \\\"com.magrathea.trustengine.kms.signing.InvalidSigningRequestBindingException\\\");\\n            shouldEqual(readFailureCode(invalidBinding), \\\"INVALID_SIGNING_REQUEST_BINDING\\\");\\n            shouldEqual(\\n                    invalidBinding.getMessage(),\\n                    \\\"SigningRequestBinding requires non-null components and a nonblank caller identity of at most 512 UTF-8 bytes\\\");\\n            if (callerIdentity != null && !callerIdentity.isEmpty()) {\\n                shouldEqual(invalidBinding.getMessage().contains(callerIdentity), false);\\n            }\\n        }\\n    }\\n\\n    private String readFailureCode(IllegalArgumentException invalidBinding) {\\n        try {\\n            return (String) invalidBinding.getClass().getMethod(\\\"code\\\").invoke(invalidBinding);\\n        } catch (NoSuchMethodException | IllegalAccessException | InvocationTargetException reflectionFailure) {\\n            throw new AssertionError(\\\"Expected a stable typed signing request binding failure\\\", reflectionFailure);\\n        }\\n    }\\n}\\n\"}]}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_wIH5LuT5W9N0x89rKe1U1E9b|fc_0c2e4e4e7e98fe9d016a5661b3d8e481919553a33f836763d9",
+      "content": "Successfully replaced 1 block(s) in <workspace>/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningRequestBindingSpec.java."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_0G2PqQ9sX5lyWtt0aLHUVSJd|fc_0c2e4e4e7e98fe9d016a5661cd8744819191f58bb631bbb2f9",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"git diff --no-index --check /dev/null trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningRequestBindingSpec.java; status=$?; if test \\\"$status\\\" -gt 1; then exit \\\"$status\\\"; fi; git diff --no-index --stat /dev/null trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningRequestBindingSpec.java || true; git diff --no-index -- /dev/null trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningRequestBindingSpec.java || true\",\"timeout\":30}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_0G2PqQ9sX5lyWtt0aLHUVSJd|fc_0c2e4e4e7e98fe9d016a5661cd8744819191f58bb631bbb2f9",
+      "content": " .../kms/signing/SigningRequestBindingSpec.java     | 155 +++++++++++++++++++++\n 1 file changed, 155 insertions(+)\ndiff --git a/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningRequestBindingSpec.java b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningRequestBindingSpec.java\nnew file mode 100644\nindex 0000000..5c34da0\n--- /dev/null\n+++ b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningRequestBindingSpec.java\n@@ -0,0 +1,155 @@\n+package spec.com.magrathea.trustengine.kms.signing;\n+\n+import com.magrathea.trustengine.kms.key.KeyHandle;\n+import com.magrathea.trustengine.kms.signing.SigningOperationId;\n+import com.magrathea.trustengine.kms.signing.SigningOperationKind;\n+import com.magrathea.trustengine.kms.signing.SigningRequestBinding;\n+import com.magrathea.trustengine.kms.signing.SigningRequestFingerprint;\n+import com.magrathea.trustengine.kms.signing.SigningScheme;\n+\n+import java.lang.reflect.InvocationTargetException;\n+import java.nio.charset.StandardCharsets;\n+\n+public class SigningRequestBindingSpec extends SigningRequestBindingSpecSupport {\n+    /**\n+     * ADR 0011; REQ-KMS-KEY-AUDIT-002/007/008/009 — features/kms/key-audit.feature\n+     */\n+    public void it_composes_the_exact_complete_logical_audited_sign_content_identity() {\n+        SigningOperationId operationId = new SigningOperationId(\"c2lnbmluZy1vcC0wMDAwMQ\");\n+        String callerIdentity = \"certificate-service\";\n+        KeyHandle keyHandle = new KeyHandle(\"KH-001\");\n+        SigningOperationKind operationKind = SigningOperationKind.SIGN_CONTENT;\n+        SigningScheme signingScheme = SigningScheme.SHA_256_WITH_ECDSA;\n+        SigningRequestFingerprint fingerprint = fingerprintWithFirstByte(1);\n+\n+        shouldBeARecord();\n+        beConstructedWith(\n+                operationId,\n+                callerIdentity,\n+                keyHandle,\n+                operationKind,\n+                signingScheme,\n+                fingerprint);\n+        operationId().shouldReturn(operationId);\n+        callerIdentity().shouldReturn(callerIdentity);\n+        keyHandle().shouldReturn(keyHandle);\n+        operationKind().shouldReturn(operationKind);\n+        signingScheme().shouldReturn(signingScheme);\n+        fingerprint().shouldReturn(fingerprint);\n+\n+        SigningRequestBinding binding = binding(\n+                operationId, callerIdentity, keyHandle, operationKind, signingScheme, fingerprint);\n+        SigningRequestBinding sameBinding = binding(\n+                new SigningOperationId(\"c2lnbmluZy1vcC0wMDAwMQ\"),\n+                callerIdentity,\n+                new KeyHandle(\"KH-001\"),\n+                operationKind,\n+                signingScheme,\n+                fingerprintWithFirstByte(1));\n+        shouldEqual(binding, sameBinding);\n+        shouldEqual(binding.hashCode(), sameBinding.hashCode());\n+\n+        shouldEqual(binding.equals(binding(\n+                new SigningOperationId(\"C2lnbmluZy1vcC0wMDAwMQ\"),\n+                callerIdentity,\n+                keyHandle,\n+                operationKind,\n+                signingScheme,\n+                fingerprint)), false);\n+        shouldEqual(binding.equals(binding(\n+                operationId,\n+                \" certificate-service \",\n+                keyHandle,\n+                operationKind,\n+                signingScheme,\n+                fingerprint)), false);\n+        shouldEqual(binding.equals(binding(\n+                operationId,\n+                callerIdentity,\n+                new KeyHandle(\"KH-002\"),\n+                operationKind,\n+                signingScheme,\n+                fingerprint)), false);\n+        shouldEqual(binding.equals(binding(\n+                operationId,\n+                callerIdentity,\n+                keyHandle,\n+                operationKind,\n+                signingScheme,\n+                fingerprintWithFirstByte(2))), false);\n+\n+        String maximumCallerIdentity = \"é\".repeat(256);\n+        shouldEqual(maximumCallerIdentity.getBytes(StandardCharsets.UTF_8).length, 512);\n+        shouldEqual(binding(\n+                operationId,\n+                maximumCallerIdentity,\n+                keyHandle,\n+                operationKind,\n+                signingScheme,\n+                fingerprint).callerIdentity(), maximumCallerIdentity);\n+\n+        assertInvalidBinding(null, callerIdentity, keyHandle, operationKind, signingScheme, fingerprint);\n+        assertInvalidBinding(operationId, null, keyHandle, operationKind, signingScheme, fingerprint);\n+        assertInvalidBinding(operationId, \"\", keyHandle, operationKind, signingScheme, fingerprint);\n+        assertInvalidBinding(operationId, \" \\t\\n\", keyHandle, operationKind, signingScheme, fingerprint);\n+        assertInvalidBinding(operationId, \"é\".repeat(257), keyHandle, operationKind, signingScheme, fingerprint);\n+        assertInvalidBinding(operationId, callerIdentity, null, operationKind, signingScheme, fingerprint);\n+        assertInvalidBinding(operationId, callerIdentity, keyHandle, null, signingScheme, fingerprint);\n+        assertInvalidBinding(operationId, callerIdentity, keyHandle, operationKind, null, fingerprint);\n+        assertInvalidBinding(operationId, callerIdentity, keyHandle, operationKind, signingScheme, null);\n+    }\n+\n+    private SigningRequestBinding binding(\n+            SigningOperationId operationId,\n+            String callerIdentity,\n+            KeyHandle keyHandle,\n+            SigningOperationKind operationKind,\n+            SigningScheme signingScheme,\n+            SigningRequestFingerprint fingerprint) {\n+        return new SigningRequestBinding(\n+                operationId,\n+                callerIdentity,\n+                keyHandle,\n+                operationKind,\n+                signingScheme,\n+                fingerprint);\n+    }\n+\n+    private SigningRequestFingerprint fingerprintWithFirstByte(int firstByte) {\n+        byte[] bytes = new byte[32];\n+        bytes[0] = (byte) firstByte;\n+        return new SigningRequestFingerprint(bytes);\n+    }\n+\n+    private void assertInvalidBinding(\n+            SigningOperationId operationId,\n+            String callerIdentity,\n+            KeyHandle keyHandle,\n+            SigningOperationKind operationKind,\n+            SigningScheme signingScheme,\n+            SigningRequestFingerprint fingerprint) {\n+        try {\n+            binding(operationId, callerIdentity, keyHandle, operationKind, signingScheme, fingerprint);\n+            throw new AssertionError(\"Expected an invalid signing request binding to be rejected\");\n+        } catch (IllegalArgumentException invalidBinding) {\n+            shouldEqual(\n+                    invalidBinding.getClass().getName(),\n+                    \"com.magrathea.trustengine.kms.signing.InvalidSigningRequestBindingException\");\n+            shouldEqual(readFailureCode(invalidBinding), \"INVALID_SIGNING_REQUEST_BINDING\");\n+            shouldEqual(\n+                    invalidBinding.getMessage(),\n+                    \"SigningRequestBinding requires non-null components and a nonblank caller identity of at most 512 UTF-8 bytes\");\n+            if (callerIdentity != null && !callerIdentity.isEmpty()) {\n+                shouldEqual(invalidBinding.getMessage().contains(callerIdentity), false);\n+            }\n+        }\n+    }\n+\n+    private String readFailureCode(IllegalArgumentException invalidBinding) {\n+        try {\n+            return (String) invalidBinding.getClass().getMethod(\"code\").invoke(invalidBinding);\n+        } catch (NoSuchMethodException | IllegalAccessException | InvocationTargetException reflectionFailure) {\n+            throw new AssertionError(\"Expected a stable typed signing request binding failure\", reflectionFailure);\n+        }\n+    }\n+}\n"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_BJOR6sQ68Y8EuK6dZuu2VPM1|fc_0c2e4e4e7e98fe9d016a5661d54d90819194d38359f1f3c706",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"cd trust-engine-kms-domain && ../bin/javaspec run --dry-run --compile --profile java21 --class com.magrathea.trustengine.kms.signing.SigningRequestBinding --example it_composes_the_exact_complete_logical_audited_sign_content_identity --formatter pretty --report target/javaspec-signing-request-binding-red.json\",\"timeout\":120}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_BJOR6sQ68Y8EuK6dZuu2VPM1|fc_0c2e4e4e7e98fe9d016a5661d54d90819194d38359f1f3c706",
+      "content": "Found 1 specification(s) in src/test/java.\nWould update specification support: target/generated-sources/javaspec/spec/com/magrathea/trustengine/kms/signing/SigningRequestBindingSpecSupport.java\nspec.com.magrathea.trustengine.kms.signing.SigningRequestBindingSpec describes missing record com.magrathea.trustengine.kms.signing.SigningRequestBinding.\nSpec file: src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningRequestBindingSpec.java\nTarget path: src/main/java/com/magrathea/trustengine/kms/signing/SigningRequestBinding.java\nWould generate record skeleton: src/main/java/com/magrathea/trustengine/kms/signing/SigningRequestBinding.java\nDry-run found pending generation/update work; no files were written.\n\n\nCommand exited with code 1"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_L9gMVUeFsxrb7lXdx0s5mgw6|fc_0c2e4e4e7e98fe9d016a5661dc363081919812566bb72231a2",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"cd trust-engine-kms-domain && ../bin/javaspec run --generate --compile --profile java21 --class com.magrathea.trustengine.kms.signing.SigningRequestBinding --example it_composes_the_exact_complete_logical_audited_sign_content_identity --formatter pretty --report target/javaspec-signing-request-binding-generated-red.json\",\"timeout\":120}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_L9gMVUeFsxrb7lXdx0s5mgw6|fc_0c2e4e4e7e98fe9d016a5661dc363081919812566bb72231a2",
+      "content": "Found 1 specification(s) in src/test/java.\nUpdated specification support: target/generated-sources/javaspec/spec/com/magrathea/trustengine/kms/signing/SigningRequestBindingSpecSupport.java\nspec.com.magrathea.trustengine.kms.signing.SigningRequestBindingSpec describes missing record com.magrathea.trustengine.kms.signing.SigningRequestBinding.\nSpec file: src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningRequestBindingSpec.java\nTarget path: src/main/java/com/magrathea/trustengine/kms/signing/SigningRequestBinding.java\nGenerated record skeleton: src/main/java/com/magrathea/trustengine/kms/signing/SigningRequestBinding.java\nCompiled 30 source file(s) to target/javaspec-classes.\nExample results:\n  FAILED spec.com.magrathea.trustengine.kms.signing.SigningRequestBindingSpec#it_composes_the_exact_complete_logical_audited_sign_content_identity (it composes the exact complete logical audited sign content identity): Assertion failed - java.lang.AssertionError: Expected an invalid signing request binding to be rejected\nExamples: 1 total, 0 passed, 1 failed, 0 broken, 0 skipped, 0 pending.\nFailed examples:\n  FAILED spec.com.magrathea.trustengine.kms.signing.SigningRequestBindingSpec#it_composes_the_exact_complete_logical_audited_sign_content_identity (it composes the exact complete logical audited sign content identity): Assertion failed - java.lang.AssertionError: Expected an invalid signing request binding to be rejected\n\n\nCommand exited with code 1"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_00aZIMDIjCTohF5Nm42pFCY6|fc_0c2e4e4e7e98fe9d016a5661e180ec819181eda6d2f9df5a1b",
+          "type": "function",
+          "function": {
+            "name": "read",
+            "arguments": "{\"path\":\"<workspace>/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningRequestBinding.java\"}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_00aZIMDIjCTohF5Nm42pFCY6|fc_0c2e4e4e7e98fe9d016a5661e180ec819181eda6d2f9df5a1b",
+      "content": "package com.magrathea.trustengine.kms.signing;\n\nimport com.magrathea.trustengine.kms.key.KeyHandle;\n\npublic record SigningRequestBinding(SigningOperationId operationId, String callerIdentity, KeyHandle keyHandle, SigningOperationKind operationKind, SigningScheme signingScheme, SigningRequestFingerprint fingerprint) { }\n"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_nVoDSEYu7WV3yh5OZr5GsUhJ|fc_0c2e4e4e7e98fe9d016a5661f0cf7c8191b9fdb5637e12dec3",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"sha256sum trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningRequestBinding.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningRequestBindingSpec.java trust-engine-kms-domain/target/javaspec-signing-request-binding-red.json trust-engine-kms-domain/target/javaspec-signing-request-binding-generated-red.json; git status --short\",\"timeout\":30}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_nVoDSEYu7WV3yh5OZr5GsUhJ|fc_0c2e4e4e7e98fe9d016a5661f0cf7c8191b9fdb5637e12dec3",
+      "content": "60820f358742228e31c2694a616171b20fee33e46237627720ea5381591ab91d  trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningRequestBinding.java\ne2b7fec05ea0f3698cf1ec3844a6d9c6bd4b9e004217f6e3c9ff61e33e86e54f  trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningRequestBindingSpec.java\n55a4f87d7f64fd333938485d36f155e4169ef1a5cc53d9ae0f5e07e3aefcbba0  trust-engine-kms-domain/target/javaspec-signing-request-binding-generated-red.json\nsha256sum: trust-engine-kms-domain/target/javaspec-signing-request-binding-red.json: File o directory non esistente\n?? .ide/\n?? trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningRequestBinding.java\n?? trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningRequestBindingSpec.java\n"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_qngQGL03kO8AtIpOL7QkyPnO|fc_0c2e4e4e7e98fe9d016a5661f4ea048191931f971fff4a1722",
+          "type": "function",
+          "function": {
+            "name": "edit",
+            "arguments": "{\"path\":\"<workspace>/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningRequestBinding.java\",\"edits\":[{\"oldText\":\"import com.magrathea.trustengine.kms.key.KeyHandle;\\n\\npublic record SigningRequestBinding(SigningOperationId operationId, String callerIdentity, KeyHandle keyHandle, SigningOperationKind operationKind, SigningScheme signingScheme, SigningRequestFingerprint fingerprint) { }\\n\",\"newText\":\"import com.magrathea.trustengine.kms.key.KeyHandle;\\n\\nimport java.nio.charset.StandardCharsets;\\n\\npublic record SigningRequestBinding(\\n        SigningOperationId operationId,\\n        String callerIdentity,\\n        KeyHandle keyHandle,\\n        SigningOperationKind operationKind,\\n        SigningScheme signingScheme,\\n        SigningRequestFingerprint fingerprint) {\\n    private static final int MAX_CALLER_IDENTITY_BYTES = 512;\\n\\n    public SigningRequestBinding {\\n        if (operationId == null\\n                || callerIdentity == null\\n                || callerIdentity.isBlank()\\n                || callerIdentity.getBytes(StandardCharsets.UTF_8).length > MAX_CALLER_IDENTITY_BYTES\\n                || keyHandle == null\\n                || operationKind == null\\n                || signingScheme == null\\n                || fingerprint == null) {\\n            throw new InvalidSigningRequestBindingException();\\n        }\\n    }\\n}\\n\"}]}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_qngQGL03kO8AtIpOL7QkyPnO|fc_0c2e4e4e7e98fe9d016a5661f4ea048191931f971fff4a1722",
+      "content": "Successfully replaced 1 block(s) in <workspace>/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningRequestBinding.java."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_K4ZMXXoz4F8aRlv41AEQFeiQ|fc_0c2e4e4e7e98fe9d016a5662027a948191bfe7300cbfb92003",
+          "type": "function",
+          "function": {
+            "name": "write",
+            "arguments": "{\"path\":\"<workspace>/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidSigningRequestBindingException.java\",\"content\":\"package com.magrathea.trustengine.kms.signing;\\n\\npublic final class InvalidSigningRequestBindingException extends IllegalArgumentException {\\n    private static final String CODE = \\\"INVALID_SIGNING_REQUEST_BINDING\\\";\\n    private static final String MESSAGE =\\n            \\\"SigningRequestBinding requires non-null components and a nonblank caller identity of at most 512 UTF-8 bytes\\\";\\n\\n    InvalidSigningRequestBindingException() {\\n        super(MESSAGE);\\n    }\\n\\n    public String code() {\\n        return CODE;\\n    }\\n}\\n\"}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_K4ZMXXoz4F8aRlv41AEQFeiQ|fc_0c2e4e4e7e98fe9d016a5662027a948191bfe7300cbfb92003",
+      "content": "Successfully wrote 514 bytes to <workspace>/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidSigningRequestBindingException.java"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_qarSSRuoqt6ctWupff05MIEK|fc_0c2e4e4e7e98fe9d016a56620c18588191b3f97b8b9636bd3b",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --class com.magrathea.trustengine.kms.signing.SigningRequestBinding --example it_composes_the_exact_complete_logical_audited_sign_content_identity --formatter pretty --report target/javaspec-signing-request-binding-selected-green.json\",\"timeout\":120}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_qarSSRuoqt6ctWupff05MIEK|fc_0c2e4e4e7e98fe9d016a56620c18588191b3f97b8b9636bd3b",
+      "content": "Found 1 specification(s) in src/test/java.\nspec.com.magrathea.trustengine.kms.signing.SigningRequestBindingSpec describes record com.magrathea.trustengine.kms.signing.SigningRequestBinding; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningRequestBinding.java\nCompiled 31 source file(s) to target/javaspec-classes.\nExample results:\n  PASSED spec.com.magrathea.trustengine.kms.signing.SigningRequestBindingSpec#it_composes_the_exact_complete_logical_audited_sign_content_identity (it composes the exact complete logical audited sign content identity)\nExamples: 1 total, 1 passed, 0 failed, 0 broken, 0 skipped, 0 pending.\n"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_iwjWvgFt0CX0veF6VTBcbX5Y|fc_0c2e4e4e7e98fe9d016a56621311948191aeeed5c833747eb8",
+          "type": "function",
+          "function": {
+            "name": "edit",
+            "arguments": "{\"path\":\"<workspace>/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningRequestBindingSpec.java\",\"edits\":[{\"oldText\":\"import com.magrathea.trustengine.kms.key.KeyHandle;\\nimport com.magrathea.trustengine.kms.signing.SigningOperationId;\\n\",\"newText\":\"import com.magrathea.trustengine.kms.key.KeyHandle;\\nimport com.magrathea.trustengine.kms.signing.InvalidSigningRequestBindingException;\\nimport com.magrathea.trustengine.kms.signing.SigningOperationId;\\n\"},{\"oldText\":\"import java.lang.reflect.InvocationTargetException;\\nimport java.nio.charset.StandardCharsets;\\n\",\"newText\":\"import java.nio.charset.StandardCharsets;\\n\"},{\"oldText\":\"        } catch (IllegalArgumentException invalidBinding) {\\n            shouldEqual(\\n                    invalidBinding.getClass().getName(),\\n                    \\\"com.magrathea.trustengine.kms.signing.InvalidSigningRequestBindingException\\\");\\n            shouldEqual(readFailureCode(invalidBinding), \\\"INVALID_SIGNING_REQUEST_BINDING\\\");\\n            shouldEqual(\\n                    invalidBinding.getMessage(),\\n                    \\\"SigningRequestBinding requires non-null components and a nonblank caller identity of at most 512 UTF-8 bytes\\\");\\n            if (callerIdentity != null && !callerIdentity.isEmpty()) {\\n                shouldEqual(invalidBinding.getMessage().contains(callerIdentity), false);\\n            }\\n        }\\n    }\\n\\n    private String readFailureCode(IllegalArgumentException invalidBinding) {\\n        try {\\n            return (String) invalidBinding.getClass().getMethod(\\\"code\\\").invoke(invalidBinding);\\n        } catch (NoSuchMethodException | IllegalAccessException | InvocationTargetException reflectionFailure) {\\n            throw new AssertionError(\\\"Expected a stable typed signing request binding failure\\\", reflectionFailure);\\n        }\\n    }\\n\",\"newText\":\"        } catch (InvalidSigningRequestBindingException invalidBinding) {\\n            shouldEqual(invalidBinding.code(), \\\"INVALID_SIGNING_REQUEST_BINDING\\\");\\n            shouldEqual(\\n                    invalidBinding.getMessage(),\\n                    \\\"SigningRequestBinding requires non-null components and a nonblank caller identity of at most 512 UTF-8 bytes\\\");\\n            if (callerIdentity != null && !callerIdentity.isEmpty()) {\\n                shouldEqual(invalidBinding.getMessage().contains(callerIdentity), false);\\n            }\\n        }\\n    }\\n\"}]}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_iwjWvgFt0CX0veF6VTBcbX5Y|fc_0c2e4e4e7e98fe9d016a56621311948191aeeed5c833747eb8",
+      "content": "Successfully replaced 3 block(s) in <workspace>/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningRequestBindingSpec.java."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_X8GOxSBC6rW7UfMRbOnQkiF0|fc_0c2e4e4e7e98fe9d016a566228200881918da70653c34d1e91",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --class com.magrathea.trustengine.kms.signing.SigningRequestBinding --example it_composes_the_exact_complete_logical_audited_sign_content_identity --formatter pretty --report target/javaspec-signing-request-binding-selected-green.json\",\"timeout\":120}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_X8GOxSBC6rW7UfMRbOnQkiF0|fc_0c2e4e4e7e98fe9d016a566228200881918da70653c34d1e91",
+      "content": "Found 1 specification(s) in src/test/java.\nspec.com.magrathea.trustengine.kms.signing.SigningRequestBindingSpec describes record com.magrathea.trustengine.kms.signing.SigningRequestBinding; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningRequestBinding.java\nCompiled 31 source file(s) to target/javaspec-classes.\nExample results:\n  PASSED spec.com.magrathea.trustengine.kms.signing.SigningRequestBindingSpec#it_composes_the_exact_complete_logical_audited_sign_content_identity (it composes the exact complete logical audited sign content identity)\nExamples: 1 total, 1 passed, 0 failed, 0 broken, 0 skipped, 0 pending.\n"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_8ZGmcsdN6dr8L6wrH29O1JPq|fc_0c2e4e4e7e98fe9d016a56622ce7188191ad37f2bab8bd0661",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter progress --report target/javaspec-signing-request-binding-full-green.json\",\"timeout\":120}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_8ZGmcsdN6dr8L6wrH29O1JPq|fc_0c2e4e4e7e98fe9d016a56622ce7188191ad37f2bab8bd0661",
+      "content": "Found 13 specification(s) in src/test/java.\nspec.com.magrathea.trustengine.kms.key.DestructionOperationIdSpec describes record com.magrathea.trustengine.kms.key.DestructionOperationId; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/DestructionOperationId.java\nspec.com.magrathea.trustengine.kms.key.KeyHandleSpec describes record com.magrathea.trustengine.kms.key.KeyHandle; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KeyHandle.java\nspec.com.magrathea.trustengine.kms.key.KeyLifecycleStateSpec describes enum com.magrathea.trustengine.kms.key.KeyLifecycleState; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KeyLifecycleState.java\nspec.com.magrathea.trustengine.kms.key.KeyMetadataSpec describes record com.magrathea.trustengine.kms.key.KeyMetadata; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java\nspec.com.magrathea.trustengine.kms.key.KeyOriginSpec describes enum com.magrathea.trustengine.kms.key.KeyOrigin; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KeyOrigin.java\nspec.com.magrathea.trustengine.kms.key.KmsKeyAlgorithmSpec describes enum com.magrathea.trustengine.kms.key.KmsKeyAlgorithm; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KmsKeyAlgorithm.java\nspec.com.magrathea.trustengine.kms.key.KmsKeyUsageSpec describes enum com.magrathea.trustengine.kms.key.KmsKeyUsage; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KmsKeyUsage.java\nspec.com.magrathea.trustengine.kms.signing.Sha256PrehashedDigestSpec describes record com.magrathea.trustengine.kms.signing.Sha256PrehashedDigest; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/Sha256PrehashedDigest.java\nspec.com.magrathea.trustengine.kms.signing.SigningOperationIdSpec describes record com.magrathea.trustengine.kms.signing.SigningOperationId; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationId.java\nspec.com.magrathea.trustengine.kms.signing.SigningOperationKindSpec describes enum com.magrathea.trustengine.kms.signing.SigningOperationKind; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationKind.java\nspec.com.magrathea.trustengine.kms.signing.SigningRequestBindingSpec describes record com.magrathea.trustengine.kms.signing.SigningRequestBinding; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningRequestBinding.java\nspec.com.magrathea.trustengine.kms.signing.SigningRequestFingerprintSpec describes record com.magrathea.trustengine.kms.signing.SigningRequestFingerprint; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningRequestFingerprint.java\nspec.com.magrathea.trustengine.kms.signing.SigningSchemeSpec describes enum com.magrathea.trustengine.kms.signing.SigningScheme; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningScheme.java\nCompilation up to date (31 source file(s), target/javaspec-classes).\nExamples: 26 total, 26 passed, 0 failed, 0 broken, 0 skipped, 0 pending.\n"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_tcZmANJMQAvtihMHRSm3qKjv|fc_0c2e4e4e7e98fe9d016a56623536988191b24507bdb1a2ee8e",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"mvn -pl trust-engine-kms-domain verify > trust-engine-kms-domain/target/maven-signing-request-binding-verify.log 2>&1; status=$?; tail -25 trust-engine-kms-domain/target/maven-signing-request-binding-verify.log; sha256sum trust-engine-kms-domain/target/maven-signing-request-binding-verify.log; exit \\\"$status\\\"\",\"timeout\":240}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_tcZmANJMQAvtihMHRSm3qKjv|fc_0c2e4e4e7e98fe9d016a56623536988191b24507bdb1a2ee8e",
+      "content": "[INFO] Running spec.com.magrathea.trustengine.kms.signing.SigningRequestFingerprintSpec\n[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s -- in spec.com.magrathea.trustengine.kms.signing.SigningRequestFingerprintSpec\n[INFO] Running spec.com.magrathea.trustengine.kms.signing.SigningSchemeSpec\n[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s -- in spec.com.magrathea.trustengine.kms.signing.SigningSchemeSpec\n[INFO] \n[INFO] Results:\n[INFO] \n[INFO] Tests run: 26, Failures: 0, Errors: 0, Skipped: 0\n[INFO] \n[INFO] \n[INFO] --- jar:3.5.0:jar (default-jar) @ trust-engine-kms-domain ---\n[INFO] Building jar: <workspace>/trust-engine-kms-domain/target/trust-engine-kms-domain-1.0.0-SNAPSHOT.jar\n[INFO] \n[INFO] --- javaspec:1.0.0-RC4-dev-4a140c9:run (javaspec-verify) @ trust-engine-kms-domain ---\n[INFO] javaspec: running suite 'default' from <workspace>/trust-engine-kms-domain/src/test/java.\n[INFO] javaspec: formatter progress.\n[INFO] javaspec: found 13 specification(s).\n[INFO] javaspec: examples total=26, passed=26, failed=0, broken=0, skipped=0, pending=0.\n[INFO] javaspec: Examples: 26 total, 26 passed, 0 failed, 0 broken, 0 skipped, 0 pending.\n[INFO] ------------------------------------------------------------------------\n[INFO] BUILD SUCCESS\n[INFO] ------------------------------------------------------------------------\n[INFO] Total time:  1.967 s\n[INFO] Finished at: 2026-07-14T18:22:16+02:00\n[INFO] ------------------------------------------------------------------------\n0c61c24030c45e647075b00b3898a6f9b4bcd19a8a221cf6e3ed9f21bceecbff  trust-engine-kms-domain/target/maven-signing-request-binding-verify.log\n"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_hTw9rfz1uyTbzRBnyZEALF5Q|fc_0c2e4e4e7e98fe9d016a56624f24688191aa3c4fc3172cf170",
+          "type": "function",
+          "function": {
+            "name": "edit",
+            "arguments": "{\"path\":\"<workspace>/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningRequestBindingSpec.java\",\"edits\":[{\"oldText\":\"        assertInvalidBinding(operationId, \\\" \\\\t\\\\n\\\", keyHandle, operationKind, signingScheme, fingerprint);\\n        assertInvalidBinding(operationId, \\\"é\\\".repeat(257), keyHandle, operationKind, signingScheme, fingerprint);\\n\",\"newText\":\"        assertInvalidBinding(operationId, \\\" \\\\t\\\\n\\\", keyHandle, operationKind, signingScheme, fingerprint);\\n        assertInvalidBinding(operationId, \\\"a\\\".repeat(513), keyHandle, operationKind, signingScheme, fingerprint);\\n        assertInvalidBinding(operationId, \\\"é\\\".repeat(257), keyHandle, operationKind, signingScheme, fingerprint);\\n\"}]}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_hTw9rfz1uyTbzRBnyZEALF5Q|fc_0c2e4e4e7e98fe9d016a56624f24688191aa3c4fc3172cf170",
+      "content": "Successfully replaced 1 block(s) in <workspace>/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningRequestBindingSpec.java."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_UgSjgKHipm1Ee3JDqG7kjojl|fc_0c2e4e4e7e98fe9d016a56625d70c481919c4c683f4193a773",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"git diff --check && git diff --stat && git diff -- trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningRequestBindingSpec.java\",\"timeout\":30}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_UgSjgKHipm1Ee3JDqG7kjojl|fc_0c2e4e4e7e98fe9d016a56625d70c481919c4c683f4193a773",
+      "content": " .../com/magrathea/trustengine/kms/signing/SigningRequestBindingSpec.java | 1 +\n 1 file changed, 1 insertion(+)\ndiff --git a/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningRequestBindingSpec.java b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningRequestBindingSpec.java\nindex e97e90a..ba68852 100644\n--- a/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningRequestBindingSpec.java\n+++ b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningRequestBindingSpec.java\n@@ -92,6 +92,7 @@ public class SigningRequestBindingSpec extends SigningRequestBindingSpecSupport\n         assertInvalidBinding(operationId, null, keyHandle, operationKind, signingScheme, fingerprint);\n         assertInvalidBinding(operationId, \"\", keyHandle, operationKind, signingScheme, fingerprint);\n         assertInvalidBinding(operationId, \" \\t\\n\", keyHandle, operationKind, signingScheme, fingerprint);\n+        assertInvalidBinding(operationId, \"a\".repeat(513), keyHandle, operationKind, signingScheme, fingerprint);\n         assertInvalidBinding(operationId, \"é\".repeat(257), keyHandle, operationKind, signingScheme, fingerprint);\n         assertInvalidBinding(operationId, callerIdentity, null, operationKind, signingScheme, fingerprint);\n         assertInvalidBinding(operationId, callerIdentity, keyHandle, null, signingScheme, fingerprint);\n"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_DxOgBZbHoif7YhfYSMo20voP|fc_0c2e4e4e7e98fe9d016a566260215881918b6a67ae8f812b7e",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --class com.magrathea.trustengine.kms.signing.SigningRequestBinding --example it_composes_the_exact_complete_logical_audited_sign_content_identity --formatter pretty --report target/javaspec-signing-request-binding-selected-green.json\",\"timeout\":120}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_DxOgBZbHoif7YhfYSMo20voP|fc_0c2e4e4e7e98fe9d016a566260215881918b6a67ae8f812b7e",
+      "content": "Found 1 specification(s) in src/test/java.\nspec.com.magrathea.trustengine.kms.signing.SigningRequestBindingSpec describes record com.magrathea.trustengine.kms.signing.SigningRequestBinding; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningRequestBinding.java\nCompiled 31 source file(s) to target/javaspec-classes.\nExample results:\n  PASSED spec.com.magrathea.trustengine.kms.signing.SigningRequestBindingSpec#it_composes_the_exact_complete_logical_audited_sign_content_identity (it composes the exact complete logical audited sign content identity)\nExamples: 1 total, 1 passed, 0 failed, 0 broken, 0 skipped, 0 pending.\n"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_tSufWeuiYybrOUSQlmzwujjA|fc_0c2e4e4e7e98fe9d016a56626515f48191ae1797adbef4a328",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter progress --report target/javaspec-signing-request-binding-full-green.json\",\"timeout\":120}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_tSufWeuiYybrOUSQlmzwujjA|fc_0c2e4e4e7e98fe9d016a56626515f48191ae1797adbef4a328",
+      "content": "Found 13 specification(s) in src/test/java.\nspec.com.magrathea.trustengine.kms.key.DestructionOperationIdSpec describes record com.magrathea.trustengine.kms.key.DestructionOperationId; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/DestructionOperationId.java\nspec.com.magrathea.trustengine.kms.key.KeyHandleSpec describes record com.magrathea.trustengine.kms.key.KeyHandle; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KeyHandle.java\nspec.com.magrathea.trustengine.kms.key.KeyLifecycleStateSpec describes enum com.magrathea.trustengine.kms.key.KeyLifecycleState; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KeyLifecycleState.java\nspec.com.magrathea.trustengine.kms.key.KeyMetadataSpec describes record com.magrathea.trustengine.kms.key.KeyMetadata; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java\nspec.com.magrathea.trustengine.kms.key.KeyOriginSpec describes enum com.magrathea.trustengine.kms.key.KeyOrigin; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KeyOrigin.java\nspec.com.magrathea.trustengine.kms.key.KmsKeyAlgorithmSpec describes enum com.magrathea.trustengine.kms.key.KmsKeyAlgorithm; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KmsKeyAlgorithm.java\nspec.com.magrathea.trustengine.kms.key.KmsKeyUsageSpec describes enum com.magrathea.trustengine.kms.key.KmsKeyUsage; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KmsKeyUsage.java\nspec.com.magrathea.trustengine.kms.signing.Sha256PrehashedDigestSpec describes record com.magrathea.trustengine.kms.signing.Sha256PrehashedDigest; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/Sha256PrehashedDigest.java\nspec.com.magrathea.trustengine.kms.signing.SigningOperationIdSpec describes record com.magrathea.trustengine.kms.signing.SigningOperationId; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationId.java\nspec.com.magrathea.trustengine.kms.signing.SigningOperationKindSpec describes enum com.magrathea.trustengine.kms.signing.SigningOperationKind; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationKind.java\nspec.com.magrathea.trustengine.kms.signing.SigningRequestBindingSpec describes record com.magrathea.trustengine.kms.signing.SigningRequestBinding; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningRequestBinding.java\nspec.com.magrathea.trustengine.kms.signing.SigningRequestFingerprintSpec describes record com.magrathea.trustengine.kms.signing.SigningRequestFingerprint; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningRequestFingerprint.java\nspec.com.magrathea.trustengine.kms.signing.SigningSchemeSpec describes enum com.magrathea.trustengine.kms.signing.SigningScheme; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningScheme.java\nCompilation up to date (31 source file(s), target/javaspec-classes).\nExamples: 26 total, 26 passed, 0 failed, 0 broken, 0 skipped, 0 pending.\n"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_RRo06oczkHLQMVTC7iNlmIlZ|fc_0c2e4e4e7e98fe9d016a566269dcfc8191bb9f4dfd8e13ebfb",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"mvn -pl trust-engine-kms-domain verify > trust-engine-kms-domain/target/maven-signing-request-binding-verify.log 2>&1; status=$?; tail -25 trust-engine-kms-domain/target/maven-signing-request-binding-verify.log; sha256sum trust-engine-kms-domain/target/maven-signing-request-binding-verify.log; exit \\\"$status\\\"\",\"timeout\":240}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_RRo06oczkHLQMVTC7iNlmIlZ|fc_0c2e4e4e7e98fe9d016a566269dcfc8191bb9f4dfd8e13ebfb",
+      "content": "[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s -- in spec.com.magrathea.trustengine.kms.signing.SigningRequestBindingSpec\n[INFO] Running spec.com.magrathea.trustengine.kms.signing.SigningRequestFingerprintSpec\n[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s -- in spec.com.magrathea.trustengine.kms.signing.SigningRequestFingerprintSpec\n[INFO] Running spec.com.magrathea.trustengine.kms.signing.SigningSchemeSpec\n[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in spec.com.magrathea.trustengine.kms.signing.SigningSchemeSpec\n[INFO] \n[INFO] Results:\n[INFO] \n[INFO] Tests run: 26, Failures: 0, Errors: 0, Skipped: 0\n[INFO] \n[INFO] \n[INFO] --- jar:3.5.0:jar (default-jar) @ trust-engine-kms-domain ---\n[INFO] \n[INFO] --- javaspec:1.0.0-RC4-dev-4a140c9:run (javaspec-verify) @ trust-engine-kms-domain ---\n[INFO] javaspec: running suite 'default' from <workspace>/trust-engine-kms-domain/src/test/java.\n[INFO] javaspec: formatter progress.\n[INFO] javaspec: found 13 specification(s).\n[INFO] javaspec: examples total=26, passed=26, failed=0, broken=0, skipped=0, pending=0.\n[INFO] javaspec: Examples: 26 total, 26 passed, 0 failed, 0 broken, 0 skipped, 0 pending.\n[INFO] ------------------------------------------------------------------------\n[INFO] BUILD SUCCESS\n[INFO] ------------------------------------------------------------------------\n[INFO] Total time:  1.909 s\n[INFO] Finished at: 2026-07-14T18:23:08+02:00\n[INFO] ------------------------------------------------------------------------\n20f75dc596625ead62453bc0e35ce40bb17020eaa5823953cc63195dc6390fc4  trust-engine-kms-domain/target/maven-signing-request-binding-verify.log\n"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_hX2tJ2BfmnKNKJxdBBToKHZy|fc_0c2e4e4e7e98fe9d016a566274bdd481918bd586ebb18746d1",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"git add trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningRequestBindingSpec.java && git diff --cached --check && git diff --cached --stat && git status --short\",\"timeout\":30}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_hX2tJ2BfmnKNKJxdBBToKHZy|fc_0c2e4e4e7e98fe9d016a566274bdd481918bd586ebb18746d1",
+      "content": " .../InvalidSigningRequestBindingException.java     |  15 +++\n .../kms/signing/SigningRequestBinding.java         |  28 ++++\n .../kms/signing/SigningRequestBindingSpec.java     | 145 +++++++++++++++++++++\n 3 files changed, 188 insertions(+)\nA  trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidSigningRequestBindingException.java\nA  trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningRequestBinding.java\nA  trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningRequestBindingSpec.java\n?? .ide/\n"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_jNrevPC9MOi1p4ZJfiVHnpnP|fc_0c2e4e4e7e98fe9d016a56627ca41c81918f677f3f52c86915",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"git commit -m \\\"Add exact signing request binding identity\\\"\",\"timeout\":120}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_jNrevPC9MOi1p4ZJfiVHnpnP|fc_0c2e4e4e7e98fe9d016a56627ca41c81918f677f3f52c86915",
+      "content": "[master 859287d] Add exact signing request binding identity\n 3 files changed, 188 insertions(+)\n create mode 100644 trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidSigningRequestBindingException.java\n create mode 100644 trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningRequestBinding.java\n create mode 100644 trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningRequestBindingSpec.java\n"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_gTW3aNZeF73l2umIYNVXbesv|fc_0c2e4e4e7e98fe9d016a566283f5948191a76be67b5c0cd60d",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"printf 'finalCommit=%s\\\\nfinalTree=%s\\\\n' \\\"$(git rev-parse HEAD)\\\" \\\"$(git rev-parse HEAD^{tree})\\\"; sha256sum trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidSigningRequestBindingException.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningRequestBinding.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningRequestBindingSpec.java trust-engine-kms-domain/target/javaspec-signing-request-binding-baseline.json trust-engine-kms-domain/target/javaspec-signing-request-binding-generated-red.json trust-engine-kms-domain/target/javaspec-signing-request-binding-selected-green.json trust-engine-kms-domain/target/javaspec-signing-request-binding-full-green.json trust-engine-kms-domain/target/maven-signing-request-binding-verify.log; git status --short --branch; git show --stat --oneline --summary HEAD\",\"timeout\":30}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_gTW3aNZeF73l2umIYNVXbesv|fc_0c2e4e4e7e98fe9d016a566283f5948191a76be67b5c0cd60d",
+      "content": "finalCommit=859287d3d8e45c37f7bc111780b56ad97e7f31b1\nfinalTree=875c0ec9d544d6b2fcfbd35f0aecaa5cba4b47bd\n3ca369c4dd9cdf14d72572f8d3aab37fcc0db832766063525d7645656dcf8d32  trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidSigningRequestBindingException.java\n9dfc394c16ed3bd1bfa844116b97cb2ca4f7d70eb431bad5f1076933c4cb8b85  trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningRequestBinding.java\nb5e8c4d45642d04b15eca246284ad735976a722bf80cf5e3e594d14655c7f5c0  trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningRequestBindingSpec.java\n257c9425d6bad9545dd1856af3b47b3776dc1aa471c668529dc52e17d30429a0  trust-engine-kms-domain/target/javaspec-signing-request-binding-baseline.json\n55a4f87d7f64fd333938485d36f155e4169ef1a5cc53d9ae0f5e07e3aefcbba0  trust-engine-kms-domain/target/javaspec-signing-request-binding-generated-red.json\nbec1e1aec3e269397c6a32d294df606fb7d99df6f71d82900e35fae34bcc785a  trust-engine-kms-domain/target/javaspec-signing-request-binding-selected-green.json\na22e0e68c5dc9a8f6f39c91f89954bb4be09ace087e93f21388326cb0db7a573  trust-engine-kms-domain/target/javaspec-signing-request-binding-full-green.json\n20f75dc596625ead62453bc0e35ce40bb17020eaa5823953cc63195dc6390fc4  trust-engine-kms-domain/target/maven-signing-request-binding-verify.log\n## master...origin/master [avanti 320]\n?? .ide/\n859287d Add exact signing request binding identity\n .../InvalidSigningRequestBindingException.java     |  15 +++\n .../kms/signing/SigningRequestBinding.java         |  28 ++++\n .../kms/signing/SigningRequestBindingSpec.java     | 145 +++++++++++++++++++++\n 3 files changed, 188 insertions(+)\n create mode 100644 trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidSigningRequestBindingException.java\n create mode 100644 trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningRequestBinding.java\n create mode 100644 trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningRequestBindingSpec.java\n"
+    }
+  ]
+}
