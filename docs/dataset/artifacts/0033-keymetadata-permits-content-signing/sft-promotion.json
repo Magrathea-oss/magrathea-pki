@@ -1,0 +1,104 @@
+{
+  "schemaVersion": "dataset-sft-promotion-v1",
+  "episodeId": "0033-keymetadata-permits-content-signing",
+  "status": "CURATED_SFT",
+  "datasetWriterStatus": "ACCEPTED_RAW",
+  "reviewedRepositoryHead": "c4158dee92df1f66fcc9ed826339c428277b6945",
+  "reviewedRepositoryTree": "8c691aa664e56d0ad6a1ca8a074ac04f6fc7cc05",
+  "rawEpisode": {
+    "path": "docs/dataset/raw/v2/0033-keymetadata-permits-content-signing.json",
+    "sha256": "0d9fea787d92b9770f408fdf119942801f0cc701259de76326e5a8f5d24dba56",
+    "byteSize": 33452,
+    "unchanged": true
+  },
+  "sourceSealedTrace": {
+    "traceId": "191a8f10-ebf3-40c9-a27b-d89de021b5b0",
+    "eventsSha256": "b1afbe1eebb4904a1793ce5bc35ddf59fdba8d3c08558cbbc5419fd756965ecf",
+    "metadataSha256": "868a5bc1b365f3070177c0688dcc0dfc91093436c10b2699f92b7b5a04d4b97f",
+    "sealSha256": "63087895805d180b5a25e79ae8f68cd1eff51982b63b6ef6d5fdab434b5a05a1",
+    "eventCount": 257,
+    "finalEventHash": "067c6ac57fde4c2f049e60ffe0f13d131f5323d1f1631d041f00a8e6a7fa9ef0"
+  },
+  "reviewedArtifact": {
+    "path": "docs/dataset/curated/quarantine/0033-keymetadata-permits-content-signing.json",
+    "sha256": "12272186017d10ae69b6b654fb1a57582c607b91baa6d6673797cd6c43f2f9f9",
+    "byteSize": 20562,
+    "statusAtReview": "QUARANTINED"
+  },
+  "promotedArtifact": {
+    "path": "docs/dataset/curated/sft/0033-keymetadata-permits-content-signing.json",
+    "sha256": "12272186017d10ae69b6b654fb1a57582c607b91baa6d6673797cd6c43f2f9f9",
+    "byteSize": 20562,
+    "byteIdenticalToReviewedArtifact": true
+  },
+  "independentCuration": {
+    "reviewer": "dataset-curator",
+    "curatorStatus": "APPROVED",
+    "decision": "PROMOTION_ELIGIBLE",
+    "promotionEligibility": "CURATED_SFT_STATUS_ONLY_PROMOTION",
+    "decisionTraceId": "44255877-e505-45e8-bd07-59195932b627",
+    "curatorEventsSha256": "8669ae863935b11b668a46d58d411fb67184cfd2cb710b6a9359dbbe84297e94",
+    "curatorMetadataSha256": "bd94dc73d4df964816eb76a949b948da52bed1d0312782c59409d117fa976ef0",
+    "curatorSealSha256": "4cfb410948a4c7477ed8aee085b65153288bd6a89e9bdcdc1cbe5e8ed74f78d8",
+    "curatorEventCount": 215,
+    "curatorFinalEventHash": "8b44ecdd6044241a2a0f11e3aaaacebae5b6373ec3663985998ddc5079a6e230",
+    "reviewPath": "docs/dataset/artifacts/final-curation/0033-independent-review.json",
+    "reviewSha256": "9d6459f03bc2e5a9e0ef89c9ed0d4c27564c5263159ff99bfa88793df2657728",
+    "reviewByteSize": 12000
+  },
+  "correctionBinding": {
+    "priorCuratorTraceId": "a90ee477-6761-496a-a7c9-e75941fc8469",
+    "correctionOverlayPath": "docs/dataset/artifacts/0033-keymetadata-permits-content-signing/curator-correction-overlay.json",
+    "correctionOverlaySha256": "768b2100fcac86971edf992296929cd014b0c12855ade24d7fe80824db4cdb76",
+    "correctedArtifactSha256": "12272186017d10ae69b6b654fb1a57582c607b91baa6d6673797cd6c43f2f9f9",
+    "status": "APPROVED_BY_FRESH_INDEPENDENT_REREVIEW"
+  },
+  "partitionFamily": "kms-key-metadata",
+  "coPartitionWith": [
+    "0019-key-metadata-immutable-snapshot",
+    "0023-key-metadata-audit-backed-activation",
+    "0026-keymetadata-operator-disable",
+    "0030-keymetadata-begin-terminal-destruction",
+    "0031-keymetadata-complete-terminal-destruction"
+  ],
+  "rawImmutable": true,
+  "promotionBlocked": false,
+  "toolRegistryProvenanceWarning": {
+    "status": "NON_BLOCKING",
+    "runtimeFingerprint": "e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5",
+    "delegationAndHandoffFingerprint": "58f9fb4ff63c4ac748fcf030b843b8687a38b4aab2362dd8974d2b5b32f7776b",
+    "authoritativeValue": "runtimeFingerprint",
+    "valuesPreservedWithoutNormalization": true
+  },
+  "replayPrerequisite": {
+    "status": "NON_BLOCKING",
+    "requirement": "RUN_NORMAL_MAVEN_GENERATION_BEFORE_DIRECT_JAVASPEC_REPLAY",
+    "resultAfterPrerequisite": "PASS_MAVEN_0_SELECTED_1_OF_1_SUBJECT_6_OF_6"
+  },
+  "nonBlockingFindings": [
+    {
+      "finding": "The correction overlay supersedes the historical raw-V2 summary clause at sequence 140; the corrected SFT preserves compiler output at 140 and establishes report absence at 182.",
+      "status": "NON_BLOCKING"
+    },
+    {
+      "finding": "The runtime and delegation tool-registry fingerprints remain preserved as a non-blocking provenance warning.",
+      "status": "NON_BLOCKING_PROVENANCE_WARNING"
+    },
+    {
+      "finding": "Clean-checkout direct JavaSpec replay requires normal Maven generation of ignored support first.",
+      "status": "NON_BLOCKING_REPLAY_PREREQUISITE"
+    }
+  ],
+  "externalGovernanceWarning": {
+    "status": "NON_BLOCKING",
+    "finding": "Four pre-existing installed agent-contract policy-text failures remain in unchanged AGENTS.md.",
+    "policyFileSha256": "b9467763735afbf18b94d85e2b91c606738b0a0db4daab99e7b0b9d2b17cf8ec",
+    "remediationAttempted": false
+  },
+  "evaluationEligibility": "NOT_ELIGIBLE",
+  "outputs": {
+    "rl": "NOT_EMITTED",
+    "evaluation": "NOT_EMITTED",
+    "preference": "NOT_EMITTED"
+  }
+}
