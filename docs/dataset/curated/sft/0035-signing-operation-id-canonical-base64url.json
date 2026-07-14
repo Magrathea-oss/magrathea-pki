@@ -1,0 +1,713 @@
+{
+  "schemaVersion": "sft-view-v1",
+  "sourceEpisodeId": "0035-signing-operation-id-canonical-base64url",
+  "sourceCaptureMode": "RAW_EVENT_STREAM",
+  "curationStatus": "QUARANTINED",
+  "independentApprovalRequired": true,
+  "quarantine": {
+    "promotionBlocked": true,
+    "disposition": "NEEDS_HUMAN_REVIEW",
+    "reason": "Independent dataset-curator review is required; dataset-writer cannot self-promote this derived view."
+  },
+  "derivation": {
+    "sourceTraceId": "18acdc87-f251-4f26-9645-30e66ab93c23",
+    "format": "structured-tool-call-candidate",
+    "selectedToolCalls": 37,
+    "messageCount": 74,
+    "structuredToolPairs": 37,
+    "messagesCanonicalSha256": "811434b29e2a628e8145ebcb5a7603d829b471d9359efa4ccb2817e55b4dfdfe",
+    "sanitization": "Private machine roots are replaced with <workspace> or <maven-repository>; hidden reasoning is absent; real bounded tool names, arguments, results, setup failures, generation RED, GREEN, patch, and commit chronology are retained.",
+    "correctionStatus": "CORRECTED_PENDING_REREVIEW",
+    "supersededCandidateSha256": "8122072b3d485903460d495383eb29f2d33df8ac9f93d137aad24848f9c8fa70",
+    "curatorCorrectionTraceId": "ec9d6eef-2b39-48aa-a180-ec2e2cd96b93"
+  },
+  "knownIssues": [
+    "The first JavaSpec help command used a wrong relative path and exited 127; the corrected repository launcher help followed before baseline and authoring.",
+    "The first baseline omitted the Java 21 profile and exited 64; the corrected Java 21 baseline passed 21/21 with zero pending before authoring.",
+    "The first selected RED used normal non-generating run mode, prompted for the missing record, wrote no production, and emitted no requested JSON report; a subsequent dry-run retained the missing-record structural RED explicitly.",
+    "JavaSpec run --generate first created the production record and then compilation remained RED because InvalidSigningOperationIdException did not yet exist.",
+    "The Maven wrapper command exited 127 because this repository has no wrapper; the installed Maven command and the post-commit Maven verification both passed.",
+    "Workflow ownership enforcement blocked dataset-writer from rerunning domain behavior commands; independent static commit/patch/hash verification passed, while sealed selected 1/1, full 22/22, and Maven exit-0 evidence establishes behavior verification.",
+    "The installed agent-contract validator reports four pre-existing repository-policy text failures; no out-of-scope repair was attempted.",
+    "Independent curator trace ec9d6eef-2b39-48aa-a180-ec2e2cd96b93 rejected the superseded quarantined SFT SHA-256 8122072b3d485903460d495383eb29f2d33df8ac9f93d137aad24848f9c8fa70 because tool-result messages 36 and 37 reversed sealed completion sequences 183 and 184; this replacement restores the sealed order and requires fresh rereview.",
+    "A pristine archive requires normal Maven generation and verification with `mvn -q -pl trust-engine-kms-domain verify` to generate ignored SpecSupport before direct selected and full JavaSpec replay.",
+    "The structured SFT view is quarantined pending independent dataset-curator review.",
+    "No request binding, HMAC, coordinator, state machine, journal, event, persistence, application, adapter, replay, or provider behavior is verified or claimed.",
+    "No RL, preference, or evaluation artifact was emitted."
+  ],
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are a spec-driven Java domain agent. Implement exactly one authorized pure-domain behavior using JavaSpec RED-GREEN-REFACTOR."
+    },
+    {
+      "role": "user",
+      "content": "Implement exactly the first ADR-0011 pure-domain slice: SigningOperationId canonical identity and validation, traced to features/kms/key-audit.feature REQ-KMS-KEY-AUDIT-002/007/008/009 and ADR 0011. Admit one externally meaningful JavaSpec behavior: a valid ID is exactly 22 ASCII unpadded base64url characters that decode canonically to exactly 16 bytes, retains exact token/value semantics with no aliases or normalization, and invalid input is rejected with a typed domain failure carrying stable code INVALID_SIGNING_OPERATION_ID without echoing unsafe input. Use a Java 21 record unless tooling/domain constraints require otherwise. Scope must include only what is necessary for this single trustworthy identity behavior (null, length/alphabet/padding/canonical decoding may be cases inside the same invariant); do not implement request binding, HMAC, coordinator/state machine, journal, events, persistence, use cases, replay or provider logic. Follow strict javaspec red-green-refactor: baseline, one meaningful RED, classify, generate only via JavaSpec where required, smallest GREEN, zero pending stubs, selected/full/domain verification, commit atomic change. Do not author dataset artifacts. Return base/final commit/tree, sealed-trajectory handoff details, RED/GREEN commands/counts/hashes, files/hashes, and dataset-writer request; typed stop on framework incoherence."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_XXkicbwl62Kgrl5vfMHQSdCq|fc_0ab579188459cd82016a563a2343f481919e3fda3d32083346",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"./bin/javaspec --launcher-fingerprint\",\"timeout\":30}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_XXkicbwl62Kgrl5vfMHQSdCq|fc_0ab579188459cd82016a563a2343f481919e3fda3d32083346",
+      "content": "javaspec.launcher.version=1.0.0-RC4-dev-4a140c9\njavaspec.launcher.jar=<maven-repository>/io/github/jvmspec/javaspec/1.0.0-RC4-dev-4a140c9/javaspec-1.0.0-RC4-dev-4a140c9.jar\njavaspec.launcher.sha256=09d4270b13c761d76ac27b876b4d883dace290477b3314ffbded008e97c84ba6\n"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_2K8gtsPCAC0btVU9EtakBkKA|fc_0ab579188459cd82016a563a3310288191900f75daa6e869c7",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"git status --short && printf 'HEAD=%s\\\\nTREE=%s\\\\n' \\\"$(git rev-parse HEAD)\\\" \\\"$(git rev-parse HEAD^{tree})\\\" && git branch --show-current\"}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_2K8gtsPCAC0btVU9EtakBkKA|fc_0ab579188459cd82016a563a3310288191900f75daa6e869c7",
+      "content": "?? .ide/\nHEAD=5d0caa8489521de46157a8292ad2eaad5600a871\nTREE=957462fdaa8cdfde9058a2d98ff7fcbad962056b\nmaster\n"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_UN8yV7AISOIEl4VF1xZQee33|fc_0ab579188459cd82016a563a59b21c81919b0c28e7ecb8a527",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"../bin/javaspec --help\",\"timeout\":30}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_UN8yV7AISOIEl4VF1xZQee33|fc_0ab579188459cd82016a563a59b21c81919b0c28e7ecb8a527",
+      "content": "/bin/bash: riga 1: ../bin/javaspec: File o directory non esistente\n\n\nCommand exited with code 127"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_v3IMU36GvwE04XtbwBDSU4eL|fc_0ab579188459cd82016a563a64671481919833760bb2e438e7",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"./bin/javaspec --help\",\"timeout\":30}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_v3IMU36GvwE04XtbwBDSU4eL|fc_0ab579188459cd82016a563a64671481919833760bb2e438e7",
+      "content": "Usage:\n  javaspec describe <ClassName> [--config <file>] [--suite <name>] [--spec-dir <dir>]\n  javaspec desc <ClassName> [--config <file>] [--suite <name>] [--spec-root <dir>]\n  javaspec run [--config <file>] [--suite <name>] [--spec-dir <dir>] [--source-dir <dir>] [--classpath <path-list>] [--classpath-file <file>] [--compile] [--compile-output <dir>] [--generate] [--dry-run] [--stop-on-failure] [--formatter <progress|pretty>] [--profile <java8|java11|java17|java21|java25>] [--verbose] [--report <file>] [--junit-xml <file>] [--constructor-policy <delete|preserve|comment>] [--class <name>] [--example <name>]\n\nCommands:\n  describe <ClassName>  Create a PHPSpec-style specification skeleton; never creates production code.\n  desc <ClassName>      Alias for describe.\n  run                   Discover specs and check whether their described production types exist.\n  prophesize <FQCN>     Generate a typed Prophecy wrapper for an interface.\n\nOptions:\n  --config <file>       Load javaspec configuration from file.\n  --suite <name>        Select a configured suite (default: configuration default suite).\n  --spec-dir <dir>      Spec root to inspect and write to (default: src/test/java).\n  --spec-root <dir>     Alias for --spec-dir.\n  --source-dir <dir>    Source root used by run (default: src/main/java).\n  --source-root <dir>   Alias for --source-dir.\n  --classpath <paths>   With run, add explicit classpath entries separated by ':'.\n  --classpath-file <file> With run, read UTF-8 classpath entries, one per non-comment line.\n  --compile             With run, compile source and spec trees before executable examples.\n  --compile-output <dir> With run, write compiled classes to <dir> (default: target/javaspec-classes).\n  --generate            With run, answer yes to missing production type generation prompts.\n  --dry-run             With run, report pending generation/update work without writing files or prompting.\n  --stop-on-failure     With run, stop after the first failed or broken executable example.\n  --auto-check-predictions With run, automatically verify prophecy predictions after each example (default: true).\n  --no-auto-check-predictions With run, disable automatic prophecy prediction verification.\n  --formatter <value>   With run, choose example output formatter. Valid values: progress, pretty.\n  --profile <value>     With run, override target profile. Valid values: java8, java11, java17, java21, java25.\n  --verbose             With run, print effective run configuration before discovery.\n  --report <file>       With run, write a UTF-8 JSON runner report.\n  --report-file <file>  Alias for --report.\n  --junit-xml <file>    With run, write a UTF-8 JUnit XML-compatible runner report.\n  --junit-xml-file <file> Alias for --junit-xml.\n  --constructor-policy  Constructor handling policy. Valid values: delete, preserve, comment (default: comment).\n  --class <name>        With run, filter specs by described class name (exact match, repeatable).\n  --example <name>      With run, filter examples by method name, display name, or order index (repeatable).\n\nProphesize options:\n  --output <dir>        Output directory for the generated wrapper (default: target/generated-sources/javaspec).\n  --package <name>      Target package name for the generated wrapper.\n  --overwrite           Overwrite existing wrapper file.\n  --dry-run             Print generated source without writing files.\n  --help, -h            Show this help.\n"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_rCf9GGxD4gWqXVB3Ve3VYLsQ|fc_0ab579188459cd82016a563a6a67f08191b25e8260ccf7a053",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter progress --report target/javaspec-baseline.json\",\"timeout\":120}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_rCf9GGxD4gWqXVB3Ve3VYLsQ|fc_0ab579188459cd82016a563a6a67f08191b25e8260ccf7a053",
+      "content": "Found 8 specification(s) in src/test/java.\nProfile compatibility error: record requires Java 17 but target profile is Java 8\nSelected profile: java8 (Java 8)\nSpec/type: spec.com.magrathea.trustengine.kms.key.DestructionOperationIdSpec -> record com.magrathea.trustengine.kms.key.DestructionOperationId\nViolations:\n  - spec.com.magrathea.trustengine.kms.key.DestructionOperationIdSpec -> record com.magrathea.trustengine.kms.key.DestructionOperationId: type kind: record requires Java 17 but target profile is Java 8\n  - spec.com.magrathea.trustengine.kms.key.KeyHandleSpec -> record com.magrathea.trustengine.kms.key.KeyHandle: type kind: record requires Java 17 but target profile is Java 8\n  - spec.com.magrathea.trustengine.kms.key.KeyMetadataSpec -> record com.magrathea.trustengine.kms.key.KeyMetadata: type kind: record requires Java 17 but target profile is Java 8\n  - spec.com.magrathea.trustengine.kms.signing.Sha256PrehashedDigestSpec -> record com.magrathea.trustengine.kms.signing.Sha256PrehashedDigest: type kind: record requires Java 17 but target profile is Java 8\n\n\nCommand exited with code 64"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_VbylakT191nu9R7phK9NyAaj|fc_0ab579188459cd82016a563a739a84819186d38c985e353f1a",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter progress --report target/javaspec-baseline.json\",\"timeout\":120}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_VbylakT191nu9R7phK9NyAaj|fc_0ab579188459cd82016a563a739a84819186d38c985e353f1a",
+      "content": "Found 8 specification(s) in src/test/java.\nspec.com.magrathea.trustengine.kms.key.DestructionOperationIdSpec describes record com.magrathea.trustengine.kms.key.DestructionOperationId; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/DestructionOperationId.java\nspec.com.magrathea.trustengine.kms.key.KeyHandleSpec describes record com.magrathea.trustengine.kms.key.KeyHandle; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KeyHandle.java\nspec.com.magrathea.trustengine.kms.key.KeyLifecycleStateSpec describes enum com.magrathea.trustengine.kms.key.KeyLifecycleState; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KeyLifecycleState.java\nspec.com.magrathea.trustengine.kms.key.KeyMetadataSpec describes record com.magrathea.trustengine.kms.key.KeyMetadata; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java\nspec.com.magrathea.trustengine.kms.key.KeyOriginSpec describes enum com.magrathea.trustengine.kms.key.KeyOrigin; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KeyOrigin.java\nspec.com.magrathea.trustengine.kms.key.KmsKeyAlgorithmSpec describes enum com.magrathea.trustengine.kms.key.KmsKeyAlgorithm; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KmsKeyAlgorithm.java\nspec.com.magrathea.trustengine.kms.key.KmsKeyUsageSpec describes enum com.magrathea.trustengine.kms.key.KmsKeyUsage; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KmsKeyUsage.java\nspec.com.magrathea.trustengine.kms.signing.Sha256PrehashedDigestSpec describes record com.magrathea.trustengine.kms.signing.Sha256PrehashedDigest; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/Sha256PrehashedDigest.java\nCompiled 18 source file(s) to target/javaspec-classes.\nExamples: 21 total, 21 passed, 0 failed, 0 broken, 0 skipped, 0 pending.\n"
+    },
+    {
+      "role": "assistant",
+      "content": "Admission: ADR 0011 and REQ-KMS-KEY-AUDIT-002/007/008/009 authorize one canonical signing-operation identity invariant. The observable behavior is exact token preservation/equality plus typed rejection of every non-canonical 16-byte unpadded base64url representation. This is a pure-domain invariant owned here, exposes only domain vocabulary, excludes invalid state, and is deterministic under JavaSpec’s Java 21 record support. Allowed paths are the new `SigningOperationId` specification, its JavaSpec-generated production record, and the necessary typed domain failure. Baseline: 21/21 green.",
+      "tool_calls": [
+        {
+          "id": "call_zK5pdAAbkVrHFYkJAeIAxzAd|fc_0ab579188459cd82016a563ab03ec48191bf4df5d0ed4ea872",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"cd trust-engine-kms-domain && ../bin/javaspec describe com.magrathea.trustengine.kms.signing.SigningOperationId\",\"timeout\":30}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_zK5pdAAbkVrHFYkJAeIAxzAd|fc_0ab579188459cd82016a563ab03ec48191bf4df5d0ed4ea872",
+      "content": "Generated specification support: target/generated-sources/javaspec/spec/com/magrathea/trustengine/kms/signing/SigningOperationIdSpecSupport.java\nGenerated specification: src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationIdSpec.java\nSpecification class: spec.com.magrathea.trustengine.kms.signing.SigningOperationIdSpec\nDescribed class: com.magrathea.trustengine.kms.signing.SigningOperationId\nNo production class was generated. Run `javaspec run` to continue the PHPSpec-style workflow.\n"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_vTocKwjaOP1rODICzS575ZG8|fc_0ab579188459cd82016a563ab58d388191a631e4d4e1a164db",
+          "type": "function",
+          "function": {
+            "name": "read",
+            "arguments": "{\"path\":\"trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationIdSpec.java\"}"
+          }
+        },
+        {
+          "id": "call_aeokR7MkSZuJLneX82qGaO9C|fc_0ab579188459cd82016a563ab58d4c8191b0cd0a652405e523",
+          "type": "function",
+          "function": {
+            "name": "read",
+            "arguments": "{\"path\":\"trust-engine-kms-domain/target/generated-sources/javaspec/spec/com/magrathea/trustengine/kms/signing/SigningOperationIdSpecSupport.java\"}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_vTocKwjaOP1rODICzS575ZG8|fc_0ab579188459cd82016a563ab58d388191a631e4d4e1a164db",
+      "content": "package spec.com.magrathea.trustengine.kms.signing;\n\nimport com.magrathea.trustengine.kms.signing.SigningOperationId;\n\npublic class SigningOperationIdSpec extends SigningOperationIdSpecSupport {\n    public void it_is_initializable() {\n        shouldHaveType(SigningOperationId.class);\n    }\n}\n"
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_aeokR7MkSZuJLneX82qGaO9C|fc_0ab579188459cd82016a563ab58d4c8191b0cd0a652405e523",
+      "content": "package spec.com.magrathea.trustengine.kms.signing;\n\nimport com.magrathea.trustengine.kms.signing.SigningOperationId;\n\npublic class SigningOperationIdSpecSupport extends io.github.jvmspec.api.ObjectBehavior<SigningOperationId> {\n    public SigningOperationIdSpecSupport() {\n        super(SigningOperationId.class);\n    }\n}\n"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_hi7MqUwlVDRKy4WZiDcJwOOC|fc_0ab579188459cd82016a563af0bb34819190093f322277f499",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"python3 - <<'PY'\\nimport base64\\nfor token in ['c2lnbmluZy1vcC0wMDAwMQ','C2lnbmluZy1vcC0wMDAwMQ','c2lnbmluZy1vcC0wMDAwMR']:\\n    try:\\n        raw=base64.urlsafe_b64decode(token+'==')\\n        print(token, len(token), len(raw), raw, base64.urlsafe_b64encode(raw).decode().rstrip('='))\\n    except Exception as e: print(token,e)\\nPY\"}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_hi7MqUwlVDRKy4WZiDcJwOOC|fc_0ab579188459cd82016a563af0bb34819190093f322277f499",
+      "content": "c2lnbmluZy1vcC0wMDAwMQ 22 16 b'signing-op-00001' c2lnbmluZy1vcC0wMDAwMQ\nC2lnbmluZy1vcC0wMDAwMQ 22 16 b'\\x0bigning-op-00001' C2lnbmluZy1vcC0wMDAwMQ\nc2lnbmluZy1vcC0wMDAwMR 22 16 b'signing-op-00001' c2lnbmluZy1vcC0wMDAwMQ\n"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_IHhfkutsxt3QEwyfkrfcblCI|fc_0ab579188459cd82016a563b00baf48191bab59a1b1a5fdc71",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"sha256sum trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationIdSpec.java\"}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_IHhfkutsxt3QEwyfkrfcblCI|fc_0ab579188459cd82016a563b00baf48191bab59a1b1a5fdc71",
+      "content": "d2160ec1f02e0cf55d2018fa6eabc56aeba5cd32a007f51c46abac1da5f0bcc0  trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationIdSpec.java\n"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_mfka20F45e8N5ZrGHCOEuCsS|fc_0ab579188459cd82016a563b085fb481919c0d546f8fa01a1b",
+          "type": "function",
+          "function": {
+            "name": "edit",
+            "arguments": "{\"path\":\"trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationIdSpec.java\",\"edits\":[{\"oldText\":\"import com.magrathea.trustengine.kms.signing.SigningOperationId;\\n\\npublic class SigningOperationIdSpec extends SigningOperationIdSpecSupport {\\n    public void it_is_initializable() {\\n        shouldHaveType(SigningOperationId.class);\\n    }\\n}\\n\",\"newText\":\"import com.magrathea.trustengine.kms.signing.InvalidSigningOperationIdException;\\nimport com.magrathea.trustengine.kms.signing.SigningOperationId;\\n\\npublic class SigningOperationIdSpec extends SigningOperationIdSpecSupport {\\n    /**\\n     * ADR 0011; REQ-KMS-KEY-AUDIT-002/007/008/009 — features/kms/key-audit.feature\\n     */\\n    public void it_accepts_only_a_canonical_16_byte_base64url_identity_without_normalization() {\\n        String canonicalToken = \\\"c2lnbmluZy1vcC0wMDAwMQ\\\";\\n\\n        shouldBeARecord();\\n        beConstructedWith(canonicalToken);\\n        token().shouldReturn(canonicalToken);\\n\\n        SigningOperationId identity = new SigningOperationId(canonicalToken);\\n        shouldEqual(identity, new SigningOperationId(canonicalToken));\\n        shouldEqual(identity.hashCode(), new SigningOperationId(canonicalToken).hashCode());\\n        shouldEqual(identity.equals(new SigningOperationId(\\\"C2lnbmluZy1vcC0wMDAwMQ\\\")), false);\\n\\n        String[] invalidTokens = {\\n                null,\\n                \\\"\\\",\\n                \\\"c2lnbmluZy1vcC0wMDAwM\\\",\\n                \\\"c2lnbmluZy1vcC0wMDAwMQQ\\\",\\n                \\\"c2lnbmluZy1vcC0wMDAwMQ==\\\",\\n                \\\"+2lnbmluZy1vcC0wMDAwMQ\\\",\\n                \\\"é2lnbmluZy1vcC0wMDAwMQ\\\",\\n                \\\"c2lnbmluZy1vcC0wMDAwMR\\\"\\n        };\\n\\n        for (String invalidToken : invalidTokens) {\\n            try {\\n                new SigningOperationId(invalidToken);\\n                throw new AssertionError(\\\"Expected an invalid signing operation identity to be rejected\\\");\\n            } catch (InvalidSigningOperationIdException invalidIdentity) {\\n                shouldEqual(invalidIdentity.code(), \\\"INVALID_SIGNING_OPERATION_ID\\\");\\n                shouldEqual(\\n                        invalidIdentity.getMessage(),\\n                        \\\"SigningOperationId must be a canonical 16-byte unpadded base64url token\\\");\\n                if (invalidToken != null && !invalidToken.isEmpty()) {\\n                    shouldEqual(invalidIdentity.getMessage().contains(invalidToken), false);\\n                }\\n            }\\n        }\\n    }\\n}\\n\"}]}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_mfka20F45e8N5ZrGHCOEuCsS|fc_0ab579188459cd82016a563b085fb481919c0d546f8fa01a1b",
+      "content": "Successfully replaced 1 block(s) in trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationIdSpec.java."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_i4WldRjYxTNeB0yxONDK8mot|fc_0ab579188459cd82016a563b27d7848191bb85bc96d9ae3587",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"git status --short -- trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationIdSpec.java && git diff --no-index -- /dev/null trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationIdSpec.java || test $? -eq 1\"}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_i4WldRjYxTNeB0yxONDK8mot|fc_0ab579188459cd82016a563b27d7848191bb85bc96d9ae3587",
+      "content": "?? trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationIdSpec.java\ndiff --git a/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationIdSpec.java b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationIdSpec.java\nnew file mode 100644\nindex 0000000..df8da49\n--- /dev/null\n+++ b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationIdSpec.java\n@@ -0,0 +1,48 @@\n+package spec.com.magrathea.trustengine.kms.signing;\n+\n+import com.magrathea.trustengine.kms.signing.InvalidSigningOperationIdException;\n+import com.magrathea.trustengine.kms.signing.SigningOperationId;\n+\n+public class SigningOperationIdSpec extends SigningOperationIdSpecSupport {\n+    /**\n+     * ADR 0011; REQ-KMS-KEY-AUDIT-002/007/008/009 — features/kms/key-audit.feature\n+     */\n+    public void it_accepts_only_a_canonical_16_byte_base64url_identity_without_normalization() {\n+        String canonicalToken = \"c2lnbmluZy1vcC0wMDAwMQ\";\n+\n+        shouldBeARecord();\n+        beConstructedWith(canonicalToken);\n+        token().shouldReturn(canonicalToken);\n+\n+        SigningOperationId identity = new SigningOperationId(canonicalToken);\n+        shouldEqual(identity, new SigningOperationId(canonicalToken));\n+        shouldEqual(identity.hashCode(), new SigningOperationId(canonicalToken).hashCode());\n+        shouldEqual(identity.equals(new SigningOperationId(\"C2lnbmluZy1vcC0wMDAwMQ\")), false);\n+\n+        String[] invalidTokens = {\n+                null,\n+                \"\",\n+                \"c2lnbmluZy1vcC0wMDAwM\",\n+                \"c2lnbmluZy1vcC0wMDAwMQQ\",\n+                \"c2lnbmluZy1vcC0wMDAwMQ==\",\n+                \"+2lnbmluZy1vcC0wMDAwMQ\",\n+                \"é2lnbmluZy1vcC0wMDAwMQ\",\n+                \"c2lnbmluZy1vcC0wMDAwMR\"\n+        };\n+\n+        for (String invalidToken : invalidTokens) {\n+            try {\n+                new SigningOperationId(invalidToken);\n+                throw new AssertionError(\"Expected an invalid signing operation identity to be rejected\");\n+            } catch (InvalidSigningOperationIdException invalidIdentity) {\n+                shouldEqual(invalidIdentity.code(), \"INVALID_SIGNING_OPERATION_ID\");\n+                shouldEqual(\n+                        invalidIdentity.getMessage(),\n+                        \"SigningOperationId must be a canonical 16-byte unpadded base64url token\");\n+                if (invalidToken != null && !invalidToken.isEmpty()) {\n+                    shouldEqual(invalidIdentity.getMessage().contains(invalidToken), false);\n+                }\n+            }\n+        }\n+    }\n+}\n"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_q6Ls0NbkoJrKfKeW33nwGHSn|fc_0ab579188459cd82016a563b2ddce481919e78b8bc3ccd516a",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter pretty --class com.magrathea.trustengine.kms.signing.SigningOperationId --example it_accepts_only_a_canonical_16_byte_base64url_identity_without_normalization --report target/signing-operation-id-red.json\",\"timeout\":120}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_q6Ls0NbkoJrKfKeW33nwGHSn|fc_0ab579188459cd82016a563b2ddce481919e78b8bc3ccd516a",
+      "content": "Found 1 specification(s) in src/test/java.\nspec.com.magrathea.trustengine.kms.signing.SigningOperationIdSpec describes missing record com.magrathea.trustengine.kms.signing.SigningOperationId.\nSpec file: src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationIdSpec.java\nTarget path: src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationId.java\nDo you want me to create record com.magrathea.trustengine.kms.signing.SigningOperationId for you? [Y/n]\nNo production files were written.\n\n\nCommand exited with code 1"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_kE392bPBP7eM6HhvEdR1nVZk|fc_0ab579188459cd82016a563b3135dc8191abee5aed78ceedf2",
+          "type": "function",
+          "function": {
+            "name": "read",
+            "arguments": "{\"path\":\"trust-engine-kms-domain/target/signing-operation-id-red.json\"}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_kE392bPBP7eM6HhvEdR1nVZk|fc_0ab579188459cd82016a563b3135dc8191abee5aed78ceedf2",
+      "content": "ENOENT: no such file or directory, access '<workspace>/trust-engine-kms-domain/target/signing-operation-id-red.json'"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_JLViVYuLqJqrHIRWgNea55DL|fc_0ab579188459cd82016a563b33cfdc819194a1f98377462704",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"cd trust-engine-kms-domain && ../bin/javaspec run --dry-run --compile --profile java21 --formatter pretty --class com.magrathea.trustengine.kms.signing.SigningOperationId --example it_accepts_only_a_canonical_16_byte_base64url_identity_without_normalization\",\"timeout\":120}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_JLViVYuLqJqrHIRWgNea55DL|fc_0ab579188459cd82016a563b33cfdc819194a1f98377462704",
+      "content": "Found 1 specification(s) in src/test/java.\nWould update specification support: target/generated-sources/javaspec/spec/com/magrathea/trustengine/kms/signing/SigningOperationIdSpecSupport.java\nspec.com.magrathea.trustengine.kms.signing.SigningOperationIdSpec describes missing record com.magrathea.trustengine.kms.signing.SigningOperationId.\nSpec file: src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationIdSpec.java\nTarget path: src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationId.java\nWould generate record skeleton: src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationId.java\nDry-run found pending generation/update work; no files were written.\n\n\nCommand exited with code 1"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_cGPLH7TiPCJFufzaWp33fTIF|fc_0ab579188459cd82016a563b396d608191be289568693b6965",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"cd trust-engine-kms-domain && ../bin/javaspec run --generate --compile --profile java21 --formatter pretty --class com.magrathea.trustengine.kms.signing.SigningOperationId --example it_accepts_only_a_canonical_16_byte_base64url_identity_without_normalization --report target/signing-operation-id-generated-red.json\",\"timeout\":120}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_cGPLH7TiPCJFufzaWp33fTIF|fc_0ab579188459cd82016a563b396d608191be289568693b6965",
+      "content": "Found 1 specification(s) in src/test/java.\nUpdated specification support: target/generated-sources/javaspec/spec/com/magrathea/trustengine/kms/signing/SigningOperationIdSpecSupport.java\nspec.com.magrathea.trustengine.kms.signing.SigningOperationIdSpec describes missing record com.magrathea.trustengine.kms.signing.SigningOperationId.\nSpec file: src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationIdSpec.java\nTarget path: src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationId.java\nGenerated record skeleton: src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationId.java\nCompilation failed:\n  src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationIdSpec.java:3:45: error: cannot find symbol   symbol:   class InvalidSigningOperationIdException   location: package com.magrathea.trustengine.kms.signing\n  src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationIdSpec.java:37:22: error: cannot find symbol   symbol:   class InvalidSigningOperationIdException   location: class spec.com.magrathea.trustengine.kms.signing.SigningOperationIdSpec\n\n\nCommand exited with code 1"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_D4Ny42rsOo8ulDCz4qSTK6EE|fc_0ab579188459cd82016a563b4ece4881918a4624147e540982",
+          "type": "function",
+          "function": {
+            "name": "read",
+            "arguments": "{\"path\":\"trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationId.java\"}"
+          }
+        },
+        {
+          "id": "call_gottkUEIjMaXmfjhdohSVcKE|fc_0ab579188459cd82016a563b4ece648191bf974535c6caf5a3",
+          "type": "function",
+          "function": {
+            "name": "read",
+            "arguments": "{\"path\":\"trust-engine-kms-domain/target/generated-sources/javaspec/spec/com/magrathea/trustengine/kms/signing/SigningOperationIdSpecSupport.java\"}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_gottkUEIjMaXmfjhdohSVcKE|fc_0ab579188459cd82016a563b4ece648191bf974535c6caf5a3",
+      "content": "package spec.com.magrathea.trustengine.kms.signing;\n\nimport com.magrathea.trustengine.kms.signing.SigningOperationId;\n\npublic class SigningOperationIdSpecSupport extends io.github.jvmspec.api.ObjectBehavior<SigningOperationId> {\n    public SigningOperationIdSpecSupport() {\n        super(SigningOperationId.class);\n        beConstructedWith((String) null);\n    }\n\n    protected io.github.jvmspec.matcher.Matchable<String> token() {\n        return match(subject().token());\n    }\n\n    protected void shouldHaveToken(String expected) {\n        token().shouldReturn(expected);\n    }\n\n    protected void shouldNotHaveToken(String unexpected) {\n        token().shouldNotReturn(unexpected);\n    }\n\n    @Override\n    public SigningOperationIdThrowExpectation shouldThrow(Class<? extends Throwable> expectedType) {\n        return new SigningOperationIdThrowExpectation(expectedType);\n    }\n\n    protected class SigningOperationIdThrowExpectation extends io.github.jvmspec.api.ObjectBehavior.ThrowExpectation {\n        protected SigningOperationIdThrowExpectation(Class<? extends Throwable> expectedType) {\n            super(SigningOperationIdSpecSupport.this, expectedType);\n        }\n\n        public void duringToken() {\n            during(new io.github.jvmspec.api.ObjectBehavior.ThrowingRunnable() {\n                @Override\n                public void run() throws Throwable {\n                    subject().token();\n                }\n            });\n        }\n    }\n}\n"
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_D4Ny42rsOo8ulDCz4qSTK6EE|fc_0ab579188459cd82016a563b4ece4881918a4624147e540982",
+      "content": "package com.magrathea.trustengine.kms.signing;\n\npublic record SigningOperationId(String token) { }\n"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_xlL9PHhoNFn3gBOEM7zMoZiC|fc_0ab579188459cd82016a563b511b2081919d8aba65293510a8",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"sha256sum trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationId.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationIdSpec.java && git status --short -- trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationId.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationIdSpec.java\"}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_xlL9PHhoNFn3gBOEM7zMoZiC|fc_0ab579188459cd82016a563b511b2081919d8aba65293510a8",
+      "content": "91c629cd99177e460a7b3cffc78e7b307460df404b66551a91306bd4a16bf951  trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationId.java\ndb8ae19077587fb85f93e8f229785984972a9896b4376c2a1f6ae89d904811eb  trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationIdSpec.java\n?? trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationId.java\n?? trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationIdSpec.java\n"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_vFe9M1zpsBJqckmB85rzOc4m|fc_0ab579188459cd82016a563b6364788191b0b62354a42cdf7d",
+          "type": "function",
+          "function": {
+            "name": "edit",
+            "arguments": "{\"path\":\"trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationId.java\",\"edits\":[{\"oldText\":\"package com.magrathea.trustengine.kms.signing;\\n\\npublic record SigningOperationId(String token) { }\\n\",\"newText\":\"package com.magrathea.trustengine.kms.signing;\\n\\nimport java.util.Base64;\\n\\npublic record SigningOperationId(String token) {\\n    private static final int TOKEN_LENGTH = 22;\\n    private static final int DECODED_LENGTH = 16;\\n\\n    public SigningOperationId {\\n        if (!isCanonical(token)) {\\n            throw new InvalidSigningOperationIdException();\\n        }\\n    }\\n\\n    private static boolean isCanonical(String token) {\\n        if (token == null || token.length() != TOKEN_LENGTH) {\\n            return false;\\n        }\\n\\n        try {\\n            byte[] decoded = Base64.getUrlDecoder().decode(token);\\n            return decoded.length == DECODED_LENGTH\\n                    && Base64.getUrlEncoder().withoutPadding().encodeToString(decoded).equals(token);\\n        } catch (IllegalArgumentException invalidBase64Url) {\\n            return false;\\n        }\\n    }\\n}\\n\"}]}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_vFe9M1zpsBJqckmB85rzOc4m|fc_0ab579188459cd82016a563b6364788191b0b62354a42cdf7d",
+      "content": "Successfully replaced 1 block(s) in trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationId.java."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_ImnLLCLJmWT9lKUb4DHUsGGc|fc_0ab579188459cd82016a563b710f3481919d031f8932ab2ef6",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"git diff --check && git diff --stat && git diff -- trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationId.java; git diff --no-index -- /dev/null trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationId.java || test $? -eq 1\"}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_ImnLLCLJmWT9lKUb4DHUsGGc|fc_0ab579188459cd82016a563b710f3481919d031f8932ab2ef6",
+      "content": "diff --git a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationId.java b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationId.java\nnew file mode 100644\nindex 0000000..c77cdd3\n--- /dev/null\n+++ b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationId.java\n@@ -0,0 +1,28 @@\n+package com.magrathea.trustengine.kms.signing;\n+\n+import java.util.Base64;\n+\n+public record SigningOperationId(String token) {\n+    private static final int TOKEN_LENGTH = 22;\n+    private static final int DECODED_LENGTH = 16;\n+\n+    public SigningOperationId {\n+        if (!isCanonical(token)) {\n+            throw new InvalidSigningOperationIdException();\n+        }\n+    }\n+\n+    private static boolean isCanonical(String token) {\n+        if (token == null || token.length() != TOKEN_LENGTH) {\n+            return false;\n+        }\n+\n+        try {\n+            byte[] decoded = Base64.getUrlDecoder().decode(token);\n+            return decoded.length == DECODED_LENGTH\n+                    && Base64.getUrlEncoder().withoutPadding().encodeToString(decoded).equals(token);\n+        } catch (IllegalArgumentException invalidBase64Url) {\n+            return false;\n+        }\n+    }\n+}\n"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_xut3c3aD1bVb5KA6MO61OGsE|fc_0ab579188459cd82016a563b74d0948191a01c929d9696e08e",
+          "type": "function",
+          "function": {
+            "name": "write",
+            "arguments": "{\"path\":\"trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidSigningOperationIdException.java\",\"content\":\"package com.magrathea.trustengine.kms.signing;\\n\\npublic final class InvalidSigningOperationIdException extends IllegalArgumentException {\\n    private static final String CODE = \\\"INVALID_SIGNING_OPERATION_ID\\\";\\n    private static final String MESSAGE =\\n            \\\"SigningOperationId must be a canonical 16-byte unpadded base64url token\\\";\\n\\n    InvalidSigningOperationIdException() {\\n        super(MESSAGE);\\n    }\\n\\n    public String code() {\\n        return CODE;\\n    }\\n}\\n\"}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_xut3c3aD1bVb5KA6MO61OGsE|fc_0ab579188459cd82016a563b74d0948191a01c929d9696e08e",
+      "content": "Successfully wrote 468 bytes to trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidSigningOperationIdException.java"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_hfoxcbaBHcJ4bhFeZycnlmg9|fc_0ab579188459cd82016a563b7ad2088191a36a01583705c7b3",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"git diff --check && git diff --stat && git diff -- trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing; for file in trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidSigningOperationIdException.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationId.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationIdSpec.java; do git diff --no-index -- /dev/null \\\"$file\\\" || test $? -eq 1; done\"}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_hfoxcbaBHcJ4bhFeZycnlmg9|fc_0ab579188459cd82016a563b7ad2088191a36a01583705c7b3",
+      "content": "diff --git a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidSigningOperationIdException.java b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidSigningOperationIdException.java\nnew file mode 100644\nindex 0000000..6dcf2ed\n--- /dev/null\n+++ b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidSigningOperationIdException.java\n@@ -0,0 +1,15 @@\n+package com.magrathea.trustengine.kms.signing;\n+\n+public final class InvalidSigningOperationIdException extends IllegalArgumentException {\n+    private static final String CODE = \"INVALID_SIGNING_OPERATION_ID\";\n+    private static final String MESSAGE =\n+            \"SigningOperationId must be a canonical 16-byte unpadded base64url token\";\n+\n+    InvalidSigningOperationIdException() {\n+        super(MESSAGE);\n+    }\n+\n+    public String code() {\n+        return CODE;\n+    }\n+}\ndiff --git a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationId.java b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationId.java\nnew file mode 100644\nindex 0000000..c77cdd3\n--- /dev/null\n+++ b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationId.java\n@@ -0,0 +1,28 @@\n+package com.magrathea.trustengine.kms.signing;\n+\n+import java.util.Base64;\n+\n+public record SigningOperationId(String token) {\n+    private static final int TOKEN_LENGTH = 22;\n+    private static final int DECODED_LENGTH = 16;\n+\n+    public SigningOperationId {\n+        if (!isCanonical(token)) {\n+            throw new InvalidSigningOperationIdException();\n+        }\n+    }\n+\n+    private static boolean isCanonical(String token) {\n+        if (token == null || token.length() != TOKEN_LENGTH) {\n+            return false;\n+        }\n+\n+        try {\n+            byte[] decoded = Base64.getUrlDecoder().decode(token);\n+            return decoded.length == DECODED_LENGTH\n+                    && Base64.getUrlEncoder().withoutPadding().encodeToString(decoded).equals(token);\n+        } catch (IllegalArgumentException invalidBase64Url) {\n+            return false;\n+        }\n+    }\n+}\ndiff --git a/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationIdSpec.java b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationIdSpec.java\nnew file mode 100644\nindex 0000000..df8da49\n--- /dev/null\n+++ b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationIdSpec.java\n@@ -0,0 +1,48 @@\n+package spec.com.magrathea.trustengine.kms.signing;\n+\n+import com.magrathea.trustengine.kms.signing.InvalidSigningOperationIdException;\n+import com.magrathea.trustengine.kms.signing.SigningOperationId;\n+\n+public class SigningOperationIdSpec extends SigningOperationIdSpecSupport {\n+    /**\n+     * ADR 0011; REQ-KMS-KEY-AUDIT-002/007/008/009 — features/kms/key-audit.feature\n+     */\n+    public void it_accepts_only_a_canonical_16_byte_base64url_identity_without_normalization() {\n+        String canonicalToken = \"c2lnbmluZy1vcC0wMDAwMQ\";\n+\n+        shouldBeARecord();\n+        beConstructedWith(canonicalToken);\n+        token().shouldReturn(canonicalToken);\n+\n+        SigningOperationId identity = new SigningOperationId(canonicalToken);\n+        shouldEqual(identity, new SigningOperationId(canonicalToken));\n+        shouldEqual(identity.hashCode(), new SigningOperationId(canonicalToken).hashCode());\n+        shouldEqual(identity.equals(new SigningOperationId(\"C2lnbmluZy1vcC0wMDAwMQ\")), false);\n+\n+        String[] invalidTokens = {\n+                null,\n+                \"\",\n+                \"c2lnbmluZy1vcC0wMDAwM\",\n+                \"c2lnbmluZy1vcC0wMDAwMQQ\",\n+                \"c2lnbmluZy1vcC0wMDAwMQ==\",\n+                \"+2lnbmluZy1vcC0wMDAwMQ\",\n+                \"é2lnbmluZy1vcC0wMDAwMQ\",\n+                \"c2lnbmluZy1vcC0wMDAwMR\"\n+        };\n+\n+        for (String invalidToken : invalidTokens) {\n+            try {\n+                new SigningOperationId(invalidToken);\n+                throw new AssertionError(\"Expected an invalid signing operation identity to be rejected\");\n+            } catch (InvalidSigningOperationIdException invalidIdentity) {\n+                shouldEqual(invalidIdentity.code(), \"INVALID_SIGNING_OPERATION_ID\");\n+                shouldEqual(\n+                        invalidIdentity.getMessage(),\n+                        \"SigningOperationId must be a canonical 16-byte unpadded base64url token\");\n+                if (invalidToken != null && !invalidToken.isEmpty()) {\n+                    shouldEqual(invalidIdentity.getMessage().contains(invalidToken), false);\n+                }\n+            }\n+        }\n+    }\n+}\n"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_AtNOjkgP1SBRp0mWKQMiVLX9|fc_0ab579188459cd82016a563b7efd9481919e6700630832ea2d",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter pretty --class com.magrathea.trustengine.kms.signing.SigningOperationId --example it_accepts_only_a_canonical_16_byte_base64url_identity_without_normalization --report target/signing-operation-id-green.json\",\"timeout\":120}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_AtNOjkgP1SBRp0mWKQMiVLX9|fc_0ab579188459cd82016a563b7efd9481919e6700630832ea2d",
+      "content": "Found 1 specification(s) in src/test/java.\nspec.com.magrathea.trustengine.kms.signing.SigningOperationIdSpec describes record com.magrathea.trustengine.kms.signing.SigningOperationId; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationId.java\nCompiled 21 source file(s) to target/javaspec-classes.\nExample results:\n  PASSED spec.com.magrathea.trustengine.kms.signing.SigningOperationIdSpec#it_accepts_only_a_canonical_16_byte_base64url_identity_without_normalization (it accepts only a canonical 16 byte base64url identity without normalization)\nExamples: 1 total, 1 passed, 0 failed, 0 broken, 0 skipped, 0 pending.\n"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_xGfeBO7lNtx3tzDxX5OLGfwW|fc_0ab579188459cd82016a563b8385988191bb7669a5c0587af9",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter progress --report target/javaspec-full-green.json\",\"timeout\":120}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_xGfeBO7lNtx3tzDxX5OLGfwW|fc_0ab579188459cd82016a563b8385988191bb7669a5c0587af9",
+      "content": "Found 9 specification(s) in src/test/java.\nspec.com.magrathea.trustengine.kms.key.DestructionOperationIdSpec describes record com.magrathea.trustengine.kms.key.DestructionOperationId; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/DestructionOperationId.java\nspec.com.magrathea.trustengine.kms.key.KeyHandleSpec describes record com.magrathea.trustengine.kms.key.KeyHandle; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KeyHandle.java\nspec.com.magrathea.trustengine.kms.key.KeyLifecycleStateSpec describes enum com.magrathea.trustengine.kms.key.KeyLifecycleState; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KeyLifecycleState.java\nspec.com.magrathea.trustengine.kms.key.KeyMetadataSpec describes record com.magrathea.trustengine.kms.key.KeyMetadata; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java\nspec.com.magrathea.trustengine.kms.key.KeyOriginSpec describes enum com.magrathea.trustengine.kms.key.KeyOrigin; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KeyOrigin.java\nspec.com.magrathea.trustengine.kms.key.KmsKeyAlgorithmSpec describes enum com.magrathea.trustengine.kms.key.KmsKeyAlgorithm; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KmsKeyAlgorithm.java\nspec.com.magrathea.trustengine.kms.key.KmsKeyUsageSpec describes enum com.magrathea.trustengine.kms.key.KmsKeyUsage; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KmsKeyUsage.java\nspec.com.magrathea.trustengine.kms.signing.Sha256PrehashedDigestSpec describes record com.magrathea.trustengine.kms.signing.Sha256PrehashedDigest; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/Sha256PrehashedDigest.java\nspec.com.magrathea.trustengine.kms.signing.SigningOperationIdSpec describes record com.magrathea.trustengine.kms.signing.SigningOperationId; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationId.java\nCompilation up to date (21 source file(s), target/javaspec-classes).\nExamples: 22 total, 22 passed, 0 failed, 0 broken, 0 skipped, 0 pending.\n"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_YQ5frR0wTPt2kS4v1Gb2HrGQ|fc_0ab579188459cd82016a563b8762b88191b75d6152825e4cf3",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"./mvnw -q -pl trust-engine-kms-domain verify\",\"timeout\":180}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_YQ5frR0wTPt2kS4v1Gb2HrGQ|fc_0ab579188459cd82016a563b8762b88191b75d6152825e4cf3",
+      "content": "/bin/bash: riga 1: ./mvnw: File o directory non esistente\n\n\nCommand exited with code 127"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_0m4frIiQPENkTKgix0Um50Sx|fc_0ab579188459cd82016a563b89cf5481918ff1fe634a7b1789",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"mvn -q -pl trust-engine-kms-domain verify\",\"timeout\":180}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_0m4frIiQPENkTKgix0Um50Sx|fc_0ab579188459cd82016a563b89cf5481918ff1fe634a7b1789",
+      "content": "(no output)"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_iKHm7b3ecJV3l4AeM0H74hkx|fc_0ab579188459cd82016a563b92cbc08191b5879a7e173f8d69",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"git status --short\"}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_iKHm7b3ecJV3l4AeM0H74hkx|fc_0ab579188459cd82016a563b92cbc08191b5879a7e173f8d69",
+      "content": "?? .ide/\n?? trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidSigningOperationIdException.java\n?? trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationId.java\n?? trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationIdSpec.java\n"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_5yMCDC2VeEREV3SslAM6OX18|fc_0ab579188459cd82016a563baec3a481918fca9afc8f21ff0a",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"git add trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidSigningOperationIdException.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationId.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationIdSpec.java\"}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_5yMCDC2VeEREV3SslAM6OX18|fc_0ab579188459cd82016a563baec3a481918fca9afc8f21ff0a",
+      "content": "(no output)"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_2cix6TAwrjGaZycYhYlUFQBe|fc_0ab579188459cd82016a563bb2dc30819197acd769c3f60f25",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"git diff --check --cached && git diff --stat --cached && git diff --cached -- trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidSigningOperationIdException.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationId.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationIdSpec.java\"}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_2cix6TAwrjGaZycYhYlUFQBe|fc_0ab579188459cd82016a563bb2dc30819197acd769c3f60f25",
+      "content": " .../InvalidSigningOperationIdException.java        | 15 +++++++\n .../kms/signing/SigningOperationId.java            | 28 +++++++++++++\n .../kms/signing/SigningOperationIdSpec.java        | 48 ++++++++++++++++++++++\n 3 files changed, 91 insertions(+)\ndiff --git a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidSigningOperationIdException.java b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidSigningOperationIdException.java\nnew file mode 100644\nindex 0000000..6dcf2ed\n--- /dev/null\n+++ b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidSigningOperationIdException.java\n@@ -0,0 +1,15 @@\n+package com.magrathea.trustengine.kms.signing;\n+\n+public final class InvalidSigningOperationIdException extends IllegalArgumentException {\n+    private static final String CODE = \"INVALID_SIGNING_OPERATION_ID\";\n+    private static final String MESSAGE =\n+            \"SigningOperationId must be a canonical 16-byte unpadded base64url token\";\n+\n+    InvalidSigningOperationIdException() {\n+        super(MESSAGE);\n+    }\n+\n+    public String code() {\n+        return CODE;\n+    }\n+}\ndiff --git a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationId.java b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationId.java\nnew file mode 100644\nindex 0000000..c77cdd3\n--- /dev/null\n+++ b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationId.java\n@@ -0,0 +1,28 @@\n+package com.magrathea.trustengine.kms.signing;\n+\n+import java.util.Base64;\n+\n+public record SigningOperationId(String token) {\n+    private static final int TOKEN_LENGTH = 22;\n+    private static final int DECODED_LENGTH = 16;\n+\n+    public SigningOperationId {\n+        if (!isCanonical(token)) {\n+            throw new InvalidSigningOperationIdException();\n+        }\n+    }\n+\n+    private static boolean isCanonical(String token) {\n+        if (token == null || token.length() != TOKEN_LENGTH) {\n+            return false;\n+        }\n+\n+        try {\n+            byte[] decoded = Base64.getUrlDecoder().decode(token);\n+            return decoded.length == DECODED_LENGTH\n+                    && Base64.getUrlEncoder().withoutPadding().encodeToString(decoded).equals(token);\n+        } catch (IllegalArgumentException invalidBase64Url) {\n+            return false;\n+        }\n+    }\n+}\ndiff --git a/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationIdSpec.java b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationIdSpec.java\nnew file mode 100644\nindex 0000000..df8da49\n--- /dev/null\n+++ b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationIdSpec.java\n@@ -0,0 +1,48 @@\n+package spec.com.magrathea.trustengine.kms.signing;\n+\n+import com.magrathea.trustengine.kms.signing.InvalidSigningOperationIdException;\n+import com.magrathea.trustengine.kms.signing.SigningOperationId;\n+\n+public class SigningOperationIdSpec extends SigningOperationIdSpecSupport {\n+    /**\n+     * ADR 0011; REQ-KMS-KEY-AUDIT-002/007/008/009 — features/kms/key-audit.feature\n+     */\n+    public void it_accepts_only_a_canonical_16_byte_base64url_identity_without_normalization() {\n+        String canonicalToken = \"c2lnbmluZy1vcC0wMDAwMQ\";\n+\n+        shouldBeARecord();\n+        beConstructedWith(canonicalToken);\n+        token().shouldReturn(canonicalToken);\n+\n+        SigningOperationId identity = new SigningOperationId(canonicalToken);\n+        shouldEqual(identity, new SigningOperationId(canonicalToken));\n+        shouldEqual(identity.hashCode(), new SigningOperationId(canonicalToken).hashCode());\n+        shouldEqual(identity.equals(new SigningOperationId(\"C2lnbmluZy1vcC0wMDAwMQ\")), false);\n+\n+        String[] invalidTokens = {\n+                null,\n+                \"\",\n+                \"c2lnbmluZy1vcC0wMDAwM\",\n+                \"c2lnbmluZy1vcC0wMDAwMQQ\",\n+                \"c2lnbmluZy1vcC0wMDAwMQ==\",\n+                \"+2lnbmluZy1vcC0wMDAwMQ\",\n+                \"é2lnbmluZy1vcC0wMDAwMQ\",\n+                \"c2lnbmluZy1vcC0wMDAwMR\"\n+        };\n+\n+        for (String invalidToken : invalidTokens) {\n+            try {\n+                new SigningOperationId(invalidToken);\n+                throw new AssertionError(\"Expected an invalid signing operation identity to be rejected\");\n+            } catch (InvalidSigningOperationIdException invalidIdentity) {\n+                shouldEqual(invalidIdentity.code(), \"INVALID_SIGNING_OPERATION_ID\");\n+                shouldEqual(\n+                        invalidIdentity.getMessage(),\n+                        \"SigningOperationId must be a canonical 16-byte unpadded base64url token\");\n+                if (invalidToken != null && !invalidToken.isEmpty()) {\n+                    shouldEqual(invalidIdentity.getMessage().contains(invalidToken), false);\n+                }\n+            }\n+        }\n+    }\n+}\n"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_0Y1flUy76pbxl0QyOKa54PQt|fc_0ab579188459cd82016a563bb6f73081919c69d71220029ae5",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"git commit -m \\\"Add canonical signing operation identity\\\"\",\"timeout\":120}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_0Y1flUy76pbxl0QyOKa54PQt|fc_0ab579188459cd82016a563bb6f73081919c69d71220029ae5",
+      "content": "[master 2c634fe] Add canonical signing operation identity\n 3 files changed, 91 insertions(+)\n create mode 100644 trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidSigningOperationIdException.java\n create mode 100644 trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationId.java\n create mode 100644 trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationIdSpec.java\n"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_hule9SHaBRq1kKEVhRanySCU|fc_0ab579188459cd82016a563bbb51448191b247747b25236810",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"git status --short && printf 'HEAD=%s\\\\nTREE=%s\\\\nPARENT=%s\\\\nPARENT_TREE=%s\\\\n' \\\"$(git rev-parse HEAD)\\\" \\\"$(git rev-parse HEAD^{tree})\\\" \\\"$(git rev-parse HEAD^)\\\" \\\"$(git rev-parse HEAD^^{tree})\\\"\"}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_hule9SHaBRq1kKEVhRanySCU|fc_0ab579188459cd82016a563bbb51448191b247747b25236810",
+      "content": "?? .ide/\nHEAD=2c634fe5c4f6d3f1076dc79e47e3acb78ad0bbee\nTREE=94cb8937458f076d1c880a3a3c5b4c191e7acb50\nPARENT=5d0caa8489521de46157a8292ad2eaad5600a871\nPARENT_TREE=957462fdaa8cdfde9058a2d98ff7fcbad962056b\n"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_FsbjL2zlRNWdM65c74uVhmYS|fc_0ab579188459cd82016a563bbf8dd48191bf482325bce366c7",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"sha256sum trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidSigningOperationIdException.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationId.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationIdSpec.java trust-engine-kms-domain/target/javaspec-baseline.json trust-engine-kms-domain/target/signing-operation-id-green.json trust-engine-kms-domain/target/javaspec-full-green.json\"}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_FsbjL2zlRNWdM65c74uVhmYS|fc_0ab579188459cd82016a563bbf8dd48191bf482325bce366c7",
+      "content": "be668234b2b99835ff2ad1a369c47b873d714b8b7c6965df4090fd57e42e0ffb  trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidSigningOperationIdException.java\n2f761754c3e74e5a9f04dfbc0d4bbca24b8dd91fd37e685ac6b87760e252060b  trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationId.java\ndb8ae19077587fb85f93e8f229785984972a9896b4376c2a1f6ae89d904811eb  trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationIdSpec.java\nc9c893e288a9a36c575d377a815cad006d4de00428eb473d9a4ea847725715cf  trust-engine-kms-domain/target/javaspec-baseline.json\n25859417db70f40b3c6ed20c69861ec5f92e9123aa7f5d5042b2c7b21efd2d1a  trust-engine-kms-domain/target/signing-operation-id-green.json\n8957347e7b2956d59894b8c10b263f31dc54c84de810a226faf7ca0c378ebeb3  trust-engine-kms-domain/target/javaspec-full-green.json\n"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_rzG8Bt3pCxuQzuoo51fn7Qs8|fc_0ab579188459cd82016a563bcfe4148191934eae6587c7539b",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"git show --format= --binary HEAD | sha256sum && git show --stat --oneline --summary HEAD\"}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_rzG8Bt3pCxuQzuoo51fn7Qs8|fc_0ab579188459cd82016a563bcfe4148191934eae6587c7539b",
+      "content": "bf50d9d40418dfc49b27d38397ff87c800d3310753fa1862aaea5b4c11faad79  -\n2c634fe Add canonical signing operation identity\n .../InvalidSigningOperationIdException.java        | 15 +++++++\n .../kms/signing/SigningOperationId.java            | 28 +++++++++++++\n .../kms/signing/SigningOperationIdSpec.java        | 48 ++++++++++++++++++++++\n 3 files changed, 91 insertions(+)\n create mode 100644 trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidSigningOperationIdException.java\n create mode 100644 trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationId.java\n create mode 100644 trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationIdSpec.java\n"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_ckiYOOJda2GKuTvbSdoYswmS|fc_0ab579188459cd82016a563bd2d03881918db4dc9a5a665286",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"mvn -q -pl trust-engine-kms-domain verify\",\"timeout\":180}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_ckiYOOJda2GKuTvbSdoYswmS|fc_0ab579188459cd82016a563bd2d03881918db4dc9a5a665286",
+      "content": "(no output)"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_PKonlGTDjdcWbmSGJXGus4cX|fc_0ab579188459cd82016a563bdff1088191b18dbdb1e54523f7",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"git status --short && git diff --check HEAD^ HEAD && git diff --stat HEAD^ HEAD\"}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_PKonlGTDjdcWbmSGJXGus4cX|fc_0ab579188459cd82016a563bdff1088191b18dbdb1e54523f7",
+      "content": "?? .ide/\n .../InvalidSigningOperationIdException.java        | 15 +++++++\n .../kms/signing/SigningOperationId.java            | 28 +++++++++++++\n .../kms/signing/SigningOperationIdSpec.java        | 48 ++++++++++++++++++++++\n 3 files changed, 91 insertions(+)\n"
+    }
+  ],
+  "replayPrerequisite": {
+    "status": "DISCLOSED_REQUIRED_ORDER",
+    "cleanArchiveRequirement": "RUN_NORMAL_MAVEN_GENERATION_AND_VERIFY_BEFORE_DIRECT_JAVASPEC_REPLAY",
+    "mavenCommand": "mvn -q -pl trust-engine-kms-domain verify",
+    "generatedIgnoredSupport": "SigningOperationIdSpecSupport.java",
+    "then": "RUN_DIRECT_SELECTED_AND_FULL_JAVASPEC_REPLAY",
+    "replayClaim": "NOT_PERFORMED_BY_DATASET_WRITER"
+  }
+}
