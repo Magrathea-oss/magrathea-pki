@@ -15,6 +15,16 @@ Feature: KMS Audit Trail for Key Operations
   - Through KMS audit ports, committed local events can only be read or appended; they cannot be replaced or deleted
   - Reusing a committed stable audit-event identity with different content is rejected without changing the durable local outbox
   - Technical debt: the restricted local outbox is not WORM and does not protect against privileged filesystem mutation, deletion, truncation, or rollback
+  - Audited signing initially covers only signContent with an EC_P256 key and SHA_256_WITH_ECDSA; signPrehashed remains a separate operation and requirement
+  - Every accepted audited signContent command carries a dedicated non-derived SigningOperationId known to the caller before signing begins
+  - The complete SigningOperationId binding is reserved in the encrypted signing-result journal before KEY_SIGNING_INTENT is durably committed
+  - No signing provider is invoked before the matching KEY_SIGNING_INTENT is durably committed
+  - Every accepted signing intent reaches one durable terminal success, definite failure, or outcome-uncertain result without re-signing under the same SigningOperationId
+  - A successful signature or terminal typed failure is released only after the exact terminal result and its matching terminal audit event are durably committed
+  - Exact retry replays the committed result and never invokes the signing provider again
+  - Audit events contain no content, digest, signature, private material, provider secret, credential, or transport correlation data
+  - The encrypted signing-result journal is separate from the audit outbox and is not an audit archive
+  - The restricted local outbox and signing-result journal are not WORM and do not prevent privileged deletion, mutation, truncation, key theft, or coordinated rollback
 
   @functional-requirement @implemented-and-validated @adr-0009 @REQ-KMS-KEY-AUDIT-001
   Scenario: Successful restricted key admission commits one local KEY_CREATED event
@@ -32,14 +42,25 @@ Feature: KMS Audit Trail for Key Operations
     And the event contains no private or secret key material
     And reopening the durable local audit outbox yields the same KEY_CREATED event unchanged
 
-  @functional-requirement @not-implemented @needs-review @REQ-KMS-KEY-AUDIT-002
-  Scenario: Key signing generates KEY_USED_FOR_SIGN event
-    Given a key exists with algorithm EC_P256 and usage SIGN
-    And the audit log contains the KEY_CREATED event for the key
-    When the client signs a digest with the key
-    Then the audit log contains a KEY_USED_FOR_SIGN event
-    And the event includes the key's KeyHandle
-    And the event includes the digest identifier
+  @functional-requirement @not-implemented @adr-0006 @adr-0009 @adr-0011 @REQ-KMS-KEY-AUDIT-002
+  Scenario: Successful audited content signing commits intent, exact result, and terminal evidence before release
+    Given caller identity "certificate-service" is supplied by the trusted inbound application context
+    And SigningOperationId "c2lnbmluZy1vcC0wMDAwMQ" identifies this logical signing command
+    And an ENABLED key exists with algorithm EC_P256 and usage SIGN
+    And the client content is the UTF-8 bytes of "hello-world"
+    And a new durable local audit outbox and a new encrypted signing-result journal
+    When the caller invokes signContent with the key's KeyHandle and SHA_256_WITH_ECDSA
+    Then the encrypted journal durably reserves the complete operation binding and bounded terminal-result capacity
+    And exactly one durable KEY_SIGNING_INTENT identifies the SigningOperationId, caller, KeyHandle, SIGN_CONTENT, and SHA_256_WITH_ECDSA
+    And the journal reservation is durably committed before KEY_SIGNING_INTENT
+    And KEY_SIGNING_INTENT is durably committed before the signing provider is invoked
+    And the signing provider is invoked exactly once
+    And the exact DER-encoded ECDSA-Sig-Value is durably committed in the encrypted journal
+    And exactly one durable KEY_USED_FOR_SIGN identifies the same SigningOperationId and records SUCCESS and the completion timestamp
+    And the terminal result is durably committed before KEY_USED_FOR_SIGN
+    And the exact signature is released only after KEY_USED_FOR_SIGN is durably committed
+    And neither audit event contains content, digest, signature, private material, provider secret, credential, or transport correlation data
+    And reopening both durable stores yields the same operation, exact signature result, and two audit events unchanged
 
   @functional-requirement @implemented-and-validated @adr-0010 @REQ-KMS-KEY-AUDIT-003
   Scenario: Completed logical key destruction generates one durable KEY_DESTROYED event
@@ -74,3 +95,87 @@ Feature: KMS Audit Trail for Key Operations
     And exactly one committed KEY_DESTROYED event has destruction operation identity "destroy-001"
     And the durable local outbox bytes are unchanged
     And reopening the durable local outbox yields the original KEY_DESTROYED event unchanged
+
+  @functional-requirement @not-implemented @adr-0009 @adr-0011 @REQ-KMS-KEY-AUDIT-006
+  Scenario: A definite provider failure is durably terminal before its typed failure is released
+    Given an accepted audited signContent operation has a durable KEY_SIGNING_INTENT
+    And the signing provider will return the definite typed failure "SIGNING_PROVIDER_FAILURE" without a signature result
+    When the signing provider is invoked
+    Then the exact typed failure is durably committed in the encrypted signing-result journal
+    And exactly one durable KEY_SIGNING_FAILED event records FAILURE for the same SigningOperationId
+    And the failure result is committed before KEY_SIGNING_FAILED
+    And the typed failure is released only after KEY_SIGNING_FAILED is durably committed
+    And no signature is stored or released
+    And retry replays the same typed failure without another provider invocation
+
+  @functional-requirement @not-implemented @adr-0009 @adr-0011 @REQ-KMS-KEY-AUDIT-007
+  Scenario Outline: Restart recovery never re-signs across an audited signing crash window
+    Given an audited signContent command has the same caller, KeyHandle, content, SHA_256_WITH_ECDSA, and SigningOperationId across retry
+    When the KMS process stops <crashWindow>, both durable stores are reopened, and the exact command is retried
+    Then recovery returns <recoveredOutcome>
+    And the total number of signing-provider invocations is <totalProviderInvocations>
+    And restart recovery performs no signing-provider invocation
+    And exactly one terminal result and one matching terminal audit event exist whenever recovery reports a terminal outcome
+    And no signature is released unless the successful terminal result and KEY_USED_FOR_SIGN are both durable
+
+    Examples:
+      | crashWindow                                                 | recoveredOutcome                    | totalProviderInvocations |
+      | before the journal reservation is durably committed         | the exact successful result         | 1                        |
+      | after journal reservation and before audit intent commit    | the exact successful result         | 1                        |
+      | after audit intent commit and before provider entry         | SIGNING_OUTCOME_UNCERTAIN           | 0                        |
+      | during provider execution before terminal-result commit     | SIGNING_OUTCOME_UNCERTAIN           | 1                        |
+      | after provider success and before successful-result commit  | SIGNING_OUTCOME_UNCERTAIN           | 1                        |
+      | after successful-result commit and before KEY_USED_FOR_SIGN | the exact successful result         | 1                        |
+      | after failure-result commit and before KEY_SIGNING_FAILED   | the exact typed provider failure    | 1                        |
+      | after terminal audit commit and before response delivery    | the exact committed terminal result | 1                        |
+
+  @functional-requirement @not-implemented @adr-0011 @REQ-KMS-KEY-AUDIT-008
+  Scenario: Response-loss retry replays the exact signature without re-signing
+    Given an audited signContent operation has a committed successful result and matching KEY_USED_FOR_SIGN
+    And the caller did not receive the original response
+    And the exact DER signature bytes and durable-store bytes are recorded
+    When the same authorized caller retries the exact command with the same SigningOperationId
+    Then the KMS returns the exact recorded DER signature bytes
+    And the signing provider is not invoked again
+    And exactly one KEY_SIGNING_INTENT and one KEY_USED_FOR_SIGN exist
+    And neither durable store is changed
+    And reopening both stores preserves the same exact replay result
+
+  @functional-requirement @not-implemented @adr-0011 @REQ-KMS-KEY-AUDIT-009
+  Scenario Outline: Conflicting reuse of a SigningOperationId is rejected without side effects
+    Given SigningOperationId "c2lnbmluZy1vcC0wMDAwMQ" is durably bound to caller "certificate-service", KeyHandle "KH-001", SIGN_CONTENT, SHA_256_WITH_ECDSA, and content "hello-world" with a committed terminal result
+    And both durable-store byte sequences are recorded
+    When a command reuses that SigningOperationId with a different <bindingField>
+    Then the typed signing error "SIGNING_OPERATION_ID_CONFLICT" is returned
+    And the signing provider is not invoked
+    And the result-journal bytes are unchanged
+    And the audit-outbox bytes are unchanged
+    And reopening both stores yields the original binding and result unchanged
+
+    Examples:
+      | bindingField     |
+      | caller           |
+      | KeyHandle        |
+      | original content |
+      | operation type   |
+
+  @functional-requirement @not-implemented @adr-0011 @REQ-KMS-KEY-AUDIT-010
+  Scenario: The restricted signing-result journal encrypts and authenticates bounded replay data
+    Given independent encryption and request-binding keys are supplied outside the journal, outbox, and custody directories
+    And the restricted signing-result journal has owner-only access and finite frame and total-capacity limits
+    When an audited signContent result is durably committed
+    Then reopening the journal authenticates and returns the exact terminal result
+    And the raw journal bytes contain none of the original content, raw content digest, caller identity, KeyHandle, or exact signature bytes
+    And the journal contains no private material, provider secret, credential, transport correlation data, exception message, or stack trace
+    And changing one authenticated frame byte causes the typed error "SIGNING_JOURNAL_INTEGRITY_FAILURE"
+    And no signing provider is invoked after that integrity failure
+
+  @functional-requirement @not-implemented @adr-0011 @REQ-KMS-KEY-AUDIT-011
+  Scenario: Result-journal capacity exhaustion prevents provider invocation
+    Given the encrypted signing-result journal cannot reserve the bounded terminal-result capacity for a new SigningOperationId
+    And both durable-store byte sequences are recorded
+    When the caller attempts audited signContent
+    Then the typed signing error "SIGNING_JOURNAL_CAPACITY_EXHAUSTED" is returned
+    And no KEY_SIGNING_INTENT is committed
+    And the signing provider is not invoked
+    And both durable stores remain unchanged
