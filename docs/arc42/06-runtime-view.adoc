@@ -1,6 +1,6 @@
 = 6. Runtime View
 
-Status: implementation-informed for the in-process Certificate Profile Integrity, lifecycle-envelope, taxonomy, restricted KMS generation/admission, list/read, durable disable/use-denial, original-content signing/verification, prehashed signing, terminal logical-destruction, and mediated audit-identity flows; planned elsewhere. The C4 workspace contains corresponding implementation-informed KMS dynamic views, including distinct audit first-append, conflict, and identical-replay paths.
+Status: implementation-informed for the in-process Certificate Profile Integrity, lifecycle-envelope, taxonomy, restricted KMS generation/admission and creation-audit evidence, list/read, durable disable/use-denial, original-content signing/verification, prehashed signing, terminal logical-destruction, and mediated audit-identity flows; planned elsewhere. The C4 workspace contains corresponding implementation-informed KMS dynamic views, including the shared durable admission/creation-audit success boundary and distinct destruction-audit first-append, conflict, and identical-replay paths.
 
 == 6.1 Validated Certificate Profile Integrity Runtime
 
@@ -66,7 +66,7 @@ All five requirements `REQ-X509-SUBJECT-PUBLIC-KEY-PROFILE-001` through `005` ar
 
 == 6.5 Validated Restricted KMS Key-Generation Runtime
 
-KMS lifecycle requirements `REQ-KMS-KEY-LIFECYCLE-001`, `004` through `007`, restricted custody requirements `001` through `016`, signing requirements `001` through `007`, and audit requirements `003` and `005` are `@implemented-and-validated`; the complete KMS suite passes 43/43 scenarios and 571/571 steps. The successful generation interaction is:
+KMS lifecycle requirements `REQ-KMS-KEY-LIFECYCLE-001`, `004` through `007`, restricted custody requirements `001` through `016`, signing requirements `001` through `007`, and audit requirements `001`, `003`, and `005` are `@implemented-and-validated`; the complete KMS suite passes 44/44 scenarios and 588/588 steps. The successful generation interaction is:
 
 [source,text]
 ----
@@ -129,6 +129,31 @@ Failure behavior is fail-closed:
 . during durable activation: force a torn final activation frame, ignore that incomplete tail on replay, and recover the prior complete `PENDING_AUDIT` state with the matching event.
 
 No successful generation result is released in these windows. A different window remains unresolved: after a complete durable `ENABLED` frame but before the response is observed, the admitted key and event exist but the caller result is ambiguous. There is no stable idempotent request/result replay, so the system must not claim exactly-once generation or automatically create a replacement. The local outbox remains distinct from external immutable/WORM delivery, archival, retention, anchoring, or compliance evidence.
+
+=== 6.6.1 Validated Creation-Audit Evidence Runtime
+
+Status: implementation-informed for `REQ-KMS-KEY-AUDIT-001`; narrowly PASS for local evidence schema, binding, ordering, secrecy, and exact reopen.
+
+The generalized `KmsKeyAuditCucumberTest` exercises the real flow rather than an audit spy:
+
+[source,text]
+----
+trusted caller input certificate-service + fixed Clock
+-> GenerateKeyUseCase
+   -> restricted PlainFileKeyStoreAdapter
+      -> durable key file + PENDING_AUDIT recovery-index frame
+   -> CompletePendingKeyAdmissionUseCase
+      -> RestrictedLocalKeyAuditOutboxAdapter
+         -> exactly one KEY_CREATED(handle, certificate-service, metadata.createdAt)
+         -> force bounded non-secret event frame
+      -> durable ENABLED recovery-index frame
+-> successful result with the same opaque handle
+-> fresh outbox adapter reopen returns the exact event and byte-identical outbox
+----
+
+Delegate-first durability observers record a boundary only after the real force succeeds. The scenario proves that the durable key and `PENDING_AUDIT` index precede the event, the event precedes durable `ENABLED`, and success follows activation. `occurredAt` equals `KeyMetadata.createdAt` exactly. The event has no private/secret field, and neither textual private-key markers nor the generated PKCS#8 bytes occur in the raw outbox.
+
+This audit requirement does not define or independently validate the provider-neutral generation result, lifecycle transitions, custody format, or recovery contract; lifecycle `001` and custody `009` through `012` own those concerns. The caller is trusted input from the in-process application context, not an authenticated principal. No authentication adapter, stable generation request/event replay identity, WORM or authenticated tamper evidence, privileged-filesystem protection, external archive/delivery, retention, or compliance evidence is claimed.
 
 == 6.7 Validated Ordinary List, Metadata Read, and Durable Disable Runtime
 
@@ -345,7 +370,7 @@ IMPORTANT: This is not WORM or authenticated tamper evidence. The restricted loc
 | A deployed integrity-to-issuance flow cannot be modeled as implemented until issuance policy and target product assemblies exist.
 
 | actionable / needs-review
-| KMS lifecycle `001`, `004` through `007`, restricted custody `001` through `016`, signing `001` through `007`, and audit `003`/`005` validate the restricted lifecycle, signing, complete single-process terminal logical destruction, one local destruction event, and narrow mediated identity conflict/no-op behavior. Define and validate cross-process admission, actual media sanitization/managed-copy disposition, and external unknown-versus-destroyed semantics. Production use also requires concrete API/server authentication/authorization, signing audit, broader malformed-signature/input contracts, encrypted/applicable hardware custody, authenticated tamper evidence/cryptographic anchoring, privileged filesystem mutation/deletion/truncation/rollback protection, external immutable/WORM archival and delivery acknowledgement, retention/export, PKCS #11/HSM signing, and compliance evidence. Prehashed lifecycle/usage denial branches are not separately acceptance-validated; pending-key disposition remains absent.
+| KMS lifecycle `001`, `004` through `007`, restricted custody `001` through `016`, signing `001` through `007`, and audit `001`/`003`/`005` validate the restricted lifecycle, signing, distinct creation-event schema/binding/order/secrecy/exact-reopen evidence, complete single-process terminal logical destruction, one local destruction event, and narrow mediated identity conflict/no-op behavior. Trusted creation caller input is not authentication, and stable generation replay identity remains absent. Define and validate cross-process admission, actual media sanitization/managed-copy disposition, and external unknown-versus-destroyed semantics. Production use also requires concrete API/server authentication/authorization, signing audit, broader malformed-signature/input contracts, encrypted/applicable hardware custody, authenticated tamper evidence/cryptographic anchoring, privileged filesystem mutation/deletion/truncation/rollback protection, external immutable/WORM archival and delivery acknowledgement, retention/export, PKCS #11/HSM signing, and compliance evidence. Prehashed lifecycle/usage denial branches are not separately acceptance-validated; pending-key disposition remains absent.
 
 | actionable / blocked remainder
 | Implement and validate product-delivery requirements `001`–`008` before claiming runtime support. Resolve placeholder requirements `009`–`010` before implementing offline exchange or removable-media automation.

@@ -38,7 +38,7 @@ Status: confirmed/planned terms from Chapter 1, repository policy, C4 model, and
 
 | KMS
 | confirmed design / partially implemented runtime
-| Foundational upstream, standalone-capable bounded context that owns provider-neutral key lifecycle, signing, encryption, policy, audit, and custody contracts; it has no certificate-type dependency. Restricted generation, list/read, durable disable/use denial, original-content signing/verification and SHA-256-bound prehashed signing `001`–`007`, and complete restricted single-process terminal logical destruction are implemented. Encryption, PKCS #11/HSM signing, cross-process destruction, and broader production operations remain planned.
+| Foundational upstream, standalone-capable bounded context that owns provider-neutral key lifecycle, signing, encryption, policy, audit, and custody contracts; it has no certificate-type dependency. Restricted generation, distinct creation-event evidence, list/read, durable disable/use denial, original-content signing/verification and SHA-256-bound prehashed signing `001`–`007`, and complete restricted single-process terminal logical destruction are implemented. Encryption, PKCS #11/HSM signing, cross-process destruction, and broader production operations remain planned.
 | ADRs 0006, 0007, and 0010; C4; `REQ-KMS-KEY-LIFECYCLE-001`, `004` through `007`
 
 | Anti-corruption layer (ACL)
@@ -263,8 +263,13 @@ Status: confirmed/planned terms from Chapter 1, repository policy, C4 model, and
 
 | Audit port
 | implementation-informed
-| Provider-neutral `KeyAuditPort` handles generation `KEY_CREATED`; `KeyDestructionAuditPort` handles successful-path `KEY_DESTROYED`. Restricted production-adapter wiring uses the separate local outbox, while acceptance spies remain test alternatives.
-| lifecycle `001`/`007`, custody `010`/`013`
+| Provider-neutral `KeyAuditPort` handles generation `KEY_CREATED`; `KeyDestructionAuditPort` handles successful-path `KEY_DESTROYED`. Restricted production-adapter wiring uses the separate local outbox, while acceptance spies remain test alternatives. Audit `001` exercises the real creation port and adapter rather than the lifecycle requirement's in-memory audit alternative.
+| lifecycle `001`/`007`, audit `001`/`003`/`005`, custody `010`/`013`
+
+| Trusted caller input
+| implementation-informed / not authenticated
+| Caller text supplied to an application command by the trusted inbound application context. In creation-audit evidence it is exactly `certificate-service` and is bound to `KEY_CREATED`; no authentication adapter, principal proof, authorization, or external identity source is validated.
+| `REQ-KMS-KEY-AUDIT-001`, ADR 0009
 
 | Destruction assurance report
 | implementation-informed bounded evidence
@@ -273,7 +278,7 @@ Status: confirmed/planned terms from Chapter 1, repository policy, C4 model, and
 
 | Local audit outbox
 | implementation-informed
-| Separate bounded, versioned, framed, SHA-256-checksummed local append store. It forces `KEY_CREATED` during admission and one `KEY_DESTROYED` per stable operation identity after the destruction tombstone. Destruction recovery can append a missing matching event and replay verifies its presence. It is not an atomic transaction with the lifecycle journal, external immutable/WORM evidence, delivery, retention, or compliance proof.
+| Separate bounded, versioned, framed, SHA-256-checksummed local append store. It forces one non-secret `KEY_CREATED` bound to the returned handle, trusted caller input, and metadata creation time during admission and one `KEY_DESTROYED` per stable destruction operation identity after the tombstone. Fresh reopen preserves the exact creation event and raw bytes; destruction recovery can append a missing matching event and replay verifies its presence. It is not an atomic transaction with the lifecycle journal, authenticated tamper evidence, privileged-filesystem protection, external immutable/WORM evidence, delivery, retention, or compliance proof.
 | ADRs 0009/0010, custody `010` through `015`
 
 | Latest-state recovery index
@@ -303,7 +308,7 @@ Status: confirmed/planned terms from Chapter 1, repository policy, C4 model, and
 
 | Audit event
 | feature-informed / partially implementation-informed
-| Record of a key operation, policy denial, or audit-related failure. Durable local storage exists for restricted-generation `KEY_CREATED`; `REQ-KMS-KEY-AUDIT-003` validates the narrowly specified successful-path `KEY_DESTROYED`; and audit `005` validates mediated destruction-event identity conflict/no-op handling with reopen preservation. Successful content signing does not yet emit `KEY_USED_FOR_SIGN`; audit `001`, `002`, and `004`, disable/signing events, authenticated tamper evidence, external immutable/WORM archival and delivery, retention/export, and compliance evidence remain absent. Audit `005` is not filesystem-tamper or WORM assurance.
+| Record of a key operation, policy denial, or audit-related failure. `REQ-KMS-KEY-AUDIT-001` validates one durable local restricted-generation `KEY_CREATED` for schema, returned-handle/trusted-caller/time binding, order, secrecy, and exact reopen; audit `003` validates the narrowly specified successful-path `KEY_DESTROYED`; and audit `005` validates mediated destruction-event identity conflict/no-op handling with reopen preservation. Successful content signing does not yet emit `KEY_USED_FOR_SIGN`; audit `002` and `004`, disable/signing events, authentication, stable generation replay identity, authenticated tamper evidence, external immutable/WORM archival and delivery, retention/export, and compliance evidence remain absent. Audit `001` and `005` are not filesystem-tamper or WORM assurance.
 | `key-audit.feature`, lifecycle `001`/`007`, custody `010` through `013`, ADR 0009, ADR 0010
 
 | RA Operator
@@ -341,7 +346,7 @@ Status: confirmed/planned terms from Chapter 1, repository policy, C4 model, and
 | Which actor grants approval, how is it authenticated, and how long is it valid?
 
 | Identity
-| KMS audit requirements mention identity, but identity source and subject model are not specified.
+| Creation audit now binds the exact trusted caller input `certificate-service`, but no authentication adapter, principal-proof model, authorization source, or general external subject model is specified.
 
 | Policy snapshot identity
 | Canonicalization, digest namespace, identifier grammar, and golden fixtures remain unresolved under `REQ-X509-DEPLOYMENT-POLICY-013`.

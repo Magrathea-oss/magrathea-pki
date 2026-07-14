@@ -33,7 +33,7 @@ Status: confirmed priorities with planned and implementation-informed validation
 | Support reliable operation, diagnostics, and deployment across supported trust profiles.
 |===
 
-IMPORTANT: Audit rigidity has unresolved high-priority security-relevant PKI technical debt (`actionable`). The restricted local outbox is not WORM and lacks authenticated tamper evidence/cryptographic anchoring, protection against privileged filesystem mutation/deletion/truncation/rollback, external archival/delivery acknowledgement, retention/export, and compliance evidence. The narrow `REQ-KMS-KEY-AUDIT-005` result does not resolve this quality gap.
+IMPORTANT: Audit rigidity has unresolved high-priority security-relevant PKI technical debt (`actionable`). The restricted local outbox is not WORM and lacks authenticated tamper evidence/cryptographic anchoring, protection against privileged filesystem mutation/deletion/truncation/rollback, external archival/delivery acknowledgement, retention/export, and compliance evidence. The narrow `REQ-KMS-KEY-AUDIT-001` creation-evidence and `REQ-KMS-KEY-AUDIT-005` mediated-identity results do not resolve this quality gap.
 
 == 10.2 Quality Scenarios
 
@@ -60,6 +60,11 @@ IMPORTANT: Audit rigidity has unresolved high-priority security-relevant PKI tec
 | Restricted generation returns an opaque handle and DER SubjectPublicKeyInfo without private material while recording `KEY_CREATED` through the audit port.
 | implemented and validated in-process
 | `REQ-KMS-KEY-LIFECYCLE-001`; plaintext PKCS#8 bootstrap custody and the local outbox are not production assurance.
+
+| Auditability / Correctness / Confidentiality / Recoverability
+| One durable local `KEY_CREATED` identifies the returned opaque handle and trusted caller input, records `occurredAt` equal to metadata `createdAt`, follows durable `PENDING_AUDIT`, precedes durable `ENABLED` and success, contains no private/PKCS#8 material, and reopens exactly.
+| implemented and validated in-process; narrow creation-evidence scope
+| `REQ-KMS-KEY-AUDIT-001`; real `GenerateKeyUseCase`, restricted custody/outbox adapters, fixed clock, and delegate-first durability observers. This validates evidence schema, binding, ordering, secrecy, and exact reopen, not the separate generation/lifecycle/custody contracts. Trusted caller input is not authentication, and stable generation replay identity remains absent.
 
 | Security / Auditability / Reliability
 | Successful restricted generation commits `PENDING_AUDIT` custody/index state, the matching durable `KEY_CREATED` outbox event, and the `ENABLED` transition in order before releasing success.
@@ -104,7 +109,7 @@ IMPORTANT: Audit rigidity has unresolved high-priority security-relevant PKI tec
 | Auditability
 | Key creation, signing, destruction, and policy denial create audit events.
 | local key creation and completed-destruction events implemented; signing/policy audit remainder not implemented
-| Custody `010`–`012` validate local `KEY_CREATED`; lifecycle `007`, custody `013`, and `REQ-KMS-KEY-AUDIT-003` validate one narrowly specified durable local `KEY_DESTROYED` after the tombstone. Successful content signing does not emit `KEY_USED_FOR_SIGN`; audit `001`, `002`, and `004` plus complete audit-review behavior remain `@not-implemented`.
+| Custody `010`–`012` validate ordered local admission; `REQ-KMS-KEY-AUDIT-001` distinctly validates `KEY_CREATED` evidence schema/binding/order/secrecy/exact reopen; lifecycle `007`, custody `013`, and audit `003` validate one narrowly specified durable local `KEY_DESTROYED` after the tombstone. Successful content signing does not emit `KEY_USED_FOR_SIGN`; audit `002` and `004` plus complete audit-review behavior remain `@not-implemented`.
 
 | Auditability / Correctness / Reliability
 | Through mediated KMS append ports, a conflicting reuse of stable destruction-event identity is rejected before append positioning, write, or force; identical replay is a no-op; and reopen preserves the exact original event and bytes.
@@ -114,7 +119,7 @@ IMPORTANT: Audit rigidity has unresolved high-priority security-relevant PKI tec
 | Security / Auditability / Compliance
 | Audit evidence resists privileged mutation, deletion, truncation, and rollback through authenticated tamper evidence or cryptographic anchoring, reaches acknowledged external immutable/WORM archival, and satisfies approved retention/export/compliance-evidence rules.
 | high-priority security-relevant PKI technical debt / actionable / not implemented
-| The restricted local outbox is not WORM. Its owner-only file and unauthenticated checksums do not provide these controls. `REQ-KMS-KEY-AUDIT-005` must not be cited as evidence that this scenario is satisfied.
+| The restricted local outbox is not WORM. Its owner-only file and unauthenticated checksums do not provide these controls. `REQ-KMS-KEY-AUDIT-001` or `REQ-KMS-KEY-AUDIT-005` must not be cited as evidence that this scenario is satisfied.
 
 | Correctness / Reproducibility
 | The approved six-field TLS baseline produces the exact ADR 0001 canonical JSON bytes, SHA-256 digest `d40ed2a8c1f61164e3f540e7623608c9a8797a7ad1a657d4dffbb661cd1999ee`, and corresponding namespaced ID on every conforming implementation.
@@ -219,7 +224,7 @@ IMPORTANT: Audit rigidity has unresolved high-priority security-relevant PKI tec
 | Testability
 | Full Maven reactor verification succeeds on the Java 21 / Spring Boot 4.1.0 baseline.
 | implementation-informed
-| Full Maven verification is GREEN. Cucumber passes X.509 35 scenarios/178 steps and KMS 43 scenarios/571 steps: 78 scenarios/749 steps overall. X.509 JavaSpec is GREEN at 16/16 and KMS JavaSpec at 21/21. Latest aggregate JaCoCo is 88.66% line / 69.07% branch overall; KMS application is 92.16% / 62.50%, infrastructure 86.22% / 63.20%, and domain 100% line / 92.50% branch coverage. Audit `005` is narrowly PASS for mediated append conflict/no-op and reopen preservation only. Cross-process, broader malformed-signature/input, prehashed lifecycle/usage-denial acceptance, external archival/delivery, privileged-filesystem tamper resistance, and defensive I/O paths remain gaps.
+| Full Maven verification is GREEN. Cucumber passes X.509 35 scenarios/178 steps and KMS 44 scenarios/588 steps: 79 scenarios/766 steps overall. The generalized `KmsKeyAuditCucumberTest` contributes 3 scenarios/48 steps. X.509 JavaSpec is GREEN at 16/16 and KMS JavaSpec at 21/21. Latest aggregate JaCoCo is 88.66% line / 68.96% branch overall; KMS application is 92.16% / 61.36%, infrastructure 86.22% / 63.20%, and domain 100% line / 92.50% branch coverage. Audit `001` is narrowly PASS for local creation schema/binding/order/secrecy/exact reopen; audit `005` is narrowly PASS for mediated append conflict/no-op and reopen preservation only. Cross-process, broader malformed-signature/input, prehashed lifecycle/usage-denial acceptance, external archival/delivery, privileged-filesystem tamper resistance, and defensive I/O paths remain gaps.
 
 | Operability
 | Platform dependency versions are managed by Spring Boot rather than explicit Reactor/R2DBC overrides.
@@ -239,7 +244,7 @@ IMPORTANT: Audit rigidity has unresolved high-priority security-relevant PKI tec
 | Status | Gap
 
 | actionable / needs-review
-| KMS lifecycle `001`, `004` through `007`, restricted custody `001` through `016`, signing `001` through `007`, and audit `003`/`005` validate the restricted lifecycle, signing, complete single-process terminal logical destruction, one local destruction event, and narrow mediated audit-identity handling. Define and validate cross-process draining, actual media sanitization/managed-copy disposition, and external API semantics. Production criteria still require concrete API/server authentication/authorization, signing audit and broader malformed-signature/input contracts, authenticated tamper evidence/cryptographic anchoring, privileged filesystem mutation/deletion/truncation/rollback protection, external immutable/WORM archival and delivery acknowledgement, retention/export, encrypted/applicable hardware custody, PKCS #11/HSM signing, assurance-profile controls, and compliance evidence. Prehashed lifecycle/usage denial branches are not separately acceptance-validated; pending-key disposition remains absent.
+| KMS lifecycle `001`, `004` through `007`, restricted custody `001` through `016`, signing `001` through `007`, and audit `001`/`003`/`005` validate the restricted lifecycle, signing, distinct local creation-event schema/binding/order/secrecy/exact-reopen evidence, complete single-process terminal logical destruction, one local destruction event, and narrow mediated audit-identity handling. Trusted caller input is not authentication, and generation has no stable replay identity. Define and validate cross-process draining, actual media sanitization/managed-copy disposition, and external API semantics. Production criteria still require concrete API/server authentication/authorization, signing audit and broader malformed-signature/input contracts, authenticated tamper evidence/cryptographic anchoring, privileged filesystem mutation/deletion/truncation/rollback protection, external immutable/WORM archival and delivery acknowledgement, retention/export, encrypted/applicable hardware custody, PKCS #11/HSM signing, assurance-profile controls, and compliance evidence. Prehashed lifecycle/usage denial branches are not separately acceptance-validated; pending-key disposition remains absent.
 
 | actionable / blocked remainder
 | Implement and validate product-delivery requirements `001`–`008` before claiming delivery support; resolve placeholder requirements `009`–`010` before implementing offline exchange or removable-media automation.
