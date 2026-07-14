@@ -1,0 +1,95 @@
+{
+  "schemaVersion": "dataset-sft-promotion-v1",
+  "episodeId": "0039-signing-request-binding-exact-identity",
+  "status": "CURATED_SFT",
+  "datasetWriterStatus": "ACCEPTED_RAW",
+  "reviewedRepositoryHead": "bab3c4d2aff645f558bbdd3c39e3017daa3e576f",
+  "reviewedRepositoryTree": "b5790bdb623df00bf1bdb52eb88e11b9ed71690f",
+  "rawEpisode": {
+    "path": "docs/dataset/raw/v2/0039-signing-request-binding-exact-identity.json",
+    "sha256": "aba960ddd028b4eabedd17fee6f95bb17b6b8a5fae8b16c8b5b4a310b11658a1",
+    "byteSize": 77351,
+    "unchanged": true
+  },
+  "sourceSealedTrace": {
+    "traceId": "394dc053-8fad-4bf7-a5be-2748760a67cf",
+    "eventsSha256": "1b2654bd5bba911ce2e60556453a1466b3f08d2eb96599ab73f50b6a5b2a217e",
+    "metadataSha256": "32fea323f1db3d3b370c7399079352ac3b7af6222d5ce18c78a7f1b8e642e4f8",
+    "sealSha256": "dacd2e566b25a954892e296f9ef24c0058ebe9dc6b4e3a8c2161407b1e209994",
+    "eventCount": 395,
+    "finalEventHash": "de43a5869bfc0ecf60e7872f3d785d575aa90a95adff5536cfad36d06ef32931"
+  },
+  "reviewedArtifact": {
+    "path": "docs/dataset/curated/quarantine/0039-signing-request-binding-exact-identity.json",
+    "sha256": "6143b81e8b6433880b2abeed64bfe980fa2ec2769c0c46930d36860c638218c7",
+    "byteSize": 75513,
+    "statusAtReview": "QUARANTINED"
+  },
+  "promotedArtifact": {
+    "path": "docs/dataset/curated/sft/0039-signing-request-binding-exact-identity.json",
+    "sha256": "6143b81e8b6433880b2abeed64bfe980fa2ec2769c0c46930d36860c638218c7",
+    "byteSize": 75513,
+    "byteIdenticalToReviewedArtifact": true
+  },
+  "independentCuration": {
+    "reviewer": "dataset-curator",
+    "curatorStatus": "APPROVED",
+    "decision": "PROMOTION_ELIGIBLE",
+    "promotionEligibility": "CURATED_SFT_STATUS_ONLY_PROMOTION",
+    "decisionTraceId": "81a4ab06-d384-46ce-b393-74e91040fec5",
+    "curatorEventsSha256": "2f209035b0ca08b3290ba0de2fc5ccc2cee5eff82d945ab1dd9ce726d993ceb7",
+    "curatorMetadataSha256": "b5995fe26ae52283643c8adf47922b0880bca6a986bfec8b707bc6ab4e2bf0f4",
+    "curatorSealSha256": "0492b6854f4cd45058e965ab638dd2dd43a2833abc576028ce47a0a02ac21f4a",
+    "curatorEventCount": 175,
+    "curatorFinalEventHash": "63a78caebd65adbafca00969624042d79ae43ebe14da7bc9ac130f2019de4256",
+    "reviewPath": "docs/dataset/artifacts/final-curation/0039-independent-review.json",
+    "reviewSha256": "6f248d8228cdbd1138aa7288ea83fbd545bb86ea6fd0fc37f86d1ca005c924ec",
+    "reviewByteSize": 9803
+  },
+  "partitionFamily": "kms-signing-operation-identity",
+  "coPartitionWith": [
+    "0035-signing-operation-id-canonical-base64url",
+    "0036-signing-operation-kind-sign-content",
+    "0037-signing-request-fingerprint-opaque-32-byte",
+    "0038-signing-scheme-stable-vocabulary"
+  ],
+  "futureContinuationsMustRemainInFamily": true,
+  "rawImmutable": true,
+  "quarantineImmutable": true,
+  "promotionBlocked": false,
+  "curatorRereviewRequired": false,
+  "replayPrerequisite": {
+    "status": "DISCLOSED_NON_BLOCKING",
+    "requirement": "RUN_NORMAL_MAVEN_GENERATION_AND_VERIFY_BEFORE_DIRECT_JAVASPEC_REPLAY",
+    "mavenCommand": "mvn -pl trust-engine-kms-domain verify",
+    "generatedIgnoredSupport": "trust-engine-kms-domain/target/generated-sources/javaspec/spec/com/magrathea/trustengine/kms/signing/SigningRequestBindingSpecSupport.java",
+    "then": "RUN_DIRECT_SELECTED_SUBJECT_AND_DOMAIN_JAVASPEC_REPLAY",
+    "datasetWriterReplayClaim": "NOT_PERFORMED"
+  },
+  "nonBlockingFindings": [
+    {
+      "finding": "Independent runtime replay was not performed or claimed; the pristine-archive Maven generation prerequisite is accurately disclosed.",
+      "status": "NON_BLOCKING_REPLAY_PREREQUISITE"
+    },
+    {
+      "finding": "The structural dry-run emitted no JSON report, but its sealed failure output and subsequent hash-bound generated assertion RED are retained.",
+      "status": "NON_BLOCKING_STRUCTURAL_REPORT_ABSENCE"
+    },
+    {
+      "finding": "The source seal has no patch because implementation was committed before sealing; the exact retained commit patch is hash-bound separately.",
+      "status": "NON_BLOCKING_COMMITTED_PATCH"
+    }
+  ],
+  "externalGovernanceWarning": {
+    "status": "NON_BLOCKING",
+    "finding": "Four pre-existing installed agent-contract policy-text failures remain in unchanged AGENTS.md.",
+    "policyFileSha256": "b9467763735afbf18b94d85e2b91c606738b0a0db4daab99e7b0b9d2b17cf8ec",
+    "remediationAttempted": false
+  },
+  "evaluationEligibility": "NOT_ELIGIBLE",
+  "outputs": {
+    "rl": "NOT_EMITTED",
+    "evaluation": "NOT_EMITTED",
+    "preference": "NOT_EMITTED"
+  }
+}
