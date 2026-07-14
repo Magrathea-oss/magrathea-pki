@@ -1,0 +1,232 @@
+{
+  "schemaVersion": "independent-sft-review-v1",
+  "approvalId": "approval0043",
+  "episodeId": "0043-signing-uncertain-result-code-only",
+  "decision": "CURATED_SFT",
+  "reviewer": "dataset-curator",
+  "reviewedAt": "2026-07-15",
+  "curatorProvenance": {
+    "approvalId": "approval0043",
+    "curatorStatus": "APPROVED",
+    "decision": "PROMOTION_ELIGIBLE",
+    "promotionEligibility": "CURATED_SFT_STATUS_ONLY_PROMOTION",
+    "decisionTraceId": "675b8f36-f2c2-4f70-907a-8a3ae5f0722e",
+    "reviewedRepositoryHead": "7544c74053fa46de10f2e8cf37c62a55cf7013ab",
+    "reviewedRepositoryTree": "072ee97c70b44caae1825ef11a48d0a046e8a90b",
+    "reviewedRepositoryParent": "491fc2cd80f2ed88b685e38b647a66ab375b5a42",
+    "promptVersion": "bdd-java-dataset-curator-v2",
+    "captureMode": "RAW_EVENT_STREAM",
+    "sealedTrace": {
+      "events": {
+        "path": "trajectory://019f5dc5-436e-7600-9301-15f4d2cd4e03/675b8f36-f2c2-4f70-907a-8a3ae5f0722e/events.jsonl",
+        "sha256": "bcd8216ee7abc412b477e629825351e97ca802e6cc7f5c98857a1f371bcda7e1",
+        "mediaType": "application/x-ndjson",
+        "byteSize": 1893979
+      },
+      "metadata": {
+        "path": "trajectory://019f5dc5-436e-7600-9301-15f4d2cd4e03/675b8f36-f2c2-4f70-907a-8a3ae5f0722e/metadata.json",
+        "sha256": "88090b7ff3db72fc49b4994aeb12ee94e573b77d430f0f6f579985b00a58af0f",
+        "mediaType": "application/json",
+        "byteSize": 102482
+      },
+      "seal": {
+        "path": "trajectory://019f5dc5-436e-7600-9301-15f4d2cd4e03/675b8f36-f2c2-4f70-907a-8a3ae5f0722e/seal.json",
+        "sha256": "3344b0a00c178646f9b2c0a090af961d5f395cd93e0023c216738a2dadd6e7dd",
+        "mediaType": "application/json",
+        "byteSize": 202161
+      }
+    },
+    "eventCount": 256,
+    "finalEventHash": "ffc399a66309ed03e40d137fcbdc9ff96930fb2a9cd830fbcdda86b6ce224a59"
+  },
+  "sourceCaptureMode": "RAW_EVENT_STREAM",
+  "rawCurationStatus": "BEHAVIOR_VERIFIED",
+  "curationStatus": "CURATED_SFT",
+  "partitionFamily": "kms-signing-operation-identity",
+  "coPartitionWith": [
+    "0035-signing-operation-id-canonical-base64url",
+    "0036-signing-operation-kind-sign-content",
+    "0037-signing-request-fingerprint-opaque-32-byte",
+    "0038-signing-scheme-stable-vocabulary",
+    "0039-signing-request-binding-exact-identity",
+    "0040-signing-terminal-outcome-stable-vocabulary",
+    "0041-signing-success-result-exact-p256-der",
+    "0042-signing-failure-result-code-only"
+  ],
+  "futureContinuationsMustRemainInFamily": true,
+  "sourceEpisode": {
+    "path": "docs/dataset/raw/v2/0043-signing-uncertain-result-code-only.json",
+    "sha256": "ef79f95cb58035290706a311b5566724fe3f0bb9f6b29c3992ebe2da4d511edb",
+    "byteSize": 92074,
+    "unchanged": true
+  },
+  "sourceSealedTraces": [
+    {
+      "traceId": "3ee68c90-c7c4-414d-b312-8c7d90f1785b",
+      "role": "PRIMARY_IMPLEMENTATION_RED_GREEN",
+      "eventsSha256": "80b66d6b03ce9528bd0f93946eae0d6497d0ce179ff546f9db7e4fc26e29df75",
+      "metadataSha256": "098936c22d26418fb0bcf7dbe3e0b2101b147cbc50d213c79fe0890ae43847bb",
+      "sealSha256": "618c930dae4c3a0050a24e33c289d567f7ab1c66226e98e8d7440d15bf369937",
+      "eventCount": 344,
+      "finalEventHash": "934380f826da9de1ddb714d48d993e1d96c3a3dbb04139f22d4e60c7aaaeb15b",
+      "toolChronology": "PASS_54_CALLS_53_STARTS_53_ENDS_ONE_DISCLOSED_UNEXECUTED_CALL"
+    },
+    {
+      "traceId": "82f8ecd6-a28e-4cb8-9962-0fd501cf30c0",
+      "role": "UNCHANGED_REVERIFICATION_AND_COMMIT",
+      "eventsSha256": "d1ceb9caca0f2512be55975e1e93157ff42b182ec11c4140a86e47d55d6422a8",
+      "metadataSha256": "4b17494ff35c91e8a15c1ee469dbc04eb8e5d643ba9c5230089479c8d993a39e",
+      "sealSha256": "9e9a203b6b245f2df69061ff06074ad7b134478d11244cc1f4b3e9c43daa3ffa",
+      "eventCount": 209,
+      "finalEventHash": "b81a444ecf3c2a758107eac03d54c73c19606e969c7c57cf131e0ce682c1172e",
+      "toolChronology": "PASS_35_CALLS_35_STARTS_35_ENDS"
+    }
+  ],
+  "chainedProvenance": {
+    "status": "APPROVED_WITH_SEPARATE_IMMUTABLE_SEALS",
+    "traceValidationPath": "docs/dataset/artifacts/0043-signing-uncertain-result-code-only/trace-validation.json",
+    "traceValidationSha256": "1d746f9f98f8125c163fe95127b75b427b7bf0cb623edf91594f7d7651e9dc54",
+    "continuationExplicitlyReferencesPrimary": true,
+    "exactSourceReconstructionAcrossGap": true,
+    "sealsFlattenedOrRewritten": false,
+    "primaryUnexecutedToolCalls": 1,
+    "unexecutedCallDisposition": "DISCLOSED_TRANSPORT_INTERRUPTION_WITHOUT_FABRICATED_RESULT"
+  },
+  "implementationEvidence": {
+    "baseCommit": "2895a07059ebf936a7642379cf8133fa76d72d9c",
+    "baseTree": "44df301ca24ce576a4354ad25bd314899f414561",
+    "finalCommit": "491fc2cd80f2ed88b685e38b647a66ab375b5a42",
+    "finalTree": "fe4fec1ac367985d0648093d9ad1af1fb6aba858",
+    "directChild": true,
+    "patchSha256": "0b4d8b6517924904bcdbe801cc459c80c25109efb1779b2a8e30203e221fe85c"
+  },
+  "curatorReviewedArtifacts": [
+    {
+      "id": "raw-v2",
+      "path": "docs/dataset/raw/v2/0043-signing-uncertain-result-code-only.json",
+      "sha256": "ef79f95cb58035290706a311b5566724fe3f0bb9f6b29c3992ebe2da4d511edb",
+      "byteSize": 92074
+    },
+    {
+      "id": "quarantined-sft",
+      "path": "docs/dataset/curated/quarantine/0043-signing-uncertain-result-code-only.json",
+      "sha256": "98590334c8f351e6d0ba3e97e5fb3d663b7d3ce1e91f5ab3cb7cfe55d6608133",
+      "byteSize": 90588
+    },
+    {
+      "id": "sft-messages",
+      "path": "docs/dataset/curated/quarantine/0043-signing-uncertain-result-code-only.json#messages",
+      "sha256": "34de6fa59ca0ec012d6d35033c41585bb703c03e9c283aaf8c5924d85cd35e04",
+      "hashScope": "canonical-compact-sorted-key-json"
+    },
+    {
+      "id": "implementation-patch",
+      "path": "docs/dataset/artifacts/0043-signing-uncertain-result-code-only/worktree.patch",
+      "sha256": "0b4d8b6517924904bcdbe801cc459c80c25109efb1779b2a8e30203e221fe85c",
+      "byteSize": 2986
+    },
+    {
+      "id": "trace-validation",
+      "path": "docs/dataset/artifacts/0043-signing-uncertain-result-code-only/trace-validation.json",
+      "sha256": "1d746f9f98f8125c163fe95127b75b427b7bf0cb623edf91594f7d7651e9dc54",
+      "byteSize": 10710
+    },
+    {
+      "id": "verification-evidence",
+      "path": "docs/dataset/artifacts/0043-signing-uncertain-result-code-only/verification-evidence.json",
+      "sha256": "b32a4153f5d4cea6f214b9539a1fc949847570bd0aebb8149e3189ad2ae6fbaf",
+      "byteSize": 10417
+    },
+    {
+      "id": "manifest-at-review",
+      "path": "docs/dataset/manifest.jsonl",
+      "sha256": "7ac3c12d29103b97da275c9de98cbb9cbdae94a3d71be540c629df92442ae86c",
+      "byteSize": 268050
+    }
+  ],
+  "reviewedArtifact": {
+    "path": "docs/dataset/curated/quarantine/0043-signing-uncertain-result-code-only.json",
+    "sha256": "98590334c8f351e6d0ba3e97e5fb3d663b7d3ce1e91f5ab3cb7cfe55d6608133",
+    "byteSize": 90588,
+    "statusAtReview": "QUARANTINED"
+  },
+  "approvedExport": {
+    "path": "docs/dataset/curated/sft/0043-signing-uncertain-result-code-only.json",
+    "sha256": "98590334c8f351e6d0ba3e97e5fb3d663b7d3ce1e91f5ab3cb7cfe55d6608133",
+    "byteSize": 90588,
+    "byteIdenticalToReviewedArtifact": true
+  },
+  "replayPrerequisite": {
+    "status": "DISCLOSED_NON_BLOCKING",
+    "cleanArchiveRequirement": "RUN_NORMAL_MAVEN_GENERATION_AND_VERIFY_BEFORE_DIRECT_JAVASPEC_REPLAY",
+    "mavenCommand": "mvn -pl trust-engine-kms-domain verify",
+    "generatedIgnoredSupport": "trust-engine-kms-domain/target/generated-sources/javaspec/spec/com/magrathea/trustengine/kms/signing/SigningUncertainResultSpecSupport.java",
+    "then": "RUN_DIRECT_SELECTED_AND_DOMAIN_JAVASPEC_REPLAY",
+    "datasetWriterReplayClaim": "NOT_PERFORMED"
+  },
+  "checks": {
+    "rawByteImmutability": "PASS",
+    "quarantineByteImmutability": "PASS",
+    "reviewedArtifactHash": "PASS",
+    "exactExportByteEquality": "PASS",
+    "curatorSealAndHashChain": "PASS_256_ENVELOPES",
+    "curatorStructuredToolPairing": "PASS_62_OF_62_OF_62",
+    "sourceTraceSeparation": "PASS_TWO_IMMUTABLE_SEALS_NOT_FLATTENED",
+    "primarySourceSealAndHashChain": "PASS_344_ENVELOPES",
+    "primarySourceToolChronology": "PASS_54_CALLS_53_STARTS_53_ENDS_ONE_DISCLOSED_UNEXECUTED_CALL",
+    "continuationSourceSealAndHashChain": "PASS_209_ENVELOPES",
+    "continuationSourceStructuredToolPairing": "PASS_35_OF_35_OF_35",
+    "sftStructuredPairing": "PASS_44_OF_44",
+    "candidateShape": "PASS_90_MESSAGES_43_ASSISTANT_44_TOOL_2_USER",
+    "messagesCanonicalSha256": "34de6fa59ca0ec012d6d35033c41585bb703c03e9c283aaf8c5924d85cd35e04",
+    "candidateChronology": "PASS_STRICT_SOURCE_ACTION_AND_COMPLETION_ORDER",
+    "parallelGrouping": "PASS",
+    "toolNamesArgumentsAndObservations": "PASS_EXACT_AFTER_DECLARED_NEUTRALIZATION",
+    "transportFailureHandling": "PASS_NO_FABRICATED_RESULT_AND_CAUSAL_HANDOFF_RETAINED",
+    "sourceReconstruction": "PASS_EXACT_BYTES_ACROSS_TRACE_GAP",
+    "implementationPatchAndAncestry": "PASS_DIRECT_CHILD_EXACT_TWO_FILE_SCOPE",
+    "singleAtomicPureDomainBehavior": "PASS",
+    "noPayloadTerminalUncertaintySemantics": "PASS",
+    "requirementCoverage": "PASS_CANONICAL_IDS_WITH_PARTIAL_DOMAIN_EVIDENCE",
+    "replayPrerequisite": "PASS_DISCLOSED",
+    "privacySecretsHarnessTrailersAndHiddenReasoning": "PASS",
+    "partitionFamilyPreserved": "PASS_CO_PARTITION_0035_THROUGH_0042",
+    "datasetValidators": "PASS",
+    "unauthorizedOutputs": "PASS_NO_RL_PREFERENCE_OR_EVALUATION"
+  },
+  "nonBlockingFindings": [
+    {
+      "finding": "The faithful trajectory spans a primary RED/GREEN trace and an unchanged continuation verification/commit trace. Both seals remain separate and immutable; exact source reconstruction and the explicit continuation handoff establish continuity.",
+      "status": "DISCLOSED_NON_BLOCKING_CHAINED_PROVENANCE"
+    },
+    {
+      "finding": "One primary assistant hash call was streamed after GREEN but never executed because of a provider WebSocket failure. No observation was fabricated; the interruption and three failed retries remain preserved before continuation.",
+      "status": "DISCLOSED_NON_BLOCKING_UNEXECUTED_TRANSPORT_CALL"
+    },
+    {
+      "finding": "Independent runtime replay was not performed or claimed; sealed primary and continuation verification plus the pristine-archive Maven generation prerequisite are accurately disclosed.",
+      "status": "DISCLOSED_NON_BLOCKING_REPLAY_PREREQUISITE"
+    },
+    {
+      "finding": "The first launcher-fingerprint path in each source trace failed before the corrected exact fingerprint; the first primary baseline passed behavior but needed the ignored report directory before the authoritative rerun.",
+      "status": "DISCLOSED_NON_BLOCKING_PRE_BASELINE_CORRECTIONS"
+    }
+  ],
+  "nonBlockingExternalGovernanceWarning": {
+    "status": "PRESERVED_NON_BLOCKING",
+    "source": "installed-agent-contract-validator",
+    "finding": "Four pre-existing AGENTS.md policy-text failures remain in the unchanged repository policy file.",
+    "policyFileSha256": "b9467763735afbf18b94d85e2b91c606738b0a0db4daab99e7b0b9d2b17cf8ec",
+    "effect": "The warning blocks neither raw BEHAVIOR_VERIFIED nor CURATED_SFT because it is external to trace fidelity, JavaSpec behavior evidence, privacy, and SFT derivation.",
+    "remediationAttempted": false
+  },
+  "exclusions": {
+    "rl": "NOT_EMITTED",
+    "evaluation": "NOT_EMITTED",
+    "preference": "NOT_EMITTED"
+  },
+  "evaluationEligibility": "NOT_ELIGIBLE",
+  "blockingFindings": [],
+  "scopeQualification": "This is partial pure-domain evidence for ADR-0011 and REQ-KMS-KEY-AUDIT-007/008/010. It proves only an immutable zero-component code-only terminal uncertainty result with OUTCOME_UNCERTAIN and no re-sign authorization, not retry policy, signature payloads, provider or failure details, transitions, events, journaling, persistence, replay coordination, application, or infrastructure behavior.",
+  "reason": "Independent curator trace 675b8f36-f2c2-4f70-907a-8a3ae5f0722e approved the exact byte-reviewed SFT artifact for CURATED_SFT status-only promotion. The export is an exact byte copy. Final status is supplied by this append-only review overlay, the promotion overlay, and the mutable manifest without rewriting raw history, either source trace reference, trace-chain validation, or quarantine evidence."
+}
