@@ -2,6 +2,11 @@
 
 Status: implementation-informed and needs-review.
 
+[IMPORTANT]
+====
+*Unresolved high-priority security-relevant PKI technical debt — status: `actionable`:* The restricted local outbox is not WORM and lacks authenticated tamper evidence/cryptographic anchoring, protection against privileged filesystem mutation/deletion/truncation/rollback, external archival/delivery acknowledgement, retention/export, and compliance evidence. This debt remains unresolved; neither `REQ-KMS-KEY-AUDIT-005` nor the local append behavior implies otherwise. It must not move to <<_11_2_recently_resolved_items,Recently Resolved Items>> until separately approved external evidence controls are implemented and validated.
+====
+
 [cols="1,1,2,2,1",options="header"]
 |===
 | Item | Status | Impact | Mitigation / Next Action | Owner
@@ -80,7 +85,7 @@ Status: implementation-informed and needs-review.
 
 | KMS custody and audit controls incomplete
 | high-impact residual risk / implementation-informed restricted protocol
-| ADR 0008/0009 admission remains implemented through custody `012`; lifecycle `004` through `006` add list/read and durable disable/use denial. Lifecycle `007` and custody `013` through `016` add complete restricted destruction. Signing `001` through `007` adds JCA-backed original-content signing/verification, SHA-256-bound raw prehashed signing without rehashing, exact wrong-length rejection before provider access, and typed original-content pre-provider denials, but no signing audit. Separate journal and outbox commits are coordinated by recovery rather than atomic. Generation response loss remains ambiguous. Recovery performs no automatic pending-key disposition. Broader malformed-signature/input coverage, PKCS #11/HSM signing, disable/signing audit, cross-process drain, actual sanitization, external immutable audit, and separate prehashed lifecycle/usage-denial acceptance coverage remain absent.
+| ADR 0008/0009 admission remains implemented through custody `012`; lifecycle `004` through `006` add list/read and durable disable/use denial. Lifecycle `007` and custody `013` through `016` add complete restricted destruction. Audit `003` adds one local destruction event, and audit `005` adds narrow mediated identity conflict/no-op handling with reopen preservation. Signing `001` through `007` adds JCA-backed original-content signing/verification and prehashed signing, but no signing audit. Separate journal and outbox commits are coordinated by recovery rather than atomic. Generation response loss remains ambiguous. Recovery performs no automatic pending-key disposition. Broader malformed-signature/input coverage, PKCS #11/HSM signing, disable/signing audit, cross-process drain, actual sanitization, authenticated tamper evidence, external immutable/WORM audit, and separate prehashed lifecycle/usage-denial acceptance coverage remain absent.
 | Define generation request/result identity separately. Specify authorized pending-key disposition/repair while preserving read-only default admission reconciliation and custody-index/outbox separation. Keep `QUARANTINED` for a future authorized operator/security disposition and do not infer compliance from plaintext custody, checksums, a local append-only file, or the bounded report.
 | security architect / product owner / compliance officer / operations
 
@@ -90,11 +95,11 @@ Status: implementation-informed and needs-review.
 | Define cross-process ownership and API semantics, retain tombstones/nonreuse, add external audit and other provider evidence, and implement separate media-sanitization/managed-copy processes where required. Never upgrade the bounded report to a standards or forensic claim.
 | security architect / product owner / compliance officer / operations / story-driven
 
-| External audit immutability and evidence not specified
-| risk / local durability boundary accepted
-| ADR 0009 establishes only a forced local append before generation success. A privileged local actor can still modify, truncate, roll back, or delete the file; checksums are unauthenticated. Delivery, external immutable/WORM storage, anchoring, authenticated integrity, retention, export, and compliance evidence remain undefined.
-| Specify the broader audit-delivery and evidence architecture without presenting the local outbox as an immutable archive or compliance proof.
-| security architect / compliance officer / operations
+| Restricted local outbox lacks maximum PKI audit rigidity
+| high-priority security-relevant PKI technical debt / actionable / unresolved
+| The restricted local outbox is not WORM and lacks authenticated tamper evidence/cryptographic anchoring; protection against privileged filesystem mutation, deletion, truncation, and rollback; external archival/delivery acknowledgement; retention/export; and compliance evidence. `REQ-KMS-KEY-AUDIT-005` proves only mediated append conflict/no-op semantics and original preservation across reopen. It does not reduce the privileged-local-actor threat or supply external evidence assurance.
+| Specify, approve, implement, and independently validate the broader audit-evidence architecture. Treat authenticated anchoring, privileged-mutation/rollback detection or prevention, acknowledged external immutable/WORM archival, retention/export, and compliance evidence as explicit acceptance gates. Never present the local outbox, its owner-only permissions, SHA-256 frame checksums, or audit `005` as immutable archive or compliance proof. Keep this item unresolved until those gates pass.
+| security architect / compliance officer / operations / product owner
 
 | ADR coverage incomplete
 | debt
@@ -140,7 +145,7 @@ Status: implementation-informed and needs-review.
 | Confirm compliance scope and whether certification is a product goal or design-alignment target; do not infer certification from taxonomy values or policy decisions.
 
 | needs-review
-| Fail-closed admission is validated through custody `012`; list/read and disable/use denial through lifecycle `004`–`006`; signing `001`–`007` validates original-content JCA-backed signing/verification and SHA-256-bound raw prehashed signing with exact pre-provider wrong-length rejection; complete restricted single-process destruction is validated through lifecycle `007` and custody `013`–`016`. Review signing audit, broader malformed-signature/input and external API semantics, separate prehashed lifecycle/usage-denial acceptance coverage, PKCS #11/HSM support, cross-process drain, actual media sanitization, managed-copy lifecycle, and compliance evidence. Explicit disposition remains required for `PENDING_AUDIT`; external immutable/WORM audit, authenticated rollback protection, and production encrypted/hardware custody remain open.
+| Fail-closed admission is validated through custody `012`; list/read and disable/use denial through lifecycle `004`–`006`; signing `001`–`007` validates original-content and prehashed behavior; complete restricted single-process destruction is validated through lifecycle `007` and custody `013`–`016`; audit `003`/`005` validates one local destruction event and mediated identity conflict/no-op handling only. Review signing audit, broader malformed-signature/input and external API semantics, separate prehashed lifecycle/usage-denial acceptance coverage, PKCS #11/HSM support, cross-process drain, actual media sanitization, managed-copy lifecycle, and compliance evidence. Explicit disposition remains required for `PENDING_AUDIT`. The high-priority outbox debt remains open: no WORM, authenticated tamper evidence/cryptographic anchoring, privileged filesystem mutation/deletion/truncation/rollback protection, external archival/delivery acknowledgement, retention/export, or compliance evidence.
 
 | needs-review
 | Approve deployment-policy canonical identity, signing/trust distribution, monotonic recovery and break-glass, evidence schemas/retention, validator compatibility, and first named editions (`REQ-X509-DEPLOYMENT-POLICY-013`–`016`).

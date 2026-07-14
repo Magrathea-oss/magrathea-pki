@@ -1,6 +1,6 @@
 = 6. Runtime View
 
-Status: implementation-informed for the in-process Certificate Profile Integrity, lifecycle-envelope, taxonomy, restricted KMS generation/admission, list/read, durable disable/use-denial, original-content signing/verification, prehashed signing, and terminal logical-destruction flows; planned elsewhere. The C4 workspace contains corresponding implementation-informed KMS dynamic views.
+Status: implementation-informed for the in-process Certificate Profile Integrity, lifecycle-envelope, taxonomy, restricted KMS generation/admission, list/read, durable disable/use-denial, original-content signing/verification, prehashed signing, terminal logical-destruction, and mediated audit-identity flows; planned elsewhere. The C4 workspace contains corresponding implementation-informed KMS dynamic views, including distinct audit first-append, conflict, and identical-replay paths.
 
 == 6.1 Validated Certificate Profile Integrity Runtime
 
@@ -66,7 +66,7 @@ All five requirements `REQ-X509-SUBJECT-PUBLIC-KEY-PROFILE-001` through `005` ar
 
 == 6.5 Validated Restricted KMS Key-Generation Runtime
 
-KMS lifecycle requirements `REQ-KMS-KEY-LIFECYCLE-001`, `004` through `007`, restricted custody requirements `001` through `016`, and signing requirements `001` through `007` are `@implemented-and-validated`; the complete KMS suite passes 41/41 scenarios and 540/540 steps. The successful generation interaction is:
+KMS lifecycle requirements `REQ-KMS-KEY-LIFECYCLE-001`, `004` through `007`, restricted custody requirements `001` through `016`, signing requirements `001` through `007`, and audit requirements `003` and `005` are `@implemented-and-validated`; the complete KMS suite passes 43/43 scenarios and 571/571 steps. The successful generation interaction is:
 
 [source,text]
 ----
@@ -264,7 +264,33 @@ The tombstone retains only durable non-secret replay data: handle, operation ide
 
 The validated capability remains restricted and in-process. Cross-process draining, external API/server and authentication adapters, external immutable/WORM audit evidence, actual sanitization or managed-copy process execution, and encrypted/HSM-provider destruction remain absent.
 
-== 6.10 Other Candidate Runtime Scenarios
+== 6.10 Validated Mediated Audit-Identity Runtime
+
+Status: implementation-informed for `REQ-KMS-KEY-AUDIT-005`; narrowly PASS only through mediated KMS append ports.
+
+The validated conflict path is:
+
+[source,text]
+----
+InternalKeyAuditPublisher
+-> KeyDestructionAuditPort.recordDestructionOnce(event)
+-> RestrictedLocalKeyAuditOutboxAdapter
+   -> lock and parse committed frames
+   -> reject unrepaired torn tail
+   -> resolve stable DestructionOperationId
+   -> compare every persisted event field
+   -> same identity + different content
+      -> typed AUDIT_EVENT_IDENTITY_CONFLICT
+      -> no append positioning, write, or force
+-> reopen adapter
+   -> exact original event and byte-identical outbox remain authoritative
+----
+
+For the same identity and identical event content, the adapter returns as an idempotent no-op before capacity checking, append positioning, write, or force. The three C4 dynamic views `KmsAuditIdentityFirstAppendRuntime`, `KmsAuditIdentityConflictRuntime`, and `KmsAuditIdenticalReplayRuntime` separate the initial append from these two identity-reuse outcomes. This evidence does not cover direct filesystem access or an external actor mutation API.
+
+IMPORTANT: This is not WORM or authenticated tamper evidence. The restricted local outbox lacks cryptographic anchoring; protection against privileged filesystem mutation, deletion, truncation, or rollback; external archival or delivery acknowledgement; retention/export; and compliance evidence. This high-priority security-relevant PKI technical debt remains `actionable` and unresolved.
+
+== 6.11 Other Candidate Runtime Scenarios
 
 [cols="1,1,3",options="header"]
 |===
@@ -303,7 +329,7 @@ The validated capability remains restricted and in-process. Cross-process draini
 | PKI+KMS `desktop-gui` embeds shared UI -> local API -> local certificate context ACL -> local KMS. Certificate requests enter and certificates leave the offline environment; removable-media automation is deferred.
 |===
 
-== 6.11 Runtime View Gaps
+== 6.12 Runtime View Gaps
 
 [cols="1,3",options="header"]
 |===
@@ -319,7 +345,7 @@ The validated capability remains restricted and in-process. Cross-process draini
 | A deployed integrity-to-issuance flow cannot be modeled as implemented until issuance policy and target product assemblies exist.
 
 | actionable / needs-review
-| KMS lifecycle `001`, `004` through `007`, restricted custody `001` through `016`, and signing `001` through `007` validate the restricted lifecycle, original-content JCA-backed signing/verification, SHA-256-bound raw prehashed signing, exact pre-provider digest-length rejection, and complete single-process terminal logical destruction. Define and validate cross-process admission, actual media sanitization/managed-copy disposition, and external unknown-versus-destroyed semantics. Production use also requires concrete API/server authentication/authorization, signing audit, broader malformed-signature/input contracts, encrypted/applicable hardware custody, external immutable/WORM audit evidence, PKCS #11/HSM signing, and compliance evidence. Prehashed lifecycle/usage denial branches are not separately acceptance-validated; pending-key disposition remains absent.
+| KMS lifecycle `001`, `004` through `007`, restricted custody `001` through `016`, signing `001` through `007`, and audit `003`/`005` validate the restricted lifecycle, signing, complete single-process terminal logical destruction, one local destruction event, and narrow mediated identity conflict/no-op behavior. Define and validate cross-process admission, actual media sanitization/managed-copy disposition, and external unknown-versus-destroyed semantics. Production use also requires concrete API/server authentication/authorization, signing audit, broader malformed-signature/input contracts, encrypted/applicable hardware custody, authenticated tamper evidence/cryptographic anchoring, privileged filesystem mutation/deletion/truncation/rollback protection, external immutable/WORM archival and delivery acknowledgement, retention/export, PKCS #11/HSM signing, and compliance evidence. Prehashed lifecycle/usage denial branches are not separately acceptance-validated; pending-key disposition remains absent.
 
 | actionable / blocked remainder
 | Implement and validate product-delivery requirements `001`–`008` before claiming runtime support. Resolve placeholder requirements `009`–`010` before implementing offline exchange or removable-media automation.

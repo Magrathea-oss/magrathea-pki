@@ -33,6 +33,8 @@ Status: confirmed priorities with planned and implementation-informed validation
 | Support reliable operation, diagnostics, and deployment across supported trust profiles.
 |===
 
+IMPORTANT: Audit rigidity has unresolved high-priority security-relevant PKI technical debt (`actionable`). The restricted local outbox is not WORM and lacks authenticated tamper evidence/cryptographic anchoring, protection against privileged filesystem mutation/deletion/truncation/rollback, external archival/delivery acknowledgement, retention/export, and compliance evidence. The narrow `REQ-KMS-KEY-AUDIT-005` result does not resolve this quality gap.
+
 == 10.2 Quality Scenarios
 
 [cols="1,1,1,3",options="header"]
@@ -102,12 +104,17 @@ Status: confirmed priorities with planned and implementation-informed validation
 | Auditability
 | Key creation, signing, destruction, and policy denial create audit events.
 | local key creation and completed-destruction events implemented; signing/policy audit remainder not implemented
-| Custody `010`–`012` validate local `KEY_CREATED`; lifecycle `007`, custody `013`, and `REQ-KMS-KEY-AUDIT-003` validate one narrowly specified durable local `KEY_DESTROYED` after the tombstone. Successful content signing does not emit `KEY_USED_FOR_SIGN`; audit `001`, `002`, `004`, `005`, external immutable/WORM delivery, and complete audit-review behavior remain `@not-implemented`.
+| Custody `010`–`012` validate local `KEY_CREATED`; lifecycle `007`, custody `013`, and `REQ-KMS-KEY-AUDIT-003` validate one narrowly specified durable local `KEY_DESTROYED` after the tombstone. Successful content signing does not emit `KEY_USED_FOR_SIGN`; audit `001`, `002`, and `004` plus complete audit-review behavior remain `@not-implemented`.
 
-| Auditability
-| Audit events are append-only and cannot be modified or deleted.
-| planned
-| `features/kms/key-audit.feature`, `@not-implemented`.
+| Auditability / Correctness / Reliability
+| Through mediated KMS append ports, a conflicting reuse of stable destruction-event identity is rejected before append positioning, write, or force; identical replay is a no-op; and reopen preserves the exact original event and bytes.
+| implemented and validated in-process; narrow mediated-port scope
+| `REQ-KMS-KEY-AUDIT-005`; `InternalKeyAuditPublisher` -> `KeyDestructionAuditPort` -> `RestrictedLocalKeyAuditOutboxAdapter`; typed `AUDIT_EVENT_IDENTITY_CONFLICT`. This does not cover direct filesystem mutation or external archival.
+
+| Security / Auditability / Compliance
+| Audit evidence resists privileged mutation, deletion, truncation, and rollback through authenticated tamper evidence or cryptographic anchoring, reaches acknowledged external immutable/WORM archival, and satisfies approved retention/export/compliance-evidence rules.
+| high-priority security-relevant PKI technical debt / actionable / not implemented
+| The restricted local outbox is not WORM. Its owner-only file and unauthenticated checksums do not provide these controls. `REQ-KMS-KEY-AUDIT-005` must not be cited as evidence that this scenario is satisfied.
 
 | Correctness / Reproducibility
 | The approved six-field TLS baseline produces the exact ADR 0001 canonical JSON bytes, SHA-256 digest `d40ed2a8c1f61164e3f540e7623608c9a8797a7ad1a657d4dffbb661cd1999ee`, and corresponding namespaced ID on every conforming implementation.
@@ -212,7 +219,7 @@ Status: confirmed priorities with planned and implementation-informed validation
 | Testability
 | Full Maven reactor verification succeeds on the Java 21 / Spring Boot 4.1.0 baseline.
 | implementation-informed
-| Full Maven verification is GREEN. Cucumber passes X.509 35 scenarios/178 steps and KMS 41 scenarios/540 steps: 76 scenarios/718 steps overall. X.509 JavaSpec is GREEN at 16/16 and KMS JavaSpec at 21/21. Latest aggregate JaCoCo is 88.56% line / 68.84% branch overall; KMS application is 92.14% / 61.90%, infrastructure 86.06% / 62.75%, and domain 100% line / 92.50% branch coverage. Signing semantic coverage is 7/7 requirements, 9/9 executable cases, and 102/102 steps. Cross-process, broader malformed-signature/input, prehashed lifecycle/usage-denial acceptance, external adapter, and defensive I/O paths remain gaps.
+| Full Maven verification is GREEN. Cucumber passes X.509 35 scenarios/178 steps and KMS 43 scenarios/571 steps: 78 scenarios/749 steps overall. X.509 JavaSpec is GREEN at 16/16 and KMS JavaSpec at 21/21. Latest aggregate JaCoCo is 88.66% line / 69.07% branch overall; KMS application is 92.16% / 62.50%, infrastructure 86.22% / 63.20%, and domain 100% line / 92.50% branch coverage. Audit `005` is narrowly PASS for mediated append conflict/no-op and reopen preservation only. Cross-process, broader malformed-signature/input, prehashed lifecycle/usage-denial acceptance, external archival/delivery, privileged-filesystem tamper resistance, and defensive I/O paths remain gaps.
 
 | Operability
 | Platform dependency versions are managed by Spring Boot rather than explicit Reactor/R2DBC overrides.
@@ -232,13 +239,13 @@ Status: confirmed priorities with planned and implementation-informed validation
 | Status | Gap
 
 | actionable / needs-review
-| KMS lifecycle `001`, `004` through `007`, restricted custody `001` through `016`, and signing `001` through `007` validate the restricted lifecycle, original-content JCA-backed signing/verification, SHA-256-bound raw prehashed signing without rehashing, exact pre-provider wrong-length rejection, and complete single-process terminal logical destruction. Define and validate cross-process draining, actual media sanitization/managed-copy disposition, and external API semantics. Production criteria still require concrete API/server authentication/authorization, signing audit and broader malformed-signature/input contracts, external immutable/WORM audit evidence, encrypted/applicable hardware custody, PKCS #11/HSM signing, assurance-profile controls, and compliance evidence. Prehashed lifecycle/usage denial branches are not separately acceptance-validated; pending-key disposition remains absent.
+| KMS lifecycle `001`, `004` through `007`, restricted custody `001` through `016`, signing `001` through `007`, and audit `003`/`005` validate the restricted lifecycle, signing, complete single-process terminal logical destruction, one local destruction event, and narrow mediated audit-identity handling. Define and validate cross-process draining, actual media sanitization/managed-copy disposition, and external API semantics. Production criteria still require concrete API/server authentication/authorization, signing audit and broader malformed-signature/input contracts, authenticated tamper evidence/cryptographic anchoring, privileged filesystem mutation/deletion/truncation/rollback protection, external immutable/WORM archival and delivery acknowledgement, retention/export, encrypted/applicable hardware custody, PKCS #11/HSM signing, assurance-profile controls, and compliance evidence. Prehashed lifecycle/usage denial branches are not separately acceptance-validated; pending-key disposition remains absent.
 
 | actionable / blocked remainder
 | Implement and validate product-delivery requirements `001`–`008` before claiming delivery support; resolve placeholder requirements `009`–`010` before implementing offline exchange or removable-media automation.
 
 | actionable
-| Define audit retention, tamper-evidence, and evidence-export requirements.
+| Define and implement the high-priority PKI audit-rigidity requirements: authenticated tamper evidence/cryptographic anchoring, privileged filesystem mutation/deletion/truncation/rollback protection, acknowledged external immutable/WORM archival/delivery, retention/export, and compliance evidence. The local outbox remains explicitly insufficient.
 
 | actionable
 | Complete the production edges around validated `UC-X509-PROFILE-INTEGRITY`: parse the manifest YAML, load profile content from the chosen filesystem/Git source, persist/deliver mismatch audit evidence, expose the use case through approved HTTP/CLI adapters, and integrate a separate fail-closed issuance-policy engine. Do not label this e2e until deployed validation exists.
