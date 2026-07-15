@@ -257,3 +257,26 @@ Feature: KMS Audit Trail for Key Operations
     Then the KMS returns signature bytes identical to the original successful result
     And the signing provider remains uninvoked across both retries
     And neither durable store is changed
+
+  @functional-requirement @not-implemented @adr-0011 @REQ-KMS-KEY-AUDIT-016
+  Scenario Outline: Restart distinguishes failed force acknowledgement from a physically torn result-journal write
+    Given one exact audited signContent command whose provider returns one exact DER-encoded ECDSA-Sig-Value
+    And the process stops after <journalWriteOutcome>
+    And immediately before restart <preRestartState>
+    And no terminal audit event is durable and no response has been released
+    When both durable stores are reopened and the exact command is retried
+    Then recovery <recoveryDisposition>
+    And recovery scanning and durability establishment invoke no signing provider
+    And <providerBehavior>
+    And the total number of signing-provider invocations is <totalProviderInvocations>
+    And the exact retry returns <retryOutcome>
+    And no possibly durable result-journal bytes are truncated, deleted, replaced, or rewritten
+    And the only committed terminal result is <terminalResult>
+    And the only terminal audit event is <terminalAuditEvent>, committed after and matching that exact terminal result
+
+    Examples:
+      | journalWriteOutcome                                                                                             | preRestartState                                                                                      | recoveryDisposition                                                                                                                                                                           | providerBehavior                                                                                        | totalProviderInvocations | retryOutcome                                                               | terminalResult                        | terminalAuditEvent                |
+      | complete reservation bytes are written but the reservation force reports failure                               | no KEY_SIGNING_INTENT exists and the provider has been invoked 0 times                               | establishes the unchanged complete reservation durably by re-forcing it, then permits the exact pre-intent command to continue                                                                | the pre-intent exact-command continuation invokes the provider once after KEY_SIGNING_INTENT is durable | 1                        | the exact signature from the one provider invocation                       | the exact successful signature result | one matching KEY_USED_FOR_SIGN    |
+      | the reservation write is physically torn                                                                       | the torn reservation evidence remains, no KEY_SIGNING_INTENT exists, and the provider has been invoked 0 times | uses pre-reserved immutable recovery state to preserve the torn evidence and safely abandon only the uncommitted reservation, then establishes a separate durable reservation for exact retry | the pre-intent exact-command continuation invokes the provider once after KEY_SIGNING_INTENT is durable | 1                        | the exact signature from the one provider invocation                       | the exact successful signature result | one matching KEY_USED_FOR_SIGN    |
+      | complete successful terminal-result bytes are written after one provider invocation but force reports failure | KEY_SIGNING_INTENT is durable and the provider has been invoked 1 time                                | validates and re-forces the unchanged exact successful result, then appends the missing KEY_USED_FOR_SIGN                                                                                      | neither recovery nor retry invokes the provider                                                        | 1                        | the exact signature bytes written before the failed force acknowledgement | the exact successful signature result | one matching KEY_USED_FOR_SIGN    |
+      | the successful terminal-result write is physically torn after one provider invocation                          | KEY_SIGNING_INTENT is durable, the torn result evidence remains, and the provider has been invoked 1 time       | preserves the torn evidence, commits SIGNING_OUTCOME_UNCERTAIN in pre-reserved recovery capacity, and appends KEY_SIGNING_OUTCOME_UNCERTAIN                                                     | neither recovery nor retry invokes the provider                                                        | 1                        | SIGNING_OUTCOME_UNCERTAIN and no signature                                  | SIGNING_OUTCOME_UNCERTAIN              | one KEY_SIGNING_OUTCOME_UNCERTAIN |
