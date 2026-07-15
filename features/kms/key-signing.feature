@@ -7,8 +7,8 @@ Feature: KMS Key Signing and Signature Verification
   So that signature semantics do not depend on a custody provider
 
   Rules:
-  - The primary signing operation is signContent; it accepts content, not a caller-supplied digest
-  - For an EC_P256 key, SHA-256-with-ECDSA hashes the content exactly once with SHA-256 before ECDSA signing
+  - SIGN_CONTENT is the signContent input contract: the caller supplies original content, not a digest, and selected SHA_256_WITH_ECDSA hashes that content exactly once inside KMS before ECDSA signing
+  - SIGN_PREHASHED is the signPrehashed trust-boundary contract: the caller supplies exactly 32 bytes asserted to be a SHA-256 digest, and KMS validates the algorithm and input shape but cannot prove digest provenance
   - Content-signing adapters use a combined hash-and-sign operation: CKM_ECDSA_SHA256 for PKCS #11 or SHA256withECDSA for JCA
   - ECDSA signatures cross the KMS boundary as DER ECDSA-Sig-Value values containing r and s
   - Provider mechanism names and provider-native signature encodings are not exposed to KMS consumers
@@ -16,8 +16,8 @@ Feature: KMS Key Signing and Signature Verification
   - Signing requires a lifecycle state that permits cryptographic use; only ENABLED currently does
   - verifyContent applies the same SHA-256-with-ECDSA scheme to the original content
   - A completed cryptographic mismatch returns INVALID; malformed input and authorization, usage, lifecycle, or availability failures are typed errors
-  - signPrehashed is a separate operation with an explicit digest algorithm and exact digest-length binding
-  - Prehashed-signing adapters use a raw ECDSA operation: CKM_ECDSA for PKCS #11 or NONEwithECDSA for JCA
+  - SIGN_CONTENT and SIGN_PREHASHED are distinct provider-neutral operations; permission for one does not imply permission for the other
+  - Prehashed-signing adapters use a no-digest ECDSA operation: CKM_ECDSA for PKCS #11 or NONEwithECDSA for JCA
   - signPrehashed never hashes the supplied digest again and never passes it to a combined hash-and-sign operation
 
   @functional-requirement @implemented-and-validated @REQ-KMS-SIGNING-001

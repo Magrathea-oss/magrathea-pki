@@ -75,16 +75,53 @@ Feature: KMS Audit Trail for Key Operations
     And the event is committed after provider-scoped destruction and the durable terminal tombstone
     And the event timestamp is after the KEY_CREATED event timestamp
 
-  @functional-requirement @not-implemented @needs-review @REQ-KMS-KEY-AUDIT-004
-  Scenario: Policy denial generates POLICY_DENIED_OPERATION event
-    Given a key exists with algorithm AES_256_GCM and usage ENCRYPT_DECRYPT
-    And the key policy allows only SIGN operations
-    When the client attempts to encrypt data with the key
-    And the operation is denied by policy
-    Then the audit log contains a POLICY_DENIED_OPERATION event
-    And the event includes the key's KeyHandle
-    And the event includes the denied operation type "ENCRYPT"
-    And the event includes the policy rule that was violated
+  @functional-requirement @non-functional-requirement @not-implemented @adr-0012 @REQ-KMS-KEY-AUDIT-004
+  Scenario: Preserve one canonical secret-minimized policy-denial event across durable identity operations
+    Given a new restricted local policy-denial audit outbox without external immutable or WORM assurance
+    And caller identity "certificate-service" is supplied by the trusted inbound application context without claiming authentication
+    And the application constructs a denial event from:
+      | field               | value                                        |
+      | eventType           | POLICY_DENIED_OPERATION                      |
+      | PolicyEvaluationId  | ZXZhbHVhdGlvbi0wMDAwMQ                       |
+      | KeyHandle           | a2V5LWhhbmRsZS0wMDAwMQ                       |
+      | callerIdentity      | certificate-service                          |
+      | policyOperation     | SIGN_CONTENT                                 |
+      | PolicyId            | cG9saWN5LTAwMDAwMDAwMQ                       |
+      | PolicyVersion       | 1                                            |
+      | denyingRuleIds      | cnVsZS1kZW55LS0wMDAwMg, cnVsZS1kZW55LS0wMDAwMQ |
+      | originalTimestamp   | 2026-07-16T10:15:30.123456789Z               |
+      | outcome             | DENIED                                       |
+    When the policy-denial audit port durably commits the event
+    Then exactly one committed event has PolicyEvaluationId "ZXZhbHVhdGlvbi0wMDAwMQ"
+    And its canonical serialization contains exactly these fields in this order:
+      | field               | canonical value                              |
+      | eventType           | POLICY_DENIED_OPERATION                      |
+      | PolicyEvaluationId  | ZXZhbHVhdGlvbi0wMDAwMQ                       |
+      | KeyHandle           | a2V5LWhhbmRsZS0wMDAwMQ                       |
+      | callerIdentity      | certificate-service                          |
+      | policyOperation     | SIGN_CONTENT                                 |
+      | PolicyId            | cG9saWN5LTAwMDAwMDAwMQ                       |
+      | PolicyVersion       | 1                                            |
+      | denyingRuleIds      | cnVsZS1kZW55LS0wMDAwMQ, cnVsZS1kZW55LS0wMDAwMg |
+      | originalTimestamp   | 2026-07-16T10:15:30.123456789Z               |
+      | outcome             | DENIED                                       |
+    And the two denying rule IDs are encoded in ascending canonical PolicyRuleId order regardless of their input order
+    And the timestamp preserves the full original Instant without truncation
+    And the event contains no content, digest, plaintext, ciphertext, signature, exact provider result, private or secret material, seed, provider secret, credential, token, approval artifact, SigningOperationId, signing algorithm, free-form policy expression, rule text, parser or configuration-source detail, provider or backend detail, native code, exception message, stack trace, transport data, network identifier, trace ID, or span ID
+    And reopening the durable local outbox yields the same canonical event and bytes unchanged
+    When the durable outbox bytes and original event are recorded
+    And the audit port receives the exact same canonical event again
+    Then the replay is an idempotent no-op
+    And no new event is appended, the original timestamp is retained, and the durable bytes remain unchanged
+    When the audit port receives an event with PolicyEvaluationId "ZXZhbHVhdGlvbi0wMDAwMQ" but caller identity "audit-service"
+    Then the stable error "POLICY_EVALUATION_ID_CONFLICT" is returned
+    And the conflicting event is not appended or substituted
+    And reopening the durable local outbox still yields only the original canonical event and bytes unchanged
+    When an event with PolicyEvaluationId "ZXZhbHVhdGlvbi0wMDAwMg" cannot establish durable commit because force acknowledgement fails
+    Then the application returns "POLICY_DENIAL_AUDIT_COMMIT_FAILURE" rather than "KEY_POLICY_DENIED"
+    And that failed call establishes no denial-release evidence for PolicyEvaluationId "ZXZhbHVhdGlvbi0wMDAwMg"
+    And no successful operation result is released and no cryptographic provider is invoked
+    And the original committed event remains unchanged
 
   @functional-requirement @implemented-and-validated @adr-0009 @adr-0010 @REQ-KMS-KEY-AUDIT-005
   Scenario: Conflicting reuse of a committed audit-event identity preserves the durable local outbox
