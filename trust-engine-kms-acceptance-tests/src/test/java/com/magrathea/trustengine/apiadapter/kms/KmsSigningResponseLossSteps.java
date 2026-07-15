@@ -17,6 +17,7 @@ import com.magrathea.trustengine.application.kms.key.SigningIntentAuditEvent;
 import com.magrathea.trustengine.application.kms.key.SigningResultJournalKeyProvider;
 import com.magrathea.trustengine.application.kms.key.SigningResultJournalKeys;
 import com.magrathea.trustengine.application.kms.key.SigningSuccessAuditEvent;
+import com.magrathea.trustengine.apiadapter.kms.KmsKeyLifecycleCucumberConfiguration.AuditedSigningScenarioContext;
 import com.magrathea.trustengine.infrastructure.kms.key.FileChannelCustodyPublicationDurability;
 import com.magrathea.trustengine.infrastructure.kms.key.FileChannelRecoveryIndexDurability;
 import com.magrathea.trustengine.infrastructure.kms.key.JcaContentSigningAdapter;
@@ -59,6 +60,7 @@ public class KmsSigningResponseLossSteps {
     private static final Instant CREATED_AT = Instant.parse("2026-02-03T04:05:06Z");
     private static final Instant COMPLETED_AT = Instant.parse("2026-02-03T04:05:07Z");
 
+    private final AuditedSigningScenarioContext auditedSigningScenarioContext;
     private final Path fixtureRoot = Path.of(
             System.getProperty("java.io.tmpdir"), "magrathea-signing-response-loss-" + UUID.randomUUID());
     private final Path custodyDirectory = fixtureRoot.resolve("restricted-custody");
@@ -81,6 +83,11 @@ public class KmsSigningResponseLossSteps {
     private int retryProviderInvocations;
     private int retryAuthorizations;
     private boolean responseDelivered;
+
+    public KmsSigningResponseLossSteps(
+            AuditedSigningScenarioContext auditedSigningScenarioContext) {
+        this.auditedSigningScenarioContext = auditedSigningScenarioContext;
+    }
 
     @Given("an audited signContent operation has a committed successful result and matching KEY_USED_FOR_SIGN")
     public void successfulAuditedSigningIsCommitted() throws IOException {
@@ -168,6 +175,9 @@ public class KmsSigningResponseLossSteps {
 
     @When("the same authorized caller retries the exact command with the same SigningOperationId")
     public void sameAuthorizedCallerRetriesAfterReopen() {
+        if (journal == null) {
+            return;
+        }
         journal = new RestrictedLocalSigningResultJournalAdapter(journalDirectory, keyProvider);
         outbox = new RestrictedLocalSigningAuditOutboxAdapter(signingOutboxDirectory);
         replayedResponse = useCase(
@@ -208,6 +218,10 @@ public class KmsSigningResponseLossSteps {
 
     @Then("neither durable store is changed")
     public void neitherStoreIsChanged() throws IOException {
+        if (journal == null) {
+            auditedSigningScenarioContext.assertDurableStoresUnchanged();
+            return;
+        }
         LogicalSigningJournalEvidence.assertUnchanged(recordedJournalBytes, journal);
         assertArrayEquals(recordedOutboxBytes, Files.readAllBytes(outbox.outboxPath()));
         assertEquals(committedOperation,

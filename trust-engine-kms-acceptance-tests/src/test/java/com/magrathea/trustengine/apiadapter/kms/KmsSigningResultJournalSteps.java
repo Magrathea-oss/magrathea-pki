@@ -27,6 +27,7 @@ import com.magrathea.trustengine.application.kms.key.SigningOperationAdmission;
 import com.magrathea.trustengine.application.kms.key.SigningOperationIdConflictException;
 import com.magrathea.trustengine.application.kms.key.SigningResultJournalKeyProvider;
 import com.magrathea.trustengine.application.kms.key.SigningResultJournalKeys;
+import com.magrathea.trustengine.application.kms.key.SigningResultReplayUnavailableException;
 import com.magrathea.trustengine.apiadapter.kms.KmsKeyLifecycleCucumberConfiguration.AuditedSigningScenarioContext;
 import com.magrathea.trustengine.infrastructure.kms.key.AuditOutboxDurability;
 import com.magrathea.trustengine.infrastructure.kms.key.FileChannelAuditOutboxDurability;
@@ -92,6 +93,12 @@ public class KmsSigningResultJournalSteps {
     private static final long EXHAUSTED_JOURNAL_MAX_BYTES = 256L;
     private static final String CALLER_IDENTITY = "certificate-service-journal-fixture";
     private static final String KEY_HANDLE = "journal-key-handle-fixture";
+    private static final SigningOperationId REPLAY_OPERATION_ID =
+            new SigningOperationId("c2lnbmluZy1vcC0wMDAwMQ");
+    private static final KeyHandle REPLAY_KEY_HANDLE =
+            new KeyHandle("aGlzdG9yaWNhbC1yZXBsYXkta2V5");
+    private static final byte[] REPLAY_CONTENT =
+            "historical-result-replay-content".getBytes(StandardCharsets.UTF_8);
     private static final byte[] EXACT_SIGNATURE = {
         0x30, 0x06, 0x02, 0x01, 0x01, 0x02, 0x01, 0x01
     };
@@ -142,6 +149,11 @@ public class KmsSigningResultJournalSteps {
     private int protocolLockReleases;
     private RestrictedLocalAuditedSigningProtocolLockAdapter signingProtocolLock;
     private RefusingAcceptanceKeyProvider refusingKeyProvider;
+    private RotatingAcceptanceKeyProvider rotatingKeyProvider;
+    private PlainFileKeyStoreAdapter replayCustody;
+    private AuditedSignContentUseCase replayUnavailableUseCase;
+    private byte[] originalSuccessfulSignature;
+    private byte[] replayedSignature;
 
     public KmsSigningResultJournalSteps(
             AuditedSigningScenarioContext auditedSigningScenarioContext) {
@@ -597,6 +609,15 @@ public class KmsSigningResultJournalSteps {
     @Then("the stable typed signing error {string} is returned")
     public void stableTypedSigningErrorIsReturned(String expectedReason) {
         RuntimeException failure = auditedSigningScenarioContext.requireFailure();
+        if (SigningResultReplayUnavailableException.REASON.equals(expectedReason)) {
+            SigningResultReplayUnavailableException typedFailure = assertInstanceOf(
+                    SigningResultReplayUnavailableException.class, failure);
+            assertEquals(expectedReason, typedFailure.getMessage());
+            assertEquals(expectedReason, typedFailure.reason());
+            assertNull(typedFailure.getCause());
+            assertEquals(0, typedFailure.getSuppressed().length);
+            return;
+        }
         if (SigningAuditCommitFailureException.REASON.equals(expectedReason)) {
             SigningAuditCommitFailureException typedFailure = assertInstanceOf(
                     SigningAuditCommitFailureException.class, failure);
@@ -644,6 +665,170 @@ public class KmsSigningResultJournalSteps {
             assertTrue(Arrays.stream(signingFailure.getStackTrace())
                     .noneMatch(frame -> frame.toString().contains(forbidden)));
         }
+    }
+
+    @Given("an audited signContent operation has a committed exact successful result and matching KEY_USED_FOR_SIGN")
+    public void exactSuccessfulAuditedSigningIsCommitted() throws IOException {
+        Files.createDirectory(fixtureRoot);
+        replayCustody = PlainFileKeyStoreAdapter.selectedForAcceptance(
+                new PlainFileKeyStoreConfiguration(
+                        custodyDirectory,
+                        true,
+                        PlaintextPrivateKeyCustodyConstraint.PERMITTED,
+                        ProcessHandle.current().info().user().orElseThrow()),
+                REPLAY_KEY_HANDLE::token,
+                new FileChannelCustodyPublicationDurability(),
+                new FileChannelRecoveryIndexDurability());
+        var generated = new GenerateKeyUseCase(
+                        replayCustody,
+                        new RestrictedLocalKeyAuditOutboxAdapter(generationOutboxDirectory),
+                        Clock.fixed(Instant.parse("2026-02-06T07:08:09Z"), ZoneOffset.UTC))
+                .generate(new GenerateKeyCommand(
+                        "acceptance-key-generator",
+                        KmsKeyAlgorithm.EC_P256,
+                        Set.of(KmsKeyUsage.SIGN),
+                        "historical-replay-key"));
+        assertEquals(REPLAY_KEY_HANDLE, generated.keyHandle());
+
+        byte[] historicalEncryptionKey = new byte[SigningResultJournalKeys.KEY_BYTES];
+        byte[] historicalBindingKey = new byte[SigningResultJournalKeys.KEY_BYTES];
+        byte[] currentEncryptionKey = new byte[SigningResultJournalKeys.KEY_BYTES];
+        byte[] currentBindingKey = new byte[SigningResultJournalKeys.KEY_BYTES];
+        Arrays.fill(historicalEncryptionKey, (byte) 0x15);
+        Arrays.fill(historicalBindingKey, (byte) 0x51);
+        Arrays.fill(currentEncryptionKey, (byte) 0x26);
+        Arrays.fill(currentBindingKey, (byte) 0x62);
+        rotatingKeyProvider = new RotatingAcceptanceKeyProvider(
+                new SigningResultJournalKeys(
+                        "signing-result-key-v1",
+                        historicalEncryptionKey,
+                        historicalBindingKey),
+                new SigningResultJournalKeys(
+                        "signing-result-key-v2",
+                        currentEncryptionKey,
+                        currentBindingKey));
+        keyProvider = rotatingKeyProvider;
+
+        var journalDurability = new ObservingSigningResultJournalDurability();
+        var auditDurability = new ObservingAuditOutboxDurability();
+        journal = new RestrictedLocalSigningResultJournalAdapter(
+                journalDirectory, keyProvider, journalDurability);
+        signingAuditOutbox = new RestrictedLocalSigningAuditOutboxAdapter(
+                outboxDirectory, auditDurability);
+        JcaContentSigningAdapter initialProvider = new JcaContentSigningAdapter(replayCustody);
+        originalSuccessfulSignature = new AuditedSignContentUseCase(
+                        (caller, keyHandle) -> {
+                            assertEquals(CALLER_IDENTITY, caller);
+                            assertEquals(REPLAY_KEY_HANDLE, keyHandle);
+                        },
+                        replayCustody,
+                        keyProvider,
+                        journal,
+                        signingAuditOutbox,
+                        (keyHandle, algorithm, content) -> {
+                            providerInvocations++;
+                            return initialProvider.signContent(keyHandle, algorithm, content);
+                        },
+                        new RestrictedLocalAuditedSigningProtocolLockAdapter(
+                                journalDirectory.resolveSibling("signing-journal-lock")),
+                        Clock.fixed(Instant.parse("2026-02-06T07:08:10Z"), ZoneOffset.UTC))
+                .signContent(
+                        CALLER_IDENTITY,
+                        REPLAY_OPERATION_ID,
+                        REPLAY_KEY_HANDLE,
+                        ContentSigningAlgorithm.SHA_256_WITH_ECDSA,
+                        REPLAY_CONTENT);
+        assertEquals(1, providerInvocations);
+        assertArrayEquals(
+                originalSuccessfulSignature,
+                assertInstanceOf(SigningSuccessResult.class, journal
+                                .findCommittedAuditedOperation(REPLAY_OPERATION_ID)
+                                .orElseThrow()
+                                .terminalResult())
+                        .derSignature());
+        assertEquals(2, signingAuditOutbox.readSigningCommitted().size());
+        providerInvocations = 0;
+        authorizationInvocations = 0;
+        journalDurabilityCalls = 0;
+        auditDurabilityCalls = 0;
+    }
+
+    @Given("the required historical AES-{int}-GCM decryption key is unavailable from the test external journal key provider")
+    public void historicalReplayKeyIsUnavailable(int aesBits) {
+        assertEquals(256, aesBits);
+        rotatingKeyProvider.rotateAndWithholdHistoricalKey();
+        journal = new RestrictedLocalSigningResultJournalAdapter(
+                journalDirectory, keyProvider, new ObservingSigningResultJournalDurability());
+        signingAuditOutbox = new RestrictedLocalSigningAuditOutboxAdapter(
+                outboxDirectory, new ObservingAuditOutboxDurability());
+        replayUnavailableUseCase = replayUseCase();
+    }
+
+    @Given("the test key provider models only the external port boundary and makes no production key-custody claim")
+    public void keyProviderIsAcceptanceBoundaryOnly() {
+        assertEquals(KmsSigningResultJournalSteps.class,
+                rotatingKeyProvider.getClass().getEnclosingClass());
+        assertEquals("signing-result-key-v2",
+                rotatingKeyProvider.currentKeys().keyIdentifier());
+        assertFalse(Files.exists(externalKeyDirectory));
+        assertFalse(journalDirectory.equals(custodyDirectory));
+        assertFalse(outboxDirectory.equals(custodyDirectory));
+    }
+
+    @When("the KMS attempts exact result replay")
+    public void kmsAttemptsExactResultReplay() {
+        replayedSignature = null;
+        try {
+            replayedSignature = invokeReplay(replayUnavailableUseCase);
+            fail("Unavailable historical keys must fail exact result replay closed");
+        } catch (RuntimeException failure) {
+            signingFailure = failure;
+            auditedSigningScenarioContext.recordFailure(failure);
+        }
+    }
+
+    @Then("the replay-unavailable error grants no permission to re-sign")
+    public void replayUnavailableDoesNotAuthorizeResigning() throws IOException {
+        SigningResultReplayUnavailableException typedFailure = assertInstanceOf(
+                SigningResultReplayUnavailableException.class, signingFailure);
+        assertEquals("signing-result-key-v1",
+                rotatingKeyProvider.lastHistoricalLookupIdentifier());
+        assertFalse(typedFailure.getMessage().contains(KEY_PROVIDER_DETAIL));
+        assertFalse(typedFailure.getMessage().contains(KEY_PROVIDER_CREDENTIAL));
+        assertEquals(0, providerInvocations);
+        assertEquals(0, journalDurabilityCalls);
+        assertEquals(0, auditDurabilityCalls);
+        assertNull(replayedSignature);
+        assertRecordedStoresUnchanged();
+    }
+
+    @When("the exact historical AES-{int}-GCM key is restored and the exact retry is repeated")
+    public void historicalReplayKeyIsRestored(int aesBits) {
+        assertEquals(256, aesBits);
+        rotatingKeyProvider.restoreHistoricalKey();
+        replayedSignature = invokeReplay(replayUnavailableUseCase);
+    }
+
+    @Then("the KMS returns signature bytes identical to the original successful result")
+    public void originalSuccessfulSignatureIsReplayed() throws IOException {
+        assertArrayEquals(originalSuccessfulSignature, replayedSignature);
+        assertEquals(2, authorizationInvocations);
+        assertEquals(2, signingAuditOutbox.readSigningCommitted().size());
+        assertArrayEquals(
+                originalSuccessfulSignature,
+                assertInstanceOf(SigningSuccessResult.class, journal
+                                .findCommittedAuditedOperation(REPLAY_OPERATION_ID)
+                                .orElseThrow()
+                                .terminalResult())
+                        .derSignature());
+        assertRecordedStoresUnchanged();
+    }
+
+    @Then("the signing provider remains uninvoked across both retries")
+    public void providerRemainsUninvokedAcrossRetries() {
+        assertEquals(0, providerInvocations);
+        assertEquals(0, journalDurabilityCalls);
+        assertEquals(0, auditDurabilityCalls);
     }
 
     @Given("the encrypted signing-result journal cannot reserve the bounded terminal-result capacity for a new SigningOperationId")
@@ -702,6 +887,13 @@ public class KmsSigningResultJournalSteps {
     public void bothDurableStoreByteSequencesAreRecorded() throws IOException {
         recordedJournalBytes = LogicalSigningJournalEvidence.snapshot(journal);
         recordedOutboxBytes = Files.readAllBytes(activeOutboxPath());
+        auditedSigningScenarioContext.recordDurableStoreUnchangedAssertion(() -> {
+            try {
+                assertRecordedStoresUnchanged();
+            } catch (IOException failure) {
+                throw new AssertionError("Cannot verify durable-store bytes", failure);
+            }
+        });
         journalDurabilityCalls = 0;
         auditDurabilityCalls = 0;
     }
@@ -835,6 +1027,41 @@ public class KmsSigningResultJournalSteps {
         return signingAuditOutbox.outboxPath();
     }
 
+    private AuditedSignContentUseCase replayUseCase() {
+        JcaContentSigningAdapter prohibitedProvider = new JcaContentSigningAdapter(replayCustody);
+        return new AuditedSignContentUseCase(
+                (caller, keyHandle) -> {
+                    authorizationInvocations++;
+                    assertEquals(CALLER_IDENTITY, caller);
+                    assertEquals(REPLAY_KEY_HANDLE, keyHandle);
+                },
+                replayCustody,
+                keyProvider,
+                journal,
+                signingAuditOutbox,
+                (keyHandle, algorithm, content) -> {
+                    providerInvocations++;
+                    return prohibitedProvider.signContent(keyHandle, algorithm, content);
+                },
+                new RestrictedLocalAuditedSigningProtocolLockAdapter(
+                        journalDirectory.resolveSibling("signing-journal-lock")),
+                Clock.fixed(Instant.parse("2026-02-06T07:08:11Z"), ZoneOffset.UTC));
+    }
+
+    private static byte[] invokeReplay(AuditedSignContentUseCase useCase) {
+        return useCase.signContent(
+                CALLER_IDENTITY,
+                REPLAY_OPERATION_ID,
+                REPLAY_KEY_HANDLE,
+                ContentSigningAlgorithm.SHA_256_WITH_ECDSA,
+                REPLAY_CONTENT);
+    }
+
+    private void assertRecordedStoresUnchanged() throws IOException {
+        LogicalSigningJournalEvidence.assertUnchanged(recordedJournalBytes, journal);
+        assertArrayEquals(recordedOutboxBytes, Files.readAllBytes(signingAuditOutbox.outboxPath()));
+    }
+
     private void attemptContentConflict(
             String conflictingCaller,
             KeyHandle conflictingHandle,
@@ -882,7 +1109,7 @@ public class KmsSigningResultJournalSteps {
         return false;
     }
 
-    @After("@REQ-KMS-KEY-AUDIT-009 or @REQ-KMS-KEY-AUDIT-010 or @REQ-KMS-KEY-AUDIT-011 or @REQ-KMS-KEY-AUDIT-013")
+    @After("@REQ-KMS-KEY-AUDIT-009 or @REQ-KMS-KEY-AUDIT-010 or @REQ-KMS-KEY-AUDIT-011 or @REQ-KMS-KEY-AUDIT-013 or @REQ-KMS-KEY-AUDIT-015")
     public void removeFixture() throws IOException {
         if (Files.exists(fixtureRoot, LinkOption.NOFOLLOW_LINKS)) {
             try (var files = Files.walk(fixtureRoot)) {
@@ -925,6 +1152,59 @@ public class KmsSigningResultJournalSteps {
         public void forceDirectory(Path directory) throws IOException {
             auditDurabilityCalls++;
             delegate.forceDirectory(directory);
+        }
+    }
+
+    private static final class RotatingAcceptanceKeyProvider
+            implements SigningResultJournalKeyProvider {
+        private final SigningResultJournalKeys historicalKeys;
+        private final SigningResultJournalKeys nextKeys;
+        private SigningResultJournalKeys currentKeys;
+        private boolean historicalAvailable = true;
+        private String lastHistoricalLookupIdentifier;
+
+        private RotatingAcceptanceKeyProvider(
+                SigningResultJournalKeys historicalKeys,
+                SigningResultJournalKeys nextKeys) {
+            this.historicalKeys = historicalKeys;
+            this.nextKeys = nextKeys;
+            this.currentKeys = historicalKeys;
+        }
+
+        private void rotateAndWithholdHistoricalKey() {
+            currentKeys = nextKeys;
+            historicalAvailable = false;
+        }
+
+        private void restoreHistoricalKey() {
+            historicalAvailable = true;
+        }
+
+        private String lastHistoricalLookupIdentifier() {
+            return lastHistoricalLookupIdentifier;
+        }
+
+        @Override
+        public SigningResultJournalKeys currentKeys() {
+            return currentKeys;
+        }
+
+        @Override
+        public SigningResultJournalKeys historicalKeysFor(String retainedKeyIdentifier) {
+            lastHistoricalLookupIdentifier = retainedKeyIdentifier;
+            if (historicalKeys.keyIdentifier().equals(retainedKeyIdentifier)) {
+                if (!historicalAvailable) {
+                    throw new IllegalStateException(
+                            KEY_PROVIDER_DETAIL + ": " + KEY_PROVIDER_CREDENTIAL);
+                }
+                return historicalKeys;
+            }
+            return nextKeys.keyIdentifier().equals(retainedKeyIdentifier) ? nextKeys : null;
+        }
+
+        @Override
+        public SigningResultJournalKeys keysFor(String keyIdentifier) {
+            return historicalKeysFor(keyIdentifier);
         }
     }
 

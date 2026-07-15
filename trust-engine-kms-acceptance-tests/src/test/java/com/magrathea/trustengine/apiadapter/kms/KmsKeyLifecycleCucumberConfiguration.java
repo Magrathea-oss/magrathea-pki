@@ -42,6 +42,7 @@ public class KmsKeyLifecycleCucumberConfiguration {
         private RuntimeException failure;
         private int providerInvocations;
         private boolean providerObservationActive;
+        private Runnable durableStoreUnchangedAssertion;
 
         void recordFailure(RuntimeException failure) {
             this.failure = java.util.Objects.requireNonNull(failure, "failure");
@@ -71,6 +72,17 @@ public class KmsKeyLifecycleCucumberConfiguration {
                 throw new IllegalStateException("Signing provider observation was not started");
             }
             return providerInvocations;
+        }
+
+        void recordDurableStoreUnchangedAssertion(Runnable assertion) {
+            durableStoreUnchangedAssertion = java.util.Objects.requireNonNull(assertion, "assertion");
+        }
+
+        void assertDurableStoresUnchanged() {
+            if (durableStoreUnchangedAssertion == null) {
+                throw new IllegalStateException("Durable-store evidence was not recorded");
+            }
+            durableStoreUnchangedAssertion.run();
         }
     }
 

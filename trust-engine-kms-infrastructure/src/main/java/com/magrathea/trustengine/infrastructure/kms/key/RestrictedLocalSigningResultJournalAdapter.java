@@ -9,6 +9,7 @@ import com.magrathea.trustengine.application.kms.key.SigningOperationIdConflictE
 import com.magrathea.trustengine.application.kms.key.SigningResultJournal;
 import com.magrathea.trustengine.application.kms.key.SigningResultJournalKeyProvider;
 import com.magrathea.trustengine.application.kms.key.SigningResultJournalKeys;
+import com.magrathea.trustengine.application.kms.key.SigningResultReplayUnavailableException;
 import com.magrathea.trustengine.kms.key.KeyHandle;
 import com.magrathea.trustengine.kms.signing.SigningFailureCode;
 import com.magrathea.trustengine.kms.signing.SigningFailureResult;
@@ -70,7 +71,7 @@ import javax.crypto.spec.SecretKeySpec;
  * or a signing coordinator.</p>
  *
  * <p>Traceability: UC-KMS-SIGN, REQ-KMS-KEY-AUDIT-009 through REQ-KMS-KEY-AUDIT-011,
- * ADR-0011;
+ * REQ-KMS-KEY-AUDIT-015, ADR-0011;
  * {@code features/kms/key-audit.feature}; ARC42 requirements appendix, A.7.</p>
  */
 public final class RestrictedLocalSigningResultJournalAdapter implements SigningResultJournal {
@@ -200,7 +201,11 @@ public final class RestrictedLocalSigningResultJournalAdapter implements Signing
             ensureDurableJournal();
             try (FileChannel channel = openJournal(StandardOpenOption.READ, StandardOpenOption.WRITE);
                     var ignored = channel.lock()) {
-                parseComplete(channel);
+                try {
+                    parseComplete(channel);
+                } catch (SigningResultReplayUnavailableException unavailableHistoricalKey) {
+                    scanRetainedKeyIdentifiers(channel);
+                }
             }
         } catch (SigningJournalIntegrityException integrityFailure) {
             throw integrityFailure;
@@ -401,6 +406,23 @@ public final class RestrictedLocalSigningResultJournalAdapter implements Signing
             throw failure;
         } catch (IOException | GeneralSecurityException failure) {
             throw new SigningResultJournalFailure("Cannot find committed signing reservation", failure);
+        } finally {
+            processLock.unlock();
+        }
+    }
+
+    @Override
+    public Optional<String> retainedKeyIdentifier(SigningOperationId operationId) {
+        Objects.requireNonNull(operationId, "operationId");
+        processLock.lock();
+        try (FileChannel channel = openJournal(StandardOpenOption.READ, StandardOpenOption.WRITE);
+                var ignored = channel.lock()) {
+            return Optional.ofNullable(scanRetainedKeyIdentifiers(channel).get(operationId));
+        } catch (SigningJournalIntegrityException | SigningResultJournalFailure failure) {
+            throw failure;
+        } catch (IOException failure) {
+            throw new SigningResultJournalFailure(
+                    "Cannot inspect retained signing-result key identity", failure);
         } finally {
             processLock.unlock();
         }
@@ -667,6 +689,72 @@ public final class RestrictedLocalSigningResultJournalAdapter implements Signing
                 false,
                 slot.commitment(),
                 terminal.intentCommitment());
+    }
+
+    private java.util.Map<SigningOperationId, String> scanRetainedKeyIdentifiers(
+            FileChannel channel) throws IOException {
+        verifyJournalBoundary();
+        long size = channel.size();
+        if (size < HEADER_BYTES || size > maximumJournalBytes) {
+            throw new SigningJournalIntegrityException();
+        }
+        ByteBuffer stored = ByteBuffer.allocate(Math.toIntExact(size));
+        channel.position(0L);
+        while (stored.hasRemaining()) {
+            int read = channel.read(stored);
+            if (read < 0) {
+                break;
+            }
+        }
+        stored.flip();
+        try {
+            if (stored.getInt() != MAGIC
+                    || stored.getShort() != FORMAT_VERSION
+                    || stored.getShort() != HEADER_BYTES) {
+                throw new SigningJournalIntegrityException();
+            }
+            java.util.Map<SigningOperationId, String> retained = new java.util.HashMap<>();
+            long expectedSequence = 1L;
+            while (stored.hasRemaining()) {
+                if (stored.remaining() < Integer.BYTES) {
+                    throw new SigningJournalIntegrityException();
+                }
+                int frameLength = stored.getInt();
+                if (frameLength <= 0
+                        || frameLength > MAX_FRAME_BYTES - Integer.BYTES
+                        || stored.remaining() < frameLength) {
+                    throw new SigningJournalIntegrityException();
+                }
+                int frameLimit = stored.position() + frameLength;
+                int aadLength = stored.getInt();
+                if (aadLength <= 0
+                        || aadLength > frameLength - Integer.BYTES - GCM_NONCE_BYTES - 16
+                        || stored.remaining() < aadLength) {
+                    throw new SigningJournalIntegrityException();
+                }
+                byte[] aad = new byte[aadLength];
+                stored.get(aad);
+                ParsedAad parsedAad = parseAad(aad, frameLength, expectedSequence++);
+                if (stored.position()
+                                + parsedAad.nonceLength()
+                                + parsedAad.ciphertextLength()
+                        != frameLimit) {
+                    throw new SigningJournalIntegrityException();
+                }
+                stored.position(frameLimit);
+                String previous = retained.putIfAbsent(
+                        parsedAad.operationId(), parsedAad.keyIdentifier());
+                if (previous != null && !previous.equals(parsedAad.keyIdentifier())) {
+                    throw new SigningJournalIntegrityException();
+                }
+                if (retained.size() > MAX_RECORDS) {
+                    throw new SigningJournalIntegrityException();
+                }
+            }
+            return java.util.Map.copyOf(retained);
+        } catch (BufferUnderflowException | IllegalArgumentException failure) {
+            throw new SigningJournalIntegrityException();
+        }
     }
 
     private ParsedJournal parse(FileChannel channel) throws IOException, GeneralSecurityException {
@@ -1030,11 +1118,15 @@ public final class RestrictedLocalSigningResultJournalAdapter implements Signing
     }
 
     private SigningResultJournalKeys requireKeys(String keyIdentifier) {
-        SigningResultJournalKeys keys = keyProvider.keysFor(keyIdentifier);
-        if (keys == null || !keys.keyIdentifier().equals(keyIdentifier)) {
-            throw new SigningResultJournalFailure("External signing-result journal keys are unavailable");
+        try {
+            SigningResultJournalKeys keys = keyProvider.historicalKeysFor(keyIdentifier);
+            if (keys == null || !keys.keyIdentifier().equals(keyIdentifier)) {
+                throw new SigningResultReplayUnavailableException();
+            }
+            return keys;
+        } catch (RuntimeException unavailable) {
+            throw new SigningResultReplayUnavailableException();
         }
-        return keys;
     }
 
     private void ensureRestrictedDirectory() throws IOException {

@@ -8,7 +8,8 @@ import java.util.Optional;
 /**
  * Durable exact-result boundary for one audited signing operation.
  *
- * <p>Traceability: UC-KMS-SIGN, REQ-KMS-KEY-AUDIT-009 through REQ-KMS-KEY-AUDIT-011;
+ * <p>Traceability: UC-KMS-SIGN, REQ-KMS-KEY-AUDIT-009 through REQ-KMS-KEY-AUDIT-011,
+ * REQ-KMS-KEY-AUDIT-015;
  * {@code features/kms/key-audit.feature}; ARC42 requirements appendix, A.7.</p>
  */
 public interface SigningResultJournal {
@@ -30,6 +31,14 @@ public interface SigningResultJournal {
 
     /** Finds and authenticates an exact durable reservation without changing the journal. */
     Optional<CommittedSigningReservation> findCommittedReservation(SigningRequestBinding binding);
+
+    /**
+     * Finds the exact versioned key identifier retained for an occupied operation identity.
+     *
+     * <p>This structural lookup does not decrypt a result or establish replay eligibility. It lets
+     * the application request the historical request-binding key before authenticated replay.</p>
+     */
+    Optional<String> retainedKeyIdentifier(SigningOperationId operationId);
 
     /** Finds a complete authenticated binding and terminal result without changing the journal. */
     Optional<CommittedSigningOperation> findCommittedOperation(SigningOperationId operationId);

@@ -32,7 +32,29 @@ final class AuditedSigningRequestBindingFactory {
             SigningOperationId operationId,
             KeyHandle keyHandle,
             byte[] content) {
-        SigningResultJournalKeys keys = requireCurrentKeys();
+        return create(caller, operationId, keyHandle, content, requireCurrentKeys());
+    }
+
+    SigningRequestBinding createForRetainedResult(
+            String caller,
+            SigningOperationId operationId,
+            KeyHandle keyHandle,
+            byte[] content,
+            String retainedKeyIdentifier) {
+        return create(
+                caller,
+                operationId,
+                keyHandle,
+                content,
+                requireHistoricalKeys(retainedKeyIdentifier));
+    }
+
+    private SigningRequestBinding create(
+            String caller,
+            SigningOperationId operationId,
+            KeyHandle keyHandle,
+            byte[] content,
+            SigningResultJournalKeys keys) {
         try {
             ByteArrayOutputStream canonicalBytes = new ByteArrayOutputStream();
             try (DataOutputStream canonical = new DataOutputStream(canonicalBytes)) {
@@ -71,6 +93,19 @@ final class AuditedSigningRequestBindingFactory {
             return keys;
         } catch (RuntimeException unavailable) {
             throw new SigningJournalKeyUnavailableException();
+        }
+    }
+
+    private SigningResultJournalKeys requireHistoricalKeys(String retainedKeyIdentifier) {
+        try {
+            SigningResultJournalKeys keys =
+                    journalKeyProvider.historicalKeysFor(retainedKeyIdentifier);
+            if (keys == null || !keys.keyIdentifier().equals(retainedKeyIdentifier)) {
+                throw new SigningResultReplayUnavailableException();
+            }
+            return keys;
+        } catch (RuntimeException unavailable) {
+            throw new SigningResultReplayUnavailableException();
         }
     }
 

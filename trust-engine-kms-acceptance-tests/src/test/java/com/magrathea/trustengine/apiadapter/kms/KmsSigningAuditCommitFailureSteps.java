@@ -24,6 +24,7 @@ import com.magrathea.trustengine.application.kms.key.SigningJournalIntegrityExce
 import com.magrathea.trustengine.application.kms.key.SigningProviderFailureException;
 import com.magrathea.trustengine.application.kms.key.SigningResultJournalKeyProvider;
 import com.magrathea.trustengine.application.kms.key.SigningResultJournalKeys;
+import com.magrathea.trustengine.application.kms.key.SigningResultReplayUnavailableException;
 import com.magrathea.trustengine.application.kms.key.SigningSuccessAuditEvent;
 import com.magrathea.trustengine.apiadapter.kms.KmsKeyLifecycleCucumberConfiguration.AuditedSigningScenarioContext;
 import com.magrathea.trustengine.infrastructure.kms.key.AuditOutboxDurability;
@@ -243,6 +244,13 @@ public class KmsSigningAuditCommitFailureSteps {
     @Then("no signature is released")
     public void noSignatureIsReleased() {
         assertNull(releasedSignature);
+        if (initialFailure == null) {
+            SigningResultReplayUnavailableException replayFailure = assertInstanceOf(
+                    SigningResultReplayUnavailableException.class,
+                    auditedSigningScenarioContext.requireFailure());
+            assertEquals(SigningResultReplayUnavailableException.REASON, replayFailure.reason());
+            return;
+        }
         SigningAuditCommitFailureException typed = assertInstanceOf(
                 SigningAuditCommitFailureException.class, initialFailure);
         assertFalse(initialFailure instanceof SigningProviderFailureException);
