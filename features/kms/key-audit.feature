@@ -129,7 +129,7 @@ Feature: KMS Audit Trail for Key Operations
       | after failure-result commit and before KEY_SIGNING_FAILED   | the exact typed provider failure    | 1                        |
       | after terminal audit commit and before response delivery    | the exact committed terminal result | 1                        |
 
-  @functional-requirement @not-implemented @adr-0011 @REQ-KMS-KEY-AUDIT-008
+  @functional-requirement @implemented-and-validated @adr-0011 @REQ-KMS-KEY-AUDIT-008
   Scenario: Response-loss retry replays the exact signature without re-signing
     Given an audited signContent operation has a committed successful result and matching KEY_USED_FOR_SIGN
     And the caller did not receive the original response
