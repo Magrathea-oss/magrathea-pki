@@ -280,3 +280,24 @@ Feature: KMS Audit Trail for Key Operations
       | the reservation write is physically torn                                                                       | the torn reservation evidence remains, no KEY_SIGNING_INTENT exists, and the provider has been invoked 0 times | uses pre-reserved immutable recovery state to preserve the torn evidence and safely abandon only the uncommitted reservation, then establishes a separate durable reservation for exact retry | the pre-intent exact-command continuation invokes the provider once after KEY_SIGNING_INTENT is durable | 1                        | the exact signature from the one provider invocation                       | the exact successful signature result | one matching KEY_USED_FOR_SIGN    |
       | complete successful terminal-result bytes are written after one provider invocation but force reports failure | KEY_SIGNING_INTENT is durable and the provider has been invoked 1 time                                | validates and re-forces the unchanged exact successful result, then appends the missing KEY_USED_FOR_SIGN                                                                                      | neither recovery nor retry invokes the provider                                                        | 1                        | the exact signature bytes written before the failed force acknowledgement | the exact successful signature result | one matching KEY_USED_FOR_SIGN    |
       | the successful terminal-result write is physically torn after one provider invocation                          | KEY_SIGNING_INTENT is durable, the torn result evidence remains, and the provider has been invoked 1 time       | preserves the torn evidence, commits SIGNING_OUTCOME_UNCERTAIN in pre-reserved recovery capacity, and appends KEY_SIGNING_OUTCOME_UNCERTAIN                                                     | neither recovery nor retry invokes the provider                                                        | 1                        | SIGNING_OUTCOME_UNCERTAIN and no signature                                  | SIGNING_OUTCOME_UNCERTAIN              | one KEY_SIGNING_OUTCOME_UNCERTAIN |
+
+  @functional-requirement @not-implemented @adr-0011 @REQ-KMS-KEY-AUDIT-017
+  Scenario: One initial request time binds audited signing without changing retry identity
+    Given the injected application clock returns "2026-07-15T10:15:30Z" for initial admission and "2026-07-15T10:15:31Z" for completion
+    And a new audited signContent command from caller "certificate-service"
+    When the caller completes the audited signing operation successfully
+    Then exactly one initial request time "2026-07-15T10:15:30Z" is captured before journal reservation
+    And the durable reservation metadata, KEY_SIGNING_INTENT, exact terminal-result commitment context, and KEY_USED_FOR_SIGN bind that identical initial request time
+    And KEY_USED_FOR_SIGN records completion time "2026-07-15T10:15:31Z", strictly after the initial request time
+    And neither the captured initial request time nor a retry's current time contributes to the request-binding HMAC over caller-supplied request identity
+    And raw journal bytes expose no original content, raw content digest, caller identity, KeyHandle, or exact signature bytes
+    And neither audit event contains content, digest, signature, private material, provider secret, credential, or transport correlation data
+    And both durable-store byte sequences are recorded
+    When the injected clock advances and the same authorized caller retries the exact command
+    Then the exact result is replayed with the original initial and completion times unchanged
+    And the signing provider is not invoked again
+    And neither durable store is changed
+    When a different caller retries the same SigningOperationId after the clock advances again
+    Then the typed signing error "SIGNING_OPERATION_ID_CONFLICT" is returned independently of the current time
+    And the signing provider is not invoked
+    And neither durable store is changed
