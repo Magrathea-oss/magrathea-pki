@@ -1,0 +1,939 @@
+{
+  "schemaVersion": "2.0",
+  "episodeId": "0049-signing-operation-kind-sign-prehashed",
+  "parentEpisodeId": "0036-signing-operation-kind-sign-content",
+  "continuationId": "kms-signing-operation-identity",
+  "provenance": {
+    "captureMode": "RAW_EVENT_STREAM",
+    "promptVersion": "bdd-java-spec-driven-v9",
+    "toolRegistryVersion": "runtime-sha256:e173ee8606117faa8c98e39f2a851f2206b1505f9e1b60cb68e039bd33ad057d; metadata-handoff-sha256:e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5",
+    "initialCommit": "aad3077ea813f53f246691bec186134492d1aa2d",
+    "initialTree": "816a34231a80fda50ce6ac55f33eaf343fbb6a7c",
+    "finalCommit": "30f30b84975ee3e317dd18cc12f605644c67bd79",
+    "finalTree": "816c4f1fdf2627a48e89b070b8a87b5cb0c03060",
+    "workflow": "bdd-java",
+    "agent": "spec-driven",
+    "effectiveModel": "openai-codex/gpt-5.6-sol",
+    "javaspec": {
+      "version": "1.0.0-RC4-dev-4a140c9",
+      "commit": "4a140c9",
+      "fingerprint": "launcher=1.0.0-RC4-dev-4a140c9; selectedJar=<maven-repository>/io/github/jvmspec/javaspec/1.0.0-RC4-dev-4a140c9/javaspec-1.0.0-RC4-dev-4a140c9.jar; jarSha256=09d4270b13c761d76ac27b876b4d883dace290477b3314ffbded008e97c84ba6"
+    }
+  },
+  "environment": {
+    "os": "Linux x86_64",
+    "javaVersion": "JavaSpec Java 21 target profile",
+    "buildTool": "Apache Maven (installed command)",
+    "repositoryStatus": "Exact implementation commit with clean tracked tree; pre-existing untracked .ide harness output excluded.",
+    "variables": {}
+  },
+  "task": {
+    "userRequest": "Resolve story-driven MISSING_DOMAIN_BEHAVIOR for REQ-KMS-KEY-AUDIT-009 with exactly one JavaSpec slice: expand SigningOperationKind stable vocabulary to include SIGN_PREHASHED with exact wire token \"SIGN_PREHASHED\" alongside SIGN_CONTENT, so two valid exact operation kinds can be compared for operation-ID conflict. This vocabulary addition does not claim audited signPrehashed orchestration/provider support; ADR0011 still limits initial audited protocol to SIGN_CONTENT. Update the existing specification from prior 'SIGN_PREHASHED unknown' behavior to the newly authorized complete comparison vocabulary without weakening exact case/whitespace/null lookup. One meaningful RED for missing enum member, smallest GREEN, full/module/zero pending, atomic commit/no app/infra/dataset. Trace ADR0011 and REQ-KMS-KEY-AUDIT-009; return sealed evidence or typed stop.",
+    "requirements": [
+      "ADR-0011",
+      "REQ-KMS-KEY-AUDIT-009"
+    ],
+    "requirementIds": [
+      "ADR-0011",
+      "REQ-KMS-KEY-AUDIT-009"
+    ],
+    "scenarioIds": [],
+    "allowedFiles": [
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationKind.java",
+      "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationKindSpec.java",
+      "trust-engine-kms-domain/target/** (ignored validation output)",
+      "docs/dataset/** (dataset-writer only)"
+    ]
+  },
+  "admission": {
+    "decision": "ACCEPTED",
+    "reason": "Sealed spec-driven RAW_EVENT_STREAM proves one existing-subject pure-domain operation-kind comparison-vocabulary expansion with exact pre-baseline launcher provenance, corrected 35/35 baseline, missing-member JavaSpec RED, bounded GREEN, selected/subject 1, full/module 35, zero pending, exact scope, and static commit integrity. Runtime-versus-metadata tool-registry disagreement is preserved as a non-blocking provenance warning; the structured view remains quarantined for independent review.",
+    "checks": [
+      {
+        "name": "trainingTarget",
+        "status": "PASS",
+        "evidence": "spec-driven v9 pure-domain SigningOperationKind continuation; JavaSpec is the RED/GREEN source."
+      },
+      {
+        "name": "sealAndHashChain",
+        "status": "PASS",
+        "evidence": "245 events; exact events/metadata digests; canonical chain valid through the sealed final hash."
+      },
+      {
+        "name": "toolChronology",
+        "status": "PASS",
+        "evidence": "42/42/42 exact assistant calls, starts, and ends; quarantined view retains 21 exact causal structured pairs."
+      },
+      {
+        "name": "toolRegistryProvenance",
+        "status": "WARN",
+        "evidence": "Runtime fingerprint e173ee86…057d differs from metadata/handoff e18c268c…063d5; all immutable values are preserved for independent review."
+      },
+      {
+        "name": "launcherProvenance",
+        "status": "PASS",
+        "evidence": "Exact selected JAR path, launcher version, and SHA-256 were captured before baseline and authoring."
+      },
+      {
+        "name": "existingSubjectBoundary",
+        "status": "PASS",
+        "evidence": "SigningOperationKind and its specification existed at base from episode 0036; repeated describe and new-subject generation were correctly not required."
+      },
+      {
+        "name": "baseline",
+        "status": "PASS",
+        "evidence": "One wrong-working-directory exit 127 is preserved; corrected authoritative Java 21 35/35 baseline preceded the specification edit."
+      },
+      {
+        "name": "redGreen",
+        "status": "PASS",
+        "evidence": "Exactly three missing SIGN_PREHASHED compilation diagnostics; absent RED report disclosed; one-constant GREEN; selected/subject 1, full/module 35, zero pending."
+      },
+      {
+        "name": "singleBehaviorNoBatching",
+        "status": "PASS",
+        "evidence": "Exact SIGN_PREHASHED token and lookup admission form one comparison-vocabulary behavior."
+      },
+      {
+        "name": "noSpecificationWeakening",
+        "status": "PASS",
+        "evidence": "The obsolete SIGN_PREHASHED-unknown assertion was replaced only because the requirement now authorizes the exact member; lowercase, whitespace, null, full-vocabulary, and exact lookup checks are retained and expanded."
+      },
+      {
+        "name": "noOverclaim",
+        "status": "PASS",
+        "evidence": "No audited signPrehashed orchestration/provider support, application, infrastructure, RL, preference, or evaluation is claimed."
+      },
+      {
+        "name": "scopeCommitChronology",
+        "status": "PASS",
+        "evidence": "Direct-child exact two-file authorized commit; seal clean-worktree empty changedFiles disclosed; pre-existing .ide remained untracked."
+      },
+      {
+        "name": "cleanArchiveReplayPrerequisite",
+        "status": "WARN",
+        "evidence": "Pristine archive may omit ignored SigningOperationKindSpecSupport.java; Maven verify must precede direct JavaSpec replay."
+      },
+      {
+        "name": "independentRuntimeReplay",
+        "status": "WARN",
+        "evidence": "Dataset-writer did not execute domain verification commands under workflow ownership; sealed GREEN retained and no replay claim made."
+      },
+      {
+        "name": "schemaPrivacyAndPartition",
+        "status": "WARN",
+        "evidence": "Authoritative V2 schema and candidate privacy validator run after generation; view quarantined and co-partitioned with 0035–0048."
+      },
+      {
+        "name": "rlContract",
+        "status": "NOT_APPLICABLE",
+        "evidence": "No RL, preference, or evaluation artifact."
+      }
+    ]
+  },
+  "rawObservableEvents": [
+    {
+      "sequence": 0,
+      "timestamp": "2026-07-15T09:30:58.060Z",
+      "eventType": "provenance_warning",
+      "actor": "trajectory-harness",
+      "toolName": null,
+      "arguments": null,
+      "result": {
+        "runtimeToolRegistryFingerprint": "e173ee8606117faa8c98e39f2a851f2206b1505f9e1b60cb68e039bd33ad057d",
+        "metadataAndHandoffToolRegistryFingerprint": "e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5"
+      },
+      "exitCode": null,
+      "summary": "toolRegistryFingerprintMismatch"
+    },
+    {
+      "sequence": 34,
+      "timestamp": "2026-07-15T09:31:32.936Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "./bin/javaspec --launcher-fingerprint",
+        "timeout": 30
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "launcherFingerprint"
+    },
+    {
+      "sequence": 35,
+      "timestamp": "2026-07-15T09:31:32.970Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "./bin/javaspec --launcher-fingerprint",
+        "timeout": 30
+      },
+      "result": "javaspec.launcher.version=1.0.0-RC4-dev-4a140c9\njavaspec.launcher.jar=/home/paperboy/.m2/repository/io/github/jvmspec/javaspec/1.0.0-RC4-dev-4a140c9/javaspec-1.0.0-RC4-dev-4a140c9.jar\njavaspec.launcher.sha256=09d4270b13c761d76ac27b876b4d883dace290477b3314ffbded008e97c84ba6\n",
+      "exitCode": 0,
+      "summary": "launcherFingerprint"
+    },
+    {
+      "sequence": 46,
+      "timestamp": "2026-07-15T09:31:44.527Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "read",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationKind.java"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "existingProductionRead"
+    },
+    {
+      "sequence": 50,
+      "timestamp": "2026-07-15T09:31:44.527Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "read",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationKind.java"
+      },
+      "result": "package com.magrathea.trustengine.kms.signing;\n\nimport java.util.Optional;\n\npublic enum SigningOperationKind {\n    SIGN_CONTENT(\"SIGN_CONTENT\");\n\n    private final String wireToken;\n\n    private SigningOperationKind(String wireToken) {\n        this.wireToken = wireToken;\n    }\n\n    public String wireToken() {\n        return wireToken;\n    }\n\n    public static Optional<SigningOperationKind> findByWireToken(String wireToken) {\n        for (SigningOperationKind kind : values()) {\n            if (kind.wireToken.equals(wireToken)) {\n                return Optional.of(kind);\n            }\n        }\n        return Optional.empty();\n    }\n}\n",
+      "exitCode": 0,
+      "summary": "existingProductionRead"
+    },
+    {
+      "sequence": 47,
+      "timestamp": "2026-07-15T09:31:44.527Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "read",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationKindSpec.java"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "existingSpecificationRead"
+    },
+    {
+      "sequence": 53,
+      "timestamp": "2026-07-15T09:31:44.528Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "read",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationKindSpec.java"
+      },
+      "result": "package spec.com.magrathea.trustengine.kms.signing;\n\nimport com.magrathea.trustengine.kms.signing.SigningOperationKind;\n\nimport java.util.Optional;\nimport java.util.Set;\n\npublic class SigningOperationKindSpec extends SigningOperationKindSpecSupport {\n    public void it_identifies_only_audited_content_signing_with_an_exact_stable_wire_token() {\n        shouldBeAnEnum();\n\n        shouldEqual(Set.of(SigningOperationKind.values()), Set.of(SigningOperationKind.SIGN_CONTENT));\n        shouldEqual(SigningOperationKind.SIGN_CONTENT.wireToken(), \"SIGN_CONTENT\");\n        shouldEqual(SigningOperationKind.findByWireToken(\"SIGN_CONTENT\"),\n                Optional.of(SigningOperationKind.SIGN_CONTENT));\n        shouldEqual(SigningOperationKind.findByWireToken(\"sign_content\"), Optional.empty());\n        shouldEqual(SigningOperationKind.findByWireToken(\" SIGN_CONTENT\"), Optional.empty());\n        shouldEqual(SigningOperationKind.findByWireToken(\"SIGN_CONTENT \"), Optional.empty());\n        shouldEqual(SigningOperationKind.findByWireToken(\"SIGN_PREHASHED\"), Optional.empty());\n        shouldEqual(SigningOperationKind.findByWireToken(null), Optional.empty());\n    }\n}\n",
+      "exitCode": 0,
+      "summary": "existingSpecificationRead"
+    },
+    {
+      "sequence": 97,
+      "timestamp": "2026-07-15T09:32:13.666Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "../bin/javaspec run --compile --formatter pretty --profile java21 --report target/javaspec-signing-operation-kind-prehashed-baseline.json",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "wrongWorkingDirectoryBaseline"
+    },
+    {
+      "sequence": 98,
+      "timestamp": "2026-07-15T09:32:13.666Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "../bin/javaspec run --compile --formatter pretty --profile java21 --report target/javaspec-signing-operation-kind-prehashed-baseline.json",
+        "timeout": 120
+      },
+      "result": "/bin/bash: riga 1: ../bin/javaspec: File o directory non esistente\n\n\nCommand exited with code 127",
+      "exitCode": 127,
+      "summary": "wrongWorkingDirectoryBaseline"
+    },
+    {
+      "sequence": 103,
+      "timestamp": "2026-07-15T09:32:18.099Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter pretty --profile java21 --report target/javaspec-signing-operation-kind-prehashed-baseline.json",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "authoritativeBaseline"
+    },
+    {
+      "sequence": 104,
+      "timestamp": "2026-07-15T09:32:18.841Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter pretty --profile java21 --report target/javaspec-signing-operation-kind-prehashed-baseline.json",
+        "timeout": 120
+      },
+      "result": "Found 21 specification(s) in src/test/java.\nspec.com.magrathea.trustengine.kms.key.DestructionOperationIdSpec describes record com.magrathea.trustengine.kms.key.DestructionOperationId; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/DestructionOperationId.java\nspec.com.magrathea.trustengine.kms.key.KeyHandleSpec describes record com.magrathea.trustengine.kms.key.KeyHandle; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KeyHandle.java\nspec.com.magrathea.trustengine.kms.key.KeyLifecycleStateSpec describes enum com.magrathea.trustengine.kms.key.KeyLifecycleState; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KeyLifecycleState.java\nspec.com.magrathea.trustengine.kms.key.KeyMetadataSpec describes record com.magrathea.trustengine.kms.key.KeyMetadata; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java\nspec.com.magrathea.trustengine.kms.key.KeyOriginSpec describes enum com.magrathea.trustengine.kms.key.KeyOrigin; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KeyOrigin.java\nspec.com.magrathea.trustengine.kms.key.KmsKeyAlgorithmSpec describes enum com.magrathea.trustengine.kms.key.KmsKeyAlgorithm; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KmsKeyAlgorithm.java\nspec.com.magrathea.trustengine.kms.key.KmsKeyUsageSpec describes enum com.magrathea.trustengine.kms.key.KmsKeyUsage; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KmsKeyUsage.java\nspec.com.magrathea.trustengine.kms.signing.Sha256PrehashedDigestSpec describes record com.magrathea.trustengine.kms.signing.Sha256PrehashedDigest; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/Sha256PrehashedDigest.java\nspec.com.magrathea.trustengine.kms.signing.SigningAuditEventIdSpec describes record com.magrathea.trustengine.kms.signing.SigningAuditEventId; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningAuditEventId.java\nspec.com.magrathea.trustengine.kms.signing.SigningAuditEventTypeSpec describes enum com.magrathea.trustengine.kms.signing.SigningAuditEventType; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningAuditEventType.java\nspec.com.magrathea.trustengine.kms.signing.SigningFailureResultSpec describes record com.magrathea.trustengine.kms.signing.SigningFailureResult; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningFailureResult.java\nspec.com.magrathea.trustengine.kms.signing.SigningOperationIdSpec describes record com.magrathea.trustengine.kms.signing.SigningOperationId; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationId.java\nspec.com.magrathea.trustengine.kms.signing.SigningOperationKindSpec describes enum com.magrathea.trustengine.kms.signing.SigningOperationKind; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationKind.java\nspec.com.magrathea.trustengine.kms.signing.SigningOperationStateSpec describes record com.magrathea.trustengine.kms.signing.SigningOperationState; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationState.java\nspec.com.magrathea.trustengine.kms.signing.SigningRequestBindingSpec describes record com.magrathea.trustengine.kms.signing.SigningRequestBinding; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningRequestBinding.java\nspec.com.magrathea.trustengine.kms.signing.SigningRequestFingerprintSpec describes record com.magrathea.trustengine.kms.signing.SigningRequestFingerprint; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningRequestFingerprint.java\nspec.com.magrathea.trustengine.kms.signing.SigningSchemeSpec describes enum com.magrathea.trustengine.kms.signing.SigningScheme; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningScheme.java\nspec.com.magrathea.trustengine.kms.signing.SigningSuccessResultSpec describes record com.magrathea.trustengine.kms.signing.SigningSuccessResult; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningSuccessResult.java\nspec.com.magrathea.trustengine.kms.signing.SigningTerminalOutcomeSpec describes enum com.magrathea.trustengine.kms.signing.SigningTerminalOutcome; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningTerminalOutcome.java\nspec.com.magrathea.trustengine.kms.signing.SigningTerminalResultSpec describes interface com.magrathea.trustengine.kms.signing.SigningTerminalResult; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningTerminalResult.java\nspec.com.magrathea.trustengine.kms.signing.SigningUncertainResultSpec describes record com.magrathea.trustengine.kms.signing.SigningUncertainResult; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningUncertainResult.java\nCompilation up to date (55 source file(s), target/javaspec-classes).\nExample results:\n  PASSED spec.com.magrathea.trustengine.kms.key.DestructionOperationIdSpec#it_preserves_a_non_null_opaque_token (it preserves a non null opaque token)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyHandleSpec#it_preserves_a_non_null_opaque_token (it preserves a non null opaque token)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyLifecycleStateSpec#it_preserves_enabled_and_the_key_lifecycle_state_contract (it preserves enabled and the key lifecycle state contract)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyLifecycleStateSpec#it_identifies_pending_audit_with_its_stable_wire_token (it identifies pending audit with its stable wire token)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyLifecycleStateSpec#it_permits_cryptographic_use_only_after_a_key_is_enabled (it permits cryptographic use only after a key is enabled)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyLifecycleStateSpec#it_completes_only_pending_audit_as_audit_backed_activation (it completes only pending audit as audit backed activation)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyLifecycleStateSpec#it_identifies_disabled_with_its_stable_exact_wire_token (it identifies disabled with its stable exact wire token)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyLifecycleStateSpec#it_completes_operator_disable_only_from_enabled (it completes operator disable only from enabled)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyLifecycleStateSpec#it_identifies_the_terminal_destruction_protocol_with_stable_exact_wire_tokens (it identifies the terminal destruction protocol with stable exact wire tokens)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyLifecycleStateSpec#it_begins_terminal_destruction_only_from_enabled_or_disabled (it begins terminal destruction only from enabled or disabled)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyLifecycleStateSpec#it_completes_terminal_destruction_only_after_provider_scoped_destruction (it completes terminal destruction only after provider scoped destruction)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyMetadataSpec#it_preserves_generated_key_metadata_as_an_immutable_snapshot (it preserves generated key metadata as an immutable snapshot)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyMetadataSpec#it_completes_audit_backed_activation_as_a_new_preserved_metadata_snapshot (it completes audit backed activation as a new preserved metadata snapshot)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyMetadataSpec#it_completes_operator_disable_as_a_new_preserved_metadata_snapshot (it completes operator disable as a new preserved metadata snapshot)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyMetadataSpec#it_begins_terminal_destruction_as_a_new_preserved_metadata_snapshot (it begins terminal destruction as a new preserved metadata snapshot)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyMetadataSpec#it_permits_content_signing_only_for_a_usable_key_with_sign_usage (it permits content signing only for a usable key with sign usage)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyMetadataSpec#it_completes_terminal_destruction_as_a_new_preserved_metadata_snapshot (it completes terminal destruction as a new preserved metadata snapshot)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyOriginSpec#it_defines_generated_as_the_initial_key_origin (it defines generated as the initial key origin)\n  PASSED spec.com.magrathea.trustengine.kms.key.KmsKeyAlgorithmSpec#it_defines_the_initial_provider_neutral_kms_key_algorithm_taxonomy (it defines the initial provider neutral kms key algorithm taxonomy)\n  PASSED spec.com.magrathea.trustengine.kms.key.KmsKeyUsageSpec#it_defines_the_initial_kms_key_usage_taxonomy (it defines the initial kms key usage taxonomy)\n  PASSED spec.com.magrathea.trustengine.kms.signing.Sha256PrehashedDigestSpec#it_accepts_only_an_exact_sha256_digest_as_an_immutable_value (it accepts only an exact sha256 digest as an immutable value)\n  PASSED spec.com.magrathea.trustengine.kms.signing.SigningAuditEventIdSpec#it_composes_the_exact_operation_and_audit_phase_as_a_stable_event_identity (it composes the exact operation and audit phase as a stable event identity)\n  PASSED spec.com.magrathea.trustengine.kms.signing.SigningAuditEventTypeSpec#it_defines_the_complete_audited_signing_event_vocabulary_and_semantic_mapping (it defines the complete audited signing event vocabulary and semantic mapping)\n  PASSED spec.com.magrathea.trustengine.kms.signing.SigningFailureResultSpec#it_represents_only_a_definite_provider_failure_with_a_stable_code (it represents only a definite provider failure with a stable code)\n  PASSED spec.com.magrathea.trustengine.kms.signing.SigningOperationIdSpec#it_accepts_only_a_canonical_16_byte_base64url_identity_without_normalization (it accepts only a canonical 16 byte base64url identity without normalization)\n  PASSED spec.com.magrathea.trustengine.kms.signing.SigningOperationKindSpec#it_identifies_only_audited_content_signing_with_an_exact_stable_wire_token (it identifies only audited content signing with an exact stable wire token)\n  PASSED spec.com.magrathea.trustengine.kms.signing.SigningOperationStateSpec#it_releases_an_exact_terminal_result_only_after_the_strict_protocol_is_complete (it releases an exact terminal result only after the strict protocol is complete)\n  PASSED spec.com.magrathea.trustengine.kms.signing.SigningRequestBindingSpec#it_composes_the_exact_complete_logical_audited_sign_content_identity (it composes the exact complete logical audited sign content identity)\n  PASSED spec.com.magrathea.trustengine.kms.signing.SigningRequestBindingSpec#it_classifies_the_exact_symmetric_relation_between_valid_request_bindings (it classifies the exact symmetric relation between valid request bindings)\n  PASSED spec.com.magrathea.trustengine.kms.signing.SigningRequestFingerprintSpec#it_preserves_only_an_exact_32_byte_opaque_commitment_as_an_immutable_value (it preserves only an exact 32 byte opaque commitment as an immutable value)\n  PASSED spec.com.magrathea.trustengine.kms.signing.SigningSchemeSpec#it_identifies_the_initial_audited_signing_scheme_with_an_exact_stable_wire_token (it identifies the initial audited signing scheme with an exact stable wire token)\n  PASSED spec.com.magrathea.trustengine.kms.signing.SigningSuccessResultSpec#it_is_the_exact_immutable_validated_ec_p256_der_success_payload (it is the exact immutable validated ec p256 der success payload)\n  PASSED spec.com.magrathea.trustengine.kms.signing.SigningTerminalOutcomeSpec#it_defines_the_complete_initial_terminal_result_vocabulary_with_exact_stable_wire_tokens (it defines the complete initial terminal result vocabulary with exact stable wire tokens)\n  PASSED spec.com.magrathea.trustengine.kms.signing.SigningTerminalResultSpec#it_closes_terminal_results_to_success_failure_or_outcome_uncertain (it closes terminal results to success failure or outcome uncertain)\n  PASSED spec.com.magrathea.trustengine.kms.signing.SigningUncertainResultSpec#it_is_the_code_only_terminal_uncertainty_value_that_never_authorizes_re_signing (it is the code only terminal uncertainty value that never authorizes re signing)\nExamples: 35 total, 35 passed, 0 failed, 0 broken, 0 skipped, 0 pending.\n",
+      "exitCode": 0,
+      "summary": "authoritativeBaseline"
+    },
+    {
+      "sequence": 109,
+      "timestamp": "2026-07-15T09:32:41.880Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationKindSpec.java",
+        "edits": [
+          {
+            "oldText": "    public void it_identifies_only_audited_content_signing_with_an_exact_stable_wire_token() {\n        shouldBeAnEnum();\n\n        shouldEqual(Set.of(SigningOperationKind.values()), Set.of(SigningOperationKind.SIGN_CONTENT));\n        shouldEqual(SigningOperationKind.SIGN_CONTENT.wireToken(), \"SIGN_CONTENT\");\n        shouldEqual(SigningOperationKind.findByWireToken(\"SIGN_CONTENT\"),\n                Optional.of(SigningOperationKind.SIGN_CONTENT));\n        shouldEqual(SigningOperationKind.findByWireToken(\"sign_content\"), Optional.empty());\n        shouldEqual(SigningOperationKind.findByWireToken(\" SIGN_CONTENT\"), Optional.empty());\n        shouldEqual(SigningOperationKind.findByWireToken(\"SIGN_CONTENT \"), Optional.empty());\n        shouldEqual(SigningOperationKind.findByWireToken(\"SIGN_PREHASHED\"), Optional.empty());\n        shouldEqual(SigningOperationKind.findByWireToken(null), Optional.empty());\n    }",
+            "newText": "    /**\n     * ADR 0011; REQ-KMS-KEY-AUDIT-009 — features/kms/key-audit.feature.\n     */\n    public void it_defines_the_complete_operation_kind_comparison_vocabulary_with_exact_stable_wire_tokens() {\n        shouldBeAnEnum();\n\n        shouldEqual(Set.of(SigningOperationKind.values()),\n                Set.of(SigningOperationKind.SIGN_CONTENT, SigningOperationKind.SIGN_PREHASHED));\n        shouldEqual(SigningOperationKind.SIGN_CONTENT.wireToken(), \"SIGN_CONTENT\");\n        shouldEqual(SigningOperationKind.SIGN_PREHASHED.wireToken(), \"SIGN_PREHASHED\");\n        shouldEqual(SigningOperationKind.findByWireToken(\"SIGN_CONTENT\"),\n                Optional.of(SigningOperationKind.SIGN_CONTENT));\n        shouldEqual(SigningOperationKind.findByWireToken(\"SIGN_PREHASHED\"),\n                Optional.of(SigningOperationKind.SIGN_PREHASHED));\n        shouldEqual(SigningOperationKind.findByWireToken(\"sign_content\"), Optional.empty());\n        shouldEqual(SigningOperationKind.findByWireToken(\"sign_prehashed\"), Optional.empty());\n        shouldEqual(SigningOperationKind.findByWireToken(\" SIGN_CONTENT\"), Optional.empty());\n        shouldEqual(SigningOperationKind.findByWireToken(\"SIGN_CONTENT \"), Optional.empty());\n        shouldEqual(SigningOperationKind.findByWireToken(\" SIGN_PREHASHED\"), Optional.empty());\n        shouldEqual(SigningOperationKind.findByWireToken(\"SIGN_PREHASHED \"), Optional.empty());\n        shouldEqual(SigningOperationKind.findByWireToken(null), Optional.empty());\n    }"
+          }
+        ]
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "specificationEdit"
+    },
+    {
+      "sequence": 110,
+      "timestamp": "2026-07-15T09:32:41.880Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationKindSpec.java",
+        "edits": [
+          {
+            "oldText": "    public void it_identifies_only_audited_content_signing_with_an_exact_stable_wire_token() {\n        shouldBeAnEnum();\n\n        shouldEqual(Set.of(SigningOperationKind.values()), Set.of(SigningOperationKind.SIGN_CONTENT));\n        shouldEqual(SigningOperationKind.SIGN_CONTENT.wireToken(), \"SIGN_CONTENT\");\n        shouldEqual(SigningOperationKind.findByWireToken(\"SIGN_CONTENT\"),\n                Optional.of(SigningOperationKind.SIGN_CONTENT));\n        shouldEqual(SigningOperationKind.findByWireToken(\"sign_content\"), Optional.empty());\n        shouldEqual(SigningOperationKind.findByWireToken(\" SIGN_CONTENT\"), Optional.empty());\n        shouldEqual(SigningOperationKind.findByWireToken(\"SIGN_CONTENT \"), Optional.empty());\n        shouldEqual(SigningOperationKind.findByWireToken(\"SIGN_PREHASHED\"), Optional.empty());\n        shouldEqual(SigningOperationKind.findByWireToken(null), Optional.empty());\n    }",
+            "newText": "    /**\n     * ADR 0011; REQ-KMS-KEY-AUDIT-009 — features/kms/key-audit.feature.\n     */\n    public void it_defines_the_complete_operation_kind_comparison_vocabulary_with_exact_stable_wire_tokens() {\n        shouldBeAnEnum();\n\n        shouldEqual(Set.of(SigningOperationKind.values()),\n                Set.of(SigningOperationKind.SIGN_CONTENT, SigningOperationKind.SIGN_PREHASHED));\n        shouldEqual(SigningOperationKind.SIGN_CONTENT.wireToken(), \"SIGN_CONTENT\");\n        shouldEqual(SigningOperationKind.SIGN_PREHASHED.wireToken(), \"SIGN_PREHASHED\");\n        shouldEqual(SigningOperationKind.findByWireToken(\"SIGN_CONTENT\"),\n                Optional.of(SigningOperationKind.SIGN_CONTENT));\n        shouldEqual(SigningOperationKind.findByWireToken(\"SIGN_PREHASHED\"),\n                Optional.of(SigningOperationKind.SIGN_PREHASHED));\n        shouldEqual(SigningOperationKind.findByWireToken(\"sign_content\"), Optional.empty());\n        shouldEqual(SigningOperationKind.findByWireToken(\"sign_prehashed\"), Optional.empty());\n        shouldEqual(SigningOperationKind.findByWireToken(\" SIGN_CONTENT\"), Optional.empty());\n        shouldEqual(SigningOperationKind.findByWireToken(\"SIGN_CONTENT \"), Optional.empty());\n        shouldEqual(SigningOperationKind.findByWireToken(\" SIGN_PREHASHED\"), Optional.empty());\n        shouldEqual(SigningOperationKind.findByWireToken(\"SIGN_PREHASHED \"), Optional.empty());\n        shouldEqual(SigningOperationKind.findByWireToken(null), Optional.empty());\n    }"
+          }
+        ]
+      },
+      "result": "Successfully replaced 1 block(s) in trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationKindSpec.java.",
+      "exitCode": 0,
+      "summary": "specificationEdit"
+    },
+    {
+      "sequence": 115,
+      "timestamp": "2026-07-15T09:32:45.551Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git diff --check && git diff --stat && git diff -- trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationKindSpec.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationKind.java"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "preRedPatchInspection"
+    },
+    {
+      "sequence": 116,
+      "timestamp": "2026-07-15T09:32:45.554Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git diff --check && git diff --stat && git diff -- trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationKindSpec.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationKind.java"
+      },
+      "result": " .../trustengine/kms/signing/SigningOperationKindSpec.java | 15 ++++++++++++---\n 1 file changed, 12 insertions(+), 3 deletions(-)\ndiff --git a/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationKindSpec.java b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationKindSpec.java\nindex 5d523ad..0b5a13f 100644\n--- a/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationKindSpec.java\n+++ b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationKindSpec.java\n@@ -6,17 +6,26 @@ import java.util.Optional;\n import java.util.Set;\n \n public class SigningOperationKindSpec extends SigningOperationKindSpecSupport {\n-    public void it_identifies_only_audited_content_signing_with_an_exact_stable_wire_token() {\n+    /**\n+     * ADR 0011; REQ-KMS-KEY-AUDIT-009 — features/kms/key-audit.feature.\n+     */\n+    public void it_defines_the_complete_operation_kind_comparison_vocabulary_with_exact_stable_wire_tokens() {\n         shouldBeAnEnum();\n \n-        shouldEqual(Set.of(SigningOperationKind.values()), Set.of(SigningOperationKind.SIGN_CONTENT));\n+        shouldEqual(Set.of(SigningOperationKind.values()),\n+                Set.of(SigningOperationKind.SIGN_CONTENT, SigningOperationKind.SIGN_PREHASHED));\n         shouldEqual(SigningOperationKind.SIGN_CONTENT.wireToken(), \"SIGN_CONTENT\");\n+        shouldEqual(SigningOperationKind.SIGN_PREHASHED.wireToken(), \"SIGN_PREHASHED\");\n         shouldEqual(SigningOperationKind.findByWireToken(\"SIGN_CONTENT\"),\n                 Optional.of(SigningOperationKind.SIGN_CONTENT));\n+        shouldEqual(SigningOperationKind.findByWireToken(\"SIGN_PREHASHED\"),\n+                Optional.of(SigningOperationKind.SIGN_PREHASHED));\n         shouldEqual(SigningOperationKind.findByWireToken(\"sign_content\"), Optional.empty());\n+        shouldEqual(SigningOperationKind.findByWireToken(\"sign_prehashed\"), Optional.empty());\n         shouldEqual(SigningOperationKind.findByWireToken(\" SIGN_CONTENT\"), Optional.empty());\n         shouldEqual(SigningOperationKind.findByWireToken(\"SIGN_CONTENT \"), Optional.empty());\n-        shouldEqual(SigningOperationKind.findByWireToken(\"SIGN_PREHASHED\"), Optional.empty());\n+        shouldEqual(SigningOperationKind.findByWireToken(\" SIGN_PREHASHED\"), Optional.empty());\n+        shouldEqual(SigningOperationKind.findByWireToken(\"SIGN_PREHASHED \"), Optional.empty());\n         shouldEqual(SigningOperationKind.findByWireToken(null), Optional.empty());\n     }\n }\n",
+      "exitCode": 0,
+      "summary": "preRedPatchInspection"
+    },
+    {
+      "sequence": 121,
+      "timestamp": "2026-07-15T09:32:49.980Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter pretty --profile java21 --class com.magrathea.trustengine.kms.signing.SigningOperationKind --example it_defines_the_complete_operation_kind_comparison_vocabulary_with_exact_stable_wire_tokens --stop-on-failure --report target/javaspec-signing-operation-kind-prehashed-red.json",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "missingMemberRed"
+    },
+    {
+      "sequence": 122,
+      "timestamp": "2026-07-15T09:32:50.849Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter pretty --profile java21 --class com.magrathea.trustengine.kms.signing.SigningOperationKind --example it_defines_the_complete_operation_kind_comparison_vocabulary_with_exact_stable_wire_tokens --stop-on-failure --report target/javaspec-signing-operation-kind-prehashed-red.json",
+        "timeout": 120
+      },
+      "result": "Found 1 specification(s) in src/test/java.\nspec.com.magrathea.trustengine.kms.signing.SigningOperationKindSpec describes enum com.magrathea.trustengine.kms.signing.SigningOperationKind; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationKind.java\nCompilation failed:\n  src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationKindSpec.java:16:79: error: cannot find symbol   symbol:   variable SIGN_PREHASHED   location: class com.magrathea.trustengine.kms.signing.SigningOperationKind\n  src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationKindSpec.java:18:41: error: cannot find symbol   symbol:   variable SIGN_PREHASHED   location: class com.magrathea.trustengine.kms.signing.SigningOperationKind\n  src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationKindSpec.java:22:49: error: cannot find symbol   symbol:   variable SIGN_PREHASHED   location: class com.magrathea.trustengine.kms.signing.SigningOperationKind\n\n\nCommand exited with code 1",
+      "exitCode": 1,
+      "summary": "missingMemberRed"
+    },
+    {
+      "sequence": 127,
+      "timestamp": "2026-07-15T09:32:52.967Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "read",
+      "arguments": {
+        "path": "trust-engine-kms-domain/target/javaspec-signing-operation-kind-prehashed-red.json"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "absentRedReportDisclosure"
+    },
+    {
+      "sequence": 128,
+      "timestamp": "2026-07-15T09:32:52.968Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "read",
+      "arguments": {
+        "path": "trust-engine-kms-domain/target/javaspec-signing-operation-kind-prehashed-red.json"
+      },
+      "result": "ENOENT: no such file or directory, access '/home/paperboy/workspace/magrathea-pki/trust-engine-kms-domain/target/javaspec-signing-operation-kind-prehashed-red.json'",
+      "exitCode": 1,
+      "summary": "absentRedReportDisclosure"
+    },
+    {
+      "sequence": 133,
+      "timestamp": "2026-07-15T09:32:58.850Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationKind.java",
+        "edits": [
+          {
+            "oldText": "    SIGN_CONTENT(\"SIGN_CONTENT\");",
+            "newText": "    SIGN_CONTENT(\"SIGN_CONTENT\"),\n    SIGN_PREHASHED(\"SIGN_PREHASHED\");"
+          }
+        ]
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "smallestGreen"
+    },
+    {
+      "sequence": 134,
+      "timestamp": "2026-07-15T09:32:58.850Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationKind.java",
+        "edits": [
+          {
+            "oldText": "    SIGN_CONTENT(\"SIGN_CONTENT\");",
+            "newText": "    SIGN_CONTENT(\"SIGN_CONTENT\"),\n    SIGN_PREHASHED(\"SIGN_PREHASHED\");"
+          }
+        ]
+      },
+      "result": "Successfully replaced 1 block(s) in trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationKind.java.",
+      "exitCode": 0,
+      "summary": "smallestGreen"
+    },
+    {
+      "sequence": 139,
+      "timestamp": "2026-07-15T09:33:01.750Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git diff --check && git diff --stat && git diff -- trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationKindSpec.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationKind.java"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "postGreenPatchInspection"
+    },
+    {
+      "sequence": 140,
+      "timestamp": "2026-07-15T09:33:01.765Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git diff --check && git diff --stat && git diff -- trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationKindSpec.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationKind.java"
+      },
+      "result": " .../trustengine/kms/signing/SigningOperationKind.java     |  3 ++-\n .../trustengine/kms/signing/SigningOperationKindSpec.java | 15 ++++++++++++---\n 2 files changed, 14 insertions(+), 4 deletions(-)\ndiff --git a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationKind.java b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationKind.java\nindex 17d4013..e97bd6a 100644\n--- a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationKind.java\n+++ b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationKind.java\n@@ -3,7 +3,8 @@ package com.magrathea.trustengine.kms.signing;\n import java.util.Optional;\n \n public enum SigningOperationKind {\n-    SIGN_CONTENT(\"SIGN_CONTENT\");\n+    SIGN_CONTENT(\"SIGN_CONTENT\"),\n+    SIGN_PREHASHED(\"SIGN_PREHASHED\");\n \n     private final String wireToken;\n \ndiff --git a/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationKindSpec.java b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationKindSpec.java\nindex 5d523ad..0b5a13f 100644\n--- a/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationKindSpec.java\n+++ b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationKindSpec.java\n@@ -6,17 +6,26 @@ import java.util.Optional;\n import java.util.Set;\n \n public class SigningOperationKindSpec extends SigningOperationKindSpecSupport {\n-    public void it_identifies_only_audited_content_signing_with_an_exact_stable_wire_token() {\n+    /**\n+     * ADR 0011; REQ-KMS-KEY-AUDIT-009 — features/kms/key-audit.feature.\n+     */\n+    public void it_defines_the_complete_operation_kind_comparison_vocabulary_with_exact_stable_wire_tokens() {\n         shouldBeAnEnum();\n \n-        shouldEqual(Set.of(SigningOperationKind.values()), Set.of(SigningOperationKind.SIGN_CONTENT));\n+        shouldEqual(Set.of(SigningOperationKind.values()),\n+                Set.of(SigningOperationKind.SIGN_CONTENT, SigningOperationKind.SIGN_PREHASHED));\n         shouldEqual(SigningOperationKind.SIGN_CONTENT.wireToken(), \"SIGN_CONTENT\");\n+        shouldEqual(SigningOperationKind.SIGN_PREHASHED.wireToken(), \"SIGN_PREHASHED\");\n         shouldEqual(SigningOperationKind.findByWireToken(\"SIGN_CONTENT\"),\n                 Optional.of(SigningOperationKind.SIGN_CONTENT));\n+        shouldEqual(SigningOperationKind.findByWireToken(\"SIGN_PREHASHED\"),\n+                Optional.of(SigningOperationKind.SIGN_PREHASHED));\n         shouldEqual(SigningOperationKind.findByWireToken(\"sign_content\"), Optional.empty());\n+        shouldEqual(SigningOperationKind.findByWireToken(\"sign_prehashed\"), Optional.empty());\n         shouldEqual(SigningOperationKind.findByWireToken(\" SIGN_CONTENT\"), Optional.empty());\n         shouldEqual(SigningOperationKind.findByWireToken(\"SIGN_CONTENT \"), Optional.empty());\n-        shouldEqual(SigningOperationKind.findByWireToken(\"SIGN_PREHASHED\"), Optional.empty());\n+        shouldEqual(SigningOperationKind.findByWireToken(\" SIGN_PREHASHED\"), Optional.empty());\n+        shouldEqual(SigningOperationKind.findByWireToken(\"SIGN_PREHASHED \"), Optional.empty());\n         shouldEqual(SigningOperationKind.findByWireToken(null), Optional.empty());\n     }\n }\n",
+      "exitCode": 0,
+      "summary": "postGreenPatchInspection"
+    },
+    {
+      "sequence": 145,
+      "timestamp": "2026-07-15T09:33:05.772Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter pretty --profile java21 --class com.magrathea.trustengine.kms.signing.SigningOperationKind --example it_defines_the_complete_operation_kind_comparison_vocabulary_with_exact_stable_wire_tokens --report target/javaspec-signing-operation-kind-prehashed-selected-green.json",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "selectedGreen"
+    },
+    {
+      "sequence": 146,
+      "timestamp": "2026-07-15T09:33:06.959Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter pretty --profile java21 --class com.magrathea.trustengine.kms.signing.SigningOperationKind --example it_defines_the_complete_operation_kind_comparison_vocabulary_with_exact_stable_wire_tokens --report target/javaspec-signing-operation-kind-prehashed-selected-green.json",
+        "timeout": 120
+      },
+      "result": "Found 1 specification(s) in src/test/java.\nspec.com.magrathea.trustengine.kms.signing.SigningOperationKindSpec describes enum com.magrathea.trustengine.kms.signing.SigningOperationKind; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationKind.java\nCompiled 55 source file(s) to target/javaspec-classes.\nExample results:\n  PASSED spec.com.magrathea.trustengine.kms.signing.SigningOperationKindSpec#it_defines_the_complete_operation_kind_comparison_vocabulary_with_exact_stable_wire_tokens (it defines the complete operation kind comparison vocabulary with exact stable wire tokens)\nExamples: 1 total, 1 passed, 0 failed, 0 broken, 0 skipped, 0 pending.\n",
+      "exitCode": 0,
+      "summary": "selectedGreen"
+    },
+    {
+      "sequence": 151,
+      "timestamp": "2026-07-15T09:33:12.253Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter pretty --profile java21 --class com.magrathea.trustengine.kms.signing.SigningOperationKind --report target/javaspec-signing-operation-kind-prehashed-class-green.json",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "completeSpecificationGreen"
+    },
+    {
+      "sequence": 152,
+      "timestamp": "2026-07-15T09:33:12.775Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter pretty --profile java21 --class com.magrathea.trustengine.kms.signing.SigningOperationKind --report target/javaspec-signing-operation-kind-prehashed-class-green.json",
+        "timeout": 120
+      },
+      "result": "Found 1 specification(s) in src/test/java.\nspec.com.magrathea.trustengine.kms.signing.SigningOperationKindSpec describes enum com.magrathea.trustengine.kms.signing.SigningOperationKind; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationKind.java\nCompilation up to date (55 source file(s), target/javaspec-classes).\nExample results:\n  PASSED spec.com.magrathea.trustengine.kms.signing.SigningOperationKindSpec#it_defines_the_complete_operation_kind_comparison_vocabulary_with_exact_stable_wire_tokens (it defines the complete operation kind comparison vocabulary with exact stable wire tokens)\nExamples: 1 total, 1 passed, 0 failed, 0 broken, 0 skipped, 0 pending.\n",
+      "exitCode": 0,
+      "summary": "completeSpecificationGreen"
+    },
+    {
+      "sequence": 157,
+      "timestamp": "2026-07-15T09:33:16.136Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter progress --profile java21 --report target/javaspec-signing-operation-kind-prehashed-full-green.json",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "fullGreen"
+    },
+    {
+      "sequence": 158,
+      "timestamp": "2026-07-15T09:33:16.728Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter progress --profile java21 --report target/javaspec-signing-operation-kind-prehashed-full-green.json",
+        "timeout": 120
+      },
+      "result": "Found 21 specification(s) in src/test/java.\nspec.com.magrathea.trustengine.kms.key.DestructionOperationIdSpec describes record com.magrathea.trustengine.kms.key.DestructionOperationId; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/DestructionOperationId.java\nspec.com.magrathea.trustengine.kms.key.KeyHandleSpec describes record com.magrathea.trustengine.kms.key.KeyHandle; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KeyHandle.java\nspec.com.magrathea.trustengine.kms.key.KeyLifecycleStateSpec describes enum com.magrathea.trustengine.kms.key.KeyLifecycleState; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KeyLifecycleState.java\nspec.com.magrathea.trustengine.kms.key.KeyMetadataSpec describes record com.magrathea.trustengine.kms.key.KeyMetadata; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java\nspec.com.magrathea.trustengine.kms.key.KeyOriginSpec describes enum com.magrathea.trustengine.kms.key.KeyOrigin; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KeyOrigin.java\nspec.com.magrathea.trustengine.kms.key.KmsKeyAlgorithmSpec describes enum com.magrathea.trustengine.kms.key.KmsKeyAlgorithm; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KmsKeyAlgorithm.java\nspec.com.magrathea.trustengine.kms.key.KmsKeyUsageSpec describes enum com.magrathea.trustengine.kms.key.KmsKeyUsage; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KmsKeyUsage.java\nspec.com.magrathea.trustengine.kms.signing.Sha256PrehashedDigestSpec describes record com.magrathea.trustengine.kms.signing.Sha256PrehashedDigest; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/Sha256PrehashedDigest.java\nspec.com.magrathea.trustengine.kms.signing.SigningAuditEventIdSpec describes record com.magrathea.trustengine.kms.signing.SigningAuditEventId; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningAuditEventId.java\nspec.com.magrathea.trustengine.kms.signing.SigningAuditEventTypeSpec describes enum com.magrathea.trustengine.kms.signing.SigningAuditEventType; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningAuditEventType.java\nspec.com.magrathea.trustengine.kms.signing.SigningFailureResultSpec describes record com.magrathea.trustengine.kms.signing.SigningFailureResult; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningFailureResult.java\nspec.com.magrathea.trustengine.kms.signing.SigningOperationIdSpec describes record com.magrathea.trustengine.kms.signing.SigningOperationId; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationId.java\nspec.com.magrathea.trustengine.kms.signing.SigningOperationKindSpec describes enum com.magrathea.trustengine.kms.signing.SigningOperationKind; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationKind.java\nspec.com.magrathea.trustengine.kms.signing.SigningOperationStateSpec describes record com.magrathea.trustengine.kms.signing.SigningOperationState; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationState.java\nspec.com.magrathea.trustengine.kms.signing.SigningRequestBindingSpec describes record com.magrathea.trustengine.kms.signing.SigningRequestBinding; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningRequestBinding.java\nspec.com.magrathea.trustengine.kms.signing.SigningRequestFingerprintSpec describes record com.magrathea.trustengine.kms.signing.SigningRequestFingerprint; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningRequestFingerprint.java\nspec.com.magrathea.trustengine.kms.signing.SigningSchemeSpec describes enum com.magrathea.trustengine.kms.signing.SigningScheme; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningScheme.java\nspec.com.magrathea.trustengine.kms.signing.SigningSuccessResultSpec describes record com.magrathea.trustengine.kms.signing.SigningSuccessResult; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningSuccessResult.java\nspec.com.magrathea.trustengine.kms.signing.SigningTerminalOutcomeSpec describes enum com.magrathea.trustengine.kms.signing.SigningTerminalOutcome; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningTerminalOutcome.java\nspec.com.magrathea.trustengine.kms.signing.SigningTerminalResultSpec describes interface com.magrathea.trustengine.kms.signing.SigningTerminalResult; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningTerminalResult.java\nspec.com.magrathea.trustengine.kms.signing.SigningUncertainResultSpec describes record com.magrathea.trustengine.kms.signing.SigningUncertainResult; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningUncertainResult.java\nCompilation up to date (55 source file(s), target/javaspec-classes).\nExamples: 35 total, 35 passed, 0 failed, 0 broken, 0 skipped, 0 pending.\n",
+      "exitCode": 0,
+      "summary": "fullGreen"
+    },
+    {
+      "sequence": 169,
+      "timestamp": "2026-07-15T09:33:23.510Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "mvn -q -pl trust-engine-kms-domain test",
+        "timeout": 180
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "moduleTest"
+    },
+    {
+      "sequence": 170,
+      "timestamp": "2026-07-15T09:33:26.510Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "mvn -q -pl trust-engine-kms-domain test",
+        "timeout": 180
+      },
+      "result": "(no output)",
+      "exitCode": 0,
+      "summary": "moduleTest"
+    },
+    {
+      "sequence": 181,
+      "timestamp": "2026-07-15T09:33:37.921Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "mvn -q -pl trust-engine-kms-domain verify",
+        "timeout": 180
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "moduleVerify"
+    },
+    {
+      "sequence": 182,
+      "timestamp": "2026-07-15T09:33:40.646Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "mvn -q -pl trust-engine-kms-domain verify",
+        "timeout": 180
+      },
+      "result": "(no output)",
+      "exitCode": 0,
+      "summary": "moduleVerify"
+    },
+    {
+      "sequence": 187,
+      "timestamp": "2026-07-15T09:33:51.055Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "mvn -pl trust-engine-kms-domain dependency:list -DincludeScope=runtime -DexcludeTransitive=false",
+        "timeout": 180
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "runtimeDependencyCheck"
+    },
+    {
+      "sequence": 188,
+      "timestamp": "2026-07-15T09:33:52.361Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "mvn -pl trust-engine-kms-domain dependency:list -DincludeScope=runtime -DexcludeTransitive=false",
+        "timeout": 180
+      },
+      "result": "[INFO] Scanning for projects...\n[INFO] \n[INFO] ---------------< com.magrathea:trust-engine-kms-domain >----------------\n[INFO] Building Trust Engine KMS Domain 1.0.0-SNAPSHOT\n[INFO]   from pom.xml\n[INFO] --------------------------------[ jar ]---------------------------------\n[INFO] \n[INFO] --- dependency:3.10.0:list (default-cli) @ trust-engine-kms-domain ---\n[INFO] \n[INFO] The following files have been resolved:\n[INFO]    none\n[INFO] \n[INFO] ------------------------------------------------------------------------\n[INFO] BUILD SUCCESS\n[INFO] ------------------------------------------------------------------------\n[INFO] Total time:  0.641 s\n[INFO] Finished at: 2026-07-15T11:33:52+02:00\n[INFO] ------------------------------------------------------------------------\n",
+      "exitCode": 0,
+      "summary": "runtimeDependencyCheck"
+    },
+    {
+      "sequence": 205,
+      "timestamp": "2026-07-15T09:34:03.511Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git diff --check && git diff --stat && git status --short && printf '%s\\n' '---POST-EDIT-HASHES---' && sha256sum trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationKind.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationKindSpec.java && printf '%s\\n' '---ALLOWED-DIFF---' && git diff -- trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationKind.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationKindSpec.java"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "finalPatchAndHashes"
+    },
+    {
+      "sequence": 206,
+      "timestamp": "2026-07-15T09:34:03.526Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git diff --check && git diff --stat && git status --short && printf '%s\\n' '---POST-EDIT-HASHES---' && sha256sum trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationKind.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationKindSpec.java && printf '%s\\n' '---ALLOWED-DIFF---' && git diff -- trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationKind.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationKindSpec.java"
+      },
+      "result": " .../trustengine/kms/signing/SigningOperationKind.java     |  3 ++-\n .../trustengine/kms/signing/SigningOperationKindSpec.java | 15 ++++++++++++---\n 2 files changed, 14 insertions(+), 4 deletions(-)\n M trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationKind.java\n M trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationKindSpec.java\n?? .ide/\n---POST-EDIT-HASHES---\n402f056de4538889d4cc42cefac90a5ee7d8fda80dd63f0d73a794d9d9e43e3f  trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationKind.java\n020fb12c27ddfc7169ff98159149f8e34eb0002315e2fdf46b3d3d70ccd35efa  trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationKindSpec.java\n---ALLOWED-DIFF---\ndiff --git a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationKind.java b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationKind.java\nindex 17d4013..e97bd6a 100644\n--- a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationKind.java\n+++ b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationKind.java\n@@ -3,7 +3,8 @@ package com.magrathea.trustengine.kms.signing;\n import java.util.Optional;\n \n public enum SigningOperationKind {\n-    SIGN_CONTENT(\"SIGN_CONTENT\");\n+    SIGN_CONTENT(\"SIGN_CONTENT\"),\n+    SIGN_PREHASHED(\"SIGN_PREHASHED\");\n \n     private final String wireToken;\n \ndiff --git a/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationKindSpec.java b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationKindSpec.java\nindex 5d523ad..0b5a13f 100644\n--- a/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationKindSpec.java\n+++ b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationKindSpec.java\n@@ -6,17 +6,26 @@ import java.util.Optional;\n import java.util.Set;\n \n public class SigningOperationKindSpec extends SigningOperationKindSpecSupport {\n-    public void it_identifies_only_audited_content_signing_with_an_exact_stable_wire_token() {\n+    /**\n+     * ADR 0011; REQ-KMS-KEY-AUDIT-009 — features/kms/key-audit.feature.\n+     */\n+    public void it_defines_the_complete_operation_kind_comparison_vocabulary_with_exact_stable_wire_tokens() {\n         shouldBeAnEnum();\n \n-        shouldEqual(Set.of(SigningOperationKind.values()), Set.of(SigningOperationKind.SIGN_CONTENT));\n+        shouldEqual(Set.of(SigningOperationKind.values()),\n+                Set.of(SigningOperationKind.SIGN_CONTENT, SigningOperationKind.SIGN_PREHASHED));\n         shouldEqual(SigningOperationKind.SIGN_CONTENT.wireToken(), \"SIGN_CONTENT\");\n+        shouldEqual(SigningOperationKind.SIGN_PREHASHED.wireToken(), \"SIGN_PREHASHED\");\n         shouldEqual(SigningOperationKind.findByWireToken(\"SIGN_CONTENT\"),\n                 Optional.of(SigningOperationKind.SIGN_CONTENT));\n+        shouldEqual(SigningOperationKind.findByWireToken(\"SIGN_PREHASHED\"),\n+                Optional.of(SigningOperationKind.SIGN_PREHASHED));\n         shouldEqual(SigningOperationKind.findByWireToken(\"sign_content\"), Optional.empty());\n+        shouldEqual(SigningOperationKind.findByWireToken(\"sign_prehashed\"), Optional.empty());\n         shouldEqual(SigningOperationKind.findByWireToken(\" SIGN_CONTENT\"), Optional.empty());\n         shouldEqual(SigningOperationKind.findByWireToken(\"SIGN_CONTENT \"), Optional.empty());\n-        shouldEqual(SigningOperationKind.findByWireToken(\"SIGN_PREHASHED\"), Optional.empty());\n+        shouldEqual(SigningOperationKind.findByWireToken(\" SIGN_PREHASHED\"), Optional.empty());\n+        shouldEqual(SigningOperationKind.findByWireToken(\"SIGN_PREHASHED \"), Optional.empty());\n         shouldEqual(SigningOperationKind.findByWireToken(null), Optional.empty());\n     }\n }\n",
+      "exitCode": 0,
+      "summary": "finalPatchAndHashes"
+    },
+    {
+      "sequence": 211,
+      "timestamp": "2026-07-15T09:34:11.921Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git add trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationKind.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationKindSpec.java && git commit -m \"Add prehashed signing operation kind\"",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "atomicCommit"
+    },
+    {
+      "sequence": 212,
+      "timestamp": "2026-07-15T09:34:11.935Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git add trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationKind.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationKindSpec.java && git commit -m \"Add prehashed signing operation kind\"",
+        "timeout": 120
+      },
+      "result": "[master 30f30b8] Add prehashed signing operation kind\n 2 files changed, 14 insertions(+), 4 deletions(-)\n",
+      "exitCode": 0,
+      "summary": "atomicCommit"
+    },
+    {
+      "sequence": 217,
+      "timestamp": "2026-07-15T09:34:19.393Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git status --short --branch && printf '%s\\n' '---FINAL---' && git rev-parse HEAD && git rev-parse HEAD^{tree} && printf '%s\\n' '---COMMIT---' && git show --stat --oneline --decorate --no-renames HEAD && printf '%s\\n' '---FILES---' && git diff-tree --no-commit-id --name-only -r HEAD"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "finalCommitTreeScope"
+    },
+    {
+      "sequence": 218,
+      "timestamp": "2026-07-15T09:34:19.406Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git status --short --branch && printf '%s\\n' '---FINAL---' && git rev-parse HEAD && git rev-parse HEAD^{tree} && printf '%s\\n' '---COMMIT---' && git show --stat --oneline --decorate --no-renames HEAD && printf '%s\\n' '---FILES---' && git diff-tree --no-commit-id --name-only -r HEAD"
+      },
+      "result": "## master...origin/master [avanti 356]\n?? .ide/\n---FINAL---\n30f30b84975ee3e317dd18cc12f605644c67bd79\n816c4f1fdf2627a48e89b070b8a87b5cb0c03060\n---COMMIT---\n30f30b8 (HEAD -> master) Add prehashed signing operation kind\n .../trustengine/kms/signing/SigningOperationKind.java     |  3 ++-\n .../trustengine/kms/signing/SigningOperationKindSpec.java | 15 ++++++++++++---\n 2 files changed, 14 insertions(+), 4 deletions(-)\n---FILES---\ntrust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationKind.java\ntrust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationKindSpec.java\n",
+      "exitCode": 0,
+      "summary": "finalCommitTreeScope"
+    },
+    {
+      "sequence": 223,
+      "timestamp": "2026-07-15T09:34:33.053Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git diff --check HEAD^ HEAD && sha256sum trust-engine-kms-domain/target/javaspec-signing-operation-kind-prehashed-baseline.json trust-engine-kms-domain/target/javaspec-signing-operation-kind-prehashed-selected-green.json trust-engine-kms-domain/target/javaspec-signing-operation-kind-prehashed-class-green.json trust-engine-kms-domain/target/javaspec-signing-operation-kind-prehashed-full-green.json"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "finalReportHashes"
+    },
+    {
+      "sequence": 224,
+      "timestamp": "2026-07-15T09:34:33.053Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git diff --check HEAD^ HEAD && sha256sum trust-engine-kms-domain/target/javaspec-signing-operation-kind-prehashed-baseline.json trust-engine-kms-domain/target/javaspec-signing-operation-kind-prehashed-selected-green.json trust-engine-kms-domain/target/javaspec-signing-operation-kind-prehashed-class-green.json trust-engine-kms-domain/target/javaspec-signing-operation-kind-prehashed-full-green.json"
+      },
+      "result": "0992d4ed45c9f59f3a4b6b5d84bd602bb00b86c1dd2af7844b07e0edc5abaf9a  trust-engine-kms-domain/target/javaspec-signing-operation-kind-prehashed-baseline.json\nd362f9db269a64609f17e3d4cef9b2bf47a3085b614b38f002481f14619b14ea  trust-engine-kms-domain/target/javaspec-signing-operation-kind-prehashed-selected-green.json\nde92ca86cfbfe40c1852c46cb82f1e3c52d8ad67159a0b2858b7c7ef8ed43b7b  trust-engine-kms-domain/target/javaspec-signing-operation-kind-prehashed-class-green.json\n1505031d353e58939c6dedca42be4aa3f0b0d948d8b4db316a25d0c7697b5d16  trust-engine-kms-domain/target/javaspec-signing-operation-kind-prehashed-full-green.json\n",
+      "exitCode": 0,
+      "summary": "finalReportHashes"
+    }
+  ],
+  "patches": [
+    {
+      "path": "docs/dataset/artifacts/0049-signing-operation-kind-sign-prehashed/worktree.patch",
+      "sha256": "c21e6c37c3de81eb2d3754e73c73d703bbdcd3a28a3f8a126d0d2942ddc38ca3",
+      "byteSize": 3213,
+      "description": "Exact implementation commit patch."
+    }
+  ],
+  "verification": {
+    "commands": [
+      {
+        "command": "sealed launcher/baseline/RED/GREEN chronology",
+        "exitCode": 0,
+        "summary": "Correct launcher provenance, corrected 35/35 baseline, missing-member RED, bounded GREEN, and absent RED report are disclosed."
+      },
+      {
+        "command": "sealed selected/subject/full/module gates",
+        "exitCode": 0,
+        "summary": "Selected and complete specification 1/1, full-domain 35/35, Maven test/verify, zero pending, runtime dependency none."
+      },
+      {
+        "command": "independent static exact-final-commit verification",
+        "exitCode": 0,
+        "summary": "Commit/tree, direct-child ancestry, exact two-path scope, source hashes, patch, and diff check passed."
+      },
+      {
+        "command": "authoritative schema and candidate privacy validators",
+        "exitCode": 0,
+        "summary": "Run after artifact generation before commit."
+      },
+      {
+        "command": "installed agent-contract validator",
+        "exitCode": 1,
+        "summary": "Expected repository-policy text warnings are recorded after validation; no out-of-scope repair is attempted."
+      }
+    ],
+    "outcome": "PARTIAL",
+    "evidence": [
+      {
+        "path": "docs/dataset/artifacts/0049-signing-operation-kind-sign-prehashed/trace-validation.json",
+        "sha256": "da5228d49b80595640460cf8a93d9b046f658b0b157adef56130ed9c180fd413",
+        "mediaType": "application/json",
+        "byteSize": 15890,
+        "description": "Trace validation."
+      },
+      {
+        "path": "docs/dataset/artifacts/0049-signing-operation-kind-sign-prehashed/verification-evidence.json",
+        "sha256": "30e05f6f66ceeaf621b41c22dd2fe5d52be08aed09e143e664692221e160e7c2",
+        "mediaType": "application/json",
+        "byteSize": 6412,
+        "description": "Verification evidence."
+      },
+      {
+        "path": "docs/dataset/artifacts/0049-signing-operation-kind-sign-prehashed/worktree.patch",
+        "sha256": "c21e6c37c3de81eb2d3754e73c73d703bbdcd3a28a3f8a126d0d2942ddc38ca3",
+        "mediaType": "text/x-patch",
+        "byteSize": 3213,
+        "description": "Exact implementation commit patch."
+      },
+      {
+        "path": "docs/dataset/artifacts/0049-signing-operation-kind-sign-prehashed/evidence-summary.md",
+        "sha256": "66cdc429c74e5fbabb4e245945b066a4788d660766043ee1635e105bbd793664",
+        "mediaType": "text/markdown",
+        "byteSize": 2982,
+        "description": "Evidence summary."
+      },
+      {
+        "path": "docs/dataset/artifacts/0049-signing-operation-kind-sign-prehashed/resume-capsule.md",
+        "sha256": "4dd92249749f069f5000243b849ef8ec355d398d1f3efd84bc624112e53f00bc",
+        "mediaType": "text/markdown",
+        "byteSize": 2503,
+        "description": "Resume capsule."
+      }
+    ]
+  },
+  "termination": {
+    "type": "VERIFIED_SUCCESS",
+    "suspectedOwner": "SPEC_DRIVEN",
+    "summary": "SigningOperationKind admits exact SIGN_CONTENT and SIGN_PREHASHED comparison vocabulary while leaving audited signPrehashed orchestration/provider support unclaimed."
+  },
+  "contextMetrics": {
+    "metricCollectionStatus": "PARTIAL",
+    "maximumContextTokens": null,
+    "peakContextTokens": null,
+    "totalInputTokens": 85995,
+    "cachedInputTokens": 1128448,
+    "outputTokens": 9106,
+    "uniqueSourceBytesRead": null,
+    "repeatedSourceBytesRead": null,
+    "toolOutputBytesPresentedToModel": null,
+    "compactionCount": 0,
+    "iterationCount": 42
+  },
+  "curation": {
+    "status": "BEHAVIOR_VERIFIED",
+    "reviewers": [
+      "dataset-writer"
+    ],
+    "knownIssues": [
+      "The sealed runtime tool-registry fingerprint e173ee86…057d differs from immutable trajectory metadata and implementation handoff e18c268c…063d5; all values are preserved and independent curator review is required.",
+      "The first baseline command was launched from the repository root with ../bin/javaspec and exited 127; the corrected module-relative Java 21 baseline passed 35/35 before the specification edit.",
+      "SigningOperationKind and its JavaSpec specification already existed from episode 0036, so repeated describe and new-subject generation were neither required nor performed.",
+      "The authoritative JavaSpec RED was compilation failure on exactly three unresolved SIGN_PREHASHED member references. The requested RED JSON report was absent because compilation stopped before report emission.",
+      "The smallest GREEN added only SIGN_PREHASHED with exact stable token SIGN_PREHASHED; the existing exact Optional lookup implementation was unchanged.",
+      "Final selected and complete-specification 1/1, full-domain 35/35, Maven test/verify, zero pending, and runtime dependency none passed in the sealed trace.",
+      "The seal records no changed working-tree files because the implementation agent committed before sealing; exact scope is independently reconstructed from the direct-child base-to-final Git range.",
+      "A pristine archive can omit ignored SigningOperationKindSpecSupport.java; normal Maven verify must precede direct JavaSpec replay.",
+      "Dataset-writer independently verified seal, chain, all 42 tool pairs, ancestry, patch, exact two-path scope, source hashes, and static semantics but did not execute runtime domain replay under workflow ownership.",
+      "The installed agent-contract validator retains four pre-existing repository-policy text failures; no out-of-scope repair was attempted.",
+      "The derived structured view is privacy-validated and quarantined pending independent dataset-curator review; it is co-partitioned with episodes 0035–0048.",
+      "SIGN_PREHASHED is admitted only as exact comparison vocabulary. Audited signPrehashed orchestration/provider support, application, infrastructure, RL, preference, and evaluation are not verified or claimed."
+    ],
+    "sftEligibility": {
+      "status": "NEEDS_HUMAN_REVIEW",
+      "reason": "Raw stream and quarantined structured view pass trace, pairing, privacy, scope, and static integrity checks, but dataset-writer cannot self-promote; runtime registry disagreement and replay prerequisite require independent curator review."
+    },
+    "evaluationEligibility": {
+      "status": "NOT_ELIGIBLE",
+      "reason": "No independent evaluation approval or evaluation artifact."
+    }
+  },
+  "artifacts": [
+    {
+      "path": "docs/dataset/artifacts/0049-signing-operation-kind-sign-prehashed/trace-validation.json",
+      "sha256": "da5228d49b80595640460cf8a93d9b046f658b0b157adef56130ed9c180fd413",
+      "mediaType": "application/json",
+      "byteSize": 15890,
+      "description": "Trace validation."
+    },
+    {
+      "path": "docs/dataset/artifacts/0049-signing-operation-kind-sign-prehashed/verification-evidence.json",
+      "sha256": "30e05f6f66ceeaf621b41c22dd2fe5d52be08aed09e143e664692221e160e7c2",
+      "mediaType": "application/json",
+      "byteSize": 6412,
+      "description": "Verification evidence."
+    },
+    {
+      "path": "docs/dataset/artifacts/0049-signing-operation-kind-sign-prehashed/worktree.patch",
+      "sha256": "c21e6c37c3de81eb2d3754e73c73d703bbdcd3a28a3f8a126d0d2942ddc38ca3",
+      "mediaType": "text/x-patch",
+      "byteSize": 3213,
+      "description": "Exact implementation commit patch."
+    },
+    {
+      "path": "docs/dataset/artifacts/0049-signing-operation-kind-sign-prehashed/evidence-summary.md",
+      "sha256": "66cdc429c74e5fbabb4e245945b066a4788d660766043ee1635e105bbd793664",
+      "mediaType": "text/markdown",
+      "byteSize": 2982,
+      "description": "Evidence summary."
+    },
+    {
+      "path": "docs/dataset/artifacts/0049-signing-operation-kind-sign-prehashed/resume-capsule.md",
+      "sha256": "4dd92249749f069f5000243b849ef8ec355d398d1f3efd84bc624112e53f00bc",
+      "mediaType": "text/markdown",
+      "byteSize": 2503,
+      "description": "Resume capsule."
+    }
+  ],
+  "resumeCapsule": {
+    "currentCommit": "30f30b84975ee3e317dd18cc12f605644c67bd79",
+    "currentTree": "816c4f1fdf2627a48e89b070b8a87b5cb0c03060",
+    "requirementIds": [
+      "ADR-0011",
+      "REQ-KMS-KEY-AUDIT-009"
+    ],
+    "scenarioIds": [],
+    "currentBehavior": "SigningOperationKind contains exact SIGN_CONTENT and SIGN_PREHASHED comparison vocabulary with exact, null-safe Optional lookup; audited signPrehashed execution remains unclaimed.",
+    "owningAgent": "spec-driven",
+    "fileHashes": [
+      {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationKind.java",
+        "sha256": "402f056de4538889d4cc42cefac90a5ee7d8fda80dd63f0d73a794d9d9e43e3f",
+        "byteSize": 679
+      },
+      {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationKindSpec.java",
+        "sha256": "020fb12c27ddfc7169ff98159149f8e34eb0002315e2fdf46b3d3d70ccd35efa",
+        "byteSize": 1749
+      }
+    ],
+    "lastVerifiedResult": "Sealed corrected baseline 35/35; selected and complete specification 1/1; full 35/35; Maven test/verify; zero pending; runtime dependency none; independent static checks passed.",
+    "lastFailureOrStop": "JavaSpec compilation RED on exactly three missing SIGN_PREHASHED member references; requested RED report absent. Earlier wrong-working-directory baseline exited 127.",
+    "unresolvedWork": [
+      "Independent curator review.",
+      "Dataset-writer runtime replay not performed under workflow ownership.",
+      "Runtime-versus-metadata/handoff tool-registry fingerprint disagreement.",
+      "Four pre-existing installed agent-contract policy-text failures.",
+      "No audited signPrehashed orchestration/provider support, application, infrastructure, RL, preference, or evaluation artifact."
+    ],
+    "allowedFiles": [
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationKind.java",
+      "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationKindSpec.java",
+      "docs/dataset/**"
+    ],
+    "javaspecFingerprint": "launcher=1.0.0-RC4-dev-4a140c9; jarSha256=09d4270b13c761d76ac27b876b4d883dace290477b3314ffbded008e97c84ba6",
+    "nextPermittedAction": "Parent may resume Story BDD for REQ-KMS-KEY-AUDIT-009 using the verified comparison vocabulary and request read-only curator review of episode 0049; audited signPrehashed execution requires a separate authorized slice."
+  }
+}

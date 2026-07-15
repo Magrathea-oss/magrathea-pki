@@ -1,0 +1,133 @@
+{
+  "schemaVersion": "dataset-verification-evidence-v1",
+  "episodeId": "0049-signing-operation-kind-sign-prehashed",
+  "status": "PASS_WITH_TOOL_REGISTRY_WARNING_QUARANTINED_DERIVATION_AND_RUNTIME_REPLAY_PENDING",
+  "behavior": "SigningOperationKind contains exactly SIGN_CONTENT and SIGN_PREHASHED with their exact stable wire tokens. Exact Optional lookup remains case- and whitespace-sensitive and null-safe. SIGN_PREHASHED exists only so valid operation kinds can participate in binding-conflict comparison; audited signPrehashed execution remains unclaimed.",
+  "chronology": {
+    "fingerprintAndBaseline": {
+      "sequences": [
+        34,
+        35,
+        97,
+        98,
+        103,
+        104
+      ],
+      "result": "Exact launcher provenance preceded one wrong-working-directory baseline exit 127 and the corrected Java 21 35/35 baseline before authoring."
+    },
+    "existingSubjectAndRed": {
+      "sequences": [
+        46,
+        47,
+        50,
+        53,
+        109,
+        110,
+        115,
+        116,
+        121,
+        122,
+        127,
+        128
+      ],
+      "result": "Existing subject/spec were inspected, one specification replaced the obsolete SIGN_PREHASHED-unknown expectation, and JavaSpec compilation RED reported exactly three unresolved SIGN_PREHASHED member references; the requested RED report was absent."
+    },
+    "productionGreen": {
+      "sequences": [
+        133,
+        134,
+        139,
+        140,
+        145,
+        146,
+        151,
+        152,
+        157,
+        158,
+        169,
+        170,
+        181,
+        182,
+        187,
+        188
+      ],
+      "result": "One enum-constant edit reached selected 1/1, complete specification 1/1, full 35/35, Maven test/verify, zero pending, and runtime dependency none."
+    },
+    "scopeHashesAndCommit": {
+      "sequences": [
+        205,
+        206,
+        211,
+        212,
+        217,
+        218,
+        223,
+        224
+      ],
+      "result": "Exact authorized two-path direct-child commit, final tree, source hashes, report hashes, and diff check passed."
+    }
+  },
+  "singleBehaviorAnalysis": {
+    "status": "PASS",
+    "analysis": "The exact SIGN_PREHASHED token and exact lookup admission are inseparable outcomes of one atomic comparison-vocabulary expansion. No independent orchestration or provider behavior is batched."
+  },
+  "existingSubjectBoundaryAnalysis": {
+    "status": "PASS",
+    "analysis": "SigningOperationKind and its specification existed at base from episode 0036. Continuation correctly used a bounded specification edit and production edit; repeated describe or production generation was not required."
+  },
+  "implementationSemanticAnalysis": {
+    "status": "PASS",
+    "analysis": "Static patch adds only SIGN_PREHASHED(\"SIGN_PREHASHED\") beside SIGN_CONTENT. Existing exact Optional lookup is unchanged; the specification retains and expands lowercase, surrounding-whitespace, and null rejection."
+  },
+  "overclaimAnalysis": {
+    "status": "PASS",
+    "analysis": "Audited signPrehashed orchestration/provider support, requests, application, infrastructure, RL, preference, and evaluation remain unclaimed."
+  },
+  "scope": {
+    "base": "aad3077ea813f53f246691bec186134492d1aa2d",
+    "final": "30f30b84975ee3e317dd18cc12f605644c67bd79",
+    "directChild": true,
+    "changedPaths": [
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationKind.java",
+      "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationKindSpec.java"
+    ],
+    "sealChangedFiles": [],
+    "sealChangedFilesDisposition": "The agent committed before sealing, so scope is validated from the exact sealed base-to-final direct-child Git range.",
+    "excludedBehaviorAbsent": true
+  },
+  "toolRegistryProvenance": {
+    "runtime": "e173ee8606117faa8c98e39f2a851f2206b1505f9e1b60cb68e039bd33ad057d",
+    "metadata": "e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5",
+    "handoff": "e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5",
+    "status": "NON_BLOCKING_PROVENANCE_WARNING_REQUIRES_INDEPENDENT_REVIEW"
+  },
+  "fileHashes": {
+    "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationKind.java": "402f056de4538889d4cc42cefac90a5ee7d8fda80dd63f0d73a794d9d9e43e3f",
+    "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationKindSpec.java": "020fb12c27ddfc7169ff98159149f8e34eb0002315e2fdf46b3d3d70ccd35efa"
+  },
+  "sealedReportHashes": {
+    "baseline": "0992d4ed45c9f59f3a4b6b5d84bd602bb00b86c1dd2af7844b07e0edc5abaf9a",
+    "structuralRed": "ABSENT",
+    "selectedGreen": "d362f9db269a64609f17e3d4cef9b2bf47a3085b614b38f002481f14619b14ea",
+    "completeSpecificationGreen": "de92ca86cfbfe40c1852c46cb82f1e3c52d8ad67159a0b2858b7c7ef8ed43b7b",
+    "fullGreen": "1505031d353e58939c6dedca42be4aa3f0b0d948d8b4db316a25d0c7697b5d16"
+  },
+  "replayPrerequisite": {
+    "status": "DISCLOSED_REQUIRED_ORDER",
+    "requirement": "RUN_NORMAL_MAVEN_GENERATION_AND_VERIFY_BEFORE_DIRECT_JAVASPEC_REPLAY",
+    "firstCommand": "mvn -pl trust-engine-kms-domain verify",
+    "generatedIgnoredSupportPath": "trust-engine-kms-domain/target/generated-sources/javaspec/spec/com/magrathea/trustengine/kms/signing/SigningOperationKindSpecSupport.java",
+    "thenCommands": [
+      "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter pretty --class com.magrathea.trustengine.kms.signing.SigningOperationKind --example it_defines_the_complete_operation_kind_comparison_vocabulary_with_exact_stable_wire_tokens",
+      "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter pretty"
+    ],
+    "datasetWriterReplayClaim": "NOT_PERFORMED"
+  },
+  "independentValidation": [
+    "Seal digests, canonical chain, all 42 tool pairs, ancestry, scope, patch, and source hashes passed.",
+    "Static semantics plus sealed JavaSpec gates establish one coherent exact comparison-vocabulary expansion.",
+    "Quarantined structured view preserves 21 real causal tool pairs and is submitted to the workflow-owned privacy validator.",
+    "Tool-registry fingerprint disagreement is preserved as an independent-review warning, not normalized away.",
+    "No runtime replay, RL, preference, or evaluation claim is made."
+  ]
+}
