@@ -96,7 +96,7 @@ Feature: KMS Audit Trail for Key Operations
     And the durable local outbox bytes are unchanged
     And reopening the durable local outbox yields the original KEY_DESTROYED event unchanged
 
-  @functional-requirement @not-implemented @adr-0009 @adr-0011 @REQ-KMS-KEY-AUDIT-006
+  @functional-requirement @implemented-and-validated @adr-0009 @adr-0011 @REQ-KMS-KEY-AUDIT-006
   Scenario: A definite provider failure is durably terminal before its typed failure is released
     Given an accepted audited signContent operation has a durable KEY_SIGNING_INTENT
     And the signing provider will return the definite typed failure "SIGNING_PROVIDER_FAILURE" without a signature result
