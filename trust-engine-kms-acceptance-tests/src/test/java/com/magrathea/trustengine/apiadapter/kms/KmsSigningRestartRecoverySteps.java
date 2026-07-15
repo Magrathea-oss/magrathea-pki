@@ -202,14 +202,14 @@ public class KmsSigningRestartRecoverySteps {
         journalFilesBeforeRecovery = journalSnapshot(journal);
         journalFileIdentitiesBeforeRecovery = journalFileIdentities(journal);
         if (crashWindow != CrashWindow.BEFORE_RESERVATION) {
-            assertEquals(3, journalFilesBeforeRecovery.size(),
-                    "a committed reservation must own one primary and one recovery slot");
-            assertEquals(2L, journalFilesBeforeRecovery.entrySet().stream()
+            assertEquals(5, journalFilesBeforeRecovery.size(),
+                    "a committed reservation must own reservation and terminal slot pairs");
+            assertEquals(4L, journalFilesBeforeRecovery.entrySet().stream()
                     .filter(entry -> !entry.getKey().equals(
                             RestrictedLocalSigningResultJournalAdapter.FILE_NAME))
                     .filter(entry -> entry.getValue().length
                             == RestrictedLocalSigningResultJournalAdapter.SEGMENT_SLOT_BYTES)
-                    .count(), "both fixed terminal slots must be physically established");
+                    .count(), "all fixed reservation and terminal slots must be physically established");
         }
         outboxBeforeRecovery = Files.readAllBytes(outbox.outboxPath());
         journal = new RestrictedLocalSigningResultJournalAdapter(journalDirectory, keyProvider);
@@ -393,12 +393,16 @@ public class KmsSigningRestartRecoverySteps {
                 "recovery must preserve every physical file identity");
         String primary = journalFilesBeforeRecovery.keySet().stream()
                 .filter(name -> name.endsWith(
-                        RestrictedLocalSigningResultJournalAdapter.PRIMARY_SEGMENT_SUFFIX))
+                        RestrictedLocalSigningResultJournalAdapter.PRIMARY_SEGMENT_SUFFIX)
+                        && !name.endsWith(
+                                RestrictedLocalSigningResultJournalAdapter.PRIMARY_RESERVATION_SUFFIX))
                 .findFirst()
                 .orElseThrow();
         String recovery = journalFilesBeforeRecovery.keySet().stream()
                 .filter(name -> name.endsWith(
-                        RestrictedLocalSigningResultJournalAdapter.RECOVERY_SEGMENT_SUFFIX))
+                        RestrictedLocalSigningResultJournalAdapter.RECOVERY_SEGMENT_SUFFIX)
+                        && !name.endsWith(
+                                RestrictedLocalSigningResultJournalAdapter.RECOVERY_RESERVATION_SUFFIX))
                 .findFirst()
                 .orElseThrow();
         assertArrayEquals(journalFilesBeforeRecovery.get(primary), afterRecovery.get(primary),

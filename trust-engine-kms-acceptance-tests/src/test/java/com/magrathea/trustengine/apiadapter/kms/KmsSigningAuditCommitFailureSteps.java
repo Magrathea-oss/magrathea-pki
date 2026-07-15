@@ -285,10 +285,10 @@ public class KmsSigningAuditCommitFailureSteps {
 
     @Then("the encrypted journal contains one durable reservation and no terminal result")
     public void journalContainsReservationWithoutTerminalResult() throws IOException {
-        assertEquals(1, journalDurability.reservationCommits);
+        assertEquals(2, journalDurability.reservationCommits);
         assertEquals(0, journalDurability.terminalCommits);
         assertTrue(journal.findCommittedOperation(OPERATION_ID).isEmpty());
-        assertEquals(3, journal.logicalJournalPaths().size());
+        assertEquals(5, journal.logicalJournalPaths().size());
         assertEquals(initialJournalState.keySet(), journalIdentities().keySet());
         assertOrdered("journal-reservation-durable", "intent-audit-force-failed");
         assertFalse(protocolOrder.contains("provider-invoked"));
@@ -302,8 +302,8 @@ public class KmsSigningAuditCommitFailureSteps {
 
     @Then("the encrypted journal contains one durable reservation and the exact successful result")
     public void journalContainsReservationAndExactResult() {
-        assertEquals(1, journalDurability.reservationCommits);
-        assertEquals(1, journalDurability.terminalCommits);
+        assertEquals(2, journalDurability.reservationCommits);
+        assertEquals(2, journalDurability.terminalCommits);
         var committed = journal.findCommittedAuditedOperation(OPERATION_ID).orElseThrow();
         assertArrayEquals(
                 providerResult,
@@ -396,7 +396,7 @@ public class KmsSigningAuditCommitFailureSteps {
                 auditedSigningScenarioContext.requireProviderInvocations());
         assertEquals(2, lockAcquisitions);
         assertEquals(2, lockReleases);
-        assertEquals(1, journalDurability.terminalCommits);
+        assertEquals(2, journalDurability.terminalCommits);
         assertOrdered("terminal-audit-force-failed", "terminal-audit-durable");
     }
 
@@ -419,8 +419,10 @@ public class KmsSigningAuditCommitFailureSteps {
 
     @Then("the encrypted journal contains exactly one reservation and the exact successful result")
     public void finalJournalContainsOneReservationAndExactResult() throws IOException {
-        assertEquals(1, journalDurability.reservationCommits);
-        assertEquals(1, journalDurability.terminalCommits);
+        assertEquals(2, journalDurability.reservationCommits);
+        assertEquals(
+                failureBoundary == FailureBoundary.INTENT_AUDIT ? 1 : 2,
+                journalDurability.terminalCommits);
         assertEquals(initialJournalState.keySet(), LogicalSigningJournalEvidence.snapshot(journal).keySet());
         var committed = journal.findCommittedAuditedOperation(OPERATION_ID).orElseThrow();
         assertArrayEquals(

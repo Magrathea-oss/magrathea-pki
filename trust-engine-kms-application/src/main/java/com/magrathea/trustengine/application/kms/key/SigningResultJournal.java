@@ -9,7 +9,7 @@ import java.util.Optional;
  * Durable exact-result boundary for one audited signing operation.
  *
  * <p>Traceability: UC-KMS-SIGN, REQ-KMS-KEY-AUDIT-009 through REQ-KMS-KEY-AUDIT-011,
- * REQ-KMS-KEY-AUDIT-015;
+ * REQ-KMS-KEY-AUDIT-015, REQ-KMS-KEY-AUDIT-016;
  * {@code features/kms/key-audit.feature}; ARC42 requirements appendix, A.7.</p>
  */
 public interface SigningResultJournal {

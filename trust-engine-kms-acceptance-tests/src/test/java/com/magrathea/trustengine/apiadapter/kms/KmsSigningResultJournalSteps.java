@@ -272,12 +272,20 @@ public class KmsSigningResultJournalSteps {
         try (var files = Files.list(journalDirectory)) {
             Set<String> names = files.map(path -> path.getFileName().toString())
                     .collect(java.util.stream.Collectors.toUnmodifiableSet());
-            assertEquals(3, names.size());
+            assertEquals(5, names.size());
             assertTrue(names.contains(RestrictedLocalSigningResultJournalAdapter.FILE_NAME));
             assertEquals(1L, names.stream().filter(name -> name.endsWith(
-                    RestrictedLocalSigningResultJournalAdapter.PRIMARY_SEGMENT_SUFFIX)).count());
+                            RestrictedLocalSigningResultJournalAdapter.PRIMARY_SEGMENT_SUFFIX)
+                    && !name.endsWith(
+                            RestrictedLocalSigningResultJournalAdapter.PRIMARY_RESERVATION_SUFFIX)).count());
             assertEquals(1L, names.stream().filter(name -> name.endsWith(
-                    RestrictedLocalSigningResultJournalAdapter.RECOVERY_SEGMENT_SUFFIX)).count());
+                            RestrictedLocalSigningResultJournalAdapter.RECOVERY_SEGMENT_SUFFIX)
+                    && !name.endsWith(
+                            RestrictedLocalSigningResultJournalAdapter.RECOVERY_RESERVATION_SUFFIX)).count());
+            assertEquals(1L, names.stream().filter(name -> name.endsWith(
+                    RestrictedLocalSigningResultJournalAdapter.PRIMARY_RESERVATION_SUFFIX)).count());
+            assertEquals(1L, names.stream().filter(name -> name.endsWith(
+                    RestrictedLocalSigningResultJournalAdapter.RECOVERY_RESERVATION_SUFFIX)).count());
         }
         for (Path path : journal.logicalJournalPaths()) {
             assertTrue(Files.isRegularFile(path, LinkOption.NOFOLLOW_LINKS));
@@ -301,7 +309,9 @@ public class KmsSigningResultJournalSteps {
     public void changingAuthenticatedFrameByteFailsClosed(String expectedReason) throws IOException {
         Path primarySegment = journal.logicalJournalPaths().stream()
                 .filter(path -> path.getFileName().toString().endsWith(
-                        RestrictedLocalSigningResultJournalAdapter.PRIMARY_SEGMENT_SUFFIX))
+                                RestrictedLocalSigningResultJournalAdapter.PRIMARY_SEGMENT_SUFFIX)
+                        && !path.getFileName().toString().endsWith(
+                                RestrictedLocalSigningResultJournalAdapter.PRIMARY_RESERVATION_SUFFIX))
                 .findFirst()
                 .orElseThrow();
         try (FileChannel channel = FileChannel.open(

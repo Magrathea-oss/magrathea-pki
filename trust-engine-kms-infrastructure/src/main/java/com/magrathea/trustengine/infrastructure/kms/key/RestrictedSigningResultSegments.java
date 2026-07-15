@@ -72,16 +72,33 @@ final class RestrictedSigningResultSegments {
             throws IOException, GeneralSecurityException {
         byte[] primaryFill = initialFill(keys, reservationCommitment, Role.PRIMARY);
         byte[] recoveryFill = initialFill(keys, reservationCommitment, Role.RECOVERY);
-        createSlot(path(reservationCommitment, Role.PRIMARY), primaryFill);
-        createSlot(path(reservationCommitment, Role.RECOVERY), recoveryFill);
+        createOrValidateSlot(path(reservationCommitment, Role.PRIMARY), primaryFill);
+        createOrValidateSlot(path(reservationCommitment, Role.RECOVERY), recoveryFill);
         durability.forceDirectory(directory);
     }
 
     SegmentPair read(String reservationCommitment, SigningResultJournalKeys keys)
             throws IOException, GeneralSecurityException {
+        return read(reservationCommitment, keys, false);
+    }
+
+    SegmentPair read(
+            String reservationCommitment,
+            SigningResultJournalKeys keys,
+            boolean reestablishDurability) throws IOException, GeneralSecurityException {
         return new SegmentPair(
-                readSlot(reservationCommitment, keys, Role.PRIMARY, true),
-                readSlot(reservationCommitment, keys, Role.RECOVERY, true));
+                readSlot(
+                        reservationCommitment,
+                        keys,
+                        Role.PRIMARY,
+                        true,
+                        reestablishDurability),
+                readSlot(
+                        reservationCommitment,
+                        keys,
+                        Role.RECOVERY,
+                        true,
+                        reestablishDurability));
     }
 
     String commit(
@@ -93,7 +110,7 @@ final class RestrictedSigningResultSegments {
         if (encryptedFrame.length == 0 || encryptedFrame.length > maximumFrameBytes()) {
             throw new SigningJournalIntegrityException();
         }
-        Slot current = readSlot(reservationCommitment, keys, role, true);
+        Slot current = readSlot(reservationCommitment, keys, role, true, false);
         if (current.status() != Status.EMPTY) {
             throw new SigningJournalIntegrityException();
         }
@@ -115,12 +132,23 @@ final class RestrictedSigningResultSegments {
         return commitment(encryptedFrame, trailer);
     }
 
+    long additionalCapacityRequired(String reservationCommitment) {
+        long missingSlots = Arrays.stream(Role.values())
+                .map(role -> path(reservationCommitment, role))
+                .filter(path -> !Files.exists(path, LinkOption.NOFOLLOW_LINKS))
+                .count();
+        return Math.multiplyExact(missingSlots, SLOT_BYTES);
+    }
+
     long allocatedCapacity() throws IOException {
         long count = 0L;
         try (var entries = Files.list(directory)) {
             for (Path entry : entries.toList()) {
                 String name = entry.getFileName().toString();
                 if (name.equals(RestrictedLocalSigningResultJournalAdapter.FILE_NAME)) {
+                    continue;
+                }
+                if (RestrictedSigningReservationSegments.isReservationSegmentName(name)) {
                     continue;
                 }
                 if (!isSegmentName(name)) {
@@ -149,16 +177,25 @@ final class RestrictedSigningResultSegments {
         return Arrays.copyOf(derived, nonceBytes);
     }
 
-    private void createSlot(Path slot, byte[] fill) throws IOException {
+    private void createOrValidateSlot(Path slot, byte[] fill) throws IOException {
+        boolean created = false;
         try {
             Files.createFile(slot, PosixFilePermissions.asFileAttribute(FILE_PERMISSIONS));
-        } catch (FileAlreadyExistsException collision) {
-            throw new SigningJournalIntegrityException();
+            created = true;
+        } catch (FileAlreadyExistsException existing) {
+            // An exact immutable capacity allocation is reusable; it is never replaced.
         }
-        try (FileChannel channel = open(slot, StandardOpenOption.READ, StandardOpenOption.WRITE);
-                var ignored = channel.lock()) {
-            writeFully(channel, ByteBuffer.wrap(fill));
-            durability.forceReservedCapacity(channel);
+        if (created) {
+            try (FileChannel channel = open(slot, StandardOpenOption.READ, StandardOpenOption.WRITE);
+                    var ignored = channel.lock()) {
+                writeFully(channel, ByteBuffer.wrap(fill));
+                durability.forceReservedCapacity(channel);
+            }
+        } else {
+            try (FileChannel channel = open(slot, StandardOpenOption.READ, StandardOpenOption.WRITE);
+                    var ignored = channel.lock()) {
+                verifyExactFill(channel, fill);
+            }
         }
         verifyBoundary(slot, true);
     }
@@ -167,7 +204,8 @@ final class RestrictedSigningResultSegments {
             String reservationCommitment,
             SigningResultJournalKeys keys,
             Role role,
-            boolean requireFullAllocation) throws IOException, GeneralSecurityException {
+            boolean requireFullAllocation,
+            boolean reestablishDurability) throws IOException, GeneralSecurityException {
         Path slotPath = path(reservationCommitment, role);
         verifyBoundary(slotPath, requireFullAllocation);
         byte[] stored = new byte[SLOT_BYTES];
@@ -209,6 +247,13 @@ final class RestrictedSigningResultSegments {
                 Arrays.copyOfRange(stored, frameBytes, trailerOffset),
                 Arrays.copyOfRange(fill, frameBytes, trailerOffset))) {
             throw new SigningJournalIntegrityException();
+        }
+        if (reestablishDurability) {
+            try (FileChannel channel = open(
+                            slotPath, StandardOpenOption.READ, StandardOpenOption.WRITE);
+                    var ignored = channel.lock()) {
+                durability.forceTerminalCommit(channel);
+            }
         }
         return new Slot(Status.COMMITTED, frame, commitment(frame, expectedTrailer));
     }

@@ -278,8 +278,12 @@ public final class KmsSigningProcessLockSteps {
         }
         assertFalse(processAFuture.isDone());
         assertEquals(0, processAProviderInvocations);
-        assertEquals(3, journal.logicalJournalPaths().size());
-        assertTrue(Files.size(journal.journalPath()) > 8L);
+        assertEquals(5, journal.logicalJournalPaths().size());
+        assertEquals(8L, Files.size(journal.journalPath()));
+        assertEquals(1L, journal.logicalJournalPaths().stream()
+                .filter(path -> path.getFileName().toString().endsWith(
+                        RestrictedLocalSigningResultJournalAdapter.PRIMARY_RESERVATION_SUFFIX))
+                .count());
         List<SigningAuditEvent> events = outbox.readSigningCommitted();
         assertEquals(1, events.size());
         assertEquals(operationA, assertInstanceOf(SigningIntentAuditEvent.class, events.getFirst())

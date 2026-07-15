@@ -17,11 +17,27 @@ public interface SigningResultJournalDurability {
         forceFile(channel);
     }
 
+    default void writeReservedReservation(
+            FileChannel channel,
+            ByteBuffer encryptedFrame,
+            long trailerPosition,
+            ByteBuffer commitTrailer) throws IOException {
+        writeFixedSlot(channel, encryptedFrame, trailerPosition, commitTrailer);
+    }
+
     default void forceTerminalCommit(FileChannel channel) throws IOException {
         forceFile(channel);
     }
 
     default void writeReservedTerminal(
+            FileChannel channel,
+            ByteBuffer encryptedFrame,
+            long trailerPosition,
+            ByteBuffer commitTrailer) throws IOException {
+        writeFixedSlot(channel, encryptedFrame, trailerPosition, commitTrailer);
+    }
+
+    private static void writeFixedSlot(
             FileChannel channel,
             ByteBuffer encryptedFrame,
             long trailerPosition,
