@@ -108,7 +108,7 @@ Feature: KMS Audit Trail for Key Operations
     And no signature is stored or released
     And retry replays the same typed failure without another provider invocation
 
-  @functional-requirement @not-implemented @adr-0009 @adr-0011 @REQ-KMS-KEY-AUDIT-007
+  @functional-requirement @implemented-and-validated @adr-0009 @adr-0011 @REQ-KMS-KEY-AUDIT-007
   Scenario Outline: Restart recovery never re-signs across an audited signing crash window
     Given an audited signContent command has the same caller, KeyHandle, content, SHA_256_WITH_ECDSA, and SigningOperationId across retry
     When the KMS process stops <crashWindow>, both durable stores are reopened, and the exact command is retried
