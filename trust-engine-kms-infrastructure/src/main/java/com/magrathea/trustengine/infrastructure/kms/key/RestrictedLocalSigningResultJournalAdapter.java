@@ -2,8 +2,10 @@ package com.magrathea.trustengine.infrastructure.kms.key;
 
 import com.magrathea.trustengine.application.kms.key.CommittedAuditedSigningOperation;
 import com.magrathea.trustengine.application.kms.key.CommittedSigningOperation;
+import com.magrathea.trustengine.application.kms.key.CommittedSigningReservation;
 import com.magrathea.trustengine.application.kms.key.SigningJournalCapacityExhaustedException;
 import com.magrathea.trustengine.application.kms.key.SigningJournalIntegrityException;
+import com.magrathea.trustengine.application.kms.key.SigningOperationIdConflictException;
 import com.magrathea.trustengine.application.kms.key.SigningResultJournal;
 import com.magrathea.trustengine.application.kms.key.SigningResultJournalKeyProvider;
 import com.magrathea.trustengine.application.kms.key.SigningResultJournalKeys;
@@ -337,6 +339,39 @@ public final class RestrictedLocalSigningResultJournalAdapter implements Signing
             throw failure;
         } catch (IOException | GeneralSecurityException failure) {
             throw new SigningResultJournalFailure("Cannot durably commit signing terminal result", failure);
+        } finally {
+            processLock.unlock();
+        }
+    }
+
+    @Override
+    public Optional<CommittedSigningReservation> findCommittedReservation(
+            SigningRequestBinding binding) {
+        Objects.requireNonNull(binding, "binding");
+        processLock.lock();
+        try (FileChannel channel = openJournal(StandardOpenOption.READ, StandardOpenOption.WRITE);
+                var ignored = channel.lock()) {
+            CommittedResult reservation = parse(channel).records().stream()
+                    .filter(candidate -> candidate.reservation()
+                            && candidate.operationId().equals(binding.operationId()))
+                    .findFirst()
+                    .orElse(null);
+            if (reservation == null) {
+                return Optional.empty();
+            }
+            SigningResultJournalKeys keys = requireKeys(reservation.keyIdentifier());
+            byte[] expectedBinding = requestBindingTag(binding, keys.requestBindingKey());
+            if (!MessageDigest.isEqual(expectedBinding, reservation.requestBindingTag())) {
+                throw new SigningOperationIdConflictException();
+            }
+            return Optional.of(new CommittedSigningReservation(
+                    binding, reservation.frameCommitment()));
+        } catch (SigningJournalIntegrityException
+                | SigningOperationIdConflictException
+                | SigningResultJournalFailure failure) {
+            throw failure;
+        } catch (IOException | GeneralSecurityException failure) {
+            throw new SigningResultJournalFailure("Cannot find committed signing reservation", failure);
         } finally {
             processLock.unlock();
         }

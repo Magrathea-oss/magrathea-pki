@@ -15,7 +15,10 @@ import java.time.Instant;
  * features/kms/key-audit.feature}; ARC42 requirements appendix, A.7.</p>
  */
 public sealed interface SigningAuditEvent
-        permits SigningIntentAuditEvent, SigningSuccessAuditEvent, SigningFailureAuditEvent {
+        permits SigningIntentAuditEvent,
+                SigningSuccessAuditEvent,
+                SigningFailureAuditEvent,
+                SigningUncertainAuditEvent {
     SigningAuditEventId eventId();
 
     SigningAuditEventType type();

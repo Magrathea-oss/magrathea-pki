@@ -12,24 +12,17 @@ import com.magrathea.trustengine.kms.signing.SigningOperationKind;
 import com.magrathea.trustengine.kms.signing.SigningOperationState;
 import com.magrathea.trustengine.kms.signing.SigningRequestBinding;
 import com.magrathea.trustengine.kms.signing.SigningRequestBindingRelation;
-import com.magrathea.trustengine.kms.signing.SigningRequestFingerprint;
 import com.magrathea.trustengine.kms.signing.SigningScheme;
 import com.magrathea.trustengine.kms.signing.SigningSuccessResult;
 import com.magrathea.trustengine.kms.signing.SigningTerminalOutcome;
-import java.io.ByteArrayOutputStream;
-import java.io.DataOutputStream;
-import java.io.IOException;
-import java.nio.charset.StandardCharsets;
-import java.security.GeneralSecurityException;
+import com.magrathea.trustengine.kms.signing.SigningUncertainResult;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.List;
 import java.util.Objects;
-import javax.crypto.Mac;
-import javax.crypto.spec.SecretKeySpec;
 
 /**
- * Coordinates one successful or definitely failed audited {@code signContent} operation.
+ * Coordinates one audited {@code signContent} admission, completion, or exact terminal replay.
  *
  * <p>The use case validates, authorizes, establishes EC-P256/SIGN eligibility, computes the
  * externally keyed versioned request fingerprint, reserves the encrypted journal, commits intent,
@@ -38,14 +31,11 @@ import javax.crypto.spec.SecretKeySpec;
  * both-store commitments and replays a fully audited success or definite failure without another
  * provider invocation or store mutation.</p>
  *
- * <p>Traceability: UC-KMS-SIGN, REQ-KMS-KEY-AUDIT-002, REQ-KMS-KEY-AUDIT-006, and
+ * <p>Traceability: UC-KMS-SIGN, REQ-KMS-KEY-AUDIT-002, REQ-KMS-KEY-AUDIT-006 through
  * REQ-KMS-KEY-AUDIT-008; {@code
  * features/kms/key-audit.feature}; ARC42 requirements appendix, A.7.</p>
  */
 public final class AuditedSignContentUseCase {
-    private static final byte[] REQUEST_FINGERPRINT_DOMAIN =
-            "MAG_AUDITED_SIGN_CONTENT_REQUEST_V1".getBytes(StandardCharsets.US_ASCII);
-
     private final AuditedSigningAuthorizationPort authorization;
     private final RecoverableKeyCustodyPort custody;
     private final SigningResultJournalKeyProvider journalKeyProvider;
@@ -53,6 +43,8 @@ public final class AuditedSignContentUseCase {
     private final SigningAuditPort audit;
     private final ContentSigningProviderPort signingProvider;
     private final Clock clock;
+    private final AuditedSigningRequestBindingFactory bindingFactory;
+    private final AuditedSigningCheckpointPort checkpointPort;
 
     public AuditedSignContentUseCase(
             AuditedSigningAuthorizationPort authorization,
@@ -62,6 +54,26 @@ public final class AuditedSignContentUseCase {
             SigningAuditPort audit,
             ContentSigningProviderPort signingProvider,
             Clock clock) {
+        this(
+                authorization,
+                custody,
+                journalKeyProvider,
+                journal,
+                audit,
+                signingProvider,
+                clock,
+                AuditedSigningCheckpointPort.NONE);
+    }
+
+    public AuditedSignContentUseCase(
+            AuditedSigningAuthorizationPort authorization,
+            RecoverableKeyCustodyPort custody,
+            SigningResultJournalKeyProvider journalKeyProvider,
+            SigningResultJournal journal,
+            SigningAuditPort audit,
+            ContentSigningProviderPort signingProvider,
+            Clock clock,
+            AuditedSigningCheckpointPort checkpointPort) {
         this.authorization = Objects.requireNonNull(authorization, "authorization");
         this.custody = Objects.requireNonNull(custody, "custody");
         this.journalKeyProvider = Objects.requireNonNull(journalKeyProvider, "journalKeyProvider");
@@ -69,6 +81,8 @@ public final class AuditedSignContentUseCase {
         this.audit = Objects.requireNonNull(audit, "audit");
         this.signingProvider = Objects.requireNonNull(signingProvider, "signingProvider");
         this.clock = Objects.requireNonNull(clock, "clock");
+        this.bindingFactory = new AuditedSigningRequestBindingFactory(this.journalKeyProvider);
+        this.checkpointPort = Objects.requireNonNull(checkpointPort, "checkpointPort");
     }
 
     public byte[] signContent(
@@ -90,20 +104,21 @@ public final class AuditedSignContentUseCase {
         KeyMetadata metadata = custody.recoverCommitted(keyHandle).metadata();
         requireEligible(keyHandle, metadata);
 
-        SigningRequestBinding binding = new SigningRequestBinding(
-                operationId,
-                caller,
-                keyHandle,
-                SigningOperationKind.SIGN_CONTENT,
-                SigningScheme.SHA_256_WITH_ECDSA,
-                fingerprint(operationId, caller, keyHandle, exactContent));
+        SigningRequestBinding binding =
+                bindingFactory.create(caller, operationId, keyHandle, exactContent);
         byte[] replayedResult = replayCommittedTerminalResult(binding);
         if (replayedResult != null) {
             return replayedResult;
         }
 
-        String reservationCommitment = journal.reserveAudited(binding);
+        checkpointPort.reached(AuditedSigningCheckpoint.BEFORE_RESERVATION_COMMIT);
+        CommittedSigningReservation existingReservation =
+                journal.findCommittedReservation(binding).orElse(null);
+        String reservationCommitment = existingReservation == null
+                ? journal.reserveAudited(binding)
+                : existingReservation.reservationCommitment();
         SigningOperationState state = SigningOperationState.reserved(binding);
+        checkpointPort.reached(AuditedSigningCheckpoint.AFTER_RESERVATION_COMMIT);
 
         Instant intentTime = clock.instant();
         String intentCommitment = audit.recordIntentOnce(new SigningIntentAuditEvent(
@@ -116,6 +131,7 @@ public final class AuditedSignContentUseCase {
                 intentTime,
                 reservationCommitment));
         state = state.commitIntent();
+        checkpointPort.reached(AuditedSigningCheckpoint.AFTER_INTENT_COMMIT_BEFORE_PROVIDER);
 
         SigningSuccessResult exactResult;
         try {
@@ -125,6 +141,8 @@ public final class AuditedSignContentUseCase {
             SigningFailureResult exactFailure = definiteProviderFailure.failureResult();
             String resultCommitment = journal.commitAudited(binding, exactFailure, intentCommitment);
             state = state.commitTerminalResult(exactFailure);
+            checkpointPort.reached(
+                    AuditedSigningCheckpoint.AFTER_FAILURE_RESULT_COMMIT_BEFORE_AUDIT);
             audit.recordFailureOnce(new SigningFailureAuditEvent(
                     new SigningAuditEventId(operationId, SigningAuditEventPhase.TERMINAL),
                     caller,
@@ -136,12 +154,18 @@ public final class AuditedSignContentUseCase {
                     SigningTerminalOutcome.FAILURE,
                     resultCommitment));
             state = state.commitTerminalAudit();
+            checkpointPort.reached(
+                    AuditedSigningCheckpoint.AFTER_TERMINAL_AUDIT_COMMIT_BEFORE_RELEASE);
             requireReleaseEligible(state);
             throw new SigningProviderFailureException();
         }
 
+        checkpointPort.reached(
+                AuditedSigningCheckpoint.AFTER_PROVIDER_SUCCESS_BEFORE_RESULT_COMMIT);
         String resultCommitment = journal.commitAudited(binding, exactResult, intentCommitment);
         state = state.commitTerminalResult(exactResult);
+        checkpointPort.reached(
+                AuditedSigningCheckpoint.AFTER_SUCCESS_RESULT_COMMIT_BEFORE_AUDIT);
         audit.recordSuccessOnce(new SigningSuccessAuditEvent(
                 new SigningAuditEventId(operationId, SigningAuditEventPhase.TERMINAL),
                 caller,
@@ -153,6 +177,8 @@ public final class AuditedSignContentUseCase {
                 SigningTerminalOutcome.SUCCESS,
                 resultCommitment));
         state = state.commitTerminalAudit();
+        checkpointPort.reached(
+                AuditedSigningCheckpoint.AFTER_TERMINAL_AUDIT_COMMIT_BEFORE_RELEASE);
         requireReleaseEligible(state);
         return exactResult.derSignature();
     }
@@ -182,6 +208,10 @@ public final class AuditedSignContentUseCase {
         if (committed.terminalResult() instanceof SigningFailureResult failure) {
             requireMatchingFailure(committed, requestedBinding, failure, committedEvents);
             throw new SigningProviderFailureException();
+        }
+        if (committed.terminalResult() instanceof SigningUncertainResult) {
+            requireMatchingUncertain(committed, requestedBinding, committedEvents);
+            throw new SigningOutcomeUncertainException();
         }
         throw new IllegalStateException("Committed signing terminal result is not replayable");
     }
@@ -251,6 +281,27 @@ public final class AuditedSignContentUseCase {
         }
     }
 
+    private static void requireMatchingUncertain(
+            CommittedAuditedSigningOperation committed,
+            SigningRequestBinding requestedBinding,
+            List<SigningAuditEvent> events) {
+        SigningAuditEventId terminalId = new SigningAuditEventId(
+                requestedBinding.operationId(), SigningAuditEventPhase.TERMINAL);
+        long matchingUncertainEvents = events.stream()
+                .filter(SigningUncertainAuditEvent.class::isInstance)
+                .map(SigningUncertainAuditEvent.class::cast)
+                .filter(event -> event.eventId().equals(terminalId)
+                        && matchesBinding(event, requestedBinding)
+                        && event.outcome() == SigningTerminalOutcome.OUTCOME_UNCERTAIN
+                        && event.terminalResultCommitment()
+                                .equals(committed.terminalResultCommitment()))
+                .count();
+        if (matchingUncertainEvents != 1L) {
+            throw new IllegalStateException(
+                    "Committed signing uncertainty lacks matching terminal audit evidence");
+        }
+    }
+
     private static boolean matchesBinding(
             SigningAuditEvent event,
             SigningRequestBinding binding) {
@@ -264,38 +315,6 @@ public final class AuditedSignContentUseCase {
     private static void requireReleaseEligible(SigningOperationState state) {
         if (!state.releaseEligible()) {
             throw new IllegalStateException("Audited signing result is not release eligible");
-        }
-    }
-
-    private SigningRequestFingerprint fingerprint(
-            SigningOperationId operationId,
-            String caller,
-            KeyHandle keyHandle,
-            byte[] content) {
-        SigningResultJournalKeys keys = journalKeyProvider.currentKeys();
-        if (keys == null) {
-            throw new IllegalStateException("External signing-result journal keys are unavailable");
-        }
-        try {
-            ByteArrayOutputStream canonicalBytes = new ByteArrayOutputStream();
-            try (DataOutputStream canonical = new DataOutputStream(canonicalBytes)) {
-                writeCanonical(canonical, REQUEST_FINGERPRINT_DOMAIN);
-                writeCanonical(canonical, operationId.token().getBytes(StandardCharsets.US_ASCII));
-                writeCanonical(canonical, caller.getBytes(StandardCharsets.UTF_8));
-                writeCanonical(canonical, keyHandle.token().getBytes(StandardCharsets.UTF_8));
-                writeCanonical(canonical, KmsKeyAlgorithm.EC_P256.wireToken()
-                        .getBytes(StandardCharsets.US_ASCII));
-                writeCanonical(canonical, SigningOperationKind.SIGN_CONTENT.wireToken()
-                        .getBytes(StandardCharsets.US_ASCII));
-                writeCanonical(canonical, SigningScheme.SHA_256_WITH_ECDSA.wireToken()
-                        .getBytes(StandardCharsets.US_ASCII));
-                writeCanonical(canonical, content);
-            }
-            Mac mac = Mac.getInstance("HmacSHA256");
-            mac.init(new SecretKeySpec(keys.requestBindingKey(), "HmacSHA256"));
-            return new SigningRequestFingerprint(mac.doFinal(canonicalBytes.toByteArray()));
-        } catch (GeneralSecurityException | IOException failure) {
-            throw new IllegalStateException("Cannot compute audited signing request fingerprint", failure);
         }
     }
 
@@ -315,8 +334,4 @@ public final class AuditedSignContentUseCase {
         }
     }
 
-    private static void writeCanonical(DataOutputStream output, byte[] value) throws IOException {
-        output.writeInt(value.length);
-        output.write(value);
-    }
 }

@@ -20,6 +20,9 @@ public interface SigningAuditPort {
     /** Durably appends exactly one definite-failure terminal event. */
     String recordFailureOnce(SigningFailureAuditEvent event);
 
+    /** Durably appends exactly one outcome-uncertain terminal event. */
+    String recordUncertainOnce(SigningUncertainAuditEvent event);
+
     /** Reads complete checksum-valid signing events without exposing terminal result payloads. */
     List<SigningAuditEvent> readSigningCommitted();
 

@@ -28,6 +28,9 @@ public interface SigningResultJournal {
             SigningTerminalResult result,
             String intentCommitment);
 
+    /** Finds and authenticates an exact durable reservation without changing the journal. */
+    Optional<CommittedSigningReservation> findCommittedReservation(SigningRequestBinding binding);
+
     /** Finds a complete authenticated binding and terminal result without changing the journal. */
     Optional<CommittedSigningOperation> findCommittedOperation(SigningOperationId operationId);
 

@@ -5,6 +5,7 @@ import com.magrathea.trustengine.application.kms.key.SigningAuditPort;
 import com.magrathea.trustengine.application.kms.key.SigningFailureAuditEvent;
 import com.magrathea.trustengine.application.kms.key.SigningIntentAuditEvent;
 import com.magrathea.trustengine.application.kms.key.SigningSuccessAuditEvent;
+import com.magrathea.trustengine.application.kms.key.SigningUncertainAuditEvent;
 import com.magrathea.trustengine.kms.key.KeyHandle;
 import com.magrathea.trustengine.kms.signing.SigningAuditEventId;
 import com.magrathea.trustengine.kms.signing.SigningAuditEventPhase;
@@ -68,6 +69,7 @@ public final class RestrictedLocalSigningAuditOutboxAdapter implements SigningAu
     private static final short INTENT_FRAME = 1;
     private static final short SUCCESS_FRAME = 2;
     private static final short FAILURE_FRAME = 3;
+    private static final short UNCERTAIN_FRAME = 4;
     private static final int CHECKSUM_BYTES = 32;
     private static final int FINGERPRINT_BYTES = 32;
     private static final int COMMITMENT_BYTES = 64;
@@ -133,6 +135,11 @@ public final class RestrictedLocalSigningAuditOutboxAdapter implements SigningAu
 
     @Override
     public String recordFailureOnce(SigningFailureAuditEvent event) {
+        return append(Objects.requireNonNull(event, "event"));
+    }
+
+    @Override
+    public String recordUncertainOnce(SigningUncertainAuditEvent event) {
         return append(Objects.requireNonNull(event, "event"));
     }
 
@@ -269,6 +276,7 @@ public final class RestrictedLocalSigningAuditOutboxAdapter implements SigningAu
             case SigningIntentAuditEvent ignored -> INTENT_FRAME;
             case SigningSuccessAuditEvent ignored -> SUCCESS_FRAME;
             case SigningFailureAuditEvent ignored -> FAILURE_FRAME;
+            case SigningUncertainAuditEvent ignored -> UNCERTAIN_FRAME;
         };
         ByteArrayOutputStream encoded = new ByteArrayOutputStream();
         try (DataOutputStream body = new DataOutputStream(encoded)) {
@@ -291,6 +299,10 @@ public final class RestrictedLocalSigningAuditOutboxAdapter implements SigningAu
                 case SigningFailureAuditEvent failure -> {
                     writeBounded(body, ascii(failure.outcome().wireToken(), MAX_TOKEN_BYTES));
                     writeBounded(body, ascii(failure.terminalResultCommitment(), COMMITMENT_BYTES));
+                }
+                case SigningUncertainAuditEvent uncertain -> {
+                    writeBounded(body, ascii(uncertain.outcome().wireToken(), MAX_TOKEN_BYTES));
+                    writeBounded(body, ascii(uncertain.terminalResultCommitment(), COMMITMENT_BYTES));
                 }
             }
             body.writeLong(event.occurredAt().getEpochSecond());
@@ -352,34 +364,48 @@ public final class RestrictedLocalSigningAuditOutboxAdapter implements SigningAu
                         fingerprint,
                         readInstant(input),
                         reservationCommitment);
-            } else if (frameType == SUCCESS_FRAME || frameType == FAILURE_FRAME) {
+            } else if (frameType == SUCCESS_FRAME
+                    || frameType == FAILURE_FRAME
+                    || frameType == UNCERTAIN_FRAME) {
                 SigningTerminalOutcome outcome = SigningTerminalOutcome.findByWireToken(readAscii(
                                 input, MAX_TOKEN_BYTES, "terminal outcome"))
                         .orElseThrow(() -> new IOException("Unsupported signing terminal outcome"));
                 String resultCommitment = readAscii(
                         input, COMMITMENT_BYTES, "terminal result commitment");
                 Instant occurredAt = readInstant(input);
-                event = frameType == SUCCESS_FRAME
-                        ? new SigningSuccessAuditEvent(
-                                eventId,
-                                caller,
-                                keyHandle,
-                                operationKind,
-                                scheme,
-                                fingerprint,
-                                occurredAt,
-                                outcome,
-                                resultCommitment)
-                        : new SigningFailureAuditEvent(
-                                eventId,
-                                caller,
-                                keyHandle,
-                                operationKind,
-                                scheme,
-                                fingerprint,
-                                occurredAt,
-                                outcome,
-                                resultCommitment);
+                event = switch (frameType) {
+                    case SUCCESS_FRAME -> new SigningSuccessAuditEvent(
+                            eventId,
+                            caller,
+                            keyHandle,
+                            operationKind,
+                            scheme,
+                            fingerprint,
+                            occurredAt,
+                            outcome,
+                            resultCommitment);
+                    case FAILURE_FRAME -> new SigningFailureAuditEvent(
+                            eventId,
+                            caller,
+                            keyHandle,
+                            operationKind,
+                            scheme,
+                            fingerprint,
+                            occurredAt,
+                            outcome,
+                            resultCommitment);
+                    case UNCERTAIN_FRAME -> new SigningUncertainAuditEvent(
+                            eventId,
+                            caller,
+                            keyHandle,
+                            operationKind,
+                            scheme,
+                            fingerprint,
+                            occurredAt,
+                            outcome,
+                            resultCommitment);
+                    default -> throw new IOException("Unsupported signing audit frame type");
+                };
             } else {
                 throw new IOException("Unsupported signing audit frame type");
             }
