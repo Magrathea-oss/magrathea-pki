@@ -181,7 +181,7 @@ Feature: KMS Audit Trail for Key Operations
     And the signing provider is not invoked
     And both durable stores remain unchanged
 
-  @functional-requirement @not-implemented @adr-0011 @REQ-KMS-KEY-AUDIT-012
+  @functional-requirement @implemented-and-validated @adr-0011 @REQ-KMS-KEY-AUDIT-012
   Scenario: One exclusive local process lock covers the whole audited signing protocol
     Given independent KMS processes A and B target the same new encrypted signing-result journal and new durable local audit outbox
     And both processes use the same owner-only signing-journal OS lock
