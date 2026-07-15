@@ -4,11 +4,11 @@
 
 Accepted as an architectural decision.
 
-Implementation status (checked 2026-07-14 at repository HEAD `682c110d89e314791052f9ac96af5adce42b3809`): not implemented. The current `REQ-KMS-KEY-AUDIT-002` scenario still describes digest signing and remains `@not-implemented @needs-review`; it is not evidence for this decision. This ADR records the explicitly approved 1B+2B model: durable intent plus durable terminal success, failure, or uncertain evidence, with exact response-loss replay from a separate encrypted durable result journal.
+Implementation status (checked 2026-07-15 at repository HEAD `cd72edd82274db0048466f5e6ba3e5d75057d80d`): `@implemented-and-validated` for the restricted-local audited `signContent` scope in `REQ-KMS-KEY-AUDIT-002` and `006` through `017`. These 13 requirement declarations expand to 28 unique cases (`1+1+9+1+4+1+1+1+1+2+1+4+1`). This implementation status does not change the Accepted decision lifecycle or establish production, deployed end-to-end, or broader audit completion.
 
 ## Context
 
-The existing KMS signing boundary distinguishes provider-neutral `signContent`, which accepts original content and applies `SHA_256_WITH_ECDSA` once, from `signPrehashed`, which accepts an explicitly SHA-256-bound digest. The current signing-audit scenario predates that distinction and refers to signing a digest. Reusing that wording would collapse two different operations and could admit double hashing or incorrect audit semantics.
+The existing KMS signing boundary distinguishes provider-neutral `signContent`, which accepts original content and applies `SHA_256_WITH_ECDSA` once, from `signPrehashed`, which accepts an explicitly SHA-256-bound digest. The signing-audit requirement originally predated that distinction and referred to signing a digest. Reusing that wording would collapse two different operations and could admit double hashing or incorrect audit semantics.
 
 Signing also has a response-loss problem that audit persistence alone cannot solve. ECDSA signatures are results, not reproducible identifiers: invoking the provider again after a successful invocation can produce different valid signature bytes and can create a second key-use effect. A stable audit identity can detect conflicting metadata, but an audit outbox that intentionally excludes signatures cannot reproduce the exact result.
 
@@ -46,7 +46,7 @@ The stable audit event catalogue for this protocol is:
 * `KEY_SIGNING_INTENT` for committed intent;
 * `KEY_USED_FOR_SIGN` with outcome `SUCCESS` for a durably recorded provider success;
 * `KEY_SIGNING_FAILED` with outcome `FAILURE` for a durably recorded provider-neutral failure; and
-* `KEY_SIGNING_OUTCOME_UNCERTAIN` with outcome `UNCERTAIN` when committed intent has no exact durably committed provider result.
+* `KEY_SIGNING_OUTCOME_UNCERTAIN` with domain outcome `OUTCOME_UNCERTAIN` and stable result/error `SIGNING_OUTCOME_UNCERTAIN` when committed intent has no exact durably committed provider result.
 
 A provider failure is terminal only when its stable provider-neutral failure result is durably committed. Provider exception text, stack traces, mechanism names, sessions, slots, native codes, and other provider-specific or trace data are not terminal result metadata or audit data.
 
@@ -67,13 +67,13 @@ Audit events contain no original content, digest, private-key material, signatur
 
 ### Exact terminal result and replay semantics
 
-A successful terminal result contains the exact signature bytes returned by the one provider invocation. A failed terminal result contains the stable provider-neutral failure code and the bounded response fields needed to reproduce the same typed failure. An uncertain terminal result contains `SIGNING_OUTCOME_UNCERTAIN`. All terminal payloads are encrypted in the result journal.
+A successful terminal result contains the exact signature bytes returned by the one provider invocation. A failed terminal result contains the stable provider-neutral failure code and the bounded response fields needed to reproduce the same typed failure. An outcome-uncertain terminal result has domain outcome `OUTCOME_UNCERTAIN` and stable result/error `SIGNING_OUTCOME_UNCERTAIN`. All terminal payloads are encrypted in the result journal.
 
 After response loss, a matching reuse or authorized lookup of a completed `SigningOperationId` verifies the request binding and both-store commitments, performs no provider invocation, and returns the exact original terminal result. For success this means byte-for-byte identical signature bytes. For failure or uncertainty it means the same stable typed outcome and bounded fields.
 
 If an exact terminal result is durable but its terminal audit event is absent because of failure or a torn append, authorized recovery writes only the matching missing terminal audit event and then permits exact replay. It does not invoke the provider or replace the result.
 
-If `KEY_SIGNING_INTENT` is durable but no complete exact terminal provider result is durably committed, including a torn terminal-result write, recovery classifies and durably records `SIGNING_OUTCOME_UNCERTAIN` using the pre-reserved recovery capacity, writes the matching uncertain audit event, and never invokes the provider again. This rule applies even when the process may have stopped immediately before the call, because committed intent is the conservative no-re-sign boundary.
+If `KEY_SIGNING_INTENT` is durable but no complete exact terminal provider result is durably committed, including a torn terminal-result write, recovery classifies the domain outcome as `OUTCOME_UNCERTAIN`, durably records `SIGNING_OUTCOME_UNCERTAIN` using the pre-reserved recovery capacity, writes the matching `KEY_SIGNING_OUTCOME_UNCERTAIN` audit event, and never invokes the provider again. This rule applies even when the process may have stopped immediately before the call, because committed intent is the conservative no-re-sign boundary.
 
 A reservation with no committed intent proves no provider admission. Recovery may abandon it or continue the original matching admission under the same identity, but it may not treat the reservation as a completed operation.
 
@@ -87,7 +87,7 @@ Finite limits are required for the header, frame, operation identity, key handle
 
 Only the least-privileged KMS service identity and explicitly authorized recovery path may access result plaintext. Generic audit readers and exporters cannot decrypt it. The journal directory and lock resources are owner-only; directories are created with permissions no broader than `0700` and files no broader than `0600`. Creation is without replacement. Existing and new paths must be expected owner-controlled regular files, opened without following symbolic links, and protected against path substitution through no-follow, parent-directory, ownership, link-count, and file-identity checks appropriate to the platform.
 
-Version 1 retention is immutable: committed records and their encrypted result bytes are never deleted, replaced, truncated, compacted, or rewritten. No v1 capacity-reclamation path exists. Reaching the fixed bound fails closed. A later format, archive, or migration decision may not weaken replay, operation-ID occupancy, or evidence retention for existing v1 records.
+Version 1 retention is immutable: committed records and their encrypted result bytes are never deleted, replaced, truncated, compacted, or rewritten. No v1 capacity-reclamation path exists. Reaching the fixed bound fails closed. This v1 is the first unreleased layout, so there is no predecessor-layout migration or compatibility claim. A later format, archive, or migration decision may not weaken replay, operation-ID occupancy, or evidence retention for existing v1 records.
 
 ### Locking, crash recovery, and stable errors
 
@@ -154,30 +154,48 @@ The decision preserves ADR 0006's provider-neutral KMS boundary and distinct `si
 
 ## Evidence
 
-The architecture decision was explicitly approved by the user on 2026-07-14 as model 1B+2B: durable intent plus terminal success/failure/uncertain evidence, and exact response-loss replay from a separate encrypted durable result journal. That approval establishes this ADR's `Accepted` lifecycle status; it is not implementation-completion evidence.
+The architecture decision was explicitly approved by the user on 2026-07-14 as model 1B+2B: durable intent plus terminal success/failure/outcome-uncertain evidence, and exact response-loss replay from a separate encrypted durable result journal. That approval establishes this ADR's `Accepted` lifecycle status; implementation evidence is separate.
 
-Repository and domain-review evidence was re-read on 2026-07-14:
+Implementation and semantic evidence was re-read and replayed on 2026-07-15 at repository HEAD `cd72edd82274db0048466f5e6ba3e5d75057d80d`:
 
-* [ADR 0006](0006-separate-kms-and-certificate-contexts-from-product-deployment.md) and [`REQ-KMS-SIGNING-001` through `007`](../../features/kms/key-signing.feature) establish the provider-neutral original-content/prehashed separation and the current initial algorithm behavior.
-* [ADR 0009](0009-gate-key-generation-success-on-durable-local-audit-outbox.md) establishes the distinct restricted local audit outbox, stable mediated conflict behavior, and explicit non-WORM limitations; it does not establish signing audit or exact signature replay.
-* [ADR 0010](0010-establish-terminal-provider-neutral-kms-key-destruction.md) establishes stable provider-neutral operation identity, conflict handling, ordered terminal evidence, exact completed-result replay, and honest local assurance limits for a different operation.
-* [`REQ-KMS-KEY-AUDIT-002`](../../features/kms/key-audit.feature) remains stale, `@not-implemented`, and `@needs-review`. It must be rewritten before implementation and cannot be cited as validation of this ADR.
+* [`AuditedSignContentUseCase`](../../trust-engine-kms-application/src/main/java/com/magrathea/trustengine/application/kms/key/AuditedSignContentUseCase.java) coordinates authorization, restricted `EC_P256`/`SIGN_CONTENT` admission, the externally keyed request binding, durable reservation, `KEY_SIGNING_INTENT`, at-most-once provider entry, exact success or stable definite-failure commit, matching terminal audit, release gating, and exact terminal replay. [`RecoverAuditedSigningUseCase`](../../trust-engine-kms-application/src/main/java/com/magrathea/trustengine/application/kms/key/RecoverAuditedSigningUseCase.java) owns authorized reopen reconciliation without a signing-provider port: it identifies pre-intent state so the exact command may continue through the coordinator, commits conservative `SIGNING_OUTCOME_UNCERTAIN` after durable intent without an exact result, repairs missing terminal audit evidence, and establishes replay eligibility only after both stores agree.
+* [`RestrictedLocalSigningResultJournalAdapter`](../../trust-engine-kms-infrastructure/src/main/java/com/magrathea/trustengine/infrastructure/kms/key/RestrictedLocalSigningResultJournalAdapter.java) implements the bounded owner-only AES-256-GCM journal with immutable reservation and terminal-result primary/recovery slots, pre-reserved recovery capacity, authenticated cross-store commitments, and exact retained results. [`RestrictedLocalSigningAuditOutboxAdapter`](../../trust-engine-kms-infrastructure/src/main/java/com/magrathea/trustengine/infrastructure/kms/key/RestrictedLocalSigningAuditOutboxAdapter.java) implements separate fixed-capacity primary/recovery signing-event slots and commit markers. A complete write whose force acknowledgement failed is validated and re-forced unchanged; a physically torn primary is preserved and recovery uses its sibling slot. Commit-failure recovery either continues a pre-intent reservation after writing the missing intent or appends only the missing terminal event after an exact result. The v1 journal/outbox layout is the first unreleased layout; no migration was performed or validated.
+* [`SigningResultJournalKeyProvider`](../../trust-engine-kms-application/src/main/java/com/magrathea/trustengine/application/kms/key/SigningResultJournalKeyProvider.java) is the external port for independent AES-256-GCM and request-binding HMAC keys. Acceptance fixtures implement this port, including missing-current-key and missing-historical-key behavior; there is no production external key-provider implementation or production key-custody evidence. [`RestrictedLocalAuditedSigningProtocolLockAdapter`](../../trust-engine-kms-infrastructure/src/main/java/com/magrathea/trustengine/infrastructure/kms/key/RestrictedLocalAuditedSigningProtocolLockAdapter.java) holds a nonblocking owner-only OS file lock, with a JVM lock, across authorization, both durable stores, provider entry, recovery, response release, and lock release for cooperating local processes.
+* The stable uncertainty vocabulary is domain outcome `OUTCOME_UNCERTAIN`, result/error `SIGNING_OUTCOME_UNCERTAIN`, and audit event `KEY_SIGNING_OUTCOME_UNCERTAIN`. The executable cases also validate `SIGNING_PROVIDER_FAILURE`, `SIGNING_OPERATION_ID_CONFLICT`, `SIGNING_JOURNAL_INTEGRITY_FAILURE`, `SIGNING_JOURNAL_CAPACITY_EXHAUSTED`, `SIGNING_JOURNAL_LOCK_UNAVAILABLE`, `SIGNING_JOURNAL_KEY_UNAVAILABLE`, `SIGNING_AUDIT_COMMIT_FAILURE`, and `SIGNING_RESULT_REPLAY_UNAVAILABLE` at their specified fail-closed boundaries.
+* [`REQ-KMS-KEY-AUDIT-002` and `006` through `017`](../../features/kms/key-audit.feature) are all `@implemented-and-validated`: 13 declarations expanding to 28 unique cases (`1+1+9+1+4+1+1+1+1+2+1+4+1`). They cover successful ordered release, definite failure, nine restart windows, response-loss replay, four request-binding conflicts, encryption/integrity, capacity, the OS process lock, external-key refusal, two audit-commit repair boundaries, unavailable historical-key replay, four force-acknowledgement-versus-torn-write cases, and one immutable initial-request-time case.
 
-Checked with:
+Fresh validation used:
 
 ```text
-git status --short --branch
-find docs/adr -maxdepth 1 -type f -name '*.md' -printf '%f\n' | sort
-rg -n 'REQ-KMS-KEY-AUDIT-002|signContent|signPrehashed|SHA_256_WITH_ECDSA' features docs/adr
+mvn -pl trust-engine-kms-acceptance-tests -am -Dtest=KmsKeyAuditCucumberTest -Dsurefire.failIfNoSpecifiedTests=false test
+mvn -pl trust-engine-kms-acceptance-tests -am -Dtest=KmsSigningProcessLockCucumberTest -Dsurefire.failIfNoSpecifiedTests=false test
+mvn -pl trust-engine-kms-acceptance-tests -am -Dtest=KmsSigningInitialRequestTimeCucumberTest -Dsurefire.failIfNoSpecifiedTests=false test
 ```
 
-No production behavior or semantic validation is claimed by this decision record.
+The generalized audit runner passed 29/29 unique scenarios and 483/483 steps. Its coverage comprises audit `001`, `003`, and `005`, plus all ADR 0011 cases except `REQ-KMS-KEY-AUDIT-012` and `017`. Those two requirements passed their isolated runners respectively at 1/1 scenario and 21/21 steps, and 1/1 scenario and 19/19 steps. The isolated executions are evidence for those requirements and are not added to the generalized runner as physical duplicate-runner totals.
+
+This evidence remains deliberately restricted. The `REQ-KMS-KEY-AUDIT-009` operation-kind case validates conflicting binding admission only; it does not implement audited `signPrehashed`. The process lock coordinates cooperating processes on one local host, not hostile or cross-host owners. Validation invokes application/infrastructure components directly; no deployed API, server authentication, external authorization implementation, or deployed end-to-end path is claimed. There is no production signing-key or journal-key custody, journal-key rotation/recovery, or external key-provider implementation. The local files provide neither WORM semantics nor protection against privileged coordinated mutation, deletion, truncation, replacement, key theft, or rollback; no external anchor, immutable archive/delivery acknowledgement, retention/legal-hold/export process, authentication deployment, or compliance evidence exists. The enumerated crash, commit, corruption, and force cases are not an exhaustive storage-fault or multi-fault hardening matrix. Production custody, cross-host ownership, provider idempotency/result lookup, audited prehashed signing, rollback resistance, external evidence governance, and the other high-priority debt in this ADR remain actionable. `REQ-KMS-KEY-AUDIT-004` remains absent (`@not-implemented`) and is not part of this evidence.
 
 ## Related Requirements
 
-* [`REQ-KMS-KEY-AUDIT-002`](../../features/kms/key-audit.feature) — stale and not implemented; downstream Gherkin must preserve this ADR's scope, ordering, replay, conflict, uncertainty, no-re-sign, security, and debt semantics.
-* [`REQ-KMS-SIGNING-001` through `005`](../../features/kms/key-signing.feature) — implemented and validated original-content `signContent` and verification behavior that defines the initial signing semantics.
-* [`REQ-KMS-SIGNING-006` and `007`](../../features/kms/key-signing.feature) — implemented and validated separate prehashed-signing behavior; not part of this ADR's initial audited operation.
+The 13 implemented ADR requirements below expand to 28 unique cases in the stated order (`1+1+9+1+4+1+1+1+1+2+1+4+1`):
+
+* [`REQ-KMS-KEY-AUDIT-002`](../../features/kms/key-audit.feature) — ordered successful audited `signContent`, exact encrypted result, matching terminal evidence, and release gate; `@implemented-and-validated`.
+* [`REQ-KMS-KEY-AUDIT-006`](../../features/kms/key-audit.feature) — stable definite provider failure committed and audited before release, then exactly replayed; `@implemented-and-validated`.
+* [`REQ-KMS-KEY-AUDIT-007`](../../features/kms/key-audit.feature) — nine restart windows with no recovery re-signing and conservative `SIGNING_OUTCOME_UNCERTAIN`; `@implemented-and-validated`.
+* [`REQ-KMS-KEY-AUDIT-008`](../../features/kms/key-audit.feature) — byte-identical successful response-loss replay without provider invocation or store mutation; `@implemented-and-validated`.
+* [`REQ-KMS-KEY-AUDIT-009`](../../features/kms/key-audit.feature) — four request-binding conflict cases, including operation-kind conflict admission; `@implemented-and-validated`, with no audited prehashed operation claim.
+* [`REQ-KMS-KEY-AUDIT-010`](../../features/kms/key-audit.feature) — bounded encrypted/authenticated replay data, secrecy assertions, and typed integrity failure; `@implemented-and-validated`.
+* [`REQ-KMS-KEY-AUDIT-011`](../../features/kms/key-audit.feature) — capacity exhaustion before intent or provider invocation; `@implemented-and-validated`.
+* [`REQ-KMS-KEY-AUDIT-012`](../../features/kms/key-audit.feature) — one whole-protocol exclusive local OS process lock; `@implemented-and-validated` through its isolated runner for cooperating local processes only.
+* [`REQ-KMS-KEY-AUDIT-013`](../../features/kms/key-audit.feature) — missing independent journal key material blocks admission with a sanitized stable error; `@implemented-and-validated` using a test external key-provider implementation only.
+* [`REQ-KMS-KEY-AUDIT-014`](../../features/kms/key-audit.feature) — two intent/terminal audit-commit failure and repair boundaries; `@implemented-and-validated`.
+* [`REQ-KMS-KEY-AUDIT-015`](../../features/kms/key-audit.feature) — unavailable historical decryption key fails replay closed without re-signing, then exact replay resumes when restored; `@implemented-and-validated` using a test external key-provider implementation only.
+* [`REQ-KMS-KEY-AUDIT-016`](../../features/kms/key-audit.feature) — four exact failed-force-acknowledgement versus physically torn reservation/result cases using immutable primary/recovery slots; `@implemented-and-validated`.
+* [`REQ-KMS-KEY-AUDIT-017`](../../features/kms/key-audit.feature) — one initial request time bound before reservation and preserved independently of retry time; `@implemented-and-validated` through its isolated runner.
+* [`REQ-KMS-KEY-AUDIT-004`](../../features/kms/key-audit.feature) — policy-denial audit remains absent (`@not-implemented`) and outside this decision's implementation evidence.
+* [`REQ-KMS-SIGNING-001` through `005`](../../features/kms/key-signing.feature) — implemented-and-validated original-content `signContent` and verification behavior defining the initial signing semantics.
+* [`REQ-KMS-SIGNING-006` and `007`](../../features/kms/key-signing.feature) — implemented-and-validated separate non-audited prehashed-signing behavior; not part of this ADR's audited operation.
 
 ## Related ADRs
 

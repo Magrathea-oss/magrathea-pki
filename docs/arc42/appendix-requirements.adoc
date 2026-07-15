@@ -1,10 +1,10 @@
 = Appendix: Requirements
 
-Status: implementation-informed from all current Gherkin under `features/x509`, `features/kms`, `features/platform`, and `features/documentation`, with anti-fake implementation status. Requirement inventory is synchronized to commit `f46e67f89238908058bdffffe30491a71cb2619a`; ADR/C4/ARC42 synchronization is design documentation, not implementation evidence.
+Status: implementation-informed from all current Gherkin under `features/x509`, `features/kms`, `features/platform`, and `features/documentation`, with anti-fake implementation status. Requirement inventory and implementation evidence are synchronized to repository HEAD `cd72edd82274db0048466f5e6ba3e5d75057d80d` on 2026-07-15.
 
-The repository contains 99 repository-unique requirement declarations across 12 feature files. They expand to 184 Gherkin pickles and classify as 51 `@implemented-and-validated`, 39 `@not-implemented`, and 9 `@placeholder`, each with at least one functional/non-functional classification tag and exactly one effective status. Declaration/pickle inventory is not execution evidence. The X.509 suite passes 35/35 scenarios and 178/178 steps. KMS lifecycle requirements `REQ-KMS-KEY-LIFECYCLE-001` and `004` through `007`, restricted plaintext custody `001` through `016`, signing requirements `REQ-KMS-SIGNING-001` through `007`, and audit requirements `REQ-KMS-KEY-AUDIT-001`, `003`, and `005` are `@implemented-and-validated`. The non-audit KMS runners pass 41/41 scenarios and 540/540 steps; the generalized `KmsKeyAuditCucumberTest` adds 3/3 scenarios and 48/48 hook-inclusive steps, for KMS 44/44 scenarios and 588/588 steps. All executable suites total 79 scenarios and 766 steps. X.509 JavaSpec passes 16/16, KMS JavaSpec passes 21/21, and full Maven verification is GREEN. Latest aggregate JaCoCo evidence is 88.66% line / 68.96% branch overall; KMS application is 92.16% / 61.36%, KMS infrastructure 86.22% / 63.20%, and KMS domain 100% line / 92.50% branch coverage; aggregate XML SHA-256 is `7abc8722490537700a02541f44e0bb2ecb86e5d201d6d2e1064ef968ad6ab557`. Coverage is evidence, not a production-assurance claim.
+The repository contains 105 repository-unique requirement declarations across 12 feature files. They expand to 195 Gherkin cases and classify as 64 `@implemented-and-validated` declarations / 107 cases, 32 `@not-implemented` declarations / 79 cases, and 9 `@placeholder` declarations / 9 cases, each with at least one functional/non-functional classification tag and exactly one effective status. Declaration/case inventory is not execution evidence by itself. X.509 passes 35/35 scenarios and 178/178 steps. KMS has 56 declarations / 84 cases, of which 44 declarations / 72 cases are implemented. The non-audit KMS runners pass 41/41 scenarios and 540/540 steps; generalized `KmsKeyAuditCucumberTest` passes 29/29 and 483/483, process-lock `012` passes 1/1 and 21/21 in its isolated runner, and initial-request-time `017` passes 1/1 and 19/19 in its isolated runner. Thus the repository-unique implemented KMS set is 72/72 scenarios and 1063/1063 steps, and all implemented cases total 107 scenarios and 1241 steps. These figures intentionally do not sum overlapping physical runner executions. X.509 JavaSpec passes 16/16, KMS JavaSpec passes 35/35, and full JDK 21 Maven verification is GREEN. Latest JDK 21 aggregate JaCoCo evidence is 86.48% line / 63.14% branch overall; KMS application is 90.90% / 55.18%, KMS infrastructure 83.72% / 59.07%, and KMS domain 99.66% line / 92.31% branch; aggregate XML SHA-256 is `0ac8b8c1c76c8fe654663a877c6c1393bb5dfcdea9355ddadf12bc74ef5d6a33`. Coverage is evidence, not a production-assurance claim.
 
-The restricted adapter validates hardened generation/admission, provider-neutral signing/verification, complete single-process terminal logical destruction, and three narrowly bounded audit requirements. Accepted ADR 0011 and `REQ-KMS-KEY-AUDIT-002`/`006` through `011` define planned audited `signContent`, exact encrypted result replay, recovery/uncertainty, conflict, integrity, and capacity behavior; all seven declarations are `@not-implemented` and provide no behavior evidence. Audit `001` distinctly validates one non-secret `KEY_CREATED` for returned-handle/trusted-caller/time binding, durable order, secrecy, and exact fresh reopen; it observes but does not replace lifecycle or custody contracts. Audit `003` validates one durable local post-tombstone event. Audit `005` is narrowly PASS only through `InternalKeyAuditPublisher` -> `KeyDestructionAuditPort` -> `RestrictedLocalKeyAuditOutboxAdapter`: a same-identity/different-content event returns typed `AUDIT_EVENT_IDENTITY_CONFLICT` before append positioning, write, or force; identical replay is a no-op; and the original event and bytes survive reopen. This is not direct-filesystem, WORM, authenticated tamper-evidence, external archival/delivery, retention/export, or compliance evidence. High-priority actionable debt also includes authentication; production signing-journal encryption/HMAC-key HSM custody, rotation and historical-key recovery; coordinated rollback detection; privileged mutation and journal-key theft; cross-host ownership; provider idempotency/result lookup; and audited `signPrehashed`. Neither ADR 0011 nor planned AES-GCM/local locking resolves it.
+The restricted adapters validate hardened generation/admission, provider-neutral signing/verification, complete single-process terminal logical destruction, and restricted-local audited `signContent`. Accepted ADR 0011 and `REQ-KMS-KEY-AUDIT-002`/`006` through `017` are `@implemented-and-validated` across 13 declarations / 28 unique expanded cases for exact encrypted replay, recovery/`OUTCOME_UNCERTAIN`, conflict, immutable primary/recovery slots, integrity/capacity/key/lock failures, audit repair, force/torn-write handling, and initial request time. Audit `001` distinctly validates one non-secret `KEY_CREATED` for returned-handle/trusted-caller/time binding, durable order, secrecy, and exact fresh reopen; it observes but does not replace lifecycle or custody contracts. Audit `003` validates one durable local post-tombstone event. Audit `005` is narrowly PASS only through `InternalKeyAuditPublisher` -> `KeyDestructionAuditPort` -> `RestrictedLocalKeyAuditOutboxAdapter`: a same-identity/different-content event returns typed `AUDIT_EVENT_IDENTITY_CONFLICT` before append positioning, write, or force; identical replay is a no-op; and the original event and bytes survive reopen. This is not direct-filesystem, WORM, authenticated tamper-evidence, external archival/delivery, retention/export, or compliance evidence. High-priority actionable debt also includes authentication; production signing-journal encryption/HMAC-key HSM custody, rotation and historical-key recovery; coordinated rollback detection; privileged mutation and journal-key theft; cross-host ownership; provider idempotency/result lookup; and audited `signPrehashed`. Neither ADR 0011 nor implemented restricted-local AES-GCM/local locking resolves it.
 
 == A.1 Documentation Ownership and Status
 
@@ -58,8 +58,8 @@ Use cases, orchestration, Cucumber validation, and adapters belong to `story-dri
 
 | KMS
 | foundational upstream / standalone-capable
-| Six feature files under `features/kms`; ADRs 0006 through 0011; 50 requirement declarations expanding to 73 pickles; current validated KMS execution remains 44 scenarios/588 steps; KMS JavaSpec 21/21.
-| `REQ-KMS-KEY-LIFECYCLE-001`, `004` through `007`, `REQ-KMS-PLAINTEXT-CUSTODY-001` through `016`, `REQ-KMS-SIGNING-001` through `007`, and `REQ-KMS-KEY-AUDIT-001`/`003`/`005` are implemented. Audit `002` and `006` through `011` are `@not-implemented`; planned ADR 0011/C4 content is not validation.
+| Six feature files under `features/kms`; ADRs 0006 through 0011; 56 requirement declarations expanding to 84 cases; repository-unique validated KMS execution is 72 scenarios/1063 steps; KMS JavaSpec 35/35.
+| `REQ-KMS-KEY-LIFECYCLE-001`, `004` through `007`, `REQ-KMS-PLAINTEXT-CUSTODY-001` through `016`, `REQ-KMS-SIGNING-001` through `007`, and `REQ-KMS-KEY-AUDIT-001` through `003` plus `005` through `017` are implemented. Policy audit `004` remains `@not-implemented`. ADR 0011/C4 implementation markers are restricted-local, not deployed or production assurance.
 
 | Plain / encrypted software, HSM, and TPM custody paths
 | KMS integrations
@@ -128,8 +128,8 @@ Use cases, orchestration, Cucumber validation, and adapters belong to `story-dri
 
 | KMS Audit Trail
 | `features/kms/key-audit.feature`
-| 11 declarations / 21 pickles
-| `001`, `003`, and `005` are `@implemented-and-validated`; `002`, `004`, and `006` through `011` are `@not-implemented`. The seven ADR 0011 signing-audit declarations are requirements only; neither planned encryption/locking nor existing local evidence proves authentication, WORM, rollback resistance, or external archive/compliance.
+| 17 declarations / 32 cases
+| `001` through `003` and `005` through `017` are `@implemented-and-validated`; policy audit `004` is `@not-implemented`. The 13 ADR 0011 declarations expand to 28 unique cases. Restricted-local encryption/locking does not prove authentication, WORM, privileged rollback resistance, or external archive/compliance.
 
 | Product Delivery Variants
 | `features/platform/product-delivery-variants.feature`
@@ -199,7 +199,7 @@ UC_X509_ISSUE .> UC_X509_DEPLOYMENT_POLICY : <<policy gate>>
 UC_X509_DEPLOYMENT_POLICY .> UC_X509_ALGORITHM_TAXONOMY : <<selects identities>>
 UC_X509_ISSUE .> UC_KMS_SIGN : <<uses>>
 UC_KMS_KEY_LIFECYCLE .> UC_AUDIT_REVIEW : <<records evidence>>
-UC_KMS_SIGN .> UC_AUDIT_REVIEW : <<planned audited evidence>>
+UC_KMS_SIGN .> UC_AUDIT_REVIEW : <<restricted-local audited evidence>>
 UC_CUSTODY_CONFIG .> UC_AUDIT_REVIEW : <<records evidence>>
 
 note bottom
@@ -207,7 +207,7 @@ note bottom
   Profile Integrity, the lifecycle envelope, and all five taxonomy declarations are @implemented-and-validated in-process.
   Deployment policy remains @not-implemented with four @placeholder decisions.
   Restricted KMS generation, list/read, disable/use denial, original-content signing/verification and prehashed signing 001 through 007, terminal logical destruction, and custody 001 through 016 are @implemented-and-validated.
-  Audited signContent requirements 002 and 006 through 011 are @not-implemented despite accepted ADR 0011 and planned C4 views.
+  Audited signContent requirements 002 and 006 through 017 are @implemented-and-validated for the restricted-local boundary; deployed API/e2e and production assurance remain absent.
   Other incomplete KMS/product-delivery behavior remains @not-implemented or @placeholder.
   Three user-manual appendix planning requirements remain @placeholder.
 end note
@@ -271,7 +271,7 @@ end note
 | [[UC-KMS-SIGN]]`UC-KMS-SIGN`
 | PKI Consumer
 | Sign original content or an explicitly SHA-256-bound digest and verify content signatures using permitted keys; for audited `SIGN_CONTENT`, provide ordered intent/result evidence and exact replay.
-| Base `signContent`/`verifyContent` `001`–`005` and `signPrehashed` `006`/`007` are implemented in-process. Audited content-signing audit `002` and `006`–`011` are planned/not implemented; audited `signPrehashed` is outside ADR 0011.
+| Base `signContent`/`verifyContent` `001`–`005` and `signPrehashed` `006`/`007` are implemented in-process. Audited content-signing audit `002` and `006`–`017` implement the restricted-local ADR 0011 protocol; audited `signPrehashed`, deployed API/e2e, and production key custody remain outside it.
 | `features/kms/key-signing.feature`; `features/kms/key-audit.feature`; ADR 0011.
 
 | [[UC-KMS-ENCRYPT]]`UC-KMS-ENCRYPT`
@@ -283,7 +283,7 @@ end note
 | [[UC-AUDIT-REVIEW]]`UC-AUDIT-REVIEW`
 | Compliance Officer
 | Review security and operation evidence.
-| Audit `001`, `003`, and `005` local evidence is implemented and validated. Audit `002`, `004`, and `006` through `011`, disable/signing evidence beyond the accepted design, external evidence, and review workflow are not implemented.
+| Audit `001` through `003` and `005` through `017` local evidence is implemented and validated. Policy audit `004`, disable audit, external evidence, deployed review workflow, and audited prehashed signing are not implemented.
 | `features/kms/key-audit.feature`; ADRs 0009 through 0011. Existing and planned local stores do not establish WORM, coordinated rollback detection, privileged-mutation/key-theft protection, external archive delivery, retention, or compliance.
 
 | [[UC-CUSTODY-CONFIG]]`UC-CUSTODY-CONFIG`
@@ -363,8 +363,8 @@ end note
 
 | <<UC-AUDIT-REVIEW,UC-AUDIT-REVIEW>>
 | `features/kms/key-audit.feature`
-| `REQ-KMS-KEY-AUDIT-001` through `011`
-| `001`, `003`, and `005` are implemented within their narrow local scopes. `002` and `006` through `011` are ADR 0011 audited-`signContent` requirements and remain `@not-implemented`; `004` policy audit is also not implemented. Their 11 declarations expand to 21 pickles. No implementation exists for reservation/intent/provider-at-most-once/result/audit/release, replay/recovery/uncertainty, SigningOperationId conflict, encrypted-journal integrity, or pre-intent capacity refusal.
+| `REQ-KMS-KEY-AUDIT-001` through `017`
+| `001` through `003` and `005` through `017` are implemented within their bounded local scopes; policy audit `004` remains `@not-implemented`. The 17 declarations expand to 32 cases. ADR 0011 requirements `002` and `006` through `017` contribute 13 declarations / 28 unique cases for reservation/intent/provider-at-most-once/result/audit/release, replay/recovery/`OUTCOME_UNCERTAIN`, conflict, journal integrity/capacity/key/lock handling, audit repair, force/torn-write distinction, and initial request time.
 
 | <<UC-PLATFORM-DELIVERY,UC-PLATFORM-DELIVERY>>
 | `features/platform/product-delivery-variants.feature`
@@ -647,7 +647,7 @@ Implementation evidence boundary: no deployment-policy schema, canonicalizer, ID
 
 == A.7 KMS Scenario Catalogue
 
-`REQ-KMS-KEY-LIFECYCLE-001`, `004` through `007`, `REQ-KMS-PLAINTEXT-CUSTODY-001` through `016`, `REQ-KMS-SIGNING-001` through `007`, and `REQ-KMS-KEY-AUDIT-001`/`003`/`005` are `@implemented-and-validated`. Audit `002` and `006` through `011` remain `@not-implemented`. The six KMS feature files contain 50 declarations expanding to 73 pickles; current supported KMS execution remains 44 scenarios/588 steps and JavaSpec 21/21. Inventory pickles that carry `@not-implemented` are not executed support evidence. This is an in-process development/bootstrap boundary, not a deployed endpoint, regulated-production claim, physical sanitization, managed-copy process, WORM archive, authenticated tamper-evidence system, or compliance support. Cross-process draining, authentication/API adapters, encrypted/HSM custody, broader malformed-signature/input signing behavior, prehashed lifecycle/usage-denial acceptance, PKCS #11/HSM signing, implemented audited-signing coordinator/journal/recovery/release gate, production journal-key custody/rotation, cross-host ownership, provider idempotency, audited `signPrehashed`, coordinated rollback detection, privileged-mutation/key-theft protection, external immutable/WORM archive delivery acknowledgement, retention/legal hold/export, and compliance evidence remain absent.
+`REQ-KMS-KEY-LIFECYCLE-001`, `004` through `007`, `REQ-KMS-PLAINTEXT-CUSTODY-001` through `016`, `REQ-KMS-SIGNING-001` through `007`, and `REQ-KMS-KEY-AUDIT-001` through `003` plus `005` through `017` are `@implemented-and-validated`; policy audit `004` remains `@not-implemented`. The six KMS feature files contain 56 declarations expanding to 84 cases, with 44 implemented declarations / 72 cases; repository-unique supported execution is 72 scenarios/1063 steps and JavaSpec 35/35. This is an in-process development/bootstrap boundary, not a deployed endpoint, regulated-production claim, physical sanitization, managed-copy process, WORM archive, authenticated privileged-rollback defense, or compliance support. Cross-host coordination, authentication/API adapters, encrypted/HSM key custody, broader malformed-signature/input behavior, prehashed lifecycle/usage-denial acceptance, PKCS #11/HSM signing, production/external journal-key custody/rotation, provider idempotency, audited `signPrehashed`, coordinated rollback detection, privileged-mutation/key-theft protection, external anchoring or immutable/WORM archive delivery acknowledgement, retention/legal hold/export, and compliance evidence remain absent.
 
 [cols="2,2,2",options="header"]
 |===
@@ -675,7 +675,7 @@ Implementation evidence boundary: no deployment-policy schema, canonicalizer, ID
 
 | `features/kms/key-audit.feature`
 | <<UC-AUDIT-REVIEW,UC-AUDIT-REVIEW>>
-| Functional: 11 declarations / 21 pickles. `001`, `003`, and `005` are implemented within their narrow local evidence scopes. `002` and `006`–`011` define ADR 0011 audited-`SIGN_CONTENT` success, failure, eight crash windows, exact response-loss replay, conflict, encrypted-journal integrity, and pre-intent capacity refusal; all remain `@not-implemented`. `004` policy audit is also not implemented. No planned local control establishes authentication, WORM, rollback resistance, external archive delivery, or compliance.
+| Functional: 17 declarations / 32 cases. `001` through `003` and `005` through `017` are implemented within bounded local evidence scopes; `004` policy audit is not implemented. ADR 0011 requirements `002`/`006`–`017` contribute 13 declarations / 28 cases for success, failure, nine crash windows, exact replay, conflict, encrypted-journal integrity/capacity, local lock, missing keys, audit repair, force/torn-write distinction, and initial request time. No local control establishes authentication, WORM, privileged rollback resistance, external archive delivery, or compliance.
 |===
 
 === A.7.1 KMS Key Lifecycle Requirements
@@ -788,7 +788,7 @@ Source: `features/kms/restricted-plaintext-custody.feature`. Requirements `001` 
 | Typed `DestructionAssuranceReport` limits achieved assurance to logical destruction, namespace unlink, and directory fsync; enumerates NIST SP 800-88/SP 800-57, FIPS 140-3, ETSI, forensic, journal/storage-copy, backup, dump, and process-memory nonclaims; and supplies separate-policy guidance without claiming those processes exist.
 |===
 
-The complete restricted single-process destruction capability is implemented, including crash recovery, bound replay, bounded assurance reporting, the narrow durable local `KEY_DESTROYED` event required by `REQ-KMS-KEY-AUDIT-003`, and mediated stable-identity handling required by `005`. In-process admission does not establish cross-process draining. Unlink plus directory fsync and the report do not sanitize journals, SSD cells, snapshots, replicas, backups, process memory, or other managed copies. Signing audit and audit requirements `002`/`004` remain absent. Audit `001` is complete only for its distinct creation-evidence schema/binding/order/secrecy/exact-reopen intent; it does not replace generation/lifecycle/custody requirements and does not validate authentication or stable generation replay identity. Audit `005` does not provide WORM, authenticated tamper evidence/cryptographic anchoring, privileged filesystem mutation/deletion/truncation/rollback protection, external archival/delivery acknowledgement, retention/export, or compliance evidence.
+The complete restricted single-process destruction capability is implemented, including crash recovery, bound replay, bounded assurance reporting, the narrow durable local `KEY_DESTROYED` event required by `REQ-KMS-KEY-AUDIT-003`, and mediated stable-identity handling required by `005`. In-process admission does not establish cross-process draining. Unlink plus directory fsync and the report do not sanitize journals, SSD cells, snapshots, replicas, backups, process memory, or other managed copies. Policy audit `004` remains absent; restricted-local signing audit `002`/`006`–`017` is implemented separately. Audit `001` is complete only for its distinct creation-evidence schema/binding/order/secrecy/exact-reopen intent; it does not replace generation/lifecycle/custody requirements and does not validate authentication or stable generation replay identity. Audit `005` does not provide WORM, authenticated tamper evidence/cryptographic anchoring, privileged filesystem mutation/deletion/truncation/rollback protection, external archival/delivery acknowledgement, retention/export, or compliance evidence.
 
 === A.7.3 KMS Content Signing and Verification Requirements
 
@@ -827,23 +827,23 @@ Source: `features/kms/key-signing.feature`. All seven declarations are functiona
 | `Sha256PrehashedDigest` rejects a 31-byte input with typed `InvalidDigestLengthException` and exact message `SHA-256 digest must be exactly 32 bytes, but was 31`. Validation occurs before metadata/provider access, and the observed signing provider receives zero calls.
 |===
 
-Provider neutrality is explicit: KMS consumer contracts expose `signContent`, `verifyContent`, `signPrehashed`, `SHA_256_WITH_ECDSA`, `SHA_256`, opaque handles, DER ECDSA-Sig-Value bytes, and `VALID`/`INVALID`. Infrastructure alone maps original content to JCA `SHA256withECDSA` and the validated prehash to raw `NONEwithECDSA`; no JCA provider name or native mechanism is consumer-visible. Acceptance evidence uses restricted plaintext custody and JCA in-process. It does not establish broader malformed-signature/content-input handling, separately acceptance-validated prehashed lifecycle/usage denials, authorization/authentication adapters, signing audit, PKCS #11/HSM signing, external APIs, deployed e2e behavior, production approval, or compliance support.
+Provider neutrality is explicit: KMS consumer contracts expose `signContent`, `verifyContent`, `signPrehashed`, `SHA_256_WITH_ECDSA`, `SHA_256`, opaque handles, DER ECDSA-Sig-Value bytes, and `VALID`/`INVALID`. Infrastructure alone maps original content to JCA `SHA256withECDSA` and the validated prehash to raw `NONEwithECDSA`; no JCA provider name or native mechanism is consumer-visible. Acceptance evidence uses restricted plaintext custody and JCA in-process. Restricted-local signing audit is documented below. The evidence does not establish broader malformed-signature/content-input handling, separately acceptance-validated prehashed lifecycle/usage denials, audited prehashed signing, authorization/authentication adapters, PKCS #11/HSM signing, external APIs, deployed e2e behavior, production approval, or compliance support.
 
 === A.7.4 KMS Audit Requirements
 
-Source: `features/kms/key-audit.feature`. All 11 declarations are functional and expand to 21 pickles. Requirements `001`, `003`, and `005` are observed `@implemented-and-validated`; `002`, `004`, and `006` through `011` are `@not-implemented`. The generalized `KmsKeyAuditCucumberTest` still executes only the three implemented requirements and passes 3/3 scenarios and 48/48 hook-inclusive steps. No ADR 0011 pickle is implementation evidence.
+Source: `features/kms/key-audit.feature`. All 17 declarations are functional and expand to 32 cases. Requirements `001` through `003` and `005` through `017` are observed `@implemented-and-validated`; policy audit `004` is `@not-implemented`. ADR 0011 requirements `002` and `006` through `017` comprise 13 declarations / 28 unique cases (`1+1+9+1+4+1+1+1+1+2+1+4+1`). Generalized `KmsKeyAuditCucumberTest` passes 29/29 scenarios and 483/483 hook-inclusive steps, including audit `001`/`003`/`005` and ADR cases except process-lock `012` and initial-request-time `017`; those pass isolated runners at 1/1 and 21/21, and 1/1 and 19/19 respectively. These are repository-unique coverage figures and intentionally do not sum overlapping physical runners.
 
 [cols="2,1,3",options="header"]
 |===
-| Requirement | Status | Declared semantics / observed evidence
+| Requirement | Status | Implementation-informed evidence
 
 | `REQ-KMS-KEY-AUDIT-001`
 | implemented and validated / narrowly scoped
 | The real generation path establishes exactly one non-secret `KEY_CREATED` bound to the returned handle, trusted caller input, and exact creation time, with required durable order, secrecy, and byte-identical fresh reopen. It does not establish authentication or stable generation replay identity.
 
 | `REQ-KMS-KEY-AUDIT-002`
-| not implemented
-| Declares successful audited `signContent`: durable bounded reservation -> `KEY_SIGNING_INTENT` -> provider exactly once -> exact encrypted DER result -> `KEY_USED_FOR_SIGN` with SUCCESS -> response release. Both stores must reopen unchanged; audit contains no content, digest, signature, private/provider secret, credential, or transport-correlation data.
+| implemented and validated / restricted-local
+| `AuditedSignContentUseCase` orders durable bounded reservation -> `KEY_SIGNING_INTENT` -> provider exactly once -> exact encrypted DER result -> `KEY_USED_FOR_SIGN` with `SUCCESS` -> response release. Both stores reopen unchanged; audit excludes content, digest, signature, private/provider secret, credential, and transport-correlation data.
 
 | `REQ-KMS-KEY-AUDIT-003`
 | implemented and validated
@@ -858,33 +858,57 @@ Source: `features/kms/key-audit.feature`. All 11 declarations are functional and
 | Mediated conflicting destruction-event identity returns `AUDIT_EVENT_IDENTITY_CONFLICT` before append positioning/write/force; identical replay is a no-op; original bytes survive reopen. This covers mediated KMS append only.
 
 | `REQ-KMS-KEY-AUDIT-006`
-| not implemented
-| Declares definite provider failure as an exact encrypted terminal result followed by one `KEY_SIGNING_FAILED` with FAILURE before the same typed failure is released. Retry replays the same failure without provider invocation; no signature is stored or released.
+| implemented and validated / restricted-local
+| A definite provider failure is committed as an exact encrypted terminal result, followed by one `KEY_SIGNING_FAILED` with `FAILURE`, before the typed failure is released. Retry replays without provider invocation; no signature is stored or released.
 
 | `REQ-KMS-KEY-AUDIT-007`
-| not implemented / scenario outline with eight pickles
-| Declares restart semantics for eight crash windows. Pre-intent retry may continue admission and make the operation's one provider call. Once intent is durable, recovery never invokes the provider: missing complete result becomes `SIGNING_OUTCOME_UNCERTAIN`; complete success/failure with missing terminal audit receives only that audit; post-audit response loss replays exactly.
+| implemented and validated / nine-case outline
+| Nine restart windows validate pre-intent continuation, the conservative no-re-sign boundary after durable intent, `OUTCOME_UNCERTAIN` / `SIGNING_OUTCOME_UNCERTAIN` for missing complete results, missing-audit-only repair, and exact post-audit replay.
 
 | `REQ-KMS-KEY-AUDIT-008`
-| not implemented
-| Declares byte-identical response-loss replay for a matching completed operation, with no provider call, no duplicate event, no store mutation, and exact reopen preservation.
+| implemented and validated / restricted-local
+| Response-loss retry returns byte-identical DER signature bytes without provider invocation, duplicate event, or store mutation; exact reopen preserves replay.
 
 | `REQ-KMS-KEY-AUDIT-009`
-| not implemented / scenario outline with four pickles
-| Declares different caller, `KeyHandle`, original content, or operation type under the same `SigningOperationId` as `SIGNING_OPERATION_ID_CONFLICT`, with no provider call and byte-identical stores before and after reopen.
+| implemented and validated / four-case outline
+| Different caller, `KeyHandle`, original content, or operation type under one `SigningOperationId` returns `SIGNING_OPERATION_ID_CONFLICT` with no provider call and byte-identical stores. Operation-type conflict is admission evidence only; no audited prehashed operation exists.
 
 | `REQ-KMS-KEY-AUDIT-010`
-| not implemented
-| Declares independently supplied encryption/HMAC keys, owner-only bounded storage, authenticated exact reopen, excluded cleartext values, one-byte tamper failure as `SIGNING_JOURNAL_INTEGRITY_FAILURE`, and no provider invocation after integrity failure.
+| implemented and validated / restricted-local
+| Independent encryption/HMAC keys, owner-only bounded AES-256-GCM storage, authenticated exact reopen, cleartext exclusions, one-byte tamper failure as `SIGNING_JOURNAL_INTEGRITY_FAILURE`, and no post-failure provider invocation are validated.
 
 | `REQ-KMS-KEY-AUDIT-011`
-| not implemented
-| Declares pre-intent bounded-capacity refusal as `SIGNING_JOURNAL_CAPACITY_EXHAUSTED`, with no intent, provider invocation, or durable-store mutation.
+| implemented and validated / restricted-local
+| Pre-intent bounded-capacity refusal returns `SIGNING_JOURNAL_CAPACITY_EXHAUSTED` with no intent, provider invocation, or durable-store mutation.
+
+| `REQ-KMS-KEY-AUDIT-012`
+| implemented and validated / restricted-local
+| One exclusive owner-only OS lock covers authorization, journal/audit access, provider entry, response release, and lock release across cooperating local processes. A contender receives `SIGNING_JOURNAL_LOCK_UNAVAILABLE` without authorization, provider call, or store mutation.
+
+| `REQ-KMS-KEY-AUDIT-013`
+| implemented and validated / restricted-local
+| Missing current AES-256-GCM or request-binding HMAC key returns sanitized `SIGNING_JOURNAL_KEY_UNAVAILABLE` before reservation, intent, provider invocation, or store mutation. The key provider is a port with test-only supply, not production custody.
+
+| `REQ-KMS-KEY-AUDIT-014`
+| implemented and validated / two-case outline
+| Failed intent commit permits exact pre-intent continuation after availability returns; failed terminal-audit commit repairs only `KEY_USED_FOR_SIGN`. Both withhold the result and preserve one provider invocation and one immutable result.
+
+| `REQ-KMS-KEY-AUDIT-015`
+| implemented and validated / restricted-local
+| Missing historical decryption key returns `SIGNING_RESULT_REPLAY_UNAVAILABLE` without re-signing or store mutation; restoring the exact test key enables byte-identical replay.
+
+| `REQ-KMS-KEY-AUDIT-016`
+| implemented and validated / four-case outline
+| Recovery distinguishes complete reservation/result bytes whose force acknowledgement failed from physically torn writes. It re-forces unchanged complete bytes, preserves torn evidence in immutable recovery slots, and records `OUTCOME_UNCERTAIN` / `KEY_SIGNING_OUTCOME_UNCERTAIN` where the provider result cannot be established.
+
+| `REQ-KMS-KEY-AUDIT-017`
+| implemented and validated / restricted-local
+| One initial request time is captured before reservation and bound identically through reservation, intent, terminal commitment context, audit, and exact replay. Completion time is later; retry time does not change request identity or durable bytes.
 |===
 
-The accepted ADR 0011 order is exact: reservation -> intent -> provider at most once -> terminal result -> terminal audit -> release. Committed intent is the no-re-sign boundary. Exact completed retry replays success, stable failure, or uncertainty; different binding conflicts without side effects. The planned encrypted journal is separate from the audit outbox, and the planned `SigningResultJournalKeyProvider` is only a port.
+The accepted and implemented restricted-local ADR 0011 order is exact: reservation -> intent -> provider at most once -> terminal result -> terminal audit -> release. Committed intent is the no-re-sign boundary. Exact completed retry replays success, stable failure, or uncertainty; different binding conflicts without side effects. The encrypted journal is separate from the signing audit outbox, and `SigningResultJournalKeyProvider` is an implemented port with test-only supply. Immutable primary/recovery reservation/result and audit slots implement the first unreleased v1 layout; no migration is claimed.
 
-IMPORTANT: Authentication; production journal encryption/HMAC-key HSM custody, rotation, recovery, revocation and historical availability; coordinated rollback detection; privileged store mutation and journal-key theft; cross-host ownership; provider idempotency/result lookup; audited `signPrehashed`; external immutable/WORM archive delivery acknowledgement; retention/legal hold/export; and compliance evidence remain high-priority actionable debt. ADR 0011, AES-GCM, owner-only local files, and a local process lock do not implement or resolve it.
+IMPORTANT: The capability covers cooperating local processes only. Authentication; deployed API/e2e; production/external journal-key HSM custody, rotation, recovery, revocation and historical availability; coordinated rollback detection; privileged store mutation and journal-key theft; cross-host ownership; provider idempotency/result lookup; audited `signPrehashed`; external anchoring and immutable/WORM archive delivery acknowledgement; retention/legal hold/export; compliance evidence; and the remaining hardening matrix remain high-priority actionable debt. ADR 0011, AES-GCM, owner-only local files, and a local process lock do not implement or resolve those controls.
 
 == A.8 User Manual Appendix Planning Catalogue
 
@@ -979,7 +1003,7 @@ Source: `features/platform/product-delivery-variants.feature`. These scenarios d
 | Complete the production integration edges around validated Certificate Profile Integrity: manifest YAML parsing, filesystem/Git content loading, audit persistence/delivery, approved HTTP/CLI exposure, separate issuance-policy integration, and deployed e2e validation.
 
 | blocked / needs-review
-| Current KMS implementation validates only the listed implemented requirements. Audit `002` and `006` through `011` require implementation of the ADR 0011 coordinator, separate encrypted journal, key-provider port, signing-audit adapter, release gate, eight-window recovery, exact replay, uncertainty, conflict, integrity/capacity refusal, and local lock. Production also requires concrete authentication/authorization; production journal-key HSM custody/rotation/recovery; cross-host ownership; provider idempotency/result lookup; audited `signPrehashed`; coordinated rollback detection; privileged-mutation/key-theft resistance; external immutable/WORM archive delivery acknowledgement; retention/legal hold/export/compliance; applicable hardware custody; and PKCS #11/HSM signing. Do not infer any of this from accepted design, C4, JCA signing, AES-GCM plans, local append behavior, or coverage.
+| Audit `002` and `006` through `017` implement the ADR 0011 coordinator, separate encrypted journal, key-provider port, signing-audit adapter, release gate, nine-window recovery, exact replay, uncertainty, conflict, integrity/capacity/key handling, local OS lock, audit repair, force/torn-write distinction, and initial request time for a restricted-local boundary. Production still requires concrete authentication/authorization and a deployed API/e2e path; production/external journal-key HSM custody/rotation/recovery; cross-host ownership; provider idempotency/result lookup; audited `signPrehashed`; coordinated rollback detection; privileged-mutation/key-theft resistance; external anchoring and immutable/WORM archive delivery acknowledgement; retention/legal hold/export/compliance; applicable hardware custody; and PKCS #11/HSM signing. Do not infer any of this remainder from local C4 markers, JCA signing, AES-GCM, local append behavior, or coverage.
 
 | blocked / needs-review
 | Resolve deployment-policy placeholders `REQ-X509-DEPLOYMENT-POLICY-013` through `016` before implementing dependent identity, publication, recovery, evidence, catalog, or named-policy behavior. Requirements `001` through `012` remain not implemented.

@@ -1,6 +1,6 @@
 = 6. Runtime View
 
-Status: implementation-informed for the in-process Certificate Profile Integrity, lifecycle-envelope, taxonomy, restricted KMS generation/admission and creation-audit evidence, list/read, durable disable/use-denial, original-content signing/verification, prehashed signing, terminal logical-destruction, and mediated audit-identity flows; planned elsewhere. The C4 workspace additionally contains visually distinct `PLANNED / NOT IMPLEMENTED` ADR 0011 dynamic views for audited `SIGN_CONTENT` success, definite failure, strict release gating, exact replay, missing-audit repair, conservative uncertainty, and operation-ID conflict. Those views are design, not behavior evidence.
+Status: implementation-informed for the in-process Certificate Profile Integrity, lifecycle-envelope, taxonomy, restricted KMS generation/admission and creation-audit evidence, list/read, durable disable/use-denial, original-content signing/verification, prehashed signing, terminal logical-destruction, mediated audit-identity flows, and restricted-local ADR 0011 audited `SIGN_CONTENT`. The C4 workspace marks audited-signing success/failure, strict release gating, exact replay, missing-audit repair, conservative uncertainty, conflict, immutable journal/audit slots, and local protocol locking as implemented restricted-local. These are not deployed API/e2e or production-assurance claims.
 
 == 6.1 Validated Certificate Profile Integrity Runtime
 
@@ -66,7 +66,7 @@ All five requirements `REQ-X509-SUBJECT-PUBLIC-KEY-PROFILE-001` through `005` ar
 
 == 6.5 Validated Restricted KMS Key-Generation Runtime
 
-KMS lifecycle requirements `REQ-KMS-KEY-LIFECYCLE-001`, `004` through `007`, restricted custody requirements `001` through `016`, signing requirements `001` through `007`, and audit requirements `001`, `003`, and `005` are `@implemented-and-validated`; the complete KMS suite passes 44/44 scenarios and 588/588 steps. The successful generation interaction is:
+KMS lifecycle requirements `REQ-KMS-KEY-LIFECYCLE-001`, `004` through `007`, restricted custody requirements `001` through `016`, signing requirements `001` through `007`, and audit requirements `001` through `003` plus `005` through `017` are `@implemented-and-validated`; the repository-unique implemented KMS set passes 72/72 scenarios and 1063/1063 steps. The successful generation interaction is:
 
 [source,text]
 ----
@@ -253,7 +253,7 @@ KMS consumer/test boundary
 
 A corresponding key returns `VALID` (`002`); a different well-formed EC key returns `INVALID` after completed verification (`004`). Missing `SIGN` returns typed `KeyUsageDeniedException` before the signing provider (`003`). `PENDING_AUDIT`, `DISABLED`, and `DESTROYING` each return typed `KeyNotUsableException` before the provider (`005`, three examples). All seven declarations therefore expand to nine passing cases and 102 steps.
 
-Anti-fake boundary: prehashed lifecycle and usage denials are present in application orchestration but are not separately acceptance-validated. Broader malformed-signature/input behavior, authorization/authentication adapters, implemented signing audit, PKCS #11/HSM signing, external APIs, deployed e2e/production support, and compliance remain absent. ADR 0011 and the following planned runtime are not evidence that the current `SignContentUseCase` uses the audited protocol.
+Anti-fake boundary: prehashed lifecycle and usage denials are present in application orchestration but are not separately acceptance-validated. Broader malformed-signature/input behavior, audited `signPrehashed`, authorization/authentication adapters, PKCS #11/HSM signing, external APIs, deployed e2e/production support, and compliance remain absent. The separate `AuditedSignContentUseCase` implements ADR 0011; the base `SignContentUseCase` remains the unaudited operation and is not silently upgraded.
 
 == 6.9 Validated Terminal Logical-Destruction Runtime
 
@@ -315,78 +315,44 @@ For the same identity and identical event content, the adapter returns as an ide
 
 IMPORTANT: This is not WORM or authenticated tamper evidence. The restricted local outbox lacks cryptographic anchoring; protection against privileged filesystem mutation, deletion, truncation, or rollback; external archival or delivery acknowledgement; retention/export; and compliance evidence. This high-priority security-relevant PKI technical debt remains `actionable` and unresolved.
 
-== 6.11 Planned Audited Content-Signing Runtime
+== 6.11 Validated Restricted-Local Audited Content-Signing Runtime
 
-Status: confirmed design from ADR 0011 and `REQ-KMS-KEY-AUDIT-002`/`006` through `011`; all named requirements and all components/flows in this section are `@not-implemented`.
+Status: implementation-informed for ADR 0011 and `REQ-KMS-KEY-AUDIT-002` plus `006` through `017`; 13 declarations expand to 28 unique implemented cases.
 
-The initial audited operation is only `SIGN_CONTENT` with `EC_P256` and provider-neutral `SHA_256_WITH_ECDSA`. `SigningOperationId` is canonical, opaque, non-derived, and bound by a versioned request HMAC to caller, opaque `KeyHandle`, operation kind, algorithm identities, and original content. Original content, digest, and signature bytes are excluded from audit events. Exact terminal payloads exist only as ciphertext in the separate encrypted Signing Result Journal.
+The implemented audited operation is only `SIGN_CONTENT` with `EC_P256` and provider-neutral `SHA_256_WITH_ECDSA`. `SigningOperationId` is canonical, opaque, non-derived, and bound by a versioned request HMAC to caller, opaque `KeyHandle`, operation kind, algorithm identities, and original content. Original content, digest, and signature bytes are excluded from audit events. Exact terminal payloads exist only as ciphertext in the separate encrypted Signing Result Journal.
 
-The planned successful release path is strictly:
+The successful runtime is:
 
 [source,text]
 ----
-accepted SIGN_CONTENT command
--> SigningOperationCoordinator
--> reserve and fsync bounded encrypted-journal terminal/recovery capacity
--> append and fsync KEY_SIGNING_INTENT in the separate audit outbox
--> invoke the signing provider at most once
--> encrypt, append, and fsync the exact terminal signature result
--> append and fsync KEY_USED_FOR_SIGN with SUCCESS
--> release the exact signature
+authorized SIGN_CONTENT command
+-> acquire RestrictedLocalAuditedSigningProtocolLockAdapter lease
+-> AuditedSignContentUseCase
+   -> capture one initial request time
+   -> reserve and force immutable encrypted-journal primary/recovery capacity
+   -> RestrictedLocalSigningAuditOutboxAdapter: force KEY_SIGNING_INTENT
+   -> invoke ContentSigningProviderPort exactly once
+   -> encrypt and force the exact terminal signature in an immutable result slot
+   -> force KEY_USED_FOR_SIGN with SUCCESS
+   -> release the exact signature while the protocol lease is still held
+-> release the local OS lock
 ----
 
-No success, definite provider failure, or uncertainty result crosses the caller boundary before both its exact terminal result and matching terminal audit are durable. Definite provider failure follows the same order and records the bounded provider-neutral failure before `KEY_SIGNING_FAILED`; exception text and provider-specific data are not replay or audit fields. Failure to commit terminal audit withholds the result and does not permit a second provider call.
+Definite provider failure follows the same result-before-audit-before-release order with `KEY_SIGNING_FAILED`. Domain terminal outcome `OUTCOME_UNCERTAIN` is exposed as stable `SIGNING_OUTCOME_UNCERTAIN` and recorded as `KEY_SIGNING_OUTCOME_UNCERTAIN`. No success, definite provider failure, or uncertainty crosses the caller boundary before its exact terminal result and matching terminal audit are durable.
 
 Recovery and replay are forward-only:
 
 * a matching completed retry verifies both-store bindings and returns the byte-identical signature or same stable failure/uncertainty without provider invocation or store mutation;
 * a complete exact terminal result with missing terminal audit causes only that missing audit to be committed before replay;
-* committed `KEY_SIGNING_INTENT` without a complete exact provider result, including a torn result frame, consumes pre-reserved capacity for `SIGNING_OUTCOME_UNCERTAIN`, commits matching uncertain audit, and never invokes the provider again;
-* a reservation without committed intent proves no provider admission and may be abandoned or continued under the same exact binding;
-* reuse of `SigningOperationId` with any different caller, handle, original-content binding, operation kind, or algorithm returns `SIGNING_OPERATION_ID_CONFLICT` before provider invocation and without changing either store.
+* committed `KEY_SIGNING_INTENT` without a complete exact provider result, including a torn result write, consumes pre-reserved capacity for `OUTCOME_UNCERTAIN`, commits `KEY_SIGNING_OUTCOME_UNCERTAIN`, and never invokes the provider again;
+* a reservation without committed intent proves no provider admission and may be safely continued under the exact binding;
+* reuse of `SigningOperationId` with a different caller, handle, content, or operation kind returns `SIGNING_OPERATION_ID_CONFLICT` without changing either store. The operation-kind branch is conflict admission evidence only; no audited prehashed operation exists.
 
-`REQ-KMS-KEY-AUDIT-007` fixes eight restart windows. These are requirements, not observed outcomes:
+`REQ-KMS-KEY-AUDIT-007` validates nine restart windows, including the torn successful-result write. Pre-intent continuation may perform the operation's one provider invocation; post-intent recovery performs none. `REQ-KMS-KEY-AUDIT-012` validates one exclusive OS lock across cooperating local processes. `013` fails admission when either independent journal key is unavailable. `014` repairs missing intent or terminal audit commits without duplicate provider effect. `015` fails exact replay closed when a historical decryption key is unavailable and succeeds unchanged after that test key is restored. `016` distinguishes complete bytes with failed force acknowledgement from physically torn writes while preserving immutable evidence. `017` binds one initial request time across reservation, audit, result commitments, and exact replay without adding current retry time to request identity.
 
-[cols="3,2,1",options="header"]
-|===
-| Crash Window | Planned Recovered Outcome | Total Provider Invocations
+The restricted journal implements bounded self-delimiting AES-256-GCM v1 frames, immutable primary and recovery reservation/result slots, distinct encryption and request-binding HMAC keys supplied through an external port, owner-only no-follow paths, and in-process serialization. V1 is the first unreleased layout, so no migration is claimed. Integrity, capacity, key, lock, audit-commit, and replay failures are fail-closed. The generalized audit runner passes 29/29 scenarios and 483/483 steps, covering audit `001`/`003`/`005` plus ADR 0011 cases except isolated process-lock `012` (1/21) and initial-request-time `017` (1/19). These are repository-unique coverage figures, not physical duplicate-runner totals.
 
-| Before durable journal reservation
-| exact successful result after the matching retry continues admission
-| 1
-
-| After reservation and before intent commit
-| exact successful result after the matching retry continues admission
-| 1
-
-| After intent commit and before provider entry
-| `SIGNING_OUTCOME_UNCERTAIN`
-| 0
-
-| During provider execution before terminal-result commit
-| `SIGNING_OUTCOME_UNCERTAIN`
-| 1
-
-| After provider success and before successful-result commit
-| `SIGNING_OUTCOME_UNCERTAIN`
-| 1
-
-| After successful-result commit and before `KEY_USED_FOR_SIGN`
-| exact successful result after only missing-audit repair
-| 1
-
-| After failure-result commit and before `KEY_SIGNING_FAILED`
-| exact typed provider failure after only missing-audit repair
-| 1
-
-| After terminal audit commit and before response delivery
-| exact committed terminal result
-| 1
-|===
-
-Recovery itself performs no provider invocation. In the first two pre-intent windows, the retried original admission may make its one provider call because durable intent was never committed. Once intent exists, no replay or recovery path can re-sign.
-
-The planned encrypted journal uses bounded self-delimiting AES-256-GCM frames, immutable v1 occupancy, distinct externally supplied encryption and request-binding HMAC keys, owner-only no-follow paths, one exclusive local OS process lock, and in-process serialization. Integrity, capacity, key, lock, audit-commit, and replay failures are fail-closed. These controls do not establish WORM, coordinated rollback detection, privileged-mutation/key-theft resistance, external immutable archive delivery, retention, or compliance. Production key custody/rotation, cross-host ownership, provider idempotency/result lookup, authentication, and an audited `SIGN_PREHASHED` protocol remain high-priority gaps.
+These controls cover cooperating local processes only. They do not establish a deployed API/e2e path, production or external journal-key provider/custody, WORM, coordinated rollback detection, privileged-mutation/key-theft resistance, external anchoring/archive delivery, retention, authentication, compliance, cross-host ownership, provider idempotency/result lookup, or audited `SIGN_PREHASHED`. The remaining hardening matrix stays actionable.
 
 == 6.12 Other Candidate Runtime Scenarios
 
@@ -399,8 +365,8 @@ The planned encrypted journal uses bounded self-delimiting AES-256-GCM frames, i
 | Future production edge -> manifest parser/content loader -> implemented application use cases and SnakeYAML adapter -> implemented domain identity/comparison -> future audit delivery on mismatch -> separate future issuance-policy engine on match.
 
 | Sign content or an explicitly bound SHA-256 digest within the current KMS boundary
-| implemented and semantically validated in-process; certificate ACL/API/audit integration absent
-| KMS consumer/test boundary -> `SignContentUseCase`/`VerifyContentUseCase` or `SignPrehashedUseCase` -> provider-neutral ports -> JCA adapters -> restricted custody. Original content is processed once with `SHA256withECDSA`; an exactly 32-byte SHA-256 digest is signed raw with `NONEwithECDSA` and no rehash. DER signatures and `VALID`/`INVALID` cross the boundary; JCA names do not.
+| implemented and semantically validated in-process; audited original-content path also implemented restricted-locally; certificate ACL/API integration absent
+| KMS consumer/test boundary -> `SignContentUseCase`/`VerifyContentUseCase` or `SignPrehashedUseCase` -> provider-neutral ports -> JCA adapters -> restricted custody. `AuditedSignContentUseCase` separately adds ADR 0011 journal/audit/recovery/release coordination for original content only. Original content is processed once with `SHA256withECDSA`; an exactly 32-byte SHA-256 digest is signed raw with `NONEwithECDSA` and no rehash. DER signatures and `VALID`/`INVALID` cross the boundary; JCA names do not.
 
 | Sign with optional hardware custody
 | planned
@@ -443,7 +409,7 @@ The planned encrypted journal uses bounded self-delimiting AES-256-GCM frames, i
 | A deployed integrity-to-issuance flow cannot be modeled as implemented until issuance policy and target product assemblies exist.
 
 | actionable / needs-review
-| KMS lifecycle `001`, `004` through `007`, restricted custody `001` through `016`, signing `001` through `007`, and audit `001`/`003`/`005` validate the current restricted behavior. Audit `002` and `006` through `011`, the ADR 0011 coordinator/journal/release/recovery/lock flow, and audited `signPrehashed` remain not implemented. Production use requires concrete authentication/authorization; production journal-key HSM custody, rotation and historical-key recovery; cross-host ownership; provider idempotency/result lookup; broader malformed-signature/input contracts; coordinated rollback detection and privileged-mutation/key-theft resistance; external immutable/WORM archive delivery acknowledgement; retention/legal hold/export/compliance evidence; PKCS #11/HSM signing; and pending-key disposition.
+| KMS lifecycle `001`, `004` through `007`, restricted custody `001` through `016`, signing `001` through `007`, and audit `001` through `003` plus `005` through `017` validate the current restricted behavior, including the ADR 0011 coordinator/journal/release/recovery/local-lock flow. Audit `004` and audited `signPrehashed` remain absent. Production use requires a deployed API/e2e path; concrete authentication/authorization; production journal-key HSM custody, rotation and historical-key recovery; cross-host ownership; provider idempotency/result lookup; broader malformed-signature/input contracts; coordinated rollback detection and privileged-mutation/key-theft resistance; external anchoring and immutable/WORM archive delivery acknowledgement; retention/legal hold/export/compliance evidence; PKCS #11/HSM signing; and pending-key disposition.
 
 | actionable / blocked remainder
 | Implement and validate product-delivery requirements `001`–`008` before claiming runtime support. Resolve placeholder requirements `009`–`010` before implementing offline exchange or removable-media automation.

@@ -38,8 +38,8 @@ Status: confirmed/planned terms from Chapter 1, repository policy, C4 model, and
 
 | KMS
 | confirmed design / partially implemented runtime
-| Foundational upstream, standalone-capable bounded context that owns provider-neutral key lifecycle, signing, encryption, policy, audit, and custody contracts; it has no certificate-type dependency. Current restricted generation/signing/destruction behavior is implemented as documented. ADR 0011 audited-`SIGN_CONTENT` coordination, encrypted result journal, exact replay/recovery, release gating, and locking are planned/not implemented. Encryption, PKCS #11/HSM signing, audited `signPrehashed`, cross-host ownership, and broader production operations remain planned.
-| ADRs 0006, 0007, 0010, and 0011; C4; implemented lifecycle/signing requirements and planned audit `002`/`006`–`011`
+| Foundational upstream, standalone-capable bounded context that owns provider-neutral key lifecycle, signing, encryption, policy, audit, and custody contracts; it has no certificate-type dependency. Current restricted generation/signing/destruction behavior and ADR 0011 restricted-local audited-`SIGN_CONTENT` coordination, encrypted result journal, exact replay/recovery, release gating, signing audit slots, and locking are implemented as documented. Encryption, PKCS #11/HSM signing, audited `signPrehashed`, cross-host ownership, deployed API/e2e, production key custody, and broader production operations remain planned.
+| ADRs 0006, 0007, 0010, and 0011; C4; implemented lifecycle/signing requirements and audit `002`/`006`–`017`
 
 | Anti-corruption layer (ACL)
 | confirmed design / planned
@@ -167,34 +167,34 @@ Status: confirmed/planned terms from Chapter 1, repository policy, C4 model, and
 | `REQ-KMS-SIGNING-001`, `SignContentUseCase`, `JcaContentSigningAdapter`
 
 | `SigningOperationId`
-| confirmed design / planned / not implemented
-| Canonical opaque non-derived identity for one audited signing command. Exact equality has no aliases or normalization. A versioned HMAC binds it to caller, opaque `KeyHandle`, operation kind, provider-neutral algorithms, and original content; different reuse is `SIGNING_OPERATION_ID_CONFLICT` and cannot authorize another provider call.
-| ADR 0011; audit `002`, `007`–`009`
+| implementation-informed restricted-local
+| Canonical opaque non-derived identity for one audited signing command. Exact equality has no aliases or normalization. A versioned HMAC binds it to caller, opaque `KeyHandle`, operation kind, provider-neutral algorithms, and original content; different reuse is `SIGNING_OPERATION_ID_CONFLICT` and cannot authorize another provider call. Operation-kind conflict validation is admission evidence only, not audited prehashed support.
+| ADR 0011; audit `002`, `007`–`009`, `017`
 
-| `SigningOperationCoordinator`
-| confirmed design / planned / not implemented
-| Application coordinator for audited `SIGN_CONTENT`. It enforces reservation -> durable intent -> provider at most once -> durable exact terminal result -> durable terminal audit -> response release and performs exact replay or conservative uncertainty recovery without re-signing.
-| ADR 0011; audit `002`, `006`–`009`; C4
+| Audited signing coordinator
+| implementation-informed restricted-local
+| `AuditedSignContentUseCase` and `RecoverAuditedSigningUseCase` coordinate audited `SIGN_CONTENT`. They enforce reservation -> durable intent -> provider at most once -> durable exact terminal result -> durable terminal audit -> response release and perform exact replay or conservative uncertainty recovery without re-signing while holding one local protocol lease.
+| ADR 0011; audit `002`, `006`–`017`; C4
 
 | Encrypted Signing Result Journal
-| confirmed design / planned / not implemented
-| Bounded owner-only local AES-256-GCM store for exact successful, failed, or uncertain replay payloads and immutable v1 operation occupancy. It is physically/logically separate from the audit outbox and is not an audit archive or WORM store.
-| ADR 0011; audit `002`, `006`–`011`; C4
+| implementation-informed restricted-local / not deployed
+| Bounded owner-only local AES-256-GCM store for exact successful, failed, or uncertain replay payloads and immutable v1 operation occupancy. Primary/recovery reservation and result slots preserve complete, failed-force, and torn-write evidence. It is physically/logically separate from the audit outbox and is not an audit archive or WORM store. V1 is the first unreleased layout, so no migration is claimed.
+| ADR 0011; audit `002`, `006`–`017`; C4
 
 | `SigningResultJournalKeyProvider`
-| confirmed boundary / planned / not implemented
-| Outbound port supplying distinct journal-encryption and request-binding HMAC keys by retained key identifier. It is not a production HSM/key service implementation and defines no custody, rotation, recovery, revocation, or historical-key availability by itself.
-| ADR 0011; C4
+| implemented port / test-only supply / production provider absent
+| Outbound port supplying distinct journal-encryption and request-binding HMAC keys by retained key identifier. Acceptance wiring tests available, missing-current, missing-historical, and restored-historical keys. It is not a production HSM/external key-service implementation and defines no custody, rotation, recovery, revocation, or historical-key availability by itself.
+| ADR 0011; audit `010`, `013`, `015`; C4
 
 | Signing release gate
-| confirmed design / planned / not implemented
-| Rule that no exact signature, stable provider failure, or uncertainty result is released before both the exact terminal result and its matching terminal audit are durable. Audit-commit failure withholds the result and never permits re-signing.
-| ADR 0011; audit `002`/`006`
+| implementation-informed restricted-local
+| Implemented rule that no exact signature, stable provider failure, or uncertainty result is released before both the exact terminal result and its matching terminal audit are durable. Audit-commit failure withholds the result and never permits re-signing; the local protocol lock is released only after response release.
+| ADR 0011; audit `002`, `006`, `012`, `014`
 
-| `SIGNING_OUTCOME_UNCERTAIN`
-| confirmed design / planned / not implemented
-| Stable terminal outcome recorded when `KEY_SIGNING_INTENT` is durable but no complete exact provider result is durable, including a torn result frame or stop before provider entry. Recovery commits uncertainty from pre-reserved capacity and never invokes the provider again.
-| ADR 0011; audit `007`
+| `OUTCOME_UNCERTAIN` / `SIGNING_OUTCOME_UNCERTAIN`
+| implementation-informed restricted-local
+| `OUTCOME_UNCERTAIN` is the stable domain/persisted terminal outcome when `KEY_SIGNING_INTENT` is durable but no complete exact provider result is durable. `SIGNING_OUTCOME_UNCERTAIN` is the stable application error/result exposed to the caller; `KEY_SIGNING_OUTCOME_UNCERTAIN` is the matching audit event. Recovery commits uncertainty from pre-reserved capacity and never invokes the provider again.
+| ADR 0011; audit `007`, `016`
 
 | `verifyContent`
 | implementation-informed
@@ -224,7 +224,7 @@ Status: confirmed/planned terms from Chapter 1, repository policy, C4 model, and
 | KMS key lifecycle state
 | implementation-informed / lifecycle vocabulary
 | Provider-neutral lifecycle vocabulary with stable wire identities `PENDING_AUDIT`, `ENABLED`, `DISABLED`, `DESTROYING`, and `DESTROYED`. Only `ENABLED` permits cryptographic use. Terminal destruction starts only from `ENABLED` or `DISABLED` and completes only from `DESTROYING`; invalid source transitions are rejected.
-| `trust-engine-kms-domain`, KMS JavaSpec 21/21, lifecycle `006`/`007`, custody `010` through `013`
+| `trust-engine-kms-domain`, KMS JavaSpec 35/35, lifecycle `006`/`007`, custody `010` through `013`
 
 | KMS key origin
 | implementation-informed / minimal vocabulary
@@ -239,7 +239,7 @@ Status: confirmed/planned terms from Chapter 1, repository policy, C4 model, and
 | Key metadata
 | implementation-informed
 | Immutable snapshot of algorithm, allowed usages, label, lifecycle state, origin, and creation time. Admission, disable, and terminal-destruction transitions create snapshots that change only lifecycle state and preserve all other fields, including across `ENABLED` or `DISABLED` -> `DESTROYING` -> `DESTROYED`.
-| `KeyMetadata`, KMS JavaSpec 21/21, lifecycle `005` through `007`, custody `010`/`013`
+| `KeyMetadata`, KMS JavaSpec 35/35, lifecycle `005` through `007`, custody `010`/`013`
 
 | Ordinary key list
 | implementation-informed
@@ -308,8 +308,8 @@ Status: confirmed/planned terms from Chapter 1, repository policy, C4 model, and
 
 | Local audit outbox
 | implementation-informed
-| Separate bounded, versioned, framed, SHA-256-checksummed local append store. It implements non-secret `KEY_CREATED` and `KEY_DESTROYED` evidence as documented. ADR 0011 plans `KEY_SIGNING_INTENT` plus one terminal `KEY_USED_FOR_SIGN`, `KEY_SIGNING_FAILED`, or `KEY_SIGNING_OUTCOME_UNCERTAIN`; those signing events are not implemented. Exact signing results belong only in the separate encrypted journal. The outbox is not authenticated tamper evidence, privileged-filesystem protection, external immutable/WORM evidence, delivery, retention, or compliance proof.
-| ADRs 0009/0010/0011, custody `010` through `015`, audit `002`/`006`–`011` planned
+| Separate bounded, versioned, framed local append storage. The general local outbox implements non-secret `KEY_CREATED` and `KEY_DESTROYED`; the restricted signing audit outbox implements immutable `KEY_SIGNING_INTENT` plus one terminal `KEY_USED_FOR_SIGN`, `KEY_SIGNING_FAILED`, or `KEY_SIGNING_OUTCOME_UNCERTAIN`. Exact signing results belong only in the separate encrypted journal. Neither outbox is authenticated privileged-filesystem protection, external immutable/WORM evidence, delivery, retention, or compliance proof.
+| ADRs 0009/0010/0011, custody `010` through `015`, audit `001` through `003` and `005` through `017`
 
 | Latest-state recovery index
 | implementation-informed
@@ -337,8 +337,8 @@ Status: confirmed/planned terms from Chapter 1, repository policy, C4 model, and
 | `REQ-KMS-PLAINTEXT-CUSTODY-012`, `CustodyRecoveryIndex`
 
 | Audit event
-| feature-informed / partially implementation-informed
-| Record of a key operation, policy denial, or audit-related failure. Audit `001`, `003`, and `005` implement only the documented local creation/destruction evidence. ADR 0011 plans signing intent and terminal success/failure/uncertainty events under audit `002` and `006` through `011`; none is implemented. Policy audit `004`, authentication, authenticated tamper evidence, external immutable/WORM archive delivery, retention/export, and compliance evidence remain absent. Local events are not filesystem-tamper or WORM assurance.
+| feature-informed / implementation-informed
+| Record of a key operation, policy denial, or audit-related failure. Audit `001`, `003`, and `005` implement documented local creation/destruction evidence; audit `002` and `006` through `017` implement restricted-local signing intent and terminal success/failure/`OUTCOME_UNCERTAIN` evidence. Policy audit `004`, authentication, authenticated privileged rollback protection, external anchoring or immutable/WORM archive delivery, retention/export, and compliance evidence remain absent. Local events are not filesystem-tamper or WORM assurance.
 | `key-audit.feature`, lifecycle `001`/`007`, custody `010` through `013`, ADRs 0009 through 0011
 
 | RA Operator

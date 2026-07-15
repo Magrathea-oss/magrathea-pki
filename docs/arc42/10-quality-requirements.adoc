@@ -44,27 +44,27 @@ IMPORTANT: Audit and signing-result assurance has unresolved high-priority secur
 | Security / Correctness
 | `signContent` processes original content exactly once with SHA-256-with-ECDSA, returns DER ECDSA-Sig-Value, and refuses missing `SIGN` usage or a non-usable lifecycle before provider invocation; completed verification returns `VALID` or `INVALID`. Separate `signPrehashed` accepts only an explicitly SHA-256-bound 32-byte digest, signs it through raw ECDSA without rehashing, preserves DER output, and rejects wrong length before provider access.
 | implemented and validated in-process
-| `REQ-KMS-SIGNING-001` through `007`; 7/7 requirements, 9/9 executable cases, and 102/102 steps. JCA `SHA256withECDSA` and `NONEwithECDSA` mappings are infrastructure-only. Prehashed lifecycle/usage denial branches are not separately acceptance-validated. Broader malformed-signature/input coverage, PKCS #11/HSM signing, signing audit, external API/authentication, deployed e2e, production, and compliance support remain absent.
+| `REQ-KMS-SIGNING-001` through `007`; 7/7 requirements, 9/9 executable cases, and 102/102 steps. JCA `SHA256withECDSA` and `NONEwithECDSA` mappings are infrastructure-only. Prehashed lifecycle/usage denial branches are not separately acceptance-validated. Restricted-local audited original-content signing is validated separately by audit `002`/`006`–`017`; broader malformed-signature/input coverage, audited prehashed signing, PKCS #11/HSM signing, external API/authentication, deployed e2e, production, and compliance support remain absent.
 
 | Auditability / Correctness / Reliability
 | Audited `SIGN_CONTENT` durably reserves bounded result capacity, commits `KEY_SIGNING_INTENT`, invokes the provider at most once, commits the exact encrypted terminal result, commits matching terminal audit, and only then releases the signature or typed failure.
-| confirmed design / `@not-implemented`
-| ADR 0011; `REQ-KMS-KEY-AUDIT-002` and `006`. No coordinator, journal adapter, signing-audit adapter, release gate, or validation exists.
+| implemented and validated in-process / restricted-local
+| ADR 0011; `REQ-KMS-KEY-AUDIT-002` and `006`. `AuditedSignContentUseCase`, restricted journal/signing-audit adapters, and release gating validate success and definite failure. No deployed API/e2e or production key custody is implied.
 
 | Recoverability / Correctness
-| Matching completed retry returns the exact original signature bytes or same stable failure/uncertainty without provider invocation; committed intent without a complete result becomes durable `SIGNING_OUTCOME_UNCERTAIN` and is never re-signed; a complete result missing audit receives only the missing audit.
-| confirmed design / `@not-implemented`
-| `REQ-KMS-KEY-AUDIT-007`/`008`; eight crash windows define exact expected outcomes and total provider calls. These are declared requirements, not observed recovery behavior.
+| Matching completed retry returns the exact original signature bytes or same stable failure/uncertainty without provider invocation; committed intent without a complete result becomes durable domain `OUTCOME_UNCERTAIN`, exposed as `SIGNING_OUTCOME_UNCERTAIN`, and is never re-signed; a complete result missing audit receives only the missing audit.
+| implemented and validated in-process / restricted-local
+| `REQ-KMS-KEY-AUDIT-007`, `008`, `014` through `017`; nine crash windows, response loss, audit repair, historical-key refusal, force/torn-write distinction, and stable initial request time are observed.
 
 | Integrity / Correctness
 | Reusing `SigningOperationId` with a different caller, handle, content binding, or operation type returns `SIGNING_OPERATION_ID_CONFLICT` before provider invocation and leaves both stores byte-identical.
-| confirmed design / `@not-implemented`
-| `REQ-KMS-KEY-AUDIT-009`; no conflict implementation or validation exists.
+| implemented and validated in-process / restricted-local
+| `REQ-KMS-KEY-AUDIT-009`; four examples validate no-side-effect conflict. Operation-type conflict is admission evidence only and does not implement audited `signPrehashed`.
 
 | Confidentiality / Integrity / Capacity safety
-| The bounded result journal authenticates encrypted replay data, exposes no listed cleartext sensitive values, fails closed on one-byte tampering, and refuses capacity exhaustion before intent/provider invocation.
-| confirmed design / `@not-implemented`
-| `REQ-KMS-KEY-AUDIT-010`/`011`; production key custody/rotation, privileged-mutation/key-theft resistance, coordinated rollback detection, cross-host ownership, and external immutable archive remain unresolved.
+| The bounded result journal authenticates encrypted replay data, exposes no listed cleartext sensitive values, fails closed on one-byte tampering, refuses capacity exhaustion before intent/provider invocation, requires independent keys, and distinguishes failed force acknowledgement from physically torn writes without rewriting evidence.
+| implemented and validated in-process / restricted-local
+| `REQ-KMS-KEY-AUDIT-010` through `013`, `015`, and `016`; immutable primary/recovery slots and one local OS lock are validated. Production/external key custody/rotation, privileged-mutation/key-theft resistance, coordinated rollback detection, cross-host ownership, and external immutable archive remain unresolved.
 
 | Security
 | A key policy requiring HSM denies use when only software custody is available.
@@ -128,8 +128,8 @@ IMPORTANT: Audit and signing-result assurance has unresolved high-priority secur
 
 | Auditability
 | Key creation, signing, destruction, and policy denial create audit events.
-| local key creation and completed-destruction events implemented; signing/policy audit remainder not implemented
-| Custody `010`–`012` validate ordered local admission; audit `001` validates local `KEY_CREATED`; audit `003` validates one local post-tombstone `KEY_DESTROYED`. Audited signing `002` and `006` through `011` defines but does not implement intent, terminal success/failure/uncertainty, encrypted exact replay, recovery, and conflict. Policy audit `004` and complete audit review remain not implemented.
+| local key creation, audited content signing, and completed-destruction events implemented; policy audit absent
+| Custody `010`–`012` validate ordered local admission; audit `001` validates local `KEY_CREATED`; audit `003` validates one local post-tombstone `KEY_DESTROYED`; audit `002` and `006` through `017` validate restricted-local `KEY_SIGNING_INTENT` and exactly one terminal success/failure/`OUTCOME_UNCERTAIN` event plus exact encrypted replay/recovery. Policy audit `004` and complete audit review remain not implemented.
 
 | Auditability / Correctness / Reliability
 | Through mediated KMS append ports, a conflicting reuse of stable destruction-event identity is rejected before append positioning, write, or force; identical replay is a no-op; and reopen preserves the exact original event and bytes.
@@ -139,7 +139,7 @@ IMPORTANT: Audit and signing-result assurance has unresolved high-priority secur
 | Security / Auditability / Compliance
 | Audit evidence resists privileged mutation, deletion, truncation, and rollback through authenticated tamper evidence or cryptographic anchoring, reaches acknowledged external immutable/WORM archival, and satisfies approved retention/export/compliance-evidence rules.
 | high-priority security-relevant PKI technical debt / actionable / not implemented
-| Neither the restricted local outbox nor planned encrypted result journal is WORM. Owner-only files, checksums, AES-GCM, cross-store commitments, and a local lock do not provide coordinated rollback detection, privileged-mutation/key-theft resistance, external archive acknowledgement, retention, or compliance. ADR 0011 and audit `001`/`005` must not be cited as evidence that this scenario is satisfied.
+| Neither the restricted local outbox nor implemented restricted-local encrypted result journal is WORM. Owner-only files, checksums, AES-GCM, cross-store commitments, and a local lock do not provide coordinated rollback detection, privileged-mutation/key-theft resistance, external archive acknowledgement, retention, or compliance. ADR 0011 and audit `001`/`005` must not be cited as evidence that this scenario is satisfied.
 
 | Correctness / Reproducibility
 | The approved six-field TLS baseline produces the exact ADR 0001 canonical JSON bytes, SHA-256 digest `d40ed2a8c1f61164e3f540e7623608c9a8797a7ad1a657d4dffbb661cd1999ee`, and corresponding namespaced ID on every conforming implementation.
@@ -244,7 +244,7 @@ IMPORTANT: Audit and signing-result assurance has unresolved high-priority secur
 | Testability
 | Full Maven reactor verification succeeds on the Java 21 / Spring Boot 4.1.0 baseline.
 | implementation-informed
-| Full Maven verification is GREEN. Cucumber passes X.509 35 scenarios/178 steps and KMS 44 scenarios/588 steps: 79 scenarios/766 steps overall. The generalized `KmsKeyAuditCucumberTest` contributes 3 scenarios/48 steps. X.509 JavaSpec is GREEN at 16/16 and KMS JavaSpec at 21/21. Latest aggregate JaCoCo is 88.66% line / 68.96% branch overall; KMS application is 92.16% / 61.36%, infrastructure 86.22% / 63.20%, and domain 100% line / 92.50% branch coverage. Audit `001` is narrowly PASS for local creation schema/binding/order/secrecy/exact reopen; audit `005` is narrowly PASS for mediated append conflict/no-op and reopen preservation only. Cross-process, broader malformed-signature/input, prehashed lifecycle/usage-denial acceptance, external archival/delivery, privileged-filesystem tamper resistance, and defensive I/O paths remain gaps.
+| Full JDK 21 Maven verification is GREEN at HEAD `cd72edd8`. Repository-unique Cucumber evidence is X.509 35 scenarios/178 steps and KMS 72 scenarios/1063 steps: 107 scenarios/1241 steps overall. Generalized audit contributes 29/483; isolated process-lock `012` contributes 1/21 and initial-request-time `017` 1/19 without double-counting overlapping physical runners. X.509 JavaSpec is GREEN at 16/16 and KMS JavaSpec at 35/35. Latest JDK 21 aggregate JaCoCo is 86.48% line / 63.14% branch overall; KMS application is 90.90% / 55.18%, infrastructure 83.72% / 59.07%, and domain 99.66% / 92.31%. Broader malformed-signature/input, audited prehashed, production/external adapters, cross-host behavior, external archival/delivery, privileged-filesystem tamper resistance, and defensive I/O paths remain gaps. JaCoCo 0.8.12 remains tooling debt for the host-default JDK 25; verification/coverage uses target JDK 21.
 
 | Operability
 | Platform dependency versions are managed by Spring Boot rather than explicit Reactor/R2DBC overrides.
@@ -264,13 +264,13 @@ IMPORTANT: Audit and signing-result assurance has unresolved high-priority secur
 | Status | Gap
 
 | actionable / needs-review
-| Current implemented KMS evidence excludes audit `002` and `006` through `011`. Define and validate the ADR 0011 coordinator, journal, key-provider boundary, release gate, recovery/replay, uncertainty, conflict, capacity, integrity, and local lock. Production criteria additionally require concrete authentication/authorization; production journal-key HSM custody/rotation/recovery; cross-host ownership; provider idempotency/result lookup; audited `signPrehashed`; coordinated rollback detection; privileged-mutation/key-theft resistance; external immutable/WORM archive delivery acknowledgement; retention/legal hold/export/compliance; broader malformed-signature/input contracts; applicable hardware custody; and PKCS #11/HSM signing.
+| ADR 0011 coordinator, journal, key-provider port, signing-audit slots, release gate, recovery/replay, uncertainty, conflict, capacity, integrity, local lock, audit-repair, force/torn-write handling, and initial request time are implemented restricted-locally under audit `002` and `006` through `017`. Production criteria still require a deployed API/e2e path; concrete authentication/authorization; production/external journal-key HSM custody/rotation/recovery; cross-host ownership; provider idempotency/result lookup; audited `signPrehashed`; coordinated rollback detection; privileged-mutation/key-theft resistance; external anchoring and immutable/WORM archive delivery acknowledgement; retention/legal hold/export/compliance; broader malformed-signature/input contracts; applicable hardware custody; and PKCS #11/HSM signing.
 
 | actionable / blocked remainder
 | Implement and validate product-delivery requirements `001`–`008` before claiming delivery support; resolve placeholder requirements `009`–`010` before implementing offline exchange or removable-media automation.
 
 | actionable
-| Define and implement high-priority PKI evidence controls: authenticated external anchoring and coordinated rollback detection; privileged store-mutation and journal-key-theft resistance; acknowledged external immutable/WORM archive delivery; retention/legal hold/export/compliance; and production journal-key custody/rotation/recovery. The local outbox and planned encrypted journal remain explicitly insufficient.
+| Define and implement high-priority PKI evidence controls: authenticated external anchoring and coordinated rollback detection; privileged store-mutation and journal-key-theft resistance; acknowledged external immutable/WORM archive delivery; retention/legal hold/export/compliance; and production journal-key custody/rotation/recovery. The local outbox and implemented restricted-local encrypted journal remain explicitly insufficient.
 
 | actionable
 | Complete the production edges around validated `UC-X509-PROFILE-INTEGRITY`: parse the manifest YAML, load profile content from the chosen filesystem/Git source, persist/deliver mismatch audit evidence, expose the use case through approved HTTP/CLI adapters, and integrate a separate fail-closed issuance-policy engine. Do not label this e2e until deployed validation exists.

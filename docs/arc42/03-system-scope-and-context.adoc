@@ -45,7 +45,7 @@ Inside the Magrathea product boundary:
 * the shared web UI and local desktop runtime where selected;
 * KMS-internal custody adapters.
 
-The restricted Plain File Key Store, planned Encrypted Software Key Store, generic HSM, generic TPM, and planned encrypted Signing Result Journal are modeled as product-associated data-store/device containers, not business bounded contexts. Only KMS accesses them, and consumers see no provider details. The planned `SigningResultJournalKeyProvider` is an outbound key-custody port; no production provider, HSM-backed implementation, rotation regime, or historical-key service is claimed.
+The restricted Plain File Key Store, planned Encrypted Software Key Store, generic HSM, generic TPM, and implemented restricted-local encrypted Signing Result Journal are modeled as product-associated data-store/device containers, not business bounded contexts. Only KMS accesses them, and consumers see no provider details. `SigningResultJournalKeyProvider` is an implemented outbound port exercised with test-only key supply; no production provider, HSM-backed implementation, rotation regime, or historical-key service is claimed.
 
 Outside the current confirmed system boundary:
 
@@ -89,8 +89,8 @@ Physical placement and co-location are described in Chapter 7 rather than redefi
 | KMS reaches generic devices only through internal `PKCS11Adapter` and `TPMAdapter`. Nitrokey is the initial PKCS#11 integration target, not a consumer-visible identity or compliance claim. Applicable regulated/public-trust/qualified profiles require validated devices/modules and operational controls; connectivity and provisioning remain open.
 
 | Encrypted signing-result journal and key provider
-| confirmed design / planned / not implemented
-| ADR 0011 places exact audited-signing replay material in a separate bounded local AES-256-GCM journal reached only through KMS. Distinct encryption and request-binding HMAC keys come through the planned `SigningResultJournalKeyProvider` boundary. No external key service, production HSM custody, key rotation/recovery, cross-host ownership, or deployed interface exists.
+| confirmed design / implementation-informed restricted-local boundary
+| ADR 0011 places exact audited-signing replay material in a separate bounded local AES-256-GCM journal reached only through KMS. The implemented adapter uses immutable primary/recovery reservation and result slots under a local OS process lock; distinct encryption and request-binding HMAC keys come through the implemented `SigningResultJournalKeyProvider` port. The first unreleased v1 layout has no migration claim. No external key service, production HSM custody, key rotation/recovery, cross-host ownership, or deployed interface exists.
 
 | Audit evidence export
 | high-priority actionable / not implemented

@@ -10,8 +10,8 @@ Deployment maps C4 containers to runtime nodes and does not redefine C2 boundari
 * KMS remains independently deployable for the standalone KMS family.
 * A future split may operate the same four bounded contexts in separate runtimes. This changes topology, not C2 or dependency direction.
 * Plain filesystem, encrypted software, generic HSM, and generic TPM custody are reached only through KMS-internal adapters behind provider-neutral contracts.
-* ADR 0011 plans one separate encrypted signing-result journal on owner-only local storage and one local OS process lock held by the active KMS process. It provides no cross-host or distributed ownership guarantee and is not deployed.
-* Signing-result journal encryption and request-binding HMAC keys cross a planned external key-provider port. No production provider, HSM custody, injection, rotation, recovery, revocation, or historical-key deployment is selected.
+* ADR 0011 implements one separate encrypted signing-result journal on owner-only local storage and one local OS process lock for cooperating KMS processes. This restricted-local infrastructure is exercised in-process; it provides no cross-host or distributed ownership guarantee and is not deployed as a product.
+* Signing-result journal encryption and request-binding HMAC keys cross an implemented external key-provider port exercised by test key supply. No production/external provider, HSM custody, injection, rotation, recovery, revocation, or historical-key deployment is selected.
 * The initial development/bootstrap profile may use restricted plaintext custody. Encrypted software custody remains the planned portable software production target; applicable regulated/public-trust/qualified profiles require validated hardware/module custody and operational controls.
 * `server-api` and `server-web` require Alpine-based Docker images.
 
@@ -57,12 +57,12 @@ The offline baseline transfers certificate requests into and certificates out of
 | Durable encrypted storage associated with KMS and accessed only through `EncryptedSoftwareKeyStoreAdapter`. It is distinct from and need not precede initial restricted key generation.
 
 | Encrypted Signing Result Journal
-| confirmed design / planned / not implemented or deployed
-| Owner-only bounded local AES-256-GCM journal associated with one active KMS process and physically/logically separate from the audit outbox. Its planned exclusive OS lock coordinates cooperating local processes only. No cross-host ownership, distributed lock, shared-filesystem safety, WORM property, rollback protection, archive, backup, or retention deployment is claimed.
+| confirmed design / implemented restricted-local / not deployed product
+| Owner-only bounded local AES-256-GCM journal associated with the KMS process and physically/logically separate from the signing audit outbox. Immutable primary/recovery slots and the implemented exclusive OS lock coordinate cooperating local processes only. The first unreleased v1 layout has no migration claim. No cross-host ownership, distributed lock, shared-filesystem safety, WORM property, privileged rollback protection, archive, backup, or retention deployment is claimed.
 
 | Signing Result Journal Key Provider
-| planned external boundary / needs-review
-| Supplies distinct encryption and request-binding HMAC keys by retained key identifier. Production HSM-backed custody, separation of duties, rotation, backup/recovery, revocation, and historical-key availability are unresolved.
+| implemented port with test-only supply / production deployment needs-review
+| Supplies distinct encryption and request-binding HMAC keys by retained key identifier. No production external provider is deployed; HSM-backed custody, separation of duties, rotation, backup/recovery, revocation, and historical-key availability are unresolved.
 
 | Generic HSM
 | planned; required where the applicable assurance profile demands it
@@ -92,4 +92,4 @@ The offline baseline transfers certificate requests into and certificates out of
 | The current scaffold builds on Java 21 and Spring Boot 4.1.0. No target deployment or e2e validation is claimed.
 |===
 
-Open deployment decisions include authentication boundaries; network protocols for a future split; signing-journal placement and cross-host ownership; production journal-key HSM custody, injection, rotation and historical-key recovery; provider idempotency/result lookup; coordinated rollback detection; privileged-mutation/key-theft resistance; external immutable/WORM archive delivery/acknowledgement and retention/compliance; encrypted-store lifecycle and backup/recovery; assurance-profile-specific device selection and ceremonies; and desktop hardening.
+The current implementation adds no deployment topology: there is still no standalone KMS or PKI+KMS assembly, deployed API, external key provider, or archive/WORM node. Open deployment decisions include authentication boundaries; network protocols for a future split; signing-journal placement and cross-host ownership; production journal-key HSM custody, injection, rotation and historical-key recovery; provider idempotency/result lookup; coordinated rollback detection; privileged-mutation/key-theft resistance; external anchoring and immutable/WORM archive delivery/acknowledgement and retention/compliance; encrypted-store lifecycle and backup/recovery; assurance-profile-specific device selection and ceremonies; and desktop hardening.
