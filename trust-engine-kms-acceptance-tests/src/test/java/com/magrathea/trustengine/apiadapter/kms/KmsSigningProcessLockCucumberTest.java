@@ -21,5 +21,5 @@ import org.junit.platform.suite.api.Suite;
         key = OBJECT_FACTORY_PROPERTY_NAME,
         value = "io.cucumber.core.backend.DefaultObjectFactory")
 @ConfigurationParameter(key = PLUGIN_PROPERTY_NAME, value = "pretty, summary")
-public class KmsSigningProcessLockActiveCucumber {
+public class KmsSigningProcessLockCucumberTest {
 }
