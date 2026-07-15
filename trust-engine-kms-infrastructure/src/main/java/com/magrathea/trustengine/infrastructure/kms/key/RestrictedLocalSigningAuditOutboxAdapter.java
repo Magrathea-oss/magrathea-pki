@@ -198,6 +198,7 @@ public final class RestrictedLocalSigningAuditOutboxAdapter implements SigningAu
     }
 
     /** Returns the exact domain-separated commitment of one committed signing audit frame. */
+    @Override
     public String committedFrameCommitment(SigningAuditEventId eventId) {
         Objects.requireNonNull(eventId, "eventId");
         processLock.lock();

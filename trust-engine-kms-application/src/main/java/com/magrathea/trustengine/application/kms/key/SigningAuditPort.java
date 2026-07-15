@@ -1,11 +1,13 @@
 package com.magrathea.trustengine.application.kms.key;
 
+import com.magrathea.trustengine.kms.signing.SigningAuditEventId;
 import java.util.List;
 
 /**
  * Durable append/read boundary for the signing-specific audit schema.
  *
- * <p>Traceability: UC-KMS-SIGN, REQ-KMS-KEY-AUDIT-002 and REQ-KMS-KEY-AUDIT-006; {@code
+ * <p>Traceability: UC-KMS-SIGN, REQ-KMS-KEY-AUDIT-002, REQ-KMS-KEY-AUDIT-006, and
+ * REQ-KMS-KEY-AUDIT-008; {@code
  * features/kms/key-audit.feature}; ARC42 requirements appendix, A.7.</p>
  */
 public interface SigningAuditPort {
@@ -20,4 +22,7 @@ public interface SigningAuditPort {
 
     /** Reads complete checksum-valid signing events without exposing terminal result payloads. */
     List<SigningAuditEvent> readSigningCommitted();
+
+    /** Returns the domain-separated commitment of one complete committed audit frame. */
+    String committedFrameCommitment(SigningAuditEventId eventId);
 }

@@ -23,6 +23,7 @@ import java.nio.charset.StandardCharsets;
 import java.security.GeneralSecurityException;
 import java.time.Clock;
 import java.time.Instant;
+import java.util.List;
 import java.util.Objects;
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
@@ -33,10 +34,12 @@ import javax.crypto.spec.SecretKeySpec;
  * <p>The use case validates, authorizes, establishes EC-P256/SIGN eligibility, computes the
  * externally keyed versioned request fingerprint, reserves the encrypted journal, commits intent,
  * invokes the provider once, commits the exact terminal result, commits matching terminal audit
- * evidence, and only then releases the signature or stable typed failure. An exact retry replays a
- * fully audited definite failure without another provider invocation or store mutation.</p>
+ * evidence, and only then releases the signature or stable typed failure. An exact retry verifies
+ * both-store commitments and replays a fully audited success or definite failure without another
+ * provider invocation or store mutation.</p>
  *
- * <p>Traceability: UC-KMS-SIGN, REQ-KMS-KEY-AUDIT-002 and REQ-KMS-KEY-AUDIT-006; {@code
+ * <p>Traceability: UC-KMS-SIGN, REQ-KMS-KEY-AUDIT-002, REQ-KMS-KEY-AUDIT-006, and
+ * REQ-KMS-KEY-AUDIT-008; {@code
  * features/kms/key-audit.feature}; ARC42 requirements appendix, A.7.</p>
  */
 public final class AuditedSignContentUseCase {
@@ -94,7 +97,10 @@ public final class AuditedSignContentUseCase {
                 SigningOperationKind.SIGN_CONTENT,
                 SigningScheme.SHA_256_WITH_ECDSA,
                 fingerprint(operationId, caller, keyHandle, exactContent));
-        replayCommittedDefiniteFailure(binding);
+        byte[] replayedResult = replayCommittedTerminalResult(binding);
+        if (replayedResult != null) {
+            return replayedResult;
+        }
 
         String reservationCommitment = journal.reserveAudited(binding);
         SigningOperationState state = SigningOperationState.reserved(binding);
@@ -151,37 +157,108 @@ public final class AuditedSignContentUseCase {
         return exactResult.derSignature();
     }
 
-    private void replayCommittedDefiniteFailure(SigningRequestBinding requestedBinding) {
-        journal.findCommittedAuditedOperation(requestedBinding.operationId()).ifPresent(committed -> {
-            SigningRequestBindingRelation relation = committed.binding().relationTo(requestedBinding);
-            if (relation == SigningRequestBindingRelation.OPERATION_ID_CONFLICT) {
-                throw new SigningOperationIdConflictException();
-            }
-            if (relation != SigningRequestBindingRelation.EXACT_MATCH
-                    || !(committed.terminalResult() instanceof SigningFailureResult failure)) {
-                return;
-            }
-            SigningAuditEventId terminalId = new SigningAuditEventId(
-                    requestedBinding.operationId(), SigningAuditEventPhase.TERMINAL);
-            long matchingFailures = audit.readSigningCommitted().stream()
-                    .filter(SigningFailureAuditEvent.class::isInstance)
-                    .map(SigningFailureAuditEvent.class::cast)
-                    .filter(event -> event.eventId().equals(terminalId)
-                            && event.callerIdentity().equals(requestedBinding.callerIdentity())
-                            && event.keyHandle().equals(requestedBinding.keyHandle())
-                            && event.operationKind() == requestedBinding.operationKind()
-                            && event.signingScheme() == requestedBinding.signingScheme()
-                            && event.requestFingerprint().equals(requestedBinding.fingerprint())
-                            && event.outcome() == failure.outcome()
-                            && event.terminalResultCommitment()
-                                    .equals(committed.terminalResultCommitment()))
-                    .count();
-            if (matchingFailures != 1L) {
-                throw new IllegalStateException(
-                        "Committed signing failure lacks matching terminal audit evidence");
-            }
+    private byte[] replayCommittedTerminalResult(SigningRequestBinding requestedBinding) {
+        CommittedAuditedSigningOperation committed = journal
+                .findCommittedAuditedOperation(requestedBinding.operationId())
+                .orElse(null);
+        if (committed == null) {
+            return null;
+        }
+
+        SigningRequestBindingRelation relation = committed.binding().relationTo(requestedBinding);
+        if (relation == SigningRequestBindingRelation.OPERATION_ID_CONFLICT) {
+            throw new SigningOperationIdConflictException();
+        }
+        if (relation != SigningRequestBindingRelation.EXACT_MATCH) {
+            throw new IllegalStateException("Committed signing operation binding is not replayable");
+        }
+
+        List<SigningAuditEvent> committedEvents = audit.readSigningCommitted();
+        requireMatchingIntent(committed, requestedBinding, committedEvents);
+        if (committed.terminalResult() instanceof SigningSuccessResult success) {
+            requireMatchingSuccess(committed, requestedBinding, committedEvents);
+            return success.derSignature();
+        }
+        if (committed.terminalResult() instanceof SigningFailureResult failure) {
+            requireMatchingFailure(committed, requestedBinding, failure, committedEvents);
             throw new SigningProviderFailureException();
-        });
+        }
+        throw new IllegalStateException("Committed signing terminal result is not replayable");
+    }
+
+    private void requireMatchingIntent(
+            CommittedAuditedSigningOperation committed,
+            SigningRequestBinding requestedBinding,
+            List<SigningAuditEvent> events) {
+        SigningAuditEventId intentId = new SigningAuditEventId(
+                requestedBinding.operationId(), SigningAuditEventPhase.INTENT);
+        List<SigningIntentAuditEvent> matchingIntents = events.stream()
+                .filter(SigningIntentAuditEvent.class::isInstance)
+                .map(SigningIntentAuditEvent.class::cast)
+                .filter(event -> event.eventId().equals(intentId))
+                .toList();
+        if (matchingIntents.size() != 1) {
+            throw new IllegalStateException("Committed signing result lacks matching intent evidence");
+        }
+        SigningIntentAuditEvent intent = matchingIntents.getFirst();
+        if (!matchesBinding(intent, requestedBinding)
+                || !intent.reservationCommitment().equals(committed.reservationCommitment())
+                || !audit.committedFrameCommitment(intentId).equals(committed.intentCommitment())) {
+            throw new IllegalStateException("Committed signing result has mismatched intent evidence");
+        }
+    }
+
+    private static void requireMatchingSuccess(
+            CommittedAuditedSigningOperation committed,
+            SigningRequestBinding requestedBinding,
+            List<SigningAuditEvent> events) {
+        SigningAuditEventId terminalId = new SigningAuditEventId(
+                requestedBinding.operationId(), SigningAuditEventPhase.TERMINAL);
+        long matchingSuccesses = events.stream()
+                .filter(SigningSuccessAuditEvent.class::isInstance)
+                .map(SigningSuccessAuditEvent.class::cast)
+                .filter(event -> event.eventId().equals(terminalId)
+                        && matchesBinding(event, requestedBinding)
+                        && event.outcome() == SigningTerminalOutcome.SUCCESS
+                        && event.terminalResultCommitment()
+                                .equals(committed.terminalResultCommitment()))
+                .count();
+        if (matchingSuccesses != 1L) {
+            throw new IllegalStateException(
+                    "Committed signing success lacks matching terminal audit evidence");
+        }
+    }
+
+    private static void requireMatchingFailure(
+            CommittedAuditedSigningOperation committed,
+            SigningRequestBinding requestedBinding,
+            SigningFailureResult failure,
+            List<SigningAuditEvent> events) {
+        SigningAuditEventId terminalId = new SigningAuditEventId(
+                requestedBinding.operationId(), SigningAuditEventPhase.TERMINAL);
+        long matchingFailures = events.stream()
+                .filter(SigningFailureAuditEvent.class::isInstance)
+                .map(SigningFailureAuditEvent.class::cast)
+                .filter(event -> event.eventId().equals(terminalId)
+                        && matchesBinding(event, requestedBinding)
+                        && event.outcome() == failure.outcome()
+                        && event.terminalResultCommitment()
+                                .equals(committed.terminalResultCommitment()))
+                .count();
+        if (matchingFailures != 1L) {
+            throw new IllegalStateException(
+                    "Committed signing failure lacks matching terminal audit evidence");
+        }
+    }
+
+    private static boolean matchesBinding(
+            SigningAuditEvent event,
+            SigningRequestBinding binding) {
+        return event.callerIdentity().equals(binding.callerIdentity())
+                && event.keyHandle().equals(binding.keyHandle())
+                && event.operationKind() == binding.operationKind()
+                && event.signingScheme() == binding.signingScheme()
+                && event.requestFingerprint().equals(binding.fingerprint());
     }
 
     private static void requireReleaseEligible(SigningOperationState state) {
