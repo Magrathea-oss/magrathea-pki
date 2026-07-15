@@ -240,7 +240,7 @@ Feature: KMS Audit Trail for Key Operations
       | KEY_SIGNING_INTENT after the durable reservation       | 0                          | one durable reservation and no terminal result          | no KEY_SIGNING_INTENT and no terminal audit event       | commits the missing KEY_SIGNING_INTENT, performs the first provider invocation, and commits the exact result and KEY_USED_FOR_SIGN |
       | KEY_USED_FOR_SIGN after the exact successful result    | 1                          | one durable reservation and the exact successful result | one KEY_SIGNING_INTENT and no terminal audit event      | appends only the missing KEY_USED_FOR_SIGN and performs no provider invocation                                           |
 
-  @functional-requirement @not-implemented @adr-0011 @REQ-KMS-KEY-AUDIT-015
+  @functional-requirement @implemented-and-validated @adr-0011 @REQ-KMS-KEY-AUDIT-015
   Scenario: Missing historical decryption key fails exact success replay closed without re-signing
     Given an audited signContent operation has a committed exact successful result and matching KEY_USED_FOR_SIGN
     And the same authorized caller retries the exact command with the same SigningOperationId
