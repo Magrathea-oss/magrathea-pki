@@ -204,7 +204,7 @@ Feature: KMS Audit Trail for Key Operations
     And reopening the journal yields only process A's reservation and exact terminal result, with no record for process B
     And reopening the audit outbox yields only process A's KEY_SIGNING_INTENT and KEY_USED_FOR_SIGN, with no event for process B
 
-  @functional-requirement @not-implemented @adr-0011 @REQ-KMS-KEY-AUDIT-013
+  @functional-requirement @implemented-and-validated @adr-0011 @REQ-KMS-KEY-AUDIT-013
   Scenario: Missing independent journal key material blocks new audited signing admission
     Given a new audited signContent command has not been admitted
     And the external journal key provider cannot supply at least one required independent AES-256-GCM or request-binding HMAC key
