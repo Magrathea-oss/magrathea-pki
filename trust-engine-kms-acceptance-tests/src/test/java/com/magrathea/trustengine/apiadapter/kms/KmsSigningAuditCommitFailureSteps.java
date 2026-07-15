@@ -1,0 +1,608 @@
+package com.magrathea.trustengine.apiadapter.kms;
+
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
+
+import com.magrathea.trustengine.application.kms.key.AuditedSignContentUseCase;
+import com.magrathea.trustengine.application.kms.key.AuditedSigningProtocolLock;
+import com.magrathea.trustengine.application.kms.key.ContentSigningAlgorithm;
+import com.magrathea.trustengine.application.kms.key.ContentSigningProviderPort;
+import com.magrathea.trustengine.application.kms.key.GenerateKeyCommand;
+import com.magrathea.trustengine.application.kms.key.GenerateKeyUseCase;
+import com.magrathea.trustengine.application.kms.key.PlaintextPrivateKeyCustodyConstraint;
+import com.magrathea.trustengine.application.kms.key.RecoverAuditedSigningUseCase;
+import com.magrathea.trustengine.application.kms.key.SigningAuditCommitFailureException;
+import com.magrathea.trustengine.application.kms.key.SigningAuditEvent;
+import com.magrathea.trustengine.application.kms.key.SigningIntentAuditEvent;
+import com.magrathea.trustengine.application.kms.key.SigningJournalIntegrityException;
+import com.magrathea.trustengine.application.kms.key.SigningProviderFailureException;
+import com.magrathea.trustengine.application.kms.key.SigningResultJournalKeyProvider;
+import com.magrathea.trustengine.application.kms.key.SigningResultJournalKeys;
+import com.magrathea.trustengine.application.kms.key.SigningSuccessAuditEvent;
+import com.magrathea.trustengine.apiadapter.kms.KmsKeyLifecycleCucumberConfiguration.AuditedSigningScenarioContext;
+import com.magrathea.trustengine.infrastructure.kms.key.AuditOutboxDurability;
+import com.magrathea.trustengine.infrastructure.kms.key.FileChannelAuditOutboxDurability;
+import com.magrathea.trustengine.infrastructure.kms.key.FileChannelCustodyPublicationDurability;
+import com.magrathea.trustengine.infrastructure.kms.key.FileChannelRecoveryIndexDurability;
+import com.magrathea.trustengine.infrastructure.kms.key.FileChannelSigningResultJournalDurability;
+import com.magrathea.trustengine.infrastructure.kms.key.JcaContentSigningAdapter;
+import com.magrathea.trustengine.infrastructure.kms.key.PlainFileKeyStoreAdapter;
+import com.magrathea.trustengine.infrastructure.kms.key.PlainFileKeyStoreConfiguration;
+import com.magrathea.trustengine.infrastructure.kms.key.RestrictedLocalAuditedSigningProtocolLockAdapter;
+import com.magrathea.trustengine.infrastructure.kms.key.RestrictedLocalKeyAuditOutboxAdapter;
+import com.magrathea.trustengine.infrastructure.kms.key.RestrictedLocalSigningAuditOutboxAdapter;
+import com.magrathea.trustengine.infrastructure.kms.key.RestrictedLocalSigningResultJournalAdapter;
+import com.magrathea.trustengine.infrastructure.kms.key.SigningResultJournalDurability;
+import com.magrathea.trustengine.kms.key.KeyHandle;
+import com.magrathea.trustengine.kms.key.KmsKeyAlgorithm;
+import com.magrathea.trustengine.kms.key.KmsKeyUsage;
+import com.magrathea.trustengine.kms.signing.SigningOperationId;
+import com.magrathea.trustengine.kms.signing.SigningSuccessResult;
+import com.magrathea.trustengine.kms.signing.SigningTerminalResult;
+import io.cucumber.java.After;
+import io.cucumber.java.en.Given;
+import io.cucumber.java.en.Then;
+import io.cucumber.java.en.When;
+import java.io.IOException;
+import java.nio.channels.FileChannel;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.LinkOption;
+import java.nio.file.Path;
+import java.nio.file.attribute.BasicFileAttributes;
+import java.time.Clock;
+import java.time.Instant;
+import java.time.ZoneOffset;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
+
+/** Acceptance glue for the two durable audit-commit failure boundaries. */
+public class KmsSigningAuditCommitFailureSteps {
+    private static final String CALLER = "certificate-service-audit-failure";
+    private static final KeyHandle KEY_HANDLE =
+            new KeyHandle("YXVkaXQtY29tbWl0LWZhaWx1cmUta2V5");
+    private static final SigningOperationId OPERATION_ID =
+            new SigningOperationId("c2lnbmluZy1vcC0wMDAwMQ");
+    private static final byte[] CONTENT =
+            "audit-commit-failure-content".getBytes(StandardCharsets.UTF_8);
+    private static final Instant INITIAL_TIME = Instant.parse("2026-02-05T06:07:08Z");
+    private static final Instant RECOVERY_TIME = Instant.parse("2026-02-05T06:07:09Z");
+    private static final String SENSITIVE_FAULT_DETAIL =
+            "sensitive-filesystem-force-cause-acceptance-fixture";
+
+    private final AuditedSigningScenarioContext auditedSigningScenarioContext;
+    private final Path fixtureRoot = Path.of(
+            System.getProperty("java.io.tmpdir"),
+            "magrathea-signing-audit-failure-" + UUID.randomUUID());
+    private final Path custodyDirectory = fixtureRoot.resolve("custody");
+    private final Path generationOutboxDirectory = fixtureRoot.resolve("generation-outbox");
+    private final Path journalDirectory = fixtureRoot.resolve("result-journal");
+    private final Path signingOutboxDirectory = fixtureRoot.resolve("signing-outbox");
+    private final Path protocolLockDirectory = fixtureRoot.resolve("protocol-lock");
+    private final List<String> protocolOrder = new ArrayList<>();
+
+    private PlainFileKeyStoreAdapter custody;
+    private SigningResultJournalKeyProvider keyProvider;
+    private RestrictedLocalSigningResultJournalAdapter journal;
+    private RestrictedLocalSigningAuditOutboxAdapter outbox;
+    private ObservingJournalDurability journalDurability;
+    private FaultInjectingAuditDurability auditDurability;
+    private AuditedSigningProtocolLock protocolLock;
+    private ContentSigningProviderPort provider;
+    private FailureBoundary failureBoundary;
+    private byte[] providerResult;
+    private byte[] releasedSignature;
+    private RuntimeException initialFailure;
+    private Optional<SigningTerminalResult> recoveryResult = Optional.empty();
+    private Map<String, byte[]> initialJournalState = Map.of();
+    private Map<String, Object> initialJournalIdentities = Map.of();
+    private byte[] initialOutboxState;
+    private int providerInvocationsAtRecoveryStart;
+    private int providerInvocationsAfterResultDurable;
+    private int lockAcquisitions;
+    private int lockReleases;
+    private boolean protocolActive;
+
+    public KmsSigningAuditCommitFailureSteps(
+            AuditedSigningScenarioContext auditedSigningScenarioContext) {
+        this.auditedSigningScenarioContext = auditedSigningScenarioContext;
+    }
+
+    @Given("a new audited signContent command and two available durable stores")
+    public void newAuditedCommandAndDurableStores() throws IOException {
+        auditedSigningScenarioContext.beginProviderObservation();
+        Files.createDirectory(fixtureRoot);
+        custody = PlainFileKeyStoreAdapter.selectedForAcceptance(
+                new PlainFileKeyStoreConfiguration(
+                        custodyDirectory,
+                        true,
+                        PlaintextPrivateKeyCustodyConstraint.PERMITTED,
+                        ProcessHandle.current().info().user().orElseThrow()),
+                KEY_HANDLE::token,
+                new FileChannelCustodyPublicationDurability(),
+                new FileChannelRecoveryIndexDurability());
+        var generated = new GenerateKeyUseCase(
+                        custody,
+                        new RestrictedLocalKeyAuditOutboxAdapter(generationOutboxDirectory),
+                        Clock.fixed(INITIAL_TIME.minusSeconds(1), ZoneOffset.UTC))
+                .generate(new GenerateKeyCommand(
+                        "acceptance-key-generator",
+                        KmsKeyAlgorithm.EC_P256,
+                        Set.of(KmsKeyUsage.SIGN),
+                        "audit-commit-failure-key"));
+        assertEquals(KEY_HANDLE, generated.keyHandle());
+
+        byte[] encryptionKey = new byte[SigningResultJournalKeys.KEY_BYTES];
+        byte[] bindingKey = new byte[SigningResultJournalKeys.KEY_BYTES];
+        Arrays.fill(encryptionKey, (byte) 0x47);
+        Arrays.fill(bindingKey, (byte) 0x74);
+        SigningResultJournalKeys keys =
+                new SigningResultJournalKeys("audit-failure-key-v1", encryptionKey, bindingKey);
+        keyProvider = new SigningResultJournalKeyProvider() {
+            @Override
+            public SigningResultJournalKeys currentKeys() {
+                return keys;
+            }
+
+            @Override
+            public SigningResultJournalKeys keysFor(String keyIdentifier) {
+                return keys.keyIdentifier().equals(keyIdentifier) ? keys : null;
+            }
+        };
+
+        journalDurability = new ObservingJournalDurability();
+        auditDurability = new FaultInjectingAuditDurability();
+        journal = new RestrictedLocalSigningResultJournalAdapter(
+                journalDirectory, keyProvider, journalDurability);
+        outbox = new RestrictedLocalSigningAuditOutboxAdapter(
+                signingOutboxDirectory, auditDurability);
+        RestrictedLocalAuditedSigningProtocolLockAdapter realLock =
+                new RestrictedLocalAuditedSigningProtocolLockAdapter(protocolLockDirectory);
+        protocolLock = () -> {
+            AuditedSigningProtocolLock.Lease lease = realLock.acquire();
+            lockAcquisitions++;
+            return () -> {
+                try {
+                    lease.close();
+                } finally {
+                    lockReleases++;
+                    if (protocolActive) {
+                        protocolOrder.add("protocol-lock-released");
+                    }
+                }
+            };
+        };
+        assertTrue(outbox.readSigningCommitted().isEmpty());
+        assertTrue(journal.findCommittedOperation(OPERATION_ID).isEmpty());
+    }
+
+    @Given("the signing provider would return one exact DER-encoded ECDSA-Sig-Value")
+    public void providerWouldReturnOneExactDerSignature() {
+        JcaContentSigningAdapter realProvider = new JcaContentSigningAdapter(custody);
+        provider = (keyHandle, algorithm, exactContent) -> {
+            if (journal.findCommittedAuditedOperation(OPERATION_ID).isPresent()) {
+                providerInvocationsAfterResultDurable++;
+            }
+            List<SigningAuditEvent> events = outbox.readSigningCommitted();
+            assertEquals(1, events.size(), "provider entry requires durable intent");
+            assertInstanceOf(SigningIntentAuditEvent.class, events.getFirst());
+            auditedSigningScenarioContext.providerInvoked();
+            protocolOrder.add("provider-invoked");
+            byte[] exactResult = realProvider.signContent(keyHandle, algorithm, exactContent);
+            assertTrue(exactResult.length > 8);
+            assertEquals(0x30, Byte.toUnsignedInt(exactResult[0]));
+            providerResult = exactResult.clone();
+            return exactResult;
+        };
+    }
+
+    @Given("^the audit outbox fails to durably commit (KEY_SIGNING_INTENT after the durable reservation|KEY_USED_FOR_SIGN after the exact successful result)$")
+    public void auditOutboxFailsAtSelectedBoundary(String boundaryText) {
+        failureBoundary = FailureBoundary.fromFeatureText(boundaryText);
+        auditDurability.arm(failureBoundary.auditForceOrdinal);
+    }
+
+    @When("the caller invokes the audited signContent command")
+    public void callerInvokesAuditedCommand() throws IOException {
+        protocolActive = true;
+        try {
+            releasedSignature = invoke(coordinator(Clock.fixed(INITIAL_TIME, ZoneOffset.UTC)));
+            fail("The armed audit durability boundary must fail closed");
+        } catch (RuntimeException failure) {
+            initialFailure = failure;
+            auditedSigningScenarioContext.recordFailure(failure);
+            releasedSignature = null;
+        } finally {
+            protocolActive = false;
+        }
+        assertEquals(1, lockAcquisitions);
+        assertEquals(1, lockReleases);
+        assertTrue(auditDurability.faultInjected);
+
+        journal = new RestrictedLocalSigningResultJournalAdapter(
+                journalDirectory, keyProvider, journalDurability);
+        outbox = new RestrictedLocalSigningAuditOutboxAdapter(
+                signingOutboxDirectory, auditDurability);
+        initialJournalState = LogicalSigningJournalEvidence.snapshot(journal);
+        initialJournalIdentities = journalIdentities();
+        initialOutboxState = Files.readAllBytes(outbox.outboxPath());
+    }
+
+    @Then("no signature is released")
+    public void noSignatureIsReleased() {
+        assertNull(releasedSignature);
+        SigningAuditCommitFailureException typed = assertInstanceOf(
+                SigningAuditCommitFailureException.class, initialFailure);
+        assertFalse(initialFailure instanceof SigningProviderFailureException);
+        assertFalse(initialFailure instanceof SigningJournalIntegrityException);
+        assertNull(typed.getCause());
+        assertEquals(0, typed.getSuppressed().length);
+        assertFalse((typed.getClass().getName() + typed.getMessage() + typed.reason())
+                .contains(SENSITIVE_FAULT_DETAIL));
+    }
+
+    @Then("the signing provider has been invoked {int} times")
+    public void signingProviderHasBeenInvoked(int expectedInvocations) {
+        assertEquals(
+                expectedInvocations,
+                auditedSigningScenarioContext.requireProviderInvocations());
+    }
+
+    @Then("the encrypted journal contains one durable reservation and no terminal result")
+    public void journalContainsReservationWithoutTerminalResult() throws IOException {
+        assertEquals(1, journalDurability.reservationCommits);
+        assertEquals(0, journalDurability.terminalCommits);
+        assertTrue(journal.findCommittedOperation(OPERATION_ID).isEmpty());
+        assertEquals(3, journal.logicalJournalPaths().size());
+        assertEquals(initialJournalState.keySet(), journalIdentities().keySet());
+        assertOrdered("journal-reservation-durable", "intent-audit-force-failed");
+        assertFalse(protocolOrder.contains("provider-invoked"));
+    }
+
+    @Then("the audit outbox contains no KEY_SIGNING_INTENT and no terminal audit event")
+    public void outboxContainsNoSigningEvents() {
+        assertTrue(outbox.readSigningCommitted().isEmpty());
+        assertEquals(0, auditDurability.committedAppendForces);
+    }
+
+    @Then("the encrypted journal contains one durable reservation and the exact successful result")
+    public void journalContainsReservationAndExactResult() {
+        assertEquals(1, journalDurability.reservationCommits);
+        assertEquals(1, journalDurability.terminalCommits);
+        var committed = journal.findCommittedAuditedOperation(OPERATION_ID).orElseThrow();
+        assertArrayEquals(
+                providerResult,
+                assertInstanceOf(SigningSuccessResult.class, committed.terminalResult())
+                        .derSignature());
+        assertOrdered(
+                "intent-audit-durable",
+                "provider-invoked",
+                "terminal-result-durable",
+                "terminal-audit-force-failed");
+    }
+
+    @Then("the audit outbox contains one KEY_SIGNING_INTENT and no terminal audit event")
+    public void outboxContainsOnlyIntent() {
+        List<SigningAuditEvent> events = outbox.readSigningCommitted();
+        assertEquals(1, events.size());
+        assertInstanceOf(SigningIntentAuditEvent.class, events.getFirst());
+        assertEquals(1, auditDurability.committedAppendForces);
+    }
+
+    @When("audit availability is restored and authorized recovery retries the exact operation")
+    public void auditAvailabilityIsRestoredAndOperationIsRecovered() throws IOException {
+        providerInvocationsAtRecoveryStart =
+                auditedSigningScenarioContext.requireProviderInvocations();
+        auditDurability.restore();
+        Map<String, byte[]> journalBeforeRecovery = LogicalSigningJournalEvidence.snapshot(journal);
+        byte[] outboxBeforeRecovery = Files.readAllBytes(outbox.outboxPath());
+
+        RecoverAuditedSigningUseCase recovery = new RecoverAuditedSigningUseCase(
+                this::authorize,
+                custody,
+                keyProvider,
+                journal,
+                outbox,
+                protocolLock,
+                Clock.fixed(RECOVERY_TIME, ZoneOffset.UTC));
+        protocolActive = true;
+        try {
+            recoveryResult = recovery.recover(
+                    CALLER,
+                    OPERATION_ID,
+                    KEY_HANDLE,
+                    ContentSigningAlgorithm.SHA_256_WITH_ECDSA,
+                    CONTENT);
+            if (recoveryResult.isEmpty()) {
+                releasedSignature = invoke(coordinator(
+                        Clock.fixed(RECOVERY_TIME.plusSeconds(1), ZoneOffset.UTC)));
+            } else {
+                SigningSuccessResult success = assertInstanceOf(
+                        SigningSuccessResult.class, recoveryResult.orElseThrow());
+                assertEquals(1L, outbox.readSigningCommitted().stream()
+                        .filter(SigningSuccessAuditEvent.class::isInstance)
+                        .count());
+                releasedSignature = success.derSignature();
+            }
+            protocolOrder.add("signature-released");
+        } finally {
+            protocolActive = false;
+        }
+
+        if (failureBoundary == FailureBoundary.TERMINAL_AUDIT) {
+            assertJournalSnapshotEquals(journalBeforeRecovery, LogicalSigningJournalEvidence.snapshot(journal));
+            assertArrayEquals(initialOutboxState, outboxBeforeRecovery);
+        }
+        assertEquals(initialJournalIdentities, journalIdentities());
+    }
+
+    @Then("authorized recovery commits the missing KEY_SIGNING_INTENT, performs the first provider invocation, and commits the exact result and KEY_USED_FOR_SIGN")
+    public void recoveryContinuesPreIntentReservation() {
+        assertEquals(FailureBoundary.INTENT_AUDIT, failureBoundary);
+        assertTrue(recoveryResult.isEmpty());
+        assertEquals(0, providerInvocationsAtRecoveryStart);
+        assertEquals(1, auditedSigningScenarioContext.requireProviderInvocations());
+        assertEquals(3, lockAcquisitions);
+        assertEquals(3, lockReleases);
+        assertOrdered(
+                "intent-audit-force-failed",
+                "intent-audit-durable",
+                "provider-invoked",
+                "terminal-result-durable",
+                "terminal-audit-durable");
+    }
+
+    @Then("authorized recovery appends only the missing KEY_USED_FOR_SIGN and performs no provider invocation")
+    public void recoveryAppendsOnlyMissingSuccessAudit() {
+        assertEquals(FailureBoundary.TERMINAL_AUDIT, failureBoundary);
+        assertInstanceOf(SigningSuccessResult.class, recoveryResult.orElseThrow());
+        assertEquals(
+                providerInvocationsAtRecoveryStart,
+                auditedSigningScenarioContext.requireProviderInvocations());
+        assertEquals(2, lockAcquisitions);
+        assertEquals(2, lockReleases);
+        assertEquals(1, journalDurability.terminalCommits);
+        assertOrdered("terminal-audit-force-failed", "terminal-audit-durable");
+    }
+
+    @Then("the exact provider result is released only after its KEY_USED_FOR_SIGN is durable")
+    public void exactProviderResultIsReleasedAfterSuccessAudit() {
+        assertNotNull(providerResult);
+        assertArrayEquals(providerResult, releasedSignature);
+        assertOrdered("terminal-audit-durable", "signature-released");
+        SigningSuccessAuditEvent event = outbox.readSigningCommitted().stream()
+                .filter(SigningSuccessAuditEvent.class::isInstance)
+                .map(SigningSuccessAuditEvent.class::cast)
+                .findFirst()
+                .orElseThrow();
+        assertEquals(
+                journal.findCommittedAuditedOperation(OPERATION_ID)
+                        .orElseThrow()
+                        .terminalResultCommitment(),
+                event.terminalResultCommitment());
+    }
+
+    @Then("the encrypted journal contains exactly one reservation and the exact successful result")
+    public void finalJournalContainsOneReservationAndExactResult() throws IOException {
+        assertEquals(1, journalDurability.reservationCommits);
+        assertEquals(1, journalDurability.terminalCommits);
+        assertEquals(initialJournalState.keySet(), LogicalSigningJournalEvidence.snapshot(journal).keySet());
+        var committed = journal.findCommittedAuditedOperation(OPERATION_ID).orElseThrow();
+        assertArrayEquals(
+                providerResult,
+                assertInstanceOf(SigningSuccessResult.class, committed.terminalResult())
+                        .derSignature());
+    }
+
+    @Then("the audit outbox contains exactly one KEY_SIGNING_INTENT and one KEY_USED_FOR_SIGN")
+    public void finalOutboxContainsOneIntentAndOneSuccess() {
+        List<SigningAuditEvent> events = outbox.readSigningCommitted();
+        assertEquals(2, events.size());
+        assertInstanceOf(SigningIntentAuditEvent.class, events.getFirst());
+        assertInstanceOf(SigningSuccessAuditEvent.class, events.getLast());
+        assertEquals(1L, events.stream().filter(SigningIntentAuditEvent.class::isInstance).count());
+        assertEquals(1L, events.stream().filter(SigningSuccessAuditEvent.class::isInstance).count());
+        assertEquals(2, auditDurability.committedAppendForces);
+    }
+
+    @Then("no signing-provider invocation occurs after an exact provider result is durable")
+    public void noProviderInvocationOccursAfterExactResultIsDurable() {
+        assertEquals(0, providerInvocationsAfterResultDurable);
+        assertEquals(1, auditedSigningScenarioContext.requireProviderInvocations());
+    }
+
+    private AuditedSignContentUseCase coordinator(Clock clock) {
+        return new AuditedSignContentUseCase(
+                this::authorize,
+                custody,
+                keyProvider,
+                journal,
+                outbox,
+                provider,
+                protocolLock,
+                clock);
+    }
+
+    private void authorize(String caller, KeyHandle keyHandle) {
+        assertEquals(CALLER, caller);
+        assertEquals(KEY_HANDLE, keyHandle);
+        protocolOrder.add("authorized");
+    }
+
+    private static byte[] invoke(AuditedSignContentUseCase coordinator) {
+        return coordinator.signContent(
+                CALLER,
+                OPERATION_ID,
+                KEY_HANDLE,
+                ContentSigningAlgorithm.SHA_256_WITH_ECDSA,
+                CONTENT);
+    }
+
+    private Map<String, Object> journalIdentities() throws IOException {
+        Map<String, Object> identities = new LinkedHashMap<>();
+        for (Path path : journal.logicalJournalPaths()) {
+            identities.put(
+                    path.getFileName().toString(),
+                    Files.readAttributes(path, BasicFileAttributes.class, LinkOption.NOFOLLOW_LINKS)
+                            .fileKey());
+        }
+        return Map.copyOf(identities);
+    }
+
+    private void assertOrdered(String... events) {
+        int previous = -1;
+        for (String event : events) {
+            int current = protocolOrder.indexOf(event);
+            assertTrue(current > previous,
+                    "Expected " + event + " after index " + previous + ": " + protocolOrder);
+            previous = current;
+        }
+    }
+
+    private static void assertJournalSnapshotEquals(
+            Map<String, byte[]> expected,
+            Map<String, byte[]> actual) {
+        assertEquals(expected.keySet(), actual.keySet());
+        expected.forEach((name, bytes) -> assertArrayEquals(bytes, actual.get(name), name));
+    }
+
+    @After("@REQ-KMS-KEY-AUDIT-014")
+    public void removeFixture() throws IOException {
+        if (Files.exists(fixtureRoot, LinkOption.NOFOLLOW_LINKS)) {
+            try (var files = Files.walk(fixtureRoot)) {
+                for (Path path : files.sorted((left, right) -> right.compareTo(left)).toList()) {
+                    Files.deleteIfExists(path);
+                }
+            }
+        }
+    }
+
+    private final class ObservingJournalDurability implements SigningResultJournalDurability {
+        private final FileChannelSigningResultJournalDurability delegate =
+                new FileChannelSigningResultJournalDurability();
+        private int reservationCommits;
+        private int terminalCommits;
+
+        @Override
+        public void forceFile(FileChannel channel) throws IOException {
+            delegate.forceFile(channel);
+        }
+
+        @Override
+        public void forceReservedCapacity(FileChannel channel) throws IOException {
+            delegate.forceFile(channel);
+        }
+
+        @Override
+        public void forceReservationCommit(FileChannel channel) throws IOException {
+            delegate.forceFile(channel);
+            reservationCommits++;
+            if (protocolActive) {
+                protocolOrder.add("journal-reservation-durable");
+            }
+        }
+
+        @Override
+        public void forceTerminalCommit(FileChannel channel) throws IOException {
+            delegate.forceFile(channel);
+            terminalCommits++;
+            if (protocolActive) {
+                protocolOrder.add("terminal-result-durable");
+            }
+        }
+
+        @Override
+        public void forceDirectory(Path directory) throws IOException {
+            delegate.forceDirectory(directory);
+        }
+    }
+
+    private final class FaultInjectingAuditDurability implements AuditOutboxDurability {
+        private final FileChannelAuditOutboxDurability delegate =
+                new FileChannelAuditOutboxDurability();
+        private int targetForceOrdinal;
+        private int committedAppendForces;
+        private boolean armed;
+        private boolean faultInjected;
+        private boolean rollbackForceExpected;
+
+        private void arm(int forceOrdinal) {
+            targetForceOrdinal = forceOrdinal;
+            committedAppendForces = 0;
+            armed = true;
+            faultInjected = false;
+            rollbackForceExpected = false;
+        }
+
+        private void restore() {
+            armed = false;
+        }
+
+        @Override
+        public void forceFile(FileChannel channel) throws IOException {
+            if (!protocolActive) {
+                delegate.forceFile(channel);
+                return;
+            }
+            if (rollbackForceExpected) {
+                delegate.forceFile(channel);
+                rollbackForceExpected = false;
+                protocolOrder.add("failed-audit-append-rollback-durable");
+                return;
+            }
+            int attemptedOrdinal = committedAppendForces + 1;
+            if (armed && attemptedOrdinal == targetForceOrdinal) {
+                faultInjected = true;
+                armed = false;
+                rollbackForceExpected = true;
+                protocolOrder.add(attemptedOrdinal == 1
+                        ? "intent-audit-force-failed"
+                        : "terminal-audit-force-failed");
+                throw new IOException(SENSITIVE_FAULT_DETAIL);
+            }
+            delegate.forceFile(channel);
+            committedAppendForces++;
+            protocolOrder.add(committedAppendForces == 1
+                    ? "intent-audit-durable"
+                    : "terminal-audit-durable");
+        }
+
+        @Override
+        public void forceDirectory(Path directory) throws IOException {
+            delegate.forceDirectory(directory);
+        }
+    }
+
+    private enum FailureBoundary {
+        INTENT_AUDIT("KEY_SIGNING_INTENT after the durable reservation", 1),
+        TERMINAL_AUDIT("KEY_USED_FOR_SIGN after the exact successful result", 2);
+
+        private final String featureText;
+        private final int auditForceOrdinal;
+
+        FailureBoundary(String featureText, int auditForceOrdinal) {
+            this.featureText = featureText;
+            this.auditForceOrdinal = auditForceOrdinal;
+        }
+
+        private static FailureBoundary fromFeatureText(String featureText) {
+            return Arrays.stream(values())
+                    .filter(boundary -> boundary.featureText.equals(featureText))
+                    .findFirst()
+                    .orElseThrow(() -> new IllegalArgumentException(
+                            "Unsupported signing audit failure boundary: " + featureText));
+        }
+    }
+}

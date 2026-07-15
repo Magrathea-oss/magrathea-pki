@@ -7,7 +7,7 @@ import java.util.List;
  * Durable append/read boundary for the signing-specific audit schema.
  *
  * <p>Traceability: UC-KMS-SIGN, REQ-KMS-KEY-AUDIT-002, REQ-KMS-KEY-AUDIT-006, and
- * REQ-KMS-KEY-AUDIT-008; {@code
+ * REQ-KMS-KEY-AUDIT-008 and REQ-KMS-KEY-AUDIT-014; {@code
  * features/kms/key-audit.feature}; ARC42 requirements appendix, A.7.</p>
  */
 public interface SigningAuditPort {

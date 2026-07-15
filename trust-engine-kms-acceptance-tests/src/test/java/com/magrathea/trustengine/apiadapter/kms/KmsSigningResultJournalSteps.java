@@ -18,6 +18,7 @@ import com.magrathea.trustengine.application.kms.key.ContentSigningProviderPort;
 import com.magrathea.trustengine.application.kms.key.GenerateKeyCommand;
 import com.magrathea.trustengine.application.kms.key.GenerateKeyUseCase;
 import com.magrathea.trustengine.application.kms.key.PlaintextPrivateKeyCustodyConstraint;
+import com.magrathea.trustengine.application.kms.key.SigningAuditCommitFailureException;
 import com.magrathea.trustengine.application.kms.key.SigningAuditEvent;
 import com.magrathea.trustengine.application.kms.key.SigningJournalCapacityExhaustedException;
 import com.magrathea.trustengine.application.kms.key.SigningJournalIntegrityException;
@@ -26,6 +27,7 @@ import com.magrathea.trustengine.application.kms.key.SigningOperationAdmission;
 import com.magrathea.trustengine.application.kms.key.SigningOperationIdConflictException;
 import com.magrathea.trustengine.application.kms.key.SigningResultJournalKeyProvider;
 import com.magrathea.trustengine.application.kms.key.SigningResultJournalKeys;
+import com.magrathea.trustengine.apiadapter.kms.KmsKeyLifecycleCucumberConfiguration.AuditedSigningScenarioContext;
 import com.magrathea.trustengine.infrastructure.kms.key.AuditOutboxDurability;
 import com.magrathea.trustengine.infrastructure.kms.key.FileChannelAuditOutboxDurability;
 import com.magrathea.trustengine.infrastructure.kms.key.FileChannelCustodyPublicationDurability;
@@ -102,6 +104,7 @@ public class KmsSigningResultJournalSteps {
             "EXCEPTION-MESSAGE-FIXTURE",
             "STACK-TRACE-FIXTURE");
 
+    private final AuditedSigningScenarioContext auditedSigningScenarioContext;
     private final Path fixtureRoot = Path.of(
             System.getProperty("java.io.tmpdir"), "magrathea-signing-journal-" + UUID.randomUUID());
     private final Path externalKeyDirectory = fixtureRoot.resolve("external-journal-keys");
@@ -139,6 +142,11 @@ public class KmsSigningResultJournalSteps {
     private int protocolLockReleases;
     private RestrictedLocalAuditedSigningProtocolLockAdapter signingProtocolLock;
     private RefusingAcceptanceKeyProvider refusingKeyProvider;
+
+    public KmsSigningResultJournalSteps(
+            AuditedSigningScenarioContext auditedSigningScenarioContext) {
+        this.auditedSigningScenarioContext = auditedSigningScenarioContext;
+    }
 
     @Given("independent encryption and request-binding keys are supplied outside the journal, outbox, and custody directories")
     public void independentExternalKeysAreSupplied() throws IOException {
@@ -582,13 +590,22 @@ public class KmsSigningResultJournalSteps {
             fail("Unavailable independent journal keys must reject audited signing admission");
         } catch (RuntimeException failure) {
             signingFailure = failure;
+            auditedSigningScenarioContext.recordFailure(failure);
         }
     }
 
     @Then("the stable typed signing error {string} is returned")
     public void stableTypedSigningErrorIsReturned(String expectedReason) {
+        RuntimeException failure = auditedSigningScenarioContext.requireFailure();
+        if (SigningAuditCommitFailureException.REASON.equals(expectedReason)) {
+            SigningAuditCommitFailureException typedFailure = assertInstanceOf(
+                    SigningAuditCommitFailureException.class, failure);
+            assertEquals(expectedReason, typedFailure.getMessage());
+            assertEquals(expectedReason, typedFailure.reason());
+            return;
+        }
         SigningJournalKeyUnavailableException typedFailure = assertInstanceOf(
-                SigningJournalKeyUnavailableException.class, signingFailure);
+                SigningJournalKeyUnavailableException.class, failure);
         assertEquals(expectedReason, typedFailure.getMessage());
         assertEquals(expectedReason, typedFailure.reason());
     }

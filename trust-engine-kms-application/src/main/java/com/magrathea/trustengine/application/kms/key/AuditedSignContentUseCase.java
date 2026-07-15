@@ -34,7 +34,7 @@ import java.util.Objects;
  * definite failure without another provider invocation or store mutation.</p>
  *
  * <p>Traceability: UC-KMS-SIGN, REQ-KMS-KEY-AUDIT-002, REQ-KMS-KEY-AUDIT-006 through
- * REQ-KMS-KEY-AUDIT-009, REQ-KMS-KEY-AUDIT-012, REQ-KMS-KEY-AUDIT-013; {@code
+ * REQ-KMS-KEY-AUDIT-009, REQ-KMS-KEY-AUDIT-012 through REQ-KMS-KEY-AUDIT-014; {@code
  * features/kms/key-audit.feature}; ARC42 requirements appendix, A.7.</p>
  */
 public final class AuditedSignContentUseCase {

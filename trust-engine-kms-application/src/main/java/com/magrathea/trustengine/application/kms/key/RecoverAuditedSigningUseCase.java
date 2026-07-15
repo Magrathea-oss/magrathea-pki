@@ -32,7 +32,7 @@ import java.util.Optional;
  * audited signing while it reads or reconciles either durable store.</p>
  *
  * <p>Traceability: UC-KMS-SIGN, REQ-KMS-KEY-AUDIT-007, REQ-KMS-KEY-AUDIT-012,
- * ADR-0011; {@code
+ * REQ-KMS-KEY-AUDIT-014, ADR-0011; {@code
  * features/kms/key-audit.feature}; ARC42 requirements appendix, A.7.</p>
  */
 public final class RecoverAuditedSigningUseCase {

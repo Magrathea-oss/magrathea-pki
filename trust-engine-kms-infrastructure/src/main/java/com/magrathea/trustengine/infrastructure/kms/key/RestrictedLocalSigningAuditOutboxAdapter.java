@@ -1,5 +1,6 @@
 package com.magrathea.trustengine.infrastructure.kms.key;
 
+import com.magrathea.trustengine.application.kms.key.SigningAuditCommitFailureException;
 import com.magrathea.trustengine.application.kms.key.SigningAuditEvent;
 import com.magrathea.trustengine.application.kms.key.SigningAuditPort;
 import com.magrathea.trustengine.application.kms.key.SigningFailureAuditEvent;
@@ -54,7 +55,7 @@ import java.util.concurrent.locks.ReentrantLock;
  * no content, digest, signature, private/provider material, credential, or transport data.</p>
  *
  * <p>Traceability: UC-KMS-SIGN, REQ-KMS-KEY-AUDIT-002, REQ-KMS-KEY-AUDIT-006,
- * ADR-0011; {@code
+ * REQ-KMS-KEY-AUDIT-014, ADR-0011; {@code
  * features/kms/key-audit.feature}; ARC42 requirements appendix, A.7.</p>
  */
 public final class RestrictedLocalSigningAuditOutboxAdapter implements SigningAuditPort {
@@ -172,9 +173,15 @@ public final class RestrictedLocalSigningAuditOutboxAdapter implements SigningAu
             if (channel.size() + frame.length > MAX_OUTBOX_BYTES) {
                 throw new IOException("Signing audit outbox capacity exceeded");
             }
-            channel.position(channel.size());
+            long appendPosition = channel.size();
+            channel.position(appendPosition);
             writeFully(channel, ByteBuffer.wrap(frame));
-            durability.forceFile(channel);
+            try {
+                durability.forceFile(channel);
+            } catch (IOException commitFailure) {
+                rollbackUncommittedAppend(channel, appendPosition, commitFailure);
+                throw new SigningAuditCommitFailureException();
+            }
             return commitment;
         } catch (IOException failure) {
             throw new KeyAuditOutboxFailure("Cannot durably append signing audit event", failure);
@@ -605,6 +612,19 @@ public final class RestrictedLocalSigningAuditOutboxAdapter implements SigningAu
             return HexFormat.of().formatHex(digest.digest());
         } catch (java.security.NoSuchAlgorithmException impossible) {
             throw new IllegalStateException("SHA-256 is unavailable", impossible);
+        }
+    }
+
+    private void rollbackUncommittedAppend(
+            FileChannel channel,
+            long appendPosition,
+            IOException commitFailure) {
+        try {
+            channel.truncate(appendPosition);
+            channel.position(appendPosition);
+            durability.forceFile(channel);
+        } catch (IOException rollbackFailure) {
+            commitFailure.addSuppressed(rollbackFailure);
         }
     }
 

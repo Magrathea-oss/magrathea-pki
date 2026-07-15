@@ -27,6 +27,7 @@ import com.magrathea.trustengine.application.kms.key.SigningResultJournalKeyProv
 import com.magrathea.trustengine.application.kms.key.SigningResultJournalKeys;
 import com.magrathea.trustengine.application.kms.key.SigningSuccessAuditEvent;
 import com.magrathea.trustengine.application.kms.key.SigningUncertainAuditEvent;
+import com.magrathea.trustengine.apiadapter.kms.KmsKeyLifecycleCucumberConfiguration.AuditedSigningScenarioContext;
 import com.magrathea.trustengine.infrastructure.kms.key.FileChannelCustodyPublicationDurability;
 import com.magrathea.trustengine.infrastructure.kms.key.FileChannelRecoveryIndexDurability;
 import com.magrathea.trustengine.infrastructure.kms.key.FileChannelSigningResultJournalDurability;
@@ -77,6 +78,7 @@ public class KmsSigningRestartRecoverySteps {
     private static final Instant REQUEST_TIME = Instant.parse("2026-02-04T05:06:07Z");
     private static final Instant RECOVERY_TIME = Instant.parse("2026-02-04T05:06:08Z");
 
+    private final AuditedSigningScenarioContext auditedSigningScenarioContext;
     private final Path fixtureRoot = Path.of(
             System.getProperty("java.io.tmpdir"),
             "magrathea-signing-restart-" + UUID.randomUUID());
@@ -104,8 +106,14 @@ public class KmsSigningRestartRecoverySteps {
     private boolean initialResponseReleased;
     private Optional<SigningTerminalResult> recoveredResult = Optional.empty();
 
+    public KmsSigningRestartRecoverySteps(
+            AuditedSigningScenarioContext auditedSigningScenarioContext) {
+        this.auditedSigningScenarioContext = auditedSigningScenarioContext;
+    }
+
     @Given("^an audited signContent command has the same caller, KeyHandle, content, SHA_256_WITH_ECDSA, and SigningOperationId across retry$")
     public void exactAuditedCommandExistsAcrossRetry() throws IOException {
+        auditedSigningScenarioContext.beginProviderObservation();
         Files.createDirectory(fixtureRoot);
         PlainFileKeyStoreConfiguration configuration = new PlainFileKeyStoreConfiguration(
                 custodyDirectory,
@@ -161,6 +169,7 @@ public class KmsSigningRestartRecoverySteps {
                     .filter(SigningIntentAuditEvent.class::isInstance)
                     .count(), "provider entry requires one durable intent");
             providerInvocations++;
+            auditedSigningScenarioContext.providerInvoked();
             if (crashWindow == CrashWindow.FAILURE_RESULT_BEFORE_AUDIT) {
                 throw new SigningProviderFailureException();
             }
@@ -248,6 +257,7 @@ public class KmsSigningRestartRecoverySteps {
                     outbox,
                     (keyHandle, algorithm, content) -> {
                         providerInvocations++;
+                        auditedSigningScenarioContext.providerInvoked();
                         throw new AssertionError("an uncertain retry must not invoke the provider");
                     },
                     checkpoint -> { })));
@@ -281,7 +291,9 @@ public class KmsSigningRestartRecoverySteps {
 
     @Then("the total number of signing-provider invocations is {int}")
     public void totalProviderInvocationsIs(int expectedInvocations) {
-        assertEquals(expectedInvocations, providerInvocations);
+        assertEquals(
+                expectedInvocations,
+                auditedSigningScenarioContext.requireProviderInvocations());
     }
 
     @Then("restart recovery performs no signing-provider invocation")

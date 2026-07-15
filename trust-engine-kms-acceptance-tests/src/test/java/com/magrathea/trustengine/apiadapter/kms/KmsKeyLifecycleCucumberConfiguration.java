@@ -31,6 +31,47 @@ public class KmsKeyLifecycleCucumberConfiguration {
         TrustedCallerContext trustedCallerContext() {
             return new TrustedCallerContext();
         }
+
+        @Bean
+        AuditedSigningScenarioContext auditedSigningScenarioContext() {
+            return new AuditedSigningScenarioContext();
+        }
+    }
+
+    static final class AuditedSigningScenarioContext {
+        private RuntimeException failure;
+        private int providerInvocations;
+        private boolean providerObservationActive;
+
+        void recordFailure(RuntimeException failure) {
+            this.failure = java.util.Objects.requireNonNull(failure, "failure");
+        }
+
+        RuntimeException requireFailure() {
+            if (failure == null) {
+                throw new IllegalStateException("Signing failure was not recorded");
+            }
+            return failure;
+        }
+
+        void beginProviderObservation() {
+            providerInvocations = 0;
+            providerObservationActive = true;
+        }
+
+        void providerInvoked() {
+            if (!providerObservationActive) {
+                throw new IllegalStateException("Signing provider observation was not started");
+            }
+            providerInvocations++;
+        }
+
+        int requireProviderInvocations() {
+            if (!providerObservationActive) {
+                throw new IllegalStateException("Signing provider observation was not started");
+            }
+            return providerInvocations;
+        }
     }
 
     static final class TrustedCallerContext {
