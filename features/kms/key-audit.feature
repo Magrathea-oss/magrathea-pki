@@ -216,7 +216,7 @@ Feature: KMS Audit Trail for Key Operations
     And both durable stores remain unchanged
     And the returned error contains no key material, provider credential, provider-specific detail, exception message, or stack trace
 
-  @functional-requirement @implemented-and-validated @adr-0011 @REQ-KMS-KEY-AUDIT-014
+  @functional-requirement @partial @adr-0011 @REQ-KMS-KEY-AUDIT-014
   Scenario Outline: Audit commit failure preserves the exact recoverable state at each signing boundary
     Given a new audited signContent command and two available durable stores
     And the signing provider would return one exact DER-encoded ECDSA-Sig-Value
