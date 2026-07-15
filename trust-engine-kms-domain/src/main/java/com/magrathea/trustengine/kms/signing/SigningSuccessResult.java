@@ -3,7 +3,7 @@ package com.magrathea.trustengine.kms.signing;
 import java.math.BigInteger;
 import java.util.Arrays;
 
-public record SigningSuccessResult(byte[] derSignature) {
+public record SigningSuccessResult(byte[] derSignature) implements SigningTerminalResult {
     private static final int MAX_DER_BYTES = 72;
     private static final BigInteger P256_ORDER = new BigInteger(
             "ffffffff00000000ffffffffffffffffbce6faada7179e84f3b9cac2fc632551",
@@ -36,6 +36,7 @@ public record SigningSuccessResult(byte[] derSignature) {
         return Arrays.hashCode(derSignature);
     }
 
+    @Override
     public SigningTerminalOutcome outcome() {
         return SigningTerminalOutcome.SUCCESS;
     }
