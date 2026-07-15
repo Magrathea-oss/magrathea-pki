@@ -125,6 +125,7 @@ Feature: KMS Audit Trail for Key Operations
       | after audit intent commit and before provider entry         | SIGNING_OUTCOME_UNCERTAIN           | 0                        |
       | during provider execution before terminal-result commit     | SIGNING_OUTCOME_UNCERTAIN           | 1                        |
       | after provider success and before successful-result commit  | SIGNING_OUTCOME_UNCERTAIN           | 1                        |
+      | during a torn successful-result write after durable intent  | SIGNING_OUTCOME_UNCERTAIN           | 1                        |
       | after successful-result commit and before KEY_USED_FOR_SIGN | the exact successful result         | 1                        |
       | after failure-result commit and before KEY_SIGNING_FAILED   | the exact typed provider failure    | 1                        |
       | after terminal audit commit and before response delivery    | the exact committed terminal result | 1                        |
