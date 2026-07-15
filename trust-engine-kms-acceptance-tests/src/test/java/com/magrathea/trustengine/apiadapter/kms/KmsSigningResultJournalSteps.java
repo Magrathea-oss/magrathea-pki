@@ -9,15 +9,17 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
 import com.magrathea.trustengine.application.kms.key.AuditedSignContentUseCase;
+import com.magrathea.trustengine.application.kms.key.CommittedAuditedSigningOperation;
 import com.magrathea.trustengine.application.kms.key.CommittedSigningOperation;
 import com.magrathea.trustengine.application.kms.key.ContentSigningAlgorithm;
 import com.magrathea.trustengine.application.kms.key.ContentSigningProviderPort;
 import com.magrathea.trustengine.application.kms.key.GenerateKeyCommand;
 import com.magrathea.trustengine.application.kms.key.GenerateKeyUseCase;
 import com.magrathea.trustengine.application.kms.key.PlaintextPrivateKeyCustodyConstraint;
-import com.magrathea.trustengine.application.kms.key.RejectConflictingSigningOperationUseCase;
+import com.magrathea.trustengine.application.kms.key.SigningAuditEvent;
 import com.magrathea.trustengine.application.kms.key.SigningJournalCapacityExhaustedException;
 import com.magrathea.trustengine.application.kms.key.SigningJournalIntegrityException;
+import com.magrathea.trustengine.application.kms.key.SigningOperationAdmission;
 import com.magrathea.trustengine.application.kms.key.SigningOperationIdConflictException;
 import com.magrathea.trustengine.application.kms.key.SigningResultJournalKeyProvider;
 import com.magrathea.trustengine.application.kms.key.SigningResultJournalKeys;
@@ -105,19 +107,21 @@ public class KmsSigningResultJournalSteps {
     private byte[] committedBytes;
     private RuntimeException integrityFailure;
     private Map<String, byte[]> journalBytesAfterTamper = Map.of();
-    private RestrictedLocalKeyAuditOutboxAdapter auditOutbox;
     private RestrictedLocalSigningAuditOutboxAdapter signingAuditOutbox;
     private AuditedSignContentUseCase capacityExhaustionUseCase;
+    private AuditedSignContentUseCase conflictContentUseCase;
     private ContentSigningProviderPort signingProvider;
+    private SigningOperationAdmission signingOperationAdmission;
+    private byte[] originalContent;
+    private KeyHandle alternateKeyHandle;
+    private List<SigningAuditEvent> exactSigningEvents = List.of();
     private Map<String, byte[]> recordedJournalBytes = Map.of();
     private byte[] recordedOutboxBytes;
     private int authorizationInvocations;
     private RuntimeException signingFailure;
-    private RejectConflictingSigningOperationUseCase conflictUseCase;
     private int providerInvocations;
     private int auditDurabilityCalls;
     private int journalDurabilityCalls;
-    private int journalReserveAttempts;
 
     @Given("independent encryption and request-binding keys are supplied outside the journal, outbox, and custody directories")
     public void independentExternalKeysAreSupplied() throws IOException {
@@ -369,28 +373,105 @@ public class KmsSigningResultJournalSteps {
             String operationId,
             String callerIdentity,
             String keyHandle,
-            String content) throws IOException, GeneralSecurityException {
+            String content) throws IOException {
         independentExternalKeysAreSupplied();
+        var journalDurability = new ObservingSigningResultJournalDurability();
+        var auditDurability = new ObservingAuditOutboxDurability();
         journal = new RestrictedLocalSigningResultJournalAdapter(
-                journalDirectory, keyProvider, new ObservingSigningResultJournalDurability());
-        auditOutbox = new RestrictedLocalKeyAuditOutboxAdapter(
-                outboxDirectory, new ObservingAuditOutboxDurability());
-        byte[] originalContent = content.getBytes(StandardCharsets.UTF_8);
-        binding = new SigningRequestBinding(
-                new SigningOperationId(operationId),
+                journalDirectory, keyProvider, journalDurability);
+        signingAuditOutbox = new RestrictedLocalSigningAuditOutboxAdapter(
+                outboxDirectory, auditDurability);
+
+        PlainFileKeyStoreConfiguration custodyConfiguration = new PlainFileKeyStoreConfiguration(
+                custodyDirectory,
+                true,
+                PlaintextPrivateKeyCustodyConstraint.PERMITTED,
+                ProcessHandle.current().info().user().orElseThrow());
+        List<String> acceptanceHandles = List.of(keyHandle, keyHandle + "-conflict");
+        int[] nextHandle = {0};
+        PlainFileKeyStoreAdapter custody = PlainFileKeyStoreAdapter.selectedForAcceptance(
+                custodyConfiguration,
+                () -> acceptanceHandles.get(nextHandle[0]++),
+                new FileChannelCustodyPublicationDurability(),
+                new FileChannelRecoveryIndexDurability());
+        GenerateKeyUseCase generator = new GenerateKeyUseCase(
+                custody,
+                new RestrictedLocalKeyAuditOutboxAdapter(generationOutboxDirectory),
+                Clock.fixed(Instant.parse("2026-02-03T04:05:06Z"), ZoneOffset.UTC));
+        var originalKey = generator.generate(new GenerateKeyCommand(
                 callerIdentity,
-                new KeyHandle(keyHandle),
-                SigningOperationKind.SIGN_CONTENT,
-                SigningScheme.SHA_256_WITH_ECDSA,
-                new SigningRequestFingerprint(hmac(
-                        expectedKeys.requestBindingKey(), originalContent)));
-        exactResult = new SigningSuccessResult(EXACT_SIGNATURE);
-        journal.commit(binding, exactResult);
-        conflictUseCase = new RejectConflictingSigningOperationUseCase(journal);
-        signingProvider = (requestedHandle, algorithm, requestedContent) -> {
+                KmsKeyAlgorithm.EC_P256,
+                Set.of(KmsKeyUsage.SIGN),
+                "operation-conflict-original-key"));
+        var alternateKey = generator.generate(new GenerateKeyCommand(
+                callerIdentity,
+                KmsKeyAlgorithm.EC_P256,
+                Set.of(KmsKeyUsage.SIGN),
+                "operation-conflict-alternate-key"));
+        assertEquals(new KeyHandle(keyHandle), originalKey.keyHandle());
+        alternateKeyHandle = alternateKey.keyHandle();
+        originalContent = content.getBytes(StandardCharsets.UTF_8);
+
+        JcaContentSigningAdapter initialJcaProvider = new JcaContentSigningAdapter(custody);
+        ContentSigningProviderPort initialProvider = (requestedHandle, algorithm, requestedContent) -> {
             providerInvocations++;
-            return EXACT_SIGNATURE.clone();
+            return initialJcaProvider.signContent(requestedHandle, algorithm, requestedContent);
         };
+        AuditedSignContentUseCase initialUseCase = new AuditedSignContentUseCase(
+                (requestedCaller, requestedHandle) -> {
+                    assertEquals(callerIdentity, requestedCaller);
+                    assertEquals(originalKey.keyHandle(), requestedHandle);
+                },
+                custody,
+                keyProvider,
+                journal,
+                signingAuditOutbox,
+                initialProvider,
+                Clock.fixed(Instant.parse("2026-02-03T04:05:07Z"), ZoneOffset.UTC));
+        byte[] exactSignature = initialUseCase.signContent(
+                callerIdentity,
+                new SigningOperationId(operationId),
+                originalKey.keyHandle(),
+                ContentSigningAlgorithm.SHA_256_WITH_ECDSA,
+                originalContent);
+        assertEquals(1, providerInvocations);
+
+        CommittedAuditedSigningOperation initialCommitted = journal
+                .findCommittedAuditedOperation(new SigningOperationId(operationId))
+                .orElseThrow();
+        binding = initialCommitted.binding();
+        exactResult = new SigningSuccessResult(exactSignature);
+        assertEquals(exactResult, initialCommitted.terminalResult());
+        exactSigningEvents = signingAuditOutbox.readSigningCommitted();
+        assertEquals(2, exactSigningEvents.size());
+
+        PlainFileKeyStoreAdapter reopenedCustody = PlainFileKeyStoreAdapter.selectedForAcceptance(
+                custodyConfiguration,
+                () -> "unused-reopened-handle",
+                new FileChannelCustodyPublicationDurability(),
+                new FileChannelRecoveryIndexDurability());
+        journal = new RestrictedLocalSigningResultJournalAdapter(
+                journalDirectory, keyProvider, journalDurability);
+        signingAuditOutbox = new RestrictedLocalSigningAuditOutboxAdapter(
+                outboxDirectory, auditDurability);
+        JcaContentSigningAdapter reopenedJcaProvider = new JcaContentSigningAdapter(reopenedCustody);
+        ContentSigningProviderPort observedProvider = (requestedHandle, algorithm, requestedContent) -> {
+            providerInvocations++;
+            return reopenedJcaProvider.signContent(requestedHandle, algorithm, requestedContent);
+        };
+        conflictContentUseCase = new AuditedSignContentUseCase(
+                (requestedCaller, requestedHandle) -> authorizationInvocations++,
+                reopenedCustody,
+                keyProvider,
+                journal,
+                signingAuditOutbox,
+                observedProvider,
+                Clock.fixed(Instant.parse("2026-02-03T04:05:08Z"), ZoneOffset.UTC));
+        signingOperationAdmission = new SigningOperationAdmission(journal);
+        providerInvocations = 0;
+        authorizationInvocations = 0;
+        journalDurabilityCalls = 0;
+        auditDurabilityCalls = 0;
     }
 
     @Given("the encrypted signing-result journal cannot reserve the bounded terminal-result capacity for a new SigningOperationId")
@@ -449,7 +530,6 @@ public class KmsSigningResultJournalSteps {
         recordedOutboxBytes = Files.readAllBytes(activeOutboxPath());
         journalDurabilityCalls = 0;
         auditDurabilityCalls = 0;
-        journalReserveAttempts = 0;
     }
 
     @When("the caller attempts audited signContent")
@@ -469,49 +549,39 @@ public class KmsSigningResultJournalSteps {
 
     @When("a command reuses that SigningOperationId with a different caller")
     public void commandReusesOperationWithDifferentCaller() {
-        attemptConflict(new SigningRequestBinding(
-                binding.operationId(),
+        attemptContentConflict(
                 binding.callerIdentity() + "-conflict",
                 binding.keyHandle(),
-                binding.operationKind(),
-                binding.signingScheme(),
-                binding.fingerprint()));
+                originalContent);
     }
 
     @When("a command reuses that SigningOperationId with a different KeyHandle")
     public void commandReusesOperationWithDifferentKeyHandle() {
-        attemptConflict(new SigningRequestBinding(
-                binding.operationId(),
-                binding.callerIdentity(),
-                new KeyHandle(binding.keyHandle().token() + "-conflict"),
-                binding.operationKind(),
-                binding.signingScheme(),
-                binding.fingerprint()));
+        attemptContentConflict(binding.callerIdentity(), alternateKeyHandle, originalContent);
     }
 
     @When("a command reuses that SigningOperationId with a different original content")
-    public void commandReusesOperationWithDifferentOriginalContent()
-            throws GeneralSecurityException {
-        attemptConflict(new SigningRequestBinding(
-                binding.operationId(),
+    public void commandReusesOperationWithDifferentOriginalContent() {
+        attemptContentConflict(
                 binding.callerIdentity(),
                 binding.keyHandle(),
-                binding.operationKind(),
-                binding.signingScheme(),
-                new SigningRequestFingerprint(hmac(
-                        expectedKeys.requestBindingKey(),
-                        "different-original-content".getBytes(StandardCharsets.UTF_8)))));
+                "different-original-content".getBytes(StandardCharsets.UTF_8));
     }
 
     @When("a command reuses that SigningOperationId with a different operation type")
     public void commandReusesOperationWithDifferentOperationType() {
-        attemptConflict(new SigningRequestBinding(
-                binding.operationId(),
-                binding.callerIdentity(),
-                binding.keyHandle(),
-                SigningOperationKind.SIGN_PREHASHED,
-                binding.signingScheme(),
-                binding.fingerprint()));
+        try {
+            signingOperationAdmission.rejectConflict(new SigningRequestBinding(
+                    binding.operationId(),
+                    binding.callerIdentity(),
+                    binding.keyHandle(),
+                    SigningOperationKind.SIGN_PREHASHED,
+                    binding.signingScheme(),
+                    binding.fingerprint()));
+            fail("Conflicting operation type must be rejected by canonical admission");
+        } catch (SigningOperationIdConflictException failure) {
+            signingFailure = failure;
+        }
     }
 
     @Then("the typed signing error {string} is returned")
@@ -528,7 +598,6 @@ public class KmsSigningResultJournalSteps {
         assertEquals(SigningOperationIdConflictException.REASON, expectedReason);
         assertEquals(expectedReason, typedFailure.reason());
         assertEquals(expectedReason, typedFailure.getMessage());
-        assertEquals(0, journalReserveAttempts);
         assertEquals(0, journalDurabilityCalls);
         assertEquals(0, auditDurabilityCalls);
     }
@@ -558,7 +627,9 @@ public class KmsSigningResultJournalSteps {
 
     @Then("the audit-outbox bytes are unchanged")
     public void auditOutboxBytesAreUnchanged() throws IOException {
-        assertArrayEquals(recordedOutboxBytes, Files.readAllBytes(auditOutbox.outboxPath()));
+        assertArrayEquals(
+                recordedOutboxBytes,
+                Files.readAllBytes(signingAuditOutbox.outboxPath()));
         assertEquals(0, auditDurabilityCalls);
     }
 
@@ -573,29 +644,35 @@ public class KmsSigningResultJournalSteps {
         assertEquals(exactResult, reopened.terminalResult());
         assertEquals(exactResult, reopenedJournal.committedResult(binding));
 
-        RestrictedLocalKeyAuditOutboxAdapter reopenedOutbox =
-                new RestrictedLocalKeyAuditOutboxAdapter(outboxDirectory);
-        assertTrue(reopenedOutbox.readCommitted().isEmpty());
+        CommittedAuditedSigningOperation reopenedAudited = reopenedJournal
+                .findCommittedAuditedOperation(binding.operationId())
+                .orElseThrow(() -> new AssertionError("Audited signing operation is missing"));
+        assertEquals(binding, reopenedAudited.binding());
+        assertEquals(exactResult, reopenedAudited.terminalResult());
+        RestrictedLocalSigningAuditOutboxAdapter reopenedOutbox =
+                new RestrictedLocalSigningAuditOutboxAdapter(outboxDirectory);
+        assertEquals(exactSigningEvents, reopenedOutbox.readSigningCommitted());
+        assertEquals(2, reopenedOutbox.readSigningCommitted().size());
         LogicalSigningJournalEvidence.assertUnchanged(recordedJournalBytes, reopenedJournal);
         assertArrayEquals(recordedOutboxBytes, Files.readAllBytes(reopenedOutbox.outboxPath()));
     }
 
     private Path activeOutboxPath() {
-        return signingAuditOutbox == null
-                ? auditOutbox.outboxPath()
-                : signingAuditOutbox.outboxPath();
+        return signingAuditOutbox.outboxPath();
     }
 
-    private void attemptConflict(SigningRequestBinding conflictingBinding) {
+    private void attemptContentConflict(
+            String conflictingCaller,
+            KeyHandle conflictingHandle,
+            byte[] conflictingContent) {
         try {
-            conflictUseCase.rejectConflict(conflictingBinding);
-            journalReserveAttempts++;
-            journal.reserve(conflictingBinding);
-            signingProvider.signContent(
-                    conflictingBinding.keyHandle(),
+            conflictContentUseCase.signContent(
+                    conflictingCaller,
+                    binding.operationId(),
+                    conflictingHandle,
                     ContentSigningAlgorithm.SHA_256_WITH_ECDSA,
-                    ORIGINAL_CONTENT);
-            fail("Conflicting operation identity must be rejected before signing admission");
+                    conflictingContent);
+            fail("Conflicting operation identity must be rejected before provider entry");
         } catch (SigningOperationIdConflictException failure) {
             signingFailure = failure;
         }

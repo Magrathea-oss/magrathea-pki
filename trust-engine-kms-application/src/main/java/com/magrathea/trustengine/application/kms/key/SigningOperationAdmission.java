@@ -5,18 +5,19 @@ import com.magrathea.trustengine.kms.signing.SigningRequestBindingRelation;
 import java.util.Objects;
 
 /**
- * Rejects a reused signing operation identity when its durable request binding differs.
+ * Applies canonical durable-binding admission for a signing operation identity.
  *
- * <p>This narrow use case performs no reservation, audit append, provider call, result replay, or
- * successful signing coordination.</p>
+ * <p>The admission boundary compares the complete request binding before any reservation, audit
+ * append, or provider call. It does not execute a signing operation or claim support for an
+ * operation kind.</p>
  *
  * <p>Traceability: UC-KMS-SIGN, REQ-KMS-KEY-AUDIT-009;
  * {@code features/kms/key-audit.feature}; ARC42 requirements appendix, A.7.</p>
  */
-public final class RejectConflictingSigningOperationUseCase {
+public final class SigningOperationAdmission {
     private final SigningResultJournal journal;
 
-    public RejectConflictingSigningOperationUseCase(SigningResultJournal journal) {
+    public SigningOperationAdmission(SigningResultJournal journal) {
         this.journal = Objects.requireNonNull(journal, "journal");
     }
 

@@ -32,7 +32,7 @@ import java.util.Objects;
  * provider invocation or store mutation.</p>
  *
  * <p>Traceability: UC-KMS-SIGN, REQ-KMS-KEY-AUDIT-002, REQ-KMS-KEY-AUDIT-006 through
- * REQ-KMS-KEY-AUDIT-008; {@code
+ * REQ-KMS-KEY-AUDIT-009; {@code
  * features/kms/key-audit.feature}; ARC42 requirements appendix, A.7.</p>
  */
 public final class AuditedSignContentUseCase {
@@ -44,6 +44,7 @@ public final class AuditedSignContentUseCase {
     private final ContentSigningProviderPort signingProvider;
     private final Clock clock;
     private final AuditedSigningRequestBindingFactory bindingFactory;
+    private final SigningOperationAdmission operationAdmission;
     private final AuditedSigningCheckpointPort checkpointPort;
 
     public AuditedSignContentUseCase(
@@ -82,6 +83,7 @@ public final class AuditedSignContentUseCase {
         this.signingProvider = Objects.requireNonNull(signingProvider, "signingProvider");
         this.clock = Objects.requireNonNull(clock, "clock");
         this.bindingFactory = new AuditedSigningRequestBindingFactory(this.journalKeyProvider);
+        this.operationAdmission = new SigningOperationAdmission(this.journal);
         this.checkpointPort = Objects.requireNonNull(checkpointPort, "checkpointPort");
     }
 
@@ -106,6 +108,7 @@ public final class AuditedSignContentUseCase {
 
         SigningRequestBinding binding =
                 bindingFactory.create(caller, operationId, keyHandle, exactContent);
+        operationAdmission.rejectConflict(binding);
         byte[] replayedResult = replayCommittedTerminalResult(binding);
         if (replayedResult != null) {
             return replayedResult;
