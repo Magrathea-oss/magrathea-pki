@@ -203,3 +203,57 @@ Feature: KMS Audit Trail for Key Operations
     And process A releases the OS lock only after releasing the response
     And reopening the journal yields only process A's reservation and exact terminal result, with no record for process B
     And reopening the audit outbox yields only process A's KEY_SIGNING_INTENT and KEY_USED_FOR_SIGN, with no event for process B
+
+  @functional-requirement @not-implemented @adr-0011 @REQ-KMS-KEY-AUDIT-013
+  Scenario: Missing independent journal key material blocks new audited signing admission
+    Given a new audited signContent command has not been admitted
+    And the external journal key provider cannot supply at least one required independent AES-256-GCM or request-binding HMAC key
+    And both durable-store byte sequences are recorded
+    When the caller attempts the new audited signContent command
+    Then the stable typed signing error "SIGNING_JOURNAL_KEY_UNAVAILABLE" is returned
+    And the error occurs before any durable journal reservation or KEY_SIGNING_INTENT
+    And the signing provider is not invoked
+    And both durable stores remain unchanged
+    And the returned error contains no key material, provider credential, provider-specific detail, exception message, or stack trace
+
+  @functional-requirement @not-implemented @adr-0011 @REQ-KMS-KEY-AUDIT-014
+  Scenario Outline: Audit commit failure preserves the exact recoverable state at each signing boundary
+    Given a new audited signContent command and two available durable stores
+    And the signing provider would return one exact DER-encoded ECDSA-Sig-Value
+    And the audit outbox fails to durably commit <failedAuditCommit>
+    When the caller invokes the audited signContent command
+    Then the stable typed signing error "SIGNING_AUDIT_COMMIT_FAILURE" is returned
+    And no signature is released
+    And the signing provider has been invoked <initialProviderInvocations> times
+    And the encrypted journal contains <initialJournalState>
+    And the audit outbox contains <initialAuditState>
+    When audit availability is restored and authorized recovery retries the exact operation
+    Then authorized recovery <recoveryBehavior>
+    And the exact provider result is released only after its KEY_USED_FOR_SIGN is durable
+    And the total number of signing-provider invocations is 1
+    And the encrypted journal contains exactly one reservation and the exact successful result
+    And the audit outbox contains exactly one KEY_SIGNING_INTENT and one KEY_USED_FOR_SIGN
+    And no signing-provider invocation occurs after an exact provider result is durable
+
+    Examples:
+      | failedAuditCommit                                      | initialProviderInvocations | initialJournalState                                      | initialAuditState                                      | recoveryBehavior                                                                                                         |
+      | KEY_SIGNING_INTENT after the durable reservation       | 0                          | one durable reservation and no terminal result          | no KEY_SIGNING_INTENT and no terminal audit event       | commits the missing KEY_SIGNING_INTENT, performs the first provider invocation, and commits the exact result and KEY_USED_FOR_SIGN |
+      | KEY_USED_FOR_SIGN after the exact successful result    | 1                          | one durable reservation and the exact successful result | one KEY_SIGNING_INTENT and no terminal audit event      | appends only the missing KEY_USED_FOR_SIGN and performs no provider invocation                                           |
+
+  @functional-requirement @not-implemented @adr-0011 @REQ-KMS-KEY-AUDIT-015
+  Scenario: Missing historical decryption key fails exact success replay closed without re-signing
+    Given an audited signContent operation has a committed exact successful result and matching KEY_USED_FOR_SIGN
+    And the same authorized caller retries the exact command with the same SigningOperationId
+    And the required historical AES-256-GCM decryption key is unavailable from the test external journal key provider
+    And both durable-store byte sequences are recorded
+    And the test key provider models only the external port boundary and makes no production key-custody claim
+    When the KMS attempts exact result replay
+    Then the stable typed signing error "SIGNING_RESULT_REPLAY_UNAVAILABLE" is returned
+    And no signature is released
+    And the signing provider is not invoked
+    And neither durable store is changed
+    And the replay-unavailable error grants no permission to re-sign
+    When the exact historical AES-256-GCM key is restored and the exact retry is repeated
+    Then the KMS returns signature bytes identical to the original successful result
+    And the signing provider remains uninvoked across both retries
+    And neither durable store is changed
