@@ -258,7 +258,7 @@ Feature: KMS Audit Trail for Key Operations
     And the signing provider remains uninvoked across both retries
     And neither durable store is changed
 
-  @functional-requirement @not-implemented @adr-0011 @REQ-KMS-KEY-AUDIT-016
+  @functional-requirement @implemented-and-validated @adr-0011 @REQ-KMS-KEY-AUDIT-016
   Scenario Outline: Restart distinguishes failed force acknowledgement from a physically torn result-journal write
     Given one exact audited signContent command whose provider returns one exact DER-encoded ECDSA-Sig-Value
     And the process stops after <journalWriteOutcome>
