@@ -3,7 +3,8 @@ package com.magrathea.trustengine.kms.signing;
 import java.util.Optional;
 
 public enum SigningOperationKind {
-    SIGN_CONTENT("SIGN_CONTENT");
+    SIGN_CONTENT("SIGN_CONTENT"),
+    SIGN_PREHASHED("SIGN_PREHASHED");
 
     private final String wireToken;
 
