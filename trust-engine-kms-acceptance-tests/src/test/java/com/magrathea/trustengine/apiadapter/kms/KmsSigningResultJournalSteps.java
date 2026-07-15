@@ -173,6 +173,7 @@ public class KmsSigningResultJournalSteps {
                 new SigningRequestFingerprint(fingerprint));
         exactResult = new SigningSuccessResult(EXACT_SIGNATURE);
 
+        journal.reserve(binding);
         journal.commit(binding, exactResult);
         committedBytes = readJournalBytes();
         assertTrue(committedBytes.length > 8);
@@ -209,9 +210,28 @@ public class KmsSigningResultJournalSteps {
             assertFalse(rawText.contains(forbidden));
         }
         try (var files = Files.list(journalDirectory)) {
-            assertEquals(Set.of(RestrictedLocalSigningResultJournalAdapter.FILE_NAME),
-                    files.map(path -> path.getFileName().toString())
-                            .collect(java.util.stream.Collectors.toUnmodifiableSet()));
+            Set<String> names = files.map(path -> path.getFileName().toString())
+                    .collect(java.util.stream.Collectors.toUnmodifiableSet());
+            assertEquals(3, names.size());
+            assertTrue(names.contains(RestrictedLocalSigningResultJournalAdapter.FILE_NAME));
+            assertEquals(1L, names.stream().filter(name -> name.endsWith(
+                    RestrictedLocalSigningResultJournalAdapter.PRIMARY_SEGMENT_SUFFIX)).count());
+            assertEquals(1L, names.stream().filter(name -> name.endsWith(
+                    RestrictedLocalSigningResultJournalAdapter.RECOVERY_SEGMENT_SUFFIX)).count());
+        }
+        for (Path path : journal.logicalJournalPaths()) {
+            assertTrue(Files.isRegularFile(path, LinkOption.NOFOLLOW_LINKS));
+            assertFalse(Files.isSymbolicLink(path));
+            assertEquals(
+                    PosixFilePermissions.fromString("rw-------"),
+                    Files.getPosixFilePermissions(path, LinkOption.NOFOLLOW_LINKS));
+            assertEquals(1L, ((Number) Files.getAttribute(
+                    path, "unix:nlink", LinkOption.NOFOLLOW_LINKS)).longValue());
+            if (!path.equals(journal.journalPath())) {
+                assertEquals(
+                        RestrictedLocalSigningResultJournalAdapter.SEGMENT_SLOT_BYTES,
+                        Files.size(path));
+            }
         }
         assertTrue(Files.isRegularFile(externalKeyDirectory.resolve("aes-256-gcm.key")));
         assertTrue(Files.isRegularFile(externalKeyDirectory.resolve("request-binding-hmac.key")));
@@ -219,9 +239,14 @@ public class KmsSigningResultJournalSteps {
 
     @Then("changing one authenticated frame byte causes the typed error {string}")
     public void changingAuthenticatedFrameByteFailsClosed(String expectedReason) throws IOException {
+        Path primarySegment = journal.logicalJournalPaths().stream()
+                .filter(path -> path.getFileName().toString().endsWith(
+                        RestrictedLocalSigningResultJournalAdapter.PRIMARY_SEGMENT_SUFFIX))
+                .findFirst()
+                .orElseThrow();
         try (FileChannel channel = FileChannel.open(
-                journal.journalPath(), StandardOpenOption.READ, StandardOpenOption.WRITE)) {
-            long authenticatedByteOffset = channel.size() - 1L;
+                primarySegment, StandardOpenOption.READ, StandardOpenOption.WRITE)) {
+            long authenticatedByteOffset = Integer.BYTES + 16L;
             ByteBuffer original = ByteBuffer.allocate(1);
             channel.position(authenticatedByteOffset);
             assertEquals(1, channel.read(original));
@@ -463,7 +488,7 @@ public class KmsSigningResultJournalSteps {
 
     private byte[] readJournalBytes() {
         try {
-            return Files.readAllBytes(journal.journalPath());
+            return LogicalSigningJournalEvidence.allBytes(journal);
         } catch (IOException failure) {
             throw new AssertionError(failure);
         }

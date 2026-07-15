@@ -1,12 +1,39 @@
 package com.magrathea.trustengine.infrastructure.kms.key;
 
 import java.io.IOException;
+import java.nio.ByteBuffer;
 import java.nio.channels.FileChannel;
 import java.nio.file.Path;
 
 /** Filesystem durability boundary used by the restricted signing-result journal. */
 public interface SigningResultJournalDurability {
     void forceFile(FileChannel channel) throws IOException;
+
+    default void forceReservedCapacity(FileChannel channel) throws IOException {
+        forceFile(channel);
+    }
+
+    default void forceReservationCommit(FileChannel channel) throws IOException {
+        forceFile(channel);
+    }
+
+    default void forceTerminalCommit(FileChannel channel) throws IOException {
+        forceFile(channel);
+    }
+
+    default void writeReservedTerminal(
+            FileChannel channel,
+            ByteBuffer encryptedFrame,
+            long trailerPosition,
+            ByteBuffer commitTrailer) throws IOException {
+        while (encryptedFrame.hasRemaining()) {
+            channel.write(encryptedFrame);
+        }
+        channel.position(trailerPosition);
+        while (commitTrailer.hasRemaining()) {
+            channel.write(commitTrailer);
+        }
+    }
 
     void forceDirectory(Path directory) throws IOException;
 }

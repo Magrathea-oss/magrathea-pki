@@ -69,6 +69,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
@@ -104,7 +105,7 @@ public class KmsAuditedSignContentSteps {
     private RestrictedLocalSigningAuditOutboxAdapter signingOutbox;
     private byte[] releasedSignature;
     private byte[] privateKeyBytes;
-    private byte[] journalBytesAfterSuccess;
+    private Map<String, byte[]> journalBytesAfterSuccess = Map.of();
     private byte[] outboxBytesAfterSuccess;
     private List<SigningAuditEvent> signingEvents = List.of();
     private CommittedAuditedSigningOperation committedOperation;
@@ -355,7 +356,7 @@ public class KmsAuditedSignContentSteps {
                 .map(component -> component.getName().toLowerCase(Locale.ROOT))
                 .noneMatch(KmsAuditedSignContentSteps::forbiddenAuditField));
         byte[] rawOutbox = Files.readAllBytes(signingOutbox.outboxPath());
-        byte[] rawJournal = Files.readAllBytes(journal.journalPath());
+        byte[] rawJournal = LogicalSigningJournalEvidence.allBytes(journal);
         for (byte[] rawStore : List.of(rawOutbox, rawJournal)) {
             assertFalse(contains(rawStore, content));
             assertFalse(contains(rawStore, sha256(content)));
@@ -371,7 +372,7 @@ public class KmsAuditedSignContentSteps {
 
     @Then("reopening both durable stores yields the same operation, exact signature result, and two audit events unchanged")
     public void reopeningStoresPreservesBindingResultAndEvents() throws IOException {
-        journalBytesAfterSuccess = Files.readAllBytes(journal.journalPath());
+        journalBytesAfterSuccess = LogicalSigningJournalEvidence.snapshot(journal);
         outboxBytesAfterSuccess = Files.readAllBytes(signingOutbox.outboxPath());
         RestrictedLocalSigningResultJournalAdapter reopenedJournal =
                 new RestrictedLocalSigningResultJournalAdapter(journalDirectory, keyProvider);
@@ -394,7 +395,7 @@ public class KmsAuditedSignContentSteps {
                 reopened.intentCommitment(),
                 reopenedOutbox.committedFrameCommitment(reopenedIntent.eventId()));
         assertEquals(reopened.terminalResultCommitment(), reopenedSuccess.terminalResultCommitment());
-        assertArrayEquals(journalBytesAfterSuccess, Files.readAllBytes(reopenedJournal.journalPath()));
+        LogicalSigningJournalEvidence.assertUnchanged(journalBytesAfterSuccess, reopenedJournal);
         assertArrayEquals(outboxBytesAfterSuccess, Files.readAllBytes(reopenedOutbox.outboxPath()));
     }
 
@@ -460,11 +461,28 @@ public class KmsAuditedSignContentSteps {
         @Override
         public void forceFile(FileChannel channel) throws IOException {
             delegate.forceFile(channel);
+        }
+
+        @Override
+        public void forceReservedCapacity(FileChannel channel) throws IOException {
+            delegate.forceFile(channel);
+        }
+
+        @Override
+        public void forceReservationCommit(FileChannel channel) throws IOException {
+            delegate.forceFile(channel);
             if (protocolActive) {
                 journalProtocolForces++;
-                protocolOrder.add(journalProtocolForces == 1
-                        ? "journal-reservation-durable"
-                        : "terminal-result-durable");
+                protocolOrder.add("journal-reservation-durable");
+            }
+        }
+
+        @Override
+        public void forceTerminalCommit(FileChannel channel) throws IOException {
+            delegate.forceFile(channel);
+            if (protocolActive) {
+                journalProtocolForces++;
+                protocolOrder.add("terminal-result-durable");
             }
         }
 

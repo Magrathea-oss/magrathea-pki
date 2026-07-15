@@ -60,6 +60,7 @@ import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CountDownLatch;
@@ -94,7 +95,8 @@ public class KmsAuditedSigningFailureSteps {
     private List<SigningAuditEvent> events = List.of();
     private SigningProviderFailureException releasedFailure;
     private byte[] privateKeyBytes;
-    private byte[] journalBytes;
+    private byte[] logicalJournalBytes;
+    private Map<String, byte[]> journalBytes = Map.of();
     private byte[] outboxBytes;
     private int providerInvocations;
     private int journalForces;
@@ -180,7 +182,8 @@ public class KmsAuditedSigningFailureSteps {
 
         committedOperation = journal.findCommittedAuditedOperation(OPERATION_ID).orElseThrow();
         events = signingOutbox.readSigningCommitted();
-        journalBytes = Files.readAllBytes(journal.journalPath());
+        logicalJournalBytes = LogicalSigningJournalEvidence.allBytes(journal);
+        journalBytes = LogicalSigningJournalEvidence.snapshot(journal);
         outboxBytes = Files.readAllBytes(signingOutbox.outboxPath());
     }
 
@@ -234,7 +237,7 @@ public class KmsAuditedSigningFailureSteps {
                 instanceof com.magrathea.trustengine.kms.signing.SigningSuccessResult);
         assertTrue(events.stream().noneMatch(event ->
                 event.type() == SigningAuditEventType.KEY_USED_FOR_SIGN));
-        for (byte[] store : List.of(journalBytes, outboxBytes)) {
+        for (byte[] store : List.of(logicalJournalBytes, outboxBytes)) {
             assertFalse(contains(store, CONTENT));
             assertFalse(contains(store, MessageDigest.getInstance("SHA-256").digest(CONTENT)));
             assertFalse(contains(store, privateKeyBytes));
@@ -266,7 +269,7 @@ public class KmsAuditedSigningFailureSteps {
         assertEquals(releasedFailure.failureResult(), replayed.failureResult());
         assertEquals(1, providerInvocations);
         assertEquals(forcesBeforeRetry, journalForces + auditForces);
-        assertArrayEquals(journalBytes, Files.readAllBytes(reopenedJournal.journalPath()));
+        LogicalSigningJournalEvidence.assertUnchanged(journalBytes, reopenedJournal);
         assertArrayEquals(outboxBytes, Files.readAllBytes(reopenedOutbox.outboxPath()));
         assertEquals(committedOperation,
                 reopenedJournal.findCommittedAuditedOperation(OPERATION_ID).orElseThrow());
@@ -359,11 +362,28 @@ public class KmsAuditedSigningFailureSteps {
         @Override
         public void forceFile(FileChannel channel) throws IOException {
             delegate.forceFile(channel);
+        }
+
+        @Override
+        public void forceReservedCapacity(FileChannel channel) throws IOException {
+            delegate.forceFile(channel);
+        }
+
+        @Override
+        public void forceReservationCommit(FileChannel channel) throws IOException {
+            delegate.forceFile(channel);
             if (protocolActive) {
                 journalForces++;
-                protocolOrder.add(journalForces == 1
-                        ? "journal-reservation-durable"
-                        : "terminal-result-durable");
+                protocolOrder.add("journal-reservation-durable");
+            }
+        }
+
+        @Override
+        public void forceTerminalCommit(FileChannel channel) throws IOException {
+            delegate.forceFile(channel);
+            if (protocolActive) {
+                journalForces++;
+                protocolOrder.add("terminal-result-durable");
             }
         }
 

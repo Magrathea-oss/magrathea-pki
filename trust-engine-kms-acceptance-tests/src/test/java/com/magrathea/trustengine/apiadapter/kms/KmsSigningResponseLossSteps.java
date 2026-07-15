@@ -45,6 +45,7 @@ import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
@@ -72,7 +73,7 @@ public class KmsSigningResponseLossSteps {
     private CommittedAuditedSigningOperation committedOperation;
     private List<SigningAuditEvent> committedEvents;
     private byte[] lostResponse;
-    private byte[] recordedJournalBytes;
+    private Map<String, byte[]> recordedJournalBytes = Map.of();
     private byte[] recordedOutboxBytes;
     private byte[] replayedResponse;
     private int initialProviderInvocations;
@@ -160,7 +161,7 @@ public class KmsSigningResponseLossSteps {
                 lostResponse,
                 assertInstanceOf(SigningSuccessResult.class, committedOperation.terminalResult())
                         .derSignature());
-        recordedJournalBytes = Files.readAllBytes(journal.journalPath());
+        recordedJournalBytes = LogicalSigningJournalEvidence.snapshot(journal);
         recordedOutboxBytes = Files.readAllBytes(outbox.outboxPath());
     }
 
@@ -206,7 +207,7 @@ public class KmsSigningResponseLossSteps {
 
     @Then("neither durable store is changed")
     public void neitherStoreIsChanged() throws IOException {
-        assertArrayEquals(recordedJournalBytes, Files.readAllBytes(journal.journalPath()));
+        LogicalSigningJournalEvidence.assertUnchanged(recordedJournalBytes, journal);
         assertArrayEquals(recordedOutboxBytes, Files.readAllBytes(outbox.outboxPath()));
         assertEquals(committedOperation,
                 journal.findCommittedAuditedOperation(OPERATION_ID).orElseThrow());
@@ -240,7 +241,7 @@ public class KmsSigningResponseLossSteps {
         assertEquals(committedOperation,
                 reopenedJournal.findCommittedAuditedOperation(OPERATION_ID).orElseThrow());
         assertEquals(committedEvents, reopenedOutbox.readSigningCommitted());
-        assertArrayEquals(recordedJournalBytes, Files.readAllBytes(reopenedJournal.journalPath()));
+        LogicalSigningJournalEvidence.assertUnchanged(recordedJournalBytes, reopenedJournal);
         assertArrayEquals(recordedOutboxBytes, Files.readAllBytes(reopenedOutbox.outboxPath()));
     }
 
