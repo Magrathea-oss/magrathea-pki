@@ -1,0 +1,133 @@
+{
+  "schemaVersion": "dataset-sft-promotion-v1",
+  "approvalId": "approval0045",
+  "episodeId": "0045-signing-operation-state-release-gate",
+  "status": "CURATED_SFT",
+  "datasetWriterStatus": "ACCEPTED_RAW",
+  "reviewedRepositoryHead": "3959a6c6d9823a5ea8697de931188b29107bf47e",
+  "reviewedRepositoryTree": "6f73ca470f62ce62cd1d2633364d4312839397c2",
+  "rawEpisode": {
+    "path": "docs/dataset/raw/v2/0045-signing-operation-state-release-gate.json",
+    "sha256": "bc651d6b8ec6b771ef5862eaf3142466e2b0e31978d67a96cbcae741051d0b71",
+    "byteSize": 87226,
+    "unchanged": true
+  },
+  "sourceSealedTrace": {
+    "traceId": "3f2ca36d-2d32-4aad-bd7a-841862ffdb06",
+    "eventsSha256": "7817d2219779762ac2d06808b161ac11bb52fb47b32d40ced05bf2cbb2dbccee",
+    "metadataSha256": "60d7d5688537a41882fdb777cce4112ac905176ac964c4777f00fc3a7bb7bb6a",
+    "sealSha256": "78fc2ffa246eee22579429555815a6edd4a731b1d872ffdd3005e15c6aad879e",
+    "eventCount": 407,
+    "finalEventHash": "520b4b1749c4ae0127383a31ffbb00ef9f94a3cb1c7d25b1fa4e7c488df1cf0c",
+    "toolPairing": "66/66/66"
+  },
+  "reviewedArtifact": {
+    "path": "docs/dataset/curated/quarantine/0045-signing-operation-state-release-gate.json",
+    "sha256": "7aef79efed7a3c8e884da74ab1d35e0e57c5710670df231c19d0ac4909e044be",
+    "byteSize": 102188,
+    "messagesCanonicalSha256": "d611c38500607171dd255e75100e12d9ebcc156ed01760fe297ec24c2bd4af6a",
+    "statusAtReview": "QUARANTINED",
+    "dispositionAtReview": "NEEDS_INDEPENDENT_CURATOR_REVIEW",
+    "unchanged": true
+  },
+  "promotedArtifact": {
+    "path": "docs/dataset/curated/sft/0045-signing-operation-state-release-gate.json",
+    "sha256": "7aef79efed7a3c8e884da74ab1d35e0e57c5710670df231c19d0ac4909e044be",
+    "byteSize": 102188,
+    "messagesCanonicalSha256": "d611c38500607171dd255e75100e12d9ebcc156ed01760fe297ec24c2bd4af6a",
+    "byteIdenticalToReviewedArtifact": true,
+    "statusProvidedByOverlay": true
+  },
+  "independentCuration": {
+    "approvalId": "approval0045",
+    "reviewer": "dataset-curator",
+    "curatorStatus": "APPROVED",
+    "decision": "CURATED_SFT",
+    "promotionEligibility": "CURATED_SFT_STATUS_ONLY_PROMOTION",
+    "decisionTraceId": "175e5f4f-2328-4489-a7f6-e183875215ea",
+    "curatorEventsSha256": "2f034caec3472ce2d2449a8713309145527830fd81ea3b19827810d33fe2959d",
+    "curatorMetadataSha256": "cc12de89dd66ba2f234265f625bf38d62163fe064d081f851794d71bfee4b575",
+    "curatorSealSha256": "7a1ddd19df492a5b3c4729430cc17e339934a5a2168e8376d853aaa827f1f4bc",
+    "curatorEventCount": 214,
+    "curatorFinalEventHash": "464945d177f6bf21fb1e6c87bc7ddb960d67ff79c4c13d4989b6afea664bffa1",
+    "curatorToolPairing": "54/54/54",
+    "reviewPath": "docs/dataset/artifacts/final-curation/0045-independent-review.json",
+    "reviewSha256": "18d9b3e3e40815d4674c642973dbb8083da39c258c8add958e62f8e55507f5c8",
+    "reviewByteSize": 12947
+  },
+  "partitionFamily": "kms-signing-operation-identity",
+  "coPartitionWith": [
+    "0035-signing-operation-id-canonical-base64url",
+    "0036-signing-operation-kind-sign-content",
+    "0037-signing-request-fingerprint-opaque-32-byte",
+    "0038-signing-scheme-stable-vocabulary",
+    "0039-signing-request-binding-exact-identity",
+    "0040-signing-terminal-outcome-stable-vocabulary",
+    "0041-signing-success-result-exact-p256-der",
+    "0042-signing-failure-result-code-only",
+    "0043-signing-uncertain-result-code-only",
+    "0044-signing-terminal-result-closed-union"
+  ],
+  "futureContinuationsMustRemainInFamily": true,
+  "requirementCoverage": {
+    "canonicalRequirementIds": [
+      "ADR-0011",
+      "REQ-KMS-KEY-AUDIT-002",
+      "REQ-KMS-KEY-AUDIT-006",
+      "REQ-KMS-KEY-AUDIT-007",
+      "REQ-KMS-KEY-AUDIT-008"
+    ],
+    "coverage": "PARTIAL_DOMAIN_EVIDENCE",
+    "scenarioCompletion": "NOT_CLAIMED",
+    "scenarioIds": [],
+    "note": "The release-gate behavior is partial pure-domain evidence and does not establish acceptance-scenario completion."
+  },
+  "rawImmutable": true,
+  "quarantineImmutable": true,
+  "quarantineIndependentReviewDispositionPreserved": true,
+  "sourceTraceReferencesImmutable": true,
+  "promotionBlocked": false,
+  "independentCuratorReviewRequested": false,
+  "replayPrerequisite": {
+    "status": "CURATOR_REPLAYED_DISCLOSED_ORDER",
+    "requirement": "RUN_NORMAL_MAVEN_GENERATION_AND_VERIFY_BEFORE_DIRECT_JAVASPEC_REPLAY",
+    "mavenCommand": "mvn -pl trust-engine-kms-domain verify",
+    "generatedIgnoredSupport": "trust-engine-kms-domain/target/generated-sources/javaspec/spec/com/magrathea/trustengine/kms/signing/SigningOperationStateSpecSupport.java",
+    "then": "RUN_DIRECT_SELECTED_AND_DOMAIN_JAVASPEC_REPLAY",
+    "datasetWriterReplayClaim": "NOT_PERFORMED",
+    "curatorReplayResult": "PASS_SELECTED_1_OF_1_FULL_32_OF_32_ZERO_PENDING"
+  },
+  "recordingAuthorization": {
+    "status": "PRESERVED_NON_BLOCKING_HANDOFF_POLICY_CONFLICT",
+    "implementationHandoffRequested": false,
+    "plannerRequested": true,
+    "repositoryPolicyOwner": "dataset-writer",
+    "normalizedOrRewritten": false
+  },
+  "nonBlockingFindings": [
+    {
+      "finding": "The false datasetRecordingRequested handoff value remains preserved; planner delegation and repository ownership independently authorized recording.",
+      "status": "NON_BLOCKING_PRESERVED_PROVENANCE_CONFLICT"
+    },
+    {
+      "finding": "Dataset-writer runtime replay was not performed or claimed; the curator independently replayed the disclosed pristine-archive command order.",
+      "status": "NON_BLOCKING_REPLAY_DISCLOSURE"
+    },
+    {
+      "finding": "The immutable quarantine keeps its NEEDS_INDEPENDENT_CURATOR_REVIEW disposition; effective approval is supplied only by the independent review, this promotion overlay, and the mutable manifest.",
+      "status": "NON_BLOCKING_APPEND_ONLY_STATUS_MODEL"
+    }
+  ],
+  "externalGovernanceWarning": {
+    "status": "NON_BLOCKING",
+    "finding": "Four pre-existing installed agent-contract policy-text findings remain outside this status-only promotion.",
+    "policyFileSha256": "b9467763735afbf18b94d85e2b91c606738b0a0db4daab99e7b0b9d2b17cf8ec",
+    "remediationAttempted": false
+  },
+  "evaluationEligibility": "NOT_ELIGIBLE",
+  "outputs": {
+    "rl": "NOT_EMITTED",
+    "preference": "NOT_EMITTED",
+    "evaluation": "NOT_EMITTED"
+  }
+}

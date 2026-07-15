@@ -1,0 +1,746 @@
+{
+  "schemaVersion": "sft-view-v1",
+  "sourceEpisodeId": "0045-signing-operation-state-release-gate",
+  "sourceCaptureMode": "RAW_EVENT_STREAM",
+  "curationStatus": "QUARANTINED",
+  "independentApprovalRequired": true,
+  "quarantine": {
+    "promotionBlocked": true,
+    "disposition": "NEEDS_INDEPENDENT_CURATOR_REVIEW",
+    "reason": "Dataset-writer may record and derive this planner-authorized sealed domain trajectory but cannot self-promote it. The recording-flag conflict, authoring corrections, and replay prerequisite remain preserved for review."
+  },
+  "derivation": {
+    "sourceTraceId": "3f2ca36d-2d32-4aad-bd7a-841862ffdb06",
+    "format": "structured-tool-call-candidate",
+    "selectedToolCalls": 37,
+    "messageCount": 76,
+    "structuredToolPairs": 37,
+    "messagesCanonicalSha256": "d611c38500607171dd255e75100e12d9ebcc156ed01760fe297ec24c2bd4af6a",
+    "sanitization": "Private Maven-repository and temporary roots are replaced with <maven-repository> and <temp>; hidden reasoning is absent; harness trailers and private trajectory/wiki actions are excluded. Real bounded tool arguments and causal results are retained."
+  },
+  "knownIssues": [
+    "JavaSpec launcher provenance was captured before the authoritative Java 21 baseline, which passed 31/31 with zero pending.",
+    "SigningOperationState and its specification were absent at base. JavaSpec describe created the initial specification/support only; production remained absent through the first specification edit and two behavior-preserving component-naming corrections.",
+    "Two pre-generation dry runs reported AMBIGUOUS_RECORD_COMPONENT_NAME for phase and typed-null terminal-result values. Exact accessor expectations and a typed local clarified naming evidence without changing behavior; the authoritative structural dry-run then identified the missing record and wrote no production.",
+    "JavaSpec run --generate first created SigningOperationState.java as the exact three-component record skeleton and emitted the exact Generated record skeleton path. Compilation remained RED on missing phase, transition API, typed failure, and a generated-support fixture-name collision.",
+    "After generation, the specification renamed only its fixture helper to avoid the generated binding() matcher collision and explicitly asserted the complete four-phase vocabulary before production vocabulary was written.",
+    "The smallest coherent GREEN added the four-value phase vocabulary, one fixed non-echoing typed internal transition failure, and immutable transitions preserving exact binding/result identity and releasing only after terminal audit.",
+    "Requested structural/generated RED JSON report files were not emitted; complete sealed command outputs preserve both REDs. Baseline, selected GREEN, and full GREEN JSON reports were emitted and hash-bound.",
+    "A pristine archive omits ignored SigningOperationStateSpecSupport.java. Normal Maven verify must run before direct selected or full JavaSpec replay.",
+    "Dataset-writer independently verified seal, chain, ancestry, patch, exact four-path scope, source hashes, and static semantics but did not perform runtime domain replay under workflow ownership; replay verification is not claimed.",
+    "The implementation handoff field datasetRecordingRequested=false is preserved. Explicit planner delegation plus repository policy assigning sealed pure-domain trajectories to dataset-writer is authoritative, so the field is classified as a non-blocking handoff-policy conflict rather than silently skipping the episode.",
+    "The structured SFT view is privacy-validated and quarantined pending independent dataset-curator review; it is co-partitioned with episodes 0035–0044.",
+    "No persistence, recovery crash classification, replay decision, audit event, provider, application, infrastructure, RL, preference, or evaluation artifact is verified or claimed."
+  ],
+  "recordingAuthorization": {
+    "implementationHandoffRequested": false,
+    "plannerRequested": true,
+    "repositoryPolicyOwner": "dataset-writer",
+    "classification": "NON_BLOCKING_HANDOFF_POLICY_CONFLICT_PLANNER_AND_REPOSITORY_POLICY_AUTHORITATIVE"
+  },
+  "replayPrerequisite": {
+    "status": "DISCLOSED_REQUIRED_ORDER",
+    "requirement": "RUN_NORMAL_MAVEN_GENERATION_AND_VERIFY_BEFORE_DIRECT_JAVASPEC_REPLAY",
+    "firstCommand": "mvn -pl trust-engine-kms-domain verify",
+    "generatedIgnoredSupportPath": "trust-engine-kms-domain/target/generated-sources/javaspec/spec/com/magrathea/trustengine/kms/signing/SigningOperationStateSpecSupport.java",
+    "thenCommands": [
+      "cd trust-engine-kms-domain && ../bin/javaspec run --generate --compile --formatter pretty --profile java21 --class com.magrathea.trustengine.kms.signing.SigningOperationState --example it_releases_an_exact_terminal_result_only_after_the_strict_protocol_is_complete",
+      "cd trust-engine-kms-domain && ../bin/javaspec run --generate --compile --formatter progress --profile java21"
+    ],
+    "datasetWriterReplayClaim": "NOT_PERFORMED"
+  },
+  "partitionFamily": "kms-signing-operation-identity",
+  "coPartitionWith": [
+    "0035-signing-operation-id-canonical-base64url",
+    "0036-signing-operation-kind-sign-content",
+    "0037-signing-request-fingerprint-opaque-32-byte",
+    "0038-signing-scheme-stable-vocabulary",
+    "0039-signing-request-binding-exact-identity",
+    "0040-signing-terminal-outcome-stable-vocabulary",
+    "0041-signing-success-result-exact-p256-der",
+    "0042-signing-failure-result-code-only",
+    "0043-signing-uncertain-result-code-only",
+    "0044-signing-terminal-result-closed-union"
+  ],
+  "outputs": {
+    "rl": "NOT_EMITTED",
+    "preference": "NOT_EMITTED",
+    "evaluation": "NOT_EMITTED"
+  },
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are a spec-driven Java domain agent. Implement exactly one authorized pure-domain behavior using JavaSpec RED-GREEN-REFACTOR."
+    },
+    {
+      "role": "user",
+      "content": "Implement exactly one coherent ADR-0011 pure-domain behavior: immutable SigningOperationState enforces the strict protocol/release gate over an exact SigningRequestBinding and closed SigningTerminalResult. Start RESERVED with no terminal result; only RESERVED→INTENT_COMMITTED; only INTENT_COMMITTED→TERMINAL_RESULT_COMMITTED(result); only TERMINAL_RESULT_COMMITTED→TERMINAL_AUDIT_COMMITTED while preserving the exact result. releaseEligible() is false before terminal audit and true only in TERMINAL_AUDIT_COMMITTED with a result. No transition can skip, repeat, replace a terminal result, or move backward; typed internal INVALID_SIGNING_OPERATION_TRANSITION (non-echoing) fails closed. Add the minimal stable SigningOperationPhase vocabulary/record/typed failure mechanically required for this one release-invariant behavior. Do not add persistence, recovery crash classification, replay decision, audit events, provider/application/infrastructure. Trace ADR0011 and REQ-KMS-KEY-AUDIT-002/006/007/008. Strict JavaSpec baseline→one externally meaningful RED→smallest GREEN→selected/full/module/zero pending, atomic commit/no dataset artifacts; typed stop if model ambiguity or framework issue."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_ExIANvfwVX5s0vfZZfDMj9du|fc_0224651f703a587f016a56dc0324348191836f80811bb8968d",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"./bin/javaspec --launcher-fingerprint\",\"timeout\":120}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_ExIANvfwVX5s0vfZZfDMj9du|fc_0224651f703a587f016a56dc0324348191836f80811bb8968d",
+      "content": "javaspec.launcher.version=1.0.0-RC4-dev-4a140c9\njavaspec.launcher.jar=<maven-repository>/io/github/jvmspec/javaspec/1.0.0-RC4-dev-4a140c9/javaspec-1.0.0-RC4-dev-4a140c9.jar\njavaspec.launcher.sha256=09d4270b13c761d76ac27b876b4d883dace290477b3314ffbded008e97c84ba6\n"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_5EwrK8hSSmDR7NtOV6vlEeJF|fc_0224651f703a587f016a56dc061cbc819199a5b6cc08f5b35a",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"git status --short --branch && printf 'baseCommit=' && git rev-parse HEAD && printf 'baseTree=' && git rev-parse HEAD^{tree}\"}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_5EwrK8hSSmDR7NtOV6vlEeJF|fc_0224651f703a587f016a56dc061cbc819199a5b6cc08f5b35a",
+      "content": "## master...origin/master [avanti 339]\n?? .ide/\nbaseCommit=66f64fd214d53d74f5d8bc4710f879956221f1ed\nbaseTree=11900a95df4ba9d215001b68398b37124394570d\n"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_VOqU1xENKWMZ1DzI6Qr86zaP|fc_0224651f703a587f016a56dc3f18d48191943a4347f3f7d266",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"cd trust-engine-kms-domain && ../bin/javaspec run --generate --compile --formatter progress --profile java21 --report target/javaspec-signing-operation-state-baseline.json\",\"timeout\":120}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_VOqU1xENKWMZ1DzI6Qr86zaP|fc_0224651f703a587f016a56dc3f18d48191943a4347f3f7d266",
+      "content": "Found 18 specification(s) in src/test/java.\nspec.com.magrathea.trustengine.kms.key.DestructionOperationIdSpec describes record com.magrathea.trustengine.kms.key.DestructionOperationId; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/DestructionOperationId.java\nspec.com.magrathea.trustengine.kms.key.KeyHandleSpec describes record com.magrathea.trustengine.kms.key.KeyHandle; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KeyHandle.java\nspec.com.magrathea.trustengine.kms.key.KeyLifecycleStateSpec describes enum com.magrathea.trustengine.kms.key.KeyLifecycleState; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KeyLifecycleState.java\nspec.com.magrathea.trustengine.kms.key.KeyMetadataSpec describes record com.magrathea.trustengine.kms.key.KeyMetadata; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java\nspec.com.magrathea.trustengine.kms.key.KeyOriginSpec describes enum com.magrathea.trustengine.kms.key.KeyOrigin; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KeyOrigin.java\nspec.com.magrathea.trustengine.kms.key.KmsKeyAlgorithmSpec describes enum com.magrathea.trustengine.kms.key.KmsKeyAlgorithm; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KmsKeyAlgorithm.java\nspec.com.magrathea.trustengine.kms.key.KmsKeyUsageSpec describes enum com.magrathea.trustengine.kms.key.KmsKeyUsage; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KmsKeyUsage.java\nspec.com.magrathea.trustengine.kms.signing.Sha256PrehashedDigestSpec describes record com.magrathea.trustengine.kms.signing.Sha256PrehashedDigest; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/Sha256PrehashedDigest.java\nspec.com.magrathea.trustengine.kms.signing.SigningFailureResultSpec describes record com.magrathea.trustengine.kms.signing.SigningFailureResult; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningFailureResult.java\nspec.com.magrathea.trustengine.kms.signing.SigningOperationIdSpec describes record com.magrathea.trustengine.kms.signing.SigningOperationId; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationId.java\nspec.com.magrathea.trustengine.kms.signing.SigningOperationKindSpec describes enum com.magrathea.trustengine.kms.signing.SigningOperationKind; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationKind.java\nspec.com.magrathea.trustengine.kms.signing.SigningRequestBindingSpec describes record com.magrathea.trustengine.kms.signing.SigningRequestBinding; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningRequestBinding.java\nspec.com.magrathea.trustengine.kms.signing.SigningRequestFingerprintSpec describes record com.magrathea.trustengine.kms.signing.SigningRequestFingerprint; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningRequestFingerprint.java\nspec.com.magrathea.trustengine.kms.signing.SigningSchemeSpec describes enum com.magrathea.trustengine.kms.signing.SigningScheme; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningScheme.java\nspec.com.magrathea.trustengine.kms.signing.SigningSuccessResultSpec describes record com.magrathea.trustengine.kms.signing.SigningSuccessResult; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningSuccessResult.java\nspec.com.magrathea.trustengine.kms.signing.SigningTerminalOutcomeSpec describes enum com.magrathea.trustengine.kms.signing.SigningTerminalOutcome; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningTerminalOutcome.java\nspec.com.magrathea.trustengine.kms.signing.SigningTerminalResultSpec describes interface com.magrathea.trustengine.kms.signing.SigningTerminalResult; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningTerminalResult.java\nspec.com.magrathea.trustengine.kms.signing.SigningUncertainResultSpec describes record com.magrathea.trustengine.kms.signing.SigningUncertainResult; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningUncertainResult.java\nCompilation up to date (43 source file(s), target/javaspec-classes).\nExamples: 31 total, 31 passed, 0 failed, 0 broken, 0 skipped, 0 pending.\n"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_U7JxgMsaYYVCtnOjRG3d8vaw|fc_0224651f703a587f016a56dc42f4f48191a00fccedf57af4de",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"cd trust-engine-kms-domain && ../bin/javaspec describe com.magrathea.trustengine.kms.signing.SigningOperationState\",\"timeout\":120}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_U7JxgMsaYYVCtnOjRG3d8vaw|fc_0224651f703a587f016a56dc42f4f48191a00fccedf57af4de",
+      "content": "Generated specification support: target/generated-sources/javaspec/spec/com/magrathea/trustengine/kms/signing/SigningOperationStateSpecSupport.java\nGenerated specification: src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationStateSpec.java\nSpecification class: spec.com.magrathea.trustengine.kms.signing.SigningOperationStateSpec\nDescribed class: com.magrathea.trustengine.kms.signing.SigningOperationState\nNo production class was generated. Run `javaspec run` to continue the PHPSpec-style workflow.\n"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_o04IRLaygKZyYUc4qtdn02Hz|fc_0224651f703a587f016a56dc45aac48191be592d4181f0a4ca",
+          "type": "function",
+          "function": {
+            "name": "read",
+            "arguments": "{\"path\":\"trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationStateSpec.java\",\"offset\":1,\"limit\":160}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_o04IRLaygKZyYUc4qtdn02Hz|fc_0224651f703a587f016a56dc45aac48191be592d4181f0a4ca",
+      "content": "package spec.com.magrathea.trustengine.kms.signing;\n\nimport com.magrathea.trustengine.kms.signing.SigningOperationState;\n\npublic class SigningOperationStateSpec extends SigningOperationStateSpecSupport {\n    public void it_is_initializable() {\n        shouldHaveType(SigningOperationState.class);\n    }\n}\n"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_JX2gnxadaCik0LHHuWkFVuC9|fc_0224651f703a587f016a56dc487108819184a962857ae9acee",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"sha256sum trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationStateSpec.java && test ! -e trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationState.java && printf 'productionPath=ABSENT\\\\n'\"}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_JX2gnxadaCik0LHHuWkFVuC9|fc_0224651f703a587f016a56dc487108819184a962857ae9acee",
+      "content": "7388d3d1812b31152a6b254de7b1794d5f6f6c9ddb41f777e61a5038cc5f23c5  trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationStateSpec.java\nproductionPath=ABSENT\n"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_ATwvGdVssEyV5HmYj7AuVN62|fc_0224651f703a587f016a56dc694cb88191bbfa82b9dd70c663",
+          "type": "function",
+          "function": {
+            "name": "read",
+            "arguments": "{\"path\":\"trust-engine-kms-domain/target/generated-sources/javaspec/spec/com/magrathea/trustengine/kms/signing/SigningOperationStateSpecSupport.java\",\"offset\":1,\"limit\":220}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_ATwvGdVssEyV5HmYj7AuVN62|fc_0224651f703a587f016a56dc694cb88191bbfa82b9dd70c663",
+      "content": "package spec.com.magrathea.trustengine.kms.signing;\n\nimport com.magrathea.trustengine.kms.signing.SigningOperationState;\n\npublic class SigningOperationStateSpecSupport extends io.github.jvmspec.api.ObjectBehavior<SigningOperationState> {\n    public SigningOperationStateSpecSupport() {\n        super(SigningOperationState.class);\n    }\n}\n"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_LZ7kpwyfeGDJI7jo4YyKMo0N|fc_0224651f703a587f016a56dc7fc324819192f68350f05d17c8",
+          "type": "function",
+          "function": {
+            "name": "edit",
+            "arguments": "{\"path\":\"trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationStateSpec.java\",\"edits\":[{\"oldText\":\"import com.magrathea.trustengine.kms.signing.SigningOperationState;\\n\\npublic class SigningOperationStateSpec extends SigningOperationStateSpecSupport {\\n    public void it_is_initializable() {\\n        shouldHaveType(SigningOperationState.class);\\n    }\\n}\\n\",\"newText\":\"import com.magrathea.trustengine.kms.key.KeyHandle;\\nimport com.magrathea.trustengine.kms.signing.InvalidSigningOperationTransitionException;\\nimport com.magrathea.trustengine.kms.signing.SigningFailureCode;\\nimport com.magrathea.trustengine.kms.signing.SigningFailureResult;\\nimport com.magrathea.trustengine.kms.signing.SigningOperationId;\\nimport com.magrathea.trustengine.kms.signing.SigningOperationKind;\\nimport com.magrathea.trustengine.kms.signing.SigningOperationPhase;\\nimport com.magrathea.trustengine.kms.signing.SigningOperationState;\\nimport com.magrathea.trustengine.kms.signing.SigningRequestBinding;\\nimport com.magrathea.trustengine.kms.signing.SigningRequestFingerprint;\\nimport com.magrathea.trustengine.kms.signing.SigningScheme;\\nimport com.magrathea.trustengine.kms.signing.SigningTerminalResult;\\nimport com.magrathea.trustengine.kms.signing.SigningUncertainResult;\\n\\npublic class SigningOperationStateSpec extends SigningOperationStateSpecSupport {\\n    /**\\n     * ADR 0011; REQ-KMS-KEY-AUDIT-002/006/007/008 — features/kms/key-audit.feature.\\n     */\\n    public void it_releases_an_exact_terminal_result_only_after_the_strict_protocol_is_complete() {\\n        SigningRequestBinding binding = binding();\\n        SigningTerminalResult result = new SigningFailureResult(\\n                SigningFailureCode.SIGNING_PROVIDER_FAILURE);\\n        SigningTerminalResult replacement = new SigningUncertainResult();\\n\\n        shouldBeARecord();\\n        beConstructedWith(binding, SigningOperationPhase.RESERVED, (SigningTerminalResult) null);\\n\\n        SigningOperationState reserved = SigningOperationState.reserved(binding);\\n        assertState(reserved, binding, SigningOperationPhase.RESERVED, null, false);\\n\\n        SigningOperationState intentCommitted = reserved.commitIntent();\\n        assertState(intentCommitted, binding, SigningOperationPhase.INTENT_COMMITTED, null, false);\\n        assertState(reserved, binding, SigningOperationPhase.RESERVED, null, false);\\n\\n        SigningOperationState resultCommitted = intentCommitted.commitTerminalResult(result);\\n        assertState(\\n                resultCommitted,\\n                binding,\\n                SigningOperationPhase.TERMINAL_RESULT_COMMITTED,\\n                result,\\n                false);\\n        assertState(intentCommitted, binding, SigningOperationPhase.INTENT_COMMITTED, null, false);\\n\\n        SigningOperationState auditCommitted = resultCommitted.commitTerminalAudit();\\n        assertState(\\n                auditCommitted,\\n                binding,\\n                SigningOperationPhase.TERMINAL_AUDIT_COMMITTED,\\n                result,\\n                true);\\n        assertState(\\n                resultCommitted,\\n                binding,\\n                SigningOperationPhase.TERMINAL_RESULT_COMMITTED,\\n                result,\\n                false);\\n\\n        assertInvalidTransition(() -> reserved.commitIntent().commitIntent());\\n        assertInvalidTransition(() -> reserved.commitTerminalResult(result));\\n        assertInvalidTransition(reserved::commitTerminalAudit);\\n        assertInvalidTransition(intentCommitted::commitIntent);\\n        assertInvalidTransition(intentCommitted::commitTerminalAudit);\\n        assertInvalidTransition(() -> intentCommitted.commitTerminalResult(null));\\n        assertInvalidTransition(() -> resultCommitted.commitIntent());\\n        assertInvalidTransition(() -> resultCommitted.commitTerminalResult(replacement));\\n        assertInvalidTransition(auditCommitted::commitIntent);\\n        assertInvalidTransition(() -> auditCommitted.commitTerminalResult(replacement));\\n        assertInvalidTransition(auditCommitted::commitTerminalAudit);\\n\\n        assertInvalidTransition(() -> new SigningOperationState(\\n                null, SigningOperationPhase.RESERVED, null));\\n        assertInvalidTransition(() -> new SigningOperationState(binding, null, null));\\n        assertInvalidTransition(() -> new SigningOperationState(\\n                binding, SigningOperationPhase.RESERVED, result));\\n        assertInvalidTransition(() -> new SigningOperationState(\\n                binding, SigningOperationPhase.INTENT_COMMITTED, result));\\n        assertInvalidTransition(() -> new SigningOperationState(\\n                binding, SigningOperationPhase.TERMINAL_RESULT_COMMITTED, null));\\n        assertInvalidTransition(() -> new SigningOperationState(\\n                binding, SigningOperationPhase.TERMINAL_AUDIT_COMMITTED, null));\\n    }\\n\\n    private void assertState(\\n            SigningOperationState state,\\n            SigningRequestBinding exactBinding,\\n            SigningOperationPhase phase,\\n            SigningTerminalResult exactResult,\\n            boolean releaseEligible) {\\n        shouldEqual(state.binding() == exactBinding, true);\\n        shouldEqual(state.phase(), phase);\\n        shouldEqual(state.terminalResult() == exactResult, true);\\n        shouldEqual(state.releaseEligible(), releaseEligible);\\n    }\\n\\n    private void assertInvalidTransition(Runnable transition) {\\n        try {\\n            transition.run();\\n            throw new AssertionError(\\\"Expected an invalid signing operation transition\\\");\\n        } catch (InvalidSigningOperationTransitionException invalidTransition) {\\n            shouldEqual(invalidTransition.code(), \\\"INVALID_SIGNING_OPERATION_TRANSITION\\\");\\n            shouldEqual(invalidTransition.getMessage(), \\\"Signing operation transition is invalid\\\");\\n        }\\n    }\\n\\n    private SigningRequestBinding binding() {\\n        return new SigningRequestBinding(\\n                new SigningOperationId(\\\"c2lnbmluZy1vcC0wMDAwMQ\\\"),\\n                \\\"certificate-service\\\",\\n                new KeyHandle(\\\"KH-001\\\"),\\n                SigningOperationKind.SIGN_CONTENT,\\n                SigningScheme.SHA_256_WITH_ECDSA,\\n                new SigningRequestFingerprint(new byte[32]));\\n    }\\n}\\n\"}]}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_LZ7kpwyfeGDJI7jo4YyKMo0N|fc_0224651f703a587f016a56dc7fc324819192f68350f05d17c8",
+      "content": "Successfully replaced 1 block(s) in trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationStateSpec.java."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_dYwgO0vJT31sn2Aop6EHJyCF|fc_0224651f703a587f016a56dc9c4f7481918797ed6c08ee94c0",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"git status --short -- trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationStateSpec.java && git diff --no-index -- /dev/null trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationStateSpec.java || true\"}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_dYwgO0vJT31sn2Aop6EHJyCF|fc_0224651f703a587f016a56dc9c4f7481918797ed6c08ee94c0",
+      "content": "?? trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationStateSpec.java\ndiff --git a/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationStateSpec.java b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationStateSpec.java\nnew file mode 100644\nindex 0000000..febc5b4\n--- /dev/null\n+++ b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationStateSpec.java\n@@ -0,0 +1,116 @@\n+package spec.com.magrathea.trustengine.kms.signing;\n+\n+import com.magrathea.trustengine.kms.key.KeyHandle;\n+import com.magrathea.trustengine.kms.signing.InvalidSigningOperationTransitionException;\n+import com.magrathea.trustengine.kms.signing.SigningFailureCode;\n+import com.magrathea.trustengine.kms.signing.SigningFailureResult;\n+import com.magrathea.trustengine.kms.signing.SigningOperationId;\n+import com.magrathea.trustengine.kms.signing.SigningOperationKind;\n+import com.magrathea.trustengine.kms.signing.SigningOperationPhase;\n+import com.magrathea.trustengine.kms.signing.SigningOperationState;\n+import com.magrathea.trustengine.kms.signing.SigningRequestBinding;\n+import com.magrathea.trustengine.kms.signing.SigningRequestFingerprint;\n+import com.magrathea.trustengine.kms.signing.SigningScheme;\n+import com.magrathea.trustengine.kms.signing.SigningTerminalResult;\n+import com.magrathea.trustengine.kms.signing.SigningUncertainResult;\n+\n+public class SigningOperationStateSpec extends SigningOperationStateSpecSupport {\n+    /**\n+     * ADR 0011; REQ-KMS-KEY-AUDIT-002/006/007/008 — features/kms/key-audit.feature.\n+     */\n+    public void it_releases_an_exact_terminal_result_only_after_the_strict_protocol_is_complete() {\n+        SigningRequestBinding binding = binding();\n+        SigningTerminalResult result = new SigningFailureResult(\n+                SigningFailureCode.SIGNING_PROVIDER_FAILURE);\n+        SigningTerminalResult replacement = new SigningUncertainResult();\n+\n+        shouldBeARecord();\n+        beConstructedWith(binding, SigningOperationPhase.RESERVED, (SigningTerminalResult) null);\n+\n+        SigningOperationState reserved = SigningOperationState.reserved(binding);\n+        assertState(reserved, binding, SigningOperationPhase.RESERVED, null, false);\n+\n+        SigningOperationState intentCommitted = reserved.commitIntent();\n+        assertState(intentCommitted, binding, SigningOperationPhase.INTENT_COMMITTED, null, false);\n+        assertState(reserved, binding, SigningOperationPhase.RESERVED, null, false);\n+\n+        SigningOperationState resultCommitted = intentCommitted.commitTerminalResult(result);\n+        assertState(\n+                resultCommitted,\n+                binding,\n+                SigningOperationPhase.TERMINAL_RESULT_COMMITTED,\n+                result,\n+                false);\n+        assertState(intentCommitted, binding, SigningOperationPhase.INTENT_COMMITTED, null, false);\n+\n+        SigningOperationState auditCommitted = resultCommitted.commitTerminalAudit();\n+        assertState(\n+                auditCommitted,\n+                binding,\n+                SigningOperationPhase.TERMINAL_AUDIT_COMMITTED,\n+                result,\n+                true);\n+        assertState(\n+                resultCommitted,\n+                binding,\n+                SigningOperationPhase.TERMINAL_RESULT_COMMITTED,\n+                result,\n+                false);\n+\n+        assertInvalidTransition(() -> reserved.commitIntent().commitIntent());\n+        assertInvalidTransition(() -> reserved.commitTerminalResult(result));\n+        assertInvalidTransition(reserved::commitTerminalAudit);\n+        assertInvalidTransition(intentCommitted::commitIntent);\n+        assertInvalidTransition(intentCommitted::commitTerminalAudit);\n+        assertInvalidTransition(() -> intentCommitted.commitTerminalResult(null));\n+        assertInvalidTransition(() -> resultCommitted.commitIntent());\n+        assertInvalidTransition(() -> resultCommitted.commitTerminalResult(replacement));\n+        assertInvalidTransition(auditCommitted::commitIntent);\n+        assertInvalidTransition(() -> auditCommitted.commitTerminalResult(replacement));\n+        assertInvalidTransition(auditCommitted::commitTerminalAudit);\n+\n+        assertInvalidTransition(() -> new SigningOperationState(\n+                null, SigningOperationPhase.RESERVED, null));\n+        assertInvalidTransition(() -> new SigningOperationState(binding, null, null));\n+        assertInvalidTransition(() -> new SigningOperationState(\n+                binding, SigningOperationPhase.RESERVED, result));\n+        assertInvalidTransition(() -> new SigningOperationState(\n+                binding, SigningOperationPhase.INTENT_COMMITTED, result));\n+        assertInvalidTransition(() -> new SigningOperationState(\n+                binding, SigningOperationPhase.TERMINAL_RESULT_COMMITTED, null));\n+        assertInvalidTransition(() -> new SigningOperationState(\n+                binding, SigningOperationPhase.TERMINAL_AUDIT_COMMITTED, null));\n+    }\n+\n+    private void assertState(\n+            SigningOperationState state,\n+            SigningRequestBinding exactBinding,\n+            SigningOperationPhase phase,\n+            SigningTerminalResult exactResult,\n+            boolean releaseEligible) {\n+        shouldEqual(state.binding() == exactBinding, true);\n+        shouldEqual(state.phase(), phase);\n+        shouldEqual(state.terminalResult() == exactResult, true);\n+        shouldEqual(state.releaseEligible(), releaseEligible);\n+    }\n+\n+    private void assertInvalidTransition(Runnable transition) {\n+        try {\n+            transition.run();\n+            throw new AssertionError(\"Expected an invalid signing operation transition\");\n+        } catch (InvalidSigningOperationTransitionException invalidTransition) {\n+            shouldEqual(invalidTransition.code(), \"INVALID_SIGNING_OPERATION_TRANSITION\");\n+            shouldEqual(invalidTransition.getMessage(), \"Signing operation transition is invalid\");\n+        }\n+    }\n+\n+    private SigningRequestBinding binding() {\n+        return new SigningRequestBinding(\n+                new SigningOperationId(\"c2lnbmluZy1vcC0wMDAwMQ\"),\n+                \"certificate-service\",\n+                new KeyHandle(\"KH-001\"),\n+                SigningOperationKind.SIGN_CONTENT,\n+                SigningScheme.SHA_256_WITH_ECDSA,\n+                new SigningRequestFingerprint(new byte[32]));\n+    }\n+}\n"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_40UvYJPwPEANHJo3N4hhcQdO|fc_0224651f703a587f016a56dca1051c8191a87b88603342bfe8",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"cd trust-engine-kms-domain && ../bin/javaspec run --dry-run --compile --formatter pretty --profile java21 --class com.magrathea.trustengine.kms.signing.SigningOperationState --example it_releases_an_exact_terminal_result_only_after_the_strict_protocol_is_complete --report target/javaspec-signing-operation-state-structural-red.json\",\"timeout\":120}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_40UvYJPwPEANHJo3N4hhcQdO|fc_0224651f703a587f016a56dca1051c8191a87b88603342bfe8",
+      "content": "Found 1 specification(s) in src/test/java.\nAMBIGUOUS_RECORD_COMPONENT_NAME: subject com.magrathea.trustengine.kms.signing.SigningOperationState, component index 1, inferred type com.magrathea.trustengine.kms.signing.SigningOperationPhase, available naming evidence [constructor parameter 'signingOperationPhase', compatible accessors []], reason: no matching accessor expectation or reliable constructor parameter.\nSpec file: src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationStateSpec.java\nProduction source was not written. Add one unambiguous zero-argument accessor expectation for each constructor value or use a reliably named local/formal parameter.\n\n\nCommand exited with code 1"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_WCSHjsLbL3TnalZdY7QOVqBc|fc_0224651f703a587f016a56dcac291c8191b4c422bd20952002",
+          "type": "function",
+          "function": {
+            "name": "edit",
+            "arguments": "{\"path\":\"trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationStateSpec.java\",\"edits\":[{\"oldText\":\"        shouldBeARecord();\\n        beConstructedWith(binding, SigningOperationPhase.RESERVED, (SigningTerminalResult) null);\\n\\n        SigningOperationState reserved = SigningOperationState.reserved(binding);\\n\",\"newText\":\"        shouldBeARecord();\\n        beConstructedWith(binding, SigningOperationPhase.RESERVED, (SigningTerminalResult) null);\\n        binding().shouldReturn(binding);\\n        phase().shouldReturn(SigningOperationPhase.RESERVED);\\n        terminalResult().shouldReturn(null);\\n\\n        SigningOperationState reserved = SigningOperationState.reserved(binding);\\n\"}]}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_WCSHjsLbL3TnalZdY7QOVqBc|fc_0224651f703a587f016a56dcac291c8191b4c422bd20952002",
+      "content": "Successfully replaced 1 block(s) in trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationStateSpec.java."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_K7NGLUX5RRFe1IvvEIHbHsRb|fc_0224651f703a587f016a56dcb195b481918fa53a33392f3cf6",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"cd trust-engine-kms-domain && ../bin/javaspec run --dry-run --compile --formatter pretty --profile java21 --class com.magrathea.trustengine.kms.signing.SigningOperationState --example it_releases_an_exact_terminal_result_only_after_the_strict_protocol_is_complete --report target/javaspec-signing-operation-state-structural-red.json\",\"timeout\":120}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_K7NGLUX5RRFe1IvvEIHbHsRb|fc_0224651f703a587f016a56dcb195b481918fa53a33392f3cf6",
+      "content": "Found 1 specification(s) in src/test/java.\nAMBIGUOUS_RECORD_COMPONENT_NAME: subject com.magrathea.trustengine.kms.signing.SigningOperationState, component index 2, inferred type com.magrathea.trustengine.kms.signing.SigningTerminalResult, available naming evidence [constructor parameter 'arg2', compatible accessors []], reason: no matching accessor expectation or reliable constructor parameter.\nSpec file: src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationStateSpec.java\nProduction source was not written. Add one unambiguous zero-argument accessor expectation for each constructor value or use a reliably named local/formal parameter.\n\n\nCommand exited with code 1"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_n2Dkxu9Y5PXwroKWwjhVvpEV|fc_0224651f703a587f016a56dcb6c7208191ba80cb597616cf7e",
+          "type": "function",
+          "function": {
+            "name": "edit",
+            "arguments": "{\"path\":\"trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationStateSpec.java\",\"edits\":[{\"oldText\":\"        SigningTerminalResult replacement = new SigningUncertainResult();\\n\\n        shouldBeARecord();\\n        beConstructedWith(binding, SigningOperationPhase.RESERVED, (SigningTerminalResult) null);\\n        binding().shouldReturn(binding);\\n        phase().shouldReturn(SigningOperationPhase.RESERVED);\\n        terminalResult().shouldReturn(null);\\n\",\"newText\":\"        SigningTerminalResult replacement = new SigningUncertainResult();\\n        SigningTerminalResult terminalResult = null;\\n\\n        shouldBeARecord();\\n        beConstructedWith(binding, SigningOperationPhase.RESERVED, terminalResult);\\n        binding().shouldReturn(binding);\\n        phase().shouldReturn(SigningOperationPhase.RESERVED);\\n        terminalResult().shouldReturn(terminalResult);\\n\"}]}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_n2Dkxu9Y5PXwroKWwjhVvpEV|fc_0224651f703a587f016a56dcb6c7208191ba80cb597616cf7e",
+      "content": "Successfully replaced 1 block(s) in trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationStateSpec.java."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_9Z6TUwvTVVtezgweZSno7Lj8|fc_0224651f703a587f016a56dcbfc058819186a357fe356baecf",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"cd trust-engine-kms-domain && ../bin/javaspec run --dry-run --compile --formatter pretty --profile java21 --class com.magrathea.trustengine.kms.signing.SigningOperationState --example it_releases_an_exact_terminal_result_only_after_the_strict_protocol_is_complete --report target/javaspec-signing-operation-state-structural-red.json\",\"timeout\":120}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_9Z6TUwvTVVtezgweZSno7Lj8|fc_0224651f703a587f016a56dcbfc058819186a357fe356baecf",
+      "content": "Found 1 specification(s) in src/test/java.\nWould update specification support: target/generated-sources/javaspec/spec/com/magrathea/trustengine/kms/signing/SigningOperationStateSpecSupport.java\nspec.com.magrathea.trustengine.kms.signing.SigningOperationStateSpec describes missing record com.magrathea.trustengine.kms.signing.SigningOperationState.\nSpec file: src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationStateSpec.java\nTarget path: src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationState.java\nWould generate record skeleton: src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationState.java\nDry-run found pending generation/update work; no files were written.\n\n\nCommand exited with code 1"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_y3wNcwzyiTIdn5krKzLkIgB9|fc_0224651f703a587f016a56dcc602a081919f79d46f58380e58",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"cd trust-engine-kms-domain && ../bin/javaspec run --generate --compile --formatter pretty --profile java21 --class com.magrathea.trustengine.kms.signing.SigningOperationState --example it_releases_an_exact_terminal_result_only_after_the_strict_protocol_is_complete --report target/javaspec-signing-operation-state-generated-red.json\",\"timeout\":120}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_y3wNcwzyiTIdn5krKzLkIgB9|fc_0224651f703a587f016a56dcc602a081919f79d46f58380e58",
+      "content": "Found 1 specification(s) in src/test/java.\nUpdated specification support: target/generated-sources/javaspec/spec/com/magrathea/trustengine/kms/signing/SigningOperationStateSpecSupport.java\nspec.com.magrathea.trustengine.kms.signing.SigningOperationStateSpec describes missing record com.magrathea.trustengine.kms.signing.SigningOperationState.\nSpec file: src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationStateSpec.java\nTarget path: src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationState.java\nGenerated record skeleton: src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationState.java\nCompilation failed:\n  src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationState.java:3:68: error: cannot find symbol   symbol:   class SigningOperationPhase   location: class com.magrathea.trustengine.kms.signing.SigningOperationState\n  src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationStateSpec.java:4:45: error: cannot find symbol   symbol:   class InvalidSigningOperationTransitionException   location: package com.magrathea.trustengine.kms.signing\n  src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationStateSpec.java:9:45: error: cannot find symbol   symbol:   class SigningOperationPhase   location: package com.magrathea.trustengine.kms.signing\n  target/generated-sources/javaspec/spec/com/magrathea/trustengine/kms/signing/SigningOperationStateSpecSupport.java:3:45: error: cannot find symbol   symbol:   class SigningOperationPhase   location: package com.magrathea.trustengine.kms.signing\n  src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationStateSpec.java:92:13: error: cannot find symbol   symbol:   class SigningOperationPhase   location: class spec.com.magrathea.trustengine.kms.signing.SigningOperationStateSpec\n  target/generated-sources/javaspec/spec/com/magrathea/trustengine/kms/signing/SigningOperationStateSpecSupport.java:18:51: error: cannot find symbol   symbol:   class SigningOperationPhase   location: class spec.com.magrathea.trustengine.kms.signing.SigningOperationStateSpecSupport\n  target/generated-sources/javaspec/spec/com/magrathea/trustengine/kms/signing/SigningOperationStateSpecSupport.java:34:73: error: cannot find symbol   symbol:   class SigningOperationPhase   location: package com.magrathea.trustengine.kms.signing\n  target/generated-sources/javaspec/spec/com/magrathea/trustengine/kms/signing/SigningOperationStateSpecSupport.java:38:76: error: cannot find symbol   symbol:   class SigningOperationPhase   location: package com.magrathea.trustengine.kms.signing\n  target/generated-sources/javaspec/spec/com/magrathea/trustengine/kms/signing/SigningOperationStateSpecSupport.java:11:58: error: cannot find symbol   symbol:   class SigningOperationPhase   location: class spec.com.magrathea.trustengine.kms.signing.SigningOperationStateSpecSupport\n  src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationStateSpec.java:29:36: error: cannot find symbol   symbol:   variable SigningOperationPhase   location: class spec.com.magrathea.trustengine.kms.signing.SigningOperationStateSpec\n  src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationStateSpec.java:30:18: error: cannot find symbol   symbol:   method shouldReturn(com.magrathea.trustengine.kms.signing.SigningRequestBinding)   location: class com.magrathea.trustengine.kms.signing.SigningRequestBinding\n  src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationStateSpec.java:31:30: error: cannot find symbol   symbol:   variable SigningOperationPhase   location: class spec.com.magrathea.trustengine.kms.signing.SigningOperationStateSpec\n  src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationStateSpec.java:34:63: error: cannot find symbol   symbol:   method reserved(com.magrathea.trustengine.kms.signing.SigningRequestBinding)   location: class com.magrathea.trustengine.kms.signing.SigningOperationState\n  src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationStateSpec.java:35:40: error: cannot find symbol   symbol:   variable SigningOperationPhase   location: class spec.com.magrathea.trustengine.kms.signing.SigningOperationStateSpec\n  src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationStateSpec.java:37:57: error: cannot find symbol   symbol:   method commitIntent()   location: variable reserved of type com.magrathea.trustengine.kms.signing.SigningOperationState\n  src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationStateSpec.java:38:47: error: cannot find symbol   symbol:   variable SigningOperationPhase   location: class spec.com.magrathea.trustengine.kms.signing.SigningOperationStateSpec\n  src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationStateSpec.java:39:40: error: cannot find symbol   symbol:   variable SigningOperationPhase   location: class spec.com.magrathea.trustengine.kms.signing.SigningOperationStateSpec\n  src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationStateSpec.java:41:64: error: cannot find symbol   symbol:   method commitTerminalResult(com.magrathea.trustengine.kms.signing.SigningTerminalResult)   location: variable intentCommitted of type com.magrathea.trustengine.kms.signing.SigningOperationState\n  src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationStateSpec.java:45:17: error: cannot find symbol   symbol:   variable SigningOperationPhase   location: class spec.com.magrathea.trustengine.kms.signing.SigningOperationStateSpec\n  src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationStateSpec.java:48:47: error: cannot find symbol   symbol:   variable SigningOperationPhase   location: class spec.com.magrathea.trustengine.kms.signing.SigningOperationStateSpec\n  src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationStateSpec.java:50:63: error: cannot find symbol   symbol:   method commitTerminalAudit()   location: variable resultCommitted of type com.magrathea.trustengine.kms.signing.SigningOperationState\n  src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationStateSpec.java:54:17: error: cannot find symbol   symbol:   variable SigningOperationPhase   location: class spec.com.magrathea.trustengine.kms.signing.SigningOperationStateSpec\n  src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationStateSpec.java:60:17: error: cannot find symbol   symbol:   variable SigningOperationPhase   location: class spec.com.magrathea.trustengine.kms.signing.SigningOperationStateSpec\n  src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationStateSpec.java:64:47: error: cannot find symbol   symbol:   method commitIntent()   location: variable reserved of type com.magrathea.trustengine.kms.signing.SigningOperationState\n  src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationStateSpec.java:65:47: error: cannot find symbol   symbol:   method commitTerminalResult(com.magrathea.trustengine.kms.signing.SigningTerminalResult)   location: variable reserved of type com.magrathea.trustengine.kms.signing.SigningOperationState\n  src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationStateSpec.java:66:33: error: invalid method reference   cannot find symbol     symbol:   method commitTerminalAudit()     location: class com.magrathea.trustengine.kms.signing.SigningOperationState\n  src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationStateSpec.java:67:33: error: invalid method reference   cannot find symbol     symbol:   method commitIntent()     location: class com.magrathea.trustengine.kms.signing.SigningOperationState\n  src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationStateSpec.java:68:33: error: invalid method reference   cannot find symbol     symbol:   method commitTerminalAudit()     location: class com.magrathea.trustengine.kms.signing.SigningOperationState\n  src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationStateSpec.java:69:54: error: cannot find symbol   symbol:   method commitTerminalResult(<nulltype>)   location: variable intentCommitted of type com.magrathea.trustengine.kms.signing.SigningOperationState\n  src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationStateSpec.java:70:54: error: cannot find symbol   symbol:   method commitIntent()   location: variable resultCommitted of type com.magrathea.trustengine.kms.signing.SigningOperationState\n  src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationStateSpec.java:71:54: error: cannot find symbol   symbol:   method commitTerminalResult(com.magrathea.trustengine.kms.signing.SigningTerminalResult)   location: variable resultCommitted of type com.magrathea.trustengine.kms.signing.SigningOperationState\n  src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationStateSpec.java:72:33: error: invalid method reference   cannot find symbol     symbol:   method commitIntent()     location: class com.magrathea.trustengine.kms.signing.SigningOperationState\n  src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationStateSpec.java:73:53: error: cannot find symbol   symbol:   method commitTerminalResult(com.magrathea.trustengine.kms.signing.SigningTerminalResult)   location: variable auditCommitted of type com.magrathea.trustengine.kms.signing.SigningOperationState\n  src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationStateSpec.java:74:33: error: invalid method reference   cannot find symbol     symbol:   method commitTerminalAudit()     location: class com.magrathea.trustengine.kms.signing.SigningOperationState\n  src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationStateSpec.java:77:23: error: cannot find symbol   symbol:   variable SigningOperationPhase   location: class spec.com.magrathea.trustengine.kms.signing.SigningOperationStateSpec\n  src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationStateSpec.java:80:26: error: cannot find symbol   symbol:   variable SigningOperationPhase   location: class spec.com.magrathea.trustengine.kms.signing.SigningOperationStateSpec\n  src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationStateSpec.java:82:26: error: cannot find symbol   symbol:   variable SigningOperationPhase   location: class spec.com.magrathea.trustengine.kms.signing.SigningOperationStateSpec\n  src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationStateSpec.java:84:26: error: cannot find symbol   symbol:   variable SigningOperationPhase   location: class spec.com.magrathea.trustengine.kms.signing.SigningOperationStateSpec\n  src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationStateSpec.java:86:26: error: cannot find symbol   symbol:   variable SigningOperationPhase   location: class spec.com.magrathea.trustengine.kms.signing.SigningOperationStateSpec\n  src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationStateSpec.java:98:26: error: cannot find symbol   symbol:   method releaseEligible()   location: variable state of type com.magrathea.trustengine.kms.signing.SigningOperationState\n  src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationStateSpec.java:105:18: error: cannot find symbol   symbol:   class InvalidSigningOperationTransitionException   location: class spec.com.magrathea.trustengine.kms.signing.SigningOperationStateSpec\n  src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationStateSpec.java:111:35: error: binding() in spec.com.magrathea.trustengine.kms.signing.SigningOperationStateSpec cannot override binding() in spec.com.magrathea.trustengine.kms.signing.SigningOperationStateSpecSupport   attempting to assign weaker access privileges; was protected\n\n\nCommand exited with code 1"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_P7mMkmLSL0ZE4LKfBi5wBVx9|fc_0224651f703a587f016a56dccb50388191aede8b9dcfeac589",
+          "type": "function",
+          "function": {
+            "name": "read",
+            "arguments": "{\"path\":\"trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationState.java\",\"offset\":1,\"limit\":160}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_P7mMkmLSL0ZE4LKfBi5wBVx9|fc_0224651f703a587f016a56dccb50388191aede8b9dcfeac589",
+      "content": "package com.magrathea.trustengine.kms.signing;\n\npublic record SigningOperationState(SigningRequestBinding binding, SigningOperationPhase phase, SigningTerminalResult terminalResult) { }\n"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_mteE5NldNjPeA7jvzCrMto1c|fc_0224651f703a587f016a56dcd0d9a48191aa02fa105954849a",
+          "type": "function",
+          "function": {
+            "name": "read",
+            "arguments": "{\"path\":\"trust-engine-kms-domain/target/generated-sources/javaspec/spec/com/magrathea/trustengine/kms/signing/SigningOperationStateSpecSupport.java\",\"offset\":1,\"limit\":180}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_mteE5NldNjPeA7jvzCrMto1c|fc_0224651f703a587f016a56dcd0d9a48191aa02fa105954849a",
+      "content": "package spec.com.magrathea.trustengine.kms.signing;\n\nimport com.magrathea.trustengine.kms.signing.SigningOperationPhase;\nimport com.magrathea.trustengine.kms.signing.SigningOperationState;\nimport com.magrathea.trustengine.kms.signing.SigningRequestBinding;\nimport com.magrathea.trustengine.kms.signing.SigningTerminalResult;\n\npublic class SigningOperationStateSpecSupport extends io.github.jvmspec.api.ObjectBehavior<SigningOperationState> {\n    public SigningOperationStateSpecSupport() {\n        super(SigningOperationState.class);\n        beConstructedWith((SigningRequestBinding) null, (SigningOperationPhase) null, (SigningTerminalResult) null);\n    }\n\n    protected io.github.jvmspec.matcher.Matchable<SigningRequestBinding> binding() {\n        return match(subject().binding());\n    }\n\n    protected io.github.jvmspec.matcher.Matchable<SigningOperationPhase> phase() {\n        return match(subject().phase());\n    }\n\n    protected io.github.jvmspec.matcher.Matchable<SigningTerminalResult> terminalResult() {\n        return match(subject().terminalResult());\n    }\n\n    protected void shouldHaveBinding(com.magrathea.trustengine.kms.signing.SigningRequestBinding expected) {\n        binding().shouldReturn(expected);\n    }\n\n    protected void shouldNotHaveBinding(com.magrathea.trustengine.kms.signing.SigningRequestBinding unexpected) {\n        binding().shouldNotReturn(unexpected);\n    }\n\n    protected void shouldHavePhase(com.magrathea.trustengine.kms.signing.SigningOperationPhase expected) {\n        phase().shouldReturn(expected);\n    }\n\n    protected void shouldNotHavePhase(com.magrathea.trustengine.kms.signing.SigningOperationPhase unexpected) {\n        phase().shouldNotReturn(unexpected);\n    }\n\n    protected void shouldHaveTerminalResult(com.magrathea.trustengine.kms.signing.SigningTerminalResult expected) {\n        terminalResult().shouldReturn(expected);\n    }\n\n    protected void shouldNotHaveTerminalResult(com.magrathea.trustengine.kms.signing.SigningTerminalResult unexpected) {\n        terminalResult().shouldNotReturn(unexpected);\n    }\n\n    @Override\n    public SigningOperationStateThrowExpectation shouldThrow(Class<? extends Throwable> expectedType) {\n        return new SigningOperationStateThrowExpectation(expectedType);\n    }\n\n    protected class SigningOperationStateThrowExpectation extends io.github.jvmspec.api.ObjectBehavior.ThrowExpectation {\n        protected SigningOperationStateThrowExpectation(Class<? extends Throwable> expectedType) {\n            super(SigningOperationStateSpecSupport.this, expectedType);\n        }\n\n        public void duringBinding() {\n            during(new io.github.jvmspec.api.ObjectBehavior.ThrowingRunnable() {\n                @Override\n                public void run() throws Throwable {\n                    subject().binding();\n                }\n            });\n        }\n\n        public void duringPhase() {\n            during(new io.github.jvmspec.api.ObjectBehavior.ThrowingRunnable() {\n                @Override\n                public void run() throws Throwable {\n                    subject().phase();\n                }\n            });\n        }\n\n        public void duringTerminalResult() {\n            during(new io.github.jvmspec.api.ObjectBehavior.ThrowingRunnable() {\n                @Override\n                public void run() throws Throwable {\n                    subject().terminalResult();\n                }\n            });\n        }\n    }\n}\n"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_VX5uwRC93FcRMHoC5gGgoJdW|fc_0224651f703a587f016a56dcd4e7408191852f9230bd304199",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"sha256sum trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationState.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationStateSpec.java; test ! -e trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationPhase.java && printf 'SigningOperationPhase.java=ABSENT\\\\n'; test ! -e trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidSigningOperationTransitionException.java && printf 'InvalidSigningOperationTransitionException.java=ABSENT\\\\n'\"}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_VX5uwRC93FcRMHoC5gGgoJdW|fc_0224651f703a587f016a56dcd4e7408191852f9230bd304199",
+      "content": "b26bdee07edd0446b99d1631cdf10d8b05d789d277b043539364bec834abe8b8  trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationState.java\n9604475fb3dede5bc5d3f5ef0d9a9cf059dc5406f34379ade72c279548a63ca0  trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationStateSpec.java\nSigningOperationPhase.java=ABSENT\nInvalidSigningOperationTransitionException.java=ABSENT\n"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_fui41MWvPK09C2By7Yy38af1|fc_0224651f703a587f016a56dcdb66008191b1ea17a2020bf029",
+          "type": "function",
+          "function": {
+            "name": "edit",
+            "arguments": "{\"path\":\"trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationStateSpec.java\",\"edits\":[{\"oldText\":\"        SigningRequestBinding binding = binding();\",\"newText\":\"        SigningRequestBinding binding = requestBinding();\"},{\"oldText\":\"    private SigningRequestBinding binding() {\",\"newText\":\"    private SigningRequestBinding requestBinding() {\"}]}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_fui41MWvPK09C2By7Yy38af1|fc_0224651f703a587f016a56dcdb66008191b1ea17a2020bf029",
+      "content": "Successfully replaced 2 block(s) in trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationStateSpec.java."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_dh3t19tnI3wyYrcNnUbkw4Hu|fc_0224651f703a587f016a56dce862508191ad097c9197adca54",
+          "type": "function",
+          "function": {
+            "name": "edit",
+            "arguments": "{\"path\":\"trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationStateSpec.java\",\"edits\":[{\"oldText\":\"import com.magrathea.trustengine.kms.signing.SigningUncertainResult;\\n\\npublic class\",\"newText\":\"import com.magrathea.trustengine.kms.signing.SigningUncertainResult;\\n\\nimport java.util.Set;\\n\\npublic class\"},{\"oldText\":\"        SigningTerminalResult terminalResult = null;\\n\\n        shouldBeARecord();\",\"newText\":\"        SigningTerminalResult terminalResult = null;\\n\\n        shouldEqual(Set.of(SigningOperationPhase.values()), Set.of(\\n                SigningOperationPhase.RESERVED,\\n                SigningOperationPhase.INTENT_COMMITTED,\\n                SigningOperationPhase.TERMINAL_RESULT_COMMITTED,\\n                SigningOperationPhase.TERMINAL_AUDIT_COMMITTED));\\n        shouldBeARecord();\"}]}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_dh3t19tnI3wyYrcNnUbkw4Hu|fc_0224651f703a587f016a56dce862508191ad097c9197adca54",
+      "content": "Successfully replaced 2 block(s) in trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationStateSpec.java."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_ElNwOAOMHCYqeCpXMznY95af|fc_0224651f703a587f016a56dcf02bf8819186f8eca22fd99cef",
+          "type": "function",
+          "function": {
+            "name": "write",
+            "arguments": "{\"path\":\"trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationPhase.java\",\"content\":\"package com.magrathea.trustengine.kms.signing;\\n\\npublic enum SigningOperationPhase {\\n    RESERVED,\\n    INTENT_COMMITTED,\\n    TERMINAL_RESULT_COMMITTED,\\n    TERMINAL_AUDIT_COMMITTED\\n}\\n\"}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_ElNwOAOMHCYqeCpXMznY95af|fc_0224651f703a587f016a56dcf02bf8819186f8eca22fd99cef",
+      "content": "Successfully wrote 182 bytes to trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationPhase.java"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_srBSAA30BoRLkugsUCdJvTQ0|fc_0224651f703a587f016a56dcf5c9b48191bcef725d6ba6cfdf",
+          "type": "function",
+          "function": {
+            "name": "write",
+            "arguments": "{\"path\":\"trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidSigningOperationTransitionException.java\",\"content\":\"package com.magrathea.trustengine.kms.signing;\\n\\npublic final class InvalidSigningOperationTransitionException extends IllegalStateException {\\n    private static final String CODE = \\\"INVALID_SIGNING_OPERATION_TRANSITION\\\";\\n    private static final String MESSAGE = \\\"Signing operation transition is invalid\\\";\\n\\n    InvalidSigningOperationTransitionException() {\\n        super(MESSAGE);\\n    }\\n\\n    public String code() {\\n        return CODE;\\n    }\\n}\\n\"}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_srBSAA30BoRLkugsUCdJvTQ0|fc_0224651f703a587f016a56dcf5c9b48191bcef725d6ba6cfdf",
+      "content": "Successfully wrote 445 bytes to trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidSigningOperationTransitionException.java"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_2aNHMKIuQcjxGX8ZXCmbBn0a|fc_0224651f703a587f016a56dd0503448191bbd788cd1c390606",
+          "type": "function",
+          "function": {
+            "name": "edit",
+            "arguments": "{\"path\":\"trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationState.java\",\"edits\":[{\"oldText\":\"public record SigningOperationState(SigningRequestBinding binding, SigningOperationPhase phase, SigningTerminalResult terminalResult) { }\\n\",\"newText\":\"public record SigningOperationState(\\n        SigningRequestBinding binding,\\n        SigningOperationPhase phase,\\n        SigningTerminalResult terminalResult) {\\n\\n    public SigningOperationState {\\n        boolean resultRequired = phase == SigningOperationPhase.TERMINAL_RESULT_COMMITTED\\n                || phase == SigningOperationPhase.TERMINAL_AUDIT_COMMITTED;\\n        if (binding == null\\n                || phase == null\\n                || resultRequired != (terminalResult != null)) {\\n            throw new InvalidSigningOperationTransitionException();\\n        }\\n    }\\n\\n    public static SigningOperationState reserved(SigningRequestBinding binding) {\\n        return new SigningOperationState(binding, SigningOperationPhase.RESERVED, null);\\n    }\\n\\n    public SigningOperationState commitIntent() {\\n        requirePhase(SigningOperationPhase.RESERVED);\\n        return new SigningOperationState(\\n                binding,\\n                SigningOperationPhase.INTENT_COMMITTED,\\n                null);\\n    }\\n\\n    public SigningOperationState commitTerminalResult(SigningTerminalResult result) {\\n        requirePhase(SigningOperationPhase.INTENT_COMMITTED);\\n        if (result == null) {\\n            throw new InvalidSigningOperationTransitionException();\\n        }\\n        return new SigningOperationState(\\n                binding,\\n                SigningOperationPhase.TERMINAL_RESULT_COMMITTED,\\n                result);\\n    }\\n\\n    public SigningOperationState commitTerminalAudit() {\\n        requirePhase(SigningOperationPhase.TERMINAL_RESULT_COMMITTED);\\n        return new SigningOperationState(\\n                binding,\\n                SigningOperationPhase.TERMINAL_AUDIT_COMMITTED,\\n                terminalResult);\\n    }\\n\\n    public boolean releaseEligible() {\\n        return phase == SigningOperationPhase.TERMINAL_AUDIT_COMMITTED\\n                && terminalResult != null;\\n    }\\n\\n    private void requirePhase(SigningOperationPhase requiredPhase) {\\n        if (phase != requiredPhase) {\\n            throw new InvalidSigningOperationTransitionException();\\n        }\\n    }\\n}\\n\"}]}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_2aNHMKIuQcjxGX8ZXCmbBn0a|fc_0224651f703a587f016a56dd0503448191bbd788cd1c390606",
+      "content": "Successfully replaced 1 block(s) in trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationState.java."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_6VThk1NNEWYAEkpZ8sTu3n1F|fc_0224651f703a587f016a56dd10ac2c8191a625587defc495bf",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"git diff --check && git diff --stat && git status --short -- trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationState.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationPhase.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidSigningOperationTransitionException.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationStateSpec.java\"}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_6VThk1NNEWYAEkpZ8sTu3n1F|fc_0224651f703a587f016a56dd10ac2c8191a625587defc495bf",
+      "content": "?? trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidSigningOperationTransitionException.java\n?? trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationPhase.java\n?? trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationState.java\n?? trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationStateSpec.java\n"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_h4plR7QMxxmda3YQR4ikKw9i|fc_0224651f703a587f016a56dd1420f08191a697b68f9f7cd1d5",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"git diff --no-index -- /dev/null trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationState.java || true\"}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_h4plR7QMxxmda3YQR4ikKw9i|fc_0224651f703a587f016a56dd1420f08191a697b68f9f7cd1d5",
+      "content": "diff --git a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationState.java b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationState.java\nnew file mode 100644\nindex 0000000..03c5291\n--- /dev/null\n+++ b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationState.java\n@@ -0,0 +1,59 @@\n+package com.magrathea.trustengine.kms.signing;\n+\n+public record SigningOperationState(\n+        SigningRequestBinding binding,\n+        SigningOperationPhase phase,\n+        SigningTerminalResult terminalResult) {\n+\n+    public SigningOperationState {\n+        boolean resultRequired = phase == SigningOperationPhase.TERMINAL_RESULT_COMMITTED\n+                || phase == SigningOperationPhase.TERMINAL_AUDIT_COMMITTED;\n+        if (binding == null\n+                || phase == null\n+                || resultRequired != (terminalResult != null)) {\n+            throw new InvalidSigningOperationTransitionException();\n+        }\n+    }\n+\n+    public static SigningOperationState reserved(SigningRequestBinding binding) {\n+        return new SigningOperationState(binding, SigningOperationPhase.RESERVED, null);\n+    }\n+\n+    public SigningOperationState commitIntent() {\n+        requirePhase(SigningOperationPhase.RESERVED);\n+        return new SigningOperationState(\n+                binding,\n+                SigningOperationPhase.INTENT_COMMITTED,\n+                null);\n+    }\n+\n+    public SigningOperationState commitTerminalResult(SigningTerminalResult result) {\n+        requirePhase(SigningOperationPhase.INTENT_COMMITTED);\n+        if (result == null) {\n+            throw new InvalidSigningOperationTransitionException();\n+        }\n+        return new SigningOperationState(\n+                binding,\n+                SigningOperationPhase.TERMINAL_RESULT_COMMITTED,\n+                result);\n+    }\n+\n+    public SigningOperationState commitTerminalAudit() {\n+        requirePhase(SigningOperationPhase.TERMINAL_RESULT_COMMITTED);\n+        return new SigningOperationState(\n+                binding,\n+                SigningOperationPhase.TERMINAL_AUDIT_COMMITTED,\n+                terminalResult);\n+    }\n+\n+    public boolean releaseEligible() {\n+        return phase == SigningOperationPhase.TERMINAL_AUDIT_COMMITTED\n+                && terminalResult != null;\n+    }\n+\n+    private void requirePhase(SigningOperationPhase requiredPhase) {\n+        if (phase != requiredPhase) {\n+            throw new InvalidSigningOperationTransitionException();\n+        }\n+    }\n+}\n"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_zliySQzLdxeD1Bf7PjUR7iDe|fc_0224651f703a587f016a56dd186b108191b9954c44f2bc4d05",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"cd trust-engine-kms-domain && ../bin/javaspec run --generate --compile --formatter pretty --profile java21 --class com.magrathea.trustengine.kms.signing.SigningOperationState --example it_releases_an_exact_terminal_result_only_after_the_strict_protocol_is_complete --report target/javaspec-signing-operation-state-selected-green.json\",\"timeout\":120}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_zliySQzLdxeD1Bf7PjUR7iDe|fc_0224651f703a587f016a56dd186b108191b9954c44f2bc4d05",
+      "content": "Found 1 specification(s) in src/test/java.\nspec.com.magrathea.trustengine.kms.signing.SigningOperationStateSpec describes record com.magrathea.trustengine.kms.signing.SigningOperationState; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationState.java\nCompiled 47 source file(s) to target/javaspec-classes.\nExample results:\n  PASSED spec.com.magrathea.trustengine.kms.signing.SigningOperationStateSpec#it_releases_an_exact_terminal_result_only_after_the_strict_protocol_is_complete (it releases an exact terminal result only after the strict protocol is complete)\nExamples: 1 total, 1 passed, 0 failed, 0 broken, 0 skipped, 0 pending.\n"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_Xo2sguWcert3Qle4RTxInWco|fc_0224651f703a587f016a56dd1cda908191b0cb377e28b3d1b7",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"cd trust-engine-kms-domain && ../bin/javaspec run --generate --compile --formatter progress --profile java21 --report target/javaspec-signing-operation-state-full-green.json\",\"timeout\":120}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_Xo2sguWcert3Qle4RTxInWco|fc_0224651f703a587f016a56dd1cda908191b0cb377e28b3d1b7",
+      "content": "Found 19 specification(s) in src/test/java.\nspec.com.magrathea.trustengine.kms.key.DestructionOperationIdSpec describes record com.magrathea.trustengine.kms.key.DestructionOperationId; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/DestructionOperationId.java\nspec.com.magrathea.trustengine.kms.key.KeyHandleSpec describes record com.magrathea.trustengine.kms.key.KeyHandle; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KeyHandle.java\nspec.com.magrathea.trustengine.kms.key.KeyLifecycleStateSpec describes enum com.magrathea.trustengine.kms.key.KeyLifecycleState; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KeyLifecycleState.java\nspec.com.magrathea.trustengine.kms.key.KeyMetadataSpec describes record com.magrathea.trustengine.kms.key.KeyMetadata; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java\nspec.com.magrathea.trustengine.kms.key.KeyOriginSpec describes enum com.magrathea.trustengine.kms.key.KeyOrigin; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KeyOrigin.java\nspec.com.magrathea.trustengine.kms.key.KmsKeyAlgorithmSpec describes enum com.magrathea.trustengine.kms.key.KmsKeyAlgorithm; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KmsKeyAlgorithm.java\nspec.com.magrathea.trustengine.kms.key.KmsKeyUsageSpec describes enum com.magrathea.trustengine.kms.key.KmsKeyUsage; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KmsKeyUsage.java\nspec.com.magrathea.trustengine.kms.signing.Sha256PrehashedDigestSpec describes record com.magrathea.trustengine.kms.signing.Sha256PrehashedDigest; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/Sha256PrehashedDigest.java\nspec.com.magrathea.trustengine.kms.signing.SigningFailureResultSpec describes record com.magrathea.trustengine.kms.signing.SigningFailureResult; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningFailureResult.java\nspec.com.magrathea.trustengine.kms.signing.SigningOperationIdSpec describes record com.magrathea.trustengine.kms.signing.SigningOperationId; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationId.java\nspec.com.magrathea.trustengine.kms.signing.SigningOperationKindSpec describes enum com.magrathea.trustengine.kms.signing.SigningOperationKind; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationKind.java\nspec.com.magrathea.trustengine.kms.signing.SigningOperationStateSpec describes record com.magrathea.trustengine.kms.signing.SigningOperationState; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationState.java\nspec.com.magrathea.trustengine.kms.signing.SigningRequestBindingSpec describes record com.magrathea.trustengine.kms.signing.SigningRequestBinding; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningRequestBinding.java\nspec.com.magrathea.trustengine.kms.signing.SigningRequestFingerprintSpec describes record com.magrathea.trustengine.kms.signing.SigningRequestFingerprint; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningRequestFingerprint.java\nspec.com.magrathea.trustengine.kms.signing.SigningSchemeSpec describes enum com.magrathea.trustengine.kms.signing.SigningScheme; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningScheme.java\nspec.com.magrathea.trustengine.kms.signing.SigningSuccessResultSpec describes record com.magrathea.trustengine.kms.signing.SigningSuccessResult; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningSuccessResult.java\nspec.com.magrathea.trustengine.kms.signing.SigningTerminalOutcomeSpec describes enum com.magrathea.trustengine.kms.signing.SigningTerminalOutcome; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningTerminalOutcome.java\nspec.com.magrathea.trustengine.kms.signing.SigningTerminalResultSpec describes interface com.magrathea.trustengine.kms.signing.SigningTerminalResult; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningTerminalResult.java\nspec.com.magrathea.trustengine.kms.signing.SigningUncertainResultSpec describes record com.magrathea.trustengine.kms.signing.SigningUncertainResult; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningUncertainResult.java\nCompilation up to date (47 source file(s), target/javaspec-classes).\nExamples: 32 total, 32 passed, 0 failed, 0 broken, 0 skipped, 0 pending.\n"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_lnlaITJToxLI3E7dVX6fAE2C|fc_0224651f703a587f016a56dd2320a881918e1398c238c32c0d",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"mvn -q -pl trust-engine-kms-domain verify\",\"timeout\":240}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_lnlaITJToxLI3E7dVX6fAE2C|fc_0224651f703a587f016a56dd2320a881918e1398c238c32c0d",
+      "content": "(no output)"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_Rkqvy2X5L2X98LCDL4tq9cZG|fc_0224651f703a587f016a56dd2aadec819181d2a6c184f5df4b",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"git status --short\"}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_Rkqvy2X5L2X98LCDL4tq9cZG|fc_0224651f703a587f016a56dd2aadec819181d2a6c184f5df4b",
+      "content": "?? .ide/\n?? trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidSigningOperationTransitionException.java\n?? trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationPhase.java\n?? trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationState.java\n?? trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationStateSpec.java\n"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_f3c2SC6Bti9JW92F9Oz34g6i|fc_0224651f703a587f016a56dd2d6f948191829e8f7733ca82be",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"sha256sum trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidSigningOperationTransitionException.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationPhase.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationState.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationStateSpec.java\"}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_f3c2SC6Bti9JW92F9Oz34g6i|fc_0224651f703a587f016a56dd2d6f948191829e8f7733ca82be",
+      "content": "94f029db742996152748948471e8bfebc97b114e125a39618cf5edf80f3dc4e5  trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidSigningOperationTransitionException.java\ne8fae1f82cb913e63215c97014b691e996ebf17c3cda2668e392f5738e937473  trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationPhase.java\n1efdbb2e12d9973f3f3c7e76c1c629bea996a17b408762de4d6867e373ee930e  trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationState.java\nffc00e19f91c65b877ce5d5d26883a06c3a4659ea2faa1f1d1715b7659dd559f  trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationStateSpec.java\n"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_nx5YaRCGrtxkTnVGte3wsshw|fc_0224651f703a587f016a56dd31d14c8191b4e5dc0d6732853d",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"git add -- trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidSigningOperationTransitionException.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationPhase.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationState.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationStateSpec.java\"}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_nx5YaRCGrtxkTnVGte3wsshw|fc_0224651f703a587f016a56dd31d14c8191b4e5dc0d6732853d",
+      "content": "(no output)"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_CDrevnMyO34qXpYBt7d2qe7T|fc_0224651f703a587f016a56dd35b89081918aa55765aa7da418",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"git diff --cached --check && git diff --cached --stat && git diff --cached -- trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidSigningOperationTransitionException.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationPhase.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationState.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationStateSpec.java\",\"timeout\":120}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_CDrevnMyO34qXpYBt7d2qe7T|fc_0224651f703a587f016a56dd35b89081918aa55765aa7da418",
+      "content": " ...InvalidSigningOperationTransitionException.java |  14 +++\n .../kms/signing/SigningOperationPhase.java         |   8 ++\n .../kms/signing/SigningOperationState.java         |  59 ++++++++++\n .../kms/signing/SigningOperationStateSpec.java     | 127 +++++++++++++++++++++\n 4 files changed, 208 insertions(+)\ndiff --git a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidSigningOperationTransitionException.java b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidSigningOperationTransitionException.java\nnew file mode 100644\nindex 0000000..c5f06fb\n--- /dev/null\n+++ b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidSigningOperationTransitionException.java\n@@ -0,0 +1,14 @@\n+package com.magrathea.trustengine.kms.signing;\n+\n+public final class InvalidSigningOperationTransitionException extends IllegalStateException {\n+    private static final String CODE = \"INVALID_SIGNING_OPERATION_TRANSITION\";\n+    private static final String MESSAGE = \"Signing operation transition is invalid\";\n+\n+    InvalidSigningOperationTransitionException() {\n+        super(MESSAGE);\n+    }\n+\n+    public String code() {\n+        return CODE;\n+    }\n+}\ndiff --git a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationPhase.java b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationPhase.java\nnew file mode 100644\nindex 0000000..227bb5d\n--- /dev/null\n+++ b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationPhase.java\n@@ -0,0 +1,8 @@\n+package com.magrathea.trustengine.kms.signing;\n+\n+public enum SigningOperationPhase {\n+    RESERVED,\n+    INTENT_COMMITTED,\n+    TERMINAL_RESULT_COMMITTED,\n+    TERMINAL_AUDIT_COMMITTED\n+}\ndiff --git a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationState.java b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationState.java\nnew file mode 100644\nindex 0000000..03c5291\n--- /dev/null\n+++ b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationState.java\n@@ -0,0 +1,59 @@\n+package com.magrathea.trustengine.kms.signing;\n+\n+public record SigningOperationState(\n+        SigningRequestBinding binding,\n+        SigningOperationPhase phase,\n+        SigningTerminalResult terminalResult) {\n+\n+    public SigningOperationState {\n+        boolean resultRequired = phase == SigningOperationPhase.TERMINAL_RESULT_COMMITTED\n+                || phase == SigningOperationPhase.TERMINAL_AUDIT_COMMITTED;\n+        if (binding == null\n+                || phase == null\n+                || resultRequired != (terminalResult != null)) {\n+            throw new InvalidSigningOperationTransitionException();\n+        }\n+    }\n+\n+    public static SigningOperationState reserved(SigningRequestBinding binding) {\n+        return new SigningOperationState(binding, SigningOperationPhase.RESERVED, null);\n+    }\n+\n+    public SigningOperationState commitIntent() {\n+        requirePhase(SigningOperationPhase.RESERVED);\n+        return new SigningOperationState(\n+                binding,\n+                SigningOperationPhase.INTENT_COMMITTED,\n+                null);\n+    }\n+\n+    public SigningOperationState commitTerminalResult(SigningTerminalResult result) {\n+        requirePhase(SigningOperationPhase.INTENT_COMMITTED);\n+        if (result == null) {\n+            throw new InvalidSigningOperationTransitionException();\n+        }\n+        return new SigningOperationState(\n+                binding,\n+                SigningOperationPhase.TERMINAL_RESULT_COMMITTED,\n+                result);\n+    }\n+\n+    public SigningOperationState commitTerminalAudit() {\n+        requirePhase(SigningOperationPhase.TERMINAL_RESULT_COMMITTED);\n+        return new SigningOperationState(\n+                binding,\n+                SigningOperationPhase.TERMINAL_AUDIT_COMMITTED,\n+                terminalResult);\n+    }\n+\n+    public boolean releaseEligible() {\n+        return phase == SigningOperationPhase.TERMINAL_AUDIT_COMMITTED\n+                && terminalResult != null;\n+    }\n+\n+    private void requirePhase(SigningOperationPhase requiredPhase) {\n+        if (phase != requiredPhase) {\n+            throw new InvalidSigningOperationTransitionException();\n+        }\n+    }\n+}\ndiff --git a/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationStateSpec.java b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationStateSpec.java\nnew file mode 100644\nindex 0000000..4db526b\n--- /dev/null\n+++ b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationStateSpec.java\n@@ -0,0 +1,127 @@\n+package spec.com.magrathea.trustengine.kms.signing;\n+\n+import com.magrathea.trustengine.kms.key.KeyHandle;\n+import com.magrathea.trustengine.kms.signing.InvalidSigningOperationTransitionException;\n+import com.magrathea.trustengine.kms.signing.SigningFailureCode;\n+import com.magrathea.trustengine.kms.signing.SigningFailureResult;\n+import com.magrathea.trustengine.kms.signing.SigningOperationId;\n+import com.magrathea.trustengine.kms.signing.SigningOperationKind;\n+import com.magrathea.trustengine.kms.signing.SigningOperationPhase;\n+import com.magrathea.trustengine.kms.signing.SigningOperationState;\n+import com.magrathea.trustengine.kms.signing.SigningRequestBinding;\n+import com.magrathea.trustengine.kms.signing.SigningRequestFingerprint;\n+import com.magrathea.trustengine.kms.signing.SigningScheme;\n+import com.magrathea.trustengine.kms.signing.SigningTerminalResult;\n+import com.magrathea.trustengine.kms.signing.SigningUncertainResult;\n+\n+import java.util.Set;\n+\n+public class SigningOperationStateSpec extends SigningOperationStateSpecSupport {\n+    /**\n+     * ADR 0011; REQ-KMS-KEY-AUDIT-002/006/007/008 — features/kms/key-audit.feature.\n+     */\n+    public void it_releases_an_exact_terminal_result_only_after_the_strict_protocol_is_complete() {\n+        SigningRequestBinding binding = requestBinding();\n+        SigningTerminalResult result = new SigningFailureResult(\n+                SigningFailureCode.SIGNING_PROVIDER_FAILURE);\n+        SigningTerminalResult replacement = new SigningUncertainResult();\n+        SigningTerminalResult terminalResult = null;\n+\n+        shouldEqual(Set.of(SigningOperationPhase.values()), Set.of(\n+                SigningOperationPhase.RESERVED,\n+                SigningOperationPhase.INTENT_COMMITTED,\n+                SigningOperationPhase.TERMINAL_RESULT_COMMITTED,\n+                SigningOperationPhase.TERMINAL_AUDIT_COMMITTED));\n+        shouldBeARecord();\n+        beConstructedWith(binding, SigningOperationPhase.RESERVED, terminalResult);\n+        binding().shouldReturn(binding);\n+        phase().shouldReturn(SigningOperationPhase.RESERVED);\n+        terminalResult().shouldReturn(terminalResult);\n+\n+        SigningOperationState reserved = SigningOperationState.reserved(binding);\n+        assertState(reserved, binding, SigningOperationPhase.RESERVED, null, false);\n+\n+        SigningOperationState intentCommitted = reserved.commitIntent();\n+        assertState(intentCommitted, binding, SigningOperationPhase.INTENT_COMMITTED, null, false);\n+        assertState(reserved, binding, SigningOperationPhase.RESERVED, null, false);\n+\n+        SigningOperationState resultCommitted = intentCommitted.commitTerminalResult(result);\n+        assertState(\n+                resultCommitted,\n+                binding,\n+                SigningOperationPhase.TERMINAL_RESULT_COMMITTED,\n+                result,\n+                false);\n+        assertState(intentCommitted, binding, SigningOperationPhase.INTENT_COMMITTED, null, false);\n+\n+        SigningOperationState auditCommitted = resultCommitted.commitTerminalAudit();\n+        assertState(\n+                auditCommitted,\n+                binding,\n+                SigningOperationPhase.TERMINAL_AUDIT_COMMITTED,\n+                result,\n+                true);\n+        assertState(\n+                resultCommitted,\n+                binding,\n+                SigningOperationPhase.TERMINAL_RESULT_COMMITTED,\n+                result,\n+                false);\n+\n+        assertInvalidTransition(() -> reserved.commitIntent().commitIntent());\n+        assertInvalidTransition(() -> reserved.commitTerminalResult(result));\n+        assertInvalidTransition(reserved::commitTerminalAudit);\n+        assertInvalidTransition(intentCommitted::commitIntent);\n+        assertInvalidTransition(intentCommitted::commitTerminalAudit);\n+        assertInvalidTransition(() -> intentCommitted.commitTerminalResult(null));\n+        assertInvalidTransition(() -> resultCommitted.commitIntent());\n+        assertInvalidTransition(() -> resultCommitted.commitTerminalResult(replacement));\n+        assertInvalidTransition(auditCommitted::commitIntent);\n+        assertInvalidTransition(() -> auditCommitted.commitTerminalResult(replacement));\n+        assertInvalidTransition(auditCommitted::commitTerminalAudit);\n+\n+        assertInvalidTransition(() -> new SigningOperationState(\n+                null, SigningOperationPhase.RESERVED, null));\n+        assertInvalidTransition(() -> new SigningOperationState(binding, null, null));\n+        assertInvalidTransition(() -> new SigningOperationState(\n+                binding, SigningOperationPhase.RESERVED, result));\n+        assertInvalidTransition(() -> new SigningOperationState(\n+                binding, SigningOperationPhase.INTENT_COMMITTED, result));\n+        assertInvalidTransition(() -> new SigningOperationState(\n+                binding, SigningOperationPhase.TERMINAL_RESULT_COMMITTED, null));\n+        assertInvalidTransition(() -> new SigningOperationState(\n+                binding, SigningOperationPhase.TERMINAL_AUDIT_COMMITTED, null));\n+    }\n+\n+    private void assertState(\n+            SigningOperationState state,\n+            SigningRequestBinding exactBinding,\n+            SigningOperationPhase phase,\n+            SigningTerminalResult exactResult,\n+            boolean releaseEligible) {\n+        shouldEqual(state.binding() == exactBinding, true);\n+        shouldEqual(state.phase(), phase);\n+        shouldEqual(state.terminalResult() == exactResult, true);\n+        shouldEqual(state.releaseEligible(), releaseEligible);\n+    }\n+\n+    private void assertInvalidTransition(Runnable transition) {\n+        try {\n+            transition.run();\n+            throw new AssertionError(\"Expected an invalid signing operation transition\");\n+        } catch (InvalidSigningOperationTransitionException invalidTransition) {\n+            shouldEqual(invalidTransition.code(), \"INVALID_SIGNING_OPERATION_TRANSITION\");\n+            shouldEqual(invalidTransition.getMessage(), \"Signing operation transition is invalid\");\n+        }\n+    }\n+\n+    private SigningRequestBinding requestBinding() {\n+        return new SigningRequestBinding(\n+                new SigningOperationId(\"c2lnbmluZy1vcC0wMDAwMQ\"),\n+                \"certificate-service\",\n+                new KeyHandle(\"KH-001\"),\n+                SigningOperationKind.SIGN_CONTENT,\n+                SigningScheme.SHA_256_WITH_ECDSA,\n+                new SigningRequestFingerprint(new byte[32]));\n+    }\n+}\n"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_eDmuuufklOUMXjweAP4JwYWh|fc_0224651f703a587f016a56dd3dcfc481918cf4bd478f1c9457",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"git commit -m \\\"feat(kms-domain): enforce audited signing release gate\\\"\",\"timeout\":120}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_eDmuuufklOUMXjweAP4JwYWh|fc_0224651f703a587f016a56dd3dcfc481918cf4bd478f1c9457",
+      "content": "[master d253131] feat(kms-domain): enforce audited signing release gate\n 4 files changed, 208 insertions(+)\n create mode 100644 trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidSigningOperationTransitionException.java\n create mode 100644 trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationPhase.java\n create mode 100644 trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationState.java\n create mode 100644 trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationStateSpec.java\n"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_p6OVSAFz2Lj7IhQpZ0224eDr|fc_0224651f703a587f016a56dd4119ac81919e39f05c0203ae78",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"printf 'finalCommit=' && git rev-parse HEAD && printf 'finalTree=' && git rev-parse HEAD^{tree} && git show --stat --oneline --decorate --no-renames HEAD && printf '%s\\\\n' '--- status ---' && git status --short && printf '%s\\\\n' '--- dataset paths in commit ---' && git diff-tree --no-commit-id --name-only -r HEAD -- docs/dataset\"}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_p6OVSAFz2Lj7IhQpZ0224eDr|fc_0224651f703a587f016a56dd4119ac81919e39f05c0203ae78",
+      "content": "finalCommit=d253131dbeffa8fe418a533e8d75f2bf4e4a2545\nfinalTree=9926b30db7e112a0fb25e45e06e94412f7d6f322\nd253131 (HEAD -> master) feat(kms-domain): enforce audited signing release gate\n ...InvalidSigningOperationTransitionException.java |  14 +++\n .../kms/signing/SigningOperationPhase.java         |   8 ++\n .../kms/signing/SigningOperationState.java         |  59 ++++++++++\n .../kms/signing/SigningOperationStateSpec.java     | 127 +++++++++++++++++++++\n 4 files changed, 208 insertions(+)\n--- status ---\n?? .ide/\n--- dataset paths in commit ---\n"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_10J3VjLfuzLHpyZKFdSFuiuh|fc_0224651f703a587f016a56dd4a1b648191ae2075b0c1e0a849",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"jq '{toolRegistryFingerprint, runtimeToolRegistryFingerprint, toolRegistry, model, traceId}' \\\"$MULTI_AGENT_TRACE_METADATA_PATH\\\" 2>/dev/null || rg -n 'toolRegistry|fingerprint|traceId' \\\"$MULTI_AGENT_TRACE_METADATA_PATH\\\" | head -40\"}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_10J3VjLfuzLHpyZKFdSFuiuh|fc_0224651f703a587f016a56dd4a1b648191ae2075b0c1e0a849",
+      "content": "{\n  \"toolRegistryFingerprint\": \"e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5\",\n  \"runtimeToolRegistryFingerprint\": null,\n  \"toolRegistry\": null,\n  \"model\": null,\n  \"traceId\": \"3f2ca36d-2d32-4aad-bd7a-841862ffdb06\"\n}\n"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_797ZvUaKDtb2uLXsISx3o4pj|fc_0224651f703a587f016a56dd50404c81919c6ae6e318367761",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"cd trust-engine-kms-domain && for report in target/javaspec-signing-operation-state-baseline.json target/javaspec-signing-operation-state-selected-green.json target/javaspec-signing-operation-state-full-green.json; do printf '%s ' \\\"$report\\\"; jq -c '{summary, pendingGeneration, generation}' \\\"$report\\\"; done\"}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_797ZvUaKDtb2uLXsISx3o4pj|fc_0224651f703a587f016a56dd50404c81919c6ae6e318367761",
+      "content": "target/javaspec-signing-operation-state-baseline.json {\"summary\":{\"total\":31,\"passed\":31,\"failed\":0,\"broken\":0,\"skipped\":0,\"pending\":0,\"successful\":true},\"pendingGeneration\":null,\"generation\":null}\ntarget/javaspec-signing-operation-state-selected-green.json {\"summary\":{\"total\":1,\"passed\":1,\"failed\":0,\"broken\":0,\"skipped\":0,\"pending\":0,\"successful\":true},\"pendingGeneration\":null,\"generation\":null}\ntarget/javaspec-signing-operation-state-full-green.json {\"summary\":{\"total\":32,\"passed\":32,\"failed\":0,\"broken\":0,\"skipped\":0,\"pending\":0,\"successful\":true},\"pendingGeneration\":null,\"generation\":null}\n"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_Fh9kUmjUyo80wnObrbJ2yXYU|fc_0224651f703a587f016a56dd54a6a4819199e2d00ab82ba300",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"cd trust-engine-kms-domain && for report in target/javaspec-signing-operation-state-structural-red.json target/javaspec-signing-operation-state-generated-red.json; do if test -f \\\"$report\\\"; then printf '%s ' \\\"$report\\\"; jq -c '{summary, discovery, compilation, pendingGeneration}' \\\"$report\\\"; else printf '%s ABSENT\\\\n' \\\"$report\\\"; fi; done\"}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_Fh9kUmjUyo80wnObrbJ2yXYU|fc_0224651f703a587f016a56dd54a6a4819199e2d00ab82ba300",
+      "content": "target/javaspec-signing-operation-state-structural-red.json ABSENT\ntarget/javaspec-signing-operation-state-generated-red.json ABSENT\n"
+    }
+  ]
+}
