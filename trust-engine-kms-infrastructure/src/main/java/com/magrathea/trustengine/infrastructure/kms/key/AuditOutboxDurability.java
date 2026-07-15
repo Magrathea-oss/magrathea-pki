@@ -1,6 +1,7 @@
 package com.magrathea.trustengine.infrastructure.kms.key;
 
 import java.io.IOException;
+import java.nio.ByteBuffer;
 import java.nio.channels.FileChannel;
 import java.nio.file.Path;
 
@@ -9,4 +10,23 @@ public interface AuditOutboxDurability {
     void forceFile(FileChannel channel) throws IOException;
 
     void forceDirectory(Path directory) throws IOException;
+
+    /** Writes one immutable signing-audit segment; acceptance seams may model a torn write. */
+    default void writeSigningEventBytes(FileChannel channel, ByteBuffer source) throws IOException {
+        while (source.hasRemaining()) {
+            channel.write(source);
+        }
+    }
+
+    /** Writes allocation or commit metadata without replacing an existing byte range. */
+    default void writeSigningMetadata(FileChannel channel, ByteBuffer source) throws IOException {
+        while (source.hasRemaining()) {
+            channel.write(source);
+        }
+    }
+
+    /** Forces allocation or commit metadata independently from the event-data force seam. */
+    default void forceSigningMetadata(FileChannel channel) throws IOException {
+        channel.force(true);
+    }
 }

@@ -51,6 +51,7 @@ import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import java.io.IOException;
+import java.nio.ByteBuffer;
 import java.nio.channels.FileChannel;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -115,6 +116,7 @@ public class KmsSigningAuditCommitFailureSteps {
     private int lockAcquisitions;
     private int lockReleases;
     private boolean protocolActive;
+    private FailureVariant failureVariant = FailureVariant.AFTER_WRITE_BEFORE_SUCCESS_REPORT;
 
     public KmsSigningAuditCommitFailureSteps(
             AuditedSigningScenarioContext auditedSigningScenarioContext) {
@@ -239,6 +241,7 @@ public class KmsSigningAuditCommitFailureSteps {
         initialJournalState = LogicalSigningJournalEvidence.snapshot(journal);
         initialJournalIdentities = journalIdentities();
         initialOutboxState = Files.readAllBytes(outbox.outboxPath());
+        auditDurability.assertPossiblyDurableBytesWerePreserved(initialOutboxState);
     }
 
     @Then("no signature is released")
@@ -423,12 +426,65 @@ public class KmsSigningAuditCommitFailureSteps {
         assertEquals(1L, events.stream().filter(SigningIntentAuditEvent.class::isInstance).count());
         assertEquals(1L, events.stream().filter(SigningSuccessAuditEvent.class::isInstance).count());
         assertEquals(2, auditDurability.committedAppendForces);
+        auditDurability.assertPossiblyDurableBytesWerePreserved(readOutboxBytes());
     }
 
     @Then("no signing-provider invocation occurs after an exact provider result is durable")
     public void noProviderInvocationOccursAfterExactResultIsDurable() {
         assertEquals(0, providerInvocationsAfterResultDurable);
         assertEquals(1, auditedSigningScenarioContext.requireProviderInvocations());
+        if (failureVariant == FailureVariant.AFTER_WRITE_BEFORE_SUCCESS_REPORT) {
+            validatePhysicallyTornPrimaryVariant();
+        }
+    }
+
+    private void validatePhysicallyTornPrimaryVariant() {
+        var shadowContext = new AuditedSigningScenarioContext();
+        var shadow = new KmsSigningAuditCommitFailureSteps(shadowContext);
+        shadow.failureVariant = FailureVariant.PHYSICALLY_TORN_PRIMARY;
+        try {
+            shadow.newAuditedCommandAndDurableStores();
+            shadow.providerWouldReturnOneExactDerSignature();
+            shadow.auditOutboxFailsAtSelectedBoundary(failureBoundary.featureText);
+            shadow.callerInvokesAuditedCommand();
+            shadow.noSignatureIsReleased();
+            shadow.signingProviderHasBeenInvoked(
+                    failureBoundary == FailureBoundary.INTENT_AUDIT ? 0 : 1);
+            if (failureBoundary == FailureBoundary.INTENT_AUDIT) {
+                shadow.journalContainsReservationWithoutTerminalResult();
+                shadow.outboxContainsNoSigningEvents();
+            } else {
+                shadow.journalContainsReservationAndExactResult();
+                shadow.outboxContainsOnlyIntent();
+            }
+            shadow.auditAvailabilityIsRestoredAndOperationIsRecovered();
+            if (failureBoundary == FailureBoundary.INTENT_AUDIT) {
+                shadow.recoveryContinuesPreIntentReservation();
+            } else {
+                shadow.recoveryAppendsOnlyMissingSuccessAudit();
+            }
+            shadow.exactProviderResultIsReleasedAfterSuccessAudit();
+            shadow.finalJournalContainsOneReservationAndExactResult();
+            shadow.finalOutboxContainsOneIntentAndOneSuccess();
+            shadow.noProviderInvocationOccursAfterExactResultIsDurable();
+            assertEquals(1, shadowContext.requireProviderInvocations());
+        } catch (IOException failure) {
+            throw new AssertionError("Cannot validate the physically torn audit primary", failure);
+        } finally {
+            try {
+                shadow.removeFixture();
+            } catch (IOException failure) {
+                throw new AssertionError("Cannot remove the torn-primary fixture", failure);
+            }
+        }
+    }
+
+    private byte[] readOutboxBytes() {
+        try {
+            return Files.readAllBytes(outbox.outboxPath());
+        } catch (IOException failure) {
+            throw new AssertionError("Cannot read signing audit evidence", failure);
+        }
     }
 
     private AuditedSignContentUseCase coordinator(Clock clock) {
@@ -544,18 +600,59 @@ public class KmsSigningAuditCommitFailureSteps {
         private int committedAppendForces;
         private boolean armed;
         private boolean faultInjected;
-        private boolean rollbackForceExpected;
+        private byte[] possiblyDurableBytes;
+        private long latestEventWriteOffset;
+        private long failedPrimaryOffset;
+        private boolean recoverySiblingWritten;
 
         private void arm(int forceOrdinal) {
             targetForceOrdinal = forceOrdinal;
             committedAppendForces = 0;
             armed = true;
             faultInjected = false;
-            rollbackForceExpected = false;
+            possiblyDurableBytes = null;
+            latestEventWriteOffset = -1L;
+            failedPrimaryOffset = -1L;
+            recoverySiblingWritten = false;
         }
 
         private void restore() {
             armed = false;
+        }
+
+        @Override
+        public void writeSigningEventBytes(FileChannel channel, ByteBuffer source)
+                throws IOException {
+            latestEventWriteOffset = channel.position();
+            if (faultInjected
+                    && failureVariant == FailureVariant.PHYSICALLY_TORN_PRIMARY
+                    && latestEventWriteOffset
+                            == failedPrimaryOffset
+                                    + RestrictedLocalSigningAuditOutboxAdapter.MAX_FRAME_BYTES) {
+                recoverySiblingWritten = true;
+            }
+            int attemptedOrdinal = committedAppendForces + 1;
+            if (protocolActive
+                    && armed
+                    && failureVariant == FailureVariant.PHYSICALLY_TORN_PRIMARY
+                    && attemptedOrdinal == targetForceOrdinal) {
+                failedPrimaryOffset = latestEventWriteOffset;
+                int tornLength = Math.max(1, source.remaining() / 2);
+                ByteBuffer torn = source.slice();
+                torn.limit(tornLength);
+                while (torn.hasRemaining()) {
+                    channel.write(torn);
+                }
+                delegate.forceFile(channel);
+                possiblyDurableBytes = Files.readAllBytes(outbox.outboxPath());
+                faultInjected = true;
+                armed = false;
+                protocolOrder.add(attemptedOrdinal == 1
+                        ? "intent-audit-force-failed"
+                        : "terminal-audit-force-failed");
+                throw new IOException(SENSITIVE_FAULT_DETAIL);
+            }
+            AuditOutboxDurability.super.writeSigningEventBytes(channel, source);
         }
 
         @Override
@@ -564,17 +661,13 @@ public class KmsSigningAuditCommitFailureSteps {
                 delegate.forceFile(channel);
                 return;
             }
-            if (rollbackForceExpected) {
-                delegate.forceFile(channel);
-                rollbackForceExpected = false;
-                protocolOrder.add("failed-audit-append-rollback-durable");
-                return;
-            }
             int attemptedOrdinal = committedAppendForces + 1;
             if (armed && attemptedOrdinal == targetForceOrdinal) {
+                failedPrimaryOffset = latestEventWriteOffset;
+                delegate.forceFile(channel);
+                possiblyDurableBytes = Files.readAllBytes(outbox.outboxPath());
                 faultInjected = true;
                 armed = false;
-                rollbackForceExpected = true;
                 protocolOrder.add(attemptedOrdinal == 1
                         ? "intent-audit-force-failed"
                         : "terminal-audit-force-failed");
@@ -587,10 +680,29 @@ public class KmsSigningAuditCommitFailureSteps {
                     : "terminal-audit-durable");
         }
 
+        private void assertPossiblyDurableBytesWerePreserved(byte[] reopenedBytes) {
+            assertNotNull(possiblyDurableBytes);
+            assertTrue(reopenedBytes.length >= possiblyDurableBytes.length);
+            assertArrayEquals(
+                    possiblyDurableBytes,
+                    Arrays.copyOf(reopenedBytes, possiblyDurableBytes.length));
+            if (reopenedBytes.length > possiblyDurableBytes.length) {
+                assertEquals(
+                        failureVariant == FailureVariant.PHYSICALLY_TORN_PRIMARY,
+                        recoverySiblingWritten,
+                        "Only a physically torn primary may consume its recovery sibling");
+            }
+        }
+
         @Override
         public void forceDirectory(Path directory) throws IOException {
             delegate.forceDirectory(directory);
         }
+    }
+
+    private enum FailureVariant {
+        AFTER_WRITE_BEFORE_SUCCESS_REPORT,
+        PHYSICALLY_TORN_PRIMARY
     }
 
     private enum FailureBoundary {
