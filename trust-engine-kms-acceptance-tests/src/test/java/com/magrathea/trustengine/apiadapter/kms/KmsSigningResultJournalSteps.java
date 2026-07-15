@@ -5,10 +5,12 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
 import com.magrathea.trustengine.application.kms.key.AuditedSignContentUseCase;
+import com.magrathea.trustengine.application.kms.key.AuditedSigningProtocolLock;
 import com.magrathea.trustengine.application.kms.key.CommittedAuditedSigningOperation;
 import com.magrathea.trustengine.application.kms.key.CommittedSigningOperation;
 import com.magrathea.trustengine.application.kms.key.ContentSigningAlgorithm;
@@ -19,6 +21,7 @@ import com.magrathea.trustengine.application.kms.key.PlaintextPrivateKeyCustodyC
 import com.magrathea.trustengine.application.kms.key.SigningAuditEvent;
 import com.magrathea.trustengine.application.kms.key.SigningJournalCapacityExhaustedException;
 import com.magrathea.trustengine.application.kms.key.SigningJournalIntegrityException;
+import com.magrathea.trustengine.application.kms.key.SigningJournalKeyUnavailableException;
 import com.magrathea.trustengine.application.kms.key.SigningOperationAdmission;
 import com.magrathea.trustengine.application.kms.key.SigningOperationIdConflictException;
 import com.magrathea.trustengine.application.kms.key.SigningResultJournalKeyProvider;
@@ -76,6 +79,14 @@ import javax.crypto.spec.SecretKeySpec;
 public class KmsSigningResultJournalSteps {
     private static final byte[] ORIGINAL_CONTENT =
             "restricted-journal-original-content".getBytes(StandardCharsets.UTF_8);
+    private static final String KEY_PROVIDER_CREDENTIAL =
+            "credential://external-journal-key-provider/acceptance-secret";
+    private static final String KEY_PROVIDER_DETAIL =
+            "provider-specific unavailable AES/HMAC material detail";
+    private static final String KEY_PROVIDER_CAUSE_MESSAGE =
+            "external-key-provider-cause-message-fixture";
+    private static final String KEY_PROVIDER_STACK_DETAIL =
+            "ExternalKeyProviderSensitiveStackFixture";
     private static final long EXHAUSTED_JOURNAL_MAX_BYTES = 256L;
     private static final String CALLER_IDENTITY = "certificate-service-journal-fixture";
     private static final String KEY_HANDLE = "journal-key-handle-fixture";
@@ -111,6 +122,7 @@ public class KmsSigningResultJournalSteps {
     private RestrictedLocalSigningAuditOutboxAdapter signingAuditOutbox;
     private AuditedSignContentUseCase capacityExhaustionUseCase;
     private AuditedSignContentUseCase conflictContentUseCase;
+    private AuditedSignContentUseCase keyUnavailableUseCase;
     private ContentSigningProviderPort signingProvider;
     private SigningOperationAdmission signingOperationAdmission;
     private byte[] originalContent;
@@ -123,6 +135,10 @@ public class KmsSigningResultJournalSteps {
     private int providerInvocations;
     private int auditDurabilityCalls;
     private int journalDurabilityCalls;
+    private int protocolLockAcquisitions;
+    private int protocolLockReleases;
+    private RestrictedLocalAuditedSigningProtocolLockAdapter signingProtocolLock;
+    private RefusingAcceptanceKeyProvider refusingKeyProvider;
 
     @Given("independent encryption and request-binding keys are supplied outside the journal, outbox, and custody directories")
     public void independentExternalKeysAreSupplied() throws IOException {
@@ -481,6 +497,138 @@ public class KmsSigningResultJournalSteps {
         auditDurabilityCalls = 0;
     }
 
+    @Given("a new audited signContent command has not been admitted")
+    public void newAuditedSignContentCommandHasNotBeenAdmitted() throws IOException {
+        independentExternalKeysAreSupplied();
+        refusingKeyProvider = new RefusingAcceptanceKeyProvider(keyProvider);
+        keyProvider = refusingKeyProvider;
+        journal = new RestrictedLocalSigningResultJournalAdapter(
+                journalDirectory, keyProvider, new ObservingSigningResultJournalDurability());
+        signingAuditOutbox = new RestrictedLocalSigningAuditOutboxAdapter(
+                outboxDirectory, new ObservingAuditOutboxDurability());
+
+        PlainFileKeyStoreAdapter custody = PlainFileKeyStoreAdapter.selectedForAcceptance(
+                new PlainFileKeyStoreConfiguration(
+                        custodyDirectory,
+                        true,
+                        PlaintextPrivateKeyCustodyConstraint.PERMITTED,
+                        ProcessHandle.current().info().user().orElseThrow()),
+                () -> KEY_HANDLE,
+                new FileChannelCustodyPublicationDurability(),
+                new FileChannelRecoveryIndexDurability());
+        var generatedKey = new GenerateKeyUseCase(
+                        custody,
+                        new RestrictedLocalKeyAuditOutboxAdapter(generationOutboxDirectory),
+                        Clock.fixed(Instant.parse("2026-02-03T04:05:06Z"), ZoneOffset.UTC))
+                .generate(new GenerateKeyCommand(
+                        CALLER_IDENTITY,
+                        KmsKeyAlgorithm.EC_P256,
+                        Set.of(KmsKeyUsage.SIGN),
+                        "journal-key-unavailable-attempt-key"));
+        assertEquals(new KeyHandle(KEY_HANDLE), generatedKey.keyHandle());
+
+        JcaContentSigningAdapter realProvider = new JcaContentSigningAdapter(custody);
+        signingProvider = (keyHandle, algorithm, content) -> {
+            providerInvocations++;
+            return realProvider.signContent(keyHandle, algorithm, content);
+        };
+        signingProtocolLock = new RestrictedLocalAuditedSigningProtocolLockAdapter(
+                journalDirectory.resolveSibling("signing-journal-lock"));
+        AuditedSigningProtocolLock observingProtocolLock = () -> {
+            AuditedSigningProtocolLock.Lease realLease = signingProtocolLock.acquire();
+            protocolLockAcquisitions++;
+            return () -> {
+                try {
+                    realLease.close();
+                } finally {
+                    protocolLockReleases++;
+                }
+            };
+        };
+        keyUnavailableUseCase = new AuditedSignContentUseCase(
+                (callerIdentity, keyHandle) -> {
+                    authorizationInvocations++;
+                    assertEquals(CALLER_IDENTITY, callerIdentity);
+                    assertEquals(new KeyHandle(KEY_HANDLE), keyHandle);
+                },
+                custody,
+                keyProvider,
+                journal,
+                signingAuditOutbox,
+                signingProvider,
+                observingProtocolLock,
+                Clock.fixed(Instant.parse("2026-02-03T04:05:07Z"), ZoneOffset.UTC));
+
+        assertTrue(journal.findCommittedOperation(
+                new SigningOperationId("c2lnbmluZy1vcC0wMDAwMQ")).isEmpty());
+        assertTrue(signingAuditOutbox.readSigningCommitted().isEmpty());
+        assertEquals(0, providerInvocations);
+    }
+
+    @Given("the external journal key provider cannot supply at least one required independent AES-256-GCM or request-binding HMAC key")
+    public void externalJournalKeyProviderRefusesRequiredIndependentMaterial() {
+        refusingKeyProvider.refuseCurrentMaterial();
+    }
+
+    @When("the caller attempts the new audited signContent command")
+    public void callerAttemptsNewAuditedSignContentCommand() {
+        try {
+            keyUnavailableUseCase.signContent(
+                    CALLER_IDENTITY,
+                    new SigningOperationId("c2lnbmluZy1vcC0wMDAwMQ"),
+                    new KeyHandle(KEY_HANDLE),
+                    ContentSigningAlgorithm.SHA_256_WITH_ECDSA,
+                    ORIGINAL_CONTENT);
+            fail("Unavailable independent journal keys must reject audited signing admission");
+        } catch (RuntimeException failure) {
+            signingFailure = failure;
+        }
+    }
+
+    @Then("the stable typed signing error {string} is returned")
+    public void stableTypedSigningErrorIsReturned(String expectedReason) {
+        SigningJournalKeyUnavailableException typedFailure = assertInstanceOf(
+                SigningJournalKeyUnavailableException.class, signingFailure);
+        assertEquals(expectedReason, typedFailure.getMessage());
+        assertEquals(expectedReason, typedFailure.reason());
+    }
+
+    @Then("the error occurs before any durable journal reservation or KEY_SIGNING_INTENT")
+    public void keyUnavailableErrorPrecedesAdmissionDurability() throws IOException {
+        assertTrue(journal.findCommittedOperation(
+                new SigningOperationId("c2lnbmluZy1vcC0wMDAwMQ")).isEmpty());
+        assertTrue(signingAuditOutbox.readSigningCommitted().isEmpty());
+        assertEquals(0, journalDurabilityCalls);
+        assertEquals(0, auditDurabilityCalls);
+        assertEquals(1, protocolLockAcquisitions);
+        assertEquals(1, protocolLockReleases);
+        try (AuditedSigningProtocolLock.Lease ignored = signingProtocolLock.acquire()) {
+            assertTrue(Files.isRegularFile(signingProtocolLock.lockFilePath()));
+        }
+    }
+
+    @Then("the returned error contains no key material, provider credential, provider-specific detail, exception message, or stack trace")
+    public void returnedKeyUnavailableErrorIsSanitized() {
+        assertNull(signingFailure.getCause());
+        assertEquals(0, signingFailure.getSuppressed().length);
+        SigningJournalKeyUnavailableException typedFailure = assertInstanceOf(
+                SigningJournalKeyUnavailableException.class, signingFailure);
+        String exposedFailure = typedFailure.getClass().getName()
+                + '\n' + typedFailure.getMessage()
+                + '\n' + typedFailure.reason();
+        for (String forbidden : List.of(
+                KEY_PROVIDER_CREDENTIAL,
+                KEY_PROVIDER_DETAIL,
+                KEY_PROVIDER_CAUSE_MESSAGE,
+                KEY_PROVIDER_STACK_DETAIL,
+                java.util.HexFormat.of().formatHex(expectedKeys.encryptionKey()),
+                java.util.HexFormat.of().formatHex(expectedKeys.requestBindingKey()))) {
+            assertFalse(exposedFailure.contains(forbidden));
+            assertTrue(Arrays.stream(signingFailure.getStackTrace())
+                    .noneMatch(frame -> frame.toString().contains(forbidden)));
+        }
+    }
+
     @Given("the encrypted signing-result journal cannot reserve the bounded terminal-result capacity for a new SigningOperationId")
     public void encryptedJournalCannotReserveTerminalResultCapacity() throws IOException {
         independentExternalKeysAreSupplied();
@@ -717,7 +865,7 @@ public class KmsSigningResultJournalSteps {
         return false;
     }
 
-    @After("@REQ-KMS-KEY-AUDIT-009 or @REQ-KMS-KEY-AUDIT-010 or @REQ-KMS-KEY-AUDIT-011")
+    @After("@REQ-KMS-KEY-AUDIT-009 or @REQ-KMS-KEY-AUDIT-010 or @REQ-KMS-KEY-AUDIT-011 or @REQ-KMS-KEY-AUDIT-013")
     public void removeFixture() throws IOException {
         if (Files.exists(fixtureRoot, LinkOption.NOFOLLOW_LINKS)) {
             try (var files = Files.walk(fixtureRoot)) {
@@ -760,6 +908,41 @@ public class KmsSigningResultJournalSteps {
         public void forceDirectory(Path directory) throws IOException {
             auditDurabilityCalls++;
             delegate.forceDirectory(directory);
+        }
+    }
+
+    private static final class RefusingAcceptanceKeyProvider
+            implements SigningResultJournalKeyProvider {
+        private final SigningResultJournalKeyProvider delegate;
+        private boolean refuseCurrentMaterial;
+
+        private RefusingAcceptanceKeyProvider(SigningResultJournalKeyProvider delegate) {
+            this.delegate = delegate;
+        }
+
+        private void refuseCurrentMaterial() {
+            refuseCurrentMaterial = true;
+        }
+
+        @Override
+        public SigningResultJournalKeys currentKeys() {
+            if (!refuseCurrentMaterial) {
+                return delegate.currentKeys();
+            }
+            RuntimeException sensitiveCause = new IllegalStateException(
+                    KEY_PROVIDER_CAUSE_MESSAGE);
+            sensitiveCause.setStackTrace(new StackTraceElement[] {
+                new StackTraceElement(
+                        KEY_PROVIDER_STACK_DETAIL, "load", "ExternalKeyProvider.java", 73)
+            });
+            throw new IllegalStateException(
+                    KEY_PROVIDER_DETAIL + ": " + KEY_PROVIDER_CREDENTIAL,
+                    sensitiveCause);
+        }
+
+        @Override
+        public SigningResultJournalKeys keysFor(String keyIdentifier) {
+            return delegate.keysFor(keyIdentifier);
         }
     }
 

@@ -32,10 +32,7 @@ final class AuditedSigningRequestBindingFactory {
             SigningOperationId operationId,
             KeyHandle keyHandle,
             byte[] content) {
-        SigningResultJournalKeys keys = journalKeyProvider.currentKeys();
-        if (keys == null) {
-            throw new IllegalStateException("External signing-result journal keys are unavailable");
-        }
+        SigningResultJournalKeys keys = requireCurrentKeys();
         try {
             ByteArrayOutputStream canonicalBytes = new ByteArrayOutputStream();
             try (DataOutputStream canonical = new DataOutputStream(canonicalBytes)) {
@@ -62,6 +59,18 @@ final class AuditedSigningRequestBindingFactory {
                     new SigningRequestFingerprint(mac.doFinal(canonicalBytes.toByteArray())));
         } catch (GeneralSecurityException | IOException failure) {
             throw new IllegalStateException("Cannot compute audited signing request fingerprint", failure);
+        }
+    }
+
+    private SigningResultJournalKeys requireCurrentKeys() {
+        try {
+            SigningResultJournalKeys keys = journalKeyProvider.currentKeys();
+            if (keys == null) {
+                throw new SigningJournalKeyUnavailableException();
+            }
+            return keys;
+        } catch (RuntimeException unavailable) {
+            throw new SigningJournalKeyUnavailableException();
         }
     }
 

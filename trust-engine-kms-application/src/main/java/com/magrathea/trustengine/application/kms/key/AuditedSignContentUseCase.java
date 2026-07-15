@@ -25,15 +25,16 @@ import java.util.Objects;
  * Coordinates one audited {@code signContent} admission, completion, or exact terminal replay.
  *
  * <p>The use case validates, authorizes, establishes EC-P256/SIGN eligibility, computes the
- * externally keyed versioned request fingerprint, reserves the encrypted journal, commits intent,
- * invokes the provider once, commits the exact terminal result, commits matching terminal audit
- * evidence, and only then releases the signature or stable typed failure. One exclusive local
+ * externally keyed versioned request fingerprint, fails closed with a sanitized stable error when
+ * the required independent journal keys are unavailable, reserves the encrypted journal, commits
+ * intent, invokes the provider once, commits the exact terminal result, commits matching terminal
+ * audit evidence, and only then releases the signature or stable typed failure. One exclusive local
  * protocol lease covers authorization, all journal and audit access, provider entry, and response
  * release. An exact retry verifies both-store commitments and replays a fully audited success or
  * definite failure without another provider invocation or store mutation.</p>
  *
  * <p>Traceability: UC-KMS-SIGN, REQ-KMS-KEY-AUDIT-002, REQ-KMS-KEY-AUDIT-006 through
- * REQ-KMS-KEY-AUDIT-009, REQ-KMS-KEY-AUDIT-012; {@code
+ * REQ-KMS-KEY-AUDIT-009, REQ-KMS-KEY-AUDIT-012, REQ-KMS-KEY-AUDIT-013; {@code
  * features/kms/key-audit.feature}; ARC42 requirements appendix, A.7.</p>
  */
 public final class AuditedSignContentUseCase {
