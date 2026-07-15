@@ -57,6 +57,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.LinkOption;
 import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
 import java.nio.file.attribute.BasicFileAttributes;
 import java.time.Clock;
 import java.time.Instant;
@@ -83,6 +84,17 @@ public class KmsSigningAuditCommitFailureSteps {
     private static final Instant RECOVERY_TIME = Instant.parse("2026-02-05T06:07:09Z");
     private static final String SENSITIVE_FAULT_DETAIL =
             "sensitive-filesystem-force-cause-acceptance-fixture";
+    private static final int V1_HEADER_BYTES = 8;
+    private static final int V1_ALLOCATION_BYTES = 192;
+    private static final int V1_SEGMENT_BYTES =
+            RestrictedLocalSigningAuditOutboxAdapter.MAX_FRAME_BYTES;
+    private static final int V1_COMMIT_MARKER_BYTES = 128;
+    private static final long V1_PRIMARY_COMMIT_OFFSET =
+            V1_HEADER_BYTES + V1_ALLOCATION_BYTES + 2L * V1_SEGMENT_BYTES;
+    private static final long V1_RECOVERY_COMMIT_OFFSET =
+            V1_PRIMARY_COMMIT_OFFSET + V1_COMMIT_MARKER_BYTES;
+    private static final long V1_RECOVERY_SEGMENT_OFFSET =
+            V1_HEADER_BYTES + V1_ALLOCATION_BYTES + V1_SEGMENT_BYTES;
 
     private final AuditedSigningScenarioContext auditedSigningScenarioContext;
     private final Path fixtureRoot = Path.of(
@@ -435,7 +447,104 @@ public class KmsSigningAuditCommitFailureSteps {
         assertEquals(1, auditedSigningScenarioContext.requireProviderInvocations());
         if (failureVariant == FailureVariant.AFTER_WRITE_BEFORE_SUCCESS_REPORT) {
             validatePhysicallyTornPrimaryVariant();
+            if (failureBoundary == FailureBoundary.INTENT_AUDIT) {
+                validateCorruptionVariants();
+            }
         }
+    }
+
+    private void validateCorruptionVariants() {
+        byte[] committedOutbox = readOutboxBytes();
+        byte[] validFirstMarker = Arrays.copyOfRange(
+                committedOutbox,
+                Math.toIntExact(V1_PRIMARY_COMMIT_OFFSET),
+                Math.toIntExact(V1_PRIMARY_COMMIT_OFFSET + V1_COMMIT_MARKER_BYTES));
+        assertFalse(allZero(validFirstMarker), "The source commit marker must be present");
+        validateCorruptionVariant(CorruptionVariant.UNUSED_RECOVERY_BYTES, validFirstMarker);
+        validateCorruptionVariant(CorruptionVariant.OUT_OF_ORDER_SECOND_MARKER, validFirstMarker);
+    }
+
+    private void validateCorruptionVariant(
+            CorruptionVariant corruptionVariant,
+            byte[] validFirstMarker) {
+        var shadowContext = new AuditedSigningScenarioContext();
+        var shadow = new KmsSigningAuditCommitFailureSteps(shadowContext);
+        try {
+            shadow.newAuditedCommandAndDurableStores();
+            shadow.providerWouldReturnOneExactDerSignature();
+            shadow.auditOutboxFailsAtSelectedBoundary(FailureBoundary.INTENT_AUDIT.featureText);
+            shadow.callerInvokesAuditedCommand();
+            shadow.noSignatureIsReleased();
+            shadow.signingProviderHasBeenInvoked(0);
+            shadow.journalContainsReservationWithoutTerminalResult();
+            shadow.outboxContainsNoSigningEvents();
+
+            corruptionVariant.corrupt(shadow.outbox.outboxPath(), validFirstMarker);
+            byte[] corruptedOutbox = Files.readAllBytes(shadow.outbox.outboxPath());
+            Map<String, byte[]> journalBeforeFailure =
+                    LogicalSigningJournalEvidence.snapshot(shadow.journal);
+
+            assertStableSigningAuditFailure(shadow.outbox::readSigningCommitted);
+            assertArrayEquals(corruptedOutbox, Files.readAllBytes(shadow.outbox.outboxPath()));
+            assertJournalSnapshotEquals(
+                    journalBeforeFailure,
+                    LogicalSigningJournalEvidence.snapshot(shadow.journal));
+            assertEquals(0, shadowContext.requireProviderInvocations());
+
+            assertStableSigningAuditFailure(() ->
+                    new RestrictedLocalSigningAuditOutboxAdapter(shadow.signingOutboxDirectory));
+            assertArrayEquals(corruptedOutbox, Files.readAllBytes(shadow.outbox.outboxPath()));
+
+            RecoverAuditedSigningUseCase recovery = new RecoverAuditedSigningUseCase(
+                    shadow::authorize,
+                    shadow.custody,
+                    shadow.keyProvider,
+                    shadow.journal,
+                    shadow.outbox,
+                    shadow.protocolLock,
+                    Clock.fixed(RECOVERY_TIME, ZoneOffset.UTC));
+            assertStableSigningAuditFailure(() -> recovery.recover(
+                    CALLER,
+                    OPERATION_ID,
+                    KEY_HANDLE,
+                    ContentSigningAlgorithm.SHA_256_WITH_ECDSA,
+                    CONTENT));
+            assertArrayEquals(corruptedOutbox, Files.readAllBytes(shadow.outbox.outboxPath()));
+            assertJournalSnapshotEquals(
+                    journalBeforeFailure,
+                    LogicalSigningJournalEvidence.snapshot(shadow.journal));
+            assertEquals(0, shadowContext.requireProviderInvocations());
+        } catch (IOException failure) {
+            throw new AssertionError(
+                    "Cannot validate signing audit corruption " + corruptionVariant,
+                    failure);
+        } finally {
+            try {
+                shadow.removeFixture();
+            } catch (IOException failure) {
+                throw new AssertionError("Cannot remove the corruption fixture", failure);
+            }
+        }
+    }
+
+    private static void assertStableSigningAuditFailure(Runnable operation) {
+        try {
+            operation.run();
+            fail("Corrupt signing audit state must fail closed");
+        } catch (SigningAuditCommitFailureException failure) {
+            assertEquals(SigningAuditCommitFailureException.REASON, failure.reason());
+            assertNull(failure.getCause());
+            assertEquals(0, failure.getSuppressed().length);
+        }
+    }
+
+    private static boolean allZero(byte[] bytes) {
+        for (byte value : bytes) {
+            if (value != 0) {
+                return false;
+            }
+        }
+        return true;
     }
 
     private void validatePhysicallyTornPrimaryVariant() {
@@ -703,6 +812,34 @@ public class KmsSigningAuditCommitFailureSteps {
     private enum FailureVariant {
         AFTER_WRITE_BEFORE_SUCCESS_REPORT,
         PHYSICALLY_TORN_PRIMARY
+    }
+
+    private enum CorruptionVariant {
+        UNUSED_RECOVERY_BYTES {
+            @Override
+            void corrupt(Path outbox, byte[] validFirstMarker) throws IOException {
+                writeAt(outbox, V1_RECOVERY_SEGMENT_OFFSET, new byte[] {(byte) 0x5a});
+            }
+        },
+        OUT_OF_ORDER_SECOND_MARKER {
+            @Override
+            void corrupt(Path outbox, byte[] validFirstMarker) throws IOException {
+                writeAt(outbox, V1_RECOVERY_COMMIT_OFFSET, validFirstMarker);
+            }
+        };
+
+        abstract void corrupt(Path outbox, byte[] validFirstMarker) throws IOException;
+
+        private static void writeAt(Path outbox, long offset, byte[] bytes) throws IOException {
+            try (FileChannel channel = FileChannel.open(outbox, StandardOpenOption.WRITE)) {
+                channel.position(offset);
+                ByteBuffer source = ByteBuffer.wrap(bytes);
+                while (source.hasRemaining()) {
+                    channel.write(source);
+                }
+                channel.force(true);
+            }
+        }
     }
 
     private enum FailureBoundary {

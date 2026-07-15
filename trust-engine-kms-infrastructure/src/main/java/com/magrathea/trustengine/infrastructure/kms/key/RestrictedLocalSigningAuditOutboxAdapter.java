@@ -59,6 +59,10 @@ import java.util.concurrent.locks.ReentrantLock;
  * or writes the pre-reserved sibling, then appends a versioned commit marker. No slot byte is
  * truncated, deleted, replaced, compacted, or rewritten.</p>
  *
+ * <p>This is the first implementation of the unreleased ADR-0011 version-1 layout. There is no
+ * predecessor layout to migrate: existing bytes with any other file magic or version are rejected
+ * fail closed, and this adapter never silently converts, rewrites, or upgrades them.</p>
+ *
  * <p>Traceability: UC-KMS-SIGN, REQ-KMS-KEY-AUDIT-002, REQ-KMS-KEY-AUDIT-006,
  * REQ-KMS-KEY-AUDIT-014, ADR-0011; {@code
  * features/kms/key-audit.feature}; ARC42 requirements appendix, A.7.</p>
@@ -68,6 +72,7 @@ public final class RestrictedLocalSigningAuditOutboxAdapter implements SigningAu
     public static final long MAX_OUTBOX_BYTES = 16L * 1024L * 1024L;
     public static final int MAX_FRAME_BYTES = 4096;
 
+    // First unreleased ADR-0011 layout. Other magic/version pairs have no migration path.
     private static final int MAGIC = 0x4d534953; // MSIS: immutable signing-audit slots
     private static final int ALLOCATION_MAGIC = 0x414c4f43; // ALOC
     private static final int COMMIT_MAGIC = 0x434d4954; // CMIT
@@ -140,7 +145,7 @@ public final class RestrictedLocalSigningAuditOutboxAdapter implements SigningAu
                 parse(channel);
             }
         } catch (IOException failure) {
-            throw new KeyAuditOutboxFailure("Cannot initialize signing audit outbox", failure);
+            throw new SigningAuditCommitFailureException();
         } finally {
             processLock.unlock();
         }
@@ -198,6 +203,8 @@ public final class RestrictedLocalSigningAuditOutboxAdapter implements SigningAu
             }
 
             SegmentProbe primary = probeSegment(channel, slot.offset() + PRIMARY_SEGMENT_OFFSET);
+            SegmentProbe recovery = probeSegment(channel, slot.offset() + RECOVERY_SEGMENT_OFFSET);
+            requireLegalSegmentMatrix(primary, recovery);
             SegmentCopy selectedCopy;
             byte[] selectedFrame;
             if (primary.state() == SegmentState.COMPLETE) {
@@ -210,22 +217,16 @@ public final class RestrictedLocalSigningAuditOutboxAdapter implements SigningAu
                         channel, slot.offset() + PRIMARY_SEGMENT_OFFSET, frame);
                 selectedCopy = SegmentCopy.PRIMARY;
                 selectedFrame = frame;
+            } else if (recovery.state() == SegmentState.COMPLETE) {
+                requireExactEvent(recovery.frame(), event);
+                forceEventBytes(channel);
+                selectedCopy = SegmentCopy.RECOVERY;
+                selectedFrame = recovery.frame();
             } else {
-                SegmentProbe recovery = probeSegment(
-                        channel, slot.offset() + RECOVERY_SEGMENT_OFFSET);
-                if (recovery.state() == SegmentState.COMPLETE) {
-                    requireExactEvent(recovery.frame(), event);
-                    forceEventBytes(channel);
-                    selectedCopy = SegmentCopy.RECOVERY;
-                    selectedFrame = recovery.frame();
-                } else if (recovery.state() == SegmentState.EMPTY) {
-                    writeAndForceEventBytes(
-                            channel, slot.offset() + RECOVERY_SEGMENT_OFFSET, frame);
-                    selectedCopy = SegmentCopy.RECOVERY;
-                    selectedFrame = frame;
-                } else {
-                    throw new IOException("Both immutable signing audit event segments are invalid");
-                }
+                writeAndForceEventBytes(
+                        channel, slot.offset() + RECOVERY_SEGMENT_OFFSET, frame);
+                selectedCopy = SegmentCopy.RECOVERY;
+                selectedFrame = frame;
             }
 
             establishCommit(channel, slot, selectedCopy, selectedFrame);
@@ -233,7 +234,7 @@ public final class RestrictedLocalSigningAuditOutboxAdapter implements SigningAu
         } catch (SigningAuditCommitFailureException failure) {
             throw failure;
         } catch (IOException failure) {
-            throw new KeyAuditOutboxFailure("Cannot durably append signing audit event", failure);
+            throw new SigningAuditCommitFailureException();
         } finally {
             processLock.unlock();
         }
@@ -246,7 +247,7 @@ public final class RestrictedLocalSigningAuditOutboxAdapter implements SigningAu
                 var ignored = channel.lock()) {
             return parse(channel).events().stream().map(CommittedEvent::event).toList();
         } catch (IOException failure) {
-            throw new KeyAuditOutboxFailure("Cannot read committed signing audit events", failure);
+            throw new SigningAuditCommitFailureException();
         } finally {
             processLock.unlock();
         }
@@ -270,7 +271,7 @@ public final class RestrictedLocalSigningAuditOutboxAdapter implements SigningAu
                     .orElseThrow(() -> new KeyAuditOutboxFailure(
                             "Committed signing audit event does not exist", null));
         } catch (IOException failure) {
-            throw new KeyAuditOutboxFailure("Cannot read signing audit frame commitment", failure);
+            throw new SigningAuditCommitFailureException();
         } finally {
             processLock.unlock();
         }
@@ -283,11 +284,7 @@ public final class RestrictedLocalSigningAuditOutboxAdapter implements SigningAu
             throw new IOException("Signing audit outbox size is outside supported bounds");
         }
         ByteBuffer header = readExact(channel, 0L, HEADER_BYTES);
-        if (header.getInt() != MAGIC
-                || header.getShort() != FORMAT_VERSION
-                || header.getShort() != HEADER_BYTES) {
-            throw new IOException("Unsupported signing audit outbox header");
-        }
+        requireSupportedUnreleasedV1Header(header);
 
         List<CommittedEvent> events = new ArrayList<>();
         Set<SigningAuditEventId> identities = new HashSet<>();
@@ -302,43 +299,170 @@ public final class RestrictedLocalSigningAuditOutboxAdapter implements SigningAu
             if (!identities.add(eventId)) {
                 throw new IOException("Duplicate signing audit event identity");
             }
-            MarkerProbe primaryMarker = probeMarker(
-                    channel, slotOffset + PRIMARY_COMMIT_OFFSET, allocation);
-            MarkerProbe recoveryMarker = probeMarker(
-                    channel, slotOffset + RECOVERY_COMMIT_OFFSET, allocation);
-            if (primaryMarker.valid() && recoveryMarker.valid()) {
-                throw new IOException("Duplicate signing audit commit markers");
-            }
+            SegmentProbe primary = probeSegment(
+                    channel, slotOffset + PRIMARY_SEGMENT_OFFSET);
+            SegmentProbe recovery = probeSegment(
+                    channel, slotOffset + RECOVERY_SEGMENT_OFFSET);
+            requireLegalSegmentMatrix(primary, recovery);
+            requireSegmentIdentity(primary, eventId);
+            requireSegmentIdentity(recovery, eventId);
 
-            MarkerProbe committedMarker = primaryMarker.valid()
-                    ? primaryMarker
-                    : recoveryMarker.valid() ? recoveryMarker : null;
+            MarkerProbe firstMarker = probeMarker(
+                    channel, slotOffset + PRIMARY_COMMIT_OFFSET, allocation);
+            MarkerProbe secondMarker = probeMarker(
+                    channel, slotOffset + RECOVERY_COMMIT_OFFSET, allocation);
+            MarkerProbe committedMarker = selectCommittedMarker(
+                    allocation,
+                    primary,
+                    recovery,
+                    firstMarker,
+                    secondMarker);
             if (committedMarker == null) {
-                pending = new Slot(slotOffset, eventId, allocation, primaryMarker, recoveryMarker);
+                pending = new Slot(slotOffset, eventId, allocation, firstMarker, secondMarker);
                 if (size > slotOffset + SLOT_BYTES) {
                     throw new IOException("Signing audit data exists after an uncommitted slot");
                 }
                 break;
             }
 
-            long segmentOffset = slotOffset + (committedMarker.copy() == PRIMARY_COPY
-                    ? PRIMARY_SEGMENT_OFFSET
-                    : RECOVERY_SEGMENT_OFFSET);
-            SegmentProbe segment = probeSegment(channel, segmentOffset);
-            if (segment.state() != SegmentState.COMPLETE
-                    || !MessageDigest.isEqual(
-                            committedMarker.frameBinding(),
-                            boundHash(FRAME_BINDING_DOMAIN, segment.frame()))) {
-                throw new IOException("Committed signing audit segment binding is invalid");
-            }
+            SegmentProbe segment = committedMarker.copy() == PRIMARY_COPY
+                    ? primary
+                    : recovery;
             SigningAuditEvent event = decodeFrame(segment.frame());
-            if (!event.eventId().equals(eventId)) {
-                throw new IOException("Committed signing audit event identity is mismatched");
-            }
             events.add(new CommittedEvent(event, frameCommitment(segment.frame())));
             slotOffset += SLOT_BYTES;
         }
         return new ParsedOutbox(List.copyOf(events), pending, slotOffset);
+    }
+
+    private static void requireSupportedUnreleasedV1Header(ByteBuffer header)
+            throws IOException {
+        if (header.getInt() != MAGIC
+                || header.getShort() != FORMAT_VERSION
+                || header.getShort() != HEADER_BYTES) {
+            throw new IOException(
+                    "Unsupported signing audit outbox format; unreleased v1 has no migration path");
+        }
+    }
+
+    private static void requireLegalSegmentMatrix(
+            SegmentProbe primary,
+            SegmentProbe recovery) throws IOException {
+        if ((primary.state() == SegmentState.EMPTY
+                        || primary.state() == SegmentState.COMPLETE)
+                && recovery.state() != SegmentState.EMPTY) {
+            throw new IOException("Unexpected signing audit recovery segment bytes");
+        }
+        if (primary.state() == SegmentState.INVALID
+                && recovery.state() == SegmentState.INVALID) {
+            throw new IOException("Both immutable signing audit event segments are invalid");
+        }
+    }
+
+    private static void requireSegmentIdentity(
+            SegmentProbe segment,
+            SigningAuditEventId allocatedIdentity) throws IOException {
+        if (segment.state() == SegmentState.COMPLETE
+                && !decodeFrame(segment.frame()).eventId().equals(allocatedIdentity)) {
+            throw new IOException("Signing audit segment identity is mismatched");
+        }
+    }
+
+    private static MarkerProbe selectCommittedMarker(
+            byte[] allocation,
+            SegmentProbe primary,
+            SegmentProbe recovery,
+            MarkerProbe firstMarker,
+            MarkerProbe secondMarker) throws IOException {
+        if (firstMarker.state() == MarkerState.EMPTY) {
+            if (secondMarker.state() != MarkerState.EMPTY) {
+                throw new IOException("Signing audit commit marker attempts are out of order");
+            }
+            return null;
+        }
+        if (firstMarker.state() == MarkerState.VALID) {
+            if (secondMarker.state() != MarkerState.EMPTY) {
+                throw new IOException("Signing audit commit marker has extra sibling bytes");
+            }
+            requireSelectedMarker(firstMarker, primary, recovery);
+            return firstMarker;
+        }
+
+        SegmentCopy retryCopy = selectableCopy(primary, recovery);
+        byte[] retryFrame = retryCopy == SegmentCopy.PRIMARY
+                ? primary.frame()
+                : recovery.frame();
+        if (!isExactTornMarkerAttempt(firstMarker, allocation, retryCopy, retryFrame)) {
+            throw new IOException("Signing audit first commit marker attempt is invalid");
+        }
+        if (secondMarker.state() == MarkerState.EMPTY) {
+            return null;
+        }
+        if (secondMarker.state() != MarkerState.VALID) {
+            throw new IOException("Signing audit second commit marker attempt is invalid");
+        }
+        requireSelectedMarker(secondMarker, primary, recovery);
+        if (secondMarker.copy() != retryCopy.token()) {
+            throw new IOException("Signing audit marker retry selected a different segment");
+        }
+        return secondMarker;
+    }
+
+    private static SegmentCopy selectableCopy(
+            SegmentProbe primary,
+            SegmentProbe recovery) throws IOException {
+        if (primary.state() == SegmentState.COMPLETE
+                && recovery.state() == SegmentState.EMPTY) {
+            return SegmentCopy.PRIMARY;
+        }
+        if (primary.state() == SegmentState.INVALID
+                && recovery.state() == SegmentState.COMPLETE) {
+            return SegmentCopy.RECOVERY;
+        }
+        throw new IOException("Signing audit marker exists without a selectable segment");
+    }
+
+    private static void requireSelectedMarker(
+            MarkerProbe marker,
+            SegmentProbe primary,
+            SegmentProbe recovery) throws IOException {
+        SegmentCopy selected = selectableCopy(primary, recovery);
+        SegmentProbe segment = selected == SegmentCopy.PRIMARY ? primary : recovery;
+        if (marker.copy() != selected.token()
+                || !MessageDigest.isEqual(
+                        marker.frameBinding(),
+                        boundHash(FRAME_BINDING_DOMAIN, segment.frame()))) {
+            throw new IOException("Committed signing audit segment binding is invalid");
+        }
+    }
+
+    private static boolean isExactTornMarkerAttempt(
+            MarkerProbe marker,
+            byte[] allocation,
+            SegmentCopy selectedCopy,
+            byte[] frame) {
+        if (marker.state() != MarkerState.INVALID || marker.bytes() == null) {
+            return false;
+        }
+        byte[] expected = encodeCommitMarker(allocation, selectedCopy.token(), frame);
+        for (int prefixLength = 1; prefixLength < expected.length; prefixLength++) {
+            if (Arrays.equals(
+                            marker.bytes(), 0, prefixLength,
+                            expected, 0, prefixLength)
+                    && allZero(marker.bytes(), prefixLength, marker.bytes().length)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean allZero(byte[] value, int start, int end) {
+        for (int index = start; index < end; index++) {
+            if (value[index] != 0) {
+                return false;
+            }
+        }
+        return true;
     }
 
     private Slot allocateSlot(
@@ -527,23 +651,26 @@ public final class RestrictedLocalSigningAuditOutboxAdapter implements SigningAu
             return MarkerProbe.empty();
         }
         int readable = (int) Math.min(available, COMMIT_MARKER_BYTES);
-        byte[] marker = readExact(channel, markerOffset, readable).array();
-        if (allZero(marker)) {
+        byte[] readableMarker = readExact(channel, markerOffset, readable).array();
+        if (allZero(readableMarker)) {
             return MarkerProbe.empty();
         }
+        byte[] marker = readable == COMMIT_MARKER_BYTES
+                ? readableMarker
+                : Arrays.copyOf(readableMarker, COMMIT_MARKER_BYTES);
         if (readable != COMMIT_MARKER_BYTES) {
-            return MarkerProbe.invalid();
+            return MarkerProbe.invalid(marker);
         }
         try {
             ByteBuffer input = ByteBuffer.wrap(marker);
             if (input.getInt() != COMMIT_MAGIC
                     || input.getShort() != COMMIT_VERSION
                     || input.getShort() != COMMIT_MARKER_BYTES) {
-                return MarkerProbe.invalid();
+                return MarkerProbe.invalid(marker);
             }
             short copy = input.getShort();
             if ((copy != PRIMARY_COPY && copy != RECOVERY_COPY) || input.getShort() != 0) {
-                return MarkerProbe.invalid();
+                return MarkerProbe.invalid(marker);
             }
             byte[] allocationBinding = new byte[CHECKSUM_BYTES];
             input.get(allocationBinding);
@@ -559,11 +686,11 @@ public final class RestrictedLocalSigningAuditOutboxAdapter implements SigningAu
                             allocationBinding,
                             boundHash(ALLOCATION_BINDING_DOMAIN, allocation))
                     || !MessageDigest.isEqual(storedMarkerBinding, expectedMarkerBinding)) {
-                return MarkerProbe.invalid();
+                return MarkerProbe.invalid(marker);
             }
             return MarkerProbe.valid(copy, frameBinding);
         } catch (IOException | RuntimeException invalid) {
-            return MarkerProbe.invalid();
+            return MarkerProbe.invalid(marker);
         }
     }
 
@@ -1026,21 +1153,21 @@ public final class RestrictedLocalSigningAuditOutboxAdapter implements SigningAu
         INVALID
     }
 
-    private record MarkerProbe(MarkerState state, short copy, byte[] frameBinding) {
+    private record MarkerProbe(
+            MarkerState state,
+            short copy,
+            byte[] frameBinding,
+            byte[] bytes) {
         private static MarkerProbe empty() {
-            return new MarkerProbe(MarkerState.EMPTY, (short) 0, null);
+            return new MarkerProbe(MarkerState.EMPTY, (short) 0, null, null);
         }
 
         private static MarkerProbe valid(short copy, byte[] frameBinding) {
-            return new MarkerProbe(MarkerState.VALID, copy, frameBinding);
+            return new MarkerProbe(MarkerState.VALID, copy, frameBinding, null);
         }
 
-        private static MarkerProbe invalid() {
-            return new MarkerProbe(MarkerState.INVALID, (short) 0, null);
-        }
-
-        private boolean valid() {
-            return state == MarkerState.VALID;
+        private static MarkerProbe invalid(byte[] bytes) {
+            return new MarkerProbe(MarkerState.INVALID, (short) 0, null, bytes);
         }
     }
 
