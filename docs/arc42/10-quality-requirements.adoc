@@ -66,10 +66,10 @@ IMPORTANT: Audit and signing-result assurance has unresolved high-priority secur
 | implemented and validated in-process / restricted-local
 | `REQ-KMS-KEY-AUDIT-010` through `013`, `015`, and `016`; immutable primary/recovery slots and one local OS lock are validated. Production/external key custody/rotation, privileged-mutation/key-theft resistance, coordinated rollback detection, cross-host ownership, and external immutable archive remain unresolved.
 
-| Security
-| A key policy requiring HSM denies use when only software custody is available.
-| planned
-| `features/kms/key-policy.feature`, `@not-implemented`.
+| Security / Correctness / Auditability
+| A configured `SIGN_CONTENT` policy is evaluated only after authorization, lifecycle, and intrinsic `SIGN` usage; a matching denial or absence of a matching operation rule stops before ADR 0011 reservation and provider entry, and `KEY_POLICY_DENIED` is released only after matching durable identity-aware denial evidence. Snapshot absence and invalidity retain distinct typed failures and produce no denial event.
+| planned / not implemented
+| ADR 0012; `REQ-KMS-KEY-POLICY-001`, `002`, and `005`; `REQ-KMS-KEY-AUDIT-004`. Backend-policy `003` and approval-policy `004` are placeholders rather than supported or implementation-ready behavior.
 
 | Correctness
 | Decryption with a different key than the encryption key fails.

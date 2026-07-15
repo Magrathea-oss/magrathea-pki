@@ -164,7 +164,7 @@ Status: confirmed/planned terms from Chapter 1, repository policy, C4 model, and
 | Configured key policy
 | accepted design / planned / not implemented
 | Additional provider-neutral restriction evaluated only after authorization, lifecycle eligibility, and intrinsic metadata usage. It may deny an otherwise permitted operation but can never add or restore a missing key usage.
-| ADR 0012, accepted 2026-07-16; `REQ-KMS-KEY-POLICY-001` through `005` need review
+| ADR 0012, accepted 2026-07-16; `REQ-KMS-KEY-POLICY-001`, `002`, and `005` are planned/not implemented; `003` and `004` are placeholders
 
 | Policy operation
 | accepted design / planned / not implemented
@@ -178,8 +178,8 @@ Status: confirmed/planned terms from Chapter 1, repository policy, C4 model, and
 
 | `POLICY_DENIED_OPERATION`
 | accepted design / planned / not implemented
-| Secret-minimized canonical denial event that must be committed exactly once under `PolicyEvaluationId` before `KEY_POLICY_DENIED` is released. Identical replay is a no-op, conflicting reuse fails closed, and unavailable commit produces `POLICY_DENIAL_AUDIT_COMMIT_FAILURE`; every branch stops before provider invocation.
-| ADR 0012; `REQ-KMS-KEY-POLICY-005` and `REQ-KMS-KEY-AUDIT-004` need review
+| Secret-minimized canonical denial event that must be committed exactly once under `PolicyEvaluationId` before `KEY_POLICY_DENIED` is released. Identical replay is a no-op, conflicting reuse returns `POLICY_EVALUATION_ID_CONFLICT` while preserving the original event, and unavailable commit produces `POLICY_DENIAL_AUDIT_COMMIT_FAILURE`; every branch stops before provider invocation.
+| ADR 0012; refreshed `REQ-KMS-KEY-POLICY-005` and `REQ-KMS-KEY-AUDIT-004`, both planned/not implemented
 
 | Trusted Policy Configuration Adapter
 | accepted design / planned / not implemented
