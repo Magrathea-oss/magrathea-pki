@@ -12,6 +12,8 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
       properties {
         "Architecture status" "Designed; implementation evidence is partial and deployment is planned"
         "Product families" "Standalone KMS; PKI+KMS"
+        "Executable requirement inventory" "Gherkin as of b4b54c9: 12 feature files, 105 unique requirement IDs, and 208 expanded cases. Inventory counts are not implementation evidence."
+        "Requirement status inventory" "64 @implemented-and-validated IDs / 107 cases; 30 @not-implemented IDs / 90 cases; 11 @placeholder IDs / 11 cases."
       }
 
       serverApi = container "server-api" "Planned headless server delivery variant. Exposes product APIs and delegates to the selected local bounded contexts; it contains no domain rules." "Java 21 / Spring Boot 4 (planned)" {
@@ -35,6 +37,7 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
         properties {
           "Product families" "Standalone KMS; PKI+KMS"
           "Dependency rule" "Must not depend on certificate protocol types"
+          "Executable requirement inventory" "The six KMS feature files contain 56 unique requirement IDs expanding to 97 cases as of b4b54c9. Inventory counts are not implementation evidence."
           "Implementation evidence" "Restricted EC P-256 generation, ordered admission, enabled-key access, disable, content and prehashed signing, audited signContent, exact audited-result replay, conservative recovery, local signing protocol locking, and terminal logical destruction have acceptance evidence."
           "Admission ordering" "Durable custody and recovery-index PENDING_AUDIT commit -> durable exact matching KEY_CREATED outbox commit -> durable recovery-index ENABLED transition -> release success."
           "Creation-audit evidence" "Evidence for REQ-KMS-KEY-AUDIT-001 establishes exactly one local KEY_CREATED event bound to the returned opaque KeyHandle, trusted caller input certificate-service, and occurredAt equal to KeyMetadata.createdAt. The event schema and raw outbox exclude private, secret, and PKCS#8 material; a fresh adapter reopen returns the exact event and unchanged bytes."
@@ -196,23 +199,26 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
           tags "Planned"
           properties {
             "Decision status" "Accepted on 2026-07-16 after explicit user 'ok procedi'; acceptance is a design lifecycle status and does not imply implementation."
+            "Requirement status" "REQ-KMS-KEY-POLICY-001, -002, and -005 are @not-implemented; -003 and -004 are @placeholder. REQ-KMS-KEY-AUDIT-004 is @not-implemented."
             "Admission order" "Authorization -> lifecycle eligibility -> intrinsic metadata usage -> configured policy -> provider. Every denial stops all later stages."
             "Capability boundary" "Configured allow can only restrict metadata capability; it cannot add or restore a KeyUsage absent from immutable KeyMetadata."
             "Operation terminology" "SIGN_CONTENT and SIGN_PREHASHED are provider-neutral input and trust-boundary contracts, not claims that EC arithmetic directly processes arbitrary content."
             "SIGN_CONTENT contract" "The caller supplies original bytes; selected SHA_256_WITH_ECDSA applies SHA-256 exactly once inside KMS/JCA before ECDSA."
             "SIGN_PREHASHED contract" "The caller supplies exactly 32 bytes asserted to be SHA-256. KMS validates the selected algorithm and shape but cannot prove digest provenance; a no-digest mechanism prevents double hashing."
             "Reserved vocabulary" "ENCRYPT and DECRYPT names are reserved for future policy vocabulary without execution or audit behavior."
-            "Immutable identity" "One evaluation pins canonical immutable PolicyId, version, stable ordered rule IDs, and a caller-known canonical PolicyEvaluationId that is never derived from request, key, caller, cryptographic data, policy, provider, or trace values."
+            "Canonical identity bounds" "PolicyId, PolicyRuleId, and caller-supplied non-derived PolicyEvaluationId are 16-byte values encoded as exactly 22 unpadded base64url characters. PolicyVersion is 1 through 9223372036854775807 with minimal unsigned decimal encoding."
+            "Rule composition" "One pinned snapshot contains 1 through 64 typed rules in canonical PolicyRuleId order. Empty or duplicate-ID snapshots are invalid; matching DENY rules override matching ALLOW rules, and no matching operation denies with an empty denying-rule-ID list."
+            "Snapshot failures" "Absent or unavailable snapshots return KEY_POLICY_SNAPSHOT_UNAVAILABLE. Invalid snapshot content returns KEY_POLICY_SNAPSHOT_INVALID. Neither outcome is a policy denial or creates POLICY_DENIED_OPERATION."
             "Denial outcomes" "Only a stage-4 denial can produce KEY_POLICY_DENIED and POLICY_DENIED_OPERATION. Earlier denials retain their own semantics; no denial permits provider entry."
             "Deferred scope" "Backend HSM/SOFTWARE constraints, approval or quorum, policy administration, persistence, authentication, distribution, signing, provenance, rollout, dynamic reload, audited encryption/decryption, external WORM evidence, and compliance are outside ADR 0012."
-            "Requirements boundary" "ADR 0012 is an accepted design input. REQ-KMS-KEY-POLICY-001..005 remain not implemented and need review."
+            "Requirements boundary" "ADR 0012 is an accepted design input. All configured-policy and policy-denial-audit elements remain planned; no implementation is claimed."
           }
         }
         activePolicySnapshotPort = component "Active Policy Snapshot Port" "Planned ADR 0012 outbound contract returning one immutable provider-neutral configured-policy snapshot for one evaluation." "Java 21 outbound port (planned)" {
           tags "Contract", "Planned"
           properties {
             "Snapshot binding" "One read supplies one canonical PolicyId and version; an evaluation cannot combine identifiers, rules, or decisions from multiple snapshots."
-            "Typed rules" "Rules are bounded typed values with canonical IDs and deterministic ordering; free-form expressions, parser structures, source text, and provider-native conditions do not cross the port."
+            "Typed rules" "A valid snapshot contains 1 through 64 bounded typed rules sorted by canonical PolicyRuleId, with no duplicate ID. Free-form expressions, parser structures, source text, and provider-native conditions do not cross the port."
           }
         }
         trustedPolicyConfigurationAdapter = component "Trusted Policy Configuration Adapter" "Initial planned ADR 0012 trusted configuration boundary supplying validated canonical snapshots through Active Policy Snapshot Port." "Java 21 outbound adapter (planned)" {
@@ -226,7 +232,8 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
           tags "Contract", "Planned"
           properties {
             "Release gate" "Exactly one canonical POLICY_DENIED_OPERATION for PolicyEvaluationId must be durably committed before KEY_POLICY_DENIED is released. Unavailable commit returns POLICY_DENIAL_AUDIT_COMMIT_FAILURE and withholds the denial."
-            "Identity semantics" "Identical canonical replay is a no-op preserving original timestamp and fields. Same identity with different content fails closed without replacing the committed event or reaching the provider."
+            "Identity ordering" "The planned application reconciles PolicyEvaluationId before a new snapshot read, clock read, ADR 0011 admission, or provider entry."
+            "Identity semantics" "Identical canonical replay is a no-op preserving original timestamp and fields. Same identity with different content returns POLICY_EVALUATION_ID_CONFLICT without replacing the event or reaching the provider."
             "Canonical event" "Bounded fields are PolicyEvaluationId, exact opaque KeyHandle, trusted caller input, policy operation, PolicyId, version, stably ordered denying rule IDs, original timestamp, and DENIED."
             "Secrecy" "The event excludes content, digest, plaintext, ciphertext, signature, key material, credentials, approvals, policy text, provider data, exceptions, stacks, and transport or trace correlation."
             "Caller boundary" "Caller identity is trusted inbound application input, not authentication proof. PolicyEvaluationId does not replace SigningOperationId or make an allowed provider operation replayable."
@@ -338,7 +345,7 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
         properties {
           "Key lifecycle evidence" "Bounded KEY_CREATED evidence and identity-first KEY_DESTROYED behavior are implemented in the restricted local key-audit adapter."
           "Signing evidence" "The signing-specific outbox allocates immutable primary/recovery slots for KEY_SIGNING_INTENT and one terminal success, failure, or uncertainty event. Exact replay payloads remain outside audit."
-          "Policy-denial design" "ADR 0012 plans a separate Policy Denial Audit Port and restricted adapter path into this local boundary; REQ-KMS-KEY-POLICY-005 and REQ-KMS-KEY-AUDIT-004 remain unimplemented review inputs."
+          "Policy-denial design" "Accepted ADR 0012 plans a separate Policy Denial Audit Port and restricted adapter path into this local boundary; REQ-KMS-KEY-POLICY-005 and REQ-KMS-KEY-AUDIT-004 are @not-implemented."
           "Not an archive" "Local permissions and checksums do not establish immutable external evidence, WORM storage, privileged-tamper resistance, rollback protection, external delivery, retention, or compliance."
         }
       }
