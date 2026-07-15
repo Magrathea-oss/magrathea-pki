@@ -8,9 +8,13 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
+import com.magrathea.trustengine.application.kms.key.AuditedSignContentUseCase;
 import com.magrathea.trustengine.application.kms.key.CommittedSigningOperation;
 import com.magrathea.trustengine.application.kms.key.ContentSigningAlgorithm;
 import com.magrathea.trustengine.application.kms.key.ContentSigningProviderPort;
+import com.magrathea.trustengine.application.kms.key.GenerateKeyCommand;
+import com.magrathea.trustengine.application.kms.key.GenerateKeyUseCase;
+import com.magrathea.trustengine.application.kms.key.PlaintextPrivateKeyCustodyConstraint;
 import com.magrathea.trustengine.application.kms.key.RejectConflictingSigningOperationUseCase;
 import com.magrathea.trustengine.application.kms.key.ReserveAuditedSignContentAdmissionUseCase;
 import com.magrathea.trustengine.application.kms.key.SigningJournalCapacityExhaustedException;
@@ -20,11 +24,19 @@ import com.magrathea.trustengine.application.kms.key.SigningResultJournalKeyProv
 import com.magrathea.trustengine.application.kms.key.SigningResultJournalKeys;
 import com.magrathea.trustengine.infrastructure.kms.key.AuditOutboxDurability;
 import com.magrathea.trustengine.infrastructure.kms.key.FileChannelAuditOutboxDurability;
+import com.magrathea.trustengine.infrastructure.kms.key.FileChannelCustodyPublicationDurability;
+import com.magrathea.trustengine.infrastructure.kms.key.FileChannelRecoveryIndexDurability;
 import com.magrathea.trustengine.infrastructure.kms.key.FileChannelSigningResultJournalDurability;
+import com.magrathea.trustengine.infrastructure.kms.key.JcaContentSigningAdapter;
+import com.magrathea.trustengine.infrastructure.kms.key.PlainFileKeyStoreAdapter;
+import com.magrathea.trustengine.infrastructure.kms.key.PlainFileKeyStoreConfiguration;
 import com.magrathea.trustengine.infrastructure.kms.key.RestrictedLocalKeyAuditOutboxAdapter;
+import com.magrathea.trustengine.infrastructure.kms.key.RestrictedLocalSigningAuditOutboxAdapter;
 import com.magrathea.trustengine.infrastructure.kms.key.RestrictedLocalSigningResultJournalAdapter;
 import com.magrathea.trustengine.infrastructure.kms.key.SigningResultJournalDurability;
 import com.magrathea.trustengine.kms.key.KeyHandle;
+import com.magrathea.trustengine.kms.key.KmsKeyAlgorithm;
+import com.magrathea.trustengine.kms.key.KmsKeyUsage;
 import com.magrathea.trustengine.kms.signing.SigningOperationId;
 import com.magrathea.trustengine.kms.signing.SigningOperationKind;
 import com.magrathea.trustengine.kms.signing.SigningRequestBinding;
@@ -47,9 +59,13 @@ import java.nio.file.StandardOpenOption;
 import java.nio.file.attribute.PosixFilePermissions;
 import java.security.GeneralSecurityException;
 import java.security.MessageDigest;
+import java.time.Clock;
+import java.time.Instant;
+import java.time.ZoneOffset;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import javax.crypto.Mac;
@@ -78,7 +94,8 @@ public class KmsSigningResultJournalSteps {
     private final Path externalKeyDirectory = fixtureRoot.resolve("external-journal-keys");
     private final Path journalDirectory = fixtureRoot.resolve("signing-result-journal");
     private final Path outboxDirectory = fixtureRoot.resolve("audit-outbox");
-    private final Path custodyDirectory = fixtureRoot.resolve("key-custody-not-used");
+    private final Path custodyDirectory = fixtureRoot.resolve("key-custody");
+    private final Path generationOutboxDirectory = fixtureRoot.resolve("generation-audit-outbox");
 
     private SigningResultJournalKeys expectedKeys;
     private SigningResultJournalKeyProvider keyProvider;
@@ -88,6 +105,7 @@ public class KmsSigningResultJournalSteps {
     private byte[] rawContentDigest;
     private byte[] committedBytes;
     private RuntimeException integrityFailure;
+    private Map<String, byte[]> journalBytesAfterTamper = Map.of();
     private RestrictedLocalKeyAuditOutboxAdapter auditOutbox;
     private ReserveAuditedSignContentAdmissionUseCase admissionUseCase;
     private ContentSigningProviderPort signingProvider;
@@ -258,6 +276,7 @@ public class KmsSigningResultJournalSteps {
             }
             channel.force(true);
         }
+        journalBytesAfterTamper = LogicalSigningJournalEvidence.snapshot(journal);
 
         try {
             new RestrictedLocalSigningResultJournalAdapter(journalDirectory, keyProvider);
@@ -273,13 +292,75 @@ public class KmsSigningResultJournalSteps {
     }
 
     @Then("no signing provider is invoked after that integrity failure")
-    public void noSigningProviderIsInvokedAfterIntegrityFailure() {
-        assertInstanceOf(SigningJournalIntegrityException.class, integrityFailure);
-        assertTrue(Arrays.stream(RestrictedLocalSigningResultJournalAdapter.class.getDeclaredFields())
-                .noneMatch(field -> ContentSigningProviderPort.class.isAssignableFrom(field.getType())));
-        assertTrue(Arrays.stream(RestrictedLocalSigningResultJournalAdapter.class.getDeclaredConstructors())
-                .flatMap(constructor -> Arrays.stream(constructor.getParameterTypes()))
-                .noneMatch(ContentSigningProviderPort.class::isAssignableFrom));
+    public void noSigningProviderIsInvokedAfterIntegrityFailure() throws IOException {
+        SigningJournalIntegrityException reopenFailure =
+                assertInstanceOf(SigningJournalIntegrityException.class, integrityFailure);
+        assertEquals(SigningJournalIntegrityException.REASON, reopenFailure.reason());
+
+        PlainFileKeyStoreAdapter custody = PlainFileKeyStoreAdapter.selectedForAcceptance(
+                new PlainFileKeyStoreConfiguration(
+                        custodyDirectory,
+                        true,
+                        PlaintextPrivateKeyCustodyConstraint.PERMITTED,
+                        ProcessHandle.current().info().user().orElseThrow()),
+                binding.keyHandle()::token,
+                new FileChannelCustodyPublicationDurability(),
+                new FileChannelRecoveryIndexDurability());
+        var generatedKey = new GenerateKeyUseCase(
+                        custody,
+                        new RestrictedLocalKeyAuditOutboxAdapter(generationOutboxDirectory),
+                        Clock.fixed(Instant.parse("2026-02-03T04:05:06Z"), ZoneOffset.UTC))
+                .generate(new GenerateKeyCommand(
+                        binding.callerIdentity(),
+                        KmsKeyAlgorithm.EC_P256,
+                        Set.of(KmsKeyUsage.SIGN),
+                        "journal-integrity-attempt-key"));
+        assertEquals(binding.keyHandle(), generatedKey.keyHandle());
+
+        RestrictedLocalSigningAuditOutboxAdapter signingOutbox =
+                new RestrictedLocalSigningAuditOutboxAdapter(outboxDirectory);
+        JcaContentSigningAdapter realProvider = new JcaContentSigningAdapter(custody);
+        ContentSigningProviderPort instrumentedProvider = (keyHandle, algorithm, content) -> {
+            providerInvocations++;
+            return realProvider.signContent(keyHandle, algorithm, content);
+        };
+        int[] authorizationInvocations = {0};
+        AuditedSignContentUseCase useCase = new AuditedSignContentUseCase(
+                (callerIdentity, keyHandle) -> {
+                    authorizationInvocations[0]++;
+                    assertEquals(binding.callerIdentity(), callerIdentity);
+                    assertEquals(binding.keyHandle(), keyHandle);
+                },
+                custody,
+                keyProvider,
+                journal,
+                signingOutbox,
+                instrumentedProvider,
+                Clock.fixed(Instant.parse("2026-02-03T04:05:07Z"), ZoneOffset.UTC));
+        byte[] outboxBytesBeforeAttempt = Files.readAllBytes(signingOutbox.outboxPath());
+
+        RuntimeException applicationFailure;
+        try {
+            useCase.signContent(
+                    binding.callerIdentity(),
+                    binding.operationId(),
+                    binding.keyHandle(),
+                    ContentSigningAlgorithm.SHA_256_WITH_ECDSA,
+                    ORIGINAL_CONTENT);
+            throw new AssertionError("A corrupted signing-result journal must block the exact operation");
+        } catch (SigningJournalIntegrityException failure) {
+            applicationFailure = failure;
+        }
+
+        SigningJournalIntegrityException typedFailure =
+                assertInstanceOf(SigningJournalIntegrityException.class, applicationFailure);
+        assertEquals(SigningJournalIntegrityException.REASON, typedFailure.reason());
+        assertEquals(SigningJournalIntegrityException.REASON, typedFailure.getMessage());
+        assertEquals(1, authorizationInvocations[0]);
+        assertEquals(0, providerInvocations);
+        LogicalSigningJournalEvidence.assertUnchanged(journalBytesAfterTamper, journal);
+        assertArrayEquals(outboxBytesBeforeAttempt, Files.readAllBytes(signingOutbox.outboxPath()));
+        assertTrue(signingOutbox.readSigningCommitted().isEmpty());
     }
 
     @Given("SigningOperationId {string} is durably bound to caller {string}, KeyHandle {string}, SIGN_CONTENT, SHA_256_WITH_ECDSA, and content {string} with a committed terminal result")
