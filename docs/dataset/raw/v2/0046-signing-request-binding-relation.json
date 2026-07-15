@@ -1,0 +1,1511 @@
+{
+  "schemaVersion": "2.0",
+  "episodeId": "0046-signing-request-binding-relation",
+  "parentEpisodeId": "0039-signing-request-binding-exact-identity",
+  "continuationId": "kms-signing-operation-identity",
+  "provenance": {
+    "captureMode": "RAW_EVENT_STREAM",
+    "promptVersion": "bdd-java-spec-driven-v9",
+    "toolRegistryVersion": "runtime-sha256:e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5",
+    "initialCommit": "57cd6676c3429aa4b0c82de5a4ead978c41859e2",
+    "initialTree": "af5d4b3cbc6349390cd5021cee3c32e82126162b",
+    "finalCommit": "83733153c7716944d0889b21835942c9475e1562",
+    "finalTree": "746a76bb5e71514be8f44c3e0690f4a04bac3889",
+    "workflow": "bdd-java",
+    "agent": "spec-driven",
+    "effectiveModel": "openai-codex/gpt-5.6-sol",
+    "javaspec": {
+      "version": "1.0.0-RC4-dev-4a140c9",
+      "commit": "4a140c9",
+      "fingerprint": "launcher=1.0.0-RC4-dev-4a140c9; selectedJar=<maven-repository>/io/github/jvmspec/javaspec/1.0.0-RC4-dev-4a140c9/javaspec-1.0.0-RC4-dev-4a140c9.jar; jarSha256=09d4270b13c761d76ac27b876b4d883dace290477b3314ffbded008e97c84ba6"
+    }
+  },
+  "environment": {
+    "os": "Linux x86_64",
+    "javaVersion": "JavaSpec Java 21 target profile",
+    "buildTool": "Apache Maven (installed command)",
+    "repositoryStatus": "Exact implementation commit at HEAD with clean tracked tree; pre-existing untracked .ide harness output excluded.",
+    "variables": {}
+  },
+  "task": {
+    "userRequest": "Implement exactly one ADR-0011 pure-domain JavaSpec behavior for request-binding relation. Comparing two valid SigningRequestBinding values yields exactly one typed SigningRequestBindingRelation: EXACT_MATCH when every component matches; OPERATION_ID_CONFLICT when SigningOperationId matches but any other bound component differs; DIFFERENT_OPERATION when operation IDs differ regardless of other fields. This classification is pure and symmetric, performs no normalization, exposes no content, and is the only domain basis for later SIGNING_OPERATION_ID_CONFLICT/no-side-effect behavior. Null comparison fails closed with a non-echoing typed invalid-comparison failure if required. Do not throw application conflict errors, mutate state, reserve, persist, invoke providers, or implement replay/admission. Trace ADR0011 and REQ-KMS-KEY-AUDIT-008/009. One meaningful JavaSpec behavior; strict baseline/RED/framework generation/smallest GREEN/selected-full-module/zero pending; atomic commit/no dataset artifacts.",
+    "requirements": [
+      "ADR-0011",
+      "REQ-KMS-KEY-AUDIT-008",
+      "REQ-KMS-KEY-AUDIT-009"
+    ],
+    "requirementIds": [
+      "ADR-0011",
+      "REQ-KMS-KEY-AUDIT-008",
+      "REQ-KMS-KEY-AUDIT-009"
+    ],
+    "scenarioIds": [],
+    "allowedFiles": [
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidSigningRequestBindingComparisonException.java",
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningRequestBinding.java",
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningRequestBindingRelation.java",
+      "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningRequestBindingSpec.java",
+      "trust-engine-kms-domain/target/** (ignored validation output)",
+      "docs/dataset/** (dataset-writer only)"
+    ]
+  },
+  "admission": {
+    "decision": "ACCEPTED",
+    "reason": "Sealed spec-driven RAW_EVENT_STREAM proves one existing-subject pure-domain request-binding relation behavior with exact launcher provenance, corrected Java 21 baseline, preserved and corrected specification typo, authoritative missing-member JavaSpec RED, no-op framework generation dry-run, bounded typed GREEN, post-GREEN specification strengthening without production mutation, final selected 1/1, subject 2/2, full/module 33, zero pending, exact scope, and static commit integrity. The derived structured view remains quarantined for independent review.",
+    "checks": [
+      {
+        "name": "trainingTarget",
+        "status": "PASS",
+        "evidence": "spec-driven v9 pure-domain SigningRequestBinding relation; JavaSpec is the RED/GREEN source."
+      },
+      {
+        "name": "sealAndHashChain",
+        "status": "PASS",
+        "evidence": "509 events; exact file digests; canonical chain valid through sealed final hash."
+      },
+      {
+        "name": "toolChronology",
+        "status": "PASS",
+        "evidence": "83/83/83 exact calls, starts, and ends; quarantined view retains 41 exact causal structured pairs."
+      },
+      {
+        "name": "toolRegistryProvenance",
+        "status": "PASS",
+        "evidence": "Runtime event, trajectory metadata, and implementation handoff agree on e18c268c…63d5."
+      },
+      {
+        "name": "launcherProvenance",
+        "status": "PASS",
+        "evidence": "Exact selected JAR path, version, and SHA-256 captured before baseline."
+      },
+      {
+        "name": "existingSubjectContinuation",
+        "status": "PASS",
+        "evidence": "SigningRequestBinding/spec existed at base; no repeated describe or initial production generation required; no-op generate dry-run wrote nothing."
+      },
+      {
+        "name": "baseline",
+        "status": "PASS",
+        "evidence": "Wrong-profile exit 64 preserved; corrected Java 21 subject 1/1 and full 32/32 baselines preceded authoring."
+      },
+      {
+        "name": "redGreen",
+        "status": "PASS",
+        "evidence": "Initial mixed RED and accessor correction preserved; authoritative missing-member compilation RED; bounded typed GREEN; post-GREEN spec strengthening; final selected 1/1, subject 2/2, full/module 33, zero pending."
+      },
+      {
+        "name": "singleBehaviorNoBatching",
+        "status": "PASS",
+        "evidence": "Three-way exact relation, symmetry, operation-ID precedence, and null fail-closed boundary are one semantic classifier; enum/failure are mechanical support."
+      },
+      {
+        "name": "noOverclaim",
+        "status": "PASS",
+        "evidence": "No application conflict translation, mutation, state, reservation, persistence, provider, replay, or admission behavior is claimed."
+      },
+      {
+        "name": "scopeCommitChronology",
+        "status": "PASS",
+        "evidence": "Direct-child exact four-file authorized commit; pre-existing .ide remained untracked and untouched."
+      },
+      {
+        "name": "cleanArchiveReplayPrerequisite",
+        "status": "WARN",
+        "evidence": "Pristine archive omits ignored SigningRequestBindingSpecSupport.java; Maven verify must precede direct JavaSpec replay."
+      },
+      {
+        "name": "independentRuntimeReplay",
+        "status": "WARN",
+        "evidence": "Dataset-writer did not execute domain verification commands under workflow ownership; sealed GREEN retained and no replay claim made."
+      },
+      {
+        "name": "schemaPrivacyAndPartition",
+        "status": "WARN",
+        "evidence": "Authoritative V2 schema and candidate privacy validator run after generation; view quarantined and co-partitioned with 0035–0045."
+      },
+      {
+        "name": "rlContract",
+        "status": "NOT_APPLICABLE",
+        "evidence": "No RL, preference, or evaluation artifact."
+      }
+    ]
+  },
+  "rawObservableEvents": [
+    {
+      "sequence": 18,
+      "timestamp": "2026-07-15T01:38:00.262Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "./bin/javaspec --launcher-fingerprint",
+        "timeout": 30
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "launcherFingerprint"
+    },
+    {
+      "sequence": 20,
+      "timestamp": "2026-07-15T01:38:00.272Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "./bin/javaspec --launcher-fingerprint",
+        "timeout": 30
+      },
+      "result": "Exact sealed result retained in quarantined derived view for launcherFingerprint.",
+      "exitCode": 0,
+      "summary": "launcherFingerprint"
+    },
+    {
+      "sequence": 42,
+      "timestamp": "2026-07-15T01:38:10.392Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git status --short --branch"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "initialRepositoryStatus"
+    },
+    {
+      "sequence": 44,
+      "timestamp": "2026-07-15T01:38:10.406Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git status --short --branch"
+      },
+      "result": "Exact sealed result retained in quarantined derived view for initialRepositoryStatus.",
+      "exitCode": 0,
+      "summary": "initialRepositoryStatus"
+    },
+    {
+      "sequence": 48,
+      "timestamp": "2026-07-15T01:38:12.280Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git rev-parse HEAD HEAD^{tree}"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "baseGitState"
+    },
+    {
+      "sequence": 50,
+      "timestamp": "2026-07-15T01:38:12.280Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git rev-parse HEAD HEAD^{tree}"
+      },
+      "result": "Exact sealed result retained in quarantined derived view for baseGitState.",
+      "exitCode": 0,
+      "summary": "baseGitState"
+    },
+    {
+      "sequence": 90,
+      "timestamp": "2026-07-15T01:38:35.401Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "read",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningRequestBinding.java"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "initialSubjectRead"
+    },
+    {
+      "sequence": 92,
+      "timestamp": "2026-07-15T01:38:35.411Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "read",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningRequestBinding.java"
+      },
+      "result": "Exact sealed result retained in quarantined derived view for initialSubjectRead.",
+      "exitCode": 0,
+      "summary": "initialSubjectRead"
+    },
+    {
+      "sequence": 96,
+      "timestamp": "2026-07-15T01:38:37.803Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "read",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningRequestBindingSpec.java"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "initialSpecificationRead"
+    },
+    {
+      "sequence": 98,
+      "timestamp": "2026-07-15T01:38:37.814Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "read",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningRequestBindingSpec.java"
+      },
+      "result": "Exact sealed result retained in quarantined derived view for initialSpecificationRead.",
+      "exitCode": 0,
+      "summary": "initialSpecificationRead"
+    },
+    {
+      "sequence": 102,
+      "timestamp": "2026-07-15T01:38:40.514Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "find trust-engine-kms-domain -type f -name '*SigningRequestBindingSpecSupport*' -print"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "existingGeneratedSupportInventory"
+    },
+    {
+      "sequence": 104,
+      "timestamp": "2026-07-15T01:38:40.524Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "find trust-engine-kms-domain -type f -name '*SigningRequestBindingSpecSupport*' -print"
+      },
+      "result": "Exact sealed result retained in quarantined derived view for existingGeneratedSupportInventory.",
+      "exitCode": 0,
+      "summary": "existingGeneratedSupportInventory"
+    },
+    {
+      "sequence": 138,
+      "timestamp": "2026-07-15T01:39:03.465Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter pretty --class com.magrathea.trustengine.kms.signing.SigningRequestBinding --report target/javaspec-signing-request-binding-relation-baseline.json",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "wrongProfileBaseline"
+    },
+    {
+      "sequence": 140,
+      "timestamp": "2026-07-15T01:39:03.900Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter pretty --class com.magrathea.trustengine.kms.signing.SigningRequestBinding --report target/javaspec-signing-request-binding-relation-baseline.json",
+        "timeout": 120
+      },
+      "result": "Exact sealed result retained in quarantined derived view for wrongProfileBaseline.",
+      "exitCode": 64,
+      "summary": "wrongProfileBaseline"
+    },
+    {
+      "sequence": 144,
+      "timestamp": "2026-07-15T01:39:07.453Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter pretty --class com.magrathea.trustengine.kms.signing.SigningRequestBinding --report target/javaspec-signing-request-binding-relation-baseline.json",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "subjectBaseline"
+    },
+    {
+      "sequence": 146,
+      "timestamp": "2026-07-15T01:39:07.954Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter pretty --class com.magrathea.trustengine.kms.signing.SigningRequestBinding --report target/javaspec-signing-request-binding-relation-baseline.json",
+        "timeout": 120
+      },
+      "result": "Exact sealed result retained in quarantined derived view for subjectBaseline.",
+      "exitCode": 0,
+      "summary": "subjectBaseline"
+    },
+    {
+      "sequence": 150,
+      "timestamp": "2026-07-15T01:39:10.091Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter progress --report target/javaspec-signing-request-binding-relation-full-baseline.json",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "fullBaseline"
+    },
+    {
+      "sequence": 152,
+      "timestamp": "2026-07-15T01:39:10.739Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter progress --report target/javaspec-signing-request-binding-relation-full-baseline.json",
+        "timeout": 120
+      },
+      "result": "Exact sealed result retained in quarantined derived view for fullBaseline.",
+      "exitCode": 0,
+      "summary": "fullBaseline"
+    },
+    {
+      "sequence": 156,
+      "timestamp": "2026-07-15T01:39:28.327Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "read",
+      "arguments": {
+        "path": "trust-engine-kms-domain/target/generated-sources/javaspec/spec/com/magrathea/trustengine/kms/signing/SigningRequestBindingSpecSupport.java"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "generatedSupportRead"
+    },
+    {
+      "sequence": 158,
+      "timestamp": "2026-07-15T01:39:28.327Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "read",
+      "arguments": {
+        "path": "trust-engine-kms-domain/target/generated-sources/javaspec/spec/com/magrathea/trustengine/kms/signing/SigningRequestBindingSpecSupport.java"
+      },
+      "result": "Exact sealed result retained in quarantined derived view for generatedSupportRead.",
+      "exitCode": 0,
+      "summary": "generatedSupportRead"
+    },
+    {
+      "sequence": 168,
+      "timestamp": "2026-07-15T01:39:38.781Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "sha256sum trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningRequestBinding.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningRequestBindingSpec.java && for path in trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningRequestBindingRelation.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidSigningRequestBindingComparisonException.java; do if test -e \"$path\"; then sha256sum \"$path\"; else printf 'ABSENT  %s\\n' \"$path\"; fi; done"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "preEditHashesAndNewTypesAbsent"
+    },
+    {
+      "sequence": 170,
+      "timestamp": "2026-07-15T01:39:38.795Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "sha256sum trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningRequestBinding.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningRequestBindingSpec.java && for path in trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningRequestBindingRelation.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidSigningRequestBindingComparisonException.java; do if test -e \"$path\"; then sha256sum \"$path\"; else printf 'ABSENT  %s\\n' \"$path\"; fi; done"
+      },
+      "result": "Exact sealed result retained in quarantined derived view for preEditHashesAndNewTypesAbsent.",
+      "exitCode": 0,
+      "summary": "preEditHashesAndNewTypesAbsent"
+    },
+    {
+      "sequence": 180,
+      "timestamp": "2026-07-15T01:40:14.914Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningRequestBindingSpec.java",
+        "edits": [
+          {
+            "oldText": "import com.magrathea.trustengine.kms.key.KeyHandle;\nimport com.magrathea.trustengine.kms.signing.InvalidSigningRequestBindingException;\nimport com.magrathea.trustengine.kms.signing.SigningOperationId;\nimport com.magrathea.trustengine.kms.signing.SigningOperationKind;\nimport com.magrathea.trustengine.kms.signing.SigningRequestBinding;\nimport com.magrathea.trustengine.kms.signing.SigningRequestFingerprint;\nimport com.magrathea.trustengine.kms.signing.SigningScheme;\n",
+            "newText": "import com.magrathea.trustengine.kms.key.KeyHandle;\nimport com.magrathea.trustengine.kms.signing.InvalidSigningRequestBindingComparisonException;\nimport com.magrathea.trustengine.kms.signing.InvalidSigningRequestBindingException;\nimport com.magrathea.trustengine.kms.signing.SigningOperationId;\nimport com.magrathea.trustengine.kms.signing.SigningOperationKind;\nimport com.magrathea.trustengine.kms.signing.SigningRequestBinding;\nimport com.magrathea.trustengine.kms.signing.SigningRequestBindingRelation;\nimport com.magrathea.trustengine.kms.signing.SigningRequestFingerprint;\nimport com.magrathea.trustengine.kms.signing.SigningScheme;\n"
+          },
+          {
+            "oldText": "    private SigningRequestBinding binding(\n",
+            "newText": "    /**\n     * ADR 0011; REQ-KMS-KEY-AUDIT-008/009 — features/kms/key-audit.feature\n     */\n    public void it_classifies_the_exact_symmetric_relation_between_valid_request_bindings() {\n        SigningOperationId operationId = new SigningOperationId(\"c2lnbmluZy1vcC0wMDAwMQ\");\n        SigningRequestBinding binding = binding(\n                operationId,\n                \"certificate-service\",\n                new KeyHandle(\"KH-001\"),\n                SigningOperationKind.SIGN_CONTENT,\n                SigningScheme.SHA_256_WITH_ECDSA,\n                fingerprintWithFirstByte(1));\n        SigningRequestBinding exactBinding = binding(\n                new SigningOperationId(\"c2lnbmluZy1vcC0wMDAwMQ\"),\n                \"certificate-service\",\n                new KeyHandle(\"KH-001\"),\n                SigningOperationKind.SIGN_CONTENT,\n                SigningScheme.SHA_256_WITH_ECDSA,\n                fingerprintWithFirstByte(1));\n        SigningRequestBinding conflictingBinding = binding(\n                operationId,\n                \" certificate-service \",\n                new KeyHandle(\"KH-002\"),\n                SigningOperationKind.SIGN_CONTENT,\n                SigningScheme.SHA_256_WITH_ECDSA,\n                fingerprintWithFirstByte(2));\n        SigningRequestBinding differentOperation = binding(\n                new SigningOperationId(\"c2lnbmluZy1vcC0wMDAwMg\"),\n                \"another-service\",\n                new KeyHandle(\"KH-003\"),\n                SigningOperationKind.SIGN_CONTENT,\n                SigningScheme.SHA_256_WITH_ECDSA,\n                fingerprintWithFirstByte(3));\n\n        assertSymmetricRelation(binding, exactBinding, SigningRequestBindingRelation.EXACT_MATCH);\n        assertSymmetricRelation(binding, conflictingBinding, SigningRequestBindingRelation.OPERATION_ID_CONFLICT);\n        assertSymmetricRelation(binding, differentOperation, SigningRequestBindingRelation.DIFFERENT_OPERATION);\n\n        try {\n            binding.relationTo(null);\n            throw new AssertionError(\"Expected null comparison to fail closed\");\n        } catch (InvalidSigningRequestBindingComparisonException invalidComparison) {\n            shouldEqual(invalidComparison.code(), \"INVALID_SIGNING_REQUEST_BINDING_COMPARISON\");\n            shouldEqual(\n                    invalidComparison.getMessage(),\n                    \"SigningRequestBinding comparison requires a non-null binding\");\n            shouldEqual(invalidComparison.getMessage().contains(binding.operationId().token()), false);\n            shouldEqual(invalidComparison.getMessage().contains(binding.callerIdentity()), false);\n            shouldEqual(invalidComparison.getMessage().contains(binding.keyHandle().value()), false);\n        }\n    }\n\n    private void assertSymmetricRelation(\n            SigningRequestBinding left,\n            SigningRequestBinding right,\n            SigningRequestBindingRelation expectedRelation) {\n        shouldEqual(left.relationTo(right), expectedRelation);\n        shouldEqual(right.relationTo(left), expectedRelation);\n    }\n\n    private SigningRequestBinding binding(\n"
+          }
+        ]
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "initialSpecificationEdit"
+    },
+    {
+      "sequence": 182,
+      "timestamp": "2026-07-15T01:40:14.926Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningRequestBindingSpec.java",
+        "edits": [
+          {
+            "oldText": "import com.magrathea.trustengine.kms.key.KeyHandle;\nimport com.magrathea.trustengine.kms.signing.InvalidSigningRequestBindingException;\nimport com.magrathea.trustengine.kms.signing.SigningOperationId;\nimport com.magrathea.trustengine.kms.signing.SigningOperationKind;\nimport com.magrathea.trustengine.kms.signing.SigningRequestBinding;\nimport com.magrathea.trustengine.kms.signing.SigningRequestFingerprint;\nimport com.magrathea.trustengine.kms.signing.SigningScheme;\n",
+            "newText": "import com.magrathea.trustengine.kms.key.KeyHandle;\nimport com.magrathea.trustengine.kms.signing.InvalidSigningRequestBindingComparisonException;\nimport com.magrathea.trustengine.kms.signing.InvalidSigningRequestBindingException;\nimport com.magrathea.trustengine.kms.signing.SigningOperationId;\nimport com.magrathea.trustengine.kms.signing.SigningOperationKind;\nimport com.magrathea.trustengine.kms.signing.SigningRequestBinding;\nimport com.magrathea.trustengine.kms.signing.SigningRequestBindingRelation;\nimport com.magrathea.trustengine.kms.signing.SigningRequestFingerprint;\nimport com.magrathea.trustengine.kms.signing.SigningScheme;\n"
+          },
+          {
+            "oldText": "    private SigningRequestBinding binding(\n",
+            "newText": "    /**\n     * ADR 0011; REQ-KMS-KEY-AUDIT-008/009 — features/kms/key-audit.feature\n     */\n    public void it_classifies_the_exact_symmetric_relation_between_valid_request_bindings() {\n        SigningOperationId operationId = new SigningOperationId(\"c2lnbmluZy1vcC0wMDAwMQ\");\n        SigningRequestBinding binding = binding(\n                operationId,\n                \"certificate-service\",\n                new KeyHandle(\"KH-001\"),\n                SigningOperationKind.SIGN_CONTENT,\n                SigningScheme.SHA_256_WITH_ECDSA,\n                fingerprintWithFirstByte(1));\n        SigningRequestBinding exactBinding = binding(\n                new SigningOperationId(\"c2lnbmluZy1vcC0wMDAwMQ\"),\n                \"certificate-service\",\n                new KeyHandle(\"KH-001\"),\n                SigningOperationKind.SIGN_CONTENT,\n                SigningScheme.SHA_256_WITH_ECDSA,\n                fingerprintWithFirstByte(1));\n        SigningRequestBinding conflictingBinding = binding(\n                operationId,\n                \" certificate-service \",\n                new KeyHandle(\"KH-002\"),\n                SigningOperationKind.SIGN_CONTENT,\n                SigningScheme.SHA_256_WITH_ECDSA,\n                fingerprintWithFirstByte(2));\n        SigningRequestBinding differentOperation = binding(\n                new SigningOperationId(\"c2lnbmluZy1vcC0wMDAwMg\"),\n                \"another-service\",\n                new KeyHandle(\"KH-003\"),\n                SigningOperationKind.SIGN_CONTENT,\n                SigningScheme.SHA_256_WITH_ECDSA,\n                fingerprintWithFirstByte(3));\n\n        assertSymmetricRelation(binding, exactBinding, SigningRequestBindingRelation.EXACT_MATCH);\n        assertSymmetricRelation(binding, conflictingBinding, SigningRequestBindingRelation.OPERATION_ID_CONFLICT);\n        assertSymmetricRelation(binding, differentOperation, SigningRequestBindingRelation.DIFFERENT_OPERATION);\n\n        try {\n            binding.relationTo(null);\n            throw new AssertionError(\"Expected null comparison to fail closed\");\n        } catch (InvalidSigningRequestBindingComparisonException invalidComparison) {\n            shouldEqual(invalidComparison.code(), \"INVALID_SIGNING_REQUEST_BINDING_COMPARISON\");\n            shouldEqual(\n                    invalidComparison.getMessage(),\n                    \"SigningRequestBinding comparison requires a non-null binding\");\n            shouldEqual(invalidComparison.getMessage().contains(binding.operationId().token()), false);\n            shouldEqual(invalidComparison.getMessage().contains(binding.callerIdentity()), false);\n            shouldEqual(invalidComparison.getMessage().contains(binding.keyHandle().value()), false);\n        }\n    }\n\n    private void assertSymmetricRelation(\n            SigningRequestBinding left,\n            SigningRequestBinding right,\n            SigningRequestBindingRelation expectedRelation) {\n        shouldEqual(left.relationTo(right), expectedRelation);\n        shouldEqual(right.relationTo(left), expectedRelation);\n    }\n\n    private SigningRequestBinding binding(\n"
+          }
+        ]
+      },
+      "result": "Exact sealed result retained in quarantined derived view for initialSpecificationEdit.",
+      "exitCode": 0,
+      "summary": "initialSpecificationEdit"
+    },
+    {
+      "sequence": 204,
+      "timestamp": "2026-07-15T01:40:25.297Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter pretty --class com.magrathea.trustengine.kms.signing.SigningRequestBinding --example it_classifies_the_exact_symmetric_relation_between_valid_request_bindings --report target/javaspec-signing-request-binding-relation-red.json",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "initialCompilationRedWithSpecificationTypo"
+    },
+    {
+      "sequence": 206,
+      "timestamp": "2026-07-15T01:40:26.065Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter pretty --class com.magrathea.trustengine.kms.signing.SigningRequestBinding --example it_classifies_the_exact_symmetric_relation_between_valid_request_bindings --report target/javaspec-signing-request-binding-relation-red.json",
+        "timeout": 120
+      },
+      "result": "Exact sealed result retained in quarantined derived view for initialCompilationRedWithSpecificationTypo.",
+      "exitCode": 1,
+      "summary": "initialCompilationRedWithSpecificationTypo"
+    },
+    {
+      "sequence": 210,
+      "timestamp": "2026-07-15T01:40:28.587Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "read",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyHandle.java"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "keyHandleAccessorRead"
+    },
+    {
+      "sequence": 212,
+      "timestamp": "2026-07-15T01:40:28.598Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "read",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyHandle.java"
+      },
+      "result": "Exact sealed result retained in quarantined derived view for keyHandleAccessorRead.",
+      "exitCode": 0,
+      "summary": "keyHandleAccessorRead"
+    },
+    {
+      "sequence": 216,
+      "timestamp": "2026-07-15T01:40:32.731Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningRequestBindingSpec.java",
+        "edits": [
+          {
+            "oldText": "binding.keyHandle().value()",
+            "newText": "binding.keyHandle().token()"
+          }
+        ]
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "specificationAccessorCorrection"
+    },
+    {
+      "sequence": 218,
+      "timestamp": "2026-07-15T01:40:32.742Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningRequestBindingSpec.java",
+        "edits": [
+          {
+            "oldText": "binding.keyHandle().value()",
+            "newText": "binding.keyHandle().token()"
+          }
+        ]
+      },
+      "result": "Exact sealed result retained in quarantined derived view for specificationAccessorCorrection.",
+      "exitCode": 0,
+      "summary": "specificationAccessorCorrection"
+    },
+    {
+      "sequence": 240,
+      "timestamp": "2026-07-15T01:40:45.501Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter pretty --class com.magrathea.trustengine.kms.signing.SigningRequestBinding --example it_classifies_the_exact_symmetric_relation_between_valid_request_bindings --report target/javaspec-signing-request-binding-relation-red.json",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "authoritativeCompilationRed"
+    },
+    {
+      "sequence": 242,
+      "timestamp": "2026-07-15T01:40:46.230Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter pretty --class com.magrathea.trustengine.kms.signing.SigningRequestBinding --example it_classifies_the_exact_symmetric_relation_between_valid_request_bindings --report target/javaspec-signing-request-binding-relation-red.json",
+        "timeout": 120
+      },
+      "result": "Exact sealed result retained in quarantined derived view for authoritativeCompilationRed.",
+      "exitCode": 1,
+      "summary": "authoritativeCompilationRed"
+    },
+    {
+      "sequence": 246,
+      "timestamp": "2026-07-15T01:40:52.661Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --generate --dry-run --compile --profile java21 --formatter pretty --class com.magrathea.trustengine.kms.signing.SigningRequestBinding --example it_classifies_the_exact_symmetric_relation_between_valid_request_bindings",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "frameworkGenerationDryRun"
+    },
+    {
+      "sequence": 248,
+      "timestamp": "2026-07-15T01:40:53.093Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --generate --dry-run --compile --profile java21 --formatter pretty --class com.magrathea.trustengine.kms.signing.SigningRequestBinding --example it_classifies_the_exact_symmetric_relation_between_valid_request_bindings",
+        "timeout": 120
+      },
+      "result": "Exact sealed result retained in quarantined derived view for frameworkGenerationDryRun.",
+      "exitCode": 0,
+      "summary": "frameworkGenerationDryRun"
+    },
+    {
+      "sequence": 252,
+      "timestamp": "2026-07-15T01:41:02.224Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "write",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningRequestBindingRelation.java",
+        "content": "package com.magrathea.trustengine.kms.signing;\n\npublic enum SigningRequestBindingRelation {\n    EXACT_MATCH,\n    OPERATION_ID_CONFLICT,\n    DIFFERENT_OPERATION\n}\n"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "relationVocabularyGreenWrite"
+    },
+    {
+      "sequence": 254,
+      "timestamp": "2026-07-15T01:41:02.235Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "write",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningRequestBindingRelation.java",
+        "content": "package com.magrathea.trustengine.kms.signing;\n\npublic enum SigningRequestBindingRelation {\n    EXACT_MATCH,\n    OPERATION_ID_CONFLICT,\n    DIFFERENT_OPERATION\n}\n"
+      },
+      "result": "Exact sealed result retained in quarantined derived view for relationVocabularyGreenWrite.",
+      "exitCode": 0,
+      "summary": "relationVocabularyGreenWrite"
+    },
+    {
+      "sequence": 276,
+      "timestamp": "2026-07-15T01:41:15.711Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "write",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidSigningRequestBindingComparisonException.java",
+        "content": "package com.magrathea.trustengine.kms.signing;\n\npublic final class InvalidSigningRequestBindingComparisonException extends IllegalArgumentException {\n    private static final String CODE = \"INVALID_SIGNING_REQUEST_BINDING_COMPARISON\";\n    private static final String MESSAGE = \"SigningRequestBinding comparison requires a non-null binding\";\n\n    InvalidSigningRequestBindingComparisonException() {\n        super(MESSAGE);\n    }\n\n    public String code() {\n        return CODE;\n    }\n}\n"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "typedComparisonFailureGreenWrite"
+    },
+    {
+      "sequence": 278,
+      "timestamp": "2026-07-15T01:41:15.720Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "write",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidSigningRequestBindingComparisonException.java",
+        "content": "package com.magrathea.trustengine.kms.signing;\n\npublic final class InvalidSigningRequestBindingComparisonException extends IllegalArgumentException {\n    private static final String CODE = \"INVALID_SIGNING_REQUEST_BINDING_COMPARISON\";\n    private static final String MESSAGE = \"SigningRequestBinding comparison requires a non-null binding\";\n\n    InvalidSigningRequestBindingComparisonException() {\n        super(MESSAGE);\n    }\n\n    public String code() {\n        return CODE;\n    }\n}\n"
+      },
+      "result": "Exact sealed result retained in quarantined derived view for typedComparisonFailureGreenWrite.",
+      "exitCode": 0,
+      "summary": "typedComparisonFailureGreenWrite"
+    },
+    {
+      "sequence": 300,
+      "timestamp": "2026-07-15T01:41:34.541Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningRequestBinding.java",
+        "edits": [
+          {
+            "oldText": "    }\n}\n",
+            "newText": "    }\n\n    public SigningRequestBindingRelation relationTo(SigningRequestBinding other) {\n        if (other == null) {\n            throw new InvalidSigningRequestBindingComparisonException();\n        }\n        if (!operationId.equals(other.operationId)) {\n            return SigningRequestBindingRelation.DIFFERENT_OPERATION;\n        }\n        return equals(other)\n                ? SigningRequestBindingRelation.EXACT_MATCH\n                : SigningRequestBindingRelation.OPERATION_ID_CONFLICT;\n    }\n}\n"
+          }
+        ]
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "relationMethodGreenEdit"
+    },
+    {
+      "sequence": 302,
+      "timestamp": "2026-07-15T01:41:34.551Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningRequestBinding.java",
+        "edits": [
+          {
+            "oldText": "    }\n}\n",
+            "newText": "    }\n\n    public SigningRequestBindingRelation relationTo(SigningRequestBinding other) {\n        if (other == null) {\n            throw new InvalidSigningRequestBindingComparisonException();\n        }\n        if (!operationId.equals(other.operationId)) {\n            return SigningRequestBindingRelation.DIFFERENT_OPERATION;\n        }\n        return equals(other)\n                ? SigningRequestBindingRelation.EXACT_MATCH\n                : SigningRequestBindingRelation.OPERATION_ID_CONFLICT;\n    }\n}\n"
+          }
+        ]
+      },
+      "result": "Exact sealed result retained in quarantined derived view for relationMethodGreenEdit.",
+      "exitCode": 0,
+      "summary": "relationMethodGreenEdit"
+    },
+    {
+      "sequence": 318,
+      "timestamp": "2026-07-15T01:41:43.961Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git diff -- trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningRequestBindingRelation.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningRequestBinding.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidSigningRequestBindingComparisonException.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningRequestBindingSpec.java"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "firstGreenPatchInspection"
+    },
+    {
+      "sequence": 320,
+      "timestamp": "2026-07-15T01:41:43.974Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git diff -- trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningRequestBindingRelation.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningRequestBinding.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidSigningRequestBindingComparisonException.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningRequestBindingSpec.java"
+      },
+      "result": "Exact sealed result retained in quarantined derived view for firstGreenPatchInspection.",
+      "exitCode": 0,
+      "summary": "firstGreenPatchInspection"
+    },
+    {
+      "sequence": 336,
+      "timestamp": "2026-07-15T01:41:53.572Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --generate --compile --profile java21 --formatter pretty --class com.magrathea.trustengine.kms.signing.SigningRequestBinding --example it_classifies_the_exact_symmetric_relation_between_valid_request_bindings --report target/javaspec-signing-request-binding-relation-generated-green.json",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "firstSelectedGreen"
+    },
+    {
+      "sequence": 338,
+      "timestamp": "2026-07-15T01:41:54.446Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --generate --compile --profile java21 --formatter pretty --class com.magrathea.trustengine.kms.signing.SigningRequestBinding --example it_classifies_the_exact_symmetric_relation_between_valid_request_bindings --report target/javaspec-signing-request-binding-relation-generated-green.json",
+        "timeout": 120
+      },
+      "result": "Exact sealed result retained in quarantined derived view for firstSelectedGreen.",
+      "exitCode": 0,
+      "summary": "firstSelectedGreen"
+    },
+    {
+      "sequence": 348,
+      "timestamp": "2026-07-15T01:42:00.423Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter pretty --class com.magrathea.trustengine.kms.signing.SigningRequestBinding --report target/javaspec-signing-request-binding-relation-class-green.json",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "firstSubjectGreen"
+    },
+    {
+      "sequence": 350,
+      "timestamp": "2026-07-15T01:42:00.892Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter pretty --class com.magrathea.trustengine.kms.signing.SigningRequestBinding --report target/javaspec-signing-request-binding-relation-class-green.json",
+        "timeout": 120
+      },
+      "result": "Exact sealed result retained in quarantined derived view for firstSubjectGreen.",
+      "exitCode": 0,
+      "summary": "firstSubjectGreen"
+    },
+    {
+      "sequence": 354,
+      "timestamp": "2026-07-15T01:42:03.363Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter progress --report target/javaspec-signing-request-binding-relation-full-green.json",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "firstFullGreen"
+    },
+    {
+      "sequence": 356,
+      "timestamp": "2026-07-15T01:42:03.919Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter progress --report target/javaspec-signing-request-binding-relation-full-green.json",
+        "timeout": 120
+      },
+      "result": "Exact sealed result retained in quarantined derived view for firstFullGreen.",
+      "exitCode": 0,
+      "summary": "firstFullGreen"
+    },
+    {
+      "sequence": 360,
+      "timestamp": "2026-07-15T01:42:10.302Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "mvn -pl trust-engine-kms-domain verify > trust-engine-kms-domain/target/signing-request-binding-relation-maven-verify.log 2>&1; status=$?; tail -n 20 trust-engine-kms-domain/target/signing-request-binding-relation-maven-verify.log; printf '\\nexit_code=%s\\n' \"$status\"; sha256sum trust-engine-kms-domain/target/signing-request-binding-relation-maven-verify.log; exit \"$status\"",
+        "timeout": 180
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "firstModuleGreen"
+    },
+    {
+      "sequence": 362,
+      "timestamp": "2026-07-15T01:42:13.234Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "mvn -pl trust-engine-kms-domain verify > trust-engine-kms-domain/target/signing-request-binding-relation-maven-verify.log 2>&1; status=$?; tail -n 20 trust-engine-kms-domain/target/signing-request-binding-relation-maven-verify.log; printf '\\nexit_code=%s\\n' \"$status\"; sha256sum trust-engine-kms-domain/target/signing-request-binding-relation-maven-verify.log; exit \"$status\"",
+        "timeout": 180
+      },
+      "result": "Exact sealed result retained in quarantined derived view for firstModuleGreen.",
+      "exitCode": 0,
+      "summary": "firstModuleGreen"
+    },
+    {
+      "sequence": 366,
+      "timestamp": "2026-07-15T01:42:31.132Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningRequestBindingSpec.java",
+        "edits": [
+          {
+            "oldText": "        SigningRequestBinding conflictingBinding = binding(\n                operationId,\n                \" certificate-service \",\n                new KeyHandle(\"KH-002\"),\n                SigningOperationKind.SIGN_CONTENT,\n                SigningScheme.SHA_256_WITH_ECDSA,\n                fingerprintWithFirstByte(2));\n",
+            "newText": "        SigningRequestBinding callerConflict = binding(\n                operationId,\n                \" certificate-service \",\n                new KeyHandle(\"KH-001\"),\n                SigningOperationKind.SIGN_CONTENT,\n                SigningScheme.SHA_256_WITH_ECDSA,\n                fingerprintWithFirstByte(1));\n        SigningRequestBinding keyConflict = binding(\n                operationId,\n                \"certificate-service\",\n                new KeyHandle(\"KH-002\"),\n                SigningOperationKind.SIGN_CONTENT,\n                SigningScheme.SHA_256_WITH_ECDSA,\n                fingerprintWithFirstByte(1));\n        SigningRequestBinding fingerprintConflict = binding(\n                operationId,\n                \"certificate-service\",\n                new KeyHandle(\"KH-001\"),\n                SigningOperationKind.SIGN_CONTENT,\n                SigningScheme.SHA_256_WITH_ECDSA,\n                fingerprintWithFirstByte(2));\n"
+          },
+          {
+            "oldText": "        assertSymmetricRelation(binding, exactBinding, SigningRequestBindingRelation.EXACT_MATCH);\n        assertSymmetricRelation(binding, conflictingBinding, SigningRequestBindingRelation.OPERATION_ID_CONFLICT);\n        assertSymmetricRelation(binding, differentOperation, SigningRequestBindingRelation.DIFFERENT_OPERATION);\n",
+            "newText": "        assertSymmetricRelation(binding, exactBinding, SigningRequestBindingRelation.EXACT_MATCH);\n        assertSymmetricRelation(binding, callerConflict, SigningRequestBindingRelation.OPERATION_ID_CONFLICT);\n        assertSymmetricRelation(binding, keyConflict, SigningRequestBindingRelation.OPERATION_ID_CONFLICT);\n        assertSymmetricRelation(binding, fingerprintConflict, SigningRequestBindingRelation.OPERATION_ID_CONFLICT);\n        assertSymmetricRelation(binding, differentOperation, SigningRequestBindingRelation.DIFFERENT_OPERATION);\n"
+          }
+        ]
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "specificationCoverageRefinement"
+    },
+    {
+      "sequence": 368,
+      "timestamp": "2026-07-15T01:42:31.142Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningRequestBindingSpec.java",
+        "edits": [
+          {
+            "oldText": "        SigningRequestBinding conflictingBinding = binding(\n                operationId,\n                \" certificate-service \",\n                new KeyHandle(\"KH-002\"),\n                SigningOperationKind.SIGN_CONTENT,\n                SigningScheme.SHA_256_WITH_ECDSA,\n                fingerprintWithFirstByte(2));\n",
+            "newText": "        SigningRequestBinding callerConflict = binding(\n                operationId,\n                \" certificate-service \",\n                new KeyHandle(\"KH-001\"),\n                SigningOperationKind.SIGN_CONTENT,\n                SigningScheme.SHA_256_WITH_ECDSA,\n                fingerprintWithFirstByte(1));\n        SigningRequestBinding keyConflict = binding(\n                operationId,\n                \"certificate-service\",\n                new KeyHandle(\"KH-002\"),\n                SigningOperationKind.SIGN_CONTENT,\n                SigningScheme.SHA_256_WITH_ECDSA,\n                fingerprintWithFirstByte(1));\n        SigningRequestBinding fingerprintConflict = binding(\n                operationId,\n                \"certificate-service\",\n                new KeyHandle(\"KH-001\"),\n                SigningOperationKind.SIGN_CONTENT,\n                SigningScheme.SHA_256_WITH_ECDSA,\n                fingerprintWithFirstByte(2));\n"
+          },
+          {
+            "oldText": "        assertSymmetricRelation(binding, exactBinding, SigningRequestBindingRelation.EXACT_MATCH);\n        assertSymmetricRelation(binding, conflictingBinding, SigningRequestBindingRelation.OPERATION_ID_CONFLICT);\n        assertSymmetricRelation(binding, differentOperation, SigningRequestBindingRelation.DIFFERENT_OPERATION);\n",
+            "newText": "        assertSymmetricRelation(binding, exactBinding, SigningRequestBindingRelation.EXACT_MATCH);\n        assertSymmetricRelation(binding, callerConflict, SigningRequestBindingRelation.OPERATION_ID_CONFLICT);\n        assertSymmetricRelation(binding, keyConflict, SigningRequestBindingRelation.OPERATION_ID_CONFLICT);\n        assertSymmetricRelation(binding, fingerprintConflict, SigningRequestBindingRelation.OPERATION_ID_CONFLICT);\n        assertSymmetricRelation(binding, differentOperation, SigningRequestBindingRelation.DIFFERENT_OPERATION);\n"
+          }
+        ]
+      },
+      "result": "Exact sealed result retained in quarantined derived view for specificationCoverageRefinement.",
+      "exitCode": 0,
+      "summary": "specificationCoverageRefinement"
+    },
+    {
+      "sequence": 384,
+      "timestamp": "2026-07-15T01:42:40.833Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git diff -- trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningRequestBindingRelation.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningRequestBinding.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidSigningRequestBindingComparisonException.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningRequestBindingSpec.java"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "finalPatchInspection"
+    },
+    {
+      "sequence": 386,
+      "timestamp": "2026-07-15T01:42:40.842Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git diff -- trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningRequestBindingRelation.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningRequestBinding.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidSigningRequestBindingComparisonException.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningRequestBindingSpec.java"
+      },
+      "result": "Exact sealed result retained in quarantined derived view for finalPatchInspection.",
+      "exitCode": 0,
+      "summary": "finalPatchInspection"
+    },
+    {
+      "sequence": 390,
+      "timestamp": "2026-07-15T01:42:47.511Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter pretty --class com.magrathea.trustengine.kms.signing.SigningRequestBinding --example it_classifies_the_exact_symmetric_relation_between_valid_request_bindings --report target/javaspec-signing-request-binding-relation-selected-green.json",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "finalSelectedGreen"
+    },
+    {
+      "sequence": 392,
+      "timestamp": "2026-07-15T01:42:48.301Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter pretty --class com.magrathea.trustengine.kms.signing.SigningRequestBinding --example it_classifies_the_exact_symmetric_relation_between_valid_request_bindings --report target/javaspec-signing-request-binding-relation-selected-green.json",
+        "timeout": 120
+      },
+      "result": "Exact sealed result retained in quarantined derived view for finalSelectedGreen.",
+      "exitCode": 0,
+      "summary": "finalSelectedGreen"
+    },
+    {
+      "sequence": 396,
+      "timestamp": "2026-07-15T01:42:52.741Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter pretty --class com.magrathea.trustengine.kms.signing.SigningRequestBinding --report target/javaspec-signing-request-binding-relation-class-green.json",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "finalSubjectGreen"
+    },
+    {
+      "sequence": 398,
+      "timestamp": "2026-07-15T01:42:54.650Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter pretty --class com.magrathea.trustengine.kms.signing.SigningRequestBinding --report target/javaspec-signing-request-binding-relation-class-green.json",
+        "timeout": 120
+      },
+      "result": "Exact sealed result retained in quarantined derived view for finalSubjectGreen.",
+      "exitCode": 0,
+      "summary": "finalSubjectGreen"
+    },
+    {
+      "sequence": 402,
+      "timestamp": "2026-07-15T01:42:57.211Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter progress --report target/javaspec-signing-request-binding-relation-full-green.json",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "finalFullGreen"
+    },
+    {
+      "sequence": 404,
+      "timestamp": "2026-07-15T01:42:57.772Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter progress --report target/javaspec-signing-request-binding-relation-full-green.json",
+        "timeout": 120
+      },
+      "result": "Exact sealed result retained in quarantined derived view for finalFullGreen.",
+      "exitCode": 0,
+      "summary": "finalFullGreen"
+    },
+    {
+      "sequence": 408,
+      "timestamp": "2026-07-15T01:43:02.151Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "mvn -pl trust-engine-kms-domain verify > trust-engine-kms-domain/target/signing-request-binding-relation-maven-verify.log 2>&1; status=$?; tail -n 20 trust-engine-kms-domain/target/signing-request-binding-relation-maven-verify.log; printf '\\nexit_code=%s\\n' \"$status\"; sha256sum trust-engine-kms-domain/target/signing-request-binding-relation-maven-verify.log; exit \"$status\"",
+        "timeout": 180
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "finalModuleGreen"
+    },
+    {
+      "sequence": 410,
+      "timestamp": "2026-07-15T01:43:05.395Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "mvn -pl trust-engine-kms-domain verify > trust-engine-kms-domain/target/signing-request-binding-relation-maven-verify.log 2>&1; status=$?; tail -n 20 trust-engine-kms-domain/target/signing-request-binding-relation-maven-verify.log; printf '\\nexit_code=%s\\n' \"$status\"; sha256sum trust-engine-kms-domain/target/signing-request-binding-relation-maven-verify.log; exit \"$status\"",
+        "timeout": 180
+      },
+      "result": "Exact sealed result retained in quarantined derived view for finalModuleGreen.",
+      "exitCode": 0,
+      "summary": "finalModuleGreen"
+    },
+    {
+      "sequence": 414,
+      "timestamp": "2026-07-15T01:43:10.731Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git status --short"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "finalScopeStatus"
+    },
+    {
+      "sequence": 416,
+      "timestamp": "2026-07-15T01:43:10.746Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git status --short"
+      },
+      "result": "Exact sealed result retained in quarantined derived view for finalScopeStatus.",
+      "exitCode": 0,
+      "summary": "finalScopeStatus"
+    },
+    {
+      "sequence": 420,
+      "timestamp": "2026-07-15T01:43:14.371Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git add trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningRequestBinding.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningRequestBindingRelation.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidSigningRequestBindingComparisonException.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningRequestBindingSpec.java"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "stageAuthorizedScope"
+    },
+    {
+      "sequence": 422,
+      "timestamp": "2026-07-15T01:43:14.381Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git add trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningRequestBinding.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningRequestBindingRelation.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidSigningRequestBindingComparisonException.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningRequestBindingSpec.java"
+      },
+      "result": "Exact sealed result retained in quarantined derived view for stageAuthorizedScope.",
+      "exitCode": 0,
+      "summary": "stageAuthorizedScope"
+    },
+    {
+      "sequence": 426,
+      "timestamp": "2026-07-15T01:43:16.561Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git diff --cached --check"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "stagedPatchCheck"
+    },
+    {
+      "sequence": 428,
+      "timestamp": "2026-07-15T01:43:16.571Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git diff --cached --check"
+      },
+      "result": "Exact sealed result retained in quarantined derived view for stagedPatchCheck.",
+      "exitCode": 0,
+      "summary": "stagedPatchCheck"
+    },
+    {
+      "sequence": 432,
+      "timestamp": "2026-07-15T01:43:18.290Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git diff --cached --stat"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "stagedPatchStat"
+    },
+    {
+      "sequence": 434,
+      "timestamp": "2026-07-15T01:43:18.290Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git diff --cached --stat"
+      },
+      "result": "Exact sealed result retained in quarantined derived view for stagedPatchStat.",
+      "exitCode": 0,
+      "summary": "stagedPatchStat"
+    },
+    {
+      "sequence": 438,
+      "timestamp": "2026-07-15T01:43:22.141Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git diff --cached -- trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidSigningRequestBindingComparisonException.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningRequestBinding.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningRequestBindingRelation.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningRequestBindingSpec.java"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "stagedPatchInspection"
+    },
+    {
+      "sequence": 440,
+      "timestamp": "2026-07-15T01:43:22.153Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git diff --cached -- trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidSigningRequestBindingComparisonException.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningRequestBinding.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningRequestBindingRelation.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningRequestBindingSpec.java"
+      },
+      "result": "Exact sealed result retained in quarantined derived view for stagedPatchInspection.",
+      "exitCode": 0,
+      "summary": "stagedPatchInspection"
+    },
+    {
+      "sequence": 456,
+      "timestamp": "2026-07-15T01:43:39.011Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "sha256sum trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidSigningRequestBindingComparisonException.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningRequestBinding.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningRequestBindingRelation.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningRequestBindingSpec.java"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "finalSourceHashes"
+    },
+    {
+      "sequence": 458,
+      "timestamp": "2026-07-15T01:43:39.023Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "sha256sum trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidSigningRequestBindingComparisonException.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningRequestBinding.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningRequestBindingRelation.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningRequestBindingSpec.java"
+      },
+      "result": "Exact sealed result retained in quarantined derived view for finalSourceHashes.",
+      "exitCode": 0,
+      "summary": "finalSourceHashes"
+    },
+    {
+      "sequence": 462,
+      "timestamp": "2026-07-15T01:43:42.181Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git commit -m \"Add signing request binding relation\"",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "atomicCommit"
+    },
+    {
+      "sequence": 464,
+      "timestamp": "2026-07-15T01:43:42.194Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git commit -m \"Add signing request binding relation\"",
+        "timeout": 120
+      },
+      "result": "Exact sealed result retained in quarantined derived view for atomicCommit.",
+      "exitCode": 0,
+      "summary": "atomicCommit"
+    },
+    {
+      "sequence": 468,
+      "timestamp": "2026-07-15T01:43:44.151Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git status --short --branch"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "finalRepositoryStatus"
+    },
+    {
+      "sequence": 470,
+      "timestamp": "2026-07-15T01:43:44.167Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git status --short --branch"
+      },
+      "result": "Exact sealed result retained in quarantined derived view for finalRepositoryStatus.",
+      "exitCode": 0,
+      "summary": "finalRepositoryStatus"
+    },
+    {
+      "sequence": 474,
+      "timestamp": "2026-07-15T01:43:47.191Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git rev-parse HEAD HEAD^{tree}"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "finalCommitTree"
+    },
+    {
+      "sequence": 476,
+      "timestamp": "2026-07-15T01:43:47.200Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git rev-parse HEAD HEAD^{tree}"
+      },
+      "result": "Exact sealed result retained in quarantined derived view for finalCommitTree.",
+      "exitCode": 0,
+      "summary": "finalCommitTree"
+    },
+    {
+      "sequence": 498,
+      "timestamp": "2026-07-15T01:44:12.181Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "for file in trust-engine-kms-domain/target/javaspec-signing-request-binding-relation-baseline.json trust-engine-kms-domain/target/javaspec-signing-request-binding-relation-full-baseline.json trust-engine-kms-domain/target/javaspec-signing-request-binding-relation-red.json trust-engine-kms-domain/target/javaspec-signing-request-binding-relation-generated-green.json trust-engine-kms-domain/target/javaspec-signing-request-binding-relation-selected-green.json trust-engine-kms-domain/target/javaspec-signing-request-binding-relation-class-green.json trust-engine-kms-domain/target/javaspec-signing-request-binding-relation-full-green.json trust-engine-kms-domain/target/signing-request-binding-relation-maven-verify.log; do if test -f \"$file\"; then sha256sum \"$file\"; else printf 'ABSENT  %s\\n' \"$file\"; fi; done"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "reportHashInventory"
+    },
+    {
+      "sequence": 500,
+      "timestamp": "2026-07-15T01:44:12.206Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "for file in trust-engine-kms-domain/target/javaspec-signing-request-binding-relation-baseline.json trust-engine-kms-domain/target/javaspec-signing-request-binding-relation-full-baseline.json trust-engine-kms-domain/target/javaspec-signing-request-binding-relation-red.json trust-engine-kms-domain/target/javaspec-signing-request-binding-relation-generated-green.json trust-engine-kms-domain/target/javaspec-signing-request-binding-relation-selected-green.json trust-engine-kms-domain/target/javaspec-signing-request-binding-relation-class-green.json trust-engine-kms-domain/target/javaspec-signing-request-binding-relation-full-green.json trust-engine-kms-domain/target/signing-request-binding-relation-maven-verify.log; do if test -f \"$file\"; then sha256sum \"$file\"; else printf 'ABSENT  %s\\n' \"$file\"; fi; done"
+      },
+      "result": "Exact sealed result retained in quarantined derived view for reportHashInventory.",
+      "exitCode": 0,
+      "summary": "reportHashInventory"
+    }
+  ],
+  "patches": [
+    {
+      "path": "docs/dataset/artifacts/0046-signing-request-binding-relation/worktree.patch",
+      "sha256": "0b39e37f76db7b585d3a45601610f293474f17e05591216f10b5c921e938bc28",
+      "byteSize": 8229,
+      "description": "Exact implementation commit patch."
+    }
+  ],
+  "verification": {
+    "commands": [
+      {
+        "command": "sealed launcher/corrected-baseline/RED/framework-dry-run/GREEN chronology",
+        "exitCode": 0,
+        "summary": "Corrected chronology and existing-subject boundary validated."
+      },
+      {
+        "command": "sealed final selected/subject/full/module gates",
+        "exitCode": 0,
+        "summary": "Selected 1/1, subject 2/2, full/module 33, zero pending."
+      },
+      {
+        "command": "independent static exact-final-commit verification",
+        "exitCode": 0,
+        "summary": "Commit/tree, ancestry, four-path scope, hashes, semantics, and patch passed."
+      },
+      {
+        "command": "independent runtime replay",
+        "exitCode": 1,
+        "summary": "Not performed under workflow ownership; no replay claim."
+      },
+      {
+        "command": "authoritative schema and candidate privacy validators",
+        "exitCode": 0,
+        "summary": "Run after generation; outcomes reported in handoff."
+      }
+    ],
+    "outcome": "PARTIAL",
+    "evidence": [
+      {
+        "path": "docs/dataset/artifacts/0046-signing-request-binding-relation/trace-validation.json",
+        "sha256": "31f69d6408e9825e80962130bae2483a8cc107456984a3eacc03baea787eb4bb",
+        "mediaType": "application/json",
+        "byteSize": 15437,
+        "description": "Trace validation."
+      },
+      {
+        "path": "docs/dataset/artifacts/0046-signing-request-binding-relation/verification-evidence.json",
+        "sha256": "7adefd6f228dfcae59d4cda44b722422f2c7bb00e2b85ffe13178b885549b7bb",
+        "mediaType": "application/json",
+        "byteSize": 7972,
+        "description": "Verification evidence."
+      },
+      {
+        "path": "docs/dataset/artifacts/0046-signing-request-binding-relation/worktree.patch",
+        "sha256": "0b39e37f76db7b585d3a45601610f293474f17e05591216f10b5c921e938bc28",
+        "mediaType": "text/x-patch",
+        "byteSize": 8229,
+        "description": "Exact implementation commit patch."
+      },
+      {
+        "path": "docs/dataset/artifacts/0046-signing-request-binding-relation/evidence-summary.md",
+        "sha256": "746c683cd799ebd94069ffad46940002f106ea9c3a2cdc1c140d046733c1cbe2",
+        "mediaType": "text/markdown",
+        "byteSize": 2598,
+        "description": "Evidence summary."
+      },
+      {
+        "path": "docs/dataset/artifacts/0046-signing-request-binding-relation/resume-capsule.md",
+        "sha256": "1c71364b47db2ed483ca96cc62f00337a6976a483663ee9e9f085d608816289e",
+        "mediaType": "text/markdown",
+        "byteSize": 1897,
+        "description": "Resume capsule."
+      }
+    ]
+  },
+  "termination": {
+    "type": "VERIFIED_SUCCESS",
+    "suspectedOwner": "SPEC_DRIVEN",
+    "summary": "Pure symmetric exact request-binding relation verified by sealed JavaSpec RED/GREEN evidence and independent static validation."
+  },
+  "contextMetrics": {
+    "metricCollectionStatus": "PARTIAL",
+    "maximumContextTokens": null,
+    "peakContextTokens": 66055,
+    "totalInputTokens": 113650,
+    "cachedInputTokens": 3300864,
+    "outputTokens": 13590,
+    "uniqueSourceBytesRead": null,
+    "repeatedSourceBytesRead": null,
+    "toolOutputBytesPresentedToModel": null,
+    "compactionCount": 0,
+    "iterationCount": 84
+  },
+  "curation": {
+    "status": "BEHAVIOR_VERIFIED",
+    "reviewers": [
+      "dataset-writer"
+    ],
+    "knownIssues": [
+      "The first subject baseline omitted the Java 21 profile, selected Java 8, and exited 64 before authoring; corrected subject 1/1 and full-domain 32/32 Java 21 baselines then passed with zero pending.",
+      "The existing SigningRequestBinding subject and specification were present at base, so repeated describe and new-subject production generation were neither required nor performed. Existing ignored generated support was inspected before authoring.",
+      "The first specification edit used the nonexistent KeyHandle.value() accessor. The first compile RED therefore contained that specification typo together with the intended missing relation type, typed failure, and relationTo members; reading KeyHandle and changing only value() to token() corrected the typo before authoritative RED.",
+      "The authoritative selected JavaSpec RED is a compilation failure containing only missing SigningRequestBindingRelation, InvalidSigningRequestBindingComparisonException, and relationTo members. Its requested JSON report was not emitted; complete sealed compiler output remains available.",
+      "For this continuation slice, JavaSpec run --generate --dry-run reported no pending framework generation/update work and no files were written. It also skipped execution because dry-run had no explicit compiled classpath; the prior authoritative compile RED remains the behavior RED.",
+      "The smallest coherent GREEN added the exact three-value relation vocabulary, fixed non-echoing INVALID_SIGNING_REQUEST_BINDING_COMPARISON failure, and pure relationTo classification using operation-id equality followed by complete record equality.",
+      "After first GREEN selected 1/1, subject 2/2, full 33/33, and Maven 33, the specification was strengthened without production changes by separating caller, key, and fingerprint conflicts. Final selected 1/1, subject 2/2, full 33/33, Maven 33, and zero pending passed.",
+      "A pristine archive omits ignored SigningRequestBindingSpecSupport.java. Normal Maven verify must run before direct selected, subject, or full JavaSpec replay.",
+      "Dataset-writer independently verified seal, chain, exact 83 tool pairs, ancestry, patch, exact four-path scope, source hashes, and static semantics but did not execute runtime domain replay under workflow ownership; replay verification is not claimed.",
+      "The installed agent-contract validator reports four pre-existing repository-policy text failures; no out-of-scope repair was attempted.",
+      "The structured SFT view is privacy-validated and quarantined pending independent dataset-curator review; it is co-partitioned with episodes 0035–0045.",
+      "No application conflict error, mutation, reservation, persistence, provider invocation, replay/admission behavior, RL, preference, or evaluation artifact is verified or claimed."
+    ],
+    "sftEligibility": {
+      "status": "NEEDS_INDEPENDENT_REVIEW",
+      "reason": "Raw stream and quarantined structured view pass mechanical provenance, chronology, privacy, continuation, scope, partition, and static checks. Dataset-writer cannot self-promote; runtime replay is not claimed; corrected RED chronology and post-GREEN specification strengthening remain for curator review."
+    },
+    "evaluationEligibility": {
+      "status": "NOT_ELIGIBLE",
+      "reason": "No independent evaluation approval or artifact."
+    }
+  },
+  "artifacts": [
+    {
+      "path": "docs/dataset/artifacts/0046-signing-request-binding-relation/trace-validation.json",
+      "sha256": "31f69d6408e9825e80962130bae2483a8cc107456984a3eacc03baea787eb4bb",
+      "mediaType": "application/json",
+      "byteSize": 15437,
+      "description": "Trace validation."
+    },
+    {
+      "path": "docs/dataset/artifacts/0046-signing-request-binding-relation/verification-evidence.json",
+      "sha256": "7adefd6f228dfcae59d4cda44b722422f2c7bb00e2b85ffe13178b885549b7bb",
+      "mediaType": "application/json",
+      "byteSize": 7972,
+      "description": "Verification evidence."
+    },
+    {
+      "path": "docs/dataset/artifacts/0046-signing-request-binding-relation/worktree.patch",
+      "sha256": "0b39e37f76db7b585d3a45601610f293474f17e05591216f10b5c921e938bc28",
+      "mediaType": "text/x-patch",
+      "byteSize": 8229,
+      "description": "Exact implementation commit patch."
+    },
+    {
+      "path": "docs/dataset/artifacts/0046-signing-request-binding-relation/evidence-summary.md",
+      "sha256": "746c683cd799ebd94069ffad46940002f106ea9c3a2cdc1c140d046733c1cbe2",
+      "mediaType": "text/markdown",
+      "byteSize": 2598,
+      "description": "Evidence summary."
+    },
+    {
+      "path": "docs/dataset/artifacts/0046-signing-request-binding-relation/resume-capsule.md",
+      "sha256": "1c71364b47db2ed483ca96cc62f00337a6976a483663ee9e9f085d608816289e",
+      "mediaType": "text/markdown",
+      "byteSize": 1897,
+      "description": "Resume capsule."
+    }
+  ],
+  "resumeCapsule": {
+    "currentCommit": "83733153c7716944d0889b21835942c9475e1562",
+    "currentTree": "746a76bb5e71514be8f44c3e0690f4a04bac3889",
+    "requirementIds": [
+      "ADR-0011",
+      "REQ-KMS-KEY-AUDIT-008",
+      "REQ-KMS-KEY-AUDIT-009"
+    ],
+    "scenarioIds": [],
+    "currentBehavior": "SigningRequestBinding.relationTo symmetrically yields EXACT_MATCH for complete value equality, OPERATION_ID_CONFLICT for the same operation ID with any other bound difference, and DIFFERENT_OPERATION for different operation IDs; null comparison fails closed with fixed non-echoing INVALID_SIGNING_REQUEST_BINDING_COMPARISON and the operation is pure.",
+    "owningAgent": "spec-driven",
+    "fileHashes": [
+      {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidSigningRequestBindingComparisonException.java",
+        "sha256": "0af651f315cf45e845596509a7d037f752d37c0a01955e8a9b312f59c90ff644",
+        "byteSize": 485
+      },
+      {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningRequestBinding.java",
+        "sha256": "0d8523c2332de71bed53cb17eb0e70c649d703006d906710560fde46e42203da",
+        "byteSize": 1467
+      },
+      {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningRequestBindingRelation.java",
+        "sha256": "c2fb514a9eba32e2fb4137895317289e5381f40bef053dfce4addc79a8dda09a",
+        "byteSize": 162
+      },
+      {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningRequestBindingSpec.java",
+        "sha256": "813b018bc69de7f8d67c5ee27d0fe11281c59f9a4c29d119d99348ba64cea5ad",
+        "byteSize": 10717
+      }
+    ],
+    "lastVerifiedResult": "Sealed corrected baseline subject 1/full 32; final selected 1/1, subject 2/2, full/module 33, zero pending; independent static checks passed.",
+    "lastFailureOrStop": "Authoritative JavaSpec compilation RED on missing relation enum, typed failure, and relationTo; requested RED JSON report absent.",
+    "unresolvedWork": [
+      "Independent curator review required.",
+      "Dataset-writer runtime replay not performed.",
+      "Pristine archive requires Maven verify before direct JavaSpec replay.",
+      "Application conflict translation, state, reservation, persistence, provider, replay/admission, RL, preference, and evaluation remain separate."
+    ],
+    "allowedFiles": [
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidSigningRequestBindingComparisonException.java",
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningRequestBinding.java",
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningRequestBindingRelation.java",
+      "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningRequestBindingSpec.java",
+      "trust-engine-kms-domain/target/** (ignored validation output)",
+      "docs/dataset/** (dataset-writer only)"
+    ],
+    "javaspecFingerprint": "launcher=1.0.0-RC4-dev-4a140c9; selectedJar=<maven-repository>/io/github/jvmspec/javaspec/1.0.0-RC4-dev-4a140c9/javaspec-1.0.0-RC4-dev-4a140c9.jar; jarSha256=09d4270b13c761d76ac27b876b4d883dace290477b3314ffbded008e97c84ba6",
+    "nextPermittedAction": "Parent delegates read-only episode 0046 review to dataset-curator; further behavior requires a separate authorized slice."
+  }
+}

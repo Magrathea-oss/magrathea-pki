@@ -1,0 +1,154 @@
+diff --git a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidSigningRequestBindingComparisonException.java b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidSigningRequestBindingComparisonException.java
+new file mode 100644
+index 0000000..2e14579
+--- /dev/null
++++ b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidSigningRequestBindingComparisonException.java
+@@ -0,0 +1,14 @@
++package com.magrathea.trustengine.kms.signing;
++
++public final class InvalidSigningRequestBindingComparisonException extends IllegalArgumentException {
++    private static final String CODE = "INVALID_SIGNING_REQUEST_BINDING_COMPARISON";
++    private static final String MESSAGE = "SigningRequestBinding comparison requires a non-null binding";
++
++    InvalidSigningRequestBindingComparisonException() {
++        super(MESSAGE);
++    }
++
++    public String code() {
++        return CODE;
++    }
++}
+diff --git a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningRequestBinding.java b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningRequestBinding.java
+index 092c23f..d15999d 100644
+--- a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningRequestBinding.java
++++ b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningRequestBinding.java
+@@ -25,4 +25,16 @@ public record SigningRequestBinding(
+             throw new InvalidSigningRequestBindingException();
+         }
+     }
++
++    public SigningRequestBindingRelation relationTo(SigningRequestBinding other) {
++        if (other == null) {
++            throw new InvalidSigningRequestBindingComparisonException();
++        }
++        if (!operationId.equals(other.operationId)) {
++            return SigningRequestBindingRelation.DIFFERENT_OPERATION;
++        }
++        return equals(other)
++                ? SigningRequestBindingRelation.EXACT_MATCH
++                : SigningRequestBindingRelation.OPERATION_ID_CONFLICT;
++    }
+ }
+diff --git a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningRequestBindingRelation.java b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningRequestBindingRelation.java
+new file mode 100644
+index 0000000..568eb4f
+--- /dev/null
++++ b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningRequestBindingRelation.java
+@@ -0,0 +1,7 @@
++package com.magrathea.trustengine.kms.signing;
++
++public enum SigningRequestBindingRelation {
++    EXACT_MATCH,
++    OPERATION_ID_CONFLICT,
++    DIFFERENT_OPERATION
++}
+diff --git a/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningRequestBindingSpec.java b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningRequestBindingSpec.java
+index ba68852..836169b 100644
+--- a/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningRequestBindingSpec.java
++++ b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningRequestBindingSpec.java
+@@ -1,10 +1,12 @@
+ package spec.com.magrathea.trustengine.kms.signing;
+ 
+ import com.magrathea.trustengine.kms.key.KeyHandle;
++import com.magrathea.trustengine.kms.signing.InvalidSigningRequestBindingComparisonException;
+ import com.magrathea.trustengine.kms.signing.InvalidSigningRequestBindingException;
+ import com.magrathea.trustengine.kms.signing.SigningOperationId;
+ import com.magrathea.trustengine.kms.signing.SigningOperationKind;
+ import com.magrathea.trustengine.kms.signing.SigningRequestBinding;
++import com.magrathea.trustengine.kms.signing.SigningRequestBindingRelation;
+ import com.magrathea.trustengine.kms.signing.SigningRequestFingerprint;
+ import com.magrathea.trustengine.kms.signing.SigningScheme;
+ 
+@@ -100,6 +102,82 @@ public class SigningRequestBindingSpec extends SigningRequestBindingSpecSupport
+         assertInvalidBinding(operationId, callerIdentity, keyHandle, operationKind, signingScheme, null);
+     }
+ 
++    /**
++     * ADR 0011; REQ-KMS-KEY-AUDIT-008/009 — features/kms/key-audit.feature
++     */
++    public void it_classifies_the_exact_symmetric_relation_between_valid_request_bindings() {
++        SigningOperationId operationId = new SigningOperationId("c2lnbmluZy1vcC0wMDAwMQ");
++        SigningRequestBinding binding = binding(
++                operationId,
++                "certificate-service",
++                new KeyHandle("KH-001"),
++                SigningOperationKind.SIGN_CONTENT,
++                SigningScheme.SHA_256_WITH_ECDSA,
++                fingerprintWithFirstByte(1));
++        SigningRequestBinding exactBinding = binding(
++                new SigningOperationId("c2lnbmluZy1vcC0wMDAwMQ"),
++                "certificate-service",
++                new KeyHandle("KH-001"),
++                SigningOperationKind.SIGN_CONTENT,
++                SigningScheme.SHA_256_WITH_ECDSA,
++                fingerprintWithFirstByte(1));
++        SigningRequestBinding callerConflict = binding(
++                operationId,
++                " certificate-service ",
++                new KeyHandle("KH-001"),
++                SigningOperationKind.SIGN_CONTENT,
++                SigningScheme.SHA_256_WITH_ECDSA,
++                fingerprintWithFirstByte(1));
++        SigningRequestBinding keyConflict = binding(
++                operationId,
++                "certificate-service",
++                new KeyHandle("KH-002"),
++                SigningOperationKind.SIGN_CONTENT,
++                SigningScheme.SHA_256_WITH_ECDSA,
++                fingerprintWithFirstByte(1));
++        SigningRequestBinding fingerprintConflict = binding(
++                operationId,
++                "certificate-service",
++                new KeyHandle("KH-001"),
++                SigningOperationKind.SIGN_CONTENT,
++                SigningScheme.SHA_256_WITH_ECDSA,
++                fingerprintWithFirstByte(2));
++        SigningRequestBinding differentOperation = binding(
++                new SigningOperationId("c2lnbmluZy1vcC0wMDAwMg"),
++                "another-service",
++                new KeyHandle("KH-003"),
++                SigningOperationKind.SIGN_CONTENT,
++                SigningScheme.SHA_256_WITH_ECDSA,
++                fingerprintWithFirstByte(3));
++
++        assertSymmetricRelation(binding, exactBinding, SigningRequestBindingRelation.EXACT_MATCH);
++        assertSymmetricRelation(binding, callerConflict, SigningRequestBindingRelation.OPERATION_ID_CONFLICT);
++        assertSymmetricRelation(binding, keyConflict, SigningRequestBindingRelation.OPERATION_ID_CONFLICT);
++        assertSymmetricRelation(binding, fingerprintConflict, SigningRequestBindingRelation.OPERATION_ID_CONFLICT);
++        assertSymmetricRelation(binding, differentOperation, SigningRequestBindingRelation.DIFFERENT_OPERATION);
++
++        try {
++            binding.relationTo(null);
++            throw new AssertionError("Expected null comparison to fail closed");
++        } catch (InvalidSigningRequestBindingComparisonException invalidComparison) {
++            shouldEqual(invalidComparison.code(), "INVALID_SIGNING_REQUEST_BINDING_COMPARISON");
++            shouldEqual(
++                    invalidComparison.getMessage(),
++                    "SigningRequestBinding comparison requires a non-null binding");
++            shouldEqual(invalidComparison.getMessage().contains(binding.operationId().token()), false);
++            shouldEqual(invalidComparison.getMessage().contains(binding.callerIdentity()), false);
++            shouldEqual(invalidComparison.getMessage().contains(binding.keyHandle().token()), false);
++        }
++    }
++
++    private void assertSymmetricRelation(
++            SigningRequestBinding left,
++            SigningRequestBinding right,
++            SigningRequestBindingRelation expectedRelation) {
++        shouldEqual(left.relationTo(right), expectedRelation);
++        shouldEqual(right.relationTo(left), expectedRelation);
++    }
++
+     private SigningRequestBinding binding(
+             SigningOperationId operationId,
+             String callerIdentity,

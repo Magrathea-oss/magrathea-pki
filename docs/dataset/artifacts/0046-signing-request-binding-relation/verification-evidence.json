@@ -1,0 +1,213 @@
+{
+  "schemaVersion": "dataset-verification-evidence-v1",
+  "episodeId": "0046-signing-request-binding-relation",
+  "status": "PASS_WITH_QUARANTINED_DERIVATION_AND_RUNTIME_REPLAY_PENDING",
+  "behavior": "SigningRequestBinding.relationTo symmetrically yields EXACT_MATCH for complete value equality, OPERATION_ID_CONFLICT for the same operation ID with any other bound difference, and DIFFERENT_OPERATION for different operation IDs; null comparison fails closed with fixed non-echoing INVALID_SIGNING_REQUEST_BINDING_COMPARISON and the operation is pure.",
+  "chronology": {
+    "fingerprintAndBaseline": {
+      "sequences": [
+        18,
+        19,
+        20,
+        138,
+        139,
+        140,
+        144,
+        145,
+        146,
+        150,
+        151,
+        152
+      ],
+      "result": "Launcher fingerprint preceded wrong-profile exit 64 and corrected Java 21 subject 1/1 plus full 32/32 baselines."
+    },
+    "existingSubjectBoundary": {
+      "sequences": [
+        90,
+        91,
+        92,
+        96,
+        97,
+        98,
+        102,
+        103,
+        104,
+        156,
+        157,
+        158,
+        168,
+        169,
+        170
+      ],
+      "result": "Existing subject/spec/support inspected; relation enum and typed failure absent before authoring."
+    },
+    "specificationAndCorrection": {
+      "sequences": [
+        180,
+        181,
+        182,
+        204,
+        205,
+        206,
+        210,
+        211,
+        212,
+        216,
+        217,
+        218
+      ],
+      "result": "Initial behavior edit and mixed RED preserved; nonexistent value() corrected to token() without changing behavior."
+    },
+    "authoritativeRedAndFrameworkDryRun": {
+      "sequences": [
+        240,
+        241,
+        242,
+        246,
+        247,
+        248
+      ],
+      "result": "Authoritative compilation RED contains only missing relation members; continuation generate dry-run reports no pending work and writes nothing."
+    },
+    "productionGreen": {
+      "sequences": [
+        252,
+        253,
+        254,
+        276,
+        277,
+        278,
+        300,
+        301,
+        302,
+        336,
+        337,
+        338,
+        348,
+        349,
+        350,
+        354,
+        355,
+        356,
+        360,
+        361,
+        362
+      ],
+      "result": "Coherent vocabulary/failure/method GREEN reached selected 1, subject 2, full/module 33."
+    },
+    "specificationStrengtheningAndFinalGreen": {
+      "sequences": [
+        366,
+        367,
+        368,
+        390,
+        391,
+        392,
+        396,
+        397,
+        398,
+        402,
+        403,
+        404,
+        408,
+        409,
+        410
+      ],
+      "result": "Conflict examples were separated without production mutation; final selected 1, subject 2, full/module 33, zero pending."
+    },
+    "scopeHashesAndCommit": {
+      "sequences": [
+        414,
+        415,
+        416,
+        420,
+        421,
+        422,
+        426,
+        427,
+        428,
+        432,
+        433,
+        434,
+        438,
+        439,
+        440,
+        456,
+        457,
+        458,
+        462,
+        463,
+        464,
+        468,
+        469,
+        470,
+        474,
+        475,
+        476
+      ],
+      "result": "Exact four-path authorized direct-child commit and final tree verified."
+    }
+  },
+  "singleBehaviorAnalysis": {
+    "status": "PASS",
+    "analysis": "The three-way relation, symmetry, exact full-binding comparison, operation-ID precedence, and null fail-closed boundary are one semantic request-binding classification behavior; enum and typed failure are mechanically required support."
+  },
+  "existingSubjectBoundaryAnalysis": {
+    "status": "PASS",
+    "analysis": "SigningRequestBinding already existed and had a JavaSpec; no repeated describe or initial production generation is required. JavaSpec no-op dry-run is preserved."
+  },
+  "implementationSemanticAnalysis": {
+    "status": "PASS",
+    "analysis": "Static patch confirms no mutation or external calls: operation IDs differ first; otherwise complete record equality decides exact match versus conflict; null uses fixed non-echoing typed failure."
+  },
+  "overclaimAnalysis": {
+    "status": "PASS",
+    "analysis": "Application conflict translation, state, reservation, persistence, provider invocation, replay/admission, RL, preference, and evaluation remain unclaimed."
+  },
+  "scope": {
+    "base": "57cd6676c3429aa4b0c82de5a4ead978c41859e2",
+    "final": "83733153c7716944d0889b21835942c9475e1562",
+    "directChild": true,
+    "changedPaths": [
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidSigningRequestBindingComparisonException.java",
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningRequestBinding.java",
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningRequestBindingRelation.java",
+      "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningRequestBindingSpec.java"
+    ],
+    "excludedBehaviorAbsent": true
+  },
+  "fileHashes": {
+    "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidSigningRequestBindingComparisonException.java": "0af651f315cf45e845596509a7d037f752d37c0a01955e8a9b312f59c90ff644",
+    "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningRequestBinding.java": "0d8523c2332de71bed53cb17eb0e70c649d703006d906710560fde46e42203da",
+    "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningRequestBindingRelation.java": "c2fb514a9eba32e2fb4137895317289e5381f40bef053dfce4addc79a8dda09a",
+    "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningRequestBindingSpec.java": "813b018bc69de7f8d67c5ee27d0fe11281c59f9a4c29d119d99348ba64cea5ad"
+  },
+  "sealedReportHashes": {
+    "subjectBaseline": "54db4ac9db17d5033137d7caacb7c1a9e2610626857be181a378d7d355a1d7c5",
+    "fullBaseline": "47e559ab9073c15659d098bec5fa707ceccc0c46423bca52148f4563550fb7d0",
+    "redReport": "ABSENT",
+    "firstSelectedGreen": "becd70c317605fbc83ddb8cc00a5d31d3772c29ec1156b926ee51c80b6ee2106",
+    "finalSelectedGreen": "4190bbccb7c25839ad1af8a30a30127879c92eda00bcb0878fbe534081f126d3",
+    "subjectGreen": "6304493aeb4196b83fb50cb232df399d9815347e56924243636d5b4fa3423e95",
+    "fullGreen": "8c65a06e497efd4628dd9a156ad6a4b2525bdf207277eddbc32e9d7f7992cda9",
+    "moduleVerify": "ccd981dc3db9d17683729a2adb35ef26fdf7900f64244a3ce679c96bc1b641f5"
+  },
+  "replayPrerequisite": {
+    "status": "DISCLOSED_REQUIRED_ORDER",
+    "requirement": "RUN_NORMAL_MAVEN_GENERATION_AND_VERIFY_BEFORE_DIRECT_JAVASPEC_REPLAY",
+    "firstCommand": "mvn -pl trust-engine-kms-domain verify",
+    "generatedIgnoredSupportPath": "trust-engine-kms-domain/target/generated-sources/javaspec/spec/com/magrathea/trustengine/kms/signing/SigningRequestBindingSpecSupport.java",
+    "thenCommands": [
+      "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter pretty --class com.magrathea.trustengine.kms.signing.SigningRequestBinding --example it_classifies_the_exact_symmetric_relation_between_valid_request_bindings",
+      "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter pretty --class com.magrathea.trustengine.kms.signing.SigningRequestBinding",
+      "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter progress"
+    ],
+    "datasetWriterReplayClaim": "NOT_PERFORMED"
+  },
+  "independentValidation": [
+    "Seal/chain/tool pairing/ancestry/scope/patch/source hashes passed.",
+    "Static semantics plus sealed gates establish one coherent pure request-binding relation.",
+    "Quarantined structured view preserves 41 real causal tool pairs and is privacy-validated.",
+    "No runtime replay, RL, preference, or evaluation claim is made."
+  ]
+}
