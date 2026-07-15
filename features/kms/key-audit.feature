@@ -141,7 +141,7 @@ Feature: KMS Audit Trail for Key Operations
     And neither durable store is changed
     And reopening both stores preserves the same exact replay result
 
-  @functional-requirement @not-implemented @adr-0011 @REQ-KMS-KEY-AUDIT-009
+  @functional-requirement @implemented-and-validated @adr-0011 @REQ-KMS-KEY-AUDIT-009
   Scenario Outline: Conflicting reuse of a SigningOperationId is rejected without side effects
     Given SigningOperationId "c2lnbmluZy1vcC0wMDAwMQ" is durably bound to caller "certificate-service", KeyHandle "KH-001", SIGN_CONTENT, SHA_256_WITH_ECDSA, and content "hello-world" with a committed terminal result
     And both durable-store byte sequences are recorded
