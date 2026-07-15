@@ -159,7 +159,7 @@ Feature: KMS Audit Trail for Key Operations
       | original content |
       | operation type   |
 
-  @functional-requirement @not-implemented @adr-0011 @REQ-KMS-KEY-AUDIT-010
+  @functional-requirement @implemented-and-validated @adr-0011 @REQ-KMS-KEY-AUDIT-010
   Scenario: The restricted signing-result journal encrypts and authenticates bounded replay data
     Given independent encryption and request-binding keys are supplied outside the journal, outbox, and custody directories
     And the restricted signing-result journal has owner-only access and finite frame and total-capacity limits
