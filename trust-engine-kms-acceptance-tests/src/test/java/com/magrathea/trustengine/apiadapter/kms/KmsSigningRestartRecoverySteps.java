@@ -151,7 +151,7 @@ public class KmsSigningRestartRecoverySteps {
     @When("^the KMS process stops (.+), both durable stores are reopened, and the exact command is retried$")
     public void processStopsStoresReopenAndCommandRetries(String window) throws IOException {
         crashWindow = CrashWindow.fromFeatureText(window);
-        if (crashWindow == CrashWindow.PROVIDER_SUCCESS_BEFORE_RESULT) {
+        if (crashWindow == CrashWindow.TORN_SUCCESS_RESULT_WRITE) {
             journal = new RestrictedLocalSigningResultJournalAdapter(
                     journalDirectory, keyProvider, new TornPrimaryTerminalWriteDurability());
         }
@@ -251,7 +251,7 @@ public class KmsSigningRestartRecoverySteps {
             assertArrayEquals(journalAfterRecovery, Files.readAllBytes(journal.journalPath()));
             assertJournalSnapshotEquals(journalFilesAfterRecovery, journalSnapshot(journal));
             assertArrayEquals(outboxAfterRecovery, Files.readAllBytes(outbox.outboxPath()));
-            if (crashWindow == CrashWindow.PROVIDER_SUCCESS_BEFORE_RESULT) {
+            if (crashWindow == CrashWindow.TORN_SUCCESS_RESULT_WRITE) {
                 assertTornPrimaryWasPreserved(journalFilesAfterRecovery);
             }
             releasedSignature = null;
@@ -462,6 +462,9 @@ public class KmsSigningRestartRecoverySteps {
                 null),
         PROVIDER_SUCCESS_BEFORE_RESULT(
                 "after provider success and before successful-result commit",
+                AuditedSigningCheckpoint.AFTER_PROVIDER_SUCCESS_BEFORE_RESULT_COMMIT),
+        TORN_SUCCESS_RESULT_WRITE(
+                "during a torn successful-result write after durable intent",
                 null),
         SUCCESS_RESULT_BEFORE_AUDIT(
                 "after successful-result commit and before KEY_USED_FOR_SIGN",
