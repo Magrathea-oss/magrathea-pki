@@ -1,0 +1,92 @@
+{
+  "schemaVersion": "dataset-verification-evidence-v1",
+  "episodeId": "0048-signing-audit-event-type",
+  "status": "PASS_WITH_TOOL_REGISTRY_WARNING_QUARANTINED_DERIVATION_AND_RUNTIME_REPLAY_PENDING",
+  "behavior": "SigningAuditEventType is the complete initial four-token audited signing event vocabulary. Exact lookup is case- and whitespace-sensitive. KEY_SIGNING_INTENT intrinsically maps only to phase INTENT and no terminal outcome; KEY_USED_FOR_SIGN, KEY_SIGNING_FAILED, and KEY_SIGNING_OUTCOME_UNCERTAIN intrinsically map only to phase TERMINAL and respectively SUCCESS, FAILURE, and OUTCOME_UNCERTAIN.",
+  "chronology": {
+    "fingerprintAndBaseline": {
+      "sequences": [24,25,26,30,31,32,96,97,98],
+      "result": "Invalid parent-relative launcher exited 127; corrected exact fingerprint preceded the authoritative Java 21 34/34 baseline."
+    },
+    "newSubjectBoundary": {
+      "sequences": [102,103,104,108,109,110,111,112,123,124,125,129,130,131],
+      "result": "Describe created the initial spec; the production path stayed absent through the first specification edit."
+    },
+    "redAndGeneration": {
+      "sequences": [135,136,137,141,142,143,147,148,149,153,154,155,156,157],
+      "result": "Structural RED and no-write dry-run preceded run --generate, whose exact result first created the empty enum skeleton and remained compilation RED on all required constants and methods."
+    },
+    "productionGreen": {
+      "sequences": [162,163,164,168,169,170,174,175,176,180,181,182,186,187,188,192,193,194,198,200,201,203,204],
+      "result": "One bounded enum replacement reached selected 1/1, full 35/35, Maven/Surefire 35, and zero pending generation. The final no-pending dry-run's classpath-based skipped execution is separately disclosed."
+    },
+    "scopeHashesAndCommit": {
+      "sequences": [216,217,218,222,223,224,228,229,230],
+      "result": "Exact two-path authorized direct-child commit and final tree verified."
+    }
+  },
+  "singleBehaviorAnalysis": {
+    "status": "PASS",
+    "analysis": "The closed four-event vocabulary, exact stable tokens and lookup, and intrinsic exhaustive phase/optional-outcome mapping form one semantic event-classification behavior that prevents later mismatched event/outcome inference."
+  },
+  "newSubjectBoundaryAnalysis": {
+    "status": "PASS",
+    "analysis": "JavaSpec describe created the initial specification while production remained absent; JavaSpec run --generate was the first production creator and emitted the exact matching Generated enum skeleton line."
+  },
+  "implementationSemanticAnalysis": {
+    "status": "PASS",
+    "analysis": "Static patch confirms exactly four enum constants, exact null-safe lookup, and exhaustive switch expressions returning the required phase and optional terminal outcome. No independent configurable phase/outcome fields exist."
+  },
+  "overclaimAnalysis": {
+    "status": "PASS",
+    "analysis": "Event records, payloads, commitments, persistence, ports, transitions, application, infrastructure, RL, preference, and evaluation remain unclaimed."
+  },
+  "scope": {
+    "base": "c9fcbcb2926d02bee1e23e19aa0a6ab4457059c7",
+    "final": "a2be6efe644ac8bcf74d6f65bf047185f32d5d4c",
+    "directChild": true,
+    "changedPaths": [
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningAuditEventType.java",
+      "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningAuditEventTypeSpec.java"
+    ],
+    "sealChangedFiles": [],
+    "sealChangedFilesDisposition": "The agent committed before sealing, so scope is validated from the exact sealed base-to-final direct-child Git range.",
+    "excludedBehaviorAbsent": true
+  },
+  "toolRegistryProvenance": {
+    "runtime": "7396c818b198ba81e4d224ef9f0880f873be7bcba2d016a9513ad9a20861ff69",
+    "metadata": "e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5",
+    "handoff": "e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5",
+    "status": "NON_BLOCKING_PROVENANCE_WARNING_REQUIRES_INDEPENDENT_REVIEW"
+  },
+  "fileHashes": {
+    "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningAuditEventType.java": "d9f39417f7dd9c80dbdb173d3f3ec42f00505a5328ac3e68e01e4d47135ccad5",
+    "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningAuditEventTypeSpec.java": "4c17d4e82e47fd3cad44455a45c56ceb4cd291f5f67ba37df70f4102a8c22ccf"
+  },
+  "sealedReportHashes": {
+    "baseline": "67f90cd5e3a997d74e280cabf209f8f34b30c90dbea952a7450befd8753821b8",
+    "structuralRed": "ABSENT",
+    "generatedRed": "ABSENT",
+    "selectedGreen": "6711a75da822224da7f7d50fa43881e093aeac3122e7c5478fe9b290493147c8",
+    "fullGreen": "645a04ccf9ecdb08ea5257e4a0e440a6da934a65242204c6e96927b9f9fae73d",
+    "moduleVerifyQuietLog": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "replayPrerequisite": {
+    "status": "DISCLOSED_REQUIRED_ORDER",
+    "requirement": "RUN_NORMAL_MAVEN_GENERATION_AND_VERIFY_BEFORE_DIRECT_JAVASPEC_REPLAY",
+    "firstCommand": "mvn -pl trust-engine-kms-domain verify",
+    "generatedIgnoredSupportPath": "trust-engine-kms-domain/target/generated-sources/javaspec/spec/com/magrathea/trustengine/kms/signing/SigningAuditEventTypeSpecSupport.java",
+    "thenCommands": [
+      "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter pretty --class com.magrathea.trustengine.kms.signing.SigningAuditEventType --example it_defines_the_complete_audited_signing_event_vocabulary_and_semantic_mapping",
+      "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter pretty"
+    ],
+    "datasetWriterReplayClaim": "NOT_PERFORMED"
+  },
+  "independentValidation": [
+    "Seal digests, canonical chain, all 51 tool pairs, describe-generation boundary, ancestry, scope, patch, and source hashes passed.",
+    "Static semantics plus sealed gates establish one coherent complete signing audit-event vocabulary and mapping behavior.",
+    "Quarantined structured view preserves 27 real causal tool pairs and passes the workflow-owned privacy validator.",
+    "Tool-registry fingerprint disagreement is preserved as an independent-review warning, not normalized away.",
+    "No runtime replay, RL, preference, or evaluation claim is made."
+  ]
+}
