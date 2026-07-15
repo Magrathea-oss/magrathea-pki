@@ -1,0 +1,195 @@
+{
+  "schemaVersion": "dataset-verification-evidence-v1",
+  "episodeId": "0047-signing-audit-event-id",
+  "status": "PASS_WITH_QUARANTINED_DERIVATION_AND_RUNTIME_REPLAY_PENDING",
+  "behavior": "SigningAuditEventId is the exact non-null record identity of SigningOperationId plus SigningAuditEventPhase. INTENT and TERMINAL expose exact wire tokens and exact lookup; identical operation-plus-phase replays share identity while one operation’s intent and terminal identities differ. Invalid construction fails with fixed non-echoing INVALID_SIGNING_AUDIT_EVENT_ID.",
+  "chronology": {
+    "fingerprintAndBaseline": {
+      "sequences": [
+        18,
+        19,
+        20,
+        24,
+        25,
+        26,
+        30,
+        31,
+        32,
+        123,
+        124,
+        125,
+        129,
+        130,
+        131
+      ],
+      "result": "Invalid relative launcher and baseline paths exited 127; corrected fingerprint preceded the authoritative Java 21 33/33 baseline."
+    },
+    "newSubjectBoundary": {
+      "sequences": [
+        135,
+        136,
+        137,
+        141,
+        142,
+        143,
+        147,
+        148,
+        149,
+        153,
+        154,
+        155,
+        177,
+        178,
+        179
+      ],
+      "result": "Describe created the initial spec; all production paths stayed absent through the first specification edit."
+    },
+    "redAndGeneration": {
+      "sequences": [
+        183,
+        184,
+        185,
+        189,
+        190,
+        191,
+        195,
+        196,
+        197,
+        201,
+        202,
+        203
+      ],
+      "result": "Structural RED and dry-run preceded run --generate, whose exact result first created the two-component record skeleton and remained compilation RED."
+    },
+    "productionGreen": {
+      "sequences": [
+        225,
+        226,
+        227,
+        231,
+        232,
+        233,
+        237,
+        238,
+        239,
+        261,
+        266,
+        267,
+        268,
+        269,
+        276,
+        277,
+        278,
+        282,
+        283,
+        284,
+        288,
+        289,
+        290
+      ],
+      "result": "Closed exact phase vocabulary, typed failure, and null invariant reached selected 1/1, full/module 34, zero pending."
+    },
+    "scopeHashesAndCommit": {
+      "sequences": [
+        294,
+        295,
+        296,
+        300,
+        301,
+        302,
+        306,
+        307,
+        308,
+        312,
+        313,
+        314,
+        318,
+        319,
+        320,
+        324,
+        325,
+        326,
+        342,
+        343,
+        344,
+        348,
+        349,
+        350,
+        354,
+        355,
+        356,
+        360,
+        361,
+        362,
+        366,
+        367,
+        368,
+        372,
+        377,
+        378,
+        379,
+        380
+      ],
+      "result": "Exact four-path authorized direct-child commit and final tree verified."
+    }
+  },
+  "singleBehaviorAnalysis": {
+    "status": "PASS",
+    "analysis": "The exact operation-plus-audit-phase composite, closed phase vocabulary, replay equality, phase separation, and null fail-closed boundary form one semantic stable audit-event identity behavior; enum and typed failure are mechanically necessary support."
+  },
+  "newSubjectBoundaryAnalysis": {
+    "status": "PASS",
+    "analysis": "JavaSpec describe created the spec while production remained absent; run --generate was the first production creator and emitted the exact matching Generated record skeleton line."
+  },
+  "implementationSemanticAnalysis": {
+    "status": "PASS",
+    "analysis": "Static patch confirms immutable record identity, exact enum lookup with no normalization, and fixed non-echoing null rejection; no payload, state, persistence, port, or external call exists."
+  },
+  "overclaimAnalysis": {
+    "status": "PASS",
+    "analysis": "Event payload/type mapping, commitments, persistence, transitions, ports, application, infrastructure, RL, preference, and evaluation remain unclaimed."
+  },
+  "scope": {
+    "base": "0ae79077e0010b9efb53c2b80f565ac31c7e0987",
+    "final": "08271eaf473c37283916324709c70b618c3aeb8d",
+    "directChild": true,
+    "changedPaths": [
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidSigningAuditEventIdException.java",
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningAuditEventId.java",
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningAuditEventPhase.java",
+      "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningAuditEventIdSpec.java"
+    ],
+    "excludedBehaviorAbsent": true
+  },
+  "fileHashes": {
+    "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidSigningAuditEventIdException.java": "a336eb9617d88d4bb18bdaabc8a873ce6218b8dee90ca5663513f57e21f83973",
+    "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningAuditEventId.java": "b2949f51bdd7640d75ec186dd9b7ad2abb9bbe367bf40a663bb15043f2631200",
+    "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningAuditEventPhase.java": "050103304b8269a7da46b429dd2ba7897b00105cc6907c9a8b4bade6f1a1311c",
+    "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningAuditEventIdSpec.java": "b0ff497c94dd00e6c1bf9aeb0b30d5f7a0b55c39f71a9a2cc77e4e365849ac0c"
+  },
+  "sealedReportHashes": {
+    "baseline": "386fa952d4d1d6cfb82688d3a3a5303377f5a9d71ff95f5a1a24ee8e3f4ec910",
+    "preGenerationRed": "ABSENT",
+    "generatedRed": "ABSENT",
+    "selectedGreen": "5eff3448d29c327b14df23b0b845ed046a12a8de63bd752902387b6939e44733",
+    "fullGreen": "cac57d8d4456cfb6d786e3e72a579013291f5ffddbcb4587f963ef9b4e7f1a24",
+    "moduleVerify": "42f2709bcf903ec832e6cbfc85698f5db89c4f1e4db7f33fae9a5b9e1c16c78b"
+  },
+  "replayPrerequisite": {
+    "status": "DISCLOSED_REQUIRED_ORDER",
+    "requirement": "RUN_NORMAL_MAVEN_GENERATION_AND_VERIFY_BEFORE_DIRECT_JAVASPEC_REPLAY",
+    "firstCommand": "mvn -pl trust-engine-kms-domain verify",
+    "generatedIgnoredSupportPath": "trust-engine-kms-domain/target/generated-sources/javaspec/spec/com/magrathea/trustengine/kms/signing/SigningAuditEventIdSpecSupport.java",
+    "thenCommands": [
+      "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter pretty --class com.magrathea.trustengine.kms.signing.SigningAuditEventId --example it_composes_the_exact_operation_and_audit_phase_as_a_stable_event_identity",
+      "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter pretty"
+    ],
+    "datasetWriterReplayClaim": "NOT_PERFORMED"
+  },
+  "independentValidation": [
+    "Seal/chain/tool pairing/describe-generation boundary/ancestry/scope/patch/source hashes passed.",
+    "Static semantics plus sealed gates establish one coherent pure stable signing audit-event identity.",
+    "Quarantined structured view preserves 45 real causal tool pairs and is privacy-validated.",
+    "No runtime replay, RL, preference, or evaluation claim is made."
+  ]
+}

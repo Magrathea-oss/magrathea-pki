@@ -1,0 +1,1572 @@
+{
+  "schemaVersion": "2.0",
+  "episodeId": "0047-signing-audit-event-id",
+  "parentEpisodeId": "0035-signing-operation-id-canonical-base64url",
+  "continuationId": "kms-signing-operation-identity",
+  "provenance": {
+    "captureMode": "RAW_EVENT_STREAM",
+    "promptVersion": "bdd-java-spec-driven-v9",
+    "toolRegistryVersion": "runtime-sha256:e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5",
+    "initialCommit": "0ae79077e0010b9efb53c2b80f565ac31c7e0987",
+    "initialTree": "d5d6eb767ab31c8d4bf0d3bea1bdb2879cd35674",
+    "finalCommit": "08271eaf473c37283916324709c70b618c3aeb8d",
+    "finalTree": "fbfa0e40d62ca1b344f36570d9628ca97705e6d9",
+    "workflow": "bdd-java",
+    "agent": "spec-driven",
+    "effectiveModel": "openai-codex/gpt-5.6-sol",
+    "javaspec": {
+      "version": "1.0.0-RC4-dev-4a140c9",
+      "commit": "4a140c9",
+      "fingerprint": "launcher=1.0.0-RC4-dev-4a140c9; selectedJar=<maven-repository>/io/github/jvmspec/javaspec/1.0.0-RC4-dev-4a140c9/javaspec-1.0.0-RC4-dev-4a140c9.jar; jarSha256=09d4270b13c761d76ac27b876b4d883dace290477b3314ffbded008e97c84ba6"
+    }
+  },
+  "environment": {
+    "os": "Linux x86_64",
+    "javaVersion": "JavaSpec Java 21 target profile",
+    "buildTool": "Apache Maven (installed command)",
+    "repositoryStatus": "Exact implementation commit at HEAD with clean tracked tree; pre-existing untracked .ide harness output excluded.",
+    "variables": {}
+  },
+  "task": {
+    "userRequest": "Continue ADR-0011 with exactly one pure-domain JavaSpec behavior: stable composite SigningAuditEventId consists of exact SigningOperationId plus SigningAuditEventPhase INTENT or TERMINAL. Phase has explicit persisted/wire tokens \"INTENT\" and \"TERMINAL\" with exact lookup. Composite identity uses exact record value semantics, admits no nulls/normalization, and guarantees intent and terminal IDs for the same operation are distinct while identical operation+phase replays share one identity. Invalid construction is typed/non-echoing if needed. Do not add event payload/type mapping, commitments, persistence, state transitions, ports or application/infrastructure. Trace ADR0011 and REQ-KMS-KEY-AUDIT-002/006/007/008. One meaningful JavaSpec behavior, strict baseline→RED→framework generation→smallest GREEN→selected/full/module/zero pending; atomic commit/no dataset artifacts; return sealed evidence or typed stop.",
+    "requirements": [
+      "ADR-0011",
+      "REQ-KMS-KEY-AUDIT-002",
+      "REQ-KMS-KEY-AUDIT-006",
+      "REQ-KMS-KEY-AUDIT-007",
+      "REQ-KMS-KEY-AUDIT-008"
+    ],
+    "requirementIds": [
+      "ADR-0011",
+      "REQ-KMS-KEY-AUDIT-002",
+      "REQ-KMS-KEY-AUDIT-006",
+      "REQ-KMS-KEY-AUDIT-007",
+      "REQ-KMS-KEY-AUDIT-008"
+    ],
+    "scenarioIds": [],
+    "allowedFiles": [
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidSigningAuditEventIdException.java",
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningAuditEventId.java",
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningAuditEventPhase.java",
+      "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningAuditEventIdSpec.java",
+      "trust-engine-kms-domain/target/** (ignored validation output)",
+      "docs/dataset/** (dataset-writer only)"
+    ]
+  },
+  "admission": {
+    "decision": "ACCEPTED",
+    "reason": "Sealed spec-driven RAW_EVENT_STREAM proves one new-subject pure-domain stable signing audit-event identity behavior with exact launcher provenance, corrected Java 21 baseline, valid describe/generate first-creation boundary, structural and generated RED, bounded typed GREEN, selected 1/1, full/module 34, zero pending, exact scope, and static commit integrity. The derived structured view remains quarantined for independent review.",
+    "checks": [
+      {
+        "name": "trainingTarget",
+        "status": "PASS",
+        "evidence": "spec-driven v9 pure-domain SigningAuditEventId; JavaSpec is the RED/GREEN source."
+      },
+      {
+        "name": "sealAndHashChain",
+        "status": "PASS",
+        "evidence": "416 events; exact file digests; canonical chain valid through sealed final hash."
+      },
+      {
+        "name": "toolChronology",
+        "status": "PASS",
+        "evidence": "78/78/78 exact calls, starts, and ends; quarantined view retains 45 exact causal structured pairs."
+      },
+      {
+        "name": "toolRegistryProvenance",
+        "status": "PASS",
+        "evidence": "Runtime event, trajectory metadata, and implementation handoff agree on e18c268c…63d5."
+      },
+      {
+        "name": "launcherProvenance",
+        "status": "PASS",
+        "evidence": "Corrected exact selected JAR path, version, and SHA-256 captured before authoritative baseline."
+      },
+      {
+        "name": "newSubjectDescribeGenerateBoundary",
+        "status": "PASS",
+        "evidence": "Describe created the spec; production remained absent through first spec edit/RED/dry-run; run --generate first created the exact matching skeleton path."
+      },
+      {
+        "name": "baseline",
+        "status": "PASS",
+        "evidence": "Invalid root-relative exit 127 preserved; corrected Java 21 full-domain 33/33 baseline preceded authoring."
+      },
+      {
+        "name": "redGreen",
+        "status": "PASS",
+        "evidence": "Structural missing-record RED; dry-run; generated compilation RED; bounded GREEN; final selected 1/1, full/module 34, zero pending."
+      },
+      {
+        "name": "singleBehaviorNoBatching",
+        "status": "PASS",
+        "evidence": "Closed exact phase vocabulary, operation-plus-phase identity, replay equality, phase separation, and null boundary are one stable composite identity behavior."
+      },
+      {
+        "name": "noOverclaim",
+        "status": "PASS",
+        "evidence": "No payload/type mapping, commitments, persistence, transitions, ports, application, or infrastructure behavior is claimed."
+      },
+      {
+        "name": "scopeCommitChronology",
+        "status": "PASS",
+        "evidence": "Direct-child exact four-file authorized commit; pre-existing .ide remained untracked and untouched."
+      },
+      {
+        "name": "cleanArchiveReplayPrerequisite",
+        "status": "WARN",
+        "evidence": "Pristine archive omits ignored SigningAuditEventIdSpecSupport.java; Maven verify must precede direct JavaSpec replay."
+      },
+      {
+        "name": "independentRuntimeReplay",
+        "status": "WARN",
+        "evidence": "Dataset-writer did not execute domain verification commands under workflow ownership; sealed GREEN retained and no replay claim made."
+      },
+      {
+        "name": "schemaPrivacyAndPartition",
+        "status": "WARN",
+        "evidence": "Authoritative V2 schema and candidate privacy validator run after generation; view quarantined and co-partitioned with 0035–0046."
+      },
+      {
+        "name": "rlContract",
+        "status": "NOT_APPLICABLE",
+        "evidence": "No RL, preference, or evaluation artifact."
+      }
+    ]
+  },
+  "rawObservableEvents": [
+    {
+      "sequence": 19,
+      "timestamp": "2026-07-15T07:14:14.916Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "../bin/javaspec --launcher-fingerprint",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "wrongLauncherPath"
+    },
+    {
+      "sequence": 20,
+      "timestamp": "2026-07-15T07:14:14.916Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "../bin/javaspec --launcher-fingerprint",
+        "timeout": 120
+      },
+      "result": "Exact sealed result retained in quarantined derived view for wrongLauncherPath.",
+      "exitCode": 127,
+      "summary": "wrongLauncherPath"
+    },
+    {
+      "sequence": 25,
+      "timestamp": "2026-07-15T07:14:20.435Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "find . -path '*/bin/javaspec' -o -name 'javaspec' -type f"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "launcherDiscovery"
+    },
+    {
+      "sequence": 26,
+      "timestamp": "2026-07-15T07:14:20.439Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "find . -path '*/bin/javaspec' -o -name 'javaspec' -type f"
+      },
+      "result": "Exact sealed result retained in quarantined derived view for launcherDiscovery.",
+      "exitCode": 0,
+      "summary": "launcherDiscovery"
+    },
+    {
+      "sequence": 31,
+      "timestamp": "2026-07-15T07:14:22.752Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "./bin/javaspec --launcher-fingerprint",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "launcherFingerprint"
+    },
+    {
+      "sequence": 32,
+      "timestamp": "2026-07-15T07:14:22.788Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "./bin/javaspec --launcher-fingerprint",
+        "timeout": 120
+      },
+      "result": "Exact sealed result retained in quarantined derived view for launcherFingerprint.",
+      "exitCode": 0,
+      "summary": "launcherFingerprint"
+    },
+    {
+      "sequence": 79,
+      "timestamp": "2026-07-15T07:14:53.623Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git status --short --branch"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "initialGitAndSubjectInventory"
+    },
+    {
+      "sequence": 80,
+      "timestamp": "2026-07-15T07:14:53.623Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git rev-parse HEAD"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "initialGitAndSubjectInventory"
+    },
+    {
+      "sequence": 81,
+      "timestamp": "2026-07-15T07:14:53.623Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git rev-parse HEAD^{tree}"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "initialGitAndSubjectInventory"
+    },
+    {
+      "sequence": 82,
+      "timestamp": "2026-07-15T07:14:53.623Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "find trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing -maxdepth 1 -type f -printf '%f\\n' | sort"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "initialGitAndSubjectInventory"
+    },
+    {
+      "sequence": 83,
+      "timestamp": "2026-07-15T07:14:53.623Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "find trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing -maxdepth 1 -type f -printf '%f\\n' | sort"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "initialGitAndSubjectInventory"
+    },
+    {
+      "sequence": 84,
+      "timestamp": "2026-07-15T07:14:53.635Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git status --short --branch"
+      },
+      "result": "Exact sealed result retained in quarantined derived view for initialGitAndSubjectInventory.",
+      "exitCode": 0,
+      "summary": "initialGitAndSubjectInventory"
+    },
+    {
+      "sequence": 85,
+      "timestamp": "2026-07-15T07:14:53.636Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git rev-parse HEAD"
+      },
+      "result": "Exact sealed result retained in quarantined derived view for initialGitAndSubjectInventory.",
+      "exitCode": 0,
+      "summary": "initialGitAndSubjectInventory"
+    },
+    {
+      "sequence": 86,
+      "timestamp": "2026-07-15T07:14:53.636Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git rev-parse HEAD^{tree}"
+      },
+      "result": "Exact sealed result retained in quarantined derived view for initialGitAndSubjectInventory.",
+      "exitCode": 0,
+      "summary": "initialGitAndSubjectInventory"
+    },
+    {
+      "sequence": 87,
+      "timestamp": "2026-07-15T07:14:53.636Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "find trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing -maxdepth 1 -type f -printf '%f\\n' | sort"
+      },
+      "result": "Exact sealed result retained in quarantined derived view for initialGitAndSubjectInventory.",
+      "exitCode": 0,
+      "summary": "initialGitAndSubjectInventory"
+    },
+    {
+      "sequence": 88,
+      "timestamp": "2026-07-15T07:14:53.636Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "find trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing -maxdepth 1 -type f -printf '%f\\n' | sort"
+      },
+      "result": "Exact sealed result retained in quarantined derived view for initialGitAndSubjectInventory.",
+      "exitCode": 0,
+      "summary": "initialGitAndSubjectInventory"
+    },
+    {
+      "sequence": 124,
+      "timestamp": "2026-07-15T07:15:16.565Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "../bin/javaspec run --compile --formatter pretty --profile java21 --report target/javaspec-signing-audit-event-id-baseline.json",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "wrongRootBaselinePath"
+    },
+    {
+      "sequence": 125,
+      "timestamp": "2026-07-15T07:15:16.565Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "../bin/javaspec run --compile --formatter pretty --profile java21 --report target/javaspec-signing-audit-event-id-baseline.json",
+        "timeout": 120
+      },
+      "result": "Exact sealed result retained in quarantined derived view for wrongRootBaselinePath.",
+      "exitCode": 127,
+      "summary": "wrongRootBaselinePath"
+    },
+    {
+      "sequence": 130,
+      "timestamp": "2026-07-15T07:15:26.837Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter pretty --profile java21 --report target/javaspec-signing-audit-event-id-baseline.json",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "authoritativeBaseline"
+    },
+    {
+      "sequence": 131,
+      "timestamp": "2026-07-15T07:15:27.401Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter pretty --profile java21 --report target/javaspec-signing-audit-event-id-baseline.json",
+        "timeout": 120
+      },
+      "result": "Exact sealed result retained in quarantined derived view for authoritativeBaseline.",
+      "exitCode": 0,
+      "summary": "authoritativeBaseline"
+    },
+    {
+      "sequence": 136,
+      "timestamp": "2026-07-15T07:15:31.738Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec describe com.magrathea.trustengine.kms.signing.SigningAuditEventId",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "javaspecDescribe"
+    },
+    {
+      "sequence": 137,
+      "timestamp": "2026-07-15T07:15:32.002Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec describe com.magrathea.trustengine.kms.signing.SigningAuditEventId",
+        "timeout": 120
+      },
+      "result": "Exact sealed result retained in quarantined derived view for javaspecDescribe.",
+      "exitCode": 0,
+      "summary": "javaspecDescribe"
+    },
+    {
+      "sequence": 142,
+      "timestamp": "2026-07-15T07:15:35.828Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "read",
+      "arguments": {
+        "path": "<workspace>/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningAuditEventIdSpec.java"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "describedSpecificationRead"
+    },
+    {
+      "sequence": 143,
+      "timestamp": "2026-07-15T07:15:35.828Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "read",
+      "arguments": {
+        "path": "<workspace>/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningAuditEventIdSpec.java"
+      },
+      "result": "Exact sealed result retained in quarantined derived view for describedSpecificationRead.",
+      "exitCode": 0,
+      "summary": "describedSpecificationRead"
+    },
+    {
+      "sequence": 148,
+      "timestamp": "2026-07-15T07:15:50.104Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "sha256sum trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningAuditEventIdSpec.java; for path in trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningAuditEventId.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningAuditEventPhase.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidSigningAuditEventIdException.java; do test ! -e \"$path\" && printf 'ABSENT  %s\\n' \"$path\"; done"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "postDescribeAbsenceAndSpecHash"
+    },
+    {
+      "sequence": 149,
+      "timestamp": "2026-07-15T07:15:50.105Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "sha256sum trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningAuditEventIdSpec.java; for path in trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningAuditEventId.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningAuditEventPhase.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidSigningAuditEventIdException.java; do test ! -e \"$path\" && printf 'ABSENT  %s\\n' \"$path\"; done"
+      },
+      "result": "Exact sealed result retained in quarantined derived view for postDescribeAbsenceAndSpecHash.",
+      "exitCode": 0,
+      "summary": "postDescribeAbsenceAndSpecHash"
+    },
+    {
+      "sequence": 154,
+      "timestamp": "2026-07-15T07:16:23.591Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "<workspace>/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningAuditEventIdSpec.java",
+        "edits": [
+          {
+            "oldText": "import com.magrathea.trustengine.kms.signing.SigningAuditEventId;\n\npublic class SigningAuditEventIdSpec extends SigningAuditEventIdSpecSupport {\n    public void it_is_initializable() {\n        shouldHaveType(SigningAuditEventId.class);\n    }\n}\n",
+            "newText": "import com.magrathea.trustengine.kms.signing.InvalidSigningAuditEventIdException;\nimport com.magrathea.trustengine.kms.signing.SigningAuditEventId;\nimport com.magrathea.trustengine.kms.signing.SigningAuditEventPhase;\nimport com.magrathea.trustengine.kms.signing.SigningOperationId;\n\nimport java.util.Optional;\nimport java.util.Set;\n\npublic class SigningAuditEventIdSpec extends SigningAuditEventIdSpecSupport {\n    /**\n     * ADR 0011; REQ-KMS-KEY-AUDIT-002/006/007/008 — features/kms/key-audit.feature.\n     */\n    public void it_composes_the_exact_operation_and_audit_phase_as_a_stable_event_identity() {\n        shouldEqual(Set.of(SigningAuditEventPhase.values()), Set.of(\n                SigningAuditEventPhase.INTENT,\n                SigningAuditEventPhase.TERMINAL));\n        shouldEqual(SigningAuditEventPhase.INTENT.wireToken(), \"INTENT\");\n        shouldEqual(SigningAuditEventPhase.TERMINAL.wireToken(), \"TERMINAL\");\n        shouldEqual(SigningAuditEventPhase.findByWireToken(\"INTENT\"),\n                Optional.of(SigningAuditEventPhase.INTENT));\n        shouldEqual(SigningAuditEventPhase.findByWireToken(\"TERMINAL\"),\n                Optional.of(SigningAuditEventPhase.TERMINAL));\n        shouldEqual(SigningAuditEventPhase.findByWireToken(\"intent\"), Optional.empty());\n        shouldEqual(SigningAuditEventPhase.findByWireToken(\"terminal\"), Optional.empty());\n        shouldEqual(SigningAuditEventPhase.findByWireToken(\" INTENT\"), Optional.empty());\n        shouldEqual(SigningAuditEventPhase.findByWireToken(\"TERMINAL \"), Optional.empty());\n        shouldEqual(SigningAuditEventPhase.findByWireToken(null), Optional.empty());\n\n        SigningOperationId operationId = new SigningOperationId(\"c2lnbmluZy1vcC0wMDAwMQ\");\n        SigningOperationId otherOperationId = new SigningOperationId(\"c2lnbmluZy1vcC0wMDAwMg\");\n\n        shouldBeARecord();\n        beConstructedWith(operationId, SigningAuditEventPhase.INTENT);\n        operationId().shouldReturn(operationId);\n        phase().shouldReturn(SigningAuditEventPhase.INTENT);\n\n        SigningAuditEventId intentId =\n                new SigningAuditEventId(operationId, SigningAuditEventPhase.INTENT);\n        SigningAuditEventId replayedIntentId =\n                new SigningAuditEventId(operationId, SigningAuditEventPhase.INTENT);\n        SigningAuditEventId terminalId =\n                new SigningAuditEventId(operationId, SigningAuditEventPhase.TERMINAL);\n\n        shouldEqual(intentId, replayedIntentId);\n        shouldEqual(intentId.hashCode(), replayedIntentId.hashCode());\n        shouldEqual(intentId.equals(terminalId), false);\n        shouldEqual(intentId.equals(\n                new SigningAuditEventId(otherOperationId, SigningAuditEventPhase.INTENT)), false);\n\n        assertInvalidIdentity(null, SigningAuditEventPhase.INTENT, operationId.token());\n        assertInvalidIdentity(operationId, null, operationId.token());\n    }\n\n    private void assertInvalidIdentity(\n            SigningOperationId operationId,\n            SigningAuditEventPhase phase,\n            String sensitiveToken) {\n        try {\n            new SigningAuditEventId(operationId, phase);\n            throw new AssertionError(\"Expected an invalid signing audit event identity to be rejected\");\n        } catch (InvalidSigningAuditEventIdException invalidIdentity) {\n            shouldEqual(invalidIdentity.code(), \"INVALID_SIGNING_AUDIT_EVENT_ID\");\n            shouldEqual(\n                    invalidIdentity.getMessage(),\n                    \"SigningAuditEventId requires a non-null operationId and phase\");\n            shouldEqual(invalidIdentity.getMessage().contains(sensitiveToken), false);\n        }\n    }\n}\n"
+          }
+        ]
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "firstSpecificationEdit"
+    },
+    {
+      "sequence": 155,
+      "timestamp": "2026-07-15T07:16:23.591Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "<workspace>/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningAuditEventIdSpec.java",
+        "edits": [
+          {
+            "oldText": "import com.magrathea.trustengine.kms.signing.SigningAuditEventId;\n\npublic class SigningAuditEventIdSpec extends SigningAuditEventIdSpecSupport {\n    public void it_is_initializable() {\n        shouldHaveType(SigningAuditEventId.class);\n    }\n}\n",
+            "newText": "import com.magrathea.trustengine.kms.signing.InvalidSigningAuditEventIdException;\nimport com.magrathea.trustengine.kms.signing.SigningAuditEventId;\nimport com.magrathea.trustengine.kms.signing.SigningAuditEventPhase;\nimport com.magrathea.trustengine.kms.signing.SigningOperationId;\n\nimport java.util.Optional;\nimport java.util.Set;\n\npublic class SigningAuditEventIdSpec extends SigningAuditEventIdSpecSupport {\n    /**\n     * ADR 0011; REQ-KMS-KEY-AUDIT-002/006/007/008 — features/kms/key-audit.feature.\n     */\n    public void it_composes_the_exact_operation_and_audit_phase_as_a_stable_event_identity() {\n        shouldEqual(Set.of(SigningAuditEventPhase.values()), Set.of(\n                SigningAuditEventPhase.INTENT,\n                SigningAuditEventPhase.TERMINAL));\n        shouldEqual(SigningAuditEventPhase.INTENT.wireToken(), \"INTENT\");\n        shouldEqual(SigningAuditEventPhase.TERMINAL.wireToken(), \"TERMINAL\");\n        shouldEqual(SigningAuditEventPhase.findByWireToken(\"INTENT\"),\n                Optional.of(SigningAuditEventPhase.INTENT));\n        shouldEqual(SigningAuditEventPhase.findByWireToken(\"TERMINAL\"),\n                Optional.of(SigningAuditEventPhase.TERMINAL));\n        shouldEqual(SigningAuditEventPhase.findByWireToken(\"intent\"), Optional.empty());\n        shouldEqual(SigningAuditEventPhase.findByWireToken(\"terminal\"), Optional.empty());\n        shouldEqual(SigningAuditEventPhase.findByWireToken(\" INTENT\"), Optional.empty());\n        shouldEqual(SigningAuditEventPhase.findByWireToken(\"TERMINAL \"), Optional.empty());\n        shouldEqual(SigningAuditEventPhase.findByWireToken(null), Optional.empty());\n\n        SigningOperationId operationId = new SigningOperationId(\"c2lnbmluZy1vcC0wMDAwMQ\");\n        SigningOperationId otherOperationId = new SigningOperationId(\"c2lnbmluZy1vcC0wMDAwMg\");\n\n        shouldBeARecord();\n        beConstructedWith(operationId, SigningAuditEventPhase.INTENT);\n        operationId().shouldReturn(operationId);\n        phase().shouldReturn(SigningAuditEventPhase.INTENT);\n\n        SigningAuditEventId intentId =\n                new SigningAuditEventId(operationId, SigningAuditEventPhase.INTENT);\n        SigningAuditEventId replayedIntentId =\n                new SigningAuditEventId(operationId, SigningAuditEventPhase.INTENT);\n        SigningAuditEventId terminalId =\n                new SigningAuditEventId(operationId, SigningAuditEventPhase.TERMINAL);\n\n        shouldEqual(intentId, replayedIntentId);\n        shouldEqual(intentId.hashCode(), replayedIntentId.hashCode());\n        shouldEqual(intentId.equals(terminalId), false);\n        shouldEqual(intentId.equals(\n                new SigningAuditEventId(otherOperationId, SigningAuditEventPhase.INTENT)), false);\n\n        assertInvalidIdentity(null, SigningAuditEventPhase.INTENT, operationId.token());\n        assertInvalidIdentity(operationId, null, operationId.token());\n    }\n\n    private void assertInvalidIdentity(\n            SigningOperationId operationId,\n            SigningAuditEventPhase phase,\n            String sensitiveToken) {\n        try {\n            new SigningAuditEventId(operationId, phase);\n            throw new AssertionError(\"Expected an invalid signing audit event identity to be rejected\");\n        } catch (InvalidSigningAuditEventIdException invalidIdentity) {\n            shouldEqual(invalidIdentity.code(), \"INVALID_SIGNING_AUDIT_EVENT_ID\");\n            shouldEqual(\n                    invalidIdentity.getMessage(),\n                    \"SigningAuditEventId requires a non-null operationId and phase\");\n            shouldEqual(invalidIdentity.getMessage().contains(sensitiveToken), false);\n        }\n    }\n}\n"
+          }
+        ]
+      },
+      "result": "Exact sealed result retained in quarantined derived view for firstSpecificationEdit.",
+      "exitCode": 0,
+      "summary": "firstSpecificationEdit"
+    },
+    {
+      "sequence": 178,
+      "timestamp": "2026-07-15T07:16:37.544Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git status --short"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "preRedScopeStatus"
+    },
+    {
+      "sequence": 179,
+      "timestamp": "2026-07-15T07:16:37.554Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git status --short"
+      },
+      "result": "Exact sealed result retained in quarantined derived view for preRedScopeStatus.",
+      "exitCode": 0,
+      "summary": "preRedScopeStatus"
+    },
+    {
+      "sequence": 184,
+      "timestamp": "2026-07-15T07:16:44.942Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter pretty --profile java21 --class com.magrathea.trustengine.kms.signing.SigningAuditEventId --example it_composes_the_exact_operation_and_audit_phase_as_a_stable_event_identity --report target/javaspec-signing-audit-event-id-pre-generation-red.json",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "structuralRed"
+    },
+    {
+      "sequence": 185,
+      "timestamp": "2026-07-15T07:16:45.371Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter pretty --profile java21 --class com.magrathea.trustengine.kms.signing.SigningAuditEventId --example it_composes_the_exact_operation_and_audit_phase_as_a_stable_event_identity --report target/javaspec-signing-audit-event-id-pre-generation-red.json",
+        "timeout": 120
+      },
+      "result": "Exact sealed result retained in quarantined derived view for structuralRed.",
+      "exitCode": 1,
+      "summary": "structuralRed"
+    },
+    {
+      "sequence": 190,
+      "timestamp": "2026-07-15T07:16:50.421Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --generate --dry-run --compile --formatter pretty --profile java21 --class com.magrathea.trustengine.kms.signing.SigningAuditEventId --example it_composes_the_exact_operation_and_audit_phase_as_a_stable_event_identity",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "generationDryRun"
+    },
+    {
+      "sequence": 191,
+      "timestamp": "2026-07-15T07:16:50.839Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --generate --dry-run --compile --formatter pretty --profile java21 --class com.magrathea.trustengine.kms.signing.SigningAuditEventId --example it_composes_the_exact_operation_and_audit_phase_as_a_stable_event_identity",
+        "timeout": 120
+      },
+      "result": "Exact sealed result retained in quarantined derived view for generationDryRun.",
+      "exitCode": 1,
+      "summary": "generationDryRun"
+    },
+    {
+      "sequence": 196,
+      "timestamp": "2026-07-15T07:16:57.952Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --generate --compile --formatter pretty --profile java21 --class com.magrathea.trustengine.kms.signing.SigningAuditEventId --example it_composes_the_exact_operation_and_audit_phase_as_a_stable_event_identity --report target/javaspec-signing-audit-event-id-generated-red.json",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "generationAndGeneratedRed"
+    },
+    {
+      "sequence": 197,
+      "timestamp": "2026-07-15T07:16:58.674Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --generate --compile --formatter pretty --profile java21 --class com.magrathea.trustengine.kms.signing.SigningAuditEventId --example it_composes_the_exact_operation_and_audit_phase_as_a_stable_event_identity --report target/javaspec-signing-audit-event-id-generated-red.json",
+        "timeout": 120
+      },
+      "result": "Exact sealed result retained in quarantined derived view for generationAndGeneratedRed.",
+      "exitCode": 1,
+      "summary": "generationAndGeneratedRed"
+    },
+    {
+      "sequence": 202,
+      "timestamp": "2026-07-15T07:17:01.924Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "read",
+      "arguments": {
+        "path": "<workspace>/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningAuditEventId.java"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "generatedSkeletonRead"
+    },
+    {
+      "sequence": 203,
+      "timestamp": "2026-07-15T07:17:01.925Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "read",
+      "arguments": {
+        "path": "<workspace>/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningAuditEventId.java"
+      },
+      "result": "Exact sealed result retained in quarantined derived view for generatedSkeletonRead.",
+      "exitCode": 0,
+      "summary": "generatedSkeletonRead"
+    },
+    {
+      "sequence": 226,
+      "timestamp": "2026-07-15T07:17:19.762Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "write",
+      "arguments": {
+        "path": "<workspace>/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningAuditEventPhase.java",
+        "content": "package com.magrathea.trustengine.kms.signing;\n\nimport java.util.Optional;\n\npublic enum SigningAuditEventPhase {\n    INTENT(\"INTENT\"),\n    TERMINAL(\"TERMINAL\");\n\n    private final String wireToken;\n\n    SigningAuditEventPhase(String wireToken) {\n        this.wireToken = wireToken;\n    }\n\n    public String wireToken() {\n        return wireToken;\n    }\n\n    public static Optional<SigningAuditEventPhase> findByWireToken(String wireToken) {\n        for (SigningAuditEventPhase phase : values()) {\n            if (phase.wireToken.equals(wireToken)) {\n                return Optional.of(phase);\n            }\n        }\n        return Optional.empty();\n    }\n}\n"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "phaseVocabularyGreenWrite"
+    },
+    {
+      "sequence": 227,
+      "timestamp": "2026-07-15T07:17:19.763Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "write",
+      "arguments": {
+        "path": "<workspace>/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningAuditEventPhase.java",
+        "content": "package com.magrathea.trustengine.kms.signing;\n\nimport java.util.Optional;\n\npublic enum SigningAuditEventPhase {\n    INTENT(\"INTENT\"),\n    TERMINAL(\"TERMINAL\");\n\n    private final String wireToken;\n\n    SigningAuditEventPhase(String wireToken) {\n        this.wireToken = wireToken;\n    }\n\n    public String wireToken() {\n        return wireToken;\n    }\n\n    public static Optional<SigningAuditEventPhase> findByWireToken(String wireToken) {\n        for (SigningAuditEventPhase phase : values()) {\n            if (phase.wireToken.equals(wireToken)) {\n                return Optional.of(phase);\n            }\n        }\n        return Optional.empty();\n    }\n}\n"
+      },
+      "result": "Exact sealed result retained in quarantined derived view for phaseVocabularyGreenWrite.",
+      "exitCode": 0,
+      "summary": "phaseVocabularyGreenWrite"
+    },
+    {
+      "sequence": 232,
+      "timestamp": "2026-07-15T07:17:25.114Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "write",
+      "arguments": {
+        "path": "<workspace>/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidSigningAuditEventIdException.java",
+        "content": "package com.magrathea.trustengine.kms.signing;\n\npublic final class InvalidSigningAuditEventIdException extends IllegalArgumentException {\n    private static final String CODE = \"INVALID_SIGNING_AUDIT_EVENT_ID\";\n    private static final String MESSAGE =\n            \"SigningAuditEventId requires a non-null operationId and phase\";\n\n    InvalidSigningAuditEventIdException() {\n        super(MESSAGE);\n    }\n\n    public String code() {\n        return CODE;\n    }\n}\n"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "typedFailureGreenWrite"
+    },
+    {
+      "sequence": 233,
+      "timestamp": "2026-07-15T07:17:25.114Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "write",
+      "arguments": {
+        "path": "<workspace>/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidSigningAuditEventIdException.java",
+        "content": "package com.magrathea.trustengine.kms.signing;\n\npublic final class InvalidSigningAuditEventIdException extends IllegalArgumentException {\n    private static final String CODE = \"INVALID_SIGNING_AUDIT_EVENT_ID\";\n    private static final String MESSAGE =\n            \"SigningAuditEventId requires a non-null operationId and phase\";\n\n    InvalidSigningAuditEventIdException() {\n        super(MESSAGE);\n    }\n\n    public String code() {\n        return CODE;\n    }\n}\n"
+      },
+      "result": "Exact sealed result retained in quarantined derived view for typedFailureGreenWrite.",
+      "exitCode": 0,
+      "summary": "typedFailureGreenWrite"
+    },
+    {
+      "sequence": 238,
+      "timestamp": "2026-07-15T07:17:29.601Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "<workspace>/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningAuditEventId.java",
+        "edits": [
+          {
+            "oldText": "public record SigningAuditEventId(SigningOperationId operationId, SigningAuditEventPhase phase) { }\n",
+            "newText": "public record SigningAuditEventId(SigningOperationId operationId, SigningAuditEventPhase phase) {\n    public SigningAuditEventId {\n        if (operationId == null || phase == null) {\n            throw new InvalidSigningAuditEventIdException();\n        }\n    }\n}\n"
+          }
+        ]
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "generatedRecordInvariantGreenEdit"
+    },
+    {
+      "sequence": 239,
+      "timestamp": "2026-07-15T07:17:29.601Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "<workspace>/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningAuditEventId.java",
+        "edits": [
+          {
+            "oldText": "public record SigningAuditEventId(SigningOperationId operationId, SigningAuditEventPhase phase) { }\n",
+            "newText": "public record SigningAuditEventId(SigningOperationId operationId, SigningAuditEventPhase phase) {\n    public SigningAuditEventId {\n        if (operationId == null || phase == null) {\n            throw new InvalidSigningAuditEventIdException();\n        }\n    }\n}\n"
+          }
+        ]
+      },
+      "result": "Exact sealed result retained in quarantined derived view for generatedRecordInvariantGreenEdit.",
+      "exitCode": 0,
+      "summary": "generatedRecordInvariantGreenEdit"
+    },
+    {
+      "sequence": 262,
+      "timestamp": "2026-07-15T07:17:46.081Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "read",
+      "arguments": {
+        "path": "<workspace>/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidSigningAuditEventIdException.java"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "finalSourceReads"
+    },
+    {
+      "sequence": 263,
+      "timestamp": "2026-07-15T07:17:46.081Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "read",
+      "arguments": {
+        "path": "<workspace>/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningAuditEventId.java"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "finalSourceReads"
+    },
+    {
+      "sequence": 264,
+      "timestamp": "2026-07-15T07:17:46.081Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "read",
+      "arguments": {
+        "path": "<workspace>/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningAuditEventPhase.java"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "finalSourceReads"
+    },
+    {
+      "sequence": 265,
+      "timestamp": "2026-07-15T07:17:46.081Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "read",
+      "arguments": {
+        "path": "<workspace>/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningAuditEventIdSpec.java"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "finalSourceReads"
+    },
+    {
+      "sequence": 266,
+      "timestamp": "2026-07-15T07:17:46.081Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "read",
+      "arguments": {
+        "path": "<workspace>/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningAuditEventPhase.java"
+      },
+      "result": "Exact sealed result retained in quarantined derived view for finalSourceReads.",
+      "exitCode": 0,
+      "summary": "finalSourceReads"
+    },
+    {
+      "sequence": 267,
+      "timestamp": "2026-07-15T07:17:46.081Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "read",
+      "arguments": {
+        "path": "<workspace>/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningAuditEventIdSpec.java"
+      },
+      "result": "Exact sealed result retained in quarantined derived view for finalSourceReads.",
+      "exitCode": 0,
+      "summary": "finalSourceReads"
+    },
+    {
+      "sequence": 268,
+      "timestamp": "2026-07-15T07:17:46.081Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "read",
+      "arguments": {
+        "path": "<workspace>/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningAuditEventId.java"
+      },
+      "result": "Exact sealed result retained in quarantined derived view for finalSourceReads.",
+      "exitCode": 0,
+      "summary": "finalSourceReads"
+    },
+    {
+      "sequence": 269,
+      "timestamp": "2026-07-15T07:17:46.081Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "read",
+      "arguments": {
+        "path": "<workspace>/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidSigningAuditEventIdException.java"
+      },
+      "result": "Exact sealed result retained in quarantined derived view for finalSourceReads.",
+      "exitCode": 0,
+      "summary": "finalSourceReads"
+    },
+    {
+      "sequence": 277,
+      "timestamp": "2026-07-15T07:17:50.832Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter pretty --profile java21 --class com.magrathea.trustengine.kms.signing.SigningAuditEventId --example it_composes_the_exact_operation_and_audit_phase_as_a_stable_event_identity --report target/javaspec-signing-audit-event-id-selected-green.json",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "selectedGreen"
+    },
+    {
+      "sequence": 278,
+      "timestamp": "2026-07-15T07:17:51.631Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter pretty --profile java21 --class com.magrathea.trustengine.kms.signing.SigningAuditEventId --example it_composes_the_exact_operation_and_audit_phase_as_a_stable_event_identity --report target/javaspec-signing-audit-event-id-selected-green.json",
+        "timeout": 120
+      },
+      "result": "Exact sealed result retained in quarantined derived view for selectedGreen.",
+      "exitCode": 0,
+      "summary": "selectedGreen"
+    },
+    {
+      "sequence": 283,
+      "timestamp": "2026-07-15T07:17:54.309Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter pretty --profile java21 --report target/javaspec-signing-audit-event-id-full-green.json",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "fullGreen"
+    },
+    {
+      "sequence": 284,
+      "timestamp": "2026-07-15T07:17:54.862Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter pretty --profile java21 --report target/javaspec-signing-audit-event-id-full-green.json",
+        "timeout": 120
+      },
+      "result": "Exact sealed result retained in quarantined derived view for fullGreen.",
+      "exitCode": 0,
+      "summary": "fullGreen"
+    },
+    {
+      "sequence": 289,
+      "timestamp": "2026-07-15T07:18:03.233Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "log=trust-engine-kms-domain/target/signing-audit-event-id-maven-verify.log; mvn -pl trust-engine-kms-domain verify > \"$log\" 2>&1; status=$?; sha256sum \"$log\"; grep -E 'Tests run:|Examples:|BUILD (SUCCESS|FAILURE)' \"$log\" | tail -n 12; exit \"$status\"",
+        "timeout": 240
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "moduleGreen"
+    },
+    {
+      "sequence": 290,
+      "timestamp": "2026-07-15T07:18:06.195Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "log=trust-engine-kms-domain/target/signing-audit-event-id-maven-verify.log; mvn -pl trust-engine-kms-domain verify > \"$log\" 2>&1; status=$?; sha256sum \"$log\"; grep -E 'Tests run:|Examples:|BUILD (SUCCESS|FAILURE)' \"$log\" | tail -n 12; exit \"$status\"",
+        "timeout": 240
+      },
+      "result": "Exact sealed result retained in quarantined derived view for moduleGreen.",
+      "exitCode": 0,
+      "summary": "moduleGreen"
+    },
+    {
+      "sequence": 295,
+      "timestamp": "2026-07-15T07:18:16.344Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git add -N trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidSigningAuditEventIdException.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningAuditEventId.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningAuditEventPhase.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningAuditEventIdSpec.java"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "intentToAddAuthorizedScope"
+    },
+    {
+      "sequence": 296,
+      "timestamp": "2026-07-15T07:18:16.344Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git add -N trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidSigningAuditEventIdException.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningAuditEventId.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningAuditEventPhase.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningAuditEventIdSpec.java"
+      },
+      "result": "Exact sealed result retained in quarantined derived view for intentToAddAuthorizedScope.",
+      "exitCode": 0,
+      "summary": "intentToAddAuthorizedScope"
+    },
+    {
+      "sequence": 301,
+      "timestamp": "2026-07-15T07:18:19.733Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git diff --check"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "patchCheck"
+    },
+    {
+      "sequence": 302,
+      "timestamp": "2026-07-15T07:18:19.734Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git diff --check"
+      },
+      "result": "Exact sealed result retained in quarantined derived view for patchCheck.",
+      "exitCode": 0,
+      "summary": "patchCheck"
+    },
+    {
+      "sequence": 307,
+      "timestamp": "2026-07-15T07:18:21.832Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git diff --stat"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "patchStat"
+    },
+    {
+      "sequence": 308,
+      "timestamp": "2026-07-15T07:18:21.832Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git diff --stat"
+      },
+      "result": "Exact sealed result retained in quarantined derived view for patchStat.",
+      "exitCode": 0,
+      "summary": "patchStat"
+    },
+    {
+      "sequence": 313,
+      "timestamp": "2026-07-15T07:18:27.589Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git diff -- trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidSigningAuditEventIdException.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningAuditEventId.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningAuditEventPhase.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningAuditEventIdSpec.java"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "patchInspection"
+    },
+    {
+      "sequence": 314,
+      "timestamp": "2026-07-15T07:18:27.590Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git diff -- trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidSigningAuditEventIdException.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningAuditEventId.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningAuditEventPhase.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningAuditEventIdSpec.java"
+      },
+      "result": "Exact sealed result retained in quarantined derived view for patchInspection.",
+      "exitCode": 0,
+      "summary": "patchInspection"
+    },
+    {
+      "sequence": 319,
+      "timestamp": "2026-07-15T07:18:33.104Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git status --short"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "scopeStatus"
+    },
+    {
+      "sequence": 320,
+      "timestamp": "2026-07-15T07:18:33.104Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git status --short"
+      },
+      "result": "Exact sealed result retained in quarantined derived view for scopeStatus.",
+      "exitCode": 0,
+      "summary": "scopeStatus"
+    },
+    {
+      "sequence": 325,
+      "timestamp": "2026-07-15T07:18:37.986Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "sha256sum trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidSigningAuditEventIdException.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningAuditEventId.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningAuditEventPhase.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningAuditEventIdSpec.java"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "sourceHashes"
+    },
+    {
+      "sequence": 326,
+      "timestamp": "2026-07-15T07:18:38.000Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "sha256sum trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidSigningAuditEventIdException.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningAuditEventId.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningAuditEventPhase.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningAuditEventIdSpec.java"
+      },
+      "result": "Exact sealed result retained in quarantined derived view for sourceHashes.",
+      "exitCode": 0,
+      "summary": "sourceHashes"
+    },
+    {
+      "sequence": 343,
+      "timestamp": "2026-07-15T07:18:53.835Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git add trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidSigningAuditEventIdException.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningAuditEventId.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningAuditEventPhase.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningAuditEventIdSpec.java"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "stageAuthorizedScope"
+    },
+    {
+      "sequence": 344,
+      "timestamp": "2026-07-15T07:18:53.835Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git add trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidSigningAuditEventIdException.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningAuditEventId.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningAuditEventPhase.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningAuditEventIdSpec.java"
+      },
+      "result": "Exact sealed result retained in quarantined derived view for stageAuthorizedScope.",
+      "exitCode": 0,
+      "summary": "stageAuthorizedScope"
+    },
+    {
+      "sequence": 349,
+      "timestamp": "2026-07-15T07:18:58.496Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git diff --cached --check"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "stagedPatchCheck"
+    },
+    {
+      "sequence": 350,
+      "timestamp": "2026-07-15T07:18:58.496Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git diff --cached --check"
+      },
+      "result": "Exact sealed result retained in quarantined derived view for stagedPatchCheck.",
+      "exitCode": 0,
+      "summary": "stagedPatchCheck"
+    },
+    {
+      "sequence": 355,
+      "timestamp": "2026-07-15T07:19:01.095Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git diff --cached --stat"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "stagedPatchStat"
+    },
+    {
+      "sequence": 356,
+      "timestamp": "2026-07-15T07:19:01.096Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git diff --cached --stat"
+      },
+      "result": "Exact sealed result retained in quarantined derived view for stagedPatchStat.",
+      "exitCode": 0,
+      "summary": "stagedPatchStat"
+    },
+    {
+      "sequence": 361,
+      "timestamp": "2026-07-15T07:19:05.865Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git diff --cached -- trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidSigningAuditEventIdException.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningAuditEventId.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningAuditEventPhase.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningAuditEventIdSpec.java"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "stagedPatchInspection"
+    },
+    {
+      "sequence": 362,
+      "timestamp": "2026-07-15T07:19:05.865Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git diff --cached -- trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidSigningAuditEventIdException.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningAuditEventId.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningAuditEventPhase.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningAuditEventIdSpec.java"
+      },
+      "result": "Exact sealed result retained in quarantined derived view for stagedPatchInspection.",
+      "exitCode": 0,
+      "summary": "stagedPatchInspection"
+    },
+    {
+      "sequence": 367,
+      "timestamp": "2026-07-15T07:19:09.305Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git commit -m \"feat(kms): add stable signing audit event identity\"",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "atomicCommit"
+    },
+    {
+      "sequence": 368,
+      "timestamp": "2026-07-15T07:19:09.338Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git commit -m \"feat(kms): add stable signing audit event identity\"",
+        "timeout": 120
+      },
+      "result": "Exact sealed result retained in quarantined derived view for atomicCommit.",
+      "exitCode": 0,
+      "summary": "atomicCommit"
+    },
+    {
+      "sequence": 373,
+      "timestamp": "2026-07-15T07:19:15.917Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git rev-parse HEAD"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "finalCommitTreeStatus"
+    },
+    {
+      "sequence": 374,
+      "timestamp": "2026-07-15T07:19:15.917Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git rev-parse HEAD^{tree}"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "finalCommitTreeStatus"
+    },
+    {
+      "sequence": 375,
+      "timestamp": "2026-07-15T07:19:15.917Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git status --short --branch"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "finalCommitTreeStatus"
+    },
+    {
+      "sequence": 376,
+      "timestamp": "2026-07-15T07:19:15.917Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git show --stat --oneline --decorate --no-renames HEAD"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "finalCommitTreeStatus"
+    },
+    {
+      "sequence": 377,
+      "timestamp": "2026-07-15T07:19:15.919Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git rev-parse HEAD"
+      },
+      "result": "Exact sealed result retained in quarantined derived view for finalCommitTreeStatus.",
+      "exitCode": 0,
+      "summary": "finalCommitTreeStatus"
+    },
+    {
+      "sequence": 378,
+      "timestamp": "2026-07-15T07:19:15.919Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git rev-parse HEAD^{tree}"
+      },
+      "result": "Exact sealed result retained in quarantined derived view for finalCommitTreeStatus.",
+      "exitCode": 0,
+      "summary": "finalCommitTreeStatus"
+    },
+    {
+      "sequence": 379,
+      "timestamp": "2026-07-15T07:19:15.920Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git show --stat --oneline --decorate --no-renames HEAD"
+      },
+      "result": "Exact sealed result retained in quarantined derived view for finalCommitTreeStatus.",
+      "exitCode": 0,
+      "summary": "finalCommitTreeStatus"
+    },
+    {
+      "sequence": 380,
+      "timestamp": "2026-07-15T07:19:15.929Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git status --short --branch"
+      },
+      "result": "Exact sealed result retained in quarantined derived view for finalCommitTreeStatus.",
+      "exitCode": 0,
+      "summary": "finalCommitTreeStatus"
+    },
+    {
+      "sequence": 400,
+      "timestamp": "2026-07-15T07:19:58.689Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "for report in trust-engine-kms-domain/target/javaspec-signing-audit-event-id-baseline.json trust-engine-kms-domain/target/javaspec-signing-audit-event-id-pre-generation-red.json trust-engine-kms-domain/target/javaspec-signing-audit-event-id-generated-red.json trust-engine-kms-domain/target/javaspec-signing-audit-event-id-selected-green.json trust-engine-kms-domain/target/javaspec-signing-audit-event-id-full-green.json; do if test -f \"$report\"; then sha256sum \"$report\"; else printf 'MISSING  %s\\n' \"$report\"; fi; done"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "reportHashInventory"
+    },
+    {
+      "sequence": 401,
+      "timestamp": "2026-07-15T07:19:58.694Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "for report in trust-engine-kms-domain/target/javaspec-signing-audit-event-id-baseline.json trust-engine-kms-domain/target/javaspec-signing-audit-event-id-pre-generation-red.json trust-engine-kms-domain/target/javaspec-signing-audit-event-id-generated-red.json trust-engine-kms-domain/target/javaspec-signing-audit-event-id-selected-green.json trust-engine-kms-domain/target/javaspec-signing-audit-event-id-full-green.json; do if test -f \"$report\"; then sha256sum \"$report\"; else printf 'MISSING  %s\\n' \"$report\"; fi; done"
+      },
+      "result": "Exact sealed result retained in quarantined derived view for reportHashInventory.",
+      "exitCode": 0,
+      "summary": "reportHashInventory"
+    }
+  ],
+  "patches": [
+    {
+      "path": "docs/dataset/artifacts/0047-signing-audit-event-id/worktree.patch",
+      "sha256": "5f93dcec1e8cfce22da0f769a1f3a470a6a925038f64b945a2e4249e3dda5a3a",
+      "byteSize": 6949,
+      "description": "Exact implementation commit patch."
+    }
+  ],
+  "verification": {
+    "commands": [
+      {
+        "command": "sealed launcher/corrected-baseline/describe/RED/generation/GREEN chronology",
+        "exitCode": 0,
+        "summary": "New-subject boundary and RED/GREEN chronology validated."
+      },
+      {
+        "command": "sealed final selected/full/module gates",
+        "exitCode": 0,
+        "summary": "Selected 1/1, full/module 34, zero pending."
+      },
+      {
+        "command": "independent static exact-final-commit verification",
+        "exitCode": 0,
+        "summary": "Commit/tree, ancestry, four-path scope, hashes, semantics, and patch passed."
+      },
+      {
+        "command": "independent runtime replay",
+        "exitCode": 1,
+        "summary": "Not performed under workflow ownership; no replay claim."
+      },
+      {
+        "command": "authoritative schema and candidate privacy validators",
+        "exitCode": 0,
+        "summary": "Run after generation; outcomes reported in handoff."
+      }
+    ],
+    "outcome": "PARTIAL",
+    "evidence": [
+      {
+        "path": "docs/dataset/artifacts/0047-signing-audit-event-id/trace-validation.json",
+        "sha256": "50412d405605cddae0f48f82fd3a4a49943297857f1f936b9739d51a50a994a0",
+        "mediaType": "application/json",
+        "byteSize": 16611,
+        "description": "Trace validation."
+      },
+      {
+        "path": "docs/dataset/artifacts/0047-signing-audit-event-id/verification-evidence.json",
+        "sha256": "e51cbd56374e0cf18cea77b6fa2b9b28563cfabe127db36736b082f6d7001ac8",
+        "mediaType": "application/json",
+        "byteSize": 7119,
+        "description": "Verification evidence."
+      },
+      {
+        "path": "docs/dataset/artifacts/0047-signing-audit-event-id/worktree.patch",
+        "sha256": "5f93dcec1e8cfce22da0f769a1f3a470a6a925038f64b945a2e4249e3dda5a3a",
+        "byteSize": 6949,
+        "description": "Exact implementation commit patch.",
+        "mediaType": "text/x-patch"
+      },
+      {
+        "path": "docs/dataset/artifacts/0047-signing-audit-event-id/evidence-summary.md",
+        "sha256": "47f8d86044fda58d17e57562c4396981d0997fb6b2291e6089aa97d5a6aee027",
+        "mediaType": "text/markdown",
+        "byteSize": 2639,
+        "description": "Evidence summary."
+      },
+      {
+        "path": "docs/dataset/artifacts/0047-signing-audit-event-id/resume-capsule.md",
+        "sha256": "cce2b3581d8a19e5b5f88344d16952113880c84c1b48035efe88f43e1070770b",
+        "mediaType": "text/markdown",
+        "byteSize": 1957,
+        "description": "Resume capsule."
+      }
+    ]
+  },
+  "termination": {
+    "type": "VERIFIED_SUCCESS",
+    "suspectedOwner": "SPEC_DRIVEN",
+    "summary": "Stable exact signing audit-event composite identity verified by sealed JavaSpec RED/GREEN evidence and independent static validation."
+  },
+  "contextMetrics": {
+    "metricCollectionStatus": "PARTIAL",
+    "maximumContextTokens": null,
+    "peakContextTokens": 70304,
+    "totalInputTokens": 108664,
+    "cachedInputTokens": 2247680,
+    "outputTokens": 14148,
+    "uniqueSourceBytesRead": null,
+    "repeatedSourceBytesRead": null,
+    "toolOutputBytesPresentedToModel": null,
+    "compactionCount": 0,
+    "iterationCount": 79
+  },
+  "curation": {
+    "status": "BEHAVIOR_VERIFIED",
+    "reviewers": [
+      "dataset-writer"
+    ],
+    "knownIssues": [
+      "The first launcher-fingerprint command used an invalid parent-relative path and exited 127; the corrected repository-root launcher command then captured the exact selected JAR path, version, and SHA-256 before the authoritative baseline.",
+      "The first baseline command also used the invalid parent-relative launcher from repository root and exited 127 before authoring; the corrected module-relative Java 21 baseline then passed 33/33 with zero pending.",
+      "JavaSpec describe created the initial specification and ignored support. Production remained absent through describe, the first specification edit, structural RED, and generation dry-run; JavaSpec run --generate first created SigningAuditEventId.java with the exact Generated record skeleton result.",
+      "The structural and generated RED report files were not emitted because compilation could not complete; complete sealed outputs preserve the missing-record boundary and the post-generation missing phase/typed-failure diagnostics.",
+      "The smallest coherent GREEN added only the closed exact INTENT/TERMINAL audit-phase vocabulary, fixed non-echoing INVALID_SIGNING_AUDIT_EVENT_ID failure, and the generated record’s null invariant.",
+      "Final selected 1/1, full-domain 34/34, Maven 34, and zero pending passed.",
+      "A pristine archive omits ignored trust-engine-kms-domain/target/generated-sources/javaspec/spec/com/magrathea/trustengine/kms/signing/SigningAuditEventIdSpecSupport.java. Normal Maven verify must run before direct JavaSpec replay.",
+      "Dataset-writer independently verified seal, chain, exact 78 tool pairs, describe/generate chronology, ancestry, patch, exact four-path scope, source hashes, and static semantics but did not execute runtime domain replay under workflow ownership; replay verification is not claimed.",
+      "The installed agent-contract validator reports four pre-existing repository-policy text failures; no out-of-scope repair was attempted.",
+      "The structured SFT view is privacy-validated and quarantined pending independent dataset-curator review; it is co-partitioned with episodes 0035–0046.",
+      "No audit event payload/type mapping, commitments, persistence, transition, port, application, infrastructure, RL, preference, or evaluation artifact is verified or claimed."
+    ],
+    "sftEligibility": {
+      "status": "NEEDS_INDEPENDENT_REVIEW",
+      "reason": "Raw stream and quarantined structured view pass mechanical provenance, chronology, privacy, new-subject boundary, scope, partition, and static checks. Dataset-writer cannot self-promote and runtime replay is not claimed."
+    },
+    "evaluationEligibility": {
+      "status": "NOT_ELIGIBLE",
+      "reason": "No independent evaluation approval or artifact."
+    }
+  },
+  "artifacts": [
+    {
+      "path": "docs/dataset/artifacts/0047-signing-audit-event-id/trace-validation.json",
+      "sha256": "50412d405605cddae0f48f82fd3a4a49943297857f1f936b9739d51a50a994a0",
+      "mediaType": "application/json",
+      "byteSize": 16611,
+      "description": "Trace validation."
+    },
+    {
+      "path": "docs/dataset/artifacts/0047-signing-audit-event-id/verification-evidence.json",
+      "sha256": "e51cbd56374e0cf18cea77b6fa2b9b28563cfabe127db36736b082f6d7001ac8",
+      "mediaType": "application/json",
+      "byteSize": 7119,
+      "description": "Verification evidence."
+    },
+    {
+      "path": "docs/dataset/artifacts/0047-signing-audit-event-id/worktree.patch",
+      "sha256": "5f93dcec1e8cfce22da0f769a1f3a470a6a925038f64b945a2e4249e3dda5a3a",
+      "byteSize": 6949,
+      "description": "Exact implementation commit patch.",
+      "mediaType": "text/x-patch"
+    },
+    {
+      "path": "docs/dataset/artifacts/0047-signing-audit-event-id/evidence-summary.md",
+      "sha256": "47f8d86044fda58d17e57562c4396981d0997fb6b2291e6089aa97d5a6aee027",
+      "mediaType": "text/markdown",
+      "byteSize": 2639,
+      "description": "Evidence summary."
+    },
+    {
+      "path": "docs/dataset/artifacts/0047-signing-audit-event-id/resume-capsule.md",
+      "sha256": "cce2b3581d8a19e5b5f88344d16952113880c84c1b48035efe88f43e1070770b",
+      "mediaType": "text/markdown",
+      "byteSize": 1957,
+      "description": "Resume capsule."
+    }
+  ],
+  "resumeCapsule": {
+    "currentCommit": "08271eaf473c37283916324709c70b618c3aeb8d",
+    "currentTree": "fbfa0e40d62ca1b344f36570d9628ca97705e6d9",
+    "requirementIds": [
+      "ADR-0011",
+      "REQ-KMS-KEY-AUDIT-002",
+      "REQ-KMS-KEY-AUDIT-006",
+      "REQ-KMS-KEY-AUDIT-007",
+      "REQ-KMS-KEY-AUDIT-008"
+    ],
+    "scenarioIds": [],
+    "currentBehavior": "SigningAuditEventId is the exact non-null record identity of SigningOperationId plus SigningAuditEventPhase. INTENT and TERMINAL expose exact wire tokens and exact lookup; identical operation-plus-phase replays share identity while one operation’s intent and terminal identities differ. Invalid construction fails with fixed non-echoing INVALID_SIGNING_AUDIT_EVENT_ID.",
+    "owningAgent": "spec-driven",
+    "fileHashes": [
+      {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidSigningAuditEventIdException.java",
+        "sha256": "a336eb9617d88d4bb18bdaabc8a873ce6218b8dee90ca5663513f57e21f83973",
+        "byteSize": 462
+      },
+      {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningAuditEventId.java",
+        "sha256": "b2949f51bdd7640d75ec186dd9b7ad2abb9bbe367bf40a663bb15043f2631200",
+        "byteSize": 310
+      },
+      {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningAuditEventPhase.java",
+        "sha256": "050103304b8269a7da46b429dd2ba7897b00105cc6907c9a8b4bade6f1a1311c",
+        "byteSize": 658
+      },
+      {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningAuditEventIdSpec.java",
+        "sha256": "b0ff497c94dd00e6c1bf9aeb0b30d5f7a0b55c39f71a9a2cc77e4e365849ac0c",
+        "byteSize": 3718
+      }
+    ],
+    "lastVerifiedResult": "Sealed baseline 33/33; final selected 1/1, full/module 34, zero pending; independent static checks passed.",
+    "lastFailureOrStop": "Generated JavaSpec compilation RED on missing phase vocabulary and typed failure; requested RED JSON reports absent.",
+    "unresolvedWork": [
+      "Independent curator review required.",
+      "Dataset-writer runtime replay not performed.",
+      "Pristine archive requires Maven verify before direct JavaSpec replay.",
+      "Payload/type mapping, commitments, persistence, transitions, ports, application/infrastructure, RL, preference, and evaluation remain separate."
+    ],
+    "allowedFiles": [
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidSigningAuditEventIdException.java",
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningAuditEventId.java",
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningAuditEventPhase.java",
+      "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningAuditEventIdSpec.java",
+      "trust-engine-kms-domain/target/** (ignored validation output)",
+      "docs/dataset/** (dataset-writer only)"
+    ],
+    "javaspecFingerprint": "launcher=1.0.0-RC4-dev-4a140c9; selectedJar=<maven-repository>/io/github/jvmspec/javaspec/1.0.0-RC4-dev-4a140c9/javaspec-1.0.0-RC4-dev-4a140c9.jar; jarSha256=09d4270b13c761d76ac27b876b4d883dace290477b3314ffbded008e97c84ba6",
+    "nextPermittedAction": "Parent delegates read-only episode 0047 review to dataset-curator; further behavior requires a separate authorized slice."
+  }
+}
