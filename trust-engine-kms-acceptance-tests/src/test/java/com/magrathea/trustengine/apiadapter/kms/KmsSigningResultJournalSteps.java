@@ -1,0 +1,306 @@
+package com.magrathea.trustengine.apiadapter.kms;
+
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
+
+import com.magrathea.trustengine.application.kms.key.ContentSigningProviderPort;
+import com.magrathea.trustengine.application.kms.key.SigningJournalIntegrityException;
+import com.magrathea.trustengine.application.kms.key.SigningResultJournalKeyProvider;
+import com.magrathea.trustengine.application.kms.key.SigningResultJournalKeys;
+import com.magrathea.trustengine.infrastructure.kms.key.RestrictedLocalSigningResultJournalAdapter;
+import com.magrathea.trustengine.kms.key.KeyHandle;
+import com.magrathea.trustengine.kms.signing.SigningOperationId;
+import com.magrathea.trustengine.kms.signing.SigningOperationKind;
+import com.magrathea.trustengine.kms.signing.SigningRequestBinding;
+import com.magrathea.trustengine.kms.signing.SigningRequestFingerprint;
+import com.magrathea.trustengine.kms.signing.SigningScheme;
+import com.magrathea.trustengine.kms.signing.SigningSuccessResult;
+import com.magrathea.trustengine.kms.signing.SigningTerminalResult;
+import io.cucumber.java.After;
+import io.cucumber.java.en.Given;
+import io.cucumber.java.en.Then;
+import io.cucumber.java.en.When;
+import java.io.IOException;
+import java.nio.ByteBuffer;
+import java.nio.channels.FileChannel;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.LinkOption;
+import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
+import java.nio.file.attribute.PosixFilePermissions;
+import java.security.GeneralSecurityException;
+import java.security.MessageDigest;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Locale;
+import java.util.Set;
+import java.util.UUID;
+import javax.crypto.Mac;
+import javax.crypto.spec.SecretKeySpec;
+
+public class KmsSigningResultJournalSteps {
+    private static final byte[] ORIGINAL_CONTENT =
+            "restricted-journal-original-content".getBytes(StandardCharsets.UTF_8);
+    private static final String CALLER_IDENTITY = "certificate-service-journal-fixture";
+    private static final String KEY_HANDLE = "journal-key-handle-fixture";
+    private static final byte[] EXACT_SIGNATURE = {
+        0x30, 0x06, 0x02, 0x01, 0x01, 0x02, 0x01, 0x01
+    };
+    private static final List<String> FORBIDDEN_TEXT = List.of(
+            "PRIVATE KEY",
+            "SECRET KEY",
+            "PROVIDER-SECRET-FIXTURE",
+            "CREDENTIAL-FIXTURE",
+            "TRANSPORT-CORRELATION-FIXTURE",
+            "EXCEPTION-MESSAGE-FIXTURE",
+            "STACK-TRACE-FIXTURE");
+
+    private final Path fixtureRoot = Path.of(
+            System.getProperty("java.io.tmpdir"), "magrathea-key-audit-010-" + UUID.randomUUID());
+    private final Path externalKeyDirectory = fixtureRoot.resolve("external-journal-keys");
+    private final Path journalDirectory = fixtureRoot.resolve("signing-result-journal");
+    private final Path outboxDirectory = fixtureRoot.resolve("audit-outbox-not-used");
+    private final Path custodyDirectory = fixtureRoot.resolve("key-custody-not-used");
+
+    private SigningResultJournalKeys expectedKeys;
+    private SigningResultJournalKeyProvider keyProvider;
+    private RestrictedLocalSigningResultJournalAdapter journal;
+    private SigningRequestBinding binding;
+    private SigningTerminalResult exactResult;
+    private byte[] rawContentDigest;
+    private byte[] committedBytes;
+    private RuntimeException integrityFailure;
+
+    @Given("independent encryption and request-binding keys are supplied outside the journal, outbox, and custody directories")
+    public void independentExternalKeysAreSupplied() throws IOException {
+        Files.createDirectories(fixtureRoot);
+        Files.createDirectory(
+                externalKeyDirectory,
+                PosixFilePermissions.asFileAttribute(PosixFilePermissions.fromString("rwx------")));
+        byte[] encryptionKey = new byte[SigningResultJournalKeys.KEY_BYTES];
+        byte[] requestBindingKey = new byte[SigningResultJournalKeys.KEY_BYTES];
+        for (int index = 0; index < SigningResultJournalKeys.KEY_BYTES; index++) {
+            encryptionKey[index] = (byte) (0xa0 + index);
+            requestBindingKey[index] = (byte) (0x40 + index);
+        }
+        assertFalse(Arrays.equals(encryptionKey, requestBindingKey));
+        Path encryptionKeyPath = externalKeyDirectory.resolve("aes-256-gcm.key");
+        Path requestBindingKeyPath = externalKeyDirectory.resolve("request-binding-hmac.key");
+        Files.write(
+                encryptionKeyPath,
+                encryptionKey,
+                StandardOpenOption.CREATE_NEW,
+                StandardOpenOption.WRITE);
+        Files.write(
+                requestBindingKeyPath,
+                requestBindingKey,
+                StandardOpenOption.CREATE_NEW,
+                StandardOpenOption.WRITE);
+        Files.setPosixFilePermissions(
+                encryptionKeyPath, PosixFilePermissions.fromString("rw-------"));
+        Files.setPosixFilePermissions(
+                requestBindingKeyPath, PosixFilePermissions.fromString("rw-------"));
+
+        expectedKeys = new SigningResultJournalKeys("acceptance-key-v1", encryptionKey, requestBindingKey);
+        keyProvider = new ExternalFixtureKeyProvider(
+                "acceptance-key-v1", encryptionKeyPath, requestBindingKeyPath);
+        assertNotEquals(journalDirectory, externalKeyDirectory);
+        assertNotEquals(outboxDirectory, externalKeyDirectory);
+        assertNotEquals(custodyDirectory, externalKeyDirectory);
+        assertFalse(externalKeyDirectory.startsWith(journalDirectory));
+        assertFalse(externalKeyDirectory.startsWith(outboxDirectory));
+        assertFalse(externalKeyDirectory.startsWith(custodyDirectory));
+    }
+
+    @Given("the restricted signing-result journal has owner-only access and finite frame and total-capacity limits")
+    public void restrictedJournalHasBoundedOwnerOnlyAccess() throws IOException {
+        journal = new RestrictedLocalSigningResultJournalAdapter(journalDirectory, keyProvider);
+        assertEquals(
+                PosixFilePermissions.fromString("rwx------"),
+                Files.getPosixFilePermissions(journalDirectory, LinkOption.NOFOLLOW_LINKS));
+        assertEquals(
+                PosixFilePermissions.fromString("rw-------"),
+                Files.getPosixFilePermissions(journal.journalPath(), LinkOption.NOFOLLOW_LINKS));
+        assertTrue(Files.isRegularFile(journal.journalPath(), LinkOption.NOFOLLOW_LINKS));
+        assertFalse(Files.isSymbolicLink(journalDirectory));
+        assertFalse(Files.isSymbolicLink(journal.journalPath()));
+        assertEquals(12, RestrictedLocalSigningResultJournalAdapter.GCM_NONCE_BYTES);
+        assertTrue(RestrictedLocalSigningResultJournalAdapter.MAX_FRAME_BYTES > 0);
+        assertTrue(RestrictedLocalSigningResultJournalAdapter.MAX_JOURNAL_BYTES
+                > RestrictedLocalSigningResultJournalAdapter.MAX_FRAME_BYTES);
+        assertTrue(RestrictedLocalSigningResultJournalAdapter.MAX_RECORDS > 0);
+    }
+
+    @When("an audited signContent result is durably committed")
+    public void auditedSignContentResultIsCommitted() throws GeneralSecurityException {
+        rawContentDigest = MessageDigest.getInstance("SHA-256").digest(ORIGINAL_CONTENT);
+        byte[] fingerprint = hmac(expectedKeys.requestBindingKey(), ORIGINAL_CONTENT);
+        binding = new SigningRequestBinding(
+                new SigningOperationId("c2lnbmluZy1vcC0wMDAwMQ"),
+                CALLER_IDENTITY,
+                new KeyHandle(KEY_HANDLE),
+                SigningOperationKind.SIGN_CONTENT,
+                SigningScheme.SHA_256_WITH_ECDSA,
+                new SigningRequestFingerprint(fingerprint));
+        exactResult = new SigningSuccessResult(EXACT_SIGNATURE);
+
+        journal.commit(binding, exactResult);
+        committedBytes = readJournalBytes();
+        assertTrue(committedBytes.length > 8);
+        assertTrue(committedBytes.length <= RestrictedLocalSigningResultJournalAdapter.MAX_JOURNAL_BYTES);
+    }
+
+    @Then("reopening the journal authenticates and returns the exact terminal result")
+    public void reopeningAuthenticatesAndReturnsExactResult() {
+        RestrictedLocalSigningResultJournalAdapter reopened =
+                new RestrictedLocalSigningResultJournalAdapter(journalDirectory, keyProvider);
+        SigningTerminalResult reopenedResult = reopened.committedResult(binding);
+        assertEquals(exactResult, reopenedResult);
+        assertArrayEquals(
+                EXACT_SIGNATURE,
+                assertInstanceOf(SigningSuccessResult.class, reopenedResult).derSignature());
+    }
+
+    @Then("the raw journal bytes contain none of the original content, raw content digest, caller identity, KeyHandle, or exact signature bytes")
+    public void rawBytesExcludeSensitiveRequestAndResultMaterial() {
+        assertFalse(contains(committedBytes, ORIGINAL_CONTENT));
+        assertFalse(contains(committedBytes, rawContentDigest));
+        assertFalse(contains(committedBytes, CALLER_IDENTITY.getBytes(StandardCharsets.UTF_8)));
+        assertFalse(contains(committedBytes, KEY_HANDLE.getBytes(StandardCharsets.UTF_8)));
+        assertFalse(contains(committedBytes, EXACT_SIGNATURE));
+    }
+
+    @Then("the journal contains no private material, provider secret, credential, transport correlation data, exception message, or stack trace")
+    public void journalExcludesForbiddenMaterial() throws IOException {
+        assertFalse(contains(committedBytes, expectedKeys.encryptionKey()));
+        assertFalse(contains(committedBytes, expectedKeys.requestBindingKey()));
+        String rawText = new String(committedBytes, StandardCharsets.ISO_8859_1)
+                .toUpperCase(Locale.ROOT);
+        for (String forbidden : FORBIDDEN_TEXT) {
+            assertFalse(rawText.contains(forbidden));
+        }
+        try (var files = Files.list(journalDirectory)) {
+            assertEquals(Set.of(RestrictedLocalSigningResultJournalAdapter.FILE_NAME),
+                    files.map(path -> path.getFileName().toString())
+                            .collect(java.util.stream.Collectors.toUnmodifiableSet()));
+        }
+        assertTrue(Files.isRegularFile(externalKeyDirectory.resolve("aes-256-gcm.key")));
+        assertTrue(Files.isRegularFile(externalKeyDirectory.resolve("request-binding-hmac.key")));
+    }
+
+    @Then("changing one authenticated frame byte causes the typed error {string}")
+    public void changingAuthenticatedFrameByteFailsClosed(String expectedReason) throws IOException {
+        try (FileChannel channel = FileChannel.open(
+                journal.journalPath(), StandardOpenOption.READ, StandardOpenOption.WRITE)) {
+            long authenticatedByteOffset = channel.size() - 1L;
+            ByteBuffer original = ByteBuffer.allocate(1);
+            channel.position(authenticatedByteOffset);
+            assertEquals(1, channel.read(original));
+            original.flip();
+            byte changed = (byte) (original.get() ^ 0x01);
+            channel.position(authenticatedByteOffset);
+            while (channel.write(ByteBuffer.wrap(new byte[] {changed})) == 0) {
+                // Complete the one-byte authenticated-frame mutation.
+            }
+            channel.force(true);
+        }
+
+        try {
+            new RestrictedLocalSigningResultJournalAdapter(journalDirectory, keyProvider);
+            fail("An authenticated-frame mutation must fail closed");
+        } catch (SigningJournalIntegrityException failure) {
+            integrityFailure = failure;
+        }
+        SigningJournalIntegrityException typedFailure =
+                assertInstanceOf(SigningJournalIntegrityException.class, integrityFailure);
+        assertEquals(expectedReason, SigningJournalIntegrityException.REASON);
+        assertEquals(expectedReason, typedFailure.reason());
+        assertEquals(expectedReason, typedFailure.getMessage());
+    }
+
+    @Then("no signing provider is invoked after that integrity failure")
+    public void noSigningProviderIsInvokedAfterIntegrityFailure() {
+        assertInstanceOf(SigningJournalIntegrityException.class, integrityFailure);
+        assertTrue(Arrays.stream(RestrictedLocalSigningResultJournalAdapter.class.getDeclaredFields())
+                .noneMatch(field -> ContentSigningProviderPort.class.isAssignableFrom(field.getType())));
+        assertTrue(Arrays.stream(RestrictedLocalSigningResultJournalAdapter.class.getDeclaredConstructors())
+                .flatMap(constructor -> Arrays.stream(constructor.getParameterTypes()))
+                .noneMatch(ContentSigningProviderPort.class::isAssignableFrom));
+    }
+
+    private byte[] readJournalBytes() {
+        try {
+            return Files.readAllBytes(journal.journalPath());
+        } catch (IOException failure) {
+            throw new AssertionError(failure);
+        }
+    }
+
+    private static byte[] hmac(byte[] key, byte[] value) throws GeneralSecurityException {
+        Mac mac = Mac.getInstance("HmacSHA256");
+        mac.init(new SecretKeySpec(key, "HmacSHA256"));
+        return mac.doFinal(value);
+    }
+
+    private static boolean contains(byte[] haystack, byte[] needle) {
+        if (needle.length == 0 || needle.length > haystack.length) {
+            return false;
+        }
+        outer:
+        for (int offset = 0; offset <= haystack.length - needle.length; offset++) {
+            for (int index = 0; index < needle.length; index++) {
+                if (haystack[offset + index] != needle[index]) {
+                    continue outer;
+                }
+            }
+            return true;
+        }
+        return false;
+    }
+
+    @After("@REQ-KMS-KEY-AUDIT-010")
+    public void removeFixture() throws IOException {
+        if (Files.exists(fixtureRoot, LinkOption.NOFOLLOW_LINKS)) {
+            try (var files = Files.walk(fixtureRoot)) {
+                for (Path path : files.sorted((left, right) -> right.compareTo(left)).toList()) {
+                    Files.deleteIfExists(path);
+                }
+            }
+        }
+    }
+
+    private record ExternalFixtureKeyProvider(
+            String keyIdentifier,
+            Path encryptionKeyPath,
+            Path requestBindingKeyPath) implements SigningResultJournalKeyProvider {
+        @Override
+        public SigningResultJournalKeys currentKeys() {
+            return load(keyIdentifier);
+        }
+
+        @Override
+        public SigningResultJournalKeys keysFor(String requestedKeyIdentifier) {
+            if (!keyIdentifier.equals(requestedKeyIdentifier)) {
+                return null;
+            }
+            return load(requestedKeyIdentifier);
+        }
+
+        private SigningResultJournalKeys load(String requestedKeyIdentifier) {
+            try {
+                return new SigningResultJournalKeys(
+                        requestedKeyIdentifier,
+                        Files.readAllBytes(encryptionKeyPath),
+                        Files.readAllBytes(requestBindingKeyPath));
+            } catch (IOException failure) {
+                throw new IllegalStateException("External acceptance key material is unavailable", failure);
+            }
+        }
+    }
+}

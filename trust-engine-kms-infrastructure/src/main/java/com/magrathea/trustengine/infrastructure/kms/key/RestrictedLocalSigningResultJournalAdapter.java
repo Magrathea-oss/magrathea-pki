@@ -1,0 +1,636 @@
+package com.magrathea.trustengine.infrastructure.kms.key;
+
+import com.magrathea.trustengine.application.kms.key.SigningJournalIntegrityException;
+import com.magrathea.trustengine.application.kms.key.SigningResultJournal;
+import com.magrathea.trustengine.application.kms.key.SigningResultJournalKeyProvider;
+import com.magrathea.trustengine.application.kms.key.SigningResultJournalKeys;
+import com.magrathea.trustengine.kms.signing.SigningFailureCode;
+import com.magrathea.trustengine.kms.signing.SigningFailureResult;
+import com.magrathea.trustengine.kms.signing.SigningOperationId;
+import com.magrathea.trustengine.kms.signing.SigningRequestBinding;
+import com.magrathea.trustengine.kms.signing.SigningSuccessResult;
+import com.magrathea.trustengine.kms.signing.SigningTerminalResult;
+import com.magrathea.trustengine.kms.signing.SigningUncertainResult;
+import java.io.ByteArrayOutputStream;
+import java.io.DataOutputStream;
+import java.io.EOFException;
+import java.io.IOException;
+import java.nio.BufferUnderflowException;
+import java.nio.ByteBuffer;
+import java.nio.channels.FileChannel;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.FileAlreadyExistsException;
+import java.nio.file.Files;
+import java.nio.file.LinkOption;
+import java.nio.file.NoSuchFileException;
+import java.nio.file.OpenOption;
+import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
+import java.nio.file.attribute.BasicFileAttributes;
+import java.nio.file.attribute.PosixFilePermission;
+import java.nio.file.attribute.PosixFilePermissions;
+import java.nio.file.attribute.UserPrincipal;
+import java.security.GeneralSecurityException;
+import java.security.MessageDigest;
+import java.security.SecureRandom;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.HexFormat;
+import java.util.List;
+import java.util.Objects;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.locks.ReentrantLock;
+import javax.crypto.AEADBadTagException;
+import javax.crypto.Cipher;
+import javax.crypto.Mac;
+import javax.crypto.spec.GCMParameterSpec;
+import javax.crypto.spec.SecretKeySpec;
+
+/**
+ * Owner-only, no-follow, bounded local AES-256-GCM signing-result journal.
+ *
+ * <p>The adapter stores only an authenticated operation identity and request-binding HMAC in
+ * cleartext framing. Exact terminal payloads are ciphertext. It is a restricted local replay
+ * store, not an audit archive, WORM storage, rollback protection, or a signing coordinator.</p>
+ *
+ * <p>Traceability: UC-KMS-SIGN, REQ-KMS-KEY-AUDIT-010, ADR-0011;
+ * {@code features/kms/key-audit.feature}; ARC42 requirements appendix, A.7.</p>
+ */
+public final class RestrictedLocalSigningResultJournalAdapter implements SigningResultJournal {
+    public static final String FILE_NAME = "signing-result-journal-v1.bin";
+    public static final int GCM_NONCE_BYTES = 12;
+    public static final int MAX_FRAME_BYTES = 1024;
+    public static final long MAX_JOURNAL_BYTES = 16L * 1024L * 1024L;
+    public static final int MAX_RECORDS = 10_000;
+
+    private static final int MAGIC = 0x4d53524a; // MSRJ
+    private static final short FORMAT_VERSION = 1;
+    private static final short HEADER_BYTES = 8;
+    private static final short FRAME_VERSION = 1;
+    private static final short TERMINAL_RESULT_FRAME = 1;
+    private static final int GCM_TAG_BITS = 128;
+    private static final int REQUEST_BINDING_BYTES = 32;
+    private static final int MAX_OPERATION_ID_BYTES = 64;
+    private static final int MAX_RESULT_PLAINTEXT_BYTES = 128;
+    private static final byte SUCCESS_RESULT = 1;
+    private static final byte FAILURE_RESULT = 2;
+    private static final byte UNCERTAIN_RESULT = 3;
+    private static final byte[] BINDING_DOMAIN =
+            "MAG_MSRJ_REQUEST_BINDING_V1".getBytes(StandardCharsets.US_ASCII);
+    private static final Set<PosixFilePermission> DIRECTORY_PERMISSIONS =
+            PosixFilePermissions.fromString("rwx------");
+    private static final Set<PosixFilePermission> FILE_PERMISSIONS =
+            PosixFilePermissions.fromString("rw-------");
+    private static final ConcurrentHashMap<Path, ReentrantLock> PROCESS_LOCKS = new ConcurrentHashMap<>();
+
+    private final Path directory;
+    private final Path journal;
+    private final SigningResultJournalKeyProvider keyProvider;
+    private final SecureRandom secureRandom;
+    private final ReentrantLock processLock;
+    private final UserPrincipal processOwner;
+
+    public RestrictedLocalSigningResultJournalAdapter(
+            Path directory,
+            SigningResultJournalKeyProvider keyProvider) {
+        this(directory, keyProvider, new SecureRandom());
+    }
+
+    RestrictedLocalSigningResultJournalAdapter(
+            Path directory,
+            SigningResultJournalKeyProvider keyProvider,
+            SecureRandom secureRandom) {
+        this.directory = Objects.requireNonNull(directory, "directory").toAbsolutePath().normalize();
+        this.journal = this.directory.resolve(FILE_NAME);
+        this.keyProvider = Objects.requireNonNull(keyProvider, "keyProvider");
+        this.secureRandom = Objects.requireNonNull(secureRandom, "secureRandom");
+        this.processLock = PROCESS_LOCKS.computeIfAbsent(journal, ignored -> new ReentrantLock());
+        this.processOwner = resolveProcessOwner();
+
+        processLock.lock();
+        try {
+            ensureRestrictedDirectory();
+            ensureDurableJournal();
+            try (FileChannel channel = openJournal(StandardOpenOption.READ, StandardOpenOption.WRITE);
+                    var ignored = channel.lock()) {
+                parse(channel);
+            }
+        } catch (SigningJournalIntegrityException integrityFailure) {
+            throw integrityFailure;
+        } catch (IOException | GeneralSecurityException failure) {
+            throw new SigningResultJournalFailure("Cannot initialize restricted signing-result journal", failure);
+        } finally {
+            processLock.unlock();
+        }
+    }
+
+    @Override
+    public void commit(SigningRequestBinding binding, SigningTerminalResult result) {
+        Objects.requireNonNull(binding, "binding");
+        Objects.requireNonNull(result, "result");
+        processLock.lock();
+        try (FileChannel channel = openJournal(StandardOpenOption.READ, StandardOpenOption.WRITE);
+                var ignored = channel.lock()) {
+            ParsedJournal parsed = parse(channel);
+            if (parsed.records().stream().anyMatch(record -> record.operationId().equals(binding.operationId()))) {
+                throw new SigningResultJournalFailure("A terminal result already occupies this signing operation");
+            }
+            if (parsed.records().size() >= MAX_RECORDS) {
+                throw new SigningResultJournalFailure("Signing-result journal record bound reached");
+            }
+
+            SigningResultJournalKeys keys = requireCurrentKeys();
+            byte[] nonce = uniqueNonce(parsed.nonces());
+            byte[] bindingTag = requestBindingTag(binding, keys.requestBindingKey());
+            byte[] plaintext = encodeResult(result);
+            byte[] frame = encryptFrame(
+                    parsed.records().size() + 1L,
+                    binding.operationId(),
+                    bindingTag,
+                    plaintext,
+                    nonce,
+                    keys);
+            if (frame.length > MAX_FRAME_BYTES || channel.size() + frame.length > MAX_JOURNAL_BYTES) {
+                throw new SigningResultJournalFailure("Signing-result journal bound reached");
+            }
+            channel.position(channel.size());
+            writeFully(channel, ByteBuffer.wrap(frame));
+            channel.force(true);
+        } catch (SigningJournalIntegrityException | SigningResultJournalFailure failure) {
+            throw failure;
+        } catch (IOException | GeneralSecurityException failure) {
+            throw new SigningResultJournalFailure("Cannot durably commit signing terminal result", failure);
+        } finally {
+            processLock.unlock();
+        }
+    }
+
+    @Override
+    public SigningTerminalResult committedResult(SigningRequestBinding binding) {
+        Objects.requireNonNull(binding, "binding");
+        processLock.lock();
+        try (FileChannel channel = openJournal(StandardOpenOption.READ, StandardOpenOption.WRITE);
+                var ignored = channel.lock()) {
+            ParsedJournal parsed = parse(channel);
+            CommittedResult record = parsed.records().stream()
+                    .filter(candidate -> candidate.operationId().equals(binding.operationId()))
+                    .findFirst()
+                    .orElseThrow(() -> new SigningResultJournalFailure("No committed terminal result exists"));
+            SigningResultJournalKeys keys = requireKeys(record.keyIdentifier());
+            byte[] expectedBinding = requestBindingTag(binding, keys.requestBindingKey());
+            if (!MessageDigest.isEqual(expectedBinding, record.requestBindingTag())) {
+                throw new SigningJournalIntegrityException();
+            }
+            return record.result();
+        } catch (SigningJournalIntegrityException | SigningResultJournalFailure failure) {
+            throw failure;
+        } catch (IOException | GeneralSecurityException failure) {
+            throw new SigningResultJournalFailure("Cannot reopen committed signing terminal result", failure);
+        } finally {
+            processLock.unlock();
+        }
+    }
+
+    public Path journalPath() {
+        return journal;
+    }
+
+    private byte[] encryptFrame(
+            long sequence,
+            SigningOperationId operationId,
+            byte[] bindingTag,
+            byte[] plaintext,
+            byte[] nonce,
+            SigningResultJournalKeys keys) throws GeneralSecurityException, IOException {
+        byte[] keyIdentifier = boundedUtf8(
+                keys.keyIdentifier(), SigningResultJournalKeys.MAX_KEY_IDENTIFIER_BYTES, "key identifier");
+        byte[] operationToken = boundedUtf8(operationId.token(), MAX_OPERATION_ID_BYTES, "operation identity");
+        int ciphertextLength = plaintext.length + GCM_TAG_BITS / Byte.SIZE;
+        int aadLength = Integer.BYTES
+                + Short.BYTES + Short.BYTES + Long.BYTES
+                + Short.BYTES + keyIdentifier.length
+                + Short.BYTES + operationToken.length
+                + Short.BYTES + bindingTag.length
+                + Short.BYTES + Integer.BYTES;
+        int frameLength = Integer.BYTES + aadLength + nonce.length + ciphertextLength;
+        if (Integer.BYTES + frameLength > MAX_FRAME_BYTES) {
+            throw new IOException("Signing-result frame exceeds bound");
+        }
+
+        ByteBuffer aadBuffer = ByteBuffer.allocate(aadLength);
+        aadBuffer.putInt(frameLength)
+                .putShort(FRAME_VERSION)
+                .putShort(TERMINAL_RESULT_FRAME)
+                .putLong(sequence);
+        putBounded(aadBuffer, keyIdentifier);
+        putBounded(aadBuffer, operationToken);
+        putBounded(aadBuffer, bindingTag);
+        aadBuffer.putShort((short) nonce.length).putInt(ciphertextLength);
+        byte[] aad = aadBuffer.array();
+
+        Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
+        cipher.init(
+                Cipher.ENCRYPT_MODE,
+                new SecretKeySpec(keys.encryptionKey(), "AES"),
+                new GCMParameterSpec(GCM_TAG_BITS, nonce));
+        cipher.updateAAD(aad);
+        byte[] ciphertext = cipher.doFinal(plaintext);
+
+        ByteBuffer frame = ByteBuffer.allocate(Integer.BYTES + frameLength);
+        frame.putInt(frameLength).putInt(aad.length).put(aad).put(nonce).put(ciphertext);
+        return frame.array();
+    }
+
+    private ParsedJournal parse(FileChannel channel) throws IOException, GeneralSecurityException {
+        verifyJournalBoundary();
+        long size = channel.size();
+        if (size < HEADER_BYTES || size > MAX_JOURNAL_BYTES) {
+            throw new SigningJournalIntegrityException();
+        }
+        ByteBuffer stored = ByteBuffer.allocate(Math.toIntExact(size));
+        channel.position(0L);
+        while (stored.hasRemaining()) {
+            int read = channel.read(stored);
+            if (read < 0) {
+                break;
+            }
+        }
+        stored.flip();
+        try {
+            if (stored.getInt() != MAGIC
+                    || stored.getShort() != FORMAT_VERSION
+                    || stored.getShort() != HEADER_BYTES) {
+                throw new SigningJournalIntegrityException();
+            }
+            List<CommittedResult> records = new ArrayList<>();
+            Set<String> nonces = new HashSet<>();
+            Set<SigningOperationId> operationIds = new HashSet<>();
+            long expectedSequence = 1L;
+            while (stored.hasRemaining()) {
+                if (stored.remaining() < Integer.BYTES) {
+                    throw new SigningJournalIntegrityException();
+                }
+                int frameLength = stored.getInt();
+                if (frameLength <= 0
+                        || frameLength > MAX_FRAME_BYTES - Integer.BYTES
+                        || stored.remaining() < frameLength) {
+                    throw new SigningJournalIntegrityException();
+                }
+                byte[] frame = new byte[Integer.BYTES + frameLength];
+                ByteBuffer.wrap(frame).putInt(frameLength);
+                stored.get(frame, Integer.BYTES, frameLength);
+                CommittedResult record = decryptFrame(frame, expectedSequence++);
+                if (!operationIds.add(record.operationId())
+                        || !nonces.add(HexFormat.of().formatHex(record.nonce()))) {
+                    throw new SigningJournalIntegrityException();
+                }
+                records.add(record);
+                if (records.size() > MAX_RECORDS) {
+                    throw new SigningJournalIntegrityException();
+                }
+            }
+            return new ParsedJournal(List.copyOf(records), Set.copyOf(nonces));
+        } catch (BufferUnderflowException | IllegalArgumentException failure) {
+            throw new SigningJournalIntegrityException();
+        }
+    }
+
+    private CommittedResult decryptFrame(byte[] frame, long expectedSequence)
+            throws GeneralSecurityException, IOException {
+        try {
+            ByteBuffer input = ByteBuffer.wrap(frame);
+            int frameLength = input.getInt();
+            if (frameLength != input.remaining()) {
+                throw new SigningJournalIntegrityException();
+            }
+            int aadLength = input.getInt();
+            if (aadLength <= 0 || aadLength > frameLength - Integer.BYTES - GCM_NONCE_BYTES - 16) {
+                throw new SigningJournalIntegrityException();
+            }
+            byte[] aad = new byte[aadLength];
+            input.get(aad);
+            ParsedAad parsedAad = parseAad(aad, frameLength, expectedSequence);
+            if (input.remaining() != parsedAad.nonceLength() + parsedAad.ciphertextLength()) {
+                throw new SigningJournalIntegrityException();
+            }
+            byte[] nonce = new byte[parsedAad.nonceLength()];
+            input.get(nonce);
+            byte[] ciphertext = new byte[parsedAad.ciphertextLength()];
+            input.get(ciphertext);
+
+            SigningResultJournalKeys keys = requireKeys(parsedAad.keyIdentifier());
+            Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
+            cipher.init(
+                    Cipher.DECRYPT_MODE,
+                    new SecretKeySpec(keys.encryptionKey(), "AES"),
+                    new GCMParameterSpec(GCM_TAG_BITS, nonce));
+            cipher.updateAAD(aad);
+            byte[] plaintext;
+            try {
+                plaintext = cipher.doFinal(ciphertext);
+            } catch (AEADBadTagException authenticationFailure) {
+                throw new SigningJournalIntegrityException();
+            }
+            if (plaintext.length > MAX_RESULT_PLAINTEXT_BYTES) {
+                throw new SigningJournalIntegrityException();
+            }
+            return new CommittedResult(
+                    parsedAad.operationId(),
+                    parsedAad.keyIdentifier(),
+                    parsedAad.requestBindingTag(),
+                    nonce,
+                    decodeResult(plaintext));
+        } catch (BufferUnderflowException | IllegalArgumentException failure) {
+            throw new SigningJournalIntegrityException();
+        }
+    }
+
+    private static ParsedAad parseAad(byte[] aad, int frameLength, long expectedSequence) {
+        try {
+            ByteBuffer input = ByteBuffer.wrap(aad);
+            if (input.getInt() != frameLength
+                    || input.getShort() != FRAME_VERSION
+                    || input.getShort() != TERMINAL_RESULT_FRAME
+                    || input.getLong() != expectedSequence) {
+                throw new SigningJournalIntegrityException();
+            }
+            String keyIdentifier = readBoundedUtf8(
+                    input, SigningResultJournalKeys.MAX_KEY_IDENTIFIER_BYTES);
+            SigningOperationId operationId = new SigningOperationId(
+                    readBoundedUtf8(input, MAX_OPERATION_ID_BYTES));
+            byte[] requestBindingTag = readBounded(input, REQUEST_BINDING_BYTES);
+            if (requestBindingTag.length != REQUEST_BINDING_BYTES) {
+                throw new SigningJournalIntegrityException();
+            }
+            int nonceLength = Short.toUnsignedInt(input.getShort());
+            int ciphertextLength = input.getInt();
+            if (nonceLength != GCM_NONCE_BYTES
+                    || ciphertextLength < GCM_TAG_BITS / Byte.SIZE
+                    || ciphertextLength > MAX_RESULT_PLAINTEXT_BYTES + GCM_TAG_BITS / Byte.SIZE
+                    || input.hasRemaining()) {
+                throw new SigningJournalIntegrityException();
+            }
+            return new ParsedAad(
+                    keyIdentifier,
+                    operationId,
+                    requestBindingTag,
+                    nonceLength,
+                    ciphertextLength);
+        } catch (BufferUnderflowException | IllegalArgumentException failure) {
+            throw new SigningJournalIntegrityException();
+        }
+    }
+
+    private static byte[] encodeResult(SigningTerminalResult result) throws IOException {
+        ByteArrayOutputStream encoded = new ByteArrayOutputStream();
+        try (DataOutputStream output = new DataOutputStream(encoded)) {
+            switch (result) {
+                case SigningSuccessResult success -> {
+                    output.writeByte(SUCCESS_RESULT);
+                    byte[] signature = success.derSignature();
+                    output.writeShort(signature.length);
+                    output.write(signature);
+                }
+                case SigningFailureResult failure -> {
+                    output.writeByte(FAILURE_RESULT);
+                    byte[] code = failure.code().wireToken().getBytes(StandardCharsets.US_ASCII);
+                    output.writeShort(code.length);
+                    output.write(code);
+                }
+                case SigningUncertainResult ignored -> output.writeByte(UNCERTAIN_RESULT);
+            }
+        }
+        byte[] plaintext = encoded.toByteArray();
+        if (plaintext.length > MAX_RESULT_PLAINTEXT_BYTES) {
+            throw new IOException("Signing result exceeds plaintext bound");
+        }
+        return plaintext;
+    }
+
+    private static SigningTerminalResult decodeResult(byte[] plaintext) throws IOException {
+        try {
+            ByteBuffer input = ByteBuffer.wrap(plaintext);
+            int resultType = Byte.toUnsignedInt(input.get());
+            SigningTerminalResult result = switch (resultType) {
+                case SUCCESS_RESULT -> new SigningSuccessResult(readBounded(input, 72));
+                case FAILURE_RESULT -> {
+                    String token = new String(readBounded(input, 64), StandardCharsets.US_ASCII);
+                    yield new SigningFailureResult(SigningFailureCode.findByWireToken(token)
+                            .orElseThrow(SigningJournalIntegrityException::new));
+                }
+                case UNCERTAIN_RESULT -> new SigningUncertainResult();
+                default -> throw new SigningJournalIntegrityException();
+            };
+            if (input.hasRemaining()) {
+                throw new SigningJournalIntegrityException();
+            }
+            return result;
+        } catch (BufferUnderflowException | IllegalArgumentException failure) {
+            throw new SigningJournalIntegrityException();
+        }
+    }
+
+    private static byte[] requestBindingTag(SigningRequestBinding binding, byte[] key)
+            throws GeneralSecurityException, IOException {
+        ByteArrayOutputStream canonicalBytes = new ByteArrayOutputStream();
+        try (DataOutputStream canonical = new DataOutputStream(canonicalBytes)) {
+            writeCanonical(canonical, BINDING_DOMAIN);
+            writeCanonical(canonical, binding.operationId().token().getBytes(StandardCharsets.US_ASCII));
+            writeCanonical(canonical, binding.callerIdentity().getBytes(StandardCharsets.UTF_8));
+            writeCanonical(canonical, binding.keyHandle().token().getBytes(StandardCharsets.UTF_8));
+            writeCanonical(canonical, binding.operationKind().wireToken().getBytes(StandardCharsets.US_ASCII));
+            writeCanonical(canonical, binding.signingScheme().wireToken().getBytes(StandardCharsets.US_ASCII));
+            writeCanonical(canonical, binding.fingerprint().bytes());
+        }
+        Mac mac = Mac.getInstance("HmacSHA256");
+        mac.init(new SecretKeySpec(key, "HmacSHA256"));
+        return mac.doFinal(canonicalBytes.toByteArray());
+    }
+
+    private byte[] uniqueNonce(Set<String> existingNonces) {
+        byte[] nonce = new byte[GCM_NONCE_BYTES];
+        do {
+            secureRandom.nextBytes(nonce);
+        } while (existingNonces.contains(HexFormat.of().formatHex(nonce)));
+        return nonce;
+    }
+
+    private SigningResultJournalKeys requireCurrentKeys() {
+        SigningResultJournalKeys keys = keyProvider.currentKeys();
+        if (keys == null) {
+            throw new SigningResultJournalFailure("External signing-result journal keys are unavailable");
+        }
+        return keys;
+    }
+
+    private SigningResultJournalKeys requireKeys(String keyIdentifier) {
+        SigningResultJournalKeys keys = keyProvider.keysFor(keyIdentifier);
+        if (keys == null || !keys.keyIdentifier().equals(keyIdentifier)) {
+            throw new SigningResultJournalFailure("External signing-result journal keys are unavailable");
+        }
+        return keys;
+    }
+
+    private void ensureRestrictedDirectory() throws IOException {
+        BasicFileAttributes existing = readAttributesIfPresent(directory);
+        if (existing == null) {
+            boolean created = false;
+            try {
+                Files.createDirectory(directory, PosixFilePermissions.asFileAttribute(DIRECTORY_PERMISSIONS));
+                created = true;
+            } catch (FileAlreadyExistsException concurrentCreation) {
+                // The boundary is validated below.
+            }
+            if (created && directory.getParent() != null) {
+                forceDirectory(directory.getParent());
+            }
+        }
+        BasicFileAttributes attributes = readAttributes(directory);
+        if (!attributes.isDirectory() || attributes.isSymbolicLink()) {
+            throw new IOException("Signing-result journal directory is unsafe");
+        }
+        Files.setPosixFilePermissions(directory, DIRECTORY_PERMISSIONS);
+        var posix = Files.readAttributes(
+                directory, java.nio.file.attribute.PosixFileAttributes.class, LinkOption.NOFOLLOW_LINKS);
+        if (!posix.permissions().equals(DIRECTORY_PERMISSIONS)
+                || !posix.owner().equals(processOwner)) {
+            throw new IOException("Signing-result journal directory is not owner-only");
+        }
+    }
+
+    private void ensureDurableJournal() throws IOException {
+        boolean created = false;
+        try {
+            Files.createFile(journal, PosixFilePermissions.asFileAttribute(FILE_PERMISSIONS));
+            created = true;
+        } catch (FileAlreadyExistsException existing) {
+            // Existing file is boundary-checked and authenticated below.
+        }
+        verifyJournalBoundary();
+        if (created) {
+            try (FileChannel channel = openJournal(StandardOpenOption.WRITE);
+                    var ignored = channel.lock()) {
+                ByteBuffer header = ByteBuffer.allocate(HEADER_BYTES);
+                header.putInt(MAGIC).putShort(FORMAT_VERSION).putShort(HEADER_BYTES).flip();
+                writeFully(channel, header);
+                channel.force(true);
+            }
+            forceDirectory(directory);
+        }
+    }
+
+    private FileChannel openJournal(StandardOpenOption... options) throws IOException {
+        BasicFileAttributes before = readAttributes(journal);
+        Set<OpenOption> noFollowOptions = new HashSet<>(Arrays.asList(options));
+        noFollowOptions.add(LinkOption.NOFOLLOW_LINKS);
+        FileChannel channel = FileChannel.open(journal, noFollowOptions);
+        BasicFileAttributes after = readAttributes(journal);
+        if (before.fileKey() == null || !before.fileKey().equals(after.fileKey())) {
+            channel.close();
+            throw new IOException("Signing-result journal path identity changed");
+        }
+        return channel;
+    }
+
+    private void verifyJournalBoundary() throws IOException {
+        BasicFileAttributes attributes = readAttributes(journal);
+        if (!attributes.isRegularFile() || attributes.isSymbolicLink()) {
+            throw new IOException("Signing-result journal is symbolic or non-regular");
+        }
+        var posix = Files.readAttributes(
+                journal, java.nio.file.attribute.PosixFileAttributes.class, LinkOption.NOFOLLOW_LINKS);
+        Object linkCount = Files.getAttribute(journal, "unix:nlink", LinkOption.NOFOLLOW_LINKS);
+        if (!posix.permissions().equals(FILE_PERMISSIONS)
+                || !posix.owner().equals(processOwner)
+                || !(linkCount instanceof Number number)
+                || number.longValue() != 1L) {
+            throw new IOException("Signing-result journal file boundary is unsafe");
+        }
+    }
+
+    private UserPrincipal resolveProcessOwner() {
+        try {
+            String userName = ProcessHandle.current().info().user()
+                    .orElseThrow(() -> new IOException("Effective KMS process owner is unavailable"));
+            return directory.getFileSystem().getUserPrincipalLookupService().lookupPrincipalByName(userName);
+        } catch (IOException failure) {
+            throw new SigningResultJournalFailure("Cannot resolve signing-result journal owner", failure);
+        }
+    }
+
+    private static BasicFileAttributes readAttributes(Path path) throws IOException {
+        return Files.readAttributes(path, BasicFileAttributes.class, LinkOption.NOFOLLOW_LINKS);
+    }
+
+    private static BasicFileAttributes readAttributesIfPresent(Path path) throws IOException {
+        try {
+            return readAttributes(path);
+        } catch (NoSuchFileException absent) {
+            return null;
+        }
+    }
+
+    private static void forceDirectory(Path directory) throws IOException {
+        try (FileChannel channel = FileChannel.open(directory, StandardOpenOption.READ)) {
+            channel.force(true);
+        }
+    }
+
+    private static byte[] boundedUtf8(String value, int maximum, String role) throws IOException {
+        byte[] encoded = Objects.requireNonNull(value, role).getBytes(StandardCharsets.UTF_8);
+        if (encoded.length == 0 || encoded.length > maximum) {
+            throw new IOException("Signing-result " + role + " exceeds bound");
+        }
+        return encoded;
+    }
+
+    private static String readBoundedUtf8(ByteBuffer input, int maximum) {
+        return new String(readBounded(input, maximum), StandardCharsets.UTF_8);
+    }
+
+    private static byte[] readBounded(ByteBuffer input, int maximum) {
+        int length = Short.toUnsignedInt(input.getShort());
+        if (length > maximum || input.remaining() < length) {
+            throw new SigningJournalIntegrityException();
+        }
+        byte[] value = new byte[length];
+        input.get(value);
+        return value;
+    }
+
+    private static void putBounded(ByteBuffer output, byte[] value) {
+        output.putShort((short) value.length).put(value);
+    }
+
+    private static void writeCanonical(DataOutputStream output, byte[] value) throws IOException {
+        output.writeInt(value.length);
+        output.write(value);
+    }
+
+    private static void writeFully(FileChannel channel, ByteBuffer bytes) throws IOException {
+        while (bytes.hasRemaining()) {
+            channel.write(bytes);
+        }
+    }
+
+    private record ParsedJournal(List<CommittedResult> records, Set<String> nonces) {
+    }
+
+    private record ParsedAad(
+            String keyIdentifier,
+            SigningOperationId operationId,
+            byte[] requestBindingTag,
+            int nonceLength,
+            int ciphertextLength) {
+    }
+
+    private record CommittedResult(
+            SigningOperationId operationId,
+            String keyIdentifier,
+            byte[] requestBindingTag,
+            byte[] nonce,
+            SigningTerminalResult result) {
+    }
+}
