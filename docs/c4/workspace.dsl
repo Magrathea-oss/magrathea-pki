@@ -48,7 +48,7 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
           "Implemented terminal destruction" "A supplied DestructionOperationId binds durable irreversible DESTROYING intent, in-process per-handle admission closure and drain, restricted provider namespace removal, a permanent DESTROYED tombstone, and one later local KEY_DESTROYED append before success. Authorized restart recovery resumes or recognizes the established operation without reopening lifecycle state, and completed exact-match retries reconstruct the original non-secret result without repeating provider destruction or durable terminal writes."
           "Mediated destruction-audit identity" "For KEY_DESTROYED appends through KeyDestructionAuditPort, DestructionOperationId is resolved before append positioning, writing, or forcing. Equivalent content is an idempotent no-op; different content receives AUDIT_EVENT_IDENTITY_CONFLICT without changing the original durable event. This is only mediated local-outbox behavior, not protection from direct storage tampering."
           "Destruction gaps" "Not implemented: cross-process admission closure and drain; race-resistant directory-relative deletion; external immutable audit delivery or archival; actual media sanitization; managed-copy discovery, disposition, or lifecycle process; unknown-versus-destroyed API behavior; deployed API/server; encrypted software custody; or HSM and external-provider custody destruction."
-          "Signing evidence" "Implemented provider-neutral signContent and verifyContent accept original content, and SHA-256-with-ECDSA hashes that content exactly once. The separate implemented signPrehashed contract binds an explicit SHA-256 label to exactly 32 digest bytes and signs that digest without rehashing. ECDSA signatures cross the KMS boundary as DER ECDSA-Sig-Value, and completed content verification returns VALID or INVALID."
+          "Signing evidence" "Implemented provider-neutral signContent and verifyContent accept original bytes; selected SHA_256_WITH_ECDSA applies SHA-256 exactly once inside KMS/JCA before ECDSA. The separate implemented signPrehashed contract accepts exactly 32 bytes asserted by the caller to be SHA-256; KMS validates the selected algorithm and input shape but cannot prove digest provenance, and a no-digest mechanism prevents double hashing. ECDSA signatures cross the KMS boundary as DER ECDSA-Sig-Value, and completed content verification returns VALID or INVALID."
           "Signing authorization" "The implemented signing use cases check lifecycle eligibility before SIGN usage. Typed lifecycle or usage denial stops before their configured signing provider port; the signPrehashed denial branches are implemented but not separately acceptance-validated."
           "Signing limitations" "No deployed signing API or authentication adapter, production or external signing provider, production journal-key custody, PKCS #11 or HSM signing path, audited signPrehashed, external immutable archive, or compliance support is claimed."
           "Audited content-signing protocol" "The restricted-local coordinator orders durable reservation, KEY_SIGNING_INTENT, at-most-once provider invocation, exact encrypted terminal result, terminal audit, and response release."
@@ -125,8 +125,8 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
           tags "Restricted", "Implemented"
           properties {
             "Implemented scope" "Provider-neutral original-content signing and verification plus explicit SHA-256-bound prehashed signing are implemented and acceptance-validated for the restricted-custody slice."
-            "Content boundary" "signContent and verifyContent receive original content. SHA-256-with-ECDSA hashes it exactly once; a caller-supplied SHA-256 digest is not accepted as signContent input."
-            "Prehashed boundary" "signPrehashed is separate from signContent. It requires an explicit SHA-256 digest label and exactly 32 bytes, rejects any other length before custody or signing-provider access, and passes the validated digest to raw ECDSA without hashing it again."
+            "Content boundary" "signContent and verifyContent receive original bytes. Selected SHA_256_WITH_ECDSA applies SHA-256 exactly once inside KMS/JCA before ECDSA; a caller-supplied digest is not signContent input."
+            "Prehashed boundary" "signPrehashed accepts exactly 32 bytes asserted by the caller to be SHA-256. KMS validates the selected algorithm, declared digest algorithm, and input shape but cannot prove digest provenance; a no-digest mechanism prevents double hashing."
             "Signature boundary" "ECDSA signatures cross the KMS application boundary as DER ECDSA-Sig-Value values containing r and s. Completed verification is VALID or INVALID, including INVALID for a cryptographically mismatched key."
             "Denial ordering" "A non-usable lifecycle state receives typed lifecycle denial before SIGN usage is considered; missing SIGN receives typed usage denial. These implemented checks stop before the corresponding signing-provider invocation; the signPrehashed lifecycle and usage branches are not separately acceptance-validated."
             "Explicit limitations" "Beyond exact prehashed digest-length rejection, no broader malformed-input contract, external API or authentication adapter, production or hardware signing provider, audited signPrehashed, deployment, or compliance support is claimed."
@@ -192,16 +192,20 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
         keyUseAuthorizationPort = component "Key Use Authorization Port" "Planned injected authorization decision contract for ADR 0012 admission; it does not authenticate callers or model an inbound adapter." "Java 21 application contract (planned)" {
           tags "Contract", "Planned"
         }
-        policyService = component "Configured Key Policy Gate" "ADR 0012 gate applying an additional restriction after intrinsic KeyUsage and before provider entry for REQ-KMS-KEY-POLICY-001..005." "Java 21 application/domain component (planned)" {
+        policyService = component "Configured Key Policy Gate" "Accepted ADR 0012 design gate applying an additional restriction after intrinsic KeyUsage and before provider entry for REQ-KMS-KEY-POLICY-001..005." "Java 21 application/domain component (planned)" {
           tags "Planned"
           properties {
+            "Decision status" "Accepted on 2026-07-16 after explicit user 'ok procedi'; acceptance is a design lifecycle status and does not imply implementation."
             "Admission order" "Authorization -> lifecycle eligibility -> intrinsic metadata usage -> configured policy -> provider. Every denial stops all later stages."
             "Capability boundary" "Configured allow can only restrict metadata capability; it cannot add or restore a KeyUsage absent from immutable KeyMetadata."
-            "Operation vocabulary" "SIGN_CONTENT and SIGN_PREHASHED are distinct. ENCRYPT and DECRYPT names are reserved for future policy vocabulary without execution or audit behavior."
+            "Operation terminology" "SIGN_CONTENT and SIGN_PREHASHED are provider-neutral input and trust-boundary contracts, not claims that EC arithmetic directly processes arbitrary content."
+            "SIGN_CONTENT contract" "The caller supplies original bytes; selected SHA_256_WITH_ECDSA applies SHA-256 exactly once inside KMS/JCA before ECDSA."
+            "SIGN_PREHASHED contract" "The caller supplies exactly 32 bytes asserted to be SHA-256. KMS validates the selected algorithm and shape but cannot prove digest provenance; a no-digest mechanism prevents double hashing."
+            "Reserved vocabulary" "ENCRYPT and DECRYPT names are reserved for future policy vocabulary without execution or audit behavior."
             "Immutable identity" "One evaluation pins canonical immutable PolicyId, version, stable ordered rule IDs, and a caller-known canonical PolicyEvaluationId that is never derived from request, key, caller, cryptographic data, policy, provider, or trace values."
             "Denial outcomes" "Only a stage-4 denial can produce KEY_POLICY_DENIED and POLICY_DENIED_OPERATION. Earlier denials retain their own semantics; no denial permits provider entry."
             "Deferred scope" "Backend HSM/SOFTWARE constraints, approval or quorum, policy administration, persistence, authentication, distribution, signing, provenance, rollout, dynamic reload, audited encryption/decryption, external WORM evidence, and compliance are outside ADR 0012."
-            "Requirements boundary" "ADR 0012 and REQ-KMS-KEY-POLICY-001..005 are design inputs only; the requirements remain not implemented and need review."
+            "Requirements boundary" "ADR 0012 is an accepted design input. REQ-KMS-KEY-POLICY-001..005 remain not implemented and need review."
           }
         }
         activePolicySnapshotPort = component "Active Policy Snapshot Port" "Planned ADR 0012 outbound contract returning one immutable provider-neutral configured-policy snapshot for one evaluation." "Java 21 outbound port (planned)" {
@@ -265,7 +269,7 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
         cryptoOperationPorts = component "Provider-Neutral Cryptographic Operation Contracts" "KMS-owned ports for content signing, verification, prehashed signing, and planned encryption without provider-specific types." "Java 21 outbound ports" {
           tags "Contract", "Partial"
         }
-        jcaContentSignatureAdapters = component "JCA Signature Adapters" "Restricted JCA adapters implement content signing, verification, and raw prehashed signing against plaintext local custody." "Java 21 JCA outbound adapters" {
+        jcaContentSignatureAdapters = component "JCA Signature Adapters" "Restricted JCA adapters implement content signing, verification, and no-digest prehashed signing against plaintext local custody." "Java 21 JCA outbound adapters" {
           tags "Adapter", "Restricted", "Implemented"
           properties {
             "Provider encapsulation" "JCA algorithm and provider selection remain internal to infrastructure; provider names are not exposed to KMS consumers."
@@ -636,12 +640,12 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
       autoLayout lr
     }
 
-    dynamic kms "KmsContentSigningRuntime" "Direct in-process content signing hashes original content once. It is separate from the audited coordinator and claims no delivery or production provider." {
+    dynamic kms "KmsContentSigningRuntime" "Direct SIGN_CONTENT accepts original bytes; selected SHA_256_WITH_ECDSA applies SHA-256 exactly once inside KMS/JCA before ECDSA. It is separate from the audited coordinator and claims no delivery or production provider." {
       signingService -> plainFileKeyStoreAdapter "1. Recovers enabled key metadata"
       plainFileKeyStoreAdapter -> plainFileKeyStore "2. Resolves the restricted EC P-256 key"
       signingService -> keyLifecycleModel "3. Confirms lifecycle and SIGN usage"
-      signingService -> jcaContentSignatureAdapters "4. Delegates original content and SHA-256-with-ECDSA"
-      jcaContentSignatureAdapters -> plainFileKeyStoreAdapter "5. Signs once and returns DER ECDSA-Sig-Value"
+      signingService -> jcaContentSignatureAdapters "4. Delegates original bytes with selected SHA_256_WITH_ECDSA"
+      jcaContentSignatureAdapters -> plainFileKeyStoreAdapter "5. Applies SHA-256 once before ECDSA and returns DER ECDSA-Sig-Value"
       autoLayout lr
     }
 
@@ -744,12 +748,12 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
       autoLayout lr
     }
 
-    dynamic kms "KmsPrehashedSigningRuntime" "Direct signPrehashed binds SHA-256 to exactly 32 digest bytes and signs raw without rehashing. It is outside the audited SIGN_CONTENT protocol." {
-      signingService -> plainFileKeyStoreAdapter "1. Validates the digest and recovers enabled metadata"
+    dynamic kms "KmsPrehashedSigningRuntime" "Direct SIGN_PREHASHED accepts exactly 32 bytes asserted to be SHA-256. KMS validates algorithm and shape but cannot prove digest provenance; a no-digest mechanism prevents double hashing. It is outside audited SIGN_CONTENT." {
+      signingService -> plainFileKeyStoreAdapter "1. Validates selected algorithm and 32-byte shape; recovers metadata"
       plainFileKeyStoreAdapter -> plainFileKeyStore "2. Resolves the restricted EC P-256 key"
       signingService -> keyLifecycleModel "3. Confirms lifecycle and SIGN usage"
-      signingService -> jcaContentSignatureAdapters "4. Delegates the validated SHA-256 digest"
-      jcaContentSignatureAdapters -> plainFileKeyStoreAdapter "5. Signs raw without rehashing and returns DER"
+      signingService -> jcaContentSignatureAdapters "4. Delegates the validated caller-asserted SHA-256 value"
+      jcaContentSignatureAdapters -> plainFileKeyStoreAdapter "5. Uses a no-digest mechanism to prevent double hashing and returns DER"
       autoLayout lr
     }
 
