@@ -1,0 +1,239 @@
+{
+  "schemaVersion": "independent-sft-review-v1",
+  "approvalId": "approval0047",
+  "episodeId": "0047-signing-audit-event-id",
+  "decision": "CURATED_SFT",
+  "reviewer": "dataset-curator",
+  "reviewedAt": "2026-07-15",
+  "curatorProvenance": {
+    "approvalId": "approval0047",
+    "curatorStatus": "APPROVED",
+    "decision": "CURATED_SFT",
+    "promotionEligibility": "CURATED_SFT_STATUS_ONLY_PROMOTION",
+    "decisionTraceId": "95057078-926d-4eef-87e6-eb11cc59ae34",
+    "reviewedRepositoryHead": "b8128897d41758a786e76c59e292b6df527d6bab",
+    "reviewedRepositoryTree": "794859ff916540e1df44dc05313df9bed402b50c",
+    "reviewedRepositoryParent": "08271eaf473c37283916324709c70b618c3aeb8d",
+    "promptVersion": "bdd-java-dataset-curator-v2",
+    "captureMode": "RAW_EVENT_STREAM",
+    "sealedTrace": {
+      "events": {
+        "path": "trajectory://019f5dc5-436e-7600-9301-15f4d2cd4e03/95057078-926d-4eef-87e6-eb11cc59ae34/events.jsonl",
+        "sha256": "20f9e9ec1809adb40db4851058f6a6ac1e7e9cd7879db0f7690de010c3691ae9",
+        "mediaType": "application/x-ndjson",
+        "byteSize": 3011293
+      },
+      "metadata": {
+        "path": "trajectory://019f5dc5-436e-7600-9301-15f4d2cd4e03/95057078-926d-4eef-87e6-eb11cc59ae34/metadata.json",
+        "sha256": "a3eb34b82358865943b2d95258e2770be15b111708c2507748d5193934880ff6",
+        "mediaType": "application/json",
+        "byteSize": 105785
+      },
+      "seal": {
+        "path": "trajectory://019f5dc5-436e-7600-9301-15f4d2cd4e03/95057078-926d-4eef-87e6-eb11cc59ae34/seal.json",
+        "sha256": "d26b71a851892c12082602b8a0b40022ad6dc15c26826b3b5ccc2466b4d0cbdb",
+        "mediaType": "application/json",
+        "byteSize": 209505
+      },
+      "eventCount": 300,
+      "finalEventHash": "0eb917948a204ee0e69296afee8d85d37d72301f06fb8653bb9103fdd34bd117",
+      "assistantToolCalls": 64,
+      "toolExecutionStarts": 64,
+      "toolExecutionEnds": 64,
+      "complete": true,
+      "exitCode": 0,
+      "changedFiles": []
+    }
+  },
+  "sourceCaptureMode": "RAW_EVENT_STREAM",
+  "rawCurationStatus": "BEHAVIOR_VERIFIED",
+  "effectiveCurationStatus": "CURATED_SFT",
+  "derivedSftStatus": "CURATED_SFT",
+  "sftEligibility": "APPROVED",
+  "promotionBlocked": false,
+  "independentCuratorReviewRequested": false,
+  "partitionFamily": "kms-signing-operation-identity",
+  "coPartitionWith": [
+    "0035-signing-operation-id-canonical-base64url",
+    "0036-signing-operation-kind-sign-content",
+    "0037-signing-request-fingerprint-opaque-32-byte",
+    "0038-signing-scheme-stable-vocabulary",
+    "0039-signing-request-binding-exact-identity",
+    "0040-signing-terminal-outcome-stable-vocabulary",
+    "0041-signing-success-result-exact-p256-der",
+    "0042-signing-failure-result-code-only",
+    "0043-signing-uncertain-result-code-only",
+    "0044-signing-terminal-result-closed-union",
+    "0045-signing-operation-state-release-gate",
+    "0046-signing-request-binding-relation"
+  ],
+  "futureContinuationsMustRemainInFamily": true,
+  "reviewedRepository": {
+    "datasetCommit": "b8128897d41758a786e76c59e292b6df527d6bab",
+    "datasetTree": "794859ff916540e1df44dc05313df9bed402b50c",
+    "datasetParent": "08271eaf473c37283916324709c70b618c3aeb8d",
+    "implementationCommit": "08271eaf473c37283916324709c70b618c3aeb8d",
+    "implementationTree": "fbfa0e40d62ca1b344f36570d9628ca97705e6d9",
+    "implementationBase": "0ae79077e0010b9efb53c2b80f565ac31c7e0987"
+  },
+  "reviewedArtifacts": [
+    {
+      "id": "raw-v2",
+      "path": "docs/dataset/raw/v2/0047-signing-audit-event-id.json",
+      "sha256": "b7ad53d519838de8a6de8851268680b691a77780feaf26f0377b84390a2fb6aa",
+      "byteSize": 77139,
+      "unchanged": true
+    },
+    {
+      "id": "quarantined-sft",
+      "path": "docs/dataset/curated/quarantine/0047-signing-audit-event-id.json",
+      "sha256": "ef080ae3ebb8eca585358e259a0c5bd43dcccfbe5113610544ce63bd067106ac",
+      "byteSize": 103774,
+      "messagesCanonicalSha256": "4fdc6e754135411f058ae86abe765f5002db7c941bd6ef1f7df7c7ea834de455",
+      "unchanged": true,
+      "preservedDisposition": "NEEDS_INDEPENDENT_CURATOR_REVIEW"
+    },
+    {
+      "id": "sft-messages",
+      "path": "docs/dataset/curated/quarantine/0047-signing-audit-event-id.json#messages",
+      "sha256": "4fdc6e754135411f058ae86abe765f5002db7c941bd6ef1f7df7c7ea834de455",
+      "hashScope": "canonical-compact-sorted-key-json"
+    },
+    {
+      "id": "implementation-patch",
+      "path": "docs/dataset/artifacts/0047-signing-audit-event-id/worktree.patch",
+      "sha256": "5f93dcec1e8cfce22da0f769a1f3a470a6a925038f64b945a2e4249e3dda5a3a",
+      "byteSize": 6949
+    },
+    {
+      "id": "trace-validation",
+      "path": "docs/dataset/artifacts/0047-signing-audit-event-id/trace-validation.json",
+      "sha256": "50412d405605cddae0f48f82fd3a4a49943297857f1f936b9739d51a50a994a0",
+      "byteSize": 16611
+    },
+    {
+      "id": "verification-evidence",
+      "path": "docs/dataset/artifacts/0047-signing-audit-event-id/verification-evidence.json",
+      "sha256": "e51cbd56374e0cf18cea77b6fa2b9b28563cfabe127db36736b082f6d7001ac8",
+      "byteSize": 7119
+    },
+    {
+      "id": "manifest-at-review",
+      "path": "docs/dataset/manifest.jsonl",
+      "sha256": "fad2560114201ad4be8fee55191be784a068df911d1b2375a5162148265d2cb1",
+      "byteSize": 309936,
+      "historicalReference": true
+    },
+    {
+      "id": "dataset-validator-at-review",
+      "path": "scripts/validate-dataset",
+      "sha256": "151fec7dd521e365e1041708366bdd3c41bcadfb7243c99a6cd230580ce366ff",
+      "byteSize": 12282,
+      "unchangedAtReview": true
+    },
+    {
+      "id": "audit-validator-at-review",
+      "path": "docs/dataset/scripts/validate-audit-corrections.py",
+      "sha256": "a80919c9537a62d40d7f66d050eaaabf47c6e91835369dd2ccb1c4c752e2cb75",
+      "byteSize": 348125,
+      "historicalReference": true
+    }
+  ],
+  "reviewedArtifact": {
+    "path": "docs/dataset/curated/quarantine/0047-signing-audit-event-id.json",
+    "sha256": "ef080ae3ebb8eca585358e259a0c5bd43dcccfbe5113610544ce63bd067106ac",
+    "byteSize": 103774,
+    "statusAtReview": "QUARANTINED",
+    "dispositionAtReview": "NEEDS_INDEPENDENT_CURATOR_REVIEW",
+    "unchanged": true
+  },
+  "approvedExport": {
+    "path": "docs/dataset/curated/sft/0047-signing-audit-event-id.json",
+    "sha256": "ef080ae3ebb8eca585358e259a0c5bd43dcccfbe5113610544ce63bd067106ac",
+    "byteSize": 103774,
+    "messagesCanonicalSha256": "4fdc6e754135411f058ae86abe765f5002db7c941bd6ef1f7df7c7ea834de455",
+    "byteIdenticalToReviewedArtifact": true,
+    "statusProvidedByOverlay": true
+  },
+  "sourceSealedTrace": {
+    "traceId": "99e78fd9-1184-4c03-9056-64a749e481a9",
+    "eventsSha256": "8f482aae0080c1bae968eb62c6d817c4a8fb2d66ba3321277ee825d2906e3244",
+    "metadataSha256": "38b73370bd91f77d77eaee21fb99abdb9cbc429a3693108eb573656e336ff223",
+    "sealSha256": "ad790f46d634aa565f140c6f72f8f5bebbdb1b4876143eecef9e2027fe1e9191",
+    "eventCount": 416,
+    "finalEventHash": "375a1cfa666c53901f55873f84a8afdedfe3c5927daff22e32b17782e1e3299f",
+    "toolPairing": "78/78/78"
+  },
+  "checks": {
+    "rawByteImmutability": "PASS_SHA256_b7ad53d519838de8a6de8851268680b691a77780feaf26f0377b84390a2fb6aa",
+    "quarantineByteImmutability": "PASS_SHA256_ef080ae3ebb8eca585358e259a0c5bd43dcccfbe5113610544ce63bd067106ac",
+    "quarantineIndependentReviewDispositionPreserved": "PASS_NEEDS_INDEPENDENT_CURATOR_REVIEW",
+    "exactExportByteEquality": "PASS",
+    "curatorSealAndHashChain": "PASS_300_EVENTS",
+    "curatorStructuredToolPairing": "PASS_64_OF_64_OF_64",
+    "sourceSealAndHashChain": "PASS_416_EVENTS",
+    "sourceStructuredToolPairing": "PASS_78_OF_78_OF_78",
+    "candidateShape": "PASS_82_MESSAGES_35_ASSISTANT_GROUPS_45_TOOL_PAIRS_1_SYSTEM_1_USER",
+    "messagesCanonicalSha256": "4fdc6e754135411f058ae86abe765f5002db7c941bd6ef1f7df7c7ea834de455",
+    "candidateChronology": "PASS_PARALLEL_SOURCE_GROUPS_78_261_372",
+    "newSubjectDescribeGenerateBoundary": "PASS_FIRST_PRODUCTION_CREATION_BY_JAVASPEC_RUN_GENERATE",
+    "candidatePrivacy": "PASS",
+    "implementationPatchAndAncestry": "PASS_DIRECT_CHILD_EXACT_FOUR_FILE_SCOPE",
+    "operationPlusPhaseIdentity": "PASS_EXACT_VALUE_SEMANTICS_AND_PHASE_SEPARATION",
+    "stablePhaseLookup": "PASS_EXACT_INTENT_TERMINAL",
+    "typedNullFailure": "PASS_FIXED_NON_ECHOING",
+    "persistenceAndPayloadOverclaim": "PASS_NONE",
+    "cleanArchiveCuratorReplay": "PASS_MAVEN_VERIFY_THEN_SELECTED_1_OF_1_FULL_34_OF_34_ZERO_PENDING",
+    "requirementCoverage": "PASS_CANONICAL_IDS_WITH_PARTIAL_DOMAIN_EVIDENCE_AND_NO_SCENARIO_COMPLETION",
+    "partitionFamilyPreserved": "PASS_CO_PARTITION_0035_THROUGH_0046",
+    "unauthorizedOutputs": "PASS_NO_RL_PREFERENCE_OR_EVALUATION"
+  },
+  "requirementCoverage": {
+    "canonicalRequirementIds": [
+      "ADR-0011",
+      "REQ-KMS-KEY-AUDIT-002",
+      "REQ-KMS-KEY-AUDIT-006",
+      "REQ-KMS-KEY-AUDIT-007",
+      "REQ-KMS-KEY-AUDIT-008"
+    ],
+    "coverage": "PARTIAL_DOMAIN_EVIDENCE",
+    "scenarioCompletion": "NOT_CLAIMED",
+    "scenarioIds": [],
+    "note": "This episode verifies only pure-domain exact signing audit-event composite identity, phase tokens and lookup, replay equality, phase separation, and typed null failure. It does not complete an acceptance scenario and does not verify event payload/type mapping, commitments, persistence, transitions, ports, application, or infrastructure behavior."
+  },
+  "replayPrerequisite": {
+    "status": "CURATOR_REPLAYED_DISCLOSED_ORDER",
+    "requirement": "RUN_NORMAL_MAVEN_GENERATION_AND_VERIFY_BEFORE_DIRECT_JAVASPEC_REPLAY",
+    "mavenCommand": "mvn -pl trust-engine-kms-domain verify",
+    "generatedIgnoredSupport": "trust-engine-kms-domain/target/generated-sources/javaspec/spec/com/magrathea/trustengine/kms/signing/SigningAuditEventIdSpecSupport.java",
+    "then": "RUN_DIRECT_SELECTED_AND_FULL_DOMAIN_JAVASPEC_REPLAY",
+    "datasetWriterReplayClaim": "NOT_PERFORMED",
+    "curatorReplayResult": "PASS_SELECTED_1_OF_1_FULL_34_OF_34_ZERO_PENDING"
+  },
+  "nonBlockingFindings": [
+    {
+      "id": "0047-WRONG-PATHS",
+      "finding": "Wrong launcher and baseline paths exited 127 before corrected commands.",
+      "status": "PRESERVED_NON_BLOCKING"
+    },
+    {
+      "id": "0047-RED-REPORTS-ABSENT",
+      "finding": "Structural and generated RED JSON reports were absent; complete sealed compiler outputs preserve both failures.",
+      "status": "PRESERVED_NON_BLOCKING"
+    },
+    {
+      "id": "0047-REPLAY-ORDER",
+      "finding": "Pristine replay requires Maven verification before direct JavaSpec commands; independent clean-archive replay confirmed this order.",
+      "status": "PRESERVED_NON_BLOCKING"
+    }
+  ],
+  "blockingFindings": [],
+  "exclusions": {
+    "rl": "NOT_EMITTED",
+    "preference": "NOT_EMITTED",
+    "evaluation": "NOT_EMITTED"
+  },
+  "evaluationEligibility": "NOT_ELIGIBLE",
+  "scopeQualification": "Partial pure-domain evidence only. The canonical requirement identifiers remain ADR-0011 and REQ-KMS-KEY-AUDIT-002/006/007/008; PARTIAL_DOMAIN_EVIDENCE is a coverage classification, not an acceptance-scenario completion claim.",
+  "reason": "Independent curator trace 95057078-926d-4eef-87e6-eb11cc59ae34 approved exact quarantine SHA-256 ef080ae3ebb8eca585358e259a0c5bd43dcccfbe5113610544ce63bd067106ac for byte-identical CURATED_SFT status-only promotion after reviewing commit b8128897d41758a786e76c59e292b6df527d6bab. Raw evidence, quarantine evidence with its independent-review disposition, and the source sealed trace remain immutable. No RL, preference, or evaluation output is authorized."
+}

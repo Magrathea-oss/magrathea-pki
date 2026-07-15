@@ -1,0 +1,128 @@
+{
+  "schemaVersion": "dataset-sft-promotion-v1",
+  "approvalId": "approval0047",
+  "episodeId": "0047-signing-audit-event-id",
+  "status": "CURATED_SFT",
+  "datasetWriterStatus": "ACCEPTED_RAW",
+  "reviewedRepositoryHead": "b8128897d41758a786e76c59e292b6df527d6bab",
+  "reviewedRepositoryTree": "794859ff916540e1df44dc05313df9bed402b50c",
+  "rawEpisode": {
+    "path": "docs/dataset/raw/v2/0047-signing-audit-event-id.json",
+    "sha256": "b7ad53d519838de8a6de8851268680b691a77780feaf26f0377b84390a2fb6aa",
+    "byteSize": 77139,
+    "unchanged": true
+  },
+  "sourceSealedTrace": {
+    "traceId": "99e78fd9-1184-4c03-9056-64a749e481a9",
+    "eventsSha256": "8f482aae0080c1bae968eb62c6d817c4a8fb2d66ba3321277ee825d2906e3244",
+    "metadataSha256": "38b73370bd91f77d77eaee21fb99abdb9cbc429a3693108eb573656e336ff223",
+    "sealSha256": "ad790f46d634aa565f140c6f72f8f5bebbdb1b4876143eecef9e2027fe1e9191",
+    "eventCount": 416,
+    "finalEventHash": "375a1cfa666c53901f55873f84a8afdedfe3c5927daff22e32b17782e1e3299f",
+    "toolPairing": "78/78/78"
+  },
+  "reviewedArtifact": {
+    "path": "docs/dataset/curated/quarantine/0047-signing-audit-event-id.json",
+    "sha256": "ef080ae3ebb8eca585358e259a0c5bd43dcccfbe5113610544ce63bd067106ac",
+    "byteSize": 103774,
+    "messagesCanonicalSha256": "4fdc6e754135411f058ae86abe765f5002db7c941bd6ef1f7df7c7ea834de455",
+    "statusAtReview": "QUARANTINED",
+    "dispositionAtReview": "NEEDS_INDEPENDENT_CURATOR_REVIEW",
+    "unchanged": true
+  },
+  "promotedArtifact": {
+    "path": "docs/dataset/curated/sft/0047-signing-audit-event-id.json",
+    "sha256": "ef080ae3ebb8eca585358e259a0c5bd43dcccfbe5113610544ce63bd067106ac",
+    "byteSize": 103774,
+    "messagesCanonicalSha256": "4fdc6e754135411f058ae86abe765f5002db7c941bd6ef1f7df7c7ea834de455",
+    "byteIdenticalToReviewedArtifact": true,
+    "statusProvidedByOverlay": true
+  },
+  "independentCuration": {
+    "approvalId": "approval0047",
+    "reviewer": "dataset-curator",
+    "curatorStatus": "APPROVED",
+    "decision": "CURATED_SFT",
+    "promotionEligibility": "CURATED_SFT_STATUS_ONLY_PROMOTION",
+    "decisionTraceId": "95057078-926d-4eef-87e6-eb11cc59ae34",
+    "curatorEventsSha256": "20f9e9ec1809adb40db4851058f6a6ac1e7e9cd7879db0f7690de010c3691ae9",
+    "curatorMetadataSha256": "a3eb34b82358865943b2d95258e2770be15b111708c2507748d5193934880ff6",
+    "curatorSealSha256": "d26b71a851892c12082602b8a0b40022ad6dc15c26826b3b5ccc2466b4d0cbdb",
+    "curatorEventCount": 300,
+    "curatorFinalEventHash": "0eb917948a204ee0e69296afee8d85d37d72301f06fb8653bb9103fdd34bd117",
+    "curatorToolPairing": "64/64/64",
+    "reviewPath": "docs/dataset/artifacts/final-curation/0047-independent-review.json",
+    "reviewSha256": "40bd75f918926dac5a9bd2c4dbbb84ad2de5c0fdc48a8b2496e2392269dbc268",
+    "reviewByteSize": 11602
+  },
+  "partitionFamily": "kms-signing-operation-identity",
+  "coPartitionWith": [
+    "0035-signing-operation-id-canonical-base64url",
+    "0036-signing-operation-kind-sign-content",
+    "0037-signing-request-fingerprint-opaque-32-byte",
+    "0038-signing-scheme-stable-vocabulary",
+    "0039-signing-request-binding-exact-identity",
+    "0040-signing-terminal-outcome-stable-vocabulary",
+    "0041-signing-success-result-exact-p256-der",
+    "0042-signing-failure-result-code-only",
+    "0043-signing-uncertain-result-code-only",
+    "0044-signing-terminal-result-closed-union",
+    "0045-signing-operation-state-release-gate",
+    "0046-signing-request-binding-relation"
+  ],
+  "futureContinuationsMustRemainInFamily": true,
+  "requirementCoverage": {
+    "canonicalRequirementIds": [
+      "ADR-0011",
+      "REQ-KMS-KEY-AUDIT-002",
+      "REQ-KMS-KEY-AUDIT-006",
+      "REQ-KMS-KEY-AUDIT-007",
+      "REQ-KMS-KEY-AUDIT-008"
+    ],
+    "coverage": "PARTIAL_DOMAIN_EVIDENCE",
+    "scenarioCompletion": "NOT_CLAIMED",
+    "scenarioIds": [],
+    "note": "The signing audit-event identity is partial pure-domain evidence and does not establish acceptance-scenario completion."
+  },
+  "rawImmutable": true,
+  "quarantineImmutable": true,
+  "quarantineIndependentReviewDispositionPreserved": true,
+  "sourceTraceReferencesImmutable": true,
+  "promotionBlocked": false,
+  "independentCuratorReviewRequested": false,
+  "replayPrerequisite": {
+    "status": "CURATOR_REPLAYED_DISCLOSED_ORDER",
+    "requirement": "RUN_NORMAL_MAVEN_GENERATION_AND_VERIFY_BEFORE_DIRECT_JAVASPEC_REPLAY",
+    "mavenCommand": "mvn -pl trust-engine-kms-domain verify",
+    "generatedIgnoredSupport": "trust-engine-kms-domain/target/generated-sources/javaspec/spec/com/magrathea/trustengine/kms/signing/SigningAuditEventIdSpecSupport.java",
+    "then": "RUN_DIRECT_SELECTED_AND_FULL_DOMAIN_JAVASPEC_REPLAY",
+    "datasetWriterReplayClaim": "NOT_PERFORMED",
+    "curatorReplayResult": "PASS_SELECTED_1_OF_1_FULL_34_OF_34_ZERO_PENDING"
+  },
+  "nonBlockingFindings": [
+    {
+      "finding": "Dataset-writer runtime replay was not performed or claimed; the curator independently replayed the disclosed pristine-archive command order.",
+      "status": "NON_BLOCKING_REPLAY_DISCLOSURE"
+    },
+    {
+      "finding": "The immutable quarantine keeps its NEEDS_INDEPENDENT_CURATOR_REVIEW disposition; effective approval is supplied only by the independent review, this promotion overlay, and the mutable manifest.",
+      "status": "NON_BLOCKING_APPEND_ONLY_STATUS_MODEL"
+    },
+    {
+      "finding": "Wrong launcher and baseline paths exited 127 before corrected commands; exact chronology remains in immutable evidence.",
+      "status": "NON_BLOCKING_CHRONOLOGY_DISCLOSURE"
+    }
+  ],
+  "externalGovernanceWarning": {
+    "status": "NON_BLOCKING",
+    "finding": "Four pre-existing installed agent-contract policy-text findings remain outside this status-only promotion.",
+    "policyFileSha256": "b9467763735afbf18b94d85e2b91c606738b0a0db4daab99e7b0b9d2b17cf8ec",
+    "remediationAttempted": false
+  },
+  "evaluationEligibility": "NOT_ELIGIBLE",
+  "outputs": {
+    "rl": "NOT_EMITTED",
+    "preference": "NOT_EMITTED",
+    "evaluation": "NOT_EMITTED"
+  }
+}
