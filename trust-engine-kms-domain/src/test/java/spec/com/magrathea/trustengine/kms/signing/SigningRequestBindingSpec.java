@@ -1,10 +1,12 @@
 package spec.com.magrathea.trustengine.kms.signing;
 
 import com.magrathea.trustengine.kms.key.KeyHandle;
+import com.magrathea.trustengine.kms.signing.InvalidSigningRequestBindingComparisonException;
 import com.magrathea.trustengine.kms.signing.InvalidSigningRequestBindingException;
 import com.magrathea.trustengine.kms.signing.SigningOperationId;
 import com.magrathea.trustengine.kms.signing.SigningOperationKind;
 import com.magrathea.trustengine.kms.signing.SigningRequestBinding;
+import com.magrathea.trustengine.kms.signing.SigningRequestBindingRelation;
 import com.magrathea.trustengine.kms.signing.SigningRequestFingerprint;
 import com.magrathea.trustengine.kms.signing.SigningScheme;
 
@@ -98,6 +100,82 @@ public class SigningRequestBindingSpec extends SigningRequestBindingSpecSupport 
         assertInvalidBinding(operationId, callerIdentity, keyHandle, null, signingScheme, fingerprint);
         assertInvalidBinding(operationId, callerIdentity, keyHandle, operationKind, null, fingerprint);
         assertInvalidBinding(operationId, callerIdentity, keyHandle, operationKind, signingScheme, null);
+    }
+
+    /**
+     * ADR 0011; REQ-KMS-KEY-AUDIT-008/009 — features/kms/key-audit.feature
+     */
+    public void it_classifies_the_exact_symmetric_relation_between_valid_request_bindings() {
+        SigningOperationId operationId = new SigningOperationId("c2lnbmluZy1vcC0wMDAwMQ");
+        SigningRequestBinding binding = binding(
+                operationId,
+                "certificate-service",
+                new KeyHandle("KH-001"),
+                SigningOperationKind.SIGN_CONTENT,
+                SigningScheme.SHA_256_WITH_ECDSA,
+                fingerprintWithFirstByte(1));
+        SigningRequestBinding exactBinding = binding(
+                new SigningOperationId("c2lnbmluZy1vcC0wMDAwMQ"),
+                "certificate-service",
+                new KeyHandle("KH-001"),
+                SigningOperationKind.SIGN_CONTENT,
+                SigningScheme.SHA_256_WITH_ECDSA,
+                fingerprintWithFirstByte(1));
+        SigningRequestBinding callerConflict = binding(
+                operationId,
+                " certificate-service ",
+                new KeyHandle("KH-001"),
+                SigningOperationKind.SIGN_CONTENT,
+                SigningScheme.SHA_256_WITH_ECDSA,
+                fingerprintWithFirstByte(1));
+        SigningRequestBinding keyConflict = binding(
+                operationId,
+                "certificate-service",
+                new KeyHandle("KH-002"),
+                SigningOperationKind.SIGN_CONTENT,
+                SigningScheme.SHA_256_WITH_ECDSA,
+                fingerprintWithFirstByte(1));
+        SigningRequestBinding fingerprintConflict = binding(
+                operationId,
+                "certificate-service",
+                new KeyHandle("KH-001"),
+                SigningOperationKind.SIGN_CONTENT,
+                SigningScheme.SHA_256_WITH_ECDSA,
+                fingerprintWithFirstByte(2));
+        SigningRequestBinding differentOperation = binding(
+                new SigningOperationId("c2lnbmluZy1vcC0wMDAwMg"),
+                "another-service",
+                new KeyHandle("KH-003"),
+                SigningOperationKind.SIGN_CONTENT,
+                SigningScheme.SHA_256_WITH_ECDSA,
+                fingerprintWithFirstByte(3));
+
+        assertSymmetricRelation(binding, exactBinding, SigningRequestBindingRelation.EXACT_MATCH);
+        assertSymmetricRelation(binding, callerConflict, SigningRequestBindingRelation.OPERATION_ID_CONFLICT);
+        assertSymmetricRelation(binding, keyConflict, SigningRequestBindingRelation.OPERATION_ID_CONFLICT);
+        assertSymmetricRelation(binding, fingerprintConflict, SigningRequestBindingRelation.OPERATION_ID_CONFLICT);
+        assertSymmetricRelation(binding, differentOperation, SigningRequestBindingRelation.DIFFERENT_OPERATION);
+
+        try {
+            binding.relationTo(null);
+            throw new AssertionError("Expected null comparison to fail closed");
+        } catch (InvalidSigningRequestBindingComparisonException invalidComparison) {
+            shouldEqual(invalidComparison.code(), "INVALID_SIGNING_REQUEST_BINDING_COMPARISON");
+            shouldEqual(
+                    invalidComparison.getMessage(),
+                    "SigningRequestBinding comparison requires a non-null binding");
+            shouldEqual(invalidComparison.getMessage().contains(binding.operationId().token()), false);
+            shouldEqual(invalidComparison.getMessage().contains(binding.callerIdentity()), false);
+            shouldEqual(invalidComparison.getMessage().contains(binding.keyHandle().token()), false);
+        }
+    }
+
+    private void assertSymmetricRelation(
+            SigningRequestBinding left,
+            SigningRequestBinding right,
+            SigningRequestBindingRelation expectedRelation) {
+        shouldEqual(left.relationTo(right), expectedRelation);
+        shouldEqual(right.relationTo(left), expectedRelation);
     }
 
     private SigningRequestBinding binding(

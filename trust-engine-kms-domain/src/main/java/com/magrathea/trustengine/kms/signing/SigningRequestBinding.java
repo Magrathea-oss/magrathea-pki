@@ -25,4 +25,16 @@ public record SigningRequestBinding(
             throw new InvalidSigningRequestBindingException();
         }
     }
+
+    public SigningRequestBindingRelation relationTo(SigningRequestBinding other) {
+        if (other == null) {
+            throw new InvalidSigningRequestBindingComparisonException();
+        }
+        if (!operationId.equals(other.operationId)) {
+            return SigningRequestBindingRelation.DIFFERENT_OPERATION;
+        }
+        return equals(other)
+                ? SigningRequestBindingRelation.EXACT_MATCH
+                : SigningRequestBindingRelation.OPERATION_ID_CONFLICT;
+    }
 }
