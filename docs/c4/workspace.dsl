@@ -189,8 +189,52 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
         encryptionService = component "Encryption Service" "Planned provider-neutral plaintext encryption and ciphertext decryption orchestration. The implemented client-access boundary denies cryptographic use for every non-ENABLED state, including PENDING_AUDIT, DISABLED, DESTROYING, and DESTROYED; no successful encryption or decryption path exists." "Application/domain component (planned)" {
           tags "Planned"
         }
-        policyService = component "Policy Service" "Evaluates permitted usages, custody constraints, approvals, and operation policy before cryptographic use." "Domain component (planned)" {
+        keyUseAuthorizationPort = component "Key Use Authorization Port" "Planned injected authorization decision contract for ADR 0012 admission; it does not authenticate callers or model an inbound adapter." "Java 21 application contract (planned)" {
+          tags "Contract", "Planned"
+        }
+        policyService = component "Configured Key Policy Gate" "ADR 0012 gate applying an additional restriction after intrinsic KeyUsage and before provider entry for REQ-KMS-KEY-POLICY-001..005." "Java 21 application/domain component (planned)" {
           tags "Planned"
+          properties {
+            "Admission order" "Authorization -> lifecycle eligibility -> intrinsic metadata usage -> configured policy -> provider. Every denial stops all later stages."
+            "Capability boundary" "Configured allow can only restrict metadata capability; it cannot add or restore a KeyUsage absent from immutable KeyMetadata."
+            "Operation vocabulary" "SIGN_CONTENT and SIGN_PREHASHED are distinct. ENCRYPT and DECRYPT names are reserved for future policy vocabulary without execution or audit behavior."
+            "Immutable identity" "One evaluation pins canonical immutable PolicyId, version, stable ordered rule IDs, and a caller-known canonical PolicyEvaluationId that is never derived from request, key, caller, cryptographic data, policy, provider, or trace values."
+            "Denial outcomes" "Only a stage-4 denial can produce KEY_POLICY_DENIED and POLICY_DENIED_OPERATION. Earlier denials retain their own semantics; no denial permits provider entry."
+            "Deferred scope" "Backend HSM/SOFTWARE constraints, approval or quorum, policy administration, persistence, authentication, distribution, signing, provenance, rollout, dynamic reload, audited encryption/decryption, external WORM evidence, and compliance are outside ADR 0012."
+            "Requirements boundary" "ADR 0012 and REQ-KMS-KEY-POLICY-001..005 are design inputs only; the requirements remain not implemented and need review."
+          }
+        }
+        activePolicySnapshotPort = component "Active Policy Snapshot Port" "Planned ADR 0012 outbound contract returning one immutable provider-neutral configured-policy snapshot for one evaluation." "Java 21 outbound port (planned)" {
+          tags "Contract", "Planned"
+          properties {
+            "Snapshot binding" "One read supplies one canonical PolicyId and version; an evaluation cannot combine identifiers, rules, or decisions from multiple snapshots."
+            "Typed rules" "Rules are bounded typed values with canonical IDs and deterministic ordering; free-form expressions, parser structures, source text, and provider-native conditions do not cross the port."
+          }
+        }
+        trustedPolicyConfigurationAdapter = component "Trusted Policy Configuration Adapter" "Initial planned ADR 0012 trusted configuration boundary supplying validated canonical snapshots through Active Policy Snapshot Port." "Java 21 outbound adapter (planned)" {
+          tags "Adapter", "Planned"
+          properties {
+            "Trust boundary" "The application accepts the validated canonical snapshot as configured input; trusted does not mean administrator authentication or proven provenance."
+            "Explicit nonclaims" "No management API, policy persistence, administrator authentication or authorization, approval workflow, distribution, signing, provenance, rollout coordination, dynamic reload, concrete source, or deployment is modeled."
+          }
+        }
+        policyDenialAuditPort = component "Policy Denial Audit Port" "Planned identity-aware denial contract for ADR 0012, REQ-KMS-KEY-POLICY-005, and REQ-KMS-KEY-AUDIT-004." "Java 21 outbound port (planned)" {
+          tags "Contract", "Planned"
+          properties {
+            "Release gate" "Exactly one canonical POLICY_DENIED_OPERATION for PolicyEvaluationId must be durably committed before KEY_POLICY_DENIED is released. Unavailable commit returns POLICY_DENIAL_AUDIT_COMMIT_FAILURE and withholds the denial."
+            "Identity semantics" "Identical canonical replay is a no-op preserving original timestamp and fields. Same identity with different content fails closed without replacing the committed event or reaching the provider."
+            "Canonical event" "Bounded fields are PolicyEvaluationId, exact opaque KeyHandle, trusted caller input, policy operation, PolicyId, version, stably ordered denying rule IDs, original timestamp, and DENIED."
+            "Secrecy" "The event excludes content, digest, plaintext, ciphertext, signature, key material, credentials, approvals, policy text, provider data, exceptions, stacks, and transport or trace correlation."
+            "Caller boundary" "Caller identity is trusted inbound application input, not authentication proof. PolicyEvaluationId does not replace SigningOperationId or make an allowed provider operation replayable."
+          }
+        }
+        policyDenialAuditAdapter = component "Restricted Local Policy Denial Audit Adapter" "Planned adapter mapping Policy Denial Audit Port to the existing restricted local outbox without WORM, external-delivery, retention, or compliance assurance." "Java 21 outbound adapter (planned)" {
+          tags "Adapter", "Restricted", "Planned"
+          properties {
+            "Identity-first commit" "The planned append resolves PolicyEvaluationId and complete canonical equality before any new write: identical content is a no-op, conflict fails closed, and absence permits one durable append."
+            "Failure boundary" "Refusal, conflict, uncertainty, capacity, corruption, lock, write, or force failure never permits provider invocation; unavailable commit yields POLICY_DENIAL_AUDIT_COMMIT_FAILURE."
+            "Local limitation" "Owner-only local files and checksums remain mutable, non-WORM, rollback-vulnerable local evidence. No external archive, delivery acknowledgement, retention, legal hold, export, or compliance claim is added."
+          }
         }
         auditService = component "Audit Service" "Restricted local components persist creation, destruction, and signing evidence. Review, external delivery, retention, and WORM archival are absent." "Application/domain boundary" {
           tags "Partial"
@@ -290,6 +334,7 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
         properties {
           "Key lifecycle evidence" "Bounded KEY_CREATED evidence and identity-first KEY_DESTROYED behavior are implemented in the restricted local key-audit adapter."
           "Signing evidence" "The signing-specific outbox allocates immutable primary/recovery slots for KEY_SIGNING_INTENT and one terminal success, failure, or uncertainty event. Exact replay payloads remain outside audit."
+          "Policy-denial design" "ADR 0012 plans a separate Policy Denial Audit Port and restricted adapter path into this local boundary; REQ-KMS-KEY-POLICY-005 and REQ-KMS-KEY-AUDIT-004 remain unimplemented review inputs."
           "Not an archive" "Local permissions and checksums do not establish immutable external evidence, WORM storage, privileged-tamper resistance, rollback protection, external delivery, retention, or compliance."
         }
       }
@@ -342,10 +387,20 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
 
     consumer -> signingService "invokes provider-neutral signContent, verifyContent, or signPrehashed in process; no external delivery API is implemented"
     consumer -> encryptionService "requests provider-neutral encryption or decryption through a future delivery adapter"
-    kmsOperator -> policyService "configures key usage and custody policy through a future delivery adapter"
     complianceOfficer -> auditService "reviews key-operation evidence through a future delivery adapter"
 
-    signingService -> policyService "will apply broader signing policy when that planned service exists"
+    signingService -> keyUseAuthorizationPort "will authorize before lifecycle, metadata usage, policy, or provider entry"
+    signingService -> policyService "will evaluate policy after lifecycle and intrinsic SIGN usage allow"
+    policyService -> signingService "will return allow or a durably gated provider-neutral denial"
+    policyService -> activePolicySnapshotPort "will load exactly one immutable active policy snapshot per evaluation"
+    policyService -> trustedPolicyConfigurationAdapter "will use the selected trusted configuration adapter through its outbound port"
+    trustedPolicyConfigurationAdapter -> activePolicySnapshotPort "will implement validated canonical snapshot supply"
+    trustedPolicyConfigurationAdapter -> policyService "will return one canonical PolicyId, version, and stably ordered typed rule set"
+    policyService -> policyDenialAuditPort "will require durable denial evidence before releasing KEY_POLICY_DENIED"
+    policyService -> policyDenialAuditAdapter "will use the selected restricted local denial-audit adapter through its port"
+    policyDenialAuditAdapter -> policyDenialAuditPort "will implement denial commit, exact replay no-op, and conflict refusal"
+    policyDenialAuditAdapter -> durableLocalAuditOutbox "will append one bounded non-secret POLICY_DENIED_OPERATION event" "Restricted local filesystem access"
+    policyDenialAuditAdapter -> policyService "will report committed, identical no-op, conflict, or commit-unavailable outcome"
     signingService -> signingOperationCoordinator "delegates audited SIGN_CONTENT commands"
     signingService -> auditedSigningRecoveryGate "requests authorized audited-signing recovery"
     signingOperationCoordinator -> signingService "releases only fully audited terminal results"
@@ -375,7 +430,7 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
     auditedSigningProtocolLock -> encryptedSigningResultJournal "owns the restricted local protocol lock file"
     signingOperationCoordinator -> cryptoOperationPorts "depends on ContentSigningProviderPort"
     signingOperationCoordinator -> jcaContentSignatureAdapters "invokes restricted content signing at most once after intent"
-    encryptionService -> policyService "checks encryption policy"
+    encryptionService -> policyService "reserves ENCRYPT and DECRYPT names without behavior or denial-audit claims"
     signingService -> keyLifecycleModel "checks lifecycle usability before SIGN usage and returns typed denial before the corresponding signing-provider invocation"
     signingService -> keyCustodyPort "recovers latest committed key metadata through RecoverableKeyCustodyPort"
     signingService -> plainFileKeyStoreAdapter "uses the selected restricted metadata recovery implementation through RecoverableKeyCustodyPort"
@@ -710,6 +765,20 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
     dynamic kms "KmsContentSigningDenialRuntime" "Direct content signing checks lifecycle before SIGN usage. A typed denial stops before provider invocation." {
       signingService -> plainFileKeyStoreAdapter "1. Recovers latest committed metadata"
       signingService -> keyLifecycleModel "2. Returns lifecycle or usage denial before provider access"
+      autoLayout lr
+    }
+
+    dynamic kms "KmsConfiguredPolicyDenialRuntime" "Planned ADR 0012 denial path after authorization, lifecycle, and intrinsic metadata usage allow. Denial would be released only after identity-aware local audit commit; every refusal would stop before provider entry." {
+      signingService -> keyUseAuthorizationPort "1. Requires authorization before any later admission stage"
+      signingService -> keyLifecycleModel "2. Requires lifecycle eligibility"
+      signingService -> keyLifecycleModel "3. Requires intrinsic SIGN metadata usage"
+      signingService -> policyService "4. Supplies caller-known PolicyEvaluationId and SIGN_CONTENT"
+      policyService -> trustedPolicyConfigurationAdapter "5. Loads one active immutable snapshot through the outbound port"
+      trustedPolicyConfigurationAdapter -> policyService "6. Returns canonical policy, version, and stably ordered typed rules"
+      policyService -> policyDenialAuditAdapter "7. On configured denial, requests identity-aware durable audit commit"
+      policyDenialAuditAdapter -> durableLocalAuditOutbox "8. Commits one bounded event or confirms identical replay as a no-op"
+      policyDenialAuditAdapter -> policyService "9. Reports committed, no-op, conflict, or unavailable commit"
+      policyService -> signingService "10. Returns KEY_POLICY_DENIED or POLICY_DENIAL_AUDIT_COMMIT_FAILURE"
       autoLayout lr
     }
 

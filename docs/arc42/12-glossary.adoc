@@ -93,8 +93,8 @@ Status: confirmed/planned terms from Chapter 1, repository policy, C4 model, and
 
 | Policy Kernel
 | confirmed/planned
-| Shared language and behavior for policy rules, allowed usage, approvals, backend requirements, and denial reasons.
-| Chapter 1, KMS features
+| Shared provider-neutral language for intrinsic usage, configured restrictions, typed rule identities, and denial reasons. Proposed ADR 0012 initially excludes backend requirements and approval/quorum from its bounded policy scope.
+| Chapter 1, KMS features, Proposed ADR 0012
 
 | Audit Kernel
 | confirmed/planned
@@ -158,8 +158,33 @@ Status: confirmed/planned terms from Chapter 1, repository policy, C4 model, and
 
 | KMS key usage
 | implementation-informed / minimal vocabulary
-| Provider-neutral permitted-operation vocabulary. `KmsKeyUsage.SIGN` gates original-content signing, verification, and prehashed signing; absence raises typed `KeyUsageDeniedException` before provider invocation. Original-content denial is acceptance-validated; the corresponding prehashed branch exists in orchestration but is not separately acceptance-validated.
-| `KeyMetadata`, `REQ-KMS-SIGNING-003`, JavaSpec and Cucumber evidence
+| Provider-neutral intrinsic capability intent in `KeyMetadata`. `KmsKeyUsage.SIGN` gates original-content signing, verification, and prehashed signing; absence raises typed `KeyUsageDeniedException` before provider invocation. Original-content denial is acceptance-validated; the corresponding prehashed branch exists in orchestration but is not separately acceptance-validated. Proposed ADR 0012 would keep configured policy separate and unable to grant a missing usage.
+| `KeyMetadata`, `REQ-KMS-SIGNING-003`, JavaSpec and Cucumber evidence, Proposed ADR 0012
+
+| Configured key policy
+| proposed / not implemented / `HUMAN_DECISION_REQUIRED`
+| Additional provider-neutral restriction evaluated only after authorization, lifecycle eligibility, and intrinsic metadata usage. It may deny an otherwise permitted operation but can never add or restore a missing key usage.
+| Proposed ADR 0012; `REQ-KMS-KEY-POLICY-001` through `005` need review
+
+| Policy operation
+| proposed / not implemented
+| Provider-neutral operation identity used by configured policy. Initial proposed values are distinct `SIGN_CONTENT` and `SIGN_PREHASHED`; future `ENCRYPT` and `DECRYPT` names reserve no implemented behavior. Provider mechanisms never cross this boundary.
+| Proposed ADR 0012, ADRs 0006 and 0011
+
+| `PolicyEvaluationId`
+| proposed / not implemented
+| Canonical bounded caller-known identity supplied before one configured-policy evaluation. It is not derived from request, key, caller, cryptographic data, policy, provider, credential, network, or trace data. It identifies retry and policy-denial audit behavior but does not replace `SigningOperationId` or make provider effects replayable.
+| Proposed ADR 0012
+
+| `POLICY_DENIED_OPERATION`
+| proposed / not implemented
+| Secret-minimized canonical denial event that must be committed exactly once under `PolicyEvaluationId` before `KEY_POLICY_DENIED` is released. Identical replay is a no-op, conflicting reuse fails closed, and unavailable commit produces `POLICY_DENIAL_AUDIT_COMMIT_FAILURE`; every branch stops before provider invocation.
+| Proposed ADR 0012; `REQ-KMS-KEY-POLICY-005` and `REQ-KMS-KEY-AUDIT-004` need review
+
+| Trusted Policy Configuration Adapter
+| proposed / not implemented
+| Initial outbound adapter boundary that supplies one validated immutable `PolicyId`/version/typed-rule snapshot. “Trusted” means accepted configuration input, not authenticated administration or proven provenance; management, persistence, distribution, signing, rollout, and dynamic reload remain unclaimed.
+| Proposed ADR 0012, C4 planned component
 
 | `signContent`
 | implementation-informed

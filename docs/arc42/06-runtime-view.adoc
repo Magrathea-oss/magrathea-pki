@@ -354,7 +354,35 @@ The restricted journal implements bounded self-delimiting AES-256-GCM v1 frames,
 
 These controls cover cooperating local processes only. They do not establish a deployed API/e2e path, production or external journal-key provider/custody, WORM, coordinated rollback detection, privileged-mutation/key-theft resistance, external anchoring/archive delivery, retention, authentication, compliance, cross-host ownership, provider idempotency/result lookup, or audited `SIGN_PREHASHED`. The remaining hardening matrix stays actionable.
 
-== 6.12 Other Candidate Runtime Scenarios
+== 6.12 Planned Configured Policy-Denial Runtime
+
+Status: planned from Proposed ADR 0012; `HUMAN_DECISION_REQUIRED`; no implementation or validation evidence.
+
+The planned runtime preserves the strict admission and durable denial-release boundaries:
+
+[source,text]
+----
+caller supplies canonical, non-derived PolicyEvaluationId + key-use command
+-> authorization
+-> lifecycle eligibility
+-> intrinsic KeyMetadata.KeyUsage
+-> Configured Key Policy Gate
+   -> ActivePolicySnapshotPort
+      -> Trusted Policy Configuration Adapter
+      -> one immutable PolicyId/version and stably ordered typed rules
+   -> evaluate SIGN_CONTENT or SIGN_PREHASHED
+   -> on configured denial, PolicyDenialAuditPort
+      -> commit exactly one secret-minimized POLICY_DENIED_OPERATION
+      -> identical identity/event replay is a no-op
+      -> conflicting identity reuse fails closed
+-> release KEY_POLICY_DENIED only after the matching event is durable
+----
+
+Every earlier denial stops later evaluation, and every configured-policy denial stops provider invocation. Authorization, lifecycle, and metadata-usage denials retain their own semantics and do not become policy-denial events. If denial audit commit cannot be established, the planned result is `POLICY_DENIAL_AUDIT_COMMIT_FAILURE`, not `KEY_POLICY_DENIED`; the provider remains uncalled. `PolicyEvaluationId` is independent from ADR 0011's `SigningOperationId` and does not make an allowed provider operation replayable.
+
+The planned C4 dynamic view is `KmsConfiguredPolicyDenialRuntime`. It models no deployed inbound adapter, policy-management API, persistence, administrator authentication or authorization, distribution, signing, provenance, dynamic reload, HSM/SOFTWARE backend rule, approval/quorum, audited encryption/decryption, external immutable/WORM evidence, or compliance. `REQ-KMS-KEY-POLICY-001` through `005` and `REQ-KMS-KEY-AUDIT-004` remain `@not-implemented` and `@needs-review` pending ADR acceptance and requirement refresh.
+
+== 6.13 Other Candidate Runtime Scenarios
 
 [cols="1,1,3",options="header"]
 |===
@@ -377,8 +405,8 @@ These controls cover cooperating local processes only. They do not establish a d
 | KMS client/API or CLI adapter -> KMS Encryption Service -> Policy Service -> key repository/custody backend -> Audit Service.
 
 | Policy-denied operation
-| planned
-| KMS operation -> Policy Service denial -> Audit Service records `POLICY_DENIED_OPERATION`.
+| planned under Proposed ADR 0012 / `HUMAN_DECISION_REQUIRED`
+| KMS operation -> authorization -> lifecycle -> intrinsic metadata usage -> Configured Key Policy Gate -> one immutable active snapshot -> identity-aware durable `POLICY_DENIED_OPERATION` -> release `KEY_POLICY_DENIED`; commit failure or identity conflict fails closed before provider entry.
 
 | Audit immutability violation
 | planned
@@ -393,7 +421,7 @@ These controls cover cooperating local processes only. They do not establish a d
 | PKI+KMS `desktop-gui` embeds shared UI -> local API -> local certificate context ACL -> local KMS. Certificate requests enter and certificates leave the offline environment; removable-media automation is deferred.
 |===
 
-== 6.13 Runtime View Gaps
+== 6.14 Runtime View Gaps
 
 [cols="1,3",options="header"]
 |===
@@ -414,6 +442,6 @@ These controls cover cooperating local processes only. They do not establish a d
 | actionable / blocked remainder
 | Implement and validate product-delivery requirements `001`–`008` before claiming runtime support. Resolve placeholder requirements `009`–`010` before implementing offline exchange or removable-media automation.
 
-| needs-review
-| Operator authentication, authorization, and approval workflows are not yet specified.
+| needs-review / `HUMAN_DECISION_REQUIRED`
+| Explicitly accept or reject Proposed ADR 0012, then refresh `REQ-KMS-KEY-POLICY-001` through `005` and `REQ-KMS-KEY-AUDIT-004` before implementation. Operator authentication, policy administration/distribution/signing, backend constraints, approval/quorum, audited encryption/decryption, and external evidence governance remain unspecified or deferred.
 |===
