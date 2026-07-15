@@ -27,12 +27,13 @@ import java.util.Objects;
  * <p>The use case validates, authorizes, establishes EC-P256/SIGN eligibility, computes the
  * externally keyed versioned request fingerprint, reserves the encrypted journal, commits intent,
  * invokes the provider once, commits the exact terminal result, commits matching terminal audit
- * evidence, and only then releases the signature or stable typed failure. An exact retry verifies
- * both-store commitments and replays a fully audited success or definite failure without another
- * provider invocation or store mutation.</p>
+ * evidence, and only then releases the signature or stable typed failure. One exclusive local
+ * protocol lease covers authorization, all journal and audit access, provider entry, and response
+ * release. An exact retry verifies both-store commitments and replays a fully audited success or
+ * definite failure without another provider invocation or store mutation.</p>
  *
  * <p>Traceability: UC-KMS-SIGN, REQ-KMS-KEY-AUDIT-002, REQ-KMS-KEY-AUDIT-006 through
- * REQ-KMS-KEY-AUDIT-009; {@code
+ * REQ-KMS-KEY-AUDIT-009, REQ-KMS-KEY-AUDIT-012; {@code
  * features/kms/key-audit.feature}; ARC42 requirements appendix, A.7.</p>
  */
 public final class AuditedSignContentUseCase {
@@ -42,6 +43,7 @@ public final class AuditedSignContentUseCase {
     private final SigningResultJournal journal;
     private final SigningAuditPort audit;
     private final ContentSigningProviderPort signingProvider;
+    private final AuditedSigningProtocolLock protocolLock;
     private final Clock clock;
     private final AuditedSigningRequestBindingFactory bindingFactory;
     private final SigningOperationAdmission operationAdmission;
@@ -54,6 +56,7 @@ public final class AuditedSignContentUseCase {
             SigningResultJournal journal,
             SigningAuditPort audit,
             ContentSigningProviderPort signingProvider,
+            AuditedSigningProtocolLock protocolLock,
             Clock clock) {
         this(
                 authorization,
@@ -62,6 +65,7 @@ public final class AuditedSignContentUseCase {
                 journal,
                 audit,
                 signingProvider,
+                protocolLock,
                 clock,
                 AuditedSigningCheckpointPort.NONE);
     }
@@ -73,6 +77,7 @@ public final class AuditedSignContentUseCase {
             SigningResultJournal journal,
             SigningAuditPort audit,
             ContentSigningProviderPort signingProvider,
+            AuditedSigningProtocolLock protocolLock,
             Clock clock,
             AuditedSigningCheckpointPort checkpointPort) {
         this.authorization = Objects.requireNonNull(authorization, "authorization");
@@ -81,6 +86,7 @@ public final class AuditedSignContentUseCase {
         this.journal = Objects.requireNonNull(journal, "journal");
         this.audit = Objects.requireNonNull(audit, "audit");
         this.signingProvider = Objects.requireNonNull(signingProvider, "signingProvider");
+        this.protocolLock = Objects.requireNonNull(protocolLock, "protocolLock");
         this.clock = Objects.requireNonNull(clock, "clock");
         this.bindingFactory = new AuditedSigningRequestBindingFactory(this.journalKeyProvider);
         this.operationAdmission = new SigningOperationAdmission(this.journal);
@@ -102,6 +108,19 @@ public final class AuditedSignContentUseCase {
         }
         byte[] exactContent = Objects.requireNonNull(content, "content").clone();
 
+        AuditedSigningProtocolLock.Lease lease = protocolLock.acquire();
+        try {
+            return signContentWhileLocked(caller, operationId, keyHandle, exactContent);
+        } finally {
+            lease.close();
+        }
+    }
+
+    private byte[] signContentWhileLocked(
+            String caller,
+            SigningOperationId operationId,
+            KeyHandle keyHandle,
+            byte[] exactContent) {
         authorization.authorize(caller, keyHandle);
         KeyMetadata metadata = custody.recoverCommitted(keyHandle).metadata();
         requireEligible(keyHandle, metadata);
@@ -111,6 +130,8 @@ public final class AuditedSignContentUseCase {
         operationAdmission.rejectConflict(binding);
         byte[] replayedResult = replayCommittedTerminalResult(binding);
         if (replayedResult != null) {
+            checkpointPort.reached(
+                    AuditedSigningCheckpoint.AFTER_RESPONSE_RELEASE_BEFORE_LOCK_RELEASE);
             return replayedResult;
         }
 
@@ -160,6 +181,8 @@ public final class AuditedSignContentUseCase {
             checkpointPort.reached(
                     AuditedSigningCheckpoint.AFTER_TERMINAL_AUDIT_COMMIT_BEFORE_RELEASE);
             requireReleaseEligible(state);
+            checkpointPort.reached(
+                    AuditedSigningCheckpoint.AFTER_RESPONSE_RELEASE_BEFORE_LOCK_RELEASE);
             throw new SigningProviderFailureException();
         }
 
@@ -183,6 +206,8 @@ public final class AuditedSignContentUseCase {
         checkpointPort.reached(
                 AuditedSigningCheckpoint.AFTER_TERMINAL_AUDIT_COMMIT_BEFORE_RELEASE);
         requireReleaseEligible(state);
+        checkpointPort.reached(
+                AuditedSigningCheckpoint.AFTER_RESPONSE_RELEASE_BEFORE_LOCK_RELEASE);
         return exactResult.derSignature();
     }
 

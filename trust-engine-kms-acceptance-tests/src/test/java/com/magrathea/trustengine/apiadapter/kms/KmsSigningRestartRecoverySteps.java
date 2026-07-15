@@ -33,6 +33,7 @@ import com.magrathea.trustengine.infrastructure.kms.key.FileChannelSigningResult
 import com.magrathea.trustengine.infrastructure.kms.key.JcaContentSigningAdapter;
 import com.magrathea.trustengine.infrastructure.kms.key.PlainFileKeyStoreAdapter;
 import com.magrathea.trustengine.infrastructure.kms.key.PlainFileKeyStoreConfiguration;
+import com.magrathea.trustengine.infrastructure.kms.key.RestrictedLocalAuditedSigningProtocolLockAdapter;
 import com.magrathea.trustengine.infrastructure.kms.key.RestrictedLocalKeyAuditOutboxAdapter;
 import com.magrathea.trustengine.infrastructure.kms.key.RestrictedLocalSigningAuditOutboxAdapter;
 import com.magrathea.trustengine.infrastructure.kms.key.RestrictedLocalSigningResultJournalAdapter;
@@ -211,6 +212,8 @@ public class KmsSigningRestartRecoverySteps {
                 keyProvider,
                 journal,
                 outbox,
+                new RestrictedLocalAuditedSigningProtocolLockAdapter(
+                        journalDirectory.resolveSibling("signing-journal-lock")),
                 Clock.fixed(RECOVERY_TIME, ZoneOffset.UTC));
         providerInvocationsBeforeRecovery = providerInvocations;
         recoveredResult = recovery.recover(
@@ -359,6 +362,8 @@ public class KmsSigningRestartRecoverySteps {
                 selectedJournal,
                 selectedOutbox,
                 provider,
+                new RestrictedLocalAuditedSigningProtocolLockAdapter(
+                        journalDirectory.resolveSibling("signing-journal-lock")),
                 Clock.fixed(REQUEST_TIME, ZoneOffset.UTC),
                 checkpoint);
     }

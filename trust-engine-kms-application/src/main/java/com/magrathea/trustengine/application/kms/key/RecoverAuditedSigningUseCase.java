@@ -28,9 +28,11 @@ import java.util.Optional;
  * <p>Recovery never owns or invokes a signing-provider port. A pre-intent operation returns empty
  * so the original admission may continue. Durable intent without a complete result is completed
  * as uncertainty. A complete exact result receives only missing matching terminal audit evidence
- * and is then replayable.</p>
+ * and is then replayable. Recovery owns the same exclusive local protocol lease as original
+ * audited signing while it reads or reconciles either durable store.</p>
  *
- * <p>Traceability: UC-KMS-SIGN, REQ-KMS-KEY-AUDIT-007, ADR-0011; {@code
+ * <p>Traceability: UC-KMS-SIGN, REQ-KMS-KEY-AUDIT-007, REQ-KMS-KEY-AUDIT-012,
+ * ADR-0011; {@code
  * features/kms/key-audit.feature}; ARC42 requirements appendix, A.7.</p>
  */
 public final class RecoverAuditedSigningUseCase {
@@ -38,6 +40,7 @@ public final class RecoverAuditedSigningUseCase {
     private final RecoverableKeyCustodyPort custody;
     private final SigningResultJournal journal;
     private final SigningAuditPort audit;
+    private final AuditedSigningProtocolLock protocolLock;
     private final Clock clock;
     private final AuditedSigningRequestBindingFactory bindingFactory;
 
@@ -47,11 +50,13 @@ public final class RecoverAuditedSigningUseCase {
             SigningResultJournalKeyProvider journalKeyProvider,
             SigningResultJournal journal,
             SigningAuditPort audit,
+            AuditedSigningProtocolLock protocolLock,
             Clock clock) {
         this.authorization = Objects.requireNonNull(authorization, "authorization");
         this.custody = Objects.requireNonNull(custody, "custody");
         this.journal = Objects.requireNonNull(journal, "journal");
         this.audit = Objects.requireNonNull(audit, "audit");
+        this.protocolLock = Objects.requireNonNull(protocolLock, "protocolLock");
         this.clock = Objects.requireNonNull(clock, "clock");
         this.bindingFactory = new AuditedSigningRequestBindingFactory(
                 Objects.requireNonNull(journalKeyProvider, "journalKeyProvider"));
@@ -72,6 +77,19 @@ public final class RecoverAuditedSigningUseCase {
         }
         byte[] exactContent = Objects.requireNonNull(content, "content").clone();
 
+        AuditedSigningProtocolLock.Lease lease = protocolLock.acquire();
+        try {
+            return recoverWhileLocked(caller, operationId, keyHandle, exactContent);
+        } finally {
+            lease.close();
+        }
+    }
+
+    private Optional<SigningTerminalResult> recoverWhileLocked(
+            String caller,
+            SigningOperationId operationId,
+            KeyHandle keyHandle,
+            byte[] exactContent) {
         authorization.authorize(caller, keyHandle);
         KeyMetadata metadata = custody.recoverCommitted(keyHandle).metadata();
         requireEligible(keyHandle, metadata);

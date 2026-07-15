@@ -31,6 +31,7 @@ import com.magrathea.trustengine.infrastructure.kms.key.FileChannelSigningResult
 import com.magrathea.trustengine.infrastructure.kms.key.JcaContentSigningAdapter;
 import com.magrathea.trustengine.infrastructure.kms.key.PlainFileKeyStoreAdapter;
 import com.magrathea.trustengine.infrastructure.kms.key.PlainFileKeyStoreConfiguration;
+import com.magrathea.trustengine.infrastructure.kms.key.RestrictedLocalAuditedSigningProtocolLockAdapter;
 import com.magrathea.trustengine.infrastructure.kms.key.RestrictedLocalKeyAuditOutboxAdapter;
 import com.magrathea.trustengine.infrastructure.kms.key.RestrictedLocalSigningAuditOutboxAdapter;
 import com.magrathea.trustengine.infrastructure.kms.key.RestrictedLocalSigningResultJournalAdapter;
@@ -341,6 +342,8 @@ public class KmsSigningResultJournalSteps {
                 journal,
                 signingOutbox,
                 instrumentedProvider,
+                new RestrictedLocalAuditedSigningProtocolLockAdapter(
+                        journalDirectory.resolveSibling("signing-journal-lock")),
                 Clock.fixed(Instant.parse("2026-02-03T04:05:07Z"), ZoneOffset.UTC));
         byte[] outboxBytesBeforeAttempt = Files.readAllBytes(signingOutbox.outboxPath());
 
@@ -427,6 +430,8 @@ public class KmsSigningResultJournalSteps {
                 journal,
                 signingAuditOutbox,
                 initialProvider,
+                new RestrictedLocalAuditedSigningProtocolLockAdapter(
+                        journalDirectory.resolveSibling("signing-journal-lock")),
                 Clock.fixed(Instant.parse("2026-02-03T04:05:07Z"), ZoneOffset.UTC));
         byte[] exactSignature = initialUseCase.signContent(
                 callerIdentity,
@@ -466,6 +471,8 @@ public class KmsSigningResultJournalSteps {
                 journal,
                 signingAuditOutbox,
                 observedProvider,
+                new RestrictedLocalAuditedSigningProtocolLockAdapter(
+                        journalDirectory.resolveSibling("signing-journal-lock")),
                 Clock.fixed(Instant.parse("2026-02-03T04:05:08Z"), ZoneOffset.UTC));
         signingOperationAdmission = new SigningOperationAdmission(journal);
         providerInvocations = 0;
@@ -517,6 +524,8 @@ public class KmsSigningResultJournalSteps {
                 journal,
                 signingAuditOutbox,
                 signingProvider,
+                new RestrictedLocalAuditedSigningProtocolLockAdapter(
+                        journalDirectory.resolveSibling("signing-journal-lock")),
                 Clock.fixed(Instant.parse("2026-02-03T04:05:07Z"), ZoneOffset.UTC));
 
         assertEquals(EXHAUSTED_JOURNAL_MAX_BYTES, journal.maximumJournalBytes());
