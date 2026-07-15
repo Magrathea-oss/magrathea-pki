@@ -4047,6 +4047,110 @@ def main() -> int:
     require(promotion_ref_0043.get("sha256") == digest(promotion_0043_path),
             "episode 0043 manifest promotion hash mismatch")
 
+    # Episode 0044 preserves the curator non-approval and resolves only the
+    # validator's raw-versus-derived private-path scope. Raw/quarantine bytes
+    # remain immutable and promotion stays blocked pending a fresh curator.
+    episode_0044_id = "0044-signing-terminal-result-closed-union"
+    raw_0044_path = DATASET / f"raw/v2/{episode_0044_id}.json"
+    quarantine_0044_path = DATASET / f"curated/quarantine/{episode_0044_id}.json"
+    review_0044_path = DATASET / "artifacts/final-curation/0044-independent-review.json"
+    overlay_0044_path = DATASET / f"artifacts/{episode_0044_id}/curator-correction-overlay.json"
+    expected_raw_hash_0044 = "1ac7a1bd5af9833bd9fb449fd6c10873319a1954b9cc37e3ba33f5ddeceaf1e8"
+    expected_quarantine_hash_0044 = "c5b44ddca193074fba1b8d9fc49961de426b93db8f311b23928696c716d72de5"
+    expected_review_hash_0044 = "d4c16963c9f951664e62e7d56b33fe6395cea9aa4d11cdd8c53c0382287281e9"
+    expected_overlay_hash_0044 = "b6dc0cadb2102324762b26742a32315bbf60e1d36b2bbcbbb380a5b9aa2b5e25"
+    require(digest(raw_0044_path) == expected_raw_hash_0044, "episode 0044 immutable raw hash changed")
+    require(digest(quarantine_0044_path) == expected_quarantine_hash_0044,
+            "episode 0044 immutable quarantine hash changed")
+    require(digest(review_0044_path) == expected_review_hash_0044,
+            "episode 0044 independent non-approval review hash changed")
+    require(digest(overlay_0044_path) == expected_overlay_hash_0044,
+            "episode 0044 correction overlay hash changed")
+
+    review_0044 = load(review_0044_path)
+    overlay_0044 = load(overlay_0044_path)
+    entry_0044 = by_id.get(episode_0044_id, {})
+    require(review_0044.get("decision") == "NEEDS_HUMAN_REVIEW" and
+            review_0044.get("curatorProvenance", {}).get("decisionTraceId") ==
+            "730854ab-7b51-4687-b1c0-a005de523a62" and
+            review_0044.get("effectiveCurationStatus") == "BEHAVIOR_VERIFIED" and
+            review_0044.get("derivedSftStatus") == "QUARANTINED" and
+            review_0044.get("promotionBlocked") is True and
+            len(review_0044.get("blockingFindings", [])) == 2,
+            "episode 0044 curator non-approval was not preserved")
+    require(review_0044.get("validationClaimRetraction", {}).get("status") ==
+            "RETRACTED_AS_UNSUPPORTED_BY_INDEPENDENT_REPLAY",
+            "episode 0044 unsupported validator exit-0 claim was not retracted")
+    require(overlay_0044.get("status") == "CORRECTED_PENDING_REREVIEW" and
+            overlay_0044.get("effectiveStatus", {}).get("effectiveCurationStatus") == "BEHAVIOR_VERIFIED" and
+            overlay_0044.get("effectiveStatus", {}).get("derivedSftViewStatus") == "QUARANTINED" and
+            overlay_0044.get("effectiveStatus", {}).get("promotionBlocked") is True and
+            overlay_0044.get("effectiveStatus", {}).get("curatorRereviewRequired") is True,
+            "episode 0044 correction/rereview gate mismatch")
+    require(overlay_0044.get("authoritativePolicyResolution", {}).get("status") ==
+            "RESOLVED_WITHOUT_HUMAN_POLICY_CHOICE" and
+            overlay_0044.get("validatorCorrection", {}).get("derivedSftPrivacyWeakened") is False and
+            overlay_0044.get("validatorCorrection", {}).get("rawSecretDetectionWeakened") is False,
+            "episode 0044 validator scope resolution weakened privacy or secret controls")
+    require(overlay_0044.get("validationClaimCorrection", {}).get("retractionStatus") ==
+            "RETRACTED_AS_UNSUPPORTED_BY_INDEPENDENT_REPLAY",
+            "episode 0044 correction overlay lacks validator-claim retraction")
+    for fixture_ref_0044 in overlay_0044.get("regressionFixtures", []):
+        local_ref(fixture_ref_0044, "episode 0044 privacy-scope regression fixture")
+
+    require(entry_0044.get("effectiveCurationStatus") == "BEHAVIOR_VERIFIED" and
+            entry_0044.get("promotionBlocked") is True and
+            entry_0044.get("sftEligibility", {}).get("status") == "NEEDS_HUMAN_REVIEW" and
+            entry_0044.get("derivedSftView", {}).get("status") == "QUARANTINED" and
+            entry_0044.get("correctionStatus") == "CORRECTED_PENDING_REREVIEW",
+            "episode 0044 manifest effective status mismatch")
+    local_ref(entry_0044.get("independentCurationReview", {}), "episode 0044 independent review")
+    local_ref(entry_0044.get("correctionOverlay", {}), "episode 0044 correction overlay")
+    require(entry_0044.get("independentCurationReview", {}).get("sha256") == expected_review_hash_0044 and
+            entry_0044.get("correctionOverlay", {}).get("sha256") == expected_overlay_hash_0044,
+            "episode 0044 manifest review/overlay hash binding mismatch")
+    require(entry_0044.get("validationClaimCorrection", {}).get("status") ==
+            "RETRACTED_AND_CORRECTED_PENDING_REREVIEW",
+            "episode 0044 manifest validator-claim correction mismatch")
+    require(not (DATASET / f"curated/sft/{episode_0044_id}.json").exists() and
+            not (DATASET / f"evaluation/{episode_0044_id}.json").exists() and
+            not (DATASET / f"rl/v1/sidecars/{episode_0044_id}.json").exists() and
+            not (DATASET / f"rl/v1/preferences/{episode_0044_id}.json").exists(),
+            "episode 0044 emitted an unauthorized promotion, RL, preference, or evaluation artifact")
+
+    curator_trace_0044 = overlay_0044.get("curatorDecision", {}).get("sealedTrace", {})
+    resolved_curator_0044 = {
+        name: trace_ref(curator_trace_0044.get(name, {}), "episode 0044 curator non-approval", args.sealed_traces)
+        for name in ("events", "metadata", "seal")
+    }
+    if args.sealed_traces and all(resolved_curator_0044.values()):
+        curator_seal_0044 = load(resolved_curator_0044["seal"])
+        curator_metadata_0044 = load(resolved_curator_0044["metadata"])
+        require(curator_seal_0044.get("complete") is True and curator_seal_0044.get("exitCode") == 0,
+                "episode 0044 curator seal incomplete or failed")
+        require(curator_metadata_0044.get("agent") == "dataset-curator" and
+                curator_metadata_0044.get("promptVersion") == "bdd-java-dataset-curator-v2" and
+                curator_metadata_0044.get("captureMode") == "RAW_EVENT_STREAM",
+                "episode 0044 curator provenance mismatch")
+        audit_event_chain(resolved_curator_0044["events"], curator_seal_0044,
+                          "episode 0044 curator non-approval")
+        require(audit_event_pairs(resolved_curator_0044["events"],
+                                  "episode 0044 curator non-approval") == (65, 65, 65),
+                "episode 0044 curator tool proof is not 65/65/65")
+
+    source_trace_0044 = entry_0044.get("sealedTraceArtifacts", {})
+    resolved_source_0044 = {
+        name: trace_ref(source_trace_0044.get(name, {}), "episode 0044 source trace", args.sealed_traces)
+        for name in ("events", "metadata", "seal")
+    }
+    if args.sealed_traces and all(resolved_source_0044.values()):
+        source_seal_0044 = load(resolved_source_0044["seal"])
+        audit_event_chain(resolved_source_0044["events"], source_seal_0044,
+                          "episode 0044 source trace")
+        require(audit_event_pairs(resolved_source_0044["events"],
+                                  "episode 0044 source trace") == (64, 64, 64),
+                "episode 0044 source tool proof is not 64/64/64")
+
     if failures:
         print("validate-audit-corrections: FAIL")
         for failure in sorted(set(failures)):

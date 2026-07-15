@@ -19,6 +19,12 @@ SCHEMA = pathlib.Path(os.environ.get(
     'BDD_JAVA_EPISODE_SCHEMA',
     pathlib.Path.home() / '.pi/agent/skills/multi-agent/schemas/bdd-java-episode-v2.schema.json'
 ))
+MULTI_AGENT_SKILL_ROOT = pathlib.Path(os.environ.get(
+    'MULTI_AGENT_SKILL_DIR',
+    pathlib.Path.home() / '.pi/agent/skills/multi-agent'
+))
+SFT_VALIDATOR = MULTI_AGENT_SKILL_ROOT / 'enforcement/packs/pi-java-multiagent/validators/validate-sft-candidate.py'
+PRIVACY_FIXTURES = DATASET / 'scripts/fixtures/privacy-scope'
 TERMINATIONS = {
     'VERIFIED_SUCCESS','TRAINING_CAPTURE_UNAVAILABLE','FRAMEWORK_INCOHERENCE','UNSUPPORTED_JAVA_CONSTRUCT','SPECIFICATION_AMBIGUITY',
     'DOMAIN_MODEL_INCONSISTENCY','MODEL_TOOL_ERROR','MODEL_REASONING_ERROR','BASELINE_FAILURE',
@@ -146,11 +152,40 @@ require(seen == expected_paths, f'manifest paths do not match dataset files; mis
 require(v2_entries == len(v2_files), f'expected {len(v2_files)} rawV2 manifest entries, found {v2_entries}')
 require(incident_entries == len(incident_files), f'expected {len(incident_files)} incident manifest entries, found {incident_entries}')
 
-# Check metadata files for obvious private home paths or common secret labels.
-secret_re = re.compile(r'(PRIVATE KEY|BEGIN RSA|AWS_SECRET|SECRET_ACCESS_KEY|/home/[^/\s]+)', re.I)
-for path in [MANIFEST, SCHEMA, DATASET / 'README.md', DATASET / 'artifacts/dataset-v2-layout-validation.json', *v2_files, *incident_files]:
+# Raw V2 episodes are immutable, unsanitized sealed evidence. Preserve observed
+# private machine paths there, while continuing to reject credential/secret
+# material. Private-path hygiene is enforced on newly derived SFT messages by
+# the workflow-owned SFT validator, not by rewriting raw evidence.
+secret_re = re.compile(r'(PRIVATE KEY|BEGIN RSA|BEGIN EC|BEGIN OPENSSH|AWS_SECRET|SECRET_ACCESS_KEY)', re.I)
+private_path_re = re.compile(r'(?:/home/[^/\s]+|/Users/[^/\s]+|[A-Z]:\\\\Users\\\\[^\\\s]+)', re.I)
+metadata_paths = [MANIFEST, SCHEMA, DATASET / 'README.md', DATASET / 'artifacts/dataset-v2-layout-validation.json', *incident_files]
+for path in [*metadata_paths, *v2_files]:
     if path.is_file():
-        require(not secret_re.search(path.read_text(errors='ignore')), f'private path or secret-like text in {path}')
+        require(not secret_re.search(path.read_text(errors='ignore')), f'secret-like text in {path}')
+for path in metadata_paths:
+    if path.is_file():
+        require(not private_path_re.search(path.read_text(errors='ignore')), f'private path in mutable metadata {path}')
+
+raw_private_fixture = PRIVACY_FIXTURES / 'raw-private-path-evidence.json'
+raw_secret_fixture = PRIVACY_FIXTURES / 'raw-secret-blocked.json'
+derived_private_fixture = PRIVACY_FIXTURES / 'derived-private-path-blocked.messages.json'
+derived_neutral_fixture = PRIVACY_FIXTURES / 'derived-neutralized-path-pass.messages.json'
+for fixture in (raw_private_fixture, raw_secret_fixture, derived_private_fixture, derived_neutral_fixture):
+    require(fixture.is_file(), f'missing privacy-scope regression fixture {fixture}')
+if raw_private_fixture.is_file():
+    raw_fixture_text = raw_private_fixture.read_text(errors='ignore')
+    require(private_path_re.search(raw_fixture_text), 'raw private-path fixture does not exercise private-path detection')
+    require(not secret_re.search(raw_fixture_text), 'raw private-path fixture unexpectedly contains secret material')
+if raw_secret_fixture.is_file():
+    require(secret_re.search(raw_secret_fixture.read_text(errors='ignore')), 'raw secret fixture does not exercise secret detection')
+require(SFT_VALIDATOR.is_file(), f'missing workflow-owned SFT validator {SFT_VALIDATOR}')
+if SFT_VALIDATOR.is_file() and derived_private_fixture.is_file():
+    blocked = subprocess.run([sys.executable, str(SFT_VALIDATOR), str(derived_private_fixture)], cwd=ROOT, text=True, capture_output=True, check=False)
+    require(blocked.returncode != 0 and 'SFT-PRIVATE-PATH-001' in blocked.stdout,
+            'derived SFT private-path regression fixture was not blocked')
+if SFT_VALIDATOR.is_file() and derived_neutral_fixture.is_file():
+    allowed = subprocess.run([sys.executable, str(SFT_VALIDATOR), str(derived_neutral_fixture)], cwd=ROOT, text=True, capture_output=True, check=False)
+    require(allowed.returncode == 0, f'neutralized derived SFT fixture failed: {allowed.stdout.strip()} {allowed.stderr.strip()}')
 
 rl_validator = ROOT / 'scripts/validate-rl-dataset'
 require(rl_validator.is_file(), 'missing RL sidecar validator')

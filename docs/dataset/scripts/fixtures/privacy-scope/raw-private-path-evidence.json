@@ -1,0 +1,4 @@
+{
+  "captureMode": "RAW_EVENT_STREAM",
+  "observedCommand": "cd /home/example/workspace/project && ./bin/javaspec run"
+}

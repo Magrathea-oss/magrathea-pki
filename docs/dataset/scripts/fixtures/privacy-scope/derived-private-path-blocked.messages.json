@@ -1,0 +1,8 @@
+{
+  "messages": [
+    {
+      "role": "assistant",
+      "content": "Read /home/example/workspace/project/Secret.java"
+    }
+  ]
+}

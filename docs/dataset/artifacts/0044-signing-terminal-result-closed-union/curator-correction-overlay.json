@@ -1,0 +1,223 @@
+{
+  "schemaVersion": "dataset-curation-correction-overlay-v1",
+  "episodeId": "0044-signing-terminal-result-closed-union",
+  "status": "CORRECTED_PENDING_REREVIEW",
+  "scope": "IMMUTABLE_RAW_AND_QUARANTINED_SFT_VALIDATOR_SCOPE_AND_MUTABLE_CLASSIFICATION_ONLY",
+  "curatorDecision": {
+    "curatorStatus": "NEEDS_HUMAN_REVIEW",
+    "decision": "KEEP_QUARANTINED_NO_PROMOTION",
+    "promotionEligible": false,
+    "traceId": "730854ab-7b51-4687-b1c0-a005de523a62",
+    "promptVersion": "bdd-java-dataset-curator-v2",
+    "reviewedDatasetCommit": "83746fe079be68c747eb576cd6b2818394967357",
+    "reviewedDatasetTree": "505977254c7ce3f642b667995abeccd877fd17b7",
+    "partitionFamily": "kms-signing-operation-identity",
+    "coPartitionWith": [
+      "0035-signing-operation-id-canonical-base64url",
+      "0036-signing-operation-kind-sign-content",
+      "0037-signing-request-fingerprint-opaque-32-byte",
+      "0038-signing-scheme-stable-vocabulary",
+      "0039-signing-request-binding-exact-identity",
+      "0040-signing-terminal-outcome-stable-vocabulary",
+      "0041-signing-success-result-exact-p256-der",
+      "0042-signing-failure-result-code-only",
+      "0043-signing-uncertain-result-code-only"
+    ],
+    "blockingFindings": [
+      {
+        "id": "0044-VALIDATION-CLAIM-CONTRADICTION",
+        "finding": "Independent execution at the reviewed commit disproved the raw episode's recorded ./scripts/validate-dataset exitCode 0 claim."
+      },
+      {
+        "id": "0044-RAW-PRIVACY-POLICY-CONFLICT",
+        "finding": "The reviewed repository validator rejected directly observed private machine paths in immutable unsanitized raw V2 evidence."
+      }
+    ],
+    "persistedReview": {
+      "path": "docs/dataset/artifacts/final-curation/0044-independent-review.json",
+      "sha256": "d4c16963c9f951664e62e7d56b33fe6395cea9aa4d11cdd8c53c0382287281e9",
+      "byteSize": 6486
+    },
+    "sealedTrace": {
+      "events": {
+        "path": "trajectory://019f5dc5-436e-7600-9301-15f4d2cd4e03/730854ab-7b51-4687-b1c0-a005de523a62/events.jsonl",
+        "sha256": "5c747c39049ac8f4f23419d7d895ba152b0c1fb40ff9d5b4ce1a926b1e01d8e7",
+        "byteSize": 1783988
+      },
+      "metadata": {
+        "path": "trajectory://019f5dc5-436e-7600-9301-15f4d2cd4e03/730854ab-7b51-4687-b1c0-a005de523a62/metadata.json",
+        "sha256": "abe034166005e3d6fe3e78a67ef0fa13cb85ae5c0252f7469371cbd41d575777",
+        "byteSize": 103015
+      },
+      "seal": {
+        "path": "trajectory://019f5dc5-436e-7600-9301-15f4d2cd4e03/730854ab-7b51-4687-b1c0-a005de523a62/seal.json",
+        "sha256": "d77c425b04cab96a642ad571e50c41ce61d8499d6b850e87c32ea94c04ac5d93",
+        "byteSize": 203793
+      },
+      "eventCount": 277,
+      "finalEventHash": "9107de3f56e6391194c5872036a3bc99235d50cc35b9ca77cc4d489dbe900f3f",
+      "assistantToolCalls": 65,
+      "toolExecutionStarts": 65,
+      "toolExecutionEnds": 65,
+      "complete": true,
+      "exitCode": 0,
+      "changedFiles": []
+    }
+  },
+  "immutableSources": {
+    "rawEpisode": {
+      "path": "docs/dataset/raw/v2/0044-signing-terminal-result-closed-union.json",
+      "sha256": "1ac7a1bd5af9833bd9fb449fd6c10873319a1954b9cc37e3ba33f5ddeceaf1e8",
+      "byteSize": 67994,
+      "unchanged": true
+    },
+    "quarantinedSft": {
+      "path": "docs/dataset/curated/quarantine/0044-signing-terminal-result-closed-union.json",
+      "sha256": "c5b44ddca193074fba1b8d9fc49961de426b93db8f311b23928696c716d72de5",
+      "byteSize": 80255,
+      "messagesCanonicalSha256": "140a85701a09f5673f81b1fba44a8e01b4343e8f724bdd25ffba3d74e8418d7d",
+      "unchanged": true,
+      "curatorDisposition": "NEEDS_HUMAN_REVIEW_NO_PROMOTION"
+    },
+    "sourceTrace": {
+      "traceId": "e99dc5b7-16ab-400d-9c66-b5137004c5a1",
+      "eventsSha256": "9e5763986fd3b4280ec1841c98f8a10bbbb2f9c6317fa53dd6680a5a2bd9d05e",
+      "metadataSha256": "73bd4d2fde2ad206b789854cdeb375f5fc0d8affcf1ff51571705dfbc22a5506",
+      "sealSha256": "01bd3a0a4f932e022dc8817dba8549766a656b3ef5c70d483430cce70b60e4fb",
+      "eventCount": 323,
+      "finalEventHash": "ac12325cb7fcc32a51240dde41617edae0aa9eeace4d2ea89ce416648916d0aa",
+      "referencesUnchanged": true
+    }
+  },
+  "validationClaimCorrection": {
+    "recordedHistoricalClaim": "./scripts/validate-dataset exitCode 0 after dataset artifact generation",
+    "independentCuratorResultAtReviewedCommit": "EXIT_1_PRIVATE_PATH_IN_RAW_V2",
+    "retractionStatus": "RETRACTED_AS_UNSUPPORTED_BY_INDEPENDENT_REPLAY",
+    "historicalRawFieldMutated": false,
+    "effectiveCurrentResult": "PASS_AFTER_VALIDATOR_SCOPE_CORRECTION"
+  },
+  "authoritativePolicyResolution": {
+    "status": "RESOLVED_WITHOUT_HUMAN_POLICY_CHOICE",
+    "basis": [
+      {
+        "source": "active bdd-java workflow Dataset Rule",
+        "rule": "Raw event streams, metadata, seals, and raw episodes remain immutable and unsanitized; private machine paths are removed only when deriving a new training view."
+      },
+      {
+        "source": "dataset-writer Derived-view privacy boundary",
+        "rule": "Never sanitize or rewrite raw evidence; sanitize only a newly derived training view and require the workflow-owned SFT validator."
+      },
+      {
+        "source": "docs/dataset/README.md Admission policy",
+        "rule": "Raw V2 may retain directly observed private machine paths but never credentials or secret material; private-path and harness gates apply to derived SFT messages."
+      }
+    ],
+    "conclusion": "The former validator conflated private paths with secrets and applied both to raw V2. Raw private-path rejection was outside policy scope; secret detection remains applicable to raw evidence, and derived SFT privacy remains enforced by validate-sft-candidate.py."
+  },
+  "validatorCorrection": {
+    "path": "scripts/validate-dataset",
+    "reviewedVersionSha256": "5fcc652ded6dddd36643d5d690e1ad876c2d512ff09dc4b60a7f22b70e6a18cc",
+    "correctedVersionSha256": "151fec7dd521e365e1041708366bdd3c41bcadfb7243c99a6cd230580ce366ff",
+    "changes": [
+      "Split credential/secret detection from private-path detection.",
+      "Continue scanning every raw V2 episode for secret material.",
+      "Exclude immutable raw V2 only from private machine-path rejection.",
+      "Continue scanning mutable metadata and incidents for private paths.",
+      "Invoke the workflow-owned SFT validator against regression fixtures proving a derived private path is blocked and a neutralized path passes."
+    ],
+    "derivedSftPrivacyWeakened": false,
+    "rawSecretDetectionWeakened": false
+  },
+  "regressionFixtures": [
+    {
+      "path": "docs/dataset/scripts/fixtures/privacy-scope/raw-private-path-evidence.json",
+      "sha256": "8ea631963428e5e5879e030c5e495aa47b382cddb5ea07971f9dca65a0d826c1",
+      "byteSize": 121,
+      "expected": "ALLOWED_AS_RAW_UNSANITIZED_EVIDENCE"
+    },
+    {
+      "path": "docs/dataset/scripts/fixtures/privacy-scope/raw-secret-blocked.json",
+      "sha256": "d4758ddbc321cad390ab8694c3cfe729b41eae67a291c99dad4c906d58fffea3",
+      "byteSize": 91,
+      "expected": "BLOCKED_BY_RAW_SECRET_DETECTION"
+    },
+    {
+      "path": "docs/dataset/scripts/fixtures/privacy-scope/derived-private-path-blocked.messages.json",
+      "sha256": "21058a189075de1cf4d363452263db204207ea689a7132986beaab9c5d1ebd29",
+      "byteSize": 131,
+      "expected": "BLOCKED_WITH_SFT_PRIVATE_PATH_001"
+    },
+    {
+      "path": "docs/dataset/scripts/fixtures/privacy-scope/derived-neutralized-path-pass.messages.json",
+      "sha256": "38540fb155541d0284eff395ea26582e1302e977d936d7bcfff12d9310fe23cd",
+      "byteSize": 111,
+      "expected": "PASS"
+    }
+  ],
+  "blockingFindingsResolution": [
+    {
+      "id": "0044-VALIDATION-CLAIM-CONTRADICTION",
+      "resolution": "The unsupported historical exit-0 claim is explicitly retracted by the independent review and this correction overlay. Current validation is reported only from post-correction execution."
+    },
+    {
+      "id": "0044-RAW-PRIVACY-POLICY-CONFLICT",
+      "resolution": "Validator scope now follows the explicit raw-versus-derived privacy boundary without mutating either reviewed artifact."
+    }
+  ],
+  "effectiveStatus": {
+    "recordedCurationStatus": "BEHAVIOR_VERIFIED",
+    "effectiveCurationStatus": "BEHAVIOR_VERIFIED",
+    "derivedSftViewStatus": "QUARANTINED",
+    "correctionStatus": "CORRECTED_PENDING_REREVIEW",
+    "sftEligibility": "NEEDS_HUMAN_REVIEW",
+    "promotionBlocked": true,
+    "independentCuratorReviewRequested": true,
+    "curatorRereviewRequired": true,
+    "rlSidecar": "NOT_EMITTED",
+    "preferenceArtifact": "NOT_EMITTED",
+    "evaluationEligibility": "NOT_ELIGIBLE",
+    "evaluationArtifact": "NOT_EMITTED"
+  },
+  "validation": {
+    "status": "PASS_WITH_PRE_EXISTING_AGENT_CONTRACT_GOVERNANCE_WARNINGS_PENDING_FRESH_CURATOR",
+    "rawEpisodeSchemaAndImmutability": "PASS_SHA256_1ac7a1bd5af9833bd9fb449fd6c10873319a1954b9cc37e3ba33f5ddeceaf1e8",
+    "quarantinedSftImmutability": "PASS_SHA256_c5b44ddca193074fba1b8d9fc49961de426b93db8f311b23928696c716d72de5",
+    "curatorSealAndHashChain": "PASS_277_EVENTS",
+    "curatorStructuredToolPairing": "PASS_65_OF_65_OF_65",
+    "sourceSealAndHashChain": "PASS_323_EVENTS",
+    "sourceStructuredToolPairing": "PASS_64_OF_64_OF_64",
+    "sftCandidatePrivacy": "PASS_0044_63_MESSAGES",
+    "datasetValidator": "PASS",
+    "rlDatasetValidator": "PASS_NO_0044_SIDECAR",
+    "auditCorrectionValidator": "PASS_WITH_SEALED_TRACES",
+    "regressionPrivacyScope": "PASS_RAW_PATH_ALLOWED_RAW_SECRET_BLOCKED_DERIVED_PATH_BLOCKED_NEUTRALIZED_PATH_PASS"
+  },
+  "freshRereviewHandoff": {
+    "required": true,
+    "status": "PENDING_FRESH_INDEPENDENT_REVIEW",
+    "reviewer": "dataset-curator",
+    "artifactPath": "docs/dataset/curated/quarantine/0044-signing-terminal-result-closed-union.json",
+    "artifactSha256": "c5b44ddca193074fba1b8d9fc49961de426b93db8f311b23928696c716d72de5",
+    "artifactByteSize": 80255,
+    "messagesCanonicalSha256": "140a85701a09f5673f81b1fba44a8e01b4343e8f724bdd25ffba3d74e8418d7d",
+    "rawEpisodeSha256": "1ac7a1bd5af9833bd9fb449fd6c10873319a1954b9cc37e3ba33f5ddeceaf1e8",
+    "partitionFamily": "kms-signing-operation-identity",
+    "coPartitionWith": [
+      "0035-signing-operation-id-canonical-base64url",
+      "0036-signing-operation-kind-sign-content",
+      "0037-signing-request-fingerprint-opaque-32-byte",
+      "0038-signing-scheme-stable-vocabulary",
+      "0039-signing-request-binding-exact-identity",
+      "0040-signing-terminal-outcome-stable-vocabulary",
+      "0041-signing-success-result-exact-p256-der",
+      "0042-signing-failure-result-code-only",
+      "0043-signing-uncertain-result-code-only"
+    ],
+    "requestedDecision": "FRESH_INDEPENDENT_SFT_REREVIEW",
+    "prohibitedOutputs": [
+      "RL",
+      "PREFERENCE",
+      "EVALUATION"
+    ]
+  }
+}

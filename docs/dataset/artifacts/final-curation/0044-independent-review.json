@@ -1,0 +1,136 @@
+{
+  "schemaVersion": "independent-sft-review-v1",
+  "reviewId": "review0044",
+  "episodeId": "0044-signing-terminal-result-closed-union",
+  "decision": "NEEDS_HUMAN_REVIEW",
+  "reviewer": "dataset-curator",
+  "reviewedAt": "2026-07-15",
+  "curatorProvenance": {
+    "curatorStatus": "NEEDS_HUMAN_REVIEW",
+    "decision": "KEEP_QUARANTINED_NO_PROMOTION",
+    "decisionTraceId": "730854ab-7b51-4687-b1c0-a005de523a62",
+    "reviewedRepositoryHead": "83746fe079be68c747eb576cd6b2818394967357",
+    "reviewedRepositoryTree": "505977254c7ce3f642b667995abeccd877fd17b7",
+    "promptVersion": "bdd-java-dataset-curator-v2",
+    "captureMode": "RAW_EVENT_STREAM",
+    "sealedTrace": {
+      "events": {
+        "path": "trajectory://019f5dc5-436e-7600-9301-15f4d2cd4e03/730854ab-7b51-4687-b1c0-a005de523a62/events.jsonl",
+        "sha256": "5c747c39049ac8f4f23419d7d895ba152b0c1fb40ff9d5b4ce1a926b1e01d8e7",
+        "mediaType": "application/x-ndjson",
+        "byteSize": 1783988
+      },
+      "metadata": {
+        "path": "trajectory://019f5dc5-436e-7600-9301-15f4d2cd4e03/730854ab-7b51-4687-b1c0-a005de523a62/metadata.json",
+        "sha256": "abe034166005e3d6fe3e78a67ef0fa13cb85ae5c0252f7469371cbd41d575777",
+        "mediaType": "application/json",
+        "byteSize": 103015
+      },
+      "seal": {
+        "path": "trajectory://019f5dc5-436e-7600-9301-15f4d2cd4e03/730854ab-7b51-4687-b1c0-a005de523a62/seal.json",
+        "sha256": "d77c425b04cab96a642ad571e50c41ce61d8499d6b850e87c32ea94c04ac5d93",
+        "mediaType": "application/json",
+        "byteSize": 203793
+      },
+      "eventCount": 277,
+      "finalEventHash": "9107de3f56e6391194c5872036a3bc99235d50cc35b9ca77cc4d489dbe900f3f",
+      "assistantToolCalls": 65,
+      "toolExecutionStarts": 65,
+      "toolExecutionEnds": 65,
+      "complete": true,
+      "exitCode": 0,
+      "changedFiles": []
+    }
+  },
+  "reviewedRepository": {
+    "datasetCommit": "83746fe079be68c747eb576cd6b2818394967357",
+    "datasetTree": "505977254c7ce3f642b667995abeccd877fd17b7",
+    "implementationCommit": "73f5d67025f2bbf17567e01dccffd5a6aa4d3855",
+    "implementationTree": "17bb657618a2281e41dbc6406144de742e3b6c1c",
+    "implementationBase": "0f07555d3fb0a2fe35147a816dc17fc24bc4bb7b"
+  },
+  "sourceCaptureMode": "RAW_EVENT_STREAM",
+  "rawCurationStatus": "BEHAVIOR_VERIFIED",
+  "effectiveCurationStatus": "BEHAVIOR_VERIFIED",
+  "derivedSftStatus": "QUARANTINED",
+  "sftEligibility": "NEEDS_HUMAN_REVIEW",
+  "promotionBlocked": true,
+  "partitionFamily": "kms-signing-operation-identity",
+  "coPartitionWith": [
+    "0035-signing-operation-id-canonical-base64url",
+    "0036-signing-operation-kind-sign-content",
+    "0037-signing-request-fingerprint-opaque-32-byte",
+    "0038-signing-scheme-stable-vocabulary",
+    "0039-signing-request-binding-exact-identity",
+    "0040-signing-terminal-outcome-stable-vocabulary",
+    "0041-signing-success-result-exact-p256-der",
+    "0042-signing-failure-result-code-only",
+    "0043-signing-uncertain-result-code-only"
+  ],
+  "reviewedArtifacts": [
+    {
+      "id": "raw-v2",
+      "path": "docs/dataset/raw/v2/0044-signing-terminal-result-closed-union.json",
+      "sha256": "1ac7a1bd5af9833bd9fb449fd6c10873319a1954b9cc37e3ba33f5ddeceaf1e8",
+      "byteSize": 67994,
+      "unchanged": true
+    },
+    {
+      "id": "quarantined-sft",
+      "path": "docs/dataset/curated/quarantine/0044-signing-terminal-result-closed-union.json",
+      "sha256": "c5b44ddca193074fba1b8d9fc49961de426b93db8f311b23928696c716d72de5",
+      "byteSize": 80255,
+      "messagesCanonicalSha256": "140a85701a09f5673f81b1fba44a8e01b4343e8f724bdd25ffba3d74e8418d7d",
+      "unchanged": true
+    },
+    {
+      "id": "implementation-patch",
+      "path": "docs/dataset/artifacts/0044-signing-terminal-result-closed-union/worktree.patch",
+      "sha256": "c2bc7da48c97d42a6662c3e3ba7641adbdbfec2f577cfc1b16039e034e3199b9",
+      "byteSize": 5904
+    },
+    {
+      "id": "trace-validation",
+      "path": "docs/dataset/artifacts/0044-signing-terminal-result-closed-union/trace-validation.json",
+      "sha256": "2c689dcb870bc7528fccb99c3f7b105ebc14f86d108902859b8b791854e3defd",
+      "byteSize": 13890
+    },
+    {
+      "id": "verification-evidence",
+      "path": "docs/dataset/artifacts/0044-signing-terminal-result-closed-union/verification-evidence.json",
+      "sha256": "33a6b1770aad425cab1047494b32a263e93c81c1de29d3b95712b067e3fd8244",
+      "byteSize": 10686
+    }
+  ],
+  "sourceSealedTrace": {
+    "traceId": "e99dc5b7-16ab-400d-9c66-b5137004c5a1",
+    "eventsSha256": "9e5763986fd3b4280ec1841c98f8a10bbbb2f9c6317fa53dd6680a5a2bd9d05e",
+    "metadataSha256": "73bd4d2fde2ad206b789854cdeb375f5fc0d8affcf1ff51571705dfbc22a5506",
+    "sealSha256": "01bd3a0a4f932e022dc8817dba8549766a656b3ef5c70d483430cce70b60e4fb",
+    "eventCount": 323,
+    "finalEventHash": "ac12325cb7fcc32a51240dde41617edae0aa9eeace4d2ea89ce416648916d0aa"
+  },
+  "blockingFindings": [
+    {
+      "id": "0044-VALIDATION-CLAIM-CONTRADICTION",
+      "finding": "The raw episode records the repository dataset validator as exitCode 0 after artifact generation, but independent execution at reviewed commit 83746fe079be68c747eb576cd6b2818394967357 exited 1.",
+      "exactFailure": "private path or secret-like text in docs/dataset/raw/v2/0044-signing-terminal-result-closed-union.json"
+    },
+    {
+      "id": "0044-RAW-PRIVACY-POLICY-CONFLICT",
+      "finding": "Workflow policy requires raw episodes to remain immutable and unsanitized, while the reviewed scripts/validate-dataset rejected private paths across all raw V2 files. The read-only curator could not choose between mutating evidence and correcting validator scope."
+    }
+  ],
+  "validationClaimRetraction": {
+    "recordedClaim": "./scripts/validate-dataset exitCode 0 after dataset artifact generation",
+    "independentResultAtReviewedCommit": "EXIT_1",
+    "status": "RETRACTED_AS_UNSUPPORTED_BY_INDEPENDENT_REPLAY",
+    "effect": "The historical raw field remains immutable; this overlay supersedes it for effective validation status."
+  },
+  "exclusions": {
+    "rl": "NOT_EMITTED",
+    "preference": "NOT_EMITTED",
+    "evaluation": "NOT_EMITTED"
+  },
+  "reason": "Independent curator trace 730854ab-7b51-4687-b1c0-a005de523a62 withheld approval, preserved raw and quarantine bytes, retracted the unsupported validate-dataset exit-0 claim through this append-only review, and required authoritative validator-scope resolution followed by fresh independent review."
+}
