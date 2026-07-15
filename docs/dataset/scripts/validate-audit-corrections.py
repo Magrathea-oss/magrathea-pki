@@ -5726,15 +5726,16 @@ def main() -> int:
     # README corpus counts and status ranges are accepted only when they match the
     # mechanically enumerated raw, promoted, quarantine, and manifest classifications.
     readme_text = (DATASET / "README.md").read_text(encoding="utf-8")
-    require(len(raw) == 49 and len(promoted_views) == 30 and len(quarantined_views) == 49,
-            "README corpus-count prerequisites are not 49 raw / 30 promoted / 49 quarantine")
+    require(len(raw) == 50 and len(promoted_views) == 30 and len(quarantined_views) == 50,
+            "README corpus-count prerequisites are not 50 raw / 30 promoted / 50 quarantine")
     require(all(by_id.get(episode_id, {}).get("behaviorVerification", {}).get("status") == "VERIFIED"
                 for episode_id in raw),
             "README historical BEHAVIOR_VERIFIED count is not supported by manifest behavior verification")
-    require("`raw/v2/` contains 49 immutable structured episode records" in readme_text and
-            "All 49 raw behaviors remain historically `BEHAVIOR_VERIFIED`" in readme_text and
+    require("`raw/v2/` contains 50 immutable structured episode records" in readme_text and
+            "All 50 raw behaviors remain historically `BEHAVIOR_VERIFIED`" in readme_text and
             "Episodes `0020` through `0049` have final `CURATED_SFT` exports" in readme_text and
             "episodes 0035–0049 are co-partitioned in `kms-signing-operation-identity`" in readme_text and
+            "episode 0050 starts `kms-key-policy-identity`" in readme_text and
             "contains episodes 0020 through 0049" in readme_text,
             "README corpus counts, curation range, or partition range are stale")
 

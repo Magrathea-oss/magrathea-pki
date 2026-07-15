@@ -1,0 +1,110 @@
+diff --git a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/InvalidPolicyIdException.java b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/InvalidPolicyIdException.java
+new file mode 100644
+index 0000000..e25e18c
+--- /dev/null
++++ b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/InvalidPolicyIdException.java
+@@ -0,0 +1,15 @@
++package com.magrathea.trustengine.kms.policy;
++
++public final class InvalidPolicyIdException extends IllegalArgumentException {
++    private static final String CODE = "INVALID_POLICY_ID";
++    private static final String MESSAGE =
++            "PolicyId must be a canonical 16-byte unpadded base64url token";
++
++    InvalidPolicyIdException() {
++        super(MESSAGE);
++    }
++
++    public String code() {
++        return CODE;
++    }
++}
+diff --git a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicyId.java b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicyId.java
+new file mode 100644
+index 0000000..847e5c9
+--- /dev/null
++++ b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicyId.java
+@@ -0,0 +1,28 @@
++package com.magrathea.trustengine.kms.policy;
++
++import java.util.Base64;
++
++public record PolicyId(String token) {
++    private static final int TOKEN_LENGTH = 22;
++    private static final int DECODED_LENGTH = 16;
++
++    public PolicyId {
++        if (!isCanonical(token)) {
++            throw new InvalidPolicyIdException();
++        }
++    }
++
++    private static boolean isCanonical(String token) {
++        if (token == null || token.length() != TOKEN_LENGTH) {
++            return false;
++        }
++
++        try {
++            byte[] decoded = Base64.getUrlDecoder().decode(token);
++            return decoded.length == DECODED_LENGTH
++                    && Base64.getUrlEncoder().withoutPadding().encodeToString(decoded).equals(token);
++        } catch (IllegalArgumentException invalidBase64Url) {
++            return false;
++        }
++    }
++}
+diff --git a/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyIdSpec.java b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyIdSpec.java
+new file mode 100644
+index 0000000..f804062
+--- /dev/null
++++ b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyIdSpec.java
+@@ -0,0 +1,49 @@
++package spec.com.magrathea.trustengine.kms.policy;
++
++import com.magrathea.trustengine.kms.policy.InvalidPolicyIdException;
++import com.magrathea.trustengine.kms.policy.PolicyId;
++
++public class PolicyIdSpec extends PolicyIdSpecSupport {
++    /**
++     * ADR 0012; REQ-KMS-KEY-POLICY-001/002/005 — features/kms/key-policy.feature
++     */
++    public void it_accepts_only_a_canonical_16_byte_base64url_policy_identity_without_normalization() {
++        String canonicalToken = "cG9saWN5LTAwMDAwMDAwMQ";
++
++        shouldBeARecord();
++        beConstructedWith(canonicalToken);
++        token().shouldReturn(canonicalToken);
++
++        PolicyId identity = new PolicyId(canonicalToken);
++        shouldEqual(identity, new PolicyId(canonicalToken));
++        shouldEqual(identity.hashCode(), new PolicyId(canonicalToken).hashCode());
++        shouldEqual(identity.equals(new PolicyId("CG9saWN5LTAwMDAwMDAwMQ")), false);
++
++        String[] invalidTokens = {
++                null,
++                "",
++                "cG9saWN5LTAwMDAwMDAwM",
++                "cG9saWN5LTAwMDAwMDAwMQQ",
++                "cG9saWN5LTAwMDAwMDAwMQ==",
++                "+G9saWN5LTAwMDAwMDAwMQ",
++                "/G9saWN5LTAwMDAwMDAwMQ",
++                "éG9saWN5LTAwMDAwMDAwMQ",
++                "cG9saWN5LTAwMDAwMDAwMR"
++        };
++
++        for (String invalidToken : invalidTokens) {
++            try {
++                new PolicyId(invalidToken);
++                throw new AssertionError("Expected an invalid policy identity to be rejected");
++            } catch (InvalidPolicyIdException invalidIdentity) {
++                shouldEqual(invalidIdentity.code(), "INVALID_POLICY_ID");
++                shouldEqual(
++                        invalidIdentity.getMessage(),
++                        "PolicyId must be a canonical 16-byte unpadded base64url token");
++                if (invalidToken != null && !invalidToken.isEmpty()) {
++                    shouldEqual(invalidIdentity.getMessage().contains(invalidToken), false);
++                }
++            }
++        }
++    }
++}
