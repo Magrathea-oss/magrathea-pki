@@ -18,6 +18,7 @@ import com.magrathea.trustengine.application.kms.key.KeyCustodyPort;
 import com.magrathea.trustengine.application.kms.key.KeyDestructionAuditOutcome;
 import com.magrathea.trustengine.application.kms.key.PlaintextPrivateKeyCustodyConstraint;
 import com.magrathea.trustengine.application.kms.key.RecoveredCustodiedKey;
+import com.magrathea.trustengine.apiadapter.kms.KmsKeyLifecycleCucumberConfiguration.TrustedCallerContext;
 import com.magrathea.trustengine.infrastructure.kms.key.AuditOutboxDurability;
 import com.magrathea.trustengine.infrastructure.kms.key.CommittedKeyAuditRecord;
 import com.magrathea.trustengine.infrastructure.kms.key.FileChannelAuditOutboxDurability;
@@ -62,6 +63,7 @@ public class KmsKeyDestructionAuditSteps {
     private static final String ASSURANCE_SCOPE =
             "logical KMS destruction and provider-scoped namespace removal";
 
+    private final TrustedCallerContext trustedCallerContext;
     private final Path custodyDirectory = Path.of(
             System.getProperty("java.io.tmpdir"), "magrathea-key-audit-003-" + UUID.randomUUID());
     private final Path outboxDirectory = custodyDirectory.resolveSibling(
@@ -90,10 +92,15 @@ public class KmsKeyDestructionAuditSteps {
     private int generationIndexForces;
     private int destructionIndexForces;
 
+    public KmsKeyDestructionAuditSteps(TrustedCallerContext trustedCallerContext) {
+        this.trustedCallerContext = trustedCallerContext;
+    }
+
     @Given("caller identity {string} is supplied by the trusted inbound application context")
     public void trustedInboundContextSuppliesCaller(String caller) {
         assertEquals("certificate-service", caller);
         callerIdentity = caller;
+        trustedCallerContext.supply(caller);
     }
 
     @Given("a new restricted plaintext custody store and a new durable local audit outbox")

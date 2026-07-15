@@ -15,10 +15,25 @@ public interface SigningResultJournal {
     /** Durably reserves one operation and its maximum bounded terminal-result capacity. */
     void reserve(SigningRequestBinding binding);
 
+    /** Durably reserves an audited operation and returns its complete-frame commitment. */
+    String reserveAudited(SigningRequestBinding binding);
+
     void commit(SigningRequestBinding binding, SigningTerminalResult result);
+
+    /**
+     * Durably commits an exact result linked to intent and returns its complete-frame commitment.
+     */
+    String commitAudited(
+            SigningRequestBinding binding,
+            SigningTerminalResult result,
+            String intentCommitment);
 
     /** Finds a complete authenticated binding and terminal result without changing the journal. */
     Optional<CommittedSigningOperation> findCommittedOperation(SigningOperationId operationId);
+
+    /** Finds a complete successful-protocol record with all three cross-store commitments. */
+    Optional<CommittedAuditedSigningOperation> findCommittedAuditedOperation(
+            SigningOperationId operationId);
 
     SigningTerminalResult committedResult(SigningRequestBinding binding);
 }

@@ -26,6 +26,26 @@ public class KmsKeyLifecycleCucumberConfiguration {
         RecordingKeyAuditPort keyAuditPort() {
             return new RecordingKeyAuditPort();
         }
+
+        @Bean
+        TrustedCallerContext trustedCallerContext() {
+            return new TrustedCallerContext();
+        }
+    }
+
+    static final class TrustedCallerContext {
+        private String callerIdentity;
+
+        void supply(String callerIdentity) {
+            this.callerIdentity = callerIdentity;
+        }
+
+        String requireCallerIdentity() {
+            if (callerIdentity == null) {
+                throw new IllegalStateException("Trusted caller identity was not supplied");
+            }
+            return callerIdentity;
+        }
     }
 
     static final class RecordingKeyAuditPort implements KeyAuditPort {
