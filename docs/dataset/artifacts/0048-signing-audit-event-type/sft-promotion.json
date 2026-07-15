@@ -1,0 +1,134 @@
+{
+  "schemaVersion": "dataset-sft-promotion-v1",
+  "approvalId": "approval0048",
+  "episodeId": "0048-signing-audit-event-type",
+  "status": "CURATED_SFT",
+  "datasetWriterStatus": "ACCEPTED_RAW",
+  "reviewedRepositoryHead": "f40e4fea463efb1e17b23089ffd4b04c5b24d5dd",
+  "reviewedRepositoryTree": "47f842a26f159cfdbcad82577758a21862a08b72",
+  "rawEpisode": {
+    "path": "docs/dataset/raw/v2/0048-signing-audit-event-type.json",
+    "sha256": "144d759921f5edbd184429522a76e83a30b216ab177f311eaf4b47fc4d32e3aa",
+    "byteSize": 63875,
+    "unchanged": true
+  },
+  "sourceSealedTrace": {
+    "traceId": "f4bd5c64-f824-4008-80df-809d9a1ee0d2",
+    "eventsSha256": "f0f0acb7071eb07ea687988dec8cb887cb09f256980ae07ff49349548a06096d",
+    "metadataSha256": "19de9a78d8440c48ba8014460ad4e44c29b3f78702394c3f86c1a9a7679418dc",
+    "sealSha256": "dac5d5b6fb45ca62dace1bb04beddc24dce1a8eb9df021bb4e5eddd207001000",
+    "eventCount": 260,
+    "finalEventHash": "fcd6791cdef70b3ca9f87f50caaa05c48ea867bb80a6b7dcf75675edf034ce71",
+    "toolPairing": "51/51/51"
+  },
+  "reviewedArtifact": {
+    "path": "docs/dataset/curated/quarantine/0048-signing-audit-event-type.json",
+    "sha256": "07498423f96120cf466e41229a7c1ce407fa543419ba02c580cd8d5e455bb483",
+    "byteSize": 84213,
+    "messagesCanonicalSha256": "7a6dbff8f29672cd4daa1c139258fc18c890c61b21fc3b1a6ead31fa5edf3507",
+    "statusAtReview": "QUARANTINED",
+    "dispositionAtReview": "NEEDS_INDEPENDENT_CURATOR_REVIEW",
+    "unchanged": true
+  },
+  "promotedArtifact": {
+    "path": "docs/dataset/curated/sft/0048-signing-audit-event-type.json",
+    "sha256": "07498423f96120cf466e41229a7c1ce407fa543419ba02c580cd8d5e455bb483",
+    "byteSize": 84213,
+    "messagesCanonicalSha256": "7a6dbff8f29672cd4daa1c139258fc18c890c61b21fc3b1a6ead31fa5edf3507",
+    "byteIdenticalToReviewedArtifact": true,
+    "statusProvidedByOverlay": true
+  },
+  "independentCuration": {
+    "approvalId": "approval0048",
+    "reviewer": "dataset-curator",
+    "curatorStatus": "APPROVED",
+    "decision": "CURATED_SFT",
+    "promotionEligibility": "CURATED_SFT_STATUS_ONLY_PROMOTION",
+    "decisionTraceId": "8fe4901a-d73a-459b-945a-fc9c1051b3a8",
+    "curatorEventsSha256": "5a01c0cdec275ed1a162246a59e36f0585eb9351232afe5695bbfbd4021727cc",
+    "curatorMetadataSha256": "c221219f014b6de446fd8d6c0ce8f68fd3ae5c80c2936dbb9c6b76228b12c406",
+    "curatorSealSha256": "1579022151024672ec8b9166c61d8c5db3fce4f88d4399718d0c0c40c69bd936",
+    "curatorEventCount": 250,
+    "curatorFinalEventHash": "f1a09be8d1c609527a82098ef72ac54cf9c8f19da3e9fa2af68fd20db8c77e6e",
+    "curatorToolPairing": "60/60/60",
+    "reviewPath": "docs/dataset/artifacts/final-curation/0048-independent-review.json",
+    "reviewSha256": "9cd2576f0e02ef9dff2ff0fc15476aad49c6ac246eb3695974040d5b5fb83be6",
+    "reviewByteSize": 11895
+  },
+  "partitionFamily": "kms-signing-operation-identity",
+  "coPartitionWith": [
+    "0035-signing-operation-id-canonical-base64url",
+    "0036-signing-operation-kind-sign-content",
+    "0037-signing-request-fingerprint-opaque-32-byte",
+    "0038-signing-scheme-stable-vocabulary",
+    "0039-signing-request-binding-exact-identity",
+    "0040-signing-terminal-outcome-stable-vocabulary",
+    "0041-signing-success-result-exact-p256-der",
+    "0042-signing-failure-result-code-only",
+    "0043-signing-uncertain-result-code-only",
+    "0044-signing-terminal-result-closed-union",
+    "0045-signing-operation-state-release-gate",
+    "0046-signing-request-binding-relation",
+    "0047-signing-audit-event-id"
+  ],
+  "futureContinuationsMustRemainInFamily": true,
+  "requirementCoverage": {
+    "canonicalRequirementIds": [
+      "ADR-0011",
+      "REQ-KMS-KEY-AUDIT-002",
+      "REQ-KMS-KEY-AUDIT-006",
+      "REQ-KMS-KEY-AUDIT-007",
+      "REQ-KMS-KEY-AUDIT-008"
+    ],
+    "coverage": "PARTIAL_DOMAIN_EVIDENCE",
+    "scenarioCompletion": "NOT_CLAIMED",
+    "scenarioIds": [],
+    "note": "The signing audit-event vocabulary and intrinsic phase/outcome mapping are partial pure-domain evidence and do not establish acceptance-scenario completion."
+  },
+  "toolRegistryProvenance": {
+    "runtimeFingerprint": "7396c818b198ba81e4d224ef9f0880f873be7bcba2d016a9513ad9a20861ff69",
+    "metadataFingerprint": "e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5",
+    "handoffFingerprint": "e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5",
+    "valuesAgree": false,
+    "valuesPreservedWithoutNormalization": true,
+    "disposition": "PRESERVED_NON_BLOCKING"
+  },
+  "rawImmutable": true,
+  "quarantineImmutable": true,
+  "quarantineIndependentReviewDispositionPreserved": true,
+  "sourceTraceReferencesImmutable": true,
+  "promotionBlocked": false,
+  "independentCuratorReviewRequested": false,
+  "replayPrerequisite": {
+    "status": "CURATOR_REPLAYED_DISCLOSED_ORDER",
+    "requirement": "RUN_NORMAL_MAVEN_GENERATION_AND_VERIFY_BEFORE_DIRECT_JAVASPEC_REPLAY",
+    "mavenCommand": "mvn -pl trust-engine-kms-domain verify",
+    "generatedIgnoredSupport": "trust-engine-kms-domain/target/generated-sources/javaspec/spec/com/magrathea/trustengine/kms/signing/SigningAuditEventTypeSpecSupport.java",
+    "then": "RUN_DIRECT_SELECTED_AND_FULL_DOMAIN_JAVASPEC_REPLAY",
+    "datasetWriterReplayClaim": "NOT_PERFORMED",
+    "curatorReplayResult": "PASS_SELECTED_1_OF_1_FULL_35_OF_35_ZERO_PENDING"
+  },
+  "nonBlockingFindings": [
+    {
+      "id": "0048-TOOL-REGISTRY-FINGERPRINT",
+      "finding": "Runtime fingerprint 7396c818b198ba81e4d224ef9f0880f873be7bcba2d016a9513ad9a20861ff69 differs from metadata and handoff fingerprint e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5; both remain preserved without normalization.",
+      "status": "PRESERVED_NON_BLOCKING"
+    },
+    {
+      "finding": "The immutable quarantine keeps its NEEDS_INDEPENDENT_CURATOR_REVIEW disposition; effective approval is supplied only by the independent review, this promotion overlay, and the mutable manifest.",
+      "status": "NON_BLOCKING_APPEND_ONLY_STATUS_MODEL"
+    }
+  ],
+  "externalGovernanceWarning": {
+    "status": "NON_BLOCKING",
+    "finding": "Four pre-existing installed agent-contract policy-text findings remain outside this status-only promotion.",
+    "policyFileSha256": "b9467763735afbf18b94d85e2b91c606738b0a0db4daab99e7b0b9d2b17cf8ec",
+    "remediationAttempted": false
+  },
+  "evaluationEligibility": "NOT_ELIGIBLE",
+  "outputs": {
+    "rl": "NOT_EMITTED",
+    "preference": "NOT_EMITTED",
+    "evaluation": "NOT_EMITTED"
+  }
+}
