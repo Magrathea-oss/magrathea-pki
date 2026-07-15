@@ -234,7 +234,7 @@ KMS consumer/test boundary
 -> DER signature bytes
 ----
 
-`REQ-KMS-SIGNING-006` verifies that the provider receives exactly the supplied SHA-256 digest, raw ECDSA produces a DER signature that verifies against the original content under SHA-256-with-ECDSA, and treating the digest itself as original content fails verification. `REQ-KMS-SIGNING-007` rejects a 31-byte input with typed `InvalidDigestLengthException` and exact message `SHA-256 digest must be exactly 32 bytes, but was 31`; the signing provider receives zero calls. JCA `NONEwithECDSA` is infrastructure-only. The operation does not expose a raw provider mechanism or weaken the explicit provider-neutral SHA-256 binding.
+`REQ-KMS-SIGNING-006` verifies that the provider receives exactly the supplied 32-byte value asserted by the caller to be a SHA-256 digest, the no-digest mechanism produces a DER signature that verifies against the original content under SHA-256-with-ECDSA, and treating the supplied value itself as original content fails verification. KMS validates the selected algorithms and shape but cannot prove digest provenance. `REQ-KMS-SIGNING-007` rejects a 31-byte input with typed `InvalidDigestLengthException` and exact message `SHA-256 digest must be exactly 32 bytes, but was 31`; the signing provider receives zero calls. JCA `NONEwithECDSA` is infrastructure-only and prevents double hashing. The provider-neutral operation name describes an input/trust-boundary contract, not a claim that EC arithmetic directly processes arbitrary content.
 
 Verification is:
 
@@ -356,7 +356,7 @@ These controls cover cooperating local processes only. They do not establish a d
 
 == 6.12 Planned Configured Policy-Denial Runtime
 
-Status: planned from Proposed ADR 0012; `HUMAN_DECISION_REQUIRED`; no implementation or validation evidence.
+Status: accepted design from ADR 0012; planned; no implementation or validation evidence.
 
 The planned runtime preserves the strict admission and durable denial-release boundaries:
 
@@ -380,7 +380,7 @@ caller supplies canonical, non-derived PolicyEvaluationId + key-use command
 
 Every earlier denial stops later evaluation, and every configured-policy denial stops provider invocation. Authorization, lifecycle, and metadata-usage denials retain their own semantics and do not become policy-denial events. If denial audit commit cannot be established, the planned result is `POLICY_DENIAL_AUDIT_COMMIT_FAILURE`, not `KEY_POLICY_DENIED`; the provider remains uncalled. `PolicyEvaluationId` is independent from ADR 0011's `SigningOperationId` and does not make an allowed provider operation replayable.
 
-The planned C4 dynamic view is `KmsConfiguredPolicyDenialRuntime`. It models no deployed inbound adapter, policy-management API, persistence, administrator authentication or authorization, distribution, signing, provenance, dynamic reload, HSM/SOFTWARE backend rule, approval/quorum, audited encryption/decryption, external immutable/WORM evidence, or compliance. `REQ-KMS-KEY-POLICY-001` through `005` and `REQ-KMS-KEY-AUDIT-004` remain `@not-implemented` and `@needs-review` pending ADR acceptance and requirement refresh.
+The planned C4 dynamic view is `KmsConfiguredPolicyDenialRuntime`. It models no deployed inbound adapter, policy-management API, persistence, administrator authentication or authorization, distribution, signing, provenance, dynamic reload, HSM/SOFTWARE backend rule, approval/quorum, audited encryption/decryption, external immutable/WORM evidence, or compliance. `REQ-KMS-KEY-POLICY-001` through `005` and `REQ-KMS-KEY-AUDIT-004` remain `@not-implemented` and `@needs-review` pending requirement refresh.
 
 == 6.13 Other Candidate Runtime Scenarios
 
@@ -394,7 +394,7 @@ The planned C4 dynamic view is `KmsConfiguredPolicyDenialRuntime`. It models no 
 
 | Sign content or an explicitly bound SHA-256 digest within the current KMS boundary
 | implemented and semantically validated in-process; audited original-content path also implemented restricted-locally; certificate ACL/API integration absent
-| KMS consumer/test boundary -> `SignContentUseCase`/`VerifyContentUseCase` or `SignPrehashedUseCase` -> provider-neutral ports -> JCA adapters -> restricted custody. `AuditedSignContentUseCase` separately adds ADR 0011 journal/audit/recovery/release coordination for original content only. Original content is processed once with `SHA256withECDSA`; an exactly 32-byte SHA-256 digest is signed raw with `NONEwithECDSA` and no rehash. DER signatures and `VALID`/`INVALID` cross the boundary; JCA names do not.
+| KMS consumer/test boundary -> `SignContentUseCase`/`VerifyContentUseCase` or `SignPrehashedUseCase` -> provider-neutral ports -> JCA adapters -> restricted custody. `AuditedSignContentUseCase` separately adds ADR 0011 journal/audit/recovery/release coordination for original content only. Original bytes are hashed exactly once inside KMS/JCA by combined `SHA256withECDSA`; a caller-supplied 32-byte value asserted to be SHA-256 is validated for algorithm and shape, although provenance cannot be proved, then passed to no-digest `NONEwithECDSA` to prevent double hashing. DER signatures and `VALID`/`INVALID` cross the boundary; JCA names do not.
 
 | Sign with optional hardware custody
 | planned
@@ -405,7 +405,7 @@ The planned C4 dynamic view is `KmsConfiguredPolicyDenialRuntime`. It models no 
 | KMS client/API or CLI adapter -> KMS Encryption Service -> Policy Service -> key repository/custody backend -> Audit Service.
 
 | Policy-denied operation
-| planned under Proposed ADR 0012 / `HUMAN_DECISION_REQUIRED`
+| accepted design under ADR 0012 / planned / not implemented
 | KMS operation -> authorization -> lifecycle -> intrinsic metadata usage -> Configured Key Policy Gate -> one immutable active snapshot -> identity-aware durable `POLICY_DENIED_OPERATION` -> release `KEY_POLICY_DENIED`; commit failure or identity conflict fails closed before provider entry.
 
 | Audit immutability violation
@@ -442,6 +442,6 @@ The planned C4 dynamic view is `KmsConfiguredPolicyDenialRuntime`. It models no 
 | actionable / blocked remainder
 | Implement and validate product-delivery requirements `001`–`008` before claiming runtime support. Resolve placeholder requirements `009`–`010` before implementing offline exchange or removable-media automation.
 
-| needs-review / `HUMAN_DECISION_REQUIRED`
-| Explicitly accept or reject Proposed ADR 0012, then refresh `REQ-KMS-KEY-POLICY-001` through `005` and `REQ-KMS-KEY-AUDIT-004` before implementation. Operator authentication, policy administration/distribution/signing, backend constraints, approval/quorum, audited encryption/decryption, and external evidence governance remain unspecified or deferred.
+| actionable / needs-review
+| ADR 0012 was accepted on 2026-07-16; refresh `REQ-KMS-KEY-POLICY-001` through `005` and `REQ-KMS-KEY-AUDIT-004` before implementation. Operator authentication, policy administration/distribution/signing, backend constraints, approval/quorum, audited encryption/decryption, and external evidence governance remain unspecified or deferred.
 |===

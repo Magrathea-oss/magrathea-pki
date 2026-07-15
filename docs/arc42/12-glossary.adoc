@@ -93,8 +93,8 @@ Status: confirmed/planned terms from Chapter 1, repository policy, C4 model, and
 
 | Policy Kernel
 | confirmed/planned
-| Shared provider-neutral language for intrinsic usage, configured restrictions, typed rule identities, and denial reasons. Proposed ADR 0012 initially excludes backend requirements and approval/quorum from its bounded policy scope.
-| Chapter 1, KMS features, Proposed ADR 0012
+| Shared provider-neutral language for intrinsic usage, configured restrictions, typed rule identities, and denial reasons. Accepted ADR 0012 initially excludes backend requirements and approval/quorum from its bounded policy scope.
+| Chapter 1, KMS features, ADR 0012
 
 | Audit Kernel
 | confirmed/planned
@@ -158,33 +158,33 @@ Status: confirmed/planned terms from Chapter 1, repository policy, C4 model, and
 
 | KMS key usage
 | implementation-informed / minimal vocabulary
-| Provider-neutral intrinsic capability intent in `KeyMetadata`. `KmsKeyUsage.SIGN` gates original-content signing, verification, and prehashed signing; absence raises typed `KeyUsageDeniedException` before provider invocation. Original-content denial is acceptance-validated; the corresponding prehashed branch exists in orchestration but is not separately acceptance-validated. Proposed ADR 0012 would keep configured policy separate and unable to grant a missing usage.
-| `KeyMetadata`, `REQ-KMS-SIGNING-003`, JavaSpec and Cucumber evidence, Proposed ADR 0012
+| Provider-neutral intrinsic capability intent in `KeyMetadata`. `KmsKeyUsage.SIGN` gates original-content signing, verification, and prehashed signing; absence raises typed `KeyUsageDeniedException` before provider invocation. Original-content denial is acceptance-validated; the corresponding prehashed branch exists in orchestration but is not separately acceptance-validated. Accepted ADR 0012 keeps configured policy separate and unable to grant a missing usage.
+| `KeyMetadata`, `REQ-KMS-SIGNING-003`, JavaSpec and Cucumber evidence, ADR 0012
 
 | Configured key policy
-| proposed / not implemented / `HUMAN_DECISION_REQUIRED`
+| accepted design / planned / not implemented
 | Additional provider-neutral restriction evaluated only after authorization, lifecycle eligibility, and intrinsic metadata usage. It may deny an otherwise permitted operation but can never add or restore a missing key usage.
-| Proposed ADR 0012; `REQ-KMS-KEY-POLICY-001` through `005` need review
+| ADR 0012, accepted 2026-07-16; `REQ-KMS-KEY-POLICY-001` through `005` need review
 
 | Policy operation
-| proposed / not implemented
-| Provider-neutral operation identity used by configured policy. Initial proposed values are distinct `SIGN_CONTENT` and `SIGN_PREHASHED`; future `ENCRYPT` and `DECRYPT` names reserve no implemented behavior. Provider mechanisms never cross this boundary.
-| Proposed ADR 0012, ADRs 0006 and 0011
+| accepted design / planned / not implemented
+| Provider-neutral input/trust-boundary identity used by configured policy. `SIGN_CONTENT` means the caller supplies original bytes and selected `SHA_256_WITH_ECDSA` applies SHA-256 exactly once inside KMS/JCA before ECDSA. `SIGN_PREHASHED` means the caller supplies a 32-byte value asserted to be SHA-256; KMS validates algorithm and shape but cannot prove digest provenance, and a no-digest mechanism prevents double hashing. These names do not claim EC arithmetic directly processes arbitrary content. Future `ENCRYPT` and `DECRYPT` names reserve no implemented behavior; provider mechanisms never cross this boundary.
+| ADRs 0012, 0006, and 0011
 
 | `PolicyEvaluationId`
-| proposed / not implemented
+| accepted design / planned / not implemented
 | Canonical bounded caller-known identity supplied before one configured-policy evaluation. It is not derived from request, key, caller, cryptographic data, policy, provider, credential, network, or trace data. It identifies retry and policy-denial audit behavior but does not replace `SigningOperationId` or make provider effects replayable.
-| Proposed ADR 0012
+| ADR 0012
 
 | `POLICY_DENIED_OPERATION`
-| proposed / not implemented
+| accepted design / planned / not implemented
 | Secret-minimized canonical denial event that must be committed exactly once under `PolicyEvaluationId` before `KEY_POLICY_DENIED` is released. Identical replay is a no-op, conflicting reuse fails closed, and unavailable commit produces `POLICY_DENIAL_AUDIT_COMMIT_FAILURE`; every branch stops before provider invocation.
-| Proposed ADR 0012; `REQ-KMS-KEY-POLICY-005` and `REQ-KMS-KEY-AUDIT-004` need review
+| ADR 0012; `REQ-KMS-KEY-POLICY-005` and `REQ-KMS-KEY-AUDIT-004` need review
 
 | Trusted Policy Configuration Adapter
-| proposed / not implemented
+| accepted design / planned / not implemented
 | Initial outbound adapter boundary that supplies one validated immutable `PolicyId`/version/typed-rule snapshot. “Trusted” means accepted configuration input, not authenticated administration or proven provenance; management, persistence, distribution, signing, rollout, and dynamic reload remain unclaimed.
-| Proposed ADR 0012, C4 planned component
+| ADR 0012, C4 planned component
 
 | `signContent`
 | implementation-informed
@@ -228,7 +228,7 @@ Status: confirmed/planned terms from Chapter 1, repository policy, C4 model, and
 
 | SHA-256-with-ECDSA
 | implementation-informed content-signing scheme
-| Provider-neutral scheme `SHA_256_WITH_ECDSA` for EC P-256 signing. The current JCA infrastructure maps original content internally to combined `SHA256withECDSA` and an explicitly SHA-256-bound 32-byte digest to raw `NONEwithECDSA`; provider names and mechanisms are not consumer-visible.
+| Provider-neutral scheme `SHA_256_WITH_ECDSA` for EC P-256 signing. The current JCA infrastructure maps original bytes internally to combined `SHA256withECDSA`, applying SHA-256 exactly once before ECDSA, and maps a caller-supplied 32-byte value asserted to be SHA-256 to no-digest `NONEwithECDSA`, preventing double hashing. KMS validates algorithm and shape but cannot prove digest provenance; provider names and mechanisms are not consumer-visible.
 | `ContentSigningAlgorithm`, signing `001`–`007`, ADRs 0003/0007
 
 | DER ECDSA-Sig-Value
@@ -238,7 +238,7 @@ Status: confirmed/planned terms from Chapter 1, repository policy, C4 model, and
 
 | `signPrehashed`
 | implementation-informed
-| Separate provider-neutral operation accepting `KeyHandle`, `SHA_256_WITH_ECDSA`, explicit digest algorithm `SHA_256`, and exactly 32 digest bytes. `Sha256PrehashedDigest` validates length before provider access; JCA infrastructure uses raw `NONEwithECDSA`, signs exactly those bytes without rehashing, and returns DER ECDSA-Sig-Value. It is not an alias for `signContent`. Prehashed lifecycle/usage denial branches are not separately acceptance-validated.
+| Separate provider-neutral operation accepting `KeyHandle`, `SHA_256_WITH_ECDSA`, explicit digest algorithm `SHA_256`, and exactly 32 bytes asserted by the caller to be a SHA-256 digest. `Sha256PrehashedDigest` validates length before provider access; KMS validates algorithm and shape but cannot prove digest provenance; JCA infrastructure uses no-digest `NONEwithECDSA`, processes exactly those bytes without rehashing, and returns DER ECDSA-Sig-Value. It is not an alias for `signContent`. Prehashed lifecycle/usage denial branches are not separately acceptance-validated.
 | `REQ-KMS-SIGNING-006`/`007`, `SignPrehashedUseCase`, `JcaPrehashedSigningAdapter`
 
 | SHA-256 prehashed digest

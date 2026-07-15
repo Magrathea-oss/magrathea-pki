@@ -8,13 +8,15 @@ Implementation status (checked 2026-07-15 at repository HEAD `cd72edd82274db0048
 
 ## Context
 
-The existing KMS signing boundary distinguishes provider-neutral `signContent`, which accepts original content and applies `SHA_256_WITH_ECDSA` once, from `signPrehashed`, which accepts an explicitly SHA-256-bound digest. The signing-audit requirement originally predated that distinction and referred to signing a digest. Reusing that wording would collapse two different operations and could admit double hashing or incorrect audit semantics.
+The existing KMS signing boundary distinguishes two provider-neutral input contracts. For `signContent`, the caller supplies original bytes and selected `SHA_256_WITH_ECDSA` applies SHA-256 exactly once inside KMS/JCA before ECDSA. For `signPrehashed`, the caller supplies exactly 32 bytes asserted to be a SHA-256 digest; KMS validates the selected signing algorithm, declared digest algorithm, and input shape but cannot prove digest provenance, and a no-digest mechanism prevents hashing the supplied value again. The signing-audit requirement originally predated that distinction and referred to signing a digest. Reusing that wording would collapse two different operations and could admit double hashing or incorrect audit semantics.
+
+`SIGN_CONTENT` and `SIGN_PREHASHED` therefore name caller-input and trust-boundary contracts. They do not claim that elliptic-curve arithmetic directly processes arbitrary content.
 
 Signing also has a response-loss problem that audit persistence alone cannot solve. ECDSA signatures are results, not reproducible identifiers: invoking the provider again after a successful invocation can produce different valid signature bytes and can create a second key-use effect. A stable audit identity can detect conflicting metadata, but an audit outbox that intentionally excludes signatures cannot reproduce the exact result.
 
 The signing provider and local durable stores do not share an atomic transaction. A process can stop after provider invocation but before the provider result is durably committed. Without a provider transaction or an idempotent provider result-lookup contract, recovery cannot prove whether signing occurred. This gap must be represented honestly rather than hidden by a retry.
 
-The approved initial scope is deliberately narrow: audited `signContent` for an `EC_P256` key using provider-neutral `SHA_256_WITH_ECDSA`. `signPrehashed` remains a separate operation with separate request semantics and is outside this initial audited protocol.
+The approved initial scope is deliberately narrow: the audited `SIGN_CONTENT` input contract for an `EC_P256` key using provider-neutral `SHA_256_WITH_ECDSA`. `SIGN_PREHASHED` remains a separate input and trust-boundary contract and is outside this initial audited protocol.
 
 ## Decision
 
@@ -142,7 +144,7 @@ The decision preserves ADR 0006's provider-neutral KMS boundary and distinct `si
 
 **Re-signing under the same `SigningOperationId`** was rejected. A second provider call is a second key-use effect and can produce different ECDSA bytes; neither a matching request nor a missing response proves that the first call did not occur.
 
-**Mixing prehashed semantics into `signContent` or retaining digest-signing audit wording** was rejected. `signContent` consumes original content and hashes it once with `SHA_256_WITH_ECDSA`; `signPrehashed` is a separate explicit digest operation and requires its own future audited scope.
+**Mixing prehashed semantics into `signContent` or retaining digest-signing audit wording** was rejected. `signContent` accepts original bytes and applies SHA-256 exactly once inside KMS/JCA before ECDSA under selected `SHA_256_WITH_ECDSA`. `signPrehashed` accepts a caller-asserted, exactly-32-byte SHA-256 value through a no-digest mechanism that prevents a second hash; it remains a separate operation requiring its own future audited scope.
 
 **Using only the audit outbox for exact replay** was rejected. Audit events intentionally exclude signature and result bytes, so an audit-only design cannot reproduce the exact response without either leaking sensitive result material into audit or invoking the provider again.
 

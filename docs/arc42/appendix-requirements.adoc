@@ -114,7 +114,7 @@ Use cases, orchestration, Cucumber validation, and adapters belong to `story-dri
 | KMS Signing and Verification
 | `features/kms/key-signing.feature`
 | 7
-| `001`–`007` are `@implemented-and-validated` (9 executable cases/102 steps). `001`–`005` cover original-content signing/verification and denials; `006`–`007` cover SHA-256-bound raw prehashed signing and exact pre-provider wrong-length rejection.
+| `001`–`007` are `@implemented-and-validated` (9 executable cases/102 steps). `001`–`005` cover original-content signing/verification and denials; `006`–`007` cover a caller-supplied 32-byte value asserted to be SHA-256, no-digest signing that prevents double hashing, and exact pre-provider wrong-length rejection; KMS validates algorithm and shape but cannot prove digest provenance.
 
 | KMS Encryption and Decryption
 | `features/kms/key-encryption.feature`
@@ -349,7 +349,7 @@ end note
 | <<UC-KMS-SIGN,UC-KMS-SIGN>>
 | `features/kms/key-signing.feature`
 | `REQ-KMS-SIGNING-001` through `007`
-| `001`–`007`: `@implemented-and-validated` (9 executable cases/102 steps). The boundary retains original-content signing/verification and adds separately SHA-256-bound exactly-32-byte prehashed signing through raw JCA ECDSA without rehashing plus typed wrong-length rejection before provider access. Broader malformed-signature/input behavior and prehashed lifecycle/usage-denial acceptance remain uncovered.
+| `001`–`007`: `@implemented-and-validated` (9 executable cases/102 steps). The boundary retains original-content signing/verification and adds separately SHA-256-bound exactly-32-byte prehashed signing through the JCA no-digest mechanism without rehashing plus typed wrong-length rejection before provider access; KMS validates algorithm and shape but cannot prove caller-asserted digest provenance. Broader malformed-signature/input behavior and prehashed lifecycle/usage-denial acceptance remain uncovered.
 
 | <<UC-KMS-ENCRYPT,UC-KMS-ENCRYPT>>
 | `features/kms/key-encryption.feature`
@@ -663,7 +663,7 @@ Implementation evidence boundary: no deployment-policy schema, canonicalizer, ID
 
 | `features/kms/key-signing.feature`
 | <<UC-KMS-SIGN,UC-KMS-SIGN>>
-| Functional: `REQ-KMS-SIGNING-001` through `007` are `@implemented-and-validated` (9 executable cases/102 steps). `001`–`005` sign original content once, verify corresponding content/signature as `VALID`, deny missing `SIGN` before provider invocation, return `INVALID` for the wrong key after completed verification, and deny `PENDING_AUDIT`/`DISABLED`/`DESTROYING` before provider invocation. `006` signs an explicitly SHA-256-bound 32-byte digest through raw ECDSA without rehashing and returns DER; `007` rejects 31 bytes exactly before provider access.
+| Functional: `REQ-KMS-SIGNING-001` through `007` are `@implemented-and-validated` (9 executable cases/102 steps). `001`–`005` sign original content once, verify corresponding content/signature as `VALID`, deny missing `SIGN` before provider invocation, return `INVALID` for the wrong key after completed verification, and deny `PENDING_AUDIT`/`DISABLED`/`DESTROYING` before provider invocation. `006` signs a caller-supplied 32-byte value asserted to be SHA-256 through a no-digest mechanism without rehashing and returns DER; KMS validates algorithm and shape but cannot prove digest provenance; `007` rejects 31 bytes exactly before provider access.
 
 | `features/kms/key-encryption.feature`
 | <<UC-KMS-ENCRYPT,UC-KMS-ENCRYPT>>
@@ -820,14 +820,14 @@ Source: `features/kms/key-signing.feature`. All seven declarations are functiona
 
 | `REQ-KMS-SIGNING-006`
 | implemented and validated
-| `SignPrehashedUseCase.signPrehashed` accepts opaque `KeyHandle`, provider-neutral `SHA_256_WITH_ECDSA`, explicit digest identity `SHA_256`, and an exactly 32-byte digest. `JcaPrehashedSigningAdapter` supplies exactly that validated digest once to infrastructure-only JCA `NONEwithECDSA`, performs raw ECDSA without rehashing, and returns DER ECDSA-Sig-Value. Verification against the original content using SHA-256-with-ECDSA is `VALID`, while digest-as-content verification fails.
+| `SignPrehashedUseCase.signPrehashed` accepts opaque `KeyHandle`, provider-neutral `SHA_256_WITH_ECDSA`, explicit digest identity `SHA_256`, and an exactly 32-byte digest. `JcaPrehashedSigningAdapter` supplies exactly that validated value once to infrastructure-only no-digest JCA `NONEwithECDSA`, prevents double hashing, and returns DER ECDSA-Sig-Value; the provider-neutral contract does not claim EC arithmetic directly processes arbitrary content. Verification against the original content using SHA-256-with-ECDSA is `VALID`, while digest-as-content verification fails.
 
 | `REQ-KMS-SIGNING-007`
 | implemented and validated
 | `Sha256PrehashedDigest` rejects a 31-byte input with typed `InvalidDigestLengthException` and exact message `SHA-256 digest must be exactly 32 bytes, but was 31`. Validation occurs before metadata/provider access, and the observed signing provider receives zero calls.
 |===
 
-Provider neutrality is explicit: KMS consumer contracts expose `signContent`, `verifyContent`, `signPrehashed`, `SHA_256_WITH_ECDSA`, `SHA_256`, opaque handles, DER ECDSA-Sig-Value bytes, and `VALID`/`INVALID`. Infrastructure alone maps original content to JCA `SHA256withECDSA` and the validated prehash to raw `NONEwithECDSA`; no JCA provider name or native mechanism is consumer-visible. Acceptance evidence uses restricted plaintext custody and JCA in-process. Restricted-local signing audit is documented below. The evidence does not establish broader malformed-signature/content-input handling, separately acceptance-validated prehashed lifecycle/usage denials, audited prehashed signing, authorization/authentication adapters, PKCS #11/HSM signing, external APIs, deployed e2e behavior, production approval, or compliance support.
+Provider neutrality is explicit: KMS consumer contracts expose `signContent`, `verifyContent`, `signPrehashed`, `SHA_256_WITH_ECDSA`, `SHA_256`, opaque handles, DER ECDSA-Sig-Value bytes, and `VALID`/`INVALID`. Infrastructure alone maps original content to JCA `SHA256withECDSA` and the validated caller-supplied 32-byte value to no-digest `NONEwithECDSA`; no JCA provider name or native mechanism is consumer-visible. Acceptance evidence uses restricted plaintext custody and JCA in-process. Restricted-local signing audit is documented below. The evidence does not establish broader malformed-signature/content-input handling, separately acceptance-validated prehashed lifecycle/usage denials, audited prehashed signing, authorization/authentication adapters, PKCS #11/HSM signing, external APIs, deployed e2e behavior, production approval, or compliance support.
 
 === A.7.4 KMS Audit Requirements
 
