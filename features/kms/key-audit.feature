@@ -170,7 +170,7 @@ Feature: KMS Audit Trail for Key Operations
     And changing one authenticated frame byte causes the typed error "SIGNING_JOURNAL_INTEGRITY_FAILURE"
     And no signing provider is invoked after that integrity failure
 
-  @functional-requirement @not-implemented @adr-0011 @REQ-KMS-KEY-AUDIT-011
+  @functional-requirement @implemented-and-validated @adr-0011 @REQ-KMS-KEY-AUDIT-011
   Scenario: Result-journal capacity exhaustion prevents provider invocation
     Given the encrypted signing-result journal cannot reserve the bounded terminal-result capacity for a new SigningOperationId
     And both durable-store byte sequences are recorded
