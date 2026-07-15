@@ -1,0 +1,196 @@
+{
+  "schemaVersion": "dataset-verification-evidence-v1",
+  "episodeId": "0045-signing-operation-state-release-gate",
+  "status": "PASS_WITH_QUARANTINED_DERIVATION_AND_RUNTIME_REPLAY_PENDING",
+  "behavior": "Immutable SigningOperationState preserves exact binding/result identity through RESERVED → INTENT_COMMITTED → TERMINAL_RESULT_COMMITTED → TERMINAL_AUDIT_COMMITTED, rejects every skip/repeat/replacement/backward or structurally invalid state with fixed non-echoing INVALID_SIGNING_OPERATION_TRANSITION, and releases only after terminal audit.",
+  "chronology": {
+    "fingerprintAndBaseline": {
+      "sequences": [
+        12,
+        13,
+        14,
+        126,
+        127,
+        128
+      ],
+      "result": "Exact launcher provenance preceded Java 21 baseline 31/31."
+    },
+    "newSubjectBoundary": {
+      "sequences": [
+        132,
+        133,
+        134,
+        162,
+        163,
+        164,
+        174,
+        175,
+        176
+      ],
+      "result": "Describe created the spec only; production remained absent through first edit."
+    },
+    "authoringCorrectionsAndStructuralRed": {
+      "sequences": [
+        180,
+        181,
+        182,
+        186,
+        187,
+        188,
+        198,
+        199,
+        200,
+        204,
+        205,
+        206,
+        216,
+        217,
+        218
+      ],
+      "result": "Two naming corrections preserved behavior; authoritative dry-run reported missing record and wrote no production."
+    },
+    "generationRed": {
+      "sequences": [
+        222,
+        223,
+        224,
+        228,
+        229,
+        230,
+        234,
+        235,
+        236,
+        240,
+        241,
+        242
+      ],
+      "result": "JavaSpec first generated the exact record skeleton and compilation remained RED."
+    },
+    "specificationRefinement": {
+      "sequences": [
+        246,
+        247,
+        248,
+        258,
+        259,
+        260
+      ],
+      "result": "Fixture collision was renamed and exact phase vocabulary specified before production write."
+    },
+    "productionChangeBeforeGreen": {
+      "sequences": [
+        270,
+        271,
+        272,
+        282,
+        283,
+        284,
+        294,
+        295,
+        296
+      ],
+      "result": "Phase, typed failure, and record transitions formed bounded GREEN."
+    },
+    "finalGreen": {
+      "sequences": [
+        312,
+        313,
+        314,
+        318,
+        319,
+        320,
+        324,
+        325,
+        326,
+        372,
+        373,
+        374
+      ],
+      "result": "Selected 1/1, full 32/32, Maven verify, zero pending."
+    },
+    "hashScopeAndCommit": {
+      "sequences": [
+        330,
+        331,
+        332,
+        336,
+        337,
+        338,
+        342,
+        343,
+        344,
+        348,
+        349,
+        350,
+        354,
+        355,
+        356,
+        360,
+        361,
+        362
+      ],
+      "result": "Hashes, exact four-path scope, direct-child commit, final tree captured."
+    }
+  },
+  "singleBehaviorAnalysis": {
+    "status": "PASS",
+    "analysis": "The four-phase protocol, exact identity preservation, invalid-transition closure, and final release predicate are inseparable parts of the named release-gate invariant; enum and typed failure are mechanically required support."
+  },
+  "newSubjectBoundaryAnalysis": {
+    "status": "PASS",
+    "analysis": "Subject/spec absent at base; describe created spec only; run --generate first created SigningOperationState."
+  },
+  "implementationSemanticAnalysis": {
+    "status": "PASS",
+    "analysis": "Static diff confirms immutable fresh-state transitions, identity preservation, complete phase/result invariant, exact order, fixed typed failure, and terminal-audit-only release."
+  },
+  "recordingAuthorizationAnalysis": {
+    "status": "PASS_WITH_DISCLOSED_CONFLICT",
+    "analysis": "False handoff flag is preserved; explicit planner delegation and repository ownership are authoritative for recording."
+  },
+  "overclaimAnalysis": {
+    "status": "PASS",
+    "analysis": "Persistence, recovery, replay decision, audit event, provider, application, infrastructure, RL, preference, and evaluation remain unclaimed."
+  },
+  "scope": {
+    "base": "66f64fd214d53d74f5d8bc4710f879956221f1ed",
+    "final": "d253131dbeffa8fe418a533e8d75f2bf4e4a2545",
+    "directChild": true,
+    "changedPaths": [
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidSigningOperationTransitionException.java",
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationPhase.java",
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationState.java",
+      "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationStateSpec.java"
+    ],
+    "excludedBehaviorAbsent": true
+  },
+  "fileHashes": {
+    "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidSigningOperationTransitionException.java": "94f029db742996152748948471e8bfebc97b114e125a39618cf5edf80f3dc4e5",
+    "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationPhase.java": "e8fae1f82cb913e63215c97014b691e996ebf17c3cda2668e392f5738e937473",
+    "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationState.java": "1efdbb2e12d9973f3f3c7e76c1c629bea996a17b408762de4d6867e373ee930e",
+    "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationStateSpec.java": "ffc00e19f91c65b877ce5d5d26883a06c3a4659ea2faa1f1d1715b7659dd559f"
+  },
+  "sealedReportHashes": {
+    "baseline": "67ab3e296d3991ff0d36b8053f823057cb816fbba0c78585f71d902922d666ef",
+    "selectedGreen": "c474093b705c19c0e6b933bcd45c99c3618a82ede1d44eff9342f804595d776f",
+    "fullGreen": "d63b32fac82ea08a8730d150c490e43b3ec841af73e6483d0ed555b6e1a5a576"
+  },
+  "replayPrerequisite": {
+    "status": "DISCLOSED_REQUIRED_ORDER",
+    "requirement": "RUN_NORMAL_MAVEN_GENERATION_AND_VERIFY_BEFORE_DIRECT_JAVASPEC_REPLAY",
+    "firstCommand": "mvn -pl trust-engine-kms-domain verify",
+    "generatedIgnoredSupportPath": "trust-engine-kms-domain/target/generated-sources/javaspec/spec/com/magrathea/trustengine/kms/signing/SigningOperationStateSpecSupport.java",
+    "thenCommands": [
+      "cd trust-engine-kms-domain && ../bin/javaspec run --generate --compile --formatter pretty --profile java21 --class com.magrathea.trustengine.kms.signing.SigningOperationState --example it_releases_an_exact_terminal_result_only_after_the_strict_protocol_is_complete",
+      "cd trust-engine-kms-domain && ../bin/javaspec run --generate --compile --formatter progress --profile java21"
+    ],
+    "datasetWriterReplayClaim": "NOT_PERFORMED"
+  },
+  "independentValidation": [
+    "Seal/chain/tool pairing/ancestry/scope/patch/source hashes passed.",
+    "Static semantics and sealed gates establish one coherent release-gate behavior.",
+    "Quarantined structured view preserves 37 real tool pairs and is privacy-validated.",
+    "False recording flag is preserved and classified under explicit planner authorization.",
+    "No runtime replay, RL, preference, or evaluation claim is made."
+  ]
+}
