@@ -180,3 +180,26 @@ Feature: KMS Audit Trail for Key Operations
     And no KEY_SIGNING_INTENT is committed
     And the signing provider is not invoked
     And both durable stores remain unchanged
+
+  @functional-requirement @not-implemented @adr-0011 @REQ-KMS-KEY-AUDIT-012
+  Scenario: One exclusive local process lock covers the whole audited signing protocol
+    Given independent KMS processes A and B target the same new encrypted signing-result journal and new durable local audit outbox
+    And both processes use the same owner-only signing-journal OS lock
+    And process A has audited signContent operation "c2lnbmluZy1vcC0wMDAwMQ" for KeyHandle "KH-001", content "alpha", and SHA_256_WITH_ECDSA
+    And process B has audited signContent operation "c2lnbmluZy1vcC0wMDAwMg" for the same KeyHandle, content "beta", and SHA_256_WITH_ECDSA
+    When process A acquires the exclusive OS lock before admission
+    And process A durably commits its journal reservation and KEY_SIGNING_INTENT, then pauses before provider invocation
+    And both durable-store byte sequences are recorded
+    And process B attempts its different valid SigningOperationId while process A is paused
+    Then process B receives the stable typed signing error "SIGNING_JOURNAL_LOCK_UNAVAILABLE"
+    And process B fails before its authorization is evaluated or its signing provider is invoked
+    And both durable-store byte sequences remain unchanged by process B
+    And after process B exits, process A remains the sole lock owner
+    When process A resumes the audited signing protocol
+    Then process A's signing provider is invoked exactly once
+    And process A's exact DER-encoded ECDSA-Sig-Value is durably committed in the encrypted journal
+    And the matching KEY_USED_FOR_SIGN terminal audit event is durably committed after the exact result
+    And process A releases the exact signature response only after both commits while still holding the exclusive OS lock
+    And process A releases the OS lock only after releasing the response
+    And reopening the journal yields only process A's reservation and exact terminal result, with no record for process B
+    And reopening the audit outbox yields only process A's KEY_SIGNING_INTENT and KEY_USED_FOR_SIGN, with no event for process B
