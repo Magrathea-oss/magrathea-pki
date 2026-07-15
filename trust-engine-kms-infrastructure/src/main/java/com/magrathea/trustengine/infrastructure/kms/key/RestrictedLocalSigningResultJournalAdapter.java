@@ -42,6 +42,7 @@ import java.nio.file.attribute.UserPrincipal;
 import java.security.GeneralSecurityException;
 import java.security.MessageDigest;
 import java.security.SecureRandom;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
@@ -75,7 +76,7 @@ import javax.crypto.spec.SecretKeySpec;
  * or a signing coordinator.</p>
  *
  * <p>Traceability: UC-KMS-SIGN, REQ-KMS-KEY-AUDIT-009 through REQ-KMS-KEY-AUDIT-011,
- * REQ-KMS-KEY-AUDIT-015, REQ-KMS-KEY-AUDIT-016, ADR-0011;
+ * REQ-KMS-KEY-AUDIT-015 through REQ-KMS-KEY-AUDIT-017, ADR-0011;
  * {@code features/kms/key-audit.feature}; ARC42 requirements appendix, A.7.</p>
  */
 public final class RestrictedLocalSigningResultJournalAdapter implements SigningResultJournal {
@@ -102,7 +103,10 @@ public final class RestrictedLocalSigningResultJournalAdapter implements Signing
     private static final short RECOVERY_RESULT_SEGMENT = 4;
     private static final short PRIMARY_RESERVATION_SEGMENT = 5;
     private static final short RECOVERY_RESERVATION_SEGMENT = 6;
-    private static final byte RESERVATION_MARKER = 1;
+    private static final byte LEGACY_RESERVATION_MARKER = 1;
+    private static final byte TIMED_RESERVATION_PAYLOAD_VERSION = 2;
+    private static final int TIMED_RESERVATION_PLAINTEXT_BYTES =
+            Byte.BYTES + Long.BYTES + Integer.BYTES;
     private static final int GCM_TAG_BITS = 128;
     private static final int REQUEST_BINDING_BYTES = 32;
     private static final int REQUEST_FINGERPRINT_BYTES = 32;
@@ -115,6 +119,7 @@ public final class RestrictedLocalSigningResultJournalAdapter implements Signing
     private static final int MAX_SIGNING_SCHEME_BYTES = 64;
     private static final byte LEGACY_TERMINAL_PAYLOAD_VERSION = 1;
     private static final byte LINKED_TERMINAL_PAYLOAD_VERSION = 2;
+    private static final byte TIMED_LINKED_TERMINAL_PAYLOAD_VERSION = 3;
     private static final int COMMITMENT_BYTES = 64;
     private static final byte SUCCESS_RESULT = 1;
     private static final byte FAILURE_RESULT = 2;
@@ -125,6 +130,8 @@ public final class RestrictedLocalSigningResultJournalAdapter implements Signing
             "MAG_MSRJ_RESERVATION_FRAME_COMMITMENT_V1".getBytes(StandardCharsets.US_ASCII);
     private static final byte[] FIXED_RESERVATION_COMMITMENT_DOMAIN =
             "MAG_MSRJ_FIXED_RESERVATION_COMMITMENT_V1".getBytes(StandardCharsets.US_ASCII);
+    private static final byte[] TIMED_RESERVATION_COMMITMENT_DOMAIN =
+            "MAG_MSRJ_TIMED_RESERVATION_COMMITMENT_V1".getBytes(StandardCharsets.US_ASCII);
     private static final byte[] TERMINAL_COMMITMENT_DOMAIN =
             "MAG_MSRJ_TERMINAL_FRAME_COMMITMENT_V1".getBytes(StandardCharsets.US_ASCII);
     private static final Set<PosixFilePermission> DIRECTORY_PERMISSIONS =
@@ -233,15 +240,21 @@ public final class RestrictedLocalSigningResultJournalAdapter implements Signing
 
     @Override
     public void reserve(SigningRequestBinding binding) {
-        appendReservation(binding);
+        appendReservation(binding, null);
     }
 
     @Override
-    public String reserveAudited(SigningRequestBinding binding) {
-        return appendReservation(binding);
+    public String reserveAudited(
+            SigningRequestBinding binding,
+            Instant initialRequestTime) {
+        return appendReservation(
+                binding,
+                Objects.requireNonNull(initialRequestTime, "initialRequestTime"));
     }
 
-    private String appendReservation(SigningRequestBinding binding) {
+    private String appendReservation(
+            SigningRequestBinding binding,
+            Instant initialRequestTime) {
         Objects.requireNonNull(binding, "binding");
         processLock.lock();
         try (FileChannel channel = openJournal(StandardOpenOption.READ, StandardOpenOption.WRITE);
@@ -260,6 +273,9 @@ public final class RestrictedLocalSigningResultJournalAdapter implements Signing
                 if (!occupied.reservation()) {
                     throw new SigningResultJournalFailure(
                             "A terminal result already occupies this signing operation");
+                }
+                if (!Objects.equals(initialRequestTime, occupied.initialRequestTime())) {
+                    throw new SigningJournalIntegrityException();
                 }
                 return occupied.frameCommitment();
             }
@@ -280,7 +296,8 @@ public final class RestrictedLocalSigningResultJournalAdapter implements Signing
                     keys.keyIdentifier(),
                     binding.operationId(),
                     bindingTag,
-                    2 * SEGMENT_SLOT_BYTES);
+                    2 * SEGMENT_SLOT_BYTES,
+                    initialRequestTime);
             RestrictedSigningReservationSegments.Allocation allocation =
                     new RestrictedSigningReservationSegments.Allocation(
                             locator,
@@ -288,7 +305,8 @@ public final class RestrictedLocalSigningResultJournalAdapter implements Signing
                             keys.keyIdentifier(),
                             bindingTag,
                             2 * SEGMENT_SLOT_BYTES,
-                            reservationCommitment);
+                            reservationCommitment,
+                            initialRequestTime);
 
             long additionalCapacity = Math.addExact(
                     reservationSegments.additionalCapacityRequired(locator),
@@ -325,7 +343,7 @@ public final class RestrictedLocalSigningResultJournalAdapter implements Signing
                     role.identity(),
                     binding.operationId(),
                     bindingTag,
-                    new byte[] {RESERVATION_MARKER},
+                    encodeReservationPayload(initialRequestTime),
                     nonce,
                     keys);
             reservationSegments.commit(allocation, keys, role, frame);
@@ -344,22 +362,31 @@ public final class RestrictedLocalSigningResultJournalAdapter implements Signing
 
     @Override
     public void commit(SigningRequestBinding binding, SigningTerminalResult result) {
-        appendTerminal(binding, result, null);
+        appendTerminal(binding, result, null, null, null);
     }
 
     @Override
     public String commitAudited(
             SigningRequestBinding binding,
             SigningTerminalResult result,
-            String intentCommitment) {
+            String intentCommitment,
+            Instant initialRequestTime,
+            Instant completionTime) {
         requireCommitment(intentCommitment);
-        return appendTerminal(binding, result, intentCommitment);
+        return appendTerminal(
+                binding,
+                result,
+                intentCommitment,
+                Objects.requireNonNull(initialRequestTime, "initialRequestTime"),
+                Objects.requireNonNull(completionTime, "completionTime"));
     }
 
     private String appendTerminal(
             SigningRequestBinding binding,
             SigningTerminalResult result,
-            String intentCommitment) {
+            String intentCommitment,
+            Instant initialRequestTime,
+            Instant completionTime) {
         Objects.requireNonNull(binding, "binding");
         Objects.requireNonNull(result, "result");
         processLock.lock();
@@ -376,7 +403,9 @@ public final class RestrictedLocalSigningResultJournalAdapter implements Signing
                             && record.operationId().equals(binding.operationId()))
                     .findFirst()
                     .orElse(null);
-            if (intentCommitment != null && reservation == null) {
+            if (intentCommitment != null
+                    && (reservation == null
+                            || !initialRequestTime.equals(reservation.initialRequestTime()))) {
                 throw new SigningJournalIntegrityException();
             }
             if (reservation == null && operationCount(parsed) >= MAX_RECORDS) {
@@ -391,7 +420,12 @@ public final class RestrictedLocalSigningResultJournalAdapter implements Signing
                     && !MessageDigest.isEqual(bindingTag, reservation.requestBindingTag())) {
                 throw new SigningJournalIntegrityException();
             }
-            byte[] plaintext = encodeTerminalPayload(binding, result, intentCommitment);
+            byte[] plaintext = encodeTerminalPayload(
+                    binding,
+                    result,
+                    intentCommitment,
+                    initialRequestTime,
+                    completionTime);
             if (reservation != null) {
                 RestrictedSigningResultSegments.Role role = result instanceof SigningUncertainResult
                         ? RestrictedSigningResultSegments.Role.RECOVERY
@@ -462,8 +496,13 @@ public final class RestrictedLocalSigningResultJournalAdapter implements Signing
             if (!MessageDigest.isEqual(expectedBinding, reservation.requestBindingTag())) {
                 throw new SigningOperationIdConflictException();
             }
+            if (reservation.initialRequestTime() == null) {
+                throw new SigningJournalIntegrityException();
+            }
             return Optional.of(new CommittedSigningReservation(
-                    binding, reservation.frameCommitment()));
+                    binding,
+                    reservation.initialRequestTime(),
+                    reservation.frameCommitment()));
         } catch (SigningJournalIntegrityException
                 | SigningOperationIdConflictException
                 | SigningResultJournalFailure failure) {
@@ -487,6 +526,27 @@ public final class RestrictedLocalSigningResultJournalAdapter implements Signing
         } catch (IOException failure) {
             throw new SigningResultJournalFailure(
                     "Cannot inspect retained signing-result key identity", failure);
+        } finally {
+            processLock.unlock();
+        }
+    }
+
+    @Override
+    public Optional<Instant> retainedInitialRequestTime(SigningOperationId operationId) {
+        Objects.requireNonNull(operationId, "operationId");
+        processLock.lock();
+        try (FileChannel channel = openJournal(StandardOpenOption.READ, StandardOpenOption.WRITE);
+                var ignored = channel.lock()) {
+            parseComplete(channel);
+            return Optional.ofNullable(
+                    reservationSegments
+                            .retainedInitialRequestTimes(keyProvider)
+                            .get(operationId));
+        } catch (SigningJournalIntegrityException | SigningResultJournalFailure failure) {
+            throw failure;
+        } catch (IOException | GeneralSecurityException failure) {
+            throw new SigningResultJournalFailure(
+                    "Cannot recover retained signing initial request time", failure);
         } finally {
             processLock.unlock();
         }
@@ -534,9 +594,17 @@ public final class RestrictedLocalSigningResultJournalAdapter implements Signing
                             && candidate.operationId().equals(operationId))
                     .findFirst()
                     .orElseThrow(SigningJournalIntegrityException::new);
+            if (reservation.initialRequestTime() == null
+                    || terminal.initialRequestTime() == null
+                    || terminal.completionTime() == null
+                    || !reservation.initialRequestTime().equals(terminal.initialRequestTime())) {
+                throw new SigningJournalIntegrityException();
+            }
             return Optional.of(new CommittedAuditedSigningOperation(
                     terminal.binding(),
                     terminal.result(),
+                    terminal.initialRequestTime(),
+                    terminal.completionTime(),
                     reservation.frameCommitment(),
                     terminal.intentCommitment(),
                     terminal.frameCommitment()));
@@ -755,6 +823,8 @@ public final class RestrictedLocalSigningResultJournalAdapter implements Signing
                     decoded.nonce(),
                     null,
                     true,
+                    decoded.initialRequestTime(),
+                    null,
                     allocation.reservationCommitment(),
                     null));
         }
@@ -822,7 +892,9 @@ public final class RestrictedLocalSigningResultJournalAdapter implements Signing
                 || !terminal.keyIdentifier().equals(reservation.keyIdentifier())
                 || !MessageDigest.isEqual(terminal.nonce(), assignedNonce)
                 || !MessageDigest.isEqual(
-                        terminal.requestBindingTag(), reservation.requestBindingTag())) {
+                        terminal.requestBindingTag(), reservation.requestBindingTag())
+                || !Objects.equals(
+                        terminal.initialRequestTime(), reservation.initialRequestTime())) {
             throw new SigningJournalIntegrityException();
         }
         return new CommittedResult(
@@ -835,6 +907,8 @@ public final class RestrictedLocalSigningResultJournalAdapter implements Signing
                 terminal.nonce(),
                 terminal.result(),
                 false,
+                terminal.initialRequestTime(),
+                terminal.completionTime(),
                 slot.commitment(),
                 terminal.intentCommitment());
     }
@@ -1021,14 +1095,14 @@ public final class RestrictedLocalSigningResultJournalAdapter implements Signing
             }
             boolean reservation = isReservationFrame(parsedAad.frameType());
             int maximumPlaintextBytes = reservation
-                    ? Byte.BYTES
+                    ? TIMED_RESERVATION_PLAINTEXT_BYTES
                     : MAX_TERMINAL_PLAINTEXT_BYTES;
-            if (plaintext.length > maximumPlaintextBytes
-                    || (reservation
-                            && (plaintext.length != Byte.BYTES
-                                    || plaintext[0] != RESERVATION_MARKER))) {
+            if (plaintext.length > maximumPlaintextBytes) {
                 throw new SigningJournalIntegrityException();
             }
+            Instant reservationInitialRequestTime = reservation
+                    ? decodeReservationPayload(plaintext)
+                    : null;
             DecodedTerminal terminal = reservation
                     ? null
                     : decodeTerminalPayload(parsedAad.operationId(), plaintext);
@@ -1050,6 +1124,10 @@ public final class RestrictedLocalSigningResultJournalAdapter implements Signing
                     nonce,
                     terminal == null ? null : terminal.result(),
                     reservation,
+                    reservation
+                            ? reservationInitialRequestTime
+                            : terminal.initialRequestTime(),
+                    terminal == null ? null : terminal.completionTime(),
                     frameCommitment(
                             reservation ? RESERVATION_COMMITMENT_DOMAIN : TERMINAL_COMMITMENT_DOMAIN,
                             frame),
@@ -1086,7 +1164,7 @@ public final class RestrictedLocalSigningResultJournalAdapter implements Signing
             int nonceLength = Short.toUnsignedInt(input.getShort());
             int ciphertextLength = input.getInt();
             int maximumPlaintextBytes = isReservationFrame(frameType)
-                    ? Byte.BYTES
+                    ? TIMED_RESERVATION_PLAINTEXT_BYTES
                     : MAX_TERMINAL_PLAINTEXT_BYTES;
             if (nonceLength != GCM_NONCE_BYTES
                     || ciphertextLength < GCM_TAG_BITS / Byte.SIZE
@@ -1123,19 +1201,54 @@ public final class RestrictedLocalSigningResultJournalAdapter implements Signing
             String keyIdentifier,
             SigningOperationId operationId,
             byte[] requestBindingTag,
-            int terminalCapacityBytes) throws IOException {
+            int terminalCapacityBytes,
+            Instant initialRequestTime) throws IOException {
         try {
             MessageDigest digest = MessageDigest.getInstance("SHA-256");
-            digest.update(FIXED_RESERVATION_COMMITMENT_DOMAIN);
+            digest.update(initialRequestTime == null
+                    ? FIXED_RESERVATION_COMMITMENT_DOMAIN
+                    : TIMED_RESERVATION_COMMITMENT_DOMAIN);
             updateCanonical(digest, keyIdentifier.getBytes(StandardCharsets.UTF_8));
             updateCanonical(digest, operationId.token().getBytes(StandardCharsets.US_ASCII));
             updateCanonical(digest, requestBindingTag);
             digest.update(ByteBuffer.allocate(Integer.BYTES)
                     .putInt(terminalCapacityBytes)
                     .array());
+            if (initialRequestTime != null) {
+                digest.update(encodedInstant(initialRequestTime));
+            }
             return HexFormat.of().formatHex(digest.digest());
         } catch (java.security.NoSuchAlgorithmException impossible) {
             throw new IllegalStateException("SHA-256 is unavailable", impossible);
+        }
+    }
+
+    private static byte[] encodeReservationPayload(Instant initialRequestTime) {
+        if (initialRequestTime == null) {
+            return new byte[] {LEGACY_RESERVATION_MARKER};
+        }
+        return ByteBuffer.allocate(TIMED_RESERVATION_PLAINTEXT_BYTES)
+                .put(TIMED_RESERVATION_PAYLOAD_VERSION)
+                .put(encodedInstant(initialRequestTime))
+                .array();
+    }
+
+    private static Instant decodeReservationPayload(byte[] plaintext) {
+        try {
+            if (plaintext.length == Byte.BYTES
+                    && plaintext[0] == LEGACY_RESERVATION_MARKER) {
+                return null;
+            }
+            if (plaintext.length != TIMED_RESERVATION_PLAINTEXT_BYTES) {
+                throw new SigningJournalIntegrityException();
+            }
+            ByteBuffer input = ByteBuffer.wrap(plaintext);
+            if (input.get() != TIMED_RESERVATION_PAYLOAD_VERSION) {
+                throw new SigningJournalIntegrityException();
+            }
+            return readInstant(input);
+        } catch (BufferUnderflowException | IllegalArgumentException failure) {
+            throw new SigningJournalIntegrityException();
         }
     }
 
@@ -1144,20 +1257,35 @@ public final class RestrictedLocalSigningResultJournalAdapter implements Signing
         digest.update(value);
     }
 
+    private static byte[] encodedInstant(Instant value) {
+        return ByteBuffer.allocate(Long.BYTES + Integer.BYTES)
+                .putLong(value.getEpochSecond())
+                .putInt(value.getNano())
+                .array();
+    }
+
+    private static Instant readInstant(ByteBuffer input) {
+        return Instant.ofEpochSecond(input.getLong(), input.getInt());
+    }
+
     private static byte[] encodeTerminalPayload(
             SigningRequestBinding binding,
             SigningTerminalResult result,
-            String intentCommitment) throws IOException {
+            String intentCommitment,
+            Instant initialRequestTime,
+            Instant completionTime) throws IOException {
         ByteArrayOutputStream encoded = new ByteArrayOutputStream();
         try (DataOutputStream output = new DataOutputStream(encoded)) {
             output.writeByte(intentCommitment == null
                     ? LEGACY_TERMINAL_PAYLOAD_VERSION
-                    : LINKED_TERMINAL_PAYLOAD_VERSION);
+                    : TIMED_LINKED_TERMINAL_PAYLOAD_VERSION);
             if (intentCommitment != null) {
                 writeBounded(
                         output,
                         intentCommitment.getBytes(StandardCharsets.US_ASCII),
                         COMMITMENT_BYTES);
+                output.write(encodedInstant(initialRequestTime));
+                output.write(encodedInstant(completionTime));
             }
             writeBounded(output, binding.callerIdentity().getBytes(StandardCharsets.UTF_8),
                     MAX_CALLER_IDENTITY_BYTES);
@@ -1184,15 +1312,24 @@ public final class RestrictedLocalSigningResultJournalAdapter implements Signing
             ByteBuffer input = ByteBuffer.wrap(plaintext);
             byte payloadVersion = input.get();
             if (payloadVersion != LEGACY_TERMINAL_PAYLOAD_VERSION
-                    && payloadVersion != LINKED_TERMINAL_PAYLOAD_VERSION) {
+                    && payloadVersion != LINKED_TERMINAL_PAYLOAD_VERSION
+                    && payloadVersion != TIMED_LINKED_TERMINAL_PAYLOAD_VERSION) {
                 throw new SigningJournalIntegrityException();
             }
-            String intentCommitment = payloadVersion == LINKED_TERMINAL_PAYLOAD_VERSION
+            boolean linked = payloadVersion == LINKED_TERMINAL_PAYLOAD_VERSION
+                    || payloadVersion == TIMED_LINKED_TERMINAL_PAYLOAD_VERSION;
+            String intentCommitment = linked
                     ? new String(readBounded(input, COMMITMENT_BYTES), StandardCharsets.US_ASCII)
                     : null;
             if (intentCommitment != null) {
                 requireCommitment(intentCommitment);
             }
+            Instant initialRequestTime = payloadVersion == TIMED_LINKED_TERMINAL_PAYLOAD_VERSION
+                    ? readInstant(input)
+                    : null;
+            Instant completionTime = payloadVersion == TIMED_LINKED_TERMINAL_PAYLOAD_VERSION
+                    ? readInstant(input)
+                    : null;
             String callerIdentity = new String(
                     readBounded(input, MAX_CALLER_IDENTITY_BYTES), StandardCharsets.UTF_8);
             KeyHandle keyHandle = new KeyHandle(new String(
@@ -1219,7 +1356,9 @@ public final class RestrictedLocalSigningResultJournalAdapter implements Signing
                             signingScheme,
                             fingerprint),
                     result,
-                    intentCommitment);
+                    intentCommitment,
+                    initialRequestTime,
+                    completionTime);
         } catch (BufferUnderflowException | IllegalArgumentException failure) {
             throw new SigningJournalIntegrityException();
         }
@@ -1499,7 +1638,9 @@ public final class RestrictedLocalSigningResultJournalAdapter implements Signing
     private record DecodedTerminal(
             SigningRequestBinding binding,
             SigningTerminalResult result,
-            String intentCommitment) {
+            String intentCommitment,
+            Instant initialRequestTime,
+            Instant completionTime) {
     }
 
     private record CommittedResult(
@@ -1512,6 +1653,8 @@ public final class RestrictedLocalSigningResultJournalAdapter implements Signing
             byte[] nonce,
             SigningTerminalResult result,
             boolean reservation,
+            Instant initialRequestTime,
+            Instant completionTime,
             String frameCommitment,
             String intentCommitment) {
     }

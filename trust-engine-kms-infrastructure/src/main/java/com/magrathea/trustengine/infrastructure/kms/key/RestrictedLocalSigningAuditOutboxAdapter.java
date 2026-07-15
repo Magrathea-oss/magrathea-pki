@@ -64,7 +64,7 @@ import java.util.concurrent.locks.ReentrantLock;
  * fail closed, and this adapter never silently converts, rewrites, or upgrades them.</p>
  *
  * <p>Traceability: UC-KMS-SIGN, REQ-KMS-KEY-AUDIT-002, REQ-KMS-KEY-AUDIT-006,
- * REQ-KMS-KEY-AUDIT-014, ADR-0011; {@code
+ * REQ-KMS-KEY-AUDIT-014, REQ-KMS-KEY-AUDIT-017, ADR-0011; {@code
  * features/kms/key-audit.feature}; ARC42 requirements appendix, A.7.</p>
  */
 public final class RestrictedLocalSigningAuditOutboxAdapter implements SigningAuditPort {
@@ -78,7 +78,7 @@ public final class RestrictedLocalSigningAuditOutboxAdapter implements SigningAu
     private static final int COMMIT_MAGIC = 0x434d4954; // CMIT
     private static final short FORMAT_VERSION = 1;
     private static final short HEADER_BYTES = 8;
-    private static final short FRAME_VERSION = 1;
+    private static final short FRAME_VERSION = 2;
     private static final short ALLOCATION_VERSION = 1;
     private static final short COMMIT_VERSION = 1;
     private static final short INTENT_FRAME = 1;
@@ -542,7 +542,9 @@ public final class RestrictedLocalSigningAuditOutboxAdapter implements SigningAu
                 && stored.keyHandle().equals(expected.keyHandle())
                 && stored.operationKind().equals(expected.operationKind())
                 && stored.signingScheme().equals(expected.signingScheme())
-                && stored.requestFingerprint().equals(expected.requestFingerprint());
+                && stored.requestFingerprint().equals(expected.requestFingerprint())
+                && stored.initialRequestTime().equals(expected.initialRequestTime())
+                && stored.occurredAt().equals(expected.occurredAt());
         boolean eventBindingMatches = switch (stored) {
             case SigningIntentAuditEvent intent -> expected instanceof SigningIntentAuditEvent candidate
                     && intent.reservationCommitment().equals(candidate.reservationCommitment());
@@ -801,8 +803,8 @@ public final class RestrictedLocalSigningAuditOutboxAdapter implements SigningAu
                     writeBounded(body, ascii(uncertain.terminalResultCommitment(), COMMITMENT_BYTES));
                 }
             }
-            body.writeLong(event.occurredAt().getEpochSecond());
-            body.writeInt(event.occurredAt().getNano());
+            writeInstant(body, event.initialRequestTime());
+            writeInstant(body, event.occurredAt());
         }
         byte[] body = encoded.toByteArray();
         int frameLength = body.length + CHECKSUM_BYTES;
@@ -851,6 +853,11 @@ public final class RestrictedLocalSigningAuditOutboxAdapter implements SigningAu
             if (frameType == INTENT_FRAME) {
                 String reservationCommitment = readAscii(
                         input, COMMITMENT_BYTES, "reservation commitment");
+                Instant initialRequestTime = readInstant(input);
+                Instant occurredAt = readInstant(input);
+                if (!initialRequestTime.equals(occurredAt)) {
+                    throw new IOException("Signing intent time differs from its initial request time");
+                }
                 event = new SigningIntentAuditEvent(
                         eventId,
                         caller,
@@ -858,7 +865,7 @@ public final class RestrictedLocalSigningAuditOutboxAdapter implements SigningAu
                         operationKind,
                         scheme,
                         fingerprint,
-                        readInstant(input),
+                        initialRequestTime,
                         reservationCommitment);
             } else if (frameType == SUCCESS_FRAME
                     || frameType == FAILURE_FRAME
@@ -868,6 +875,7 @@ public final class RestrictedLocalSigningAuditOutboxAdapter implements SigningAu
                         .orElseThrow(() -> new IOException("Unsupported signing terminal outcome"));
                 String resultCommitment = readAscii(
                         input, COMMITMENT_BYTES, "terminal result commitment");
+                Instant initialRequestTime = readInstant(input);
                 Instant occurredAt = readInstant(input);
                 event = switch (frameType) {
                     case SUCCESS_FRAME -> new SigningSuccessAuditEvent(
@@ -877,6 +885,7 @@ public final class RestrictedLocalSigningAuditOutboxAdapter implements SigningAu
                             operationKind,
                             scheme,
                             fingerprint,
+                            initialRequestTime,
                             occurredAt,
                             outcome,
                             resultCommitment);
@@ -887,6 +896,7 @@ public final class RestrictedLocalSigningAuditOutboxAdapter implements SigningAu
                             operationKind,
                             scheme,
                             fingerprint,
+                            initialRequestTime,
                             occurredAt,
                             outcome,
                             resultCommitment);
@@ -897,6 +907,7 @@ public final class RestrictedLocalSigningAuditOutboxAdapter implements SigningAu
                             operationKind,
                             scheme,
                             fingerprint,
+                            initialRequestTime,
                             occurredAt,
                             outcome,
                             resultCommitment);
@@ -1075,6 +1086,11 @@ public final class RestrictedLocalSigningAuditOutboxAdapter implements SigningAu
         } catch (java.nio.charset.CharacterCodingException failure) {
             throw new IOException("Signing audit " + role + " is not UTF-8", failure);
         }
+    }
+
+    private static void writeInstant(DataOutputStream output, Instant value) throws IOException {
+        output.writeLong(value.getEpochSecond());
+        output.writeInt(value.getNano());
     }
 
     private static Instant readInstant(DataInputStream input) throws IOException {

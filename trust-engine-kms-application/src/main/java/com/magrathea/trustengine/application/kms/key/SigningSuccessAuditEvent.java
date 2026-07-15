@@ -19,6 +19,7 @@ public record SigningSuccessAuditEvent(
         SigningOperationKind operationKind,
         SigningScheme signingScheme,
         SigningRequestFingerprint requestFingerprint,
+        Instant initialRequestTime,
         Instant occurredAt,
         SigningTerminalOutcome outcome,
         String terminalResultCommitment) implements SigningAuditEvent {
@@ -29,6 +30,7 @@ public record SigningSuccessAuditEvent(
         Objects.requireNonNull(operationKind, "operationKind");
         Objects.requireNonNull(signingScheme, "signingScheme");
         Objects.requireNonNull(requestFingerprint, "requestFingerprint");
+        Objects.requireNonNull(initialRequestTime, "initialRequestTime");
         Objects.requireNonNull(occurredAt, "occurredAt");
         Objects.requireNonNull(outcome, "outcome");
         if (callerIdentity.isBlank()

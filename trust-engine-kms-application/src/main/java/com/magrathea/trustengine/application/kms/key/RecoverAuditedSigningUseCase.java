@@ -18,6 +18,7 @@ import com.magrathea.trustengine.kms.signing.SigningTerminalOutcome;
 import com.magrathea.trustengine.kms.signing.SigningTerminalResult;
 import com.magrathea.trustengine.kms.signing.SigningUncertainResult;
 import java.time.Clock;
+import java.time.Instant;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -32,7 +33,7 @@ import java.util.Optional;
  * audited signing while it reads or reconciles either durable store.</p>
  *
  * <p>Traceability: UC-KMS-SIGN, REQ-KMS-KEY-AUDIT-007, REQ-KMS-KEY-AUDIT-012,
- * REQ-KMS-KEY-AUDIT-014 through REQ-KMS-KEY-AUDIT-016, ADR-0011; {@code
+ * REQ-KMS-KEY-AUDIT-014 through REQ-KMS-KEY-AUDIT-017, ADR-0011; {@code
  * features/kms/key-audit.feature}; ARC42 requirements appendix, A.7.</p>
  */
 public final class RecoverAuditedSigningUseCase {
@@ -133,8 +134,13 @@ public final class RecoverAuditedSigningUseCase {
         if (terminal == null) {
             requireNoTerminalAudit(operationEvents, operationId);
             SigningUncertainResult uncertain = new SigningUncertainResult();
-            String resultCommitment =
-                    journal.commitAudited(binding, uncertain, intentCommitment);
+            Instant completionTime = clock.instant();
+            String resultCommitment = journal.commitAudited(
+                    binding,
+                    uncertain,
+                    intentCommitment,
+                    reservation.initialRequestTime(),
+                    completionTime);
             state = state.commitTerminalResult(uncertain);
             audit.recordUncertainOnce(new SigningUncertainAuditEvent(
                     terminalEventId(operationId),
@@ -143,7 +149,8 @@ public final class RecoverAuditedSigningUseCase {
                     SigningOperationKind.SIGN_CONTENT,
                     SigningScheme.SHA_256_WITH_ECDSA,
                     binding.fingerprint(),
-                    clock.instant(),
+                    reservation.initialRequestTime(),
+                    completionTime,
                     SigningTerminalOutcome.OUTCOME_UNCERTAIN,
                     resultCommitment));
             state = state.commitTerminalAudit();
@@ -156,10 +163,9 @@ public final class RecoverAuditedSigningUseCase {
         state = state.commitTerminalResult(result);
         List<SigningAuditEvent> terminalEvents = terminalEvents(operationEvents, operationId);
         if (terminalEvents.isEmpty()) {
-            appendMissingTerminalAudit(binding, result, terminal.terminalResultCommitment());
+            appendMissingTerminalAudit(binding, result, terminal);
         } else {
-            requireMatchingTerminalAudit(
-                    terminalEvents, binding, result, terminal.terminalResultCommitment());
+            requireMatchingTerminalAudit(terminalEvents, binding, result, terminal);
         }
         state = state.commitTerminalAudit();
         requireReleaseEligible(state);
@@ -185,6 +191,7 @@ public final class RecoverAuditedSigningUseCase {
         }
         SigningIntentAuditEvent intent = intents.getFirst();
         if (!matchesBinding(intent, binding)
+                || !intent.initialRequestTime().equals(reservation.initialRequestTime())
                 || !intent.reservationCommitment().equals(reservation.reservationCommitment())) {
             throw new SigningJournalIntegrityException();
         }
@@ -201,6 +208,7 @@ public final class RecoverAuditedSigningUseCase {
             throw new SigningOperationIdConflictException();
         }
         if (relation != SigningRequestBindingRelation.EXACT_MATCH
+                || !terminal.initialRequestTime().equals(reservation.initialRequestTime())
                 || !terminal.reservationCommitment().equals(reservation.reservationCommitment())
                 || !terminal.intentCommitment().equals(intentCommitment)) {
             throw new SigningJournalIntegrityException();
@@ -210,8 +218,9 @@ public final class RecoverAuditedSigningUseCase {
     private void appendMissingTerminalAudit(
             SigningRequestBinding binding,
             SigningTerminalResult result,
-            String resultCommitment) {
+            CommittedAuditedSigningOperation terminal) {
         SigningAuditEventId eventId = terminalEventId(binding.operationId());
+        String resultCommitment = terminal.terminalResultCommitment();
         if (result instanceof SigningSuccessResult) {
             audit.recordSuccessOnce(new SigningSuccessAuditEvent(
                     eventId,
@@ -220,7 +229,8 @@ public final class RecoverAuditedSigningUseCase {
                     binding.operationKind(),
                     binding.signingScheme(),
                     binding.fingerprint(),
-                    clock.instant(),
+                    terminal.initialRequestTime(),
+                    terminal.completionTime(),
                     SigningTerminalOutcome.SUCCESS,
                     resultCommitment));
         } else if (result instanceof SigningFailureResult) {
@@ -231,7 +241,8 @@ public final class RecoverAuditedSigningUseCase {
                     binding.operationKind(),
                     binding.signingScheme(),
                     binding.fingerprint(),
-                    clock.instant(),
+                    terminal.initialRequestTime(),
+                    terminal.completionTime(),
                     SigningTerminalOutcome.FAILURE,
                     resultCommitment));
         } else if (result instanceof SigningUncertainResult) {
@@ -242,7 +253,8 @@ public final class RecoverAuditedSigningUseCase {
                     binding.operationKind(),
                     binding.signingScheme(),
                     binding.fingerprint(),
-                    clock.instant(),
+                    terminal.initialRequestTime(),
+                    terminal.completionTime(),
                     SigningTerminalOutcome.OUTCOME_UNCERTAIN,
                     resultCommitment));
         } else {
@@ -254,11 +266,12 @@ public final class RecoverAuditedSigningUseCase {
             List<SigningAuditEvent> terminalEvents,
             SigningRequestBinding binding,
             SigningTerminalResult result,
-            String resultCommitment) {
+            CommittedAuditedSigningOperation terminal) {
         if (terminalEvents.size() != 1) {
             throw new SigningJournalIntegrityException();
         }
         SigningAuditEvent event = terminalEvents.getFirst();
+        String resultCommitment = terminal.terminalResultCommitment();
         boolean exactTypeAndOutcome = switch (result) {
             case SigningSuccessResult ignored -> event instanceof SigningSuccessAuditEvent success
                     && success.outcome() == SigningTerminalOutcome.SUCCESS
@@ -270,7 +283,10 @@ public final class RecoverAuditedSigningUseCase {
                     && uncertain.outcome() == SigningTerminalOutcome.OUTCOME_UNCERTAIN
                     && uncertain.terminalResultCommitment().equals(resultCommitment);
         };
-        if (!exactTypeAndOutcome || !matchesBinding(event, binding)) {
+        if (!exactTypeAndOutcome
+                || !event.initialRequestTime().equals(terminal.initialRequestTime())
+                || !event.occurredAt().equals(terminal.completionTime())
+                || !matchesBinding(event, binding)) {
             throw new SigningJournalIntegrityException();
         }
     }

@@ -36,7 +36,7 @@ import java.util.Objects;
  * fail with a sanitized replay-unavailable result and never fall through to admission.</p>
  *
  * <p>Traceability: UC-KMS-SIGN, REQ-KMS-KEY-AUDIT-002, REQ-KMS-KEY-AUDIT-006 through
- * REQ-KMS-KEY-AUDIT-009, REQ-KMS-KEY-AUDIT-012 through REQ-KMS-KEY-AUDIT-016; {@code
+ * REQ-KMS-KEY-AUDIT-009, REQ-KMS-KEY-AUDIT-012 through REQ-KMS-KEY-AUDIT-017; {@code
  * features/kms/key-audit.feature}; ARC42 requirements appendix, A.7.</p>
  */
 public final class AuditedSignContentUseCase {
@@ -149,13 +149,18 @@ public final class AuditedSignContentUseCase {
         checkpointPort.reached(AuditedSigningCheckpoint.BEFORE_RESERVATION_COMMIT);
         CommittedSigningReservation existingReservation =
                 journal.findCommittedReservation(binding).orElse(null);
+        Instant retainedInitialRequestTime = existingReservation == null
+                ? journal.retainedInitialRequestTime(operationId).orElse(null)
+                : existingReservation.initialRequestTime();
+        Instant initialRequestTime = retainedInitialRequestTime == null
+                ? clock.instant()
+                : retainedInitialRequestTime;
         String reservationCommitment = existingReservation == null
-                ? journal.reserveAudited(binding)
+                ? journal.reserveAudited(binding, initialRequestTime)
                 : existingReservation.reservationCommitment();
         SigningOperationState state = SigningOperationState.reserved(binding);
         checkpointPort.reached(AuditedSigningCheckpoint.AFTER_RESERVATION_COMMIT);
 
-        Instant intentTime = clock.instant();
         String intentCommitment = audit.recordIntentOnce(new SigningIntentAuditEvent(
                 new SigningAuditEventId(operationId, SigningAuditEventPhase.INTENT),
                 caller,
@@ -163,7 +168,7 @@ public final class AuditedSignContentUseCase {
                 SigningOperationKind.SIGN_CONTENT,
                 SigningScheme.SHA_256_WITH_ECDSA,
                 binding.fingerprint(),
-                intentTime,
+                initialRequestTime,
                 reservationCommitment));
         state = state.commitIntent();
         checkpointPort.reached(AuditedSigningCheckpoint.AFTER_INTENT_COMMIT_BEFORE_PROVIDER);
@@ -174,7 +179,13 @@ public final class AuditedSignContentUseCase {
                     keyHandle, ContentSigningAlgorithm.SHA_256_WITH_ECDSA, exactContent));
         } catch (SigningProviderFailureException definiteProviderFailure) {
             SigningFailureResult exactFailure = definiteProviderFailure.failureResult();
-            String resultCommitment = journal.commitAudited(binding, exactFailure, intentCommitment);
+            Instant completionTime = clock.instant();
+            String resultCommitment = journal.commitAudited(
+                    binding,
+                    exactFailure,
+                    intentCommitment,
+                    initialRequestTime,
+                    completionTime);
             state = state.commitTerminalResult(exactFailure);
             checkpointPort.reached(
                     AuditedSigningCheckpoint.AFTER_FAILURE_RESULT_COMMIT_BEFORE_AUDIT);
@@ -185,7 +196,8 @@ public final class AuditedSignContentUseCase {
                     SigningOperationKind.SIGN_CONTENT,
                     SigningScheme.SHA_256_WITH_ECDSA,
                     binding.fingerprint(),
-                    clock.instant(),
+                    initialRequestTime,
+                    completionTime,
                     SigningTerminalOutcome.FAILURE,
                     resultCommitment));
             state = state.commitTerminalAudit();
@@ -199,7 +211,13 @@ public final class AuditedSignContentUseCase {
 
         checkpointPort.reached(
                 AuditedSigningCheckpoint.AFTER_PROVIDER_SUCCESS_BEFORE_RESULT_COMMIT);
-        String resultCommitment = journal.commitAudited(binding, exactResult, intentCommitment);
+        Instant completionTime = clock.instant();
+        String resultCommitment = journal.commitAudited(
+                binding,
+                exactResult,
+                intentCommitment,
+                initialRequestTime,
+                completionTime);
         state = state.commitTerminalResult(exactResult);
         checkpointPort.reached(
                 AuditedSigningCheckpoint.AFTER_SUCCESS_RESULT_COMMIT_BEFORE_AUDIT);
@@ -210,7 +228,8 @@ public final class AuditedSignContentUseCase {
                 SigningOperationKind.SIGN_CONTENT,
                 SigningScheme.SHA_256_WITH_ECDSA,
                 binding.fingerprint(),
-                clock.instant(),
+                initialRequestTime,
+                completionTime,
                 SigningTerminalOutcome.SUCCESS,
                 resultCommitment));
         state = state.commitTerminalAudit();
@@ -271,6 +290,7 @@ public final class AuditedSignContentUseCase {
         }
         SigningIntentAuditEvent intent = matchingIntents.getFirst();
         if (!matchesBinding(intent, requestedBinding)
+                || !intent.initialRequestTime().equals(committed.initialRequestTime())
                 || !intent.reservationCommitment().equals(committed.reservationCommitment())
                 || !audit.committedFrameCommitment(intentId).equals(committed.intentCommitment())) {
             throw new IllegalStateException("Committed signing result has mismatched intent evidence");
@@ -289,6 +309,8 @@ public final class AuditedSignContentUseCase {
                 .filter(event -> event.eventId().equals(terminalId)
                         && matchesBinding(event, requestedBinding)
                         && event.outcome() == SigningTerminalOutcome.SUCCESS
+                        && event.initialRequestTime().equals(committed.initialRequestTime())
+                        && event.occurredAt().equals(committed.completionTime())
                         && event.terminalResultCommitment()
                                 .equals(committed.terminalResultCommitment()))
                 .count();
@@ -311,6 +333,8 @@ public final class AuditedSignContentUseCase {
                 .filter(event -> event.eventId().equals(terminalId)
                         && matchesBinding(event, requestedBinding)
                         && event.outcome() == failure.outcome()
+                        && event.initialRequestTime().equals(committed.initialRequestTime())
+                        && event.occurredAt().equals(committed.completionTime())
                         && event.terminalResultCommitment()
                                 .equals(committed.terminalResultCommitment()))
                 .count();
@@ -332,6 +356,8 @@ public final class AuditedSignContentUseCase {
                 .filter(event -> event.eventId().equals(terminalId)
                         && matchesBinding(event, requestedBinding)
                         && event.outcome() == SigningTerminalOutcome.OUTCOME_UNCERTAIN
+                        && event.initialRequestTime().equals(committed.initialRequestTime())
+                        && event.occurredAt().equals(committed.completionTime())
                         && event.terminalResultCommitment()
                                 .equals(committed.terminalResultCommitment()))
                 .count();

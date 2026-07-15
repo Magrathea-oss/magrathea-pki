@@ -2,18 +2,23 @@ package com.magrathea.trustengine.application.kms.key;
 
 import com.magrathea.trustengine.kms.signing.SigningRequestBinding;
 import com.magrathea.trustengine.kms.signing.SigningTerminalResult;
+import java.time.Instant;
 import java.util.Objects;
 
-/** Authenticated linked request, result, and cross-store commitments recovered from the journal. */
+/** Authenticated linked request, result, times, and cross-store commitments from the journal. */
 public record CommittedAuditedSigningOperation(
         SigningRequestBinding binding,
         SigningTerminalResult terminalResult,
+        Instant initialRequestTime,
+        Instant completionTime,
         String reservationCommitment,
         String intentCommitment,
         String terminalResultCommitment) {
     public CommittedAuditedSigningOperation {
         Objects.requireNonNull(binding, "binding");
         Objects.requireNonNull(terminalResult, "terminalResult");
+        Objects.requireNonNull(initialRequestTime, "initialRequestTime");
+        Objects.requireNonNull(completionTime, "completionTime");
         requireCommitment(reservationCommitment);
         requireCommitment(intentCommitment);
         requireCommitment(terminalResultCommitment);

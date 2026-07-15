@@ -159,7 +159,7 @@ public final class KmsSigningJournalForceOutcomeSteps {
         journal = new RestrictedLocalSigningResultJournalAdapter(
                 journalDirectory, keyProvider, writeOutcome.durability());
         try {
-            retrySignature = invoke(coordinator(journal, outbox));
+            retrySignature = invoke(coordinator(journal, outbox, INITIAL_TIME));
             initialResponseReleased = true;
             fail("The selected journal write outcome did not stop the process");
         } catch (SimulatedProcessStop expected) {
@@ -226,7 +226,7 @@ public final class KmsSigningJournalForceOutcomeSteps {
         retryFailure = null;
         retrySignature = null;
         try {
-            retrySignature = invoke(coordinator(journal, outbox));
+            retrySignature = invoke(coordinator(journal, outbox, RECOVERY_TIME));
         } catch (SigningOutcomeUncertainException uncertain) {
             retryFailure = uncertain;
         }
@@ -313,6 +313,7 @@ public final class KmsSigningJournalForceOutcomeSteps {
     @Then("^the only committed terminal result is (.+)$")
     public void onlyCommittedTerminalResult(String expectedResult) {
         var committed = journal.findCommittedAuditedOperation(OPERATION_ID).orElseThrow();
+        assertEquals(INITIAL_TIME, committed.initialRequestTime());
         if (expectedResult.equals("SIGNING_OUTCOME_UNCERTAIN")) {
             assertInstanceOf(SigningUncertainResult.class, committed.terminalResult());
         } else {
@@ -329,6 +330,7 @@ public final class KmsSigningJournalForceOutcomeSteps {
                 .filter(event -> !(event instanceof SigningIntentAuditEvent))
                 .toList();
         assertEquals(1, terminalEvents.size());
+        assertEquals(INITIAL_TIME, terminalEvents.getFirst().initialRequestTime());
         if (expectedAudit.contains("KEY_SIGNING_OUTCOME_UNCERTAIN")) {
             SigningUncertainAuditEvent uncertain = assertInstanceOf(
                     SigningUncertainAuditEvent.class, terminalEvents.getFirst());
@@ -344,7 +346,8 @@ public final class KmsSigningJournalForceOutcomeSteps {
 
     private AuditedSignContentUseCase coordinator(
             RestrictedLocalSigningResultJournalAdapter selectedJournal,
-            RestrictedLocalSigningAuditOutboxAdapter selectedOutbox) {
+            RestrictedLocalSigningAuditOutboxAdapter selectedOutbox,
+            Instant currentTime) {
         return new AuditedSignContentUseCase(
                 this::authorize,
                 custody,
@@ -361,7 +364,7 @@ public final class KmsSigningJournalForceOutcomeSteps {
                     return exactProviderResult.clone();
                 },
                 protocolLock(),
-                Clock.fixed(INITIAL_TIME, ZoneOffset.UTC));
+                Clock.fixed(currentTime, ZoneOffset.UTC));
     }
 
     private RestrictedLocalAuditedSigningProtocolLockAdapter protocolLock() {

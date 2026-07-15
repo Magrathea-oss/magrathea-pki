@@ -24,6 +24,7 @@ import java.nio.file.attribute.PosixFilePermissions;
 import java.nio.file.attribute.UserPrincipal;
 import java.security.GeneralSecurityException;
 import java.security.MessageDigest;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -33,7 +34,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import javax.crypto.AEADBadTagException;
+import javax.crypto.Cipher;
 import javax.crypto.Mac;
+import javax.crypto.spec.GCMParameterSpec;
 import javax.crypto.spec.SecretKeySpec;
 
 /** Fixed immutable-name primary/recovery persistence for one logical reservation. */
@@ -44,7 +48,7 @@ final class RestrictedSigningReservationSegments {
 
     private static final String PREFIX = "signing-result-journal-v1-";
     private static final int ALLOCATION_MAGIC = 0x4d535241; // MSRA
-    private static final short ALLOCATION_VERSION = 1;
+    private static final short ALLOCATION_VERSION = 2;
     private static final int TRAILER_MAGIC = 0x4d535252; // MSRR
     private static final short TRAILER_VERSION = 1;
     private static final int DIGEST_BYTES = 32;
@@ -56,10 +60,19 @@ final class RestrictedSigningReservationSegments {
     private static final int MAX_OPERATION_ID_BYTES = 64;
     private static final int BINDING_TAG_BYTES = 32;
     private static final int COMMITMENT_BYTES = 64;
+    private static final int INITIAL_TIME_NONCE_BYTES = 12;
+    private static final int INITIAL_TIME_TAG_BITS = 128;
+    private static final int MAX_ENCRYPTED_INITIAL_TIME_BYTES = 64;
+    private static final byte TIMED_INITIAL_REQUEST = 1;
+    private static final byte LEGACY_UNTIMED_REQUEST = 0;
     private static final byte[] LOCATOR_DOMAIN =
             "MAG_MSRJ_RESERVATION_LOCATOR_V1".getBytes(StandardCharsets.US_ASCII);
     private static final byte[] METADATA_DOMAIN =
-            "MAG_MSRJ_RESERVATION_ALLOCATION_V1".getBytes(StandardCharsets.US_ASCII);
+            "MAG_MSRJ_RESERVATION_ALLOCATION_V2".getBytes(StandardCharsets.US_ASCII);
+    private static final byte[] INITIAL_TIME_NONCE_DOMAIN =
+            "MAG_MSRJ_RESERVATION_INITIAL_TIME_NONCE_V1".getBytes(StandardCharsets.US_ASCII);
+    private static final byte[] INITIAL_TIME_AAD_DOMAIN =
+            "MAG_MSRJ_RESERVATION_INITIAL_TIME_AAD_V1".getBytes(StandardCharsets.US_ASCII);
     private static final byte[] FILL_DOMAIN =
             "MAG_MSRJ_RESERVATION_FILL_V1".getBytes(StandardCharsets.US_ASCII);
     private static final byte[] COMMITMENT_DOMAIN =
@@ -132,11 +145,26 @@ final class RestrictedSigningReservationSegments {
                 throw new SigningJournalIntegrityException();
             }
             SigningResultJournalKeys keys = historicalKeys(keyProvider, raw.keyIdentifier());
-            Allocation allocation = raw.toAllocation(locator);
+            Allocation allocation = raw.toAllocation(locator, keys);
             Pair pair = read(allocation, keys, reestablishDurability);
             result.add(new StoredAllocation(allocation, pair));
         }
         return List.copyOf(result);
+    }
+
+    Map<SigningOperationId, Instant> retainedInitialRequestTimes(
+            SigningResultJournalKeyProvider keyProvider) throws IOException, GeneralSecurityException {
+        Map<SigningOperationId, Instant> retained = new HashMap<>();
+        for (StoredAllocation stored : readAll(keyProvider, false)) {
+            Instant initialRequestTime = stored.allocation().initialRequestTime();
+            if (initialRequestTime != null
+                    && retained.putIfAbsent(
+                                    stored.allocation().operationId(), initialRequestTime)
+                            != null) {
+                throw new SigningJournalIntegrityException();
+            }
+        }
+        return Map.copyOf(retained);
     }
 
     Map<SigningOperationId, String> retainedKeyIdentifiers() throws IOException {
@@ -344,6 +372,10 @@ final class RestrictedSigningReservationSegments {
             writeBounded(output, allocation.requestBindingTag(), BINDING_TAG_BYTES);
             writeBounded(output, allocation.reservationCommitment().getBytes(StandardCharsets.US_ASCII),
                     COMMITMENT_BYTES);
+            writeBounded(
+                    output,
+                    encryptInitialRequestTime(allocation, keys),
+                    MAX_ENCRYPTED_INITIAL_TIME_BYTES);
         }
         byte[] prefix = encoded.toByteArray();
         if (prefix.length + METADATA_MAC_BYTES > METADATA_BYTES) {
@@ -374,6 +406,8 @@ final class RestrictedSigningReservationSegments {
             byte[] bindingTag = readBounded(input, BINDING_TAG_BYTES);
             String commitment = new String(
                     readBounded(input, COMMITMENT_BYTES), StandardCharsets.US_ASCII);
+            byte[] encryptedInitialRequestTime =
+                    readBounded(input, MAX_ENCRYPTED_INITIAL_TIME_BYTES);
             int prefixBytes = input.position();
             byte[] prefix = Arrays.copyOfRange(
                     stored, METADATA_OFFSET, METADATA_OFFSET + prefixBytes);
@@ -386,7 +420,15 @@ final class RestrictedSigningReservationSegments {
                 throw new SigningJournalIntegrityException();
             }
             return new RawMetadata(
-                    role, capacity, keyIdentifier, operationId, bindingTag, commitment, prefix, mac);
+                    role,
+                    capacity,
+                    keyIdentifier,
+                    operationId,
+                    bindingTag,
+                    commitment,
+                    encryptedInitialRequestTime,
+                    prefix,
+                    mac);
         } catch (BufferUnderflowException | IllegalArgumentException failure) {
             throw new SigningJournalIntegrityException();
         }
@@ -430,6 +472,8 @@ final class RestrictedSigningReservationSegments {
             byte[] bindingTag = readBounded(input, BINDING_TAG_BYTES);
             String commitment = new String(
                     readBounded(input, COMMITMENT_BYTES), StandardCharsets.US_ASCII);
+            byte[] encryptedInitialRequestTime =
+                    readBounded(input, MAX_ENCRYPTED_INITIAL_TIME_BYTES);
             int prefixBytes = input.position();
             byte[] prefix = Arrays.copyOfRange(
                     stored, METADATA_OFFSET, METADATA_OFFSET + prefixBytes);
@@ -438,7 +482,15 @@ final class RestrictedSigningReservationSegments {
                     METADATA_OFFSET + METADATA_BYTES - METADATA_MAC_BYTES,
                     METADATA_OFFSET + METADATA_BYTES);
             return new RawMetadata(
-                    role, capacity, keyIdentifier, operationId, bindingTag, commitment, prefix, mac);
+                    role,
+                    capacity,
+                    keyIdentifier,
+                    operationId,
+                    bindingTag,
+                    commitment,
+                    encryptedInitialRequestTime,
+                    prefix,
+                    mac);
         } catch (BufferUnderflowException | IllegalArgumentException failure) {
             throw new SigningJournalIntegrityException();
         }
@@ -592,6 +644,79 @@ final class RestrictedSigningReservationSegments {
         return mac.doFinal(value);
     }
 
+    private static byte[] encryptInitialRequestTime(
+            Allocation allocation,
+            SigningResultJournalKeys keys) throws GeneralSecurityException {
+        byte[] plaintext = allocation.initialRequestTime() == null
+                ? new byte[] {LEGACY_UNTIMED_REQUEST}
+                : ByteBuffer.allocate(Byte.BYTES + Long.BYTES + Integer.BYTES)
+                        .put(TIMED_INITIAL_REQUEST)
+                        .putLong(allocation.initialRequestTime().getEpochSecond())
+                        .putInt(allocation.initialRequestTime().getNano())
+                        .array();
+        Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
+        cipher.init(
+                Cipher.ENCRYPT_MODE,
+                new SecretKeySpec(keys.encryptionKey(), "AES"),
+                new GCMParameterSpec(
+                        INITIAL_TIME_TAG_BITS,
+                        initialTimeNonce(allocation.reservationCommitment(), keys)));
+        cipher.updateAAD(initialTimeAad(allocation.reservationCommitment()));
+        return cipher.doFinal(plaintext);
+    }
+
+    private static Instant decryptInitialRequestTime(
+            RawMetadata raw,
+            SigningResultJournalKeys keys) throws GeneralSecurityException {
+        Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
+        cipher.init(
+                Cipher.DECRYPT_MODE,
+                new SecretKeySpec(keys.encryptionKey(), "AES"),
+                new GCMParameterSpec(
+                        INITIAL_TIME_TAG_BITS,
+                        initialTimeNonce(raw.reservationCommitment(), keys)));
+        cipher.updateAAD(initialTimeAad(raw.reservationCommitment()));
+        byte[] plaintext;
+        try {
+            plaintext = cipher.doFinal(raw.encryptedInitialRequestTime());
+        } catch (AEADBadTagException authenticationFailure) {
+            throw new SigningJournalIntegrityException();
+        }
+        try {
+            ByteBuffer input = ByteBuffer.wrap(plaintext);
+            byte version = input.get();
+            if (version == LEGACY_UNTIMED_REQUEST && !input.hasRemaining()) {
+                return null;
+            }
+            if (version != TIMED_INITIAL_REQUEST
+                    || input.remaining() != Long.BYTES + Integer.BYTES) {
+                throw new SigningJournalIntegrityException();
+            }
+            return Instant.ofEpochSecond(input.getLong(), input.getInt());
+        } catch (BufferUnderflowException | IllegalArgumentException failure) {
+            throw new SigningJournalIntegrityException();
+        }
+    }
+
+    private static byte[] initialTimeNonce(
+            String reservationCommitment,
+            SigningResultJournalKeys keys) throws GeneralSecurityException {
+        return Arrays.copyOf(
+                hmac(
+                        keys.requestBindingKey(),
+                        INITIAL_TIME_NONCE_DOMAIN,
+                        reservationCommitment.getBytes(StandardCharsets.US_ASCII)),
+                INITIAL_TIME_NONCE_BYTES);
+    }
+
+    private static byte[] initialTimeAad(String reservationCommitment) {
+        ByteBuffer aad = ByteBuffer.allocate(
+                INITIAL_TIME_AAD_DOMAIN.length + COMMITMENT_BYTES);
+        return aad.put(INITIAL_TIME_AAD_DOMAIN)
+                .put(reservationCommitment.getBytes(StandardCharsets.US_ASCII))
+                .array();
+    }
+
     private static SigningResultJournalKeys historicalKeys(
             SigningResultJournalKeyProvider provider,
             String keyIdentifier) {
@@ -728,7 +853,8 @@ final class RestrictedSigningReservationSegments {
             String keyIdentifier,
             byte[] requestBindingTag,
             int terminalCapacityBytes,
-            String reservationCommitment) {
+            String reservationCommitment,
+            Instant initialRequestTime) {
         Allocation {
             requestBindingTag = requestBindingTag.clone();
         }
@@ -755,6 +881,7 @@ final class RestrictedSigningReservationSegments {
             SigningOperationId operationId,
             byte[] requestBindingTag,
             String reservationCommitment,
+            byte[] encryptedInitialRequestTime,
             byte[] prefix,
             byte[] mac) {
         boolean sameLogicalAllocation(RawMetadata other) {
@@ -762,17 +889,23 @@ final class RestrictedSigningReservationSegments {
                     && keyIdentifier.equals(other.keyIdentifier)
                     && operationId.equals(other.operationId)
                     && MessageDigest.isEqual(requestBindingTag, other.requestBindingTag)
-                    && reservationCommitment.equals(other.reservationCommitment);
+                    && reservationCommitment.equals(other.reservationCommitment)
+                    && MessageDigest.isEqual(
+                            encryptedInitialRequestTime,
+                            other.encryptedInitialRequestTime);
         }
 
-        Allocation toAllocation(String locator) {
+        Allocation toAllocation(
+                String locator,
+                SigningResultJournalKeys keys) throws GeneralSecurityException {
             return new Allocation(
                     locator,
                     operationId,
                     keyIdentifier,
                     requestBindingTag,
                     terminalCapacityBytes,
-                    reservationCommitment);
+                    reservationCommitment,
+                    decryptInitialRequestTime(this, keys));
         }
     }
 }

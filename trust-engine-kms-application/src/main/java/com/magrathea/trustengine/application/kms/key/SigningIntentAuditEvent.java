@@ -18,7 +18,7 @@ public record SigningIntentAuditEvent(
         SigningOperationKind operationKind,
         SigningScheme signingScheme,
         SigningRequestFingerprint requestFingerprint,
-        Instant occurredAt,
+        Instant initialRequestTime,
         String reservationCommitment) implements SigningAuditEvent {
     public SigningIntentAuditEvent {
         Objects.requireNonNull(eventId, "eventId");
@@ -27,7 +27,7 @@ public record SigningIntentAuditEvent(
         Objects.requireNonNull(operationKind, "operationKind");
         Objects.requireNonNull(signingScheme, "signingScheme");
         Objects.requireNonNull(requestFingerprint, "requestFingerprint");
-        Objects.requireNonNull(occurredAt, "occurredAt");
+        Objects.requireNonNull(initialRequestTime, "initialRequestTime");
         requireCommitment(reservationCommitment);
         if (callerIdentity.isBlank() || eventId.phase() != SigningAuditEventPhase.INTENT) {
             throw new IllegalArgumentException("Invalid signing intent audit event");
@@ -37,6 +37,11 @@ public record SigningIntentAuditEvent(
     @Override
     public SigningAuditEventType type() {
         return SigningAuditEventType.KEY_SIGNING_INTENT;
+    }
+
+    @Override
+    public Instant occurredAt() {
+        return initialRequestTime;
     }
 
     private static void requireCommitment(String commitment) {

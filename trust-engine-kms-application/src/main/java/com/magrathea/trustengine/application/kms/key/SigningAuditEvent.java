@@ -33,5 +33,9 @@ public sealed interface SigningAuditEvent
 
     SigningRequestFingerprint requestFingerprint();
 
+    /** The one application time captured before the durable journal reservation. */
+    Instant initialRequestTime();
+
+    /** The intent time or terminal completion time represented by this event. */
     Instant occurredAt();
 }
