@@ -1,5 +1,6 @@
 package com.magrathea.trustengine.infrastructure.kms.key;
 
+import com.magrathea.trustengine.application.kms.key.SigningJournalCapacityExhaustedException;
 import com.magrathea.trustengine.application.kms.key.SigningJournalIntegrityException;
 import com.magrathea.trustengine.application.kms.key.SigningResultJournal;
 import com.magrathea.trustengine.application.kms.key.SigningResultJournalKeyProvider;
@@ -55,7 +56,8 @@ import javax.crypto.spec.SecretKeySpec;
  * cleartext framing. Exact terminal payloads are ciphertext. It is a restricted local replay
  * store, not an audit archive, WORM storage, rollback protection, or a signing coordinator.</p>
  *
- * <p>Traceability: UC-KMS-SIGN, REQ-KMS-KEY-AUDIT-010, ADR-0011;
+ * <p>Traceability: UC-KMS-SIGN, REQ-KMS-KEY-AUDIT-010, REQ-KMS-KEY-AUDIT-011,
+ * ADR-0011;
  * {@code features/kms/key-audit.feature}; ARC42 requirements appendix, A.7.</p>
  */
 public final class RestrictedLocalSigningResultJournalAdapter implements SigningResultJournal {
@@ -70,6 +72,8 @@ public final class RestrictedLocalSigningResultJournalAdapter implements Signing
     private static final short HEADER_BYTES = 8;
     private static final short FRAME_VERSION = 1;
     private static final short TERMINAL_RESULT_FRAME = 1;
+    private static final short RESERVATION_FRAME = 2;
+    private static final byte RESERVATION_MARKER = 1;
     private static final int GCM_TAG_BITS = 128;
     private static final int REQUEST_BINDING_BYTES = 32;
     private static final int MAX_OPERATION_ID_BYTES = 64;
@@ -89,23 +93,44 @@ public final class RestrictedLocalSigningResultJournalAdapter implements Signing
     private final Path journal;
     private final SigningResultJournalKeyProvider keyProvider;
     private final SecureRandom secureRandom;
+    private final long maximumJournalBytes;
     private final ReentrantLock processLock;
     private final UserPrincipal processOwner;
 
     public RestrictedLocalSigningResultJournalAdapter(
             Path directory,
             SigningResultJournalKeyProvider keyProvider) {
-        this(directory, keyProvider, new SecureRandom());
+        this(directory, keyProvider, new SecureRandom(), MAX_JOURNAL_BYTES);
+    }
+
+    /** Creates a real journal with an immutable total-capacity limit. */
+    public RestrictedLocalSigningResultJournalAdapter(
+            Path directory,
+            SigningResultJournalKeyProvider keyProvider,
+            long maximumJournalBytes) {
+        this(directory, keyProvider, new SecureRandom(), maximumJournalBytes);
     }
 
     RestrictedLocalSigningResultJournalAdapter(
             Path directory,
             SigningResultJournalKeyProvider keyProvider,
             SecureRandom secureRandom) {
+        this(directory, keyProvider, secureRandom, MAX_JOURNAL_BYTES);
+    }
+
+    private RestrictedLocalSigningResultJournalAdapter(
+            Path directory,
+            SigningResultJournalKeyProvider keyProvider,
+            SecureRandom secureRandom,
+            long maximumJournalBytes) {
         this.directory = Objects.requireNonNull(directory, "directory").toAbsolutePath().normalize();
         this.journal = this.directory.resolve(FILE_NAME);
         this.keyProvider = Objects.requireNonNull(keyProvider, "keyProvider");
         this.secureRandom = Objects.requireNonNull(secureRandom, "secureRandom");
+        if (maximumJournalBytes < HEADER_BYTES || maximumJournalBytes > MAX_JOURNAL_BYTES) {
+            throw new IllegalArgumentException("Signing-result journal capacity is outside fixed bounds");
+        }
+        this.maximumJournalBytes = maximumJournalBytes;
         this.processLock = PROCESS_LOCKS.computeIfAbsent(journal, ignored -> new ReentrantLock());
         this.processOwner = resolveProcessOwner();
 
@@ -127,6 +152,58 @@ public final class RestrictedLocalSigningResultJournalAdapter implements Signing
     }
 
     @Override
+    public void reserve(SigningRequestBinding binding) {
+        Objects.requireNonNull(binding, "binding");
+        processLock.lock();
+        try (FileChannel channel = openJournal(StandardOpenOption.READ, StandardOpenOption.WRITE);
+                var ignored = channel.lock()) {
+            ParsedJournal parsed = parse(channel);
+            if (parsed.records().stream()
+                    .anyMatch(record -> record.operationId().equals(binding.operationId()))) {
+                throw new SigningResultJournalFailure("A signing operation already occupies this identity");
+            }
+            if (operationCount(parsed) >= MAX_RECORDS) {
+                throw new SigningJournalCapacityExhaustedException();
+            }
+
+            SigningResultJournalKeys keys = requireCurrentKeys();
+            int reservationBytes = frameSize(
+                    keys.keyIdentifier(), binding.operationId(), Byte.BYTES);
+            int terminalCapacity = frameSize(
+                    keys.keyIdentifier(), binding.operationId(), MAX_RESULT_PLAINTEXT_BYTES);
+            long projectedBytes = channel.size()
+                    + outstandingTerminalCapacity(parsed)
+                    + reservationBytes
+                    + terminalCapacity;
+            if (reservationBytes > MAX_FRAME_BYTES || projectedBytes > maximumJournalBytes) {
+                throw new SigningJournalCapacityExhaustedException();
+            }
+
+            byte[] nonce = uniqueNonce(parsed.nonces());
+            byte[] bindingTag = requestBindingTag(binding, keys.requestBindingKey());
+            byte[] frame = encryptFrame(
+                    parsed.records().size() + 1L,
+                    RESERVATION_FRAME,
+                    binding.operationId(),
+                    bindingTag,
+                    new byte[] {RESERVATION_MARKER},
+                    nonce,
+                    keys);
+            channel.position(channel.size());
+            writeFully(channel, ByteBuffer.wrap(frame));
+            channel.force(true);
+        } catch (SigningJournalIntegrityException
+                | SigningJournalCapacityExhaustedException
+                | SigningResultJournalFailure failure) {
+            throw failure;
+        } catch (IOException | GeneralSecurityException failure) {
+            throw new SigningResultJournalFailure("Cannot reserve signing terminal-result capacity", failure);
+        } finally {
+            processLock.unlock();
+        }
+    }
+
+    @Override
     public void commit(SigningRequestBinding binding, SigningTerminalResult result) {
         Objects.requireNonNull(binding, "binding");
         Objects.requireNonNull(result, "result");
@@ -134,31 +211,53 @@ public final class RestrictedLocalSigningResultJournalAdapter implements Signing
         try (FileChannel channel = openJournal(StandardOpenOption.READ, StandardOpenOption.WRITE);
                 var ignored = channel.lock()) {
             ParsedJournal parsed = parse(channel);
-            if (parsed.records().stream().anyMatch(record -> record.operationId().equals(binding.operationId()))) {
+            if (parsed.records().stream().anyMatch(record ->
+                    !record.reservation()
+                            && record.operationId().equals(binding.operationId()))) {
                 throw new SigningResultJournalFailure("A terminal result already occupies this signing operation");
             }
-            if (parsed.records().size() >= MAX_RECORDS) {
-                throw new SigningResultJournalFailure("Signing-result journal record bound reached");
+            CommittedResult reservation = parsed.records().stream()
+                    .filter(record -> record.reservation()
+                            && record.operationId().equals(binding.operationId()))
+                    .findFirst()
+                    .orElse(null);
+            if (reservation == null && operationCount(parsed) >= MAX_RECORDS) {
+                throw new SigningJournalCapacityExhaustedException();
             }
 
-            SigningResultJournalKeys keys = requireCurrentKeys();
-            byte[] nonce = uniqueNonce(parsed.nonces());
+            SigningResultJournalKeys keys = reservation == null
+                    ? requireCurrentKeys()
+                    : requireKeys(reservation.keyIdentifier());
             byte[] bindingTag = requestBindingTag(binding, keys.requestBindingKey());
+            if (reservation != null
+                    && !MessageDigest.isEqual(bindingTag, reservation.requestBindingTag())) {
+                throw new SigningJournalIntegrityException();
+            }
+            byte[] nonce = uniqueNonce(parsed.nonces());
             byte[] plaintext = encodeResult(result);
             byte[] frame = encryptFrame(
                     parsed.records().size() + 1L,
+                    TERMINAL_RESULT_FRAME,
                     binding.operationId(),
                     bindingTag,
                     plaintext,
                     nonce,
                     keys);
-            if (frame.length > MAX_FRAME_BYTES || channel.size() + frame.length > MAX_JOURNAL_BYTES) {
-                throw new SigningResultJournalFailure("Signing-result journal bound reached");
+            long projectedBytes = channel.size()
+                    + outstandingTerminalCapacity(parsed)
+                    + frame.length;
+            if (reservation != null) {
+                projectedBytes -= maximumTerminalFrameBytes(reservation);
+            }
+            if (frame.length > MAX_FRAME_BYTES || projectedBytes > maximumJournalBytes) {
+                throw new SigningJournalCapacityExhaustedException();
             }
             channel.position(channel.size());
             writeFully(channel, ByteBuffer.wrap(frame));
             channel.force(true);
-        } catch (SigningJournalIntegrityException | SigningResultJournalFailure failure) {
+        } catch (SigningJournalIntegrityException
+                | SigningJournalCapacityExhaustedException
+                | SigningResultJournalFailure failure) {
             throw failure;
         } catch (IOException | GeneralSecurityException failure) {
             throw new SigningResultJournalFailure("Cannot durably commit signing terminal result", failure);
@@ -175,7 +274,8 @@ public final class RestrictedLocalSigningResultJournalAdapter implements Signing
                 var ignored = channel.lock()) {
             ParsedJournal parsed = parse(channel);
             CommittedResult record = parsed.records().stream()
-                    .filter(candidate -> candidate.operationId().equals(binding.operationId()))
+                    .filter(candidate -> !candidate.reservation()
+                            && candidate.operationId().equals(binding.operationId()))
                     .findFirst()
                     .orElseThrow(() -> new SigningResultJournalFailure("No committed terminal result exists"));
             SigningResultJournalKeys keys = requireKeys(record.keyIdentifier());
@@ -197,8 +297,13 @@ public final class RestrictedLocalSigningResultJournalAdapter implements Signing
         return journal;
     }
 
+    public long maximumJournalBytes() {
+        return maximumJournalBytes;
+    }
+
     private byte[] encryptFrame(
             long sequence,
+            short frameType,
             SigningOperationId operationId,
             byte[] bindingTag,
             byte[] plaintext,
@@ -222,7 +327,7 @@ public final class RestrictedLocalSigningResultJournalAdapter implements Signing
         ByteBuffer aadBuffer = ByteBuffer.allocate(aadLength);
         aadBuffer.putInt(frameLength)
                 .putShort(FRAME_VERSION)
-                .putShort(TERMINAL_RESULT_FRAME)
+                .putShort(frameType)
                 .putLong(sequence);
         putBounded(aadBuffer, keyIdentifier);
         putBounded(aadBuffer, operationToken);
@@ -243,10 +348,28 @@ public final class RestrictedLocalSigningResultJournalAdapter implements Signing
         return frame.array();
     }
 
+    private static int frameSize(
+            String keyIdentifier,
+            SigningOperationId operationId,
+            int plaintextBytes) throws IOException {
+        byte[] encodedKeyIdentifier = boundedUtf8(
+                keyIdentifier, SigningResultJournalKeys.MAX_KEY_IDENTIFIER_BYTES, "key identifier");
+        byte[] operationToken = boundedUtf8(
+                operationId.token(), MAX_OPERATION_ID_BYTES, "operation identity");
+        int aadLength = Integer.BYTES
+                + Short.BYTES + Short.BYTES + Long.BYTES
+                + Short.BYTES + encodedKeyIdentifier.length
+                + Short.BYTES + operationToken.length
+                + Short.BYTES + REQUEST_BINDING_BYTES
+                + Short.BYTES + Integer.BYTES;
+        int ciphertextLength = plaintextBytes + GCM_TAG_BITS / Byte.SIZE;
+        return Integer.BYTES + Integer.BYTES + aadLength + GCM_NONCE_BYTES + ciphertextLength;
+    }
+
     private ParsedJournal parse(FileChannel channel) throws IOException, GeneralSecurityException {
         verifyJournalBoundary();
         long size = channel.size();
-        if (size < HEADER_BYTES || size > MAX_JOURNAL_BYTES) {
+        if (size < HEADER_BYTES || size > maximumJournalBytes) {
             throw new SigningJournalIntegrityException();
         }
         ByteBuffer stored = ByteBuffer.allocate(Math.toIntExact(size));
@@ -267,6 +390,8 @@ public final class RestrictedLocalSigningResultJournalAdapter implements Signing
             List<CommittedResult> records = new ArrayList<>();
             Set<String> nonces = new HashSet<>();
             Set<SigningOperationId> operationIds = new HashSet<>();
+            Set<SigningOperationId> reservations = new HashSet<>();
+            Set<SigningOperationId> terminals = new HashSet<>();
             long expectedSequence = 1L;
             while (stored.hasRemaining()) {
                 if (stored.remaining() < Integer.BYTES) {
@@ -282,12 +407,20 @@ public final class RestrictedLocalSigningResultJournalAdapter implements Signing
                 ByteBuffer.wrap(frame).putInt(frameLength);
                 stored.get(frame, Integer.BYTES, frameLength);
                 CommittedResult record = decryptFrame(frame, expectedSequence++);
-                if (!operationIds.add(record.operationId())
-                        || !nonces.add(HexFormat.of().formatHex(record.nonce()))) {
+                if (!nonces.add(HexFormat.of().formatHex(record.nonce()))) {
                     throw new SigningJournalIntegrityException();
                 }
+                if (record.reservation()) {
+                    if (!reservations.add(record.operationId())
+                            || terminals.contains(record.operationId())) {
+                        throw new SigningJournalIntegrityException();
+                    }
+                } else if (!terminals.add(record.operationId())) {
+                    throw new SigningJournalIntegrityException();
+                }
+                operationIds.add(record.operationId());
                 records.add(record);
-                if (records.size() > MAX_RECORDS) {
+                if (operationIds.size() > MAX_RECORDS || records.size() > MAX_RECORDS * 2) {
                     throw new SigningJournalIntegrityException();
                 }
             }
@@ -336,12 +469,18 @@ public final class RestrictedLocalSigningResultJournalAdapter implements Signing
             if (plaintext.length > MAX_RESULT_PLAINTEXT_BYTES) {
                 throw new SigningJournalIntegrityException();
             }
+            boolean reservation = parsedAad.frameType() == RESERVATION_FRAME;
+            if (reservation
+                    && (plaintext.length != Byte.BYTES || plaintext[0] != RESERVATION_MARKER)) {
+                throw new SigningJournalIntegrityException();
+            }
             return new CommittedResult(
                     parsedAad.operationId(),
                     parsedAad.keyIdentifier(),
                     parsedAad.requestBindingTag(),
                     nonce,
-                    decodeResult(plaintext));
+                    reservation ? null : decodeResult(plaintext),
+                    reservation);
         } catch (BufferUnderflowException | IllegalArgumentException failure) {
             throw new SigningJournalIntegrityException();
         }
@@ -350,9 +489,11 @@ public final class RestrictedLocalSigningResultJournalAdapter implements Signing
     private static ParsedAad parseAad(byte[] aad, int frameLength, long expectedSequence) {
         try {
             ByteBuffer input = ByteBuffer.wrap(aad);
-            if (input.getInt() != frameLength
-                    || input.getShort() != FRAME_VERSION
-                    || input.getShort() != TERMINAL_RESULT_FRAME
+            if (input.getInt() != frameLength || input.getShort() != FRAME_VERSION) {
+                throw new SigningJournalIntegrityException();
+            }
+            short frameType = input.getShort();
+            if ((frameType != TERMINAL_RESULT_FRAME && frameType != RESERVATION_FRAME)
                     || input.getLong() != expectedSequence) {
                 throw new SigningJournalIntegrityException();
             }
@@ -373,6 +514,7 @@ public final class RestrictedLocalSigningResultJournalAdapter implements Signing
                 throw new SigningJournalIntegrityException();
             }
             return new ParsedAad(
+                    frameType,
                     keyIdentifier,
                     operationId,
                     requestBindingTag,
@@ -381,6 +523,34 @@ public final class RestrictedLocalSigningResultJournalAdapter implements Signing
         } catch (BufferUnderflowException | IllegalArgumentException failure) {
             throw new SigningJournalIntegrityException();
         }
+    }
+
+    private static long operationCount(ParsedJournal parsed) {
+        return parsed.records().stream()
+                .map(CommittedResult::operationId)
+                .distinct()
+                .count();
+    }
+
+    private static long outstandingTerminalCapacity(ParsedJournal parsed) throws IOException {
+        Set<SigningOperationId> committed = parsed.records().stream()
+                .filter(record -> !record.reservation())
+                .map(CommittedResult::operationId)
+                .collect(java.util.stream.Collectors.toUnmodifiableSet());
+        long capacity = 0L;
+        for (CommittedResult reservation : parsed.records()) {
+            if (reservation.reservation() && !committed.contains(reservation.operationId())) {
+                capacity = Math.addExact(capacity, maximumTerminalFrameBytes(reservation));
+            }
+        }
+        return capacity;
+    }
+
+    private static int maximumTerminalFrameBytes(CommittedResult reservation) throws IOException {
+        return frameSize(
+                reservation.keyIdentifier(),
+                reservation.operationId(),
+                MAX_RESULT_PLAINTEXT_BYTES);
     }
 
     private static byte[] encodeResult(SigningTerminalResult result) throws IOException {
@@ -619,6 +789,7 @@ public final class RestrictedLocalSigningResultJournalAdapter implements Signing
     }
 
     private record ParsedAad(
+            short frameType,
             String keyIdentifier,
             SigningOperationId operationId,
             byte[] requestBindingTag,
@@ -631,6 +802,7 @@ public final class RestrictedLocalSigningResultJournalAdapter implements Signing
             String keyIdentifier,
             byte[] requestBindingTag,
             byte[] nonce,
-            SigningTerminalResult result) {
+            SigningTerminalResult result,
+            boolean reservation) {
     }
 }

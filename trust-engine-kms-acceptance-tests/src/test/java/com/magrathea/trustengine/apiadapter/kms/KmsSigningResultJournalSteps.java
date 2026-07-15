@@ -8,10 +8,16 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
+import com.magrathea.trustengine.application.kms.key.ContentSigningAlgorithm;
 import com.magrathea.trustengine.application.kms.key.ContentSigningProviderPort;
+import com.magrathea.trustengine.application.kms.key.ReserveAuditedSignContentAdmissionUseCase;
+import com.magrathea.trustengine.application.kms.key.SigningJournalCapacityExhaustedException;
 import com.magrathea.trustengine.application.kms.key.SigningJournalIntegrityException;
 import com.magrathea.trustengine.application.kms.key.SigningResultJournalKeyProvider;
 import com.magrathea.trustengine.application.kms.key.SigningResultJournalKeys;
+import com.magrathea.trustengine.infrastructure.kms.key.AuditOutboxDurability;
+import com.magrathea.trustengine.infrastructure.kms.key.FileChannelAuditOutboxDurability;
+import com.magrathea.trustengine.infrastructure.kms.key.RestrictedLocalKeyAuditOutboxAdapter;
 import com.magrathea.trustengine.infrastructure.kms.key.RestrictedLocalSigningResultJournalAdapter;
 import com.magrathea.trustengine.kms.key.KeyHandle;
 import com.magrathea.trustengine.kms.signing.SigningOperationId;
@@ -47,6 +53,7 @@ import javax.crypto.spec.SecretKeySpec;
 public class KmsSigningResultJournalSteps {
     private static final byte[] ORIGINAL_CONTENT =
             "restricted-journal-original-content".getBytes(StandardCharsets.UTF_8);
+    private static final long EXHAUSTED_JOURNAL_MAX_BYTES = 256L;
     private static final String CALLER_IDENTITY = "certificate-service-journal-fixture";
     private static final String KEY_HANDLE = "journal-key-handle-fixture";
     private static final byte[] EXACT_SIGNATURE = {
@@ -62,10 +69,10 @@ public class KmsSigningResultJournalSteps {
             "STACK-TRACE-FIXTURE");
 
     private final Path fixtureRoot = Path.of(
-            System.getProperty("java.io.tmpdir"), "magrathea-key-audit-010-" + UUID.randomUUID());
+            System.getProperty("java.io.tmpdir"), "magrathea-signing-journal-" + UUID.randomUUID());
     private final Path externalKeyDirectory = fixtureRoot.resolve("external-journal-keys");
     private final Path journalDirectory = fixtureRoot.resolve("signing-result-journal");
-    private final Path outboxDirectory = fixtureRoot.resolve("audit-outbox-not-used");
+    private final Path outboxDirectory = fixtureRoot.resolve("audit-outbox");
     private final Path custodyDirectory = fixtureRoot.resolve("key-custody-not-used");
 
     private SigningResultJournalKeys expectedKeys;
@@ -76,6 +83,14 @@ public class KmsSigningResultJournalSteps {
     private byte[] rawContentDigest;
     private byte[] committedBytes;
     private RuntimeException integrityFailure;
+    private RestrictedLocalKeyAuditOutboxAdapter auditOutbox;
+    private ReserveAuditedSignContentAdmissionUseCase admissionUseCase;
+    private ContentSigningProviderPort signingProvider;
+    private byte[] recordedJournalBytes;
+    private byte[] recordedOutboxBytes;
+    private RuntimeException capacityFailure;
+    private int providerInvocations;
+    private int auditDurabilityCalls;
 
     @Given("independent encryption and request-binding keys are supplied outside the journal, outbox, and custody directories")
     public void independentExternalKeysAreSupplied() throws IOException {
@@ -234,6 +249,76 @@ public class KmsSigningResultJournalSteps {
                 .noneMatch(ContentSigningProviderPort.class::isAssignableFrom));
     }
 
+    @Given("the encrypted signing-result journal cannot reserve the bounded terminal-result capacity for a new SigningOperationId")
+    public void encryptedJournalCannotReserveTerminalResultCapacity()
+            throws IOException, GeneralSecurityException {
+        independentExternalKeysAreSupplied();
+        byte[] fingerprint = hmac(expectedKeys.requestBindingKey(), ORIGINAL_CONTENT);
+        binding = new SigningRequestBinding(
+                new SigningOperationId("c2lnbmluZy1vcC0wMDAwMQ"),
+                CALLER_IDENTITY,
+                new KeyHandle(KEY_HANDLE),
+                SigningOperationKind.SIGN_CONTENT,
+                SigningScheme.SHA_256_WITH_ECDSA,
+                new SigningRequestFingerprint(fingerprint));
+        journal = new RestrictedLocalSigningResultJournalAdapter(
+                journalDirectory, keyProvider, EXHAUSTED_JOURNAL_MAX_BYTES);
+        auditOutbox = new RestrictedLocalKeyAuditOutboxAdapter(
+                outboxDirectory, new ObservingAuditOutboxDurability());
+        admissionUseCase = new ReserveAuditedSignContentAdmissionUseCase(journal);
+        auditDurabilityCalls = 0;
+        signingProvider = (keyHandle, algorithm, content) -> {
+            providerInvocations++;
+            return EXACT_SIGNATURE.clone();
+        };
+        assertEquals(EXHAUSTED_JOURNAL_MAX_BYTES, journal.maximumJournalBytes());
+        assertTrue(Files.size(journal.journalPath()) < EXHAUSTED_JOURNAL_MAX_BYTES);
+    }
+
+    @Given("both durable-store byte sequences are recorded")
+    public void bothDurableStoreByteSequencesAreRecorded() throws IOException {
+        recordedJournalBytes = Files.readAllBytes(journal.journalPath());
+        recordedOutboxBytes = Files.readAllBytes(auditOutbox.outboxPath());
+    }
+
+    @When("the caller attempts audited signContent")
+    public void callerAttemptsAuditedSignContent() {
+        try {
+            admissionUseCase.reserve(binding);
+            signingProvider.signContent(
+                    binding.keyHandle(), ContentSigningAlgorithm.SHA_256_WITH_ECDSA, ORIGINAL_CONTENT);
+            fail("Capacity exhaustion must reject admission before provider invocation");
+        } catch (SigningJournalCapacityExhaustedException failure) {
+            capacityFailure = failure;
+        }
+    }
+
+    @Then("the typed signing error {string} is returned")
+    public void typedSigningCapacityErrorIsReturned(String expectedReason) {
+        SigningJournalCapacityExhaustedException typedFailure =
+                assertInstanceOf(SigningJournalCapacityExhaustedException.class, capacityFailure);
+        assertEquals(expectedReason, SigningJournalCapacityExhaustedException.REASON);
+        assertEquals(expectedReason, typedFailure.reason());
+        assertEquals(expectedReason, typedFailure.getMessage());
+    }
+
+    @Then("no KEY_SIGNING_INTENT is committed")
+    public void noSigningIntentIsCommitted() {
+        assertTrue(auditOutbox.readCommitted().isEmpty());
+        assertEquals(0, auditDurabilityCalls);
+    }
+
+    @Then("the signing provider is not invoked")
+    public void signingProviderIsNotInvoked() {
+        assertEquals(0, providerInvocations);
+    }
+
+    @Then("both durable stores remain unchanged")
+    public void bothDurableStoresRemainUnchanged() throws IOException {
+        assertArrayEquals(recordedJournalBytes, Files.readAllBytes(journal.journalPath()));
+        assertArrayEquals(recordedOutboxBytes, Files.readAllBytes(auditOutbox.outboxPath()));
+    }
+
     private byte[] readJournalBytes() {
         try {
             return Files.readAllBytes(journal.journalPath());
@@ -264,7 +349,7 @@ public class KmsSigningResultJournalSteps {
         return false;
     }
 
-    @After("@REQ-KMS-KEY-AUDIT-010")
+    @After("@REQ-KMS-KEY-AUDIT-010 or @REQ-KMS-KEY-AUDIT-011")
     public void removeFixture() throws IOException {
         if (Files.exists(fixtureRoot, LinkOption.NOFOLLOW_LINKS)) {
             try (var files = Files.walk(fixtureRoot)) {
@@ -272,6 +357,23 @@ public class KmsSigningResultJournalSteps {
                     Files.deleteIfExists(path);
                 }
             }
+        }
+    }
+
+    private final class ObservingAuditOutboxDurability implements AuditOutboxDurability {
+        private final FileChannelAuditOutboxDurability delegate =
+                new FileChannelAuditOutboxDurability();
+
+        @Override
+        public void forceFile(FileChannel channel) throws IOException {
+            auditDurabilityCalls++;
+            delegate.forceFile(channel);
+        }
+
+        @Override
+        public void forceDirectory(Path directory) throws IOException {
+            auditDurabilityCalls++;
+            delegate.forceDirectory(directory);
         }
     }
 
