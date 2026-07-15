@@ -6,10 +6,12 @@ import com.magrathea.trustengine.kms.key.KmsKeyAlgorithm;
 import com.magrathea.trustengine.kms.key.KmsKeyUsage;
 import com.magrathea.trustengine.kms.signing.SigningAuditEventId;
 import com.magrathea.trustengine.kms.signing.SigningAuditEventPhase;
+import com.magrathea.trustengine.kms.signing.SigningFailureResult;
 import com.magrathea.trustengine.kms.signing.SigningOperationId;
 import com.magrathea.trustengine.kms.signing.SigningOperationKind;
 import com.magrathea.trustengine.kms.signing.SigningOperationState;
 import com.magrathea.trustengine.kms.signing.SigningRequestBinding;
+import com.magrathea.trustengine.kms.signing.SigningRequestBindingRelation;
 import com.magrathea.trustengine.kms.signing.SigningRequestFingerprint;
 import com.magrathea.trustengine.kms.signing.SigningScheme;
 import com.magrathea.trustengine.kms.signing.SigningSuccessResult;
@@ -26,14 +28,15 @@ import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
 
 /**
- * Coordinates one successful audited {@code signContent} operation in the strict ADR-0011 order.
+ * Coordinates one successful or definitely failed audited {@code signContent} operation.
  *
  * <p>The use case validates, authorizes, establishes EC-P256/SIGN eligibility, computes the
  * externally keyed versioned request fingerprint, reserves the encrypted journal, commits intent,
- * invokes the provider once, commits the exact result, commits terminal audit evidence, and only
- * then releases the signature.</p>
+ * invokes the provider once, commits the exact terminal result, commits matching terminal audit
+ * evidence, and only then releases the signature or stable typed failure. An exact retry replays a
+ * fully audited definite failure without another provider invocation or store mutation.</p>
  *
- * <p>Traceability: UC-KMS-SIGN, REQ-KMS-KEY-AUDIT-002; {@code
+ * <p>Traceability: UC-KMS-SIGN, REQ-KMS-KEY-AUDIT-002 and REQ-KMS-KEY-AUDIT-006; {@code
  * features/kms/key-audit.feature}; ARC42 requirements appendix, A.7.</p>
  */
 public final class AuditedSignContentUseCase {
@@ -91,6 +94,8 @@ public final class AuditedSignContentUseCase {
                 SigningOperationKind.SIGN_CONTENT,
                 SigningScheme.SHA_256_WITH_ECDSA,
                 fingerprint(operationId, caller, keyHandle, exactContent));
+        replayCommittedDefiniteFailure(binding);
+
         String reservationCommitment = journal.reserveAudited(binding);
         SigningOperationState state = SigningOperationState.reserved(binding);
 
@@ -106,12 +111,31 @@ public final class AuditedSignContentUseCase {
                 reservationCommitment));
         state = state.commitIntent();
 
-        SigningSuccessResult exactResult = new SigningSuccessResult(signingProvider.signContent(
-                keyHandle, ContentSigningAlgorithm.SHA_256_WITH_ECDSA, exactContent));
+        SigningSuccessResult exactResult;
+        try {
+            exactResult = new SigningSuccessResult(signingProvider.signContent(
+                    keyHandle, ContentSigningAlgorithm.SHA_256_WITH_ECDSA, exactContent));
+        } catch (SigningProviderFailureException definiteProviderFailure) {
+            SigningFailureResult exactFailure = definiteProviderFailure.failureResult();
+            String resultCommitment = journal.commitAudited(binding, exactFailure, intentCommitment);
+            state = state.commitTerminalResult(exactFailure);
+            audit.recordFailureOnce(new SigningFailureAuditEvent(
+                    new SigningAuditEventId(operationId, SigningAuditEventPhase.TERMINAL),
+                    caller,
+                    keyHandle,
+                    SigningOperationKind.SIGN_CONTENT,
+                    SigningScheme.SHA_256_WITH_ECDSA,
+                    binding.fingerprint(),
+                    clock.instant(),
+                    SigningTerminalOutcome.FAILURE,
+                    resultCommitment));
+            state = state.commitTerminalAudit();
+            requireReleaseEligible(state);
+            throw new SigningProviderFailureException();
+        }
+
         String resultCommitment = journal.commitAudited(binding, exactResult, intentCommitment);
         state = state.commitTerminalResult(exactResult);
-
-        Instant completionTime = clock.instant();
         audit.recordSuccessOnce(new SigningSuccessAuditEvent(
                 new SigningAuditEventId(operationId, SigningAuditEventPhase.TERMINAL),
                 caller,
@@ -119,14 +143,51 @@ public final class AuditedSignContentUseCase {
                 SigningOperationKind.SIGN_CONTENT,
                 SigningScheme.SHA_256_WITH_ECDSA,
                 binding.fingerprint(),
-                completionTime,
+                clock.instant(),
                 SigningTerminalOutcome.SUCCESS,
                 resultCommitment));
         state = state.commitTerminalAudit();
+        requireReleaseEligible(state);
+        return exactResult.derSignature();
+    }
+
+    private void replayCommittedDefiniteFailure(SigningRequestBinding requestedBinding) {
+        journal.findCommittedAuditedOperation(requestedBinding.operationId()).ifPresent(committed -> {
+            SigningRequestBindingRelation relation = committed.binding().relationTo(requestedBinding);
+            if (relation == SigningRequestBindingRelation.OPERATION_ID_CONFLICT) {
+                throw new SigningOperationIdConflictException();
+            }
+            if (relation != SigningRequestBindingRelation.EXACT_MATCH
+                    || !(committed.terminalResult() instanceof SigningFailureResult failure)) {
+                return;
+            }
+            SigningAuditEventId terminalId = new SigningAuditEventId(
+                    requestedBinding.operationId(), SigningAuditEventPhase.TERMINAL);
+            long matchingFailures = audit.readSigningCommitted().stream()
+                    .filter(SigningFailureAuditEvent.class::isInstance)
+                    .map(SigningFailureAuditEvent.class::cast)
+                    .filter(event -> event.eventId().equals(terminalId)
+                            && event.callerIdentity().equals(requestedBinding.callerIdentity())
+                            && event.keyHandle().equals(requestedBinding.keyHandle())
+                            && event.operationKind() == requestedBinding.operationKind()
+                            && event.signingScheme() == requestedBinding.signingScheme()
+                            && event.requestFingerprint().equals(requestedBinding.fingerprint())
+                            && event.outcome() == failure.outcome()
+                            && event.terminalResultCommitment()
+                                    .equals(committed.terminalResultCommitment()))
+                    .count();
+            if (matchingFailures != 1L) {
+                throw new IllegalStateException(
+                        "Committed signing failure lacks matching terminal audit evidence");
+            }
+            throw new SigningProviderFailureException();
+        });
+    }
+
+    private static void requireReleaseEligible(SigningOperationState state) {
         if (!state.releaseEligible()) {
             throw new IllegalStateException("Audited signing result is not release eligible");
         }
-        return exactResult.derSignature();
     }
 
     private SigningRequestFingerprint fingerprint(

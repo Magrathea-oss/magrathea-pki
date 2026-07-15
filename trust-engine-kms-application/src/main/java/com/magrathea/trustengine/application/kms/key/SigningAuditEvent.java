@@ -11,11 +11,11 @@ import java.time.Instant;
 /**
  * Non-secret durable audit representation for one audited signing protocol event.
  *
- * <p>Traceability: UC-KMS-SIGN, REQ-KMS-KEY-AUDIT-002; {@code
+ * <p>Traceability: UC-KMS-SIGN, REQ-KMS-KEY-AUDIT-002 and REQ-KMS-KEY-AUDIT-006; {@code
  * features/kms/key-audit.feature}; ARC42 requirements appendix, A.7.</p>
  */
 public sealed interface SigningAuditEvent
-        permits SigningIntentAuditEvent, SigningSuccessAuditEvent {
+        permits SigningIntentAuditEvent, SigningSuccessAuditEvent, SigningFailureAuditEvent {
     SigningAuditEventId eventId();
 
     SigningAuditEventType type();

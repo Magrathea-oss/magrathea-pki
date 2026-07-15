@@ -2,6 +2,7 @@ package com.magrathea.trustengine.infrastructure.kms.key;
 
 import com.magrathea.trustengine.application.kms.key.ContentSigningAlgorithm;
 import com.magrathea.trustengine.application.kms.key.ContentSigningProviderPort;
+import com.magrathea.trustengine.application.kms.key.SigningProviderFailureException;
 import com.magrathea.trustengine.kms.key.KeyHandle;
 import java.security.GeneralSecurityException;
 import java.security.Signature;
@@ -29,7 +30,7 @@ public final class JcaContentSigningAdapter implements ContentSigningProviderPor
             signer.update(content);
             return signer.sign();
         } catch (GeneralSecurityException failure) {
-            throw new ContentSigningFailure("Content signing provider operation failed", failure);
+            throw new SigningProviderFailureException();
         }
     }
 
