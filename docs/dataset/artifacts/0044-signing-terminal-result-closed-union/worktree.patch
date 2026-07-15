@@ -1,0 +1,109 @@
+diff --git a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningFailureResult.java b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningFailureResult.java
+index 968dbf3..0965ad1 100644
+--- a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningFailureResult.java
++++ b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningFailureResult.java
+@@ -1,12 +1,13 @@
+ package com.magrathea.trustengine.kms.signing;
+ 
+-public record SigningFailureResult(SigningFailureCode code) {
++public record SigningFailureResult(SigningFailureCode code) implements SigningTerminalResult {
+     public SigningFailureResult {
+         if (code == null) {
+             throw new NullPointerException("Signing failure code is required");
+         }
+     }
+ 
++    @Override
+     public SigningTerminalOutcome outcome() {
+         return SigningTerminalOutcome.FAILURE;
+     }
+diff --git a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningSuccessResult.java b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningSuccessResult.java
+index cf6dfb7..1f7d533 100644
+--- a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningSuccessResult.java
++++ b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningSuccessResult.java
+@@ -3,7 +3,7 @@ package com.magrathea.trustengine.kms.signing;
+ import java.math.BigInteger;
+ import java.util.Arrays;
+ 
+-public record SigningSuccessResult(byte[] derSignature) {
++public record SigningSuccessResult(byte[] derSignature) implements SigningTerminalResult {
+     private static final int MAX_DER_BYTES = 72;
+     private static final BigInteger P256_ORDER = new BigInteger(
+             "ffffffff00000000ffffffffffffffffbce6faada7179e84f3b9cac2fc632551",
+@@ -36,6 +36,7 @@ public record SigningSuccessResult(byte[] derSignature) {
+         return Arrays.hashCode(derSignature);
+     }
+ 
++    @Override
+     public SigningTerminalOutcome outcome() {
+         return SigningTerminalOutcome.SUCCESS;
+     }
+diff --git a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningTerminalResult.java b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningTerminalResult.java
+new file mode 100644
+index 0000000..4e19dec
+--- /dev/null
++++ b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningTerminalResult.java
+@@ -0,0 +1,6 @@
++package com.magrathea.trustengine.kms.signing;
++
++public sealed interface SigningTerminalResult
++        permits SigningSuccessResult, SigningFailureResult, SigningUncertainResult {
++    SigningTerminalOutcome outcome();
++}
+diff --git a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningUncertainResult.java b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningUncertainResult.java
+index b039881..1a15a9d 100644
+--- a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningUncertainResult.java
++++ b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningUncertainResult.java
+@@ -1,6 +1,7 @@
+ package com.magrathea.trustengine.kms.signing;
+ 
+-public record SigningUncertainResult() {
++public record SigningUncertainResult() implements SigningTerminalResult {
++    @Override
+     public SigningTerminalOutcome outcome() {
+         return SigningTerminalOutcome.OUTCOME_UNCERTAIN;
+     }
+diff --git a/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningTerminalResultSpec.java b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningTerminalResultSpec.java
+new file mode 100644
+index 0000000..6a1692d
+--- /dev/null
++++ b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningTerminalResultSpec.java
+@@ -0,0 +1,38 @@
++package spec.com.magrathea.trustengine.kms.signing;
++
++import com.magrathea.trustengine.kms.signing.SigningFailureCode;
++import com.magrathea.trustengine.kms.signing.SigningFailureResult;
++import com.magrathea.trustengine.kms.signing.SigningSuccessResult;
++import com.magrathea.trustengine.kms.signing.SigningTerminalOutcome;
++import com.magrathea.trustengine.kms.signing.SigningTerminalResult;
++import com.magrathea.trustengine.kms.signing.SigningUncertainResult;
++
++import java.util.HexFormat;
++import java.util.Set;
++
++public class SigningTerminalResultSpec extends SigningTerminalResultSpecSupport {
++    /**
++     * ADR 0011; REQ-KMS-KEY-AUDIT-002/006/007/008/010 — features/kms/key-audit.feature.
++     * The terminal-result union is exhaustive so later release and recovery decisions cannot
++     * accept an unclassified implementation while preserving each result's existing payload.
++     */
++    public void it_closes_terminal_results_to_success_failure_or_outcome_uncertain() {
++        shouldBeAnInterface();
++
++        shouldEqual(SigningTerminalResult.class.isSealed(), true);
++        shouldEqual(Set.of(SigningTerminalResult.class.getPermittedSubclasses()), Set.of(
++                SigningSuccessResult.class,
++                SigningFailureResult.class,
++                SigningUncertainResult.class));
++
++        SigningTerminalResult success = new SigningSuccessResult(
++                HexFormat.of().parseHex("3006020101020101"));
++        SigningTerminalResult failure = new SigningFailureResult(
++                SigningFailureCode.SIGNING_PROVIDER_FAILURE);
++        SigningTerminalResult uncertain = new SigningUncertainResult();
++
++        shouldEqual(success.outcome(), SigningTerminalOutcome.SUCCESS);
++        shouldEqual(failure.outcome(), SigningTerminalOutcome.FAILURE);
++        shouldEqual(uncertain.outcome(), SigningTerminalOutcome.OUTCOME_UNCERTAIN);
++    }
++}

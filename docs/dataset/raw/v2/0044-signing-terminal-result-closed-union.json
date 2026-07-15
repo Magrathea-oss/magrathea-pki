@@ -1,0 +1,1313 @@
+{
+  "schemaVersion": "2.0",
+  "episodeId": "0044-signing-terminal-result-closed-union",
+  "parentEpisodeId": null,
+  "continuationId": "kms-signing-operation-identity",
+  "provenance": {
+    "captureMode": "RAW_EVENT_STREAM",
+    "promptVersion": "bdd-java-spec-driven-v9",
+    "toolRegistryVersion": "runtime-sha256:e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5",
+    "initialCommit": "0f07555d3fb0a2fe35147a816dc17fc24bc4bb7b",
+    "initialTree": "1c04ff9fbf4b5170eac297e9754099f7475ba9d4",
+    "finalCommit": "73f5d67025f2bbf17567e01dccffd5a6aa4d3855",
+    "finalTree": "17bb657618a2281e41dbc6406144de742e3b6c1c",
+    "workflow": "bdd-java",
+    "agent": "spec-driven",
+    "effectiveModel": "openai-codex/gpt-5.6-sol",
+    "javaspec": {
+      "version": "1.0.0-RC4-dev-4a140c9",
+      "commit": "4a140c9",
+      "fingerprint": "launcher=1.0.0-RC4-dev-4a140c9; selectedJar=<maven-repository>/io/github/jvmspec/javaspec/1.0.0-RC4-dev-4a140c9/javaspec-1.0.0-RC4-dev-4a140c9.jar; jarSha256=09d4270b13c761d76ac27b876b4d883dace290477b3314ffbded008e97c84ba6"
+    }
+  },
+  "environment": {
+    "os": "Linux x86_64",
+    "javaVersion": "JavaSpec Java 21 target profile",
+    "buildTool": "Apache Maven (installed command)",
+    "repositoryStatus": "Exact implementation commit at HEAD with a clean tracked tree; pre-existing untracked .ide harness output excluded.",
+    "variables": {}
+  },
+  "task": {
+    "userRequest": "Implement exactly one ADR-0011 pure-domain JavaSpec slice that closes the terminal-result type system. Introduce sealed SigningTerminalResult, permitting only SigningSuccessResult, SigningFailureResult, and SigningUncertainResult, with outcome() returning respectively SUCCESS, FAILURE, OUTCOME_UNCERTAIN. Existing payload/security invariants remain unchanged; no additional implementation may masquerade as a terminal result. This is the necessary closed union for the later state machine/release gate. Do not add transitions, phases, journals, events, replay or application/infrastructure. Trace ADR0011 and REQ-KMS-KEY-AUDIT-002/006/007/008/010. One meaningful JavaSpec behavior, strict baseline→RED→smallest coherent GREEN (interface plus mechanical implements changes are one behavior)→selected/full/module/zero pending; commit/no dataset artifacts, return trace/evidence/hashes or typed stop.",
+    "requirements": [
+      "ADR-0011",
+      "REQ-KMS-KEY-AUDIT-002",
+      "REQ-KMS-KEY-AUDIT-006",
+      "REQ-KMS-KEY-AUDIT-007",
+      "REQ-KMS-KEY-AUDIT-008",
+      "REQ-KMS-KEY-AUDIT-010"
+    ],
+    "requirementIds": [
+      "ADR-0011",
+      "REQ-KMS-KEY-AUDIT-002",
+      "REQ-KMS-KEY-AUDIT-006",
+      "REQ-KMS-KEY-AUDIT-007",
+      "REQ-KMS-KEY-AUDIT-008",
+      "REQ-KMS-KEY-AUDIT-010"
+    ],
+    "scenarioIds": [],
+    "allowedFiles": [
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningTerminalResult.java",
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningSuccessResult.java",
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningFailureResult.java",
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningUncertainResult.java",
+      "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningTerminalResultSpec.java",
+      "trust-engine-kms-domain/target/** (ignored validation output)",
+      "docs/dataset/** (dataset-writer only)"
+    ]
+  },
+  "admission": {
+    "decision": "ACCEPTED",
+    "reason": "Sealed spec-driven RAW_EVENT_STREAM proves one new-subject pure-domain exhaustive terminal-result union behavior with exact launcher provenance, valid describe/generate boundaries, disclosed Java 8 baseline correction, structural and JavaSpec-generated compilation RED, bounded sealed-interface and three mechanical implements GREEN, selected 1/1, full/module 31, zero pending, exact scope, and static commit integrity. Existing payload/security invariants and state are unchanged. The differing final-handoff registry value is preserved as a non-blocking provenance warning; the structured view remains quarantined for independent curator review and co-partitioned with episodes 0035–0043.",
+    "checks": [
+      {
+        "name": "trainingTarget",
+        "status": "PASS",
+        "evidence": "spec-driven v9 pure-domain exhaustive terminal-result union behavior; JavaSpec is the RED/GREEN source."
+      },
+      {
+        "name": "sealAndHashChain",
+        "status": "PASS",
+        "evidence": "323 events; exact file digests; canonical UTF-8 chain valid through the sealed final hash."
+      },
+      {
+        "name": "toolChronology",
+        "status": "PASS",
+        "evidence": "64/64/64 exact calls, starts, and ends; quarantined view has 31 structured tool/result pairs with selected parallel actions preserved."
+      },
+      {
+        "name": "toolRegistryProvenance",
+        "status": "WARN",
+        "evidence": "Runtime event and metadata agree on e18c268c…63d5; final handoff reports differing 0002f305…2eb. Both are preserved and runtime/metadata is authoritative."
+      },
+      {
+        "name": "launcherProvenance",
+        "status": "PASS",
+        "evidence": "Exact selected JAR path, version, and SHA-256 were captured before both baseline attempts and authoring."
+      },
+      {
+        "name": "authoringAndGenerationBoundary",
+        "status": "PASS",
+        "evidence": "Subject/spec absent in base; describe created initial spec only; production remained absent through first spec edit and structural RED; run --generate first created the interface and emitted the exact Generated interface skeleton line."
+      },
+      {
+        "name": "baseline",
+        "status": "PASS",
+        "evidence": "After a disclosed Java 8 profile failure, authoritative Java 21 baseline passed 30/30 with zero pending and Maven baseline verify passed before authoring."
+      },
+      {
+        "name": "redGreen",
+        "status": "PASS",
+        "evidence": "Missing-interface structural RED; non-writing dry-run; generated empty-interface six-diagnostic compilation RED; bounded GREEN; selected 1/1, full KMS 31/31, Maven 31 tests, zero pending."
+      },
+      {
+        "name": "singleBehaviorNoBatching",
+        "status": "PASS",
+        "evidence": "Sealing the common interface, exact three-record permits list, outcome() contract, and mechanical implements changes are coupled outcomes of one exhaustive terminal-result type behavior."
+      },
+      {
+        "name": "payloadInvariantPreservation",
+        "status": "PASS",
+        "evidence": "Static diff changes no result constructor, component, validation, defensive copying, equality/hash, code, outcome value, or state."
+      },
+      {
+        "name": "noOverclaim",
+        "status": "PASS",
+        "evidence": "No transition, phase, state machine, release gate, journal, event, replay, application, or infrastructure behavior is claimed."
+      },
+      {
+        "name": "scopeCommitChronology",
+        "status": "PASS",
+        "evidence": "Direct-child exact five-file authorized commit; pre-existing .ide remained untracked and untouched."
+      },
+      {
+        "name": "independentStaticVerification",
+        "status": "PASS",
+        "evidence": "Exact commit/tree/ancestry, five-path scope, source hashes, patch SHA, and implementation semantics independently verified."
+      },
+      {
+        "name": "cleanArchiveReplayPrerequisite",
+        "status": "WARN",
+        "evidence": "Pristine archive omits ignored SigningTerminalResultSpecSupport.java; normal Maven verify must precede direct JavaSpec replay."
+      },
+      {
+        "name": "independentRuntimeReplay",
+        "status": "WARN",
+        "evidence": "Dataset-writer did not execute domain verification commands under workflow ownership; sealed GREEN is retained and no replay claim is made."
+      },
+      {
+        "name": "schemaPrivacyAndPartition",
+        "status": "WARN",
+        "evidence": "Authoritative V2 schema and candidate privacy validator run after generation; view is quarantined and co-partitioned with 0035–0043. Installed agent contracts retain four pre-existing policy-text failures."
+      },
+      {
+        "name": "rlContract",
+        "status": "NOT_APPLICABLE",
+        "evidence": "No RL, preference, or evaluation artifact; no temporally bounded reward contract was captured or inferred."
+      }
+    ]
+  },
+  "rawObservableEvents": [
+    {
+      "sequence": 42,
+      "timestamp": "2026-07-15T00:00:38.433Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "./bin/javaspec --launcher-fingerprint",
+        "timeout": 30
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "launcherFingerprint"
+    },
+    {
+      "sequence": 44,
+      "timestamp": "2026-07-15T00:00:38.444Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "./bin/javaspec --launcher-fingerprint",
+        "timeout": 30
+      },
+      "result": "Captured exact pre-baseline launcher version, selected JAR, and SHA-256.",
+      "exitCode": 0,
+      "summary": "launcherFingerprint"
+    },
+    {
+      "sequence": 102,
+      "timestamp": "2026-07-15T00:01:13.254Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter pretty --report target/javaspec-baseline.json",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "nonAuthoritativeJava8Baseline"
+    },
+    {
+      "sequence": 104,
+      "timestamp": "2026-07-15T00:01:13.715Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter pretty --report target/javaspec-baseline.json",
+        "timeout": 120
+      },
+      "result": "JavaSpec defaulted to Java 8 and exited 64 before authoring.",
+      "exitCode": 64,
+      "summary": "nonAuthoritativeJava8Baseline"
+    },
+    {
+      "sequence": 108,
+      "timestamp": "2026-07-15T00:01:18.143Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter pretty --report target/javaspec-baseline.json",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "authoritativeJava21Baseline"
+    },
+    {
+      "sequence": 110,
+      "timestamp": "2026-07-15T00:01:18.665Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter pretty --report target/javaspec-baseline.json",
+        "timeout": 120
+      },
+      "result": "Authoritative Java 21 baseline passed 30/30 with zero pending.",
+      "exitCode": 0,
+      "summary": "authoritativeJava21Baseline"
+    },
+    {
+      "sequence": 114,
+      "timestamp": "2026-07-15T00:01:22.703Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "mvn -q -pl trust-engine-kms-domain verify",
+        "timeout": 180
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "baselineModuleVerify"
+    },
+    {
+      "sequence": 116,
+      "timestamp": "2026-07-15T00:01:25.063Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "mvn -q -pl trust-engine-kms-domain verify",
+        "timeout": 180
+      },
+      "result": "Baseline Maven module verify passed.",
+      "exitCode": 0,
+      "summary": "baselineModuleVerify"
+    },
+    {
+      "sequence": 120,
+      "timestamp": "2026-07-15T00:01:31.332Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "test ! -e trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningTerminalResult.java && test ! -e trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningTerminalResultSpec.java && sha256sum trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningSuccessResult.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningFailureResult.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningUncertainResult.java && git status --short",
+        "timeout": 30
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "newSubjectBoundaryHashes"
+    },
+    {
+      "sequence": 122,
+      "timestamp": "2026-07-15T00:01:31.346Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "test ! -e trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningTerminalResult.java && test ! -e trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningTerminalResultSpec.java && sha256sum trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningSuccessResult.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningFailureResult.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningUncertainResult.java && git status --short",
+        "timeout": 30
+      },
+      "result": "Confirmed subject/spec absence and captured pre-edit hashes of all three existing result records.",
+      "exitCode": 0,
+      "summary": "newSubjectBoundaryHashes"
+    },
+    {
+      "sequence": 126,
+      "timestamp": "2026-07-15T00:01:35.872Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec describe com.magrathea.trustengine.kms.signing.SigningTerminalResult",
+        "timeout": 60
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "describe"
+    },
+    {
+      "sequence": 128,
+      "timestamp": "2026-07-15T00:01:36.150Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec describe com.magrathea.trustengine.kms.signing.SigningTerminalResult",
+        "timeout": 60
+      },
+      "result": "Describe created initial specification/support and explicitly no production class.",
+      "exitCode": 0,
+      "summary": "describe"
+    },
+    {
+      "sequence": 132,
+      "timestamp": "2026-07-15T00:01:38.382Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "read",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningTerminalResultSpec.java"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "generatedSpecificationRead"
+    },
+    {
+      "sequence": 134,
+      "timestamp": "2026-07-15T00:01:38.391Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "read",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningTerminalResultSpec.java"
+      },
+      "result": "Read the exact JavaSpec-generated initial specification.",
+      "exitCode": 0,
+      "summary": "generatedSpecificationRead"
+    },
+    {
+      "sequence": 144,
+      "timestamp": "2026-07-15T00:01:57.693Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "read",
+      "arguments": {
+        "path": "trust-engine-kms-domain/target/generated-sources/javaspec/spec/com/magrathea/trustengine/kms/signing/SigningTerminalResultSpecSupport.java"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "generatedSupportRead"
+    },
+    {
+      "sequence": 146,
+      "timestamp": "2026-07-15T00:01:57.701Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "read",
+      "arguments": {
+        "path": "trust-engine-kms-domain/target/generated-sources/javaspec/spec/com/magrathea/trustengine/kms/signing/SigningTerminalResultSpecSupport.java"
+      },
+      "result": "Read the exact ignored JavaSpec-generated support.",
+      "exitCode": 0,
+      "summary": "generatedSupportRead"
+    },
+    {
+      "sequence": 150,
+      "timestamp": "2026-07-15T00:02:17.830Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningTerminalResultSpec.java",
+        "edits": [
+          {
+            "oldText": "import com.magrathea.trustengine.kms.signing.SigningTerminalResult;\n\npublic class SigningTerminalResultSpec extends SigningTerminalResultSpecSupport {\n    public void it_is_initializable() {\n        shouldHaveType(SigningTerminalResult.class);\n    }\n}\n",
+            "newText": "import com.magrathea.trustengine.kms.signing.SigningFailureCode;\nimport com.magrathea.trustengine.kms.signing.SigningFailureResult;\nimport com.magrathea.trustengine.kms.signing.SigningSuccessResult;\nimport com.magrathea.trustengine.kms.signing.SigningTerminalOutcome;\nimport com.magrathea.trustengine.kms.signing.SigningTerminalResult;\nimport com.magrathea.trustengine.kms.signing.SigningUncertainResult;\n\nimport java.util.HexFormat;\nimport java.util.Set;\n\npublic class SigningTerminalResultSpec extends SigningTerminalResultSpecSupport {\n    /**\n     * ADR 0011; REQ-KMS-KEY-AUDIT-002/006/007/008/010 — features/kms/key-audit.feature.\n     * The terminal-result union is exhaustive so later release and recovery decisions cannot\n     * accept an unclassified implementation while preserving each result's existing payload.\n     */\n    public void it_closes_terminal_results_to_success_failure_or_outcome_uncertain() {\n        shouldBeAnInterface();\n\n        shouldEqual(SigningTerminalResult.class.isSealed(), true);\n        shouldEqual(Set.of(SigningTerminalResult.class.getPermittedSubclasses()), Set.of(\n                SigningSuccessResult.class,\n                SigningFailureResult.class,\n                SigningUncertainResult.class));\n\n        SigningTerminalResult success = new SigningSuccessResult(\n                HexFormat.of().parseHex(\"3006020101020101\"));\n        SigningTerminalResult failure = new SigningFailureResult(\n                SigningFailureCode.SIGNING_PROVIDER_FAILURE);\n        SigningTerminalResult uncertain = new SigningUncertainResult();\n\n        shouldEqual(success.outcome(), SigningTerminalOutcome.SUCCESS);\n        shouldEqual(failure.outcome(), SigningTerminalOutcome.FAILURE);\n        shouldEqual(uncertain.outcome(), SigningTerminalOutcome.OUTCOME_UNCERTAIN);\n    }\n}\n"
+          }
+        ]
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "initialSpecificationEdit"
+    },
+    {
+      "sequence": 152,
+      "timestamp": "2026-07-15T00:02:17.841Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningTerminalResultSpec.java",
+        "edits": [
+          {
+            "oldText": "import com.magrathea.trustengine.kms.signing.SigningTerminalResult;\n\npublic class SigningTerminalResultSpec extends SigningTerminalResultSpecSupport {\n    public void it_is_initializable() {\n        shouldHaveType(SigningTerminalResult.class);\n    }\n}\n",
+            "newText": "import com.magrathea.trustengine.kms.signing.SigningFailureCode;\nimport com.magrathea.trustengine.kms.signing.SigningFailureResult;\nimport com.magrathea.trustengine.kms.signing.SigningSuccessResult;\nimport com.magrathea.trustengine.kms.signing.SigningTerminalOutcome;\nimport com.magrathea.trustengine.kms.signing.SigningTerminalResult;\nimport com.magrathea.trustengine.kms.signing.SigningUncertainResult;\n\nimport java.util.HexFormat;\nimport java.util.Set;\n\npublic class SigningTerminalResultSpec extends SigningTerminalResultSpecSupport {\n    /**\n     * ADR 0011; REQ-KMS-KEY-AUDIT-002/006/007/008/010 — features/kms/key-audit.feature.\n     * The terminal-result union is exhaustive so later release and recovery decisions cannot\n     * accept an unclassified implementation while preserving each result's existing payload.\n     */\n    public void it_closes_terminal_results_to_success_failure_or_outcome_uncertain() {\n        shouldBeAnInterface();\n\n        shouldEqual(SigningTerminalResult.class.isSealed(), true);\n        shouldEqual(Set.of(SigningTerminalResult.class.getPermittedSubclasses()), Set.of(\n                SigningSuccessResult.class,\n                SigningFailureResult.class,\n                SigningUncertainResult.class));\n\n        SigningTerminalResult success = new SigningSuccessResult(\n                HexFormat.of().parseHex(\"3006020101020101\"));\n        SigningTerminalResult failure = new SigningFailureResult(\n                SigningFailureCode.SIGNING_PROVIDER_FAILURE);\n        SigningTerminalResult uncertain = new SigningUncertainResult();\n\n        shouldEqual(success.outcome(), SigningTerminalOutcome.SUCCESS);\n        shouldEqual(failure.outcome(), SigningTerminalOutcome.FAILURE);\n        shouldEqual(uncertain.outcome(), SigningTerminalOutcome.OUTCOME_UNCERTAIN);\n    }\n}\n"
+          }
+        ]
+      },
+      "result": "Replaced the generated placeholder with one exhaustive union behavior.",
+      "exitCode": 0,
+      "summary": "initialSpecificationEdit"
+    },
+    {
+      "sequence": 156,
+      "timestamp": "2026-07-15T00:02:22.236Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git diff --check && git diff --stat && git diff -- trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningTerminalResultSpec.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningTerminalResult.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningSuccessResult.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningFailureResult.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningUncertainResult.java && git status --short",
+        "timeout": 30
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "postSpecificationBoundary"
+    },
+    {
+      "sequence": 158,
+      "timestamp": "2026-07-15T00:02:22.250Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git diff --check && git diff --stat && git diff -- trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningTerminalResultSpec.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningTerminalResult.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningSuccessResult.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningFailureResult.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningUncertainResult.java && git status --short",
+        "timeout": 30
+      },
+      "result": "Confirmed production remained absent after the first specification edit.",
+      "exitCode": 0,
+      "summary": "postSpecificationBoundary"
+    },
+    {
+      "sequence": 162,
+      "timestamp": "2026-07-15T00:02:27.350Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --class com.magrathea.trustengine.kms.signing.SigningTerminalResult --example it_closes_terminal_results_to_success_failure_or_outcome_uncertain --formatter pretty --report target/javaspec-terminal-result-red.json",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "structuralRed"
+    },
+    {
+      "sequence": 164,
+      "timestamp": "2026-07-15T00:02:27.806Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --class com.magrathea.trustengine.kms.signing.SigningTerminalResult --example it_closes_terminal_results_to_success_failure_or_outcome_uncertain --formatter pretty --report target/javaspec-terminal-result-red.json",
+        "timeout": 120
+      },
+      "result": "Missing-interface structural RED, exact target, exit 1, no production write.",
+      "exitCode": 1,
+      "summary": "structuralRed"
+    },
+    {
+      "sequence": 168,
+      "timestamp": "2026-07-15T00:02:31.870Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --generate --dry-run --compile --profile java21 --class com.magrathea.trustengine.kms.signing.SigningTerminalResult --example it_closes_terminal_results_to_success_failure_or_outcome_uncertain --formatter pretty",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "generationDryRunRed"
+    },
+    {
+      "sequence": 170,
+      "timestamp": "2026-07-15T00:02:32.270Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --generate --dry-run --compile --profile java21 --class com.magrathea.trustengine.kms.signing.SigningTerminalResult --example it_closes_terminal_results_to_success_failure_or_outcome_uncertain --formatter pretty",
+        "timeout": 120
+      },
+      "result": "Non-writing generation dry-run identified exactly one interface skeleton.",
+      "exitCode": 1,
+      "summary": "generationDryRunRed"
+    },
+    {
+      "sequence": 174,
+      "timestamp": "2026-07-15T00:02:38.321Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --generate --compile --profile java21 --class com.magrathea.trustengine.kms.signing.SigningTerminalResult --example it_closes_terminal_results_to_success_failure_or_outcome_uncertain --formatter pretty --report target/javaspec-terminal-result-generation.json",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "generationCompilationRed"
+    },
+    {
+      "sequence": 176,
+      "timestamp": "2026-07-15T00:02:39.602Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --generate --compile --profile java21 --class com.magrathea.trustengine.kms.signing.SigningTerminalResult --example it_closes_terminal_results_to_success_failure_or_outcome_uncertain --formatter pretty --report target/javaspec-terminal-result-generation.json",
+        "timeout": 120
+      },
+      "result": "JavaSpec first generated the exact interface skeleton; six compilation diagnostics retained RED.",
+      "exitCode": 1,
+      "summary": "generationCompilationRed"
+    },
+    {
+      "sequence": 180,
+      "timestamp": "2026-07-15T00:02:41.660Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "read",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningTerminalResult.java"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "generatedSubjectRead"
+    },
+    {
+      "sequence": 182,
+      "timestamp": "2026-07-15T00:02:41.671Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "read",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningTerminalResult.java"
+      },
+      "result": "Read exact generated empty interface skeleton.",
+      "exitCode": 0,
+      "summary": "generatedSubjectRead"
+    },
+    {
+      "sequence": 186,
+      "timestamp": "2026-07-15T00:02:46.000Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "sha256sum trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningTerminalResult.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningTerminalResultSpec.java",
+        "timeout": 30
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "generatedBoundaryHashes"
+    },
+    {
+      "sequence": 188,
+      "timestamp": "2026-07-15T00:02:46.009Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "sha256sum trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningTerminalResult.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningTerminalResultSpec.java",
+        "timeout": 30
+      },
+      "result": "Captured exact generated-interface and specification hashes.",
+      "exitCode": 0,
+      "summary": "generatedBoundaryHashes"
+    },
+    {
+      "sequence": 192,
+      "timestamp": "2026-07-15T00:02:52.224Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningTerminalResult.java",
+        "edits": [
+          {
+            "oldText": "public interface SigningTerminalResult { }\n",
+            "newText": "public sealed interface SigningTerminalResult\n        permits SigningSuccessResult, SigningFailureResult, SigningUncertainResult {\n    SigningTerminalOutcome outcome();\n}\n"
+          }
+        ]
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "sealedInterfaceGreenEdit"
+    },
+    {
+      "sequence": 194,
+      "timestamp": "2026-07-15T00:02:52.236Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningTerminalResult.java",
+        "edits": [
+          {
+            "oldText": "public interface SigningTerminalResult { }\n",
+            "newText": "public sealed interface SigningTerminalResult\n        permits SigningSuccessResult, SigningFailureResult, SigningUncertainResult {\n    SigningTerminalOutcome outcome();\n}\n"
+          }
+        ]
+      },
+      "result": "Sealed the interface, permitted exactly three records, and declared outcome().",
+      "exitCode": 0,
+      "summary": "sealedInterfaceGreenEdit"
+    },
+    {
+      "sequence": 204,
+      "timestamp": "2026-07-15T00:03:05.250Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningSuccessResult.java",
+        "edits": [
+          {
+            "oldText": "public record SigningSuccessResult(byte[] derSignature) {\n",
+            "newText": "public record SigningSuccessResult(byte[] derSignature) implements SigningTerminalResult {\n"
+          },
+          {
+            "oldText": "    public SigningTerminalOutcome outcome() {\n",
+            "newText": "    @Override\n    public SigningTerminalOutcome outcome() {\n"
+          }
+        ]
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "successResultMechanicalImplements"
+    },
+    {
+      "sequence": 206,
+      "timestamp": "2026-07-15T00:03:05.260Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningSuccessResult.java",
+        "edits": [
+          {
+            "oldText": "public record SigningSuccessResult(byte[] derSignature) {\n",
+            "newText": "public record SigningSuccessResult(byte[] derSignature) implements SigningTerminalResult {\n"
+          },
+          {
+            "oldText": "    public SigningTerminalOutcome outcome() {\n",
+            "newText": "    @Override\n    public SigningTerminalOutcome outcome() {\n"
+          }
+        ]
+      },
+      "result": "Mechanically made SigningSuccessResult implement the interface and added @Override.",
+      "exitCode": 0,
+      "summary": "successResultMechanicalImplements"
+    },
+    {
+      "sequence": 216,
+      "timestamp": "2026-07-15T00:03:15.885Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningFailureResult.java",
+        "edits": [
+          {
+            "oldText": "public record SigningFailureResult(SigningFailureCode code) {\n",
+            "newText": "public record SigningFailureResult(SigningFailureCode code) implements SigningTerminalResult {\n"
+          },
+          {
+            "oldText": "    public SigningTerminalOutcome outcome() {\n",
+            "newText": "    @Override\n    public SigningTerminalOutcome outcome() {\n"
+          }
+        ]
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "failureResultMechanicalImplements"
+    },
+    {
+      "sequence": 218,
+      "timestamp": "2026-07-15T00:03:15.885Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningFailureResult.java",
+        "edits": [
+          {
+            "oldText": "public record SigningFailureResult(SigningFailureCode code) {\n",
+            "newText": "public record SigningFailureResult(SigningFailureCode code) implements SigningTerminalResult {\n"
+          },
+          {
+            "oldText": "    public SigningTerminalOutcome outcome() {\n",
+            "newText": "    @Override\n    public SigningTerminalOutcome outcome() {\n"
+          }
+        ]
+      },
+      "result": "Mechanically made SigningFailureResult implement the interface and added @Override.",
+      "exitCode": 0,
+      "summary": "failureResultMechanicalImplements"
+    },
+    {
+      "sequence": 228,
+      "timestamp": "2026-07-15T00:03:23.539Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningUncertainResult.java",
+        "edits": [
+          {
+            "oldText": "public record SigningUncertainResult() {\n",
+            "newText": "public record SigningUncertainResult() implements SigningTerminalResult {\n"
+          },
+          {
+            "oldText": "    public SigningTerminalOutcome outcome() {\n",
+            "newText": "    @Override\n    public SigningTerminalOutcome outcome() {\n"
+          }
+        ]
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "uncertainResultMechanicalImplements"
+    },
+    {
+      "sequence": 230,
+      "timestamp": "2026-07-15T00:03:23.549Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningUncertainResult.java",
+        "edits": [
+          {
+            "oldText": "public record SigningUncertainResult() {\n",
+            "newText": "public record SigningUncertainResult() implements SigningTerminalResult {\n"
+          },
+          {
+            "oldText": "    public SigningTerminalOutcome outcome() {\n",
+            "newText": "    @Override\n    public SigningTerminalOutcome outcome() {\n"
+          }
+        ]
+      },
+      "result": "Mechanically made SigningUncertainResult implement the interface and added @Override.",
+      "exitCode": 0,
+      "summary": "uncertainResultMechanicalImplements"
+    },
+    {
+      "sequence": 240,
+      "timestamp": "2026-07-15T00:03:32.199Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "read",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningTerminalResult.java"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "finalSubjectAndSpecParallelRead"
+    },
+    {
+      "sequence": 243,
+      "timestamp": "2026-07-15T00:03:32.208Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "read",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningTerminalResult.java"
+      },
+      "result": "Read exact final interface/specification in one preserved parallel source turn.",
+      "exitCode": 0,
+      "summary": "finalSubjectAndSpecParallelRead"
+    },
+    {
+      "sequence": 240,
+      "timestamp": "2026-07-15T00:03:32.199Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "read",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningTerminalResultSpec.java"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "finalSubjectAndSpecParallelRead"
+    },
+    {
+      "sequence": 244,
+      "timestamp": "2026-07-15T00:03:32.208Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "read",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningTerminalResultSpec.java"
+      },
+      "result": "Read exact final interface/specification in one preserved parallel source turn.",
+      "exitCode": 0,
+      "summary": "finalSubjectAndSpecParallelRead"
+    },
+    {
+      "sequence": 249,
+      "timestamp": "2026-07-15T00:03:36.858Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --class com.magrathea.trustengine.kms.signing.SigningTerminalResult --example it_closes_terminal_results_to_success_failure_or_outcome_uncertain --formatter pretty --report target/javaspec-terminal-result-green.json",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "selectedGreen"
+    },
+    {
+      "sequence": 251,
+      "timestamp": "2026-07-15T00:03:37.686Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --class com.magrathea.trustengine.kms.signing.SigningTerminalResult --example it_closes_terminal_results_to_success_failure_or_outcome_uncertain --formatter pretty --report target/javaspec-terminal-result-green.json",
+        "timeout": 120
+      },
+      "result": "Selected behavior passed 1/1 with zero pending.",
+      "exitCode": 0,
+      "summary": "selectedGreen"
+    },
+    {
+      "sequence": 255,
+      "timestamp": "2026-07-15T00:03:41.869Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter pretty --report target/javaspec-terminal-result-full.json",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "fullDomainGreen"
+    },
+    {
+      "sequence": 257,
+      "timestamp": "2026-07-15T00:03:42.480Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter pretty --report target/javaspec-terminal-result-full.json",
+        "timeout": 120
+      },
+      "result": "Full KMS JavaSpec passed 31/31 with zero pending.",
+      "exitCode": 0,
+      "summary": "fullDomainGreen"
+    },
+    {
+      "sequence": 261,
+      "timestamp": "2026-07-15T00:03:49.218Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "mvn -q -pl trust-engine-kms-domain verify",
+        "timeout": 180
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "moduleGreen"
+    },
+    {
+      "sequence": 263,
+      "timestamp": "2026-07-15T00:03:52.076Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "mvn -q -pl trust-engine-kms-domain verify",
+        "timeout": 180
+      },
+      "result": "Final Maven module verify passed.",
+      "exitCode": 0,
+      "summary": "moduleGreen"
+    },
+    {
+      "sequence": 267,
+      "timestamp": "2026-07-15T00:04:08.887Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "sha256sum trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningTerminalResult.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningSuccessResult.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningFailureResult.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningUncertainResult.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningTerminalResultSpec.java trust-engine-kms-domain/target/javaspec-baseline.json trust-engine-kms-domain/target/javaspec-terminal-result-red.json trust-engine-kms-domain/target/javaspec-terminal-result-green.json trust-engine-kms-domain/target/javaspec-terminal-result-full.json; printf 'toolRegistryFingerprint='; cat /home/paperboy/.pi/agent/skills/multi-agent/enforcement/capability-registry.json /home/paperboy/.pi/agent/skills/multi-agent/enforcement/packs/bdd-java/capability-registry.json | sha256sum | awk '{print $1}'; git status --short",
+        "timeout": 30
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "finalHashesAndReportInventory"
+    },
+    {
+      "sequence": 269,
+      "timestamp": "2026-07-15T00:04:08.903Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "sha256sum trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningTerminalResult.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningSuccessResult.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningFailureResult.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningUncertainResult.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningTerminalResultSpec.java trust-engine-kms-domain/target/javaspec-baseline.json trust-engine-kms-domain/target/javaspec-terminal-result-red.json trust-engine-kms-domain/target/javaspec-terminal-result-green.json trust-engine-kms-domain/target/javaspec-terminal-result-full.json; printf 'toolRegistryFingerprint='; cat /home/paperboy/.pi/agent/skills/multi-agent/enforcement/capability-registry.json /home/paperboy/.pi/agent/skills/multi-agent/enforcement/packs/bdd-java/capability-registry.json | sha256sum | awk '{print $1}'; git status --short",
+        "timeout": 30
+      },
+      "result": "Captured final source/report hashes; missing RED report and differing handoff registry value remained visible.",
+      "exitCode": 0,
+      "summary": "finalHashesAndReportInventory"
+    },
+    {
+      "sequence": 273,
+      "timestamp": "2026-07-15T00:04:17.428Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git add trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningTerminalResult.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningSuccessResult.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningFailureResult.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningUncertainResult.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningTerminalResultSpec.java",
+        "timeout": 30
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "stageScope"
+    },
+    {
+      "sequence": 275,
+      "timestamp": "2026-07-15T00:04:17.437Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git add trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningTerminalResult.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningSuccessResult.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningFailureResult.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningUncertainResult.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningTerminalResultSpec.java",
+        "timeout": 30
+      },
+      "result": "Staged exactly the five authorized paths.",
+      "exitCode": 0,
+      "summary": "stageScope"
+    },
+    {
+      "sequence": 279,
+      "timestamp": "2026-07-15T00:04:23.043Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git diff --cached --check && git diff --cached --stat && git diff --cached -- trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningTerminalResult.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningSuccessResult.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningFailureResult.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningUncertainResult.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningTerminalResultSpec.java && test -z \"$(git diff --cached --name-only -- docs/dataset)\" && git status --short",
+        "timeout": 30
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "finalPatchInspection"
+    },
+    {
+      "sequence": 281,
+      "timestamp": "2026-07-15T00:04:23.059Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git diff --cached --check && git diff --cached --stat && git diff --cached -- trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningTerminalResult.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningSuccessResult.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningFailureResult.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningUncertainResult.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningTerminalResultSpec.java && test -z \"$(git diff --cached --name-only -- docs/dataset)\" && git status --short",
+        "timeout": 30
+      },
+      "result": "Inspected exact staged five-path patch and status.",
+      "exitCode": 0,
+      "summary": "finalPatchInspection"
+    },
+    {
+      "sequence": 285,
+      "timestamp": "2026-07-15T00:04:27.818Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "printf 'stagedPatchSha256='; git diff --cached --binary | sha256sum | awk '{print $1}'; git commit -m \"Close signing terminal result union\"",
+        "timeout": 60
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "commit"
+    },
+    {
+      "sequence": 287,
+      "timestamp": "2026-07-15T00:04:27.834Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "printf 'stagedPatchSha256='; git diff --cached --binary | sha256sum | awk '{print $1}'; git commit -m \"Close signing terminal result union\"",
+        "timeout": 60
+      },
+      "result": "Captured staged patch SHA and committed the exact coherent slice.",
+      "exitCode": 0,
+      "summary": "commit"
+    },
+    {
+      "sequence": 291,
+      "timestamp": "2026-07-15T00:04:32.134Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git rev-parse HEAD && git rev-parse HEAD^{tree} && git show --format='%H%n%T%n%s' --name-only --no-renames HEAD && test -z \"$(git show --format= --name-only HEAD -- docs/dataset)\" && git status --short",
+        "timeout": 30
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "finalGitAndTree"
+    },
+    {
+      "sequence": 293,
+      "timestamp": "2026-07-15T00:04:32.148Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git rev-parse HEAD && git rev-parse HEAD^{tree} && git show --format='%H%n%T%n%s' --name-only --no-renames HEAD && test -z \"$(git show --format= --name-only HEAD -- docs/dataset)\" && git status --short",
+        "timeout": 30
+      },
+      "result": "Captured exact final commit/tree and five changed paths; only .ide remained untracked.",
+      "exitCode": 0,
+      "summary": "finalGitAndTree"
+    },
+    {
+      "sequence": 297,
+      "timestamp": "2026-07-15T00:04:38.411Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "find trust-engine-kms-domain/target -maxdepth 3 -type f \\( -name '*.xml' -o -name '*.json' \\) -printf '%p\\n' | sort | head -100 && printf 'surefire=' && grep -h '<testsuite ' trust-engine-kms-domain/target/surefire-reports/TEST-*.xml 2>/dev/null | awk -F'\"' '{tests+=$4; errors+=$6; skipped+=$8; failures+=$10} END {printf \"tests=%d errors=%d skipped=%d failures=%d\\n\", tests, errors, skipped, failures}'",
+        "timeout": 30
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "incorrectTextualSurefireSummary"
+    },
+    {
+      "sequence": 299,
+      "timestamp": "2026-07-15T00:04:38.438Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "find trust-engine-kms-domain/target -maxdepth 3 -type f \\( -name '*.xml' -o -name '*.json' \\) -printf '%p\\n' | sort | head -100 && printf 'surefire=' && grep -h '<testsuite ' trust-engine-kms-domain/target/surefire-reports/TEST-*.xml 2>/dev/null | awk -F'\"' '{tests+=$4; errors+=$6; skipped+=$8; failures+=$10} END {printf \"tests=%d errors=%d skipped=%d failures=%d\\n\", tests, errors, skipped, failures}'",
+        "timeout": 30
+      },
+      "result": "Attribute-order-dependent grep produced an invalid tests=0/errors=54 summary.",
+      "exitCode": 0,
+      "summary": "incorrectTextualSurefireSummary"
+    },
+    {
+      "sequence": 303,
+      "timestamp": "2026-07-15T00:04:43.250Z",
+      "eventType": "assistant_tool_call",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "python3 - <<'PY'\nfrom pathlib import Path\nimport xml.etree.ElementTree as ET\nfiles = sorted(Path('trust-engine-kms-domain/target/surefire-reports').glob('TEST-*.xml'))\nsummary = {key: 0 for key in ('tests', 'failures', 'errors', 'skipped')}\nfor path in files:\n    root = ET.parse(path).getroot()\n    for key in summary:\n        summary[key] += int(root.attrib.get(key, 0))\nprint(f\"suites={len(files)} \" + \" \".join(f\"{key}={value}\" for key, value in summary.items()))\nPY",
+        "timeout": 30
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "correctedXmlSurefireSummary"
+    },
+    {
+      "sequence": 305,
+      "timestamp": "2026-07-15T00:04:43.277Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "python3 - <<'PY'\nfrom pathlib import Path\nimport xml.etree.ElementTree as ET\nfiles = sorted(Path('trust-engine-kms-domain/target/surefire-reports').glob('TEST-*.xml'))\nsummary = {key: 0 for key in ('tests', 'failures', 'errors', 'skipped')}\nfor path in files:\n    root = ET.parse(path).getroot()\n    for key in summary:\n        summary[key] += int(root.attrib.get(key, 0))\nprint(f\"suites={len(files)} \" + \" \".join(f\"{key}={value}\" for key, value in summary.items()))\nPY",
+        "timeout": 30
+      },
+      "result": "Deterministic XML parsing established 18 suites, 31 tests, zero failures/errors/skips.",
+      "exitCode": 0,
+      "summary": "correctedXmlSurefireSummary"
+    }
+  ],
+  "patches": [
+    {
+      "path": "docs/dataset/artifacts/0044-signing-terminal-result-closed-union/worktree.patch",
+      "sha256": "c2bc7da48c97d42a6662c3e3ba7641adbdbfec2f577cfc1b16039e034e3199b9",
+      "byteSize": 5904,
+      "description": "Exact implementation commit patch."
+    }
+  ],
+  "verification": {
+    "commands": [
+      {
+        "command": "sealed launcher/baseline/describe/generate/RED/GREEN chronology",
+        "exitCode": 0,
+        "summary": "Exact toolCallId chronology validated; subject absence, corrected Java 21 baseline, describe, first spec edit, structural RED, generation dry-run, generated-interface compilation RED, bounded production, GREEN, and commit are preserved."
+      },
+      {
+        "command": "sealed final selected/full/module gates",
+        "exitCode": 0,
+        "summary": "Selected 1/1, full KMS 31/31, installed Maven verify and XML-confirmed 31 tests, zero pending."
+      },
+      {
+        "command": "independent static exact-final-commit verification",
+        "exitCode": 0,
+        "summary": "Commit/tree, direct-child ancestry, exact five-path scope, source hashes, sealed-union semantics, payload-invariant preservation, and patch passed."
+      },
+      {
+        "command": "clean archive replay prerequisite disclosure",
+        "exitCode": 0,
+        "summary": "Run Maven verify first to generate ignored SigningTerminalResultSpecSupport.java, then direct JavaSpec replay."
+      },
+      {
+        "command": "independent runtime replay",
+        "exitCode": 1,
+        "summary": "Not performed under workflow ownership; not a project behavior failure and replay verification is not claimed."
+      },
+      {
+        "command": "authoritative schema, repository dataset/audit, and candidate privacy validators",
+        "exitCode": 0,
+        "summary": "Run after artifact generation; final outcomes recorded in dataset handoff."
+      },
+      {
+        "command": "installed agent-contract validator",
+        "exitCode": 1,
+        "summary": "Four pre-existing repository-policy text requirements remain external governance warnings."
+      }
+    ],
+    "outcome": "PARTIAL",
+    "evidence": [
+      {
+        "path": "docs/dataset/artifacts/0044-signing-terminal-result-closed-union/trace-validation.json",
+        "sha256": "2c689dcb870bc7528fccb99c3f7b105ebc14f86d108902859b8b791854e3defd",
+        "mediaType": "application/json",
+        "byteSize": 13890,
+        "description": "Trace validation."
+      },
+      {
+        "path": "docs/dataset/artifacts/0044-signing-terminal-result-closed-union/verification-evidence.json",
+        "sha256": "33a6b1770aad425cab1047494b32a263e93c81c1de29d3b95712b067e3fd8244",
+        "mediaType": "application/json",
+        "byteSize": 10686,
+        "description": "Verification evidence."
+      },
+      {
+        "path": "docs/dataset/artifacts/0044-signing-terminal-result-closed-union/worktree.patch",
+        "sha256": "c2bc7da48c97d42a6662c3e3ba7641adbdbfec2f577cfc1b16039e034e3199b9",
+        "mediaType": "text/x-patch",
+        "byteSize": 5904,
+        "description": "Exact implementation commit patch."
+      },
+      {
+        "path": "docs/dataset/artifacts/0044-signing-terminal-result-closed-union/evidence-summary.md",
+        "sha256": "c844d10dee95cb860f5d92897ab8577e4d1ca993dcc5a67d42c8038329c34f44",
+        "mediaType": "text/markdown",
+        "byteSize": 4041,
+        "description": "Evidence summary."
+      },
+      {
+        "path": "docs/dataset/artifacts/0044-signing-terminal-result-closed-union/resume-capsule.md",
+        "sha256": "d35333b9ab4a1ec4da2f1b96d676b26470f14eea2666e10620890017912be172",
+        "mediaType": "text/markdown",
+        "byteSize": 3187,
+        "description": "Resume capsule."
+      }
+    ]
+  },
+  "termination": {
+    "type": "VERIFIED_SUCCESS",
+    "suspectedOwner": "SPEC_DRIVEN",
+    "summary": "SigningTerminalResult is a sealed pure-domain interface permitting exactly SigningSuccessResult, SigningFailureResult, and SigningUncertainResult. Their polymorphic outcome() values are exactly SUCCESS, FAILURE, and OUTCOME_UNCERTAIN; the existing result payload validation, value semantics, and security invariants are unchanged."
+  },
+  "contextMetrics": {
+    "metricCollectionStatus": "PARTIAL",
+    "maximumContextTokens": null,
+    "peakContextTokens": 56646,
+    "totalInputTokens": 144059,
+    "cachedInputTokens": 1532416,
+    "outputTokens": 14221,
+    "uniqueSourceBytesRead": null,
+    "repeatedSourceBytesRead": null,
+    "toolOutputBytesPresentedToModel": null,
+    "compactionCount": 0,
+    "iterationCount": 41
+  },
+  "curation": {
+    "status": "BEHAVIOR_VERIFIED",
+    "reviewers": [
+      "dataset-writer"
+    ],
+    "knownIssues": [
+      "The first baseline omitted the Java 21 profile, selected Java 8, and exited 64 before authoring; the authoritative Java 21 baseline then passed 30/30 with zero pending.",
+      "JavaSpec describe created the initial specification and ignored support. Production remained absent through the first specification edit, structural RED, and generation dry-run; run --generate first created SigningTerminalResult.java as the exact empty-interface skeleton and compilation remained RED with six missing assignability/method diagnostics.",
+      "The smallest GREEN added the sealed permits list and outcome() contract, then mechanically made exactly the three existing result records implement it; no constructor, payload invariant, state, or result value changed.",
+      "The final implementation handoff reports tool-registry fingerprint 0002f305bc07d285a9e69d3ea67b9980aa8107ff9dc9844c03d4c8fca046a2eb, while sealed runtime event and metadata provenance agree on e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5. Both values are preserved; runtime/metadata is authoritative and the mismatch is a non-blocking provenance warning pending curator review.",
+      "A pristine archive omits ignored trust-engine-kms-domain/target/generated-sources/javaspec/spec/com/magrathea/trustengine/kms/signing/SigningTerminalResultSpecSupport.java. Normal Maven verify must run before direct selected or full JavaSpec replay.",
+      "The first post-commit shell grep misread XML attribute order and printed tests=0 errors=54; the subsequent XML parser correctly established 18 suites, 31 tests, zero failures, errors, or skips.",
+      "Dataset-writer independently verified seal, chain, ancestry, patch, exact five-path scope, source hashes, and static semantics but did not perform runtime domain replay under workflow ownership; replay verification is not claimed.",
+      "The installed agent-contract validator retains four pre-existing repository-policy text failures; no out-of-scope repair was attempted.",
+      "The structured SFT view is privacy-validated and quarantined pending independent dataset-curator review; it is co-partitioned with episodes 0035–0043.",
+      "No transition, phase, release gate, state machine, journal, event, replay, application, infrastructure, RL, preference, or evaluation artifact is verified or claimed."
+    ],
+    "sftEligibility": {
+      "status": "NEEDS_HUMAN_REVIEW",
+      "reason": "Raw stream and quarantined structured view pass mechanical trace, pairing, privacy, new-subject boundary, scope, partition, replay-prerequisite disclosure, and static integrity checks. Dataset-writer cannot self-promote; runtime replay is not claimed; the handoff/runtime registry mismatch requires independent curator review."
+    },
+    "evaluationEligibility": {
+      "status": "NOT_ELIGIBLE",
+      "reason": "No independent evaluation approval or evaluation artifact."
+    }
+  },
+  "artifacts": [
+    {
+      "path": "docs/dataset/artifacts/0044-signing-terminal-result-closed-union/trace-validation.json",
+      "sha256": "2c689dcb870bc7528fccb99c3f7b105ebc14f86d108902859b8b791854e3defd",
+      "mediaType": "application/json",
+      "byteSize": 13890,
+      "description": "Trace validation."
+    },
+    {
+      "path": "docs/dataset/artifacts/0044-signing-terminal-result-closed-union/verification-evidence.json",
+      "sha256": "33a6b1770aad425cab1047494b32a263e93c81c1de29d3b95712b067e3fd8244",
+      "mediaType": "application/json",
+      "byteSize": 10686,
+      "description": "Verification evidence."
+    },
+    {
+      "path": "docs/dataset/artifacts/0044-signing-terminal-result-closed-union/worktree.patch",
+      "sha256": "c2bc7da48c97d42a6662c3e3ba7641adbdbfec2f577cfc1b16039e034e3199b9",
+      "mediaType": "text/x-patch",
+      "byteSize": 5904,
+      "description": "Exact implementation commit patch."
+    },
+    {
+      "path": "docs/dataset/artifacts/0044-signing-terminal-result-closed-union/evidence-summary.md",
+      "sha256": "c844d10dee95cb860f5d92897ab8577e4d1ca993dcc5a67d42c8038329c34f44",
+      "mediaType": "text/markdown",
+      "byteSize": 4041,
+      "description": "Evidence summary."
+    },
+    {
+      "path": "docs/dataset/artifacts/0044-signing-terminal-result-closed-union/resume-capsule.md",
+      "sha256": "d35333b9ab4a1ec4da2f1b96d676b26470f14eea2666e10620890017912be172",
+      "mediaType": "text/markdown",
+      "byteSize": 3187,
+      "description": "Resume capsule."
+    }
+  ],
+  "resumeCapsule": {
+    "currentCommit": "73f5d67025f2bbf17567e01dccffd5a6aa4d3855",
+    "currentTree": "17bb657618a2281e41dbc6406144de742e3b6c1c",
+    "requirementIds": [
+      "ADR-0011",
+      "REQ-KMS-KEY-AUDIT-002",
+      "REQ-KMS-KEY-AUDIT-006",
+      "REQ-KMS-KEY-AUDIT-007",
+      "REQ-KMS-KEY-AUDIT-008",
+      "REQ-KMS-KEY-AUDIT-010"
+    ],
+    "scenarioIds": [],
+    "currentBehavior": "SigningTerminalResult is a sealed pure-domain interface permitting exactly SigningSuccessResult, SigningFailureResult, and SigningUncertainResult. Their polymorphic outcome() values are exactly SUCCESS, FAILURE, and OUTCOME_UNCERTAIN; the existing result payload validation, value semantics, and security invariants are unchanged.",
+    "owningAgent": "spec-driven",
+    "fileHashes": [
+      {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningTerminalResult.java",
+        "sha256": "1d8441207aa2f9eb8f5b8636a9076273e8986df806fea6d2d5975119ab36fc4a",
+        "byteSize": 219
+      },
+      {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningSuccessResult.java",
+        "sha256": "803077de1cea2306a084c35abd2c430d9991ea4a868c8145e234ace109ac9fd0",
+        "byteSize": 2855
+      },
+      {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningFailureResult.java",
+        "sha256": "e7b40102366ea937739ba2f946fbea92884f216d61459e49e44c1681498b7b92",
+        "byteSize": 417
+      },
+      {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningUncertainResult.java",
+        "sha256": "f141d729dc4ab476c4689087dda46c0a3f1366eb5d2869bd48c9b88d621a1111",
+        "byteSize": 325
+      },
+      {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningTerminalResultSpec.java",
+        "sha256": "c7eeb5d0a75902ed0a1c7f5a1289d5321876e0c1674e92d46a9817afffbbd726",
+        "byteSize": 1865
+      }
+    ],
+    "lastVerifiedResult": "Sealed selected 1/1, full KMS 31/31, installed Maven module verify with XML-confirmed 18 suites/31 tests, zero failures/errors/skips/pending; independent static commit/patch/hash/semantics checks passed.",
+    "lastFailureOrStop": "JavaSpec-generated empty-interface compilation RED with three incompatible result assignments and three missing outcome() calls after the structural missing-interface RED.",
+    "unresolvedWork": [
+      "Independent dataset-curator review is required before SFT promotion.",
+      "The final handoff tool-registry fingerprint differs from sealed runtime/metadata provenance and requires curator review.",
+      "Dataset-writer runtime replay was not performed under workflow ownership.",
+      "A pristine archive requires normal Maven verify before direct JavaSpec replay.",
+      "Four pre-existing installed agent-contract policy-text failures remain.",
+      "Transitions, phases, state machines, release gates, journals, events, replay, application, infrastructure, RL, preference, and evaluation remain outside this episode."
+    ],
+    "allowedFiles": [
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningTerminalResult.java",
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningSuccessResult.java",
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningFailureResult.java",
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningUncertainResult.java",
+      "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningTerminalResultSpec.java",
+      "trust-engine-kms-domain/target/** (ignored validation output)",
+      "docs/dataset/** (dataset-writer only)"
+    ],
+    "javaspecFingerprint": "launcher=1.0.0-RC4-dev-4a140c9; selectedJar=<maven-repository>/io/github/jvmspec/javaspec/1.0.0-RC4-dev-4a140c9/javaspec-1.0.0-RC4-dev-4a140c9.jar; jarSha256=09d4270b13c761d76ac27b876b4d883dace290477b3314ffbded008e97c84ba6",
+    "nextPermittedAction": "Parent delegates read-only review of episode 0044 to dataset-curator; any further domain behavior requires a separate authorized spec-driven slice."
+  }
+}

@@ -1,0 +1,256 @@
+{
+  "schemaVersion": "dataset-verification-evidence-v1",
+  "episodeId": "0044-signing-terminal-result-closed-union",
+  "status": "PASS_WITH_INDEPENDENT_REVIEW_AND_RUNTIME_REPLAY_PENDING",
+  "behavior": "SigningTerminalResult is a sealed pure-domain interface permitting exactly SigningSuccessResult, SigningFailureResult, and SigningUncertainResult. Their polymorphic outcome() values are exactly SUCCESS, FAILURE, and OUTCOME_UNCERTAIN; the existing result payload validation, value semantics, and security invariants are unchanged.",
+  "chronology": {
+    "fingerprintAndBase": {
+      "sequences": [
+        42,
+        43,
+        44,
+        120,
+        121,
+        122
+      ],
+      "result": "Exact launcher provenance and subject-absence/hash boundary preceded authoring."
+    },
+    "baseline": {
+      "sequences": [
+        102,
+        103,
+        104,
+        108,
+        109,
+        110,
+        114,
+        115,
+        116
+      ],
+      "result": "Non-authoritative Java 8 compatibility failure was corrected; authoritative Java 21 baseline passed 30/30 with zero pending and Maven verify passed."
+    },
+    "newSubjectBoundary": {
+      "sequences": [
+        126,
+        127,
+        128,
+        132,
+        133,
+        134,
+        144,
+        145,
+        146,
+        150,
+        151,
+        152,
+        156,
+        157,
+        158
+      ],
+      "result": "Describe created initial specification/support only; production remained absent through first specification edit."
+    },
+    "structuralRed": {
+      "sequences": [
+        162,
+        163,
+        164,
+        168,
+        169,
+        170
+      ],
+      "result": "Selected execution and generation dry-run reported the missing interface and exact target, exited 1, and wrote no production."
+    },
+    "generationRed": {
+      "sequences": [
+        174,
+        175,
+        176,
+        180,
+        181,
+        182,
+        186,
+        187,
+        188
+      ],
+      "result": "JavaSpec first generated the exact empty interface skeleton and compilation remained RED with three assignability and three missing outcome() diagnostics."
+    },
+    "productionChangeBeforeGreen": {
+      "sequences": [
+        192,
+        193,
+        194,
+        204,
+        205,
+        206,
+        216,
+        217,
+        218,
+        228,
+        229,
+        230,
+        240,
+        241,
+        242,
+        243,
+        244
+      ],
+      "result": "A sealed exact three-record union plus mechanical implements changes completed the smallest coherent GREEN without payload or invariant changes."
+    },
+    "finalGreen": {
+      "sequences": [
+        249,
+        250,
+        251,
+        255,
+        256,
+        257,
+        261,
+        262,
+        263,
+        297,
+        298,
+        299,
+        303,
+        304,
+        305
+      ],
+      "result": "Selected 1/1, full KMS 31/31, Maven verify and XML summary 18 suites/31 tests, zero failures/errors/skips/pending."
+    },
+    "hashScopeAndCommit": {
+      "sequences": [
+        267,
+        268,
+        269,
+        273,
+        274,
+        275,
+        279,
+        280,
+        281,
+        285,
+        286,
+        287,
+        291,
+        292,
+        293
+      ],
+      "result": "Exact hashes, staged scope, base-to-final patch SHA, direct-child commit, and final tree were captured."
+    },
+    "independentDatasetWriterValidation": {
+      "result": "Seal, canonical chain, 64/64/64 exact tool pairs, direct-child ancestry, exact five-path scope, source hashes, patch, and static implementation semantics passed. Runtime domain replay was not performed and is not claimed."
+    }
+  },
+  "singleBehaviorAnalysis": {
+    "status": "PASS",
+    "analysis": "The closed union, exact permits list, common outcome() contract, and three mechanical implements changes are inseparable outcomes of one exhaustive terminal-result type behavior."
+  },
+  "newSubjectBoundaryAnalysis": {
+    "status": "PASS",
+    "analysis": "Subject and specification were absent at base. JavaSpec describe created the first spec only; production remained absent through first edit and structural RED; run --generate first created the exact interface path."
+  },
+  "implementationSemanticAnalysis": {
+    "status": "PASS",
+    "analysis": "Static diff inspection confirms a sealed interface permitting exactly the three prior records, exact polymorphic outcomes, and no changes to constructors, components, validation logic, copying, equality, hashing, failure codes, or uncertainty semantics."
+  },
+  "overclaimAnalysis": {
+    "status": "PASS",
+    "analysis": "Only exhaustive terminal-result typing is verified. Transitions, phases, state machines, release gates, journals, events, replay, application, infrastructure, RL, preference, and evaluation remain unverified and unclaimed."
+  },
+  "nonBehavioralIncidents": [
+    {
+      "sequences": [
+        102,
+        103,
+        104
+      ],
+      "classification": "NON_AUTHORITATIVE_JAVA8_BASELINE_PROFILE",
+      "exitCode": 64,
+      "disposition": "Corrected before authoring; authoritative Java 21 baseline passed."
+    },
+    {
+      "sequences": [
+        174,
+        175,
+        176
+      ],
+      "classification": "GENERATED_INTERFACE_COMPILATION_RED",
+      "exitCode": 1,
+      "disposition": "Expected RED after JavaSpec first created the empty interface skeleton."
+    },
+    {
+      "sequences": [
+        297,
+        298,
+        299,
+        303,
+        304,
+        305
+      ],
+      "classification": "SUREFIRE_TEXT_GREP_CORRECTION",
+      "exitCode": 0,
+      "disposition": "The invalid attribute-order-dependent grep summary was superseded immediately by deterministic XML parsing: 18 suites, 31 tests, zero failures/errors/skips."
+    },
+    {
+      "classification": "TOOL_REGISTRY_HANDOFF_MISMATCH",
+      "disposition": "Runtime and metadata agree on the authoritative fingerprint; the differing handoff value is preserved as a non-blocking provenance warning."
+    },
+    {
+      "classification": "CLEAN_ARCHIVE_GENERATED_SUPPORT_PREREQUISITE",
+      "disposition": "Run mvn -pl trust-engine-kms-domain verify first to generate ignored SigningTerminalResultSpecSupport.java, then run direct JavaSpec replay."
+    },
+    {
+      "classification": "DATASET_WRITER_RUNTIME_REPLAY_NOT_PERFORMED",
+      "disposition": "Workflow ownership retains domain command execution with spec-driven; no replay claim is made."
+    },
+    {
+      "classification": "PRE_EXISTING_AGENT_CONTRACT_BASELINE_FAILURE",
+      "disposition": "Installed validator reports four repository-policy text failures predating this slice; no out-of-scope repair was attempted."
+    }
+  ],
+  "scope": {
+    "base": "0f07555d3fb0a2fe35147a816dc17fc24bc4bb7b",
+    "final": "73f5d67025f2bbf17567e01dccffd5a6aa4d3855",
+    "directChild": true,
+    "changedPaths": [
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningTerminalResult.java",
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningSuccessResult.java",
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningFailureResult.java",
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningUncertainResult.java",
+      "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningTerminalResultSpec.java"
+    ],
+    "excludedBehaviorAbsent": true
+  },
+  "fileHashes": {
+    "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningTerminalResult.java": "1d8441207aa2f9eb8f5b8636a9076273e8986df806fea6d2d5975119ab36fc4a",
+    "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningSuccessResult.java": "803077de1cea2306a084c35abd2c430d9991ea4a868c8145e234ace109ac9fd0",
+    "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningFailureResult.java": "e7b40102366ea937739ba2f946fbea92884f216d61459e49e44c1681498b7b92",
+    "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningUncertainResult.java": "f141d729dc4ab476c4689087dda46c0a3f1366eb5d2869bd48c9b88d621a1111",
+    "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningTerminalResultSpec.java": "c7eeb5d0a75902ed0a1c7f5a1289d5321876e0c1674e92d46a9817afffbbd726"
+  },
+  "sealedReportHashes": {
+    "baseline": "e3f8d50c00643656fa4c83171631a0333e917dd688ac9bfed83a812e9e2a6754",
+    "selectedGreen": "a3b53a42f0a8ed64bedf36d10a5ea166ad34405572b0efd20290fd242fedd642",
+    "fullGreen": "c0508ad21cc9ee913ba0833c6015758b50f7eb88bdfaec218bfa5870e307f408"
+  },
+  "replayPrerequisite": {
+    "status": "DISCLOSED_REQUIRED_ORDER",
+    "requirement": "RUN_NORMAL_MAVEN_GENERATION_AND_VERIFY_BEFORE_DIRECT_JAVASPEC_REPLAY",
+    "firstCommand": "mvn -pl trust-engine-kms-domain verify",
+    "generatedIgnoredSupportPath": "trust-engine-kms-domain/target/generated-sources/javaspec/spec/com/magrathea/trustengine/kms/signing/SigningTerminalResultSpecSupport.java",
+    "thenCommands": [
+      "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --class com.magrathea.trustengine.kms.signing.SigningTerminalResult --example it_closes_terminal_results_to_success_failure_or_outcome_uncertain --formatter pretty",
+      "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter pretty"
+    ],
+    "datasetWriterReplayClaim": "NOT_PERFORMED"
+  },
+  "independentValidation": [
+    "Seal digests, canonical event hash chain, 64/64/64 exact tool pairs, direct-child ancestry, exact five-path scope, patch, and source hashes passed.",
+    "Static semantics confirm one sealed interface, exactly three permitted result records, exact outcomes, and no payload/invariant/state change.",
+    "The sealed trajectory records selected 1/1, full KMS 31/31, Maven verify with 18 suites and 31 tests, and zero pending.",
+    "A pristine archive requires Maven verify to regenerate ignored SigningTerminalResultSpecSupport.java before direct JavaSpec replay.",
+    "The derived structured view retains 31 real tool-call/result pairs, preserves the selected parallel read turn and corrections, passes privacy validation, and is quarantined pending independent curator review.",
+    "Runtime domain replay was not performed by dataset-writer under workflow ownership, so replay verification is not claimed.",
+    "The installed agent-contract validator failed on four pre-existing repository-policy text requirements; no out-of-scope repair was attempted.",
+    "No RL, preference, or evaluation artifact was emitted."
+  ]
+}
