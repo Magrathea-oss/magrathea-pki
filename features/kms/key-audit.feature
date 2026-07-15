@@ -42,7 +42,7 @@ Feature: KMS Audit Trail for Key Operations
     And the event contains no private or secret key material
     And reopening the durable local audit outbox yields the same KEY_CREATED event unchanged
 
-  @functional-requirement @not-implemented @adr-0006 @adr-0009 @adr-0011 @REQ-KMS-KEY-AUDIT-002
+  @functional-requirement @implemented-and-validated @adr-0006 @adr-0009 @adr-0011 @REQ-KMS-KEY-AUDIT-002
   Scenario: Successful audited content signing commits intent, exact result, and terminal evidence before release
     Given caller identity "certificate-service" is supplied by the trusted inbound application context
     And SigningOperationId "c2lnbmluZy1vcC0wMDAwMQ" identifies this logical signing command
