@@ -17,5 +17,5 @@ import org.junit.platform.suite.api.Suite;
         value = "com.magrathea.trustengine.initialrequesttime")
 @ConfigurationParameter(key = FILTER_TAGS_PROPERTY_NAME, value = "@REQ-KMS-KEY-AUDIT-017")
 @ConfigurationParameter(key = PLUGIN_PROPERTY_NAME, value = "pretty, summary")
-public class KmsSigningInitialRequestTimeSelectedScenario {
+public class KmsSigningInitialRequestTimeCucumberTest {
 }
