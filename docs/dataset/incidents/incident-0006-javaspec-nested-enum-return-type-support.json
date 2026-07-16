@@ -1,0 +1,129 @@
+{
+  "schemaVersion": "incident-v1",
+  "incidentId": "incident-0006-javaspec-nested-enum-return-type-support",
+  "provenance": {
+    "captureMode": "RAW_EVENT_STREAM",
+    "workflow": "bdd-java",
+    "agent": "spec-driven",
+    "promptVersion": "bdd-java-spec-driven-v9",
+    "traceId": "aee0c03c-8b35-45c0-a80f-df00285415ba",
+    "sealedTrace": {
+      "events": {
+        "path": "trajectory://019f5dc5-436e-7600-9301-15f4d2cd4e03/aee0c03c-8b35-45c0-a80f-df00285415ba/events.jsonl",
+        "sha256": "49aebb0d9a8a1720d09439f21070ad1a58668f3552b873de66175456a5cd7959",
+        "byteSize": 1416291
+      },
+      "metadata": {
+        "path": "trajectory://019f5dc5-436e-7600-9301-15f4d2cd4e03/aee0c03c-8b35-45c0-a80f-df00285415ba/metadata.json",
+        "sha256": "eb887d11e1586387806d4684c43239520bdf1a6c9e349a79c0b84f47c64cd722",
+        "byteSize": 132352
+      },
+      "seal": {
+        "path": "trajectory://019f5dc5-436e-7600-9301-15f4d2cd4e03/aee0c03c-8b35-45c0-a80f-df00285415ba/seal.json",
+        "sha256": "a99140baf2935391efb37ea478ebc3230682aeb9aec94ce9df2081fe2fcb04eb",
+        "byteSize": 262518
+      },
+      "patch": {
+        "path": "trajectory://019f5dc5-436e-7600-9301-15f4d2cd4e03/aee0c03c-8b35-45c0-a80f-df00285415ba/worktree.patch",
+        "sha256": "957fa7da40cbe113d091a9e7bd44ac98d255af4d653436e3f7cd794f9477953f",
+        "byteSize": 17000
+      }
+    },
+    "toolRegistryProvenance": {
+      "metadataCombinedFingerprint": "e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5",
+      "runtimeCombinedFingerprint": "e173ee8606117faa8c98e39f2a851f2206b1505f9e1b60cb68e039bd33ad057d",
+      "valuesAgree": false
+    },
+    "initialCommit": "2c4136793b867d9f25e8f436e1d95b050321093c",
+    "initialTree": "034ff2f087db48e099e6802875562b11501bffbd",
+    "finalCommit": "2c4136793b867d9f25e8f436e1d95b050321093c",
+    "finalTree": "034ff2f087db48e099e6802875562b11501bffbd",
+    "javaspecFingerprint": "launcher=1.0.0-RC4-dev-4a140c9; selectedJar=<maven-repository>/io/github/jvmspec/javaspec/1.0.0-RC4-dev-4a140c9/javaspec-1.0.0-RC4-dev-4a140c9.jar; jarSha256=09d4270b13c761d76ac27b876b4d883dace290477b3314ffbded008e97c84ba6"
+  },
+  "task": {
+    "behavior": "Create the canonical secret-minimized immutable PolicyDenialEvent.",
+    "requirementIds": [
+      "ADR-0012",
+      "REQ-KMS-KEY-AUDIT-004"
+    ]
+  },
+  "termination": {
+    "type": "FRAMEWORK_INCOHERENCE",
+    "suspectedOwner": "JAVASPEC",
+    "summary": "JavaSpec RC4 development support generation imports nested PolicyDenialEvent.EventType and PolicyDenialEvent.Outcome as nonexistent package-level EventType and Outcome; the failure reproduces after regeneration, so Maven module compilation cannot complete."
+  },
+  "evidence": {
+    "baselineOutcome": "PASSED_44_OF_44",
+    "structuralRedOutcome": "MISSING_SUBJECT_NO_PRODUCTION_WRITTEN",
+    "productionCreationMode": "JAVASPEC_RUN_GENERATE",
+    "generationToolCallId": "call_IPZJBkhtk2nqCuZUnxNyFkMT|fc_041a921d35d87f72016a58e018c10481968271902ba457678d",
+    "generationOutputLine": "Generated record skeleton: src/main/java/com/magrathea/trustengine/kms/policy/PolicyDenialEvent.java",
+    "selectedJavaSpecOutcome": "PASSED_1_OF_1_ZERO_PENDING",
+    "fullJavaSpecOutcome": "PASSED_45_OF_45_ZERO_PENDING",
+    "mavenModuleOutcome": "FAILED_TWICE_ON_REGENERATED_SUPPORT_COMPILATION",
+    "greenReached": false,
+    "commitCreated": false,
+    "headAndCommittedTreeUnchanged": true,
+    "candidateCheckpointRetained": true,
+    "candidatePatchSha256": "957fa7da40cbe113d091a9e7bd44ac98d255af4d653436e3f7cd794f9477953f",
+    "changedFiles": [
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/InvalidPolicyDenialEventException.java",
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicyDenialEvent.java",
+      "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyDenialEventSpec.java"
+    ],
+    "separateDomainGapArtifact": "docs/dataset/artifacts/incident-0006-javaspec-nested-enum-return-type-support/domain-gap.json"
+  },
+  "admission": {
+    "decision": "ACCEPTED_INCIDENT",
+    "datasetWriterStatus": "INCIDENT_ONLY",
+    "curationStatus": "FRAMEWORK_FAILURE",
+    "trainingEligibility": false,
+    "reason": "The sealed raw trace is valid framework-stop evidence, but module verification failed and no verified behavior episode exists. The retained candidate checkpoint is not training material."
+  },
+  "derivedOutputs": {
+    "numberedBehaviorEpisode": "NOT_EMITTED",
+    "sft": "NOT_EMITTED",
+    "rl": "NOT_EMITTED",
+    "preference": "NOT_EMITTED",
+    "evaluation": "NOT_EMITTED"
+  },
+  "contextMetrics": {
+    "metricCollectionStatus": "PARTIAL",
+    "maximumContextTokens": null,
+    "peakContextTokens": 90955,
+    "totalInputTokens": 121719,
+    "cachedInputTokens": 3142144,
+    "outputTokens": 18488,
+    "uniqueSourceBytesRead": null,
+    "repeatedSourceBytesRead": null,
+    "toolOutputBytesPresentedToModel": null,
+    "compactionCount": 0,
+    "iterationCount": 60
+  },
+  "artifacts": [
+    {
+      "path": "docs/dataset/artifacts/incident-0006-javaspec-nested-enum-return-type-support/trace-validation.json",
+      "sha256": "644cdb7f7cac7cfc91240ea26eb08ae30460aeb8e1e7d8b98fdacd858ae37e3e",
+      "mediaType": "application/json",
+      "byteSize": 2194
+    },
+    {
+      "path": "docs/dataset/artifacts/incident-0006-javaspec-nested-enum-return-type-support/framework-evidence.json",
+      "sha256": "d0f8015741850794ab56eb48246892748ba812fe9599b91ab62bcc2526542592",
+      "mediaType": "application/json",
+      "byteSize": 3697
+    },
+    {
+      "path": "docs/dataset/artifacts/incident-0006-javaspec-nested-enum-return-type-support/domain-gap.json",
+      "sha256": "21553e879382d989d902866d31eb3143430bad6e74c4f3052ba056ee4b4769d3",
+      "mediaType": "application/json",
+      "byteSize": 1390
+    },
+    {
+      "path": "docs/dataset/artifacts/incident-0006-javaspec-nested-enum-return-type-support/resume-capsule.md",
+      "sha256": "366096f5126a85abd9ccbd52e44799cef4606e0b4e41ad449e69dcb5a63f51eb",
+      "mediaType": "text/markdown",
+      "byteSize": 2181
+    }
+  ]
+}

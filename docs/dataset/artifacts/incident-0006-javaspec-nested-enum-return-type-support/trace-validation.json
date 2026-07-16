@@ -1,0 +1,45 @@
+{
+  "schemaVersion": "trace-validation-v1",
+  "traceId": "aee0c03c-8b35-45c0-a80f-df00285415ba",
+  "captureMode": "RAW_EVENT_STREAM",
+  "trajectory": "trajectory://019f5dc5-436e-7600-9301-15f4d2cd4e03/aee0c03c-8b35-45c0-a80f-df00285415ba/events.jsonl",
+  "eventsSha256": "49aebb0d9a8a1720d09439f21070ad1a58668f3552b873de66175456a5cd7959",
+  "eventsByteSize": 1416291,
+  "metadataSha256": "eb887d11e1586387806d4684c43239520bdf1a6c9e349a79c0b84f47c64cd722",
+  "metadataByteSize": 132352,
+  "sealSha256": "a99140baf2935391efb37ea478ebc3230682aeb9aec94ce9df2081fe2fcb04eb",
+  "sealByteSize": 262518,
+  "patchSha256": "957fa7da40cbe113d091a9e7bd44ac98d255af4d653436e3f7cd794f9477953f",
+  "patchByteSize": 17000,
+  "eventCount": 364,
+  "complete": true,
+  "exitCode": 0,
+  "finalEventHash": "a242cd89704727b8883498c48498f9fa182d0631ee6f588db5129a1a5796a402",
+  "hashChainLinks": "PASS",
+  "toolPairs": {
+    "assistantToolCalls": 59,
+    "executionStarts": 59,
+    "executionEnds": 59,
+    "orderedIdsMatch": true
+  },
+  "agent": "spec-driven",
+  "promptVersion": "bdd-java-spec-driven-v9",
+  "agentDefinitionSha256": "0e800e102a3b77f655a4a68f6d6183ed920600f861d6379e9c3e9f3a842d4988",
+  "toolRegistryProvenance": {
+    "metadataCombinedFingerprint": "e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5",
+    "runtimeCombinedFingerprint": "e173ee8606117faa8c98e39f2a851f2206b1505f9e1b60cb68e039bd33ad057d",
+    "valuesAgree": false,
+    "disposition": "NON_BLOCKING_PROVENANCE_WARNING_FOR_INCIDENT_ONLY_RECORD"
+  },
+  "initialCommit": "2c4136793b867d9f25e8f436e1d95b050321093c",
+  "initialTree": "034ff2f087db48e099e6802875562b11501bffbd",
+  "finalCommit": "2c4136793b867d9f25e8f436e1d95b050321093c",
+  "finalTree": "034ff2f087db48e099e6802875562b11501bffbd",
+  "changedFiles": [
+    "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/InvalidPolicyDenialEventException.java",
+    "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicyDenialEvent.java",
+    "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyDenialEventSpec.java"
+  ],
+  "chronology": "PASS",
+  "classification": "INCIDENT_ONLY"
+}

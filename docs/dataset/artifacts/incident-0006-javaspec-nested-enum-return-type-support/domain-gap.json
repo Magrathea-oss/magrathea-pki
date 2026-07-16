@@ -1,0 +1,34 @@
+{
+  "schemaVersion": "domain-gap-v1",
+  "gapId": "domain-gap-key-handle-finite-bound",
+  "discoveredDuringTraceId": "aee0c03c-8b35-45c0-a80f-df00285415ba",
+  "classification": "DOMAIN_MODEL_GAP",
+  "suspectedOwner": "DOMAIN_DESIGN",
+  "requirementContext": [
+    "ADR-0012",
+    "REQ-KMS-KEY-AUDIT-004"
+  ],
+  "summary": "KeyHandle does not enforce the finite bound assumed by the delegated PolicyDenialEvent task.",
+  "observedBehavior": {
+    "productionPath": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyHandle.java",
+    "specificationPath": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyHandleSpec.java",
+    "currentInvariant": "The token must be non-null.",
+    "missingInvariant": "A finite token bound is not defined or enforced.",
+    "sealedReadEvidenceSequences": [
+      66,
+      68,
+      72,
+      74
+    ]
+  },
+  "scopeDecision": "Do not duplicate an independent KeyHandle bound inside PolicyDenialEvent.",
+  "nextAction": "The planner must reconcile the intended bound with accepted domain requirements and, if authorized, delegate a separate spec-driven KeyHandle behavior slice.",
+  "trainingEligibility": false,
+  "derivedOutputs": {
+    "numberedBehaviorEpisode": "NOT_EMITTED",
+    "sft": "NOT_EMITTED",
+    "rl": "NOT_EMITTED",
+    "preference": "NOT_EMITTED",
+    "evaluation": "NOT_EMITTED"
+  }
+}

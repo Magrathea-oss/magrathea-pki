@@ -1,0 +1,59 @@
+{
+  "schemaVersion": "framework-evidence-v1",
+  "incidentId": "incident-0006-javaspec-nested-enum-return-type-support",
+  "behaviorAttempted": "Create the canonical secret-minimized immutable PolicyDenialEvent required by ADR-0012 and REQ-KMS-KEY-AUDIT-004.",
+  "result": "FRAMEWORK_INCOHERENCE",
+  "suspectedOwner": "JAVASPEC",
+  "javaspec": {
+    "version": "1.0.0-RC4-dev-4a140c9",
+    "selectedJar": "<maven-repository>/io/github/jvmspec/javaspec/1.0.0-RC4-dev-4a140c9/javaspec-1.0.0-RC4-dev-4a140c9.jar",
+    "sha256": "09d4270b13c761d76ac27b876b4d883dace290477b3314ffbded008e97c84ba6",
+    "capturedBeforeBaseline": true,
+    "fingerprintToolCallId": "call_YLYms1duybU5SHIaoxgO0Cyk|fc_041a921d35d87f72016a58df4f2efc819684d1952bd5199e0c"
+  },
+  "newSubjectBoundary": {
+    "describeToolCallId": "call_SpNKnAteLMHsr09EVYUkPHqk|fc_041a921d35d87f72016a58dfa792688196bd5d2a88c3e2d69e",
+    "describeCommand": "cd trust-engine-kms-domain && ../bin/javaspec describe com.magrathea.trustengine.kms.policy.PolicyDenialEvent",
+    "describeCreatedSpecification": true,
+    "productionPathAbsentAfterDescribe": true,
+    "productionCreationMode": "JAVASPEC_RUN_GENERATE",
+    "generationToolCallId": "call_IPZJBkhtk2nqCuZUnxNyFkMT|fc_041a921d35d87f72016a58e018c10481968271902ba457678d",
+    "generationCommand": "cd trust-engine-kms-domain && ../bin/javaspec run --generate --compile --profile java21 --class com.magrathea.trustengine.kms.policy.PolicyDenialEvent --example it_preserves_one_canonical_secret_minimized_policy_denial_event --formatter pretty --report target/javaspec-policy-denial-event-generated-red.json",
+    "generationOutputLine": "Generated record skeleton: src/main/java/com/magrathea/trustengine/kms/policy/PolicyDenialEvent.java",
+    "productionPath": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicyDenialEvent.java"
+  },
+  "verification": {
+    "baseline": "44/44 passed, 0 pending",
+    "structuralRed": "Missing PolicyDenialEvent; no production files written",
+    "generatedRed": "Generated the eight-component record with two pending method stubs; compilation failed before behavior execution",
+    "selectedJavaSpec": "1/1 passed, 0 pending",
+    "fullJavaSpec": "45/45 passed, 0 pending",
+    "productionPendingStubCount": 0,
+    "mavenModule": "FAILED_TWICE_DURING_GENERATED_SUPPORT_COMPILATION",
+    "greenReached": false
+  },
+  "generatedSupportFailure": {
+    "path": "trust-engine-kms-domain/target/generated-sources/javaspec/spec/com/magrathea/trustengine/kms/policy/PolicyDenialEventSpecSupport.java",
+    "sha256": "8d0dff661d997f6a9c4dc3adaaadabf2e6b0e68b033acbe3c9e5ee28428c011b",
+    "expectedReturnTypes": [
+      "PolicyDenialEvent.EventType",
+      "PolicyDenialEvent.Outcome"
+    ],
+    "invalidImports": [
+      "com.magrathea.trustengine.kms.policy.EventType",
+      "com.magrathea.trustengine.kms.policy.Outcome"
+    ],
+    "reproducedAfterDeletionAndMavenRegeneration": true,
+    "firstMavenLogSha256": "488468aca45acadd0811f4f81dc6571d82a722fe300d87ed221b61e8ebfb736c",
+    "secondMavenLogSha256": "b59e29fa35229faac8816adb8b785753938bfc2d8b2b0fb6f4bf2ee1d05883a9"
+  },
+  "checkpoint": {
+    "commitCreated": false,
+    "headAndCommittedTreeUnchanged": true,
+    "candidateFilesRetained": true,
+    "candidatePatchSha256": "957fa7da40cbe113d091a9e7bd44ac98d255af4d653436e3f7cd794f9477953f",
+    "productionWorkaround": false,
+    "generatedSupportEdited": false
+  },
+  "classificationReason": "JavaSpec launcher execution can pass while Maven regenerates uncompilable support for nested enum return types. Module verification therefore failed and the candidate cannot be admitted as a verified behavior episode."
+}
