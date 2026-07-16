@@ -1,0 +1,130 @@
+{
+  "schemaVersion": "dataset-sft-promotion-v1",
+  "approvalId": "approval0053",
+  "episodeId": "0053-policy-evaluation-id-canonical-base64url",
+  "status": "CURATED_SFT",
+  "datasetWriterStatus": "ACCEPTED_RAW",
+  "reviewedRepositoryHead": "d29c424c32939fe3c794712135a60f7a8168f4e3",
+  "reviewedRepositoryTree": "527280ce12a942c7815b11f3af32acc44e555edb",
+  "rawEpisode": {
+    "path": "docs/dataset/raw/v2/0053-policy-evaluation-id-canonical-base64url.json",
+    "sha256": "8a01f2115d2f744545536acd87ab4b0bd2b0d5f448455c81ec260807d2d5e0a9",
+    "byteSize": 161134,
+    "unchanged": true
+  },
+  "sourceSealedTrace": {
+    "traceId": "770b655b-6453-4534-bc16-81a84470a066",
+    "eventsSha256": "a9dfee53db61367067118b75f7491b28f26a6c8afca800cd0317b37b768c80ee",
+    "metadataSha256": "08da5b71ac9cb43449d73c10545bf871440e57061c21af41ad3d77514dab403d",
+    "sealSha256": "64778ebafa4a1ef91880bfebafd28aa0807cb4be69e1bd49777d3a61f65b8871",
+    "eventCount": 269,
+    "finalEventHash": "4a738c71d014950d26e0edc2463172088d179f1b34175dcab0d7a1697495498f",
+    "toolPairing": "45/45/45"
+  },
+  "reviewedArtifact": {
+    "path": "docs/dataset/curated/quarantine/0053-policy-evaluation-id-canonical-base64url.messages.json",
+    "sha256": "3e01650fe34a1004d9a05ad402f714d6eacacc74566a5ed80d0ac34789610907",
+    "byteSize": 133304,
+    "messagesCanonicalSha256": "ea5e68f55db0e0e9e8de486349faebc931fcf6e42b949a6f0a7dfadd6f25475a",
+    "statusAtReview": "QUARANTINED",
+    "dispositionAtReview": "NEEDS_INDEPENDENT_CURATOR_REVIEW",
+    "unchanged": true
+  },
+  "promotedArtifact": {
+    "path": "docs/dataset/curated/sft/0053-policy-evaluation-id-canonical-base64url.messages.json",
+    "sha256": "3e01650fe34a1004d9a05ad402f714d6eacacc74566a5ed80d0ac34789610907",
+    "byteSize": 133304,
+    "messagesCanonicalSha256": "ea5e68f55db0e0e9e8de486349faebc931fcf6e42b949a6f0a7dfadd6f25475a",
+    "byteIdenticalToReviewedArtifact": true,
+    "statusProvidedByOverlay": true
+  },
+  "independentCuration": {
+    "approvalId": "approval0053",
+    "reviewer": "dataset-curator",
+    "curatorStatus": "APPROVED",
+    "decision": "CURATED_SFT_STATUS_ONLY_PROMOTION",
+    "promotionEligibility": "CURATED_SFT_STATUS_ONLY_PROMOTION",
+    "decisionTraceId": "a7fa0d13-4f29-4e6e-8008-788c7e1ab81e",
+    "curatorEventsSha256": "7c1f078f56715a72f212b976d889f9b66eab1757972cb2af6d1f0eb432e31faf",
+    "curatorMetadataSha256": "2229ec4328f3604e2bc098198a64e0a50d73591de57b89efb4012761663c93be",
+    "curatorSealSha256": "4225e46f9dc6e606cf57edde54d9cacd37af6bfb5acefa84ef10f259a2e28cb8",
+    "curatorEventCount": 169,
+    "curatorFinalEventHash": "881dc11f78d0727a179cc1f5a92910554db45f383b05697a8698224bc9b0de03",
+    "curatorToolPairing": "45/45/45",
+    "reviewPath": "docs/dataset/artifacts/final-curation/0053-independent-review.json",
+    "reviewSha256": "cd5cf13a543fc4a962d54646a0b0e0bfcbee9dc186904d4a989acecfc78897ed",
+    "reviewByteSize": 12843
+  },
+  "parentEpisodeId": "0052-policy-rule-id-canonical-base64url",
+  "partitionFamily": "kms-key-policy-identity",
+  "coPartitionWith": [
+    "0050-policy-id-canonical-base64url",
+    "0051-policy-version-canonical-unsigned-decimal",
+    "0052-policy-rule-id-canonical-base64url"
+  ],
+  "futureContinuationsMustRemainInFamily": true,
+  "requirementCoverage": {
+    "canonicalRequirementIds": [
+      "ADR-0012",
+      "REQ-KMS-KEY-POLICY-001",
+      "REQ-KMS-KEY-POLICY-002",
+      "REQ-KMS-KEY-POLICY-005"
+    ],
+    "coverage": "PARTIAL_DOMAIN_EVIDENCE",
+    "scenarioCompletion": "NOT_CLAIMED",
+    "scenarioIds": [],
+    "note": "Canonical caller-supplied PolicyEvaluationId representation semantics are partial pure-domain evidence and do not establish issuance or derivation, policy rules, snapshots, evaluation, denial ordering or audit, authentication, application, provider, persistence, or acceptance-scenario completion."
+  },
+  "toolRegistryProvenance": {
+    "authoritativeRuntimeSource": "sealed source events.jsonl sequence 0 multi_agent_trace_metadata.toolRegistryFingerprint",
+    "runtimeEventSequence": 0,
+    "runtimeFingerprint": "e173ee8606117faa8c98e39f2a851f2206b1505f9e1b60cb68e039bd33ad057d",
+    "metadataFingerprint": "e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5",
+    "handoffFingerprint": "e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5",
+    "valuesAgree": false,
+    "valuesPreservedWithoutNormalization": true,
+    "disposition": "PRESERVED_NON_BLOCKING_AFTER_INDEPENDENT_REVIEW"
+  },
+  "rawImmutable": true,
+  "quarantineImmutable": true,
+  "quarantineIndependentReviewDispositionPreserved": true,
+  "sourceTraceReferencesImmutable": true,
+  "promotionBlocked": false,
+  "independentApprovalRequired": false,
+  "independentCuratorReviewRequested": false,
+  "replayPrerequisite": {
+    "status": "DISCLOSED_NON_BLOCKING",
+    "requirement": "RUN_NORMAL_MAVEN_GENERATION_AND_VERIFY_BEFORE_DIRECT_JAVASPEC_REPLAY",
+    "mavenCommand": "mvn -pl trust-engine-kms-domain -am verify",
+    "generatedIgnoredSupport": "trust-engine-kms-domain/target/generated-sources/javaspec/spec/com/magrathea/trustengine/kms/policy/PolicyEvaluationIdSpecSupport.java",
+    "then": "RUN_DIRECT_SELECTED_AND_DOMAIN_JAVASPEC_REPLAY",
+    "datasetWriterReplayClaim": "NOT_PERFORMED",
+    "curatorReplayClaim": "NOT_PERFORMED"
+  },
+  "nonBlockingFindings": [
+    {
+      "id": "0053-TOOL-REGISTRY-FINGERPRINT",
+      "finding": "Runtime fingerprint e173ee8606117faa8c98e39f2a851f2206b1505f9e1b60cb68e039bd33ad057d differs from metadata and handoff fingerprint e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5; all exact values and immutable history remain preserved without normalization and valuesAgree remains false.",
+      "status": "PRESERVED_NON_BLOCKING_AFTER_INDEPENDENT_REVIEW"
+    },
+    {
+      "finding": "The immutable quarantine keeps its NEEDS_INDEPENDENT_CURATOR_REVIEW disposition; effective approval is supplied only by the independent review, this promotion overlay, and the mutable manifest.",
+      "status": "NON_BLOCKING_APPEND_ONLY_STATUS_MODEL"
+    },
+    {
+      "finding": "Normal Maven generation and verification must precede direct JavaSpec replay in a pristine archive; write-producing runtime replay was not performed by curator or dataset-writer.",
+      "status": "PRESERVED_NON_BLOCKING_REPLAY_PREREQUISITE"
+    }
+  ],
+  "externalGovernanceWarning": {
+    "status": "NON_BLOCKING",
+    "finding": "Pre-existing installed agent-contract policy-text findings remain outside this status-only promotion.",
+    "remediationAttempted": false
+  },
+  "evaluationEligibility": "NOT_ELIGIBLE",
+  "outputs": {
+    "rl": "NOT_EMITTED",
+    "preference": "NOT_EMITTED",
+    "evaluation": "NOT_EMITTED"
+  }
+}
