@@ -4,9 +4,9 @@
 
 Accepted.
 
-Accepted on 2026-07-16. After reviewing ADR 0012 and the clarified `SIGN_CONTENT`/`SIGN_PREHASHED` terminology recorded below, the user explicitly responded “ok procedi.” That explicit acceptance establishes this ADR's decision lifecycle status; it does not establish implementation completion.
+Accepted on 2026-07-16. After reviewing ADR 0012 and the clarified `SIGN_CONTENT`/`SIGN_PREHASHED` terminology recorded below, the user explicitly responded “ok procedi.” That explicit acceptance establishes this ADR's decision lifecycle status; it does not by itself establish implementation completion.
 
-The related requirements remain `@not-implemented` and `@needs-review`. This ADR makes no production, test, semantic-validation, deployment, security-certification, or compliance claim.
+Implementation status (checked 2026-07-16 at repository HEAD `72f9bc8945d748ac0714eed5fe698f70181f985a`): `@implemented-and-validated` for the restricted-local audited `SIGN_CONTENT` scope in `REQ-KMS-KEY-POLICY-001`, `002`, `005`, and `REQ-KMS-KEY-AUDIT-004`. These four declarations expand to 87 unique cases (`1+8+7+71`). `REQ-KMS-KEY-POLICY-003` HSM-backend constraints and `004` approval constraints remain `@placeholder`; audited `SIGN_PREHASHED` remains absent. This status makes no deployed end-to-end, production-readiness, external immutable/WORM, hostile-rollback-resistance, security-certification, regulatory-conformity, or compliance claim.
 
 ## Context
 
@@ -14,7 +14,7 @@ ADR 0006 places provider-neutral key lifecycle and cryptographic-operation contr
 
 `KeyMetadata` already carries `KeyUsage`, but intrinsic key capability intent is not the same concern as a configured operational policy. Combining them into one “effective usage” value would hide whether the key itself lacks a capability or an independently configured policy denied its use. It could also let a policy appear to grant a capability that was never admitted in metadata.
 
-The current [`features/kms/key-policy.feature`](../../features/kms/key-policy.feature) describes policy in terms of `SIGN` and `ENCRYPT_DECRYPT`, and includes backend and approval constraints. Its five requirements, `REQ-KMS-KEY-POLICY-001` through `005`, remain `@not-implemented` and `@needs-review`. The current [`REQ-KMS-KEY-AUDIT-004`](../../features/kms/key-audit.feature) similarly remains `@not-implemented` and `@needs-review`. Their vocabulary predates the explicit `SIGN_CONTENT`/`SIGN_PREHASHED` distinction, stable evaluation identity, durable denial-release gate, and bounded event-secrecy contract decided here. They must not be treated as evidence that this decision is implemented.
+At acceptance, [`features/kms/key-policy.feature`](../../features/kms/key-policy.feature) still used broad `SIGN` and `ENCRYPT_DECRYPT` wording, and [`REQ-KMS-KEY-AUDIT-004`](../../features/kms/key-audit.feature) lacked the evaluation-identity and durable-release protocol. The executable requirements were subsequently refined without changing this Accepted decision. The current files now mark `REQ-KMS-KEY-POLICY-001`, `002`, `005`, and `REQ-KMS-KEY-AUDIT-004` `@implemented-and-validated`; `REQ-KMS-KEY-POLICY-003` and `004` deliberately remain placeholders rather than implementation claims.
 
 A configured denial also creates a failure-ordering problem. Returning a denial before its required event is durable can permanently lose the evidence after the caller has observed the result. Calling the provider before all admission gates complete can perform a private-key operation that authorization, lifecycle, metadata, or configured policy should have prevented.
 
@@ -57,7 +57,7 @@ A denial at any stage stops every later stage. Authorization denial prevents lif
 
 The durable `POLICY_DENIED_OPERATION` protocol below applies only when stage 4 actually denies. Earlier authorization, lifecycle, and metadata-usage denials retain their own errors and audit semantics; they do not emit `POLICY_DENIED_OPERATION` merely because policy evaluation would also have denied. The provider is never called for any denial in this sequence.
 
-Operation-specific structural validation, locking, and durability protocols may impose additional preconditions, but they may not reorder these admission decisions or permit provider entry after a denial. When this decision is composed with ADR 0011, configured policy must allow the operation before the signing operation is admitted to its provider-effect protocol; ADR 0011's distinct operation identity, durable signing intent/result rules, and exact-result replay remain separate and are not replaced by `PolicyEvaluationId`.
+Operation-specific structural validation, locking, and durability protocols may impose additional preconditions, but they may not reorder these admission decisions or permit provider entry after a denial. In the implemented ADR 0011 composition, authorization, lifecycle, and intrinsic usage run before signing-operation binding reconciliation. An exact ADR 0011 terminal replay then bypasses current configured-policy evaluation: it returns the already committed exact result without reading `ActivePolicySnapshotPort`, reserving new journal capacity, writing a new signing intent, or invoking the provider. This is replay of a completed operation, not admission of a new cryptographic effect. If no exact terminal result exists, configured policy must allow `SIGN_CONTENT` before any new ADR 0011 journal reservation, signing intent, or provider invocation. ADR 0011's distinct operation identity and durable signing protocol remain separate and are not replaced by `PolicyEvaluationId`.
 
 ### Immutable policy values and typed rules
 
@@ -68,9 +68,11 @@ The domain and application contracts use immutable, bounded, canonical values fo
 * policy rule ID; and
 * `PolicyEvaluationId`.
 
-Each value has one canonical representation and exact equality semantics. Invalid, non-canonical, or out-of-bound values are rejected at the trusted configuration or inbound boundary before policy evaluation or audit serialization. Concrete encodings and finite maxima must be fixed by executable requirements before implementation; this ADR does not invent those values.
+Each value has one canonical representation and exact equality semantics. The implemented executable scope fixes `PolicyId`, `PolicyRuleId`, and `PolicyEvaluationId` as canonical 16-byte values encoded as exactly 22 unpadded base64url characters. `PolicyVersion` is 1 through `9223372036854775807` with a minimal unsigned base-10 wire form and no leading zero. Invalid, non-canonical, or out-of-bound values are rejected at the trusted configuration or inbound boundary before policy evaluation or audit serialization.
 
-A policy snapshot contains its canonical `PolicyId`, immutable version, and a bounded set of typed rules identified by canonical rule IDs. Stable rule ordering is explicit and deterministic; it never depends on map, parser, provider, or filesystem iteration order. A denial reports only the canonical IDs of the denying rules in that stable order.
+A policy snapshot contains its canonical `PolicyId`, immutable version, and 1 through 64 typed rules identified by unique canonical rule IDs. Duplicate IDs and empty snapshots are invalid. Rules are copied into immutable storage and sorted by the ASCII order of their canonical IDs, independent of map, parser, provider, or filesystem iteration order.
+
+The implemented evaluator is deterministic for `SIGN_CONTENT`: every matching `DENY` takes precedence over every matching `ALLOW`; all matching denial IDs are returned in canonical order; an `ALLOW` is returned only when at least one matching allow exists and no matching denial exists; and no matching rule fails closed as `KEY_POLICY_DENIED` with an empty denial-ID list. A missing or unavailable snapshot returns `KEY_POLICY_SNAPSHOT_UNAVAILABLE`; invalid snapshot content returns `KEY_POLICY_SNAPSHOT_INVALID`. Neither snapshot failure is a policy decision, emits `POLICY_DENIED_OPERATION`, or reaches ADR 0011 admission.
 
 There is no free-form policy expression language in this decision. Raw configuration expressions, parser structures, source locations, scripts, provider conditions, or provider-native mechanisms must not cross the trusted configuration adapter into domain or application contracts. They must not appear in application errors or audit events. Backend constraints, approval artifacts, and quorum state are not typed rules in the initial scope.
 
@@ -78,17 +80,17 @@ There is no free-form policy expression language in this decision. Raw configura
 
 The application obtains the active policy through an outbound port. The port returns one immutable, bounded, provider-neutral policy snapshot. One evaluation is pinned to exactly one `PolicyId` and version: rules, decision, denial error, and audit event for that evaluation all use that same snapshot. The application must not combine rules or identifiers from multiple reads or versions.
 
-The initial outbound adapter is only a trusted configuration boundary. “Trusted” means that the application accepts the validated, canonical snapshot supplied at that boundary as its configured policy input. It does not mean that the adapter authenticates an administrator or proves configuration provenance.
+The implemented `ActivePolicySnapshotPort` is only a trusted read boundary with one `readActiveSnapshot()` operation. “Trusted” means that the application accepts the validated, canonical snapshot supplied at that boundary as configured policy input. The port has no policy-administration, persistence, provenance, administrator-authentication, authorization, approval, distribution, signing, rollout, or dynamic-reload capability. Acceptance fixtures supply the port; there is no production active-snapshot adapter or policy-management implementation in this scope.
 
-This decision makes no claim of policy-management APIs, policy persistence, administrator authentication, authorization, approval workflow, distribution, signing, rollout coordination, or dynamic reload. If dynamic replacement is designed later, an in-flight evaluation must retain its original immutable snapshot and version. A retry that cannot recover or re-establish the original committed denial binding fails closed and cannot reach the provider; this ADR does not turn policy evaluation identity into provider-result replay.
+If dynamic replacement is designed later, an in-flight evaluation must retain its original immutable snapshot and version. A retry that cannot recover or re-establish the original committed denial binding fails closed and cannot reach the provider; this ADR does not turn policy evaluation identity into provider-result replay.
 
 ### Caller-known policy evaluation identity
 
 Every configured-policy evaluation carries one canonical `PolicyEvaluationId` that is known to and supplied by the caller before evaluation begins. It is the retry and policy-denial audit identity. It is never derived, wholly or partly, from a request, key handle, caller identity, content, digest, plaintext, ciphertext, signature, policy, rule, provider value, credential, approval artifact, network request, trace, or span.
 
-The issuance mechanism and concrete encoding remain to be fixed by executable requirements, but they must preserve the non-derived, caller-known, bounded, canonical contract. `PolicyEvaluationId` does not replace ADR 0011's `SigningOperationId` and does not make an allowed provider operation idempotent or replayable.
+The issuance mechanism remains outside this scope. The executable requirement fixes the canonical encoding described above while preserving the non-derived, caller-known, bounded contract. `PolicyEvaluationId` does not replace ADR 0011's `SigningOperationId` and does not make an allowed provider operation idempotent or replayable.
 
-After authorization, lifecycle, and metadata usage have allowed progress, the configured-policy stage reconciles `PolicyEvaluationId` with any already committed policy-denial event before provider entry. A matching committed denial is replayed as the same `KEY_POLICY_DENIED` result without another audit write. A committed identity bound to a different canonical event is a conflict: processing fails closed, no policy denial is released as though it were the requested result, and the provider remains uncalled. The exact stable conflict error name requires executable-requirement approval and is not invented by this ADR.
+After authorization, lifecycle, and metadata usage have allowed progress, the configured-policy stage reconciles `PolicyEvaluationId` with any already committed policy-denial event before provider entry. A matching committed denial is replayed as the same `KEY_POLICY_DENIED` result without another audit write, snapshot read, or clock read. A committed identity bound to a different canonical event fails closed as `POLICY_EVALUATION_ID_CONFLICT`: no requested denial is released, the original event remains unchanged, and the provider remains uncalled.
 
 ### Durable policy-denial event and release boundary
 
@@ -102,7 +104,11 @@ The append contract is identity-aware:
 
 The first committed denial fixes the event's original timestamp and canonical field values. Matching replay preserves that event unchanged; it does not assign a new timestamp or append another event.
 
-If the required event commit cannot be established, the application returns the stable error `POLICY_DENIAL_AUDIT_COMMIT_FAILURE`. It withholds `KEY_POLICY_DENIED`, releases no successful operation result, and never calls the provider. The local durability mechanism may reuse the restricted audit infrastructure governed by ADR 0009, but this decision neither selects a concrete storage format nor broadens that local outbox into immutable external evidence.
+If the required event commit cannot be established, the application returns the stable error `POLICY_DENIAL_AUDIT_COMMIT_FAILURE`. It withholds `KEY_POLICY_DENIED`, releases no successful operation result, and never calls the provider.
+
+The implemented local format is outbox format 2: an 8-byte header and a 16-MiB maximum, followed by one immutable 8576-byte extent per `PolicyEvaluationId`. Each extent contains a 128-byte allocation, 4096-byte primary event slot, 128-byte primary marker, 4096-byte recovery event slot, and 128-byte recovery marker. Capacity for the complete extent is checked before mutation. The identity- and canonical-event-hash-bound allocation is forced before an event; a complete event is forced before a bound selecting marker is written and forced. Only that forced marker establishes commitment.
+
+Complete checksum-valid bytes whose force acknowledgement failed are preserved and re-forced unchanged. Physically torn primary event or marker bytes are preserved and recovery uses the immutable sibling path; recovery itself releases no audit-port acknowledgement, and only a later exact retry may acknowledge the established commitment. Complete non-prefix corruption, invalid marker bindings, illegal extent states, unsupported formats, exhaustion, or ambiguous duplicate identity fail closed without scanning past, rewriting, truncating, deleting, replacing, or reusing evidence. Canonical fields use strict UTF-8, malformed UTF-16 is rejected without replacement, and filesystem admission requires an owner process directory no broader than `0700`, an owner process regular file no broader than `0600` with link count one, no-follow stable identity checks, and exclusive locking. This is restricted local durability only; format 2 is not immutable external evidence or WORM storage.
 
 ### Canonical event content and secrecy
 
@@ -144,7 +150,7 @@ This decision does not decide or claim:
 * external immutable/WORM audit delivery, acknowledgement, anchoring, retention, legal hold, export, or deletion policy; or
 * production readiness, independent security assurance, regulatory conformity, or compliance certification.
 
-Those concerns require separate requirements, security review, and architectural decisions. The current HSM and approval scenarios in `REQ-KMS-KEY-POLICY-003` and `004` remain review inputs, not behavior approved by this decision.
+Those concerns require separate requirements, security review, and architectural decisions. `REQ-KMS-KEY-POLICY-003` HSM-backend policy and `004` approval/quorum policy remain explicit `@placeholder` scenarios. Audited `SIGN_PREHASHED` likewise remains absent; implemented policy enforcement and denial audit cover only the audited `SIGN_CONTENT` path.
 
 ## Consequences
 
@@ -160,18 +166,16 @@ The event is useful for bounded local review without retaining cryptographic inp
 
 A compromised trusted configuration source could remove configured restrictions, although it still cannot grant beyond intrinsic metadata. Protecting configuration provenance and administration therefore remains essential and is not solved by the port abstraction.
 
-## Security Implications and Actionable Debt
+## Security Implications and Remaining Actionable Debt
 
-The following high-priority debt is `actionable` before implementation or production claims:
+The implemented scope closes the original executable-definition debt for `REQ-KMS-KEY-POLICY-001`, `002`, `005`, and `REQ-KMS-KEY-AUDIT-004`. The following debt remains `actionable` before broader or production claims:
 
-* Refresh `REQ-KMS-KEY-POLICY-001` through `005` and `REQ-KMS-KEY-AUDIT-004` to the operation vocabulary, strict ordering, stable errors, evaluation identity, snapshot/version binding, durable release gate, conflict behavior, and secrecy rules in this decision. Until then they remain `@not-implemented` and `@needs-review`.
-* Define executable behavior for absent, malformed, unavailable, empty, ambiguous, or unsupported policy snapshots and for rule composition. No implicit allow/deny default is approved by this ADR.
-* Fix and test canonical encodings, finite field/collection/event bounds, duplicate-rule handling, deterministic rule ordering, timestamp capture, and the stable identity-conflict error.
-* Design the concrete trusted configuration source, least-privilege file or service boundary, provenance and integrity controls, deployment ownership, safe update/rollback procedure, and behavior across restart. No administration or dynamic-reload capability may be inferred meanwhile.
-* Integrate this gate with ADR 0011 without weakening its authorization, durable intent, at-most-once provider invocation, exact-result replay, or secrecy guarantees; add explicit requirements for both `SIGN_CONTENT` and `SIGN_PREHASHED` policy decisions.
-* Implement and semantically validate crash, failed-force-acknowledgement, torn-write, corruption, capacity, concurrency, restart, identical-replay, conflicting-reuse, and audit-unavailability cases at the durable audit port. A local append API alone is insufficient evidence.
+* Design a concrete least-privilege active-policy source and production adapter, including provenance and integrity controls, deployment ownership, safe update/rollback, restart behavior, and any separately approved administration or dynamic reload. `ActivePolicySnapshotPort` supplies none of those capabilities.
+* Define and implement audited `SIGN_PREHASHED` policy admission without collapsing its caller-asserted digest-provenance boundary into `SIGN_CONTENT`.
+* Keep `REQ-KMS-KEY-POLICY-003` HSM-backend constraints and `004` approval/quorum constraints as placeholders until separate decisions and executable semantics exist.
+* Extend storage-fault, concurrency, restart, and multi-fault hardening beyond the validated format-2 matrix. The current force, tear, corruption, capacity, and filesystem cases are substantial but not exhaustive.
 * Provide and validate actual inbound authentication, authorization policy, caller-identity binding, evaluation-ID issuance/collision controls, administrative separation of duties, and audit-reader authorization. Trusted caller input is not authentication.
-* Design acknowledged external immutable/WORM delivery, tamper evidence, rollback resistance, retention, legal hold, export, monitoring, and incident response if those assurances are required. ADR 0009's local outbox provides none of them.
+* Design acknowledged external immutable/WORM delivery, tamper evidence, hostile rollback resistance, retention, legal hold, export, monitoring, and incident response if those assurances are required. The local outbox provides none of them.
 * Obtain independent security, privacy, records-management, PKI, regulatory, and compliance review before making production or certification claims.
 
 ## Alternatives Considered
@@ -200,29 +204,38 @@ The following high-priority debt is `actionable` before implementation or produc
 
 ## Evidence
 
-The architecture decision was explicitly accepted by the user on 2026-07-16 with “ok procedi” after review of ADR 0012 and clarification that `SIGN_CONTENT` and `SIGN_PREHASHED` name caller-input and trust-boundary contracts rather than direct elliptic-curve processing of arbitrary content. That response establishes the `Accepted` lifecycle status; implementation evidence remains separate.
+The architecture decision was explicitly accepted by the user on 2026-07-16 with “ok procedi” after review of ADR 0012 and clarification that `SIGN_CONTENT` and `SIGN_PREHASHED` name caller-input and trust-boundary contracts rather than direct elliptic-curve processing of arbitrary content. That response establishes the `Accepted` lifecycle status; the implementation evidence below is separate.
 
-Documentation evidence was reviewed on 2026-07-16. It supports the decision context but is not configured-policy implementation evidence:
+Implementation, Gherkin, test, ADR 0011, and repository-history evidence was re-read and replayed on 2026-07-16 at repository HEAD `72f9bc8945d748ac0714eed5fe698f70181f985a`:
 
-* [ADR 0006 — Separate KMS and certificate bounded contexts from product deployment](0006-separate-kms-and-certificate-contexts-from-product-deployment.md) establishes the provider-neutral KMS boundary and the distinct `signContent`/`signPrehashed` contracts.
-* [ADR 0009 — Gate key-generation success on a durable local audit outbox](0009-gate-key-generation-success-on-durable-local-audit-outbox.md) establishes a restricted local durable append boundary, identity-aware no-op/conflict behavior for its validated slice, and explicit non-WORM limitations.
-* [ADR 0011 — Establish durable audited KMS content signing and exact result replay](0011-establish-durable-audited-kms-content-signing-and-exact-result-replay.md) preserves `SIGN_CONTENT` and future `SIGN_PREHASHED` audit semantics and expressly records `REQ-KMS-KEY-AUDIT-004` as absent.
-* [`features/kms/key-policy.feature`](../../features/kms/key-policy.feature) currently marks `REQ-KMS-KEY-POLICY-001` through `005` `@not-implemented` and `@needs-review`; its broad usage, backend, approval, encryption, error-message, and audit wording requires review against this decision.
-* [`features/kms/key-audit.feature`](../../features/kms/key-audit.feature) currently marks `REQ-KMS-KEY-AUDIT-004` `@not-implemented` and `@needs-review`; it does not yet define `PolicyEvaluationId`, durable denial release, conflict, commit-failure, snapshot/version, or complete secrecy behavior.
-* [`features/kms/key-signing.feature`](../../features/kms/key-signing.feature) provides the current distinct `signContent` and `signPrehashed` requirement vocabulary; it is not configured-policy implementation evidence.
+* [`PolicyEvaluator`](../../trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicyEvaluator.java) and [`PolicySnapshot`](../../trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicySnapshot.java) implement immutable canonical ordering, duplicate rejection, deterministic matching, deny precedence, explicit allow, and fail-closed no-match behavior. [`PolicyEnforcedAuditedSignContentUseCase`](../../trust-engine-kms-application/src/main/java/com/magrathea/trustengine/application/kms/key/PolicyEnforcedAuditedSignContentUseCase.java) integrates the trusted snapshot read, snapshot failure mapping, identity reconciliation, clock capture, denial commit, and new-operation `SIGN_CONTENT` admission before ADR 0011 reservation, intent, or provider entry.
+* [`AuditedSignContentUseCase`](../../trust-engine-kms-application/src/main/java/com/magrathea/trustengine/application/kms/key/AuditedSignContentUseCase.java) performs authorization, lifecycle, intrinsic-usage, operation-binding conflict, and exact terminal replay before invoking the configured-policy callback for a new operation. Consequently, an exact committed ADR 0011 terminal replay bypasses current policy and reads no active snapshot; it does not re-admit or re-invoke the provider. The pre-existing unwrapped compatibility entry point also remains non-policy-enforcing and makes no configured-policy claim.
+* [`ActivePolicySnapshotPort`](../../trust-engine-kms-application/src/main/java/com/magrathea/trustengine/application/kms/key/ActivePolicySnapshotPort.java) exposes only `readActiveSnapshot()`. Repository search found only acceptance-fixture suppliers, not a production adapter. It provides no administration, persistence, provenance, authentication, authorization, approval, distribution, or reload capability.
+* [`RestrictedLocalPolicyDenialAuditOutboxAdapter`](../../trust-engine-kms-infrastructure/src/main/java/com/magrathea/trustengine/infrastructure/kms/key/RestrictedLocalPolicyDenialAuditOutboxAdapter.java) implements format 2's immutable 8576-byte identity extents, forced allocation/event/marker ordering, primary/recovery selection, exact no-op replay, identity conflict, force-acknowledgement recovery, torn-frame preservation, complete-corruption rejection, 16-MiB capacity admission, owner-only no-follow filesystem checks and lock, strict UTF-8 admission, and bounded canonical event secrecy. It is a local file adapter, not WORM or hostile-rollback-resistant storage.
+* Repository history records the main implementation and promotion sequence: explicit allowance in `ad09105`/`e12f87f`; durable denial storage and hardening from `743d3b8` through `0ec4a74`, promoted in `8104d30`; denial reconciliation in `c1b8685`, promoted in `0eb4fac`; and admission failures/order in `86689bf`, promoted in `72f9bc8`.
+* [`REQ-KMS-KEY-POLICY-001`, `002`, and `005`](../../features/kms/key-policy.feature) are `@implemented-and-validated` and expand to 1, 8, and 7 cases. [`REQ-KMS-KEY-AUDIT-004`](../../features/kms/key-audit.feature) is `@implemented-and-validated` and expands to 71 cases: canonical commit and replay, seven conflicts, four failed-force paths, two torn-primary paths, twenty complete event corruptions, six marker-binding corruptions, seventeen illegal/corrupt extent states, capacity refusal, three malformed-UTF-16 inputs, and nine unsafe/unsupported filesystem boundaries. `REQ-KMS-KEY-POLICY-003` and `004` remain placeholders.
+* [ADR 0011](0011-establish-durable-audited-kms-content-signing-and-exact-result-replay.md) was checked for the separate operation identity and exact-result replay boundary. Its evidence was recorded at the earlier `cd72edd8` snapshot, when `REQ-KMS-KEY-AUDIT-004` was still absent; later repository history supplies the implementation evidence recorded here without changing ADR 0011's accepted signing decision.
 
-No production code, tests, or Gherkin changed as part of this acceptance and terminology refresh. C4 and ARC42 were synchronized separately for accepted-decision status and terminology; that documentation synchronization is not configured-policy implementation evidence.
+Fresh semantic validation used:
+
+```text
+mvn -pl trust-engine-kms-acceptance-tests -am -Dtest=KmsKeyPolicyCucumberTest,KmsKeyPolicyGateCucumberTest,KmsKeyPolicyDenialCucumberTest,KmsPolicyDenialAuditCucumberTest -Dsurefire.failIfNoSpecifiedTests=false test
+```
+
+The build passed. The isolated requirement runners passed 1/1 scenario and 21/21 steps for policy `001`, 8/8 and 112/112 for policy `002`, 7/7 and 147/147 for policy `005`, and 71/71 and 889/889 for audit `004`: 87 unique scenarios and 1169 steps in total.
+
+This evidence remains deliberately restricted. Policy execution is validated only for audited `SIGN_CONTENT`; there is no audited `SIGN_PREHASHED`, HSM-backend policy, approval/quorum policy, production active-snapshot adapter, policy-management plane, deployed authentication/authorization path, or deployed end-to-end validation. Caller identity remains trusted inbound input rather than authentication proof. Format 2 is local-only and provides no external immutable/WORM assurance or protection against privileged coordinated mutation, deletion, truncation, replacement, or rollback. The validated fault matrix is not exhaustive, and no production, certification, regulatory, or compliance claim is made.
 
 ## Related Requirements
 
-* [`REQ-KMS-KEY-POLICY-001`](../../features/kms/key-policy.feature) — current SIGN-only policy wording; `@not-implemented`, `@needs-review`.
-* [`REQ-KMS-KEY-POLICY-002`](../../features/kms/key-policy.feature) — current ENCRYPT-denial wording; `@not-implemented`, `@needs-review`, with encryption execution and audit deferred by this decision.
-* [`REQ-KMS-KEY-POLICY-003`](../../features/kms/key-policy.feature) — current HSM-backend wording; `@not-implemented`, `@needs-review`, and explicitly deferred.
-* [`REQ-KMS-KEY-POLICY-004`](../../features/kms/key-policy.feature) — current approval wording; `@not-implemented`, `@needs-review`, and explicitly deferred.
-* [`REQ-KMS-KEY-POLICY-005`](../../features/kms/key-policy.feature) — current policy-denial audit wording; `@not-implemented`, `@needs-review`.
-* [`REQ-KMS-KEY-AUDIT-004`](../../features/kms/key-audit.feature) — current `POLICY_DENIED_OPERATION` wording; `@not-implemented`, `@needs-review`.
-* [`REQ-KMS-SIGNING-001` through `005`](../../features/kms/key-signing.feature) — existing original-content signing vocabulary and metadata/lifecycle denial context; not configured-policy evidence.
-* [`REQ-KMS-SIGNING-006` and `007`](../../features/kms/key-signing.feature) — existing separate prehashed-signing vocabulary; not configured-policy or policy-denial-audit evidence.
+* [`REQ-KMS-KEY-POLICY-001`](../../features/kms/key-policy.feature) — explicit `SIGN_CONTENT` allowance without implying `SIGN_PREHASHED`; `@implemented-and-validated`.
+* [`REQ-KMS-KEY-POLICY-002`](../../features/kms/key-policy.feature) — strict admission precedence, deny/no-match behavior, snapshot failures, and no provider effect after refusal; `@implemented-and-validated`.
+* [`REQ-KMS-KEY-POLICY-003`](../../features/kms/key-policy.feature) — HSM-versus-software backend constraints; `@placeholder`, `@needs-adr`.
+* [`REQ-KMS-KEY-POLICY-004`](../../features/kms/key-policy.feature) — approval/quorum constraints; `@placeholder`, `@needs-adr`.
+* [`REQ-KMS-KEY-POLICY-005`](../../features/kms/key-policy.feature) — durable denial release, exact replay, conflict, and commit-failure semantics under `PolicyEvaluationId`; `@implemented-and-validated`.
+* [`REQ-KMS-KEY-AUDIT-004`](../../features/kms/key-audit.feature) — canonical bounded format-2 `POLICY_DENIED_OPERATION` durability and recovery; `@implemented-and-validated`.
+* [`REQ-KMS-SIGNING-001` through `005`](../../features/kms/key-signing.feature) — implemented original-content signing behavior defining `SIGN_CONTENT`; not by themselves configured-policy evidence.
+* [`REQ-KMS-SIGNING-006` and `007`](../../features/kms/key-signing.feature) — implemented non-audited prehashed-signing behavior defining `SIGN_PREHASHED`; audited `SIGN_PREHASHED` remains absent.
 
 ## Related ADRs
 
