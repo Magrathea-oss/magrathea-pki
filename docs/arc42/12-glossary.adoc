@@ -152,14 +152,14 @@ Status: confirmed/planned terms from Chapter 1, repository policy, C4 model, and
 | ADR 0004, `REQ-X509-DEPLOYMENT-POLICY-009` through `011`
 
 | KMS key algorithm
-| implementation-informed / minimal vocabulary
-| Provider-neutral KMS key algorithm identity. `KmsKeyAlgorithm.EC_P256` is verified and the restricted adapter generates an actual EC P-256 key pair; it is not a provider mechanism or production-assurance claim.
-| `trust-engine-kms-domain`, JavaSpec evidence
+| implementation-informed EC vocabulary / planned AES vocabulary
+| Provider-neutral KMS key algorithm identity. `KmsKeyAlgorithm.EC_P256` is verified and the restricted adapter generates an actual EC P-256 key pair. Accepted ADR 0013 defines planned `AES_256` as exact 256-bit key material, separate from operation scheme `AES_256_GCM`; neither value has implemented AES behavior. Key algorithms are not provider mechanisms or production-assurance claims.
+| `trust-engine-kms-domain`, JavaSpec evidence, ADR 0013
 
 | KMS key usage
-| implementation-informed / minimal vocabulary
-| Provider-neutral intrinsic capability intent in `KeyMetadata`. `KmsKeyUsage.SIGN` gates original-content signing, verification, and prehashed signing; absence raises typed `KeyUsageDeniedException` before provider invocation. Original-content denial is acceptance-validated; the corresponding prehashed branch exists in orchestration but is not separately acceptance-validated. Accepted ADR 0012 keeps configured policy separate and unable to grant a missing usage.
-| `KeyMetadata`, `REQ-KMS-SIGNING-003`, JavaSpec and Cucumber evidence, ADR 0012
+| implementation-informed signing vocabulary / planned AES vocabulary
+| Provider-neutral intrinsic capability intent in `KeyMetadata`. `KmsKeyUsage.SIGN` gates original-content signing, verification, and prehashed signing; absence raises typed `KeyUsageDeniedException` before provider invocation. Original-content denial is acceptance-validated; the corresponding prehashed branch exists in orchestration but is not separately acceptance-validated. Accepted ADR 0013 defines separate planned `ENCRYPT` and `DECRYPT` capabilities; no aggregate `ENCRYPT_DECRYPT` exists. Configured policy remains separate and unable to grant a missing usage.
+| `KeyMetadata`, `REQ-KMS-SIGNING-003`, JavaSpec and Cucumber evidence, ADRs 0012/0013
 
 | Configured key policy
 | accepted design / implemented restricted-local audited `SIGN_CONTENT` scope
@@ -167,9 +167,9 @@ Status: confirmed/planned terms from Chapter 1, repository policy, C4 model, and
 | ADR 0012; policy `001`, `002`, and `005` implemented and validated; `003`/`004` placeholders
 
 | Policy operation
-| implementation-informed domain vocabulary / explicit `SIGN_CONTENT` allowance validated
-| Provider-neutral input/trust-boundary identity used by configured policy. `SIGN_CONTENT` means the caller supplies original bytes and selected `SHA_256_WITH_ECDSA` applies SHA-256 exactly once inside KMS/JCA before ECDSA. `SIGN_PREHASHED` means the caller supplies a 32-byte value asserted to be SHA-256; KMS validates algorithm and shape but cannot prove digest provenance, and a no-digest mechanism prevents double hashing. These names do not claim EC arithmetic directly processes arbitrary content. Future `ENCRYPT` and `DECRYPT` names reserve no implemented behavior; provider mechanisms never cross this boundary.
-| ADRs 0012, 0006, and 0011
+| implementation-informed signing vocabulary / planned AES vocabulary
+| Provider-neutral input/trust-boundary identity used by configured policy. `SIGN_CONTENT` means the caller supplies original bytes and selected `SHA_256_WITH_ECDSA` applies SHA-256 exactly once inside KMS/JCA before ECDSA. `SIGN_PREHASHED` means the caller supplies a 32-byte value asserted to be SHA-256; KMS validates algorithm and shape but cannot prove digest provenance, and a no-digest mechanism prevents double hashing. Accepted ADR 0013 defines independent planned `ENCRYPT` and `DECRYPT` operations; neither has implemented behavior. Provider mechanisms never cross this boundary.
+| ADRs 0011 through 0013
 
 | `PolicyEvaluationId`
 | implementation-informed denial replay identity
@@ -262,9 +262,24 @@ Status: confirmed/planned terms from Chapter 1, repository policy, C4 model, and
 | `trust-engine-kms-domain`, JavaSpec evidence
 
 | KeyHandle
-| implementation-informed
-| Provider-neutral opaque key reference. The restricted adapter currently derives it from 16 CSPRNG bytes and unpadded base64url encoding (128 bits) and uses it as the plaintext PKCS#8 filename; consumers receive no path or provider detail. Production persistence and lifecycle semantics remain unresolved.
-| `REQ-KMS-KEY-LIFECYCLE-001`, KMS source and Cucumber evidence
+| implementation-informed current generation / accepted planned AES encoding rule
+| Provider-neutral opaque key reference. The restricted adapter currently derives it from 16 CSPRNG bytes and unpadded base64url encoding (128 bits) and uses it as the plaintext PKCS#8 filename; consumers receive no path or provider detail. ADR 0013 defines canonical envelope/journal bytes as strict UTF-8 decode with malformed/unmappable rejection followed by byte-identical UTF-8 re-encode. It applies no normalization, case folding, trimming, aliasing, or substitution and preserves the current potential empty-token state. Making handles non-empty requires a separate user/domain decision and executable coverage.
+| `REQ-KMS-KEY-LIFECYCLE-001`, KMS source and Cucumber evidence, ADR 0013
+
+| Custody material kind
+| accepted design / planned and unimplemented
+| Strict schema-3 custody token distinguishing `ASYMMETRIC_PKCS8` from `RAW_AES_256`. Schemas 1/2 retain historical implicit asymmetric PKCS #8 meaning. A live raw-AES record requires exact 32-byte `.aes256` material, no SPKI, one eight-byte fixed field, and initial counter zero under a new private-and-secret-material acknowledgement. No typed schema-3 behavior exists.
+| ADR 0013; lifecycle `002`; custody `017`
+
+| MAGRAEAD v1
+| accepted design / planned and unimplemented
+| Exact bounded network-order AES-256-GCM envelope with provider-neutral scheme, original strict-UTF-8 handle bytes, 96-bit nonce, ciphertext, and 128-bit tag. Canonical internal AAD binds its header fields and ciphertext length. Plaintext is at most 1,048,576 bytes and the envelope at most 1,048,877 bytes. It accepts no caller AAD and provides no valid-envelope anti-replay.
+| ADR 0013; encryption `001`, `002`, `004`
+
+| MAGNONCE v1
+| accepted design / planned and unimplemented
+| Per-key restricted-local nonce journal with an exact handle/fixed-field-bound header and chained 96-byte high-water transitions. A valid unchanged journal is re-forced, then one transition is appended and forced before provider entry. Complete force-uncertain transitions burn their counter; zero attempted bytes preserve prior state; partial tails and invalid complete records fail permanently. Maximum size is 412,316,860,741 bytes at `2^32` reservations. Its SHA-256 chain is not a MAC or hostile-rollback defense.
+| ADR 0013; encryption `005`/`006`
 
 | Key metadata
 | implementation-informed
@@ -337,9 +352,9 @@ Status: confirmed/planned terms from Chapter 1, repository policy, C4 model, and
 | `DestructionAssuranceReport`, ADR 0010, custody `016`
 
 | Local audit outbox
-| implementation-informed
-| Separate bounded, versioned, framed local storage. The general local outbox implements non-secret `KEY_CREATED` and `KEY_DESTROYED`; the restricted signing outbox implements signing intent and terminal evidence; the format-2 policy-denial outbox implements immutable primary/recovery `POLICY_DENIED_OPERATION` extents. Exact signing results belong only in the separate encrypted journal. No local outbox is authenticated privileged-filesystem protection, hostile-rollback resistance, external immutable/WORM evidence, delivery, retention, or compliance proof.
-| ADRs 0009 through 0012, custody `010` through `015`, audit `001` through `017`
+| implementation-informed current formats / planned AES frame v4
+| Separate bounded, versioned, framed local storage. The general local outbox implements non-secret `KEY_CREATED` and `KEY_DESTROYED`; accepted ADR 0013 plans frame-v4 `KEY_USED_FOR_ENCRYPT`/`KEY_USED_FOR_DECRYPT` events with exact required minimal success fields and operation-specific audit-commit failures. The restricted signing outbox implements signing intent and terminal evidence; the format-2 policy-denial outbox implements immutable primary/recovery `POLICY_DENIED_OPERATION` extents. Exact signing results belong only in the separate encrypted journal. No AES frame-v4 behavior exists. No local outbox is authenticated privileged-filesystem protection, hostile-rollback resistance, external immutable/WORM evidence, delivery, retention, or compliance proof.
+| ADRs 0009 through 0013, custody `010` through `017`, audit `001` through `017`, encryption `007`
 
 | Latest-state recovery index
 | implementation-informed

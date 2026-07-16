@@ -10,9 +10,9 @@ Accepted on 2026-07-17. The user explicitly answered “yes” to accepting ADR 
 
 KMS needs a bounded symmetric-encryption contract without exposing Java Cryptography Architecture (JCA), PKCS #11, or custody-provider vocabulary to consumers. The current executable requirements do not yet provide that contract:
 
-* [`REQ-KMS-KEY-LIFECYCLE-002`](../../features/kms/key-lifecycle.feature) is currently `@not-implemented` and `@needs-review`. It represents `AES_256_GCM` as a key algorithm, uses aggregate `ENCRYPT_DECRYPT` usage, and does not define a secret-key response or custody representation.
-* [`REQ-KMS-ENCRYPTION-001` through `004`](../../features/kms/key-encryption.feature) are currently `@not-implemented` and `@needs-review`. They do not define an envelope, authenticated additional data (AAD), nonce allocation, limits, durable success evidence, concurrency, crash recovery, exhaustion, replay, or uniform authenticated-decryption failure semantics.
-* The current wrong-key scenario asks for a reason that distinguishes a wrong key. Such detail would create a decryption oracle and is incompatible with one uniform authenticated-decryption failure.
+* [`REQ-KMS-KEY-LIFECYCLE-002` and `008`](../../features/kms/key-lifecycle.feature) are currently `@not-implemented`. They specify AES generation and lifecycle boundaries aligned with this decision.
+* [`REQ-KMS-ENCRYPTION-001` through `007`](../../features/kms/key-encryption.feature) are currently `@not-implemented`. They specify the bounded envelope, authenticated additional data (AAD), nonce allocation, limits, durable success evidence, concurrency, crash recovery, exhaustion, retry, replay nonclaims, and uniform authenticated-decryption failure semantics established here.
+* [`REQ-KMS-PLAINTEXT-CUSTODY-017`](../../features/kms/restricted-plaintext-custody.feature) and [`REQ-KMS-KEY-POLICY-006`](../../features/kms/key-policy.feature) are currently `@not-implemented`. They specify typed custody and independent AES policy gates, respectively.
 * [ADR 0012](0012-enforce-provider-neutral-configured-key-policy-with-durable-denial-audit.md) reserves `ENCRYPT` and `DECRYPT` policy-operation names but expressly does not establish their execution or denial-audit behavior.
 
 Existing generated-key and restricted-custody contracts assume asymmetric material: a generated result has SubjectPublicKeyInfo (SPKI), and a custody object is PKCS #8 with a corresponding public key in the recovery index. Raw AES key material is neither SPKI nor PKCS #8. Nullable or empty SPKI and silent reinterpretation of an old asymmetric record would make that distinction ambiguous.
@@ -68,17 +68,49 @@ No generation response may be released before those durable stages complete in t
 
 ### Typed restricted-local custody, recovery, and legacy records
 
-The restricted-local custody object for `AES_256` is typed secret material containing exactly 32 raw AES bytes. It is not PKCS #8. Configuration acknowledgement and operator-facing limitations must describe **private and secret key material**, rather than only private keys.
+The restricted-local custody object for `AES_256` is typed secret material containing exactly 32 raw AES bytes. It is not PKCS #8. Raw AES custody requires a **new, explicit private-and-secret-material acknowledgement**. The existing private-key-only configuration property remains private-key-only and must not be reinterpreted as consent to store raw AES secret material. Operator-facing limitations must likewise name both private and secret key material.
 
-The custody index evolves through an explicit versioned material-kind field. The AES record:
+Every newly typed custody-index record encodes `schemaVersion u16 = 3`. The schema meanings are exact:
 
-* identifies raw `AES_256` secret material;
-* contains no public key or SPKI;
-* retains the existing tagged digest binding to the exact final custody object;
-* validates that object as exactly 32 bytes during publication and recovery; and
-* performs no asymmetric private/public correspondence check.
+| Schema | Interpretation |
+|---|---|
+| `1` | Existing live/metadata records; material is implicitly asymmetric PKCS #8 |
+| `2` | Existing destruction records; historical material is implicitly asymmetric PKCS #8 |
+| `3` | Explicitly typed records only |
 
-Existing asymmetric records retain their existing asymmetric PKCS #8 and SPKI meaning. A legacy record is interpreted only as the legacy asymmetric kind. It is never inferred to contain AES material. New typed records distinguish asymmetric PKCS #8 material from raw AES-256 material. Unsupported versions, unknown kinds, ambiguous records, or a kind/algorithm/length mismatch fail closed. There is no silent reinterpretation, in-place rewriting, or implicit migration of existing asymmetric records.
+A schema-3 frame places `recordType u8` and then `materialKind` immediately after `sequence`. `recordType u8` is encoded as:
+
+```text
+0 = LIVE_OR_METADATA
+1 = DESTROYING
+2 = TOMBSTONE
+```
+
+`materialKind` uses the existing unsigned-u32 length-prefixed field convention and contains exactly one strict, case-sensitive ASCII token:
+
+```text
+ASYMMETRIC_PKCS8
+RAW_AES_256
+```
+
+The remaining existing metadata, digest, and framing fields retain their existing encodings. Schema 3 preserves digest-algorithm token `SHA-256`, the tagged digest of the exact final custody object, and the existing checksum over `frameLength || body`. Each schema-3 body also contains exactly once, in this order:
+
+```text
+nonceFixedFieldLength u32
+nonceFixedField[nonceFixedFieldLength]
+initialNextCounter u64
+```
+
+The new `u32` and `u64` fields are unsigned, and all multi-byte fields retain the custody index's network-byte-order encoding. The exact schema-3 material validation matrix is:
+
+| Material kind | Algorithm | Custody object | SPKI | Nonce fixed field |
+|---|---|---|---|---|
+| `ASYMMETRIC_PKCS8` | currently exactly `EC_P256` | one complete PKCS #8 value | mandatory; private/public correspondence checked | absent |
+| `RAW_AES_256` | exactly `AES_256` | exactly 32 raw bytes | zero length | exactly eight bytes on live records |
+
+The nonce-field encoding further requires live AES length `8` and counter `0`; asymmetric length `0` and counter `0`; and tombstone length `0`, retained material kind, and no fixed-field bytes. Missing, duplicate, trailing, unknown, malformed, or misplaced schema-3 kind data fails the complete frame. Any record-type, kind, algorithm, custody-object, SPKI, nonce-field, digest, checksum, or length mismatch fails closed before publication, recovery, listing, reading, or cryptographic admission. A schema-3 AES record must durably store and bind the exact generated eight-byte fixed field and `initialNextCounter = 0`; executable custody and lifecycle contracts must assert both values on publication and recovery rather than merely describing a durable context binding.
+
+Schemas 1 and 2 never contain or infer a material-kind field and preserve their historical implicit asymmetric PKCS #8 meanings. Legacy and typed asymmetric custody objects retain their existing `.pk8` paths. Raw AES custody objects use `.aes256`; the suffix is selected solely from the already validated schema and material kind. The reserved journal name `.custody-recovery-index-v1`, all legacy records and checksums, and their historical bytes remain unchanged. No existing record is silently reinterpreted, rewritten, migrated, or inferred to be AES material.
 
 This custody remains the restricted development/bootstrap boundary established by ADRs 0007 and 0008. The format decision does not create encrypted software custody, production custody, or an HSM-backed store.
 
@@ -112,7 +144,7 @@ caller AAD:      absent in version 1
 
 The 1,048,877-byte envelope maximum is the sum of the fixed fields, the maximum 255-byte handle, the maximum 1,048,576-byte ciphertext, and the detached 16-byte tag. `ciphertextLength` counts only `ciphertext`; it does not include the tag. For this no-padding GCM profile, it is also the exact plaintext length.
 
-The parser requires the exact total length implied by the fields. It rejects trailing bytes, truncation, nonzero or unknown flags, unsupported versions or schemes, a non-canonical or oversized handle, a nonce or tag of any other size, and any length that exceeds the stated bounds. It validates every length and the checked total before slicing, copying, or allocating. No attacker-controlled length may drive an unchecked allocation, integer conversion, integer addition, or provider input.
+The parser requires the exact total length implied by the fields. A canonical handle is defined only by byte-preserving strict UTF-8: decode with malformed and unmappable input rejection, then require the UTF-8 re-encoding to equal the original bytes exactly. There is no Unicode normalization, case folding, trimming, alias resolution, substitution, or replacement. The current contract permits a handle length from `0` through `255` bytes and therefore preserves the potential empty-token state; whether `KeyHandle` must become non-empty requires a separate user/domain decision and executable coverage, and is not decided here. The parser rejects trailing bytes, truncation, nonzero or unknown flags, unsupported versions or schemes, a non-canonical or oversized handle, a nonce or tag of any other size, and any length that exceeds the stated bounds. It validates every length and the checked total before slicing, copying, or allocating. No attacker-controlled length may drive an unchecked allocation, integer conversion, integer addition, or provider input.
 
 ### Canonical internal AAD
 
@@ -128,11 +160,11 @@ magic
 || ciphertextLength
 ```
 
-Every integer retains its envelope width and network-byte-order representation. The exact opaque `KeyHandle` bytes are used without normalization, case folding, alias resolution, decoding/re-encoding, or substitution. This AAD binds the Magrathea envelope domain, format version, provider-neutral scheme, exact key handle, and exact ciphertext length. The nonce is not duplicated in AAD because it is already an authenticated GCM input and remains explicitly carried in the envelope.
+Every integer retains its envelope width and network-byte-order representation. After the strict decode and exact re-encode equality check above, the original opaque `KeyHandle` bytes are used without normalization, case folding, trimming, alias resolution, substitution, or replacement. This AAD binds the Magrathea envelope domain, format version, provider-neutral scheme, exact key handle, and exact ciphertext length. The nonce is not duplicated in AAD because it is already an authenticated GCM input and remains explicitly carried in the envelope.
 
 Version 1 accepts no caller AAD. Adding caller AAD requires a later version and a separate canonical binding decision.
 
-### Durable 96-bit nonce allocation
+### Durable 96-bit nonce allocation and MAGNONCE v1 journal
 
 Every nonce has this exact deterministic shape:
 
@@ -140,27 +172,116 @@ Every nonce has this exact deterministic shape:
 nonce = generated fixedField[64 bits] || unsigned big-endian counter[32 bits]
 ```
 
-The 64-bit `fixedField` is generated with the key, identifies that key's single restricted-local encryption context, and is durably stored in its typed custody index. The unsigned counter starts at zero. There are exactly `2^32` hard reservations per key. `nextCounter == 2^32` is permanent exhaustion: it cannot wrap, reset, or reserve another nonce.
+The 64-bit `fixedField` is generated with the key, identifies that key's single restricted-local encryption context, and is durably stored in its schema-3 custody record. The unsigned counter starts at zero. There are exactly `2^32` hard reservations per key. `nextCounter == 2^32` is permanent exhaustion: it cannot wrap, reset, or reserve another nonce.
+
+Each key has one journal with the exact filename:
+
+```text
+nonce-<lowercase-hex-SHA-256(exact KeyHandle UTF-8 bytes)>.v1
+```
+
+Hashing the handle avoids placing a handle of up to 255 bytes directly in a filename. The header independently binds the exact handle, so filename collision or substitution fails closed. All journal integers are unsigned network byte order.
+
+The exact MAGNONCE v1 header is:
+
+```text
+magic[8]                   = ASCII "MAGNONCE"
+formatVersion u16          = 1
+headerLength u16           = 70 + keyHandleLength
+flags u32                  = 0
+recordLength u16           = 96
+checksumAlgorithmId u8     = 1  // SHA-256
+hashChainAlgorithmId u8    = 1  // SHA-256
+keyHandleLength u16        = 0..255
+fixedField[8]
+initialHighWater u64       = 0
+keyHandle[keyHandleLength] = exact strict UTF-8 bytes
+headerChecksum[32]
+```
+
+The checksum is domain-separated and covers every preceding header byte exactly as stored:
+
+```text
+headerChecksum =
+  SHA-256(ASCII "MAGNONCE-HDR-V1" || all preceding header bytes)
+```
+
+The maximum header length is exactly `325` bytes. Before the allocator becomes available, the exact handle and fixed field in this complete, checksum-valid header must equal those in the schema-3 custody record. The header's `keyHandleLength` preserves the current `0..255` range; this ADR does not introduce a non-empty `KeyHandle` invariant.
+
+Every high-water transition is this exact 96-byte record:
+
+```text
+recordVersion u8         = 1
+recordType u8            = 1  // HIGH_WATER_TRANSITION
+flags u16                = 0
+recordLength u16         = 96
+reserved u16             = 0
+sequence u64
+fromHighWater u64
+toHighWater u64
+previousChecksum[32]
+recordChecksum[32]
+```
+
+The record checksum is also domain-separated:
+
+```text
+recordChecksum =
+  SHA-256(ASCII "MAGNONCE-REC-V1" || first 64 record bytes)
+```
+
+The first 64 record bytes end with `previousChecksum`; `recordChecksum` itself is excluded. For record `i`, the exact chain and transition rules are:
+
+```text
+sequence         = previous high-water + 1
+fromHighWater    = previous high-water
+toHighWater      = fromHighWater + 1
+previousChecksum = headerChecksum for the first record,
+                   prior recordChecksum otherwise
+```
+
+The valid ranges are:
+
+```text
+fromHighWater:    0 .. 2^32 - 1
+toHighWater:      1 .. 2^32
+sequence:         1 .. 2^32
+selected counter: fromHighWater
+```
+
+Therefore the exact maximum file size is:
+
+```text
+325 + 96 × 2^32 = 412,316,860,741 bytes
+```
 
 For each encryption, the application and restricted-local allocator perform this order:
 
 1. Enforce input bounds, authorization, lifecycle eligibility, intrinsic `ENCRYPT`, and configured `ENCRYPT` policy admission.
 2. Acquire the in-process JVM mutex and the exclusive cooperating-process nonce-journal lock.
-3. Under those locks, revalidate lifecycle eligibility and the current allocator state.
-4. If `nextCounter == 2^32`, return `ENCRYPTION_NONCE_EXHAUSTED` without provider invocation.
-5. Select `counter = nextCounter`.
-6. Append a bounded, versioned, checksummed high-water transition from `nextCounter` to `nextCounter + 1`.
-7. Force that complete transition durably.
-8. Only after successful force acknowledgement, construct the nonce and permit provider invocation.
+3. Under both locks, revalidate lifecycle eligibility and perform a strict full parse. Before using an attacker-controlled length, require the complete header and validate its exact magic, version, computed header length, zero flags, record length, algorithm IDs, handle-length range, canonical handle bytes, fixed-field and custody binding, zero initial high-water, and checksum. Require a file size at least `headerLength`, no larger than `412,316,860,741`, and `(fileSize - headerLength) % 96 == 0`; then validate every complete record in order, including version, type, flags, reserved field, declared length, ranges, transition, sequence, previous checksum, and record checksum.
+4. At the first invalid field or record, reject the entire allocator without exposing an earlier partial inventory, scanning beyond the failure, repairing it, or selecting a counter.
+5. Re-force the fully validated unchanged file before admitting another reservation.
+6. If the recovered high-water is `2^32`, return `ENCRYPTION_NONCE_EXHAUSTED` without provider invocation.
+7. Select `counter = fromHighWater`, append exactly one complete 96-byte transition to `fromHighWater + 1`, and call `FileChannel.force(true)`.
+8. Only after `force(true)` returns successfully, construct the nonce and permit provider invocation.
 9. Release the allocator lock only when the admitted operation's lifecycle and coordination rules permit it.
 
-A failed force acknowledgement permits no provider call. A reservation that committed before any later failure or crash is burned and is never reused. Recovery replays only complete, valid records and resumes strictly at the highest committed high-water mark. A torn tail does not advance state. Complete corruption, an invalid checksum, an unsupported version, an impossible transition, a gap, or ambiguous state fails the allocator store closed; recovery does not scan past it, guess, truncate, reset, or reuse counters.
+A failed append or force acknowledgement returns `ENCRYPTION_NONCE_ALLOCATION_FAILURE` and permits no provider call. Recovery classifies the physical bytes exactly:
+
+* **A complete valid force-uncertain record survives:** the failed invocation still returns `ENCRYPTION_NONCE_ALLOCATION_FAILURE` with no provider entry and no envelope. On reopen, validate and re-force the complete unchanged file. Only after that re-force succeeds is its `toHighWater` recovered; the selected counter remains burned.
+* **Zero bytes of the attempted record survive:** the prior high-water remains valid because provider entry did not occur. The unchanged valid file is still subject to the required re-force before a later reservation.
+* **A nonzero partial 96-byte suffix survives:** the allocator is permanently unavailable. Preserve the suffix; do not truncate, replace, move to a sibling slot, repair, or continue. This nonce-journal rule is intentionally stricter than, and does not alter, ADR 0008's historical handling of a trailing torn custody-index append.
+* **A complete record has a bad checksum or unsupported version, or violates type, flags, reserved-field, length, range, transition, sequence, gap, fork, or checksum-chain rules:** the allocator is permanently unavailable. Preserve the file and do not scan beyond the first invalid record.
+* **A valid record reaches `toHighWater == 2^32`:** the allocator is permanently exhausted, not corrupt.
+
+`ENCRYPTION_NONCE_ALLOCATION_FAILURE` is the sole caller-visible code for every non-exhaustion lock, I/O, append, force, parse, binding, size, or integrity unavailability. Detailed journal diagnostics remain internal. `ENCRYPTION_NONCE_EXHAUSTED` remains the distinct exhaustion code.
 
 The JVM mutex prevents overlapping threads from relying on file-lock behavior as a thread mutex. The exclusive process lock prevents cooperating local processes from selecting the same counter. Exactly one nonce-allocation authority may be active for a key and allocator state. This is not a distributed allocation protocol.
 
-Counter exhaustion blocks only new `ENCRYPT`. It does not disable the key, destroy it, reset its counter, or block historical `DECRYPT` while lifecycle and policy still permit decryption.
+The SHA-256 checksums and previous-checksum chain detect ordinary corruption, gaps, and forks. They are not a MAC, do not authenticate a privileged writer, and cannot detect privileged exact-prefix rollback. Copying the key and allocator state into another active authority, restoring an old VM or filesystem snapshot, or performing privileged coordinated rollback can reuse a nonce and violate GCM security. No rollback-resistance claim is made; those threats remain explicitly deferred.
 
-Copying the key and allocator state into another active authority, restoring an old VM or filesystem snapshot, or performing privileged coordinated rollback can reuse a nonce and violate GCM security. Those threats are outside the restricted-local guarantee and are explicitly deferred.
+Counter exhaustion blocks only new `ENCRYPT`. It does not disable the key, destroy it, reset its counter, or block historical `DECRYPT` while lifecycle and policy still permit decryption.
 
 ### Admission order and uniform decryption failure
 
@@ -188,9 +309,36 @@ No plaintext byte may cross the provider/application release boundary until fina
 
 ### Terminal audit release boundaries, retry, and replay
 
-Generation retains durable `KEY_CREATED`. A successful encryption requires durable terminal `KEY_USED_FOR_ENCRYPT` before the envelope is released. A successful decryption requires durable terminal `KEY_USED_FOR_DECRYPT` before plaintext is released. If a required terminal event cannot be durably committed, output is withheld and a stable operational audit failure is returned. For encryption, the reserved nonce remains burned.
+Generation retains durable `KEY_CREATED`. A successful encryption requires durable terminal `KEY_USED_FOR_ENCRYPT` before the envelope is released. A successful decryption requires durable terminal `KEY_USED_FOR_DECRYPT` before plaintext is released. If the encryption event cannot be durably committed, the envelope is withheld, the nonce remains burned, and the sanitized terminal result is exactly:
 
-A terminal key-use event may contain the caller, exact opaque handle, provider-neutral operation and scheme, timestamp, and stable outcome. It contains no plaintext, ciphertext, envelope, nonce, tag, secret key, provider detail, exception, credential, or transport identifier. A future secret-minimized `KEY_DECRYPTION_FAILED` may record only the same uniform outcome and no detailed failure reason; it is not required by this first slice.
+```text
+ENCRYPTION_AUDIT_COMMIT_FAILURE
+```
+
+If the decryption event cannot be durably committed, all plaintext is withheld and the sanitized terminal result is exactly:
+
+```text
+DECRYPTION_AUDIT_COMMIT_FAILURE
+```
+
+A validly authenticated decrypt followed by terminal-audit failure is an operational audit failure, not `DECRYPTION_FAILED`; `DECRYPTION_FAILED` remains reserved for attacker-controlled framing, binding, and authentication failure.
+
+The key-audit outbox extends `RestrictedLocalKeyAuditOutboxAdapter`, not the signing-specific outbox. It preserves the existing 8-byte format-1 header and frame versions 1 through 3 byte-for-byte. Frame version `4` adds event types `KEY_USED_FOR_ENCRYPT` and `KEY_USED_FOR_DECRYPT`. A separate typed key-use event is required; nullable destruction fields must not be added to `KeyAuditEvent` for this purpose.
+
+Each version-4 terminal key-use event **MUST** contain exactly these minimal payload fields:
+
+```text
+handle    = exact opaque KeyHandle
+caller    = caller identity
+operation = ENCRYPT or DECRYPT, matching the event type
+scheme    = AES_256_GCM
+outcome   = SUCCESS
+timestamp = event timestamp
+```
+
+It contains no plaintext, ciphertext, envelope, nonce, tag, secret key, provider detail, exception, credential, transport identifier, AEAD operation identity, or replay identity. `KeyAuditOutboxFailure` is translated only at the encrypt/decrypt use-case boundary to the corresponding sanitized operation-specific failure code above. A force-uncertain terminal event may appear as a complete frame after reopen, but the current invocation still withholds all output: without AEAD operation identity or exact result replay, it neither rediscovers nor releases an envelope or plaintext.
+
+A future secret-minimized `KEY_DECRYPTION_FAILED` may record only the same uniform outcome and no detailed failure reason; it is not required by this first slice.
 
 This first slice provides no exact result replay or operation idempotency:
 
@@ -268,17 +416,17 @@ The decision remains restricted-local. Its nonce guarantee depends on one active
 
 ### Acceptance list
 
-The user's explicit acceptance on 2026-07-17 confirms all of these selections:
+The user's explicit acceptance on 2026-07-17 confirms all of these selections. The wire-level and executable-contract details added here refine those accepted selections; they do not reopen the ADR lifecycle.
 
 - [x] `AES_256` as key algorithm and `AES_256_GCM` as the independent per-operation scheme.
 - [x] Separate intrinsic and configured-policy `ENCRYPT` and `DECRYPT` values; no aggregate `ENCRYPT_DECRYPT` contract.
 - [x] Sealed `GeneratedAsymmetricKey(handle, metadata, subjectPublicKeyInfo)` and `GeneratedSecretKey(handle, metadata)` results.
-- [x] Typed raw 32-byte AES custody and recovery-index evolution, with legacy records remaining asymmetric and never silently reinterpreted.
+- [x] Exact schema-3 typed custody with `ASYMMETRIC_PKCS8` and `RAW_AES_256`, durable eight-byte AES fixed-field binding at initial counter zero, a distinct `.aes256` object suffix, a new private-and-secret-material acknowledgement, and unchanged legacy schema-1/2 asymmetric records.
 - [x] Ordered generation release only after `PENDING_AUDIT → KEY_CREATED → ENABLED` is durable.
 - [x] Exact network-order MAGRAEAD v1 envelope, one-MiB plaintext limit, 255-byte handle limit, 1,048,877-byte total limit, 96-bit nonce, 128-bit tag, canonical internal AAD, and no caller AAD.
-- [x] `generated fixedField[64] || unsigned counter[32]`, durable forced high-water advancement before provider entry, one active authority, and exactly `2^32` hard reservations.
+- [x] `generated fixedField[64] || unsigned counter[32]`, the exact per-key MAGNONCE v1 header and chained 96-byte transitions, strict force/recovery failure classifications, one active authority, and exactly `2^32` hard reservations.
 - [x] ADR 0012 gate ordering, uniform post-gate `DECRYPTION_FAILED`, and no partial plaintext.
-- [x] Durable `KEY_USED_FOR_ENCRYPT` before envelope release and `KEY_USED_FOR_DECRYPT` before plaintext release, without ADR 0011-grade exact result replay or idempotency.
+- [x] Key-audit frame v4 terminal `KEY_USED_FOR_ENCRYPT` and `KEY_USED_FOR_DECRYPT` events, exact minimal key-use fields, operation-specific audit-commit failures, and output withholding without ADR 0011-grade operation identity, exact result replay, or idempotency.
 - [x] No KMS-level valid-envelope anti-replay in version 1.
 - [x] Restricted-local lifecycle, destruction, tombstone, rollback, and assurance boundaries stated in this ADR.
 
@@ -295,7 +443,7 @@ The following are explicitly outside this decision and require separate requirem
 * external immutable/WORM audit delivery, anchoring, acknowledgement, retention, legal hold, export, and deletion policy; and
 * production authentication, authorization, deployment, monitoring, backup, restore, escrow, managed-copy disposition, and incident response.
 
-`REQ-KMS-KEY-LIFECYCLE-003` RSA import is a separate placeholder requiring its own ADR. It must decide RSA taxonomy and algorithm-policy acceptability, import formats and structural validation, authorization and stable operation identity, plaintext-ingestion and memory risks, `IMPORTED` metadata, software versus PKCS #11 import, sensitive/non-extractable attributes, audit, retry, crash, rejection, and destruction semantics. Its current Gherkin remains `@not-implemented` and `@needs-review`; this ADR does not modify it or any other Gherkin.
+`REQ-KMS-KEY-LIFECYCLE-003` RSA import is a separate placeholder requiring its own ADR. It must decide RSA taxonomy and algorithm-policy acceptability, import formats and structural validation, authorization and stable operation identity, plaintext-ingestion and memory risks, `IMPORTED` metadata, software versus PKCS #11 import, sensitive/non-extractable attributes, audit, retry, crash, rejection, and destruction semantics. Its current Gherkin remains a separate `@placeholder` with `@needs-adr`; this ADR does not modify it or any other Gherkin.
 
 ## Evidence
 
@@ -313,12 +461,20 @@ No implementation command, semantic test, deployment check, provider integration
 
 ## Related Requirements
 
-* [`REQ-KMS-KEY-LIFECYCLE-002`](../../features/kms/key-lifecycle.feature) — AES key generation; currently `@not-implemented` and `@needs-review`; its algorithm, usage, response, custody, and admission wording must be revised to align with this accepted decision before implementation.
-* [`REQ-KMS-ENCRYPTION-001`](../../features/kms/key-encryption.feature) — encryption; currently `@not-implemented` and `@needs-review`; missing the bounded v1 envelope, nonce, policy, and audit protocol.
-* [`REQ-KMS-ENCRYPTION-002`](../../features/kms/key-encryption.feature) — decryption; currently `@not-implemented` and `@needs-review`; missing independent `DECRYPT` policy admission and authenticated all-or-nothing output.
-* [`REQ-KMS-ENCRYPTION-003`](../../features/kms/key-encryption.feature) — intrinsic encryption denial; currently `@not-implemented` and `@needs-review`; it must use intrinsic `ENCRYPT` and `KEY_USAGE_DENIED`, not aggregate usage or a configured-policy denial.
-* [`REQ-KMS-ENCRYPTION-004`](../../features/kms/key-encryption.feature) — decryption failure; currently `@not-implemented` and `@needs-review`; its detailed wrong-key message must become uniform `DECRYPTION_FAILED` with no plaintext release.
-* [`REQ-KMS-KEY-LIFECYCLE-003`](../../features/kms/key-lifecycle.feature) — RSA import; currently `@not-implemented` and `@needs-review`; architecturally a separate placeholder requiring its own ADR, not part of AES-GCM scope.
+Requirement update commit `14e1ee6` removed the stale `@needs-review` tags from the AES requirements below. Their Gherkin remains executable planning input, not implementation or validation evidence.
+
+* [`REQ-KMS-KEY-LIFECYCLE-002`](../../features/kms/key-lifecycle.feature) — AES generation, secret-result variant, initial eight-byte fixed field, and ordered durable admission; `@not-implemented`. Its executable contract binds the fixed field and initial counter but must be complemented by the exact custody publication/recovery assertion below.
+* [`REQ-KMS-KEY-LIFECYCLE-008`](../../features/kms/key-lifecycle.feature) — AES disablement, destruction, tombstone, historical-envelope, and exhaustion boundaries; `@not-implemented`.
+* [`REQ-KMS-PLAINTEXT-CUSTODY-017`](../../features/kms/restricted-plaintext-custody.feature) — typed custody publication, recovery, and fail-closed validation; `@not-implemented`. It must explicitly assert that every admitted live AES schema-3 record durably stores and binds the exact eight-byte `fixedField` and `initialNextCounter = 0`, in addition to the lifecycle requirement's context binding.
+* [`REQ-KMS-KEY-POLICY-006`](../../features/kms/key-policy.feature) — independent intrinsic and configured `ENCRYPT`/`DECRYPT` gates; `@not-implemented`.
+* [`REQ-KMS-ENCRYPTION-001`](../../features/kms/key-encryption.feature) — exact bounded MAGRAEAD v1 encryption and canonical AAD; `@not-implemented`.
+* [`REQ-KMS-ENCRYPTION-002`](../../features/kms/key-encryption.feature) — authenticated all-or-nothing decryption; `@not-implemented`.
+* [`REQ-KMS-ENCRYPTION-003`](../../features/kms/key-encryption.feature) — intrinsic operation denial before configured policy or provider entry; `@not-implemented`.
+* [`REQ-KMS-ENCRYPTION-004`](../../features/kms/key-encryption.feature) — uniform post-gate `DECRYPTION_FAILED`; `@not-implemented`.
+* [`REQ-KMS-ENCRYPTION-005`](../../features/kms/key-encryption.feature) — durable nonce reservation, concurrency, and fail-closed recovery; `@not-implemented`. Its executable contract must include the exact MAGNONCE v1 framing, force semantics, recovery classifications, and `ENCRYPTION_NONCE_ALLOCATION_FAILURE` established here.
+* [`REQ-KMS-ENCRYPTION-006`](../../features/kms/key-encryption.feature) — permanent exhaustion with continued eligible decryption; `@not-implemented`.
+* [`REQ-KMS-ENCRYPTION-007`](../../features/kms/key-encryption.feature) — terminal key-use audit, retry, and replay boundaries; `@not-implemented`. Its executable contract must use key-audit frame v4, the exact required event fields, and `ENCRYPTION_AUDIT_COMMIT_FAILURE` or `DECRYPTION_AUDIT_COMMIT_FAILURE`.
+* [`REQ-KMS-KEY-LIFECYCLE-003`](../../features/kms/key-lifecycle.feature) — RSA import; a separate `@placeholder` with `@needs-adr`, not part of AES-GCM scope.
 
 The linked Gherkin statuses identify current requirement state only. They provide no implementation or validation evidence for this ADR.
 

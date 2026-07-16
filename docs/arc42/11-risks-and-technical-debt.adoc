@@ -125,10 +125,10 @@ Status: implementation-informed and needs-review.
 | Specify, approve, implement, and independently validate the broader audit-evidence architecture. Treat authenticated anchoring, privileged-mutation/rollback detection or prevention, acknowledged external immutable/WORM archival, retention/export, and compliance evidence as explicit acceptance gates. Never present a local outbox, owner-only permissions, SHA-256 frame checksums, immutable extents, or audit `001`/`004`/`005` as hostile-rollback defense, immutable archive, or compliance proof. Keep this item unresolved until those gates pass.
 | security architect / compliance officer / operations / product owner
 
-| Accepted restricted-local AES-GCM nonce and replay boundary remains unimplemented
+| Accepted restricted-local AES-GCM custody, nonce, audit, and replay boundary remains unimplemented
 | high-impact security/reliability risk / accepted design / planned and unimplemented
-| Accepted ADR 0013 depends on exact nonce uniqueness under one restricted-local allocator authority. Duplicate active state, distributed use, snapshot restore, privileged rollback, counter-state corruption, or weakening forced high-water ordering can cause catastrophic AES-GCM nonce reuse. The decision deliberately omits exact-result replay and valid-envelope anti-replay, so retries may repeat logical operations. Current requirements use stale algorithm/usage and wrong-key-error wording; none of the accepted behavior is implemented.
-| Revise executable requirements before implementation, then validate forced-before-provider ordering, local concurrency, crash burn, restart, corruption, exhaustion, uniform failure, no partial plaintext, terminal audit gating, and stated nonclaims. Treat distributed allocation, hostile rollback defense, HSM/compliance, audited result replay, anti-replay, and RSA import as separate decisions.
+| Accepted ADR 0013 depends on exact schema-3 material typing, a distinct private-and-secret acknowledgement, exact fixed-field binding, byte-preserving strict UTF-8 handles, one restricted-local MAGNONCE authority, force-before-provider ordering, and required frame-v4 terminal audit. Duplicate active state, snapshot restore, privileged exact-prefix rollback, partial/invalid state mishandling, or weakening force ordering can cause catastrophic nonce reuse. The SHA-256 chain is not a MAC. Force uncertainty and audit uncertainty withhold output, while the deliberate lack of AEAD operation identity, exact-result replay, and valid-envelope anti-replay means retries may repeat logical operations. All 66 matching AES cases remain unimplemented.
+| Implement only against lifecycle `002`/`008`, custody `017`, policy `006`, and encryption `001`–`007`; first add the explicit fixed-field custody assertion required by ADR 0013 without changing its meaning. Validate exact schema/kind/suffix compatibility, new acknowledgement, MAGNONCE parse/force/recovery classifications, allocation versus exhaustion codes, uniform decryption failure, no partial plaintext, required terminal event fields, operation-specific audit failures, and every nonclaim. Treat non-empty `KeyHandle`, distributed allocation, hostile rollback defense, HSM/compliance, audited result replay, anti-replay, and RSA import as separate decisions.
 | product owner / security architect / adr-writer / arc42 / operations
 
 | ADR coverage incomplete
@@ -197,6 +197,9 @@ Status: implementation-informed and needs-review.
 
 | needs-review
 | Confirm the Git-backed profile lifecycle stream layout, protected-ref/no-force-push controls, signed publication model, expected-head/CAS behavior, and CQRS projection/replay validation approach before persistence/runtime support is claimed. The event-envelope creation contract itself is validated.
+
+| human decision required / separate from ADR 0013
+| Decide whether `KeyHandle` must become non-empty. ADR 0013 preserves the current `0..255`-byte strict UTF-8 envelope/journal range and defines canonicality as exact decode/re-encode byte equality without normalization; it does not create a non-empty invariant. Any change requires explicit domain decision and executable coverage.
 |===
 
 == 11.2 Recently Resolved Items
@@ -231,7 +234,7 @@ Status: implementation-informed and needs-review.
 
 | Bounded provider-neutral AES-256-GCM encryption and durable nonce-allocation design
 | resolved as accepted design / planned and unimplemented
-| ADR 0013 was accepted on 2026-07-17 with key-algorithm/scheme separation; distinct intrinsic and policy `ENCRYPT`/`DECRYPT`; sealed generation results; typed exact-32-byte custody and legacy compatibility; `PENDING_AUDIT -> KEY_CREATED -> ENABLED`; exact MAGRAEAD v1 fields and bounds; canonical exact-handle AAD; `64-bit fixed field || unsigned 32-bit counter` with forced local high-water reservation and `2^32` exhaustion; uniform `DECRYPTION_FAILED` and no partial plaintext; terminal audit gating without exact-result replay; no valid-envelope anti-replay; restricted lifecycle/destruction/rollback/assurance boundaries; and separate RSA import. Acceptance creates no implementation, validation, deployment, HSM, FIPS, assurance, or compliance claim.
+| ADR 0013 was accepted on 2026-07-17 and refined with executable wire details: schema-3 `ASYMMETRIC_PKCS8`/`RAW_AES_256`, fixed-field/counter fields, unchanged schema-1/2 asymmetric meaning, `.aes256`, and a new private-and-secret acknowledgement; exact MAGRAEAD v1 and byte-preserving strict UTF-8 handles; exact per-key MAGNONCE v1 header, chained 96-byte transitions, 412,316,860,741-byte maximum, strict force/recovery classifications, and allocation/exhaustion codes; uniform `DECRYPTION_FAILED`; and required key-audit frame-v4 success fields with operation-specific commit-failure codes. It retains no exact-result replay or valid-envelope anti-replay and makes no distributed-allocation, hostile-rollback, HSM, FIPS, assurance, compliance, implementation, validation, or deployment claim. Non-empty `KeyHandle` remains undecided.
 
 | Provider-neutral restricted terminal key destruction
 | resolved as design / implementation-informed restricted capability

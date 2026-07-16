@@ -394,7 +394,9 @@ This capability is local-only. The outbox is not WORM and does not resist a priv
 
 == 6.13 Planned Bounded AES-256-GCM Runtime
 
-Status: accepted design under ADR 0013; planned and unimplemented. The matching C4 dynamic views are explicitly tagged `Planned`. No step below is implementation or validation evidence.
+Status: accepted design under ADR 0013; planned and unimplemented. The matching C4 elements and dynamic views are explicitly tagged `Planned`. No step below is implementation or validation evidence.
+
+Planned generation/custody first creates a sealed `GeneratedSecretKey`, exactly 32 raw secret bytes, and one eight-byte nonce fixed field under a new explicit private-and-secret-material acknowledgement. A schema-3 `RAW_AES_256` live record durably binds that fixed field and `initialNextCounter = 0`; legacy schema-1/2 records remain implicitly asymmetric PKCS #8. Existing private-key-only acknowledgement is not reinterpreted as AES consent.
 
 The planned encryption interaction is:
 
@@ -404,17 +406,19 @@ KMS consumer
 -> planned AEAD application boundary
    -> input bounds
    -> authorization -> lifecycle -> intrinsic ENCRYPT -> configured-policy ENCRYPT
-   -> acquire JVM mutex + exclusive cooperating-process nonce-journal lock
-   -> revalidate lifecycle and allocator state
-   -> append and force the checksummed high-water advance
-   -> construct fixedField[64] || unsigned counter[32]
+   -> acquire JVM mutex + exclusive per-key MAGNONCE journal lock
+   -> strict full parse of exact-handle/fixed-field-bound MAGNONCE v1
+   -> re-force the fully valid unchanged journal
+   -> append one exact chained 96-byte transition
+   -> FileChannel.force(true)
+   -> only after acknowledgement construct fixedField[64] || unsigned counter[32]
    -> provider-neutral AEAD port
       -> future Java 21 AES/GCM/NoPadding mapping
-   -> commit KEY_USED_FOR_ENCRYPT
+   -> commit required frame-v4 KEY_USED_FOR_ENCRYPT
 -> release bounded MAGRAEAD v1 envelope
 ----
 
-A failed nonce-state force would stop before provider entry; a committed but unused reservation would be burned. Exhaustion at exactly `2^32` reservations would block only new encryption. This is one restricted-local nonce authority using cooperating locks, not distributed allocation or hostile-rollback resistance.
+A complete valid transition surviving failed force acknowledgement is preserved, revalidated, and re-forced unchanged on reopen; its counter remains burned. Zero attempted-record bytes leave the prior high-water valid because provider entry did not occur. Any nonzero partial 96-byte suffix or complete invalid transition makes the allocator permanently unavailable without truncation, repair, sibling continuation, or scan-past. Non-exhaustion lock, I/O, force, or integrity unavailability returns `ENCRYPTION_NONCE_ALLOCATION_FAILURE`; exactly `2^32` transitions returns `ENCRYPTION_NONCE_EXHAUSTED` and blocks only new encryption. The checksum chain is not a MAC and provides no privileged exact-prefix rollback protection. This remains one restricted-local authority, not distributed allocation.
 
 The planned decryption interaction is:
 
@@ -423,17 +427,20 @@ The planned decryption interaction is:
 KMS consumer + requested exact KeyHandle + MAGRAEAD v1 envelope
 -> planned AEAD application boundary
    -> authorization -> lifecycle -> intrinsic DECRYPT -> configured-policy DECRYPT
-   -> bounded exact envelope parsing and canonical internal AAD reconstruction
+   -> exact-length envelope parse
+   -> strict UTF-8 decode and exact UTF-8 re-encode byte equality
+      -> no normalization, case folding, trimming, aliases, or substitution
+   -> canonical internal AAD reconstruction from original handle bytes
    -> provider-neutral AEAD port
       -> authenticate complete ciphertext and 128-bit tag
       -> retain all provisional plaintext until final authentication
-   -> commit KEY_USED_FOR_DECRYPT
+   -> commit required frame-v4 KEY_USED_FOR_DECRYPT
 -> release complete plaintext
 ----
 
-After the normal gates, every attacker-controlled framing, handle-binding, nonce, ciphertext, tag, unsupported-profile, wrong-key, and provider-authentication failure would return only `DECRYPTION_FAILED` and release no plaintext. A successful retry would be a fresh operation: accepted ADR 0013 deliberately provides neither ADR 0011-grade exact-result replay nor KMS-level valid-envelope anti-replay.
+After the normal gates, every attacker-controlled framing, handle-binding, nonce, ciphertext, tag, unsupported-profile, wrong-key, and provider-authentication failure returns only `DECRYPTION_FAILED` and releases no plaintext. Terminal audit failure instead returns `ENCRYPTION_AUDIT_COMMIT_FAILURE` or `DECRYPTION_AUDIT_COMMIT_FAILURE` and withholds output; an authenticated decrypt followed by audit failure is not `DECRYPTION_FAILED`. Every frame-v4 success event must contain exact handle, caller, matching operation, `AES_256_GCM`, `SUCCESS`, and timestamp, and no cryptographic payload or provider detail. A force-uncertain event does not enable output recovery because no AEAD operation identity or exact-result replay exists. Successful retries are fresh operations, and valid-envelope anti-replay is absent.
 
-`REQ-KMS-KEY-LIFECYCLE-002` and encryption requirements `001` through `004` remain `@not-implemented` and `@needs-review`. Their wording must not be treated as implementation or validation evidence for the accepted decision. `REQ-KMS-KEY-LIFECYCLE-003` RSA import is a separate placeholder requiring its own ADR.
+Lifecycle `002`/`008`, custody `017`, policy `006`, and encryption `001` through `007` are `@not-implemented` without `@needs-review`; they are executable planning input, not behavior evidence. Lifecycle `003` RSA import is a separate `@placeholder @needs-adr`. Whether `KeyHandle` must become non-empty remains a separate user/domain decision and is not resolved by ADR 0013.
 
 == 6.14 Other Candidate Runtime Scenarios
 
@@ -495,8 +502,8 @@ After the normal gates, every attacker-controlled framing, handle-binding, nonce
 | actionable / blocked remainder
 | Implement and validate product-delivery requirements `001`–`008` before claiming runtime support. Resolve placeholder requirements `009`–`010` before implementing offline exchange or removable-media automation.
 
-| actionable / blocked remainder
-| Revise and validate the AES lifecycle/encryption executable requirements before implementing accepted ADR 0013's planned C4 runtime. Keep RSA import separate. Do not infer AEAD behavior from the current planned views.
+| actionable
+| Implement and validate ADR 0013 only through lifecycle `002`/`008`, custody `017`, policy `006`, and encryption `001`–`007`, preserving exact schema-3 custody, fixed-field assertion, MAGNONCE force/recovery semantics, frame-v4 audit failures, and all nonclaims. Keep RSA import and the non-empty-`KeyHandle` decision separate. Do not infer AEAD behavior from the current planned views.
 
 | actionable / blocked remainder
 | Preserve the implemented policy `001`/`002`/`005` and audit `004` restricted-local boundary, exact ADR 0011 replay bypass, and legacy policy-neutral compatibility. Backend-policy `003` and approval-policy `004` remain placeholders pending separate decisions. Operator authentication, policy administration/persistence/provenance/distribution/signing, audited `SIGN_PREHASHED`, hostile-rollback resistance, and external evidence governance remain unspecified, absent, or deferred.

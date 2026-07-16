@@ -199,8 +199,11 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
             "Vocabulary" "AES_256 identifies key material; AES_256_GCM identifies the per-operation scheme and is not persisted as the key algorithm."
             "Admission boundary" "Authorization -> ENABLED lifecycle -> separate intrinsic ENCRYPT or DECRYPT -> separate configured-policy ENCRYPT or DECRYPT -> provider."
             "Envelope boundary" "MAGRAEAD v1 is a bounded provider-neutral AEAD envelope with canonical internal AAD and no caller AAD."
+            "KeyHandle boundary" "Uses exact strict UTF-8 bytes without normalization. Whether handles must be non-empty remains unresolved."
             "Decryption boundary" "Post-admission framing, binding, and authentication failures collapse to DECRYPTION_FAILED; partial plaintext never crosses the release boundary."
-            "Release boundary" "A terminal KEY_USED_FOR_ENCRYPT gates envelope release; KEY_USED_FOR_DECRYPT gates plaintext release."
+            "Nonce failures" "Allocator unavailability returns ENCRYPTION_NONCE_ALLOCATION_FAILURE; permanent exhaustion returns ENCRYPTION_NONCE_EXHAUSTED."
+            "Release boundary" "Durable KEY_USED_FOR_ENCRYPT gates envelope release; durable KEY_USED_FOR_DECRYPT gates plaintext release."
+            "Audit failures" "Commit failure withholds output and returns ENCRYPTION_AUDIT_COMMIT_FAILURE or DECRYPTION_AUDIT_COMMIT_FAILURE."
             "Scope boundary" "Restricted-local only; exact result replay, valid-envelope anti-replay, distributed allocation, rollback resistance, HSM assurance, and compliance are not claimed."
           }
         }
@@ -222,8 +225,11 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
           tags "Adapter", "Restricted", "Planned"
           properties {
             "Decision status" "Accepted on 2026-07-17 after explicit user 'yes'; planned and unimplemented, with no validation, deployment, HSM, FIPS, assurance, or compliance claim."
-            "Custody boundary" "Stores typed raw 32-byte AES_256 material without PKCS#8 or SPKI and fails closed on ambiguous legacy records."
-            "Nonce boundary" "Reserves a per-key fixed-field/counter nonce by forcing the durable high-water transition before provider entry."
+            "Custody boundary" "Schema 3 distinguishes exact ASYMMETRIC_PKCS8 and RAW_AES_256 kinds and binds typed raw 32-byte AES material."
+            "Custody consent" "Raw AES custody requires a new private-and-secret-material acknowledgement; private-key-only consent is not reused."
+            "Nonce boundary" "A per-key, exact-handle-bound MAGNONCE v1 journal appends chained 96-byte transitions and forces before provider entry."
+            "KeyHandle boundary" "Journal identity uses exact strict UTF-8 bytes without normalization; non-empty remains unresolved."
+            "Failure boundary" "Allocator unavailability and permanent exhaustion remain distinct operation-specific outcomes."
             "Authority boundary" "One restricted-local authority with cooperating JVM and process locks; distributed allocation and hostile rollback resistance are outside scope."
           }
         }
@@ -246,7 +252,8 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
           tags "Contract", "Planned"
           properties {
             "Decision status" "Accepted on 2026-07-17 after explicit user 'yes'; planned and unimplemented, with no validation, deployment, HSM, FIPS, assurance, or compliance claim."
-            "Release gate" "KEY_USED_FOR_ENCRYPT precedes envelope release; KEY_USED_FOR_DECRYPT precedes plaintext release."
+            "Release gate" "Durable KEY_USED_FOR_ENCRYPT precedes envelope release; durable KEY_USED_FOR_DECRYPT precedes plaintext release."
+            "Failure boundary" "Audit commit failure is reported separately from nonce allocation, exhaustion, and authenticated-decryption failure."
             "Secrecy boundary" "Terminal events exclude plaintext, ciphertext, envelope, nonce, tag, key material, provider details, credentials, and transport identifiers."
           }
         }
@@ -254,6 +261,8 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
           tags "Adapter", "Restricted", "Planned"
           properties {
             "Decision status" "Accepted on 2026-07-17 after explicit user 'yes'; planned and unimplemented, with no validation, deployment, HSM, FIPS, assurance, or compliance claim."
+            "Frame boundary" "Key-audit frame v4 adds terminal key-use events while preserving earlier frame versions."
+            "Minimal fields" "Each event contains exact handle, caller, matching operation, AES_256_GCM, SUCCESS, and timestamp only."
             "Scope boundary" "Maps the planned AEAD audit port to restricted local storage without external delivery, WORM, rollback resistance, assurance, or compliance claims."
           }
         }
@@ -415,7 +424,7 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
       plainFileKeyStore = container "Plain File Key Store" "Implemented restricted development/bootstrap POSIX custody store with unencrypted PKCS#8 files and a checksummed append-only recovery-index journal. The journal durably records established DESTROYING operations and permanent DESTROYED tombstones with the non-secret binding and assurance data needed for authorized continuation and exact completed-result replay. Restricted destruction unlinks a present final pathname or recognizes established absence, fsyncs this custody directory, and permanently prevents handle reuse or live-key recovery." "Local POSIX filesystem store with implemented latest-state lifecycle journal (restricted; not deployed)" {
         tags "ContainerDb", "DataStore", "Restricted", "Implemented"
         properties {
-          "Accepted ADR 0013 extension" "Planned and unimplemented. Would add typed raw AES_256 custody, material-kind indexing, and durable local nonce high-water state."
+          "Accepted ADR 0013 extension" "Planned and unimplemented. Would add schema-3 ASYMMETRIC_PKCS8/RAW_AES_256 custody and per-key MAGNONCE v1 journals."
           "AES scope boundary" "No AES_256 custody implementation, deployment, rollback resistance, HSM assurance, or compliance is claimed."
         }
       }
@@ -430,7 +439,7 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
           "Key lifecycle evidence" "Bounded KEY_CREATED evidence and identity-first KEY_DESTROYED behavior are implemented in the restricted local key-audit adapter."
           "Signing evidence" "The signing-specific outbox allocates immutable primary/recovery slots for KEY_SIGNING_INTENT and one terminal success, failure, or uncertainty event. Exact replay payloads remain outside audit."
           "Policy-denial evidence" "Format-2 immutable 8576-byte PolicyEvaluationId extents implement canonical denial commitment, exact no-op replay, conflict refusal, and fail-closed force, tear, corruption, capacity, filesystem, and strict UTF-8 behavior."
-          "Accepted ADR 0013 extension" "Planned and unimplemented. Would receive secret-minimized terminal AES_256_GCM key-use events before output release."
+          "Accepted ADR 0013 extension" "Planned and unimplemented. Would preserve frame versions 1-3 and add minimal frame-v4 terminal AES key-use events."
           "AES scope boundary" "No AEAD audit implementation, deployment, external delivery, WORM, rollback resistance, assurance, or compliance is claimed."
           "Not an archive" "Local permissions and checksums do not establish immutable external evidence, WORM storage, privileged-tamper resistance, hostile-rollback protection, external delivery, retention, or compliance."
         }
@@ -541,16 +550,16 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
     aeadPolicyAdmission -> policyDomainModel "evaluates policy for the selected operation" "Planned and unimplemented; accepted ADR 0013"
     aeadPolicyAdmission -> policyDenialAuditPort "retains ADR 0012 denial identity and release gating" "Planned and unimplemented; accepted ADR 0013"
     aeadPolicyAdmission -> policyDenialAuditAdapter "uses configured denial evidence through the policy-denial audit port" "Planned and unimplemented; accepted ADR 0013"
-    encryptionService -> restrictedLocalAesCustodyAdapter "requests typed AES custody and nonce reservation" "Planned and unimplemented; accepted ADR 0013"
-    restrictedLocalAesCustodyAdapter -> plainFileKeyStore "stores raw AES custody and durable nonce high-water state" "Planned and unimplemented; accepted ADR 0013"
+    encryptionService -> restrictedLocalAesCustodyAdapter "requests typed custody and force-before-provider nonce reservation" "Planned and unimplemented; accepted ADR 0013"
+    restrictedLocalAesCustodyAdapter -> plainFileKeyStore "binds schema-3 custody and MAGNONCE state to exact handle bytes" "Planned and unimplemented; accepted ADR 0013"
     encryptionService -> aeadProviderPort "depends on the provider-neutral AEAD contract" "Planned and unimplemented; accepted ADR 0013"
     encryptionService -> jcaAeadAdapter "invokes restricted-local AEAD through the provider port" "Planned and unimplemented; accepted ADR 0013"
     jcaAeadAdapter -> aeadProviderPort "maps the port to Java 21 AES/GCM/NoPadding" "Planned and unimplemented; accepted ADR 0013"
     jcaAeadAdapter -> restrictedLocalAesCustodyAdapter "requests restricted-local AES key capability access" "Planned and unimplemented; accepted ADR 0013"
-    encryptionService -> aeadAuditPort "requires terminal audit before output release" "Planned and unimplemented; accepted ADR 0013"
+    encryptionService -> aeadAuditPort "requires durable terminal audit before output release" "Planned and unimplemented; accepted ADR 0013"
     encryptionService -> restrictedLocalAeadAuditAdapter "commits terminal key-use events through the audit port" "Planned and unimplemented; accepted ADR 0013"
-    restrictedLocalAeadAuditAdapter -> aeadAuditPort "maps the port to restricted-local terminal audit storage" "Planned and unimplemented; accepted ADR 0013"
-    restrictedLocalAeadAuditAdapter -> durableLocalAuditOutbox "stores secret-minimized terminal key-use events" "Planned and unimplemented; accepted ADR 0013"
+    restrictedLocalAeadAuditAdapter -> aeadAuditPort "maps frame-v4 key-use events to restricted-local storage" "Planned and unimplemented; accepted ADR 0013"
+    restrictedLocalAeadAuditAdapter -> durableLocalAuditOutbox "appends minimal frame-v4 terminal key-use evidence" "Planned and unimplemented; accepted ADR 0013"
     keyService -> keyCustodyPort "depends on the provider-neutral key generation and custody contract"
     plainFileKeyStoreAdapter -> keyCustodyPort "implements restricted generation, one/all recovery, and lifecycle-transition custody contracts"
     keyService -> plainFileKeyStoreAdapter "invokes the explicitly selected implementation through KeyCustodyPort"
@@ -715,32 +724,32 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
       autoLayout lr
     }
 
-    dynamic kms "KmsPlannedAeadEncryptionRuntime" "Planned, unimplemented runtime under accepted ADR 0013. AES_256 metadata is distinct from AES_256_GCM; nonce high-water precedes provider entry, and terminal audit gates envelope release." {
+    dynamic kms "KmsPlannedAeadEncryptionRuntime" "Planned, unimplemented runtime under accepted ADR 0013. Exact-handle-bound MAGNONCE v1 is forced before provider entry; distinct allocation and exhaustion failures stop provider use; durable terminal audit gates envelope release." {
       encryptionService -> aeadAuthorizationPort "1. Authorizes before later admission gates"
       encryptionService -> keyRepository "2. Reads AES_256 metadata without secret custody"
       encryptionService -> keyLifecycleModel "3. Applies ENABLED lifecycle and intrinsic ENCRYPT gates"
       encryptionService -> aeadPolicyAdmission "4. Applies the separate configured ENCRYPT gate"
       aeadPolicyAdmission -> activePolicySnapshotPort "5. Pins one active snapshot for the operation"
       aeadPolicyAdmission -> policyDomainModel "6. Evaluates configured ENCRYPT policy"
-      encryptionService -> restrictedLocalAesCustodyAdapter "7. Reserves the next restricted-local nonce"
-      restrictedLocalAesCustodyAdapter -> plainFileKeyStore "8. Forces the nonce high-water transition"
+      encryptionService -> restrictedLocalAesCustodyAdapter "7. Validates exact handle binding and reserves the next nonce"
+      restrictedLocalAesCustodyAdapter -> plainFileKeyStore "8. Appends one chained 96-byte transition and forces it"
       encryptionService -> jcaAeadAdapter "9. Invokes AES_256_GCM only after durable reservation"
-      encryptionService -> restrictedLocalAeadAuditAdapter "10. Requests terminal KEY_USED_FOR_ENCRYPT commitment"
-      restrictedLocalAeadAuditAdapter -> durableLocalAuditOutbox "11. Commits terminal evidence before envelope release"
+      encryptionService -> restrictedLocalAeadAuditAdapter "10. Requests durable KEY_USED_FOR_ENCRYPT commitment"
+      restrictedLocalAeadAuditAdapter -> durableLocalAuditOutbox "11. Commits minimal frame-v4 terminal evidence before envelope release"
       autoLayout lr
     }
 
-    dynamic kms "KmsPlannedAeadDecryptionRuntime" "Planned, unimplemented runtime under accepted ADR 0013. Separate DECRYPT gates precede bounded MAGRAEAD v1 handling; failure is uniform, no partial plaintext escapes, and terminal audit gates success." {
+    dynamic kms "KmsPlannedAeadDecryptionRuntime" "Planned, unimplemented runtime under accepted ADR 0013. Strict exact UTF-8 handle bytes are never normalized and non-empty remains unresolved; uniform failure and durable terminal audit gate plaintext release." {
       encryptionService -> aeadAuthorizationPort "1. Authorizes before later admission gates"
       encryptionService -> keyRepository "2. Reads AES_256 metadata without secret custody"
       encryptionService -> keyLifecycleModel "3. Applies ENABLED lifecycle and intrinsic DECRYPT gates"
       encryptionService -> aeadPolicyAdmission "4. Applies the separate configured DECRYPT gate"
       aeadPolicyAdmission -> activePolicySnapshotPort "5. Pins one active snapshot for the operation"
       aeadPolicyAdmission -> policyDomainModel "6. Evaluates configured DECRYPT policy"
-      encryptionService -> jcaAeadAdapter "7. Parses bounded MAGRAEAD v1 and authenticates all input"
+      encryptionService -> jcaAeadAdapter "7. Supplies validated input and exact canonical AAD"
       jcaAeadAdapter -> aeadProviderPort "8. Returns plaintext only after final authentication"
-      encryptionService -> restrictedLocalAeadAuditAdapter "9. Requests terminal KEY_USED_FOR_DECRYPT commitment"
-      restrictedLocalAeadAuditAdapter -> durableLocalAuditOutbox "10. Commits terminal evidence before plaintext release"
+      encryptionService -> restrictedLocalAeadAuditAdapter "9. Requests durable KEY_USED_FOR_DECRYPT commitment"
+      restrictedLocalAeadAuditAdapter -> durableLocalAuditOutbox "10. Commits minimal frame-v4 terminal evidence before plaintext release"
       autoLayout lr
     }
 
