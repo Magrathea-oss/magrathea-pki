@@ -1,0 +1,1404 @@
+{
+  "schemaVersion": "2.0",
+  "episodeId": "0052-policy-rule-id-canonical-base64url",
+  "parentEpisodeId": "0051-policy-version-canonical-unsigned-decimal",
+  "continuationId": "kms-key-policy-identity",
+  "provenance": {
+    "captureMode": "RAW_EVENT_STREAM",
+    "promptVersion": "bdd-java-spec-driven-v9",
+    "toolRegistryVersion": "sealed-runtime-sha256:e173ee8606117faa8c98e39f2a851f2206b1505f9e1b60cb68e039bd33ad057d; metadata-and-handoff-sha256:e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5",
+    "initialCommit": "e590538cbd78572fb4e5812ef517b2341aa85d99",
+    "initialTree": "d77d8b20c3a84a79ce4a21302566e8475f0510a8",
+    "finalCommit": "52bf9bfddfd72c54d5a67a975e17be8fc101d85d",
+    "finalTree": "d953851c06e81953a94e2ebdd95a2544d45d27de",
+    "workflow": "bdd-java",
+    "agent": "spec-driven",
+    "effectiveModel": "openai-codex/gpt-5.6-sol",
+    "javaspec": {
+      "version": "1.0.0-RC4-dev-4a140c9",
+      "commit": "4a140c9",
+      "fingerprint": "launcher=1.0.0-RC4-dev-4a140c9; selectedJar=<maven-repository>/io/github/jvmspec/javaspec/1.0.0-RC4-dev-4a140c9/javaspec-1.0.0-RC4-dev-4a140c9.jar; jarSha256=09d4270b13c761d76ac27b876b4d883dace290477b3314ffbded008e97c84ba6"
+    }
+  },
+  "environment": {
+    "os": "Linux x86_64",
+    "javaVersion": "JavaSpec Java 21 target profile",
+    "buildTool": "Apache Maven (installed command; repository wrapper absent)",
+    "repositoryStatus": "Exact implementation commit with clean tracked tree; pre-existing untracked .ide excluded.",
+    "variables": {}
+  },
+  "task": {
+    "userRequest": "Implement exactly one pure-domain JavaSpec RED→GREEN slice for Accepted ADR0012: canonical PolicyRuleId. Same strict wire contract as PolicyId but a distinct non-interchangeable type: exactly 16 decoded bytes, 22-character unpadded base64url, canonical round-trip; reject null/padding/standard base64/wrong length/invalid/noncanonical; stable non-echoing validation, exact record equality/hash. One meaningful RED, smallest GREEN, full domain/module verification. Do not introduce shared abstraction unless required solely by this behavior and validated; do not implement PolicyEvaluationId/rules/snapshot. Commit production/spec only and return sealed trajectory handoff.",
+    "requirements": [
+      "ADR-0012",
+      "REQ-KMS-KEY-POLICY-001",
+      "REQ-KMS-KEY-POLICY-002",
+      "REQ-KMS-KEY-POLICY-005"
+    ],
+    "requirementIds": [
+      "ADR-0012",
+      "REQ-KMS-KEY-POLICY-001",
+      "REQ-KMS-KEY-POLICY-002",
+      "REQ-KMS-KEY-POLICY-005"
+    ],
+    "scenarioIds": [],
+    "allowedFiles": [
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/InvalidPolicyRuleIdException.java",
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicyRuleId.java",
+      "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyRuleIdSpec.java",
+      "trust-engine-kms-domain/target/** (ignored)",
+      "docs/dataset/** (dataset-writer only)"
+    ]
+  },
+  "admission": {
+    "decision": "ACCEPTED",
+    "reason": "Sealed spec-driven RAW_EVENT_STREAM proves one new-subject canonical PolicyRuleId behavior with exact launcher provenance, valid describe/generate first creation, structural/generated RED, bounded coherent GREEN, selected/full 1/1, domain/Maven 38/38, zero pending, exact scope, static integrity, privacy-safe derivation, causal Git transitions, and an explicitly disclosed runtime-versus-metadata/handoff registry warning. Promotion awaits independent curator.",
+    "checks": [
+      {
+        "name": "trainingTarget",
+        "status": "PASS",
+        "evidence": "spec-driven v9 pure-domain PolicyRuleId; JavaSpec RED/GREEN."
+      },
+      {
+        "name": "sealAndHashChain",
+        "status": "PASS",
+        "evidence": "329 events, exact digests, valid chain."
+      },
+      {
+        "name": "toolChronology",
+        "status": "PASS",
+        "evidence": "53/53/53 exact pairs; derived view keeps 37 including staging/commit transitions."
+      },
+      {
+        "name": "toolRegistryProvenance",
+        "status": "WARN",
+        "evidence": "Sequence-0 runtime e173ee8606117faa8c98e39f2a851f2206b1505f9e1b60cb68e039bd33ad057d differs from metadata/handoff e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5; exact values preserved, valuesAgree=false."
+      },
+      {
+        "name": "launcherProvenance",
+        "status": "PASS",
+        "evidence": "Exact JAR path, version, and SHA before baseline."
+      },
+      {
+        "name": "newSubjectDescribeGenerateBoundary",
+        "status": "PASS",
+        "evidence": "Describe created spec; production absent through edit/RED; call_Hxp1e2EWhYTsz31aUnT91P2E|fc_05fddf7c6fa9c7e4016a588a55cbb0819189cba764230f30d9 first created matching record skeleton with exact Generated line."
+      },
+      {
+        "name": "baseline",
+        "status": "PASS",
+        "evidence": "No-profile exit 64 disclosed; explicit Java 21 baseline 37/37 before authoring."
+      },
+      {
+        "name": "redGreen",
+        "status": "PASS",
+        "evidence": "Structural RED, generated typed-error compilation RED, coherent GREEN, selected/full 1/1, domain/Maven 38/38, zero pending."
+      },
+      {
+        "name": "singleBehaviorNoBatching",
+        "status": "PASS",
+        "evidence": "Canonical 16-byte/22-character token, record semantics, malformed/noncanonical rejection and required typed error are one PolicyRuleId identity behavior."
+      },
+      {
+        "name": "noSpecificationWeakening",
+        "status": "PASS",
+        "evidence": "Pre-RED edit replaced an expression with its identical literal only; all exact assertions remain."
+      },
+      {
+        "name": "noOverclaim",
+        "status": "PASS",
+        "evidence": "No PolicyEvaluationId, rule behavior, snapshot, evaluation/audit, application/infrastructure, RL/preference/evaluation, or scenario completion."
+      },
+      {
+        "name": "scopeCommitChronology",
+        "status": "PASS",
+        "evidence": "Direct-child exact authorized three-file commit; staging, staged patch/hash, commit and final Git transitions preserved; empty seal changedFiles disclosed."
+      },
+      {
+        "name": "cleanArchiveReplayPrerequisite",
+        "status": "WARN",
+        "evidence": "Maven generation/verify must regenerate ignored support before direct replay."
+      },
+      {
+        "name": "independentRuntimeReplay",
+        "status": "WARN",
+        "evidence": "Not performed by dataset-writer; sealed GREEN only."
+      },
+      {
+        "name": "schemaPrivacyAndPartition",
+        "status": "WARN",
+        "evidence": "Validators run after generation; quarantine pending curator and co-partitioned with 0050/0051 in kms-key-policy-identity."
+      },
+      {
+        "name": "rlContract",
+        "status": "NOT_APPLICABLE",
+        "evidence": "No RL, preference, or evaluation artifact."
+      }
+    ]
+  },
+  "rawObservableEvents": [
+    {
+      "sequence": 0,
+      "timestamp": "2026-07-16T07:34:11.101Z",
+      "eventType": "sealed_provenance",
+      "actor": "trajectory-harness",
+      "toolName": null,
+      "arguments": null,
+      "result": {
+        "traceId": "9dd6e71f-d87e-47d0-926c-099f64c938af",
+        "captureMode": "RAW_EVENT_STREAM",
+        "agent": "spec-driven",
+        "promptVersion": "bdd-java-spec-driven-v9",
+        "runtimeToolRegistryFingerprint": "e173ee8606117faa8c98e39f2a851f2206b1505f9e1b60cb68e039bd33ad057d",
+        "metadataToolRegistryFingerprint": "e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5",
+        "handoffToolRegistryFingerprint": "e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5",
+        "toolRegistryFingerprintsAgree": false,
+        "complete": true,
+        "eventCount": 329,
+        "eventsSha256": "f038877230745ec390c98106aacfd6199ec119d91e4a4fb124a13a1430acb232",
+        "finalEventHash": "5a2e687dbe511e81102eca830b0491771fdbef774c4c616dbe3a1378f830a9f7"
+      },
+      "exitCode": null,
+      "summary": "sealedRawEventStreamWithRegistryWarning"
+    },
+    {
+      "sequence": 19,
+      "timestamp": "2026-07-16T07:34:38.602Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "./bin/javaspec --launcher-fingerprint",
+        "timeout": 30
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "launcherFingerprint"
+    },
+    {
+      "sequence": 20,
+      "timestamp": "2026-07-16T07:34:38.608Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "./bin/javaspec --launcher-fingerprint",
+        "timeout": 30
+      },
+      "result": "javaspec.launcher.version=1.0.0-RC4-dev-4a140c9\njavaspec.launcher.jar=/home/paperboy/.m2/repository/io/github/jvmspec/javaspec/1.0.0-RC4-dev-4a140c9/javaspec-1.0.0-RC4-dev-4a140c9.jar\njavaspec.launcher.sha256=09d4270b13c761d76ac27b876b4d883dace290477b3314ffbded008e97c84ba6\n",
+      "exitCode": 0,
+      "summary": "launcherFingerprint"
+    },
+    {
+      "sequence": 37,
+      "timestamp": "2026-07-16T07:35:02.725Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "read",
+      "arguments": {
+        "path": "docs/adr/0012-enforce-provider-neutral-configured-key-policy-with-durable-denial-audit.md"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "acceptedAdrRead"
+    },
+    {
+      "sequence": 38,
+      "timestamp": "2026-07-16T07:35:02.726Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "read",
+      "arguments": {
+        "path": "docs/adr/0012-enforce-provider-neutral-configured-key-policy-with-durable-denial-audit.md"
+      },
+      "result": "# ADR 0012 — Enforce provider-neutral configured key policy with durable denial audit\n\n## Status\n\nAccepted.\n\nAccepted on 2026-07-16. After reviewing ADR 0012 and the clarified `SIGN_CONTENT`/`SIGN_PREHASHED` terminology recorded below, the user explicitly responded “ok procedi.” That explicit acceptance establishes this ADR's decision lifecycle status; it does not establish implementation completion.\n\nThe related requirements remain `@not-implemented` and `@needs-review`. This ADR makes no production, test, semantic-validation, deployment, security-certification, or compliance claim.\n\n## Context\n\nADR 0006 places provider-neutral key lifecycle and cryptographic-operation contracts inside KMS. ADR 0009 establishes a restricted durable local audit-outbox boundary while expressly making no external immutable/WORM or compliance claim. ADR 0011 preserves `signContent` and `signPrehashed` as different provider-neutral operations and establishes a separate durable protocol for the currently validated audited `signContent` slice.\n\n`KeyMetadata` already carries `KeyUsage`, but intrinsic key capability intent is not the same concern as a configured operational policy. Combining them into one “effective usage” value would hide whether the key itself lacks a capability or an independently configured policy denied its use. It could also let a policy appear to grant a capability that was never admitted in metadata.\n\nThe current [`features/kms/key-policy.feature`](../../features/kms/key-policy.feature) describes policy in terms of `SIGN` and `ENCRYPT_DECRYPT`, and includes backend and approval constraints. Its five requirements, `REQ-KMS-KEY-POLICY-001` through `005`, remain `@not-implemented` and `@needs-review`. The current [`REQ-KMS-KEY-AUDIT-004`](../../features/kms/key-audit.feature) similarly remains `@not-implemented` and `@needs-review`. Their vocabulary predates the explicit `SIGN_CONTENT`/`SIGN_PREHASHED` distinction, stable evaluation identity, durable denial-release gate, and bounded event-secrecy contract decided here. They must not be treated as evidence that this decision is implemented.\n\nA configured denial also creates a failure-ordering problem. Returning a denial before its required event is durable can permanently lose the evidence after the caller has observed the result. Calling the provider before all admission gates complete can perform a private-key operation that authorization, lifecycle, metadata, or configured policy should have prevented.\n\n## Decision\n\n### Intrinsic metadata capability and additional policy restriction\n\n`KeyMetadata.KeyUsage` is the key's intrinsic, provider-neutral capability intent. It remains authoritative for whether the key was admitted for a class of use.\n\nConfigured key policy is a separate, additional restriction. It may reduce what metadata permits, but it can never add, restore, or imply a capability absent from `KeyMetadata`. In particular, both signing operations require intrinsic `SIGN` metadata before configured policy is evaluated. A configured allow result cannot convert a metadata usage denial into permission.\n\nA metadata denial returns the existing key-usage denial semantics, represented by stable `KEY_USAGE_DENIED`. A configured-policy denial returns the distinct stable error `KEY_POLICY_DENIED`. These outcomes must not be collapsed, translated into one another, or reported as provider failures.\n\n### Provider-neutral policy-operation vocabulary\n\nThe initial configured-policy operation vocabulary contains two distinct values:\n\n* `SIGN_CONTENT` is the `signContent` input contract. The caller supplies the original content bytes. With selected provider-neutral algorithm `SHA_256_WITH_ECDSA`, KMS maps the request to a combined hash-and-sign operation so that SHA-256 is applied exactly once inside KMS/JCA before ECDSA.\n* `SIGN_PREHASHED` is the `signPrehashed` input and trust-boundary contract. The caller supplies exactly 32 bytes asserted to be a SHA-256 digest. KMS validates the selected signing algorithm, the declared SHA-256 digest algorithm, and the exact input shape, but cannot prove that the caller actually derived those bytes by applying SHA-256 to any particular content. KMS maps an admitted request to a no-digest provider mechanism so that the supplied value is not hashed again.\n\n`SIGN_CONTENT` and `SIGN_PREHASHED` are names for provider-neutral input/trust-boundary contracts: they describe what enters KMS and where responsibility for hashing and digest provenance lies. They do not claim that elliptic-curve arithmetic directly processes arbitrary content: `SIGN_CONTENT` hashes inside KMS before the ECDSA operation, while `SIGN_PREHASHED` trusts the caller's digest-provenance assertion and prevents double hashing through the no-digest mechanism.\n\nA rule may distinguish these operations. An allow or denial for one does not imply the same result for the other. Neither operation may be represented by a generic `SIGN` policy operation at the domain or application boundary.\n\n`ENCRYPT` and `DECRYPT` are reserved future provider-neutral policy-operation values. Reserving their names does not implement either operation, define their metadata mapping, or establish audited encryption/decryption behavior.\n\nPolicy-operation values, decisions, errors, and audit events expose no JCA, PKCS #11, HSM, software-provider, mechanism, slot, session, or vendor vocabulary. The internal mapping described above does not make a provider mechanism part of those contracts.\n\n### Strict admission order\n\nFor each cryptographic key-use admission, the following relative order is mandatory:\n\n1. authorization;\n2. lifecycle eligibility;\n3. intrinsic metadata usage;\n4. configured policy; and\n5. provider invocation.\n\nA denial at any stage stops every later stage. Authorization denial prevents lifecycle, metadata-usage, configured-policy, and provider evaluation. Lifecycle denial prevents metadata-usage, configured-policy, and provider evaluation. Metadata-usage denial prevents configured-policy and provider evaluation. Configured-policy denial prevents provider invocation.\n\nThe durable `POLICY_DENIED_OPERATION` protocol below applies only when stage 4 actually denies. Earlier authorization, lifecycle, and metadata-usage denials retain their own errors and audit semantics; they do not emit `POLICY_DENIED_OPERATION` merely because policy evaluation would also have denied. The provider is never called for any denial in this sequence.\n\nOperation-specific structural validation, locking, and durability protocols may impose additional preconditions, but they may not reorder these admission decisions or permit provider entry after a denial. When this decision is composed with ADR 0011, configured policy must allow the operation before the signing operation is admitted to its provider-effect protocol; ADR 0011's distinct operation identity, durable signing intent/result rules, and exact-result replay remain separate and are not replaced by `PolicyEvaluationId`.\n\n### Immutable policy values and typed rules\n\nThe domain and application contracts use immutable, bounded, canonical values for:\n\n* `PolicyId`;\n* policy version;\n* policy rule ID; and\n* `PolicyEvaluationId`.\n\nEach value has one canonical representation and exact equality semantics. Invalid, non-canonical, or out-of-bound values are rejected at the trusted configuration or inbound boundary before policy evaluation or audit serialization. Concrete encodings and finite maxima must be fixed by executable requirements before implementation; this ADR does not invent those values.\n\nA policy snapshot contains its canonical `PolicyId`, immutable version, and a bounded set of typed rules identified by canonical rule IDs. Stable rule ordering is explicit and deterministic; it never depends on map, parser, provider, or filesystem iteration order. A denial reports only the canonical IDs of the denying rules in that stable order.\n\nThere is no free-form policy expression language in this decision. Raw configuration expressions, parser structures, source locations, scripts, provider conditions, or provider-native mechanisms must not cross the trusted configuration adapter into domain or application contracts. They must not appear in application errors or audit events. Backend constraints, approval artifacts, and quorum state are not typed rules in the initial scope.\n\n### Active policy snapshot through an outbound port\n\nThe application obtains the active policy through an outbound port. The port returns one immutable, bounded, provider-neutral policy snapshot. One evaluation is pinned to exactly one `PolicyId` and version: rules, decision, denial error, and audit event for that evaluation all use that same snapshot. The application must not combine rules or identifiers from multiple reads or versions.\n\nThe initial outbound adapter is only a trusted configuration boundary. “Trusted” means that the application accepts the validated, canonical snapshot supplied at that boundary as its configured policy input. It does not mean that the adapter authenticates an administrator or proves configuration provenance.\n\nThis decision makes no claim of policy-management APIs, policy persistence, administrator authentication, authorization, approval workflow, distribution, signing, rollout coordination, or dynamic reload. If dynamic replacement is designed later, an in-flight evaluation must retain its original immutable snapshot and version. A retry that cannot recover or re-establish the original committed denial binding fails closed and cannot reach the provider; this ADR does not turn policy evaluation identity into provider-result replay.\n\n### Caller-known policy evaluation identity\n\nEvery configured-policy evaluation carries one canonical `PolicyEvaluationId` that is known to and supplied by the caller before evaluation begins. It is the retry and policy-denial audit identity. It is never derived, wholly or partly, from a request, key handle, caller identity, content, digest, plaintext, ciphertext, signature, policy, rule, provider value, credential, approval artifact, network request, trace, or span.\n\nThe issuance mechanism and concrete encoding remain to be fixed by executable requirements, but they must preserve the non-derived, caller-known, bounded, canonical contract. `PolicyEvaluationId` does not replace ADR 0011's `SigningOperationId` and does not make an allowed provider operation idempotent or replayable.\n\nAfter authorization, lifecycle, and metadata usage have allowed progress, the configured-policy stage reconciles `PolicyEvaluationId` with any already committed policy-denial event before provider entry. A matching committed denial is replayed as the same `KEY_POLICY_DENIED` result without another audit write. A committed identity bound to a different canonical event is a conflict: processing fails closed, no policy denial is released as though it were the requested result, and the provider remains uncalled. The exact stable conflict error name requires executable-requirement approval and is not invented by this ADR.\n\n### Durable policy-denial event and release boundary\n\nWhen configured-policy evaluation denies, the application constructs one canonical event of type `POLICY_DENIED_OPERATION`. Exactly one such event for the `PolicyEvaluationId` must be durably committed before `KEY_POLICY_DENIED` is released to the caller.\n\nThe append contract is identity-aware:\n\n* the same `PolicyEvaluationId` plus the same canonical event is idempotent, performs no new write, and permits release or replay of the same `KEY_POLICY_DENIED` result;\n* the same `PolicyEvaluationId` plus a different canonical event is an identity conflict and fails closed without changing the committed event; and\n* no conflict, refusal, or uncertain commit permits provider invocation.\n\nThe first committed denial fixes the event's original timestamp and canonical field values. Matching replay preserves that event unchanged; it does not assign a new timestamp or append another event.\n\nIf the required event commit cannot be established, the application returns the stable error `POLICY_DENIAL_AUDIT_COMMIT_FAILURE`. It withholds `KEY_POLICY_DENIED`, releases no successful operation result, and never calls the provider. The local durability mechanism may reuse the restricted audit infrastructure governed by ADR 0009, but this decision neither selects a concrete storage format nor broadens that local outbox into immutable external evidence.\n\n### Canonical event content and secrecy\n\n`POLICY_DENIED_OPERATION` contains only the minimum bounded, non-secret fields needed to identify and review the denial:\n\n* event type `POLICY_DENIED_OPERATION`;\n* canonical `PolicyEvaluationId`;\n* exact opaque provider-neutral `KeyHandle`;\n* caller identity supplied as trusted inbound application input, explicitly not as proof of authentication;\n* provider-neutral policy operation;\n* canonical `PolicyId` and policy version from the single evaluation snapshot;\n* canonical denying rule IDs in stable order;\n* the original event timestamp; and\n* stable outcome `DENIED`.\n\nEvery field and collection is finite and validated before serialization or append. Canonical serialization and equality include stable field and rule-ID ordering.\n\nThe event contains none of the following:\n\n* content or digest data;\n* plaintext, ciphertext, signature, or exact provider result;\n* private or secret key material, seeds, or provider secrets;\n* credentials, tokens, or approval artifacts;\n* free-form policy expressions, rule text, parser diagnostics, or configuration source text;\n* provider names, mechanisms, slots, sessions, native codes, backend details, or vendor data;\n* exception messages or stack traces; or\n* trace IDs, span IDs, network request IDs, addresses, headers, or other transport correlation data.\n\nThe corresponding application errors expose stable provider-neutral codes and bounded canonical identifiers only where later requirements explicitly approve them. They expose no prohibited event data, free-form expression, provider detail, exception text, or stack trace.\n\n### Explicitly deferred scope\n\nThis decision does not decide or claim:\n\n* HSM-versus-SOFTWARE backend constraints;\n* approval, quorum, or multi-party authorization;\n* policy administration, persistence, authentication, authorization, distribution, signing, provenance, rollout, or dynamic reload;\n* configured-policy execution or denial audit for `ENCRYPT` or `DECRYPT`;\n* external immutable/WORM audit delivery, acknowledgement, anchoring, retention, legal hold, export, or deletion policy; or\n* production readiness, independent security assurance, regulatory conformity, or compliance certification.\n\nThose concerns require separate requirements, security review, and architectural decisions. The current HSM and approval scenarios in `REQ-KMS-KEY-POLICY-003` and `004` remain review inputs, not behavior approved by this decision.\n\n## Consequences\n\nMetadata capability and configured policy remain independently observable. A caller can distinguish intrinsic `KEY_USAGE_DENIED` from configured `KEY_POLICY_DENIED`, while a configured allow can never widen the key's metadata capability.\n\nThe KMS gains one provider-neutral policy vocabulary that preserves the security-relevant difference between original-content and prehashed signing. Provider adapters receive a call only after authorization, lifecycle, metadata usage, and configured policy all allow it.\n\nPolicy-denial availability now depends on durable audit availability. A denied request receives `POLICY_DENIAL_AUDIT_COMMIT_FAILURE`, rather than `KEY_POLICY_DENIED`, when the event commit cannot be established. This fail-closed choice can reduce availability and makes audit capacity, locking, corruption handling, and durability latency part of the denial-response path.\n\nStable evaluation identity and canonical event equality make exact denial-event replay a no-op and prevent a reused identity from silently changing key, caller, operation, policy version, denying rules, timestamp, or outcome. The identity deliberately provides no provider-operation retry guarantee.\n\nThe event is useful for bounded local review without retaining cryptographic inputs, outputs, provider diagnostics, approval evidence, or transport telemetry. Rule IDs can still reveal policy structure, so audit-reader access remains security-sensitive even though the event contains no secret key material.\n\nA compromised trusted configuration source could remove configured restrictions, although it still cannot grant beyond intrinsic metadata. Protecting configuration provenance and administration therefore remains essential and is not solved by the port abstraction.\n\n## Security Implications and Actionable Debt\n\nThe following high-priority debt is `actionable` before implementation or production claims:\n\n* Refresh `REQ-KMS-KEY-POLICY-001` through `005` and `REQ-KMS-KEY-AUDIT-004` to the operation vocabulary, strict ordering, stable errors, evaluation identity, snapshot/version binding, durable release gate, conflict behavior, and secrecy rules in this decision. Until then they remain `@not-implemented` and `@needs-review`.\n* Define executable behavior for absent, malformed, unavailable, empty, ambiguous, or unsupported policy snapshots and for rule composition. No implicit allow/deny default is approved by this ADR.\n* Fix and test canonical encodings, finite field/collection/event bounds, duplicate-rule handling, deterministic rule ordering, timestamp capture, and the stable identity-conflict error.\n* Design the concrete trusted configuration source, least-privilege file or service boundary, provenance and integrity controls, deployment ownership, safe update/rollback procedure, and behavior across restart. No administration or dynamic-reload capability may be inferred meanwhile.\n* Integrate this gate with ADR 0011 without weakening its authorization, durable intent, at-most-once provider invocation, exact-result replay, or secrecy guarantees; add explicit requirements for both `SIGN_CONTENT` and `SIGN_PREHASHED` policy decisions.\n* Implement and semantically validate crash, failed-force-acknowledgement, torn-write, corruption, capacity, concurrency, restart, identical-replay, conflicting-reuse, and audit-unavailability cases at the durable audit port. A local append API alone is insufficient evidence.\n* Provide and validate actual inbound authentication, authorization policy, caller-identity binding, evaluation-ID issuance/collision controls, administrative separation of duties, and audit-reader authorization. Trusted caller input is not authentication.\n* Design acknowledged external immutable/WORM delivery, tamper evidence, rollback resistance, retention, legal hold, export, monitoring, and incident response if those assurances are required. ADR 0009's local outbox provides none of them.\n* Obtain independent security, privacy, records-management, PKI, regulatory, and compliance review before making production or certification claims.\n\n## Alternatives Considered\n\n**Treat configured policy as a mutation of `KeyMetadata.KeyUsage`.** Rejected because it erases the distinction between intrinsic capability and an additional configured restriction, obscures denial semantics, and can make policy appear to grant absent capability.\n\n**Use one generic `SIGN` policy operation.** Rejected because it collapses `signContent` and `signPrehashed`, contrary to ADR 0006 and ADR 0011, and prevents policy from restricting the two input contracts independently.\n\n**Expose a free-form expression language or provider conditions through domain contracts.** Rejected because it leaks parser and provider semantics, makes canonical equality and audit secrecy unstable, and broadens the attack surface. Initial rules are bounded typed values with canonical IDs.\n\n**Enforce policy only inside the selected cryptographic provider.** Rejected because it makes policy provider-specific, can expose prohibited backend details, and does not guarantee a uniform pre-provider denial or audit boundary.\n\n**Evaluate configured policy before authorization, lifecycle, or metadata usage.** Rejected because it leaks later-stage policy decisions for requests that should already have stopped and misclassifies earlier denials as policy outcomes.\n\n**Return `KEY_POLICY_DENIED` before audit commit or enqueue the event asynchronously.** Rejected because the process can lose required denial evidence after the caller has observed the denial.\n\n**Emit `POLICY_DENIED_OPERATION` for authorization, lifecycle, or metadata-usage denials.** Rejected because those stages have distinct semantics and configured policy was not the deciding gate.\n\n**Derive `PolicyEvaluationId` from request, key, caller, content, digest, policy, provider, or trace data.** Rejected because derivation couples identity to sensitive or mutable values, exposes equality relationships, and prevents an independent caller-known retry identity.\n\n**Append another event for every identical retry.** Rejected because retries would inflate one logical denial into multiple audit events. Exact canonical replay is a no-op; conflicting reuse fails closed.\n\n**Record content, digest, result data, provider diagnostics, expressions, exceptions, or transport telemetry for investigation.** Rejected because those values are unnecessary for the canonical denial record and materially increase secrecy, privacy, portability, and retention risk.\n\n**Include backend constraints, approvals, encryption/decryption, policy administration, or external WORM delivery now.** Deferred because each requires behavior and trust boundaries not established by the current requirements or this decision.\n\n## Evidence\n\nThe architecture decision was explicitly accepted by the user on 2026-07-16 with “ok procedi” after review of ADR 0012 and clarification that `SIGN_CONTENT` and `SIGN_PREHASHED` name caller-input and trust-boundary contracts rather than direct elliptic-curve processing of arbitrary content. That response establishes the `Accepted` lifecycle status; implementation evidence remains separate.\n\nDocumentation evidence was reviewed on 2026-07-16. It supports the decision context but is not configured-policy implementation evidence:\n\n* [ADR 0006 — Separate KMS and certificate bounded contexts from product deployment](0006-separate-kms-and-certificate-contexts-from-product-deployment.md) establishes the provider-neutral KMS boundary and the distinct `signContent`/`signPrehashed` contracts.\n* [ADR 0009 — Gate key-generation success on a durable local audit outbox](0009-gate-key-generation-success-on-durable-local-audit-outbox.md) establishes a restricted local durable append boundary, identity-aware no-op/conflict behavior for its validated slice, and explicit non-WORM limitations.\n* [ADR 0011 — Establish durable audited KMS content signing and exact result replay](0011-establish-durable-audited-kms-content-signing-and-exact-result-replay.md) preserves `SIGN_CONTENT` and future `SIGN_PREHASHED` audit semantics and expressly records `REQ-KMS-KEY-AUDIT-004` as absent.\n* [`features/kms/key-policy.feature`](../../features/kms/key-policy.feature) currently marks `REQ-KMS-KEY-POLICY-001` through `005` `@not-implemented` and `@needs-review`; its broad usage, backend, approval, encryption, error-message, and audit wording requires review against this decision.\n* [`features/kms/key-audit.feature`](../../features/kms/key-audit.feature) currently marks `REQ-KMS-KEY-AUDIT-004` `@not-implemented` and `@needs-review`; it does not yet define `PolicyEvaluationId`, durable denial release, conflict, commit-failure, snapshot/version, or complete secrecy behavior.\n* [`features/kms/key-signing.feature`](../../features/kms/key-signing.feature) provides the current distinct `signContent` and `signPrehashed` requirement vocabulary; it is not configured-policy implementation evidence.\n\nNo production code, tests, or Gherkin changed as part of this acceptance and terminology refresh. C4 and ARC42 were synchronized separately for accepted-decision status and terminology; that documentation synchronization is not configured-policy implementation evidence.\n\n## Related Requirements\n\n* [`REQ-KMS-KEY-POLICY-001`](../../features/kms/key-policy.feature) — current SIGN-only policy wording; `@not-implemented`, `@needs-review`.\n* [`REQ-KMS-KEY-POLICY-002`](../../features/kms/key-policy.feature) — current ENCRYPT-denial wording; `@not-implemented`, `@needs-review`, with encryption execution and audit deferred by this decision.\n* [`REQ-KMS-KEY-POLICY-003`](../../features/kms/key-policy.feature) — current HSM-backend wording; `@not-implemented`, `@needs-review`, and explicitly deferred.\n* [`REQ-KMS-KEY-POLICY-004`](../../features/kms/key-policy.feature) — current approval wording; `@not-implemented`, `@needs-review`, and explicitly deferred.\n* [`REQ-KMS-KEY-POLICY-005`](../../features/kms/key-policy.feature) — current policy-denial audit wording; `@not-implemented`, `@needs-review`.\n* [`REQ-KMS-KEY-AUDIT-004`](../../features/kms/key-audit.feature) — current `POLICY_DENIED_OPERATION` wording; `@not-implemented`, `@needs-review`.\n* [`REQ-KMS-SIGNING-001` through `005`](../../features/kms/key-signing.feature) — existing original-content signing vocabulary and metadata/lifecycle denial context; not configured-policy evidence.\n* [`REQ-KMS-SIGNING-006` and `007`](../../features/kms/key-signing.feature) — existing separate prehashed-signing vocabulary; not configured-policy or policy-denial-audit evidence.\n\n## Related ADRs\n\n* [ADR 0006 — Separate KMS and certificate bounded contexts from product deployment](0006-separate-kms-and-certificate-contexts-from-product-deployment.md)\n* [ADR 0009 — Gate key-generation success on a durable local audit outbox](0009-gate-key-generation-success-on-durable-local-audit-outbox.md)\n* [ADR 0011 — Establish durable audited KMS content signing and exact result replay](0011-establish-durable-audited-kms-content-signing-and-exact-result-replay.md)\n",
+      "exitCode": 0,
+      "summary": "acceptedAdrRead"
+    },
+    {
+      "sequence": 43,
+      "timestamp": "2026-07-16T07:35:08.677Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "read",
+      "arguments": {
+        "path": "features/kms/key-policy.feature"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "requirementRead"
+    },
+    {
+      "sequence": 44,
+      "timestamp": "2026-07-16T07:35:08.677Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "read",
+      "arguments": {
+        "path": "features/kms/key-policy.feature"
+      },
+      "result": "@kms @key-policy @adr-0006\nFeature: Provider-Neutral KMS Key Policy Enforcement\n\n  Ability:\n  As a KMS security operator\n  I want configured key-use restrictions enforced independently from intrinsic key capability\n  So that a configured policy can only narrow permitted use and every denial fails closed before provider entry\n\n  Rules:\n  - KeyMetadata usage is intrinsic capability intent; configured policy is an additional restriction and can never grant a usage absent from metadata\n  - The initial policy operations are SIGN_CONTENT and SIGN_PREHASHED; they are distinct input and trust-boundary contracts, and neither is represented by a generic SIGN operation\n  - SIGN_CONTENT accepts caller-supplied original content and SHA_256_WITH_ECDSA hashes it exactly once inside KMS before ECDSA; SIGN_PREHASHED accepts 32 caller-supplied bytes asserted to be SHA-256, whose provenance KMS cannot prove, and prevents a second hash\n  - PolicyId, PolicyRuleId, and caller-supplied non-derived PolicyEvaluationId are canonical 16-byte values encoded as exactly 22 unpadded base64url characters\n  - PolicyVersion is in the range 1 through 9223372036854775807 and has a minimal unsigned base-10 wire form without leading zeros\n  - One evaluation reads and pins one immutable snapshot containing 1 through 64 typed rules, sorted by canonical PolicyRuleId; an empty snapshot or any duplicate rule ID is invalid\n  - Matching DENY rules take precedence over matching ALLOW rules, all matching denial rule IDs are reported in canonical order, and no matching operation rule denies with an empty denial-rule-ID list\n  - Authorization, lifecycle eligibility, intrinsic metadata usage, configured policy, and provider invocation occur in that order; any denial stops every later stage\n  - Snapshot absence or unavailability returns KEY_POLICY_SNAPSHOT_UNAVAILABLE; invalid snapshot content returns KEY_POLICY_SNAPSHOT_INVALID; neither condition is a policy decision or produces POLICY_DENIED_OPERATION\n  - KEY_USAGE_DENIED remains distinct from KEY_POLICY_DENIED, and earlier authorization, lifecycle, or intrinsic-usage failures produce no policy-denial event\n  - KEY_POLICY_DENIED is released only after exactly one matching POLICY_DENIED_OPERATION is durably committed under PolicyEvaluationId; exact replay is a no-op, conflicting identity reuse fails closed, and commit failure withholds the denial\n  - Configured policy administration, persistence, administrator authentication, provenance, distribution, dynamic reload, audited SIGN_PREHASHED, encryption, backend constraints, approval, external immutable or WORM evidence, production readiness, and compliance are outside these requirements\n\n  @functional-requirement @not-implemented @adr-0012 @REQ-KMS-KEY-POLICY-001\n  Scenario: Explicitly allow original-content signing without allowing prehashed signing\n    Given caller identity \"certificate-service\" is supplied by the trusted inbound application context without claiming authentication\n    And PolicyEvaluationId \"ZXZhbHVhdGlvbi0wMDAwMQ\" is supplied by the caller before evaluation and is not derived from request data\n    And the authorization gate allows the request\n    And an ENABLED key exists with algorithm EC_P256 and intrinsic usage SIGN\n    And the client supplies the original UTF-8 content bytes of \"hello-world\"\n    And the active immutable policy snapshot has PolicyId \"cG9saWN5LTAwMDAwMDAwMQ\" and canonical version 1\n    And the snapshot contains these typed rules in canonical PolicyRuleId order:\n      | PolicyRuleId             | effect | operation      |\n      | cnVsZS1hbGxvdy0wMDAwMQ | ALLOW  | SIGN_CONTENT   |\n      | cnVsZS1kZW55LS0wMDAwMQ | DENY   | SIGN_PREHASHED |\n    When the caller requests audited signContent with SHA_256_WITH_ECDSA\n    Then the active policy snapshot is read exactly once and remains pinned to PolicyId \"cG9saWN5LTAwMDAwMDAwMQ\" and version 1\n    And configured policy returns ALLOW for SIGN_CONTENT before any ADR 0011 journal reservation, signing intent, or provider invocation\n    And the DENY SIGN_PREHASHED rule does not deny SIGN_CONTENT\n    And SHA_256_WITH_ECDSA hashes the caller's original content exactly once inside KMS before ECDSA\n    And the signing provider is invoked exactly once through the existing audited signing protocol\n    And no POLICY_DENIED_OPERATION event is produced\n\n  @functional-requirement @non-functional-requirement @not-implemented @adr-0012 @REQ-KMS-KEY-POLICY-002\n  Scenario Outline: Fail closed at the deciding admission gate before any signing effect\n    Given caller identity \"certificate-service\" is supplied by the trusted inbound application context without claiming authentication\n    And PolicyEvaluationId \"ZXZhbHVhdGlvbi0wMDAwMQ\" is supplied by the caller before evaluation and is not derived from request data\n    And an EC_P256 key and SIGN_CONTENT request have pre-policy admission state \"<prePolicyState>\"\n    And the trusted snapshot port is configured with \"<snapshotState>\"\n    And every supplied snapshot identifies PolicyId \"cG9saWN5LTAwMDAwMDAwMQ\" and canonical version 1\n    When the caller attempts audited signContent with SHA_256_WITH_ECDSA\n    Then the KMS returns <expectedOutcome>\n    And evaluation stops at the <stoppingGate> gate\n    And no admission gate after the <stoppingGate> gate is evaluated\n    And the active policy snapshot port is read <snapshotReads> time(s)\n    And <denialEvidence>\n    And no ADR 0011 journal reservation or KEY_SIGNING_INTENT is committed\n    And the signing provider is not invoked\n\n    Examples:\n      | prePolicyState                                                   | snapshotState                                                                                                                               | expectedOutcome                      | stoppingGate                            | snapshotReads | denialEvidence                                                                                                                     |\n      | authorization, ENABLED lifecycle, and intrinsic SIGN all allow   | ALLOW SIGN_CONTENT plus DENY SIGN_CONTENT rules cnVsZS1kZW55LS0wMDAwMg and cnVsZS1kZW55LS0wMDAwMQ supplied out of canonical order             | \"KEY_POLICY_DENIED\"                 | configured policy                       | 1             | exactly one durable POLICY_DENIED_OPERATION contains cnVsZS1kZW55LS0wMDAwMQ then cnVsZS1kZW55LS0wMDAwMg as its denying rule IDs |\n      | authorization, ENABLED lifecycle, and intrinsic SIGN all allow   | one ALLOW SIGN_PREHASHED rule and no SIGN_CONTENT rule                                                                                      | \"KEY_POLICY_DENIED\"                 | configured policy                       | 1             | exactly one durable POLICY_DENIED_OPERATION has an empty denying-rule-ID list                                                     |\n      | authorization, ENABLED lifecycle, and intrinsic SIGN all allow   | no snapshot because the active snapshot port is unavailable                                                                                | \"KEY_POLICY_SNAPSHOT_UNAVAILABLE\"    | configured policy snapshot acquisition  | 1             | no POLICY_DENIED_OPERATION exists                                                                                                  |\n      | authorization, ENABLED lifecycle, and intrinsic SIGN all allow   | PolicyId and version with an empty rule set                                                                                                 | \"KEY_POLICY_SNAPSHOT_INVALID\"        | configured policy snapshot validation   | 1             | no POLICY_DENIED_OPERATION exists                                                                                                  |\n      | authorization, ENABLED lifecycle, and intrinsic SIGN all allow   | two SIGN_CONTENT rules both identified by cnVsZS1kZW55LS0wMDAwMQ                                                                           | \"KEY_POLICY_SNAPSHOT_INVALID\"        | configured policy snapshot validation   | 1             | no POLICY_DENIED_OPERATION exists                                                                                                  |\n      | authorization denies before lifecycle evaluation                | a valid DENY SIGN_CONTENT rule                                                                                                              | the existing authorization denial     | authorization                            | 0             | no POLICY_DENIED_OPERATION exists                                                                                                  |\n      | authorization allows but lifecycle state DISABLED               | a valid DENY SIGN_CONTENT rule                                                                                                              | the existing typed lifecycle denial   | lifecycle eligibility                    | 0             | no POLICY_DENIED_OPERATION exists                                                                                                  |\n      | authorization and lifecycle allow but intrinsic usages omit SIGN | a valid DENY SIGN_CONTENT rule                                                                                                              | \"KEY_USAGE_DENIED\"                  | intrinsic metadata usage                 | 0             | no POLICY_DENIED_OPERATION exists                                                                                                  |\n\n  @functional-requirement @placeholder @needs-adr @adr-0012 @REQ-KMS-KEY-POLICY-003\n  Scenario: Define backend constraints before claiming HSM or software-backend policy enforcement\n    Given ADR 0012 deliberately excludes HSM-versus-SOFTWARE backend constraints from the typed policy model\n    And no approved requirement defines backend evidence, provider-neutral matching semantics, failure ordering, or stable outcomes\n    When a separate architecture decision approves backend policy constraints\n    Then executable requirements must define those semantics and validation evidence before backend policy enforcement is implemented\n    And this placeholder claims no HSM, software-backend, encryption, production, or compliance support\n\n  @functional-requirement @placeholder @needs-adr @adr-0012 @REQ-KMS-KEY-POLICY-004\n  Scenario: Define approval constraints before claiming approval or quorum policy enforcement\n    Given ADR 0012 deliberately excludes approval, quorum, and multi-party authorization from the typed policy model\n    And no approved requirement defines approval identity, authenticity, freshness, binding, revocation, quorum, failure ordering, or audit evidence\n    When a separate architecture decision approves an approval policy protocol\n    Then executable requirements must define those semantics and validation evidence before approval policy enforcement is implemented\n    And this placeholder claims no approval, authentication, audited SIGN_PREHASHED, production, or compliance support\n\n  @functional-requirement @non-functional-requirement @not-implemented @adr-0012 @REQ-KMS-KEY-POLICY-005\n  Scenario Outline: Gate a policy-denial result on identity-aware durable evidence\n    Given authorization, ENABLED lifecycle, and intrinsic SIGN usage allow configured-policy evaluation\n    And the original denial binding uses PolicyEvaluationId \"ZXZhbHVhdGlvbi0wMDAwMQ\", caller \"certificate-service\", KeyHandle \"a2V5LWhhbmRsZS0wMDAwMQ\", and SIGN_CONTENT\n    And a new evaluation would pin PolicyId \"cG9saWN5LTAwMDAwMDAwMQ\", canonical version 1, and DENY rule \"cnVsZS1kZW55LS0wMDAwMQ\"\n    And the policy-denial audit state is \"<priorEvidence>\"\n    And the current request uses \"<requestBinding>\"\n    And a required new denial-event commit \"<commitBehavior>\"\n    When the application reconciles PolicyEvaluationId before ADR 0011 admission or provider entry\n    Then the application returns \"<resultCode>\"\n    And <snapshotBehavior>\n    And <clockBehavior>\n    And <appendBehavior>\n    And <evidenceBehavior>\n    And no ADR 0011 signing-journal reservation, KEY_SIGNING_INTENT, or terminal signing result is created\n    And the signing provider is not invoked\n\n    Examples:\n      | priorEvidence                                                                                                  | requestBinding                                                                            | commitBehavior                              | resultCode                           | snapshotBehavior                                                    | clockBehavior                                     | appendBehavior                                                      | evidenceBehavior                                                                                              |\n      | no committed event for ZXZhbHVhdGlvbi0wMDAwMQ                                                                 | the original caller, KeyHandle, and SIGN_CONTENT binding                                   | succeeds                                    | KEY_POLICY_DENIED                    | the active snapshot is read and evaluated exactly once              | the injected clock is read exactly once           | exactly one canonical denial event is durably appended              | the matching event is durable before KEY_POLICY_DENIED is released                                              |\n      | the exact original event committed at 2026-07-16T10:15:30.123456789Z                                          | the original caller, KeyHandle, and SIGN_CONTENT binding                                   | is not needed                               | KEY_POLICY_DENIED                    | no active snapshot is read or evaluated                             | the injected clock is not read                    | no append is attempted and the durable bytes remain unchanged       | the original policy, version, rule IDs, timestamp, and denial are replayed unchanged                            |\n      | the exact original event committed at 2026-07-16T10:15:30.123456789Z                                          | caller audit-service with the original KeyHandle and SIGN_CONTENT                          | is not permitted                            | POLICY_EVALUATION_ID_CONFLICT        | no active snapshot is read or evaluated                             | the injected clock is not read                    | no append is attempted and the durable bytes remain unchanged       | the original committed event is preserved and no requested denial is released                                  |\n      | the exact original event committed at 2026-07-16T10:15:30.123456789Z                                          | the original caller with KeyHandle a2V5LWhhbmRsZS0wMDAwMg and SIGN_CONTENT                 | is not permitted                            | POLICY_EVALUATION_ID_CONFLICT        | no active snapshot is read or evaluated                             | the injected clock is not read                    | no append is attempted and the durable bytes remain unchanged       | the original committed event is preserved and no requested denial is released                                  |\n      | the exact original event committed at 2026-07-16T10:15:30.123456789Z                                          | the original caller and KeyHandle with SIGN_PREHASHED                                      | is not permitted                            | POLICY_EVALUATION_ID_CONFLICT        | no active snapshot is read or evaluated                             | the injected clock is not read                    | no append is attempted and the durable bytes remain unchanged       | the original committed event is preserved and no requested denial is released                                  |\n      | no committed event for ZXZhbHVhdGlvbi0wMDAwMQ                                                                 | the original caller, KeyHandle, and SIGN_CONTENT binding                                   | is refused before durability is established | POLICY_DENIAL_AUDIT_COMMIT_FAILURE   | the active snapshot is read and evaluated exactly once              | the injected clock is read exactly once           | the required matching durable commit is not established             | KEY_POLICY_DENIED and every successful operation result are withheld                                           |\n      | no committed event for ZXZhbHVhdGlvbi0wMDAwMQ                                                                 | the original caller, KeyHandle, and SIGN_CONTENT binding                                   | has an uncertain force acknowledgement      | POLICY_DENIAL_AUDIT_COMMIT_FAILURE   | the active snapshot is read and evaluated exactly once              | the injected clock is read exactly once           | the required matching durable commit cannot be established by the call | KEY_POLICY_DENIED and every successful operation result are withheld                                         |\n",
+      "exitCode": 0,
+      "summary": "requirementRead"
+    },
+    {
+      "sequence": 49,
+      "timestamp": "2026-07-16T07:35:15.751Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "read",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicyId.java"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "policyIdAnalogueRead"
+    },
+    {
+      "sequence": 50,
+      "timestamp": "2026-07-16T07:35:15.752Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "read",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicyId.java"
+      },
+      "result": "package com.magrathea.trustengine.kms.policy;\n\nimport java.util.Base64;\n\npublic record PolicyId(String token) {\n    private static final int TOKEN_LENGTH = 22;\n    private static final int DECODED_LENGTH = 16;\n\n    public PolicyId {\n        if (!isCanonical(token)) {\n            throw new InvalidPolicyIdException();\n        }\n    }\n\n    private static boolean isCanonical(String token) {\n        if (token == null || token.length() != TOKEN_LENGTH) {\n            return false;\n        }\n\n        try {\n            byte[] decoded = Base64.getUrlDecoder().decode(token);\n            return decoded.length == DECODED_LENGTH\n                    && Base64.getUrlEncoder().withoutPadding().encodeToString(decoded).equals(token);\n        } catch (IllegalArgumentException invalidBase64Url) {\n            return false;\n        }\n    }\n}\n",
+      "exitCode": 0,
+      "summary": "policyIdAnalogueRead"
+    },
+    {
+      "sequence": 55,
+      "timestamp": "2026-07-16T07:35:19.356Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "read",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/InvalidPolicyIdException.java"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "policyIdErrorAnalogueRead"
+    },
+    {
+      "sequence": 56,
+      "timestamp": "2026-07-16T07:35:19.356Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "read",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/InvalidPolicyIdException.java"
+      },
+      "result": "package com.magrathea.trustengine.kms.policy;\n\npublic final class InvalidPolicyIdException extends IllegalArgumentException {\n    private static final String CODE = \"INVALID_POLICY_ID\";\n    private static final String MESSAGE =\n            \"PolicyId must be a canonical 16-byte unpadded base64url token\";\n\n    InvalidPolicyIdException() {\n        super(MESSAGE);\n    }\n\n    public String code() {\n        return CODE;\n    }\n}\n",
+      "exitCode": 0,
+      "summary": "policyIdErrorAnalogueRead"
+    },
+    {
+      "sequence": 61,
+      "timestamp": "2026-07-16T07:35:22.088Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "read",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyIdSpec.java"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "policyIdSpecAnalogueRead"
+    },
+    {
+      "sequence": 62,
+      "timestamp": "2026-07-16T07:35:22.088Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "read",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyIdSpec.java"
+      },
+      "result": "package spec.com.magrathea.trustengine.kms.policy;\n\nimport com.magrathea.trustengine.kms.policy.InvalidPolicyIdException;\nimport com.magrathea.trustengine.kms.policy.PolicyId;\n\npublic class PolicyIdSpec extends PolicyIdSpecSupport {\n    /**\n     * ADR 0012; REQ-KMS-KEY-POLICY-001/002/005 — features/kms/key-policy.feature\n     */\n    public void it_accepts_only_a_canonical_16_byte_base64url_policy_identity_without_normalization() {\n        String canonicalToken = \"cG9saWN5LTAwMDAwMDAwMQ\";\n\n        shouldBeARecord();\n        beConstructedWith(canonicalToken);\n        token().shouldReturn(canonicalToken);\n\n        PolicyId identity = new PolicyId(canonicalToken);\n        shouldEqual(identity, new PolicyId(canonicalToken));\n        shouldEqual(identity.hashCode(), new PolicyId(canonicalToken).hashCode());\n        shouldEqual(identity.equals(new PolicyId(\"CG9saWN5LTAwMDAwMDAwMQ\")), false);\n\n        String[] invalidTokens = {\n                null,\n                \"\",\n                \"cG9saWN5LTAwMDAwMDAwM\",\n                \"cG9saWN5LTAwMDAwMDAwMQQ\",\n                \"cG9saWN5LTAwMDAwMDAwMQ==\",\n                \"+G9saWN5LTAwMDAwMDAwMQ\",\n                \"/G9saWN5LTAwMDAwMDAwMQ\",\n                \"éG9saWN5LTAwMDAwMDAwMQ\",\n                \"cG9saWN5LTAwMDAwMDAwMR\"\n        };\n\n        for (String invalidToken : invalidTokens) {\n            try {\n                new PolicyId(invalidToken);\n                throw new AssertionError(\"Expected an invalid policy identity to be rejected\");\n            } catch (InvalidPolicyIdException invalidIdentity) {\n                shouldEqual(invalidIdentity.code(), \"INVALID_POLICY_ID\");\n                shouldEqual(\n                        invalidIdentity.getMessage(),\n                        \"PolicyId must be a canonical 16-byte unpadded base64url token\");\n                if (invalidToken != null && !invalidToken.isEmpty()) {\n                    shouldEqual(invalidIdentity.getMessage().contains(invalidToken), false);\n                }\n            }\n        }\n    }\n}\n",
+      "exitCode": 0,
+      "summary": "policyIdSpecAnalogueRead"
+    },
+    {
+      "sequence": 67,
+      "timestamp": "2026-07-16T07:35:30.842Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git status --short && printf 'baseCommit=%s\\nbaseTree=%s\\n' \"$(git rev-parse HEAD)\" \"$(git rev-parse HEAD^{tree})\"",
+        "timeout": 30
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "baseGit"
+    },
+    {
+      "sequence": 68,
+      "timestamp": "2026-07-16T07:35:30.852Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git status --short && printf 'baseCommit=%s\\nbaseTree=%s\\n' \"$(git rev-parse HEAD)\" \"$(git rev-parse HEAD^{tree})\"",
+        "timeout": 30
+      },
+      "result": "?? .ide/\nbaseCommit=e590538cbd78572fb4e5812ef517b2341aa85d99\nbaseTree=d77d8b20c3a84a79ce4a21302566e8475f0510a8\n",
+      "exitCode": 0,
+      "summary": "baseGit"
+    },
+    {
+      "sequence": 91,
+      "timestamp": "2026-07-16T07:35:56.636Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter progress --report target/javaspec-baseline-policy-rule-id.json",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "wrongProfileBaseline"
+    },
+    {
+      "sequence": 92,
+      "timestamp": "2026-07-16T07:35:57.091Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter progress --report target/javaspec-baseline-policy-rule-id.json",
+        "timeout": 120
+      },
+      "result": "Found 23 specification(s) in src/test/java.\nProfile compatibility error: record requires Java 17 but target profile is Java 8\nSelected profile: java8 (Java 8)\nSpec/type: spec.com.magrathea.trustengine.kms.key.DestructionOperationIdSpec -> record com.magrathea.trustengine.kms.key.DestructionOperationId\nViolations:\n  - spec.com.magrathea.trustengine.kms.key.DestructionOperationIdSpec -> record com.magrathea.trustengine.kms.key.DestructionOperationId: type kind: record requires Java 17 but target profile is Java 8\n  - spec.com.magrathea.trustengine.kms.key.KeyHandleSpec -> record com.magrathea.trustengine.kms.key.KeyHandle: type kind: record requires Java 17 but target profile is Java 8\n  - spec.com.magrathea.trustengine.kms.key.KeyMetadataSpec -> record com.magrathea.trustengine.kms.key.KeyMetadata: type kind: record requires Java 17 but target profile is Java 8\n  - spec.com.magrathea.trustengine.kms.policy.PolicyIdSpec -> record com.magrathea.trustengine.kms.policy.PolicyId: type kind: record requires Java 17 but target profile is Java 8\n  - spec.com.magrathea.trustengine.kms.policy.PolicyVersionSpec -> record com.magrathea.trustengine.kms.policy.PolicyVersion: type kind: record requires Java 17 but target profile is Java 8\n  - spec.com.magrathea.trustengine.kms.signing.Sha256PrehashedDigestSpec -> record com.magrathea.trustengine.kms.signing.Sha256PrehashedDigest: type kind: record requires Java 17 but target profile is Java 8\n  - spec.com.magrathea.trustengine.kms.signing.SigningAuditEventIdSpec -> record com.magrathea.trustengine.kms.signing.SigningAuditEventId: type kind: record requires Java 17 but target profile is Java 8\n  - spec.com.magrathea.trustengine.kms.signing.SigningFailureResultSpec -> record com.magrathea.trustengine.kms.signing.SigningFailureResult: type kind: record requires Java 17 but target profile is Java 8\n  - spec.com.magrathea.trustengine.kms.signing.SigningOperationIdSpec -> record com.magrathea.trustengine.kms.signing.SigningOperationId: type kind: record requires Java 17 but target profile is Java 8\n  - spec.com.magrathea.trustengine.kms.signing.SigningOperationStateSpec -> record com.magrathea.trustengine.kms.signing.SigningOperationState: type kind: record requires Java 17 but target profile is Java 8\n  - spec.com.magrathea.trustengine.kms.signing.SigningRequestBindingSpec -> record com.magrathea.trustengine.kms.signing.SigningRequestBinding: type kind: record requires Java 17 but target profile is Java 8\n  - spec.com.magrathea.trustengine.kms.signing.SigningRequestFingerprintSpec -> record com.magrathea.trustengine.kms.signing.SigningRequestFingerprint: type kind: record requires Java 17 but target profile is Java 8\n  - spec.com.magrathea.trustengine.kms.signing.SigningSuccessResultSpec -> record com.magrathea.trustengine.kms.signing.SigningSuccessResult: type kind: record requires Java 17 but target profile is Java 8\n  - spec.com.magrathea.trustengine.kms.signing.SigningUncertainResultSpec -> record com.magrathea.trustengine.kms.signing.SigningUncertainResult: type kind: record requires Java 17 but target profile is Java 8\n\n\nCommand exited with code 64",
+      "exitCode": 64,
+      "summary": "wrongProfileBaseline"
+    },
+    {
+      "sequence": 97,
+      "timestamp": "2026-07-16T07:36:03.989Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter progress --report target/javaspec-baseline-policy-rule-id.json",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "authoritativeBaseline"
+    },
+    {
+      "sequence": 98,
+      "timestamp": "2026-07-16T07:36:04.587Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter progress --report target/javaspec-baseline-policy-rule-id.json",
+        "timeout": 120
+      },
+      "result": "Found 23 specification(s) in src/test/java.\nspec.com.magrathea.trustengine.kms.key.DestructionOperationIdSpec describes record com.magrathea.trustengine.kms.key.DestructionOperationId; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/DestructionOperationId.java\nspec.com.magrathea.trustengine.kms.key.KeyHandleSpec describes record com.magrathea.trustengine.kms.key.KeyHandle; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KeyHandle.java\nspec.com.magrathea.trustengine.kms.key.KeyLifecycleStateSpec describes enum com.magrathea.trustengine.kms.key.KeyLifecycleState; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KeyLifecycleState.java\nspec.com.magrathea.trustengine.kms.key.KeyMetadataSpec describes record com.magrathea.trustengine.kms.key.KeyMetadata; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java\nspec.com.magrathea.trustengine.kms.key.KeyOriginSpec describes enum com.magrathea.trustengine.kms.key.KeyOrigin; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KeyOrigin.java\nspec.com.magrathea.trustengine.kms.key.KmsKeyAlgorithmSpec describes enum com.magrathea.trustengine.kms.key.KmsKeyAlgorithm; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KmsKeyAlgorithm.java\nspec.com.magrathea.trustengine.kms.key.KmsKeyUsageSpec describes enum com.magrathea.trustengine.kms.key.KmsKeyUsage; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KmsKeyUsage.java\nspec.com.magrathea.trustengine.kms.policy.PolicyIdSpec describes record com.magrathea.trustengine.kms.policy.PolicyId; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyId.java\nspec.com.magrathea.trustengine.kms.policy.PolicyVersionSpec describes record com.magrathea.trustengine.kms.policy.PolicyVersion; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyVersion.java\nspec.com.magrathea.trustengine.kms.signing.Sha256PrehashedDigestSpec describes record com.magrathea.trustengine.kms.signing.Sha256PrehashedDigest; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/Sha256PrehashedDigest.java\nspec.com.magrathea.trustengine.kms.signing.SigningAuditEventIdSpec describes record com.magrathea.trustengine.kms.signing.SigningAuditEventId; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningAuditEventId.java\nspec.com.magrathea.trustengine.kms.signing.SigningAuditEventTypeSpec describes enum com.magrathea.trustengine.kms.signing.SigningAuditEventType; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningAuditEventType.java\nspec.com.magrathea.trustengine.kms.signing.SigningFailureResultSpec describes record com.magrathea.trustengine.kms.signing.SigningFailureResult; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningFailureResult.java\nspec.com.magrathea.trustengine.kms.signing.SigningOperationIdSpec describes record com.magrathea.trustengine.kms.signing.SigningOperationId; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationId.java\nspec.com.magrathea.trustengine.kms.signing.SigningOperationKindSpec describes enum com.magrathea.trustengine.kms.signing.SigningOperationKind; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationKind.java\nspec.com.magrathea.trustengine.kms.signing.SigningOperationStateSpec describes record com.magrathea.trustengine.kms.signing.SigningOperationState; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationState.java\nspec.com.magrathea.trustengine.kms.signing.SigningRequestBindingSpec describes record com.magrathea.trustengine.kms.signing.SigningRequestBinding; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningRequestBinding.java\nspec.com.magrathea.trustengine.kms.signing.SigningRequestFingerprintSpec describes record com.magrathea.trustengine.kms.signing.SigningRequestFingerprint; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningRequestFingerprint.java\nspec.com.magrathea.trustengine.kms.signing.SigningSchemeSpec describes enum com.magrathea.trustengine.kms.signing.SigningScheme; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningScheme.java\nspec.com.magrathea.trustengine.kms.signing.SigningSuccessResultSpec describes record com.magrathea.trustengine.kms.signing.SigningSuccessResult; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningSuccessResult.java\nspec.com.magrathea.trustengine.kms.signing.SigningTerminalOutcomeSpec describes enum com.magrathea.trustengine.kms.signing.SigningTerminalOutcome; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningTerminalOutcome.java\nspec.com.magrathea.trustengine.kms.signing.SigningTerminalResultSpec describes interface com.magrathea.trustengine.kms.signing.SigningTerminalResult; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningTerminalResult.java\nspec.com.magrathea.trustengine.kms.signing.SigningUncertainResultSpec describes record com.magrathea.trustengine.kms.signing.SigningUncertainResult; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningUncertainResult.java\nCompilation up to date (61 source file(s), target/javaspec-classes).\nExamples: 37 total, 37 passed, 0 failed, 0 broken, 0 skipped, 0 pending.\n",
+      "exitCode": 0,
+      "summary": "authoritativeBaseline"
+    },
+    {
+      "sequence": 103,
+      "timestamp": "2026-07-16T07:36:13.744Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && test ! -e src/main/java/com/magrathea/trustengine/kms/policy/PolicyRuleId.java && test ! -e src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyRuleIdSpec.java && ../bin/javaspec describe com.magrathea.trustengine.kms.policy.PolicyRuleId",
+        "timeout": 30
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "describe"
+    },
+    {
+      "sequence": 104,
+      "timestamp": "2026-07-16T07:36:14.018Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && test ! -e src/main/java/com/magrathea/trustengine/kms/policy/PolicyRuleId.java && test ! -e src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyRuleIdSpec.java && ../bin/javaspec describe com.magrathea.trustengine.kms.policy.PolicyRuleId",
+        "timeout": 30
+      },
+      "result": "Generated specification support: target/generated-sources/javaspec/spec/com/magrathea/trustengine/kms/policy/PolicyRuleIdSpecSupport.java\nGenerated specification: src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyRuleIdSpec.java\nSpecification class: spec.com.magrathea.trustengine.kms.policy.PolicyRuleIdSpec\nDescribed class: com.magrathea.trustengine.kms.policy.PolicyRuleId\nNo production class was generated. Run `javaspec run` to continue the PHPSpec-style workflow.\n",
+      "exitCode": 0,
+      "summary": "describe"
+    },
+    {
+      "sequence": 109,
+      "timestamp": "2026-07-16T07:36:18.574Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "read",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyRuleIdSpec.java"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "generatedSpecRead"
+    },
+    {
+      "sequence": 110,
+      "timestamp": "2026-07-16T07:36:18.590Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "read",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyRuleIdSpec.java"
+      },
+      "result": "package spec.com.magrathea.trustengine.kms.policy;\n\nimport com.magrathea.trustengine.kms.policy.PolicyRuleId;\n\npublic class PolicyRuleIdSpec extends PolicyRuleIdSpecSupport {\n    public void it_is_initializable() {\n        shouldHaveType(PolicyRuleId.class);\n    }\n}\n",
+      "exitCode": 0,
+      "summary": "generatedSpecRead"
+    },
+    {
+      "sequence": 115,
+      "timestamp": "2026-07-16T07:36:23.443Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "read",
+      "arguments": {
+        "path": "trust-engine-kms-domain/target/generated-sources/javaspec/spec/com/magrathea/trustengine/kms/policy/PolicyRuleIdSpecSupport.java"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "generatedSupportRead"
+    },
+    {
+      "sequence": 116,
+      "timestamp": "2026-07-16T07:36:23.443Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "read",
+      "arguments": {
+        "path": "trust-engine-kms-domain/target/generated-sources/javaspec/spec/com/magrathea/trustengine/kms/policy/PolicyRuleIdSpecSupport.java"
+      },
+      "result": "package spec.com.magrathea.trustengine.kms.policy;\n\nimport com.magrathea.trustengine.kms.policy.PolicyRuleId;\n\npublic class PolicyRuleIdSpecSupport extends io.github.jvmspec.api.ObjectBehavior<PolicyRuleId> {\n    public PolicyRuleIdSpecSupport() {\n        super(PolicyRuleId.class);\n    }\n}\n",
+      "exitCode": 0,
+      "summary": "generatedSupportRead"
+    },
+    {
+      "sequence": 127,
+      "timestamp": "2026-07-16T07:37:02.457Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyRuleIdSpec.java",
+        "edits": [
+          {
+            "oldText": "import com.magrathea.trustengine.kms.policy.PolicyRuleId;\n\npublic class PolicyRuleIdSpec extends PolicyRuleIdSpecSupport {\n    public void it_is_initializable() {\n        shouldHaveType(PolicyRuleId.class);\n    }\n}",
+            "newText": "import com.magrathea.trustengine.kms.policy.InvalidPolicyRuleIdException;\nimport com.magrathea.trustengine.kms.policy.PolicyRuleId;\n\npublic class PolicyRuleIdSpec extends PolicyRuleIdSpecSupport {\n    /**\n     * ADR 0012; REQ-KMS-KEY-POLICY-001/002/005 — features/kms/key-policy.feature\n     */\n    public void it_accepts_only_a_canonical_16_byte_base64url_policy_rule_identity_without_normalization() {\n        String canonicalToken = \"cnVsZS1hbGxvdy0wMDAwMQ\";\n\n        shouldBeARecord();\n        beConstructedWith(canonicalToken);\n        token().shouldReturn(canonicalToken);\n\n        PolicyRuleId identity = new PolicyRuleId(canonicalToken);\n        shouldEqual(identity, new PolicyRuleId(canonicalToken));\n        shouldEqual(identity.hashCode(), new PolicyRuleId(canonicalToken).hashCode());\n        shouldEqual(identity.equals(new PolicyRuleId(\"CnVsZS1hbGxvdy0wMDAwMQ\")), false);\n\n        String[] invalidTokens = {\n                null,\n                \"\",\n                \"cnVsZS1hbGxvdy0wMDAwM\",\n                \"cnVsZS1hbGxvdy0wMDAwMQQ\",\n                \"cnVsZS1hbGxvdy0wMDAwMQ==\",\n                \"+nVsZS1hbGxvdy0wMDAwMQ\",\n                \"/nVsZS1hbGxvdy0wMDAwMQ\",\n                \"é nVsZS1hbGxvdy0wMDAwMQ\".replace(\" \", \"\"),\n                \"cnVsZS1hbGxvdy0wMDAwMR\"\n        };\n\n        for (String invalidToken : invalidTokens) {\n            try {\n                new PolicyRuleId(invalidToken);\n                throw new AssertionError(\"Expected an invalid policy rule identity to be rejected\");\n            } catch (InvalidPolicyRuleIdException invalidIdentity) {\n                shouldEqual(invalidIdentity.code(), \"INVALID_POLICY_RULE_ID\");\n                shouldEqual(\n                        invalidIdentity.getMessage(),\n                        \"PolicyRuleId must be a canonical 16-byte unpadded base64url token\");\n                if (invalidToken != null && !invalidToken.isEmpty()) {\n                    shouldEqual(invalidIdentity.getMessage().contains(invalidToken), false);\n                }\n            }\n        }\n    }\n}"
+          }
+        ]
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "specEdit"
+    },
+    {
+      "sequence": 128,
+      "timestamp": "2026-07-16T07:37:02.459Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyRuleIdSpec.java",
+        "edits": [
+          {
+            "oldText": "import com.magrathea.trustengine.kms.policy.PolicyRuleId;\n\npublic class PolicyRuleIdSpec extends PolicyRuleIdSpecSupport {\n    public void it_is_initializable() {\n        shouldHaveType(PolicyRuleId.class);\n    }\n}",
+            "newText": "import com.magrathea.trustengine.kms.policy.InvalidPolicyRuleIdException;\nimport com.magrathea.trustengine.kms.policy.PolicyRuleId;\n\npublic class PolicyRuleIdSpec extends PolicyRuleIdSpecSupport {\n    /**\n     * ADR 0012; REQ-KMS-KEY-POLICY-001/002/005 — features/kms/key-policy.feature\n     */\n    public void it_accepts_only_a_canonical_16_byte_base64url_policy_rule_identity_without_normalization() {\n        String canonicalToken = \"cnVsZS1hbGxvdy0wMDAwMQ\";\n\n        shouldBeARecord();\n        beConstructedWith(canonicalToken);\n        token().shouldReturn(canonicalToken);\n\n        PolicyRuleId identity = new PolicyRuleId(canonicalToken);\n        shouldEqual(identity, new PolicyRuleId(canonicalToken));\n        shouldEqual(identity.hashCode(), new PolicyRuleId(canonicalToken).hashCode());\n        shouldEqual(identity.equals(new PolicyRuleId(\"CnVsZS1hbGxvdy0wMDAwMQ\")), false);\n\n        String[] invalidTokens = {\n                null,\n                \"\",\n                \"cnVsZS1hbGxvdy0wMDAwM\",\n                \"cnVsZS1hbGxvdy0wMDAwMQQ\",\n                \"cnVsZS1hbGxvdy0wMDAwMQ==\",\n                \"+nVsZS1hbGxvdy0wMDAwMQ\",\n                \"/nVsZS1hbGxvdy0wMDAwMQ\",\n                \"é nVsZS1hbGxvdy0wMDAwMQ\".replace(\" \", \"\"),\n                \"cnVsZS1hbGxvdy0wMDAwMR\"\n        };\n\n        for (String invalidToken : invalidTokens) {\n            try {\n                new PolicyRuleId(invalidToken);\n                throw new AssertionError(\"Expected an invalid policy rule identity to be rejected\");\n            } catch (InvalidPolicyRuleIdException invalidIdentity) {\n                shouldEqual(invalidIdentity.code(), \"INVALID_POLICY_RULE_ID\");\n                shouldEqual(\n                        invalidIdentity.getMessage(),\n                        \"PolicyRuleId must be a canonical 16-byte unpadded base64url token\");\n                if (invalidToken != null && !invalidToken.isEmpty()) {\n                    shouldEqual(invalidIdentity.getMessage().contains(invalidToken), false);\n                }\n            }\n        }\n    }\n}"
+          }
+        ]
+      },
+      "result": "Successfully replaced 1 block(s) in trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyRuleIdSpec.java.",
+      "exitCode": 0,
+      "summary": "specEdit"
+    },
+    {
+      "sequence": 139,
+      "timestamp": "2026-07-16T07:37:19.744Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git diff --no-index -- /dev/null trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyRuleIdSpec.java || test $? -eq 1",
+        "timeout": 30
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "untrackedSpecPatch"
+    },
+    {
+      "sequence": 140,
+      "timestamp": "2026-07-16T07:37:19.749Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git diff --no-index -- /dev/null trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyRuleIdSpec.java || test $? -eq 1",
+        "timeout": 30
+      },
+      "result": "diff --git a/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyRuleIdSpec.java b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyRuleIdSpec.java\nnew file mode 100644\nindex 0000000..cfc48af\n--- /dev/null\n+++ b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyRuleIdSpec.java\n@@ -0,0 +1,49 @@\n+package spec.com.magrathea.trustengine.kms.policy;\n+\n+import com.magrathea.trustengine.kms.policy.InvalidPolicyRuleIdException;\n+import com.magrathea.trustengine.kms.policy.PolicyRuleId;\n+\n+public class PolicyRuleIdSpec extends PolicyRuleIdSpecSupport {\n+    /**\n+     * ADR 0012; REQ-KMS-KEY-POLICY-001/002/005 — features/kms/key-policy.feature\n+     */\n+    public void it_accepts_only_a_canonical_16_byte_base64url_policy_rule_identity_without_normalization() {\n+        String canonicalToken = \"cnVsZS1hbGxvdy0wMDAwMQ\";\n+\n+        shouldBeARecord();\n+        beConstructedWith(canonicalToken);\n+        token().shouldReturn(canonicalToken);\n+\n+        PolicyRuleId identity = new PolicyRuleId(canonicalToken);\n+        shouldEqual(identity, new PolicyRuleId(canonicalToken));\n+        shouldEqual(identity.hashCode(), new PolicyRuleId(canonicalToken).hashCode());\n+        shouldEqual(identity.equals(new PolicyRuleId(\"CnVsZS1hbGxvdy0wMDAwMQ\")), false);\n+\n+        String[] invalidTokens = {\n+                null,\n+                \"\",\n+                \"cnVsZS1hbGxvdy0wMDAwM\",\n+                \"cnVsZS1hbGxvdy0wMDAwMQQ\",\n+                \"cnVsZS1hbGxvdy0wMDAwMQ==\",\n+                \"+nVsZS1hbGxvdy0wMDAwMQ\",\n+                \"/nVsZS1hbGxvdy0wMDAwMQ\",\n+                \"é nVsZS1hbGxvdy0wMDAwMQ\".replace(\" \", \"\"),\n+                \"cnVsZS1hbGxvdy0wMDAwMR\"\n+        };\n+\n+        for (String invalidToken : invalidTokens) {\n+            try {\n+                new PolicyRuleId(invalidToken);\n+                throw new AssertionError(\"Expected an invalid policy rule identity to be rejected\");\n+            } catch (InvalidPolicyRuleIdException invalidIdentity) {\n+                shouldEqual(invalidIdentity.code(), \"INVALID_POLICY_RULE_ID\");\n+                shouldEqual(\n+                        invalidIdentity.getMessage(),\n+                        \"PolicyRuleId must be a canonical 16-byte unpadded base64url token\");\n+                if (invalidToken != null && !invalidToken.isEmpty()) {\n+                    shouldEqual(invalidIdentity.getMessage().contains(invalidToken), false);\n+                }\n+            }\n+        }\n+    }\n+}\n",
+      "exitCode": 0,
+      "summary": "untrackedSpecPatch"
+    },
+    {
+      "sequence": 145,
+      "timestamp": "2026-07-16T07:37:29.081Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyRuleIdSpec.java",
+        "edits": [
+          {
+            "oldText": "                \"é nVsZS1hbGxvdy0wMDAwMQ\".replace(\" \", \"\"),",
+            "newText": "                \"énVsZS1hbGxvdy0wMDAwMQ\","
+          }
+        ]
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "preRedSpecCorrection"
+    },
+    {
+      "sequence": 146,
+      "timestamp": "2026-07-16T07:37:29.081Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyRuleIdSpec.java",
+        "edits": [
+          {
+            "oldText": "                \"é nVsZS1hbGxvdy0wMDAwMQ\".replace(\" \", \"\"),",
+            "newText": "                \"énVsZS1hbGxvdy0wMDAwMQ\","
+          }
+        ]
+      },
+      "result": "Successfully replaced 1 block(s) in trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyRuleIdSpec.java.",
+      "exitCode": 0,
+      "summary": "preRedSpecCorrection"
+    },
+    {
+      "sequence": 151,
+      "timestamp": "2026-07-16T07:37:36.633Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git diff --check && git diff --stat && git diff -- trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyRuleIdSpec.java; git diff --no-index -- /dev/null trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyRuleIdSpec.java >/tmp/policy-rule-id-spec.patch || test $? -eq 1; printf 'newSpecPatchSha256='; sha256sum /tmp/policy-rule-id-spec.patch | cut -d' ' -f1",
+        "timeout": 30
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "specPatchHash"
+    },
+    {
+      "sequence": 152,
+      "timestamp": "2026-07-16T07:37:36.645Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git diff --check && git diff --stat && git diff -- trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyRuleIdSpec.java; git diff --no-index -- /dev/null trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyRuleIdSpec.java >/tmp/policy-rule-id-spec.patch || test $? -eq 1; printf 'newSpecPatchSha256='; sha256sum /tmp/policy-rule-id-spec.patch | cut -d' ' -f1",
+        "timeout": 30
+      },
+      "result": "newSpecPatchSha256=8497af620e050912056ff8ceb4ffb6c9bf631d3402a5c541eb5e3e4a69419aeb\n",
+      "exitCode": 0,
+      "summary": "specPatchHash"
+    },
+    {
+      "sequence": 157,
+      "timestamp": "2026-07-16T07:37:43.020Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --class com.magrathea.trustengine.kms.policy.PolicyRuleId --example it_accepts_only_a_canonical_16_byte_base64url_policy_rule_identity_without_normalization --formatter pretty --report target/javaspec-policy-rule-id-red.json",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "structuralRed"
+    },
+    {
+      "sequence": 158,
+      "timestamp": "2026-07-16T07:37:43.425Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --class com.magrathea.trustengine.kms.policy.PolicyRuleId --example it_accepts_only_a_canonical_16_byte_base64url_policy_rule_identity_without_normalization --formatter pretty --report target/javaspec-policy-rule-id-red.json",
+        "timeout": 120
+      },
+      "result": "Found 1 specification(s) in src/test/java.\nspec.com.magrathea.trustengine.kms.policy.PolicyRuleIdSpec describes missing record com.magrathea.trustengine.kms.policy.PolicyRuleId.\nSpec file: src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyRuleIdSpec.java\nTarget path: src/main/java/com/magrathea/trustengine/kms/policy/PolicyRuleId.java\nDo you want me to create record com.magrathea.trustengine.kms.policy.PolicyRuleId for you? [Y/n]\nNo production files were written.\n\n\nCommand exited with code 1",
+      "exitCode": 1,
+      "summary": "structuralRed"
+    },
+    {
+      "sequence": 163,
+      "timestamp": "2026-07-16T07:37:52.827Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --generate --dry-run --compile --profile java21 --class com.magrathea.trustengine.kms.policy.PolicyRuleId --example it_accepts_only_a_canonical_16_byte_base64url_policy_rule_identity_without_normalization --formatter pretty --report target/javaspec-policy-rule-id-generation-plan.json",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "generationDryRun"
+    },
+    {
+      "sequence": 164,
+      "timestamp": "2026-07-16T07:37:53.235Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --generate --dry-run --compile --profile java21 --class com.magrathea.trustengine.kms.policy.PolicyRuleId --example it_accepts_only_a_canonical_16_byte_base64url_policy_rule_identity_without_normalization --formatter pretty --report target/javaspec-policy-rule-id-generation-plan.json",
+        "timeout": 120
+      },
+      "result": "Found 1 specification(s) in src/test/java.\nWould update specification support: target/generated-sources/javaspec/spec/com/magrathea/trustengine/kms/policy/PolicyRuleIdSpecSupport.java\nspec.com.magrathea.trustengine.kms.policy.PolicyRuleIdSpec describes missing record com.magrathea.trustengine.kms.policy.PolicyRuleId.\nSpec file: src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyRuleIdSpec.java\nTarget path: src/main/java/com/magrathea/trustengine/kms/policy/PolicyRuleId.java\nWould generate record skeleton: src/main/java/com/magrathea/trustengine/kms/policy/PolicyRuleId.java\nDry-run found pending generation/update work; no files were written.\n\n\nCommand exited with code 1",
+      "exitCode": 1,
+      "summary": "generationDryRun"
+    },
+    {
+      "sequence": 169,
+      "timestamp": "2026-07-16T07:37:58.943Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --generate --compile --profile java21 --class com.magrathea.trustengine.kms.policy.PolicyRuleId --example it_accepts_only_a_canonical_16_byte_base64url_policy_rule_identity_without_normalization --formatter pretty --report target/javaspec-policy-rule-id-generated-red.json",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "generatedProductionRed"
+    },
+    {
+      "sequence": 170,
+      "timestamp": "2026-07-16T07:37:59.680Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --generate --compile --profile java21 --class com.magrathea.trustengine.kms.policy.PolicyRuleId --example it_accepts_only_a_canonical_16_byte_base64url_policy_rule_identity_without_normalization --formatter pretty --report target/javaspec-policy-rule-id-generated-red.json",
+        "timeout": 120
+      },
+      "result": "Found 1 specification(s) in src/test/java.\nUpdated specification support: target/generated-sources/javaspec/spec/com/magrathea/trustengine/kms/policy/PolicyRuleIdSpecSupport.java\nspec.com.magrathea.trustengine.kms.policy.PolicyRuleIdSpec describes missing record com.magrathea.trustengine.kms.policy.PolicyRuleId.\nSpec file: src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyRuleIdSpec.java\nTarget path: src/main/java/com/magrathea/trustengine/kms/policy/PolicyRuleId.java\nGenerated record skeleton: src/main/java/com/magrathea/trustengine/kms/policy/PolicyRuleId.java\nCompilation failed:\n  src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyRuleIdSpec.java:3:44: error: cannot find symbol   symbol:   class InvalidPolicyRuleIdException   location: package com.magrathea.trustengine.kms.policy\n  src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyRuleIdSpec.java:38:22: error: cannot find symbol   symbol:   class InvalidPolicyRuleIdException   location: class spec.com.magrathea.trustengine.kms.policy.PolicyRuleIdSpec\n\n\nCommand exited with code 1",
+      "exitCode": 1,
+      "summary": "generatedProductionRed"
+    },
+    {
+      "sequence": 175,
+      "timestamp": "2026-07-16T07:38:03.595Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "read",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicyRuleId.java"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "generatedProductionRead"
+    },
+    {
+      "sequence": 176,
+      "timestamp": "2026-07-16T07:38:03.595Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "read",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicyRuleId.java"
+      },
+      "result": "package com.magrathea.trustengine.kms.policy;\n\npublic record PolicyRuleId(String token) { }\n",
+      "exitCode": 0,
+      "summary": "generatedProductionRead"
+    },
+    {
+      "sequence": 181,
+      "timestamp": "2026-07-16T07:38:06.785Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "read",
+      "arguments": {
+        "path": "trust-engine-kms-domain/target/generated-sources/javaspec/spec/com/magrathea/trustengine/kms/policy/PolicyRuleIdSpecSupport.java"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "regeneratedSupportRead"
+    },
+    {
+      "sequence": 182,
+      "timestamp": "2026-07-16T07:38:06.785Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "read",
+      "arguments": {
+        "path": "trust-engine-kms-domain/target/generated-sources/javaspec/spec/com/magrathea/trustengine/kms/policy/PolicyRuleIdSpecSupport.java"
+      },
+      "result": "package spec.com.magrathea.trustengine.kms.policy;\n\nimport com.magrathea.trustengine.kms.policy.PolicyRuleId;\n\npublic class PolicyRuleIdSpecSupport extends io.github.jvmspec.api.ObjectBehavior<PolicyRuleId> {\n    public PolicyRuleIdSpecSupport() {\n        super(PolicyRuleId.class);\n        beConstructedWith((String) null);\n    }\n\n    protected io.github.jvmspec.matcher.Matchable<String> token() {\n        return match(subject().token());\n    }\n\n    protected void shouldHaveToken(String expected) {\n        token().shouldReturn(expected);\n    }\n\n    protected void shouldNotHaveToken(String unexpected) {\n        token().shouldNotReturn(unexpected);\n    }\n\n    @Override\n    public PolicyRuleIdThrowExpectation shouldThrow(Class<? extends Throwable> expectedType) {\n        return new PolicyRuleIdThrowExpectation(expectedType);\n    }\n\n    protected class PolicyRuleIdThrowExpectation extends io.github.jvmspec.api.ObjectBehavior.ThrowExpectation {\n        protected PolicyRuleIdThrowExpectation(Class<? extends Throwable> expectedType) {\n            super(PolicyRuleIdSpecSupport.this, expectedType);\n        }\n\n        public void duringToken() {\n            during(new io.github.jvmspec.api.ObjectBehavior.ThrowingRunnable() {\n                @Override\n                public void run() throws Throwable {\n                    subject().token();\n                }\n            });\n        }\n    }\n}\n",
+      "exitCode": 0,
+      "summary": "regeneratedSupportRead"
+    },
+    {
+      "sequence": 187,
+      "timestamp": "2026-07-16T07:38:19.065Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "printf 'PolicyRuleId.generatedStub.sha256='; sha256sum trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicyRuleId.java | cut -d' ' -f1; if [ ! -e trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/InvalidPolicyRuleIdException.java ]; then printf '%s\\n' 'InvalidPolicyRuleIdException.preEdit=ABSENT'; else exit 1; fi",
+        "timeout": 30
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "generatedStubHashAndErrorAbsence"
+    },
+    {
+      "sequence": 188,
+      "timestamp": "2026-07-16T07:38:19.073Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "printf 'PolicyRuleId.generatedStub.sha256='; sha256sum trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicyRuleId.java | cut -d' ' -f1; if [ ! -e trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/InvalidPolicyRuleIdException.java ]; then printf '%s\\n' 'InvalidPolicyRuleIdException.preEdit=ABSENT'; else exit 1; fi",
+        "timeout": 30
+      },
+      "result": "PolicyRuleId.generatedStub.sha256=fa5c1a771aa306f6fd3d302ab0d8faddd788ead08ec3ab059ce1ada164562689\nInvalidPolicyRuleIdException.preEdit=ABSENT\n",
+      "exitCode": 0,
+      "summary": "generatedStubHashAndErrorAbsence"
+    },
+    {
+      "sequence": 193,
+      "timestamp": "2026-07-16T07:38:29.310Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicyRuleId.java",
+        "edits": [
+          {
+            "oldText": "package com.magrathea.trustengine.kms.policy;\n\npublic record PolicyRuleId(String token) { }\n",
+            "newText": "package com.magrathea.trustengine.kms.policy;\n\nimport java.util.Base64;\n\npublic record PolicyRuleId(String token) {\n    private static final int TOKEN_LENGTH = 22;\n    private static final int DECODED_LENGTH = 16;\n\n    public PolicyRuleId {\n        if (!isCanonical(token)) {\n            throw new InvalidPolicyRuleIdException();\n        }\n    }\n\n    private static boolean isCanonical(String token) {\n        if (token == null || token.length() != TOKEN_LENGTH) {\n            return false;\n        }\n\n        try {\n            byte[] decoded = Base64.getUrlDecoder().decode(token);\n            return decoded.length == DECODED_LENGTH\n                    && Base64.getUrlEncoder().withoutPadding().encodeToString(decoded).equals(token);\n        } catch (IllegalArgumentException invalidBase64Url) {\n            return false;\n        }\n    }\n}\n"
+          }
+        ]
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "productionGreenEdit"
+    },
+    {
+      "sequence": 194,
+      "timestamp": "2026-07-16T07:38:29.312Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicyRuleId.java",
+        "edits": [
+          {
+            "oldText": "package com.magrathea.trustengine.kms.policy;\n\npublic record PolicyRuleId(String token) { }\n",
+            "newText": "package com.magrathea.trustengine.kms.policy;\n\nimport java.util.Base64;\n\npublic record PolicyRuleId(String token) {\n    private static final int TOKEN_LENGTH = 22;\n    private static final int DECODED_LENGTH = 16;\n\n    public PolicyRuleId {\n        if (!isCanonical(token)) {\n            throw new InvalidPolicyRuleIdException();\n        }\n    }\n\n    private static boolean isCanonical(String token) {\n        if (token == null || token.length() != TOKEN_LENGTH) {\n            return false;\n        }\n\n        try {\n            byte[] decoded = Base64.getUrlDecoder().decode(token);\n            return decoded.length == DECODED_LENGTH\n                    && Base64.getUrlEncoder().withoutPadding().encodeToString(decoded).equals(token);\n        } catch (IllegalArgumentException invalidBase64Url) {\n            return false;\n        }\n    }\n}\n"
+          }
+        ]
+      },
+      "result": "Successfully replaced 1 block(s) in trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicyRuleId.java.",
+      "exitCode": 0,
+      "summary": "productionGreenEdit"
+    },
+    {
+      "sequence": 199,
+      "timestamp": "2026-07-16T07:38:34.347Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git diff --check && git diff --stat && git diff -- trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicyRuleId.java; git diff --no-index -- /dev/null trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicyRuleId.java >/tmp/policy-rule-id-production.patch || test $? -eq 1; printf 'newProductionPatchSha256='; sha256sum /tmp/policy-rule-id-production.patch | cut -d' ' -f1",
+        "timeout": 30
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "productionPatchHash"
+    },
+    {
+      "sequence": 200,
+      "timestamp": "2026-07-16T07:38:34.361Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git diff --check && git diff --stat && git diff -- trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicyRuleId.java; git diff --no-index -- /dev/null trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicyRuleId.java >/tmp/policy-rule-id-production.patch || test $? -eq 1; printf 'newProductionPatchSha256='; sha256sum /tmp/policy-rule-id-production.patch | cut -d' ' -f1",
+        "timeout": 30
+      },
+      "result": "newProductionPatchSha256=1065738629a728b7e5f0c93ccc5e530eb41673e4ee4bb60e186ab7d84f2618dd\n",
+      "exitCode": 0,
+      "summary": "productionPatchHash"
+    },
+    {
+      "sequence": 205,
+      "timestamp": "2026-07-16T07:38:41.077Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "write",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/InvalidPolicyRuleIdException.java",
+        "content": "package com.magrathea.trustengine.kms.policy;\n\npublic final class InvalidPolicyRuleIdException extends IllegalArgumentException {\n    private static final String CODE = \"INVALID_POLICY_RULE_ID\";\n    private static final String MESSAGE =\n            \"PolicyRuleId must be a canonical 16-byte unpadded base64url token\";\n\n    InvalidPolicyRuleIdException() {\n        super(MESSAGE);\n    }\n\n    public String code() {\n        return CODE;\n    }\n}\n"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "typedErrorGreenWrite"
+    },
+    {
+      "sequence": 206,
+      "timestamp": "2026-07-16T07:38:41.077Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "write",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/InvalidPolicyRuleIdException.java",
+        "content": "package com.magrathea.trustengine.kms.policy;\n\npublic final class InvalidPolicyRuleIdException extends IllegalArgumentException {\n    private static final String CODE = \"INVALID_POLICY_RULE_ID\";\n    private static final String MESSAGE =\n            \"PolicyRuleId must be a canonical 16-byte unpadded base64url token\";\n\n    InvalidPolicyRuleIdException() {\n        super(MESSAGE);\n    }\n\n    public String code() {\n        return CODE;\n    }\n}\n"
+      },
+      "result": "Successfully wrote 443 bytes to trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/InvalidPolicyRuleIdException.java",
+      "exitCode": 0,
+      "summary": "typedErrorGreenWrite"
+    },
+    {
+      "sequence": 211,
+      "timestamp": "2026-07-16T07:38:51.397Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git diff --check && git diff --stat && git diff -- trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/InvalidPolicyRuleIdException.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicyRuleId.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyRuleIdSpec.java; for file in trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/InvalidPolicyRuleIdException.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicyRuleId.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyRuleIdSpec.java; do git diff --no-index -- /dev/null \"$file\" || test $? -eq 1; done",
+        "timeout": 30
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "completePreGreenPatch"
+    },
+    {
+      "sequence": 212,
+      "timestamp": "2026-07-16T07:38:51.412Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git diff --check && git diff --stat && git diff -- trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/InvalidPolicyRuleIdException.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicyRuleId.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyRuleIdSpec.java; for file in trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/InvalidPolicyRuleIdException.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicyRuleId.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyRuleIdSpec.java; do git diff --no-index -- /dev/null \"$file\" || test $? -eq 1; done",
+        "timeout": 30
+      },
+      "result": "diff --git a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/InvalidPolicyRuleIdException.java b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/InvalidPolicyRuleIdException.java\nnew file mode 100644\nindex 0000000..ee215dc\n--- /dev/null\n+++ b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/InvalidPolicyRuleIdException.java\n@@ -0,0 +1,15 @@\n+package com.magrathea.trustengine.kms.policy;\n+\n+public final class InvalidPolicyRuleIdException extends IllegalArgumentException {\n+    private static final String CODE = \"INVALID_POLICY_RULE_ID\";\n+    private static final String MESSAGE =\n+            \"PolicyRuleId must be a canonical 16-byte unpadded base64url token\";\n+\n+    InvalidPolicyRuleIdException() {\n+        super(MESSAGE);\n+    }\n+\n+    public String code() {\n+        return CODE;\n+    }\n+}\ndiff --git a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicyRuleId.java b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicyRuleId.java\nnew file mode 100644\nindex 0000000..91fcffd\n--- /dev/null\n+++ b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicyRuleId.java\n@@ -0,0 +1,28 @@\n+package com.magrathea.trustengine.kms.policy;\n+\n+import java.util.Base64;\n+\n+public record PolicyRuleId(String token) {\n+    private static final int TOKEN_LENGTH = 22;\n+    private static final int DECODED_LENGTH = 16;\n+\n+    public PolicyRuleId {\n+        if (!isCanonical(token)) {\n+            throw new InvalidPolicyRuleIdException();\n+        }\n+    }\n+\n+    private static boolean isCanonical(String token) {\n+        if (token == null || token.length() != TOKEN_LENGTH) {\n+            return false;\n+        }\n+\n+        try {\n+            byte[] decoded = Base64.getUrlDecoder().decode(token);\n+            return decoded.length == DECODED_LENGTH\n+                    && Base64.getUrlEncoder().withoutPadding().encodeToString(decoded).equals(token);\n+        } catch (IllegalArgumentException invalidBase64Url) {\n+            return false;\n+        }\n+    }\n+}\ndiff --git a/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyRuleIdSpec.java b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyRuleIdSpec.java\nnew file mode 100644\nindex 0000000..81c978d\n--- /dev/null\n+++ b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyRuleIdSpec.java\n@@ -0,0 +1,49 @@\n+package spec.com.magrathea.trustengine.kms.policy;\n+\n+import com.magrathea.trustengine.kms.policy.InvalidPolicyRuleIdException;\n+import com.magrathea.trustengine.kms.policy.PolicyRuleId;\n+\n+public class PolicyRuleIdSpec extends PolicyRuleIdSpecSupport {\n+    /**\n+     * ADR 0012; REQ-KMS-KEY-POLICY-001/002/005 — features/kms/key-policy.feature\n+     */\n+    public void it_accepts_only_a_canonical_16_byte_base64url_policy_rule_identity_without_normalization() {\n+        String canonicalToken = \"cnVsZS1hbGxvdy0wMDAwMQ\";\n+\n+        shouldBeARecord();\n+        beConstructedWith(canonicalToken);\n+        token().shouldReturn(canonicalToken);\n+\n+        PolicyRuleId identity = new PolicyRuleId(canonicalToken);\n+        shouldEqual(identity, new PolicyRuleId(canonicalToken));\n+        shouldEqual(identity.hashCode(), new PolicyRuleId(canonicalToken).hashCode());\n+        shouldEqual(identity.equals(new PolicyRuleId(\"CnVsZS1hbGxvdy0wMDAwMQ\")), false);\n+\n+        String[] invalidTokens = {\n+                null,\n+                \"\",\n+                \"cnVsZS1hbGxvdy0wMDAwM\",\n+                \"cnVsZS1hbGxvdy0wMDAwMQQ\",\n+                \"cnVsZS1hbGxvdy0wMDAwMQ==\",\n+                \"+nVsZS1hbGxvdy0wMDAwMQ\",\n+                \"/nVsZS1hbGxvdy0wMDAwMQ\",\n+                \"énVsZS1hbGxvdy0wMDAwMQ\",\n+                \"cnVsZS1hbGxvdy0wMDAwMR\"\n+        };\n+\n+        for (String invalidToken : invalidTokens) {\n+            try {\n+                new PolicyRuleId(invalidToken);\n+                throw new AssertionError(\"Expected an invalid policy rule identity to be rejected\");\n+            } catch (InvalidPolicyRuleIdException invalidIdentity) {\n+                shouldEqual(invalidIdentity.code(), \"INVALID_POLICY_RULE_ID\");\n+                shouldEqual(\n+                        invalidIdentity.getMessage(),\n+                        \"PolicyRuleId must be a canonical 16-byte unpadded base64url token\");\n+                if (invalidToken != null && !invalidToken.isEmpty()) {\n+                    shouldEqual(invalidIdentity.getMessage().contains(invalidToken), false);\n+                }\n+            }\n+        }\n+    }\n+}\n",
+      "exitCode": 0,
+      "summary": "completePreGreenPatch"
+    },
+    {
+      "sequence": 217,
+      "timestamp": "2026-07-16T07:38:56.697Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --class com.magrathea.trustengine.kms.policy.PolicyRuleId --example it_accepts_only_a_canonical_16_byte_base64url_policy_rule_identity_without_normalization --formatter pretty --report target/javaspec-policy-rule-id-green.json",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "selectedGreen"
+    },
+    {
+      "sequence": 218,
+      "timestamp": "2026-07-16T07:38:57.640Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --class com.magrathea.trustengine.kms.policy.PolicyRuleId --example it_accepts_only_a_canonical_16_byte_base64url_policy_rule_identity_without_normalization --formatter pretty --report target/javaspec-policy-rule-id-green.json",
+        "timeout": 120
+      },
+      "result": "Found 1 specification(s) in src/test/java.\nspec.com.magrathea.trustengine.kms.policy.PolicyRuleIdSpec describes record com.magrathea.trustengine.kms.policy.PolicyRuleId; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyRuleId.java\nCompiled 64 source file(s) to target/javaspec-classes.\nExample results:\n  PASSED spec.com.magrathea.trustengine.kms.policy.PolicyRuleIdSpec#it_accepts_only_a_canonical_16_byte_base64url_policy_rule_identity_without_normalization (it accepts only a canonical 16 byte base64url policy rule identity without normalization)\nExamples: 1 total, 1 passed, 0 failed, 0 broken, 0 skipped, 0 pending.\n",
+      "exitCode": 0,
+      "summary": "selectedGreen"
+    },
+    {
+      "sequence": 223,
+      "timestamp": "2026-07-16T07:39:02.294Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --class com.magrathea.trustengine.kms.policy.PolicyRuleId --formatter pretty --report target/javaspec-policy-rule-id-full-green.json",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "fullSpecificationGreen"
+    },
+    {
+      "sequence": 224,
+      "timestamp": "2026-07-16T07:39:02.750Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --class com.magrathea.trustengine.kms.policy.PolicyRuleId --formatter pretty --report target/javaspec-policy-rule-id-full-green.json",
+        "timeout": 120
+      },
+      "result": "Found 1 specification(s) in src/test/java.\nspec.com.magrathea.trustengine.kms.policy.PolicyRuleIdSpec describes record com.magrathea.trustengine.kms.policy.PolicyRuleId; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyRuleId.java\nCompilation up to date (64 source file(s), target/javaspec-classes).\nExample results:\n  PASSED spec.com.magrathea.trustengine.kms.policy.PolicyRuleIdSpec#it_accepts_only_a_canonical_16_byte_base64url_policy_rule_identity_without_normalization (it accepts only a canonical 16 byte base64url policy rule identity without normalization)\nExamples: 1 total, 1 passed, 0 failed, 0 broken, 0 skipped, 0 pending.\n",
+      "exitCode": 0,
+      "summary": "fullSpecificationGreen"
+    },
+    {
+      "sequence": 229,
+      "timestamp": "2026-07-16T07:39:06.911Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter progress --report target/javaspec-kms-domain-policy-rule-id-green.json",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "domainGreen"
+    },
+    {
+      "sequence": 230,
+      "timestamp": "2026-07-16T07:39:07.519Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter progress --report target/javaspec-kms-domain-policy-rule-id-green.json",
+        "timeout": 120
+      },
+      "result": "Found 24 specification(s) in src/test/java.\nspec.com.magrathea.trustengine.kms.key.DestructionOperationIdSpec describes record com.magrathea.trustengine.kms.key.DestructionOperationId; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/DestructionOperationId.java\nspec.com.magrathea.trustengine.kms.key.KeyHandleSpec describes record com.magrathea.trustengine.kms.key.KeyHandle; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KeyHandle.java\nspec.com.magrathea.trustengine.kms.key.KeyLifecycleStateSpec describes enum com.magrathea.trustengine.kms.key.KeyLifecycleState; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KeyLifecycleState.java\nspec.com.magrathea.trustengine.kms.key.KeyMetadataSpec describes record com.magrathea.trustengine.kms.key.KeyMetadata; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java\nspec.com.magrathea.trustengine.kms.key.KeyOriginSpec describes enum com.magrathea.trustengine.kms.key.KeyOrigin; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KeyOrigin.java\nspec.com.magrathea.trustengine.kms.key.KmsKeyAlgorithmSpec describes enum com.magrathea.trustengine.kms.key.KmsKeyAlgorithm; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KmsKeyAlgorithm.java\nspec.com.magrathea.trustengine.kms.key.KmsKeyUsageSpec describes enum com.magrathea.trustengine.kms.key.KmsKeyUsage; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KmsKeyUsage.java\nspec.com.magrathea.trustengine.kms.policy.PolicyIdSpec describes record com.magrathea.trustengine.kms.policy.PolicyId; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyId.java\nspec.com.magrathea.trustengine.kms.policy.PolicyRuleIdSpec describes record com.magrathea.trustengine.kms.policy.PolicyRuleId; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyRuleId.java\nspec.com.magrathea.trustengine.kms.policy.PolicyVersionSpec describes record com.magrathea.trustengine.kms.policy.PolicyVersion; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyVersion.java\nspec.com.magrathea.trustengine.kms.signing.Sha256PrehashedDigestSpec describes record com.magrathea.trustengine.kms.signing.Sha256PrehashedDigest; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/Sha256PrehashedDigest.java\nspec.com.magrathea.trustengine.kms.signing.SigningAuditEventIdSpec describes record com.magrathea.trustengine.kms.signing.SigningAuditEventId; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningAuditEventId.java\nspec.com.magrathea.trustengine.kms.signing.SigningAuditEventTypeSpec describes enum com.magrathea.trustengine.kms.signing.SigningAuditEventType; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningAuditEventType.java\nspec.com.magrathea.trustengine.kms.signing.SigningFailureResultSpec describes record com.magrathea.trustengine.kms.signing.SigningFailureResult; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningFailureResult.java\nspec.com.magrathea.trustengine.kms.signing.SigningOperationIdSpec describes record com.magrathea.trustengine.kms.signing.SigningOperationId; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationId.java\nspec.com.magrathea.trustengine.kms.signing.SigningOperationKindSpec describes enum com.magrathea.trustengine.kms.signing.SigningOperationKind; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationKind.java\nspec.com.magrathea.trustengine.kms.signing.SigningOperationStateSpec describes record com.magrathea.trustengine.kms.signing.SigningOperationState; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationState.java\nspec.com.magrathea.trustengine.kms.signing.SigningRequestBindingSpec describes record com.magrathea.trustengine.kms.signing.SigningRequestBinding; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningRequestBinding.java\nspec.com.magrathea.trustengine.kms.signing.SigningRequestFingerprintSpec describes record com.magrathea.trustengine.kms.signing.SigningRequestFingerprint; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningRequestFingerprint.java\nspec.com.magrathea.trustengine.kms.signing.SigningSchemeSpec describes enum com.magrathea.trustengine.kms.signing.SigningScheme; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningScheme.java\nspec.com.magrathea.trustengine.kms.signing.SigningSuccessResultSpec describes record com.magrathea.trustengine.kms.signing.SigningSuccessResult; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningSuccessResult.java\nspec.com.magrathea.trustengine.kms.signing.SigningTerminalOutcomeSpec describes enum com.magrathea.trustengine.kms.signing.SigningTerminalOutcome; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningTerminalOutcome.java\nspec.com.magrathea.trustengine.kms.signing.SigningTerminalResultSpec describes interface com.magrathea.trustengine.kms.signing.SigningTerminalResult; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningTerminalResult.java\nspec.com.magrathea.trustengine.kms.signing.SigningUncertainResultSpec describes record com.magrathea.trustengine.kms.signing.SigningUncertainResult; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningUncertainResult.java\nCompilation up to date (64 source file(s), target/javaspec-classes).\nExamples: 38 total, 38 passed, 0 failed, 0 broken, 0 skipped, 0 pending.\n",
+      "exitCode": 0,
+      "summary": "domainGreen"
+    },
+    {
+      "sequence": 235,
+      "timestamp": "2026-07-16T07:39:15.702Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "log=/tmp/policy-rule-id-maven-verify.log; ./mvnw -pl trust-engine-kms-domain -am verify >\"$log\" 2>&1; status=$?; printf 'exitCode=%s\\nsha256=' \"$status\"; sha256sum \"$log\" | cut -d' ' -f1; tail -n 20 \"$log\"; exit \"$status\"",
+        "timeout": 240
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "missingWrapperVerificationAttempt"
+    },
+    {
+      "sequence": 236,
+      "timestamp": "2026-07-16T07:39:15.710Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "log=/tmp/policy-rule-id-maven-verify.log; ./mvnw -pl trust-engine-kms-domain -am verify >\"$log\" 2>&1; status=$?; printf 'exitCode=%s\\nsha256=' \"$status\"; sha256sum \"$log\" | cut -d' ' -f1; tail -n 20 \"$log\"; exit \"$status\"",
+        "timeout": 240
+      },
+      "result": "exitCode=127\nsha256=40fc6230f0dd8a6bd938301f4ff20156ccab8419e3686dc3686719a5e3ac4bc6\n/bin/bash: riga 1: ./mvnw: File o directory non esistente\n\n\nCommand exited with code 127",
+      "exitCode": 127,
+      "summary": "missingWrapperVerificationAttempt"
+    },
+    {
+      "sequence": 241,
+      "timestamp": "2026-07-16T07:39:23.785Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "log=/tmp/policy-rule-id-maven-verify.log; mvn -pl trust-engine-kms-domain -am verify >\"$log\" 2>&1; status=$?; printf 'exitCode=%s\\nsha256=' \"$status\"; sha256sum \"$log\" | cut -d' ' -f1; tail -n 20 \"$log\"; exit \"$status\"",
+        "timeout": 240
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "mavenReactorGreen"
+    },
+    {
+      "sequence": 242,
+      "timestamp": "2026-07-16T07:39:27.740Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "log=/tmp/policy-rule-id-maven-verify.log; mvn -pl trust-engine-kms-domain -am verify >\"$log\" 2>&1; status=$?; printf 'exitCode=%s\\nsha256=' \"$status\"; sha256sum \"$log\" | cut -d' ' -f1; tail -n 20 \"$log\"; exit \"$status\"",
+        "timeout": 240
+      },
+      "result": "exitCode=0\nsha256=4a0d970411d7aea38800e399509f1afd39ee4bcfea3706d0031011fb129d7c05\n[INFO] --- jar:3.5.0:jar (default-jar) @ trust-engine-kms-domain ---\n[INFO] Building jar: /home/paperboy/workspace/magrathea-pki/trust-engine-kms-domain/target/trust-engine-kms-domain-1.0.0-SNAPSHOT.jar\n[INFO] \n[INFO] --- javaspec:1.0.0-RC4-dev-4a140c9:run (javaspec-verify) @ trust-engine-kms-domain ---\n[INFO] javaspec: running suite 'default' from /home/paperboy/workspace/magrathea-pki/trust-engine-kms-domain/src/test/java.\n[INFO] javaspec: formatter progress.\n[INFO] javaspec: found 24 specification(s).\n[INFO] javaspec: examples total=38, passed=38, failed=0, broken=0, skipped=0, pending=0.\n[INFO] javaspec: Examples: 38 total, 38 passed, 0 failed, 0 broken, 0 skipped, 0 pending.\n[INFO] ------------------------------------------------------------------------\n[INFO] Reactor Summary for Magrathea PKI Trust Engine 1.0.0-SNAPSHOT:\n[INFO] \n[INFO] Magrathea PKI Trust Engine ......................... SUCCESS [  0.001 s]\n[INFO] Trust Engine KMS Domain ............................ SUCCESS [  3.142 s]\n[INFO] ------------------------------------------------------------------------\n[INFO] BUILD SUCCESS\n[INFO] ------------------------------------------------------------------------\n[INFO] Total time:  3.314 s\n[INFO] Finished at: 2026-07-16T09:39:27+02:00\n[INFO] ------------------------------------------------------------------------\n",
+      "exitCode": 0,
+      "summary": "mavenReactorGreen"
+    },
+    {
+      "sequence": 265,
+      "timestamp": "2026-07-16T07:40:18.569Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git add -- trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/InvalidPolicyRuleIdException.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicyRuleId.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyRuleIdSpec.java",
+        "timeout": 30
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "stageExactPaths"
+    },
+    {
+      "sequence": 266,
+      "timestamp": "2026-07-16T07:40:18.573Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git add -- trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/InvalidPolicyRuleIdException.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicyRuleId.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyRuleIdSpec.java",
+        "timeout": 30
+      },
+      "result": "(no output)",
+      "exitCode": 0,
+      "summary": "stageExactPaths"
+    },
+    {
+      "sequence": 271,
+      "timestamp": "2026-07-16T07:40:27.150Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git diff --cached --check && git diff --cached --stat && git diff --cached -- trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/InvalidPolicyRuleIdException.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicyRuleId.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyRuleIdSpec.java",
+        "timeout": 30
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "stagedPatch"
+    },
+    {
+      "sequence": 272,
+      "timestamp": "2026-07-16T07:40:27.160Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git diff --cached --check && git diff --cached --stat && git diff --cached -- trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/InvalidPolicyRuleIdException.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicyRuleId.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyRuleIdSpec.java",
+        "timeout": 30
+      },
+      "result": " .../kms/policy/InvalidPolicyRuleIdException.java   | 15 +++++++\n .../trustengine/kms/policy/PolicyRuleId.java       | 28 +++++++++++++\n .../trustengine/kms/policy/PolicyRuleIdSpec.java   | 49 ++++++++++++++++++++++\n 3 files changed, 92 insertions(+)\ndiff --git a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/InvalidPolicyRuleIdException.java b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/InvalidPolicyRuleIdException.java\nnew file mode 100644\nindex 0000000..ee215dc\n--- /dev/null\n+++ b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/InvalidPolicyRuleIdException.java\n@@ -0,0 +1,15 @@\n+package com.magrathea.trustengine.kms.policy;\n+\n+public final class InvalidPolicyRuleIdException extends IllegalArgumentException {\n+    private static final String CODE = \"INVALID_POLICY_RULE_ID\";\n+    private static final String MESSAGE =\n+            \"PolicyRuleId must be a canonical 16-byte unpadded base64url token\";\n+\n+    InvalidPolicyRuleIdException() {\n+        super(MESSAGE);\n+    }\n+\n+    public String code() {\n+        return CODE;\n+    }\n+}\ndiff --git a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicyRuleId.java b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicyRuleId.java\nnew file mode 100644\nindex 0000000..91fcffd\n--- /dev/null\n+++ b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicyRuleId.java\n@@ -0,0 +1,28 @@\n+package com.magrathea.trustengine.kms.policy;\n+\n+import java.util.Base64;\n+\n+public record PolicyRuleId(String token) {\n+    private static final int TOKEN_LENGTH = 22;\n+    private static final int DECODED_LENGTH = 16;\n+\n+    public PolicyRuleId {\n+        if (!isCanonical(token)) {\n+            throw new InvalidPolicyRuleIdException();\n+        }\n+    }\n+\n+    private static boolean isCanonical(String token) {\n+        if (token == null || token.length() != TOKEN_LENGTH) {\n+            return false;\n+        }\n+\n+        try {\n+            byte[] decoded = Base64.getUrlDecoder().decode(token);\n+            return decoded.length == DECODED_LENGTH\n+                    && Base64.getUrlEncoder().withoutPadding().encodeToString(decoded).equals(token);\n+        } catch (IllegalArgumentException invalidBase64Url) {\n+            return false;\n+        }\n+    }\n+}\ndiff --git a/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyRuleIdSpec.java b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyRuleIdSpec.java\nnew file mode 100644\nindex 0000000..81c978d\n--- /dev/null\n+++ b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyRuleIdSpec.java\n@@ -0,0 +1,49 @@\n+package spec.com.magrathea.trustengine.kms.policy;\n+\n+import com.magrathea.trustengine.kms.policy.InvalidPolicyRuleIdException;\n+import com.magrathea.trustengine.kms.policy.PolicyRuleId;\n+\n+public class PolicyRuleIdSpec extends PolicyRuleIdSpecSupport {\n+    /**\n+     * ADR 0012; REQ-KMS-KEY-POLICY-001/002/005 — features/kms/key-policy.feature\n+     */\n+    public void it_accepts_only_a_canonical_16_byte_base64url_policy_rule_identity_without_normalization() {\n+        String canonicalToken = \"cnVsZS1hbGxvdy0wMDAwMQ\";\n+\n+        shouldBeARecord();\n+        beConstructedWith(canonicalToken);\n+        token().shouldReturn(canonicalToken);\n+\n+        PolicyRuleId identity = new PolicyRuleId(canonicalToken);\n+        shouldEqual(identity, new PolicyRuleId(canonicalToken));\n+        shouldEqual(identity.hashCode(), new PolicyRuleId(canonicalToken).hashCode());\n+        shouldEqual(identity.equals(new PolicyRuleId(\"CnVsZS1hbGxvdy0wMDAwMQ\")), false);\n+\n+        String[] invalidTokens = {\n+                null,\n+                \"\",\n+                \"cnVsZS1hbGxvdy0wMDAwM\",\n+                \"cnVsZS1hbGxvdy0wMDAwMQQ\",\n+                \"cnVsZS1hbGxvdy0wMDAwMQ==\",\n+                \"+nVsZS1hbGxvdy0wMDAwMQ\",\n+                \"/nVsZS1hbGxvdy0wMDAwMQ\",\n+                \"énVsZS1hbGxvdy0wMDAwMQ\",\n+                \"cnVsZS1hbGxvdy0wMDAwMR\"\n+        };\n+\n+        for (String invalidToken : invalidTokens) {\n+            try {\n+                new PolicyRuleId(invalidToken);\n+                throw new AssertionError(\"Expected an invalid policy rule identity to be rejected\");\n+            } catch (InvalidPolicyRuleIdException invalidIdentity) {\n+                shouldEqual(invalidIdentity.code(), \"INVALID_POLICY_RULE_ID\");\n+                shouldEqual(\n+                        invalidIdentity.getMessage(),\n+                        \"PolicyRuleId must be a canonical 16-byte unpadded base64url token\");\n+                if (invalidToken != null && !invalidToken.isEmpty()) {\n+                    shouldEqual(invalidIdentity.getMessage().contains(invalidToken), false);\n+                }\n+            }\n+        }\n+    }\n+}\n",
+      "exitCode": 0,
+      "summary": "stagedPatch"
+    },
+    {
+      "sequence": 277,
+      "timestamp": "2026-07-16T07:40:32.675Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "sha256sum trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/InvalidPolicyRuleIdException.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicyRuleId.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyRuleIdSpec.java; printf '%s\\n' '--- staged paths ---'; git diff --cached --name-only",
+        "timeout": 30
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "finalHashesAndStagedPaths"
+    },
+    {
+      "sequence": 278,
+      "timestamp": "2026-07-16T07:40:32.685Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "sha256sum trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/InvalidPolicyRuleIdException.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicyRuleId.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyRuleIdSpec.java; printf '%s\\n' '--- staged paths ---'; git diff --cached --name-only",
+        "timeout": 30
+      },
+      "result": "08a34e9cb2070e97014381a5a9afc2b1e4801b28fdd1aa771e3e861da10eadcd  trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/InvalidPolicyRuleIdException.java\n0e05ca1d2861cd2f0b56f15f03e6f7f366cf3dc532a2d2e412ed268d407737d8  trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicyRuleId.java\ndc3520c20e847085073857eb8d7b67c79e9ba4ba6b59d6bcfad827f509a3d50a  trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyRuleIdSpec.java\n--- staged paths ---\ntrust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/InvalidPolicyRuleIdException.java\ntrust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicyRuleId.java\ntrust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyRuleIdSpec.java\n",
+      "exitCode": 0,
+      "summary": "finalHashesAndStagedPaths"
+    },
+    {
+      "sequence": 283,
+      "timestamp": "2026-07-16T07:40:36.800Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git commit -m \"feat(kms): add canonical policy rule id\"",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "implementationCommit"
+    },
+    {
+      "sequence": 284,
+      "timestamp": "2026-07-16T07:40:36.808Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git commit -m \"feat(kms): add canonical policy rule id\"",
+        "timeout": 120
+      },
+      "result": "[master 52bf9bf] feat(kms): add canonical policy rule id\n 3 files changed, 92 insertions(+)\n create mode 100644 trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/InvalidPolicyRuleIdException.java\n create mode 100644 trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicyRuleId.java\n create mode 100644 trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyRuleIdSpec.java\n",
+      "exitCode": 0,
+      "summary": "implementationCommit"
+    },
+    {
+      "sequence": 289,
+      "timestamp": "2026-07-16T07:40:45.197Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "printf 'finalCommit=%s\\nfinalTree=%s\\nparentCommit=%s\\n' \"$(git rev-parse HEAD)\" \"$(git rev-parse HEAD^{tree})\" \"$(git rev-parse HEAD^)\"; printf '%s\\n' '--- committed paths ---'; git diff-tree --no-commit-id --name-status -r HEAD; printf '%s\\n' '--- tracked worktree status ---'; git status --short --untracked-files=no",
+        "timeout": 30
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "finalGit"
+    },
+    {
+      "sequence": 290,
+      "timestamp": "2026-07-16T07:40:45.208Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "printf 'finalCommit=%s\\nfinalTree=%s\\nparentCommit=%s\\n' \"$(git rev-parse HEAD)\" \"$(git rev-parse HEAD^{tree})\" \"$(git rev-parse HEAD^)\"; printf '%s\\n' '--- committed paths ---'; git diff-tree --no-commit-id --name-status -r HEAD; printf '%s\\n' '--- tracked worktree status ---'; git status --short --untracked-files=no",
+        "timeout": 30
+      },
+      "result": "finalCommit=52bf9bfddfd72c54d5a67a975e17be8fc101d85d\nfinalTree=d953851c06e81953a94e2ebdd95a2544d45d27de\nparentCommit=e590538cbd78572fb4e5812ef517b2341aa85d99\n--- committed paths ---\nA\ttrust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/InvalidPolicyRuleIdException.java\nA\ttrust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicyRuleId.java\nA\ttrust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyRuleIdSpec.java\n--- tracked worktree status ---\n",
+      "exitCode": 0,
+      "summary": "finalGit"
+    },
+    {
+      "sequence": 319,
+      "timestamp": "2026-07-16T07:41:50.147Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "python3 - <<'PY'\nimport hashlib\ncontent = '''package spec.com.magrathea.trustengine.kms.policy;\\n\\nimport com.magrathea.trustengine.kms.policy.PolicyRuleId;\\n\\npublic class PolicyRuleIdSpec extends PolicyRuleIdSpecSupport {\\n    public void it_is_initializable() {\\n        shouldHaveType(PolicyRuleId.class);\\n    }\\n}\\n'''.encode()\nprint('PolicyRuleIdSpec.describeSkeleton.sha256=' + hashlib.sha256(content).hexdigest())\nPY",
+        "timeout": 30
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "describeSkeletonHash"
+    },
+    {
+      "sequence": 320,
+      "timestamp": "2026-07-16T07:41:50.159Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "python3 - <<'PY'\nimport hashlib\ncontent = '''package spec.com.magrathea.trustengine.kms.policy;\\n\\nimport com.magrathea.trustengine.kms.policy.PolicyRuleId;\\n\\npublic class PolicyRuleIdSpec extends PolicyRuleIdSpecSupport {\\n    public void it_is_initializable() {\\n        shouldHaveType(PolicyRuleId.class);\\n    }\\n}\\n'''.encode()\nprint('PolicyRuleIdSpec.describeSkeleton.sha256=' + hashlib.sha256(content).hexdigest())\nPY",
+        "timeout": 30
+      },
+      "result": "PolicyRuleIdSpec.describeSkeleton.sha256=da22784cf653d746f91158394e1f4ce49d1ee9a7ac00f9513bba0d5aefafd0c3\n",
+      "exitCode": 0,
+      "summary": "describeSkeletonHash"
+    }
+  ],
+  "patches": [
+    {
+      "path": "docs/dataset/artifacts/0052-policy-rule-id-canonical-base64url/worktree.patch",
+      "sha256": "653beca261f50726bc8ba860c086a924f1af960725c03e973b4f846d3a264a60",
+      "byteSize": 4663,
+      "description": "Exact direct-child implementation patch."
+    }
+  ],
+  "verification": {
+    "commands": [
+      {
+        "command": "sealed launcher/baseline chronology",
+        "exitCode": 0,
+        "summary": "Exact fingerprint and authoritative Java 21 37/37 baseline; setup exit 64 disclosed."
+      },
+      {
+        "command": "sealed describe/RED/generate boundary",
+        "exitCode": 0,
+        "summary": "New-subject first-creation proof passes."
+      },
+      {
+        "command": "sealed selected/full/domain/Maven GREEN",
+        "exitCode": 0,
+        "summary": "Selected/full 1/1, domain/Maven 38/38, zero pending; absent wrapper setup exit 127 disclosed."
+      },
+      {
+        "command": "independent static commit verification",
+        "exitCode": 0,
+        "summary": "Ancestry, three paths, patch, hashes, diff check and causal Git transitions pass."
+      },
+      {
+        "command": "schema and candidate privacy validators",
+        "exitCode": 0,
+        "summary": "Run after generation."
+      },
+      {
+        "command": "installed agent-contract validator",
+        "exitCode": 1,
+        "summary": "Pre-existing policy-text findings expected; no out-of-scope repair."
+      }
+    ],
+    "outcome": "PASSED",
+    "evidence": [
+      {
+        "path": "docs/dataset/artifacts/0052-policy-rule-id-canonical-base64url/verification-evidence.json",
+        "sha256": "3aac7d1011d54b8f0aa219d40a8ca99eb346745447e8553a8841b6be74b2a4ce",
+        "mediaType": "application/json",
+        "byteSize": 8001,
+        "description": "RED/GREEN, canonical semantics, scope, registry warning, Git chronology, and hashes."
+      },
+      {
+        "path": "docs/dataset/artifacts/0052-policy-rule-id-canonical-base64url/trace-validation.json",
+        "sha256": "4a2c67d716e4b27caa3b064fc2736a5a5a1ca10c6f1756c76baff8c9f90a53a9",
+        "mediaType": "application/json",
+        "byteSize": 18761,
+        "description": "Trace, chain, pairing, generation, registry-warning, privacy, and chronology checks."
+      }
+    ]
+  },
+  "termination": {
+    "type": "VERIFIED_SUCCESS",
+    "suspectedOwner": "SPEC_DRIVEN",
+    "summary": "One canonical PolicyRuleId pure-domain behavior verified; independent curation remains."
+  },
+  "contextMetrics": {
+    "metricCollectionStatus": "PARTIAL",
+    "maximumContextTokens": null,
+    "peakContextTokens": 77653,
+    "totalInputTokens": 137408,
+    "cachedInputTokens": 1806848,
+    "outputTokens": 14926,
+    "uniqueSourceBytesRead": null,
+    "repeatedSourceBytesRead": null,
+    "toolOutputBytesPresentedToModel": null,
+    "compactionCount": 0,
+    "iterationCount": 54
+  },
+  "curation": {
+    "status": "BEHAVIOR_VERIFIED",
+    "reviewers": [
+      "dataset-writer"
+    ],
+    "knownIssues": [
+      "The sealed process runtime reports tool-registry fingerprint e173ee8606117faa8c98e39f2a851f2206b1505f9e1b60cb68e039bd33ad057d, while immutable trajectory metadata and the implementation handoff report e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5. All exact values are preserved without normalization; this is an explicit provenance warning, not a values-agree claim.",
+      "The first baseline omitted the Java 21 profile and exited 64; the authoritative explicit Java 21 baseline then passed 37/37 with zero pending before authoring.",
+      "PolicyRuleId and its specification were absent at base; JavaSpec describe created the initial specification and support while production remained absent through the first specification edit and structural RED.",
+      "JavaSpec run --generate tool call call_Hxp1e2EWhYTsz31aUnT91P2E|fc_05fddf7c6fa9c7e4016a588a55cbb0819189cba764230f30d9 first created trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicyRuleId.java and emitted the exact matching Generated record skeleton line.",
+      "RED is preserved as missing-record structural failure followed by generated-skeleton compilation failure because InvalidPolicyRuleIdException was absent; neither is presented as GREEN.",
+      "Before RED, a bounded readability-only specification correction replaced an expression-computed invalid token with the same literal invalid token; no assertion or semantic boundary was weakened.",
+      "The coherent GREEN completed only the generated record canonical invariant and its required stable typed validation error as one PolicyRuleId behavior.",
+      "Selected/full PolicyRuleId 1/1, full-domain 38/38, Maven reactor 38/38, BUILD SUCCESS, and zero pending passed in the sealed trace.",
+      "The first Maven verification attempt used absent ./mvnw and exited 127; the installed mvn command then completed the reactor successfully.",
+      "Seal changedFiles is empty because the implementation agent committed before sealing; exact three-path scope comes from the direct-child Git range.",
+      "A pristine archive may omit ignored trust-engine-kms-domain/target/generated-sources/javaspec/spec/com/magrathea/trustengine/kms/policy/PolicyRuleIdSpecSupport.java; normal Maven reactor verification must precede direct JavaSpec replay.",
+      "Dataset-writer verified seal, chain, all 53 tool pairs, generation boundary, ancestry, patch, hashes, privacy, causal git add/commit transitions, and static semantics but did not run domain behavior replay.",
+      "Private roots are neutralized only in the derived view; source evidence remains immutable and unsanitized.",
+      "The derived view is quarantined pending independent curator review and co-partitioned with episodes 0050 and 0051 in kms-key-policy-identity.",
+      "No PolicyEvaluationId, policy rule behavior, snapshot, evaluation, denial ordering/audit, application, adapter, provider, persistence, RL, preference, evaluation artifact, or scenario completion is claimed."
+    ],
+    "sftEligibility": {
+      "status": "NEEDS_HUMAN_REVIEW",
+      "reason": "Mechanically valid privacy-safe structured candidate with explicit registry warning and causal Git transitions is quarantined for independent curator review; dataset-writer cannot self-promote."
+    },
+    "evaluationEligibility": {
+      "status": "NOT_ELIGIBLE",
+      "reason": "No independent evaluation approval or artifact."
+    }
+  },
+  "artifacts": [
+    {
+      "path": "docs/dataset/artifacts/0052-policy-rule-id-canonical-base64url/trace-validation.json",
+      "sha256": "4a2c67d716e4b27caa3b064fc2736a5a5a1ca10c6f1756c76baff8c9f90a53a9",
+      "mediaType": "application/json",
+      "byteSize": 18761,
+      "description": "Trace, chain, pairing, generation, registry-warning, privacy, and chronology checks."
+    },
+    {
+      "path": "docs/dataset/artifacts/0052-policy-rule-id-canonical-base64url/verification-evidence.json",
+      "sha256": "3aac7d1011d54b8f0aa219d40a8ca99eb346745447e8553a8841b6be74b2a4ce",
+      "mediaType": "application/json",
+      "byteSize": 8001,
+      "description": "RED/GREEN, canonical semantics, scope, registry warning, Git chronology, and hashes."
+    },
+    {
+      "path": "docs/dataset/artifacts/0052-policy-rule-id-canonical-base64url/worktree.patch",
+      "sha256": "653beca261f50726bc8ba860c086a924f1af960725c03e973b4f846d3a264a60",
+      "mediaType": "text/x-patch",
+      "byteSize": 4663,
+      "description": "Exact direct-child implementation patch."
+    },
+    {
+      "path": "docs/dataset/artifacts/0052-policy-rule-id-canonical-base64url/evidence-summary.md",
+      "sha256": "54873198d3c0d3a084b4470d39f6078d908f864b2293798134ca7a6e9d8e538d",
+      "mediaType": "text/markdown",
+      "byteSize": 1744,
+      "description": "Evidence summary."
+    },
+    {
+      "path": "docs/dataset/artifacts/0052-policy-rule-id-canonical-base64url/resume-capsule.md",
+      "sha256": "9991d0c813936b841e7f23cfba8d3e491ad0fd1f857c4af13b6057f8fb3db3fd",
+      "mediaType": "text/markdown",
+      "byteSize": 2234,
+      "description": "Resume capsule."
+    }
+  ],
+  "resumeCapsule": {
+    "currentCommit": "52bf9bfddfd72c54d5a67a975e17be8fc101d85d",
+    "currentTree": "d953851c06e81953a94e2ebdd95a2544d45d27de",
+    "requirementIds": [
+      "ADR-0012",
+      "REQ-KMS-KEY-POLICY-001",
+      "REQ-KMS-KEY-POLICY-002",
+      "REQ-KMS-KEY-POLICY-005"
+    ],
+    "scenarioIds": [],
+    "currentBehavior": "PolicyRuleId is a distinct immutable exact token record accepting only 22-character unpadded base64url values that decode to exactly 16 bytes and round-trip canonically, with stable non-echoing INVALID_POLICY_RULE_ID rejection.",
+    "owningAgent": "spec-driven",
+    "fileHashes": [
+      {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/InvalidPolicyRuleIdException.java",
+        "sha256": "08a34e9cb2070e97014381a5a9afc2b1e4801b28fdd1aa771e3e861da10eadcd",
+        "byteSize": 443
+      },
+      {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicyRuleId.java",
+        "sha256": "0e05ca1d2861cd2f0b56f15f03e6f7f366cf3dc532a2d2e412ed268d407737d8",
+        "byteSize": 843
+      },
+      {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyRuleIdSpec.java",
+        "sha256": "dc3520c20e847085073857eb8d7b67c79e9ba4ba6b59d6bcfad827f509a3d50a",
+        "byteSize": 2085
+      }
+    ],
+    "lastVerifiedResult": "Baseline 37/37; structural/generated RED; selected/full 1/1; domain/Maven 38/38; zero pending; static chain/scope/generation/Git chronology checks pass.",
+    "lastFailureOrStop": "No-profile baseline exit 64, structural missing-record RED, generated typed-error compilation RED, and absent Maven wrapper exit 127 disclosed.",
+    "unresolvedWork": [
+      "Independent curator review.",
+      "Runtime registry differs from metadata/handoff; warning must remain preserved.",
+      "No dataset-writer runtime replay.",
+      "No PolicyEvaluationId/rule/snapshot/evaluation/application/infrastructure/RL/preference/evaluation/completion claim."
+    ],
+    "allowedFiles": [
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/InvalidPolicyRuleIdException.java",
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicyRuleId.java",
+      "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyRuleIdSpec.java",
+      "docs/dataset/**"
+    ],
+    "javaspecFingerprint": "launcher=1.0.0-RC4-dev-4a140c9; jarSha256=09d4270b13c761d76ac27b876b4d883dace290477b3314ffbded008e97c84ba6",
+    "nextPermittedAction": "Read-only curator review of exact hashes, registry warning, privacy, Git chronology, and kms-key-policy-identity partition; no silent immutable-byte rewrite."
+  }
+}

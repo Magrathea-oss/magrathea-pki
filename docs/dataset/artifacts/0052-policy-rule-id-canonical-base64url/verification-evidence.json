@@ -1,0 +1,165 @@
+{
+  "schemaVersion": "dataset-verification-evidence-v1",
+  "episodeId": "0052-policy-rule-id-canonical-base64url",
+  "status": "PASS_WITH_TOOL_REGISTRY_WARNING_CANDIDATE_QUARANTINED_PENDING_INDEPENDENT_REVIEW",
+  "behavior": "PolicyRuleId is a distinct immutable exact token record accepting only 22-character unpadded base64url values that decode to exactly 16 bytes and round-trip canonically, with stable non-echoing INVALID_POLICY_RULE_ID rejection.",
+  "chronology": {
+    "fingerprintAndBaseline": {
+      "sequences": [
+        19,
+        20,
+        91,
+        92,
+        97,
+        98
+      ],
+      "result": "Exact launcher fingerprint; disclosed Java 8 profile exit 64; authoritative Java 21 37/37 baseline."
+    },
+    "describeAndRed": {
+      "sequences": [
+        103,
+        104,
+        109,
+        110,
+        127,
+        128,
+        145,
+        146,
+        157,
+        158
+      ],
+      "result": "Describe-only specification creation, bounded pre-RED readability correction, production absence through edit, and structural no-write RED."
+    },
+    "generation": {
+      "sequences": [
+        163,
+        164,
+        169,
+        170,
+        175,
+        176,
+        187,
+        188
+      ],
+      "result": "Dry-run, exact run --generate first creation and Generated path; compilation remained RED on absent typed error."
+    },
+    "green": {
+      "sequences": [
+        193,
+        194,
+        205,
+        206,
+        217,
+        218,
+        223,
+        224,
+        229,
+        230,
+        235,
+        236,
+        241,
+        242
+      ],
+      "result": "Coherent record plus typed error; selected/full 1/1, domain/Maven 38/38 and zero pending; absent wrapper exit 127 disclosed before installed Maven GREEN."
+    },
+    "scope": {
+      "sequences": [
+        265,
+        266,
+        271,
+        272,
+        277,
+        278,
+        283,
+        284,
+        289,
+        290
+      ],
+      "result": "Exact stage, staged patch/hash, three-path commit, direct-child ancestry and clean tracked worktree."
+    }
+  },
+  "singleBehaviorAnalysis": {
+    "status": "PASS",
+    "analysis": "Exact canonical token acceptance, strict malformed/noncanonical rejection, record semantics, and the required stable typed error are one distinct PolicyRuleId identity behavior."
+  },
+  "newSubjectBoundaryAnalysis": {
+    "status": "PASS",
+    "analysis": "Describe created the initial specification; production stayed absent through the first spec edit and structural RED; call_Hxp1e2EWhYTsz31aUnT91P2E|fc_05fddf7c6fa9c7e4016a588a55cbb0819189cba764230f30d9 first created trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicyRuleId.java with the exact Generated output."
+  },
+  "specificationCorrectionAnalysis": {
+    "status": "PASS",
+    "analysis": "Before RED, the invalid non-ASCII token was changed from a deterministic expression to its identical literal value for readability; all assertions and semantic boundaries remained exact."
+  },
+  "implementationSemanticAnalysis": {
+    "status": "PASS",
+    "analysis": "Length is exactly 22 UTF-16 characters; URL-safe decoding must yield 16 bytes and exact no-padding re-encoding must equal the input. Null, padding, standard-base64 alphabet, wrong length, invalid alphabet, non-ASCII, and noncanonical low-bit forms reject without echo."
+  },
+  "overclaimAnalysis": {
+    "status": "PASS",
+    "analysis": "No shared abstraction, PolicyEvaluationId, policy-rule behavior, snapshot, evaluation/audit, application/infrastructure, RL, preference, evaluation, or scenario completion."
+  },
+  "scope": {
+    "base": "e590538cbd78572fb4e5812ef517b2341aa85d99",
+    "final": "52bf9bfddfd72c54d5a67a975e17be8fc101d85d",
+    "directChild": true,
+    "changedPaths": [
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/InvalidPolicyRuleIdException.java",
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicyRuleId.java",
+      "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyRuleIdSpec.java"
+    ],
+    "sealChangedFiles": [],
+    "sealChangedFilesDisposition": "Committed before sealing; exact direct-child range used.",
+    "excludedBehaviorAbsent": true
+  },
+  "toolRegistryProvenance": {
+    "runtime": "e173ee8606117faa8c98e39f2a851f2206b1505f9e1b60cb68e039bd33ad057d",
+    "metadata": "e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5",
+    "handoff": "e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5",
+    "valuesAgree": false,
+    "valuesPreservedWithoutNormalization": true,
+    "status": "NON_BLOCKING_PROVENANCE_WARNING_PENDING_INDEPENDENT_REVIEW"
+  },
+  "productionCreation": {
+    "mode": "JAVASPEC_RUN_GENERATE",
+    "toolCallId": "call_Hxp1e2EWhYTsz31aUnT91P2E|fc_05fddf7c6fa9c7e4016a588a55cbb0819189cba764230f30d9",
+    "command": "cd trust-engine-kms-domain && ../bin/javaspec run --generate --compile --profile java21 --class com.magrathea.trustengine.kms.policy.PolicyRuleId --example it_accepts_only_a_canonical_16_byte_base64url_policy_rule_identity_without_normalization --formatter pretty --report target/javaspec-policy-rule-id-generated-red.json",
+    "outputLine": "Generated record skeleton: src/main/java/com/magrathea/trustengine/kms/policy/PolicyRuleId.java",
+    "productionPath": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicyRuleId.java"
+  },
+  "fileHashes": {
+    "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/InvalidPolicyRuleIdException.java": "08a34e9cb2070e97014381a5a9afc2b1e4801b28fdd1aa771e3e861da10eadcd",
+    "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicyRuleId.java": "0e05ca1d2861cd2f0b56f15f03e6f7f366cf3dc532a2d2e412ed268d407737d8",
+    "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyRuleIdSpec.java": "dc3520c20e847085073857eb8d7b67c79e9ba4ba6b59d6bcfad827f509a3d50a"
+  },
+  "preEditHashes": {
+    "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicyRuleId.java": {
+      "base": "ABSENT",
+      "generatedStubSha256": "fa5c1a771aa306f6fd3d302ab0d8faddd788ead08ec3ab059ce1ada164562689"
+    },
+    "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/InvalidPolicyRuleIdException.java": {
+      "base": "ABSENT"
+    },
+    "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyRuleIdSpec.java": {
+      "base": "ABSENT",
+      "describeSkeletonSha256": "da22784cf653d746f91158394e1f4ce49d1ee9a7ac00f9513bba0d5aefafd0c3"
+    }
+  },
+  "sealedMavenLogHash": "4a0d970411d7aea38800e399509f1afd39ee4bcfea3706d0031011fb129d7c05",
+  "replayPrerequisite": {
+    "status": "DISCLOSED_REQUIRED_ORDER",
+    "requirement": "RUN_NORMAL_MAVEN_GENERATION_AND_VERIFY_BEFORE_DIRECT_JAVASPEC_REPLAY",
+    "firstCommand": "mvn -pl trust-engine-kms-domain -am verify",
+    "generatedIgnoredSupportPath": "trust-engine-kms-domain/target/generated-sources/javaspec/spec/com/magrathea/trustengine/kms/policy/PolicyRuleIdSpecSupport.java",
+    "thenCommands": [
+      "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --class com.magrathea.trustengine.kms.policy.PolicyRuleId --example it_accepts_only_a_canonical_16_byte_base64url_policy_rule_identity_without_normalization --formatter pretty",
+      "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter progress"
+    ],
+    "datasetWriterReplayClaim": "NOT_PERFORMED"
+  },
+  "independentValidation": [
+    "Seal, chain, all 53 pairs, generation, ancestry, scope, patch, hashes, and causal Git transitions pass.",
+    "Candidate keeps real causal tool structure, neutralizes private roots only in the derived view, and awaits independent curator review.",
+    "Registry mismatch is disclosed; valuesAgree is false.",
+    "No runtime replay or final curation claim."
+  ]
+}
