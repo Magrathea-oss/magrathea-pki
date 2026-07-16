@@ -1,0 +1,240 @@
+{
+  "schemaVersion": "dataset-verification-evidence-v1",
+  "episodeId": "0057-policy-decision-immutable-distinct-effect",
+  "status": "PASS_WITH_TOOL_REGISTRY_WARNING_CANDIDATE_QUARANTINED_PENDING_INDEPENDENT_REVIEW",
+  "behavior": "PolicyDecision is an immutable Java 21 record with exactly PolicyDecisionEffect effect and List<PolicyRuleId> denyingRuleIds; PolicyDecisionEffect is a distinct closed ALLOW/DENY enum; decisions preserve exact effect and canonical immutable IDs, permit DENY with 0..64 IDs, require ALLOW to have no IDs, and reject invalid construction through stable non-echoing INVALID_POLICY_DECISION.",
+  "chronology": {
+    "fingerprintAndBaseline": {
+      "sequences": [
+        37,
+        38,
+        145,
+        146,
+        151,
+        152,
+        157,
+        158,
+        163,
+        164
+      ],
+      "result": "Exact launcher and registry component fingerprints; disclosed root exit 127 and Java 8 profile exit 64; authoritative Java 21 baseline 42/42."
+    },
+    "describeAndStructuralRed": {
+      "sequences": [
+        169,
+        170,
+        175,
+        176,
+        181,
+        182,
+        187,
+        188,
+        193,
+        194,
+        199,
+        200,
+        205,
+        206,
+        211,
+        212,
+        247,
+        248,
+        253,
+        254
+      ],
+      "result": "Exact describe-profile usage warning; corrected dual describe-only specification creation; both production paths absent through spec authoring; dual missing-subject structural RED with no write."
+    },
+    "generationRed": {
+      "sequences": [
+        259,
+        260,
+        265,
+        266,
+        271,
+        272,
+        277,
+        278,
+        289,
+        290
+      ],
+      "result": "Separate run --generate calls first-created the enum and record paths with exact Generated lines; empty enum and inferred ArrayList/stub record remained compilation RED."
+    },
+    "green": {
+      "sequences": [
+        295,
+        296,
+        313,
+        314,
+        319,
+        320,
+        337,
+        338,
+        343,
+        344,
+        361,
+        362,
+        367,
+        368,
+        373,
+        374,
+        385,
+        386,
+        391,
+        392,
+        397,
+        398
+      ],
+      "result": "Distinct effect, immutable decision, and typed error; selected 1/1, full 43/43, module/reactor Maven passes with exact presented warnings, and zero pending stubs."
+    },
+    "scope": {
+      "sequences": [
+        403,
+        404,
+        409,
+        410,
+        415,
+        416,
+        421,
+        422,
+        427,
+        428,
+        433,
+        434,
+        439,
+        440,
+        445,
+        446,
+        451,
+        452,
+        457,
+        458,
+        463,
+        464,
+        481,
+        482
+      ],
+      "result": "Exact five-file stage/patch/hash review, direct-child commit, final tree/status/path scope, and report hashes."
+    }
+  },
+  "singleBehaviorAnalysis": {
+    "status": "PASS",
+    "analysis": "The distinct decision-effect enum is a necessary nominal component of the same PolicyDecision result behavior. ALLOW/DENY shape, bounds, uniqueness, canonical ordering, defensive immutability, and combination rejection are inseparable canonical-state invariants; no evaluator or rule matching is implemented."
+  },
+  "newSubjectBoundaryAnalysis": {
+    "status": "PASS",
+    "analysis": "JavaSpec describe calls created both initial specifications. PolicyDecisionEffect.java and PolicyDecision.java remained absent through first spec edits and dual structural RED. Generation calls call_Mw7Fj48zLXHpjhVNfSlrJi3b|fc_0b970b6f89bcd032016a58cd1cbe0881918a31db5c9effb20b and call_NhzVoETILd88ersDhmqJAuB6|fc_0b970b6f89bcd032016a58cd294590819189ee03057cc55594 separately first created the exact enum and record paths with exact Generated lines."
+  },
+  "implementationSemanticAnalysis": {
+    "status": "PASS",
+    "analysis": "Final record shape/order are exact. The compact constructor validates non-null effect/list/elements, at most 64 IDs, uniqueness, and ALLOW-empty-only; it copies, explicitly compares PolicyRuleId.token(), and assigns List.copyOf. DENY permits empty fail-closed no-match representation. Exact record equality/hash includes both canonical components."
+  },
+  "overclaimAnalysis": {
+    "status": "PASS",
+    "analysis": "No evaluator, matching/composition, snapshot acquisition, admission order, denial audit, application port, adapter, provider, persistence, RL, preference, evaluation, or scenario completion is claimed."
+  },
+  "scope": {
+    "base": "902f421e4315f5f2306ef1b2e76929cfe5e4fc22",
+    "final": "f30b04e4b1e6d2d8911561fa715fe3c481d845bb",
+    "directChild": true,
+    "changedPaths": [
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/InvalidPolicyDecisionException.java",
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicyDecision.java",
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicyDecisionEffect.java",
+      "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyDecisionEffectSpec.java",
+      "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyDecisionSpec.java"
+    ],
+    "sealChangedFiles": [],
+    "sealChangedFilesDisposition": "Committed before sealing; exact direct-child range used.",
+    "excludedBehaviorAbsent": true
+  },
+  "toolRegistryProvenance": {
+    "runtimeCombinedFingerprint": "e173ee8606117faa8c98e39f2a851f2206b1505f9e1b60cb68e039bd33ad057d",
+    "metadataCombinedFingerprint": "e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5",
+    "handoffCombinedFingerprint": "NOT_SUPPLIED",
+    "handoffComponents": {
+      "baseRegistrySha256": "03ae89e6fd869fa077bfc49ee018e827be2392d77437bcc0cf6270da3393176d",
+      "bddJavaRegistrySha256": "5f1b2adaa9e66bed4db8102d8f466cf0ec3feb17198fa8397d90bb86223f125b"
+    },
+    "runtimeAndMetadataValuesAgree": false,
+    "handoffComponentsComparedAsCombinedFingerprint": false,
+    "valuesPreservedWithoutNormalization": true,
+    "status": "NON_BLOCKING_PROVENANCE_WARNING_PENDING_INDEPENDENT_REVIEW"
+  },
+  "productionCreation": [
+    {
+      "mode": "JAVASPEC_RUN_GENERATE",
+      "toolCallId": "call_Mw7Fj48zLXHpjhVNfSlrJi3b|fc_0b970b6f89bcd032016a58cd1cbe0881918a31db5c9effb20b",
+      "command": "cd trust-engine-kms-domain && ../bin/javaspec run --generate --compile --profile java21 --class com.magrathea.trustengine.kms.policy.PolicyDecisionEffect --formatter pretty --report target/javaspec-generation-policy-decision-effect.json",
+      "outputLine": "Generated enum skeleton: src/main/java/com/magrathea/trustengine/kms/policy/PolicyDecisionEffect.java",
+      "productionPath": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicyDecisionEffect.java",
+      "generatedSkeletonSha256": "7497f30b36b056cc278cd3359db1dba8978c4decb143f8f5fa8ff2c3c8bd95e0",
+      "generatedRed": "Compilation failed while PolicyDecision and required enum constants/error were absent."
+    },
+    {
+      "mode": "JAVASPEC_RUN_GENERATE",
+      "toolCallId": "call_NhzVoETILd88ersDhmqJAuB6|fc_0b970b6f89bcd032016a58cd294590819189ee03057cc55594",
+      "command": "cd trust-engine-kms-domain && ../bin/javaspec run --generate --compile --profile java21 --class com.magrathea.trustengine.kms.policy.PolicyDecision --formatter pretty --report target/javaspec-generation-policy-decision.json",
+      "outputLine": "Generated record skeleton: src/main/java/com/magrathea/trustengine/kms/policy/PolicyDecision.java",
+      "productionPath": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicyDecision.java",
+      "generatedSkeletonSha256": "9e4acd3aaf812e1a892ac1137317c812f5e3af3d312d9e7d00f8cb7db9f8d312",
+      "generatedRed": "Generated ArrayList-shaped record/stub remained compilation RED for exact List shape, enum constants, and typed error."
+    }
+  ],
+  "fileHashes": {
+    "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/InvalidPolicyDecisionException.java": "ddb06de3d858aeb2575ee6662ed823842fe5a302ff2cb461948644522d49d544",
+    "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicyDecision.java": "6888a1e4af357ec55737275251ea759a4a2a08678af4a49476d1bd0ace486cef",
+    "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicyDecisionEffect.java": "f3e908f96b0f4d04df2f9cdfa98f24ed87b1c87eccabe87faef437aa871ce00c",
+    "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyDecisionEffectSpec.java": "c4b53bc78351cbe811ab5a38daa0f1230472f26985ca2abe1a36d87a17900e24",
+    "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyDecisionSpec.java": "cddd8e1a4979548b720728c8543bc29dbbd424a4d83652b5ad46d4aa5472f4b7"
+  },
+  "preEditHashes": {
+    "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/InvalidPolicyDecisionException.java": {
+      "base": "ABSENT"
+    },
+    "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicyDecision.java": {
+      "base": "ABSENT",
+      "generatedStubSha256": "9e4acd3aaf812e1a892ac1137317c812f5e3af3d312d9e7d00f8cb7db9f8d312"
+    },
+    "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicyDecisionEffect.java": {
+      "base": "ABSENT",
+      "generatedStubSha256": "7497f30b36b056cc278cd3359db1dba8978c4decb143f8f5fa8ff2c3c8bd95e0"
+    },
+    "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyDecisionEffectSpec.java": {
+      "base": "ABSENT",
+      "describeSkeletonSha256": "ddcd38fd502da06f8e3693036e1e86ba3c13bcdd146472b57f7976f8430c8f43"
+    },
+    "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyDecisionSpec.java": {
+      "base": "ABSENT",
+      "describeSkeletonSha256": "a5689c42b3b4d5d0436fb0a19ce23e566dd2af2ccc2e8fb9cd2604a7bc9ed82e"
+    }
+  },
+  "reportHashesFromSealedTrace": {
+    "baseline": "a10a83d2174523a99e6c7be5f7d3d77cab14c9779e7bcf6eab4a417a8ed17a45",
+    "structuralDecisionRed": "NOT_EMITTED",
+    "structuralEffectRed": "NOT_EMITTED",
+    "generationDecisionRed": "NOT_EMITTED",
+    "generationEffectRed": "NOT_EMITTED",
+    "selectedGreen": "0d2fd70aa68fcc820bdffb9c04eb4d0f9fe509d1d9845308f255d6593f3c95b6",
+    "fullGreen": "feb7cde46a2a0ce8f1b98f10eddbd3ea009f4ea3a9d4d0172e4c519deff5aa7f"
+  },
+  "replayPrerequisite": {
+    "status": "DISCLOSED_REQUIRED_ORDER",
+    "requirement": "RUN_NORMAL_MAVEN_GENERATION_AND_VERIFY_BEFORE_DIRECT_JAVASPEC_REPLAY",
+    "firstCommand": "mvn -pl trust-engine-kms-domain -am test",
+    "generatedIgnoredSupportPaths": [
+      "trust-engine-kms-domain/target/generated-sources/javaspec/spec/com/magrathea/trustengine/kms/policy/PolicyDecisionSpecSupport.java",
+      "trust-engine-kms-domain/target/generated-sources/javaspec/spec/com/magrathea/trustengine/kms/policy/PolicyDecisionEffectSpecSupport.java"
+    ],
+    "thenCommands": [
+      "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --class com.magrathea.trustengine.kms.policy.PolicyDecision --example it_preserves_one_canonical_immutable_allow_or_deny_decision --formatter pretty",
+      "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter pretty"
+    ],
+    "datasetWriterReplayClaim": "NOT_PERFORMED"
+  },
+  "independentValidation": [
+    "Seal, chain, all 80 pairs, dual generation boundaries, compilation RED, ancestry, exact five-file scope, patch, hashes, and causal Git transitions pass.",
+    "Candidate keeps real causal tool structure, preserves exact reactor warnings before removing only the harness trailer, neutralizes private roots only in the derived view, and awaits independent curator review.",
+    "Runtime/metadata mismatch and non-comparable handoff component hashes are disclosed exactly.",
+    "No runtime replay or final curation claim."
+  ]
+}
