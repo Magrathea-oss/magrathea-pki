@@ -1,0 +1,159 @@
+{
+  "schemaVersion": "dataset-verification-evidence-v1",
+  "episodeId": "0051-policy-version-canonical-unsigned-decimal",
+  "status": "PASS_WITH_TOOL_REGISTRY_WARNING_CANDIDATE_QUARANTINED_PENDING_INDEPENDENT_REVIEW",
+  "behavior": "PolicyVersion is an immutable long-backed value restricted to 1 through Long.MAX_VALUE, with exact record semantics, minimal ASCII unsigned-decimal parsing/formatting, strict canonical round-trip, and stable non-echoing INVALID_POLICY_VERSION rejection.",
+  "chronology": {
+    "fingerprintAndBaseline": {
+      "sequences": [
+        19,
+        20,
+        97,
+        98,
+        103,
+        104
+      ],
+      "result": "Exact launcher fingerprint; disclosed Java 8 profile exit 64; authoritative Java 21 36/36 baseline."
+    },
+    "describeAndRed": {
+      "sequences": [
+        115,
+        116,
+        121,
+        122,
+        127,
+        128,
+        145,
+        146,
+        169,
+        170
+      ],
+      "result": "Describe-only specification creation, production absence through edit, and structural no-write RED."
+    },
+    "generation": {
+      "sequences": [
+        175,
+        176,
+        181,
+        182
+      ],
+      "result": "Exact run --generate first creation and Generated path; compilation remained RED on parser and pending formatter stub."
+    },
+    "green": {
+      "sequences": [
+        205,
+        206,
+        229,
+        230,
+        253,
+        254,
+        277,
+        278,
+        283,
+        284,
+        289,
+        290,
+        301,
+        302,
+        307,
+        308
+      ],
+      "result": "Coherent record plus typed error, pre-GREEN assertion correction, selected/full 1/1, domain 37/37, Maven test exit 0, zero pending."
+    },
+    "scope": {
+      "sequences": [
+        331,
+        332,
+        355,
+        356,
+        361,
+        362,
+        367,
+        368,
+        397,
+        398,
+        403,
+        404
+      ],
+      "result": "Exact three-path patch, hashes, direct-child commit and tree."
+    }
+  },
+  "singleBehaviorAnalysis": {
+    "status": "PASS",
+    "analysis": "Positive range invariant, canonical parser/formatter, exact record semantics, and stable typed rejection are one PolicyVersion value behavior; the auxiliary exception is required."
+  },
+  "newSubjectBoundaryAnalysis": {
+    "status": "PASS",
+    "analysis": "Describe created trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyVersionSpec.java; production stayed absent through the first spec edit and structural RED; call_uKvgirZpRQIvt5Fe0WnnYAfI|fc_0554471301f12f0f016a58737da48c819184d8285b4322bef6 first created trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicyVersion.java with exact Generated output."
+  },
+  "specificationCorrectionAnalysis": {
+    "status": "PASS",
+    "analysis": "Before any GREEN run, the spec removed an invalid substring assertion that conflated fixed range digits with caller-input echo. Exact fixed exception type, code, and complete message checks remain and no passing behavior was weakened."
+  },
+  "implementationSemanticAnalysis": {
+    "status": "PASS",
+    "analysis": "Constructor excludes non-positive long values. Parser accepts only nonempty ASCII digits beginning 1-9, rejects signs, whitespace, leading zero, non-ASCII and overflow, and Long.toString yields the exact minimal canonical round-trip."
+  },
+  "overclaimAnalysis": {
+    "status": "PASS",
+    "analysis": "No other IDs, policy rules, evaluation/audit, application/infrastructure, RL/preference/evaluation, or scenario completion."
+  },
+  "scope": {
+    "base": "2da76504e0b27ed6108644cc69d7e2d658fe65bf",
+    "final": "aa1252c783d794911cce14141d1e7d1ed10c80e0",
+    "directChild": true,
+    "changedPaths": [
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/InvalidPolicyVersionException.java",
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicyVersion.java",
+      "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyVersionSpec.java"
+    ],
+    "sealChangedFiles": [],
+    "sealChangedFilesDisposition": "Committed before sealing; exact direct-child range used.",
+    "excludedBehaviorAbsent": true
+  },
+  "toolRegistryProvenance": {
+    "runtime": "e173ee8606117faa8c98e39f2a851f2206b1505f9e1b60cb68e039bd33ad057d",
+    "metadata": "e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5",
+    "handoff": "e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5",
+    "valuesAgree": false,
+    "valuesPreservedWithoutNormalization": true,
+    "status": "NON_BLOCKING_PROVENANCE_WARNING_PENDING_INDEPENDENT_REVIEW"
+  },
+  "productionCreation": {
+    "mode": "JAVASPEC_RUN_GENERATE",
+    "toolCallId": "call_uKvgirZpRQIvt5Fe0WnnYAfI|fc_0554471301f12f0f016a58737da48c819184d8285b4322bef6",
+    "command": "cd trust-engine-kms-domain && ../bin/javaspec run --generate --compile --profile java21 --class com.magrathea.trustengine.kms.policy.PolicyVersion --formatter pretty --report target/javaspec-policy-version-generated-red.json",
+    "outputLine": "Generated record skeleton: src/main/java/com/magrathea/trustengine/kms/policy/PolicyVersion.java",
+    "productionPath": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicyVersion.java"
+  },
+  "fileHashes": {
+    "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/InvalidPolicyVersionException.java": "ebdf787215aec39ca659d716676e5df924bb555cb62b9e933341f4fb174fb712",
+    "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicyVersion.java": "db6111e98deffb4687f8a998c16ebed39dd9ea051e575ef9730e6bb0f41712f8",
+    "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyVersionSpec.java": "692d504f14b7de851ae4bd6ec9b37727da49f0dac6321b124647134770fd4192"
+  },
+  "sealedReportHashes": {
+    "baseline": "ad77f76a4140380dbacd4f6a1b2e3f33ef51f1ca9e4eb74b26ab7def100149d7",
+    "structuralRed": "ABSENT_BEFORE_REPORT_EMISSION",
+    "generatedRed": "ABSENT_AFTER_COMPILATION_FAILURE",
+    "selectedGreen": "42f7954f606d32ad9a763af24a16efe28c2b740e242adb88966bdc9383ba5205",
+    "fullGreen": "ce531899568484316641f0d11e309de3f55734ead9c8723475b101bb9648b96c",
+    "domainGreen": "aab8f9178548b413b4691878d06379ecba1fbaf4fe746853db3b1c09d37a1ef4"
+  },
+  "replayPrerequisite": {
+    "status": "DISCLOSED_REQUIRED_ORDER",
+    "requirement": "RUN_NORMAL_MAVEN_GENERATION_AND_TEST_BEFORE_DIRECT_JAVASPEC_REPLAY",
+    "firstCommand": "mvn -pl trust-engine-kms-domain test",
+    "generatedIgnoredSupportPath": "trust-engine-kms-domain/target/generated-sources/javaspec/spec/com/magrathea/trustengine/kms/policy/PolicyVersionSpecSupport.java",
+    "thenCommands": [
+      "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --class com.magrathea.trustengine.kms.policy.PolicyVersion --example it_is_a_positive_immutable_version_with_one_canonical_unsigned_decimal_wire_form --formatter pretty",
+      "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter progress"
+    ],
+    "datasetWriterReplayClaim": "NOT_PERFORMED"
+  },
+  "independentValidation": [
+    "Seal, chain, pairs, generation, ancestry, scope, patch, and hashes pass.",
+    "Candidate keeps real causal tool structure and awaits privacy validation and independent curator review.",
+    "Registry mismatch is disclosed; valuesAgree is false.",
+    "No runtime replay or final curation claim."
+  ]
+}
