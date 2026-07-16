@@ -83,7 +83,7 @@ Feature: Provider-Neutral KMS Key Policy Enforcement
     Then executable requirements must define those semantics and validation evidence before approval policy enforcement is implemented
     And this placeholder claims no approval, authentication, audited SIGN_PREHASHED, production, or compliance support
 
-  @functional-requirement @non-functional-requirement @not-implemented @adr-0012 @REQ-KMS-KEY-POLICY-005
+  @functional-requirement @non-functional-requirement @implemented-and-validated @adr-0012 @REQ-KMS-KEY-POLICY-005
   Scenario Outline: Gate a policy-denial result on identity-aware durable evidence
     Given authorization, ENABLED lifecycle, and intrinsic SIGN usage allow configured-policy evaluation
     And the original denial binding uses PolicyEvaluationId "ZXZhbHVhdGlvbi0wMDAwMQ", caller "certificate-service", KeyHandle "a2V5LWhhbmRsZS0wMDAwMQ", and SIGN_CONTENT
