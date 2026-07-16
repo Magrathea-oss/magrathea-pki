@@ -1,0 +1,110 @@
+{
+  "schemaVersion": "dataset-verification-evidence-v1",
+  "episodeId": "0062-key-handle-strict-malformed-utf16-rejection",
+  "behavior": "KeyHandle rejects malformed UTF-16 before strict UTF-8 sizing while preserving exact valid Unicode, null behavior, record semantics, and the 255-byte boundary.",
+  "requirements": [
+    "REQ-KMS-KEY-AUDIT-004"
+  ],
+  "productionCreationMode": "EXISTING_SUBJECT_BOUNDED_EDIT",
+  "red": {
+    "classification": "EXPECTATION_FAILURE",
+    "selectedExample": "it_rejects_malformed_utf16_tokens_before_utf8_byte_counting",
+    "outcome": "1 total, 0 passed, 1 failed",
+    "meaningfulFailure": "The first unpaired high surrogate was accepted instead of throwing InvalidKeyHandleException.",
+    "reportSha256": "2c25684c6dda08b00873798710c0b18fb1b42477d3aade1cae75da62e0524305"
+  },
+  "green": {
+    "selected": "1/1",
+    "subject": "3/3",
+    "module": "BUILD_SUCCESS_48",
+    "pending": 0,
+    "moduleLogSha256": "33ed6dc412ecb8c1c2cf96b91e848df50e87984ed774bda8e6702c4192838779",
+    "verifiedCases": [
+      "three malformed surrogate forms rejected",
+      "valid decomposed and supplementary Unicode preserved exactly without normalization",
+      "stable non-echoing exception retained",
+      "null NPE, record equality/hash, and 255-byte boundary retained"
+    ]
+  },
+  "cleanReplay": {
+    "status": "PASS_DISCLOSED_REQUIRED_ORDER",
+    "repositoryMutated": false,
+    "preMavenDirectJavaSpec": {
+      "exitCode": 1,
+      "result": "Compilation failed because ignored generated *SpecSupport classes, including KeyHandleSpecSupport, are absent.",
+      "logSha256": "dd2965c082188314efd304df4f232921b761e64515adadb0e1e764f3066aa1de"
+    },
+    "requiredOrder": "Run mvn -pl trust-engine-kms-domain verify before direct JavaSpec replay in a clean archive.",
+    "mavenModule": {
+      "outcome": "48 tests and JavaSpec 48/48; BUILD SUCCESS",
+      "logSha256": "44e563ee0dcf82f1b762e7c65a2ef811cc7fbe9dd74cfe5d16238f42bc9220c2"
+    },
+    "selectedAfterMaven": {
+      "outcome": "1/1",
+      "logSha256": "5063ad5c2286667db57b7e22b1636ba923958bfc5d76a0582ed3785d99af9c6e"
+    },
+    "subjectAfterMaven": {
+      "outcome": "3/3",
+      "logSha256": "15521837ae541babc8e0ef0b3d8d7b4b4741ac01a33523c4f9ac796810b8831b"
+    }
+  },
+  "reactor": {
+    "sealedCandidateExitCode": 1,
+    "sealedCandidateLogSha256": "c4929a6f93b94e018e2d4473353d039b6128954ef44560727cfa300b70793027",
+    "sealedSummary": "238 tests; 28 errors; 146 skipped; handoff omitted the additional failure count.",
+    "cleanFinal": {
+      "exitCode": 1,
+      "summary": "238 tests; 1 unrelated lifecycle failure; 28 UndefinedStep errors; 146 skipped.",
+      "logSha256": "900226acf83c1d6e6aed82e60d81bebcd99be1e8f6d5ed86561c1d396335ed9c"
+    },
+    "cleanBase": {
+      "commit": "3d2ba085c01073f846a13606330c27b7359137f6",
+      "exitCode": 1,
+      "summary": "The same 1 unrelated lifecycle failure and 28 UndefinedStep errors.",
+      "logSha256": "2506668c414394699d4c3101526188b0bdb2aa9170b66b0701697dfb911bb2e4"
+    },
+    "suspectedOwners": [
+      "STORY_DRIVEN",
+      "PROJECT"
+    ],
+    "behaviorRegression": false,
+    "disclosure": "The baseline is not only 28 undefined steps; both clean base and final also contain one unrelated lifecycle assertion failure (expected 1, was 4)."
+  },
+  "scope": {
+    "exactChangedPaths": [
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyHandle.java",
+      "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyHandleSpec.java"
+    ],
+    "productionSha256": "3c4490f2255069523a11e7455f58c2e5a859e2669f8dfc9cefc2cfa42e002493",
+    "specificationSha256": "6b620ebbdebf3e6660a43fff6f2b3dbe45c42191714482be6d9b064342efb44a",
+    "baseCommit": "3d2ba085c01073f846a13606330c27b7359137f6",
+    "baseTree": "67e64b150cc218d71f701edde432bdf71d452fb9",
+    "finalCommit": "62bbd76aa7c2ea79f7dc748adb0d452daf4e36d6",
+    "finalTree": "bb7b112ad36540dc954f6c8aa5ce14314819e8a8",
+    "patchSha256": "5ff2ce10d47196f5a111e67ba66487f296a92e3aee1451abbb83c7936e52a1eb",
+    "patchByteSize": 3332
+  },
+  "toolRegistryProvenance": {
+    "runtimeCombinedFingerprint": "e173ee8606117faa8c98e39f2a851f2206b1505f9e1b60cb68e039bd33ad057d",
+    "metadataCombinedFingerprint": "e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5",
+    "handoffCombinedFingerprint": "e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5",
+    "valuesAgree": false,
+    "valuesPreservedWithoutNormalization": true
+  },
+  "partitionFamily": "kms-key-policy-identity",
+  "coPartitionWith": [
+    "incident-0006-javaspec-nested-enum-return-type-support",
+    "0050-policy-id-canonical-base64url",
+    "0051-policy-version-canonical-unsigned-decimal",
+    "0052-policy-rule-id-canonical-base64url",
+    "0053-policy-evaluation-id-canonical-base64url",
+    "0054-policy-operation-effect-closed-vocabulary",
+    "0055-policy-rule-typed-immutable",
+    "0056-policy-snapshot-bounded-immutable",
+    "0057-policy-decision-immutable-distinct-effect",
+    "0058-policy-evaluator-deterministic-composition",
+    "0059-key-handle-utf8-byte-bound",
+    "0060-policy-denial-event-canonical-secret-minimized",
+    "0061-policy-denial-event-strict-malformed-utf16-rejection"
+  ]
+}

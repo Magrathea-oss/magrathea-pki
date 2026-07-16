@@ -1,0 +1,707 @@
+{
+  "schemaVersion": "2.0",
+  "episodeId": "0062-key-handle-strict-malformed-utf16-rejection",
+  "parentEpisodeId": "0061-policy-denial-event-strict-malformed-utf16-rejection",
+  "continuationId": "kms-key-policy-identity",
+  "provenance": {
+    "captureMode": "RAW_EVENT_STREAM",
+    "promptVersion": "bdd-java-spec-driven-v9",
+    "toolRegistryVersion": "sealed-runtime-combined-sha256:e173ee8606117faa8c98e39f2a851f2206b1505f9e1b60cb68e039bd33ad057d; metadata-combined-sha256:e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5; handoff-combined-sha256:e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5; valuesAgree:false",
+    "initialCommit": "3d2ba085c01073f846a13606330c27b7359137f6",
+    "initialTree": "67e64b150cc218d71f701edde432bdf71d452fb9",
+    "finalCommit": "62bbd76aa7c2ea79f7dc748adb0d452daf4e36d6",
+    "finalTree": "bb7b112ad36540dc954f6c8aa5ce14314819e8a8",
+    "workflow": "bdd-java",
+    "agent": "spec-driven",
+    "effectiveModel": "openai-codex/gpt-5.6-sol",
+    "javaspec": {
+      "version": "1.0.0-RC4-dev-4a140c9",
+      "commit": "4a140c9",
+      "fingerprint": "launcher=1.0.0-RC4-dev-4a140c9; selectedJar=<maven-repository>/io/github/jvmspec/javaspec/1.0.0-RC4-dev-4a140c9/javaspec-1.0.0-RC4-dev-4a140c9.jar; jarSha256=09d4270b13c761d76ac27b876b4d883dace290477b3314ffbded008e97c84ba6"
+    }
+  },
+  "environment": {
+    "os": "Linux x86_64",
+    "javaVersion": "JavaSpec Java 21 target profile",
+    "buildTool": "Apache Maven (installed command)",
+    "repositoryStatus": "Exact implementation commit; clean tracked tree; pre-existing untracked .ide excluded.",
+    "variables": {}
+  },
+  "task": {
+    "userRequest": "Implement exactly one pure-domain JavaSpec RED→GREEN slice for rewritten REQ-KMS-KEY-AUDIT-004: KeyHandle rejects malformed UTF-16 tokens (unpaired high, unpaired low, invalid sequence) before strict UTF-8 byte counting, using stable non-echoing InvalidKeyHandleException. Preserve existing null NPE, exact/no-normalization valid Unicode, record equality/hash, and 255 strict UTF-8 byte boundary. Do not alter PolicyDenialEvent/storage/serializer. One RED, smallest GREEN, full domain/module verification; full reactor may have the disclosed pre-existing rewritten-Gherkin undefined-step baseline, reproduce if red. Commit production/spec only, sealed handoff.",
+    "requirements": [
+      "REQ-KMS-KEY-AUDIT-004"
+    ],
+    "requirementIds": [
+      "REQ-KMS-KEY-AUDIT-004"
+    ],
+    "scenarioIds": [],
+    "allowedFiles": [
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyHandle.java",
+      "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyHandleSpec.java",
+      "trust-engine-kms-domain/target/** (ignored)",
+      "target/** (ignored)",
+      "docs/dataset/** (dataset-writer only)"
+    ]
+  },
+  "admission": {
+    "decision": "ACCEPTED",
+    "reason": "Sealed spec-driven stream proves one existing-subject KeyHandle behavior, RED/GREEN, module 48/48, exact scope, clean replay, minimized derivation, partition, and registry disclosure.",
+    "checks": [
+      {
+        "name": "trainingTarget",
+        "status": "PASS",
+        "evidence": "spec-driven v9 pure-domain KeyHandle behavior; JavaSpec RED/GREEN."
+      },
+      {
+        "name": "sealAndToolChronology",
+        "status": "PASS",
+        "evidence": "263-event chain and exact 42/42/42 tool pairs."
+      },
+      {
+        "name": "toolRegistryProvenance",
+        "status": "WARN",
+        "evidence": "Runtime e173ee8606117faa8c98e39f2a851f2206b1505f9e1b60cb68e039bd33ad057d differs from metadata/handoff e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5; valuesAgree=false."
+      },
+      {
+        "name": "launcherAndExistingSubject",
+        "status": "PASS",
+        "evidence": "Exact JAR provenance before 2/2 baseline; describe/generate not applicable."
+      },
+      {
+        "name": "redGreen",
+        "status": "PASS",
+        "evidence": "Expectation RED; selected 1/1; subject 3/3; module 48/48; zero pending."
+      },
+      {
+        "name": "cleanReplay",
+        "status": "PASS",
+        "evidence": "Maven-first prerequisite; clean 48/48, 1/1, 3/3."
+      },
+      {
+        "name": "reactorLimitation",
+        "status": "WARN",
+        "evidence": "Clean base/final share one lifecycle failure plus 28 undefined steps; no regression."
+      },
+      {
+        "name": "scopePrivacyMinimizationPartition",
+        "status": "PASS",
+        "evidence": "Exact two paths; 18-pair privacy-safe minimized view; kms-key-policy-identity."
+      },
+      {
+        "name": "rlContract",
+        "status": "NOT_APPLICABLE",
+        "evidence": "No RL, preference, evaluation artifact."
+      }
+    ]
+  },
+  "rawObservableEvents": [
+    {
+      "sequence": 0,
+      "timestamp": "2026-07-16T18:13:42.263Z",
+      "eventType": "sealed_provenance",
+      "actor": "trajectory-harness",
+      "toolName": null,
+      "arguments": null,
+      "result": {
+        "traceId": "29981ca7-1b83-487b-9e3e-39fc4b9c8a3d",
+        "captureMode": "RAW_EVENT_STREAM",
+        "agent": "spec-driven",
+        "promptVersion": "bdd-java-spec-driven-v9",
+        "runtimeToolRegistryFingerprint": "e173ee8606117faa8c98e39f2a851f2206b1505f9e1b60cb68e039bd33ad057d",
+        "metadataToolRegistryFingerprint": "e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5",
+        "handoffToolRegistryFingerprint": "e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5",
+        "runtimeMetadataAndHandoffAgree": false,
+        "complete": true,
+        "eventCount": 263,
+        "eventsSha256": "4c7828433c01e1f18a1a86f07ed18b3feb34d55236a1e1d1cb18d10bc07ae52b",
+        "metadataSha256": "5a176fa3b76777794de1741ec121981184ac6fdac49f35f183bb1823213a438b",
+        "sealSha256": "6c8f9a125e1c95b9e6d76c92229c4d1f5d7f5eea6e89b3fa6a7f06904bd6c19a",
+        "finalEventHash": "8446c716cc3d07f232b83f8e9982398c45d2f7b8f0c95c6d19eeb3304f3abc52"
+      },
+      "exitCode": null,
+      "summary": "sealedRawEventStreamWithRegistryWarning"
+    },
+    {
+      "sequence": 31,
+      "timestamp": "2026-07-16T18:14:06.191Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "./bin/javaspec --launcher-fingerprint",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "launcherFingerprint"
+    },
+    {
+      "sequence": 32,
+      "timestamp": "2026-07-16T18:14:06.194Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "./bin/javaspec --launcher-fingerprint",
+        "timeout": 120
+      },
+      "result": "javaspec.launcher.version=1.0.0-RC4-dev-4a140c9\njavaspec.launcher.jar=/home/paperboy/.m2/repository/io/github/jvmspec/javaspec/1.0.0-RC4-dev-4a140c9/javaspec-1.0.0-RC4-dev-4a140c9.jar\njavaspec.launcher.sha256=09d4270b13c761d76ac27b876b4d883dace290477b3314ffbded008e97c84ba6\n",
+      "exitCode": 0,
+      "summary": "launcherFingerprint"
+    },
+    {
+      "sequence": 37,
+      "timestamp": "2026-07-16T18:14:11.751Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git status --short && printf 'BASE_COMMIT=' && git rev-parse HEAD && printf 'BASE_TREE=' && git rev-parse HEAD^{tree}"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "initialGit"
+    },
+    {
+      "sequence": 38,
+      "timestamp": "2026-07-16T18:14:11.757Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git status --short && printf 'BASE_COMMIT=' && git rev-parse HEAD && printf 'BASE_TREE=' && git rev-parse HEAD^{tree}"
+      },
+      "result": "?? .ide/\nBASE_COMMIT=3d2ba085c01073f846a13606330c27b7359137f6\nBASE_TREE=67e64b150cc218d71f701edde432bdf71d452fb9\n",
+      "exitCode": 0,
+      "summary": "initialGit"
+    },
+    {
+      "sequence": 121,
+      "timestamp": "2026-07-16T18:15:17.442Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter pretty --class com.magrathea.trustengine.kms.key.KeyHandle --report target/javaspec-key-handle-baseline.json",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "authoritativeSubjectBaseline"
+    },
+    {
+      "sequence": 122,
+      "timestamp": "2026-07-16T18:15:17.885Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter pretty --class com.magrathea.trustengine.kms.key.KeyHandle --report target/javaspec-key-handle-baseline.json",
+        "timeout": 120
+      },
+      "result": "Found 1 specification(s) in src/test/java.\nspec.com.magrathea.trustengine.kms.key.KeyHandleSpec describes record com.magrathea.trustengine.kms.key.KeyHandle; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KeyHandle.java\nCompilation up to date (93 source file(s), target/javaspec-classes).\nExample results:\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyHandleSpec#it_preserves_a_non_null_opaque_token (it preserves a non null opaque token)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyHandleSpec#it_accepts_only_opaque_tokens_of_at_most_255_utf8_bytes (it accepts only opaque tokens of at most 255 utf8 bytes)\nExamples: 2 total, 2 passed, 0 failed, 0 broken, 0 skipped, 0 pending.\n",
+      "exitCode": 0,
+      "summary": "authoritativeSubjectBaseline"
+    },
+    {
+      "sequence": 151,
+      "timestamp": "2026-07-16T18:17:22.295Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyHandleSpec.java",
+        "edits": [
+          {
+            "oldText": "    }\n}\n",
+            "newText": "    }\n\n    /**\n     * REQ-KMS-KEY-AUDIT-004 — features/kms/key-audit.feature\n     */\n    public void it_rejects_malformed_utf16_tokens_before_utf8_byte_counting() {\n        String decomposedToken = \"key-e\\u0301-\\uD83D\\uDD11\";\n        String composedToken = \"key-\\u00E9-\\uD83D\\uDD11\";\n\n        KeyHandle exactHandle = new KeyHandle(decomposedToken);\n        shouldEqual(exactHandle.token(), decomposedToken);\n        shouldEqual(exactHandle.equals(new KeyHandle(composedToken)), false);\n\n        String[] malformedTokens = {\n                \"\\uD800\",\n                \"\\uDC00\",\n                \"\\uDC00\\uD800\"\n        };\n\n        for (String malformedToken : malformedTokens) {\n            try {\n                new KeyHandle(malformedToken);\n                throw new AssertionError(\"Expected malformed UTF-16 to be rejected\");\n            } catch (InvalidKeyHandleException invalidHandle) {\n                shouldEqual(\n                        invalidHandle.getMessage(),\n                        \"KeyHandle token must not exceed 255 UTF-8 bytes\");\n                shouldEqual(invalidHandle.getMessage().contains(malformedToken), false);\n            }\n        }\n    }\n}\n"
+          }
+        ]
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "singleSpecificationEdit"
+    },
+    {
+      "sequence": 152,
+      "timestamp": "2026-07-16T18:17:22.296Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyHandleSpec.java",
+        "edits": [
+          {
+            "oldText": "    }\n}\n",
+            "newText": "    }\n\n    /**\n     * REQ-KMS-KEY-AUDIT-004 — features/kms/key-audit.feature\n     */\n    public void it_rejects_malformed_utf16_tokens_before_utf8_byte_counting() {\n        String decomposedToken = \"key-e\\u0301-\\uD83D\\uDD11\";\n        String composedToken = \"key-\\u00E9-\\uD83D\\uDD11\";\n\n        KeyHandle exactHandle = new KeyHandle(decomposedToken);\n        shouldEqual(exactHandle.token(), decomposedToken);\n        shouldEqual(exactHandle.equals(new KeyHandle(composedToken)), false);\n\n        String[] malformedTokens = {\n                \"\\uD800\",\n                \"\\uDC00\",\n                \"\\uDC00\\uD800\"\n        };\n\n        for (String malformedToken : malformedTokens) {\n            try {\n                new KeyHandle(malformedToken);\n                throw new AssertionError(\"Expected malformed UTF-16 to be rejected\");\n            } catch (InvalidKeyHandleException invalidHandle) {\n                shouldEqual(\n                        invalidHandle.getMessage(),\n                        \"KeyHandle token must not exceed 255 UTF-8 bytes\");\n                shouldEqual(invalidHandle.getMessage().contains(malformedToken), false);\n            }\n        }\n    }\n}\n"
+          }
+        ]
+      },
+      "result": "Successfully replaced 1 block(s) in trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyHandleSpec.java.",
+      "exitCode": 0,
+      "summary": "singleSpecificationEdit"
+    },
+    {
+      "sequence": 163,
+      "timestamp": "2026-07-16T18:17:30.238Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter pretty --stop-on-failure --class com.magrathea.trustengine.kms.key.KeyHandle --example it_rejects_malformed_utf16_tokens_before_utf8_byte_counting --report target/javaspec-key-handle-red.json",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "meaningfulExpectationRed"
+    },
+    {
+      "sequence": 164,
+      "timestamp": "2026-07-16T18:17:31.219Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter pretty --stop-on-failure --class com.magrathea.trustengine.kms.key.KeyHandle --example it_rejects_malformed_utf16_tokens_before_utf8_byte_counting --report target/javaspec-key-handle-red.json",
+        "timeout": 120
+      },
+      "result": "Found 1 specification(s) in src/test/java.\nspec.com.magrathea.trustengine.kms.key.KeyHandleSpec describes record com.magrathea.trustengine.kms.key.KeyHandle; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KeyHandle.java\nCompiled 93 source file(s) to target/javaspec-classes.\nExample results:\n  FAILED spec.com.magrathea.trustengine.kms.key.KeyHandleSpec#it_rejects_malformed_utf16_tokens_before_utf8_byte_counting (it rejects malformed utf16 tokens before utf8 byte counting): Assertion failed - java.lang.AssertionError: Expected malformed UTF-16 to be rejected\nExamples: 1 total, 0 passed, 1 failed, 0 broken, 0 skipped, 0 pending.\nFailed examples:\n  FAILED spec.com.magrathea.trustengine.kms.key.KeyHandleSpec#it_rejects_malformed_utf16_tokens_before_utf8_byte_counting (it rejects malformed utf16 tokens before utf8 byte counting): Assertion failed - java.lang.AssertionError: Expected malformed UTF-16 to be rejected\n\n\nCommand exited with code 1",
+      "exitCode": 1,
+      "summary": "meaningfulExpectationRed"
+    },
+    {
+      "sequence": 169,
+      "timestamp": "2026-07-16T18:17:49.896Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyHandle.java",
+        "edits": [
+          {
+            "oldText": "import java.nio.charset.StandardCharsets;\nimport java.util.Objects;\n",
+            "newText": "import java.nio.CharBuffer;\nimport java.nio.charset.CharacterCodingException;\nimport java.nio.charset.CodingErrorAction;\nimport java.nio.charset.StandardCharsets;\nimport java.util.Objects;\n"
+          },
+          {
+            "oldText": "        if (token.getBytes(StandardCharsets.UTF_8).length > MAX_TOKEN_UTF8_BYTES) {\n            throw new InvalidKeyHandleException();\n        }\n    }\n}",
+            "newText": "        if (strictUtf8Length(token) > MAX_TOKEN_UTF8_BYTES) {\n            throw new InvalidKeyHandleException();\n        }\n    }\n\n    private static int strictUtf8Length(String token) {\n        try {\n            return StandardCharsets.UTF_8.newEncoder()\n                    .onMalformedInput(CodingErrorAction.REPORT)\n                    .onUnmappableCharacter(CodingErrorAction.REPORT)\n                    .encode(CharBuffer.wrap(token))\n                    .remaining();\n        } catch (CharacterCodingException malformedToken) {\n            throw new InvalidKeyHandleException();\n        }\n    }\n}"
+          }
+        ]
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "smallestCoherentGreenEdit"
+    },
+    {
+      "sequence": 170,
+      "timestamp": "2026-07-16T18:17:49.896Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyHandle.java",
+        "edits": [
+          {
+            "oldText": "import java.nio.charset.StandardCharsets;\nimport java.util.Objects;\n",
+            "newText": "import java.nio.CharBuffer;\nimport java.nio.charset.CharacterCodingException;\nimport java.nio.charset.CodingErrorAction;\nimport java.nio.charset.StandardCharsets;\nimport java.util.Objects;\n"
+          },
+          {
+            "oldText": "        if (token.getBytes(StandardCharsets.UTF_8).length > MAX_TOKEN_UTF8_BYTES) {\n            throw new InvalidKeyHandleException();\n        }\n    }\n}",
+            "newText": "        if (strictUtf8Length(token) > MAX_TOKEN_UTF8_BYTES) {\n            throw new InvalidKeyHandleException();\n        }\n    }\n\n    private static int strictUtf8Length(String token) {\n        try {\n            return StandardCharsets.UTF_8.newEncoder()\n                    .onMalformedInput(CodingErrorAction.REPORT)\n                    .onUnmappableCharacter(CodingErrorAction.REPORT)\n                    .encode(CharBuffer.wrap(token))\n                    .remaining();\n        } catch (CharacterCodingException malformedToken) {\n            throw new InvalidKeyHandleException();\n        }\n    }\n}"
+          }
+        ]
+      },
+      "result": "Successfully replaced 2 block(s) in trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyHandle.java.",
+      "exitCode": 0,
+      "summary": "smallestCoherentGreenEdit"
+    },
+    {
+      "sequence": 175,
+      "timestamp": "2026-07-16T18:17:53.968Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git diff --check && git diff --stat && git diff -- trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyHandle.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyHandleSpec.java"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "greenPatchReview"
+    },
+    {
+      "sequence": 176,
+      "timestamp": "2026-07-16T18:17:53.979Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git diff --check && git diff --stat && git diff -- trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyHandle.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyHandleSpec.java"
+      },
+      "result": " .../magrathea/trustengine/kms/key/KeyHandle.java   | 17 +++++++++++-\n .../trustengine/kms/key/KeyHandleSpec.java         | 30 ++++++++++++++++++++++\n 2 files changed, 46 insertions(+), 1 deletion(-)\ndiff --git a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyHandle.java b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyHandle.java\nindex 6918c03..5f84b41 100644\n--- a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyHandle.java\n+++ b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyHandle.java\n@@ -1,5 +1,8 @@\n package com.magrathea.trustengine.kms.key;\n \n+import java.nio.CharBuffer;\n+import java.nio.charset.CharacterCodingException;\n+import java.nio.charset.CodingErrorAction;\n import java.nio.charset.StandardCharsets;\n import java.util.Objects;\n \n@@ -8,7 +11,19 @@ public record KeyHandle(String token) {\n \n     public KeyHandle {\n         Objects.requireNonNull(token, \"token must not be null\");\n-        if (token.getBytes(StandardCharsets.UTF_8).length > MAX_TOKEN_UTF8_BYTES) {\n+        if (strictUtf8Length(token) > MAX_TOKEN_UTF8_BYTES) {\n+            throw new InvalidKeyHandleException();\n+        }\n+    }\n+\n+    private static int strictUtf8Length(String token) {\n+        try {\n+            return StandardCharsets.UTF_8.newEncoder()\n+                    .onMalformedInput(CodingErrorAction.REPORT)\n+                    .onUnmappableCharacter(CodingErrorAction.REPORT)\n+                    .encode(CharBuffer.wrap(token))\n+                    .remaining();\n+        } catch (CharacterCodingException malformedToken) {\n             throw new InvalidKeyHandleException();\n         }\n     }\ndiff --git a/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyHandleSpec.java b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyHandleSpec.java\nindex 7edc427..8ef8d73 100644\n--- a/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyHandleSpec.java\n+++ b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyHandleSpec.java\n@@ -45,4 +45,34 @@ public class KeyHandleSpec extends KeyHandleSpecSupport {\n             shouldEqual(invalidHandle.getMessage().contains(oversizedToken), false);\n         }\n     }\n+\n+    /**\n+     * REQ-KMS-KEY-AUDIT-004 — features/kms/key-audit.feature\n+     */\n+    public void it_rejects_malformed_utf16_tokens_before_utf8_byte_counting() {\n+        String decomposedToken = \"key-e\\u0301-\\uD83D\\uDD11\";\n+        String composedToken = \"key-\\u00E9-\\uD83D\\uDD11\";\n+\n+        KeyHandle exactHandle = new KeyHandle(decomposedToken);\n+        shouldEqual(exactHandle.token(), decomposedToken);\n+        shouldEqual(exactHandle.equals(new KeyHandle(composedToken)), false);\n+\n+        String[] malformedTokens = {\n+                \"\\uD800\",\n+                \"\\uDC00\",\n+                \"\\uDC00\\uD800\"\n+        };\n+\n+        for (String malformedToken : malformedTokens) {\n+            try {\n+                new KeyHandle(malformedToken);\n+                throw new AssertionError(\"Expected malformed UTF-16 to be rejected\");\n+            } catch (InvalidKeyHandleException invalidHandle) {\n+                shouldEqual(\n+                        invalidHandle.getMessage(),\n+                        \"KeyHandle token must not exceed 255 UTF-8 bytes\");\n+                shouldEqual(invalidHandle.getMessage().contains(malformedToken), false);\n+            }\n+        }\n+    }\n }\n",
+      "exitCode": 0,
+      "summary": "greenPatchReview"
+    },
+    {
+      "sequence": 181,
+      "timestamp": "2026-07-16T18:18:00.285Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter pretty --class com.magrathea.trustengine.kms.key.KeyHandle --example it_rejects_malformed_utf16_tokens_before_utf8_byte_counting --report target/javaspec-key-handle-green.json",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "selectedGreen"
+    },
+    {
+      "sequence": 182,
+      "timestamp": "2026-07-16T18:18:01.203Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter pretty --class com.magrathea.trustengine.kms.key.KeyHandle --example it_rejects_malformed_utf16_tokens_before_utf8_byte_counting --report target/javaspec-key-handle-green.json",
+        "timeout": 120
+      },
+      "result": "Found 1 specification(s) in src/test/java.\nspec.com.magrathea.trustengine.kms.key.KeyHandleSpec describes record com.magrathea.trustengine.kms.key.KeyHandle; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KeyHandle.java\nCompiled 93 source file(s) to target/javaspec-classes.\nExample results:\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyHandleSpec#it_rejects_malformed_utf16_tokens_before_utf8_byte_counting (it rejects malformed utf16 tokens before utf8 byte counting)\nExamples: 1 total, 1 passed, 0 failed, 0 broken, 0 skipped, 0 pending.\n",
+      "exitCode": 0,
+      "summary": "selectedGreen"
+    },
+    {
+      "sequence": 187,
+      "timestamp": "2026-07-16T18:18:07.564Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter pretty --class com.magrathea.trustengine.kms.key.KeyHandle --report target/javaspec-key-handle-full.json",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "subjectGreenThreeOfThree"
+    },
+    {
+      "sequence": 188,
+      "timestamp": "2026-07-16T18:18:08.007Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter pretty --class com.magrathea.trustengine.kms.key.KeyHandle --report target/javaspec-key-handle-full.json",
+        "timeout": 120
+      },
+      "result": "Found 1 specification(s) in src/test/java.\nspec.com.magrathea.trustengine.kms.key.KeyHandleSpec describes record com.magrathea.trustengine.kms.key.KeyHandle; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KeyHandle.java\nCompilation up to date (93 source file(s), target/javaspec-classes).\nExample results:\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyHandleSpec#it_preserves_a_non_null_opaque_token (it preserves a non null opaque token)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyHandleSpec#it_accepts_only_opaque_tokens_of_at_most_255_utf8_bytes (it accepts only opaque tokens of at most 255 utf8 bytes)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyHandleSpec#it_rejects_malformed_utf16_tokens_before_utf8_byte_counting (it rejects malformed utf16 tokens before utf8 byte counting)\nExamples: 3 total, 3 passed, 0 failed, 0 broken, 0 skipped, 0 pending.\n",
+      "exitCode": 0,
+      "summary": "subjectGreenThreeOfThree"
+    },
+    {
+      "sequence": 193,
+      "timestamp": "2026-07-16T18:18:14.624Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "set -o pipefail; mvn -pl trust-engine-kms-domain verify > trust-engine-kms-domain/target/module-green.log 2>&1; status=$?; sha256sum trust-engine-kms-domain/target/module-green.log; grep -E 'Tests run:|Examples:|BUILD (SUCCESS|FAILURE)|Total time:' trust-engine-kms-domain/target/module-green.log | tail -25; exit $status",
+        "timeout": 240
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "moduleGreenFortyEight"
+    },
+    {
+      "sequence": 194,
+      "timestamp": "2026-07-16T18:18:19.352Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "set -o pipefail; mvn -pl trust-engine-kms-domain verify > trust-engine-kms-domain/target/module-green.log 2>&1; status=$?; sha256sum trust-engine-kms-domain/target/module-green.log; grep -E 'Tests run:|Examples:|BUILD (SUCCESS|FAILURE)|Total time:' trust-engine-kms-domain/target/module-green.log | tail -25; exit $status",
+        "timeout": 240
+      },
+      "result": "33ed6dc412ecb8c1c2cf96b91e848df50e87984ed774bda8e6702c4192838779  trust-engine-kms-domain/target/module-green.log\n[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s -- in spec.com.magrathea.trustengine.kms.policy.PolicyEvaluatorSpec\n[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s -- in spec.com.magrathea.trustengine.kms.policy.PolicyIdSpec\n[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s -- in spec.com.magrathea.trustengine.kms.policy.PolicyOperationSpec\n[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s -- in spec.com.magrathea.trustengine.kms.policy.PolicyRuleIdSpec\n[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in spec.com.magrathea.trustengine.kms.policy.PolicyRuleSpec\n[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s -- in spec.com.magrathea.trustengine.kms.policy.PolicySnapshotSpec\n[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in spec.com.magrathea.trustengine.kms.policy.PolicyVersionSpec\n[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s -- in spec.com.magrathea.trustengine.kms.signing.Sha256PrehashedDigestSpec\n[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s -- in spec.com.magrathea.trustengine.kms.signing.SigningAuditEventIdSpec\n[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s -- in spec.com.magrathea.trustengine.kms.signing.SigningAuditEventTypeSpec\n[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s -- in spec.com.magrathea.trustengine.kms.signing.SigningFailureResultSpec\n[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s -- in spec.com.magrathea.trustengine.kms.signing.SigningOperationIdSpec\n[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s -- in spec.com.magrathea.trustengine.kms.signing.SigningOperationKindSpec\n[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s -- in spec.com.magrathea.trustengine.kms.signing.SigningOperationStateSpec\n[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in spec.com.magrathea.trustengine.kms.signing.SigningRequestBindingSpec\n[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s -- in spec.com.magrathea.trustengine.kms.signing.SigningRequestFingerprintSpec\n[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s -- in spec.com.magrathea.trustengine.kms.signing.SigningSchemeSpec\n[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s -- in spec.com.magrathea.trustengine.kms.signing.SigningSuccessResultSpec\n[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s -- in spec.com.magrathea.trustengine.kms.signing.SigningTerminalOutcomeSpec\n[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in spec.com.magrathea.trustengine.kms.signing.SigningTerminalResultSpec\n[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s -- in spec.com.magrathea.trustengine.kms.signing.SigningUncertainResultSpec\n[INFO] Tests run: 48, Failures: 0, Errors: 0, Skipped: 0\n[INFO] javaspec: Examples: 48 total, 48 passed, 0 failed, 0 broken, 0 skipped, 0 pending.\n[INFO] BUILD SUCCESS\n[INFO] Total time:  4.050 s\n",
+      "exitCode": 0,
+      "summary": "moduleGreenFortyEight"
+    },
+    {
+      "sequence": 199,
+      "timestamp": "2026-07-16T18:18:25.366Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "set -o pipefail; mvn verify > trust-engine-kms-domain/target/reactor-verification.log 2>&1; status=$?; sha256sum trust-engine-kms-domain/target/reactor-verification.log; grep -E 'Tests run:|Scenarios \\(|Steps \\(|Undefined|BUILD (SUCCESS|FAILURE)|Total time:|Failed to execute goal' trust-engine-kms-domain/target/reactor-verification.log | tail -60; exit $status",
+        "timeout": 600
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "reactorFailure"
+    },
+    {
+      "sequence": 200,
+      "timestamp": "2026-07-16T18:18:32.378Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "set -o pipefail; mvn verify > trust-engine-kms-domain/target/reactor-verification.log 2>&1; status=$?; sha256sum trust-engine-kms-domain/target/reactor-verification.log; grep -E 'Tests run:|Scenarios \\(|Steps \\(|Undefined|BUILD (SUCCESS|FAILURE)|Total time:|Failed to execute goal' trust-engine-kms-domain/target/reactor-verification.log | tail -60; exit $status",
+        "timeout": 600
+      },
+      "result": "c4929a6f93b94e018e2d4473353d039b6128954ef44560727cfa300b70793027  trust-engine-kms-domain/target/reactor-verification.log\n[ERROR]   Run 6: KmsKeyAuditCucumberTest.Example #1.4 » UndefinedStep The step 'this canonical policy-denial event is constructed from:' and 8 other step(s) are undefined.\n[ERROR]   Run 7: KmsKeyAuditCucumberTest.Example #1.4 » UndefinedStep The step 'this canonical policy-denial event is constructed from:' and 6 other step(s) are undefined.\n[ERROR]   Run 2: KmsKeyAuditCucumberTest.Example #1.5 » UndefinedStep The step 'this canonical policy-denial event is constructed from:' and 6 other step(s) are undefined.\n[ERROR]   Run 3: KmsKeyAuditCucumberTest.Example #1.5 » UndefinedStep The step 'this canonical policy-denial event is constructed from:' and 8 other step(s) are undefined.\n[ERROR]   Run 4: KmsKeyAuditCucumberTest.Example #1.5 » UndefinedStep The step 'this canonical policy-denial event is constructed from:' and 6 other step(s) are undefined.\n[ERROR]   Run 2: KmsKeyAuditCucumberTest.Example #1.6 » UndefinedStep The step 'this canonical policy-denial event is constructed from:' and 6 other step(s) are undefined.\n[ERROR]   Run 3: KmsKeyAuditCucumberTest.Example #1.6 » UndefinedStep The step 'this canonical policy-denial event is constructed from:' and 8 other step(s) are undefined.\n[ERROR]   Run 4: KmsKeyAuditCucumberTest.Example #1.6 » UndefinedStep The step 'this canonical policy-denial event is constructed from:' and 6 other step(s) are undefined.\n[ERROR]   Run 2: KmsKeyAuditCucumberTest.Example #1.7 » UndefinedStep The step 'this canonical policy-denial event is constructed from:' and 6 other step(s) are undefined.\n[ERROR]   Run 3: KmsKeyAuditCucumberTest.Example #1.7 » UndefinedStep The step 'this canonical policy-denial event is constructed from:' and 8 other step(s) are undefined.\n[ERROR]   Run 4: KmsKeyAuditCucumberTest.Example #1.7 » UndefinedStep The step 'this canonical policy-denial event is constructed from:' and 6 other step(s) are undefined.\n[ERROR]   Run 2: KmsKeyAuditCucumberTest.Example #1.8 » UndefinedStep The step 'this canonical policy-denial event is constructed from:' and 8 other step(s) are undefined.\n[ERROR]   Run 3: KmsKeyAuditCucumberTest.Example #1.8 » UndefinedStep The step 'this canonical policy-denial event is constructed from:' and 6 other step(s) are undefined.\n[ERROR]   Run 2: KmsKeyAuditCucumberTest.Example #1.9 » UndefinedStep The step 'this canonical policy-denial event is constructed from:' and 8 other step(s) are undefined.\n[ERROR]   Run 3: KmsKeyAuditCucumberTest.Example #1.9 » UndefinedStep The step 'this canonical policy-denial event is constructed from:' and 6 other step(s) are undefined.\n[ERROR]   KmsKeyAuditCucumberTest.Refuse an extent that cannot fit before mutating the bounded outbox » UndefinedStep The step 'this canonical policy-denial event is constructed from:' and 6 other step(s) are undefined.\n[ERROR]   KmsKeyAuditCucumberTest.Replay the exact canonical event without another durable-store mutation » UndefinedStep The step 'this canonical policy-denial event is constructed from:' and 5 other step(s) are undefined.\n[ERROR]   KmsPolicyDenialAuditCucumberTest.Commit one canonical secret-minimized event in a fixed immutable identity extent » UndefinedStep The step 'this canonical policy-denial event is constructed from:' and 17 other step(s) are undefined.\n[ERROR]   Run 5: KmsPolicyDenialAuditCucumberTest.Example #1.1 » UndefinedStep The step 'this canonical policy-denial event is constructed from:' and 6 other step(s) are undefined.\n[ERROR]   Run 6: KmsPolicyDenialAuditCucumberTest.Example #1.1 » UndefinedStep The step 'this canonical policy-denial event is constructed from:' and 12 other step(s) are undefined.\n[ERROR]   Run 7: KmsPolicyDenialAuditCucumberTest.Example #1.1 » UndefinedStep The step 'this canonical policy-denial event is constructed from:' and 13 other step(s) are undefined.\n[ERROR]   Run 8: KmsPolicyDenialAuditCucumberTest.Example #1.1 » UndefinedStep The step 'this canonical policy-denial event is constructed from:' and 8 other step(s) are undefined.\n[ERROR]   Run 9: KmsPolicyDenialAuditCucumberTest.Example #1.1 » UndefinedStep The step 'this canonical policy-denial event is constructed from:' and 6 other step(s) are undefined.\n[ERROR]   Run 10: KmsPolicyDenialAuditCucumberTest.Example #1.1 » UndefinedStep The step 'this canonical policy-denial event is constructed from:' and 6 other step(s) are undefined.\n[ERROR]   KmsPolicyDenialAuditCucumberTest.Example #1.10 » UndefinedStep The step 'this canonical policy-denial event is constructed from:' and 8 other step(s) are undefined.\n[ERROR]   KmsPolicyDenialAuditCucumberTest.Example #1.11 » UndefinedStep The step 'this canonical policy-denial event is constructed from:' and 8 other step(s) are undefined.\n[ERROR]   Run 5: KmsPolicyDenialAuditCucumberTest.Example #1.2 » UndefinedStep The step 'this canonical policy-denial event is constructed from:' and 6 other step(s) are undefined.\n[ERROR]   Run 6: KmsPolicyDenialAuditCucumberTest.Example #1.2 » UndefinedStep The step 'this canonical policy-denial event is constructed from:' and 12 other step(s) are undefined.\n[ERROR]   Run 7: KmsPolicyDenialAuditCucumberTest.Example #1.2 » UndefinedStep The step 'this canonical policy-denial event is constructed from:' and 13 other step(s) are undefined.\n[ERROR]   Run 8: KmsPolicyDenialAuditCucumberTest.Example #1.2 » UndefinedStep The step 'this canonical policy-denial event is constructed from:' and 8 other step(s) are undefined.\n[ERROR]   Run 9: KmsPolicyDenialAuditCucumberTest.Example #1.2 » UndefinedStep The step 'this canonical policy-denial event is constructed from:' and 6 other step(s) are undefined.\n[ERROR]   Run 10: KmsPolicyDenialAuditCucumberTest.Example #1.2 » UndefinedStep The step 'this canonical policy-denial event is constructed from:' and 6 other step(s) are undefined.\n[ERROR]   Run 4: KmsPolicyDenialAuditCucumberTest.Example #1.3 » UndefinedStep The step 'this canonical policy-denial event is constructed from:' and 6 other step(s) are undefined.\n[ERROR]   Run 5: KmsPolicyDenialAuditCucumberTest.Example #1.3 » UndefinedStep The step 'this canonical policy-denial event is constructed from:' and 12 other step(s) are undefined.\n[ERROR]   Run 6: KmsPolicyDenialAuditCucumberTest.Example #1.3 » UndefinedStep The step 'this canonical policy-denial event is constructed from:' and 8 other step(s) are undefined.\n[ERROR]   Run 7: KmsPolicyDenialAuditCucumberTest.Example #1.3 » UndefinedStep The step 'this canonical policy-denial event is constructed from:' and 6 other step(s) are undefined.\n[ERROR]   Run 8: KmsPolicyDenialAuditCucumberTest.Example #1.3 » UndefinedStep The step 'this canonical policy-denial event is constructed from:' and 6 other step(s) are undefined.\n[ERROR]   Run 4: KmsPolicyDenialAuditCucumberTest.Example #1.4 » UndefinedStep The step 'this canonical policy-denial event is constructed from:' and 6 other step(s) are undefined.\n[ERROR]   Run 5: KmsPolicyDenialAuditCucumberTest.Example #1.4 » UndefinedStep The step 'this canonical policy-denial event is constructed from:' and 12 other step(s) are undefined.\n[ERROR]   Run 6: KmsPolicyDenialAuditCucumberTest.Example #1.4 » UndefinedStep The step 'this canonical policy-denial event is constructed from:' and 8 other step(s) are undefined.\n[ERROR]   Run 7: KmsPolicyDenialAuditCucumberTest.Example #1.4 » UndefinedStep The step 'this canonical policy-denial event is constructed from:' and 6 other step(s) are undefined.\n[ERROR]   Run 2: KmsPolicyDenialAuditCucumberTest.Example #1.5 » UndefinedStep The step 'this canonical policy-denial event is constructed from:' and 6 other step(s) are undefined.\n[ERROR]   Run 3: KmsPolicyDenialAuditCucumberTest.Example #1.5 » UndefinedStep The step 'this canonical policy-denial event is constructed from:' and 8 other step(s) are undefined.\n[ERROR]   Run 4: KmsPolicyDenialAuditCucumberTest.Example #1.5 » UndefinedStep The step 'this canonical policy-denial event is constructed from:' and 6 other step(s) are undefined.\n[ERROR]   Run 2: KmsPolicyDenialAuditCucumberTest.Example #1.6 » UndefinedStep The step 'this canonical policy-denial event is constructed from:' and 6 other step(s) are undefined.\n[ERROR]   Run 3: KmsPolicyDenialAuditCucumberTest.Example #1.6 » UndefinedStep The step 'this canonical policy-denial event is constructed from:' and 8 other step(s) are undefined.\n[ERROR]   Run 4: KmsPolicyDenialAuditCucumberTest.Example #1.6 » UndefinedStep The step 'this canonical policy-denial event is constructed from:' and 6 other step(s) are undefined.\n[ERROR]   Run 2: KmsPolicyDenialAuditCucumberTest.Example #1.7 » UndefinedStep The step 'this canonical policy-denial event is constructed from:' and 6 other step(s) are undefined.\n[ERROR]   Run 3: KmsPolicyDenialAuditCucumberTest.Example #1.7 » UndefinedStep The step 'this canonical policy-denial event is constructed from:' and 8 other step(s) are undefined.\n[ERROR]   Run 4: KmsPolicyDenialAuditCucumberTest.Example #1.7 » UndefinedStep The step 'this canonical policy-denial event is constructed from:' and 6 other step(s) are undefined.\n[ERROR]   Run 2: KmsPolicyDenialAuditCucumberTest.Example #1.8 » UndefinedStep The step 'this canonical policy-denial event is constructed from:' and 8 other step(s) are undefined.\n[ERROR]   Run 3: KmsPolicyDenialAuditCucumberTest.Example #1.8 » UndefinedStep The step 'this canonical policy-denial event is constructed from:' and 6 other step(s) are undefined.\n[ERROR]   Run 2: KmsPolicyDenialAuditCucumberTest.Example #1.9 » UndefinedStep The step 'this canonical policy-denial event is constructed from:' and 8 other step(s) are undefined.\n[ERROR]   Run 3: KmsPolicyDenialAuditCucumberTest.Example #1.9 » UndefinedStep The step 'this canonical policy-denial event is constructed from:' and 6 other step(s) are undefined.\n[ERROR]   KmsPolicyDenialAuditCucumberTest.Refuse an extent that cannot fit before mutating the bounded outbox » UndefinedStep The step 'this canonical policy-denial event is constructed from:' and 6 other step(s) are undefined.\n[ERROR]   KmsPolicyDenialAuditCucumberTest.Replay the exact canonical event without another durable-store mutation » UndefinedStep The step 'this canonical policy-denial event is constructed from:' and 5 other step(s) are undefined.\n[ERROR] Tests run: 238, Failures: 0, Errors: 28, Skipped: 146\n[INFO] BUILD FAILURE\n[INFO] Total time:  6.461 s\n[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.5.6:test (default-test) on project trust-engine-kms-acceptance-tests: \n\n\nCommand exited with code 1",
+      "exitCode": 1,
+      "summary": "reactorFailure"
+    },
+    {
+      "sequence": 211,
+      "timestamp": "2026-07-16T18:18:51.043Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git add -- trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyHandle.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyHandleSpec.java && git commit -m \"Reject malformed UTF-16 key handles\" -- trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyHandle.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyHandleSpec.java",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "implementationCommit"
+    },
+    {
+      "sequence": 212,
+      "timestamp": "2026-07-16T18:18:51.051Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git add -- trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyHandle.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyHandleSpec.java && git commit -m \"Reject malformed UTF-16 key handles\" -- trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyHandle.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyHandleSpec.java",
+        "timeout": 120
+      },
+      "result": "[master 62bbd76] Reject malformed UTF-16 key handles\n 2 files changed, 46 insertions(+), 1 deletion(-)\n",
+      "exitCode": 0,
+      "summary": "implementationCommit"
+    },
+    {
+      "sequence": 217,
+      "timestamp": "2026-07-16T18:18:55.653Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "printf 'FINAL_COMMIT=' && git rev-parse HEAD && printf 'FINAL_TREE=' && git rev-parse HEAD^{tree} && git show --stat --oneline --name-only --format=fuller HEAD && printf '\\nWORKTREE_STATUS\\n' && git status --short"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "finalGitHashesAndScope"
+    },
+    {
+      "sequence": 218,
+      "timestamp": "2026-07-16T18:18:55.661Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "printf 'FINAL_COMMIT=' && git rev-parse HEAD && printf 'FINAL_TREE=' && git rev-parse HEAD^{tree} && git show --stat --oneline --name-only --format=fuller HEAD && printf '\\nWORKTREE_STATUS\\n' && git status --short"
+      },
+      "result": "FINAL_COMMIT=62bbd76aa7c2ea79f7dc748adb0d452daf4e36d6\nFINAL_TREE=bb7b112ad36540dc954f6c8aa5ce14314819e8a8\ncommit 62bbd76\nAuthor:     Mario Giustiniani <mariogiustiniani@gmail.com>\nAuthorDate: Thu Jul 16 20:18:51 2026 +0200\nCommit:     Mario Giustiniani <mariogiustiniani@gmail.com>\nCommitDate: Thu Jul 16 20:18:51 2026 +0200\n\n    Reject malformed UTF-16 key handles\n\ntrust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyHandle.java\ntrust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyHandleSpec.java\n\nWORKTREE_STATUS\n?? .ide/\n",
+      "exitCode": 0,
+      "summary": "finalGitHashesAndScope"
+    },
+    {
+      "sequence": 258,
+      "timestamp": "2026-07-16T18:20:15.718Z",
+      "eventType": "implementation_handoff",
+      "actor": "spec-driven",
+      "toolName": null,
+      "arguments": null,
+      "result": "```yaml\nhandoff:\n  outcome: BEHAVIOR_VERIFIED\n  sliceId: REQ-KMS-KEY-AUDIT-004-keyhandle-malformed-utf16\n  requirementId: REQ-KMS-KEY-AUDIT-004\n  scenario: Reject malformed UTF-16 at the strict canonical UTF-8 boundary\n  approvedBehavior: >\n    KeyHandle rejects unpaired high surrogates, unpaired low surrogates, and\n    reverse low-high surrogate sequences using the existing stable,\n    non-echoing InvalidKeyHandleException before strict UTF-8 byte counting.\n\n  workflowName: bdd-java\n  implementationPromptVersion: bdd-java-spec-driven-v9\n  datasetRecordingRequested: true\n  captureMode: RAW_EVENT_STREAM\n  implementationTraceId: 29981ca7-1b83-487b-9e3e-39fc4b9c8a3d\n  rawEventStreamLocation: /home/paperboy/.pi/agent/trajectories/019f5dc5-436e-7600-9301-15f4d2cd4e03/29981ca7-1b83-487b-9e3e-39fc4b9c8a3d/events.jsonl\n  sealStatus: PENDING_DELEGATE_AGENT_EXIT\n  toolRegistryFingerprint: e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5\n\n  javaspecFingerprint:\n    launcherVersion: 1.0.0-RC4-dev-4a140c9\n    jar: /home/paperboy/.m2/repository/io/github/jvmspec/javaspec/1.0.0-RC4-dev-4a140c9/javaspec-1.0.0-RC4-dev-4a140c9.jar\n    sha256: 09d4270b13c761d76ac27b876b4d883dace290477b3314ffbded008e97c84ba6\n  productionCreationMode: EXISTING_SUBJECT\n\n  baseCommit: 3d2ba085c01073f846a13606330c27b7359137f6\n  baseTree: 67e64b150cc218d71f701edde432bdf71d452fb9\n  finalCommit: 62bbd76aa7c2ea79f7dc748adb0d452daf4e36d6\n  finalTree: bb7b112ad36540dc954f6c8aa5ce14314819e8a8\n\n  filesChanged:\n    - trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyHandle.java\n    - trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyHandleSpec.java\n  preEditHashes:\n    KeyHandle.java: 39b66474ec1c81a9536109de6b90f3c99023fc7777c17ebb26a0d3d45679b5e2\n    KeyHandleSpec.java: a9aa900839c47d58d4dec883bbb8402efee0141f8957f402479d2d9af83cca68\n  postEditHashes:\n    KeyHandle.java: 3c4490f2255069523a11e7455f58c2e5a859e2669f8dfc9cefc2cfa42e002493\n    KeyHandleSpec.java: 6b620ebbdebf3e6660a43fff6f2b3dbe45c42191714482be6d9b064342efb44a\n\n  redEvidence:\n    classification: EXPECTATION_FAILURE\n    exampleExecutionStatus: FAILED\n    generationStatus: NOT_APPLICABLE\n    overallStatus: RED\n    result: \"1 total, 0 passed, 1 failed\"\n    failure: \"Expected malformed UTF-16 to be rejected\"\n    reportSha256: 2c25684c6dda08b00873798710c0b18fb1b42477d3aade1cae75da62e0524305\n\n  greenEvidence:\n    selectedExample: \"1/1 passed\"\n    completeKeyHandleSpec: \"3/3 passed\"\n    domainModule: \"48/48 passed; zero pending; BUILD SUCCESS\"\n    pendingStubCount: 0\n    reportSha256: 9f29eda9fdee54b0553e8131590423219d46b24e3066efb539f9fcaafdce1aad\n    moduleLogSha256: 33ed6dc412ecb8c1c2cf96b91e848df50e87984ed774bda8e6702c4192838779\n\n  verificationCommands:\n    - \"../bin/javaspec run ... --example it_rejects_malformed_utf16_tokens_before_utf8_byte_counting\"\n    - \"../bin/javaspec run ... --class com.magrathea.trustengine.kms.key.KeyHandle\"\n    - \"mvn -pl trust-engine-kms-domain verify\"\n    - \"mvn verify\"\n    - \"git diff --check\"\n\n  reactorVerification:\n    status: DISCLOSED_BASELINE_FAILURE_REPRODUCED\n    result: \"238 tests; 28 errors; 146 skipped\"\n    cause: \"UndefinedStep errors from rewritten REQ-KMS-KEY-AUDIT-004 acceptance scenarios\"\n    logSha256: c4929a6f93b94e018e2d4473353d039b6128954ef44560727cfa300b70793027\n    sliceRegression: false\n\n  observableRationale: >\n    Java's lenient String.getBytes(UTF_8) replaced malformed surrogates.\n    KeyHandle now uses a CharsetEncoder with REPORT actions and maps encoding\n    failure to the existing fixed-message InvalidKeyHandleException. Null NPE,\n    exact/no-normalization Unicode, record equality/hash, and the 255-byte\n    boundary remain verified.\n\n  excludedChanges:\n    - PolicyDenialEvent\n    - storage\n    - serializer\n    - generated SpecSupport\n  worktreeAfterCommit: \"Only harness-owned untracked .ide/\"\n  stopReason: NONE\n  suspectedOwner: NOT_APPLICABLE\n  nextRecommendedAction: >\n    Seal the raw trajectory after agent exit, then delegate independent dataset\n    validation to dataset-writer.\n```",
+      "exitCode": null,
+      "summary": "sealedImplementationHandoff"
+    }
+  ],
+  "patches": [
+    {
+      "path": "docs/dataset/artifacts/0062-key-handle-strict-malformed-utf16-rejection/worktree.patch",
+      "sha256": "5ff2ce10d47196f5a111e67ba66487f296a92e3aee1451abbb83c7936e52a1eb",
+      "byteSize": 3332,
+      "description": "Exact direct-child two-file patch."
+    }
+  ],
+  "verification": {
+    "commands": [
+      {
+        "command": "sealed launcher and Java 21 baseline",
+        "exitCode": 0,
+        "summary": "Baseline 2/2."
+      },
+      {
+        "command": "sealed selected expectation RED",
+        "exitCode": 1,
+        "summary": "Malformed UTF-16 accepted."
+      },
+      {
+        "command": "sealed selected/subject/module GREEN",
+        "exitCode": 0,
+        "summary": "1/1, 3/3, 48/48 BUILD SUCCESS."
+      },
+      {
+        "command": "sealed full reactor",
+        "exitCode": 1,
+        "summary": "Pre-existing baseline, clarified by clean replay."
+      },
+      {
+        "command": "dataset-writer clean archive replay",
+        "exitCode": 0,
+        "summary": "Maven-first 48/48, selected 1/1, subject 3/3; base/final limitations match."
+      },
+      {
+        "command": "static trace/commit/schema/privacy validation",
+        "exitCode": 0,
+        "summary": "Chain, 42 pairs, exact two paths, schema/privacy pass."
+      }
+    ],
+    "outcome": "PASSED",
+    "evidence": [
+      {
+        "path": "docs/dataset/artifacts/0062-key-handle-strict-malformed-utf16-rejection/trace-validation.json",
+        "sha256": "4071eea2c88118aee14864737d7b4341a77657225c9252b61e36ec4edecba765",
+        "mediaType": "application/json",
+        "byteSize": 16660,
+        "description": "Trace, pairing, replay, privacy, minimization, and registry checks."
+      },
+      {
+        "path": "docs/dataset/artifacts/0062-key-handle-strict-malformed-utf16-rejection/verification-evidence.json",
+        "sha256": "f9812b4b35c15ce1fdc75f7c908cb9794622c5bc05b516432ae2ff1b37e2b504",
+        "mediaType": "application/json",
+        "byteSize": 5277,
+        "description": "Behavior, module 48, clean replay, reactor/base, scope, and partition evidence."
+      },
+      {
+        "path": "docs/dataset/artifacts/0062-key-handle-strict-malformed-utf16-rejection/worktree.patch",
+        "sha256": "5ff2ce10d47196f5a111e67ba66487f296a92e3aee1451abbb83c7936e52a1eb",
+        "mediaType": "text/x-patch",
+        "byteSize": 3332,
+        "description": "Exact direct-child two-file patch."
+      }
+    ]
+  },
+  "termination": {
+    "type": "VERIFIED_SUCCESS",
+    "suspectedOwner": "SPEC_DRIVEN",
+    "summary": "Malformed UTF-16 rejection behavior verified with module 48/48 and no slice regression."
+  },
+  "contextMetrics": {
+    "metricCollectionStatus": "PARTIAL",
+    "maximumContextTokens": null,
+    "peakContextTokens": 45583,
+    "totalInputTokens": 63321,
+    "cachedInputTokens": 1086976,
+    "outputTokens": 10312,
+    "uniqueSourceBytesRead": null,
+    "repeatedSourceBytesRead": null,
+    "toolOutputBytesPresentedToModel": null,
+    "compactionCount": 0,
+    "iterationCount": 43
+  },
+  "curation": {
+    "status": "BEHAVIOR_VERIFIED",
+    "reviewers": [
+      "dataset-writer"
+    ],
+    "knownIssues": [
+      "Runtime registry e173ee8606117faa8c98e39f2a851f2206b1505f9e1b60cb68e039bd33ad057d differs from metadata/handoff e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5; valuesAgree=false is preserved.",
+      "Existing subject: describe/generate is not applicable.",
+      "Raw Java 8-profile and absent-wrapper failures are omitted as non-causal noise; the authoritative Java 21 baseline is 2/2.",
+      "Expectation RED accepted the first unpaired high surrogate; smallest GREEN uses a reporting UTF-8 encoder and existing non-echoing exception.",
+      "Selected 1/1, subject 3/3, module 48/48, zero pending; previous contracts remain covered.",
+      "Clean direct JavaSpec requires Maven-generated ignored *SpecSupport first; Maven 48/48 then selected 1/1 and subject 3/3 pass.",
+      "Clean base/final reactors each have one unrelated lifecycle failure plus 28 undefined steps; the handoff was too narrow and no domain regression exists.",
+      "Direct-child scope is exactly two authorized paths; seal changedFiles is empty because commit preceded sealing.",
+      "Candidate proactively excludes episode-0061-style broad/repetitive output.",
+      "Only KeyHandle malformed admission is verified; no PolicyDenialEvent, storage, serializer, application, adapter, provider, persistence, RL, preference, evaluation, or completion claim."
+    ],
+    "sftEligibility": {
+      "status": "NEEDS_HUMAN_REVIEW",
+      "reason": "Validated minimized candidate awaits independent curator review."
+    },
+    "evaluationEligibility": {
+      "status": "NOT_ELIGIBLE",
+      "reason": "No independent approval or artifact."
+    }
+  },
+  "artifacts": [
+    {
+      "path": "docs/dataset/artifacts/0062-key-handle-strict-malformed-utf16-rejection/trace-validation.json",
+      "sha256": "4071eea2c88118aee14864737d7b4341a77657225c9252b61e36ec4edecba765",
+      "mediaType": "application/json",
+      "byteSize": 16660,
+      "description": "Trace, pairing, replay, privacy, minimization, and registry checks."
+    },
+    {
+      "path": "docs/dataset/artifacts/0062-key-handle-strict-malformed-utf16-rejection/verification-evidence.json",
+      "sha256": "f9812b4b35c15ce1fdc75f7c908cb9794622c5bc05b516432ae2ff1b37e2b504",
+      "mediaType": "application/json",
+      "byteSize": 5277,
+      "description": "Behavior, module 48, clean replay, reactor/base, scope, and partition evidence."
+    },
+    {
+      "path": "docs/dataset/artifacts/0062-key-handle-strict-malformed-utf16-rejection/worktree.patch",
+      "sha256": "5ff2ce10d47196f5a111e67ba66487f296a92e3aee1451abbb83c7936e52a1eb",
+      "mediaType": "text/x-patch",
+      "byteSize": 3332,
+      "description": "Exact direct-child two-file patch."
+    },
+    {
+      "path": "docs/dataset/artifacts/0062-key-handle-strict-malformed-utf16-rejection/evidence-summary.md",
+      "sha256": "d28f286620c1a874ed698887a6e8c4bcf16489eb1cfafead81d12699b918a4c5",
+      "mediaType": "text/markdown",
+      "byteSize": 1376,
+      "description": "Evidence summary."
+    },
+    {
+      "path": "docs/dataset/artifacts/0062-key-handle-strict-malformed-utf16-rejection/resume-capsule.md",
+      "sha256": "1f59801912ef8b29a46ff4c19ef7a2cf2a3fca5ce5556929dbb3fd064c195d22",
+      "mediaType": "text/markdown",
+      "byteSize": 1593,
+      "description": "Resume capsule."
+    }
+  ],
+  "resumeCapsule": {
+    "currentCommit": "62bbd76aa7c2ea79f7dc748adb0d452daf4e36d6",
+    "currentTree": "bb7b112ad36540dc954f6c8aa5ce14314819e8a8",
+    "requirementIds": [
+      "REQ-KMS-KEY-AUDIT-004"
+    ],
+    "scenarioIds": [],
+    "currentBehavior": "KeyHandle rejects malformed UTF-16 before strict UTF-8 sizing while preserving prior contracts.",
+    "owningAgent": "spec-driven",
+    "fileHashes": [
+      {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyHandle.java",
+        "sha256": "3c4490f2255069523a11e7455f58c2e5a859e2669f8dfc9cefc2cfa42e002493",
+        "byteSize": 1023
+      },
+      {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyHandleSpec.java",
+        "sha256": "6b620ebbdebf3e6660a43fff6f2b3dbe45c42191714482be6d9b064342efb44a",
+        "byteSize": 3092
+      }
+    ],
+    "lastVerifiedResult": "2/2 baseline; RED; 1/1; 3/3; 48/48; clean replay PASS; exact two paths.",
+    "lastFailureOrStop": "Clean base/final share one lifecycle failure plus 28 undefined steps; registry mismatch disclosed.",
+    "unresolvedWork": [
+      "Independent curator review.",
+      "Preserve registry mismatch.",
+      "Maven before direct clean JavaSpec.",
+      "No broader completion claim."
+    ],
+    "allowedFiles": [
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyHandle.java",
+      "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyHandleSpec.java",
+      "docs/dataset/**"
+    ],
+    "javaspecFingerprint": "launcher=1.0.0-RC4-dev-4a140c9; jarSha256=09d4270b13c761d76ac27b876b4d883dace290477b3314ffbded008e97c84ba6",
+    "nextPermittedAction": "Independent read-only curator review of exact hashes, minimized chronology, replay, scope, registry, and partition."
+  }
+}
