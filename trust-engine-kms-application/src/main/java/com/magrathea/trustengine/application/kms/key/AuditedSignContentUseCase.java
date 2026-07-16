@@ -111,6 +111,24 @@ public final class AuditedSignContentUseCase {
                 () -> { });
     }
 
+    void runAfterEligibilityWhileProtocolLocked(
+            String authenticatedCallerIdentity,
+            KeyHandle keyHandle,
+            Runnable action) {
+        String caller = requireCaller(authenticatedCallerIdentity);
+        KeyHandle exactKeyHandle = Objects.requireNonNull(keyHandle, "keyHandle");
+        Runnable exactAction = Objects.requireNonNull(action, "action");
+        AuditedSigningProtocolLock.Lease lease = protocolLock.acquire();
+        try {
+            authorization.authorize(caller, exactKeyHandle);
+            KeyMetadata metadata = custody.recoverCommitted(exactKeyHandle).metadata();
+            requireEligible(exactKeyHandle, metadata);
+            exactAction.run();
+        } finally {
+            lease.close();
+        }
+    }
+
     byte[] signContent(
             String authenticatedCallerIdentity,
             SigningOperationId operationId,

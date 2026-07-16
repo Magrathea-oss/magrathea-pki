@@ -44,6 +44,7 @@ import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.locks.ReentrantLock;
@@ -336,6 +337,15 @@ public final class RestrictedLocalPolicyDenialAuditOutboxAdapter
         } catch (IOException failure) {
             throw new PolicyDenialAuditCommitFailureException();
         }
+    }
+
+    @Override
+    public Optional<PolicyDenialEvent> findCommitted(PolicyEvaluationId policyEvaluationId) {
+        Objects.requireNonNull(policyEvaluationId, "policyEvaluationId");
+        return readCommittedRecords().stream()
+                .map(CommittedEvent::event)
+                .filter(event -> event.policyEvaluationId().equals(policyEvaluationId))
+                .findFirst();
     }
 
     /** Returns only marker-committed, canonical events in durable order. */
