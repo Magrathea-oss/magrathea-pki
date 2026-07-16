@@ -8884,25 +8884,177 @@ def main() -> int:
             not (DATASET / f"rl/v1/preferences/{episode_id_0059}.json").exists(),
             "episode 0059 emitted an unauthorized RL, preference, or evaluation artifact")
 
+    # Episode 0060 records the canonical PolicyDenialEvent retry with the exact
+    # package-level vocabulary design that avoids incident-0006.
+    episode_id_0060 = "0060-policy-denial-event-canonical-secret-minimized"
+    entry_0060 = by_id.get(episode_id_0060, {})
+    raw_0060_path = DATASET / f"raw/v2/{episode_id_0060}.json"
+    candidate_0060_path = DATASET / f"curated/quarantine/{episode_id_0060}.messages.json"
+    trace_validation_0060_path = DATASET / f"artifacts/{episode_id_0060}/trace-validation.json"
+    verification_0060_path = DATASET / f"artifacts/{episode_id_0060}/verification-evidence.json"
+    expected_raw_hash_0060 = "3dad9d95f2624d03ed703f86ed873d30c9e67bb6ef4741b8d627f05c209a1b4b"
+    expected_candidate_hash_0060 = "f18de8d3599070418473cb5096fee42e6f77a058f311522fa1f047b659fb9a05"
+    expected_messages_hash_0060 = "ce6f1fd8cd1cf552037c938a0635741f999d7e6dbbdbccc320f9513e37bbfe49"
+    runtime_fingerprint_0060 = "e173ee8606117faa8c98e39f2a851f2206b1505f9e1b60cb68e039bd33ad057d"
+    metadata_fingerprint_0060 = "e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5"
+    expected_partition_0060 = [
+        "0050-policy-id-canonical-base64url",
+        "0051-policy-version-canonical-unsigned-decimal",
+        "0052-policy-rule-id-canonical-base64url",
+        "0053-policy-evaluation-id-canonical-base64url",
+        "0054-policy-operation-effect-closed-vocabulary",
+        "0055-policy-rule-typed-immutable",
+        "0056-policy-snapshot-bounded-immutable",
+        "0057-policy-decision-immutable-distinct-effect",
+        "0058-policy-evaluator-deterministic-composition",
+        "0059-key-handle-utf8-byte-bound",
+    ]
+    raw_0060 = load(raw_0060_path)
+    candidate_0060 = load(candidate_0060_path)
+    trace_validation_0060 = load(trace_validation_0060_path)
+    verification_0060 = load(verification_0060_path)
+    require(digest(raw_0060_path) == expected_raw_hash_0060 and
+            entry_0060.get("sha256") == expected_raw_hash_0060 and
+            digest(candidate_0060_path) == expected_candidate_hash_0060 and
+            entry_0060.get("derivedSftView", {}).get("sha256") == expected_candidate_hash_0060,
+            "episode 0060 raw or quarantine hash mismatch")
+    require(raw_0060.get("provenance", {}).get("captureMode") == "RAW_EVENT_STREAM" and
+            raw_0060.get("provenance", {}).get("agent") == "spec-driven" and
+            raw_0060.get("provenance", {}).get("promptVersion") == "bdd-java-spec-driven-v9" and
+            raw_0060.get("provenance", {}).get("initialCommit") ==
+            "1feaf901240b203930415df777caf34972909938" and
+            raw_0060.get("provenance", {}).get("finalCommit") ==
+            "b84aa6f3ea28ba0dae491df69879f28e85e36e1c",
+            "episode 0060 capture, agent, prompt, or repository provenance mismatch")
+    require(candidate_0060.get("curationStatus") == "QUARANTINED" and
+            candidate_0060.get("quarantine", {}).get("promotionBlocked") is True and
+            candidate_0060.get("derivation", {}).get("selectedToolCalls") == 53 and
+            candidate_0060.get("derivation", {}).get("structuredToolPairs") == 53 and
+            candidate_0060.get("derivation", {}).get("messageCount") == 104 and
+            candidate_0060.get("derivation", {}).get("messagesCanonicalSha256") ==
+            expected_messages_hash_0060 and has_sft_tool_structure(candidate_0060),
+            "episode 0060 quarantine structure, counts, chronology, or messages hash mismatch")
+    candidate_messages_text_0060 = json.dumps(candidate_0060.get("messages", []), ensure_ascii=False)
+    require(not re.search(r"/(?:home|tmp|Users)/", candidate_messages_text_0060) and
+            "Full output:" not in candidate_messages_text_0060 and
+            "[Showing lines" not in candidate_messages_text_0060 and
+            "Output truncated" not in candidate_messages_text_0060,
+            "episode 0060 candidate retained a private path or harness trailer")
+    checks_0060 = trace_validation_0060.get("checks", {})
+    require(checks_0060.get("eventCount") == 421 and
+            checks_0060.get("assistantToolCalls") == 75 and
+            checks_0060.get("toolExecutionStarts") == 75 and
+            checks_0060.get("toolExecutionEnds") == 75 and
+            checks_0060.get("hashChainValid") is True and
+            checks_0060.get("productionCreationMode") == "JAVASPEC_RUN_GENERATE" and
+            checks_0060.get("generationToolCallId") ==
+            "call_fizRKcLwZAjFfg04mdvKSArp|fc_04fb19549a4584ec016a58edf5be788191ae37887408506473" and
+            checks_0060.get("generationOutputLine") ==
+            "Generated record skeleton: src/main/java/com/magrathea/trustengine/kms/policy/PolicyDenialEvent.java" and
+            checks_0060.get("baselineGreen45Of45") is True and
+            checks_0060.get("fullDomainGreen46Of46") is True and
+            checks_0060.get("mavenModuleGreen46") is True and
+            checks_0060.get("fullReactorGreen") is True and
+            checks_0060.get("packageLevelVocabularyAvoidsIncident0006") is True and
+            checks_0060.get("generatedSupportImportsPackageLevelTypes") is True and
+            checks_0060.get("eventInvariantsVerified") is True and
+            checks_0060.get("secrecyReflectionVerified") is True and
+            checks_0060.get("exactFivePaths") is True and
+            checks_0060.get("derivedMessagesCanonicalSha256") == expected_messages_hash_0060 and
+            checks_0060.get("derivedCandidateSha256") == expected_candidate_hash_0060,
+            "episode 0060 trace boundary, RED/GREEN, incident avoidance, invariants, scope, or derivation proof mismatch")
+    require(verification_0060.get("newSubjectBoundary", {}).get("productionCreationMode") ==
+            "JAVASPEC_RUN_GENERATE" and
+            verification_0060.get("repository", {}).get("exactFivePaths") is True and
+            verification_0060.get("repository", {}).get("patchSha256") ==
+            "7014fceaac9b801627a21ef454c8ecacf0c429e3e5b22abfd97a03dc21f178ea" and
+            verification_0060.get("toolRegistryProvenance", {}).get("runtimeFingerprint") ==
+            runtime_fingerprint_0060 and
+            verification_0060.get("toolRegistryProvenance", {}).get("metadataFingerprint") ==
+            metadata_fingerprint_0060 and
+            verification_0060.get("toolRegistryProvenance", {}).get("handoffFingerprint") ==
+            metadata_fingerprint_0060 and
+            verification_0060.get("toolRegistryProvenance", {}).get("valuesAgree") is False,
+            "episode 0060 verification scope, patch, generation, or registry warning mismatch")
+    require(entry_0060.get("parentEpisodeId") == "0059-key-handle-utf8-byte-bound" and
+            entry_0060.get("partitionFamily") == "kms-key-policy-identity" and
+            entry_0060.get("coPartitionWith") == expected_partition_0060 and
+            entry_0060.get("effectiveCurationStatus") == "BEHAVIOR_VERIFIED" and
+            entry_0060.get("promotionBlocked") is True and
+            entry_0060.get("independentCuratorReviewRequested") is True and
+            entry_0060.get("outputs") ==
+            {"rl": "NOT_EMITTED", "preference": "NOT_EMITTED", "evaluation": "NOT_EMITTED"},
+            "episode 0060 parent, partition, quarantine, curator handoff, or outputs mismatch")
+    trace_0060 = entry_0060.get("sealedTraceArtifacts", {})
+    resolved_0060 = {
+        name: trace_ref(trace_0060.get(name, {}), "episode 0060", args.sealed_traces)
+        for name in ("events", "metadata", "seal")
+    }
+    require(trace_0060.get("events", {}).get("sha256") ==
+            "e4352aa0102018a7eb157fdb06e0e9e2f6062fc2e1f99517c3f114f3b26d9ad5" and
+            trace_0060.get("metadata", {}).get("sha256") ==
+            "bf817c3c4ea721df1611221c731293407c83becb8fc98cdb1357dbcdcbb4710d" and
+            trace_0060.get("seal", {}).get("sha256") ==
+            "a9c9b4bdd3871634c1a1a46c06e5a6423d257446b8957528f13010693f2a441d",
+            "episode 0060 sealed trace digest mismatch")
+    if args.sealed_traces and all(resolved_0060.values()):
+        seal_0060 = load(resolved_0060["seal"])
+        metadata_0060 = load(resolved_0060["metadata"])
+        require(seal_0060.get("complete") is True and seal_0060.get("exitCode") == 0 and
+                seal_0060.get("eventCount") == 421 and
+                seal_0060.get("initialGit", {}).get("head") ==
+                "1feaf901240b203930415df777caf34972909938" and
+                seal_0060.get("finalGit", {}).get("head") ==
+                "b84aa6f3ea28ba0dae491df69879f28e85e36e1c" and
+                metadata_0060.get("agent") == "spec-driven" and
+                metadata_0060.get("promptVersion") == "bdd-java-spec-driven-v9",
+                "episode 0060 sealed process, repository interval, agent, or prompt mismatch")
+        audit_event_chain(resolved_0060["events"], seal_0060, "episode 0060")
+        require(audit_event_pairs(resolved_0060["events"], "episode 0060") == (75, 75, 75),
+                "episode 0060 tool proof is not 75/75/75")
+        require(runtime_tool_registry_fingerprint(resolved_0060["events"], "episode 0060") ==
+                runtime_fingerprint_0060 and
+                metadata_0060.get("toolRegistryFingerprint") == metadata_fingerprint_0060,
+                "episode 0060 runtime/metadata registry fingerprints were normalized or lost")
+        events_text_0060 = resolved_0060["events"].read_text(encoding="utf-8")
+        for expected_text_0060 in (
+            "Generated specification: src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyDenialEventSpec.java",
+            "No production class was generated.",
+            "Dry-run found pending generation/update work; no files were written.",
+            "Generated record skeleton: src/main/java/com/magrathea/trustengine/kms/policy/PolicyDenialEvent.java",
+            "import com.magrathea.trustengine.kms.policy.PolicyAuditEventType;",
+            "import com.magrathea.trustengine.kms.policy.PolicyDenialOutcome;",
+            "Examples: 46 total, 46 passed, 0 failed, 0 broken, 0 skipped, 0 pending.",
+            "FINAL_COMMIT=b84aa6f3ea28ba0dae491df69879f28e85e36e1c",
+        ):
+            require(expected_text_0060 in events_text_0060,
+                    f"episode 0060 sealed trace lacks exact evidence {expected_text_0060}")
+
+    require(not (DATASET / f"evaluation/{episode_id_0060}.json").exists() and
+            not (DATASET / f"rl/v1/sidecars/{episode_id_0060}.json").exists() and
+            not (DATASET / f"rl/v1/preferences/{episode_id_0060}.json").exists(),
+            "episode 0060 emitted an unauthorized RL, preference, or evaluation artifact")
+
     # README corpus counts and status ranges are accepted only when they match the
     # mechanically enumerated raw, promoted, quarantine, and manifest classifications.
     readme_text = (DATASET / "README.md").read_text(encoding="utf-8")
-    require(len(raw) == 59 and len(promoted_views) == 40 and len(quarantined_views) == 59,
-            "README corpus-count prerequisites are not 59 raw / 40 promoted / 59 quarantine")
+    require(len(raw) == 60 and len(promoted_views) == 40 and len(quarantined_views) == 60,
+            "README corpus-count prerequisites are not 60 raw / 40 promoted / 60 quarantine")
     require(all(by_id.get(episode_id, {}).get("behaviorVerification", {}).get("status") == "VERIFIED"
                 for episode_id in raw),
             "README historical BEHAVIOR_VERIFIED count is not supported by manifest behavior verification")
-    require("`raw/v2/` contains 59 immutable structured episode records" in readme_text and
-            "All 59 raw behaviors remain historically `BEHAVIOR_VERIFIED`" in readme_text and
+    require("`raw/v2/` contains 60 immutable structured episode records" in readme_text and
+            "All 60 raw behaviors remain historically `BEHAVIOR_VERIFIED`" in readme_text and
             "Episodes `0020` through `0059` provide 40 final `CURATED_SFT` exports" in readme_text and
             "Independent curator trace `0d967a4b-730b-426d-a4ad-0a5c9c9a113f` approved exact candidate SHA-256" in readme_text and
             "Independent curator trace `ea06d80b-8e55-45d3-8a84-0d5d36b0a1fc` approved exact candidate SHA-256" in readme_text and
             "Independent curator trace `f13524e7-fb5d-45ed-8cc5-ab39087c26bd` approved exact candidate SHA-256" in readme_text and
             "Episode `0058-policy-evaluator-deterministic-composition` records one pure stateless deterministic evaluator behavior" in readme_text and
             "Episode `0059-key-handle-utf8-byte-bound` records the existing-subject finite audit-field invariant" in readme_text and
-            "All 59 quarantine views remain preserved" in readme_text and
+            "Episode `0060-policy-denial-event-canonical-secret-minimized` records the canonical immutable pure-domain `PolicyDenialEvent` retry" in readme_text and
+            "All 60 quarantine views remain preserved" in readme_text and
             "episodes 0035–0049 are co-partitioned in `kms-signing-operation-identity`" in readme_text and
-            "episodes 0050–0059 are co-partitioned in `kms-key-policy-identity`" in readme_text and
+            "episodes 0050–0060 are co-partitioned in `kms-key-policy-identity`" in readme_text and
             "contains episodes 0020 through 0059" in readme_text,
             "README corpus counts, curation range, or partition range are stale")
 
