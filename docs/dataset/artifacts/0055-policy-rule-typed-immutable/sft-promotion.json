@@ -1,0 +1,148 @@
+{
+  "schemaVersion": "dataset-sft-promotion-v1",
+  "approvalId": "approval0055",
+  "episodeId": "0055-policy-rule-typed-immutable",
+  "status": "CURATED_SFT",
+  "datasetWriterStatus": "ACCEPTED_RAW",
+  "reviewedRepositoryHead": "26824424ae6ddfd2aea89d5500eed36f9dee8008",
+  "reviewedRepositoryTree": "db55f832717617ed992cdf906a8052e58e013728",
+  "rawEpisode": {
+    "path": "docs/dataset/raw/v2/0055-policy-rule-typed-immutable.json",
+    "sha256": "fa08d742eeb9b8fbfc3608844bf216da32d504f233a826ff0efd92f544af2b5a",
+    "byteSize": 196319,
+    "unchanged": true
+  },
+  "sourceSealedTrace": {
+    "traceId": "20c0412e-cb2f-40f6-9ee2-17eecbd0a63b",
+    "eventsSha256": "c8f21c69d028d7ec1953e7218404d64746e8134dd2bb0f644dfe883faaf53e8e",
+    "metadataSha256": "cd42ba16e9869a3b58b5771bac49790804686c278f8059e37fd46c04a65bc363",
+    "sealSha256": "747c7c5c334158f19810a3dc4707342c8b4db0d259a015a956ef4d74f510b90a",
+    "eventCount": 448,
+    "finalEventHash": "8be9c9750a23816277fe60c577ac3d03c6f9b0d875788f71f21443402031fe52",
+    "toolPairing": "72/72/72"
+  },
+  "reviewedArtifact": {
+    "path": "docs/dataset/curated/quarantine/0055-policy-rule-typed-immutable.messages.json",
+    "sha256": "c4b69fb6a8b1698ddcc73c93c33b1e0ce9916846a0cd98c4e6f228ab23f86a4b",
+    "byteSize": 157669,
+    "messagesCanonicalSha256": "2ffc30da8205c9e005a6583884b91941a04a13bee3848bd555d1b7ed0adf5033",
+    "statusAtReview": "QUARANTINED",
+    "dispositionAtReview": "NEEDS_INDEPENDENT_CURATOR_REVIEW",
+    "unchanged": true
+  },
+  "promotedArtifact": {
+    "path": "docs/dataset/curated/sft/0055-policy-rule-typed-immutable.messages.json",
+    "sha256": "c4b69fb6a8b1698ddcc73c93c33b1e0ce9916846a0cd98c4e6f228ab23f86a4b",
+    "byteSize": 157669,
+    "messagesCanonicalSha256": "2ffc30da8205c9e005a6583884b91941a04a13bee3848bd555d1b7ed0adf5033",
+    "byteIdenticalToReviewedArtifact": true,
+    "statusProvidedByOverlay": true
+  },
+  "independentCuration": {
+    "approvalId": "approval0055",
+    "reviewer": "dataset-curator",
+    "curatorStatus": "APPROVED",
+    "decision": "CURATED_SFT_STATUS_ONLY_PROMOTION",
+    "promotionEligibility": "CURATED_SFT_STATUS_ONLY_PROMOTION",
+    "decisionTraceId": "44bd15ab-1d9d-4dc8-8f0f-80b32f57bf89",
+    "curatorEventsSha256": "488161ec90a0b0637f9872c8582756bf0721d9b01cf33167f89b2a2945793917",
+    "curatorMetadataSha256": "bbebc08fb4b7ad625b67ccfbbae9e0ab43fc26f29af7fc783b81dfe74a7b1f3a",
+    "curatorSealSha256": "12a7de851e4dac32ffd03e7739d3f045cf9661d41f27f8ab4d9cad1a7d037aaf",
+    "curatorEventCount": 262,
+    "curatorFinalEventHash": "3f2b8e3fb755e92ed100559705cbada04436326796ae90f278b28633ad9dccd5",
+    "curatorToolPairing": "57/57/57",
+    "reviewPath": "docs/dataset/artifacts/final-curation/0055-independent-review.json",
+    "reviewSha256": "8fffaf8fc807fbdc058e12b13f72674a5352fd036c9822b97a622a5ae264fd8b",
+    "reviewByteSize": 12928
+  },
+  "parentEpisodeId": "0054-policy-operation-effect-closed-vocabulary",
+  "partitionFamily": "kms-key-policy-identity",
+  "coPartitionWith": [
+    "0050-policy-id-canonical-base64url",
+    "0051-policy-version-canonical-unsigned-decimal",
+    "0052-policy-rule-id-canonical-base64url",
+    "0053-policy-evaluation-id-canonical-base64url",
+    "0054-policy-operation-effect-closed-vocabulary"
+  ],
+  "futureContinuationsMustRemainInFamily": true,
+  "requirementCoverage": {
+    "canonicalRequirementIds": [
+      "ADR-0012",
+      "REQ-KMS-KEY-POLICY-001",
+      "REQ-KMS-KEY-POLICY-002",
+      "REQ-KMS-KEY-POLICY-005"
+    ],
+    "coverage": "PARTIAL_DOMAIN_EVIDENCE",
+    "scenarioCompletion": "NOT_CLAIMED",
+    "scenarioIds": [],
+    "note": "Immutable typed PolicyRule shape, exact record semantics, and complete-state invariant are partial pure-domain evidence and do not establish snapshots, evaluation, decisions, admission ordering, denial audit, authentication, application, provider, persistence, or acceptance-scenario completion."
+  },
+  "toolRegistryProvenance": {
+    "authoritativeRuntimeSource": "sealed source events.jsonl sequence 0 multi_agent_trace_metadata.toolRegistryFingerprint",
+    "runtimeEventSequence": 0,
+    "runtimeFingerprint": "e173ee8606117faa8c98e39f2a851f2206b1505f9e1b60cb68e039bd33ad057d",
+    "metadataFingerprint": "e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5",
+    "handoffFingerprint": "e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5",
+    "valuesAgree": false,
+    "valuesPreservedWithoutNormalization": true,
+    "disposition": "PRESERVED_NON_BLOCKING_AFTER_INDEPENDENT_REVIEW"
+  },
+  "rawImmutable": true,
+  "quarantineImmutable": true,
+  "quarantineIndependentReviewDispositionPreserved": true,
+  "sourceTraceReferencesImmutable": true,
+  "promotionBlocked": false,
+  "independentApprovalRequired": false,
+  "independentCuratorReviewRequested": false,
+  "replayValidation": {
+    "status": "PASS_TEMPORARY_ARCHIVE",
+    "implementationCommit": "f8a34393b3cf42b16fc0e8baa611385dcfbd4b70",
+    "order": "MAVEN_GENERATION_AND_VERIFY_THEN_DIRECT_JAVASPEC_REPLAY",
+    "maven": "PASS_41_TESTS_JAVASPEC_41_OF_41",
+    "selected": "PASS_1_OF_1",
+    "full": "PASS_41_OF_41",
+    "repositoryMutated": false
+  },
+  "persistenceSynchronization": {
+    "curatorFindingId": "0055-AUDIT-VALIDATOR-COUNTS",
+    "auditValidatorCountsBeforePromotion": {
+      "raw": 54,
+      "promoted": 35,
+      "quarantine": 54
+    },
+    "auditValidatorCountsAfterPromotion": {
+      "raw": 55,
+      "promoted": 36,
+      "quarantine": 55
+    },
+    "readmeCountsSynchronized": true,
+    "reviewedBytesAltered": false,
+    "status": "RESOLVED_DURING_PROMOTION"
+  },
+  "nonBlockingFindings": [
+    {
+      "id": "0055-TOOL-REGISTRY-FINGERPRINT",
+      "finding": "Runtime fingerprint e173ee8606117faa8c98e39f2a851f2206b1505f9e1b60cb68e039bd33ad057d differs from metadata and handoff fingerprint e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5; all exact values and immutable history remain preserved without normalization and valuesAgree remains false.",
+      "status": "PRESERVED_NON_BLOCKING_AFTER_INDEPENDENT_REVIEW"
+    },
+    {
+      "finding": "The immutable quarantine keeps its NEEDS_INDEPENDENT_CURATOR_REVIEW disposition; effective approval is supplied only by the independent review, this promotion overlay, and the mutable manifest.",
+      "status": "NON_BLOCKING_APPEND_ONLY_STATUS_MODEL"
+    },
+    {
+      "finding": "The independent curator replayed the implementation in a temporary archive using Maven generation/verification before direct JavaSpec selected and full runs; the reviewed repository remained unchanged.",
+      "status": "INDEPENDENT_REPLAY_PASSED"
+    }
+  ],
+  "externalGovernanceWarning": {
+    "status": "NON_BLOCKING",
+    "finding": "Pre-existing installed agent-contract policy-text findings remain outside this status-only promotion.",
+    "remediationAttempted": false
+  },
+  "evaluationEligibility": "NOT_ELIGIBLE",
+  "outputs": {
+    "rl": "NOT_EMITTED",
+    "preference": "NOT_EMITTED",
+    "evaluation": "NOT_EMITTED"
+  }
+}
