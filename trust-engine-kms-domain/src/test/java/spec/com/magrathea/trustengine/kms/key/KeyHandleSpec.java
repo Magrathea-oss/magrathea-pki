@@ -45,4 +45,34 @@ public class KeyHandleSpec extends KeyHandleSpecSupport {
             shouldEqual(invalidHandle.getMessage().contains(oversizedToken), false);
         }
     }
+
+    /**
+     * REQ-KMS-KEY-AUDIT-004 — features/kms/key-audit.feature
+     */
+    public void it_rejects_malformed_utf16_tokens_before_utf8_byte_counting() {
+        String decomposedToken = "key-e\u0301-\uD83D\uDD11";
+        String composedToken = "key-\u00E9-\uD83D\uDD11";
+
+        KeyHandle exactHandle = new KeyHandle(decomposedToken);
+        shouldEqual(exactHandle.token(), decomposedToken);
+        shouldEqual(exactHandle.equals(new KeyHandle(composedToken)), false);
+
+        String[] malformedTokens = {
+                "\uD800",
+                "\uDC00",
+                "\uDC00\uD800"
+        };
+
+        for (String malformedToken : malformedTokens) {
+            try {
+                new KeyHandle(malformedToken);
+                throw new AssertionError("Expected malformed UTF-16 to be rejected");
+            } catch (InvalidKeyHandleException invalidHandle) {
+                shouldEqual(
+                        invalidHandle.getMessage(),
+                        "KeyHandle token must not exceed 255 UTF-8 bytes");
+                shouldEqual(invalidHandle.getMessage().contains(malformedToken), false);
+            }
+        }
+    }
 }
