@@ -9259,13 +9259,13 @@ def main() -> int:
     # README corpus counts and status ranges are accepted only when they match the
     # mechanically enumerated raw, promoted, quarantine, and manifest classifications.
     readme_text = (DATASET / "README.md").read_text(encoding="utf-8")
-    require(len(raw) == 60 and len(promoted_views) == 41 and len(quarantined_views) == 60,
-            "README corpus-count prerequisites are not 60 raw / 41 promoted / 60 quarantine")
+    require(len(raw) == 61 and len(promoted_views) == 41 and len(quarantined_views) == 61,
+            "README corpus-count prerequisites are not 61 raw / 41 promoted / 61 quarantine")
     require(all(by_id.get(episode_id, {}).get("behaviorVerification", {}).get("status") == "VERIFIED"
                 for episode_id in raw),
             "README historical BEHAVIOR_VERIFIED count is not supported by manifest behavior verification")
-    require("`raw/v2/` contains 60 immutable structured episode records" in readme_text and
-            "All 60 raw behaviors remain historically `BEHAVIOR_VERIFIED`" in readme_text and
+    require("`raw/v2/` contains 61 immutable structured episode records" in readme_text and
+            "All 61 raw behaviors remain historically `BEHAVIOR_VERIFIED`" in readme_text and
             "Episodes `0020` through `0060` provide 41 final `CURATED_SFT` exports" in readme_text and
             "Independent curator trace `0d967a4b-730b-426d-a4ad-0a5c9c9a113f` approved exact candidate SHA-256" in readme_text and
             "Independent curator trace `ea06d80b-8e55-45d3-8a84-0d5d36b0a1fc` approved exact candidate SHA-256" in readme_text and
@@ -9273,11 +9273,12 @@ def main() -> int:
             "Episode `0058-policy-evaluator-deterministic-composition` records one pure stateless deterministic evaluator behavior" in readme_text and
             "Episode `0059-key-handle-utf8-byte-bound` records the existing-subject finite audit-field invariant" in readme_text and
             "Episode `0060-policy-denial-event-canonical-secret-minimized` records the canonical immutable pure-domain `PolicyDenialEvent` retry" in readme_text and
-            "All 60 quarantine views remain preserved" in readme_text and
+            "Episode `0061-policy-denial-event-strict-malformed-utf16-rejection` records one existing-subject admission invariant" in readme_text and
+            "All 61 quarantine views remain preserved" in readme_text and
             "Fresh independent curator trace `785705ac-b954-4546-8d94-ad9f31fbd374` approved exact candidate SHA-256" in readme_text and
             "Independent curator trace `6bf2e8de-b278-478e-9757-978a403387c8` rejected promotion" in readme_text and
             "episodes 0035–0049 are co-partitioned in `kms-signing-operation-identity`" in readme_text and
-            "episodes 0050–0060 and incident `incident-0006-javaspec-nested-enum-return-type-support` are co-partitioned in `kms-key-policy-identity`" in readme_text and
+            "episodes 0050–0061 and incident `incident-0006-javaspec-nested-enum-return-type-support` are co-partitioned in `kms-key-policy-identity`" in readme_text and
             "policy-denial-event-nested-return-type-defect-retry" in readme_text and
             "contains episodes 0020 through 0060" in readme_text,
             "README corpus counts, curation range, or partition range are stale")

@@ -1,0 +1,1170 @@
+{
+  "schemaVersion": "2.0",
+  "episodeId": "0061-policy-denial-event-strict-malformed-utf16-rejection",
+  "parentEpisodeId": "0060-policy-denial-event-canonical-secret-minimized",
+  "continuationId": "kms-key-policy-identity",
+  "provenance": {
+    "captureMode": "RAW_EVENT_STREAM",
+    "promptVersion": "bdd-java-spec-driven-v9",
+    "toolRegistryVersion": "sealed-runtime-combined-sha256:e173ee8606117faa8c98e39f2a851f2206b1505f9e1b60cb68e039bd33ad057d; metadata-combined-sha256:e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5; handoff-combined-sha256:e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5; valuesAgree:false",
+    "initialCommit": "dd1056b2409a639079378394c43de71d0d2ba586",
+    "initialTree": "471300b1693da3db23936d7be0709f959eeef298",
+    "finalCommit": "fcb27c6437b29aee51131af8840085fd5fa5be96",
+    "finalTree": "a196165be315cba8b184fc3c9c87866c4019edaf",
+    "workflow": "bdd-java",
+    "agent": "spec-driven",
+    "effectiveModel": "openai-codex/gpt-5.6-sol",
+    "javaspec": {
+      "version": "1.0.0-RC4-dev-4a140c9",
+      "commit": "4a140c9",
+      "fingerprint": "launcher=1.0.0-RC4-dev-4a140c9; selectedJar=<maven-repository>/io/github/jvmspec/javaspec/1.0.0-RC4-dev-4a140c9/javaspec-1.0.0-RC4-dev-4a140c9.jar; jarSha256=09d4270b13c761d76ac27b876b4d883dace290477b3314ffbded008e97c84ba6"
+    }
+  },
+  "environment": {
+    "os": "Linux x86_64",
+    "javaVersion": "JavaSpec Java 21 target profile",
+    "buildTool": "Apache Maven (installed command)",
+    "repositoryStatus": "Exact implementation commit with clean tracked tree; pre-existing untracked .ide excluded.",
+    "variables": {}
+  },
+  "task": {
+    "userRequest": "Implement exactly one pure-domain JavaSpec RED→GREEN slice for rewritten REQ-KMS-KEY-AUDIT-004: PolicyDenialEvent rejects malformed UTF-16 callerIdentity (unpaired high surrogate, unpaired low surrogate, or invalid surrogate sequence) before UTF-8 byte counting, with existing stable non-echoing InvalidPolicyDenialEventException and no normalization. Valid Unicode including paired supplementary code points remains exact and bounded by 512 strict UTF-8 bytes. Do not change KeyHandle in this slice, storage, serializer or other event behavior. One meaningful RED, smallest GREEN, full domain/module/reactor verify, commit production/spec only, sealed handoff.",
+    "requirements": [
+      "REQ-KMS-KEY-AUDIT-004"
+    ],
+    "requirementIds": [
+      "REQ-KMS-KEY-AUDIT-004"
+    ],
+    "scenarioIds": [],
+    "allowedFiles": [
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicyDenialEvent.java",
+      "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyDenialEventSpec.java",
+      "trust-engine-kms-domain/target/** (ignored)",
+      "target/** (ignored)",
+      "docs/dataset/** (dataset-writer only)"
+    ]
+  },
+  "admission": {
+    "decision": "ACCEPTED",
+    "reason": "Sealed spec-driven RAW_EVENT_STREAM proves one existing-subject pure-domain strict malformed UTF-16 admission behavior, exact launcher provenance, meaningful expectation RED, smallest strict-encoder GREEN, selected 1/1, subject 2/2, full domain/module 47/47, exact two-file scope, privacy-safe derivation, causal Git transitions, pre-existing reactor limitation reproduced at base, and an explicit registry warning. Promotion awaits independent curator.",
+    "checks": [
+      {
+        "name": "trainingTarget",
+        "status": "PASS",
+        "evidence": "spec-driven v9 pure-domain PolicyDenialEvent behavior; JavaSpec RED/GREEN."
+      },
+      {
+        "name": "sealAndHashChain",
+        "status": "PASS",
+        "evidence": "233 events, exact digests, valid canonical chain."
+      },
+      {
+        "name": "toolChronology",
+        "status": "PASS",
+        "evidence": "44/44/44 exact pairs; derived view keeps 29 causal pairs through baseline, RED, GREEN, module, reactor/base comparison, staging, commit, and final Git."
+      },
+      {
+        "name": "toolRegistryProvenance",
+        "status": "WARN",
+        "evidence": "The sealed process runtime reports combined tool-registry fingerprint e173ee8606117faa8c98e39f2a851f2206b1505f9e1b60cb68e039bd33ad057d, while immutable trajectory metadata and the implementation handoff report combined fingerprint e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5; valuesAgree=false. All exact values are preserved without normalization as a non-blocking provenance warning pending independent curator review."
+      },
+      {
+        "name": "launcherProvenance",
+        "status": "PASS",
+        "evidence": "Exact selected JAR path, launcher version, and SHA before baseline."
+      },
+      {
+        "name": "existingSubjectBoundary",
+        "status": "PASS",
+        "evidence": "PolicyDenialEvent and its JavaSpec existed at base; describe/generate rules are not applicable."
+      },
+      {
+        "name": "redGreen",
+        "status": "PASS",
+        "evidence": "Baseline 1/1; expectation RED 0/1; selected 1/1; subject 2/2; full-domain and module 47/47; zero pending."
+      },
+      {
+        "name": "strictMalformedUtf16Admission",
+        "status": "PASS",
+        "evidence": "Malformed surrogate forms reject before strict sizing; valid supplementary Unicode remains exact at 512 bytes and rejects at 513."
+      },
+      {
+        "name": "reactorLimitation",
+        "status": "WARN",
+        "evidence": "28 rewritten-Gherkin UndefinedStepException errors reproduce at base; owner STORY_DRIVEN; no behavior regression."
+      },
+      {
+        "name": "singleBehaviorNoBatching",
+        "status": "PASS",
+        "evidence": "One callerIdentity admission invariant only; no KeyHandle, storage, serializer, application, or adapter change."
+      },
+      {
+        "name": "scopeCommitChronology",
+        "status": "PASS",
+        "evidence": "Direct-child exact authorized two-file commit with stage/path/hash transitions."
+      },
+      {
+        "name": "schemaPrivacyAndPartition",
+        "status": "PASS",
+        "evidence": "Workflow schema and privacy-validator targets; quarantine and co-partition with 0050-0060/incident0006."
+      },
+      {
+        "name": "independentRuntimeReplay",
+        "status": "WARN",
+        "evidence": "Not performed by dataset-writer; sealed GREEN only."
+      },
+      {
+        "name": "rlContract",
+        "status": "NOT_APPLICABLE",
+        "evidence": "No RL, preference, or evaluation artifact."
+      }
+    ]
+  },
+  "rawObservableEvents": [
+    {
+      "sequence": 0,
+      "timestamp": "2026-07-16T17:02:08.522Z",
+      "eventType": "sealed_provenance",
+      "actor": "trajectory-harness",
+      "toolName": null,
+      "arguments": null,
+      "result": {
+        "traceId": "65827f32-338f-4006-a071-1978a48e5042",
+        "captureMode": "RAW_EVENT_STREAM",
+        "agent": "spec-driven",
+        "promptVersion": "bdd-java-spec-driven-v9",
+        "runtimeToolRegistryFingerprint": "e173ee8606117faa8c98e39f2a851f2206b1505f9e1b60cb68e039bd33ad057d",
+        "metadataToolRegistryFingerprint": "e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5",
+        "handoffToolRegistryFingerprint": "e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5",
+        "runtimeMetadataAndHandoffAgree": false,
+        "complete": true,
+        "eventCount": 233,
+        "eventsSha256": "0d169b4da6831b74dcc29cb08be7837da1b9ec319757167cac46a45586caa8d7",
+        "metadataSha256": "4098e1a4cf348c49ae1d67e019cb1f1f4b99c4c698a990d5617dc3c90fb41d26",
+        "sealSha256": "3d192cbc67ade62c25b500f1e379b4fb4789f7becd05a9b36ac8585050bef57e",
+        "finalEventHash": "55efa981adf321f74291a5e657bbdc1d6f86551c085a42e92fcc6a249e3f613b"
+      },
+      "exitCode": null,
+      "summary": "sealedRawEventStreamWithRegistryWarning"
+    },
+    {
+      "sequence": 12,
+      "timestamp": "2026-07-16T17:02:25.766Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "printf 'TRACE_ID=%s\\nTRACE_PATH=%s\\nTRACE_METADATA_PATH=%s\\n' \"${MULTI_AGENT_TRACE_ID-}\" \"${MULTI_AGENT_TRACE_PATH-}\" \"${MULTI_AGENT_TRACE_METADATA_PATH-}\"; printf '%s\\n' '--- git ---'; git status --short --branch; printf '%s\\n' '--- head/tree ---'; git rev-parse HEAD; git rev-parse HEAD^{tree}; printf '%s\\n' '--- launcher candidates ---'; find . -maxdepth 3 -type f -path '*/bin/javaspec' -o -type f -name javaspec | sort",
+        "timeout": 30
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "initialTraceAndGit"
+    },
+    {
+      "sequence": 18,
+      "timestamp": "2026-07-16T17:02:25.788Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "printf 'TRACE_ID=%s\\nTRACE_PATH=%s\\nTRACE_METADATA_PATH=%s\\n' \"${MULTI_AGENT_TRACE_ID-}\" \"${MULTI_AGENT_TRACE_PATH-}\" \"${MULTI_AGENT_TRACE_METADATA_PATH-}\"; printf '%s\\n' '--- git ---'; git status --short --branch; printf '%s\\n' '--- head/tree ---'; git rev-parse HEAD; git rev-parse HEAD^{tree}; printf '%s\\n' '--- launcher candidates ---'; find . -maxdepth 3 -type f -path '*/bin/javaspec' -o -type f -name javaspec | sort",
+        "timeout": 30
+      },
+      "result": "TRACE_ID=65827f32-338f-4006-a071-1978a48e5042\nTRACE_PATH=/home/paperboy/.pi/agent/trajectories/019f5dc5-436e-7600-9301-15f4d2cd4e03/65827f32-338f-4006-a071-1978a48e5042/events.jsonl\nTRACE_METADATA_PATH=/home/paperboy/.pi/agent/trajectories/019f5dc5-436e-7600-9301-15f4d2cd4e03/65827f32-338f-4006-a071-1978a48e5042/metadata.json\n--- git ---\n## master...origin/master [avanti 449]\n?? .ide/\n--- head/tree ---\ndd1056b2409a639079378394c43de71d0d2ba586\n471300b1693da3db23936d7be0709f959eeef298\n--- launcher candidates ---\n./bin/javaspec\n",
+      "exitCode": 0,
+      "summary": "initialTraceAndGit"
+    },
+    {
+      "sequence": 28,
+      "timestamp": "2026-07-16T17:02:30.438Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "./bin/javaspec --launcher-fingerprint",
+        "timeout": 30
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "launcherFingerprint"
+    },
+    {
+      "sequence": 29,
+      "timestamp": "2026-07-16T17:02:30.439Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "./bin/javaspec --launcher-fingerprint",
+        "timeout": 30
+      },
+      "result": "javaspec.launcher.version=1.0.0-RC4-dev-4a140c9\njavaspec.launcher.jar=/home/paperboy/.m2/repository/io/github/jvmspec/javaspec/1.0.0-RC4-dev-4a140c9/javaspec-1.0.0-RC4-dev-4a140c9.jar\njavaspec.launcher.sha256=09d4270b13c761d76ac27b876b4d883dace290477b3314ffbded008e97c84ba6\n",
+      "exitCode": 0,
+      "summary": "launcherFingerprint"
+    },
+    {
+      "sequence": 49,
+      "timestamp": "2026-07-16T17:02:49.917Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "read",
+      "arguments": {
+        "path": "features/kms/key-audit.feature",
+        "offset": 290,
+        "limit": 210
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "rewrittenRequirementRead"
+    },
+    {
+      "sequence": 50,
+      "timestamp": "2026-07-16T17:02:49.918Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "read",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicyDenialEvent.java"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "subjectRead"
+    },
+    {
+      "sequence": 51,
+      "timestamp": "2026-07-16T17:02:49.918Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "read",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/InvalidPolicyDenialEventException.java"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "stableExceptionRead"
+    },
+    {
+      "sequence": 52,
+      "timestamp": "2026-07-16T17:02:49.918Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "read",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyDenialEventSpec.java"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "existingSpecificationRead"
+    },
+    {
+      "sequence": 56,
+      "timestamp": "2026-07-16T17:02:49.920Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "read",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyDenialEventSpec.java"
+      },
+      "result": "package spec.com.magrathea.trustengine.kms.policy;\n\nimport com.magrathea.trustengine.kms.key.KeyHandle;\nimport com.magrathea.trustengine.kms.policy.InvalidPolicyDenialEventException;\nimport com.magrathea.trustengine.kms.policy.PolicyAuditEventType;\nimport com.magrathea.trustengine.kms.policy.PolicyDenialEvent;\nimport com.magrathea.trustengine.kms.policy.PolicyDenialOutcome;\nimport com.magrathea.trustengine.kms.policy.PolicyEvaluationId;\nimport com.magrathea.trustengine.kms.policy.PolicyId;\nimport com.magrathea.trustengine.kms.policy.PolicyOperation;\nimport com.magrathea.trustengine.kms.policy.PolicyRuleId;\nimport com.magrathea.trustengine.kms.policy.PolicyVersion;\n\nimport java.lang.reflect.Field;\nimport java.lang.reflect.Method;\nimport java.lang.reflect.Modifier;\nimport java.lang.reflect.RecordComponent;\nimport java.lang.reflect.Type;\nimport java.nio.ByteBuffer;\nimport java.time.Instant;\nimport java.util.ArrayList;\nimport java.util.Arrays;\nimport java.util.Base64;\nimport java.util.List;\nimport java.util.Set;\nimport java.util.stream.Collectors;\n\npublic class PolicyDenialEventSpec extends PolicyDenialEventSpecSupport {\n    private static final String INVALID_EVENT_MESSAGE =\n            \"PolicyDenialEvent requires non-null fields, a nonblank caller identity of at \"\n                    + \"most 512 UTF-8 bytes, and 0 through 64 unique non-null denying rule IDs\";\n\n    /**\n     * Accepted ADR 0012; REQ-KMS-KEY-AUDIT-004 — features/kms/key-audit.feature\n     */\n    public void it_preserves_one_canonical_secret_minimized_policy_denial_event() {\n        PolicyEvaluationId policyEvaluationId =\n                new PolicyEvaluationId(\"ZXZhbHVhdGlvbi0wMDAwMQ\");\n        KeyHandle keyHandle = new KeyHandle(\"a2V5LWhhbmRsZS0wMDAwMQ\");\n        String callerIdentity = \"certificate-service\";\n        PolicyOperation policyOperation = PolicyOperation.SIGN_CONTENT;\n        PolicyId policyId = new PolicyId(\"cG9saWN5LTAwMDAwMDAwMQ\");\n        PolicyVersion policyVersion = new PolicyVersion(1L);\n        PolicyRuleId firstRuleId = new PolicyRuleId(\"cnVsZS1kZW55LS0wMDAwMQ\");\n        PolicyRuleId secondRuleId = new PolicyRuleId(\"cnVsZS1kZW55LS0wMDAwMg\");\n        List<PolicyRuleId> suppliedRuleIds =\n                new ArrayList<>(List.of(secondRuleId, firstRuleId));\n        Instant originalTimestamp = Instant.parse(\"2026-07-16T10:15:30.123456789Z\");\n\n        shouldBeARecord();\n        beConstructedWith(\n                policyEvaluationId,\n                keyHandle,\n                callerIdentity,\n                policyOperation,\n                policyId,\n                policyVersion,\n                suppliedRuleIds,\n                originalTimestamp);\n        policyEvaluationId().shouldReturn(policyEvaluationId);\n        keyHandle().shouldReturn(keyHandle);\n        callerIdentity().shouldReturn(callerIdentity);\n        policyOperation().shouldReturn(policyOperation);\n        policyId().shouldReturn(policyId);\n        policyVersion().shouldReturn(policyVersion);\n        denyingRuleIds().shouldReturn(List.of(firstRuleId, secondRuleId));\n        originalTimestamp().shouldReturn(originalTimestamp);\n        type().shouldReturn(PolicyAuditEventType.POLICY_DENIED_OPERATION);\n        outcome().shouldReturn(PolicyDenialOutcome.DENIED);\n\n        PolicyDenialEvent event = new PolicyDenialEvent(\n                policyEvaluationId,\n                keyHandle,\n                callerIdentity,\n                policyOperation,\n                policyId,\n                policyVersion,\n                suppliedRuleIds,\n                originalTimestamp);\n        suppliedRuleIds.clear();\n        shouldEqual(event.denyingRuleIds(), List.of(firstRuleId, secondRuleId));\n        try {\n            event.denyingRuleIds().add(firstRuleId);\n            throw new AssertionError(\"Expected denying rule IDs to be unmodifiable\");\n        } catch (UnsupportedOperationException expected) {\n            shouldEqual(event.denyingRuleIds(), List.of(firstRuleId, secondRuleId));\n        }\n\n        PolicyDenialEvent canonicalEquivalent = new PolicyDenialEvent(\n                policyEvaluationId,\n                keyHandle,\n                callerIdentity,\n                policyOperation,\n                policyId,\n                policyVersion,\n                List.of(firstRuleId, secondRuleId),\n                originalTimestamp);\n        shouldEqual(event, canonicalEquivalent);\n        shouldEqual(event.hashCode(), canonicalEquivalent.hashCode());\n        shouldEqual(\n                event.equals(validEvent(\n                        callerIdentity,\n                        List.of(firstRuleId, secondRuleId),\n                        originalTimestamp.plusNanos(1))),\n                false);\n        shouldEqual(event.originalTimestamp(), originalTimestamp);\n        shouldEqual(event.originalTimestamp().getNano(), 123456789);\n        shouldEqual(event.type(), PolicyAuditEventType.POLICY_DENIED_OPERATION);\n        shouldEqual(event.outcome(), PolicyDenialOutcome.DENIED);\n\n        shouldEqual(\n                Set.of(PolicyAuditEventType.values()),\n                Set.of(PolicyAuditEventType.POLICY_DENIED_OPERATION));\n        shouldEqual(\n                Set.of(PolicyDenialOutcome.values()),\n                Set.of(PolicyDenialOutcome.DENIED));\n        shouldEqual(PolicyDenialEvent.class.getDeclaredClasses().length, 0);\n        assertExactPublicSecretMinimizedShape();\n\n        String maximumCallerIdentity = \"é\".repeat(256);\n        shouldEqual(\n                validEvent(maximumCallerIdentity, List.of(), originalTimestamp).callerIdentity(),\n                maximumCallerIdentity);\n        String unnormalizedCallerIdentity = \"e\\u0301\";\n        shouldEqual(\n                validEvent(unnormalizedCallerIdentity, List.of(), originalTimestamp)\n                        .callerIdentity(),\n                unnormalizedCallerIdentity);\n        shouldEqual(\n                validEvent(\"é\", List.of(), originalTimestamp)\n                        .equals(validEvent(unnormalizedCallerIdentity, List.of(), originalTimestamp)),\n                false);\n        shouldEqual(\n                validEvent(\"caller\", ruleIds(64), originalTimestamp).denyingRuleIds().size(),\n                64);\n\n        assertInvalid(null, keyHandle, callerIdentity, policyOperation, policyId, policyVersion,\n                List.of(), originalTimestamp, null);\n        assertInvalid(policyEvaluationId, null, callerIdentity, policyOperation, policyId,\n                policyVersion, List.of(), originalTimestamp, null);\n        assertInvalid(policyEvaluationId, keyHandle, null, policyOperation, policyId, policyVersion,\n                List.of(), originalTimestamp, null);\n        assertInvalid(policyEvaluationId, keyHandle, \"\", policyOperation, policyId, policyVersion,\n                List.of(), originalTimestamp, null);\n        assertInvalid(policyEvaluationId, keyHandle, \" \\t\\n\", policyOperation, policyId,\n                policyVersion, List.of(), originalTimestamp, \" \\t\\n\");\n        assertInvalid(policyEvaluationId, keyHandle, maximumCallerIdentity + \"a\", policyOperation,\n                policyId, policyVersion, List.of(), originalTimestamp,\n                maximumCallerIdentity + \"a\");\n        assertInvalid(policyEvaluationId, keyHandle, callerIdentity, null, policyId, policyVersion,\n                List.of(), originalTimestamp, null);\n        assertInvalid(policyEvaluationId, keyHandle, callerIdentity, policyOperation, null,\n                policyVersion, List.of(), originalTimestamp, null);\n        assertInvalid(policyEvaluationId, keyHandle, callerIdentity, policyOperation, policyId, null,\n                List.of(), originalTimestamp, null);\n        assertInvalid(policyEvaluationId, keyHandle, callerIdentity, policyOperation, policyId,\n                policyVersion, null, originalTimestamp, null);\n        ArrayList<PolicyRuleId> withNullRuleId = new ArrayList<>();\n        withNullRuleId.add(null);\n        assertInvalid(policyEvaluationId, keyHandle, callerIdentity, policyOperation, policyId,\n                policyVersion, withNullRuleId, originalTimestamp, null);\n        assertInvalid(policyEvaluationId, keyHandle, callerIdentity, policyOperation, policyId,\n                policyVersion, List.of(firstRuleId, firstRuleId), originalTimestamp, null);\n        assertInvalid(policyEvaluationId, keyHandle, callerIdentity, policyOperation, policyId,\n                policyVersion, ruleIds(65), originalTimestamp, null);\n        assertInvalid(policyEvaluationId, keyHandle, callerIdentity, policyOperation, policyId,\n                policyVersion, List.of(), null, null);\n    }\n\n    private PolicyDenialEvent validEvent(\n            String callerIdentity,\n            List<PolicyRuleId> denyingRuleIds,\n            Instant originalTimestamp) {\n        return new PolicyDenialEvent(\n                new PolicyEvaluationId(\"ZXZhbHVhdGlvbi0wMDAwMQ\"),\n                new KeyHandle(\"a2V5LWhhbmRsZS0wMDAwMQ\"),\n                callerIdentity,\n                PolicyOperation.SIGN_CONTENT,\n                new PolicyId(\"cG9saWN5LTAwMDAwMDAwMQ\"),\n                new PolicyVersion(1L),\n                denyingRuleIds,\n                originalTimestamp);\n    }\n\n    private void assertExactPublicSecretMinimizedShape() {\n        RecordComponent[] components = PolicyDenialEvent.class.getRecordComponents();\n        shouldEqual(components.length, 8);\n        shouldEqual(components[0].getName(), \"policyEvaluationId\");\n        shouldEqual(components[0].getType(), PolicyEvaluationId.class);\n        shouldEqual(components[1].getName(), \"keyHandle\");\n        shouldEqual(components[1].getType(), KeyHandle.class);\n        shouldEqual(components[2].getName(), \"callerIdentity\");\n        shouldEqual(components[2].getType(), String.class);\n        shouldEqual(components[3].getName(), \"policyOperation\");\n        shouldEqual(components[3].getType(), PolicyOperation.class);\n        shouldEqual(components[4].getName(), \"policyId\");\n        shouldEqual(components[4].getType(), PolicyId.class);\n        shouldEqual(components[5].getName(), \"policyVersion\");\n        shouldEqual(components[5].getType(), PolicyVersion.class);\n        shouldEqual(components[6].getName(), \"denyingRuleIds\");\n        shouldEqual(\n                components[6].getGenericType().getTypeName(),\n                \"java.util.List<com.magrathea.trustengine.kms.policy.PolicyRuleId>\");\n        shouldEqual(components[7].getName(), \"originalTimestamp\");\n        shouldEqual(components[7].getType(), Instant.class);\n        shouldEqual(PolicyDenialEvent.class.getDeclaredConstructors().length, 1);\n\n        Set<String> publicMethodNames = Arrays.stream(PolicyDenialEvent.class.getDeclaredMethods())\n                .filter(method -> Modifier.isPublic(method.getModifiers()))\n                .map(Method::getName)\n                .collect(Collectors.toSet());\n        shouldEqual(\n                publicMethodNames,\n                Set.of(\n                        \"callerIdentity\",\n                        \"denyingRuleIds\",\n                        \"equals\",\n                        \"hashCode\",\n                        \"keyHandle\",\n                        \"originalTimestamp\",\n                        \"outcome\",\n                        \"policyEvaluationId\",\n                        \"policyId\",\n                        \"policyOperation\",\n                        \"policyVersion\",\n                        \"toString\",\n                        \"type\"));\n        shouldEqual(PolicyDenialEvent.class.getFields().length, 0);\n\n        List<String> prohibitedFragments = List.of(\n                \"content\", \"digest\", \"plaintext\", \"ciphertext\", \"signature\", \"result\",\n                \"keymaterial\", \"private\", \"secret\", \"seed\", \"credential\", \"token\",\n                \"approval\", \"signingoperationid\", \"algorithm\", \"policyexpression\", \"ruletext\",\n                \"parser\", \"configuration\", \"provider\", \"backend\", \"nativecode\", \"exception\",\n                \"stacktrace\", \"transport\", \"network\", \"traceid\", \"spanid\");\n        for (RecordComponent component : components) {\n            assertPermittedApi(\n                    component.getName(), List.of(component.getGenericType()), prohibitedFragments);\n        }\n        for (Field field : PolicyDenialEvent.class.getDeclaredFields()) {\n            assertPermittedApi(field.getName(), List.of(field.getGenericType()), prohibitedFragments);\n        }\n        for (Method method : PolicyDenialEvent.class.getDeclaredMethods()) {\n            List<Type> apiTypes = new ArrayList<>();\n            apiTypes.add(method.getGenericReturnType());\n            apiTypes.addAll(List.of(method.getGenericParameterTypes()));\n            assertPermittedApi(method.getName(), apiTypes, prohibitedFragments);\n        }\n    }\n\n    private void assertPermittedApi(\n            String name,\n            List<Type> types,\n            List<String> prohibitedFragments) {\n        String apiText = name.toLowerCase();\n        for (Type type : types) {\n            apiText += \" \" + type.getTypeName().toLowerCase();\n        }\n        for (String prohibitedFragment : prohibitedFragments) {\n            shouldEqual(apiText.contains(prohibitedFragment), false);\n        }\n    }\n\n    private List<PolicyRuleId> ruleIds(int count) {\n        List<PolicyRuleId> ids = new ArrayList<>();\n        for (int index = 0; index < count; index++) {\n            byte[] identifier = ByteBuffer.allocate(16).putLong(0L).putLong(index).array();\n            String token = Base64.getUrlEncoder().withoutPadding().encodeToString(identifier);\n            ids.add(new PolicyRuleId(token));\n        }\n        return ids;\n    }\n\n    private void assertInvalid(\n            PolicyEvaluationId policyEvaluationId,\n            KeyHandle keyHandle,\n            String callerIdentity,\n            PolicyOperation policyOperation,\n            PolicyId policyId,\n            PolicyVersion policyVersion,\n            List<PolicyRuleId> denyingRuleIds,\n            Instant originalTimestamp,\n            String rejectedInput) {\n        try {\n            new PolicyDenialEvent(\n                    policyEvaluationId,\n                    keyHandle,\n                    callerIdentity,\n                    policyOperation,\n                    policyId,\n                    policyVersion,\n                    denyingRuleIds,\n                    originalTimestamp);\n            throw new AssertionError(\"Expected an invalid policy denial event to be rejected\");\n        } catch (InvalidPolicyDenialEventException invalidEvent) {\n            shouldEqual(invalidEvent.code(), \"INVALID_POLICY_DENIAL_EVENT\");\n            shouldEqual(invalidEvent.getMessage(), INVALID_EVENT_MESSAGE);\n            if (rejectedInput != null) {\n                shouldEqual(invalidEvent.getMessage().contains(rejectedInput), false);\n            }\n        }\n    }\n}\n",
+      "exitCode": 0,
+      "summary": "existingSpecificationRead"
+    },
+    {
+      "sequence": 57,
+      "timestamp": "2026-07-16T17:02:49.921Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "read",
+      "arguments": {
+        "path": "features/kms/key-audit.feature",
+        "offset": 290,
+        "limit": 210
+      },
+      "result": "    And both durable-store byte sequences are recorded\n    When the injected clock advances and the same authorized caller retries the exact command\n    Then the exact result is replayed with the original initial and completion times unchanged\n    And the signing provider is not invoked again\n    And neither durable store is changed\n    When a different caller retries the same SigningOperationId after the clock advances again\n    Then the typed signing error \"SIGNING_OPERATION_ID_CONFLICT\" is returned independently of the current time\n    And the signing provider is not invoked\n    And neither durable store is changed\n\n  @functional-requirement @non-functional-requirement @partial @adr-0012 @REQ-KMS-KEY-AUDIT-004\n  Rule: Preserve canonical policy-denial evidence through a bounded local crash protocol\n\n    Background:\n      Given caller identity \"certificate-service\" is supplied by the trusted inbound application context without claiming authentication\n      And this canonical policy-denial event is constructed from:\n        | field               | value                                            |\n        | eventType           | POLICY_DENIED_OPERATION                          |\n        | PolicyEvaluationId  | ZXZhbHVhdGlvbi0wMDAwMQ                           |\n        | KeyHandle           | a2V5LWhhbmRsZS0wMDAwMQ                           |\n        | callerIdentity      | certificate-service                              |\n        | policyOperation     | SIGN_CONTENT                                     |\n        | PolicyId            | cG9saWN5LTAwMDAwMDAwMQ                           |\n        | PolicyVersion       | 1                                                |\n        | denyingRuleIds      | cnVsZS1kZW55LS0wMDAwMg, cnVsZS1kZW55LS0wMDAwMQ |\n        | originalTimestamp   | 2026-07-16T10:15:30.123456789Z                   |\n        | outcome             | DENIED                                           |\n\n    Scenario: Commit one canonical secret-minimized event in a fixed immutable identity extent\n      Given a new restricted local policy-denial outbox without external immutable or WORM assurance\n      And outbox format 2 has an 8-byte header, a 16-MiB maximum, and strict canonical UTF-8\n      And each identity extent has one 128-byte allocation, one 4096-byte primary event slot, one 128-byte primary marker slot, one 4096-byte recovery event slot, and one 128-byte recovery marker slot in that order\n      When the policy-denial audit port commits the canonical event\n      Then the complete extent capacity is admitted before its allocation is written\n      And the versioned allocation is forced before any event or marker write\n      And the allocation binds PolicyEvaluationId \"ZXZhbHVhdGlvbi0wMDAwMQ\" and the domain-separated SHA-256 hash of the canonical event\n      And the primary event is complete and forced before the primary marker is written and forced\n      And the marker selects the primary event and binds the exact allocation, event slot, and canonical-event hash\n      And no recovery slot or byte outside the allocated extent is written\n      And exactly one committed event has PolicyEvaluationId \"ZXZhbHVhdGlvbi0wMDAwMQ\"\n      And its canonical serialization contains exactly ten unsigned-length-prefixed UTF-8 name and value pairs in this order:\n        | field               | canonical value                                  |\n        | eventType           | POLICY_DENIED_OPERATION                          |\n        | PolicyEvaluationId  | ZXZhbHVhdGlvbi0wMDAwMQ                           |\n        | KeyHandle           | a2V5LWhhbmRsZS0wMDAwMQ                           |\n        | callerIdentity      | certificate-service                              |\n        | policyOperation     | SIGN_CONTENT                                     |\n        | PolicyId            | cG9saWN5LTAwMDAwMDAwMQ                           |\n        | PolicyVersion       | 1                                                |\n        | denyingRuleIds      | cnVsZS1kZW55LS0wMDAwMQ, cnVsZS1kZW55LS0wMDAwMg |\n        | originalTimestamp   | 2026-07-16T10:15:30.123456789Z                   |\n        | outcome             | DENIED                                           |\n      And the input rule IDs are serialized once each in ascending canonical PolicyRuleId order\n      And the original Instant retains all 123456789 nanoseconds without truncation\n      And caller identity is at most 512 strict UTF-8 bytes, denyingRuleIds contains at most 64 canonical IDs, and the complete canonical event is at most 4000 bytes\n      And the event contains no content, digest, plaintext, ciphertext, signature, exact provider result, private or secret material, seed, provider secret, credential, token, approval artifact, SigningOperationId, signing algorithm, free-form policy expression, rule text, parser or configuration-source detail, provider or backend detail, native code, exception message, stack trace, transport data, network identifier, trace ID, or span ID\n      And the owner process directory has mode 0700 and the owner process regular outbox file has mode 0600 and link count one\n      And reopening yields the same event, allocation, canonical bytes, selected marker, and complete outbox bytes unchanged\n      And this local evidence claims no external immutable or WORM storage, privileged-mutation resistance, rollback resistance, authentication, delivery, retention, production readiness, certification, or compliance\n\n    Scenario: Replay the exact canonical event without another durable-store mutation\n      Given the canonical event is committed and its complete outbox bytes, timestamp, write count, and force count are recorded\n      When the audit port receives the exact canonical event again\n      Then it acknowledges the existing durable commitment without an allocation, event, or marker write or force\n      And exactly one event remains with the original timestamp and canonical bytes unchanged\n      And reopening yields the complete outbox bytes unchanged\n\n    Scenario Outline: Reject every conflicting canonical binding before durable-store mutation\n      Given the canonical event is committed and its complete outbox bytes, write count, and force count are recorded\n      When the audit port receives the same PolicyEvaluationId with a different <bindingField>\n      Then the stable error \"POLICY_EVALUATION_ID_CONFLICT\" is returned before any allocation, event, or marker write or force\n      And channel reads or cursor positioning are not reported as durable-store mutation\n      And the conflicting event is neither appended nor substituted\n      And reopening yields only the original canonical event and complete outbox bytes unchanged\n\n      Examples:\n        | bindingField       |\n        | KeyHandle          |\n        | callerIdentity     |\n        | policyOperation    |\n        | PolicyId           |\n        | PolicyVersion      |\n        | denyingRuleIds     |\n        | originalTimestamp  |\n\n    Scenario Outline: Re-force a complete frame unchanged after force acknowledgement fails\n      Given <earlierState>\n      And the <completeFrame> and every later slot are empty\n      When <completeFrame> is written completely but its force acknowledgement fails\n      Then the audit port returns \"POLICY_DENIAL_AUDIT_COMMIT_FAILURE\" without acknowledging a durable commitment\n      And the complete checksum-valid frame remains byte-for-byte unchanged\n      When the process ends and the outbox is reopened for recovery\n      Then recovery validates the allocation identity, canonical-event hash, frame checksum, selected slot, and marker bindings before mutation\n      And recovery <recoveryAction>\n      And recovery returns no audit-port acknowledgement\n      And exactly one committed canonical event is selected by the <committingMarker>\n      When the audit port later receives the exact canonical event again\n      Then only that later exact retry acknowledges the durable commitment\n      And the retry performs no allocation, event, or marker write or force\n      And no frame is truncated, rewritten, deleted, replaced, or reused\n\n      Examples:\n        | earlierState                                                                                          | completeFrame         | recoveryAction                                                                                       | committingMarker |\n        | the allocation is durably forced                                                                      | primary event frame   | re-forces the unchanged primary event, then writes and forces the previously empty primary marker   | primary marker   |\n        | the allocation and primary event are durably forced                                                   | primary marker frame  | re-forces the unchanged primary marker without writing another event or marker                      | primary marker   |\n        | the allocation is durable, the torn primary event is preserved, and the primary marker is empty       | recovery event frame  | re-forces the unchanged recovery event, then writes and forces the previously empty recovery marker | recovery marker  |\n        | the allocation and primary event are durable, the torn primary marker is preserved, and the recovery event is empty | recovery marker frame | re-forces the unchanged recovery marker without writing another event or marker                     | recovery marker  |\n\n    Scenario Outline: Preserve a physically torn primary frame and commit through its recovery slot\n      Given the allocation is durable\n      And <earlierState>\n      And the <tornFrame> and every later slot are empty\n      When the write of the <tornFrame> is physically torn\n      Then the audit port returns \"POLICY_DENIAL_AUDIT_COMMIT_FAILURE\" without acknowledging a durable commitment\n      And the torn bytes remain in their original fixed slot\n      When the process ends and the outbox is reopened for recovery\n      Then recovery classifies the primary frame as torn rather than complete\n      And recovery <recoveryAction>\n      And the recovery marker selects <selectedEvent> and binds the exact allocation and canonical-event hash\n      And recovery returns no audit-port acknowledgement\n      When the audit port later receives the exact canonical event again\n      Then only that later exact retry acknowledges the durable commitment without another durable-store mutation\n      And the torn frame is never selected, truncated, rewritten, deleted, replaced, or reused\n\n      Examples:\n        | earlierState                                                  | tornFrame      | recoveryAction                                                                                           | selectedEvent  |\n        | no event or marker has been written                           | primary event  | writes and forces the exact event in the recovery event slot, then writes and forces the recovery marker | recovery event |\n        | the complete primary event was written and durably forced     | primary marker | leaves the recovery event slot empty, then writes and forces the recovery marker                         | primary event  |\n\n    Scenario Outline: Fail closed for an illegal, exhausted, or corrupt identity extent\n      Given the outbox contains <unsafeState>\n      And all outbox bytes, write counts, and force counts are recorded\n      When the outbox is reopened or the canonical event is requested\n      Then the audit port returns \"POLICY_DENIAL_AUDIT_COMMIT_FAILURE\"\n      And no event from the affected or any later extent is acknowledged as committed\n      And no allocation, event, or marker is written or forced\n      And every complete, torn, corrupt, and unallocated byte remains unchanged\n      And no extent or slot is truncated, rewritten, deleted, replaced, skipped, or reused\n\n      Examples:\n        | unsafeState                                                                                       |\n        | an unsupported outbox header or extent format version                                             |\n        | a torn allocation or an allocation with an invalid checksum                                       |\n        | an allocation whose PolicyEvaluationId or canonical-event hash does not bind the requested event  |\n        | a marker selecting an empty, torn, or corrupt event slot                                           |\n        | a marker whose allocation, selected-slot, or canonical-event-hash binding is invalid               |\n        | two allocations for the same PolicyEvaluationId                                                   |\n        | non-zero data outside a fixed extent or after an unfinished extent                                |\n        | primary and recovery event slots that are both physically torn or corrupt                         |\n        | primary and recovery marker slots that are both physically torn or corrupt                        |\n        | primary and recovery markers that validly select different event slots                            |\n        | a recovery marker present before the primary path is proved unusable                              |\n\n    Scenario: Refuse an extent that cannot fit before mutating the bounded outbox\n      Given fewer than 8576 bytes remain before the 16-MiB outbox maximum\n      And the complete outbox bytes, write count, and force count are recorded\n      When the audit port receives a fresh canonical PolicyEvaluationId and event\n      Then the audit port returns \"POLICY_DENIAL_AUDIT_COMMIT_FAILURE\" before writing or forcing an allocation, event, or marker\n      And no partial extent or reusable hole is created\n      And the complete outbox bytes remain unchanged after reopen\n\n    Scenario Outline: Reject malformed UTF-16 at the strict canonical UTF-8 boundary\n      Given callerIdentity is described as <malformedUtf16> without embedding that malformed code unit in this feature file\n      And the complete outbox bytes, write count, and force count are recorded\n      When policy-denial event admission attempts strict canonical UTF-8 encoding\n      Then the event is rejected as invalid before any allocation, event, or marker write or force\n      And no replacement character is substituted into canonical bytes or a canonical-event hash\n      And the complete outbox bytes remain unchanged after reopen\n\n      Examples:\n        | malformedUtf16                                                |\n        | one unpaired UTF-16 high surrogate                            |\n        | one unpaired UTF-16 low surrogate                             |\n        | a low surrogate followed by a high surrogate in reverse order |\n\n    Scenario Outline: Fail closed when the restricted local filesystem boundary is unsafe or unsupported\n      Given the policy-denial outbox path has <boundaryFailure>\n      And any existing target bytes are recorded\n      When the restricted local outbox is created or reopened\n      Then the audit port returns \"POLICY_DENIAL_AUDIT_COMMIT_FAILURE\"\n      And no policy-denial event is acknowledged or exposed\n      And no symlink target, hardlink target, unsupported object, or existing outbox byte is mutated\n\n      Examples:\n        | boundaryFailure                                                        |\n        | a directory symbolic link                                              |\n        | an outbox symbolic link                                                |\n        | a regular outbox file with more than one hard link                     |\n        | a non-regular outbox object                                             |\n        | a directory or outbox owner different from the process owner           |\n        | unavailable POSIX owner or mode inspection                             |\n        | unavailable no-follow stable file-identity inspection                  |\n        | unavailable hardlink-count inspection                                  |\n        | unavailable exclusive file locking                                     |\n",
+      "exitCode": 0,
+      "summary": "rewrittenRequirementRead"
+    },
+    {
+      "sequence": 58,
+      "timestamp": "2026-07-16T17:02:49.921Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "read",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicyDenialEvent.java"
+      },
+      "result": "package com.magrathea.trustengine.kms.policy;\n\nimport com.magrathea.trustengine.kms.key.KeyHandle;\n\nimport java.nio.charset.StandardCharsets;\nimport java.time.Instant;\nimport java.util.ArrayList;\nimport java.util.HashSet;\nimport java.util.List;\nimport java.util.Set;\n\npublic record PolicyDenialEvent(\n        PolicyEvaluationId policyEvaluationId,\n        KeyHandle keyHandle,\n        String callerIdentity,\n        PolicyOperation policyOperation,\n        PolicyId policyId,\n        PolicyVersion policyVersion,\n        List<PolicyRuleId> denyingRuleIds,\n        Instant originalTimestamp) {\n    private static final int MAXIMUM_CALLER_IDENTITY_BYTES = 512;\n    private static final int MAXIMUM_DENYING_RULE_ID_COUNT = 64;\n\n    public PolicyDenialEvent {\n        if (policyEvaluationId == null || keyHandle == null || callerIdentity == null\n                || callerIdentity.isBlank()\n                || callerIdentity.getBytes(StandardCharsets.UTF_8).length\n                        > MAXIMUM_CALLER_IDENTITY_BYTES\n                || policyOperation == null || policyId == null || policyVersion == null\n                || denyingRuleIds == null\n                || denyingRuleIds.size() > MAXIMUM_DENYING_RULE_ID_COUNT\n                || originalTimestamp == null) {\n            throw new InvalidPolicyDenialEventException();\n        }\n\n        List<PolicyRuleId> canonicalIds = new ArrayList<>(denyingRuleIds.size());\n        Set<PolicyRuleId> uniqueIds = new HashSet<>(denyingRuleIds.size());\n        for (PolicyRuleId denyingRuleId : denyingRuleIds) {\n            if (denyingRuleId == null || !uniqueIds.add(denyingRuleId)) {\n                throw new InvalidPolicyDenialEventException();\n            }\n            canonicalIds.add(denyingRuleId);\n        }\n        canonicalIds.sort((left, right) -> left.token().compareTo(right.token()));\n        denyingRuleIds = List.copyOf(canonicalIds);\n    }\n\n    public PolicyAuditEventType type() {\n        return PolicyAuditEventType.POLICY_DENIED_OPERATION;\n    }\n\n    public PolicyDenialOutcome outcome() {\n        return PolicyDenialOutcome.DENIED;\n    }\n}\n",
+      "exitCode": 0,
+      "summary": "subjectRead"
+    },
+    {
+      "sequence": 59,
+      "timestamp": "2026-07-16T17:02:49.921Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "read",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/InvalidPolicyDenialEventException.java"
+      },
+      "result": "package com.magrathea.trustengine.kms.policy;\n\npublic final class InvalidPolicyDenialEventException extends IllegalArgumentException {\n    private static final String CODE = \"INVALID_POLICY_DENIAL_EVENT\";\n    private static final String MESSAGE =\n            \"PolicyDenialEvent requires non-null fields, a nonblank caller identity of at \"\n                    + \"most 512 UTF-8 bytes, and 0 through 64 unique non-null denying rule IDs\";\n\n    InvalidPolicyDenialEventException() {\n        super(MESSAGE);\n    }\n\n    public String code() {\n        return CODE;\n    }\n}\n",
+      "exitCode": 0,
+      "summary": "stableExceptionRead"
+    },
+    {
+      "sequence": 79,
+      "timestamp": "2026-07-16T17:03:05.280Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "../bin/javaspec run --compile --formatter pretty --profile java21 --class com.magrathea.trustengine.kms.policy.PolicyDenialEvent",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "nonExecutingRootBaseline"
+    },
+    {
+      "sequence": 80,
+      "timestamp": "2026-07-16T17:03:05.280Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "../bin/javaspec run --compile --formatter pretty --profile java21 --class com.magrathea.trustengine.kms.policy.PolicyDenialEvent",
+        "timeout": 120
+      },
+      "result": "/bin/bash: riga 1: ../bin/javaspec: File o directory non esistente\n\n\nCommand exited with code 127",
+      "exitCode": 127,
+      "summary": "nonExecutingRootBaseline"
+    },
+    {
+      "sequence": 85,
+      "timestamp": "2026-07-16T17:03:11.001Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter pretty --profile java21 --class com.magrathea.trustengine.kms.policy.PolicyDenialEvent",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "authoritativeSubjectBaseline"
+    },
+    {
+      "sequence": 86,
+      "timestamp": "2026-07-16T17:03:12.007Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter pretty --profile java21 --class com.magrathea.trustengine.kms.policy.PolicyDenialEvent",
+        "timeout": 120
+      },
+      "result": "Found 1 specification(s) in src/test/java.\nspec.com.magrathea.trustengine.kms.policy.PolicyDenialEventSpec describes record com.magrathea.trustengine.kms.policy.PolicyDenialEvent; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyDenialEvent.java\nCompiled 93 source file(s) to target/javaspec-classes.\nExample results:\n  PASSED spec.com.magrathea.trustengine.kms.policy.PolicyDenialEventSpec#it_preserves_one_canonical_secret_minimized_policy_denial_event (it preserves one canonical secret minimized policy denial event)\nExamples: 1 total, 1 passed, 0 failed, 0 broken, 0 skipped, 0 pending.\n",
+      "exitCode": 0,
+      "summary": "authoritativeSubjectBaseline"
+    },
+    {
+      "sequence": 91,
+      "timestamp": "2026-07-16T17:03:52.610Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "sha256sum trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicyDenialEvent.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyDenialEventSpec.java",
+        "timeout": 30
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "preEditHashes"
+    },
+    {
+      "sequence": 92,
+      "timestamp": "2026-07-16T17:03:52.610Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "sha256sum trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicyDenialEvent.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyDenialEventSpec.java",
+        "timeout": 30
+      },
+      "result": "a352a46bf0e62f2dcfad8da0d007636e442de191d3bc5d06a28c084db118565c  trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicyDenialEvent.java\n2ed3c3e367794b69a2d8154932fe96b6d7c8110059d20ca091ff03405a8b0f55  trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyDenialEventSpec.java\n",
+      "exitCode": 0,
+      "summary": "preEditHashes"
+    },
+    {
+      "sequence": 97,
+      "timestamp": "2026-07-16T17:04:03.440Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyDenialEventSpec.java",
+        "edits": [
+          {
+            "oldText": "    private PolicyDenialEvent validEvent(\n",
+            "newText": "    /**\n     * REQ-KMS-KEY-AUDIT-004 — features/kms/key-audit.feature\n     */\n    public void it_rejects_malformed_utf16_caller_identity_before_strict_utf8_sizing() {\n        Instant originalTimestamp = Instant.parse(\"2026-07-16T10:15:30.123456789Z\");\n        String unpairedHighSurrogate = \"\\uD800\";\n        String unpairedLowSurrogate = \"\\uDC00\";\n        String reversedSurrogateSequence = \"\\uDC00\\uD800\";\n\n        assertInvalidCallerIdentity(unpairedHighSurrogate, originalTimestamp);\n        assertInvalidCallerIdentity(unpairedLowSurrogate, originalTimestamp);\n        assertInvalidCallerIdentity(reversedSurrogateSequence, originalTimestamp);\n\n        String maximumSupplementaryCallerIdentity = \"\\uD83D\\uDE80\".repeat(128);\n        shouldEqual(\n                validEvent(maximumSupplementaryCallerIdentity, List.of(), originalTimestamp)\n                        .callerIdentity(),\n                maximumSupplementaryCallerIdentity);\n        assertInvalidCallerIdentity(maximumSupplementaryCallerIdentity + \"a\", originalTimestamp);\n    }\n\n    private void assertInvalidCallerIdentity(\n            String callerIdentity,\n            Instant originalTimestamp) {\n        assertInvalid(\n                new PolicyEvaluationId(\"ZXZhbHVhdGlvbi0wMDAwMQ\"),\n                new KeyHandle(\"a2V5LWhhbmRsZS0wMDAwMQ\"),\n                callerIdentity,\n                PolicyOperation.SIGN_CONTENT,\n                new PolicyId(\"cG9saWN5LTAwMDAwMDAwMQ\"),\n                new PolicyVersion(1L),\n                List.of(),\n                originalTimestamp,\n                callerIdentity);\n    }\n\n    private PolicyDenialEvent validEvent(\n"
+          }
+        ]
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "singleSpecificationEdit"
+    },
+    {
+      "sequence": 98,
+      "timestamp": "2026-07-16T17:04:03.442Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyDenialEventSpec.java",
+        "edits": [
+          {
+            "oldText": "    private PolicyDenialEvent validEvent(\n",
+            "newText": "    /**\n     * REQ-KMS-KEY-AUDIT-004 — features/kms/key-audit.feature\n     */\n    public void it_rejects_malformed_utf16_caller_identity_before_strict_utf8_sizing() {\n        Instant originalTimestamp = Instant.parse(\"2026-07-16T10:15:30.123456789Z\");\n        String unpairedHighSurrogate = \"\\uD800\";\n        String unpairedLowSurrogate = \"\\uDC00\";\n        String reversedSurrogateSequence = \"\\uDC00\\uD800\";\n\n        assertInvalidCallerIdentity(unpairedHighSurrogate, originalTimestamp);\n        assertInvalidCallerIdentity(unpairedLowSurrogate, originalTimestamp);\n        assertInvalidCallerIdentity(reversedSurrogateSequence, originalTimestamp);\n\n        String maximumSupplementaryCallerIdentity = \"\\uD83D\\uDE80\".repeat(128);\n        shouldEqual(\n                validEvent(maximumSupplementaryCallerIdentity, List.of(), originalTimestamp)\n                        .callerIdentity(),\n                maximumSupplementaryCallerIdentity);\n        assertInvalidCallerIdentity(maximumSupplementaryCallerIdentity + \"a\", originalTimestamp);\n    }\n\n    private void assertInvalidCallerIdentity(\n            String callerIdentity,\n            Instant originalTimestamp) {\n        assertInvalid(\n                new PolicyEvaluationId(\"ZXZhbHVhdGlvbi0wMDAwMQ\"),\n                new KeyHandle(\"a2V5LWhhbmRsZS0wMDAwMQ\"),\n                callerIdentity,\n                PolicyOperation.SIGN_CONTENT,\n                new PolicyId(\"cG9saWN5LTAwMDAwMDAwMQ\"),\n                new PolicyVersion(1L),\n                List.of(),\n                originalTimestamp,\n                callerIdentity);\n    }\n\n    private PolicyDenialEvent validEvent(\n"
+          }
+        ]
+      },
+      "result": "Successfully replaced 1 block(s) in trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyDenialEventSpec.java.",
+      "exitCode": 0,
+      "summary": "singleSpecificationEdit"
+    },
+    {
+      "sequence": 103,
+      "timestamp": "2026-07-16T17:04:09.249Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git diff --check && git diff --stat && git diff -- trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyDenialEventSpec.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicyDenialEvent.java",
+        "timeout": 30
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "specificationOnlyPatchReview"
+    },
+    {
+      "sequence": 104,
+      "timestamp": "2026-07-16T17:04:09.265Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git diff --check && git diff --stat && git diff -- trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyDenialEventSpec.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicyDenialEvent.java",
+        "timeout": 30
+      },
+      "result": " .../kms/policy/PolicyDenialEventSpec.java          | 36 ++++++++++++++++++++++\n 1 file changed, 36 insertions(+)\ndiff --git a/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyDenialEventSpec.java b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyDenialEventSpec.java\nindex 9f9bcf2..89372ef 100644\n--- a/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyDenialEventSpec.java\n+++ b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyDenialEventSpec.java\n@@ -167,6 +167,42 @@ public class PolicyDenialEventSpec extends PolicyDenialEventSpecSupport {\n                 policyVersion, List.of(), null, null);\n     }\n \n+    /**\n+     * REQ-KMS-KEY-AUDIT-004 — features/kms/key-audit.feature\n+     */\n+    public void it_rejects_malformed_utf16_caller_identity_before_strict_utf8_sizing() {\n+        Instant originalTimestamp = Instant.parse(\"2026-07-16T10:15:30.123456789Z\");\n+        String unpairedHighSurrogate = \"\\uD800\";\n+        String unpairedLowSurrogate = \"\\uDC00\";\n+        String reversedSurrogateSequence = \"\\uDC00\\uD800\";\n+\n+        assertInvalidCallerIdentity(unpairedHighSurrogate, originalTimestamp);\n+        assertInvalidCallerIdentity(unpairedLowSurrogate, originalTimestamp);\n+        assertInvalidCallerIdentity(reversedSurrogateSequence, originalTimestamp);\n+\n+        String maximumSupplementaryCallerIdentity = \"\\uD83D\\uDE80\".repeat(128);\n+        shouldEqual(\n+                validEvent(maximumSupplementaryCallerIdentity, List.of(), originalTimestamp)\n+                        .callerIdentity(),\n+                maximumSupplementaryCallerIdentity);\n+        assertInvalidCallerIdentity(maximumSupplementaryCallerIdentity + \"a\", originalTimestamp);\n+    }\n+\n+    private void assertInvalidCallerIdentity(\n+            String callerIdentity,\n+            Instant originalTimestamp) {\n+        assertInvalid(\n+                new PolicyEvaluationId(\"ZXZhbHVhdGlvbi0wMDAwMQ\"),\n+                new KeyHandle(\"a2V5LWhhbmRsZS0wMDAwMQ\"),\n+                callerIdentity,\n+                PolicyOperation.SIGN_CONTENT,\n+                new PolicyId(\"cG9saWN5LTAwMDAwMDAwMQ\"),\n+                new PolicyVersion(1L),\n+                List.of(),\n+                originalTimestamp,\n+                callerIdentity);\n+    }\n+\n     private PolicyDenialEvent validEvent(\n             String callerIdentity,\n             List<PolicyRuleId> denyingRuleIds,\n",
+      "exitCode": 0,
+      "summary": "specificationOnlyPatchReview"
+    },
+    {
+      "sequence": 109,
+      "timestamp": "2026-07-16T17:04:15.569Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter pretty --profile java21 --class com.magrathea.trustengine.kms.policy.PolicyDenialEvent --example it_rejects_malformed_utf16_caller_identity_before_strict_utf8_sizing",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "meaningfulExpectationRed"
+    },
+    {
+      "sequence": 110,
+      "timestamp": "2026-07-16T17:04:16.564Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter pretty --profile java21 --class com.magrathea.trustengine.kms.policy.PolicyDenialEvent --example it_rejects_malformed_utf16_caller_identity_before_strict_utf8_sizing",
+        "timeout": 120
+      },
+      "result": "Found 1 specification(s) in src/test/java.\nspec.com.magrathea.trustengine.kms.policy.PolicyDenialEventSpec describes record com.magrathea.trustengine.kms.policy.PolicyDenialEvent; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyDenialEvent.java\nCompiled 93 source file(s) to target/javaspec-classes.\nExample results:\n  FAILED spec.com.magrathea.trustengine.kms.policy.PolicyDenialEventSpec#it_rejects_malformed_utf16_caller_identity_before_strict_utf8_sizing (it rejects malformed utf16 caller identity before strict utf8 sizing): Assertion failed - java.lang.AssertionError: Expected an invalid policy denial event to be rejected\nExamples: 1 total, 0 passed, 1 failed, 0 broken, 0 skipped, 0 pending.\nFailed examples:\n  FAILED spec.com.magrathea.trustengine.kms.policy.PolicyDenialEventSpec#it_rejects_malformed_utf16_caller_identity_before_strict_utf8_sizing (it rejects malformed utf16 caller identity before strict utf8 sizing): Assertion failed - java.lang.AssertionError: Expected an invalid policy denial event to be rejected\n\n\nCommand exited with code 1",
+      "exitCode": 1,
+      "summary": "meaningfulExpectationRed"
+    },
+    {
+      "sequence": 115,
+      "timestamp": "2026-07-16T17:04:31.979Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicyDenialEvent.java",
+        "edits": [
+          {
+            "oldText": "import java.nio.charset.StandardCharsets;\n",
+            "newText": "import java.nio.CharBuffer;\nimport java.nio.charset.CharacterCodingException;\nimport java.nio.charset.CodingErrorAction;\nimport java.nio.charset.StandardCharsets;\n"
+          },
+          {
+            "oldText": "                || callerIdentity.getBytes(StandardCharsets.UTF_8).length\n                        > MAXIMUM_CALLER_IDENTITY_BYTES\n",
+            "newText": "                || strictUtf8Length(callerIdentity) > MAXIMUM_CALLER_IDENTITY_BYTES\n"
+          },
+          {
+            "oldText": "    public PolicyAuditEventType type() {\n",
+            "newText": "    private static int strictUtf8Length(String callerIdentity) {\n        try {\n            return StandardCharsets.UTF_8.newEncoder()\n                    .onMalformedInput(CodingErrorAction.REPORT)\n                    .onUnmappableCharacter(CodingErrorAction.REPORT)\n                    .encode(CharBuffer.wrap(callerIdentity))\n                    .remaining();\n        } catch (CharacterCodingException malformedIdentity) {\n            throw new InvalidPolicyDenialEventException();\n        }\n    }\n\n    public PolicyAuditEventType type() {\n"
+          }
+        ]
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "smallestCoherentGreenEdit"
+    },
+    {
+      "sequence": 116,
+      "timestamp": "2026-07-16T17:04:31.979Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicyDenialEvent.java",
+        "edits": [
+          {
+            "oldText": "import java.nio.charset.StandardCharsets;\n",
+            "newText": "import java.nio.CharBuffer;\nimport java.nio.charset.CharacterCodingException;\nimport java.nio.charset.CodingErrorAction;\nimport java.nio.charset.StandardCharsets;\n"
+          },
+          {
+            "oldText": "                || callerIdentity.getBytes(StandardCharsets.UTF_8).length\n                        > MAXIMUM_CALLER_IDENTITY_BYTES\n",
+            "newText": "                || strictUtf8Length(callerIdentity) > MAXIMUM_CALLER_IDENTITY_BYTES\n"
+          },
+          {
+            "oldText": "    public PolicyAuditEventType type() {\n",
+            "newText": "    private static int strictUtf8Length(String callerIdentity) {\n        try {\n            return StandardCharsets.UTF_8.newEncoder()\n                    .onMalformedInput(CodingErrorAction.REPORT)\n                    .onUnmappableCharacter(CodingErrorAction.REPORT)\n                    .encode(CharBuffer.wrap(callerIdentity))\n                    .remaining();\n        } catch (CharacterCodingException malformedIdentity) {\n            throw new InvalidPolicyDenialEventException();\n        }\n    }\n\n    public PolicyAuditEventType type() {\n"
+          }
+        ]
+      },
+      "result": "Successfully replaced 3 block(s) in trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicyDenialEvent.java.",
+      "exitCode": 0,
+      "summary": "smallestCoherentGreenEdit"
+    },
+    {
+      "sequence": 121,
+      "timestamp": "2026-07-16T17:04:35.888Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git diff --check && git diff --stat && git diff -- trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicyDenialEvent.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyDenialEventSpec.java",
+        "timeout": 30
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "greenPatchReview"
+    },
+    {
+      "sequence": 122,
+      "timestamp": "2026-07-16T17:04:35.895Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git diff --check && git diff --stat && git diff -- trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicyDenialEvent.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyDenialEventSpec.java",
+        "timeout": 30
+      },
+      "result": " .../trustengine/kms/policy/PolicyDenialEvent.java  | 18 +++++++++--\n .../kms/policy/PolicyDenialEventSpec.java          | 36 ++++++++++++++++++++++\n 2 files changed, 52 insertions(+), 2 deletions(-)\ndiff --git a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicyDenialEvent.java b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicyDenialEvent.java\nindex 4f07199..e82e18b 100644\n--- a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicyDenialEvent.java\n+++ b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicyDenialEvent.java\n@@ -2,6 +2,9 @@ package com.magrathea.trustengine.kms.policy;\n \n import com.magrathea.trustengine.kms.key.KeyHandle;\n \n+import java.nio.CharBuffer;\n+import java.nio.charset.CharacterCodingException;\n+import java.nio.charset.CodingErrorAction;\n import java.nio.charset.StandardCharsets;\n import java.time.Instant;\n import java.util.ArrayList;\n@@ -24,8 +27,7 @@ public record PolicyDenialEvent(\n     public PolicyDenialEvent {\n         if (policyEvaluationId == null || keyHandle == null || callerIdentity == null\n                 || callerIdentity.isBlank()\n-                || callerIdentity.getBytes(StandardCharsets.UTF_8).length\n-                        > MAXIMUM_CALLER_IDENTITY_BYTES\n+                || strictUtf8Length(callerIdentity) > MAXIMUM_CALLER_IDENTITY_BYTES\n                 || policyOperation == null || policyId == null || policyVersion == null\n                 || denyingRuleIds == null\n                 || denyingRuleIds.size() > MAXIMUM_DENYING_RULE_ID_COUNT\n@@ -45,6 +47,18 @@ public record PolicyDenialEvent(\n         denyingRuleIds = List.copyOf(canonicalIds);\n     }\n \n+    private static int strictUtf8Length(String callerIdentity) {\n+        try {\n+            return StandardCharsets.UTF_8.newEncoder()\n+                    .onMalformedInput(CodingErrorAction.REPORT)\n+                    .onUnmappableCharacter(CodingErrorAction.REPORT)\n+                    .encode(CharBuffer.wrap(callerIdentity))\n+                    .remaining();\n+        } catch (CharacterCodingException malformedIdentity) {\n+            throw new InvalidPolicyDenialEventException();\n+        }\n+    }\n+\n     public PolicyAuditEventType type() {\n         return PolicyAuditEventType.POLICY_DENIED_OPERATION;\n     }\ndiff --git a/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyDenialEventSpec.java b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyDenialEventSpec.java\nindex 9f9bcf2..89372ef 100644\n--- a/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyDenialEventSpec.java\n+++ b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyDenialEventSpec.java\n@@ -167,6 +167,42 @@ public class PolicyDenialEventSpec extends PolicyDenialEventSpecSupport {\n                 policyVersion, List.of(), null, null);\n     }\n \n+    /**\n+     * REQ-KMS-KEY-AUDIT-004 — features/kms/key-audit.feature\n+     */\n+    public void it_rejects_malformed_utf16_caller_identity_before_strict_utf8_sizing() {\n+        Instant originalTimestamp = Instant.parse(\"2026-07-16T10:15:30.123456789Z\");\n+        String unpairedHighSurrogate = \"\\uD800\";\n+        String unpairedLowSurrogate = \"\\uDC00\";\n+        String reversedSurrogateSequence = \"\\uDC00\\uD800\";\n+\n+        assertInvalidCallerIdentity(unpairedHighSurrogate, originalTimestamp);\n+        assertInvalidCallerIdentity(unpairedLowSurrogate, originalTimestamp);\n+        assertInvalidCallerIdentity(reversedSurrogateSequence, originalTimestamp);\n+\n+        String maximumSupplementaryCallerIdentity = \"\\uD83D\\uDE80\".repeat(128);\n+        shouldEqual(\n+                validEvent(maximumSupplementaryCallerIdentity, List.of(), originalTimestamp)\n+                        .callerIdentity(),\n+                maximumSupplementaryCallerIdentity);\n+        assertInvalidCallerIdentity(maximumSupplementaryCallerIdentity + \"a\", originalTimestamp);\n+    }\n+\n+    private void assertInvalidCallerIdentity(\n+            String callerIdentity,\n+            Instant originalTimestamp) {\n+        assertInvalid(\n+                new PolicyEvaluationId(\"ZXZhbHVhdGlvbi0wMDAwMQ\"),\n+                new KeyHandle(\"a2V5LWhhbmRsZS0wMDAwMQ\"),\n+                callerIdentity,\n+                PolicyOperation.SIGN_CONTENT,\n+                new PolicyId(\"cG9saWN5LTAwMDAwMDAwMQ\"),\n+                new PolicyVersion(1L),\n+                List.of(),\n+                originalTimestamp,\n+                callerIdentity);\n+    }\n+\n     private PolicyDenialEvent validEvent(\n             String callerIdentity,\n             List<PolicyRuleId> denyingRuleIds,\n",
+      "exitCode": 0,
+      "summary": "greenPatchReview"
+    },
+    {
+      "sequence": 127,
+      "timestamp": "2026-07-16T17:04:40.252Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter pretty --profile java21 --class com.magrathea.trustengine.kms.policy.PolicyDenialEvent --example it_rejects_malformed_utf16_caller_identity_before_strict_utf8_sizing",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "selectedGreen"
+    },
+    {
+      "sequence": 128,
+      "timestamp": "2026-07-16T17:04:41.325Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter pretty --profile java21 --class com.magrathea.trustengine.kms.policy.PolicyDenialEvent --example it_rejects_malformed_utf16_caller_identity_before_strict_utf8_sizing",
+        "timeout": 120
+      },
+      "result": "Found 1 specification(s) in src/test/java.\nspec.com.magrathea.trustengine.kms.policy.PolicyDenialEventSpec describes record com.magrathea.trustengine.kms.policy.PolicyDenialEvent; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyDenialEvent.java\nCompiled 93 source file(s) to target/javaspec-classes.\nExample results:\n  PASSED spec.com.magrathea.trustengine.kms.policy.PolicyDenialEventSpec#it_rejects_malformed_utf16_caller_identity_before_strict_utf8_sizing (it rejects malformed utf16 caller identity before strict utf8 sizing)\nExamples: 1 total, 1 passed, 0 failed, 0 broken, 0 skipped, 0 pending.\n",
+      "exitCode": 0,
+      "summary": "selectedGreen"
+    },
+    {
+      "sequence": 133,
+      "timestamp": "2026-07-16T17:04:46.270Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter pretty --profile java21 --class com.magrathea.trustengine.kms.policy.PolicyDenialEvent",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "subjectGreenTwoOfTwo"
+    },
+    {
+      "sequence": 134,
+      "timestamp": "2026-07-16T17:04:46.752Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter pretty --profile java21 --class com.magrathea.trustengine.kms.policy.PolicyDenialEvent",
+        "timeout": 120
+      },
+      "result": "Found 1 specification(s) in src/test/java.\nspec.com.magrathea.trustengine.kms.policy.PolicyDenialEventSpec describes record com.magrathea.trustengine.kms.policy.PolicyDenialEvent; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyDenialEvent.java\nCompilation up to date (93 source file(s), target/javaspec-classes).\nExample results:\n  PASSED spec.com.magrathea.trustengine.kms.policy.PolicyDenialEventSpec#it_preserves_one_canonical_secret_minimized_policy_denial_event (it preserves one canonical secret minimized policy denial event)\n  PASSED spec.com.magrathea.trustengine.kms.policy.PolicyDenialEventSpec#it_rejects_malformed_utf16_caller_identity_before_strict_utf8_sizing (it rejects malformed utf16 caller identity before strict utf8 sizing)\nExamples: 2 total, 2 passed, 0 failed, 0 broken, 0 skipped, 0 pending.\n",
+      "exitCode": 0,
+      "summary": "subjectGreenTwoOfTwo"
+    },
+    {
+      "sequence": 139,
+      "timestamp": "2026-07-16T17:04:57.809Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter progress --profile java21",
+        "timeout": 180
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "fullDomainGreenFortySeven"
+    },
+    {
+      "sequence": 140,
+      "timestamp": "2026-07-16T17:04:58.442Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter progress --profile java21",
+        "timeout": 180
+      },
+      "result": "Found 33 specification(s) in src/test/java.\nspec.com.magrathea.trustengine.kms.key.DestructionOperationIdSpec describes record com.magrathea.trustengine.kms.key.DestructionOperationId; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/DestructionOperationId.java\nspec.com.magrathea.trustengine.kms.key.KeyHandleSpec describes record com.magrathea.trustengine.kms.key.KeyHandle; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KeyHandle.java\nspec.com.magrathea.trustengine.kms.key.KeyLifecycleStateSpec describes enum com.magrathea.trustengine.kms.key.KeyLifecycleState; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KeyLifecycleState.java\nspec.com.magrathea.trustengine.kms.key.KeyMetadataSpec describes record com.magrathea.trustengine.kms.key.KeyMetadata; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java\nspec.com.magrathea.trustengine.kms.key.KeyOriginSpec describes enum com.magrathea.trustengine.kms.key.KeyOrigin; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KeyOrigin.java\nspec.com.magrathea.trustengine.kms.key.KmsKeyAlgorithmSpec describes enum com.magrathea.trustengine.kms.key.KmsKeyAlgorithm; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KmsKeyAlgorithm.java\nspec.com.magrathea.trustengine.kms.key.KmsKeyUsageSpec describes enum com.magrathea.trustengine.kms.key.KmsKeyUsage; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KmsKeyUsage.java\nspec.com.magrathea.trustengine.kms.policy.PolicyDecisionEffectSpec describes enum com.magrathea.trustengine.kms.policy.PolicyDecisionEffect; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyDecisionEffect.java\nspec.com.magrathea.trustengine.kms.policy.PolicyDecisionSpec describes record com.magrathea.trustengine.kms.policy.PolicyDecision; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyDecision.java\nspec.com.magrathea.trustengine.kms.policy.PolicyDenialEventSpec describes record com.magrathea.trustengine.kms.policy.PolicyDenialEvent; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyDenialEvent.java\nspec.com.magrathea.trustengine.kms.policy.PolicyEffectSpec describes enum com.magrathea.trustengine.kms.policy.PolicyEffect; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyEffect.java\nspec.com.magrathea.trustengine.kms.policy.PolicyEvaluationIdSpec describes record com.magrathea.trustengine.kms.policy.PolicyEvaluationId; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyEvaluationId.java\nspec.com.magrathea.trustengine.kms.policy.PolicyEvaluatorSpec describes com.magrathea.trustengine.kms.policy.PolicyEvaluator; class exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyEvaluator.java\nspec.com.magrathea.trustengine.kms.policy.PolicyIdSpec describes record com.magrathea.trustengine.kms.policy.PolicyId; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyId.java\nspec.com.magrathea.trustengine.kms.policy.PolicyOperationSpec describes enum com.magrathea.trustengine.kms.policy.PolicyOperation; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyOperation.java\nspec.com.magrathea.trustengine.kms.policy.PolicyRuleIdSpec describes record com.magrathea.trustengine.kms.policy.PolicyRuleId; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyRuleId.java\nspec.com.magrathea.trustengine.kms.policy.PolicyRuleSpec describes record com.magrathea.trustengine.kms.policy.PolicyRule; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyRule.java\nspec.com.magrathea.trustengine.kms.policy.PolicySnapshotSpec describes record com.magrathea.trustengine.kms.policy.PolicySnapshot; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicySnapshot.java\nspec.com.magrathea.trustengine.kms.policy.PolicyVersionSpec describes record com.magrathea.trustengine.kms.policy.PolicyVersion; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyVersion.java\nspec.com.magrathea.trustengine.kms.signing.Sha256PrehashedDigestSpec describes record com.magrathea.trustengine.kms.signing.Sha256PrehashedDigest; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/Sha256PrehashedDigest.java\nspec.com.magrathea.trustengine.kms.signing.SigningAuditEventIdSpec describes record com.magrathea.trustengine.kms.signing.SigningAuditEventId; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningAuditEventId.java\nspec.com.magrathea.trustengine.kms.signing.SigningAuditEventTypeSpec describes enum com.magrathea.trustengine.kms.signing.SigningAuditEventType; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningAuditEventType.java\nspec.com.magrathea.trustengine.kms.signing.SigningFailureResultSpec describes record com.magrathea.trustengine.kms.signing.SigningFailureResult; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningFailureResult.java\nspec.com.magrathea.trustengine.kms.signing.SigningOperationIdSpec describes record com.magrathea.trustengine.kms.signing.SigningOperationId; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationId.java\nspec.com.magrathea.trustengine.kms.signing.SigningOperationKindSpec describes enum com.magrathea.trustengine.kms.signing.SigningOperationKind; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationKind.java\nspec.com.magrathea.trustengine.kms.signing.SigningOperationStateSpec describes record com.magrathea.trustengine.kms.signing.SigningOperationState; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationState.java\nspec.com.magrathea.trustengine.kms.signing.SigningRequestBindingSpec describes record com.magrathea.trustengine.kms.signing.SigningRequestBinding; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningRequestBinding.java\nspec.com.magrathea.trustengine.kms.signing.SigningRequestFingerprintSpec describes record com.magrathea.trustengine.kms.signing.SigningRequestFingerprint; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningRequestFingerprint.java\nspec.com.magrathea.trustengine.kms.signing.SigningSchemeSpec describes enum com.magrathea.trustengine.kms.signing.SigningScheme; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningScheme.java\nspec.com.magrathea.trustengine.kms.signing.SigningSuccessResultSpec describes record com.magrathea.trustengine.kms.signing.SigningSuccessResult; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningSuccessResult.java\nspec.com.magrathea.trustengine.kms.signing.SigningTerminalOutcomeSpec describes enum com.magrathea.trustengine.kms.signing.SigningTerminalOutcome; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningTerminalOutcome.java\nspec.com.magrathea.trustengine.kms.signing.SigningTerminalResultSpec describes interface com.magrathea.trustengine.kms.signing.SigningTerminalResult; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningTerminalResult.java\nspec.com.magrathea.trustengine.kms.signing.SigningUncertainResultSpec describes record com.magrathea.trustengine.kms.signing.SigningUncertainResult; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningUncertainResult.java\nCompilation up to date (93 source file(s), target/javaspec-classes).\nExamples: 47 total, 47 passed, 0 failed, 0 broken, 0 skipped, 0 pending.\n",
+      "exitCode": 0,
+      "summary": "fullDomainGreenFortySeven"
+    },
+    {
+      "sequence": 145,
+      "timestamp": "2026-07-16T17:05:04.880Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "log=/tmp/magrathea-kms-domain-verify-65827f32.log; mvn -pl trust-engine-kms-domain verify >\"$log\" 2>&1; status=$?; printf 'command=mvn -pl trust-engine-kms-domain verify\\nexitCode=%s\\nlog=%s\\nsha256=' \"$status\" \"$log\"; sha256sum \"$log\" | cut -d' ' -f1; tail -n 24 \"$log\"; exit \"$status\"",
+        "timeout": 300
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "moduleGreenFortySeven"
+    },
+    {
+      "sequence": 146,
+      "timestamp": "2026-07-16T17:05:08.768Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "log=/tmp/magrathea-kms-domain-verify-65827f32.log; mvn -pl trust-engine-kms-domain verify >\"$log\" 2>&1; status=$?; printf 'command=mvn -pl trust-engine-kms-domain verify\\nexitCode=%s\\nlog=%s\\nsha256=' \"$status\" \"$log\"; sha256sum \"$log\" | cut -d' ' -f1; tail -n 24 \"$log\"; exit \"$status\"",
+        "timeout": 300
+      },
+      "result": "command=mvn -pl trust-engine-kms-domain verify\nexitCode=0\nlog=/tmp/magrathea-kms-domain-verify-65827f32.log\nsha256=9cd1e491b0477154fb6fe3107ee1281f9df670bd4f5f928c2e02756b64442cee\n[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s -- in spec.com.magrathea.trustengine.kms.signing.SigningTerminalResultSpec\n[INFO] Running spec.com.magrathea.trustengine.kms.signing.SigningUncertainResultSpec\n[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s -- in spec.com.magrathea.trustengine.kms.signing.SigningUncertainResultSpec\n[INFO] \n[INFO] Results:\n[INFO] \n[INFO] Tests run: 47, Failures: 0, Errors: 0, Skipped: 0\n[INFO] \n[INFO] \n[INFO] --- jar:3.5.0:jar (default-jar) @ trust-engine-kms-domain ---\n[INFO] Building jar: /home/paperboy/workspace/magrathea-pki/trust-engine-kms-domain/target/trust-engine-kms-domain-1.0.0-SNAPSHOT.jar\n[INFO] \n[INFO] --- javaspec:1.0.0-RC4-dev-4a140c9:run (javaspec-verify) @ trust-engine-kms-domain ---\n[INFO] javaspec: running suite 'default' from /home/paperboy/workspace/magrathea-pki/trust-engine-kms-domain/src/test/java.\n[INFO] javaspec: formatter progress.\n[INFO] javaspec: found 33 specification(s).\n[INFO] javaspec: examples total=47, passed=47, failed=0, broken=0, skipped=0, pending=0.\n[INFO] javaspec: Examples: 47 total, 47 passed, 0 failed, 0 broken, 0 skipped, 0 pending.\n[INFO] ------------------------------------------------------------------------\n[INFO] BUILD SUCCESS\n[INFO] ------------------------------------------------------------------------\n[INFO] Total time:  3.361 s\n[INFO] Finished at: 2026-07-16T19:05:08+02:00\n[INFO] ------------------------------------------------------------------------\n",
+      "exitCode": 0,
+      "summary": "moduleGreenFortySeven"
+    },
+    {
+      "sequence": 151,
+      "timestamp": "2026-07-16T17:05:14.691Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "log=/tmp/magrathea-reactor-verify-65827f32.log; mvn verify >\"$log\" 2>&1; status=$?; printf 'command=mvn verify\\nexitCode=%s\\nlog=%s\\nsha256=' \"$status\" \"$log\"; sha256sum \"$log\" | cut -d' ' -f1; tail -n 36 \"$log\"; exit \"$status\"",
+        "timeout": 900
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "candidateReactorFailure"
+    },
+    {
+      "sequence": 152,
+      "timestamp": "2026-07-16T17:05:21.375Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "log=/tmp/magrathea-reactor-verify-65827f32.log; mvn verify >\"$log\" 2>&1; status=$?; printf 'command=mvn verify\\nexitCode=%s\\nlog=%s\\nsha256=' \"$status\" \"$log\"; sha256sum \"$log\" | cut -d' ' -f1; tail -n 36 \"$log\"; exit \"$status\"",
+        "timeout": 900
+      },
+      "result": "command=mvn verify\nexitCode=1\nlog=/tmp/magrathea-reactor-verify-65827f32.log\nsha256=81b02e01307d6520c74c0c9fb6c75fdabde0e1f18c03ba6956a7ed1121c42176\n\n[INFO] \n[ERROR] Tests run: 238, Failures: 0, Errors: 28, Skipped: 146\n[INFO] \n[INFO] ------------------------------------------------------------------------\n[INFO] Reactor Summary for Magrathea PKI Trust Engine 1.0.0-SNAPSHOT:\n[INFO] \n[INFO] Magrathea PKI Trust Engine ......................... SUCCESS [  0.001 s]\n[INFO] Trust Engine KMS Domain ............................ SUCCESS [  2.699 s]\n[INFO] Trust Engine KMS Application ....................... SUCCESS [  0.018 s]\n[INFO] Trust Engine KMS Infrastructure .................... SUCCESS [  0.013 s]\n[INFO] Trust Engine KMS Acceptance Tests .................. FAILURE [  3.246 s]\n[INFO] Trust Engine X.509 Domain .......................... SKIPPED\n[INFO] Trust Engine X.509 Application ..................... SKIPPED\n[INFO] Trust Engine X.509 Infrastructure .................. SKIPPED\n[INFO] Trust Engine X.509 Acceptance Tests ................ SKIPPED\n[INFO] ------------------------------------------------------------------------\n[INFO] BUILD FAILURE\n[INFO] ------------------------------------------------------------------------\n[INFO] Total time:  6.140 s\n[INFO] Finished at: 2026-07-16T19:05:21+02:00\n[INFO] ------------------------------------------------------------------------\n[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.5.6:test (default-test) on project trust-engine-kms-acceptance-tests: \n[ERROR] \n[ERROR] See /home/paperboy/workspace/magrathea-pki/trust-engine-kms-acceptance-tests/target/surefire-reports for the individual test results.\n[ERROR] See dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.\n[ERROR] -> [Help 1]\n[ERROR] \n[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.\n[ERROR] Re-run Maven using the -X switch to enable full debug logging.\n[ERROR] \n[ERROR] For more information about the errors and possible solutions, please read the following articles:\n[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException\n[ERROR] \n[ERROR] After correcting the problems, you can resume the build with the command\n[ERROR]   mvn <args> -rf :trust-engine-kms-acceptance-tests\n\n\nCommand exited with code 1",
+      "exitCode": 1,
+      "summary": "candidateReactorFailure"
+    },
+    {
+      "sequence": 157,
+      "timestamp": "2026-07-16T17:05:29.679Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "printf '%s\\n' '--- reactor failure signatures ---'; rg -n -m 80 'UndefinedStep|DuplicateStep|Exception|ERROR|Caused by:|malformed UTF|PolicyDenialEvent' /tmp/magrathea-reactor-verify-65827f32.log; printf '%s\\n' '--- failing report summaries ---'; rg -n -m 80 '<failure|<error|errors=\"[1-9]|failures=\"[1-9]' trust-engine-kms-acceptance-tests/target/surefire-reports --glob '*.xml'",
+        "timeout": 30
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "rewrittenGherkinUndefinedStepSignatures"
+    },
+    {
+      "sequence": 158,
+      "timestamp": "2026-07-16T17:05:29.685Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "printf '%s\\n' '--- reactor failure signatures ---'; rg -n -m 80 'UndefinedStep|DuplicateStep|Exception|ERROR|Caused by:|malformed UTF|PolicyDenialEvent' /tmp/magrathea-reactor-verify-65827f32.log; printf '%s\\n' '--- failing report summaries ---'; rg -n -m 80 '<failure|<error|errors=\"[1-9]|failures=\"[1-9]' trust-engine-kms-acceptance-tests/target/surefire-reports --glob '*.xml'",
+        "timeout": 30
+      },
+      "result": "trust-engine-kms-acceptance-tests/target/surefire-reports/TEST-com.magrathea.trustengine.apiadapter.kms.KmsKeyAuditCucumberTest.xml:2608:    <error message=\"The step &apos;this canonical policy-denial event is constructed from:&apos; and 6 other step(s) are undefined.&#10;You can implement these steps using the snippet(s) below:&#10;&#10;@Given(&quot;this canonical policy-denial event is constructed from:&quot;)&#10;public void this_canonical_policy_denial_event_is_constructed_from(io.cucumber.datatable.DataTable dataTable) {&#10;    // Write code here that turns the phrase above into concrete actions&#10;    // For automatic transformation, change DataTable to one of&#10;    // E, List&lt;E&gt;, List&lt;List&lt;E&gt;&gt;, List&lt;Map&lt;K,V&gt;&gt;, Map&lt;K,V&gt; or&#10;    // Map&lt;K, List&lt;V&gt;&gt;. E,K,V must be a String, Integer, Float,&#10;    // Double, Byte, Short, Long, BigInteger or BigDecimal.&#10;    //&#10;    // For other transformations you can register a DataTableType.&#10;    throw new io.cucumber.java.PendingException();&#10;}&#10;@Given(&quot;the policy-denial outbox path has unavailable POSIX owner or mode inspection&quot;)&#10;public void the_policy_denial_outbox_path_has_unavailable_posix_owner_or_mode_inspection() {&#10;    // Write code here that turns the phrase above into concrete actions&#10;    throw new io.cucumber.java.PendingException();&#10;}&#10;@Given(&quot;any existing target bytes are recorded&quot;)&#10;public void any_existing_target_bytes_are_recorded() {&#10;    // Write code here that turns the phrase above into concrete actions&#10;    throw new io.cucumber.java.PendingException();&#10;}&#10;@When(&quot;the restricted local outbox is created or reopened&quot;)&#10;public void the_restricted_local_outbox_is_created_or_reopened() {&#10;    // Write code here that turns the phrase above into concrete actions&#10;    throw new io.cucumber.java.PendingException();&#10;}&#10;@Then(&quot;the audit port returns {string}&quot;)&#10;public void the_audit_port_returns(String string) {&#10;    // Write code here that turns the phrase above into concrete actions&#10;    throw new io.cucumber.java.PendingException();&#10;}&#10;@Then(&quot;no policy-denial event is acknowledged or exposed&quot;)&#10;public void no_policy_denial_event_is_acknowledged_or_exposed() {&#10;    // Write code here that turns the phrase above into concrete actions&#10;    throw new io.cucumber.java.PendingException();&#10;}&#10;@Then(&quot;no symlink target, hardlink target, unsupported object, or existing outbox byte is mutated&quot;)&#10;public void no_symlink_target_hardlink_target_unsupported_object_or_existing_outbox_byte_is_mutated() {&#10;    // Write code here that turns the phrase above into concrete actions&#10;    throw new io.cucumber.java.PendingException();&#10;}&#10;\" type=\"io.cucumber.junit.platform.engine.UndefinedStepException\"><![CDATA[io.cucumber.junit.platform.engine.UndefinedStepException: \ntrust-engine-kms-acceptance-tests/target/surefire-reports/TEST-com.magrathea.trustengine.apiadapter.kms.KmsKeyAuditCucumberTest.xml:2694:    <error message=\"The step &apos;this canonical policy-denial event is constructed from:&apos; and 6 other step(s) are undefined.&#10;You can implement these steps using the snippet(s) below:&#10;&#10;@Given(&quot;this canonical policy-denial event is constructed from:&quot;)&#10;public void this_canonical_policy_denial_event_is_constructed_from(io.cucumber.datatable.DataTable dataTable) {&#10;    // Write code here that turns the phrase above into concrete actions&#10;    // For automatic transformation, change DataTable to one of&#10;    // E, List&lt;E&gt;, List&lt;List&lt;E&gt;&gt;, List&lt;Map&lt;K,V&gt;&gt;, Map&lt;K,V&gt; or&#10;    // Map&lt;K, List&lt;V&gt;&gt;. E,K,V must be a String, Integer, Float,&#10;    // Double, Byte, Short, Long, BigInteger or BigDecimal.&#10;    //&#10;    // For other transformations you can register a DataTableType.&#10;    throw new io.cucumber.java.PendingException();&#10;}&#10;@Given(&quot;the canonical event is committed and its complete outbox bytes, write count, and force count are recorded&quot;)&#10;public void the_canonical_event_is_committed_and_its_complete_outbox_bytes_write_count_and_force_count_are_recorded() {&#10;    // Write code here that turns the phrase above into concrete actions&#10;    throw new io.cucumber.java.PendingException();&#10;}&#10;@When(&quot;the audit port receives the same PolicyEvaluationId with a different originalTimestamp&quot;)&#10;public void the_audit_port_receives_the_same_policy_evaluation_id_with_a_different_original_timestamp() {&#10;    // Write code here that turns the phrase above into concrete actions&#10;    throw new io.cucumber.java.PendingException();&#10;}&#10;@Then(&quot;the stable error {string} is returned before any allocation, event, or marker write or force&quot;)&#10;public void the_stable_error_is_returned_before_any_allocation_event_or_marker_write_or_force(String string) {&#10;    // Write code here that turns the phrase above into concrete actions&#10;    throw new io.cucumber.java.PendingException();&#10;}&#10;@Then(&quot;channel reads or cursor positioning are not reported as durable-store mutation&quot;)&#10;public void channel_reads_or_cursor_positioning_are_not_reported_as_durable_store_mutation() {&#10;    // Write code here that turns the phrase above into concrete actions&#10;    throw new io.cucumber.java.PendingException();&#10;}&#10;@Then(&quot;the conflicting event is neither appended nor substituted&quot;)&#10;public void the_conflicting_event_is_neither_appended_nor_substituted() {&#10;    // Write code here that turns the phrase above into concrete actions&#10;    throw new io.cucumber.java.PendingException();&#10;}&#10;@Then(&quot;reopening yields only the original canonical event and complete outbox bytes unchanged&quot;)&#10;public void reopening_yields_only_the_original_canonical_event_and_complete_outbox_bytes_unchanged() {&#10;    // Write code here that turns the phrase above into concrete actions&#10;    throw new io.cucumber.java.PendingException();&#10;}&#10;\" type=\"io.cucumber.junit.platform.engine.UndefinedStepException\"><![CDATA[io.cucumber.junit.platform.engine.UndefinedStepException: \ntrust-engine-kms-acceptance-tests/target/surefire-reports/TEST-com.magrathea.trustengine.apiadapter.kms.KmsKeyAuditCucumberTest.xml:2767:    <error message=\"The step &apos;this canonical policy-denial event is constructed from:&apos; and 8 other step(s) are undefined.&#10;You can implement these steps using the snippet(s) below:&#10;&#10;@Given(&quot;this canonical policy-denial event is constructed from:&quot;)&#10;public void this_canonical_policy_denial_event_is_constructed_from(io.cucumber.datatable.DataTable dataTable) {&#10;    // Write code here that turns the phrase above into concrete actions&#10;    // For automatic transformation, change DataTable to one of&#10;    // E, List&lt;E&gt;, List&lt;List&lt;E&gt;&gt;, List&lt;Map&lt;K,V&gt;&gt;, Map&lt;K,V&gt; or&#10;    // Map&lt;K, List&lt;V&gt;&gt;. E,K,V must be a String, Integer, Float,&#10;    // Double, Byte, Short, Long, BigInteger or BigDecimal.&#10;    //&#10;    // For other transformations you can register a DataTableType.&#10;    throw new io.cucumber.java.PendingException();&#10;}&#10;@Given(&quot;the outbox contains non-zero data outside a fixed extent or after an unfinished extent&quot;)&#10;public void the_outbox_contains_non_zero_data_outside_a_fixed_extent_or_after_an_unfinished_extent() {&#10;    // Write code here that turns the phrase above into concrete actions&#10;    throw new io.cucumber.java.PendingException();&#10;}&#10;@Given(&quot;all outbox bytes, write counts, and force counts are recorded&quot;)&#10;public void all_outbox_bytes_write_counts_and_force_counts_are_recorded() {&#10;    // Write code here that turns the phrase above into concrete actions&#10;    throw new io.cucumber.java.PendingException();&#10;}&#10;@When(&quot;the outbox is reopened or the canonical event is requested&quot;)&#10;public void the_outbox_is_reopened_or_the_canonical_event_is_requested() {&#10;    // Write code here that turns the phrase above into concrete actions&#10;    throw new io.cucumber.java.PendingException();&#10;}&#10;@Then(&quot;the audit port returns {string}&quot;)&#10;public void the_audit_port_returns(String string) {&#10;    // Write code here that turns the phrase above into concrete actions&#10;    throw new io.cucumber.java.PendingException();&#10;}&#10;@Then(&quot;no event from the affected or any later extent is acknowledged as committed&quot;)&#10;public void no_event_from_the_affected_or_any_later_extent_is_acknowledged_as_committed() {&#10;    // Write code here that turns the phrase above into concrete actions&#10;    throw new io.cucumber.java.PendingException();&#10;}&#10;@Then(&quot;no allocation, event, or marker is written or forced&quot;)&#10;public void no_allocation_event_or_marker_is_written_or_forced() {&#10;    // Write code here that turns the phrase above into concrete actions&#10;    throw new io.cucumber.java.PendingException();&#10;}&#10;@Then(&quot;every complete, torn, corrupt, and unallocated byte remains unchanged&quot;)&#10;public void every_complete_torn_corrupt_and_unallocated_byte_remains_unchanged() {&#10;    // Write code here that turns the phrase above into concrete actions&#10;    throw new io.cucumber.java.PendingException();&#10;}&#10;@Then(&quot;no extent or slot is truncated, rewritten, deleted, replaced, skipped, or reused&quot;)&#10;public void no_extent_or_slot_is_truncated_rewritten_deleted_replaced_skipped_or_reused() {&#10;    // Write code here that turns the phrase above into concrete actions&#10;    throw new io.cucumber.java.PendingException();&#10;}&#10;\" type=\"io.cucumber.junit.platform.engine.UndefinedStepException\"><![CDATA[io.cucumber.junit.platform.engine.UndefinedStepException: \ntrust-engine-kms-acceptance-tests/target/surefire-reports/TEST-com.magrathea.trustengine.apiadapter.kms.KmsKeyAuditCucumberTest.xml:2852:    <error message=\"The step &apos;this canonical policy-denial event is constructed from:&apos; and 6 other step(s) are undefined.&#10;You can implement these steps using the snippet(s) below:&#10;&#10;@Given(&quot;this canonical policy-denial event is constructed from:&quot;)&#10;public void this_canonical_policy_denial_event_is_constructed_from(io.cucumber.datatable.DataTable dataTable) {&#10;    // Write code here that turns the phrase above into concrete actions&#10;    // For automatic transformation, change DataTable to one of&#10;    // E, List&lt;E&gt;, List&lt;List&lt;E&gt;&gt;, List&lt;Map&lt;K,V&gt;&gt;, Map&lt;K,V&gt; or&#10;    // Map&lt;K, List&lt;V&gt;&gt;. E,K,V must be a String, Integer, Float,&#10;    // Double, Byte, Short, Long, BigInteger or BigDecimal.&#10;    //&#10;    // For other transformations you can register a DataTableType.&#10;    throw new io.cucumber.java.PendingException();&#10;}&#10;@Given(&quot;the policy-denial outbox path has unavailable no-follow stable file-identity inspection&quot;)&#10;public void the_policy_denial_outbox_path_has_unavailable_no_follow_stable_file_identity_inspection() {&#10;    // Write code here that turns the phrase above into concrete actions&#10;    throw new io.cucumber.java.PendingException();&#10;}&#10;@Given(&quot;any existing target bytes are recorded&quot;)&#10;public void any_existing_target_bytes_are_recorded() {&#10;    // Write code here that turns the phrase above into concrete actions&#10;    throw new io.cucumber.java.PendingException();&#10;}&#10;@When(&quot;the restricted local outbox is created or reopened&quot;)&#10;public void the_restricted_local_outbox_is_created_or_reopened() {&#10;    // Write code here that turns the phrase above into concrete actions&#10;    throw new io.cucumber.java.PendingException();&#10;}&#10;@Then(&quot;the audit port returns {string}&quot;)&#10;public void the_audit_port_returns(String string) {&#10;    // Write code here that turns the phrase above into concrete actions&#10;    throw new io.cucumber.java.PendingException();&#10;}&#10;@Then(&quot;no policy-denial event is acknowledged or exposed&quot;)&#10;public void no_policy_denial_event_is_acknowledged_or_exposed() {&#10;    // Write code here that turns the phrase above into concrete actions&#10;    throw new io.cucumber.java.PendingException();&#10;}&#10;@Then(&quot;no symlink target, hardlink target, unsupported object, or existing outbox byte is mutated&quot;)&#10;public void no_symlink_target_hardlink_target_unsupported_object_or_existing_outbox_byte_is_mutated() {&#10;    // Write code here that turns the phrase above into concrete actions&#10;    throw new io.cucumber.java.PendingException();&#10;}&#10;\" type=\"io.cucumber.junit.platform.engine.UndefinedStepException\"><![CDATA[io.cucumber.junit.platform.engine.UndefinedStepException: \ntrust-engine-kms-acceptance-tests/target/surefire-reports/TEST-com.magrathea.trustengine.apiadapter.kms.KmsKeyAuditCucumberTest.xml:2938:    <error message=\"The step &apos;this canonical policy-denial event is constructed from:&apos; and 8 other step(s) are undefined.&#10;You can implement these steps using the snippet(s) below:&#10;&#10;@Given(&quot;this canonical policy-denial event is constructed from:&quot;)&#10;public void this_canonical_policy_denial_event_is_constructed_from(io.cucumber.datatable.DataTable dataTable) {&#10;    // Write code here that turns the phrase above into concrete actions&#10;    // For automatic transformation, change DataTable to one of&#10;    // E, List&lt;E&gt;, List&lt;List&lt;E&gt;&gt;, List&lt;Map&lt;K,V&gt;&gt;, Map&lt;K,V&gt; or&#10;    // Map&lt;K, List&lt;V&gt;&gt;. E,K,V must be a String, Integer, Float,&#10;    // Double, Byte, Short, Long, BigInteger or BigDecimal.&#10;    //&#10;    // For other transformations you can register a DataTableType.&#10;    throw new io.cucumber.java.PendingException();&#10;}&#10;@Given(&quot;the outbox contains primary and recovery event slots that are both physically torn or corrupt&quot;)&#10;public void the_outbox_contains_primary_and_recovery_event_slots_that_are_both_physically_torn_or_corrupt() {&#10;    // Write code here that turns the phrase above into concrete actions&#10;    throw new io.cucumber.java.PendingException();&#10;}&#10;@Given(&quot;all outbox bytes, write counts, and force counts are recorded&quot;)&#10;public void all_outbox_bytes_write_counts_and_force_counts_are_recorded() {&#10;    // Write code here that turns the phrase above into concrete actions&#10;    throw new io.cucumber.java.PendingException();&#10;}&#10;@When(&quot;the outbox is reopened or the canonical event is requested&quot;)&#10;public void the_outbox_is_reopened_or_the_canonical_event_is_requested() {&#10;    // Write code here that turns the phrase above into concrete actions&#10;    throw new io.cucumber.java.PendingException();&#10;}&#10;@Then(&quot;the audit port returns {string}&quot;)&#10;public void the_audit_port_returns(String string) {&#10;    // Write code here that turns the phrase above into concrete actions&#10;    throw new io.cucumber.java.PendingException();&#10;}&#10;@Then(&quot;no event from the affected or any later extent is acknowledged as committed&quot;)&#10;public void no_event_from_the_affected_or_any_later_extent_is_acknowledged_as_committed() {&#10;    // Write code here that turns the phrase above into concrete actions&#10;    throw new io.cucumber.java.PendingException();&#10;}&#10;@Then(&quot;no allocation, event, or marker is written or forced&quot;)&#10;public void no_allocation_event_or_marker_is_written_or_forced() {&#10;    // Write code here that turns the phrase above into concrete actions&#10;    throw new io.cucumber.java.PendingException();&#10;}&#10;@Then(&quot;every complete, torn, corrupt, and unallocated byte remains unchanged&quot;)&#10;public void every_complete_torn_corrupt_and_unallocated_byte_remains_unchanged() {&#10;    // Write code here that turns the phrase above into concrete actions&#10;    throw new io.cucumber.java.PendingException();&#10;}&#10;@Then(&quot;no extent or slot is truncated, rewritten, deleted, replaced, skipped, or reused&quot;)&#10;public void no_extent_or_slot_is_truncated_rewritten_deleted_replaced_skipped_or_reused() {&#10;    // Write code here that turns the phrase above into concrete actions&#10;    throw new io.cucumber.java.PendingException();&#10;}&#10;\" type=\"io.cucumber.junit.platform.engine.UndefinedStepException\"><![CDATA[io.cucumber.junit.platform.engine.UndefinedStepException: \ntrust-engine-kms-acceptance-tests/target/surefire-reports/TEST-com.magrathea.trustengine.apiadapter.kms.KmsKeyAuditCucumberTest.xml:3023:    <error message=\"The step &apos;this canonical policy-denial event is constructed from:&apos; and 6 other step(s) are undefined.&#10;You can implement these steps using the snippet(s) below:&#10;&#10;@Given(&quot;this canonical policy-denial event is constructed from:&quot;)&#10;public void this_canonical_policy_denial_event_is_constructed_from(io.cucumber.datatable.DataTable dataTable) {&#10;    // Write code here that turns the phrase above into concrete actions&#10;    // For automatic transformation, change DataTable to one of&#10;    // E, List&lt;E&gt;, List&lt;List&lt;E&gt;&gt;, List&lt;Map&lt;K,V&gt;&gt;, Map&lt;K,V&gt; or&#10;    // Map&lt;K, List&lt;V&gt;&gt;. E,K,V must be a String, Integer, Float,&#10;    // Double, Byte, Short, Long, BigInteger or BigDecimal.&#10;    //&#10;    // For other transformations you can register a DataTableType.&#10;    throw new io.cucumber.java.PendingException();&#10;}&#10;@Given(&quot;the policy-denial outbox path has unavailable hardlink-count inspection&quot;)&#10;public void the_policy_denial_outbox_path_has_unavailable_hardlink_count_inspection() {&#10;    // Write code here that turns the phrase above into concrete actions&#10;    throw new io.cucumber.java.PendingException();&#10;}&#10;@Given(&quot;any existing target bytes are recorded&quot;)&#10;public void any_existing_target_bytes_are_recorded() {&#10;    // Write code here that turns the phrase above into concrete actions&#10;    throw new io.cucumber.java.PendingException();&#10;}&#10;@When(&quot;the restricted local outbox is created or reopened&quot;)&#10;public void the_restricted_local_outbox_is_created_or_reopened() {&#10;    // Write code here that turns the phrase above into concrete actions&#10;    throw new io.cucumber.java.PendingException();&#10;}&#10;@Then(&quot;the audit port returns {string}&quot;)&#10;public void the_audit_port_returns(String string) {&#10;    // Write code here that turns the phrase above into concrete actions&#10;    throw new io.cucumber.java.PendingException();&#10;}&#10;@Then(&quot;no policy-denial event is acknowledged or exposed&quot;)&#10;public void no_policy_denial_event_is_acknowledged_or_exposed() {&#10;    // Write code here that turns the phrase above into concrete actions&#10;    throw new io.cucumber.java.PendingException();&#10;}&#10;@Then(&quot;no symlink target, hardlink target, unsupported object, or existing outbox byte is mutated&quot;)&#10;public void no_symlink_target_hardlink_target_unsupported_object_or_existing_outbox_byte_is_mutated() {&#10;    // Write code here that turns the phrase above into concrete actions&#10;    throw new io.cucumber.java.PendingException();&#10;}&#10;\" type=\"io.cucumber.junit.platform.engine.UndefinedStepException\"><![CDATA[io.cucumber.junit.platform.engine.UndefinedStepException: \ntrust-engine-kms-acceptance-tests/target/surefire-reports/TEST-com.magrathea.trustengine.apiadapter.kms.KmsKeyAuditCucumberTest.xml:3109:    <error message=\"The step &apos;this canonical policy-denial event is constructed from:&apos; and 8 other step(s) are undefined.&#10;You can implement these steps using the snippet(s) below:&#10;&#10;@Given(&quot;this canonical policy-denial event is constructed from:&quot;)&#10;public void this_canonical_policy_denial_event_is_constructed_from(io.cucumber.datatable.DataTable dataTable) {&#10;    // Write code here that turns the phrase above into concrete actions&#10;    // For automatic transformation, change DataTable to one of&#10;    // E, List&lt;E&gt;, List&lt;List&lt;E&gt;&gt;, List&lt;Map&lt;K,V&gt;&gt;, Map&lt;K,V&gt; or&#10;    // Map&lt;K, List&lt;V&gt;&gt;. E,K,V must be a String, Integer, Float,&#10;    // Double, Byte, Short, Long, BigInteger or BigDecimal.&#10;    //&#10;    // For other transformations you can register a DataTableType.&#10;    throw new io.cucumber.java.PendingException();&#10;}&#10;@Given(&quot;the outbox contains primary and recovery marker slots that are both physically torn or corrupt&quot;)&#10;public void the_outbox_contains_primary_and_recovery_marker_slots_that_are_both_physically_torn_or_corrupt() {&#10;    // Write code here that turns the phrase above into concrete actions&#10;    throw new io.cucumber.java.PendingException();&#10;}&#10;@Given(&quot;all outbox bytes, write counts, and force counts are recorded&quot;)&#10;public void all_outbox_bytes_write_counts_and_force_counts_are_recorded() {&#10;    // Write code here that turns the phrase above into concrete actions&#10;    throw new io.cucumber.java.PendingException();&#10;}&#10;@When(&quot;the outbox is reopened or the canonical event is requested&quot;)&#10;public void the_outbox_is_reopened_or_the_canonical_event_is_requested() {&#10;    // Write code here that turns the phrase above into concrete actions&#10;    throw new io.cucumber.java.PendingException();&#10;}&#10;@Then(&quot;the audit port returns {string}&quot;)&#10;public void the_audit_port_returns(String string) {&#10;    // Write code here that turns the phrase above into concrete actions&#10;    throw new io.cucumber.java.PendingException();&#10;}&#10;@Then(&quot;no event from the affected or any later extent is acknowledged as committed&quot;)&#10;public void no_event_from_the_affected_or_any_later_extent_is_acknowledged_as_committed() {&#10;    // Write code here that turns the phrase above into concrete actions&#10;    throw new io.cucumber.java.PendingException();&#10;}&#10;@Then(&quot;no allocation, event, or marker is written or forced&quot;)&#10;public void no_allocation_event_or_marker_is_written_or_forced() {&#10;    // Write code here that turns the phrase above into concrete actions&#10;    throw new io.cucumber.java.PendingException();&#10;}&#10;@Then(&quot;every complete, torn, corrupt, and unallocated byte remains unchanged&quot;)&#10;public void every_complete_torn_corrupt_and_unallocated_byte_remains_unchanged() {&#10;    // Write code here that turns the phrase above into concrete actions&#10;    throw new io.cucumber.java.PendingException();&#10;}&#10;@Then(&quot;no extent or slot is truncated, rewritten, deleted, replaced, skipped, or reused&quot;)&#10;public void no_extent_or_slot_is_truncated_rewritten_deleted_replaced_skipped_or_reused() {&#10;    // Write code here that turns the phrase above into concrete actions&#10;    throw new io.cucumber.java.PendingException();&#10;}&#10;\" type=\"io.cucumber.junit.platform.engine.UndefinedStepException\"><![CDATA[io.cucumber.junit.platform.engine.UndefinedStepException: \ntrust-engine-kms-acceptance-tests/target/surefire-reports/TEST-com.magrathea.trustengine.apiadapter.kms.KmsKeyAuditCucumberTest.xml:3194:    <error message=\"The step &apos;this canonical policy-denial event is constructed from:&apos; and 6 other step(s) are undefined.&#10;You can implement these steps using the snippet(s) below:&#10;&#10;@Given(&quot;this canonical policy-denial event is constructed from:&quot;)&#10;public void this_canonical_policy_denial_event_is_constructed_from(io.cucumber.datatable.DataTable dataTable) {&#10;    // Write code here that turns the phrase above into concrete actions&#10;    // For automatic transformation, change DataTable to one of&#10;    // E, List&lt;E&gt;, List&lt;List&lt;E&gt;&gt;, List&lt;Map&lt;K,V&gt;&gt;, Map&lt;K,V&gt; or&#10;    // Map&lt;K, List&lt;V&gt;&gt;. E,K,V must be a String, Integer, Float,&#10;    // Double, Byte, Short, Long, BigInteger or BigDecimal.&#10;    //&#10;    // For other transformations you can register a DataTableType.&#10;    throw new io.cucumber.java.PendingException();&#10;}&#10;@Given(&quot;the policy-denial outbox path has unavailable exclusive file locking&quot;)&#10;public void the_policy_denial_outbox_path_has_unavailable_exclusive_file_locking() {&#10;    // Write code here that turns the phrase above into concrete actions&#10;    throw new io.cucumber.java.PendingException();&#10;}&#10;@Given(&quot;any existing target bytes are recorded&quot;)&#10;public void any_existing_target_bytes_are_recorded() {&#10;    // Write code here that turns the phrase above into concrete actions&#10;    throw new io.cucumber.java.PendingException();&#10;}&#10;@When(&quot;the restricted local outbox is created or reopened&quot;)&#10;public void the_restricted_local_outbox_is_created_or_reopened() {&#10;    // Write code here that turns the phrase above into concrete actions&#10;    throw new io.cucumber.java.PendingException();&#10;}&#10;@Then(&quot;the audit port returns {string}&quot;)&#10;public void the_audit_port_returns(String string) {&#10;    // Write code here that turns the phrase above into concrete actions&#10;    throw new io.cucumber.java.PendingException();&#10;}&#10;@Then(&quot;no policy-denial event is acknowledged or exposed&quot;)&#10;public void no_policy_denial_event_is_acknowledged_or_exposed() {&#10;    // Write code here that turns the phrase above into concrete actions&#10;    throw new io.cucumber.java.PendingException();&#10;}&#10;@Then(&quot;no symlink target, hardlink target, unsupported object, or existing outbox byte is mutated&quot;)&#10;public void no_symlink_target_hardlink_target_unsupported_object_or_existing_outbox_byte_is_mutated() {&#10;    // Write code here that turns the phrase above into concrete actions&#10;    throw new io.cucumber.java.PendingException();&#10;}&#10;\" type=\"io.cucumber.junit.platform.engine.UndefinedStepException\"><![CDATA[io.cucumber.junit.platform.engine.UndefinedStepException: \ntrust-engine-kms-acceptance-tests/target/surefire-reports/TEST-com.magrathea.trustengine.apiadapter.kms.KmsKeyAuditCucumberTest.xml:3351:    <error message=\"The step &apos;this canonical policy-denial event is constructed from:&apos; and 17 other step(s) are undefined.&#10;You can implement these steps using the snippet(s) below:&#10;&#10;@Given(&quot;this canonical policy-denial event is constructed from:&quot;)&#10;public void this_canonical_policy_denial_event_is_constructed_from(io.cucumber.datatable.DataTable dataTable) {&#10;    // Write code here that turns the phrase above into concrete actions&#10;    // For automatic transformation, change DataTable to one of&#10;    // E, List&lt;E&gt;, List&lt;List&lt;E&gt;&gt;, List&lt;Map&lt;K,V&gt;&gt;, Map&lt;K,V&gt; or&#10;    // Map&lt;K, List&lt;V&gt;&gt;. E,K,V must be a String, Integer, Float,&#10;    // Double, Byte, Short, Long, BigInteger or BigDecimal.&#10;    //&#10;    // For other transformations you can register a DataTableType.&#10;    throw new io.cucumber.java.PendingException();&#10;}&#10;@Given(&quot;a new restricted local policy-denial outbox without external immutable or WORM assurance&quot;)&#10;public void a_new_restricted_local_policy_denial_outbox_without_external_immutable_or_worm_assurance() {&#10;    // Write code here that turns the phrase above into concrete actions&#10;    throw new io.cucumber.java.PendingException();&#10;}&#10;@Given(&quot;outbox format {int} has an {int}-byte header, a {int}-MiB maximum, and strict canonical UTF-{int}&quot;)&#10;public void outbox_format_has_an_byte_header_a_mi_b_maximum_and_strict_canonical_utf(Integer int1, Integer int2, Integer int3, Integer int4) {&#10;    // Write code here that turns the phrase above into concrete actions&#10;    throw new io.cucumber.java.PendingException();&#10;}&#10;@Given(&quot;each identity extent has one {int}-byte allocation, one {int}-byte primary event slot, one {int}-byte primary marker slot, one {int}-byte recovery event slot, and one {int}-byte recovery marker slot in that order&quot;)&#10;public void each_identity_extent_has_one_byte_allocation_one_byte_primary_event_slot_one_byte_primary_marker_slot_one_byte_recovery_event_slot_and_one_byte_recovery_marker_slot_in_that_order(Integer int1, Integer int2, Integer int3, Integer int4, Integer int5) {&#10;    // Write code here that turns the phrase above into concrete actions&#10;    throw new io.cucumber.java.PendingException();&#10;}&#10;@When(&quot;the policy-denial audit port commits the canonical event&quot;)&#10;public void the_policy_denial_audit_port_commits_the_canonical_event() {&#10;    // Write code here that turns the phrase above into concrete actions&#10;    throw new io.cucumber.java.PendingException();&#10;}&#10;@Then(&quot;the complete extent capacity is admitted before its allocation is written&quot;)&#10;public void the_complete_extent_capacity_is_admitted_before_its_allocation_is_written() {&#10;    // Write code here that turns the phrase above into concrete actions&#10;    throw new io.cucumber.java.PendingException();&#10;}&#10;@Then(&quot;the versioned allocation is forced before any event or marker write&quot;)&#10;public void the_versioned_allocation_is_forced_before_any_event_or_marker_write() {&#10;    // Write code here that turns the phrase above into concrete actions&#10;    throw new io.cucumber.java.PendingException();&#10;}&#10;@Then(&quot;the allocation binds PolicyEvaluationId {string} and the domain-separated SHA-{int} hash of the canonical event&quot;)&#10;public void the_allocation_binds_policy_evaluation_id_and_the_domain_separated_sha_hash_of_the_canonical_event(String string, Integer int1) {&#10;    // Write code here that turns the phrase above into concrete actions&#10;    throw new io.cucumber.java.PendingException();&#10;}&#10;@Then(&quot;the primary event is complete and forced before the primary marker is written and forced&quot;)&#10;public void the_primary_event_is_complete_and_forced_before_the_primary_marker_is_written_and_forced() {&#10;    // Write code here that turns the phrase above into concrete actions&#10;    throw new io.cucumber.java.PendingException();&#10;}&#10;@Then(&quot;the marker selects the primary event and binds the exact allocation, event slot, and canonical-event hash&quot;)&#10;public void the_marker_selects_the_primary_event_and_binds_the_exact_allocation_event_slot_and_canonical_event_hash() {&#10;    // Write code here that turns the phrase above into concrete actions&#10;    throw new io.cucumber.java.PendingException();&#10;}&#10;@Then(&quot;no recovery slot or byte outside the allocated extent is written&quot;)&#10;public void no_recovery_slot_or_byte_outside_the_allocated_extent_is_written() {&#10;    // Write code here that turns the phrase above into concrete actions&#10;    throw new io.cucumber.java.PendingException();&#10;}&#10;@Then(&quot;its canonical serialization contains exactly ten unsigned-length-prefixed UTF-{int} name and value pairs in this order:&quot;)&#10;public void its_canonical_serialization_contains_exactly_ten_unsigned_length_prefixed_utf_name_and_value_pairs_in_this_order(Integer int1, io.cucumber.datatable.DataTable dataTable) {&#10;    // Write code here that turns the phrase above into concrete actions&#10;    // For automatic transformation, change DataTable to one of&#10;    // E, List&lt;E&gt;, List&lt;List&lt;E&gt;&gt;, List&lt;Map&lt;K,V&gt;&gt;, Map&lt;K,V&gt; or&#10;    // Map&lt;K, List&lt;V&gt;&gt;. E,K,V must be a String, Integer, Float,&#10;    // Double, Byte, Short, Long, BigInteger or BigDecimal.&#10;    //&#10;    // For other transformations you can register a DataTableType.&#10;    throw new io.cucumber.java.PendingException();&#10;}&#10;@Then(&quot;the input rule IDs are serialized once each in ascending canonical PolicyRuleId order&quot;)&#10;public void the_input_rule_i_ds_are_serialized_once_each_in_ascending_canonical_policy_rule_id_order() {&#10;    // Write code here that turns the phrase above into concrete actions&#10;    throw new io.cucumber.java.PendingException();&#10;}&#10;@Then(&quot;the original Instant retains all {int} nanoseconds without truncation&quot;)&#10;public void the_original_instant_retains_all_nanoseconds_without_truncation(Integer int1) {&#10;    // Write code here that turns the phrase above into concrete actions&#10;    throw new io.cucumber.java.PendingException();&#10;}&#10;@Then(&quot;caller identity is at most {int} strict UTF-{int} bytes, denyingRuleIds contains at most {int} canonical IDs, and the complete canonical event is at most {int} bytes&quot;)&#10;public void caller_identity_is_at_most_strict_utf_bytes_denying_rule_ids_contains_at_most_canonical_i_ds_and_the_complete_canonical_event_is_at_most_bytes(Integer int1, Integer int2, Integer int3, Integer int4) {&#10;    // Write code here that turns the phrase above into concrete actions&#10;    throw new io.cucumber.java.PendingException();&#10;}&#10;@Then(&quot;the owner process directory has mode {int} and the owner process regular outbox file has mode {int} and link count one&quot;)&#10;public void the_owner_process_directory_has_mode_and_the_owner_process_regular_outbox_file_has_mode_and_link_count_one(Integer int1, Integer int2) {&#10;    // Write code here that turns the phrase above into concrete actions&#10;    throw new io.cucumber.java.PendingException();&#10;}&#10;@Then(&quot;reopening yields the same event, allocation, canonical bytes, selected marker, and complete outbox bytes unchanged&quot;)&#10;public void reopening_yields_the_same_event_allocation_canonical_bytes_selected_marker_and_complete_outbox_bytes_unchanged() {&#10;    // Write code here that turns the phrase above into concrete actions&#10;    throw new io.cucumber.java.PendingException();&#10;}&#10;@Then(&quot;this local evidence claims no external immutable or WORM storage, privileged-mutation resistance, rollback resistance, authentication, delivery, retention, production readiness, certification, or compliance&quot;)&#10;public void this_local_evidence_claims_no_external_immutable_or_worm_storage_privileged_mutation_resistance_rollback_resistance_authentication_delivery_retention_production_readiness_certification_or_compliance() {&#10;    // Write code here that turns the phrase above into concrete actions&#10;    throw new io.cucumber.java.PendingException();&#10;}&#10;\" type=\"io.cucumber.junit.platform.engine.UndefinedStepException\"><![CDATA[io.cucumber.junit.platform.engine.UndefinedStepException: \ntrust-engine-kms-acceptance-tests/target/surefire-reports/TEST-com.magrathea.trustengine.apiadapter.kms.KmsKeyAuditCucumberTest.xml:3509:    <error message=\"The step &apos;this canonical policy-denial event is constructed from:&apos; and 5 other step(s) are undefined.&#10;You can implement these steps using the snippet(s) below:&#10;&#10;@Given(&quot;this canonical policy-denial event is constructed from:&quot;)&#10;public void this_canonical_policy_denial_event_is_constructed_from(io.cucumber.datatable.DataTable dataTable) {&#10;    // Write code here that turns the phrase above into concrete actions&#10;    // For automatic transformation, change DataTable to one of&#10;    // E, List&lt;E&gt;, List&lt;List&lt;E&gt;&gt;, List&lt;Map&lt;K,V&gt;&gt;, Map&lt;K,V&gt; or&#10;    // Map&lt;K, List&lt;V&gt;&gt;. E,K,V must be a String, Integer, Float,&#10;    // Double, Byte, Short, Long, BigInteger or BigDecimal.&#10;    //&#10;    // For other transformations you can register a DataTableType.&#10;    throw new io.cucumber.java.PendingException();&#10;}&#10;@Given(&quot;the canonical event is committed and its complete outbox bytes, timestamp, write count, and force count are recorded&quot;)&#10;public void the_canonical_event_is_committed_and_its_complete_outbox_bytes_timestamp_write_count_and_force_count_are_recorded() {&#10;    // Write code here that turns the phrase above into concrete actions&#10;    throw new io.cucumber.java.PendingException();&#10;}&#10;@When(&quot;the audit port receives the exact canonical event again&quot;)&#10;public void the_audit_port_receives_the_exact_canonical_event_again() {&#10;    // Write code here that turns the phrase above into concrete actions&#10;    throw new io.cucumber.java.PendingException();&#10;}&#10;@Then(&quot;it acknowledges the existing durable commitment without an allocation, event, or marker write or force&quot;)&#10;public void it_acknowledges_the_existing_durable_commitment_without_an_allocation_event_or_marker_write_or_force() {&#10;    // Write code here that turns the phrase above into concrete actions&#10;    throw new io.cucumber.java.PendingException();&#10;}&#10;@Then(&quot;exactly one event remains with the original timestamp and canonical bytes unchanged&quot;)&#10;public void exactly_one_event_remains_with_the_original_timestamp_and_canonical_bytes_unchanged() {&#10;    // Write code here that turns the phrase above into concrete actions&#10;    throw new io.cucumber.java.PendingException();&#10;}&#10;@Then(&quot;reopening yields the complete outbox bytes unchanged&quot;)&#10;public void reopening_yields_the_complete_outbox_bytes_unchanged() {&#10;    // Write code here that turns the phrase above into concrete actions&#10;    throw new io.cucumber.java.PendingException();&#10;}&#10;\" type=\"io.cucumber.junit.platform.engine.UndefinedStepException\"><![CDATA[io.cucumber.junit.platform.engine.UndefinedStepException: \ntrust-engine-kms-acceptance-tests/target/surefire-reports/TEST-com.magrathea.trustengine.apiadapter.kms.KmsKeyAuditCucumberTest.xml:3576:    <error message=\"The step &apos;this canonical policy-denial event is constructed from:&apos; and 8 other step(s) are undefined.&#10;You can implement these steps using the snippet(s) below:&#10;&#10;@Given(&quot;this canonical policy-denial event is constructed from:&quot;)&#10;public void this_canonical_policy_denial_event_is_constructed_from(io.cucumber.datatable.DataTable dataTable) {&#10;    // Write code here that turns the phrase above into concrete actions&#10;    // For automatic transformation, change DataTable to one of&#10;    // E, List&lt;E&gt;, List&lt;List&lt;E&gt;&gt;, List&lt;Map&lt;K,V&gt;&gt;, Map&lt;K,V&gt; or&#10;    // Map&lt;K, List&lt;V&gt;&gt;. E,K,V must be a String, Integer, Float,&#10;    // Double, Byte, Short, Long, BigInteger or BigDecimal.&#10;    //&#10;    // For other transformations you can register a DataTableType.&#10;    throw new io.cucumber.java.PendingException();&#10;}&#10;@Given(&quot;the outbox contains primary and recovery markers that validly select different event slots&quot;)&#10;public void the_outbox_contains_primary_and_recovery_markers_that_validly_select_different_event_slots() {&#10;    // Write code here that turns the phrase above into concrete actions&#10;    throw new io.cucumber.java.PendingException();&#10;}&#10;@Given(&quot;all outbox bytes, write counts, and force counts are recorded&quot;)&#10;public void all_outbox_bytes_write_counts_and_force_counts_are_recorded() {&#10;    // Write code here that turns the phrase above into concrete actions&#10;    throw new io.cucumber.java.PendingException();&#10;}&#10;@When(&quot;the outbox is reopened or the canonical event is requested&quot;)&#10;public void the_outbox_is_reopened_or_the_canonical_event_is_requested() {&#10;    // Write code here that turns the phrase above into concrete actions&#10;    throw new io.cucumber.java.PendingException();&#10;}&#10;@Then(&quot;the audit port returns {string}&quot;)&#10;public void the_audit_port_returns(String string) {&#10;    // Write code here that turns the phrase above into concrete actions&#10;    throw new io.cucumber.java.PendingException();&#10;}&#10;@Then(&quot;no event from the affected or any later extent is acknowledged as committed&quot;)&#10;public void no_event_from_the_affected_or_any_later_extent_is_acknowledged_as_committed() {&#10;    // Write code here that turns the phrase above into concrete actions&#10;    throw new io.cucumber.java.PendingException();&#10;}&#10;@Then(&quot;no allocation, event, or marker is written or forced&quot;)&#10;public void no_allocation_event_or_marker_is_written_or_forced() {&#10;    // Write code here that turns the phrase above into concrete actions&#10;    throw new io.cucumber.java.PendingException();&#10;}&#10;@Then(&quot;every complete, torn, corrupt, and unallocated byte remains unchanged&quot;)&#10;public void every_complete_torn_corrupt_and_unallocated_byte_remains_unchanged() {&#10;    // Write code here that turns the phrase above into concrete actions&#10;    throw new io.cucumber.java.PendingException();&#10;}&#10;@Then(&quot;no extent or slot is truncated, rewritten, deleted, replaced, skipped, or reused&quot;)&#10;public void no_extent_or_slot_is_truncated_rewritten_deleted_replaced_skipped_or_reused() {&#10;    // Write code here that turns the phrase above into concrete actions&#10;    throw new io.cucumber.java.PendingException();&#10;}&#10;\" type=\"io.cucumber.junit.platform.engine.UndefinedStepException\"><![CDATA[io.cucumber.junit.platform.engine.UndefinedStepException: \ntrust-engine-kms-acceptance-tests/target/surefire-reports/TEST-com.magrathea.trustengine.apiadapter.kms.KmsKeyAuditCucumberTest.xml:3661:    <error message=\"The step &apos;this canonical policy-denial event is constructed from:&apos; and 8 other step(s) are undefined.&#10;You can implement these steps using the snippet(s) below:&#10;&#10;@Given(&quot;this canonical policy-denial event is constructed from:&quot;)&#10;public void this_canonical_policy_denial_event_is_constructed_from(io.cucumber.datatable.DataTable dataTable) {&#10;    // Write code here that turns the phrase above into concrete actions&#10;    // For automatic transformation, change DataTable to one of&#10;    // E, List&lt;E&gt;, List&lt;List&lt;E&gt;&gt;, List&lt;Map&lt;K,V&gt;&gt;, Map&lt;K,V&gt; or&#10;    // Map&lt;K, List&lt;V&gt;&gt;. E,K,V must be a String, Integer, Float,&#10;    // Double, Byte, Short, Long, BigInteger or BigDecimal.&#10;    //&#10;    // For other transformations you can register a DataTableType.&#10;    throw new io.cucumber.java.PendingException();&#10;}&#10;@Given(&quot;the outbox contains a recovery marker present before the primary path is proved unusable&quot;)&#10;public void the_outbox_contains_a_recovery_marker_present_before_the_primary_path_is_proved_unusable() {&#10;    // Write code here that turns the phrase above into concrete actions&#10;    throw new io.cucumber.java.PendingException();&#10;}&#10;@Given(&quot;all outbox bytes, write counts, and force counts are recorded&quot;)&#10;public void all_outbox_bytes_write_counts_and_force_counts_are_recorded() {&#10;    // Write code here that turns the phrase above into concrete actions&#10;    throw new io.cucumber.java.PendingException();&#10;}&#10;@When(&quot;the outbox is reopened or the canonical event is requested&quot;)&#10;public void the_outbox_is_reopened_or_the_canonical_event_is_requested() {&#10;    // Write code here that turns the phrase above into concrete actions&#10;    throw new io.cucumber.java.PendingException();&#10;}&#10;@Then(&quot;the audit port returns {string}&quot;)&#10;public void the_audit_port_returns(String string) {&#10;    // Write code here that turns the phrase above into concrete actions&#10;    throw new io.cucumber.java.PendingException();&#10;}&#10;@Then(&quot;no event from the affected or any later extent is acknowledged as committed&quot;)&#10;public void no_event_from_the_affected_or_any_later_extent_is_acknowledged_as_committed() {&#10;    // Write code here that turns the phrase above into concrete actions&#10;    throw new io.cucumber.java.PendingException();&#10;}&#10;@Then(&quot;no allocation, event, or marker is written or forced&quot;)&#10;public void no_allocation_event_or_marker_is_written_or_forced() {&#10;    // Write code here that turns the phrase above into concrete actions&#10;    throw new io.cucumber.java.PendingException();&#10;}&#10;@Then(&quot;every complete, torn, corrupt, and unallocated byte remains unchanged&quot;)&#10;public void every_complete_torn_corrupt_and_unallocated_byte_remains_unchanged() {&#10;    // Write code here that turns the phrase above into concrete actions&#10;    throw new io.cucumber.java.PendingException();&#10;}&#10;@Then(&quot;no extent or slot is truncated, rewritten, deleted, replaced, skipped, or reused&quot;)&#10;public void no_extent_or_slot_is_truncated_rewritten_deleted_replaced_skipped_or_reused() {&#10;    // Write code here that turns the phrase above into concrete actions&#10;    throw new io.cucumber.java.PendingException();&#10;}&#10;\" type=\"io.cucumber.junit.platform.engine.UndefinedStepException\"><![CDATA[io.cucumber.junit.platform.engine.UndefinedStepException: \ntrust-engine-kms-acceptance-tests/target/surefire-reports/TEST-com.magrathea.trustengine.apiadapter.kms.KmsKeyAuditCucumberTest.xml:3746:    <error message=\"The step &apos;this canonical policy-denial event is constructed from:&apos; and 6 other step(s) are undefined.&#10;You can implement these steps using the snippet(s) below:&#10;&#10;@Given(&quot;this canonical policy-denial event is constructed from:&quot;)&#10;public void this_canonical_policy_denial_event_is_constructed_from(io.cucumber.datatable.DataTable dataTable) {&#10;    // Write code here that turns the phrase above into concrete actions&#10;    // For automatic transformation, change DataTable to one of&#10;    // E, List&lt;E&gt;, List&lt;List&lt;E&gt;&gt;, List&lt;Map&lt;K,V&gt;&gt;, Map&lt;K,V&gt; or&#10;    // Map&lt;K, List&lt;V&gt;&gt;. E,K,V must be a String, Integer, Float,&#10;    // Double, Byte, Short, Long, BigInteger or BigDecimal.&#10;    //&#10;    // For other transformations you can register a DataTableType.&#10;    throw new io.cucumber.java.PendingException();&#10;}&#10;@Given(&quot;fewer than {int} bytes remain before the {int}-MiB outbox maximum&quot;)&#10;public void fewer_than_bytes_remain_before_the_mi_b_outbox_maximum(Integer int1, Integer int2) {&#10;    // Write code here that turns the phrase above into concrete actions&#10;    throw new io.cucumber.java.PendingException();&#10;}&#10;@Given(&quot;the complete outbox bytes, write count, and force count are recorded&quot;)&#10;public void the_complete_outbox_bytes_write_count_and_force_count_are_recorded() {&#10;    // Write code here that turns the phrase above into concrete actions&#10;    throw new io.cucumber.java.PendingException();&#10;}&#10;@When(&quot;the audit port receives a fresh canonical PolicyEvaluationId and event&quot;)&#10;public void the_audit_port_receives_a_fresh_canonical_policy_evaluation_id_and_event() {&#10;    // Write code here that turns the phrase above into concrete actions&#10;    throw new io.cucumber.java.PendingException();&#10;}&#10;@Then(&quot;the audit port returns {string} before writing or forcing an allocation, event, or marker&quot;)&#10;public void the_audit_port_returns_before_writing_or_forcing_an_allocation_event_or_marker(String string) {&#10;    // Write code here that turns the phrase above into concrete actions&#10;    throw new io.cucumber.java.PendingException();&#10;}&#10;@Then(&quot;no partial extent or reusable hole is created&quot;)&#10;public void no_partial_extent_or_reusable_hole_is_created() {&#10;    // Write code here that turns the phrase above into concrete actions&#10;    throw new io.cucumber.java.PendingException();&#10;}&#10;@Then(&quot;the complete outbox bytes remain unchanged after reopen&quot;)&#10;public void the_complete_outbox_bytes_remain_unchanged_after_reopen() {&#10;    // Write code here that turns the phrase above into concrete actions&#10;    throw new io.cucumber.java.PendingException();&#10;}&#10;\" type=\"io.cucumber.junit.platform.engine.UndefinedStepException\"><![CDATA[io.cucumber.junit.platform.engine.UndefinedStepException: \n\n[Showing lines 150-162 of 162 (50.0KB limit). Full output: /tmp/pi-bash-b33a8901e79b84f9.log]",
+      "exitCode": 0,
+      "summary": "rewrittenGherkinUndefinedStepSignatures"
+    },
+    {
+      "sequence": 163,
+      "timestamp": "2026-07-16T17:05:55.323Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git worktree add --detach /tmp/magrathea-pki-base-65827f32 dd1056b2409a639079378394c43de71d0d2ba586",
+        "timeout": 60
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "detachedBaseWorktree"
+    },
+    {
+      "sequence": 164,
+      "timestamp": "2026-07-16T17:05:55.363Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git worktree add --detach /tmp/magrathea-pki-base-65827f32 dd1056b2409a639079378394c43de71d0d2ba586",
+        "timeout": 60
+      },
+      "result": "Preparazione dell'albero di lavoro in corso (HEAD scollegato dd1056b)\nHEAD ora si trova a dd1056b Specify recoverable policy denial audit force semantics\n",
+      "exitCode": 0,
+      "summary": "detachedBaseWorktree"
+    },
+    {
+      "sequence": 169,
+      "timestamp": "2026-07-16T17:06:02.600Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "log=/tmp/magrathea-base-reactor-verify-65827f32.log; cd /tmp/magrathea-pki-base-65827f32 && mvn verify >\"$log\" 2>&1; status=$?; printf 'baseCommit=dd1056b2409a639079378394c43de71d0d2ba586\\ncommand=mvn verify\\nexitCode=%s\\nlog=%s\\nsha256=' \"$status\" \"$log\"; sha256sum \"$log\" | cut -d' ' -f1; tail -n 36 \"$log\"; exit \"$status\"",
+        "timeout": 900
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "baseReactorReproduction"
+    },
+    {
+      "sequence": 170,
+      "timestamp": "2026-07-16T17:06:12.110Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "log=/tmp/magrathea-base-reactor-verify-65827f32.log; cd /tmp/magrathea-pki-base-65827f32 && mvn verify >\"$log\" 2>&1; status=$?; printf 'baseCommit=dd1056b2409a639079378394c43de71d0d2ba586\\ncommand=mvn verify\\nexitCode=%s\\nlog=%s\\nsha256=' \"$status\" \"$log\"; sha256sum \"$log\" | cut -d' ' -f1; tail -n 36 \"$log\"; exit \"$status\"",
+        "timeout": 900
+      },
+      "result": "baseCommit=dd1056b2409a639079378394c43de71d0d2ba586\ncommand=mvn verify\nexitCode=1\nlog=/tmp/magrathea-base-reactor-verify-65827f32.log\nsha256=1355620789f8d7a7f82ac64da2bc38948da43e4f47623fd8acc1eec012437e25\n\n[INFO] \n[ERROR] Tests run: 238, Failures: 1, Errors: 28, Skipped: 146\n[INFO] \n[INFO] ------------------------------------------------------------------------\n[INFO] Reactor Summary for Magrathea PKI Trust Engine 1.0.0-SNAPSHOT:\n[INFO] \n[INFO] Magrathea PKI Trust Engine ......................... SUCCESS [  0.001 s]\n[INFO] Trust Engine KMS Domain ............................ SUCCESS [  3.843 s]\n[INFO] Trust Engine KMS Application ....................... SUCCESS [  0.212 s]\n[INFO] Trust Engine KMS Infrastructure .................... SUCCESS [  0.347 s]\n[INFO] Trust Engine KMS Acceptance Tests .................. FAILURE [  4.333 s]\n[INFO] Trust Engine X.509 Domain .......................... SKIPPED\n[INFO] Trust Engine X.509 Application ..................... SKIPPED\n[INFO] Trust Engine X.509 Infrastructure .................. SKIPPED\n[INFO] Trust Engine X.509 Acceptance Tests ................ SKIPPED\n[INFO] ------------------------------------------------------------------------\n[INFO] BUILD FAILURE\n[INFO] ------------------------------------------------------------------------\n[INFO] Total time:  8.921 s\n[INFO] Finished at: 2026-07-16T19:06:12+02:00\n[INFO] ------------------------------------------------------------------------\n[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.5.6:test (default-test) on project trust-engine-kms-acceptance-tests: There are test failures.\n[ERROR] \n[ERROR] See /tmp/magrathea-pki-base-65827f32/trust-engine-kms-acceptance-tests/target/surefire-reports for the individual test results.\n[ERROR] See dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.\n[ERROR] -> [Help 1]\n[ERROR] \n[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.\n[ERROR] Re-run Maven using the -X switch to enable full debug logging.\n[ERROR] \n[ERROR] For more information about the errors and possible solutions, please read the following articles:\n[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException\n[ERROR] \n[ERROR] After correcting the problems, you can resume the build with the command\n[ERROR]   mvn <args> -rf :trust-engine-kms-acceptance-tests\n\n\nCommand exited with code 1",
+      "exitCode": 1,
+      "summary": "baseReactorReproduction"
+    },
+    {
+      "sequence": 175,
+      "timestamp": "2026-07-16T17:06:18.316Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "rg -n -m 12 '<failure|AssertionFailedError|Expected.*InvalidPolicyDenialEventException|malformed UTF' /tmp/magrathea-pki-base-65827f32/trust-engine-kms-acceptance-tests/target/surefire-reports --glob '*.xml'",
+        "timeout": 30
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "baseFailureClassification"
+    },
+    {
+      "sequence": 176,
+      "timestamp": "2026-07-16T17:06:18.329Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "rg -n -m 12 '<failure|AssertionFailedError|Expected.*InvalidPolicyDenialEventException|malformed UTF' /tmp/magrathea-pki-base-65827f32/trust-engine-kms-acceptance-tests/target/surefire-reports --glob '*.xml'",
+        "timeout": 30
+      },
+      "result": "/tmp/magrathea-pki-base-65827f32/trust-engine-kms-acceptance-tests/target/surefire-reports/TEST-com.magrathea.trustengine.apiadapter.kms.KmsKeyLifecycleCucumberTest.xml:60:    <failure message=\"expected: &lt;1&gt; but was: &lt;4&gt;\" type=\"org.opentest4j.AssertionFailedError\"><![CDATA[org.opentest4j.AssertionFailedError: expected: <1> but was: <4>\n/tmp/magrathea-pki-base-65827f32/trust-engine-kms-acceptance-tests/target/surefire-reports/TEST-com.magrathea.trustengine.apiadapter.kms.KmsKeyLifecycleCucumberTest.xml:85:        &amp#27;[31morg.opentest4j.AssertionFailedError: expected: <1> but was: <4>&amp#27;[39m\n/tmp/magrathea-pki-base-65827f32/trust-engine-kms-acceptance-tests/target/surefire-reports/TEST-com.magrathea.trustengine.apiadapter.kms.KmsPolicyDenialAuditCucumberTest.xml:522:&amp#27;[1mScenario Outline:&amp#27;[22m Reject malformed UTF-16 at the strict canonical UTF-8 boundary                                                            &amp#27;[90m# ../features/kms/key-audit.feature:461&amp#27;[39m\n/tmp/magrathea-pki-base-65827f32/trust-engine-kms-acceptance-tests/target/surefire-reports/TEST-com.magrathea.trustengine.apiadapter.kms.KmsPolicyDenialAuditCucumberTest.xml:1065:&amp#27;[1mScenario Outline:&amp#27;[22m Reject malformed UTF-16 at the strict canonical UTF-8 boundary                                                           &amp#27;[90m# ../features/kms/key-audit.feature:462&amp#27;[39m\n/tmp/magrathea-pki-base-65827f32/trust-engine-kms-acceptance-tests/target/surefire-reports/TEST-com.magrathea.trustengine.apiadapter.kms.KmsPolicyDenialAuditCucumberTest.xml:1489:&amp#27;[1mScenario Outline:&amp#27;[22m Reject malformed UTF-16 at the strict canonical UTF-8 boundary                                                                                       &amp#27;[90m# ../features/kms/key-audit.feature:463&amp#27;[39m\n/tmp/magrathea-pki-base-65827f32/trust-engine-kms-acceptance-tests/target/surefire-reports/TEST-com.magrathea.trustengine.apiadapter.kms.KmsKeyAuditCucumberTest.xml:649:&amp#27;[1mScenario Outline:&amp#27;[22m Reject malformed UTF-16 at the strict canonical UTF-8 boundary                                                            &amp#27;[90m# ../features/kms/key-audit.feature:461&amp#27;[39m\n/tmp/magrathea-pki-base-65827f32/trust-engine-kms-acceptance-tests/target/surefire-reports/TEST-com.magrathea.trustengine.apiadapter.kms.KmsKeyAuditCucumberTest.xml:1248:&amp#27;[1mScenario Outline:&amp#27;[22m Reject malformed UTF-16 at the strict canonical UTF-8 boundary                                                           &amp#27;[90m# ../features/kms/key-audit.feature:462&amp#27;[39m\n/tmp/magrathea-pki-base-65827f32/trust-engine-kms-acceptance-tests/target/surefire-reports/TEST-com.magrathea.trustengine.apiadapter.kms.KmsKeyAuditCucumberTest.xml:1709:&amp#27;[1mScenario Outline:&amp#27;[22m Reject malformed UTF-16 at the strict canonical UTF-8 boundary                                                                                       &amp#27;[90m# ../features/kms/key-audit.feature:463&amp#27;[39m\n",
+      "exitCode": 0,
+      "summary": "baseFailureClassification"
+    },
+    {
+      "sequence": 181,
+      "timestamp": "2026-07-16T17:06:24.002Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git worktree remove --force /tmp/magrathea-pki-base-65827f32",
+        "timeout": 60
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "temporaryWorktreeCleanup"
+    },
+    {
+      "sequence": 182,
+      "timestamp": "2026-07-16T17:06:24.007Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git worktree remove --force /tmp/magrathea-pki-base-65827f32",
+        "timeout": 60
+      },
+      "result": "(no output)",
+      "exitCode": 0,
+      "summary": "temporaryWorktreeCleanup"
+    },
+    {
+      "sequence": 187,
+      "timestamp": "2026-07-16T17:06:36.531Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git diff --check && git diff --stat && git diff --name-only; printf '%s\\n' '--- status ---'; git status --short; printf '%s\\n' '--- post-edit hashes ---'; sha256sum trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicyDenialEvent.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyDenialEventSpec.java; printf '%s\\n' '--- diff ---'; git diff -- trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicyDenialEvent.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyDenialEventSpec.java",
+        "timeout": 30
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "exactTwoPathFinalReview"
+    },
+    {
+      "sequence": 188,
+      "timestamp": "2026-07-16T17:06:36.545Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git diff --check && git diff --stat && git diff --name-only; printf '%s\\n' '--- status ---'; git status --short; printf '%s\\n' '--- post-edit hashes ---'; sha256sum trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicyDenialEvent.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyDenialEventSpec.java; printf '%s\\n' '--- diff ---'; git diff -- trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicyDenialEvent.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyDenialEventSpec.java",
+        "timeout": 30
+      },
+      "result": " .../trustengine/kms/policy/PolicyDenialEvent.java  | 18 +++++++++--\n .../kms/policy/PolicyDenialEventSpec.java          | 36 ++++++++++++++++++++++\n 2 files changed, 52 insertions(+), 2 deletions(-)\ntrust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicyDenialEvent.java\ntrust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyDenialEventSpec.java\n--- status ---\n M trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicyDenialEvent.java\n M trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyDenialEventSpec.java\n?? .ide/\n--- post-edit hashes ---\nbcb53016ac9b3edcfeb1a3b98ded504c51c411c8d4fc6bb082a61c899bdfa198  trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicyDenialEvent.java\nc96e33262c63b12dfa378a75314dc15a1cd33ceaa9206b9a317f83463c442e1b  trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyDenialEventSpec.java\n--- diff ---\ndiff --git a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicyDenialEvent.java b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicyDenialEvent.java\nindex 4f07199..e82e18b 100644\n--- a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicyDenialEvent.java\n+++ b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicyDenialEvent.java\n@@ -2,6 +2,9 @@ package com.magrathea.trustengine.kms.policy;\n \n import com.magrathea.trustengine.kms.key.KeyHandle;\n \n+import java.nio.CharBuffer;\n+import java.nio.charset.CharacterCodingException;\n+import java.nio.charset.CodingErrorAction;\n import java.nio.charset.StandardCharsets;\n import java.time.Instant;\n import java.util.ArrayList;\n@@ -24,8 +27,7 @@ public record PolicyDenialEvent(\n     public PolicyDenialEvent {\n         if (policyEvaluationId == null || keyHandle == null || callerIdentity == null\n                 || callerIdentity.isBlank()\n-                || callerIdentity.getBytes(StandardCharsets.UTF_8).length\n-                        > MAXIMUM_CALLER_IDENTITY_BYTES\n+                || strictUtf8Length(callerIdentity) > MAXIMUM_CALLER_IDENTITY_BYTES\n                 || policyOperation == null || policyId == null || policyVersion == null\n                 || denyingRuleIds == null\n                 || denyingRuleIds.size() > MAXIMUM_DENYING_RULE_ID_COUNT\n@@ -45,6 +47,18 @@ public record PolicyDenialEvent(\n         denyingRuleIds = List.copyOf(canonicalIds);\n     }\n \n+    private static int strictUtf8Length(String callerIdentity) {\n+        try {\n+            return StandardCharsets.UTF_8.newEncoder()\n+                    .onMalformedInput(CodingErrorAction.REPORT)\n+                    .onUnmappableCharacter(CodingErrorAction.REPORT)\n+                    .encode(CharBuffer.wrap(callerIdentity))\n+                    .remaining();\n+        } catch (CharacterCodingException malformedIdentity) {\n+            throw new InvalidPolicyDenialEventException();\n+        }\n+    }\n+\n     public PolicyAuditEventType type() {\n         return PolicyAuditEventType.POLICY_DENIED_OPERATION;\n     }\ndiff --git a/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyDenialEventSpec.java b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyDenialEventSpec.java\nindex 9f9bcf2..89372ef 100644\n--- a/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyDenialEventSpec.java\n+++ b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyDenialEventSpec.java\n@@ -167,6 +167,42 @@ public class PolicyDenialEventSpec extends PolicyDenialEventSpecSupport {\n                 policyVersion, List.of(), null, null);\n     }\n \n+    /**\n+     * REQ-KMS-KEY-AUDIT-004 — features/kms/key-audit.feature\n+     */\n+    public void it_rejects_malformed_utf16_caller_identity_before_strict_utf8_sizing() {\n+        Instant originalTimestamp = Instant.parse(\"2026-07-16T10:15:30.123456789Z\");\n+        String unpairedHighSurrogate = \"\\uD800\";\n+        String unpairedLowSurrogate = \"\\uDC00\";\n+        String reversedSurrogateSequence = \"\\uDC00\\uD800\";\n+\n+        assertInvalidCallerIdentity(unpairedHighSurrogate, originalTimestamp);\n+        assertInvalidCallerIdentity(unpairedLowSurrogate, originalTimestamp);\n+        assertInvalidCallerIdentity(reversedSurrogateSequence, originalTimestamp);\n+\n+        String maximumSupplementaryCallerIdentity = \"\\uD83D\\uDE80\".repeat(128);\n+        shouldEqual(\n+                validEvent(maximumSupplementaryCallerIdentity, List.of(), originalTimestamp)\n+                        .callerIdentity(),\n+                maximumSupplementaryCallerIdentity);\n+        assertInvalidCallerIdentity(maximumSupplementaryCallerIdentity + \"a\", originalTimestamp);\n+    }\n+\n+    private void assertInvalidCallerIdentity(\n+            String callerIdentity,\n+            Instant originalTimestamp) {\n+        assertInvalid(\n+                new PolicyEvaluationId(\"ZXZhbHVhdGlvbi0wMDAwMQ\"),\n+                new KeyHandle(\"a2V5LWhhbmRsZS0wMDAwMQ\"),\n+                callerIdentity,\n+                PolicyOperation.SIGN_CONTENT,\n+                new PolicyId(\"cG9saWN5LTAwMDAwMDAwMQ\"),\n+                new PolicyVersion(1L),\n+                List.of(),\n+                originalTimestamp,\n+                callerIdentity);\n+    }\n+\n     private PolicyDenialEvent validEvent(\n             String callerIdentity,\n             List<PolicyRuleId> denyingRuleIds,\n",
+      "exitCode": 0,
+      "summary": "exactTwoPathFinalReview"
+    },
+    {
+      "sequence": 193,
+      "timestamp": "2026-07-16T17:06:41.401Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git add -- trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicyDenialEvent.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyDenialEventSpec.java",
+        "timeout": 30
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "exactTwoPathStage"
+    },
+    {
+      "sequence": 194,
+      "timestamp": "2026-07-16T17:06:41.403Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git add -- trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicyDenialEvent.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyDenialEventSpec.java",
+        "timeout": 30
+      },
+      "result": "(no output)",
+      "exitCode": 0,
+      "summary": "exactTwoPathStage"
+    },
+    {
+      "sequence": 199,
+      "timestamp": "2026-07-16T17:06:46.073Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git status --short && printf '%s\\n' '--- staged names ---'; git diff --cached --name-only; printf '%s\\n' '--- staged stat ---'; git diff --cached --stat; git diff --cached --check",
+        "timeout": 30
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "stagedScopeVerification"
+    },
+    {
+      "sequence": 200,
+      "timestamp": "2026-07-16T17:06:46.087Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git status --short && printf '%s\\n' '--- staged names ---'; git diff --cached --name-only; printf '%s\\n' '--- staged stat ---'; git diff --cached --stat; git diff --cached --check",
+        "timeout": 30
+      },
+      "result": "M  trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicyDenialEvent.java\nM  trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyDenialEventSpec.java\n?? .ide/\n--- staged names ---\ntrust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicyDenialEvent.java\ntrust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyDenialEventSpec.java\n--- staged stat ---\n .../trustengine/kms/policy/PolicyDenialEvent.java  | 18 +++++++++--\n .../kms/policy/PolicyDenialEventSpec.java          | 36 ++++++++++++++++++++++\n 2 files changed, 52 insertions(+), 2 deletions(-)\n",
+      "exitCode": 0,
+      "summary": "stagedScopeVerification"
+    },
+    {
+      "sequence": 205,
+      "timestamp": "2026-07-16T17:06:50.801Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git commit -m \"Reject malformed policy denial caller identity\"",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "implementationCommit"
+    },
+    {
+      "sequence": 206,
+      "timestamp": "2026-07-16T17:06:50.805Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git commit -m \"Reject malformed policy denial caller identity\"",
+        "timeout": 120
+      },
+      "result": "[master fcb27c6] Reject malformed policy denial caller identity\n 2 files changed, 52 insertions(+), 2 deletions(-)\n",
+      "exitCode": 0,
+      "summary": "implementationCommit"
+    },
+    {
+      "sequence": 211,
+      "timestamp": "2026-07-16T17:06:57.608Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "printf 'finalCommit='; git rev-parse HEAD; printf 'finalTree='; git rev-parse HEAD^{tree}; printf '%s\\n' '--- committed files ---'; git show --pretty=format: --name-only HEAD | sed '/^$/d'; printf '%s\\n' '--- final hashes ---'; sha256sum trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicyDenialEvent.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyDenialEventSpec.java; printf '%s\\n' '--- status ---'; git status --short --branch",
+        "timeout": 30
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "finalGitHashesAndScope"
+    },
+    {
+      "sequence": 212,
+      "timestamp": "2026-07-16T17:06:57.623Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "printf 'finalCommit='; git rev-parse HEAD; printf 'finalTree='; git rev-parse HEAD^{tree}; printf '%s\\n' '--- committed files ---'; git show --pretty=format: --name-only HEAD | sed '/^$/d'; printf '%s\\n' '--- final hashes ---'; sha256sum trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicyDenialEvent.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyDenialEventSpec.java; printf '%s\\n' '--- status ---'; git status --short --branch",
+        "timeout": 30
+      },
+      "result": "finalCommit=fcb27c6437b29aee51131af8840085fd5fa5be96\nfinalTree=a196165be315cba8b184fc3c9c87866c4019edaf\n--- committed files ---\ntrust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicyDenialEvent.java\ntrust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyDenialEventSpec.java\n--- final hashes ---\nbcb53016ac9b3edcfeb1a3b98ded504c51c411c8d4fc6bb082a61c899bdfa198  trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicyDenialEvent.java\nc96e33262c63b12dfa378a75314dc15a1cd33ceaa9206b9a317f83463c442e1b  trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyDenialEventSpec.java\n--- status ---\n## master...origin/master [avanti 450]\n?? .ide/\n",
+      "exitCode": 0,
+      "summary": "finalGitHashesAndScope"
+    }
+  ],
+  "patches": [
+    {
+      "path": "docs/dataset/artifacts/0061-policy-denial-event-strict-malformed-utf16-rejection/worktree.patch",
+      "sha256": "a1415deb3fd58630f563f9f431cde3b038da71f3abac088cece89bb0eaccdb3a",
+      "byteSize": 4565,
+      "description": "Exact direct-child two-file implementation patch."
+    }
+  ],
+  "verification": {
+    "commands": [
+      {
+        "command": "sealed launcher and existing-subject baseline chronology",
+        "exitCode": 0,
+        "summary": "Fingerprint and corrected Java 21 baseline 1/1 before authoring; root-relative exit 127 preserved."
+      },
+      {
+        "command": "sealed selected expectation RED",
+        "exitCode": 1,
+        "summary": "Malformed unpaired high surrogate was accepted rather than rejected."
+      },
+      {
+        "command": "sealed selected/subject/full-domain/module GREEN",
+        "exitCode": 0,
+        "summary": "Selected 1/1, subject 2/2, full/module 47/47, zero pending."
+      },
+      {
+        "command": "sealed full-reactor candidate and detached-base reproduction",
+        "exitCode": 1,
+        "summary": "Same 28 rewritten-Gherkin undefined Story BDD steps at candidate and base; pre-existing, owner STORY_DRIVEN, not behavior regression."
+      },
+      {
+        "command": "independent static trace/commit/privacy verification",
+        "exitCode": 0,
+        "summary": "Seal, chain, 44 exact pairs, ancestry, exact two paths, patch/hashes, privacy, registry warning, and causal Git transitions pass."
+      }
+    ],
+    "outcome": "PASSED",
+    "evidence": [
+      {
+        "path": "docs/dataset/artifacts/0061-policy-denial-event-strict-malformed-utf16-rejection/trace-validation.json",
+        "sha256": "55616ad22bdf2fb46a7d314e61fa7a903fee4e9bad59545a45c1a555532b52b6",
+        "mediaType": "application/json",
+        "byteSize": 17727,
+        "description": "Trace, chain, pairing, RED-GREEN, two-path, privacy, reactor/base, and registry-warning checks."
+      },
+      {
+        "path": "docs/dataset/artifacts/0061-policy-denial-event-strict-malformed-utf16-rejection/verification-evidence.json",
+        "sha256": "d32317c6b2235a69f712d9f1f4f8296ce81ae1aa51a0db3be9b3c0ea94385375",
+        "mediaType": "application/json",
+        "byteSize": 3791,
+        "description": "Strict malformed UTF-16 behavior, 47/47 module evidence, exact scope, and pre-existing reactor limitation."
+      }
+    ]
+  },
+  "termination": {
+    "type": "VERIFIED_SUCCESS",
+    "suspectedOwner": "SPEC_DRIVEN",
+    "summary": "One existing-subject strict malformed UTF-16 PolicyDenialEvent admission behavior reached sealed JavaSpec RED/GREEN, 47/47 domain-module verification, and exact two-file commit; pre-existing Story BDD reactor failure is separately disclosed."
+  },
+  "contextMetrics": {
+    "metricCollectionStatus": "PARTIAL",
+    "maximumContextTokens": null,
+    "peakContextTokens": 71331,
+    "totalInputTokens": 89093,
+    "cachedInputTokens": 1410048,
+    "outputTokens": 12618,
+    "uniqueSourceBytesRead": null,
+    "repeatedSourceBytesRead": null,
+    "toolOutputBytesPresentedToModel": null,
+    "compactionCount": 0,
+    "iterationCount": 31
+  },
+  "curation": {
+    "status": "BEHAVIOR_VERIFIED",
+    "reviewers": [
+      "dataset-writer"
+    ],
+    "knownIssues": [
+      "The sealed process runtime reports combined tool-registry fingerprint e173ee8606117faa8c98e39f2a851f2206b1505f9e1b60cb68e039bd33ad057d, while immutable trajectory metadata and the implementation handoff report combined fingerprint e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5; valuesAgree=false. All exact values are preserved without normalization as a non-blocking provenance warning pending independent curator review.",
+      "PolicyDenialEvent and its JavaSpec already existed at the base; new-subject describe/generate boundaries are not applicable, and no repeated describe or generation was required or rewarded.",
+      "The first baseline command used a module-relative launcher from the repository root and exited 127 without executing JavaSpec. The corrected command established the authoritative existing-subject baseline at 1/1 before authoring.",
+      "One specification edit added malformed UTF-16 admission behavior. The selected RED was an expectation failure: an unpaired high surrogate was accepted rather than rejected through InvalidPolicyDenialEventException.",
+      "The smallest GREEN replaces permissive String.getBytes UTF-8 sizing with a fresh CharsetEncoder configured to REPORT malformed and unmappable input before byte counting; CharacterCodingException maps to the unchanged stable non-echoing domain exception.",
+      "The example rejects unpaired high, unpaired low, and reversed low/high surrogate input; preserves 128 paired supplementary code points exactly at 512 strict UTF-8 bytes; rejects 513 bytes; and retains no-normalization behavior.",
+      "Selected 1/1, complete PolicyDenialEvent specification 2/2, full-domain JavaSpec 47/47, and Maven domain-module verification with 47 tests/examples all pass with zero pending work.",
+      "Full-reactor mvn verify exits 1 with 28 UndefinedStepException errors from newly rewritten REQ-KMS-KEY-AUDIT-004 Gherkin steps. The same 28 undefined-step errors reproduce at untouched base dd1056b; they are owned by story-driven glue and are not a regression of this domain behavior. The base also has one unrelated lifecycle count assertion absent from the candidate.",
+      "Seal changedFiles is empty because the implementation agent committed before sealing. Exact direct-child Git range, staged chronology, complete patch, source hashes, commit output, and final Git state establish exactly two authorized changed paths.",
+      "Dataset-writer verified the seal, all 233 canonical hash-chain events, all 44 exact assistant/start/end tool pairs, launcher provenance, existing-subject RED/GREEN chronology, ancestry, exact two-path patch/hashes, privacy-safe derivation, staging, commit, and base-failure reproduction; no independent runtime replay is claimed.",
+      "Immutable raw evidence retains private machine paths exactly as observed. The separately derived quarantine candidate neutralizes private roots, removes harness-only trailers, and excludes wiki and unrelated governance exploration.",
+      "The candidate is quarantined pending independent curator review and co-partitioned with episodes 0050 through 0060 and incident-0006 in kms-key-policy-identity.",
+      "Only strict callerIdentity malformed-input admission is verified. No storage, serializer, durable append/replay, port, application, adapter, provider, persistence, RL, preference, evaluation, or full acceptance completion is claimed."
+    ],
+    "sftEligibility": {
+      "status": "NEEDS_HUMAN_REVIEW",
+      "reason": "Mechanically valid privacy-safe structured candidate with exact registry warning, existing-subject expectation RED, strict-encoder GREEN, 47/47 module evidence, exact two-file Git transitions, and base-reproduced reactor limitation is quarantined for independent curator review; dataset-writer cannot self-promote."
+    },
+    "evaluationEligibility": {
+      "status": "NOT_ELIGIBLE",
+      "reason": "No independent evaluation approval or artifact."
+    }
+  },
+  "artifacts": [
+    {
+      "path": "docs/dataset/artifacts/0061-policy-denial-event-strict-malformed-utf16-rejection/trace-validation.json",
+      "sha256": "55616ad22bdf2fb46a7d314e61fa7a903fee4e9bad59545a45c1a555532b52b6",
+      "mediaType": "application/json",
+      "byteSize": 17727,
+      "description": "Trace, chain, pairing, RED-GREEN, two-path, privacy, reactor/base, and registry-warning checks."
+    },
+    {
+      "path": "docs/dataset/artifacts/0061-policy-denial-event-strict-malformed-utf16-rejection/verification-evidence.json",
+      "sha256": "d32317c6b2235a69f712d9f1f4f8296ce81ae1aa51a0db3be9b3c0ea94385375",
+      "mediaType": "application/json",
+      "byteSize": 3791,
+      "description": "Strict malformed UTF-16 behavior, 47/47 module evidence, exact scope, and pre-existing reactor limitation."
+    },
+    {
+      "path": "docs/dataset/artifacts/0061-policy-denial-event-strict-malformed-utf16-rejection/worktree.patch",
+      "sha256": "a1415deb3fd58630f563f9f431cde3b038da71f3abac088cece89bb0eaccdb3a",
+      "mediaType": "text/x-patch",
+      "byteSize": 4565,
+      "description": "Exact direct-child two-file implementation patch."
+    },
+    {
+      "path": "docs/dataset/artifacts/0061-policy-denial-event-strict-malformed-utf16-rejection/evidence-summary.md",
+      "sha256": "45358a471fbdd23c3ea8c30173d1dfc96dcc1d7364dbce595dd699c0ea315337",
+      "mediaType": "text/markdown",
+      "byteSize": 1862,
+      "description": "Evidence summary."
+    },
+    {
+      "path": "docs/dataset/artifacts/0061-policy-denial-event-strict-malformed-utf16-rejection/resume-capsule.md",
+      "sha256": "16642f7bec1f7595c4ea3aed5a3c8d89125e10638d0b19fc8602b75531876e56",
+      "mediaType": "text/markdown",
+      "byteSize": 2290,
+      "description": "Resume capsule."
+    }
+  ],
+  "resumeCapsule": {
+    "currentCommit": "fcb27c6437b29aee51131af8840085fd5fa5be96",
+    "currentTree": "a196165be315cba8b184fc3c9c87866c4019edaf",
+    "requirementIds": [
+      "REQ-KMS-KEY-AUDIT-004"
+    ],
+    "scenarioIds": [],
+    "currentBehavior": "PolicyDenialEvent rejects malformed UTF-16 callerIdentity before strict UTF-8 sizing, preserves valid Unicode exactly without normalization, and retains the 512-byte bound and stable non-echoing rejection.",
+    "owningAgent": "spec-driven",
+    "fileHashes": [
+      {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicyDenialEvent.java",
+        "sha256": "bcb53016ac9b3edcfeb1a3b98ded504c51c411c8d4fc6bb082a61c899bdfa198",
+        "byteSize": 2682
+      },
+      {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyDenialEventSpec.java",
+        "sha256": "c96e33262c63b12dfa378a75314dc15a1cd33ceaa9206b9a317f83463c442e1b",
+        "byteSize": 16381
+      }
+    ],
+    "lastVerifiedResult": "Baseline 1/1; expectation RED 0/1; selected 1/1; subject 2/2; full domain 47/47; domain module 47/BUILD SUCCESS; zero pending; exact two-path commit; trace/chain/privacy checks pass.",
+    "lastFailureOrStop": "Full reactor has 28 rewritten-Gherkin undefined Story BDD steps reproduced at base; owner STORY_DRIVEN; not a behavior regression. Runtime registry mismatch disclosed.",
+    "unresolvedWork": [
+      "Independent curator review.",
+      "Preserve runtime-versus-metadata/handoff registry valuesAgree=false warning.",
+      "No dataset-writer runtime replay.",
+      "No storage/serializer/application/adapter/provider/persistence/RL/preference/evaluation/completion claim."
+    ],
+    "allowedFiles": [
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicyDenialEvent.java",
+      "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyDenialEventSpec.java",
+      "docs/dataset/**"
+    ],
+    "javaspecFingerprint": "launcher=1.0.0-RC4-dev-4a140c9; jarSha256=09d4270b13c761d76ac27b876b4d883dace290477b3314ffbded008e97c84ba6",
+    "nextPermittedAction": "Read-only curator review of exact hashes, 44-pair chronology, privacy, registry warning, RED-GREEN, 47/47 module evidence, exact two-path scope, reactor/base reproduction, and kms-key-policy-identity partition; no silent immutable-byte rewrite."
+  }
+}

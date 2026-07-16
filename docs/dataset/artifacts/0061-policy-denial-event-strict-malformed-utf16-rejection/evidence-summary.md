@@ -1,0 +1,9 @@
+# Evidence summary — 0061-policy-denial-event-strict-malformed-utf16-rejection
+
+The sealed `spec-driven` raw event stream records one existing-subject pure-domain behavior for REQ-KMS-KEY-AUDIT-004. JavaSpec was fingerprinted before baseline with launcher `1.0.0-RC4-dev-4a140c9` and JAR SHA-256 `09d4270b13c761d76ac27b876b4d883dace290477b3314ffbded008e97c84ba6`.
+
+A baseline of 1/1 passed before authoring. One JavaSpec example then failed meaningfully because malformed UTF-16 was accepted. The smallest production change uses a UTF-8 `CharsetEncoder` with `CodingErrorAction.REPORT` before byte counting and maps malformed encoding to the existing non-echoing domain exception. Selected 1/1, subject 2/2, full domain 47/47, and domain-module verification all pass with zero pending work.
+
+Full-reactor verification remains red because 28 newly rewritten REQ-KMS-KEY-AUDIT-004 steps have undefined Story BDD glue. The same 28 errors reproduce in a detached worktree at base `dd1056b2409a639079378394c43de71d0d2ba586`, so this is pre-existing `STORY_DRIVEN` debt rather than a regression in the admitted domain behavior. The base additionally has one unrelated lifecycle count assertion.
+
+The direct-child commit changes exactly `trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicyDenialEvent.java` and `trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyDenialEventSpec.java`. Raw evidence remains immutable; the separately derived 29-pair candidate neutralizes private paths, removes harness-only trailers, and is quarantined for independent curator review. Runtime registry fingerprint `e173ee8606117faa8c98e39f2a851f2206b1505f9e1b60cb68e039bd33ad057d` differs from metadata/handoff `e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5` and is preserved as `valuesAgree=false`.
