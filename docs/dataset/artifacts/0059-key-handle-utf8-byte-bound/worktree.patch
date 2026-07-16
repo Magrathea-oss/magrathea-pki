@@ -1,0 +1,66 @@
+diff --git a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/InvalidKeyHandleException.java b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/InvalidKeyHandleException.java
+new file mode 100644
+index 0000000..48384d2
+--- /dev/null
++++ b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/InvalidKeyHandleException.java
+@@ -0,0 +1,10 @@
++package com.magrathea.trustengine.kms.key;
++
++public final class InvalidKeyHandleException extends IllegalArgumentException {
++    private static final String MESSAGE =
++            "KeyHandle token must not exceed 255 UTF-8 bytes";
++
++    InvalidKeyHandleException() {
++        super(MESSAGE);
++    }
++}
+diff --git a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyHandle.java b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyHandle.java
+index 004af98..6918c03 100644
+--- a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyHandle.java
++++ b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyHandle.java
+@@ -2,0 +3 @@ package com.magrathea.trustengine.kms.key;
++import java.nio.charset.StandardCharsets;
+@@ -5,0 +7,2 @@ public record KeyHandle(String token) {
++    private static final int MAX_TOKEN_UTF8_BYTES = 255;
++
+@@ -7,0 +11,3 @@ public record KeyHandle(String token) {
++        if (token.getBytes(StandardCharsets.UTF_8).length > MAX_TOKEN_UTF8_BYTES) {
++            throw new InvalidKeyHandleException();
++        }
+diff --git a/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyHandleSpec.java b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyHandleSpec.java
+index b7ddac9..7edc427 100644
+--- a/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyHandleSpec.java
++++ b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyHandleSpec.java
+@@ -2,0 +3 @@ package spec.com.magrathea.trustengine.kms.key;
++import com.magrathea.trustengine.kms.key.InvalidKeyHandleException;
+@@ -4,0 +6,2 @@ import com.magrathea.trustengine.kms.key.KeyHandle;
++import java.nio.charset.StandardCharsets;
++
+@@ -17,0 +21,27 @@ public class KeyHandleSpec extends KeyHandleSpecSupport {
++
++    /**
++     * Accepted ADR 0012; REQ-KMS-KEY-AUDIT-004 — features/kms/key-audit.feature
++     */
++    public void it_accepts_only_opaque_tokens_of_at_most_255_utf8_bytes() {
++        String boundaryToken = "€".repeat(85);
++        shouldEqual(boundaryToken.getBytes(StandardCharsets.UTF_8).length, 255);
++
++        KeyHandle boundaryHandle = new KeyHandle(boundaryToken);
++        shouldEqual(boundaryHandle.token(), boundaryToken);
++        shouldEqual(boundaryHandle, new KeyHandle(boundaryToken));
++        shouldEqual(boundaryHandle.hashCode(), new KeyHandle(boundaryToken).hashCode());
++
++        String oversizedToken = boundaryToken + "a";
++        shouldEqual(oversizedToken.length(), 86);
++        shouldEqual(oversizedToken.getBytes(StandardCharsets.UTF_8).length, 256);
++
++        try {
++            new KeyHandle(oversizedToken);
++            throw new AssertionError("Expected an oversized KeyHandle token to be rejected");
++        } catch (InvalidKeyHandleException invalidHandle) {
++            shouldEqual(
++                    invalidHandle.getMessage(),
++                    "KeyHandle token must not exceed 255 UTF-8 bytes");
++            shouldEqual(invalidHandle.getMessage().contains(oversizedToken), false);
++        }
++    }

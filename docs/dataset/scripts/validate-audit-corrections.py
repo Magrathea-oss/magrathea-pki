@@ -8602,20 +8602,21 @@ def main() -> int:
     # README corpus counts and status ranges are accepted only when they match the
     # mechanically enumerated raw, promoted, quarantine, and manifest classifications.
     readme_text = (DATASET / "README.md").read_text(encoding="utf-8")
-    require(len(raw) == 58 and len(promoted_views) == 39 and len(quarantined_views) == 58,
-            "README corpus-count prerequisites are not 58 raw / 39 promoted / 58 quarantine")
+    require(len(raw) == 59 and len(promoted_views) == 39 and len(quarantined_views) == 59,
+            "README corpus-count prerequisites are not 59 raw / 39 promoted / 59 quarantine")
     require(all(by_id.get(episode_id, {}).get("behaviorVerification", {}).get("status") == "VERIFIED"
                 for episode_id in raw),
             "README historical BEHAVIOR_VERIFIED count is not supported by manifest behavior verification")
-    require("`raw/v2/` contains 58 immutable structured episode records" in readme_text and
-            "All 58 raw behaviors remain historically `BEHAVIOR_VERIFIED`" in readme_text and
+    require("`raw/v2/` contains 59 immutable structured episode records" in readme_text and
+            "All 59 raw behaviors remain historically `BEHAVIOR_VERIFIED`" in readme_text and
             "Episodes `0020` through `0058` provide 39 final `CURATED_SFT` exports" in readme_text and
             "Independent curator trace `0d967a4b-730b-426d-a4ad-0a5c9c9a113f` approved exact candidate SHA-256" in readme_text and
             "Independent curator trace `ea06d80b-8e55-45d3-8a84-0d5d36b0a1fc` approved exact candidate SHA-256" in readme_text and
             "Episode `0058-policy-evaluator-deterministic-composition` records one pure stateless deterministic evaluator behavior" in readme_text and
-            "All 58 quarantine views remain preserved" in readme_text and
+            "Episode `0059-key-handle-utf8-byte-bound` records the existing-subject finite audit-field invariant" in readme_text and
+            "All 59 quarantine views remain preserved" in readme_text and
             "episodes 0035–0049 are co-partitioned in `kms-signing-operation-identity`" in readme_text and
-            "episodes 0050–0058 are co-partitioned in `kms-key-policy-identity`" in readme_text and
+            "episodes 0050–0059 are co-partitioned in `kms-key-policy-identity`" in readme_text and
             "contains episodes 0020 through 0058" in readme_text,
             "README corpus counts, curation range, or partition range are stale")
 

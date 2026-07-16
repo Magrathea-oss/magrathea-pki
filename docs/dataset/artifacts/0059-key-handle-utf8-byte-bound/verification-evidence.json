@@ -1,0 +1,117 @@
+{
+  "schemaVersion": "dataset-verification-evidence-v1",
+  "episodeId": "0059-key-handle-utf8-byte-bound",
+  "traceId": "9bb182bb-8a2f-4ea8-8db8-02cf6a0a2c49",
+  "status": "PASS_WITH_TOOL_REGISTRY_WARNING_AND_CURATOR_REVIEW_PENDING",
+  "behavior": {
+    "singleBehavior": "KeyHandle admits exact opaque tokens whose UTF-8 encoding is at most 255 bytes and rejects larger encodings through a stable non-echoing typed exception.",
+    "requirementIds": [
+      "ADR-0012",
+      "REQ-KMS-KEY-AUDIT-004"
+    ],
+    "incidentGap": "docs/dataset/artifacts/incident-0006-javaspec-nested-enum-return-type-support/domain-gap.json",
+    "multibyteBoundary": {
+      "admittedToken": "85 euro signs",
+      "admittedUtf8Bytes": 255,
+      "rejectedJavaCharacters": 86,
+      "rejectedUtf8Bytes": 256
+    },
+    "preservedContracts": [
+      "exact token without normalization",
+      "record equality and hash",
+      "existing NullPointerException type and message",
+      "existing ASCII opaque-token example"
+    ],
+    "excludedBehavior": [
+      "PolicyDenialEvent",
+      "policy evaluation",
+      "durable denial audit",
+      "application",
+      "adapter",
+      "provider",
+      "persistence"
+    ]
+  },
+  "redGreen": {
+    "baseline": "44/44 passed, zero pending",
+    "red": "Selected compilation exited 1 because InvalidKeyHandleException was absent; example not executed; generation not required.",
+    "green": [
+      "selected 1/1",
+      "complete KeyHandleSpec 2/2",
+      "full domain 45/45",
+      "Maven module verify exit 0",
+      "full reactor verify exit 0"
+    ],
+    "reportHashes": {
+      "baseline": "facbf8f4bdf16864f5720bdd915a2e3b227bdaf4210dcaba0cde034aa8320d62",
+      "selectedGreen": "6edbbfbb7aa146072afaeaf7b8f745d7edbf14f5eec7fb24eeb36152aca6e3b8",
+      "completeSubject": "a7e33bed6e7418ed219a9b2304d579b44ce8a740ef548bc1d6b259724174b74f",
+      "completeDomain": "decc47a77d2063db752a3714e84d1b957d4260744f5fe4be0882aad7fe80c205",
+      "reactorLog": "c28443a2a7a2fa4b058bcd198685a0ec448b03b12c1fca42be43a8cb3313bde7"
+    }
+  },
+  "repository": {
+    "baseCommit": "61d9c3609abf93f2fb719bdef93902ab1f750804",
+    "baseTree": "f607d70672eceb27ac6dc9188f82228bd98f4782",
+    "finalCommit": "68ee16848a66e990950b9e6993b37b9f6e98b6f3",
+    "finalTree": "b9be174c364ddaef7871694c49c43738c5b6985c",
+    "directChild": true,
+    "changedPaths": [
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/InvalidKeyHandleException.java",
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyHandle.java",
+      "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyHandleSpec.java"
+    ],
+    "exactThreePaths": true,
+    "fileHashes": [
+      {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/InvalidKeyHandleException.java",
+        "sha256": "94f8c4e9da881b963a961543591edd5ace343c6d3eacbb55689df6aa23b320a8",
+        "byteSize": 296
+      },
+      {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyHandle.java",
+        "sha256": "39b66474ec1c81a9536109de6b90f3c99023fc7777c17ebb26a0d3d45679b5e2",
+        "byteSize": 452
+      },
+      {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyHandleSpec.java",
+        "sha256": "a9aa900839c47d58d4dec883bbb8402efee0141f8957f402479d2d9af83cca68",
+        "byteSize": 1930
+      }
+    ],
+    "patchSha256": "cf31b2ee7516dac694254dc851d8bb869c6d3f85d0b8ff93fd34fd71fec74af4",
+    "patchByteSize": 3558,
+    "finalTrackedTreeClean": true,
+    "preExistingUntracked": [
+      ".ide/"
+    ]
+  },
+  "privacy": {
+    "rawEvidencePreservedUnmodified": true,
+    "candidatePrivateRootsNeutralized": true,
+    "reactorHarnessTrailerRemovedOnlyFromDerivedView": true,
+    "candidateValidatorTarget": "validate-sft-candidate.py"
+  },
+  "toolRegistryProvenance": {
+    "runtimeFingerprint": "e173ee8606117faa8c98e39f2a851f2206b1505f9e1b60cb68e039bd33ad057d",
+    "metadataFingerprint": "e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5",
+    "handoffFingerprint": "e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5",
+    "valuesAgree": false,
+    "disposition": "NON_BLOCKING_PROVENANCE_WARNING_PENDING_INDEPENDENT_REVIEW"
+  },
+  "partition": {
+    "family": "kms-key-policy-identity",
+    "coPartitionWith": [
+      "0050-policy-id-canonical-base64url",
+      "0051-policy-version-canonical-unsigned-decimal",
+      "0052-policy-rule-id-canonical-base64url",
+      "0053-policy-evaluation-id-canonical-base64url",
+      "0054-policy-operation-effect-closed-vocabulary",
+      "0055-policy-rule-typed-immutable",
+      "0056-policy-snapshot-bounded-immutable",
+      "0057-policy-decision-immutable-distinct-effect",
+      "0058-policy-evaluator-deterministic-composition"
+    ]
+  },
+  "independentRuntimeReplay": "NOT_PERFORMED_BY_DATASET_WRITER"
+}
