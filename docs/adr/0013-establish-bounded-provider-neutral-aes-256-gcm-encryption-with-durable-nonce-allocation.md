@@ -2,9 +2,9 @@
 
 ## Status
 
-Proposed; `HUMAN_DECISION_REQUIRED`
+Accepted.
 
-This status records a proposal awaiting the explicit acceptances listed in [Human Decisions and Deferred Work](#human-decisions-and-deferred-work). It does not establish implementation, validation, deployment, HSM, FIPS, assurance, or compliance.
+Accepted on 2026-07-17. The user explicitly answered “yes” to accepting ADR 0013 and all selections listed in [Human Decisions and Deferred Work](#human-decisions-and-deferred-work). That confirmation establishes this ADR's decision lifecycle status; it does not establish implementation, validation, deployment, HSM, FIPS, assurance, or compliance.
 
 ## Context
 
@@ -19,7 +19,7 @@ Existing generated-key and restricted-custody contracts assume asymmetric materi
 
 AES-GCM security requires nonce uniqueness for every encryption under one key. A random nonce alone does not provide a bounded crash, restart, and cooperating-process uniqueness argument. Persisting a counter after provider invocation permits reuse after a crash. A caller-supplied nonce moves a catastrophic invariant outside the KMS boundary.
 
-This decision therefore proposes a restricted-local first slice with exact limits, an exact provider-neutral envelope, durable nonce reservation before provider entry, the admission order inherited from ADR 0012, and terminal audit release boundaries. It deliberately excludes result replay, distributed allocation, hostile rollback resistance, and broader assurance claims.
+This decision therefore establishes a restricted-local first slice with exact limits, an exact provider-neutral envelope, durable nonce reservation before provider entry, the admission order inherited from ADR 0012, and terminal audit release boundaries. It deliberately excludes result replay, distributed allocation, hostile rollback resistance, and broader assurance claims.
 
 ## Decision
 
@@ -240,7 +240,7 @@ Uniform post-gate `DECRYPTION_FAILED` and all-or-nothing plaintext release reduc
 
 Terminal audit durability is part of successful output latency and availability. A response-loss retry can repeat a logical operation because exact terminal result replay and anti-replay are intentionally absent.
 
-The proposal remains restricted-local. Its nonce guarantee depends on one active allocator authority and cooperating locks; it does not survive hostile rollback or duplicated active state.
+The decision remains restricted-local. Its nonce guarantee depends on one active allocator authority and cooperating locks; it does not survive hostile rollback or duplicated active state.
 
 ## Alternatives Considered
 
@@ -268,20 +268,19 @@ The proposal remains restricted-local. Its nonce guarantee depends on one active
 
 ### Acceptance list
 
-ADR acceptance requires explicit human approval of all of these selections:
+The user's explicit acceptance on 2026-07-17 confirms all of these selections:
 
-- [ ] `AES_256` as key algorithm and `AES_256_GCM` as the independent per-operation scheme.
-- [ ] Separate intrinsic and configured-policy `ENCRYPT` and `DECRYPT` values; no aggregate `ENCRYPT_DECRYPT` contract.
-- [ ] Sealed `GeneratedAsymmetricKey(handle, metadata, subjectPublicKeyInfo)` and `GeneratedSecretKey(handle, metadata)` results.
-- [ ] Typed raw 32-byte AES custody and recovery-index evolution, with legacy records remaining asymmetric and never silently reinterpreted.
-- [ ] Ordered generation release only after `PENDING_AUDIT → KEY_CREATED → ENABLED` is durable.
-- [ ] Exact network-order MAGRAEAD v1 envelope, one-MiB plaintext limit, 255-byte handle limit, 1,048,877-byte total limit, 96-bit nonce, 128-bit tag, canonical internal AAD, and no caller AAD.
-- [ ] `generated fixedField[64] || unsigned counter[32]`, durable forced high-water advancement before provider entry, one active authority, and exactly `2^32` hard reservations.
-- [ ] ADR 0012 gate ordering, uniform post-gate `DECRYPTION_FAILED`, and no partial plaintext.
-- [ ] Durable `KEY_USED_FOR_ENCRYPT` before envelope release and `KEY_USED_FOR_DECRYPT` before plaintext release, without ADR 0011-grade exact result replay or idempotency.
-- [ ] No KMS-level valid-envelope anti-replay in version 1.
-- [ ] Restricted-local lifecycle, destruction, tombstone, rollback, and assurance boundaries stated in this ADR.
-- [ ] Keep this ADR `Proposed` with `HUMAN_DECISION_REQUIRED` until explicit approval is recorded.
+- [x] `AES_256` as key algorithm and `AES_256_GCM` as the independent per-operation scheme.
+- [x] Separate intrinsic and configured-policy `ENCRYPT` and `DECRYPT` values; no aggregate `ENCRYPT_DECRYPT` contract.
+- [x] Sealed `GeneratedAsymmetricKey(handle, metadata, subjectPublicKeyInfo)` and `GeneratedSecretKey(handle, metadata)` results.
+- [x] Typed raw 32-byte AES custody and recovery-index evolution, with legacy records remaining asymmetric and never silently reinterpreted.
+- [x] Ordered generation release only after `PENDING_AUDIT → KEY_CREATED → ENABLED` is durable.
+- [x] Exact network-order MAGRAEAD v1 envelope, one-MiB plaintext limit, 255-byte handle limit, 1,048,877-byte total limit, 96-bit nonce, 128-bit tag, canonical internal AAD, and no caller AAD.
+- [x] `generated fixedField[64] || unsigned counter[32]`, durable forced high-water advancement before provider entry, one active authority, and exactly `2^32` hard reservations.
+- [x] ADR 0012 gate ordering, uniform post-gate `DECRYPTION_FAILED`, and no partial plaintext.
+- [x] Durable `KEY_USED_FOR_ENCRYPT` before envelope release and `KEY_USED_FOR_DECRYPT` before plaintext release, without ADR 0011-grade exact result replay or idempotency.
+- [x] No KMS-level valid-envelope anti-replay in version 1.
+- [x] Restricted-local lifecycle, destruction, tombstone, rollback, and assurance boundaries stated in this ADR.
 
 ### Deferred work
 
@@ -300,7 +299,9 @@ The following are explicitly outside this decision and require separate requirem
 
 ## Evidence
 
-This is design evidence for a Proposed decision, not implementation or validation evidence. Sources reviewed on 2026-07-16:
+Decision acceptance evidence: on 2026-07-17, the user explicitly answered “yes” to accepting ADR 0013 and all selections in the acceptance list. This establishes the `Accepted` lifecycle status only; it is not implementation or validation evidence.
+
+The following is design source evidence for this accepted decision. Sources reviewed on 2026-07-16:
 
 * [NIST SP 800-38D — Recommendation for Block Cipher Modes of Operation: Galois/Counter Mode (GCM) and GMAC](https://csrc.nist.gov/pubs/sp/800/38/d/final) defines GCM, authenticated additional data, tag handling, and the security requirement for IV uniqueness.
 * [RFC 5116 — An Interface and Algorithms for Authenticated Encryption](https://www.rfc-editor.org/rfc/rfc5116) defines AEAD interfaces and the recommended deterministic 96-bit nonce construction using fixed and counter fields.
@@ -308,11 +309,11 @@ This is design evidence for a Proposed decision, not implementation or validatio
 * [Java SE 21 `GCMParameterSpec`](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/javax/crypto/spec/GCMParameterSpec.html) defines the tag-length and IV parameter mapping.
 * [OASIS PKCS #11 Cryptographic Token Interface Base Specification Version 3.1](https://docs.oasis-open.org/pkcs11/pkcs11-spec/v3.1/os/pkcs11-spec-v3.1-os.html) defines `CKM_AES_GCM`, `CK_GCM_PARAMS`, AES object attributes, and separate encrypt/decrypt capabilities.
 
-No implementation command, semantic test, deployment check, provider integration, HSM test, FIPS review, or compliance assessment supports this Proposed ADR, and none is claimed.
+No implementation command, semantic test, deployment check, provider integration, HSM test, FIPS review, or compliance assessment supports this ADR, and none is claimed.
 
 ## Related Requirements
 
-* [`REQ-KMS-KEY-LIFECYCLE-002`](../../features/kms/key-lifecycle.feature) — AES key generation; currently `@not-implemented` and `@needs-review`; its algorithm, usage, response, custody, and admission wording must be revised only after this decision is accepted.
+* [`REQ-KMS-KEY-LIFECYCLE-002`](../../features/kms/key-lifecycle.feature) — AES key generation; currently `@not-implemented` and `@needs-review`; its algorithm, usage, response, custody, and admission wording must be revised to align with this accepted decision before implementation.
 * [`REQ-KMS-ENCRYPTION-001`](../../features/kms/key-encryption.feature) — encryption; currently `@not-implemented` and `@needs-review`; missing the bounded v1 envelope, nonce, policy, and audit protocol.
 * [`REQ-KMS-ENCRYPTION-002`](../../features/kms/key-encryption.feature) — decryption; currently `@not-implemented` and `@needs-review`; missing independent `DECRYPT` policy admission and authenticated all-or-nothing output.
 * [`REQ-KMS-ENCRYPTION-003`](../../features/kms/key-encryption.feature) — intrinsic encryption denial; currently `@not-implemented` and `@needs-review`; it must use intrinsic `ENCRYPT` and `KEY_USAGE_DENIED`, not aggregate usage or a configured-policy denial.
@@ -328,4 +329,4 @@ The linked Gherkin statuses identify current requirement state only. They provid
 * [ADR 0009 — Gate key-generation success on a durable local audit outbox](0009-gate-key-generation-success-on-durable-local-audit-outbox.md) — defines `PENDING_AUDIT → KEY_CREATED → ENABLED → response` and the restricted local audit limitations.
 * [ADR 0010 — Establish terminal provider-neutral KMS key destruction](0010-establish-terminal-provider-neutral-kms-key-destruction.md) — defines admission closure, draining, provider-scoped logical destruction, terminal tombstones, and assurance nonclaims.
 * [ADR 0011 — Establish durable audited KMS content signing and exact result replay](0011-establish-durable-audited-kms-content-signing-and-exact-result-replay.md) — provides the exact-result replay model explicitly deferred for AEAD operations here.
-* [ADR 0012 — Enforce provider-neutral configured key policy with durable denial audit](0012-enforce-provider-neutral-configured-key-policy-with-durable-denial-audit.md) — defines intrinsic-versus-configured policy, strict gate ordering, stable denial outcomes, and durable denial evidence composed by this proposal.
+* [ADR 0012 — Enforce provider-neutral configured key policy with durable denial audit](0012-enforce-provider-neutral-configured-key-policy-with-durable-denial-audit.md) — defines intrinsic-versus-configured policy, strict gate ordering, stable denial outcomes, and durable denial evidence composed by this decision.
