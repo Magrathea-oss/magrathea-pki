@@ -392,7 +392,50 @@ The restricted local denial outbox uses format 2: an 8-byte header, 16-MiB maxim
 
 This capability is local-only. The outbox is not WORM and does not resist a privileged actor's coordinated mutation, deletion, replacement, truncation, or rollback. Policy `003` HSM-backend constraints and `004` approval/quorum remain placeholders. Audited `SIGN_PREHASHED`, production policy administration/provenance/authentication, external immutable archive delivery, certification, regulatory conformity, and compliance remain absent.
 
-== 6.13 Other Candidate Runtime Scenarios
+== 6.13 Proposed Bounded AES-256-GCM Runtime
+
+Status: planned under proposed ADR 0013; `HUMAN_DECISION_REQUIRED`. The matching C4 dynamic views are explicitly tagged `Planned`, `ProposedADR0013`, and `HumanDecisionRequired`. No step below is implementation or validation evidence.
+
+The proposed encryption interaction is:
+
+[source,text]
+----
+KMS consumer
+-> planned AEAD application boundary
+   -> input bounds
+   -> authorization -> lifecycle -> intrinsic ENCRYPT -> configured-policy ENCRYPT
+   -> acquire JVM mutex + exclusive cooperating-process nonce-journal lock
+   -> revalidate lifecycle and allocator state
+   -> append and force the checksummed high-water advance
+   -> construct fixedField[64] || unsigned counter[32]
+   -> provider-neutral AEAD port
+      -> future Java 21 AES/GCM/NoPadding mapping
+   -> commit KEY_USED_FOR_ENCRYPT
+-> release bounded MAGRAEAD v1 envelope
+----
+
+A failed nonce-state force would stop before provider entry; a committed but unused reservation would be burned. Exhaustion at exactly `2^32` reservations would block only new encryption. This is one restricted-local nonce authority using cooperating locks, not distributed allocation or hostile-rollback resistance.
+
+The proposed decryption interaction is:
+
+[source,text]
+----
+KMS consumer + requested exact KeyHandle + MAGRAEAD v1 envelope
+-> planned AEAD application boundary
+   -> authorization -> lifecycle -> intrinsic DECRYPT -> configured-policy DECRYPT
+   -> bounded exact envelope parsing and canonical internal AAD reconstruction
+   -> provider-neutral AEAD port
+      -> authenticate complete ciphertext and 128-bit tag
+      -> retain all provisional plaintext until final authentication
+   -> commit KEY_USED_FOR_DECRYPT
+-> release complete plaintext
+----
+
+After the normal gates, every attacker-controlled framing, handle-binding, nonce, ciphertext, tag, unsupported-profile, wrong-key, and provider-authentication failure would return only `DECRYPTION_FAILED` and release no plaintext. A successful retry would be a fresh operation: proposed ADR 0013 deliberately provides neither ADR 0011-grade exact-result replay nor KMS-level valid-envelope anti-replay.
+
+`REQ-KMS-KEY-LIFECYCLE-002` and encryption requirements `001` through `004` remain `@not-implemented` and `@needs-review`. Their wording must not be treated as approval of this proposal. `REQ-KMS-KEY-LIFECYCLE-003` RSA import is a separate placeholder requiring its own ADR.
+
+== 6.14 Other Candidate Runtime Scenarios
 
 [cols="1,1,3",options="header"]
 |===
@@ -410,9 +453,9 @@ This capability is local-only. The outbox is not WORM and does not resist a priv
 | planned
 | KMS Signing Service -> Policy Service -> provider-neutral contract -> `PKCS11Adapter` -> generic HSM, or `TPMAdapter` -> generic TPM. Hardware is never accessed directly by certificate or delivery contexts.
 
-| Encrypt/decrypt data
-| planned
-| KMS client/API or CLI adapter -> KMS Encryption Service -> Policy Service -> key repository/custody backend -> Audit Service.
+| Encrypt/decrypt bounded data
+| proposed / planned / `HUMAN_DECISION_REQUIRED`
+| KMS client/API or CLI adapter -> planned AEAD admission -> authorization/lifecycle/separate intrinsic and configured-policy `ENCRYPT` or `DECRYPT` -> restricted-local typed AES custody and, for encryption, forced durable nonce reservation -> provider-neutral AEAD port -> terminal key-use audit -> release MAGRAEAD v1 envelope or complete plaintext. No exact-result replay, valid-envelope anti-replay, distributed allocator, hostile-rollback resistance, HSM implementation, or production claim.
 
 | Policy-denied operation
 | implemented and validated in-process / restricted-local
@@ -431,7 +474,7 @@ This capability is local-only. The outbox is not WORM and does not resist a priv
 | PKI+KMS `desktop-gui` embeds shared UI -> local API -> local certificate context ACL -> local KMS. Certificate requests enter and certificates leave the offline environment; removable-media automation is deferred.
 |===
 
-== 6.14 Runtime View Gaps
+== 6.15 Runtime View Gaps
 
 [cols="1,3",options="header"]
 |===
@@ -451,6 +494,9 @@ This capability is local-only. The outbox is not WORM and does not resist a priv
 
 | actionable / blocked remainder
 | Implement and validate product-delivery requirements `001`–`008` before claiming runtime support. Resolve placeholder requirements `009`–`010` before implementing offline exchange or removable-media automation.
+
+| blocked / needs-review
+| Obtain explicit human acceptance or rejection of proposed ADR 0013 before revising the AES lifecycle/encryption Gherkin or implementing its planned C4 runtime. Keep RSA import separate. Do not infer AEAD behavior from the current planned views.
 
 | actionable / blocked remainder
 | Preserve the implemented policy `001`/`002`/`005` and audit `004` restricted-local boundary, exact ADR 0011 replay bypass, and legacy policy-neutral compatibility. Backend-policy `003` and approval-policy `004` remain placeholders pending separate decisions. Operator authentication, policy administration/persistence/provenance/distribution/signing, audited `SIGN_PREHASHED`, hostile-rollback resistance, and external evidence governance remain unspecified, absent, or deferred.
