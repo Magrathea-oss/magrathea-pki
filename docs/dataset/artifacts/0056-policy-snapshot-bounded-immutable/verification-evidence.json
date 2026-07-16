@@ -1,0 +1,184 @@
+{
+  "schemaVersion": "dataset-verification-evidence-v1",
+  "episodeId": "0056-policy-snapshot-bounded-immutable",
+  "status": "PASS_WITH_TOOL_REGISTRY_WARNING_CANDIDATE_QUARANTINED_PENDING_INDEPENDENT_REVIEW",
+  "behavior": "PolicySnapshot is an immutable Java 21 record with exactly PolicyId policyId, PolicyVersion version, and List<PolicyRule> rules; it preserves exact ID/version, requires 1..64 unique non-null rules, sorts an immutable defensive copy by explicit canonical PolicyRuleId token comparison, and rejects all invalid construction through stable non-echoing KEY_POLICY_SNAPSHOT_INVALID.",
+  "chronology": {
+    "fingerprintAndBaseline": {
+      "sequences": [
+        13,
+        14,
+        145,
+        146,
+        151,
+        152
+      ],
+      "result": "Exact launcher fingerprint; disclosed Java 8 profile exit 64; authoritative Java 21 baseline 41/41."
+    },
+    "describeAndStructuralRed": {
+      "sequences": [
+        157,
+        158,
+        163,
+        164,
+        169,
+        170,
+        187,
+        188,
+        211,
+        212,
+        217,
+        218
+      ],
+      "result": "All three files absent, describe-only initial specification creation, production absence through spec authoring, and missing-subject structural RED with no write."
+    },
+    "generationRed": {
+      "sequences": [
+        229,
+        230,
+        235,
+        236,
+        259,
+        260
+      ],
+      "result": "Exact run --generate first-created PolicySnapshot.java and emitted the exact Generated line; empty generated record remained compilation RED for required components/accessors and typed error."
+    },
+    "green": {
+      "sequences": [
+        265,
+        266,
+        289,
+        290,
+        313,
+        314,
+        325,
+        326,
+        337,
+        338,
+        349,
+        350,
+        355,
+        356,
+        367,
+        368,
+        385,
+        386
+      ],
+      "result": "Bounded immutable implementation and typed error; add-N exposed complete three-file patch; selected 1/1, full 42/42, module/reactor Maven passes, zero pending, and diff check pass."
+    },
+    "scope": {
+      "sequences": [
+        373,
+        374,
+        379,
+        380,
+        403,
+        404,
+        421,
+        422,
+        427,
+        428,
+        433,
+        434,
+        439,
+        440,
+        445,
+        446,
+        451,
+        452,
+        457,
+        458
+      ],
+      "result": "Exact three-file hash/patch/stage review, direct-child commit, final tree, and clean tracked worktree."
+    }
+  },
+  "singleBehaviorAnalysis": {
+    "status": "PASS",
+    "analysis": "Bounds, uniqueness, null rejection, explicit stable ordering, and defensive immutable exposure are inseparable canonical-state invariants of one PolicySnapshot value. They do not implement evaluation or rule composition."
+  },
+  "newSubjectBoundaryAnalysis": {
+    "status": "PASS",
+    "analysis": "JavaSpec describe call call_cHXHpBLsVhEnPJfJwRBCTMk7|fc_0c6a84b7d2beb6f3016a58bdc7f71c8191961fcc00a551fd8b created the initial specification; PolicySnapshot.java remained absent through the first spec edit and structural RED; generation call call_s4CUdPGhxWa7aX43WC1p3L7V|fc_0c6a84b7d2beb6f3016a58be1e4c388191a49db2d9eaa20e8f first created the production path with the exact Generated record skeleton result."
+  },
+  "implementationSemanticAnalysis": {
+    "status": "PASS",
+    "analysis": "Final record shape and order are exact. Constructor validates non-null ID/version/list, 1..64 size, every non-null rule, and unique PolicyRuleId; copies into a fresh list, explicitly compares id().token(), then assigns List.copyOf. Input mutation and accessor mutation cannot change the snapshot."
+  },
+  "overclaimAnalysis": {
+    "status": "PASS",
+    "analysis": "No evaluator, rule-composition decision, admission order, denial audit, port, application, adapter, provider, persistence, RL, preference, evaluation, or scenario completion is claimed."
+  },
+  "scope": {
+    "base": "fdf8ac2c9ab7fb182484e1f861ff1d207d421d0d",
+    "final": "718ae4198ac1004e268378dbe5dcafef50e35e1b",
+    "directChild": true,
+    "changedPaths": [
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/InvalidPolicySnapshotException.java",
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicySnapshot.java",
+      "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicySnapshotSpec.java"
+    ],
+    "sealChangedFiles": [],
+    "sealChangedFilesDisposition": "Committed before sealing; exact direct-child range used.",
+    "excludedBehaviorAbsent": true
+  },
+  "toolRegistryProvenance": {
+    "runtime": "e173ee8606117faa8c98e39f2a851f2206b1505f9e1b60cb68e039bd33ad057d",
+    "metadata": "e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5",
+    "handoff": "e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5",
+    "valuesAgree": false,
+    "valuesPreservedWithoutNormalization": true,
+    "status": "NON_BLOCKING_PROVENANCE_WARNING_PENDING_INDEPENDENT_REVIEW"
+  },
+  "productionCreation": {
+    "mode": "JAVASPEC_RUN_GENERATE",
+    "toolCallId": "call_s4CUdPGhxWa7aX43WC1p3L7V|fc_0c6a84b7d2beb6f3016a58be1e4c388191a49db2d9eaa20e8f",
+    "command": "cd trust-engine-kms-domain && ../bin/javaspec run --generate --compile --profile java21 --stop-on-failure --formatter pretty --class com.magrathea.trustengine.kms.policy.PolicySnapshot --example it_preserves_one_bounded_immutable_policy_snapshot_in_canonical_rule_order --report target/javaspec-policy-snapshot-generated-red.json",
+    "outputLine": "Generated record skeleton: src/main/java/com/magrathea/trustengine/kms/policy/PolicySnapshot.java",
+    "productionPath": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicySnapshot.java",
+    "generatedSkeletonSha256": "fd23e1b42b10a2ce88c7078dfa1a47cd9e23c40559b0482b567be75563854706",
+    "generatedRed": "Compilation failed for absent InvalidPolicySnapshotException and required PolicySnapshot components/accessors."
+  },
+  "fileHashes": {
+    "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/InvalidPolicySnapshotException.java": "6f1eabaeedc0486f2fd951a3cc1fb50280078dc259fccc38b7168242ae13ac84",
+    "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicySnapshot.java": "815303d30c3aed33adc03d18b0e10ef5a1b27aa2a9ffe386e084364ddd2d37ba",
+    "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicySnapshotSpec.java": "bc6932a942f80f42f5419f54fa77a21e1e9c32827dea430fd0d34509a6556c18"
+  },
+  "preEditHashes": {
+    "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/InvalidPolicySnapshotException.java": {
+      "base": "ABSENT"
+    },
+    "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicySnapshot.java": {
+      "base": "ABSENT",
+      "generatedStubSha256": "fd23e1b42b10a2ce88c7078dfa1a47cd9e23c40559b0482b567be75563854706"
+    },
+    "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicySnapshotSpec.java": {
+      "base": "ABSENT",
+      "describeSkeletonSha256": "2edc445f02521694e3f6caa63e9f2e2d14592d84dbb10b972e3ffa427ec0defa"
+    }
+  },
+  "reportHashesFromSealedTrace": {
+    "baseline": "49f7b4d962582871213c761e6ca610c6a9fbc3e9ce6194e98feac8a2077ab4bf",
+    "structuralRed": "NOT_EMITTED",
+    "selectedGreen": "b9c96e90ccc2e41ac6169b69bb7731b84801544373b0fed7d1a418cd00eca246",
+    "fullGreen": "8b2394e864e3b9717095fc45dbbebbf92d55c687768d1c83166fdbcc7acff40e"
+  },
+  "replayPrerequisite": {
+    "status": "DISCLOSED_REQUIRED_ORDER",
+    "requirement": "RUN_NORMAL_MAVEN_GENERATION_AND_VERIFY_BEFORE_DIRECT_JAVASPEC_REPLAY",
+    "firstCommand": "mvn -pl trust-engine-kms-domain -am test",
+    "generatedIgnoredSupportPaths": [
+      "trust-engine-kms-domain/target/generated-sources/javaspec/spec/com/magrathea/trustengine/kms/policy/PolicySnapshotSpecSupport.java"
+    ],
+    "thenCommands": [
+      "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --class com.magrathea.trustengine.kms.policy.PolicySnapshot --example it_preserves_one_bounded_immutable_policy_snapshot_in_canonical_rule_order --formatter pretty",
+      "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter progress"
+    ],
+    "datasetWriterReplayClaim": "NOT_PERFORMED"
+  },
+  "independentValidation": [
+    "Seal, chain, all 79 pairs, generation boundary, compilation RED, ancestry, exact three-file scope, patch, hashes, and causal Git transitions pass.",
+    "Candidate keeps real causal tool structure, neutralizes private roots only in the derived view, excludes harness trailers and unrelated metadata/wiki activity, and awaits independent curator review.",
+    "Registry mismatch is disclosed; valuesAgree is false.",
+    "No runtime replay or final curation claim."
+  ]
+}

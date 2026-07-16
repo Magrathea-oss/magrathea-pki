@@ -1,0 +1,164 @@
+diff --git a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/InvalidPolicySnapshotException.java b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/InvalidPolicySnapshotException.java
+new file mode 100644
+index 0000000..9ff6496
+--- /dev/null
++++ b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/InvalidPolicySnapshotException.java
+@@ -0,0 +1,15 @@
++package com.magrathea.trustengine.kms.policy;
++
++public final class InvalidPolicySnapshotException extends IllegalArgumentException {
++    private static final String CODE = "KEY_POLICY_SNAPSHOT_INVALID";
++    private static final String MESSAGE =
++            "PolicySnapshot requires a policyId, version, and 1 through 64 unique non-null rules";
++
++    InvalidPolicySnapshotException() {
++        super(MESSAGE);
++    }
++
++    public String code() {
++        return CODE;
++    }
++}
+diff --git a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicySnapshot.java b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicySnapshot.java
+new file mode 100644
+index 0000000..0601afd
+--- /dev/null
++++ b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicySnapshot.java
+@@ -0,0 +1,29 @@
++package com.magrathea.trustengine.kms.policy;
++
++import java.util.ArrayList;
++import java.util.HashSet;
++import java.util.List;
++import java.util.Set;
++
++public record PolicySnapshot(PolicyId policyId, PolicyVersion version, List<PolicyRule> rules) {
++    private static final int MINIMUM_RULE_COUNT = 1;
++    private static final int MAXIMUM_RULE_COUNT = 64;
++
++    public PolicySnapshot {
++        if (policyId == null || version == null || rules == null
++                || rules.size() < MINIMUM_RULE_COUNT || rules.size() > MAXIMUM_RULE_COUNT) {
++            throw new InvalidPolicySnapshotException();
++        }
++
++        List<PolicyRule> canonicalRules = new ArrayList<>(rules.size());
++        Set<PolicyRuleId> ruleIds = new HashSet<>(rules.size());
++        for (PolicyRule rule : rules) {
++            if (rule == null || !ruleIds.add(rule.id())) {
++                throw new InvalidPolicySnapshotException();
++            }
++            canonicalRules.add(rule);
++        }
++        canonicalRules.sort((left, right) -> left.id().token().compareTo(right.id().token()));
++        rules = List.copyOf(canonicalRules);
++    }
++}
+diff --git a/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicySnapshotSpec.java b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicySnapshotSpec.java
+new file mode 100644
+index 0000000..de9f2df
+--- /dev/null
++++ b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicySnapshotSpec.java
+@@ -0,0 +1,102 @@
++package spec.com.magrathea.trustengine.kms.policy;
++
++import com.magrathea.trustengine.kms.policy.InvalidPolicySnapshotException;
++import com.magrathea.trustengine.kms.policy.PolicyEffect;
++import com.magrathea.trustengine.kms.policy.PolicyId;
++import com.magrathea.trustengine.kms.policy.PolicyOperation;
++import com.magrathea.trustengine.kms.policy.PolicyRule;
++import com.magrathea.trustengine.kms.policy.PolicyRuleId;
++import com.magrathea.trustengine.kms.policy.PolicySnapshot;
++import com.magrathea.trustengine.kms.policy.PolicyVersion;
++
++import java.lang.reflect.RecordComponent;
++import java.nio.ByteBuffer;
++import java.util.ArrayList;
++import java.util.Base64;
++import java.util.List;
++
++public class PolicySnapshotSpec extends PolicySnapshotSpecSupport {
++    /**
++     * ADR 0012; REQ-KMS-KEY-POLICY-001/002 — features/kms/key-policy.feature
++     */
++    public void it_preserves_one_bounded_immutable_policy_snapshot_in_canonical_rule_order() {
++        PolicyId policyId = new PolicyId("cG9saWN5LTAwMDAwMDAwMQ");
++        PolicyVersion version = new PolicyVersion(7L);
++        PolicyRule allow = rule("cnVsZS1hbGxvdy0wMDAwMQ", PolicyEffect.ALLOW);
++        PolicyRule denyOne = rule("cnVsZS1kZW55LS0wMDAwMQ", PolicyEffect.DENY);
++        PolicyRule denyTwo = rule("cnVsZS1kZW55LS0wMDAwMg", PolicyEffect.DENY);
++        ArrayList<PolicyRule> suppliedRules = new ArrayList<>(List.of(denyTwo, allow, denyOne));
++
++        PolicySnapshot snapshot = new PolicySnapshot(policyId, version, suppliedRules);
++
++        shouldEqual(snapshot.policyId(), policyId);
++        shouldEqual(snapshot.version(), version);
++        shouldEqual(snapshot.rules(), List.of(allow, denyOne, denyTwo));
++        suppliedRules.clear();
++        shouldEqual(snapshot.rules(), List.of(allow, denyOne, denyTwo));
++        try {
++            snapshot.rules().add(allow);
++            throw new AssertionError("Expected exposed snapshot rules to be unmodifiable");
++        } catch (UnsupportedOperationException expected) {
++            shouldEqual(snapshot.rules(), List.of(allow, denyOne, denyTwo));
++        }
++
++        shouldBeARecord();
++        RecordComponent[] components = PolicySnapshot.class.getRecordComponents();
++        shouldEqual(components.length, 3);
++        shouldEqual(components[0].getName(), "policyId");
++        shouldEqual(components[0].getType(), PolicyId.class);
++        shouldEqual(components[1].getName(), "version");
++        shouldEqual(components[1].getType(), PolicyVersion.class);
++        shouldEqual(components[2].getName(), "rules");
++        shouldEqual(components[2].getGenericType().getTypeName(), "java.util.List<com.magrathea.trustengine.kms.policy.PolicyRule>");
++
++        List<PolicyRule> maximumRules = new ArrayList<>();
++        for (int index = 0; index < 64; index++) {
++            maximumRules.add(ruleIdFor(index));
++        }
++        shouldEqual(new PolicySnapshot(policyId, version, maximumRules).rules().size(), 64);
++
++        List<List<PolicyRule>> invalidRuleLists = new ArrayList<>();
++        invalidRuleLists.add(List.of());
++        invalidRuleLists.add(List.of(allow, allow));
++        ArrayList<PolicyRule> withNullElement = new ArrayList<>();
++        withNullElement.add(null);
++        invalidRuleLists.add(withNullElement);
++        ArrayList<PolicyRule> tooManyRules = new ArrayList<>(maximumRules);
++        tooManyRules.add(ruleIdFor(64));
++        invalidRuleLists.add(tooManyRules);
++
++        assertInvalidSnapshot(null, version, List.of(allow));
++        assertInvalidSnapshot(policyId, null, List.of(allow));
++        assertInvalidSnapshot(policyId, version, null);
++        for (List<PolicyRule> invalidRules : invalidRuleLists) {
++            assertInvalidSnapshot(policyId, version, invalidRules);
++        }
++    }
++
++    private PolicyRule rule(String token, PolicyEffect effect) {
++        return new PolicyRule(new PolicyRuleId(token), effect, PolicyOperation.SIGN_CONTENT);
++    }
++
++    private PolicyRule ruleIdFor(int suffix) {
++        byte[] identifier = ByteBuffer.allocate(16).putLong(0L).putLong(suffix).array();
++        String token = Base64.getUrlEncoder().withoutPadding().encodeToString(identifier);
++        return rule(token, PolicyEffect.ALLOW);
++    }
++
++    private void assertInvalidSnapshot(
++            PolicyId policyId,
++            PolicyVersion version,
++            List<PolicyRule> rules) {
++        try {
++            new PolicySnapshot(policyId, version, rules);
++            throw new AssertionError("Expected an invalid policy snapshot to be rejected");
++        } catch (InvalidPolicySnapshotException invalidSnapshot) {
++            shouldEqual(invalidSnapshot.code(), "KEY_POLICY_SNAPSHOT_INVALID");
++            shouldEqual(
++                    invalidSnapshot.getMessage(),
++                    "PolicySnapshot requires a policyId, version, and 1 through 64 unique non-null rules");
++        }
++    }
++}
