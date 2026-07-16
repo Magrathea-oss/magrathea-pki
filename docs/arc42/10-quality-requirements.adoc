@@ -68,13 +68,13 @@ IMPORTANT: Audit and signing-result assurance has unresolved high-priority secur
 
 | Security / Correctness
 | For a new policy-enforced audited `SIGN_CONTENT` operation, one immutable snapshot is pinned and explicit `ALLOW` is required after authorization, lifecycle, and intrinsic `SIGN` usage but before a new ADR 0011 reservation, intent, or provider effect. Exact terminal replay bypasses current policy, and the legacy audited-signing entry point remains policy-neutral.
-| implemented and validated in-process / narrow allowance only
-| ADR 0012; `REQ-KMS-KEY-POLICY-001`; `PolicyEnforcedAuditedSignContentUseCase`, `ActivePolicySnapshotPort`, and the deterministic domain model. Independent JDK 21 semantic coverage returned `PROMOTE` for 1 scenario/21 hook-inclusive steps. No general policy-support claim follows.
+| implemented and validated in-process / restricted audited `SIGN_CONTENT` scope
+| ADR 0012; policy `001`, `002`, `005`, and audit `004`. Exact terminal ADR 0011 replay bypasses current policy. `ActivePolicySnapshotPort` is a trusted read boundary only; no general operation, policy-management, deployed, or production claim follows.
 
 | Security / Correctness / Auditability
 | A configured denial or absence of a matching operation rule stops before ADR 0011 reservation and provider entry, and `KEY_POLICY_DENIED` is released only after matching durable identity-aware denial evidence. Snapshot absence and invalidity retain distinct typed failures and produce no denial event.
-| planned / not implemented
-| ADR 0012; `REQ-KMS-KEY-POLICY-002` and `005`; `REQ-KMS-KEY-AUDIT-004`. Stable denial and snapshot-failure mapping, denial audit/store/replay/conflict, and administration/persistence/authentication/provenance are absent. Backend-policy `003` and approval-policy `004` are placeholders.
+| implemented and validated in-process / restricted-local
+| ADR 0012; policy `002`/`005` and audit `004`. Deny precedence/no-match, strict earlier-gate precedence, unavailable/invalid snapshots, exact denial replay, identity conflict, and refused/uncertain commit are validated before provider entry. Format 2 uses immutable 8576-byte primary/recovery event-and-marker extents with validated force, tear, complete-corruption, capacity, strict UTF-8, and filesystem behavior. Administration/persistence/provenance/authentication and a production snapshot adapter remain absent; backend-policy `003` and approval-policy `004` remain placeholders.
 
 | Correctness
 | Decryption with a different key than the encryption key fails.
@@ -133,8 +133,8 @@ IMPORTANT: Audit and signing-result assurance has unresolved high-priority secur
 
 | Auditability
 | Key creation, signing, destruction, and policy denial create audit events.
-| local key creation, audited content signing, and completed-destruction events implemented; policy audit absent
-| Custody `010`–`012` validate ordered local admission; audit `001` validates local `KEY_CREATED`; audit `003` validates one local post-tombstone `KEY_DESTROYED`; audit `002` and `006` through `017` validate restricted-local `KEY_SIGNING_INTENT` and exactly one terminal success/failure/`OUTCOME_UNCERTAIN` event plus exact encrypted replay/recovery. Policy audit `004` and complete audit review remain not implemented.
+| local key creation, audited content signing, completed destruction, and policy denial implemented
+| Custody `010`–`012` validate ordered local admission; audit `001` validates local `KEY_CREATED`; audit `003` validates one local post-tombstone `KEY_DESTROYED`; audit `002` and `006` through `017` validate restricted-local signing intent and terminal evidence; audit `004` validates restricted-local format-2 `POLICY_DENIED_OPERATION` evidence. Complete audit review, external immutable/WORM delivery, hostile-rollback resistance, and compliance evidence remain not implemented.
 
 | Auditability / Correctness / Reliability
 | Through mediated KMS append ports, a conflicting reuse of stable destruction-event identity is rejected before append positioning, write, or force; identical replay is a no-op; and reopen preserves the exact original event and bytes.
@@ -249,7 +249,7 @@ IMPORTANT: Audit and signing-result assurance has unresolved high-priority secur
 | Testability
 | Full Maven reactor verification succeeds on the Java 21 / Spring Boot 4.1.0 baseline.
 | implementation-informed
-| Independent JDK 21 KMS verification and semantic coverage are GREEN at `e12f87f`. Repository-unique Cucumber evidence is X.509 35 scenarios/178 steps and KMS 73 scenarios/1084 steps: 108 scenarios/1262 steps overall. Generalized audit contributes 29/483; isolated process-lock `012` contributes 1/21 and initial-request-time `017` 1/19 without double-counting overlapping physical runners; policy `001` contributes 1/21. X.509 JavaSpec is GREEN at 16/16 and KMS JavaSpec at 46/46. The selected policy coverage returned `PROMOTE`, covering 4/4 methods and 17/18 lines in `PolicyEnforcedAuditedSignContentUseCase`; the sole missed line is the unimplemented denial throw. Broader policy denial/failure behavior, malformed-signature/input handling, audited prehashed signing, production/external adapters, cross-host behavior, external archival/delivery, privileged-filesystem tamper resistance, and defensive I/O paths remain gaps. The host-default JDK 25 remains outside the selected Java 21 coverage baseline.
+| Independent JDK 21 promotion is GREEN through authoritative Gherkin HEAD `72f9bc8`. The source inventory has 194 implemented cases: X.509 35 plus KMS 159. Java 21 full-reactor verification executes 169 KMS Cucumber scenarios / 2374 steps because ten source cases are intentionally repeated by focused runners. Policy `001` passes 1/21, policy `002` 8/112, policy `005` 7/147, and audit `004` 71/889, for 87 unique ADR 0012 scenarios / 1169 hook-inclusive steps. X.509 JavaSpec remains GREEN at 16/16 and KMS JavaSpec at 48/48. Malformed signing inputs, audited prehashed signing, production/external adapters, cross-host behavior, hostile rollback resistance, external archival/delivery, privileged-filesystem tamper resistance, and additional multi-fault I/O paths remain gaps. The host-default JDK 25 remains outside the selected Java 21 coverage baseline.
 
 | Operability
 | Platform dependency versions are managed by Spring Boot rather than explicit Reactor/R2DBC overrides.

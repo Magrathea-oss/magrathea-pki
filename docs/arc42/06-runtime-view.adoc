@@ -1,6 +1,6 @@
 = 6. Runtime View
 
-Status: implementation-informed for the in-process Certificate Profile Integrity, lifecycle-envelope, taxonomy, restricted KMS generation/admission and creation-audit evidence, list/read, durable disable/use-denial, original-content signing/verification, prehashed signing, terminal logical-destruction, mediated audit-identity flows, restricted-local ADR 0011 audited `SIGN_CONTENT`, and explicit-ALLOW policy admission for a new audited `SIGN_CONTENT` operation. The C4 workspace marks audited-signing success/failure, strict release gating, exact replay, missing-audit repair, conservative uncertainty, conflict, immutable journal/audit slots, and local protocol locking as implemented restricted-local. These are not deployed API/e2e or production-assurance claims.
+Status: implementation-informed for the in-process Certificate Profile Integrity, lifecycle-envelope, taxonomy, restricted KMS generation/admission, signing and destruction, ADR 0011 audited `SIGN_CONTENT`, and ADR 0012 configured-policy admission and format-2 denial evidence for audited `SIGN_CONTENT`. The C4 workspace marks strict policy precedence, snapshot failures, exact ADR 0011 replay bypass, `PolicyEvaluationId` denial reconciliation, immutable primary/recovery denial extents, exact replay/conflict, force/torn/corruption/capacity/filesystem handling, and strict UTF-8 validation as implemented restricted-local. These are not deployed API/e2e, WORM, hostile-rollback-resistant, or production-assurance claims.
 
 == 6.1 Validated Certificate Profile Integrity Runtime
 
@@ -66,7 +66,7 @@ All five requirements `REQ-X509-SUBJECT-PUBLIC-KEY-PROFILE-001` through `005` ar
 
 == 6.5 Validated Restricted KMS Key-Generation Runtime
 
-KMS lifecycle requirements `REQ-KMS-KEY-LIFECYCLE-001`, `004` through `007`, restricted custody requirements `001` through `016`, signing requirements `001` through `007`, audit requirements `001` through `003` plus `005` through `017`, and narrow policy requirement `REQ-KMS-KEY-POLICY-001` are `@implemented-and-validated`; the repository-unique implemented KMS set passes 73/73 scenarios and 1084/1084 steps. The successful generation interaction is:
+KMS lifecycle requirements `REQ-KMS-KEY-LIFECYCLE-001`, `004` through `007`, restricted custody requirements `001` through `016`, signing requirements `001` through `007`, all audit requirements `001` through `017`, and policy requirements `001`, `002`, and `005` are `@implemented-and-validated`. They comprise 48 declarations / 159 repository-unique source cases. Java 21 full-reactor verification executes 169 KMS Cucumber scenarios / 2374 steps because focused runners intentionally repeat ten source cases. The successful generation interaction is:
 
 [source,text]
 ----
@@ -354,46 +354,43 @@ The restricted journal implements bounded self-delimiting AES-256-GCM v1 frames,
 
 These controls cover cooperating local processes only. They do not establish a deployed API/e2e path, production or external journal-key provider/custody, WORM, coordinated rollback detection, privileged-mutation/key-theft resistance, external anchoring/archive delivery, retention, authentication, compliance, cross-host ownership, provider idempotency/result lookup, or audited `SIGN_PREHASHED`. The remaining hardening matrix stays actionable.
 
-== 6.12 Validated Explicit-ALLOW Admission and Planned Policy-Denial Runtime
+== 6.12 Validated Configured-Policy and Durable Denial Runtime
 
-Status: implementation-informed for `REQ-KMS-KEY-POLICY-001`; the denial and failure runtime remains planned under ADR 0012.
+Status: implementation-informed for ADR 0012, policy `001`, `002`, `005`, and audit `004`; 87 unique cases (`1+8+7+71`) are implemented for restricted-local audited `SIGN_CONTENT`.
 
-The validated new-operation path is:
+The validated admission and replay path is:
 
 [source,text]
 ----
-caller supplies distinct PolicyEvaluationId + audited SIGN_CONTENT command
+caller supplies PolicyEvaluationId + audited SIGN_CONTENT command
 -> PolicyEnforcedAuditedSignContentUseCase
--> AuditedSignContentUseCase under the existing local protocol lease
-   -> authorization
-   -> lifecycle eligibility
-   -> intrinsic SIGN usage
-   -> reject conflicting SigningOperationId binding
-   -> attempt exact committed ADR 0011 terminal replay
-      -> if found, return it without reading current policy or mutating either store
+-> AuditedSignContentUseCase under the local protocol lease
+   -> authorization -> lifecycle eligibility -> intrinsic SIGN usage
+   -> reconcile SigningOperationId and exact committed ADR 0011 terminal replay
+      -> exact terminal replay returns without a current-policy read or new effect
+   -> reconcile PolicyEvaluationId against committed denial evidence
+      -> exact denial replay returns KEY_POLICY_DENIED without snapshot, clock, append, or provider
+      -> different caller/handle/operation binding returns POLICY_EVALUATION_ID_CONFLICT
    -> ActivePolicySnapshotPort.readActiveSnapshot() exactly once
+      -> unavailable: KEY_POLICY_SNAPSHOT_UNAVAILABLE
+      -> invalid: KEY_POLICY_SNAPSHOT_INVALID
    -> deterministic PolicyEvaluator evaluates SIGN_CONTENT
-   -> require explicit ALLOW
-   -> new ADR 0011 reservation -> intent -> provider -> result -> audit -> release
+      -> explicit ALLOW: new ADR 0011 reservation -> intent -> provider -> result -> audit -> release
+      -> matching DENY wins over ALLOW; no matching operation rule also denies
+   -> PolicyDenialAuditPort commits the canonical event
+      -> commit established: release KEY_POLICY_DENIED
+      -> commit refused or uncertain: POLICY_DENIAL_AUDIT_COMMIT_FAILURE
 ----
 
-The implemented path pins the one returned immutable `PolicySnapshot`, distinguishes `SIGN_CONTENT` from a `DENY SIGN_PREHASHED` rule, invokes the existing real JCA content-signing provider exactly once, applies SHA-256 exactly once inside KMS/JCA, and produces no `POLICY_DENIED_OPERATION`. The pre-existing public `AuditedSignContentUseCase.signContent(...)` entry point deliberately remains the legacy policy-neutral compatibility path; callers are not silently upgraded to policy enforcement. `PolicyEvaluationId` remains nominally separate from `SigningOperationId`, but this slice does not yet persist or reconcile it.
+Every authorization, lifecycle, intrinsic-usage, snapshot, policy, conflict, or audit failure stops before new ADR 0011 reservation, `KEY_SIGNING_INTENT`, terminal signing result, or provider invocation. Exact committed ADR 0011 terminal replay is resolution of a prior cryptographic effect rather than new admission and therefore bypasses current policy. The pre-existing public `AuditedSignContentUseCase.signContent(...)` entry point deliberately remains the legacy policy-neutral compatibility path.
 
-Independent JDK 21 semantic coverage review at `e12f87f` returned `PROMOTE`: the selected policy scenario passed 1/1 with 21 hook-inclusive steps, all four methods and 17/18 lines of `PolicyEnforcedAuditedSignContentUseCase` were covered, and the unexecuted line is the temporary non-stable denial throw. This evidence supports only explicit allowance, not general policy enforcement.
+`ActivePolicySnapshotPort` exposes only one trusted read operation. “Trusted” means the application accepts a validated canonical snapshot supplied at that boundary; it is not policy administration, persistence, provenance, administrator authentication/authorization, approval, distribution, signing, rollout, or dynamic reload. Acceptance fixtures provide the port; no production active-policy adapter exists.
 
-The remaining planned denial runtime is:
+The restricted local denial outbox uses format 2: an 8-byte header, 16-MiB maximum, and one immutable 8576-byte extent per `PolicyEvaluationId`, ordered as 128-byte allocation, 4096-byte primary event, 128-byte primary marker, 4096-byte recovery event, and 128-byte recovery marker. Capacity for the complete extent is admitted before mutation. Allocation, event, and selecting marker are forced in order; only a forced valid marker commits an event. Complete checksum-valid frames with failed force acknowledgement are re-forced unchanged. True prefix-torn primary evidence is preserved and the sibling recovery path is used. Complete non-prefix corruption, invalid marker binding, illegal/duplicate identity extents, exhaustion, unsafe or unsupported filesystems, and malformed UTF-16/UTF-8 fail closed without rewriting, truncating, deleting, replacing, skipping, or reusing evidence.
 
-[source,text]
-----
-configured policy returns DENY or no matching operation rule
--> PolicyDenialAuditPort
-   -> commit exactly one secret-minimized POLICY_DENIED_OPERATION
-   -> identical identity/event replay is a no-op
-   -> conflicting identity reuse returns POLICY_EVALUATION_ID_CONFLICT and preserves the original event
--> release KEY_POLICY_DENIED only after the matching event is durable
-----
+`REQ-KMS-KEY-AUDIT-004` validates 71 cases: canonical commit/replay, seven conflicts, four failed-force paths, two torn-primary paths, twenty complete event corruptions, six marker-binding corruptions, seventeen illegal/corrupt extent states, capacity refusal, three malformed-UTF-16 inputs, and nine unsafe/unsupported filesystem boundaries. Focused JDK 21 runners pass policy `001` at 1/21, policy `002` at 8/112, policy `005` at 7/147, and audit `004` at 71/889: 87 scenarios / 1169 hook-inclusive steps.
 
-Stable denial, unavailable/invalid snapshot mapping, policy-denial audit/store/replay/conflict and commit-failure handling, and administrator-facing configuration, persistence, authentication, authorization, provenance, distribution, signing, and dynamic reload are not implemented. Policy `002` and `005` plus audit `004` remain `@not-implemented`; backend-policy `003` and approval-policy `004` remain `@placeholder`. The planned C4 denial runtime must not be read as implementation evidence.
+This capability is local-only. The outbox is not WORM and does not resist a privileged actor's coordinated mutation, deletion, replacement, truncation, or rollback. Policy `003` HSM-backend constraints and `004` approval/quorum remain placeholders. Audited `SIGN_PREHASHED`, production policy administration/provenance/authentication, external immutable archive delivery, certification, regulatory conformity, and compliance remain absent.
 
 == 6.13 Other Candidate Runtime Scenarios
 
@@ -407,7 +404,7 @@ Stable denial, unavailable/invalid snapshot mapping, policy-denial audit/store/r
 
 | Sign content or an explicitly bound SHA-256 digest within the current KMS boundary
 | implemented and semantically validated in-process; audited original-content path also implemented restricted-locally; certificate ACL/API integration absent
-| KMS consumer/test boundary -> `SignContentUseCase`/`VerifyContentUseCase` or `SignPrehashedUseCase` -> provider-neutral ports -> JCA adapters -> restricted custody. `AuditedSignContentUseCase` separately adds ADR 0011 journal/audit/recovery/release coordination for original content only; `PolicyEnforcedAuditedSignContentUseCase` adds only explicit-ALLOW new-operation admission, while exact terminal replay bypasses current policy and the legacy entry point remains policy-neutral. Original bytes are hashed exactly once inside KMS/JCA by combined `SHA256withECDSA`; a caller-supplied 32-byte value asserted to be SHA-256 is validated for algorithm and shape, although provenance cannot be proved, then passed to no-digest `NONEwithECDSA` to prevent double hashing. DER signatures and `VALID`/`INVALID` cross the boundary; JCA names do not.
+| KMS consumer/test boundary -> `SignContentUseCase`/`VerifyContentUseCase` or `SignPrehashedUseCase` -> provider-neutral ports -> JCA adapters -> restricted custody. `AuditedSignContentUseCase` separately adds ADR 0011 journal/audit/recovery/release coordination for original content only; `PolicyEnforcedAuditedSignContentUseCase` adds deterministic configured-policy admission and durable denial reconciliation for new audited `SIGN_CONTENT`, while exact terminal replay bypasses current policy and the legacy entry point remains policy-neutral. Original bytes are hashed exactly once inside KMS/JCA by combined `SHA256withECDSA`; a caller-supplied 32-byte value asserted to be SHA-256 is validated for algorithm and shape, although provenance cannot be proved, then passed to no-digest `NONEwithECDSA` to prevent double hashing. DER signatures and `VALID`/`INVALID` cross the boundary; JCA names do not.
 
 | Sign with optional hardware custody
 | planned
@@ -418,8 +415,8 @@ Stable denial, unavailable/invalid snapshot mapping, policy-denial audit/store/r
 | KMS client/API or CLI adapter -> KMS Encryption Service -> Policy Service -> key repository/custody backend -> Audit Service.
 
 | Policy-denied operation
-| accepted design under ADR 0012 / planned / not implemented
-| KMS operation -> authorization -> lifecycle -> intrinsic metadata usage -> Configured Key Policy Gate -> one immutable active snapshot -> identity-aware durable `POLICY_DENIED_OPERATION` -> release `KEY_POLICY_DENIED`; commit failure returns `POLICY_DENIAL_AUDIT_COMMIT_FAILURE`, and conflicting identity reuse returns `POLICY_EVALUATION_ID_CONFLICT` while preserving the original event, all before provider entry.
+| implemented and validated in-process / restricted-local
+| KMS operation -> authorization -> lifecycle -> intrinsic metadata usage -> Configured Key Policy Gate -> one immutable active snapshot -> identity-aware format-2 durable `POLICY_DENIED_OPERATION` -> release `KEY_POLICY_DENIED`; snapshot, conflict, and commit failures stop before provider entry. Exact ADR 0011 terminal replay bypasses current policy.
 
 | Audit immutability violation
 | planned
@@ -450,11 +447,11 @@ Stable denial, unavailable/invalid snapshot mapping, policy-denial audit/store/r
 | A deployed integrity-to-issuance flow cannot be modeled as implemented until issuance policy and target product assemblies exist.
 
 | actionable / needs-review
-| KMS lifecycle `001`, `004` through `007`, restricted custody `001` through `016`, signing `001` through `007`, and audit `001` through `003` plus `005` through `017` validate the current restricted behavior, including the ADR 0011 coordinator/journal/release/recovery/local-lock flow. Audit `004` and audited `signPrehashed` remain absent. Production use requires a deployed API/e2e path; concrete authentication/authorization; production journal-key HSM custody, rotation and historical-key recovery; cross-host ownership; provider idempotency/result lookup; broader malformed-signature/input contracts; coordinated rollback detection and privileged-mutation/key-theft resistance; external anchoring and immutable/WORM archive delivery acknowledgement; retention/legal hold/export/compliance evidence; PKCS #11/HSM signing; and pending-key disposition.
+| KMS lifecycle `001`, `004` through `007`, restricted custody `001` through `016`, signing `001` through `007`, all audit requirements `001` through `017`, and policy `001`, `002`, and `005` validate the current restricted behavior, including ADR 0011 signing replay and ADR 0012 policy-denial durability. Audited `signPrehashed` remains absent. Production use requires a deployed API/e2e path; concrete authentication/authorization; production journal-key HSM custody, rotation and historical-key recovery; cross-host ownership; provider idempotency/result lookup; broader malformed-signature/input contracts; hostile rollback resistance; external anchoring and immutable/WORM archive delivery acknowledgement; retention/legal hold/export/compliance evidence; PKCS #11/HSM signing; and pending-key disposition.
 
 | actionable / blocked remainder
 | Implement and validate product-delivery requirements `001`–`008` before claiming runtime support. Resolve placeholder requirements `009`–`010` before implementing offline exchange or removable-media automation.
 
 | actionable / blocked remainder
-| Preserve policy `001` as the narrow validated explicit-ALLOW path; implement policy `002` and `005` plus audit `004` without promoting planned denial C4 elements to implemented. Keep exact ADR 0011 replay bypass and legacy policy-neutral compatibility explicit. Backend-policy `003` and approval-policy `004` remain placeholders pending separate decisions. Operator authentication, policy administration/persistence/provenance/distribution/signing, audited encryption/decryption, and external evidence governance remain unspecified or deferred.
+| Preserve the implemented policy `001`/`002`/`005` and audit `004` restricted-local boundary, exact ADR 0011 replay bypass, and legacy policy-neutral compatibility. Backend-policy `003` and approval-policy `004` remain placeholders pending separate decisions. Operator authentication, policy administration/persistence/provenance/distribution/signing, audited `SIGN_PREHASHED`, hostile-rollback resistance, and external evidence governance remain unspecified, absent, or deferred.
 |===

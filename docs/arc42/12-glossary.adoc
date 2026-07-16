@@ -38,8 +38,8 @@ Status: confirmed/planned terms from Chapter 1, repository policy, C4 model, and
 
 | KMS
 | confirmed design / partially implemented runtime
-| Foundational upstream, standalone-capable bounded context that owns provider-neutral key lifecycle, signing, encryption, policy, audit, and custody contracts; it has no certificate-type dependency. Current restricted generation/signing/destruction behavior, ADR 0011 restricted-local audited-`SIGN_CONTENT` coordination, encrypted result journal, exact replay/recovery, release gating, signing audit slots and locking, and the narrow explicit-ALLOW policy admission path are implemented as documented. Encryption, PKCS #11/HSM signing, audited `signPrehashed`, cross-host ownership, deployed API/e2e, production key custody, and broader production operations remain planned.
-| ADRs 0006, 0007, 0010, and 0011; C4; implemented lifecycle/signing requirements and audit `002`/`006`–`017`
+| Foundational upstream, standalone-capable bounded context that owns provider-neutral key lifecycle, signing, encryption, policy, audit, and custody contracts; it has no certificate-type dependency. Current restricted generation/signing/destruction behavior, ADR 0011 audited-`SIGN_CONTENT`, and ADR 0012 deterministic configured-policy admission plus local format-2 denial evidence are implemented as documented. Encryption, PKCS #11/HSM signing, audited `signPrehashed`, policy administration, cross-host ownership, deployed API/e2e, production key custody, hostile-rollback defense, and broader production operations remain planned or absent.
+| ADRs 0006, 0007, 0010, 0011, and 0012; C4; implemented lifecycle/signing/policy requirements and audit `002`/`004`/`006`–`017`
 
 | Anti-corruption layer (ACL)
 | confirmed design / planned
@@ -93,7 +93,7 @@ Status: confirmed/planned terms from Chapter 1, repository policy, C4 model, and
 
 | Policy Kernel
 | confirmed / partially implementation-informed
-| Shared provider-neutral language for intrinsic usage, configured restrictions, typed rule identities, decisions, and denial-event values. The deterministic domain model exists and policy `001` validates only explicit-ALLOW `SIGN_CONTENT`; stable denial runtime and operational policy controls do not. Accepted ADR 0012 initially excludes backend requirements and approval/quorum from its bounded policy scope.
+| Shared provider-neutral language for intrinsic usage, configured restrictions, typed rule identities, decisions, and denial-event values. Policy `001`, `002`, `005`, and audit `004` validate deterministic audited-`SIGN_CONTENT` allow/deny/no-match, snapshot failures, denial reconciliation, and local format-2 evidence. ADR 0012 excludes backend requirements and approval/quorum; policy administration and audited `SIGN_PREHASHED` remain absent.
 | Chapter 1, KMS features, ADR 0012
 
 | Audit Kernel
@@ -162,9 +162,9 @@ Status: confirmed/planned terms from Chapter 1, repository policy, C4 model, and
 | `KeyMetadata`, `REQ-KMS-SIGNING-003`, JavaSpec and Cucumber evidence, ADR 0012
 
 | Configured key policy
-| accepted design / narrow explicit allowance implemented
+| accepted design / implemented restricted-local audited `SIGN_CONTENT` scope
 | Additional provider-neutral restriction evaluated for a new policy-enforced audited `SIGN_CONTENT` operation only after authorization, lifecycle eligibility, and intrinsic metadata usage. It may deny an otherwise permitted operation but can never add or restore a missing key usage. Exact ADR 0011 terminal replay bypasses current policy; the legacy audited-signing entry point remains policy-neutral.
-| ADR 0012, accepted 2026-07-16; `REQ-KMS-KEY-POLICY-001` implemented and validated; `002`/`005` not implemented; `003`/`004` placeholders
+| ADR 0012; policy `001`, `002`, and `005` implemented and validated; `003`/`004` placeholders
 
 | Policy operation
 | implementation-informed domain vocabulary / explicit `SIGN_CONTENT` allowance validated
@@ -172,19 +172,24 @@ Status: confirmed/planned terms from Chapter 1, repository policy, C4 model, and
 | ADRs 0012, 0006, and 0011
 
 | `PolicyEvaluationId`
-| implementation-informed domain identity / denial replay not implemented
-| Canonical bounded caller-known identity supplied before one configured-policy evaluation. It is not derived from request, key, caller, cryptographic data, policy, provider, credential, network, or trace data. It identifies retry and policy-denial audit behavior but does not replace `SigningOperationId` or make provider effects replayable.
+| implementation-informed denial replay identity
+| Canonical bounded caller-known identity supplied before one configured-policy evaluation. It is not derived from request, key, caller, cryptographic data, policy, provider, credential, network, or trace data. It identifies exact denial replay and conflicting reuse but does not replace `SigningOperationId` or make provider effects replayable.
 | ADR 0012
 
 | `POLICY_DENIED_OPERATION`
-| canonical domain value implemented / runtime persistence and release not implemented
-| Secret-minimized canonical denial-event value that the planned runtime must commit exactly once under `PolicyEvaluationId` before `KEY_POLICY_DENIED` is released. Identical replay is a no-op, conflicting reuse returns `POLICY_EVALUATION_ID_CONFLICT` while preserving the original event, and unavailable commit produces `POLICY_DENIAL_AUDIT_COMMIT_FAILURE`; every branch stops before provider invocation.
-| ADR 0012; refreshed `REQ-KMS-KEY-POLICY-005` and `REQ-KMS-KEY-AUDIT-004`, both planned/not implemented
+| implementation-informed restricted-local event
+| Secret-minimized canonical denial event committed exactly once under `PolicyEvaluationId` before `KEY_POLICY_DENIED` is released. Identical replay is a no-op, conflicting reuse returns `POLICY_EVALUATION_ID_CONFLICT` while preserving the original event, and unavailable or uncertain commit produces `POLICY_DENIAL_AUDIT_COMMIT_FAILURE`; every branch stops before provider invocation.
+| ADR 0012; policy `005` and audit `004`, implemented and validated
+
+| Policy-denial outbox format 2
+| implementation-informed restricted-local format
+| Owner-only local format with an 8-byte header, 16-MiB maximum, and one immutable 8576-byte extent per `PolicyEvaluationId`: 128-byte allocation, 4096-byte primary event, 128-byte primary marker, 4096-byte recovery event, and 128-byte recovery marker. It preserves complete failed-force and true prefix-torn evidence, rejects complete corruption, enforces strict UTF-8 and filesystem bounds, and is neither WORM nor hostile-rollback-resistant.
+| ADR 0012; audit `004`; C4
 
 | Trusted Policy Configuration Adapter
 | `ActivePolicySnapshotPort` implemented / production adapter not implemented
-| Initial outbound adapter boundary that supplies one validated immutable `PolicyId`/version/typed-rule snapshot. Acceptance wiring reads and pins one snapshot for policy `001`; no production adapter exists. “Trusted” means accepted configuration input, not authenticated administration or proven provenance; management, persistence, distribution, signing, rollout, and dynamic reload remain unclaimed.
-| ADR 0012, C4 planned component
+| Initial outbound port boundary that supplies one validated immutable `PolicyId`/version/typed-rule snapshot. Acceptance wiring validates pinned, unavailable, and invalid states; no production adapter exists. “Trusted” means accepted configuration input, not authenticated administration or proven provenance. The port has no management, persistence, authentication/authorization, provenance, approval, distribution, signing, rollout, or dynamic reload capability.
+| ADR 0012, C4 implementation-informed port / planned production adapter
 
 | `signContent`
 | implementation-informed
@@ -198,7 +203,7 @@ Status: confirmed/planned terms from Chapter 1, repository policy, C4 model, and
 
 | Audited signing coordinator
 | implementation-informed restricted-local
-| `AuditedSignContentUseCase` and `RecoverAuditedSigningUseCase` coordinate audited `SIGN_CONTENT`; `PolicyEnforcedAuditedSignContentUseCase` adds explicit-ALLOW admission only for new operations. Exact terminal replay occurs before the policy callback, while the pre-existing audited-signing entry point remains a deliberate legacy policy-neutral path. They enforce reservation -> durable intent -> provider at most once -> durable exact terminal result -> durable terminal audit -> response release and perform exact replay or conservative uncertainty recovery without re-signing while holding one local protocol lease.
+| `AuditedSignContentUseCase` and `RecoverAuditedSigningUseCase` coordinate audited `SIGN_CONTENT`; `PolicyEnforcedAuditedSignContentUseCase` adds deterministic configured-policy admission and identity-aware denial reconciliation for new operations. Exact terminal replay occurs before the policy callback, while the pre-existing audited-signing entry point remains a deliberate legacy policy-neutral path. They enforce reservation -> durable intent -> provider at most once -> durable exact terminal result -> durable terminal audit -> response release and perform exact replay or conservative uncertainty recovery without re-signing while holding one local protocol lease.
 | ADR 0011; audit `002`, `006`–`017`; C4
 
 | Encrypted Signing Result Journal
@@ -249,7 +254,7 @@ Status: confirmed/planned terms from Chapter 1, repository policy, C4 model, and
 | KMS key lifecycle state
 | implementation-informed / lifecycle vocabulary
 | Provider-neutral lifecycle vocabulary with stable wire identities `PENDING_AUDIT`, `ENABLED`, `DISABLED`, `DESTROYING`, and `DESTROYED`. Only `ENABLED` permits cryptographic use. Terminal destruction starts only from `ENABLED` or `DISABLED` and completes only from `DESTROYING`; invalid source transitions are rejected.
-| `trust-engine-kms-domain`, KMS JavaSpec 46/46, lifecycle `006`/`007`, custody `010` through `013`
+| `trust-engine-kms-domain`, KMS JavaSpec 48/48, lifecycle `006`/`007`, custody `010` through `013`
 
 | KMS key origin
 | implementation-informed / minimal vocabulary
@@ -264,7 +269,7 @@ Status: confirmed/planned terms from Chapter 1, repository policy, C4 model, and
 | Key metadata
 | implementation-informed
 | Immutable snapshot of algorithm, allowed usages, label, lifecycle state, origin, and creation time. Admission, disable, and terminal-destruction transitions create snapshots that change only lifecycle state and preserve all other fields, including across `ENABLED` or `DISABLED` -> `DESTROYING` -> `DESTROYED`.
-| `KeyMetadata`, KMS JavaSpec 46/46, lifecycle `005` through `007`, custody `010`/`013`
+| `KeyMetadata`, KMS JavaSpec 48/48, lifecycle `005` through `007`, custody `010`/`013`
 
 | Ordinary key list
 | implementation-informed
@@ -333,8 +338,8 @@ Status: confirmed/planned terms from Chapter 1, repository policy, C4 model, and
 
 | Local audit outbox
 | implementation-informed
-| Separate bounded, versioned, framed local append storage. The general local outbox implements non-secret `KEY_CREATED` and `KEY_DESTROYED`; the restricted signing audit outbox implements immutable `KEY_SIGNING_INTENT` plus one terminal `KEY_USED_FOR_SIGN`, `KEY_SIGNING_FAILED`, or `KEY_SIGNING_OUTCOME_UNCERTAIN`. Exact signing results belong only in the separate encrypted journal. Neither outbox is authenticated privileged-filesystem protection, external immutable/WORM evidence, delivery, retention, or compliance proof.
-| ADRs 0009/0010/0011, custody `010` through `015`, audit `001` through `003` and `005` through `017`
+| Separate bounded, versioned, framed local storage. The general local outbox implements non-secret `KEY_CREATED` and `KEY_DESTROYED`; the restricted signing outbox implements signing intent and terminal evidence; the format-2 policy-denial outbox implements immutable primary/recovery `POLICY_DENIED_OPERATION` extents. Exact signing results belong only in the separate encrypted journal. No local outbox is authenticated privileged-filesystem protection, hostile-rollback resistance, external immutable/WORM evidence, delivery, retention, or compliance proof.
+| ADRs 0009 through 0012, custody `010` through `015`, audit `001` through `017`
 
 | Latest-state recovery index
 | implementation-informed
@@ -363,8 +368,8 @@ Status: confirmed/planned terms from Chapter 1, repository policy, C4 model, and
 
 | Audit event
 | feature-informed / implementation-informed
-| Record of a key operation, policy denial, or audit-related failure. Audit `001`, `003`, and `005` implement documented local creation/destruction evidence; audit `002` and `006` through `017` implement restricted-local signing intent and terminal success/failure/`OUTCOME_UNCERTAIN` evidence. Policy audit `004`, authentication, authenticated privileged rollback protection, external anchoring or immutable/WORM archive delivery, retention/export, and compliance evidence remain absent. Local events are not filesystem-tamper or WORM assurance.
-| `key-audit.feature`, lifecycle `001`/`007`, custody `010` through `013`, ADRs 0009 through 0011
+| Record of a key operation, policy denial, or audit-related failure. Audit `001`, `003`, and `005` implement local creation/destruction evidence; audit `002` and `006` through `017` implement restricted-local signing evidence; audit `004` implements restricted-local format-2 policy-denial evidence. Authentication, privileged hostile-rollback protection, external anchoring or immutable/WORM archive delivery, retention/export, and compliance evidence remain absent. Local events are not filesystem-tamper or WORM assurance.
+| `key-audit.feature`, lifecycle `001`/`007`, custody `010` through `013`, ADRs 0009 through 0012
 
 | RA Operator
 | confirmed

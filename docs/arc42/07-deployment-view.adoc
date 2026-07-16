@@ -60,6 +60,10 @@ The offline baseline transfers certificate requests into and certificates out of
 | confirmed design / implemented restricted-local / not deployed product
 | Owner-only bounded local AES-256-GCM journal associated with the KMS process and physically/logically separate from the signing audit outbox. Immutable primary/recovery slots and the implemented exclusive OS lock coordinate cooperating local processes only. The first unreleased v1 layout has no migration claim. No cross-host ownership, distributed lock, shared-filesystem safety, WORM property, privileged rollback protection, archive, backup, or retention deployment is claimed.
 
+| Policy Denial Audit Outbox
+| implemented restricted-local format 2 / not deployed product
+| Owner-only local file associated with the KMS process. Each `PolicyEvaluationId` receives one immutable 8576-byte primary/recovery event-and-marker extent under exclusive locking. The validated deployment boundary is local only: no shared-filesystem or cross-host safety, external immutable/WORM archive, privileged hostile-rollback defense, backup, retention, production, certification, or compliance deployment is claimed.
+
 | Signing Result Journal Key Provider
 | implemented port with test-only supply / production deployment needs-review
 | Supplies distinct encryption and request-binding HMAC keys by retained key identifier. No production external provider is deployed; HSM-backed custody, separation of duties, rotation, backup/recovery, revocation, and historical-key availability are unresolved.

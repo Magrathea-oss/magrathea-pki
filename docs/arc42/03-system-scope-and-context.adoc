@@ -92,6 +92,14 @@ Physical placement and co-location are described in Chapter 7 rather than redefi
 | confirmed design / implementation-informed restricted-local boundary
 | ADR 0011 places exact audited-signing replay material in a separate bounded local AES-256-GCM journal reached only through KMS. The implemented adapter uses immutable primary/recovery reservation and result slots under a local OS process lock; distinct encryption and request-binding HMAC keys come through the implemented `SigningResultJournalKeyProvider` port. The first unreleased v1 layout has no migration claim. No external key service, production HSM custody, key rotation/recovery, cross-host ownership, or deployed interface exists.
 
+| Active policy snapshot source
+| implemented application port / production external source absent
+| `ActivePolicySnapshotPort` supplies one validated immutable provider-neutral snapshot to KMS. Acceptance fixtures validate normal, unavailable, and invalid states. No external administration service, persistence system, provenance authority, authentication source, distribution/signing channel, or dynamic-reload interface is in scope or implemented.
+
+| Local policy-denial evidence
+| implementation-informed restricted-local / not an external archive
+| KMS writes format-2 immutable 8576-byte primary/recovery event-and-marker extents through `PolicyDenialAuditPort`. This local file boundary provides no WORM, hostile-rollback, external delivery, retention, production, certification, or compliance assurance.
+
 | Audit evidence export
 | high-priority actionable / not implemented
 | Compliance stakeholders need acknowledged delivery to an external immutable/WORM archive plus approved retention, legal hold, export, and compliance evidence. No target, protocol, acknowledgement, or archive is modeled as present; the local audit outbox and encrypted result journal are not substitutes.
