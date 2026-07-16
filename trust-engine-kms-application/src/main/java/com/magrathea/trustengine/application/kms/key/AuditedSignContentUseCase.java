@@ -102,6 +102,22 @@ public final class AuditedSignContentUseCase {
             KeyHandle keyHandle,
             ContentSigningAlgorithm algorithm,
             byte[] content) {
+        return signContent(
+                authenticatedCallerIdentity,
+                operationId,
+                keyHandle,
+                algorithm,
+                content,
+                () -> { });
+    }
+
+    byte[] signContent(
+            String authenticatedCallerIdentity,
+            SigningOperationId operationId,
+            KeyHandle keyHandle,
+            ContentSigningAlgorithm algorithm,
+            byte[] content,
+            Runnable newOperationAdmission) {
         String caller = requireCaller(authenticatedCallerIdentity);
         Objects.requireNonNull(operationId, "operationId");
         Objects.requireNonNull(keyHandle, "keyHandle");
@@ -110,10 +126,17 @@ public final class AuditedSignContentUseCase {
             throw new IllegalArgumentException("Audited content-signing algorithm is unsupported");
         }
         byte[] exactContent = Objects.requireNonNull(content, "content").clone();
+        Runnable exactNewOperationAdmission =
+                Objects.requireNonNull(newOperationAdmission, "newOperationAdmission");
 
         AuditedSigningProtocolLock.Lease lease = protocolLock.acquire();
         try {
-            return signContentWhileLocked(caller, operationId, keyHandle, exactContent);
+            return signContentWhileLocked(
+                    caller,
+                    operationId,
+                    keyHandle,
+                    exactContent,
+                    exactNewOperationAdmission);
         } finally {
             lease.close();
         }
@@ -123,7 +146,8 @@ public final class AuditedSignContentUseCase {
             String caller,
             SigningOperationId operationId,
             KeyHandle keyHandle,
-            byte[] exactContent) {
+            byte[] exactContent,
+            Runnable newOperationAdmission) {
         authorization.authorize(caller, keyHandle);
         KeyMetadata metadata = custody.recoverCommitted(keyHandle).metadata();
         requireEligible(keyHandle, metadata);
@@ -146,6 +170,7 @@ public final class AuditedSignContentUseCase {
             return replayedResult;
         }
 
+        newOperationAdmission.run();
         checkpointPort.reached(AuditedSigningCheckpoint.BEFORE_RESERVATION_COMMIT);
         CommittedSigningReservation existingReservation =
                 journal.findCommittedReservation(binding).orElse(null);
