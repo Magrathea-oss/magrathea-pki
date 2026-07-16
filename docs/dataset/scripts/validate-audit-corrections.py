@@ -267,8 +267,9 @@ def main() -> int:
         DATASET / "curated/sft/0058-policy-evaluator-deterministic-composition.messages.json",
         DATASET / "curated/sft/0059-key-handle-utf8-byte-bound.messages.json",
         DATASET / "curated/sft/0060-policy-denial-event-canonical-secret-minimized.messages.json",
+        DATASET / "curated/sft/0061-policy-denial-event-strict-malformed-utf16-rejection.messages.json",
     ]
-    require(promoted_views == expected_promoted, f"expected only episodes 0020 through 0060 as CURATED_SFT, found {[path.name for path in promoted_views]}")
+    require(promoted_views == expected_promoted, f"expected only episodes 0020 through 0061 as CURATED_SFT, found {[path.name for path in promoted_views]}")
     for path in promoted_views:
         require(has_sft_tool_structure(load(path)), f"{path.name}: promoted SFT lacks faithful structured tool/observation/patch/RED/GREEN evidence")
     quarantined_views = sorted((DATASET / "curated/quarantine").glob("*.json"))
@@ -346,6 +347,7 @@ def main() -> int:
             "0058-policy-evaluator-deterministic-composition",
             "0059-key-handle-utf8-byte-bound",
             "0060-policy-denial-event-canonical-secret-minimized",
+            "0061-policy-denial-event-strict-malformed-utf16-rejection",
         }
         expected_status = "CURATED_SFT" if promoted else "BEHAVIOR_VERIFIED"
         require(entry.get("effectiveCurationStatus") == expected_status, f"{episode_id}: effective curation status mismatch")
@@ -9273,8 +9275,8 @@ def main() -> int:
 
     # Episode 0061 retains two immutable quarantine views with different roles:
     # the original curator-rejected candidate and one separately named reduced
-    # correction candidate. A second curator nonapproval is append-only and the
-    # latest correction authorizes no promotion or other training output.
+    # correction candidate. Both nonapprovals and both corrections remain append-only;
+    # a third fresh independent rereview authorizes only byte-identical SFT promotion.
     episode_id_0061 = "0061-policy-denial-event-strict-malformed-utf16-rejection"
     raw_path_0061 = DATASET / f"raw/v2/{episode_id_0061}.json"
     original_candidate_path_0061 = DATASET / f"curated/quarantine/{episode_id_0061}.messages.json"
@@ -9283,6 +9285,9 @@ def main() -> int:
     first_overlay_path_0061 = DATASET / f"artifacts/{episode_id_0061}/curator-correction-overlay.json"
     second_review_path_0061 = DATASET / "artifacts/final-curation/0061-independent-rereview-nonapproval.json"
     second_overlay_path_0061 = DATASET / f"artifacts/{episode_id_0061}/curator-second-correction-overlay.json"
+    third_review_path_0061 = DATASET / "artifacts/final-curation/0061-independent-third-rereview-approval.json"
+    promotion_path_0061 = DATASET / f"artifacts/{episode_id_0061}/sft-promotion.json"
+    promoted_path_0061 = DATASET / f"curated/sft/{episode_id_0061}.messages.json"
     expected_hashes_0061 = {
         "raw": "8faf1d90a0ece2c67663d72329d18c66ab2164085b363a821372efcedc08cadb",
         "originalCandidate": "37a3ae0ee11384da535343bcb6fff6885de2a942f42c633ec65da6c227712791",
@@ -9292,6 +9297,8 @@ def main() -> int:
         "secondReview": "d0475c0ab875cd0e10fef43cec1b09defddd7f76db4823e3feb829cb0bbdca9b",
         "secondOverlay": "2cdbfbd283a9993cf9727fbff111c96f618a758dc5cad180a830b7f5c343f6bf",
         "implementationPatch": "a1415deb3fd58630f563f9f431cde3b038da71f3abac088cece89bb0eaccdb3a",
+        "thirdReview": "e4c501cdb5a633f803f6be5177f3e88efbec4d5a28ed222ef1597c54912c3ebf",
+        "promotion": "48e9c0e7a8aab4183f129c7ecaeef475c533a3eed4a393df047b98936b283b19",
         "messagesCanonical": "3982200fba76f25915b1f42eec0df3bcbb9a44f719b27de04ea6ba48d4e94702",
     }
     for label_0061, path_0061 in (
@@ -9302,6 +9309,8 @@ def main() -> int:
         ("firstOverlay", first_overlay_path_0061),
         ("secondReview", second_review_path_0061),
         ("secondOverlay", second_overlay_path_0061),
+        ("thirdReview", third_review_path_0061),
+        ("promotion", promotion_path_0061),
     ):
         require(path_0061.is_file(), f"episode 0061 missing {label_0061} artifact")
         if path_0061.is_file():
@@ -9314,6 +9323,9 @@ def main() -> int:
     first_overlay_0061 = load(first_overlay_path_0061)
     second_review_0061 = load(second_review_path_0061)
     second_overlay_0061 = load(second_overlay_path_0061)
+    third_review_0061 = load(third_review_path_0061)
+    promotion_0061 = load(promotion_path_0061)
+    promoted_0061 = load(promoted_path_0061)
     entry_0061 = by_id.get(episode_id_0061, {})
     expected_omissions_0061 = [
         {
@@ -9475,28 +9487,35 @@ def main() -> int:
     local_ref(second_overlay_0061.get("secondCuratorDecision", {}).get("persistedReview", {}),
               "episode 0061 second nonapproval review")
     local_ref(entry_0061.get("secondCorrectionOverlay", {}), "episode 0061 second correction overlay")
-    require(entry_0061.get("correctionStatus") == "CORRECTED_PENDING_FRESH_INDEPENDENT_REREVIEW" and
-            entry_0061.get("effectiveCurationStatus") == "BEHAVIOR_VERIFIED" and
-            entry_0061.get("promotionBlocked") is True and
-            entry_0061.get("independentCuratorReviewRequested") is True and
-            entry_0061.get("curatorDecision", {}).get("status") == "QUALITY_REJECTED" and
+    for ref_0061 in third_review_0061.get("reviewedArtifacts", []):
+        local_ref(ref_0061, "episode 0061 third curator reviewed artifact")
+    local_ref(entry_0061.get("promotionEvidence", {}), "episode 0061 promotion overlay")
+    require(entry_0061.get("correctionStatus") == "APPROVED_BY_THIRD_FRESH_INDEPENDENT_REREVIEW" and
+            entry_0061.get("effectiveCurationStatus") == "CURATED_SFT" and
+            entry_0061.get("promotionBlocked") is False and
+            entry_0061.get("independentCuratorReviewRequested") is False and
+            entry_0061.get("curatorRereviewRequired") is False and
+            entry_0061.get("curatorDecision", {}).get("status") == "APPROVED" and
             entry_0061.get("curatorDecision", {}).get("traceId") ==
-            "643aa776-1102-44ef-8313-c0dd2842816f" and
+            "f28b2277-8b10-4934-a747-ed7d7d40860c" and
             entry_0061.get("curatorDecision", {}).get("reviewSha256") ==
-            expected_hashes_0061["secondReview"] and
+            expected_hashes_0061["thirdReview"] and
             entry_0061.get("secondCorrectionOverlay", {}).get("sha256") ==
             expected_hashes_0061["secondOverlay"] and
             entry_0061.get("derivedSftView", {}).get("sha256") ==
             expected_hashes_0061["reducedCandidate"] and
+            entry_0061.get("derivedSftView", {}).get("path") ==
+            f"docs/dataset/curated/sft/{episode_id_0061}.messages.json" and
             entry_0061.get("derivedSftView", {}).get("correctionStatus") ==
-            "CORRECTED_PENDING_FRESH_INDEPENDENT_REREVIEW" and
-            entry_0061.get("sftEligibility", {}).get("status") == "NEEDS_HUMAN_REVIEW" and
+            "APPROVED_BY_THIRD_FRESH_INDEPENDENT_REREVIEW" and
+            entry_0061.get("sftEligibility", {}).get("status") == "APPROVED" and
+            entry_0061.get("promotionEvidence", {}).get("sha256") ==
+            expected_hashes_0061["promotion"] and
             entry_0061.get("outputs") == {
-                "promotion": "NOT_EMITTED",
                 "rl": "NOT_EMITTED",
                 "preference": "NOT_EMITTED",
                 "evaluation": "NOT_EMITTED",
-            }, "episode 0061 manifest correction, block, candidate, or prohibited outputs mismatch")
+            }, "episode 0061 manifest approval, promotion, candidate, or prohibited outputs mismatch")
     require(reduced_candidate_0061.get("outputs") == {
                 "rl": "NOT_EMITTED",
                 "preference": "NOT_EMITTED",
@@ -9514,12 +9533,23 @@ def main() -> int:
                 "preference": "NOT_EMITTED",
                 "evaluation": "NOT_EMITTED",
             } and
-            not (DATASET / f"curated/sft/{episode_id_0061}.messages.json").exists() and
-            not (DATASET / f"artifacts/{episode_id_0061}/sft-promotion.json").exists() and
+            third_review_0061.get("exclusions") == {
+                "rl": "NOT_EMITTED",
+                "preference": "NOT_EMITTED",
+                "evaluation": "NOT_EMITTED",
+            } and
+            promotion_0061.get("outputs") == {
+                "rl": "NOT_EMITTED",
+                "preference": "NOT_EMITTED",
+                "evaluation": "NOT_EMITTED",
+            } and
+            promoted_path_0061.is_file() and
+            digest(promoted_path_0061) == expected_hashes_0061["reducedCandidate"] and
+            promoted_0061 == reduced_candidate_0061 and
             not (DATASET / f"rl/v1/sidecars/{episode_id_0061}.json").exists() and
             not (DATASET / f"rl/v1/preferences/{episode_id_0061}.json").exists() and
             not (DATASET / f"evaluation/{episode_id_0061}.json").exists(),
-            "episode 0061 emitted a prohibited promotion, RL, preference, or evaluation output")
+            "episode 0061 promotion bytes differ or an unauthorized RL, preference, or evaluation output exists")
 
     second_curator_trace_0061 = second_review_0061.get("curatorProvenance", {}).get("sealedTrace", {})
     resolved_second_curator_0061 = {
@@ -9559,19 +9589,72 @@ def main() -> int:
             require(expected_decision_text_0061 in second_curator_events_text_0061,
                     f"episode 0061 second curator trace lacks decision binding {expected_decision_text_0061}")
 
+    third_curator_trace_0061 = third_review_0061.get("curatorProvenance", {}).get("sealedTrace", {})
+    resolved_third_curator_0061 = {
+        name: trace_ref(third_curator_trace_0061.get(name, {}),
+                        "episode 0061 third curator", args.sealed_traces)
+        for name in ("events", "metadata", "seal")
+    }
+    if args.sealed_traces and all(resolved_third_curator_0061.values()):
+        third_curator_seal_0061 = load(resolved_third_curator_0061["seal"])
+        third_curator_metadata_0061 = load(resolved_third_curator_0061["metadata"])
+        require(third_curator_seal_0061.get("complete") is True and
+                third_curator_seal_0061.get("exitCode") == 0 and
+                third_curator_seal_0061.get("eventCount") == 250 and
+                third_curator_seal_0061.get("initialGit", {}).get("head") ==
+                "eb61d8b780d414965e9170f08c2c166d40525e4d" and
+                third_curator_seal_0061.get("finalGit", {}).get("head") ==
+                "eb61d8b780d414965e9170f08c2c166d40525e4d" and
+                third_curator_metadata_0061.get("agent") == "dataset-curator" and
+                third_curator_metadata_0061.get("promptVersion") == "bdd-java-dataset-curator-v2" and
+                third_curator_metadata_0061.get("captureMode") == "RAW_EVENT_STREAM",
+                "episode 0061 third curator trace provenance mismatch")
+        audit_event_chain(resolved_third_curator_0061["events"], third_curator_seal_0061,
+                          "episode 0061 third curator")
+        require(audit_event_pairs(resolved_third_curator_0061["events"],
+                                  "episode 0061 third curator") == (61, 61, 61),
+                "episode 0061 third curator tool proof is not 61/61/61")
+        third_curator_events_text_0061 = resolved_third_curator_0061["events"].read_text(encoding="utf-8")
+        for expected_decision_text_0061 in (
+            '\\"curatorStatus\\": \\"APPROVED\\"',
+            '\\"decision\\": \\"CURATED_SFT_STATUS_ONLY_PROMOTION\\"',
+            expected_hashes_0061["raw"],
+            expected_hashes_0061["originalCandidate"],
+            expected_hashes_0061["reducedCandidate"],
+            expected_hashes_0061["priorReview"],
+            expected_hashes_0061["firstOverlay"],
+            expected_hashes_0061["secondReview"],
+            expected_hashes_0061["secondOverlay"],
+            "synchronizePromotedCount\\\": 42",
+        ):
+            require(expected_decision_text_0061 in third_curator_events_text_0061,
+                    f"episode 0061 third curator trace lacks decision binding {expected_decision_text_0061}")
+
+    require(third_review_0061.get("decision") == "CURATED_SFT" and
+            third_review_0061.get("curatorProvenance", {}).get("decisionTraceId") ==
+            "f28b2277-8b10-4934-a747-ed7d7d40860c" and
+            third_review_0061.get("approvedExport", {}).get("sha256") ==
+            expected_hashes_0061["reducedCandidate"] and
+            promotion_0061.get("status") == "CURATED_SFT" and
+            promotion_0061.get("independentCuration", {}).get("reviewSha256") ==
+            expected_hashes_0061["thirdReview"] and
+            promotion_0061.get("promotedArtifact", {}).get("byteIdenticalToReviewedArtifact") is True and
+            promotion_0061.get("persistenceSynchronization", {}).get("auditValidatorCountsAfterPromotion", {}).get("promoted") == 42,
+            "episode 0061 third approval or promotion overlay binding mismatch")
+
     # README corpus counts and status ranges are accepted only when they match the
     # mechanically enumerated raw, promoted, quarantine, and manifest classifications.
     readme_text = (DATASET / "README.md").read_text(encoding="utf-8")
-    require(len(raw) == 61 and len(promoted_views) == 41 and
+    require(len(raw) == 61 and len(promoted_views) == 42 and
             len(original_quarantined_views) == 61 and len(quarantined_views) == 62,
-            "README corpus-count prerequisites are not 61 raw / 41 promoted / "
+            "README corpus-count prerequisites are not 61 raw / 42 promoted / "
             "61 original quarantine views plus one reduced correction candidate")
     require(all(by_id.get(episode_id, {}).get("behaviorVerification", {}).get("status") == "VERIFIED"
                 for episode_id in raw),
             "README historical BEHAVIOR_VERIFIED count is not supported by manifest behavior verification")
     require("`raw/v2/` contains 61 immutable structured episode records" in readme_text and
             "All 61 raw behaviors remain historically `BEHAVIOR_VERIFIED`" in readme_text and
-            "Episodes `0020` through `0060` provide 41 final `CURATED_SFT` exports" in readme_text and
+            "Episodes `0020` through `0061` provide 42 final `CURATED_SFT` exports" in readme_text and
             "Independent curator trace `0d967a4b-730b-426d-a4ad-0a5c9c9a113f` approved exact candidate SHA-256" in readme_text and
             "Independent curator trace `ea06d80b-8e55-45d3-8a84-0d5d36b0a1fc` approved exact candidate SHA-256" in readme_text and
             "Independent curator trace `f13524e7-fb5d-45ed-8cc5-ab39087c26bd` approved exact candidate SHA-256" in readme_text and
@@ -9582,12 +9665,13 @@ def main() -> int:
             "All 61 original per-episode quarantine views remain preserved" in readme_text and
             "62 quarantine artifacts total" in readme_text and
             "Fresh independent rereview trace `643aa776-1102-44ef-8313-c0dd2842816f`" in readme_text and
+            "Third fresh independent curator trace `f28b2277-8b10-4934-a747-ed7d7d40860c` approved exact reduced candidate SHA-256" in readme_text and
             "Fresh independent curator trace `785705ac-b954-4546-8d94-ad9f31fbd374` approved exact candidate SHA-256" in readme_text and
             "Independent curator trace `6bf2e8de-b278-478e-9757-978a403387c8` rejected promotion" in readme_text and
             "episodes 0035–0049 are co-partitioned in `kms-signing-operation-identity`" in readme_text and
             "episodes 0050–0061 and incident `incident-0006-javaspec-nested-enum-return-type-support` are co-partitioned in `kms-key-policy-identity`" in readme_text and
             "policy-denial-event-nested-return-type-defect-retry" in readme_text and
-            "contains episodes 0020 through 0060" in readme_text,
+            "contains episodes 0020 through 0061" in readme_text,
             "README corpus counts, curation range, or partition range are stale")
 
     if failures:

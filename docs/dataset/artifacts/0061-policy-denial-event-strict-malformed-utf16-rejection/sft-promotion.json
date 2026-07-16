@@ -1,0 +1,186 @@
+{
+  "schemaVersion": "dataset-sft-promotion-v1",
+  "approvalId": "approval0061",
+  "episodeId": "0061-policy-denial-event-strict-malformed-utf16-rejection",
+  "status": "CURATED_SFT",
+  "datasetWriterStatus": "ACCEPTED_RAW",
+  "correctionStatus": "APPROVED_BY_THIRD_FRESH_INDEPENDENT_REREVIEW",
+  "reviewedRepositoryHead": "eb61d8b780d414965e9170f08c2c166d40525e4d",
+  "reviewedRepositoryTree": "ec321c4b33926a0f95b80416f6fbaf35776ca1b8",
+  "rawEpisode": {
+    "id": "raw-v2-0061",
+    "path": "docs/dataset/raw/v2/0061-policy-denial-event-strict-malformed-utf16-rejection.json",
+    "sha256": "8faf1d90a0ece2c67663d72329d18c66ab2164085b363a821372efcedc08cadb",
+    "byteSize": 177193,
+    "unchanged": true
+  },
+  "reviewedArtifact": {
+    "path": "docs/dataset/curated/quarantine/0061-policy-denial-event-strict-malformed-utf16-rejection.reduced-a464a332.messages.json",
+    "sha256": "5a0d43e66f78834ad848daddb0b20aed1f9ad126f954ee85a4c4a03864a06a84",
+    "byteSize": 77750,
+    "messageCount": 53,
+    "structuredToolPairs": 26,
+    "messagesCanonicalSha256": "3982200fba76f25915b1f42eec0df3bcbb9a44f719b27de04ea6ba48d4e94702",
+    "statusAtReview": "CORRECTED_PENDING_FRESH_INDEPENDENT_REREVIEW",
+    "unchanged": true
+  },
+  "promotedArtifact": {
+    "path": "docs/dataset/curated/sft/0061-policy-denial-event-strict-malformed-utf16-rejection.messages.json",
+    "sha256": "5a0d43e66f78834ad848daddb0b20aed1f9ad126f954ee85a4c4a03864a06a84",
+    "byteSize": 77750,
+    "messageCount": 53,
+    "structuredToolPairs": 26,
+    "messagesCanonicalSha256": "3982200fba76f25915b1f42eec0df3bcbb9a44f719b27de04ea6ba48d4e94702",
+    "byteIdenticalToReviewedArtifact": true,
+    "statusProvidedByOverlay": true
+  },
+  "independentCuration": {
+    "approvalId": "approval0061",
+    "reviewer": "dataset-curator",
+    "curatorStatus": "APPROVED",
+    "decision": "CURATED_SFT_STATUS_ONLY_PROMOTION",
+    "promotionEligibility": "CURATED_SFT_STATUS_ONLY_PROMOTION",
+    "decisionTraceId": "f28b2277-8b10-4934-a747-ed7d7d40860c",
+    "curatorEventsSha256": "b4d81c8bace3d3c94031dfc63df48b17ee6a859cb40c25cf06596932559ae591",
+    "curatorMetadataSha256": "57ac7a969cee783cd96a83951678a26cf21120b74c179c6c9dbaafcde3f6059b",
+    "curatorSealSha256": "bdccad058bee344ef00b3be480f364cf3ce4e318860d0b5f78cac56f66482e0b",
+    "curatorEventCount": 250,
+    "curatorFinalEventHash": "c49b4bd5e4308eab86ddacb31de14dcc47916f9ea93895faae06ef5891e68ac8",
+    "curatorToolPairing": "61/61/61",
+    "reviewPath": "docs/dataset/artifacts/final-curation/0061-independent-third-rereview-approval.json",
+    "reviewSha256": "e4c501cdb5a633f803f6be5177f3e88efbec4d5a28ed222ef1597c54912c3ebf",
+    "reviewByteSize": 12588
+  },
+  "preservedHistory": {
+    "originalRejectedCandidate": {
+      "path": "docs/dataset/curated/quarantine/0061-policy-denial-event-strict-malformed-utf16-rejection.messages.json",
+      "sha256": "37a3ae0ee11384da535343bcb6fff6885de2a942f42c633ec65da6c227712791",
+      "byteSize": 150621,
+      "status": "QUALITY_REJECTED",
+      "unchanged": true
+    },
+    "firstNonapprovalReview": {
+      "path": "docs/dataset/artifacts/final-curation/0061-independent-review.json",
+      "sha256": "79aab714541b8cc801750b8282234f2b24fad99112f2a05d39d8f13791d50137",
+      "byteSize": 9005,
+      "status": "QUALITY_REJECTED",
+      "unchanged": true
+    },
+    "firstCorrectionOverlay": {
+      "path": "docs/dataset/artifacts/0061-policy-denial-event-strict-malformed-utf16-rejection/curator-correction-overlay.json",
+      "sha256": "955c266c639cabaaa830d79514e175032ae033a5b37f143e053c2ba1d07092ee",
+      "byteSize": 13425,
+      "status": "CORRECTED_PENDING_REREVIEW",
+      "unchanged": true
+    },
+    "secondNonapprovalReview": {
+      "path": "docs/dataset/artifacts/final-curation/0061-independent-rereview-nonapproval.json",
+      "sha256": "d0475c0ab875cd0e10fef43cec1b09defddd7f76db4823e3feb829cb0bbdca9b",
+      "byteSize": 6749,
+      "status": "QUALITY_REJECTED",
+      "unchanged": true
+    },
+    "secondCorrectionOverlay": {
+      "path": "docs/dataset/artifacts/0061-policy-denial-event-strict-malformed-utf16-rejection/curator-second-correction-overlay.json",
+      "sha256": "2cdbfbd283a9993cf9727fbff111c96f618a758dc5cad180a830b7f5c343f6bf",
+      "byteSize": 9775,
+      "status": "CORRECTED_PENDING_FRESH_INDEPENDENT_REREVIEW",
+      "unchanged": true
+    },
+    "historyRewritten": false
+  },
+  "parentEpisodeId": "0060-policy-denial-event-canonical-secret-minimized",
+  "partitionFamily": "kms-key-policy-identity",
+  "coPartitionWith": [
+    "incident-0006-javaspec-nested-enum-return-type-support",
+    "0050-policy-id-canonical-base64url",
+    "0051-policy-version-canonical-unsigned-decimal",
+    "0052-policy-rule-id-canonical-base64url",
+    "0053-policy-evaluation-id-canonical-base64url",
+    "0054-policy-operation-effect-closed-vocabulary",
+    "0055-policy-rule-typed-immutable",
+    "0056-policy-snapshot-bounded-immutable",
+    "0057-policy-decision-immutable-distinct-effect",
+    "0058-policy-evaluator-deterministic-composition",
+    "0059-key-handle-utf8-byte-bound",
+    "0060-policy-denial-event-canonical-secret-minimized"
+  ],
+  "futureContinuationsMustRemainInFamily": true,
+  "rawImmutable": true,
+  "originalCandidateImmutable": true,
+  "reducedCandidateImmutable": true,
+  "priorReviewsImmutable": true,
+  "correctionOverlaysImmutable": true,
+  "sourceTraceReferencesImmutable": true,
+  "promotionBlocked": false,
+  "independentApprovalRequired": false,
+  "independentCuratorReviewRequested": false,
+  "curatorRereviewRequired": false,
+  "requirementCoverage": {
+    "canonicalRequirementIds": [
+      "REQ-KMS-KEY-AUDIT-004"
+    ],
+    "coverage": "PARTIAL_DOMAIN_EVIDENCE",
+    "scenarioCompletion": "NOT_CLAIMED",
+    "scenarioIds": [],
+    "note": "Only strict malformed UTF-16 callerIdentity admission in the pure domain event is verified; storage, serialization, durable append/replay, ports, application, adapters, providers, persistence, and acceptance completion remain unclaimed."
+  },
+  "toolRegistryProvenance": {
+    "runtimeCombinedFingerprint": "e173ee8606117faa8c98e39f2a851f2206b1505f9e1b60cb68e039bd33ad057d",
+    "metadataCombinedFingerprint": "e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5",
+    "handoffCombinedFingerprint": "e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5",
+    "valuesAgree": false,
+    "valuesPreservedWithoutNormalization": true,
+    "disposition": "NON_BLOCKING_PROVENANCE_WARNING_PRESERVED_AFTER_THIRD_INDEPENDENT_REREVIEW"
+  },
+  "cleanReplayDisclosure": {
+    "generatedSupportPrerequisite": "Clean archive standalone pre-Maven JavaSpec depends on generated *SpecSupport; Maven generation must precede.",
+    "reactor": "Clean candidate and base reactors each include one unrelated lifecycle failure plus 28 undefined steps, so prior wording that candidate reactor failure was only undefined steps was too narrow.",
+    "maven": "PASS_MODULE_47_TESTS_JAVASPEC_47_OF_47",
+    "selected": "PASS_1_OF_1",
+    "subject": "PASS_2_OF_2",
+    "full": "PASS_47_OF_47"
+  },
+  "persistenceSynchronization": {
+    "auditValidatorCountsBeforePromotion": {
+      "raw": 61,
+      "promoted": 41,
+      "originalQuarantineViews": 61,
+      "reducedCorrectionCandidates": 1,
+      "totalQuarantineArtifacts": 62
+    },
+    "auditValidatorCountsAfterPromotion": {
+      "raw": 61,
+      "promoted": 42,
+      "originalQuarantineViews": 61,
+      "reducedCorrectionCandidates": 1,
+      "totalQuarantineArtifacts": 62
+    },
+    "readmeCountsSynchronized": true,
+    "reviewedBytesAltered": false,
+    "status": "RESOLVED_DURING_PROMOTION"
+  },
+  "nonBlockingFindings": [
+    {
+      "id": "0061-TOOL-REGISTRY-FINGERPRINT",
+      "finding": "Runtime combined fingerprint differs from metadata and handoff combined fingerprint; all exact values remain preserved without normalization and valuesAgree=false.",
+      "status": "PRESERVED_NON_BLOCKING_AFTER_THIRD_INDEPENDENT_REREVIEW"
+    },
+    {
+      "id": "0061-APPEND-ONLY-CURATION-HISTORY",
+      "finding": "Both nonapprovals, both corrections, the original rejected candidate, and the reduced candidate remain preserved; approval is a new append-only effective-status overlay.",
+      "status": "PRESERVED_APPEND_ONLY_HISTORY"
+    }
+  ],
+  "externalGovernanceWarning": {
+    "status": "NON_BLOCKING",
+    "finding": "Four pre-existing installed AGENTS.md contract findings remain outside this dataset-only status promotion.",
+    "remediationAttempted": false
+  },
+  "evaluationEligibility": "NOT_ELIGIBLE",
+  "outputs": {
+    "rl": "NOT_EMITTED",
+    "preference": "NOT_EMITTED",
+    "evaluation": "NOT_EMITTED"
+  }
+}
