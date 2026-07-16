@@ -1,0 +1,202 @@
+{
+  "schemaVersion": "dataset-verification-evidence-v1",
+  "episodeId": "0054-policy-operation-effect-closed-vocabulary",
+  "status": "PASS_WITH_TOOL_REGISTRY_WARNING_CANDIDATE_QUARANTINED_PENDING_INDEPENDENT_REVIEW",
+  "behavior": "PolicyOperation is closed to SIGN_CONTENT and SIGN_PREHASHED and PolicyEffect is closed to ALLOW and DENY; exact uppercase wire tokens round-trip while null, blank, case/whitespace variants, unknown, generic signing, encryption/decryption, approval, backend, provider, PKCS #11, and JCA vocabulary reject through stable typed non-echoing errors.",
+  "chronology": {
+    "fingerprintAndBaseline": {
+      "sequences": [
+        19,
+        20,
+        127,
+        128,
+        133,
+        134
+      ],
+      "result": "Exact launcher fingerprint; disclosed Java 8 profile exit 64; authoritative Java 21 39/39 baseline."
+    },
+    "describeAndRed": {
+      "sequences": [
+        145,
+        146,
+        151,
+        152,
+        175,
+        176,
+        181,
+        182,
+        187,
+        188,
+        205,
+        206,
+        211,
+        212,
+        217,
+        218,
+        235,
+        236
+      ],
+      "result": "Both describe-only specification creations, production absence through spec authoring, an enum-hint correction before generation, and final two-enum structural no-write RED."
+    },
+    "generation": {
+      "sequences": [
+        241,
+        242,
+        247,
+        248,
+        253,
+        254,
+        259,
+        260
+      ],
+      "result": "Exact run --generate first-created both enum skeletons with both Generated lines; compilation remained RED on absent constants and conversion members."
+    },
+    "green": {
+      "sequences": [
+        283,
+        284,
+        301,
+        302,
+        313,
+        314,
+        325,
+        326,
+        337,
+        338,
+        343,
+        344,
+        349,
+        350,
+        355,
+        356,
+        361,
+        362
+      ],
+      "result": "Coherent two enums plus typed errors; selected 1/1, full domain 40/40, zero pending generation work, domain test and reactor verify exit 0."
+    },
+    "scope": {
+      "sequences": [
+        367,
+        368,
+        391,
+        392,
+        397,
+        398,
+        403,
+        404,
+        409,
+        410,
+        415,
+        416,
+        427,
+        428
+      ],
+      "result": "Exact six-file patch/hash/staging review, direct-child commit, final tree, and clean tracked worktree."
+    }
+  },
+  "singleBehaviorAnalysis": {
+    "status": "PASS",
+    "analysis": "A typed policy rule requires one operation and one effect. Closing and canonicalizing those two inseparable finite vocabularies together is one semantic atomic behavior; no rule structure or evaluation was batched."
+  },
+  "newSubjectBoundaryAnalysis": {
+    "status": "PASS",
+    "analysis": "JavaSpec describe created both initial specs; both production paths remained absent through spec edits and structural RED; generation call call_9r5qdPvRVIw6Sv1dSt3DveVV|fc_0c53d7026e325770016a58abc55a848191bc0df0cd9d72b1da first created both production enum paths with exact Generated enum skeleton results."
+  },
+  "implementationSemanticAnalysis": {
+    "status": "PASS",
+    "analysis": "Enum membership is exact. wireToken() returns name(); lookup compares exact case-sensitive tokens without trimming or normalization and throws package-created stable typed errors whose fixed messages cannot echo rejected input. Null safely reaches the same error because the enum token is the equals receiver."
+  },
+  "overclaimAnalysis": {
+    "status": "PASS",
+    "analysis": "Reserved ENCRYPT/DECRYPT are intentionally not enum members and no encryption behavior, PolicyRule, snapshot, evaluator, admission order, denial audit, authentication, application/infrastructure, RL, preference, evaluation, or scenario completion is claimed."
+  },
+  "scope": {
+    "base": "d737c806162ee65cfc4e6fd4de7e88b0c67bb300",
+    "final": "18e3e2269fabd8e07d57f52c105d9c5501de0806",
+    "directChild": true,
+    "changedPaths": [
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/InvalidPolicyEffectException.java",
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/InvalidPolicyOperationException.java",
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicyEffect.java",
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicyOperation.java",
+      "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyEffectSpec.java",
+      "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyOperationSpec.java"
+    ],
+    "sealChangedFiles": [],
+    "sealChangedFilesDisposition": "Committed before sealing; exact direct-child range used.",
+    "excludedBehaviorAbsent": true
+  },
+  "toolRegistryProvenance": {
+    "runtime": "e173ee8606117faa8c98e39f2a851f2206b1505f9e1b60cb68e039bd33ad057d",
+    "metadata": "e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5",
+    "handoff": "e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5",
+    "valuesAgree": false,
+    "valuesPreservedWithoutNormalization": true,
+    "status": "NON_BLOCKING_PROVENANCE_WARNING_PENDING_INDEPENDENT_REVIEW"
+  },
+  "productionCreation": {
+    "mode": "JAVASPEC_RUN_GENERATE",
+    "toolCallId": "call_9r5qdPvRVIw6Sv1dSt3DveVV|fc_0c53d7026e325770016a58abc55a848191bc0df0cd9d72b1da",
+    "command": "cd trust-engine-kms-domain && ../bin/javaspec run --generate --compile --formatter pretty --profile java21 --class com.magrathea.trustengine.kms.policy.PolicyOperation --class com.magrathea.trustengine.kms.policy.PolicyEffect --report target/javaspec-policy-vocabulary-generation.json",
+    "outputLines": [
+      "Generated enum skeleton: src/main/java/com/magrathea/trustengine/kms/policy/PolicyEffect.java",
+      "Generated enum skeleton: src/main/java/com/magrathea/trustengine/kms/policy/PolicyOperation.java"
+    ],
+    "productionPaths": [
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicyEffect.java",
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicyOperation.java"
+    ]
+  },
+  "fileHashes": {
+    "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/InvalidPolicyEffectException.java": "ef1f60d6d77b99e2647162cabad78de199462cc98a0095f723034e9401ca6dc8",
+    "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/InvalidPolicyOperationException.java": "73195066c6acea4a5d0c16139c67a48c558b6aae40bde411ce0ea709555b9b18",
+    "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicyEffect.java": "fb13011483d75d15ddfade1fd9c96ac1df0dfaa134865b8ac4b0288d00cfeeaf",
+    "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicyOperation.java": "329d3b23166ca4fd45253a30836e15966063b15f574a6e08ac218e98fafc6091",
+    "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyEffectSpec.java": "2c924c8185496a2162697316b079afe346e10eefcbbac6b0ba8b0911be71c411",
+    "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyOperationSpec.java": "18697e7c384e45526fa337b81b4d25486b0479357d69de198df229510746b7e3"
+  },
+  "preEditHashes": {
+    "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/InvalidPolicyEffectException.java": {
+      "base": "ABSENT"
+    },
+    "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/InvalidPolicyOperationException.java": {
+      "base": "ABSENT"
+    },
+    "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicyEffect.java": {
+      "base": "ABSENT",
+      "generatedStubSha256": "3f1b476057252016aedb7967e9473639312927ac176a2854321c77afa21e4834"
+    },
+    "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicyOperation.java": {
+      "base": "ABSENT",
+      "generatedStubSha256": "c682c968ed09cdc200fc66fe2fd0edc739f25217c46bfd543f70e2f6fed4c6a4"
+    },
+    "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyEffectSpec.java": {
+      "base": "ABSENT",
+      "describeSkeletonSha256": "13c035e08181e9923067464de38b404c8209329495f39e150aaffb608d369a5d"
+    },
+    "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyOperationSpec.java": {
+      "base": "ABSENT",
+      "describeSkeletonSha256": "6c6fe3eb9685e13a362edbf19c8e54d4e04d556ffb732a9198f780d0f62fc06a"
+    }
+  },
+  "replayPrerequisite": {
+    "status": "DISCLOSED_REQUIRED_ORDER",
+    "requirement": "RUN_NORMAL_MAVEN_GENERATION_AND_VERIFY_BEFORE_DIRECT_JAVASPEC_REPLAY",
+    "firstCommand": "mvn -pl trust-engine-kms-domain -am verify",
+    "generatedIgnoredSupportPaths": [
+      "trust-engine-kms-domain/target/generated-sources/javaspec/spec/com/magrathea/trustengine/kms/policy/PolicyOperationSpecSupport.java",
+      "trust-engine-kms-domain/target/generated-sources/javaspec/spec/com/magrathea/trustengine/kms/policy/PolicyEffectSpecSupport.java"
+    ],
+    "thenCommands": [
+      "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --class com.magrathea.trustengine.kms.policy.PolicyOperation --example it_defines_the_closed_provider_neutral_policy_operation_and_effect_vocabulary --formatter pretty",
+      "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter pretty"
+    ],
+    "datasetWriterReplayClaim": "NOT_PERFORMED"
+  },
+  "independentValidation": [
+    "Seal, chain, all 74 pairs, both generation boundaries, ancestry, exact six-file scope, patch, hashes, and causal Git transitions pass.",
+    "Candidate keeps real causal tool structure, neutralizes private roots only in the derived view, and awaits independent curator review.",
+    "Registry mismatch is disclosed; valuesAgree is false.",
+    "No runtime replay or final curation claim."
+  ]
+}

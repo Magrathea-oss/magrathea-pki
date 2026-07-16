@@ -1,0 +1,194 @@
+diff --git a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/InvalidPolicyEffectException.java b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/InvalidPolicyEffectException.java
+new file mode 100644
+index 0000000..72342bc
+--- /dev/null
++++ b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/InvalidPolicyEffectException.java
+@@ -0,0 +1,14 @@
++package com.magrathea.trustengine.kms.policy;
++
++public final class InvalidPolicyEffectException extends IllegalArgumentException {
++    private static final String CODE = "INVALID_POLICY_EFFECT";
++    private static final String MESSAGE = "PolicyEffect wire token must be exactly ALLOW or DENY";
++
++    InvalidPolicyEffectException() {
++        super(MESSAGE);
++    }
++
++    public String code() {
++        return CODE;
++    }
++}
+diff --git a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/InvalidPolicyOperationException.java b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/InvalidPolicyOperationException.java
+new file mode 100644
+index 0000000..af57ef9
+--- /dev/null
++++ b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/InvalidPolicyOperationException.java
+@@ -0,0 +1,15 @@
++package com.magrathea.trustengine.kms.policy;
++
++public final class InvalidPolicyOperationException extends IllegalArgumentException {
++    private static final String CODE = "INVALID_POLICY_OPERATION";
++    private static final String MESSAGE =
++            "PolicyOperation wire token must be exactly SIGN_CONTENT or SIGN_PREHASHED";
++
++    InvalidPolicyOperationException() {
++        super(MESSAGE);
++    }
++
++    public String code() {
++        return CODE;
++    }
++}
+diff --git a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicyEffect.java b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicyEffect.java
+new file mode 100644
+index 0000000..16e44a3
+--- /dev/null
++++ b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicyEffect.java
+@@ -0,0 +1,19 @@
++package com.magrathea.trustengine.kms.policy;
++
++public enum PolicyEffect {
++    ALLOW,
++    DENY;
++
++    public String wireToken() {
++        return name();
++    }
++
++    public static PolicyEffect fromWireToken(String wireToken) {
++        for (PolicyEffect effect : values()) {
++            if (effect.wireToken().equals(wireToken)) {
++                return effect;
++            }
++        }
++        throw new InvalidPolicyEffectException();
++    }
++}
+diff --git a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicyOperation.java b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicyOperation.java
+new file mode 100644
+index 0000000..e9341b3
+--- /dev/null
++++ b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicyOperation.java
+@@ -0,0 +1,19 @@
++package com.magrathea.trustengine.kms.policy;
++
++public enum PolicyOperation {
++    SIGN_CONTENT,
++    SIGN_PREHASHED;
++
++    public String wireToken() {
++        return name();
++    }
++
++    public static PolicyOperation fromWireToken(String wireToken) {
++        for (PolicyOperation operation : values()) {
++            if (operation.wireToken().equals(wireToken)) {
++                return operation;
++            }
++        }
++        throw new InvalidPolicyOperationException();
++    }
++}
+diff --git a/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyEffectSpec.java b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyEffectSpec.java
+new file mode 100644
+index 0000000..61e651a
+--- /dev/null
++++ b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyEffectSpec.java
+@@ -0,0 +1,7 @@
++package spec.com.magrathea.trustengine.kms.policy;
++
++public class PolicyEffectSpec extends PolicyEffectSpecSupport {
++    private void describedTypeIsAnEnum() {
++        shouldBeAnEnum();
++    }
++}
+diff --git a/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyOperationSpec.java b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyOperationSpec.java
+new file mode 100644
+index 0000000..1301215
+--- /dev/null
++++ b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyOperationSpec.java
+@@ -0,0 +1,84 @@
++package spec.com.magrathea.trustengine.kms.policy;
++
++import com.magrathea.trustengine.kms.policy.PolicyEffect;
++import com.magrathea.trustengine.kms.policy.PolicyOperation;
++
++import java.lang.reflect.InvocationTargetException;
++import java.util.Set;
++
++public class PolicyOperationSpec extends PolicyOperationSpecSupport {
++    /**
++     * ADR 0012; REQ-KMS-KEY-POLICY-001/002/005 — features/kms/key-policy.feature
++     */
++    public void it_defines_the_closed_provider_neutral_policy_operation_and_effect_vocabulary() {
++        shouldBeAnEnum();
++
++        shouldEqual(Set.of(PolicyOperation.values()),
++                Set.of(PolicyOperation.SIGN_CONTENT, PolicyOperation.SIGN_PREHASHED));
++        shouldEqual(PolicyOperation.SIGN_CONTENT.wireToken(), "SIGN_CONTENT");
++        shouldEqual(PolicyOperation.SIGN_PREHASHED.wireToken(), "SIGN_PREHASHED");
++        shouldEqual(PolicyOperation.fromWireToken("SIGN_CONTENT"), PolicyOperation.SIGN_CONTENT);
++        shouldEqual(PolicyOperation.fromWireToken("SIGN_PREHASHED"), PolicyOperation.SIGN_PREHASHED);
++
++        shouldEqual(Set.of(PolicyEffect.values()), Set.of(PolicyEffect.ALLOW, PolicyEffect.DENY));
++        shouldEqual(PolicyEffect.ALLOW.wireToken(), "ALLOW");
++        shouldEqual(PolicyEffect.DENY.wireToken(), "DENY");
++        shouldEqual(PolicyEffect.fromWireToken("ALLOW"), PolicyEffect.ALLOW);
++        shouldEqual(PolicyEffect.fromWireToken("DENY"), PolicyEffect.DENY);
++
++        String[] invalidOperations = {
++                null, "", " ", "sign_content", "Sign_Content", " SIGN_CONTENT", "SIGN_CONTENT ",
++                "SIGN", "ENCRYPT", "DECRYPT", "HSM", "SOFTWARE", "PKCS11", "SHA256withECDSA"
++        };
++        for (String invalidOperation : invalidOperations) {
++            assertInvalidOperation(invalidOperation);
++        }
++
++        String[] invalidEffects = {
++                null, "", " ", "allow", "Allow", " ALLOW", "ALLOW ",
++                "APPROVE", "REQUIRE_APPROVAL", "HSM", "SOFTWARE", "PKCS11"
++        };
++        for (String invalidEffect : invalidEffects) {
++            assertInvalidEffect(invalidEffect);
++        }
++    }
++
++    private void assertInvalidOperation(String invalidWireToken) {
++        assertInvalid(
++                () -> PolicyOperation.fromWireToken(invalidWireToken),
++                "com.magrathea.trustengine.kms.policy.InvalidPolicyOperationException",
++                "INVALID_POLICY_OPERATION",
++                "PolicyOperation wire token must be exactly SIGN_CONTENT or SIGN_PREHASHED");
++    }
++
++    private void assertInvalidEffect(String invalidWireToken) {
++        assertInvalid(
++                () -> PolicyEffect.fromWireToken(invalidWireToken),
++                "com.magrathea.trustengine.kms.policy.InvalidPolicyEffectException",
++                "INVALID_POLICY_EFFECT",
++                "PolicyEffect wire token must be exactly ALLOW or DENY");
++    }
++
++    private void assertInvalid(
++            Runnable conversion,
++            String expectedType,
++            String expectedCode,
++            String expectedMessage) {
++        try {
++            conversion.run();
++            throw new AssertionError("Expected a non-canonical policy vocabulary token to be rejected");
++        } catch (IllegalArgumentException invalidVocabulary) {
++            shouldEqual(invalidVocabulary.getClass().getName(), expectedType);
++            shouldEqual(readCode(invalidVocabulary), expectedCode);
++            shouldEqual(invalidVocabulary.getMessage(), expectedMessage);
++        }
++    }
++
++    private String readCode(IllegalArgumentException invalidVocabulary) {
++        try {
++            return (String) invalidVocabulary.getClass().getMethod("code").invoke(invalidVocabulary);
++        } catch (NoSuchMethodException | IllegalAccessException | InvocationTargetException reflectionFailure) {
++            throw new AssertionError("Expected a stable typed policy vocabulary failure", reflectionFailure);
++        }
++    }
++}
