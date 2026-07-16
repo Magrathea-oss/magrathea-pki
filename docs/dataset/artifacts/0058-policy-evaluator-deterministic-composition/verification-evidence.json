@@ -1,0 +1,204 @@
+{
+  "schemaVersion": "dataset-verification-evidence-v1",
+  "episodeId": "0058-policy-evaluator-deterministic-composition",
+  "status": "PASS_WITH_TOOL_REGISTRY_WARNING_CANDIDATE_QUARANTINED_PENDING_INDEPENDENT_REVIEW",
+  "behavior": "PolicyEvaluator is a pure stateless domain service that evaluates one immutable PolicySnapshot for one PolicyOperation, filters by exact operation identity, gives matching DENY precedence and returns every canonical matching deny PolicyRuleId, otherwise returns matching ALLOW, and otherwise fails closed as DENY with no IDs; it rejects null inputs with a fixed non-echoing typed domain exception and does not mutate the snapshot.",
+  "chronology": {
+    "fingerprintAndBaseline": {
+      "sequences": [
+        25,
+        26,
+        88,
+        89,
+        100,
+        101
+      ],
+      "result": "Exact launcher before authoritative Java 21 43/43 baseline and exact base commit/tree."
+    },
+    "describeAndStructuralRed": {
+      "sequences": [
+        133,
+        134,
+        139,
+        140,
+        145,
+        146,
+        151,
+        152,
+        157,
+        158,
+        163,
+        164,
+        193,
+        194,
+        199,
+        200,
+        205,
+        206
+      ],
+      "result": "Exact describe-profile usage warning; corrected describe-only specification creation; production absent through first behavior edit; missing-subject dry-run RED."
+    },
+    "generationRed": {
+      "sequences": [
+        211,
+        212,
+        217,
+        218,
+        223,
+        224
+      ],
+      "result": "run --generate first-created PolicyEvaluator.java with exact Generated class skeleton line; empty class remained compilation RED for missing evaluate method and typed exception."
+    },
+    "greenAndRefactor": {
+      "sequences": [
+        229,
+        230,
+        235,
+        236,
+        241,
+        242,
+        247,
+        248,
+        253,
+        254,
+        259,
+        260,
+        265,
+        266,
+        271,
+        272,
+        277,
+        278,
+        283,
+        284,
+        289,
+        290,
+        295,
+        296,
+        301,
+        302,
+        307,
+        308,
+        313,
+        314,
+        319,
+        320,
+        325,
+        326
+      ],
+      "result": "Smallest evaluator and typed exception GREEN; selected 1/1, full 44/44, zero pending, installed-Maven pass; behavior-preserving method-name refactor followed by complete selected/full/Maven reruns."
+    },
+    "scope": {
+      "sequences": [
+        331,
+        332,
+        337,
+        338,
+        343,
+        344,
+        349,
+        350,
+        355,
+        356,
+        361,
+        362,
+        382,
+        383
+      ],
+      "result": "Final hashes, exact three-file stage/patch/path review, direct-child commit, final tree/status, and report hashes."
+    }
+  },
+  "singleBehaviorAnalysis": {
+    "status": "PASS",
+    "analysis": "Exact-operation filtering, deny precedence with all canonical matching deny IDs, allow, no-match fail-closed deny, bidirectional operation isolation, null-input rejection, and snapshot non-mutation are the externally meaningful branches of one deterministic evaluator composition behavior, not independent behaviors."
+  },
+  "newSubjectBoundaryAnalysis": {
+    "status": "PASS",
+    "analysis": "JavaSpec describe created the initial PolicyEvaluator specification and support while production remained absent. Generation call call_z16jUHVcjmncFcaz5IvA2J51|fc_0e330078e8d9d7ec016a58d7411b908191a52cc548a62fe531 first created trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicyEvaluator.java and emitted the exact matching Generated class skeleton line; compilation remained RED."
+  },
+  "implementationSemanticAnalysis": {
+    "status": "PASS",
+    "analysis": "Final evaluator iterates the already canonical immutable snapshot once, skips non-identical operation enums, accumulates every matching DENY ID in canonical snapshot order, tracks matching ALLOW, applies deny/allow/fail-closed precedence, and returns validated immutable PolicyDecision values without state or effects. Null snapshot/operation inputs raise a fixed non-echoing typed domain exception with no application code."
+  },
+  "overclaimAnalysis": {
+    "status": "PASS",
+    "analysis": "No snapshot acquisition, authorization/lifecycle/metadata admission ordering, denial audit, application error/code, port, adapter, provider, persistence, clock, RL, preference, evaluation artifact, or scenario completion is claimed."
+  },
+  "scope": {
+    "base": "7c7d84134eeb6a5f603b984451c7fbb228771c71",
+    "final": "e2e543bfbf9d8e57268d6dbe3a45dde9a47aa3f4",
+    "directChild": true,
+    "changedPaths": [
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/InvalidPolicyEvaluationException.java",
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicyEvaluator.java",
+      "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyEvaluatorSpec.java"
+    ],
+    "sealChangedFiles": [],
+    "sealChangedFilesDisposition": "Committed before sealing; exact direct-child range used.",
+    "excludedBehaviorAbsent": true
+  },
+  "toolRegistryProvenance": {
+    "runtimeCombinedFingerprint": "e173ee8606117faa8c98e39f2a851f2206b1505f9e1b60cb68e039bd33ad057d",
+    "metadataCombinedFingerprint": "e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5",
+    "handoffCombinedFingerprint": "e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5",
+    "runtimeMetadataAndHandoffValuesAgree": false,
+    "valuesPreservedWithoutNormalization": true,
+    "status": "NON_BLOCKING_PROVENANCE_WARNING_PENDING_INDEPENDENT_REVIEW"
+  },
+  "productionCreation": [
+    {
+      "mode": "JAVASPEC_RUN_GENERATE",
+      "toolCallId": "call_z16jUHVcjmncFcaz5IvA2J51|fc_0e330078e8d9d7ec016a58d7411b908191a52cc548a62fe531",
+      "command": "cd trust-engine-kms-domain && ../bin/javaspec run --generate --compile --profile java21 --class com.magrathea.trustengine.kms.policy.PolicyEvaluator --formatter pretty --report target/javaspec-policy-evaluator-generated-red.json",
+      "outputLine": "Generated class skeleton: src/main/java/com/magrathea/trustengine/kms/policy/PolicyEvaluator.java",
+      "productionPath": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicyEvaluator.java",
+      "generatedSkeletonSha256": "fda169b2d36133b81029ea2c07d5206ff8971a7fe285497f8059a7f1b573ced3",
+      "generatedRed": "Compilation failed because evaluate(PolicySnapshot, PolicyOperation) and InvalidPolicyEvaluationException were absent."
+    }
+  ],
+  "fileHashes": {
+    "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/InvalidPolicyEvaluationException.java": "6f10137de3ae6a501458990efd9032dd56cffc83bc3026b355a2f77712fc791e",
+    "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicyEvaluator.java": "ebc22e76cb1481777257443d825b2533025c8a2d3ded59f1069b9f882642cd0d",
+    "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyEvaluatorSpec.java": "a62d8f8805bcede655639fbcdeb255063be39c258a34365301c4c78619edff53"
+  },
+  "preEditHashes": {
+    "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/InvalidPolicyEvaluationException.java": {
+      "base": "ABSENT"
+    },
+    "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicyEvaluator.java": {
+      "base": "ABSENT",
+      "generatedStubSha256": "fda169b2d36133b81029ea2c07d5206ff8971a7fe285497f8059a7f1b573ced3"
+    },
+    "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyEvaluatorSpec.java": {
+      "base": "ABSENT",
+      "describeSkeletonSha256": "c06f09ea18a460cac6d55d53f2c661c340ecc4614847c4d0c5c0d8b6a8fac010"
+    }
+  },
+  "reportHashesFromSealedTrace": {
+    "baseline": "7fb669ca09d8143b100563c421e5b4f79840cf944a930000c7d4084e95d75242",
+    "structuralRed": "NOT_EMITTED",
+    "generationRed": "NOT_EMITTED",
+    "selectedGreen": "7753ee11c9832f46edaaf16f5c67bc29a503f14c97298ed47a646cb8a1d8eee3",
+    "fullGreen": "190ebda94c87c1ce181e0e655d75788e90f9986c763b36969d0a64a7db9a9bc3",
+    "mavenVerify": "f63a07967b01f4acd994db6838847fd1ae678b7e83f55eea81727b512b8f93b5"
+  },
+  "replayPrerequisite": {
+    "status": "DISCLOSED_REQUIRED_ORDER",
+    "requirement": "RUN_NORMAL_MAVEN_GENERATION_AND_VERIFY_BEFORE_DIRECT_JAVASPEC_REPLAY",
+    "firstCommand": "mvn -pl trust-engine-kms-domain verify",
+    "generatedIgnoredSupportPaths": [
+      "trust-engine-kms-domain/target/generated-sources/javaspec/spec/com/magrathea/trustengine/kms/policy/PolicyEvaluatorSpecSupport.java"
+    ],
+    "thenCommands": [
+      "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --class com.magrathea.trustengine.kms.policy.PolicyEvaluator --example it_deterministically_composes_exact_operation_rules_with_a_fail_closed_default --formatter pretty",
+      "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter progress"
+    ],
+    "datasetWriterReplayClaim": "NOT_PERFORMED"
+  },
+  "independentValidation": [
+    "Seal, chain, all 72 pairs, generation boundary, compilation RED, ancestry, exact three-file scope, patch, hashes, and causal Git transitions pass.",
+    "Candidate keeps real causal tool structure and parallel grouping, neutralizes private roots only in the derived view, excludes unrelated IDE inventory and harness trailers, and awaits independent curator review.",
+    "Runtime/metadata-handoff mismatch is disclosed exactly with valuesAgree=false.",
+    "No runtime replay or final curation claim."
+  ]
+}
