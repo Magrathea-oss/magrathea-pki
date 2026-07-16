@@ -75,7 +75,7 @@ Feature: KMS Audit Trail for Key Operations
     And the event is committed after provider-scoped destruction and the durable terminal tombstone
     And the event timestamp is after the KEY_CREATED event timestamp
 
-  @functional-requirement @non-functional-requirement @not-implemented @adr-0012 @REQ-KMS-KEY-AUDIT-004
+  @functional-requirement @non-functional-requirement @implemented-and-validated @adr-0012 @REQ-KMS-KEY-AUDIT-004
   Scenario: Preserve one canonical secret-minimized policy-denial event across durable identity operations
     Given a new restricted local policy-denial audit outbox without external immutable or WORM assurance
     And caller identity "certificate-service" is supplied by the trusted inbound application context without claiming authentication
