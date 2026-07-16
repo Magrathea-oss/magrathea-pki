@@ -1,0 +1,196 @@
+{
+  "schemaVersion": "dataset-verification-evidence-v1",
+  "episodeId": "0055-policy-rule-typed-immutable",
+  "status": "PASS_WITH_TOOL_REGISTRY_WARNING_CANDIDATE_QUARANTINED_PENDING_INDEPENDENT_REVIEW",
+  "behavior": "PolicyRule is an immutable Java 21 record with exactly PolicyRuleId id, PolicyEffect effect, and PolicyOperation operation in that order; it preserves exact values and record equality/hash semantics and rejects every null component through one stable typed non-echoing INVALID_POLICY_RULE failure.",
+  "chronology": {
+    "fingerprintAndBaseline": {
+      "sequences": [
+        19,
+        20,
+        121,
+        122,
+        127,
+        128,
+        133,
+        134
+      ],
+      "result": "Exact launcher fingerprint; disclosed wrong-directory exit 127 and Java 8 profile exit 64; authoritative Java 21 baseline 40/40."
+    },
+    "describeAndStructuralRed": {
+      "sequences": [
+        151,
+        152,
+        157,
+        158,
+        181,
+        182,
+        187,
+        188,
+        199,
+        200,
+        211,
+        212,
+        217,
+        218
+      ],
+      "result": "Describe-only initial specification creation, production absence through spec authoring, missing-subject no-write RED, and exact record generation plan."
+    },
+    "generationExpectationRed": {
+      "sequences": [
+        223,
+        224,
+        229,
+        230,
+        235,
+        236,
+        241,
+        242
+      ],
+      "result": "Exact run --generate first-created PolicyRule.java with id/effect/operation components; compilation succeeded and the behavior remained RED because an incomplete rule was accepted."
+    },
+    "green": {
+      "sequences": [
+        247,
+        248,
+        259,
+        260,
+        271,
+        272,
+        277,
+        278,
+        283,
+        284,
+        301,
+        302
+      ],
+      "result": "Typed error plus compact null invariant; selected 1/1, full 41/41, zero pending, and installed Maven 41/41 passed."
+    },
+    "typedRefactorAndRerun": {
+      "sequences": [
+        307,
+        308,
+        319,
+        320,
+        325,
+        326,
+        331,
+        332
+      ],
+      "result": "Specification replaced reflection with direct typed exception use; selected 1/1, full 41/41, and Maven 41/41 reran successfully without production changes."
+    },
+    "scope": {
+      "sequences": [
+        337,
+        338,
+        343,
+        344,
+        349,
+        350,
+        373,
+        374,
+        379,
+        380,
+        385,
+        386,
+        391,
+        392
+      ],
+      "result": "Exact three-file staging/patch/hash review, direct-child commit, final tree, and clean tracked worktree."
+    }
+  },
+  "singleBehaviorAnalysis": {
+    "status": "PASS",
+    "analysis": "One immutable typed PolicyRule value requires its exact component shape, preserved record semantics, and exclusion of incomplete state. The compact constructor, typed error, and mechanically generated record members are all necessary to that one behavior."
+  },
+  "newSubjectBoundaryAnalysis": {
+    "status": "PASS",
+    "analysis": "JavaSpec describe call call_Jzu1Q1J4W1CCVCHK5ywr8xox|fc_0f123a1e12cae4a8016a58b3211c1c8191be8e105fc56e1ad7 created the initial specification; PolicyRule.java remained absent through the first spec edit and structural RED; generation call call_SoToS05BAsL2zwKbBYjyxVU5|fc_0f123a1e12cae4a8016a58b399d030819183b944042f0a3296 first created the production record path with the exact Generated record skeleton result."
+  },
+  "implementationSemanticAnalysis": {
+    "status": "PASS",
+    "analysis": "The final record declaration has exactly three components in required order and types. Its compact constructor rejects each null position before construction through a package-created fixed-code/fixed-message exception. Java record accessors, equality, and hash preserve exact component values without mutable state."
+  },
+  "specificationRefactorAnalysis": {
+    "status": "PASS",
+    "analysis": "After the first full GREEN, the spec imported InvalidPolicyRuleException and changed only reflective type/code inspection to a direct typed catch and code() call. Assertions for all null positions, fixed code/message, exact shape/order/types, accessors, equality, and hash remained. All selected/full/Maven gates reran."
+  },
+  "overclaimAnalysis": {
+    "status": "PASS",
+    "analysis": "No snapshot, evaluator, decision, admission order, denial audit, expression, rule text, condition, provider/backend, approval, mutable state, application/infrastructure, RL, preference, evaluation, or scenario completion is claimed."
+  },
+  "scope": {
+    "base": "cf6cac0f251793488990e98cf2795d8706988cc3",
+    "final": "f8a34393b3cf42b16fc0e8baa611385dcfbd4b70",
+    "directChild": true,
+    "changedPaths": [
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/InvalidPolicyRuleException.java",
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicyRule.java",
+      "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyRuleSpec.java"
+    ],
+    "sealChangedFiles": [],
+    "sealChangedFilesDisposition": "Committed before sealing; exact direct-child range used.",
+    "excludedBehaviorAbsent": true
+  },
+  "toolRegistryProvenance": {
+    "runtime": "e173ee8606117faa8c98e39f2a851f2206b1505f9e1b60cb68e039bd33ad057d",
+    "metadata": "e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5",
+    "handoff": "e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5",
+    "valuesAgree": false,
+    "valuesPreservedWithoutNormalization": true,
+    "status": "NON_BLOCKING_PROVENANCE_WARNING_PENDING_INDEPENDENT_REVIEW"
+  },
+  "productionCreation": {
+    "mode": "JAVASPEC_RUN_GENERATE",
+    "toolCallId": "call_SoToS05BAsL2zwKbBYjyxVU5|fc_0f123a1e12cae4a8016a58b399d030819183b944042f0a3296",
+    "command": "cd trust-engine-kms-domain && ../bin/javaspec run --generate --compile --profile java21 --class com.magrathea.trustengine.kms.policy.PolicyRule --example it_preserves_one_typed_immutable_policy_rule_and_rejects_incomplete_rules --formatter pretty --report target/javaspec-policy-rule-generated-red.json",
+    "outputLine": "Generated record skeleton: src/main/java/com/magrathea/trustengine/kms/policy/PolicyRule.java",
+    "productionPath": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicyRule.java",
+    "generatedSkeletonSha256": "aa90c8f6851826585b80d228b07f65f5fae49f6d64f2e6129fb21632c09df32a",
+    "generatedRed": "Expected an incomplete policy rule to be rejected"
+  },
+  "fileHashes": {
+    "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/InvalidPolicyRuleException.java": "418926b893787101f43e02c08b5b8815938b84a7f50d63a66840abf0d0293921",
+    "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicyRule.java": "b397c9242f0980917fc0f1b4eb42cbb5a11b2e744696604f992206d50730f7ef",
+    "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyRuleSpec.java": "61d2341b75c04797412bbe94a1ba93c60d1716a5b3a8513fad4f307ae9e10873"
+  },
+  "preEditHashes": {
+    "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/InvalidPolicyRuleException.java": {
+      "base": "ABSENT"
+    },
+    "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicyRule.java": {
+      "base": "ABSENT",
+      "generatedStubSha256": "aa90c8f6851826585b80d228b07f65f5fae49f6d64f2e6129fb21632c09df32a"
+    },
+    "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyRuleSpec.java": {
+      "base": "ABSENT",
+      "describeSkeletonSha256": "4457da6745e3f7c864c0a9dc3e23e2b9d85da8e735a25c9e77f2d2ad43c236ef"
+    }
+  },
+  "reportHashesFromSealedTrace": {
+    "generatedExpectationRed": "3a42f7c745a82aba6ce685ea8b737c818ce6607493c608951b1ca3ab3f621dc8",
+    "selectedGreen": "1aafbd8d7af62afb2855c4b31214ce26de5b6ebe2fe5362c08ec6e1ce2d30c02",
+    "fullGreen": "1739380da83bdd8275a11a4340732baa5f6c05d52a6b43f47875f134ceacf0eb",
+    "mavenVerifyLog": "68dc15e6a714113b19c1c7ae7b0b30e3d012e92ae74381d394e82e0591a543b9",
+    "missingSubjectRed": "NOT_EMITTED"
+  },
+  "replayPrerequisite": {
+    "status": "DISCLOSED_REQUIRED_ORDER",
+    "requirement": "RUN_NORMAL_MAVEN_GENERATION_AND_VERIFY_BEFORE_DIRECT_JAVASPEC_REPLAY",
+    "firstCommand": "mvn -pl trust-engine-kms-domain -am verify",
+    "generatedIgnoredSupportPaths": [
+      "trust-engine-kms-domain/target/generated-sources/javaspec/spec/com/magrathea/trustengine/kms/policy/PolicyRuleSpecSupport.java"
+    ],
+    "thenCommands": [
+      "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --class com.magrathea.trustengine.kms.policy.PolicyRule --example it_preserves_one_typed_immutable_policy_rule_and_rejects_incomplete_rules --formatter pretty",
+      "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter progress"
+    ],
+    "datasetWriterReplayClaim": "NOT_PERFORMED"
+  },
+  "independentValidation": [
+    "Seal, chain, all 72 pairs, generation boundary, expectation RED, ancestry, exact three-file scope, patch, hashes, and causal Git transitions pass.",
+    "Candidate keeps real causal tool structure, neutralizes private roots only in the derived view, excludes harness trailers and late post-hoc reconstruction, and awaits independent curator review.",
+    "Registry mismatch is disclosed; valuesAgree is false.",
+    "No runtime replay or final curation claim."
+  ]
+}

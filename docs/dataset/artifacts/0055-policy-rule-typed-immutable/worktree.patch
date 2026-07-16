@@ -1,0 +1,98 @@
+diff --git a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/InvalidPolicyRuleException.java b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/InvalidPolicyRuleException.java
+new file mode 100644
+index 0000000..61ef4a1
+--- /dev/null
++++ b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/InvalidPolicyRuleException.java
+@@ -0,0 +1,14 @@
++package com.magrathea.trustengine.kms.policy;
++
++public final class InvalidPolicyRuleException extends IllegalArgumentException {
++    private static final String CODE = "INVALID_POLICY_RULE";
++    private static final String MESSAGE = "PolicyRule components must not be null";
++
++    InvalidPolicyRuleException() {
++        super(MESSAGE);
++    }
++
++    public String code() {
++        return CODE;
++    }
++}
+diff --git a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicyRule.java b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicyRule.java
+new file mode 100644
+index 0000000..65bd600
+--- /dev/null
++++ b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicyRule.java
+@@ -0,0 +1,9 @@
++package com.magrathea.trustengine.kms.policy;
++
++public record PolicyRule(PolicyRuleId id, PolicyEffect effect, PolicyOperation operation) {
++    public PolicyRule {
++        if (id == null || effect == null || operation == null) {
++            throw new InvalidPolicyRuleException();
++        }
++    }
++}
+diff --git a/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyRuleSpec.java b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyRuleSpec.java
+new file mode 100644
+index 0000000..2ffa9b8
+--- /dev/null
++++ b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyRuleSpec.java
+@@ -0,0 +1,57 @@
++package spec.com.magrathea.trustengine.kms.policy;
++
++import com.magrathea.trustengine.kms.policy.InvalidPolicyRuleException;
++import com.magrathea.trustengine.kms.policy.PolicyEffect;
++import com.magrathea.trustengine.kms.policy.PolicyOperation;
++import com.magrathea.trustengine.kms.policy.PolicyRule;
++import com.magrathea.trustengine.kms.policy.PolicyRuleId;
++
++import java.lang.reflect.RecordComponent;
++
++public class PolicyRuleSpec extends PolicyRuleSpecSupport {
++    /**
++     * ADR 0012; REQ-KMS-KEY-POLICY-001/002 — features/kms/key-policy.feature
++     */
++    public void it_preserves_one_typed_immutable_policy_rule_and_rejects_incomplete_rules() {
++        PolicyRuleId id = new PolicyRuleId("cnVsZS1hbGxvdy0wMDAwMQ");
++        PolicyEffect effect = PolicyEffect.ALLOW;
++        PolicyOperation operation = PolicyOperation.SIGN_CONTENT;
++
++        shouldBeARecord();
++        beConstructedWith(id, effect, operation);
++        id().shouldReturn(id);
++        effect().shouldReturn(effect);
++        operation().shouldReturn(operation);
++
++        PolicyRule rule = new PolicyRule(id, effect, operation);
++        shouldEqual(rule, new PolicyRule(id, effect, operation));
++        shouldEqual(rule.hashCode(), new PolicyRule(id, effect, operation).hashCode());
++
++        RecordComponent[] components = PolicyRule.class.getRecordComponents();
++        shouldEqual(components.length, 3);
++        shouldEqual(components[0].getName(), "id");
++        shouldEqual(components[0].getType(), PolicyRuleId.class);
++        shouldEqual(components[1].getName(), "effect");
++        shouldEqual(components[1].getType(), PolicyEffect.class);
++        shouldEqual(components[2].getName(), "operation");
++        shouldEqual(components[2].getType(), PolicyOperation.class);
++
++        Object[][] incompleteRules = {
++                {null, effect, operation},
++                {id, null, operation},
++                {id, effect, null}
++        };
++        for (Object[] incompleteRule : incompleteRules) {
++            try {
++                new PolicyRule(
++                        (PolicyRuleId) incompleteRule[0],
++                        (PolicyEffect) incompleteRule[1],
++                        (PolicyOperation) incompleteRule[2]);
++                throw new AssertionError("Expected an incomplete policy rule to be rejected");
++            } catch (InvalidPolicyRuleException invalidRule) {
++                shouldEqual(invalidRule.code(), "INVALID_POLICY_RULE");
++                shouldEqual(invalidRule.getMessage(), "PolicyRule components must not be null");
++            }
++        }
++    }
++}
