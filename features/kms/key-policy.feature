@@ -8,7 +8,9 @@ Feature: Provider-Neutral KMS Key Policy Enforcement
 
   Rules:
   - KeyMetadata usage is intrinsic capability intent; configured policy is an additional restriction and can never grant a usage absent from metadata
-  - The initial policy operations are SIGN_CONTENT and SIGN_PREHASHED; they are distinct input and trust-boundary contracts, and neither is represented by a generic SIGN operation
+  - Policy operations SIGN_CONTENT and SIGN_PREHASHED are distinct input and trust-boundary contracts, and neither is represented by a generic SIGN operation
+  - AES policy operations ENCRYPT and DECRYPT are distinct from one another and from intrinsic usages with the same names; no ENCRYPT_DECRYPT operation or usage exists
+  - Configured ALLOW may narrow intrinsic capability but can never add ENCRYPT, DECRYPT, SIGN, or any other usage absent from key metadata
   - SIGN_CONTENT accepts caller-supplied original content and SHA_256_WITH_ECDSA hashes it exactly once inside KMS before ECDSA; SIGN_PREHASHED accepts 32 caller-supplied bytes asserted to be SHA-256, whose provenance KMS cannot prove, and prevents a second hash
   - PolicyId, PolicyRuleId, and caller-supplied non-derived PolicyEvaluationId are canonical 16-byte values encoded as exactly 22 unpadded base64url characters
   - PolicyVersion is in the range 1 through 9223372036854775807 and has a minimal unsigned base-10 wire form without leading zeros
@@ -18,7 +20,8 @@ Feature: Provider-Neutral KMS Key Policy Enforcement
   - Snapshot absence or unavailability returns KEY_POLICY_SNAPSHOT_UNAVAILABLE; invalid snapshot content returns KEY_POLICY_SNAPSHOT_INVALID; neither condition is a policy decision or produces POLICY_DENIED_OPERATION
   - KEY_USAGE_DENIED remains distinct from KEY_POLICY_DENIED, and earlier authorization, lifecycle, or intrinsic-usage failures produce no policy-denial event
   - KEY_POLICY_DENIED is released only after exactly one matching POLICY_DENIED_OPERATION is durably committed under PolicyEvaluationId; exact replay is a no-op, conflicting identity reuse fails closed, and commit failure withholds the denial
-  - Configured policy administration, persistence, administrator authentication, provenance, distribution, dynamic reload, audited SIGN_PREHASHED, encryption, backend constraints, approval, external immutable or WORM evidence, production readiness, and compliance are outside these requirements
+  - ADR 0013 applies the ADR 0012 admission order and durable configured-denial protocol independently to ENCRYPT and DECRYPT without making PolicyEvaluationId an encryption or decryption operation identity
+  - Configured policy administration, persistence, administrator authentication, provenance, distribution, dynamic reload, audited SIGN_PREHASHED, backend constraints, approval, external immutable or WORM evidence, production readiness, and compliance are outside these requirements
 
   @functional-requirement @implemented-and-validated @adr-0012 @REQ-KMS-KEY-POLICY-001
   Scenario: Explicitly allow original-content signing without allowing prehashed signing
@@ -109,3 +112,30 @@ Feature: Provider-Neutral KMS Key Policy Enforcement
       | the exact original event committed at 2026-07-16T10:15:30.123456789Z                                          | the original caller and KeyHandle with SIGN_PREHASHED                                      | is not permitted                            | POLICY_EVALUATION_ID_CONFLICT        | no active snapshot is read or evaluated                             | the injected clock is not read                    | no append is attempted and the durable bytes remain unchanged       | the original committed event is preserved and no requested denial is released                                  |
       | no committed event for ZXZhbHVhdGlvbi0wMDAwMQ                                                                 | the original caller, KeyHandle, and SIGN_CONTENT binding                                   | is refused before durability is established | POLICY_DENIAL_AUDIT_COMMIT_FAILURE   | the active snapshot is read and evaluated exactly once              | the injected clock is read exactly once           | the required matching durable commit is not established             | KEY_POLICY_DENIED and every successful operation result are withheld                                           |
       | no committed event for ZXZhbHVhdGlvbi0wMDAwMQ                                                                 | the original caller, KeyHandle, and SIGN_CONTENT binding                                   | has an uncertain force acknowledgement      | POLICY_DENIAL_AUDIT_COMMIT_FAILURE   | the active snapshot is read and evaluated exactly once              | the injected clock is read exactly once           | the required matching durable commit cannot be established by the call | KEY_POLICY_DENIED and every successful operation result are withheld                                         |
+
+  @functional-requirement @non-functional-requirement @not-implemented @adr-0013 @REQ-KMS-KEY-POLICY-006
+  Scenario Outline: Enforce independent intrinsic and configured gates for AES operations
+    Given caller identity "data-service" is supplied by the trusted inbound application context without claiming authentication
+    And PolicyEvaluationId "ZXZhbHVhdGlvbi0wMDAwMg" is supplied before evaluation and is not derived from operation data
+    And authorization and ENABLED lifecycle allow an AES_256_GCM "<operation>" request for an AES_256 key
+    And the key has intrinsic usages "<intrinsic-usages>"
+    And the active immutable policy snapshot contains "<configured-rules>"
+    When KMS evaluates authorization, lifecycle, the intrinsic "<operation>" usage, configured "<operation>" policy, and provider entry in that order
+    Then the result is "<result>"
+    And the active policy snapshot is read <snapshot-reads> time(s)
+    And <denial-evidence>
+    And the AES provider is invoked <provider-calls> time(s)
+    And no configured ALLOW grants a usage absent from metadata
+    And neither intrinsic metadata nor configured policy uses or infers a generic ENCRYPT_DECRYPT value
+    And PolicyEvaluationId supplies only configured-denial commitment and replay identity, not operation idempotency or successful-result replay
+
+    Examples:
+      | operation | intrinsic-usages | configured-rules                                                                                   | result            | snapshot-reads | denial-evidence                                                                                                               | provider-calls |
+      | ENCRYPT   | ENCRYPT          | ALLOW ENCRYPT under rule cnVsZS1hbGxvdy0wMDAwMg                                                | ALLOW             | 1              | no POLICY_DENIED_OPERATION exists                                                                                             | 1              |
+      | DECRYPT   | DECRYPT          | ALLOW DECRYPT under rule cnVsZS1hbGxvdy0wMDAwMw                                                | ALLOW             | 1              | no POLICY_DENIED_OPERATION exists                                                                                             | 1              |
+      | ENCRYPT   | DECRYPT          | ALLOW ENCRYPT under rule cnVsZS1hbGxvdy0wMDAwMg                                                | KEY_USAGE_DENIED  | 0              | no POLICY_DENIED_OPERATION exists because intrinsic usage stops evaluation before configured policy                          | 0              |
+      | DECRYPT   | ENCRYPT          | ALLOW DECRYPT under rule cnVsZS1hbGxvdy0wMDAwMw                                                | KEY_USAGE_DENIED  | 0              | no POLICY_DENIED_OPERATION exists because intrinsic usage stops evaluation before configured policy                          | 0              |
+      | ENCRYPT   | ENCRYPT,DECRYPT  | ALLOW DECRYPT under rule cnVsZS1hbGxvdy0wMDAwMw and no ENCRYPT rule                            | KEY_POLICY_DENIED | 1              | exactly one empty-rule-ID POLICY_DENIED_OPERATION is durable under PolicyEvaluationId before denial is released              | 0              |
+      | DECRYPT   | ENCRYPT,DECRYPT  | ALLOW ENCRYPT under rule cnVsZS1hbGxvdy0wMDAwMg and no DECRYPT rule                            | KEY_POLICY_DENIED | 1              | exactly one empty-rule-ID POLICY_DENIED_OPERATION is durable under PolicyEvaluationId before denial is released              | 0              |
+      | ENCRYPT   | ENCRYPT          | ALLOW ENCRYPT plus DENY ENCRYPT under canonical rule cnVsZS1kZW55LS0wMDAwMg                    | KEY_POLICY_DENIED | 1              | exactly one POLICY_DENIED_OPERATION with rule cnVsZS1kZW55LS0wMDAwMg is durable before denial is released                    | 0              |
+      | DECRYPT   | DECRYPT          | ALLOW DECRYPT plus DENY DECRYPT under canonical rule cnVsZS1kZW55LS0wMDAwMw                    | KEY_POLICY_DENIED | 1              | exactly one POLICY_DENIED_OPERATION with rule cnVsZS1kZW55LS0wMDAwMw is durable before denial is released                    | 0              |

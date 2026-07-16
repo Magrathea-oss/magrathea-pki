@@ -8,11 +8,15 @@ Feature: Harden restricted plaintext KMS key custody
 
   Rules:
   - PlainFileKeyStoreAdapter remains a restricted development or bootstrap option and is never an implicit default
-  - Selecting plaintext custody requires a separate explicit acknowledgement that private keys are stored unencrypted
+  - Selecting plaintext custody requires a separate explicit acknowledgement that private keys are stored unencrypted; AES support extends that acknowledgement and operator-facing limitation to secret key material
   - Active KMS custody constraints that prohibit plaintext private-key material refuse PlainFileKeyStoreAdapter, even when the plaintext acknowledgement is present
   - A handle collision never replaces or modifies an existing key and causes publication to continue with a fresh handle; collision handling has no domain-level retry-count policy
   - KEY_CREATED is recorded only for the handle that is successfully and durably published
-  - Publication writes the complete PKCS#8 value to an exclusively created pending file in the custody directory and fsyncs that file before atomically publishing it without replacement at an absent final handle path; from first final-path visibility the content is complete, the custody directory is fsynced after publication, and generation success is released only after the directory fsync succeeds
+  - Asymmetric publication writes the complete PKCS#8 value to an exclusively created pending file in the custody directory and fsyncs that file before atomically publishing it without replacement at an absent final handle path; from first final-path visibility the content is complete, the custody directory is fsynced after publication, and generation success is released only after the directory fsync succeeds
+  - New recovery-index records carry an explicit versioned material-kind field distinguishing raw AES-256 secret material from asymmetric PKCS#8 material; neither kind is inferred from the other
+  - A raw AES_256 custody object is exactly 32 bytes, has no public key or SubjectPublicKeyInfo, and remains bound to its exact final object by the tagged recovery-index digest
+  - Legacy records retain only their legacy asymmetric PKCS#8 and SubjectPublicKeyInfo meaning; no recovery path silently reinterprets or migrates them as secret material
+  - Unsupported versions, unknown or ambiguous kinds, digest failure, and every kind, algorithm, shape, or length mismatch fail closed without publishing or recovering a usable key
   - An interrupted publication exposes no partial key at a final handle path; the adapter either cleans its identifiable pending artifact immediately, leaving nothing to recover, or leaves it identifiable for later recovery
   - The initial restricted adapter supports only POSIX filesystems and fails closed rather than silently weakening its guarantees
   - The custody directory has mode 0700, each pending and published key file has mode 0600, and all custody paths have the configured KMS process ownership
@@ -234,3 +238,30 @@ Feature: Harden restricted plaintext KMS key custody
     And it does not claim FIPS 140-3 validated zeroization, ETSI conformity, or forensic irrecoverability
     And it does not claim removal from filesystem journals, remapped or overprovisioned storage cells, snapshots, replicas, backups, escrow, swap, crash dumps, or process memory
     And operators are directed to separate media-sanitization and managed-copy disposition policies
+
+  @functional-requirement @non-functional-requirement @not-implemented @adr-0013 @REQ-KMS-PLAINTEXT-CUSTODY-017
+  Scenario Outline: Publish and recover only explicitly typed custody material
+    Given PlainFileKeyStoreAdapter is explicitly selected and acknowledged for unencrypted private and secret key material in a development or bootstrap environment
+    And the recovery-index input is "<record-condition>"
+    And the exact final custody object is "<custody-object>"
+    When restricted-local custody attempts "<operation>"
+    Then <outcome>
+    And every accepted record verifies its tagged digest against the exact final custody object
+    And every rejection occurs before a usable key is published, recovered, listed, read, or admitted to a cryptographic operation
+    And no path silently rewrites, migrates, or reinterprets a legacy asymmetric record as AES material
+    And the outcome claims no encrypted software custody, production custody, HSM backing, rollback protection, physical erasure, regulatory conformity, or compliance
+
+    Examples:
+      | record-condition                                                                 | custody-object                                      | operation   | outcome                                                                                                                        |
+      | a supported new record with kind raw AES-256 secret, algorithm AES_256, and no SPKI | exactly 32 raw bytes matching the tagged digest  | publication | the typed record and exact raw secret object are admitted without exposing secret bytes or creating public-key bytes or SPKI   |
+      | a supported new record with kind raw AES-256 secret, algorithm AES_256, and no SPKI | exactly 32 raw bytes matching the tagged digest  | recovery    | the same opaque handle and AES_256 metadata are recovered without an asymmetric private/public correspondence check             |
+      | a legacy asymmetric record with its required algorithm and SPKI                  | the corresponding PKCS#8 private-key object        | recovery    | the record is interpreted and validated only as legacy asymmetric material                                                     |
+      | an unsupported recovery-index version                                            | otherwise well-formed bytes matching its digest    | recovery    | recovery fails closed because the version has no accepted meaning                                                              |
+      | a supported version with an unknown material kind                                | otherwise well-formed bytes matching its digest    | recovery    | recovery fails closed because the material kind has no accepted meaning                                                        |
+      | a supported version with missing or conflicting material-kind fields             | otherwise well-formed bytes matching its digest    | recovery    | recovery fails closed because the material kind is ambiguous                                                                   |
+      | a raw AES-256 secret kind paired with a non-AES algorithm                        | exactly 32 raw bytes matching the tagged digest    | publication | publication fails closed because material kind and algorithm disagree                                                          |
+      | an asymmetric PKCS#8 kind paired with algorithm AES_256                          | PKCS#8-shaped bytes with a corresponding SPKI       | recovery    | recovery fails closed rather than treating asymmetric encoding as raw AES material                                              |
+      | a raw AES-256 secret kind paired with algorithm AES_256                          | 31 raw bytes matching the tagged digest            | publication | publication fails closed because raw AES_256 material is not exactly 32 bytes                                                  |
+      | a raw AES-256 secret kind paired with algorithm AES_256                          | 33 raw bytes matching the tagged digest            | recovery    | recovery fails closed because raw AES_256 material is not exactly 32 bytes                                                     |
+      | a raw AES-256 secret kind paired with algorithm AES_256                          | exactly 32 raw bytes not matching the tagged digest | recovery   | recovery fails closed because the tagged digest does not bind the exact final custody object                                    |
+      | an asymmetric PKCS#8 kind without its required SPKI                              | a PKCS#8 private-key object matching the digest     | recovery    | recovery fails closed because typed asymmetric material retains mandatory private/public correspondence validation             |

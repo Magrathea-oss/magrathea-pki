@@ -11,9 +11,13 @@ Feature: KMS Key Lifecycle Management
   - PlainFileKeyStoreAdapter is restricted to explicitly selected development and bootstrap use and makes no regulated-production compliance claim
   - Encrypted software custody remains a planned, separate adapter path and is not required for the initial restricted key-generation slice
   - A KeyHandle is opaque to KMS consumers and does not reveal where or how private key material is held
-  - A generated asymmetric key returns its public key as DER SubjectPublicKeyInfo but never returns its private key
+  - A generated asymmetric key returns GeneratedAsymmetricKey with mandatory DER SubjectPublicKeyInfo and never returns private key material
+  - A generated AES_256 key returns GeneratedSecretKey with its opaque handle and metadata but no secret bytes, public-key bytes, or SubjectPublicKeyInfo
+  - AES_256 identifies secret key material; AES_256_GCM is a separate per-operation encryption scheme
+  - ENCRYPT and DECRYPT are separate intrinsic usages; no ENCRYPT_DECRYPT usage exists and neither usage implies the other
   - Generated-key metadata records the algorithm, plural allowed usages, label, ENABLED state, GENERATED origin, and createdAt timestamp
   - Successful key generation records a KEY_CREATED audit event with the caller identity and KeyHandle
+  - Generation success is released only after custody and index are durable as PENDING_AUDIT, KEY_CREATED is durable, and the ENABLED transition is durable in that order
   - Destroy means terminal logical cryptographic destruction within the selected custody provider's declared scope; it does not claim irreversible physical-media erasure
   - DESTROYING and DESTROYED keys are excluded from ordinary list, read, recovery, and cryptographic-use projections
   - A DESTROYED tombstone and its opaque handle are retained internally for audit, idempotency, restart safety, and permanent handle non-reuse
@@ -41,30 +45,36 @@ Feature: KMS Key Lifecycle Management
     And the KMS response does not contain private key material
     And a KEY_CREATED audit event records the KeyHandle and caller identity "certificate-service"
 
-  @functional-requirement @not-implemented @needs-review @REQ-KMS-KEY-LIFECYCLE-002
-  Scenario: Generate an encryption key
-    Given a KMS client requests key generation
-    When the client generates a key with:
-      | algorithm | AES_256_GCM       |
-      | usage     | ENCRYPT_DECRYPT   |
-      | label     | "data-encryption-key" |
-    Then the KMS returns a KeyHandle
-    And the key metadata includes:
-      | algorithm | AES_256_GCM       |
-      | usage     | ENCRYPT_DECRYPT   |
-      | label     | "data-encryption-key" |
-      | state     | ENABLED           |
+  @functional-requirement @non-functional-requirement @not-implemented @adr-0013 @REQ-KMS-KEY-LIFECYCLE-002
+  Scenario: Generate an AES-256 secret key through ordered durable admission
+    Given caller "data-service" is authenticated and authorized to generate a key
+    And PlainFileKeyStoreAdapter is explicitly selected and acknowledged for private and secret key material in a development or bootstrap environment
+    And that environment makes no encrypted-custody, production-custody, HSM, regulatory, or compliance claim
+    When the caller requests key generation with:
+      | algorithm | AES_256            |
+      | usages    | ENCRYPT,DECRYPT     |
+      | label     | data-encryption-key |
+    Then exactly 32 generated secret bytes are entrusted to restricted-local custody behind an opaque KeyHandle
+    And one generated 64-bit nonce fixedField and initial nextCounter 0 are durably bound to that key's single restricted-local encryption context
+    And the key and typed recovery-index record are durably committed in state PENDING_AUDIT
+    And a durable KEY_CREATED event identifies that KeyHandle and caller "data-service"
+    And the transition from PENDING_AUDIT to ENABLED is durably committed after KEY_CREATED
+    And only after those outcomes occur in order does the KMS return GeneratedSecretKey containing the opaque KeyHandle and metadata:
+      | algorithm | AES_256            |
+      | usages    | ENCRYPT,DECRYPT     |
+      | label     | data-encryption-key |
+      | state     | ENABLED            |
+      | origin    | GENERATED          |
+    And the metadata includes the original createdAt timestamp
+    And the result contains no secret bytes, public-key bytes, or SubjectPublicKeyInfo
+    And the asymmetric result variant still requires SubjectPublicKeyInfo rather than using a null or empty value
 
-  @functional-requirement @not-implemented @needs-review @REQ-KMS-KEY-LIFECYCLE-003
-  Scenario: Import an existing key
-    Given the client holds an existing key material for algorithm RSA_2048 with usage SIGN
-    When the client imports the key material with label "imported-signing-key"
-    Then the KMS returns a KeyHandle
-    And the key metadata includes:
-      | algorithm | RSA_2048          |
-      | usage     | SIGN              |
-      | label     | "imported-signing-key" |
-      | state     | ENABLED           |
+  @functional-requirement @placeholder @needs-adr @REQ-KMS-KEY-LIFECYCLE-003
+  Scenario: Define RSA key import before claiming import support
+    Given no accepted architecture decision defines provider-neutral RSA taxonomy, accepted import formats, structural validation, plaintext-ingestion controls, authorization, audit, retry, recovery, rejection, or destruction semantics
+    When an architecture decision is proposed for RSA key import
+    Then it must define those contracts and their software-custody and PKCS #11 boundaries before executable import behavior is admitted
+    And this placeholder claims no RSA import, HSM import, production custody, or compliance support
 
   @functional-requirement @implemented-and-validated @REQ-KMS-KEY-LIFECYCLE-004
   Scenario: List all keys
@@ -103,3 +113,16 @@ Feature: KMS Key Lifecycle Management
     And destruction success is released only after the tombstone and KEY_DESTROYED event are durable
     And ordinary key listing, metadata read, and every cryptographic operation treat the KeyHandle as unavailable
     And restart preserves the same terminal unavailability and prevents recovery of the KeyHandle as a live key
+
+  @functional-requirement @non-functional-requirement @not-implemented @adr-0013 @REQ-KMS-KEY-LIFECYCLE-008
+  Scenario: Apply lifecycle and exhaustion boundaries to AES keys
+    Given restricted-local custody contains separate AES_256 keys in ENABLED, DISABLED, DESTROYING, and nonce-exhausted conditions
+    And historical MAGRAEAD version 1 envelopes exist for those keys
+    When KMS evaluates AES_256_GCM operation and destruction eligibility
+    Then DISABLED blocks both new ENCRYPT and new DECRYPT operations
+    And DESTROYING closes admission of both new operations and drains operations admitted before that durable boundary according to ADR 0010
+    And restricted-local destruction unlinks the exact 32-byte secret custody object and fsyncs its containing directory before DESTROYED is committed
+    And the terminal tombstone permanently reserves the opaque KeyHandle and retains no secret key, plaintext, ciphertext, envelope, nonce, or authentication tag
+    And DESTROYED makes historical envelopes for that key permanently undecryptable unless an independently governed copy exists
+    And nonce exhaustion blocks only new ENCRYPT without disabling or destroying the key, resetting its counter, or blocking otherwise eligible historical DECRYPT
+    And these lifecycle outcomes make no backup, restore, escrow, physical erasure, memory-zeroization, HSM, regulatory, or compliance claim
