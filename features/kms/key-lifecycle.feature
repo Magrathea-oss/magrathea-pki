@@ -48,15 +48,22 @@ Feature: KMS Key Lifecycle Management
   @functional-requirement @non-functional-requirement @not-implemented @adr-0013 @REQ-KMS-KEY-LIFECYCLE-002
   Scenario: Generate an AES-256 secret key through ordered durable admission
     Given caller "data-service" is authenticated and authorized to generate a key
-    And PlainFileKeyStoreAdapter is explicitly selected and acknowledged for private and secret key material in a development or bootstrap environment
+    And PlainFileKeyStoreAdapter is explicitly selected for a development or bootstrap environment
+    And the new explicit private-and-secret-material acknowledgement is enabled independently of the existing private-key-only acknowledgement
+    And the existing private-key-only acknowledgement alone is insufficient and is not reinterpreted as consent to store raw AES secret material
     And that environment makes no encrypted-custody, production-custody, HSM, regulatory, or compliance claim
     When the caller requests key generation with:
       | algorithm | AES_256            |
       | usages    | ENCRYPT,DECRYPT     |
       | label     | data-encryption-key |
     Then exactly 32 generated secret bytes are entrusted to restricted-local custody behind an opaque KeyHandle
-    And one generated 64-bit nonce fixedField and initial nextCounter 0 are durably bound to that key's single restricted-local encryption context
+    And one exact generated 8-byte nonce fixedField and initialNextCounter unsigned 64-bit value 0 are durably bound to that key's single restricted-local encryption context
     And the key and typed recovery-index record are durably committed in state PENDING_AUDIT
+    And that recovery-index frame uses schemaVersion unsigned 16-bit value 3 and places recordType unsigned 8-bit value 0 for LIVE_OR_METADATA and then materialKind immediately after sequence
+    And materialKind is the exact unsigned-32-bit-length-prefixed strict case-sensitive ASCII token "RAW_AES_256"
+    And the schema-3 body stores exactly once and in order nonceFixedFieldLength unsigned 32-bit value 8, the exact generated 8-byte fixedField, and initialNextCounter unsigned 64-bit value 0 in network byte order
+    And the exact 32-byte custody object uses the distinct ".aes256" suffix selected solely from validated schema 3 and materialKind RAW_AES_256
+    And schema-3 ASYMMETRIC_PKCS8 remains the other exact materialKind token, uses ".pk8", and schema versions 1 and 2 remain implicit asymmetric PKCS#8 without a materialKind field
     And a durable KEY_CREATED event identifies that KeyHandle and caller "data-service"
     And the transition from PENDING_AUDIT to ENABLED is durably committed after KEY_CREATED
     And only after those outcomes occur in order does the KMS return GeneratedSecretKey containing the opaque KeyHandle and metadata:
