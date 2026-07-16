@@ -1,6 +1,7 @@
 package com.magrathea.trustengine.application.kms.key;
 
 import com.magrathea.trustengine.kms.key.KeyHandle;
+import com.magrathea.trustengine.kms.policy.InvalidPolicySnapshotException;
 import com.magrathea.trustengine.kms.policy.PolicyDecision;
 import com.magrathea.trustengine.kms.policy.PolicyDecisionEffect;
 import com.magrathea.trustengine.kms.policy.PolicyDenialEvent;
@@ -30,10 +31,13 @@ import java.util.Optional;
  * remains the bounded compatibility path for callers that have not configured key policy; it does
  * not claim configured-policy enforcement.</p>
  *
- * <p>Snapshot unavailable/invalid mapping and policy administration remain outside this use
- * case.</p>
+ * <p>Snapshot absence or a snapshot-port failure is mapped to the sanitized fail-closed
+ * {@code KEY_POLICY_SNAPSHOT_UNAVAILABLE} result. A snapshot rejected by the domain boundary is
+ * mapped to {@code KEY_POLICY_SNAPSHOT_INVALID}. Neither result is a policy decision, so neither
+ * creates denial evidence. Policy administration remains outside this use case.</p>
  *
- * <p>Traceability: UC-KMS-SIGN, REQ-KMS-KEY-POLICY-001, REQ-KMS-KEY-POLICY-005; {@code
+ * <p>Traceability: UC-KMS-SIGN, REQ-KMS-KEY-POLICY-001, REQ-KMS-KEY-POLICY-002,
+ * REQ-KMS-KEY-POLICY-005; {@code
  * features/kms/key-policy.feature}; ARC42 requirements appendix, A.7.</p>
  */
 public final class PolicyEnforcedAuditedSignContentUseCase {
@@ -124,8 +128,7 @@ public final class PolicyEnforcedAuditedSignContentUseCase {
             replayOrReject(committed, caller, keyHandle, policyOperation);
         }
 
-        PolicySnapshot pinnedSnapshot = Objects.requireNonNull(
-                activePolicySnapshot.readActiveSnapshot(), "activePolicySnapshot");
+        PolicySnapshot pinnedSnapshot = readValidatedSnapshot();
         PolicyDecision decision = policyEvaluator.evaluate(pinnedSnapshot, policyOperation);
         if (decision.effect() == PolicyDecisionEffect.ALLOW) {
             return;
@@ -143,6 +146,22 @@ public final class PolicyEnforcedAuditedSignContentUseCase {
                 originalTimestamp);
         policyDenialAudit.commitOnce(denialEvent);
         throw new KeyPolicyDeniedException(denialEvent);
+    }
+
+    private PolicySnapshot readValidatedSnapshot() {
+        try {
+            PolicySnapshot snapshot = activePolicySnapshot.readActiveSnapshot();
+            if (snapshot == null) {
+                throw new KeyPolicySnapshotUnavailableException();
+            }
+            return snapshot;
+        } catch (InvalidPolicySnapshotException invalidSnapshot) {
+            throw new KeyPolicySnapshotInvalidException();
+        } catch (KeyPolicySnapshotUnavailableException unavailableSnapshot) {
+            throw unavailableSnapshot;
+        } catch (RuntimeException unavailableSnapshotPort) {
+            throw new KeyPolicySnapshotUnavailableException();
+        }
     }
 
     private static void replayOrReject(
