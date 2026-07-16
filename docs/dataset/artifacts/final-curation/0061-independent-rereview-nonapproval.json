@@ -1,0 +1,150 @@
+{
+  "schemaVersion": "independent-sft-rereview-nonapproval-v1",
+  "reviewId": "review0061-reduced-candidate-audit-registry",
+  "episodeId": "0061-policy-denial-event-strict-malformed-utf16-rejection",
+  "decision": "QUALITY_REJECTED",
+  "reviewer": "dataset-curator",
+  "reviewedAt": "2026-07-16",
+  "readOnly": true,
+  "curatorProvenance": {
+    "curatorStatus": "QUALITY_REJECTED",
+    "decision": "DO_NOT_PROMOTE_CORRECTION_REQUIRED",
+    "promotionAuthorized": false,
+    "decisionTraceId": "643aa776-1102-44ef-8313-c0dd2842816f",
+    "reviewedRepositoryHead": "f1dbcdc1f9439d97eaa164100f8d846d2994b88f",
+    "reviewedRepositoryTree": "102b1c76af905f96567cde0583d033da434d4956",
+    "promptVersion": "bdd-java-dataset-curator-v2",
+    "captureMode": "RAW_EVENT_STREAM",
+    "sealedTrace": {
+      "events": {
+        "path": "trajectory://019f5dc5-436e-7600-9301-15f4d2cd4e03/643aa776-1102-44ef-8313-c0dd2842816f/events.jsonl",
+        "sha256": "a4a257d63c0e727a2e9d4c46bd49caa496259fdbde36ac3d7908fee8b85c84a0",
+        "mediaType": "application/x-ndjson",
+        "byteSize": 1526816
+      },
+      "metadata": {
+        "path": "trajectory://019f5dc5-436e-7600-9301-15f4d2cd4e03/643aa776-1102-44ef-8313-c0dd2842816f/metadata.json",
+        "sha256": "6211619a064b7bbb8ce5136d402d78909718fc1c7194eec78b6bb3d00723fc3b",
+        "mediaType": "application/json",
+        "byteSize": 137241
+      },
+      "seal": {
+        "path": "trajectory://019f5dc5-436e-7600-9301-15f4d2cd4e03/643aa776-1102-44ef-8313-c0dd2842816f/seal.json",
+        "sha256": "ddbccdd670c1373083dc78d5d4e8d2b5376f169795fdcaba61e573dbde81a803",
+        "mediaType": "application/json",
+        "byteSize": 272745
+      },
+      "eventCount": 178,
+      "finalEventHash": "8a4ffa5730429bac3ad2ff7ad0b5d77d673e9420f150755e28546996990c63c6",
+      "assistantToolCalls": 38,
+      "toolExecutionStarts": 38,
+      "toolExecutionEnds": 38,
+      "complete": true,
+      "exitCode": 0,
+      "changedFiles": []
+    }
+  },
+  "reviewedArtifacts": [
+    {
+      "id": "raw-v2-0061",
+      "path": "docs/dataset/raw/v2/0061-policy-denial-event-strict-malformed-utf16-rejection.json",
+      "sha256": "8faf1d90a0ece2c67663d72329d18c66ab2164085b363a821372efcedc08cadb",
+      "byteSize": 177193,
+      "unchanged": true
+    },
+    {
+      "id": "preserved-quality-rejected-candidate-0061",
+      "path": "docs/dataset/curated/quarantine/0061-policy-denial-event-strict-malformed-utf16-rejection.messages.json",
+      "sha256": "37a3ae0ee11384da535343bcb6fff6885de2a942f42c633ec65da6c227712791",
+      "byteSize": 150621,
+      "messageCount": 58,
+      "structuredToolPairs": 29,
+      "unchanged": true
+    },
+    {
+      "id": "reduced-candidate-0061",
+      "path": "docs/dataset/curated/quarantine/0061-policy-denial-event-strict-malformed-utf16-rejection.reduced-a464a332.messages.json",
+      "sha256": "5a0d43e66f78834ad848daddb0b20aed1f9ad126f954ee85a4c4a03864a06a84",
+      "byteSize": 77750,
+      "messageCount": 53,
+      "structuredToolPairs": 26,
+      "messagesCanonicalSha256": "3982200fba76f25915b1f42eec0df3bcbb9a44f719b27de04ea6ba48d4e94702",
+      "unchanged": true
+    },
+    {
+      "id": "first-curator-correction-overlay",
+      "path": "docs/dataset/artifacts/0061-policy-denial-event-strict-malformed-utf16-rejection/curator-correction-overlay.json",
+      "sha256": "955c266c639cabaaa830d79514e175032ae033a5b37f143e053c2ba1d07092ee",
+      "byteSize": 13425,
+      "unchanged": true
+    },
+    {
+      "id": "prior-quality-rejection-review",
+      "path": "docs/dataset/artifacts/final-curation/0061-independent-review.json",
+      "sha256": "79aab714541b8cc801750b8282234f2b24fad99112f2a05d39d8f13791d50137",
+      "byteSize": 9005,
+      "unchanged": true
+    },
+    {
+      "id": "implementation-patch",
+      "path": "docs/dataset/artifacts/0061-policy-denial-event-strict-malformed-utf16-rejection/worktree.patch",
+      "sha256": "a1415deb3fd58630f563f9f431cde3b038da71f3abac088cece89bb0eaccdb3a",
+      "byteSize": 4565,
+      "unchanged": true
+    }
+  ],
+  "checksPerformed": {
+    "rawAndOriginalImmutability": "PASS",
+    "reducedCandidateCounts": "PASS_26_PAIRS_53_MESSAGES",
+    "reduction": "PASS_EXACTLY_THREE_IDENTIFIED_PAIRS_REMOVED",
+    "retainedChronologyAndBytes": "PASS_EXACT_RETAINED_TOOL_SUBSEQUENCE",
+    "outputMinimization": "PASS",
+    "structuredToolCalls": "PASS",
+    "sftCandidateValidator": "PASS",
+    "privacyAndSecretScan": "PASS",
+    "patchCommitAndTwoPathScope": "PASS",
+    "redGreenEvidence": "PASS",
+    "cleanReplay": "PASS_PRE_MAVEN_STANDALONE_FAILS_THEN_MAVEN_47_SELECTED_1_SUBJECT_2_FULL_47_PASS",
+    "reactorDivergenceDisclosure": "PASS_CANDIDATE_AND_BASE_EACH_1_FAILURE_28_ERRORS",
+    "requirementCoverage": "PASS_REQ-KMS-KEY-AUDIT-004_PARTIAL_DOMAIN_EVIDENCE",
+    "partition": "PASS_KMS-KEY-POLICY-IDENTITY",
+    "toolRegistryWarning": "PASS_VALUES_AGREE_FALSE_DISCLOSED",
+    "promotionRlPreferenceEvaluationAbsent": "PASS",
+    "routineDatasetValidator": "PASS",
+    "auditCorrectionValidator": "FAIL"
+  },
+  "blockingFindings": [
+    {
+      "id": "0061-DATASET-AUDIT-REGISTRY-INCONSISTENT",
+      "finding": "The audit validator treated all quarantine JSON files as one per-episode set, rejected the reduced candidate disposition, expected 61 files although the directory contained 61 original views plus the reduced correction candidate, and retained stale README count wording."
+    }
+  ],
+  "partitionFamily": "kms-key-policy-identity",
+  "requiredCorrection": {
+    "preserveAllReviewedArtifactBytes": true,
+    "distinguishOriginalAndReducedQuarantineViews": true,
+    "recognizeBlockedCorrectedDisposition": "CORRECTED_PENDING_FRESH_INDEPENDENT_REREVIEW",
+    "correctReadmeCounts": true,
+    "explicitAuditAssertionsRequired": [
+      "REDUCED_HASH_AND_COUNTS",
+      "EXACT_THREE_OMISSIONS",
+      "CLEAN_REPLAY_AND_REACTOR_DISCLOSURES",
+      "PARTITION",
+      "TOOL_REGISTRY_VALUES_AGREE_FALSE",
+      "PROMOTION_RL_PREFERENCE_EVALUATION_ABSENT"
+    ],
+    "freshIndependentRereviewRequired": true,
+    "promotionAuthorized": false
+  },
+  "requestedPersistedOverlayStatus": "QUALITY_REJECTED_PENDING_DATASET_VALIDATOR_CORRECTION",
+  "effectiveCurationStatus": "BEHAVIOR_VERIFIED",
+  "promotionBlocked": true,
+  "curatorRereviewRequired": true,
+  "exclusions": {
+    "promotion": "NOT_AUTHORIZED",
+    "rl": "NOT_EMITTED",
+    "preference": "NOT_EMITTED",
+    "evaluation": "NOT_EMITTED"
+  },
+  "reason": "The exact reduced candidate passed substantive rereview, but repository audit-registry inconsistency blocked approval. Persist this second nonapproval append-only, correct only dataset metadata/validation, preserve every reviewed byte, and request another fresh independent rereview."
+}

@@ -1,0 +1,201 @@
+{
+  "schemaVersion": "dataset-curation-second-nonapproval-correction-overlay-v1",
+  "episodeId": "0061-policy-denial-event-strict-malformed-utf16-rejection",
+  "status": "CORRECTED_PENDING_FRESH_INDEPENDENT_REREVIEW",
+  "scope": "APPEND_ONLY_AUDIT_REGISTRY_AND_DOCUMENTATION_CORRECTION_ONLY",
+  "secondCuratorDecision": {
+    "curatorStatus": "QUALITY_REJECTED",
+    "decision": "DO_NOT_PROMOTE_CORRECTION_REQUIRED",
+    "promotionAuthorized": false,
+    "behaviorVerificationPreserved": true,
+    "traceId": "643aa776-1102-44ef-8313-c0dd2842816f",
+    "promptVersion": "bdd-java-dataset-curator-v2",
+    "captureMode": "RAW_EVENT_STREAM",
+    "reviewedDatasetCommit": "f1dbcdc1f9439d97eaa164100f8d846d2994b88f",
+    "reviewedDatasetTree": "102b1c76af905f96567cde0583d033da434d4956",
+    "requestedPersistedOverlayStatus": "QUALITY_REJECTED_PENDING_DATASET_VALIDATOR_CORRECTION",
+    "persistedReview": {
+      "path": "docs/dataset/artifacts/final-curation/0061-independent-rereview-nonapproval.json",
+      "sha256": "d0475c0ab875cd0e10fef43cec1b09defddd7f76db4823e3feb829cb0bbdca9b",
+      "byteSize": 6749,
+      "status": "QUALITY_REJECTED"
+    },
+    "sealedTrace": {
+      "events": {
+        "path": "trajectory://019f5dc5-436e-7600-9301-15f4d2cd4e03/643aa776-1102-44ef-8313-c0dd2842816f/events.jsonl",
+        "sha256": "a4a257d63c0e727a2e9d4c46bd49caa496259fdbde36ac3d7908fee8b85c84a0",
+        "mediaType": "application/x-ndjson",
+        "byteSize": 1526816
+      },
+      "metadata": {
+        "path": "trajectory://019f5dc5-436e-7600-9301-15f4d2cd4e03/643aa776-1102-44ef-8313-c0dd2842816f/metadata.json",
+        "sha256": "6211619a064b7bbb8ce5136d402d78909718fc1c7194eec78b6bb3d00723fc3b",
+        "mediaType": "application/json",
+        "byteSize": 137241
+      },
+      "seal": {
+        "path": "trajectory://019f5dc5-436e-7600-9301-15f4d2cd4e03/643aa776-1102-44ef-8313-c0dd2842816f/seal.json",
+        "sha256": "ddbccdd670c1373083dc78d5d4e8d2b5376f169795fdcaba61e573dbde81a803",
+        "mediaType": "application/json",
+        "byteSize": 272745
+      },
+      "eventCount": 178,
+      "finalEventHash": "8a4ffa5730429bac3ad2ff7ad0b5d77d673e9420f150755e28546996990c63c6",
+      "assistantToolCalls": 38,
+      "toolExecutionStarts": 38,
+      "toolExecutionEnds": 38,
+      "complete": true,
+      "exitCode": 0,
+      "changedFiles": []
+    },
+    "blockingFinding": "0061-DATASET-AUDIT-REGISTRY-INCONSISTENT"
+  },
+  "appendOnlyHistory": {
+    "priorQualityRejectionReview": {
+      "path": "docs/dataset/artifacts/final-curation/0061-independent-review.json",
+      "sha256": "79aab714541b8cc801750b8282234f2b24fad99112f2a05d39d8f13791d50137",
+      "byteSize": 9005,
+      "status": "QUALITY_REJECTED"
+    },
+    "firstCorrectionOverlay": {
+      "path": "docs/dataset/artifacts/0061-policy-denial-event-strict-malformed-utf16-rejection/curator-correction-overlay.json",
+      "sha256": "955c266c639cabaaa830d79514e175032ae033a5b37f143e053c2ba1d07092ee",
+      "byteSize": 13425,
+      "status": "CORRECTED_PENDING_REREVIEW"
+    },
+    "secondNonapprovalReview": {
+      "path": "docs/dataset/artifacts/final-curation/0061-independent-rereview-nonapproval.json",
+      "sha256": "d0475c0ab875cd0e10fef43cec1b09defddd7f76db4823e3feb829cb0bbdca9b",
+      "byteSize": 6749,
+      "status": "QUALITY_REJECTED"
+    }
+  },
+  "immutableEvidence": {
+    "rawEpisode": {
+      "path": "docs/dataset/raw/v2/0061-policy-denial-event-strict-malformed-utf16-rejection.json",
+      "sha256": "8faf1d90a0ece2c67663d72329d18c66ab2164085b363a821372efcedc08cadb",
+      "byteSize": 177193,
+      "unchanged": true
+    },
+    "originalQualityRejectedCandidate": {
+      "path": "docs/dataset/curated/quarantine/0061-policy-denial-event-strict-malformed-utf16-rejection.messages.json",
+      "sha256": "37a3ae0ee11384da535343bcb6fff6885de2a942f42c633ec65da6c227712791",
+      "byteSize": 150621,
+      "messageCount": 58,
+      "structuredToolPairs": 29,
+      "unchanged": true
+    },
+    "reducedCorrectionCandidate": {
+      "path": "docs/dataset/curated/quarantine/0061-policy-denial-event-strict-malformed-utf16-rejection.reduced-a464a332.messages.json",
+      "sha256": "5a0d43e66f78834ad848daddb0b20aed1f9ad126f954ee85a4c4a03864a06a84",
+      "byteSize": 77750,
+      "messageCount": 53,
+      "structuredToolPairs": 26,
+      "messagesCanonicalSha256": "3982200fba76f25915b1f42eec0df3bcbb9a44f719b27de04ea6ba48d4e94702",
+      "unchanged": true
+    },
+    "implementationPatch": {
+      "path": "docs/dataset/artifacts/0061-policy-denial-event-strict-malformed-utf16-rejection/worktree.patch",
+      "sha256": "a1415deb3fd58630f563f9f431cde3b038da71f3abac088cece89bb0eaccdb3a",
+      "byteSize": 4565,
+      "unchanged": true
+    }
+  },
+  "validatorCorrection": {
+    "originalEpisodeQuarantineViewCount": 61,
+    "additionalReducedCorrectionCandidateCount": 1,
+    "totalQuarantineArtifactCount": 62,
+    "blockedDispositionRecognized": "CORRECTED_PENDING_FRESH_INDEPENDENT_REREVIEW",
+    "explicitAssertions": [
+      "RAW_ORIGINAL_REDUCED_AND_HISTORY_HASHES",
+      "EXACT_THREE_OMITTED_TOOL_PAIRS_AND_RETAINED_TOOL_SUBSEQUENCE",
+      "CLEAN_GENERATED_SUPPORT_PREREQUISITE",
+      "CANDIDATE_AND_BASE_REACTOR_DIVERGENCE",
+      "KMS_KEY_POLICY_IDENTITY_PARTITION",
+      "RUNTIME_VERSUS_METADATA_HANDOFF_REGISTRY_MISMATCH_VALUES_AGREE_FALSE",
+      "PROMOTION_RL_PREFERENCE_EVALUATION_PROHIBITED_AND_ABSENT"
+    ],
+    "resolution": "CORRECTED"
+  },
+  "reducedCandidateAssertions": {
+    "omittedToolCallIds": [
+      "call_tttGPbT5MKXVAM7sbKjUJZK0|fc_07a7c526f229c195016a590eb9c7a48191abc8e713b85063fa",
+      "call_QR3UxMppaSNkLLVOflgG1Rqv|fc_07a7c526f229c195016a590f3928188191a41a97802de59092",
+      "call_E8G6Y8xniz6yF7jNyk732mpj|fc_07a7c526f229c195016a590f576ac08191ab12bea385bc69bd"
+    ],
+    "retainedToolCallsAndObservationsByteIdentical": true,
+    "retainedToolChronologyExactSubsequence": true,
+    "cleanReplayDisclosure": "Clean archive standalone pre-Maven JavaSpec depends on generated *SpecSupport; Maven generation must precede.",
+    "reactorDisclosure": "Clean candidate and base reactors each include one unrelated lifecycle failure plus 28 undefined steps, so prior wording that candidate reactor failure was only undefined steps was too narrow."
+  },
+  "partitionAndRegistry": {
+    "partitionFamily": "kms-key-policy-identity",
+    "requiredCoPartitioning": [
+      "incident-0006-javaspec-nested-enum-return-type-support",
+      "0050-policy-id-canonical-base64url",
+      "0051-policy-version-canonical-unsigned-decimal",
+      "0052-policy-rule-id-canonical-base64url",
+      "0053-policy-evaluation-id-canonical-base64url",
+      "0054-policy-operation-effect-closed-vocabulary",
+      "0055-policy-rule-typed-immutable",
+      "0056-policy-snapshot-bounded-immutable",
+      "0057-policy-decision-immutable-distinct-effect",
+      "0058-policy-evaluator-deterministic-composition",
+      "0059-key-handle-utf8-byte-bound",
+      "0060-policy-denial-event-canonical-secret-minimized",
+      "0061-policy-denial-event-strict-malformed-utf16-rejection"
+    ],
+    "runtimeCombinedFingerprint": "e173ee8606117faa8c98e39f2a851f2206b1505f9e1b60cb68e039bd33ad057d",
+    "metadataCombinedFingerprint": "e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5",
+    "handoffCombinedFingerprint": "e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5",
+    "valuesAgree": false,
+    "valuesPreservedWithoutNormalization": true
+  },
+  "effectiveStatus": {
+    "recordedCurationStatus": "BEHAVIOR_VERIFIED",
+    "effectiveCurationStatus": "BEHAVIOR_VERIFIED",
+    "originalDerivedSftViewStatus": "QUALITY_REJECTED_QUARANTINED",
+    "reducedDerivedSftViewStatus": "CORRECTED_PENDING_FRESH_INDEPENDENT_REREVIEW",
+    "promotionBlocked": true,
+    "curatorRereviewRequired": true,
+    "independentCuratorReviewRequested": true,
+    "sftEligibility": "NEEDS_HUMAN_REVIEW",
+    "evaluationEligibility": "NOT_ELIGIBLE",
+    "outputs": {
+      "promotion": "NOT_EMITTED",
+      "rl": "NOT_EMITTED",
+      "preference": "NOT_EMITTED",
+      "evaluation": "NOT_EMITTED"
+    }
+  },
+  "validation": {
+    "status": "PASS_CORRECTED_PENDING_FRESH_INDEPENDENT_REREVIEW",
+    "datasetValidator": "PASS",
+    "sftCandidateValidator": "PASS",
+    "auditValidatorSealedTraces": "PASS",
+    "commands": [
+      "./scripts/validate-dataset",
+      "python3 ${MULTI_AGENT_SKILL_DIR:-$HOME/.pi/agent/skills/multi-agent}/enforcement/packs/pi-java-multiagent/validators/validate-sft-candidate.py docs/dataset/curated/quarantine/0061-policy-denial-event-strict-malformed-utf16-rejection.reduced-a464a332.messages.json",
+      "python3 docs/dataset/scripts/validate-audit-corrections.py --sealed-traces"
+    ]
+  },
+  "freshRereviewHandoff": {
+    "required": true,
+    "status": "PENDING_FRESH_INDEPENDENT_REVIEW",
+    "reviewer": "dataset-curator",
+    "artifactPath": "docs/dataset/curated/quarantine/0061-policy-denial-event-strict-malformed-utf16-rejection.reduced-a464a332.messages.json",
+    "artifactSha256": "5a0d43e66f78834ad848daddb0b20aed1f9ad126f954ee85a4c4a03864a06a84",
+    "rawEpisodeSha256": "8faf1d90a0ece2c67663d72329d18c66ab2164085b363a821372efcedc08cadb",
+    "originalCandidateSha256": "37a3ae0ee11384da535343bcb6fff6885de2a942f42c633ec65da6c227712791",
+    "priorReviewSha256": "79aab714541b8cc801750b8282234f2b24fad99112f2a05d39d8f13791d50137",
+    "firstCorrectionOverlaySha256": "955c266c639cabaaa830d79514e175032ae033a5b37f143e053c2ba1d07092ee",
+    "secondNonapprovalReviewSha256": "d0475c0ab875cd0e10fef43cec1b09defddd7f76db4823e3feb829cb0bbdca9b",
+    "requestedDecision": "FRESH_INDEPENDENT_SFT_REREVIEW",
+    "prohibitedOutputs": [
+      "PROMOTION",
+      "RL",
+      "PREFERENCE",
+      "EVALUATION"
+    ]
+  }
+}
