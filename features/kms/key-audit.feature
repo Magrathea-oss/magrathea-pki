@@ -12,9 +12,15 @@ Feature: KMS Audit Trail for Key Operations
   - Caller identity is supplied to the application command by a trusted inbound application context; this feature does not define or claim an authentication adapter
   - Audit events contain no private key, secret key, seed, or secret provider material
   - Restricted key generation durably commits PENDING_AUDIT custody and recovery-index state, then the matching local KEY_CREATED event, then ENABLED state before releasing success
-  - Through KMS audit ports, committed local events can only be read or appended; they cannot be replaced or deleted
-  - Reusing a committed stable audit-event identity with different content is rejected without changing the durable local outbox
-  - Technical debt: the restricted local outbox is not WORM and does not protect against privileged filesystem mutation, deletion, truncation, or rollback
+  - Through KMS audit ports, committed local events can only be read or appended; no allocated byte range is truncated, rewritten, deleted, replaced, or reused
+  - Reusing a committed stable audit-event identity with different content is rejected before any durable-store mutation; channel reads or cursor positioning are not durable-store mutations
+  - The restricted policy-denial outbox uses one fixed versioned allocation extent per PolicyEvaluationId with immutable primary and recovery event and marker slots bound to that identity and the domain-separated canonical-event hash
+  - A failed force acknowledgement proves neither that complete bytes are absent nor that they are durable; complete checksum-valid bytes are preserved and re-forced unchanged, while physically torn bytes are preserved but never selected
+  - Only a successfully forced marker selecting a complete bound event establishes a committed policy-denial event; recovery itself returns no audit-port acknowledgement, and only a later exact retry may receive that acknowledgement
+  - Capacity for the whole fixed allocation extent and every canonical bound is checked before mutation; illegal, exhausted, corrupt, unsafe, or unsupported local states fail closed
+  - The policy-denial outbox requires an owner process directory with mode 0700, an owner process regular file with mode 0600 and link count one, no-follow stable file identity, and exclusive locking
+  - POLICY_DENIED_OPERATION storage and replay belong to this feature; configured-policy reconciliation, KEY_POLICY_DENIED release, application success, and provider non-invocation belong to REQ-KMS-KEY-POLICY-005
+  - Technical debt: the restricted local outbox is not WORM and does not protect against privileged filesystem mutation, deletion, truncation, rollback, or coordinated replacement
   - Audited signing initially covers only signContent with an EC_P256 key and SHA_256_WITH_ECDSA; signPrehashed remains a separate operation and requirement
   - Every accepted audited signContent command carries a dedicated non-derived SigningOperationId known to the caller before signing begins
   - The complete SigningOperationId binding is reserved in the encrypted signing-result journal before KEY_SIGNING_INTENT is durably committed
@@ -74,54 +80,6 @@ Feature: KMS Audit Trail for Key Operations
     And the event contains no private or secret key material
     And the event is committed after provider-scoped destruction and the durable terminal tombstone
     And the event timestamp is after the KEY_CREATED event timestamp
-
-  @functional-requirement @non-functional-requirement @partial @adr-0012 @REQ-KMS-KEY-AUDIT-004
-  Scenario: Preserve one canonical secret-minimized policy-denial event across durable identity operations
-    Given a new restricted local policy-denial audit outbox without external immutable or WORM assurance
-    And caller identity "certificate-service" is supplied by the trusted inbound application context without claiming authentication
-    And the application constructs a denial event from:
-      | field               | value                                        |
-      | eventType           | POLICY_DENIED_OPERATION                      |
-      | PolicyEvaluationId  | ZXZhbHVhdGlvbi0wMDAwMQ                       |
-      | KeyHandle           | a2V5LWhhbmRsZS0wMDAwMQ                       |
-      | callerIdentity      | certificate-service                          |
-      | policyOperation     | SIGN_CONTENT                                 |
-      | PolicyId            | cG9saWN5LTAwMDAwMDAwMQ                       |
-      | PolicyVersion       | 1                                            |
-      | denyingRuleIds      | cnVsZS1kZW55LS0wMDAwMg, cnVsZS1kZW55LS0wMDAwMQ |
-      | originalTimestamp   | 2026-07-16T10:15:30.123456789Z               |
-      | outcome             | DENIED                                       |
-    When the policy-denial audit port durably commits the event
-    Then exactly one committed event has PolicyEvaluationId "ZXZhbHVhdGlvbi0wMDAwMQ"
-    And its canonical serialization contains exactly these fields in this order:
-      | field               | canonical value                              |
-      | eventType           | POLICY_DENIED_OPERATION                      |
-      | PolicyEvaluationId  | ZXZhbHVhdGlvbi0wMDAwMQ                       |
-      | KeyHandle           | a2V5LWhhbmRsZS0wMDAwMQ                       |
-      | callerIdentity      | certificate-service                          |
-      | policyOperation     | SIGN_CONTENT                                 |
-      | PolicyId            | cG9saWN5LTAwMDAwMDAwMQ                       |
-      | PolicyVersion       | 1                                            |
-      | denyingRuleIds      | cnVsZS1kZW55LS0wMDAwMQ, cnVsZS1kZW55LS0wMDAwMg |
-      | originalTimestamp   | 2026-07-16T10:15:30.123456789Z               |
-      | outcome             | DENIED                                       |
-    And the two denying rule IDs are encoded in ascending canonical PolicyRuleId order regardless of their input order
-    And the timestamp preserves the full original Instant without truncation
-    And the event contains no content, digest, plaintext, ciphertext, signature, exact provider result, private or secret material, seed, provider secret, credential, token, approval artifact, SigningOperationId, signing algorithm, free-form policy expression, rule text, parser or configuration-source detail, provider or backend detail, native code, exception message, stack trace, transport data, network identifier, trace ID, or span ID
-    And reopening the durable local outbox yields the same canonical event and bytes unchanged
-    When the durable outbox bytes and original event are recorded
-    And the audit port receives the exact same canonical event again
-    Then the replay is an idempotent no-op
-    And no new event is appended, the original timestamp is retained, and the durable bytes remain unchanged
-    When the audit port receives an event with PolicyEvaluationId "ZXZhbHVhdGlvbi0wMDAwMQ" but caller identity "audit-service"
-    Then the stable error "POLICY_EVALUATION_ID_CONFLICT" is returned
-    And the conflicting event is not appended or substituted
-    And reopening the durable local outbox still yields only the original canonical event and bytes unchanged
-    When an event with PolicyEvaluationId "ZXZhbHVhdGlvbi0wMDAwMg" cannot establish durable commit because force acknowledgement fails
-    Then the application returns "POLICY_DENIAL_AUDIT_COMMIT_FAILURE" rather than "KEY_POLICY_DENIED"
-    And that failed call establishes no denial-release evidence for PolicyEvaluationId "ZXZhbHVhdGlvbi0wMDAwMg"
-    And no successful operation result is released and no cryptographic provider is invoked
-    And the original committed event remains unchanged
 
   @functional-requirement @implemented-and-validated @adr-0009 @adr-0010 @REQ-KMS-KEY-AUDIT-005
   Scenario: Conflicting reuse of a committed audit-event identity preserves the durable local outbox
@@ -338,3 +296,188 @@ Feature: KMS Audit Trail for Key Operations
     Then the typed signing error "SIGNING_OPERATION_ID_CONFLICT" is returned independently of the current time
     And the signing provider is not invoked
     And neither durable store is changed
+
+  @functional-requirement @non-functional-requirement @partial @adr-0012 @REQ-KMS-KEY-AUDIT-004
+  Rule: Preserve canonical policy-denial evidence through a bounded local crash protocol
+
+    Background:
+      Given caller identity "certificate-service" is supplied by the trusted inbound application context without claiming authentication
+      And this canonical policy-denial event is constructed from:
+        | field               | value                                            |
+        | eventType           | POLICY_DENIED_OPERATION                          |
+        | PolicyEvaluationId  | ZXZhbHVhdGlvbi0wMDAwMQ                           |
+        | KeyHandle           | a2V5LWhhbmRsZS0wMDAwMQ                           |
+        | callerIdentity      | certificate-service                              |
+        | policyOperation     | SIGN_CONTENT                                     |
+        | PolicyId            | cG9saWN5LTAwMDAwMDAwMQ                           |
+        | PolicyVersion       | 1                                                |
+        | denyingRuleIds      | cnVsZS1kZW55LS0wMDAwMg, cnVsZS1kZW55LS0wMDAwMQ |
+        | originalTimestamp   | 2026-07-16T10:15:30.123456789Z                   |
+        | outcome             | DENIED                                           |
+
+    Scenario: Commit one canonical secret-minimized event in a fixed immutable identity extent
+      Given a new restricted local policy-denial outbox without external immutable or WORM assurance
+      And outbox format 2 has an 8-byte header, a 16-MiB maximum, and strict canonical UTF-8
+      And each identity extent has one 128-byte allocation, one 4096-byte primary event slot, one 128-byte primary marker slot, one 4096-byte recovery event slot, and one 128-byte recovery marker slot in that order
+      When the policy-denial audit port commits the canonical event
+      Then the complete extent capacity is admitted before its allocation is written
+      And the versioned allocation is forced before any event or marker write
+      And the allocation binds PolicyEvaluationId "ZXZhbHVhdGlvbi0wMDAwMQ" and the domain-separated SHA-256 hash of the canonical event
+      And the primary event is complete and forced before the primary marker is written and forced
+      And the marker selects the primary event and binds the exact allocation, event slot, and canonical-event hash
+      And no recovery slot or byte outside the allocated extent is written
+      And exactly one committed event has PolicyEvaluationId "ZXZhbHVhdGlvbi0wMDAwMQ"
+      And its canonical serialization contains exactly ten unsigned-length-prefixed UTF-8 name and value pairs in this order:
+        | field               | canonical value                                  |
+        | eventType           | POLICY_DENIED_OPERATION                          |
+        | PolicyEvaluationId  | ZXZhbHVhdGlvbi0wMDAwMQ                           |
+        | KeyHandle           | a2V5LWhhbmRsZS0wMDAwMQ                           |
+        | callerIdentity      | certificate-service                              |
+        | policyOperation     | SIGN_CONTENT                                     |
+        | PolicyId            | cG9saWN5LTAwMDAwMDAwMQ                           |
+        | PolicyVersion       | 1                                                |
+        | denyingRuleIds      | cnVsZS1kZW55LS0wMDAwMQ, cnVsZS1kZW55LS0wMDAwMg |
+        | originalTimestamp   | 2026-07-16T10:15:30.123456789Z                   |
+        | outcome             | DENIED                                           |
+      And the input rule IDs are serialized once each in ascending canonical PolicyRuleId order
+      And the original Instant retains all 123456789 nanoseconds without truncation
+      And caller identity is at most 512 strict UTF-8 bytes, denyingRuleIds contains at most 64 canonical IDs, and the complete canonical event is at most 4000 bytes
+      And the event contains no content, digest, plaintext, ciphertext, signature, exact provider result, private or secret material, seed, provider secret, credential, token, approval artifact, SigningOperationId, signing algorithm, free-form policy expression, rule text, parser or configuration-source detail, provider or backend detail, native code, exception message, stack trace, transport data, network identifier, trace ID, or span ID
+      And the owner process directory has mode 0700 and the owner process regular outbox file has mode 0600 and link count one
+      And reopening yields the same event, allocation, canonical bytes, selected marker, and complete outbox bytes unchanged
+      And this local evidence claims no external immutable or WORM storage, privileged-mutation resistance, rollback resistance, authentication, delivery, retention, production readiness, certification, or compliance
+
+    Scenario: Replay the exact canonical event without another durable-store mutation
+      Given the canonical event is committed and its complete outbox bytes, timestamp, write count, and force count are recorded
+      When the audit port receives the exact canonical event again
+      Then it acknowledges the existing durable commitment without an allocation, event, or marker write or force
+      And exactly one event remains with the original timestamp and canonical bytes unchanged
+      And reopening yields the complete outbox bytes unchanged
+
+    Scenario Outline: Reject every conflicting canonical binding before durable-store mutation
+      Given the canonical event is committed and its complete outbox bytes, write count, and force count are recorded
+      When the audit port receives the same PolicyEvaluationId with a different <bindingField>
+      Then the stable error "POLICY_EVALUATION_ID_CONFLICT" is returned before any allocation, event, or marker write or force
+      And channel reads or cursor positioning are not reported as durable-store mutation
+      And the conflicting event is neither appended nor substituted
+      And reopening yields only the original canonical event and complete outbox bytes unchanged
+
+      Examples:
+        | bindingField       |
+        | KeyHandle          |
+        | callerIdentity     |
+        | policyOperation    |
+        | PolicyId           |
+        | PolicyVersion      |
+        | denyingRuleIds     |
+        | originalTimestamp  |
+
+    Scenario Outline: Re-force a complete frame unchanged after force acknowledgement fails
+      Given <earlierState>
+      And the <completeFrame> and every later slot are empty
+      When <completeFrame> is written completely but its force acknowledgement fails
+      Then the audit port returns "POLICY_DENIAL_AUDIT_COMMIT_FAILURE" without acknowledging a durable commitment
+      And the complete checksum-valid frame remains byte-for-byte unchanged
+      When the process ends and the outbox is reopened for recovery
+      Then recovery validates the allocation identity, canonical-event hash, frame checksum, selected slot, and marker bindings before mutation
+      And recovery <recoveryAction>
+      And recovery returns no audit-port acknowledgement
+      And exactly one committed canonical event is selected by the <committingMarker>
+      When the audit port later receives the exact canonical event again
+      Then only that later exact retry acknowledges the durable commitment
+      And the retry performs no allocation, event, or marker write or force
+      And no frame is truncated, rewritten, deleted, replaced, or reused
+
+      Examples:
+        | earlierState                                                                                          | completeFrame         | recoveryAction                                                                                       | committingMarker |
+        | the allocation is durably forced                                                                      | primary event frame   | re-forces the unchanged primary event, then writes and forces the previously empty primary marker   | primary marker   |
+        | the allocation and primary event are durably forced                                                   | primary marker frame  | re-forces the unchanged primary marker without writing another event or marker                      | primary marker   |
+        | the allocation is durable, the torn primary event is preserved, and the primary marker is empty       | recovery event frame  | re-forces the unchanged recovery event, then writes and forces the previously empty recovery marker | recovery marker  |
+        | the allocation and primary event are durable, the torn primary marker is preserved, and the recovery event is empty | recovery marker frame | re-forces the unchanged recovery marker without writing another event or marker                     | recovery marker  |
+
+    Scenario Outline: Preserve a physically torn primary frame and commit through its recovery slot
+      Given the allocation is durable
+      And <earlierState>
+      And the <tornFrame> and every later slot are empty
+      When the write of the <tornFrame> is physically torn
+      Then the audit port returns "POLICY_DENIAL_AUDIT_COMMIT_FAILURE" without acknowledging a durable commitment
+      And the torn bytes remain in their original fixed slot
+      When the process ends and the outbox is reopened for recovery
+      Then recovery classifies the primary frame as torn rather than complete
+      And recovery <recoveryAction>
+      And the recovery marker selects <selectedEvent> and binds the exact allocation and canonical-event hash
+      And recovery returns no audit-port acknowledgement
+      When the audit port later receives the exact canonical event again
+      Then only that later exact retry acknowledges the durable commitment without another durable-store mutation
+      And the torn frame is never selected, truncated, rewritten, deleted, replaced, or reused
+
+      Examples:
+        | earlierState                                                  | tornFrame      | recoveryAction                                                                                           | selectedEvent  |
+        | no event or marker has been written                           | primary event  | writes and forces the exact event in the recovery event slot, then writes and forces the recovery marker | recovery event |
+        | the complete primary event was written and durably forced     | primary marker | leaves the recovery event slot empty, then writes and forces the recovery marker                         | primary event  |
+
+    Scenario Outline: Fail closed for an illegal, exhausted, or corrupt identity extent
+      Given the outbox contains <unsafeState>
+      And all outbox bytes, write counts, and force counts are recorded
+      When the outbox is reopened or the canonical event is requested
+      Then the audit port returns "POLICY_DENIAL_AUDIT_COMMIT_FAILURE"
+      And no event from the affected or any later extent is acknowledged as committed
+      And no allocation, event, or marker is written or forced
+      And every complete, torn, corrupt, and unallocated byte remains unchanged
+      And no extent or slot is truncated, rewritten, deleted, replaced, skipped, or reused
+
+      Examples:
+        | unsafeState                                                                                       |
+        | an unsupported outbox header or extent format version                                             |
+        | a torn allocation or an allocation with an invalid checksum                                       |
+        | an allocation whose PolicyEvaluationId or canonical-event hash does not bind the requested event  |
+        | a marker selecting an empty, torn, or corrupt event slot                                           |
+        | a marker whose allocation, selected-slot, or canonical-event-hash binding is invalid               |
+        | two allocations for the same PolicyEvaluationId                                                   |
+        | non-zero data outside a fixed extent or after an unfinished extent                                |
+        | primary and recovery event slots that are both physically torn or corrupt                         |
+        | primary and recovery marker slots that are both physically torn or corrupt                        |
+        | primary and recovery markers that validly select different event slots                            |
+        | a recovery marker present before the primary path is proved unusable                              |
+
+    Scenario: Refuse an extent that cannot fit before mutating the bounded outbox
+      Given fewer than 8576 bytes remain before the 16-MiB outbox maximum
+      And the complete outbox bytes, write count, and force count are recorded
+      When the audit port receives a fresh canonical PolicyEvaluationId and event
+      Then the audit port returns "POLICY_DENIAL_AUDIT_COMMIT_FAILURE" before writing or forcing an allocation, event, or marker
+      And no partial extent or reusable hole is created
+      And the complete outbox bytes remain unchanged after reopen
+
+    Scenario Outline: Reject malformed UTF-16 at the strict canonical UTF-8 boundary
+      Given callerIdentity is described as <malformedUtf16> without embedding that malformed code unit in this feature file
+      And the complete outbox bytes, write count, and force count are recorded
+      When policy-denial event admission attempts strict canonical UTF-8 encoding
+      Then the event is rejected as invalid before any allocation, event, or marker write or force
+      And no replacement character is substituted into canonical bytes or a canonical-event hash
+      And the complete outbox bytes remain unchanged after reopen
+
+      Examples:
+        | malformedUtf16                                                |
+        | one unpaired UTF-16 high surrogate                            |
+        | one unpaired UTF-16 low surrogate                             |
+        | a low surrogate followed by a high surrogate in reverse order |
+
+    Scenario Outline: Fail closed when the restricted local filesystem boundary is unsafe or unsupported
+      Given the policy-denial outbox path has <boundaryFailure>
+      And any existing target bytes are recorded
+      When the restricted local outbox is created or reopened
+      Then the audit port returns "POLICY_DENIAL_AUDIT_COMMIT_FAILURE"
+      And no policy-denial event is acknowledged or exposed
+      And no symlink target, hardlink target, unsupported object, or existing outbox byte is mutated
+
+      Examples:
+        | boundaryFailure                                                        |
+        | a directory symbolic link                                              |
+        | an outbox symbolic link                                                |
+        | a regular outbox file with more than one hard link                     |
+        | a non-regular outbox object                                             |
+        | a directory or outbox owner different from the process owner           |
+        | unavailable POSIX owner or mode inspection                             |
+        | unavailable no-follow stable file-identity inspection                  |
+        | unavailable hardlink-count inspection                                  |
+        | unavailable exclusive file locking                                     |
