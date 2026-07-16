@@ -12,8 +12,8 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
       properties {
         "Architecture status" "Designed; implementation evidence is partial and deployment is planned"
         "Product families" "Standalone KMS; PKI+KMS"
-        "Executable requirement inventory" "Gherkin as of b4b54c9: 12 feature files, 105 unique requirement IDs, and 208 expanded cases. Inventory counts are not implementation evidence."
-        "Requirement status inventory" "64 @implemented-and-validated IDs / 107 cases; 30 @not-implemented IDs / 90 cases; 11 @placeholder IDs / 11 cases."
+        "Executable requirement inventory" "Gherkin as of e12f87f: 12 feature files, 105 unique requirement IDs, and 208 expanded cases. Inventory counts are not implementation evidence."
+        "Requirement status inventory" "65 @implemented-and-validated IDs / 108 cases; 29 @not-implemented IDs / 89 cases; 11 @placeholder IDs / 11 cases."
       }
 
       serverApi = container "server-api" "Planned headless server delivery variant. Exposes product APIs and delegates to the selected local bounded contexts; it contains no domain rules." "Java 21 / Spring Boot 4 (planned)" {
@@ -37,8 +37,10 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
         properties {
           "Product families" "Standalone KMS; PKI+KMS"
           "Dependency rule" "Must not depend on certificate protocol types"
-          "Executable requirement inventory" "The six KMS feature files contain 56 unique requirement IDs expanding to 97 cases as of b4b54c9. Inventory counts are not implementation evidence."
-          "Implementation evidence" "Restricted EC P-256 generation, ordered admission, enabled-key access, disable, content and prehashed signing, audited signContent, exact audited-result replay, conservative recovery, local signing protocol locking, and terminal logical destruction have acceptance evidence."
+          "Executable requirement inventory" "The six KMS feature files contain 56 unique requirement IDs expanding to 97 cases as of e12f87f. Inventory counts are not implementation evidence."
+          "Implementation evidence" "Restricted EC P-256 generation, ordered admission, enabled-key access, disable, content and prehashed signing, explicit-ALLOW policy admission for audited SIGN_CONTENT, exact audited-result replay, conservative recovery, local signing protocol locking, and terminal logical destruction have acceptance evidence."
+          "Policy-allow evidence" "REQ-KMS-KEY-POLICY-001 validates PolicyEnforcedAuditedSignContentUseCase with one pinned ActivePolicySnapshotPort read and deterministic explicit ALLOW for SIGN_CONTENT after authorization, lifecycle, and intrinsic SIGN eligibility but before a new ADR 0011 reservation, intent, or provider effect."
+          "Policy-allow boundaries" "Exact committed terminal replay is resolved before current-policy evaluation. The legacy AuditedSignContentUseCase entry point remains explicitly policy-neutral. Stable denial and snapshot-failure mapping, denial audit/store/replay/conflict, administration, persistence, authentication, and provenance are not implemented."
           "Admission ordering" "Durable custody and recovery-index PENDING_AUDIT commit -> durable exact matching KEY_CREATED outbox commit -> durable recovery-index ENABLED transition -> release success."
           "Creation-audit evidence" "Evidence for REQ-KMS-KEY-AUDIT-001 establishes exactly one local KEY_CREATED event bound to the returned opaque KeyHandle, trusted caller input certificate-service, and occurredAt equal to KeyMetadata.createdAt. The event schema and raw outbox exclude private, secret, and PKCS#8 material; a fresh adapter reopen returns the exact event and unchanged bytes."
           "Creation-audit validation boundary" "The evidence exercises the real GenerateKeyUseCase, restricted PlainFileKeyStoreAdapter, RestrictedLocalKeyAuditOutboxAdapter, a fixed application Clock, and durability observers that delegate to the real force boundaries before recording order. It validates creation-evidence schema, binding, order, secrecy, and exact reopen; the generation result, lifecycle, custody, and recovery contracts remain owned by their separate requirements."
@@ -142,6 +144,7 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
             "Replay and conflict" "An exact completed retry verifies both stores and replays without provider invocation or mutation. A different binding fails before durable or provider effects."
             "Pre-intent refusal" "Authorization, eligibility, key availability, lock acquisition, integrity, and bounded capacity checks fail before intent and provider invocation."
             "Scope" "Audited signContent is restricted to EC_P256 with SHA_256_WITH_ECDSA. Audited signPrehashed remains absent."
+            "Policy composition" "The policy-aware entry point supplies a new-operation admission callback. Exact terminal replay is resolved before that callback; the public compatibility entry point supplies a no-op callback and remains policy-neutral."
           }
         }
         auditedSigningRecoveryGate = component "Audited Signing Recovery and Release Gate" "Reconciles reopened stores, records uncertainty or missing terminal audit, and releases only exact fully audited terminal results." "Java 21 application and domain components" {
@@ -195,11 +198,29 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
         keyUseAuthorizationPort = component "Key Use Authorization Port" "Planned injected authorization decision contract for ADR 0012 admission; it does not authenticate callers or model an inbound adapter." "Java 21 application contract (planned)" {
           tags "Contract", "Planned"
         }
-        policyService = component "Configured Key Policy Gate" "Accepted ADR 0012 design gate applying an additional restriction after intrinsic KeyUsage and before provider entry for REQ-KMS-KEY-POLICY-001..005." "Java 21 application/domain component (planned)" {
+        policyAllowedSignContent = component "PolicyEnforcedAuditedSignContentUseCase" "Admits new audited SIGN_CONTENT only after one pinned snapshot returns explicit ALLOW; exact ADR 0011 terminal replay bypasses evaluation." "Java 21 application component (implemented explicit-ALLOW slice)" {
+          tags "Restricted", "Implemented"
+          properties {
+            "Requirement evidence" "REQ-KMS-KEY-POLICY-001 is @implemented-and-validated at e12f87f. The validated runtime uses real restricted custody, audited signing stores, and the JCA content-signing adapter."
+            "New-operation order" "AuditedSignContentUseCase completes authorization, ENABLED lifecycle, intrinsic SIGN eligibility, request conflict checks, and exact terminal replay lookup before invoking this policy admission. One snapshot is then read and explicit ALLOW is required before a new reservation, signing intent, or provider call."
+            "Replay boundary" "An exact committed ADR 0011 terminal result returns before ActivePolicySnapshotPort is read. Replay does not reinterpret the historical provider effect under current policy."
+            "Compatibility boundary" "The pre-existing public AuditedSignContentUseCase entry point supplies no policy admission callback and remains an explicit policy-neutral compatibility path."
+            "Failure boundary" "This slice has no stable policy-denial or snapshot-failure application mapping. A non-ALLOW decision or invalid/unavailable snapshot is not claimed as REQ-KMS-KEY-POLICY-002 or -005 behavior."
+          }
+        }
+        policyDomainModel = component "Deterministic Key Policy Model" "Immutable canonical policy values, snapshots, rules, and operation-specific evaluation with DENY precedence and a fail-closed default." "Java 21 domain component (implemented)" {
+          tags "Implemented"
+          properties {
+            "Implemented domain scope" "Canonical PolicyId, PolicyRuleId, PolicyEvaluationId, PolicyVersion, PolicyOperation, PolicyEffect, PolicyRule, PolicySnapshot, PolicyDecision, and deterministic PolicyEvaluator behavior have JavaSpec evidence."
+            "Composition" "Snapshots contain 1 through 64 unique rules and sort them by canonical PolicyRuleId. Matching DENY overrides ALLOW; matching ALLOW otherwise permits; no matching rule returns DENY with no rule IDs."
+            "Application boundary" "The implemented application slice consumes only an explicit ALLOW for SIGN_CONTENT. Domain DENY values and the domain denial-event model do not establish stable denial mapping, persistence, audit, replay, or conflict behavior."
+          }
+        }
+        policyService = component "Configured Key Policy Gate" "Planned ADR 0012 gate for stable denial, snapshot-failure mapping, and denial audit beyond the explicit-ALLOW SIGN_CONTENT slice." "Java 21 application component (planned remainder)" {
           tags "Planned"
           properties {
-            "Decision status" "Accepted on 2026-07-16 after explicit user 'ok procedi'; acceptance is a design lifecycle status and does not imply implementation."
-            "Requirement status" "REQ-KMS-KEY-POLICY-001, -002, and -005 are @not-implemented; -003 and -004 are @placeholder. REQ-KMS-KEY-AUDIT-004 is @not-implemented."
+            "Decision status" "Accepted on 2026-07-16 after explicit user 'ok procedi'; acceptance is a design lifecycle status and does not imply broad implementation."
+            "Requirement status" "REQ-KMS-KEY-POLICY-001 is @implemented-and-validated; -002 and -005 are @not-implemented; -003 and -004 are @placeholder. REQ-KMS-KEY-AUDIT-004 is @not-implemented."
             "Admission order" "Authorization -> lifecycle eligibility -> intrinsic metadata usage -> configured policy -> provider. Every denial stops all later stages."
             "Capability boundary" "Configured allow can only restrict metadata capability; it cannot add or restore a KeyUsage absent from immutable KeyMetadata."
             "Operation terminology" "SIGN_CONTENT and SIGN_PREHASHED are provider-neutral input and trust-boundary contracts, not claims that EC arithmetic directly processes arbitrary content."
@@ -208,17 +229,18 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
             "Reserved vocabulary" "ENCRYPT and DECRYPT names are reserved for future policy vocabulary without execution or audit behavior."
             "Canonical identity bounds" "PolicyId, PolicyRuleId, and caller-supplied non-derived PolicyEvaluationId are 16-byte values encoded as exactly 22 unpadded base64url characters. PolicyVersion is 1 through 9223372036854775807 with minimal unsigned decimal encoding."
             "Rule composition" "One pinned snapshot contains 1 through 64 typed rules in canonical PolicyRuleId order. Empty or duplicate-ID snapshots are invalid; matching DENY rules override matching ALLOW rules, and no matching operation denies with an empty denying-rule-ID list."
-            "Snapshot failures" "Absent or unavailable snapshots return KEY_POLICY_SNAPSHOT_UNAVAILABLE. Invalid snapshot content returns KEY_POLICY_SNAPSHOT_INVALID. Neither outcome is a policy denial or creates POLICY_DENIED_OPERATION."
-            "Denial outcomes" "Only a stage-4 denial can produce KEY_POLICY_DENIED and POLICY_DENIED_OPERATION. Earlier denials retain their own semantics; no denial permits provider entry."
+            "Snapshot failures" "Absent or unavailable snapshots are designed to return KEY_POLICY_SNAPSHOT_UNAVAILABLE. Invalid snapshot content is designed to return KEY_POLICY_SNAPSHOT_INVALID. These mappings are not implemented."
+            "Denial outcomes" "Only a stage-4 denial is designed to produce KEY_POLICY_DENIED and POLICY_DENIED_OPERATION. Stable denial, audit, store, replay, conflict, and commit-failure behavior is not implemented."
             "Deferred scope" "Backend HSM/SOFTWARE constraints, approval or quorum, policy administration, persistence, authentication, distribution, signing, provenance, rollout, dynamic reload, audited encryption/decryption, external WORM evidence, and compliance are outside ADR 0012."
-            "Requirements boundary" "ADR 0012 is an accepted design input. All configured-policy and policy-denial-audit elements remain planned; no implementation is claimed."
+            "Requirements boundary" "Only REQ-KMS-KEY-POLICY-001 explicit-ALLOW audited SIGN_CONTENT admission is implemented through the separate policy-aware use case. The remaining configured-policy and denial-audit behavior remains planned."
           }
         }
-        activePolicySnapshotPort = component "Active Policy Snapshot Port" "Planned ADR 0012 outbound contract returning one immutable provider-neutral configured-policy snapshot for one evaluation." "Java 21 outbound port (planned)" {
-          tags "Contract", "Planned"
+        activePolicySnapshotPort = component "ActivePolicySnapshotPort" "Supplies one trusted immutable policy snapshot pinned for a new policy-aware audited SIGN_CONTENT admission." "Java 21 outbound port (implemented contract)" {
+          tags "Contract", "Implemented"
           properties {
             "Snapshot binding" "One read supplies one canonical PolicyId and version; an evaluation cannot combine identifiers, rules, or decisions from multiple snapshots."
             "Typed rules" "A valid snapshot contains 1 through 64 bounded typed rules sorted by canonical PolicyRuleId, with no duplicate ID. Free-form expressions, parser structures, source text, and provider-native conditions do not cross the port."
+            "Implementation boundary" "The functional application port is implemented and exercised with an acceptance fixture. No production adapter, configuration source, persistence, administration, authentication, provenance, or deployment is implemented."
           }
         }
         trustedPolicyConfigurationAdapter = component "Trusted Policy Configuration Adapter" "Initial planned ADR 0012 trusted configuration boundary supplying validated canonical snapshots through Active Policy Snapshot Port." "Java 21 outbound adapter (planned)" {
@@ -401,9 +423,15 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
     complianceOfficer -> auditService "reviews key-operation evidence through a future delivery adapter"
 
     signingService -> keyUseAuthorizationPort "will authorize before lifecycle, metadata usage, policy, or provider entry"
-    signingService -> policyService "will evaluate policy after lifecycle and intrinsic SIGN usage allow"
-    policyService -> signingService "will return allow or a durably gated provider-neutral denial"
-    policyService -> activePolicySnapshotPort "will load exactly one immutable active policy snapshot per evaluation"
+    signingService -> policyAllowedSignContent "invokes explicit-ALLOW audited SIGN_CONTENT admission"
+    policyAllowedSignContent -> signingOperationCoordinator "delegates through ADR 0011 with new-operation admission"
+    signingOperationCoordinator -> policyAllowedSignContent "invokes admission after replay miss or returns terminal replay"
+    policyAllowedSignContent -> signingService "returns the fully audited result after ALLOW or exact replay"
+    policyAllowedSignContent -> activePolicySnapshotPort "reads one pinned snapshot only for a new operation"
+    policyAllowedSignContent -> policyDomainModel "evaluates the pinned snapshot for SIGN_CONTENT"
+    signingService -> policyService "will use the planned remainder for stable denial behavior"
+    policyService -> signingService "will return a durably gated provider-neutral denial"
+    policyService -> activePolicySnapshotPort "will load one immutable snapshot for a new evaluation"
     policyService -> trustedPolicyConfigurationAdapter "will use the selected trusted configuration adapter through its outbound port"
     trustedPolicyConfigurationAdapter -> activePolicySnapshotPort "will implement validated canonical snapshot supply"
     trustedPolicyConfigurationAdapter -> policyService "will return one canonical PolicyId, version, and stably ordered typed rule set"
@@ -491,6 +519,7 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
     plainFileKeyStoreAdapter -> keyDestructionPort "implements present-path unlink or established absent-path recognition followed by custody-directory fsync"
     plainFileKeyStoreAdapter -> destructionAssurance "constructs the bounded restricted-plaintext assurance report carried by its destruction receipt"
     durableLocalAuditOutboxAdapter -> keyDestructionAuditPort "implements exact evidence checks, identity-first conditional append, equivalent-content replay no-op, and typed conflicting-content rejection"
+    policyDomainModel -> policyService "will supply deterministic decisions to the planned denial path"
     encryptedSoftwareKeyStoreAdapter -> keyDestructionPort "plans idempotent destruction within its declared encrypted-software custody scope"
     pkcs11Adapter -> keyDestructionPort "plans idempotent destruction within its declared HSM custody scope"
     tpmAdapter -> keyDestructionPort "plans idempotent destruction within its declared TPM custody scope"
@@ -605,7 +634,7 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
       autoLayout lr
     }
 
-    component kms "KmsComponents" "C3 KMS view including restricted-local audited signContent, encrypted exact replay, immutable recovery slots, signing event slots, local OS locking, and gated recovery." {
+    component kms "KmsComponents" "C3 KMS view including explicit-ALLOW policy admission for audited SIGN_CONTENT, exact replay, restricted stores, local OS locking, and recovery." {
       include *
       autoLayout lr
     }
@@ -656,7 +685,33 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
       autoLayout lr
     }
 
-    dynamic kms "KmsAuditedContentSigningSuccessRuntime" "Restricted-local audited SIGN_CONTENT success: reserve, intent, provider at most once, exact encrypted result, terminal audit, then release." {
+    dynamic kms "KmsPolicyAllowedAuditedContentSigningRuntime" "REQ-KMS-KEY-POLICY-001 new-operation path. One pinned snapshot must explicitly allow SIGN_CONTENT before new ADR 0011 reservation, intent, or provider effects." {
+      signingService -> policyAllowedSignContent "1. Invokes policy-aware SIGN_CONTENT with distinct evaluation and signing IDs"
+      policyAllowedSignContent -> signingOperationCoordinator "2. Delegates the exact command with a new-operation admission callback"
+      signingOperationCoordinator -> policyAllowedSignContent "3. After eligibility and replay miss, invokes policy admission"
+      policyAllowedSignContent -> activePolicySnapshotPort "4. Reads and pins one immutable active snapshot"
+      policyAllowedSignContent -> policyDomainModel "5. Deterministically evaluates SIGN_CONTENT and requires explicit ALLOW"
+      signingOperationCoordinator -> encryptedSigningResultJournalAdapter "6. Reserves durable capacity only after ALLOW"
+      signingOperationCoordinator -> signingAuditOutboxAdapter "7. Commits KEY_SIGNING_INTENT"
+      signingOperationCoordinator -> jcaContentSignatureAdapters "8. Invokes SHA_256_WITH_ECDSA once on original content"
+      signingOperationCoordinator -> encryptedSigningResultJournalAdapter "9. Commits the exact signature"
+      signingOperationCoordinator -> signingAuditOutboxAdapter "10. Commits terminal success evidence"
+      signingOperationCoordinator -> policyAllowedSignContent "11. Returns the fully audited exact signature"
+      policyAllowedSignContent -> signingService "12. Releases the signature; no policy-denial event is produced"
+      autoLayout lr
+    }
+
+    dynamic kms "KmsPolicyAllowedExactReplayRuntime" "An exact committed ADR 0011 retry is replayed before the new-operation callback. Current policy is not read or evaluated, and no provider or store mutation occurs." {
+      signingService -> policyAllowedSignContent "1. Retries the exact policy-aware audited SIGN_CONTENT command"
+      policyAllowedSignContent -> signingOperationCoordinator "2. Delegates with the same new-operation admission callback"
+      signingOperationCoordinator -> encryptedSigningResultJournalAdapter "3. Authenticates and decrypts the committed terminal result"
+      signingOperationCoordinator -> signingAuditOutboxAdapter "4. Requires exact committed intent and terminal evidence"
+      signingOperationCoordinator -> policyAllowedSignContent "5. Returns terminal replay without invoking policy admission"
+      policyAllowedSignContent -> signingService "6. Returns identical bytes without snapshot, provider, or store effects"
+      autoLayout lr
+    }
+
+    dynamic kms "KmsAuditedContentSigningSuccessRuntime" "Restricted-local audited SIGN_CONTENT success: reserve, intent, provider at most once, exact encrypted result, terminal audit, then release. This direct path remains policy-neutral." {
       signingService -> signingOperationCoordinator "1. Delegates the exact audited SIGN_CONTENT command"
       signingOperationCoordinator -> auditedSigningProtocolLock "2. Acquires the complete local protocol lease"
       signingOperationCoordinator -> encryptedSigningResultJournalAdapter "3. Reserves bounded terminal and recovery capacity"
