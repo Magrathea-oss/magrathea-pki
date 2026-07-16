@@ -6,22 +6,25 @@
   "independentApprovalRequired": true,
   "quarantine": {
     "promotionBlocked": true,
-    "disposition": "NEEDS_INDEPENDENT_CURATOR_REVIEW",
-    "reason": "Dataset-writer cannot approve its own derivation as CURATED_SFT; independent review must bind source episode, seal, candidate, privacy result, disclosed fingerprint warning, and partition."
+    "disposition": "NEEDS_HUMAN_REVIEW",
+    "reason": "Curator trace 2f1033ee-1a47-427d-8c68-36a7d79c5a79 rejected the superseded derivation's causal chronology. This exact corrected replacement remains quarantined pending fresh independent rereview."
   },
   "derivation": {
     "sourceTraceId": "e0c6e813-1b81-4314-b18b-fa848d844958",
     "format": "structured-tool-call-candidate",
-    "selectedToolCalls": 35,
-    "messageCount": 72,
-    "structuredToolPairs": 35,
+    "selectedToolCalls": 37,
+    "messageCount": 76,
+    "structuredToolPairs": 37,
     "roleCounts": {
       "system": 1,
       "user": 1,
-      "assistant": 35,
-      "tool": 35
+      "assistant": 37,
+      "tool": 37
     },
-    "messagesCanonicalSha256": "c033a64c91fb432be9f930d7103926f1cbcc95f04f2c9401e114e0d368f65d37",
+    "messagesCanonicalSha256": "9c4212618137e10cc5da8de04eccdd0d76a58094b2ca474197cf20579882f40f",
+    "correctionStatus": "CORRECTED_PENDING_REREVIEW",
+    "supersedesCandidateSha256": "3c275e150a2b247722d71784b02878720cfb2f042030dfc786973139897d092a",
+    "boundCuratorTraceId": "2f1033ee-1a47-427d-8c68-36a7d79c5a79",
     "sanitization": "Private workspace, Maven-repository, trajectory, wiki, and temporary roots use explicit neutral placeholders. Hidden reasoning, harness trailers, wiki-only activity, and non-causal duplication are excluded; real bounded causal tool arguments/results remain."
   },
   "knownIssues": [
@@ -37,7 +40,7 @@
     "A pristine archive may omit ignored trust-engine-kms-domain/target/generated-sources/javaspec/spec/com/magrathea/trustengine/kms/policy/PolicyVersionSpecSupport.java; normal Maven module test/generation must precede direct JavaSpec replay.",
     "Dataset-writer verified seal, chain, all 71 tool pairs, generation boundary, ancestry, patch, hashes, privacy, and static semantics but did not run domain behavior replay.",
     "Private roots are neutralized only in the derived view; source evidence remains immutable and unsanitized.",
-    "The derived view is quarantined pending independent curator review and co-partitioned with episode 0050.",
+    "Independent curator trace 2f1033ee-1a47-427d-8c68-36a7d79c5a79 rejected superseded candidate SHA-256 3c275e150a2b247722d71784b02878720cfb2f042030dfc786973139897d092a because it omitted the causal git add -N and git add state transitions. This corrected 37-pair view restores both exact structured call/observation pairs in sealed source order and remains quarantined pending fresh independent rereview.",
     "No other policy ID/rule, evaluation, denial ordering or audit, application, adapter, provider, persistence, RL, preference, evaluation artifact, or scenario completion is claimed."
   ],
   "replayPrerequisite": {
@@ -613,6 +616,24 @@
       "role": "assistant",
       "tool_calls": [
         {
+          "id": "call_CiQPKeaRyLZl1sop4XnsNjxE|fc_0554471301f12f0f016a58743a2f4881918d6a49c4578b8f1d",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"git add -N -- trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/InvalidPolicyVersionException.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicyVersion.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyVersionSpec.java\"}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_CiQPKeaRyLZl1sop4XnsNjxE|fc_0554471301f12f0f016a58743a2f4881918d6a49c4578b8f1d",
+      "content": "(no output)"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
           "id": "call_NNeuIAqKpHExUsz74477ILtg|fc_0554471301f12f0f016a58744589088191bec07a73ca2e124c",
           "type": "function",
           "function": {
@@ -662,6 +683,24 @@
       "role": "tool",
       "tool_call_id": "call_e4qA5Cah9ztt5AdV7uEw4HOI|fc_0554471301f12f0f016a587455d8108191b32e77189daf4d13",
       "content": "ad77f76a4140380dbacd4f6a1b2e3f33ef51f1ca9e4eb74b26ab7def100149d7  trust-engine-kms-domain/target/javaspec-baseline-policy-version.json\nMISSING  trust-engine-kms-domain/target/javaspec-policy-version-red.json\nMISSING  trust-engine-kms-domain/target/javaspec-policy-version-generated-red.json\n42f7954f606d32ad9a763af24a16efe28c2b740e242adb88966bdc9383ba5205  trust-engine-kms-domain/target/javaspec-policy-version-green.json\nce531899568484316641f0d11e309de3f55734ead9c8723475b101bb9648b96c  trust-engine-kms-domain/target/javaspec-policy-version-full-green.json\naab8f9178548b413b4691878d06379ecba1fbaf4fe746853db3b1c09d37a1ef4  trust-engine-kms-domain/target/javaspec-kms-domain-full-green.json\n"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_M99PA3exTCbPkMrc08dcwLYK|fc_0554471301f12f0f016a58745da96881918ce6eaebd82dbf82",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"git add -- trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/InvalidPolicyVersionException.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicyVersion.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyVersionSpec.java\"}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_M99PA3exTCbPkMrc08dcwLYK|fc_0554471301f12f0f016a58745da96881918ce6eaebd82dbf82",
+      "content": "(no output)"
     },
     {
       "role": "assistant",

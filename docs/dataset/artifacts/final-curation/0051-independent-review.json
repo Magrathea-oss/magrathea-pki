@@ -1,0 +1,159 @@
+{
+  "schemaVersion": "independent-sft-review-v1",
+  "reviewId": "review0051-causal-chronology-correction",
+  "episodeId": "0051-policy-version-canonical-unsigned-decimal",
+  "decision": "NEEDS_HUMAN_REVIEW",
+  "reviewer": "dataset-curator",
+  "reviewedAt": "2026-07-16",
+  "curatorProvenance": {
+    "curatorStatus": "NEEDS_HUMAN_REVIEW",
+    "decision": "CORRECTION",
+    "decisionTraceId": "2f1033ee-1a47-427d-8c68-36a7d79c5a79",
+    "reviewedRepositoryHead": "dd483b6dbe3c4c521ae223a6ab382b1beeec82bd",
+    "reviewedRepositoryTree": "9ae203f3030c2fce8836afbf7fdd090472173bf6",
+    "promptVersion": "bdd-java-dataset-curator-v2",
+    "captureMode": "RAW_EVENT_STREAM",
+    "sealedTrace": {
+      "events": {
+        "path": "trajectory://019f5dc5-436e-7600-9301-15f4d2cd4e03/2f1033ee-1a47-427d-8c68-36a7d79c5a79/events.jsonl",
+        "sha256": "d2abcee96029a17cf6bc21c799c3e907e6b737fa10fd34bf65c3ee7a3907e12c",
+        "mediaType": "application/x-ndjson",
+        "byteSize": 1388198
+      },
+      "metadata": {
+        "path": "trajectory://019f5dc5-436e-7600-9301-15f4d2cd4e03/2f1033ee-1a47-427d-8c68-36a7d79c5a79/metadata.json",
+        "sha256": "3e58853e952d8af1869afb5d208d11b653faff0b3c5eacfde8428916f226a098",
+        "mediaType": "application/json",
+        "byteSize": 124605
+      },
+      "seal": {
+        "path": "trajectory://019f5dc5-436e-7600-9301-15f4d2cd4e03/2f1033ee-1a47-427d-8c68-36a7d79c5a79/seal.json",
+        "sha256": "08922fc0d655cadc98ec08be295dcc3f204da3d94266528b8ee029b28d64f116",
+        "mediaType": "application/json",
+        "byteSize": 247449
+      },
+      "eventCount": 241,
+      "finalEventHash": "7e57bb38446cab9f9a21d0090b2e9d2bda8ecbc234c42ed152fbd7fec96fb0b9",
+      "assistantToolCalls": 57,
+      "toolExecutionStarts": 57,
+      "toolExecutionEnds": 57,
+      "complete": true,
+      "exitCode": 0,
+      "changedFiles": []
+    }
+  },
+  "reviewedRepository": {
+    "datasetCommit": "dd483b6dbe3c4c521ae223a6ab382b1beeec82bd",
+    "datasetTree": "9ae203f3030c2fce8836afbf7fdd090472173bf6",
+    "implementationCommit": "aa1252c783d794911cce14141d1e7d1ed10c80e0",
+    "implementationTree": "83bbf8123e7a1aa9a832bc07e3b6e9990e11d6e0",
+    "implementationBase": "2da76504e0b27ed6108644cc69d7e2d658fe65bf"
+  },
+  "sourceCaptureMode": "RAW_EVENT_STREAM",
+  "rawCurationStatus": "BEHAVIOR_VERIFIED",
+  "effectiveCurationStatus": "BEHAVIOR_VERIFIED",
+  "derivedSftStatus": "QUARANTINED",
+  "sftEligibility": "NEEDS_HUMAN_REVIEW",
+  "promotionBlocked": true,
+  "curatorRereviewRequired": true,
+  "partitionFamily": "kms-key-policy-identity",
+  "coPartitionWith": [
+    "0050-policy-id-canonical-base64url"
+  ],
+  "reviewedArtifacts": [
+    {
+      "id": "raw-v2",
+      "path": "docs/dataset/raw/v2/0051-policy-version-canonical-unsigned-decimal.json",
+      "sha256": "f37b33e4205e6a0bfc23ac703f299055dd3c45e72e6876a56e9294196e392de8",
+      "byteSize": 156040,
+      "unchanged": true
+    },
+    {
+      "id": "quarantined-sft",
+      "originalPath": "docs/dataset/curated/quarantine/0051-policy-version-canonical-unsigned-decimal.messages.json",
+      "preservedPath": "docs/dataset/artifacts/0051-policy-version-canonical-unsigned-decimal/superseded/quarantined-sft-3c275e150a2b247722d71784b02878720cfb2f042030dfc786973139897d092a.messages.json",
+      "sha256": "3c275e150a2b247722d71784b02878720cfb2f042030dfc786973139897d092a",
+      "byteSize": 124437,
+      "messagesCanonicalSha256": "c033a64c91fb432be9f930d7103926f1cbcc95f04f2c9401e114e0d368f65d37",
+      "unchanged": true
+    },
+    {
+      "id": "implementation-patch",
+      "path": "docs/dataset/artifacts/0051-policy-version-canonical-unsigned-decimal/worktree.patch",
+      "sha256": "a3699cee016c570c8785779ddb0972351d07842703860033f8662c43ea9276b6",
+      "byteSize": 6358,
+      "unchanged": true
+    },
+    {
+      "id": "trace-validation",
+      "path": "docs/dataset/artifacts/0051-policy-version-canonical-unsigned-decimal/trace-validation.json",
+      "sha256": "624d7ec12b7bb35a9e9310b689fa4d678b38829befcef80598a4dbc19387a34d",
+      "byteSize": 23332,
+      "unchanged": true
+    },
+    {
+      "id": "verification-evidence",
+      "path": "docs/dataset/artifacts/0051-policy-version-canonical-unsigned-decimal/verification-evidence.json",
+      "sha256": "815a50f389c9c90506a1d095213098346fe75ad0db8bc7fcc3efe52f89483f90",
+      "byteSize": 7566,
+      "unchanged": true
+    }
+  ],
+  "sourceSealedTrace": {
+    "traceId": "e0c6e813-1b81-4314-b18b-fa848d844958",
+    "eventsSha256": "94d78fa8bdf8a726b9b12bcef177f6d457ca778c78fffe7235b7332d802af9e8",
+    "metadataSha256": "4ddb4ae92e612a9e383eb3109c677a69aef0f1d2c6be217bad2211c1f5e5a9f8",
+    "sealSha256": "8c0fb8e97a7d74c676fd48afc277d7c2f89f1b00f91da108884b8a8fbde45e04",
+    "eventCount": 436,
+    "finalEventHash": "782721be127567f4ae5d7bd54816eb97f2313959ab7811010a69e331b2351ee9"
+  },
+  "checksPerformed": {
+    "sealAndHashChain": "PASS",
+    "sourceToolPairing": "PASS_71_OF_71_OF_71",
+    "candidatePairMapping": "PASS_35_OF_35",
+    "candidatePrivacy": "PASS",
+    "structuralAndGeneratedRedGreen": "PASS",
+    "implementationPatchAndAncestry": "PASS_DIRECT_CHILD_EXACT_THREE_FILES",
+    "canonicalParsingScope": "PASS",
+    "requirementGrounding": "PASS_PARTIAL_DOMAIN_EVIDENCE_NO_SCENARIO_COMPLETION",
+    "datasetValidator": "PASS_WITH_SEALED_TRACES",
+    "candidateCausalChronology": "FAIL"
+  },
+  "blockingFindings": [
+    {
+      "id": "OMITTED_INTENT_TO_ADD_STATE_TRANSITION",
+      "finding": "The candidate shows the three files as untracked, then retains a plain git diff observation containing their complete patch. It omits sealed assistant/start/end sequences 336/337/338 for call_CiQPKeaRyLZl1sop4XnsNjxE|fc_0554471301f12f0f016a58743a2f4881918d6a49c4578b8f1d, which ran git add -N over the exact three paths and made that patch observation possible."
+    },
+    {
+      "id": "OMITTED_STAGING_STATE_TRANSITION",
+      "finding": "The candidate retains the successful commit observation but omits sealed assistant/start/end sequences 372/373/374 for call_M99PA3exTCbPkMrc08dcwLYK|fc_0554471301f12f0f016a58745da96881918ce6eaebd82dbf82, which ran git add over the exact three paths. Candidate-visible state therefore cannot produce the retained commit."
+    }
+  ],
+  "nonBlockingFindings": [
+    {
+      "id": "TOOL_REGISTRY_FINGERPRINT_DISAGREEMENT",
+      "runtime": "e173ee8606117faa8c98e39f2a851f2206b1505f9e1b60cb68e039bd33ad057d",
+      "metadataAndHandoff": "e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5",
+      "valuesAgree": false,
+      "disposition": "DISCLOSED_NON_BLOCKING_PROVENANCE_WARNING"
+    }
+  ],
+  "exclusions": {
+    "rl": "NOT_EMITTED",
+    "preference": "NOT_EMITTED",
+    "evaluation": "NOT_EMITTED"
+  },
+  "requiredCorrection": {
+    "preserveExistingRawAndCandidateBytes": true,
+    "requiredToolCallIds": [
+      "call_CiQPKeaRyLZl1sop4XnsNjxE|fc_0554471301f12f0f016a58743a2f4881918d6a49c4578b8f1d",
+      "call_M99PA3exTCbPkMrc08dcwLYK|fc_0554471301f12f0f016a58745da96881918ce6eaebd82dbf82"
+    ],
+    "expectedStructuredToolPairs": 37,
+    "expectedMessageCount": 76,
+    "appendOnlyCorrectionOverlayRequired": true,
+    "freshIndependentRereviewRequired": true,
+    "promotionAuthorized": false
+  },
+  "reason": "Independent curator trace 2f1033ee-1a47-427d-8c68-36a7d79c5a79 found two omitted causal Git state transitions in candidate SHA-256 3c275e150a2b247722d71784b02878720cfb2f042030dfc786973139897d092a. Behavior verification remains effective, but SFT promotion is blocked until a separately hashed corrected 37-pair derivation receives fresh independent rereview. Raw and reviewed candidate bytes remain immutable; the disclosed tool-registry fingerprint warning remains in force; no RL, preference, or evaluation output is authorized."
+}

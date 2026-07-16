@@ -1,0 +1,286 @@
+{
+  "schemaVersion": "dataset-curation-correction-overlay-v1",
+  "episodeId": "0051-policy-version-canonical-unsigned-decimal",
+  "status": "CORRECTED_PENDING_REREVIEW",
+  "scope": "IMMUTABLE_RAW_AND_SUPERSEDED_CANDIDATE_PLUS_CAUSAL_GIT_STATE_TRANSITION_DERIVATION_AND_MUTABLE_CLASSIFICATION_ONLY",
+  "curatorDecision": {
+    "curatorStatus": "NEEDS_HUMAN_REVIEW",
+    "decision": "CORRECTION",
+    "promotionEligible": false,
+    "traceId": "2f1033ee-1a47-427d-8c68-36a7d79c5a79",
+    "promptVersion": "bdd-java-dataset-curator-v2",
+    "reviewedDatasetCommit": "dd483b6dbe3c4c521ae223a6ab382b1beeec82bd",
+    "reviewedDatasetTree": "9ae203f3030c2fce8836afbf7fdd090472173bf6",
+    "implementationCommit": "aa1252c783d794911cce14141d1e7d1ed10c80e0",
+    "partitionFamily": "kms-key-policy-identity",
+    "coPartitionWith": [
+      "0050-policy-id-canonical-base64url"
+    ],
+    "blockingFindings": [
+      {
+        "id": "OMITTED_INTENT_TO_ADD_STATE_TRANSITION",
+        "finding": "The reviewed candidate omitted sealed call_CiQPKeaRyLZl1sop4XnsNjxE|fc_0554471301f12f0f016a58743a2f4881918d6a49c4578b8f1d and its observation. The git add -N transition was required for the later selected plain git diff observation to expose the patch for previously untracked files."
+      },
+      {
+        "id": "OMITTED_STAGING_STATE_TRANSITION",
+        "finding": "The reviewed candidate omitted sealed call_M99PA3exTCbPkMrc08dcwLYK|fc_0554471301f12f0f016a58745da96881918ce6eaebd82dbf82 and its observation. The git add transition was required for the later selected commit observation."
+      }
+    ],
+    "nonBlockingFindings": [
+      {
+        "id": "TOOL_REGISTRY_FINGERPRINT_DISAGREEMENT",
+        "runtime": "e173ee8606117faa8c98e39f2a851f2206b1505f9e1b60cb68e039bd33ad057d",
+        "metadataAndHandoff": "e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5",
+        "valuesAgree": false,
+        "disposition": "DISCLOSED_NON_BLOCKING_PROVENANCE_WARNING_PRESERVED"
+      }
+    ],
+    "persistedReview": {
+      "path": "docs/dataset/artifacts/final-curation/0051-independent-review.json",
+      "sha256": "e097301a6876f24edb7f8f670ee15b32bd7aecc0dfa00d7c05496ebbfccb932b",
+      "byteSize": 7796
+    },
+    "reviewedArtifacts": [
+      {
+        "id": "raw-v2",
+        "path": "docs/dataset/raw/v2/0051-policy-version-canonical-unsigned-decimal.json",
+        "sha256": "f37b33e4205e6a0bfc23ac703f299055dd3c45e72e6876a56e9294196e392de8",
+        "byteSize": 156040
+      },
+      {
+        "id": "quarantined-sft",
+        "originalPath": "docs/dataset/curated/quarantine/0051-policy-version-canonical-unsigned-decimal.messages.json",
+        "preservedPath": "docs/dataset/artifacts/0051-policy-version-canonical-unsigned-decimal/superseded/quarantined-sft-3c275e150a2b247722d71784b02878720cfb2f042030dfc786973139897d092a.messages.json",
+        "sha256": "3c275e150a2b247722d71784b02878720cfb2f042030dfc786973139897d092a",
+        "byteSize": 124437,
+        "messagesCanonicalSha256": "c033a64c91fb432be9f930d7103926f1cbcc95f04f2c9401e114e0d368f65d37"
+      },
+      {
+        "id": "implementation-patch",
+        "path": "docs/dataset/artifacts/0051-policy-version-canonical-unsigned-decimal/worktree.patch",
+        "sha256": "a3699cee016c570c8785779ddb0972351d07842703860033f8662c43ea9276b6",
+        "byteSize": 6358
+      },
+      {
+        "id": "trace-validation",
+        "path": "docs/dataset/artifacts/0051-policy-version-canonical-unsigned-decimal/trace-validation.json",
+        "sha256": "624d7ec12b7bb35a9e9310b689fa4d678b38829befcef80598a4dbc19387a34d",
+        "byteSize": 23332
+      },
+      {
+        "id": "verification-evidence",
+        "path": "docs/dataset/artifacts/0051-policy-version-canonical-unsigned-decimal/verification-evidence.json",
+        "sha256": "815a50f389c9c90506a1d095213098346fe75ad0db8bc7fcc3efe52f89483f90",
+        "byteSize": 7566
+      }
+    ],
+    "sealedTrace": {
+      "events": {
+        "path": "trajectory://019f5dc5-436e-7600-9301-15f4d2cd4e03/2f1033ee-1a47-427d-8c68-36a7d79c5a79/events.jsonl",
+        "sha256": "d2abcee96029a17cf6bc21c799c3e907e6b737fa10fd34bf65c3ee7a3907e12c",
+        "byteSize": 1388198
+      },
+      "metadata": {
+        "path": "trajectory://019f5dc5-436e-7600-9301-15f4d2cd4e03/2f1033ee-1a47-427d-8c68-36a7d79c5a79/metadata.json",
+        "sha256": "3e58853e952d8af1869afb5d208d11b653faff0b3c5eacfde8428916f226a098",
+        "byteSize": 124605
+      },
+      "seal": {
+        "path": "trajectory://019f5dc5-436e-7600-9301-15f4d2cd4e03/2f1033ee-1a47-427d-8c68-36a7d79c5a79/seal.json",
+        "sha256": "08922fc0d655cadc98ec08be295dcc3f204da3d94266528b8ee029b28d64f116",
+        "byteSize": 247449
+      },
+      "eventCount": 241,
+      "finalEventHash": "7e57bb38446cab9f9a21d0090b2e9d2bda8ecbc234c42ed152fbd7fec96fb0b9",
+      "assistantToolCalls": 57,
+      "toolExecutionStarts": 57,
+      "toolExecutionEnds": 57,
+      "complete": true,
+      "exitCode": 0,
+      "changedFiles": []
+    }
+  },
+  "immutableSources": {
+    "rawEpisode": {
+      "path": "docs/dataset/raw/v2/0051-policy-version-canonical-unsigned-decimal.json",
+      "sha256": "f37b33e4205e6a0bfc23ac703f299055dd3c45e72e6876a56e9294196e392de8",
+      "byteSize": 156040,
+      "unchanged": true
+    },
+    "sourceTrace": {
+      "traceId": "e0c6e813-1b81-4314-b18b-fa848d844958",
+      "eventsSha256": "94d78fa8bdf8a726b9b12bcef177f6d457ca778c78fffe7235b7332d802af9e8",
+      "metadataSha256": "4ddb4ae92e612a9e383eb3109c677a69aef0f1d2c6be217bad2211c1f5e5a9f8",
+      "sealSha256": "8c0fb8e97a7d74c676fd48afc277d7c2f89f1b00f91da108884b8a8fbde45e04",
+      "eventCount": 436,
+      "finalEventHash": "782721be127567f4ae5d7bd54816eb97f2313959ab7811010a69e331b2351ee9",
+      "referencesUnchanged": true
+    },
+    "implementationPatch": {
+      "path": "docs/dataset/artifacts/0051-policy-version-canonical-unsigned-decimal/worktree.patch",
+      "sha256": "a3699cee016c570c8785779ddb0972351d07842703860033f8662c43ea9276b6",
+      "byteSize": 6358,
+      "unchanged": true
+    },
+    "traceValidation": {
+      "path": "docs/dataset/artifacts/0051-policy-version-canonical-unsigned-decimal/trace-validation.json",
+      "sha256": "624d7ec12b7bb35a9e9310b689fa4d678b38829befcef80598a4dbc19387a34d",
+      "byteSize": 23332,
+      "unchanged": true
+    },
+    "verificationEvidence": {
+      "path": "docs/dataset/artifacts/0051-policy-version-canonical-unsigned-decimal/verification-evidence.json",
+      "sha256": "815a50f389c9c90506a1d095213098346fe75ad0db8bc7fcc3efe52f89483f90",
+      "byteSize": 7566,
+      "unchanged": true
+    }
+  },
+  "supersededDerivedView": {
+    "originalPath": "docs/dataset/curated/quarantine/0051-policy-version-canonical-unsigned-decimal.messages.json",
+    "preservedPath": "docs/dataset/artifacts/0051-policy-version-canonical-unsigned-decimal/superseded/quarantined-sft-3c275e150a2b247722d71784b02878720cfb2f042030dfc786973139897d092a.messages.json",
+    "sha256": "3c275e150a2b247722d71784b02878720cfb2f042030dfc786973139897d092a",
+    "byteSize": 124437,
+    "messagesCanonicalSha256": "c033a64c91fb432be9f930d7103926f1cbcc95f04f2c9401e114e0d368f65d37",
+    "immutable": true,
+    "curatorDisposition": "NEEDS_HUMAN_REVIEW_CAUSAL_CHRONOLOGY_CORRECTION_REQUIRED"
+  },
+  "replacementDerivedView": {
+    "path": "docs/dataset/curated/quarantine/0051-policy-version-canonical-unsigned-decimal.messages.json",
+    "sha256": "9e2d179595a36f0fe43687e07f362d7d2e805b4367180d5158e7c132bf96031d",
+    "byteSize": 126603,
+    "curationStatus": "QUARANTINED",
+    "correctionStatus": "CORRECTED_PENDING_REREVIEW",
+    "independentApprovalRequired": true,
+    "promotionBlocked": true,
+    "messageCount": 76,
+    "roleCounts": {
+      "system": 1,
+      "user": 1,
+      "assistant": 37,
+      "tool": 37
+    },
+    "selectedToolCalls": 37,
+    "structuredToolPairs": 37,
+    "messagesCanonicalSha256": "9c4212618137e10cc5da8de04eccdd0d76a58094b2ca474197cf20579882f40f",
+    "allPriorMessagesUnchanged": true,
+    "onlyAddedSourceToolPairs": [
+      "call_CiQPKeaRyLZl1sop4XnsNjxE|fc_0554471301f12f0f016a58743a2f4881918d6a49c4578b8f1d",
+      "call_M99PA3exTCbPkMrc08dcwLYK|fc_0554471301f12f0f016a58745da96881918ce6eaebd82dbf82"
+    ],
+    "boundCuratorTraceId": "2f1033ee-1a47-427d-8c68-36a7d79c5a79"
+  },
+  "causalChronologyCorrections": [
+    {
+      "purpose": "INTENT_TO_ADD_STATE_TRANSITION",
+      "toolCallId": "call_CiQPKeaRyLZl1sop4XnsNjxE|fc_0554471301f12f0f016a58743a2f4881918d6a49c4578b8f1d",
+      "sourceAssistantSequence": 336,
+      "sourceAssistantEventHash": "b5fa0d945b286df4b68fbc63672e87a16a5bb8fe1c30204fc8760f1b8351b988",
+      "sourceStartSequence": 337,
+      "sourceStartEventHash": "b3ad0d1666614ee37240aba0672a144d2969a141b1fdcffa990e1e291d84a26f",
+      "sourceEndSequence": 338,
+      "sourceEndEventHash": "9d87a16830f947f5e71d4aee682759761a82d6797f9cb6dda754d06554311f1b",
+      "replacementAssistantMessageIndex": 62,
+      "replacementToolMessageIndex": 63,
+      "toolName": "bash",
+      "exactCommand": "git add -N -- trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/InvalidPolicyVersionException.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicyVersion.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyVersionSpec.java",
+      "exactObservation": "(no output)"
+    },
+    {
+      "purpose": "STAGING_STATE_TRANSITION",
+      "toolCallId": "call_M99PA3exTCbPkMrc08dcwLYK|fc_0554471301f12f0f016a58745da96881918ce6eaebd82dbf82",
+      "sourceAssistantSequence": 372,
+      "sourceAssistantEventHash": "897deff5256601b7da081b74806b46885fb2eedab8e40560d551fe6d85a6cf90",
+      "sourceStartSequence": 373,
+      "sourceStartEventHash": "510b28bdd70a92f53c0840a97bd0e631b07df30991d33eac02e7041a8bdf47b4",
+      "sourceEndSequence": 374,
+      "sourceEndEventHash": "25a8cc925dba77f629deaa96ccaa840c5079723200c63b8fb9fe026fc9e8a437",
+      "replacementAssistantMessageIndex": 70,
+      "replacementToolMessageIndex": 71,
+      "toolName": "bash",
+      "exactCommand": "git add -- trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/InvalidPolicyVersionException.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicyVersion.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyVersionSpec.java",
+      "exactObservation": "(no output)"
+    }
+  ],
+  "blockingFindingsResolution": [
+    {
+      "id": "OMITTED_INTENT_TO_ADD_STATE_TRANSITION",
+      "resolution": "The corrected view now places the exact sealed git add -N structured call and no-output observation after the untracked status and before the plain git diff call."
+    },
+    {
+      "id": "OMITTED_STAGING_STATE_TRANSITION",
+      "resolution": "The corrected view now places the exact sealed git add structured call and no-output observation after report hashing and before the commit call, preserving sealed source order."
+    }
+  ],
+  "toolRegistryProvenance": {
+    "authoritativeRuntimeSource": "sealed source event sequence 0 multi_agent_trace_metadata.toolRegistryFingerprint",
+    "runtimeFingerprint": "e173ee8606117faa8c98e39f2a851f2206b1505f9e1b60cb68e039bd33ad057d",
+    "metadataFingerprint": "e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5",
+    "handoffFingerprint": "e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5",
+    "valuesAgree": false,
+    "valuesPreservedWithoutNormalization": true,
+    "disposition": "NON_BLOCKING_PROVENANCE_WARNING_PENDING_FRESH_INDEPENDENT_REREVIEW"
+  },
+  "effectiveStatus": {
+    "recordedCurationStatus": "BEHAVIOR_VERIFIED",
+    "effectiveCurationStatus": "BEHAVIOR_VERIFIED",
+    "derivedSftViewStatus": "QUARANTINED",
+    "correctionStatus": "CORRECTED_PENDING_REREVIEW",
+    "sftEligibility": "NEEDS_HUMAN_REVIEW",
+    "promotionBlocked": true,
+    "independentCuratorReviewRequested": true,
+    "curatorRereviewRequired": true,
+    "rlSidecar": "NOT_EMITTED",
+    "preferenceArtifact": "NOT_EMITTED",
+    "evaluationEligibility": "NOT_ELIGIBLE",
+    "evaluationArtifact": "NOT_EMITTED"
+  },
+  "validation": {
+    "status": "PASS_WITH_DISCLOSED_TOOL_REGISTRY_AND_PRE_EXISTING_AGENT_CONTRACT_WARNINGS_PENDING_FRESH_CURATOR",
+    "rawEpisodeSchemaAndImmutability": "PASS_SHA256_f37b33e4205e6a0bfc23ac703f299055dd3c45e72e6876a56e9294196e392de8",
+    "supersededCandidateImmutability": "PASS_SHA256_3c275e150a2b247722d71784b02878720cfb2f042030dfc786973139897d092a",
+    "curatorSealAndHashChain": "PASS_241_EVENTS",
+    "curatorStructuredToolPairing": "PASS_57_OF_57_OF_57",
+    "sourceSealAndHashChain": "PASS_436_EVENTS",
+    "sourceStructuredToolPairing": "PASS_71_OF_71_OF_71",
+    "candidateShape": "PASS_76_MESSAGES_37_ASSISTANT_37_TOOL_37_STRUCTURED_PAIRS",
+    "candidateCausalChronology": "PASS_SEQUENCES_336_337_338_BEFORE_PATCH__372_373_374_BEFORE_COMMIT",
+    "allPriorMessagesUnchanged": "PASS",
+    "messagesCanonicalSha256": "9c4212618137e10cc5da8de04eccdd0d76a58094b2ca474197cf20579882f40f",
+    "privacyCheck": "PASS_76_MESSAGES",
+    "datasetValidator": "PASS",
+    "rlDatasetValidator": "PASS_NO_0051_SIDECAR",
+    "auditCorrectionValidator": "PASS_WITH_SEALED_TRACES",
+    "gitDiffCheck": "PASS_DATASET_CORRECTION_ONLY",
+    "agentContractValidator": "WARN_4_PRE_EXISTING_AGENTS_MD_POLICY_TEXT_FAILURES"
+  },
+  "freshRereviewHandoff": {
+    "required": true,
+    "status": "PENDING_FRESH_INDEPENDENT_REVIEW",
+    "reviewer": "dataset-curator",
+    "artifactPath": "docs/dataset/curated/quarantine/0051-policy-version-canonical-unsigned-decimal.messages.json",
+    "artifactSha256": "9e2d179595a36f0fe43687e07f362d7d2e805b4367180d5158e7c132bf96031d",
+    "artifactByteSize": 126603,
+    "messagesCanonicalSha256": "9c4212618137e10cc5da8de04eccdd0d76a58094b2ca474197cf20579882f40f",
+    "rawEpisodeSha256": "f37b33e4205e6a0bfc23ac703f299055dd3c45e72e6876a56e9294196e392de8",
+    "supersededArtifactPath": "docs/dataset/artifacts/0051-policy-version-canonical-unsigned-decimal/superseded/quarantined-sft-3c275e150a2b247722d71784b02878720cfb2f042030dfc786973139897d092a.messages.json",
+    "supersededArtifactSha256": "3c275e150a2b247722d71784b02878720cfb2f042030dfc786973139897d092a",
+    "correctionReviewPath": "docs/dataset/artifacts/final-curation/0051-independent-review.json",
+    "correctionReviewSha256": "e097301a6876f24edb7f8f670ee15b32bd7aecc0dfa00d7c05496ebbfccb932b",
+    "partitionFamily": "kms-key-policy-identity",
+    "coPartitionWith": [
+      "0050-policy-id-canonical-base64url"
+    ],
+    "requestedDecision": "FRESH_INDEPENDENT_SFT_REREVIEW",
+    "requiredChecks": [
+      "Bind the exact unchanged raw, superseded candidate, corrected candidate, review, and correction-overlay hashes.",
+      "Confirm exact source pairs 336/337/338 and 372/373/374 occur in corrected candidate order before their dependent patch and commit actions.",
+      "Confirm all 72 prior messages are unchanged and only the two requested structured call/observation pairs were added.",
+      "Confirm the runtime-versus-metadata/handoff tool-registry fingerprint warning remains disclosed with valuesAgree=false."
+    ],
+    "prohibitedOutputs": [
+      "RL",
+      "PREFERENCE",
+      "EVALUATION"
+    ]
+  }
+}
