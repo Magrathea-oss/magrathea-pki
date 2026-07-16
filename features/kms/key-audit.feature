@@ -416,6 +416,66 @@ Feature: KMS Audit Trail for Key Operations
         | no event or marker has been written                           | primary event  | writes and forces the exact event in the recovery event slot, then writes and forces the recovery marker | recovery event |
         | the complete primary event was written and durably forced     | primary marker | leaves the recovery event slot empty, then writes and forces the recovery marker                         | primary event  |
 
+    Scenario Outline: Never treat complete non-prefix event-frame corruption as a recoverable tear
+      Given the allocation is durable
+      And <precedingState>
+      And the <eventSlot> contains a complete 4096-byte event frame with <corruption>
+      And every later slot is empty
+      And the complete outbox bytes, write count, and force count are recorded
+      When a new audit port attempts to reopen the outbox and retry the exact canonical event
+      Then the audit port returns "POLICY_DENIAL_AUDIT_COMMIT_FAILURE" without acknowledging a durable commitment
+      And the complete frame corruption is rejected as non-prefix corruption rather than treated as empty or true prefix-torn
+      And no recovery event or marker write, force, selection, or commitment occurs
+      And the write count and force count remain unchanged
+      And reopening again yields the complete outbox bytes unchanged
+      And no extent or slot is truncated, rewritten, deleted, replaced, skipped, or reused
+
+      Examples:
+        | precedingState                                                                   | eventSlot            | corruption                                                                                                     |
+        | no primary event or marker has been written                                      | primary event slot   | invalid event magic                                                                                            |
+        | no primary event or marker has been written                                      | primary event slot   | unsupported event-frame version                                                                                |
+        | no primary event or marker has been written                                      | primary event slot   | fixed frame length other than 4096                                                                              |
+        | no primary event or marker has been written                                      | primary event slot   | copy ordinal other than the primary ordinal                                                                     |
+        | no primary event or marker has been written                                      | primary event slot   | canonicalLength zero                                                                                            |
+        | no primary event or marker has been written                                      | primary event slot   | canonicalLength greater than 4000                                                                               |
+        | no primary event or marker has been written                                      | primary event slot   | canonicalLength inconsistent with the complete canonical bytes                                                  |
+        | no primary event or marker has been written                                      | primary event slot   | canonical-event hash mismatch with the frame checksum recomputed for the modified complete frame               |
+        | no primary event or marker has been written                                      | primary event slot   | a nonzero incorrect frame checksum                                                                              |
+        | no primary event or marker has been written                                      | primary event slot   | nonzero padding after the encoded frame                                                                         |
+        | the primary event is true prefix-torn and the primary marker is empty             | recovery event slot  | invalid event magic                                                                                            |
+        | the primary event is true prefix-torn and the primary marker is empty             | recovery event slot  | unsupported event-frame version                                                                                |
+        | the primary event is true prefix-torn and the primary marker is empty             | recovery event slot  | fixed frame length other than 4096                                                                              |
+        | the primary event is true prefix-torn and the primary marker is empty             | recovery event slot  | copy ordinal other than the recovery ordinal                                                                    |
+        | the primary event is true prefix-torn and the primary marker is empty             | recovery event slot  | canonicalLength zero                                                                                            |
+        | the primary event is true prefix-torn and the primary marker is empty             | recovery event slot  | canonicalLength greater than 4000                                                                               |
+        | the primary event is true prefix-torn and the primary marker is empty             | recovery event slot  | canonicalLength inconsistent with the complete canonical bytes                                                  |
+        | the primary event is true prefix-torn and the primary marker is empty             | recovery event slot  | canonical-event hash mismatch with the frame checksum recomputed for the modified complete frame               |
+        | the primary event is true prefix-torn and the primary marker is empty             | recovery event slot  | a nonzero incorrect frame checksum                                                                              |
+        | the primary event is true prefix-torn and the primary marker is empty             | recovery event slot  | nonzero padding after the encoded frame                                                                         |
+
+    Scenario Outline: Fail closed for each complete marker binding corruption
+      Given the allocation is durable
+      And <precedingState>
+      And a complete checksum-valid <markerSlot> is derived for the <selectedEventSlot> but has <bindingCorruption>
+      And every later slot is empty
+      And the complete outbox bytes, write count, and force count are recorded
+      When a new audit port attempts to reopen the outbox and retry the exact canonical event
+      Then the audit port returns "POLICY_DENIAL_AUDIT_COMMIT_FAILURE" without acknowledging a durable commitment
+      And the complete marker binding is rejected as corrupt rather than treated as empty or true prefix-torn
+      And no recovery event or marker write, force, selection, or commitment occurs
+      And the write count and force count remain unchanged
+      And reopening again yields the complete outbox bytes unchanged
+      And no extent or slot is truncated, rewritten, deleted, replaced, skipped, or reused
+
+      Examples:
+        | precedingState                                                                                  | markerSlot            | selectedEventSlot    | bindingCorruption                                                                  |
+        | the primary event is complete and durable                                                       | primary marker slot   | primary event slot   | an allocation-frame binding that does not hash the exact allocation                 |
+        | the primary event is complete and durable                                                       | primary marker slot   | primary event slot   | a selected-slot ordinal that does not identify the permitted complete event         |
+        | the primary event is complete and durable                                                       | primary marker slot   | primary event slot   | an event-frame binding that does not hash the exact selected frame and canonical hash |
+        | the primary event is true prefix-torn, the primary marker is empty, and the recovery event is complete and durable | recovery marker slot | recovery event slot | an allocation-frame binding that does not hash the exact allocation                 |
+        | the primary event is true prefix-torn, the primary marker is empty, and the recovery event is complete and durable | recovery marker slot | recovery event slot | a selected-slot ordinal that does not identify the permitted complete event         |
+        | the primary event is true prefix-torn, the primary marker is empty, and the recovery event is complete and durable | recovery marker slot | recovery event slot | an event-frame binding that does not hash the exact selected frame and canonical hash |
+
     Scenario Outline: Fail closed for an illegal, exhausted, or corrupt identity extent
       Given the outbox contains <unsafeState>
       And all outbox bytes, write counts, and force counts are recorded
@@ -423,22 +483,28 @@ Feature: KMS Audit Trail for Key Operations
       Then the audit port returns "POLICY_DENIAL_AUDIT_COMMIT_FAILURE"
       And no event from the affected or any later extent is acknowledged as committed
       And no allocation, event, or marker is written or forced
-      And every complete, torn, corrupt, and unallocated byte remains unchanged
+      And every complete, true prefix-torn, corrupt, empty, and unallocated byte remains unchanged
       And no extent or slot is truncated, rewritten, deleted, replaced, skipped, or reused
 
       Examples:
         | unsafeState                                                                                       |
-        | an unsupported outbox header or extent format version                                             |
-        | a torn allocation or an allocation with an invalid checksum                                       |
-        | an allocation whose PolicyEvaluationId or canonical-event hash does not bind the requested event  |
-        | a marker selecting an empty, torn, or corrupt event slot                                           |
-        | a marker whose allocation, selected-slot, or canonical-event-hash binding is invalid               |
-        | two allocations for the same PolicyEvaluationId                                                   |
-        | non-zero data outside a fixed extent or after an unfinished extent                                |
-        | primary and recovery event slots that are both physically torn or corrupt                         |
-        | primary and recovery marker slots that are both physically torn or corrupt                        |
-        | primary and recovery markers that validly select different event slots                            |
-        | a recovery marker present before the primary path is proved unusable                              |
+        | an unsupported outbox header version                                                              |
+        | an unsupported extent format version                                                              |
+        | a true prefix-torn allocation                                                                      |
+        | a complete allocation with an invalid checksum                                                     |
+        | an allocation whose PolicyEvaluationId does not bind the requested event                           |
+        | an allocation whose canonical-event hash does not bind the requested event                         |
+        | a marker selecting an empty event slot                                                              |
+        | a marker selecting a true prefix-torn event slot                                                    |
+        | a marker selecting a structurally corrupt complete event slot                                       |
+        | two allocations for the same PolicyEvaluationId                                                    |
+        | non-zero data outside a fixed extent or after an unfinished extent                                 |
+        | primary and recovery event slots that are both true prefix-torn                                    |
+        | primary and recovery event slots that are both structurally corrupt and complete                   |
+        | primary and recovery marker slots that are both true prefix-torn                                   |
+        | primary and recovery marker slots that are both structurally corrupt and complete                  |
+        | primary and recovery markers that validly select different event slots                             |
+        | a recovery marker present before the primary path is proved unusable                               |
 
     Scenario: Refuse an extent that cannot fit before mutating the bounded outbox
       Given fewer than 8576 bytes remain before the 16-MiB outbox maximum
