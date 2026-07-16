@@ -297,7 +297,7 @@ Feature: KMS Audit Trail for Key Operations
     And the signing provider is not invoked
     And neither durable store is changed
 
-  @functional-requirement @non-functional-requirement @implemented-and-validated @adr-0012 @REQ-KMS-KEY-AUDIT-004
+  @functional-requirement @non-functional-requirement @partial @adr-0012 @REQ-KMS-KEY-AUDIT-004
   Rule: Preserve canonical policy-denial evidence through a bounded local crash protocol
 
     Background:
