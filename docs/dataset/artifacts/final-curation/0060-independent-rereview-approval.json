@@ -1,0 +1,303 @@
+{
+  "schemaVersion": "independent-sft-rereview-approval-v1",
+  "approvalId": "approval0060",
+  "episodeId": "0060-policy-denial-event-canonical-secret-minimized",
+  "decision": "CURATED_SFT",
+  "correctionStatus": "APPROVED_BY_FRESH_INDEPENDENT_REREVIEW",
+  "reviewer": "dataset-curator",
+  "reviewedAt": "2026-07-16",
+  "curatorProvenance": {
+    "approvalId": "approval0060",
+    "curatorStatus": "APPROVED",
+    "decision": "CURATED_SFT_STATUS_ONLY_PROMOTION",
+    "promotionEligibility": "CURATED_SFT_STATUS_ONLY_PROMOTION",
+    "decisionTraceId": "785705ac-b954-4546-8d94-ad9f31fbd374",
+    "reviewedRepositoryHead": "680d92010857da96dcf77663052751e56659b43c",
+    "reviewedRepositoryTree": "6d650c3a823798d8802852fdc4e25f39d6e1f919",
+    "reviewedRepositoryParent": "c248197a3c187e2d30ade22f04598ec3dc87954d",
+    "promptVersion": "bdd-java-dataset-curator-v2",
+    "captureMode": "RAW_EVENT_STREAM",
+    "sealedTrace": {
+      "events": {
+        "path": "trajectory://019f5dc5-436e-7600-9301-15f4d2cd4e03/785705ac-b954-4546-8d94-ad9f31fbd374/events.jsonl",
+        "sha256": "8857659f122055a82f4b80990061c08ed2cc0cc102369603d69894d9e1b920cd",
+        "mediaType": "application/x-ndjson",
+        "byteSize": 1646051
+      },
+      "metadata": {
+        "path": "trajectory://019f5dc5-436e-7600-9301-15f4d2cd4e03/785705ac-b954-4546-8d94-ad9f31fbd374/metadata.json",
+        "sha256": "d5e382d3e7a914060e66f83888f7f14e1d8a192cf878a65f4a54aa71af2609ce",
+        "mediaType": "application/json",
+        "byteSize": 133703
+      },
+      "seal": {
+        "path": "trajectory://019f5dc5-436e-7600-9301-15f4d2cd4e03/785705ac-b954-4546-8d94-ad9f31fbd374/seal.json",
+        "sha256": "2c5a8b067be4e180de884e258977e754821969fb773e09ee4c3538ce40ab4fe9",
+        "mediaType": "application/json",
+        "byteSize": 265809
+      },
+      "eventCount": 193,
+      "finalEventHash": "17701780190f22bec78441abfb2b08f26e8c631cfc04f28bf7d5399376cb0714",
+      "assistantToolCalls": 39,
+      "toolExecutionStarts": 39,
+      "toolExecutionEnds": 39,
+      "complete": true,
+      "exitCode": 0,
+      "changedFiles": []
+    }
+  },
+  "sourceCaptureMode": "RAW_EVENT_STREAM",
+  "rawCurationStatus": "BEHAVIOR_VERIFIED",
+  "recordedCurationStatus": "BEHAVIOR_VERIFIED",
+  "effectiveCurationStatus": "CURATED_SFT",
+  "derivedSftStatus": "CURATED_SFT",
+  "sftEligibility": "APPROVED",
+  "promotionBlocked": false,
+  "curatorRereviewRequired": false,
+  "independentApprovalRequired": false,
+  "independentCuratorReviewRequested": false,
+  "parentEpisodeId": "0059-key-handle-utf8-byte-bound",
+  "partitionFamily": "kms-key-policy-identity",
+  "coPartitionWith": [
+    "incident-0006-javaspec-nested-enum-return-type-support",
+    "0050-policy-id-canonical-base64url",
+    "0051-policy-version-canonical-unsigned-decimal",
+    "0052-policy-rule-id-canonical-base64url",
+    "0053-policy-evaluation-id-canonical-base64url",
+    "0054-policy-operation-effect-closed-vocabulary",
+    "0055-policy-rule-typed-immutable",
+    "0056-policy-snapshot-bounded-immutable",
+    "0057-policy-decision-immutable-distinct-effect",
+    "0058-policy-evaluator-deterministic-composition",
+    "0059-key-handle-utf8-byte-bound"
+  ],
+  "futureContinuationsMustRemainInFamily": true,
+  "reviewedRepository": {
+    "correctionCommit": "680d92010857da96dcf77663052751e56659b43c",
+    "correctionTree": "6d650c3a823798d8802852fdc4e25f39d6e1f919",
+    "correctionParent": "c248197a3c187e2d30ade22f04598ec3dc87954d",
+    "datasetEpisodeCommit": "c248197a3c187e2d30ade22f04598ec3dc87954d",
+    "implementationCommit": "b84aa6f3ea28ba0dae491df69879f28e85e36e1c",
+    "implementationTree": "6d60db31b8844a0b6c008892298f3bbd28e44401",
+    "implementationBase": "1feaf901240b203930415df777caf34972909938"
+  },
+  "reviewedArtifacts": [
+    {
+      "id": "raw-v2-0060",
+      "path": "docs/dataset/raw/v2/0060-policy-denial-event-canonical-secret-minimized.json",
+      "sha256": "3dad9d95f2624d03ed703f86ed873d30c9e67bb6ef4741b8d627f05c209a1b4b",
+      "byteSize": 280143,
+      "unchanged": true
+    },
+    {
+      "id": "quarantined-sft-0060",
+      "path": "docs/dataset/curated/quarantine/0060-policy-denial-event-canonical-secret-minimized.messages.json",
+      "sha256": "f18de8d3599070418473cb5096fee42e6f77a058f311522fa1f047b659fb9a05",
+      "byteSize": 226327,
+      "messageCount": 104,
+      "structuredToolPairs": 53,
+      "messagesCanonicalSha256": "ce6f1fd8cd1cf552037c938a0635741f999d7e6dbbdbccc320f9513e37bbfe49",
+      "unchanged": true,
+      "preservedDisposition": "QUALITY_REJECTED_NO_PROMOTION_PENDING_PARTITION_CORRECTION_REREVIEW"
+    },
+    {
+      "id": "incident-0006",
+      "path": "docs/dataset/incidents/incident-0006-javaspec-nested-enum-return-type-support.json",
+      "sha256": "f2497835292f07115b4ead40b84fc35c391badd8448239a4701bb19db2293a8c",
+      "byteSize": 6173,
+      "unchanged": true,
+      "trainingEligibility": false,
+      "curationStatus": "FRAMEWORK_FAILURE"
+    },
+    {
+      "id": "partition-correction-overlay",
+      "path": "docs/dataset/artifacts/0060-policy-denial-event-canonical-secret-minimized/curator-correction-overlay.json",
+      "sha256": "290e4baf17be9bb3fa7c3404f8f851d122fc670f0d52734a614688b61e0bd59e",
+      "byteSize": 11272,
+      "unchanged": true,
+      "historicalStatus": "CORRECTED_PENDING_REREVIEW"
+    },
+    {
+      "id": "implementation-patch",
+      "path": "docs/dataset/artifacts/0060-policy-denial-event-canonical-secret-minimized/worktree.patch",
+      "sha256": "7014fceaac9b801627a21ef454c8ecacf0c429e3e5b22abfd97a03dc21f178ea",
+      "byteSize": 20092,
+      "unchanged": true
+    },
+    {
+      "id": "trace-validation",
+      "path": "docs/dataset/artifacts/0060-policy-denial-event-canonical-secret-minimized/trace-validation.json",
+      "sha256": "375cca5749149aaa6fd725ea480500877d363ef6252e4692fab74fdda4f482e8",
+      "byteSize": 27980,
+      "unchanged": true
+    },
+    {
+      "id": "verification-evidence",
+      "path": "docs/dataset/artifacts/0060-policy-denial-event-canonical-secret-minimized/verification-evidence.json",
+      "sha256": "da0ebf5bfa10b98b3c9ff73a2440a6f2ddce5b6b2e1f241d86a7e9120e316daa",
+      "byteSize": 7505,
+      "unchanged": true
+    }
+  ],
+  "approvedExport": {
+    "path": "docs/dataset/curated/sft/0060-policy-denial-event-canonical-secret-minimized.messages.json",
+    "sha256": "f18de8d3599070418473cb5096fee42e6f77a058f311522fa1f047b659fb9a05",
+    "byteSize": 226327,
+    "messagesCanonicalSha256": "ce6f1fd8cd1cf552037c938a0635741f999d7e6dbbdbccc320f9513e37bbfe49",
+    "byteIdenticalToReviewedArtifact": true,
+    "statusProvidedByOverlay": true
+  },
+  "priorDecisionAndCorrectionChain": {
+    "priorNonapproval": {
+      "decision": "SFT_PARTITION_CORRECTION_REQUIRED",
+      "status": "QUALITY_REJECTED",
+      "traceId": "6bf2e8de-b278-478e-9757-978a403387c8",
+      "eventsSha256": "7b4b356a291f2690816bea7af5c1b372c3bb765d9f71eb0803be9e6e55c5ed4c",
+      "metadataSha256": "1aa12f198bc4bfd61fb01f828abba125b78f1135abf916768733c5324a55b427",
+      "sealSha256": "43548bb407d9b7e2d0d2c3e573c9c1ee18c1e96f2d3d2b3658c307bdeaf842a7",
+      "eventCount": 253,
+      "finalEventHash": "740fb7106e5a2a945a7037d574e25e4ef35596fc94bbbe381e026b175cccba56",
+      "toolPairing": "56/56/56"
+    },
+    "correction": {
+      "status": "CORRECTED_PENDING_REREVIEW",
+      "overlayPath": "docs/dataset/artifacts/0060-policy-denial-event-canonical-secret-minimized/curator-correction-overlay.json",
+      "overlaySha256": "290e4baf17be9bb3fa7c3404f8f851d122fc670f0d52734a614688b61e0bd59e",
+      "rawCandidateIncidentAndPatchMutated": false,
+      "resolution": "The append-only correction binds incident-0006 and episode 0060 to one kms-key-policy-identity partition and one non-splittable policy-denial-event-nested-return-type-defect-retry family."
+    },
+    "effectiveResolution": "SUPERSEDED_FOR_EFFECTIVE_EPISODE_STATUS_BY_APPROVAL0060_WITHOUT_REWRITING_HISTORY"
+  },
+  "sourceSealedTraces": {
+    "episode": {
+      "traceId": "1b85766d-1e19-4805-9312-3dcec047ff3a",
+      "eventsSha256": "e4352aa0102018a7eb157fdb06e0e9e2f6062fc2e1f99517c3f114f3b26d9ad5",
+      "metadataSha256": "bf817c3c4ea721df1611221c731293407c83becb8fc98cdb1357dbcdcbb4710d",
+      "sealSha256": "a9c9b4bdd3871634c1a1a46c06e5a6423d257446b8957528f13010693f2a441d",
+      "eventCount": 421,
+      "toolPairing": "75/75/75"
+    },
+    "incident": {
+      "traceId": "aee0c03c-8b35-45c0-a80f-df00285415ba",
+      "eventsSha256": "49aebb0d9a8a1720d09439f21070ad1a58668f3552b873de66175456a5cd7959",
+      "metadataSha256": "eb887d11e1586387806d4684c43239520bdf1a6c9e349a79c0b84f47c64cd722",
+      "sealSha256": "a99140baf2935391efb37ea478ebc3230682aeb9aec94ce9df2081fe2fcb04eb",
+      "eventCount": 364,
+      "toolPairing": "59/59/59"
+    }
+  },
+  "partitionCorrectionBinding": {
+    "correctionOverlaySha256": "290e4baf17be9bb3fa7c3404f8f851d122fc670f0d52734a614688b61e0bd59e",
+    "incidentSha256": "f2497835292f07115b4ead40b84fc35c391badd8448239a4701bb19db2293a8c",
+    "partitionFamily": "kms-key-policy-identity",
+    "requiredCoPartitioning": [
+      "incident-0006-javaspec-nested-enum-return-type-support",
+      "0050-policy-id-canonical-base64url",
+      "0051-policy-version-canonical-unsigned-decimal",
+      "0052-policy-rule-id-canonical-base64url",
+      "0053-policy-evaluation-id-canonical-base64url",
+      "0054-policy-operation-effect-closed-vocabulary",
+      "0055-policy-rule-typed-immutable",
+      "0056-policy-snapshot-bounded-immutable",
+      "0057-policy-decision-immutable-distinct-effect",
+      "0058-policy-evaluator-deterministic-composition",
+      "0059-key-handle-utf8-byte-bound",
+      "0060-policy-denial-event-canonical-secret-minimized"
+    ],
+    "defectRetryFamilyId": "policy-denial-event-nested-return-type-defect-retry",
+    "members": [
+      "incident-0006-javaspec-nested-enum-return-type-support",
+      "0060-policy-denial-event-canonical-secret-minimized"
+    ],
+    "splitAcrossPartitionsAllowed": false,
+    "status": "APPROVED_BY_FRESH_INDEPENDENT_REREVIEW"
+  },
+  "toolRegistryProvenance": {
+    "authoritativeRuntimeSource": "sealed source event sequence 0 multi_agent_trace_metadata.toolRegistryFingerprint",
+    "runtimeEventSequence": 0,
+    "runtimeCombinedFingerprint": "e173ee8606117faa8c98e39f2a851f2206b1505f9e1b60cb68e039bd33ad057d",
+    "metadataCombinedFingerprint": "e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5",
+    "handoffCombinedFingerprint": "e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5",
+    "valuesAgree": false,
+    "valuesPreservedWithoutNormalization": true,
+    "disposition": "NON_BLOCKING_PROVENANCE_WARNING_PRESERVED_AFTER_INDEPENDENT_REREVIEW"
+  },
+  "checks": {
+    "rawByteImmutability": "PASS_SHA256_3DAD9D95F2624D03ED703F86ED873D30C9E67BB6EF4741B8D627F05C209A1B4B",
+    "quarantineByteImmutability": "PASS_SHA256_F18DE8D3599070418473CB5096FEE42E6F77A058F311522FA1F047B659FB9A05",
+    "incidentByteImmutability": "PASS_SHA256_F2497835292F07115B4EAD40B84FC35C391BADD8448239A4701BB19DB2293A8C",
+    "correctionOverlayByteImmutability": "PASS_SHA256_290E4BAF17BE9BB3FA7C3404F8F851D122FC670F0D52734A614688B61E0BD59E",
+    "exactExportByteEquality": "PASS",
+    "freshCuratorSealAndHashChain": "PASS_193_EVENTS",
+    "freshCuratorStructuredToolPairing": "PASS_39_OF_39_OF_39",
+    "priorCuratorSealAndHashChain": "PASS_253_EVENTS",
+    "priorCuratorStructuredToolPairing": "PASS_56_OF_56_OF_56",
+    "sourceEpisodeSealAndHashChain": "PASS_421_EVENTS",
+    "sourceEpisodeStructuredToolPairing": "PASS_75_OF_75_OF_75",
+    "sourceIncidentSealAndHashChain": "PASS_364_EVENTS",
+    "sourceIncidentStructuredToolPairing": "PASS_59_OF_59_OF_59",
+    "candidateShape": "PASS_104_MESSAGES_53_STRUCTURED_TOOL_PAIRS",
+    "messagesCanonicalSha256": "ce6f1fd8cd1cf552037c938a0635741f999d7e6dbbdbccc320f9513e37bbfe49",
+    "candidateChronology": "PASS_53_SOURCE_ORDERED_PAIRS",
+    "privacyAndHiddenReasoning": "PASS",
+    "redGreenChronology": "PASS",
+    "implementationPatchAndAncestry": "PASS_DIRECT_CHILD_EXACT_FIVE_FILES",
+    "newSubjectDescribeGenerateBoundary": "PASS_RECORD_FIRST_PRODUCTION_CREATION_BY_JAVASPEC_RUN_GENERATE",
+    "singleAtomicPureDomainBehavior": "PASS_CANONICAL_SECRET_MINIMIZED_POLICY_DENIAL_EVENT",
+    "temporaryArchiveReplay": "PASS_MAVEN_MODULE_SELECTED_1_OF_1_FULL_46_OF_46",
+    "datasetValidator": "PASS",
+    "auditValidatorWithSealedTraces": "PASS_AT_REREVIEW",
+    "partitionAndDefectRetryFamily": "PASS_NON_SPLITTABLE_KMS_KEY_POLICY_IDENTITY",
+    "toolRegistryFingerprintDisagreement": "PASS_PRESERVED_NON_BLOCKING_AFTER_INDEPENDENT_REREVIEW",
+    "unauthorizedOutputs": "PASS_NO_RL_PREFERENCE_OR_EVALUATION",
+    "corpusCountSynchronization": "REQUIRED_DURING_PROMOTION"
+  },
+  "requirementCoverage": {
+    "canonicalRequirementIds": [
+      "ADR-0012",
+      "REQ-KMS-KEY-AUDIT-004"
+    ],
+    "coverage": "PARTIAL_DOMAIN_EVIDENCE",
+    "scenarioCompletion": "NOT_CLAIMED",
+    "scenarioIds": [],
+    "note": "Only the canonical immutable secret-minimized denial-event value is verified, not serialization, durable append/replay, ports, application, adapters, providers, persistence, or acceptance-scenario completion."
+  },
+  "replayValidation": {
+    "status": "PASS_TEMPORARY_ARCHIVE",
+    "implementationCommit": "b84aa6f3ea28ba0dae491df69879f28e85e36e1c",
+    "order": "MAVEN_GENERATION_AND_VERIFY_THEN_DIRECT_JAVASPEC_REPLAY",
+    "maven": "PASS_MODULE_46_TESTS_JAVASPEC_46_OF_46",
+    "selected": "PASS_1_OF_1",
+    "full": "PASS_46_OF_46",
+    "repositoryMutated": false
+  },
+  "nonBlockingFindings": [
+    {
+      "id": "0060-TOOL-REGISTRY-FINGERPRINT",
+      "finding": "Runtime combined fingerprint e173ee8606117faa8c98e39f2a851f2206b1505f9e1b60cb68e039bd33ad057d differs from metadata and handoff combined fingerprint e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5; all exact values remain preserved without normalization and valuesAgree=false.",
+      "status": "PRESERVED_NON_BLOCKING_AFTER_INDEPENDENT_REREVIEW"
+    },
+    {
+      "id": "0060-PARTITION-CORRECTION-HISTORY",
+      "finding": "The immutable correction overlay and incident retain the prior QUALITY_REJECTED and CORRECTED_PENDING_REREVIEW history; effective approval is append-only and applies only to the unchanged episode candidate.",
+      "status": "PRESERVED_APPEND_ONLY_HISTORY"
+    },
+    {
+      "id": "0060-AUDIT-VALIDATOR-COUNTS",
+      "finding": "At rereview, corpus counts were 60 raw, 40 promoted, and 60 quarantine views. Synchronization to 60 raw, 41 promoted, and 60 quarantine views is required during promotion without changing reviewed evidence bytes.",
+      "status": "PERSISTENCE_UPDATE_REQUIRED"
+    },
+    {
+      "finding": "Four pre-existing installed AGENTS.md contract findings remain outside this status-only promotion.",
+      "status": "PRESERVED_NON_BLOCKING_EXTERNAL_GOVERNANCE_WARNING"
+    }
+  ],
+  "blockingFindings": [],
+  "exclusions": {
+    "rl": "NOT_EMITTED",
+    "preference": "NOT_EMITTED",
+    "evaluation": "NOT_EMITTED"
+  },
+  "evaluationEligibility": "NOT_ELIGIBLE",
+  "reason": "Fresh independent curator trace 785705ac-b954-4546-8d94-ad9f31fbd374 approved exact candidate SHA-256 f18de8d3599070418473cb5096fee42e6f77a058f311522fa1f047b659fb9a05 after reviewing correction commit 680d92010857da96dcf77663052751e56659b43c. Approval0060 authorizes only byte-identical CURATED_SFT status promotion. Raw, quarantine candidate, incident, prior correction overlay, defect/retry partition binding, and the runtime-versus-metadata/handoff registry warning remain preserved; no RL, preference, or evaluation output is authorized."
+}
