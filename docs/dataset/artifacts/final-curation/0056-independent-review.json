@@ -1,0 +1,178 @@
+{
+  "schemaVersion": "independent-sft-review-v1",
+  "reviewId": "review0056-sealed-exit-code-correction",
+  "episodeId": "0056-policy-snapshot-bounded-immutable",
+  "decision": "QUALITY_REJECTED",
+  "reviewer": "dataset-curator",
+  "reviewedAt": "2026-07-16",
+  "curatorProvenance": {
+    "curatorStatus": "QUALITY_REJECTED",
+    "decision": "SFT_EVIDENCE_CORRECTION_REQUIRED",
+    "promotionAuthorized": false,
+    "decisionTraceId": "7ba09f40-ecd7-48eb-a50a-d0f58b42576b",
+    "reviewedRepositoryHead": "850f5c00451bdb3713ed8758aa77d56e5518b3e2",
+    "reviewedRepositoryTree": "6012cea56afc3c88f031c91127c2129b93193710",
+    "promptVersion": "bdd-java-dataset-curator-v2",
+    "captureMode": "RAW_EVENT_STREAM",
+    "sealedTrace": {
+      "events": {
+        "path": "trajectory://019f5dc5-436e-7600-9301-15f4d2cd4e03/7ba09f40-ecd7-48eb-a50a-d0f58b42576b/events.jsonl",
+        "sha256": "f2149a950d37dcb49364ec6997a4a29acae053a2d79e6d532ee991ab0dc17eca",
+        "mediaType": "application/x-ndjson",
+        "byteSize": 1906537
+      },
+      "metadata": {
+        "path": "trajectory://019f5dc5-436e-7600-9301-15f4d2cd4e03/7ba09f40-ecd7-48eb-a50a-d0f58b42576b/metadata.json",
+        "sha256": "49e64b264b745743e2000779688517a65ec72e4d56d4693c7b67267ee0348fd6",
+        "mediaType": "application/json",
+        "byteSize": 129016
+      },
+      "seal": {
+        "path": "trajectory://019f5dc5-436e-7600-9301-15f4d2cd4e03/7ba09f40-ecd7-48eb-a50a-d0f58b42576b/seal.json",
+        "sha256": "e9c54d5a1674c92bd0000b2354f562a32fc03976cb663991047f15da0c21f1c7",
+        "mediaType": "application/json",
+        "byteSize": 256425
+      },
+      "eventCount": 253,
+      "finalEventHash": "788cb7b307e1870eba0ada724886324fe312c38bcbd0ad102f71b508db37c321",
+      "assistantToolCalls": 59,
+      "toolExecutionStarts": 59,
+      "toolExecutionEnds": 59,
+      "complete": true,
+      "exitCode": 0,
+      "changedFiles": []
+    }
+  },
+  "reviewedRepository": {
+    "datasetCommit": "850f5c00451bdb3713ed8758aa77d56e5518b3e2",
+    "datasetTree": "6012cea56afc3c88f031c91127c2129b93193710",
+    "implementationCommit": "718ae4198ac1004e268378dbe5dcafef50e35e1b",
+    "implementationTree": "4f53dadf4423eea7f3a0a12669cfcdb066e1055d",
+    "implementationBase": "fdf8ac2c9ab7fb182484e1f861ff1d207d421d0d"
+  },
+  "sourceCaptureMode": "RAW_EVENT_STREAM",
+  "rawCurationStatus": "BEHAVIOR_VERIFIED",
+  "recordedCurationStatus": "BEHAVIOR_VERIFIED",
+  "effectiveCurationStatus": "BEHAVIOR_VERIFIED",
+  "derivedSftStatus": "QUARANTINED",
+  "sftEligibility": "NEEDS_HUMAN_REVIEW",
+  "promotionBlocked": true,
+  "curatorRereviewRequired": true,
+  "independentCuratorReviewRequested": true,
+  "partitionFamily": "kms-key-policy-identity",
+  "coPartitionWith": [
+    "0050-policy-id-canonical-base64url",
+    "0051-policy-version-canonical-unsigned-decimal",
+    "0052-policy-rule-id-canonical-base64url",
+    "0053-policy-evaluation-id-canonical-base64url",
+    "0054-policy-operation-effect-closed-vocabulary",
+    "0055-policy-rule-typed-immutable"
+  ],
+  "reviewedArtifacts": [
+    {
+      "id": "raw-v2-0056",
+      "path": "docs/dataset/raw/v2/0056-policy-snapshot-bounded-immutable.json",
+      "sha256": "9ce9c0310a3a87aae2e3d48a0282b5b42bbe46ab1e2d1680b6b6ad6666ae927d",
+      "byteSize": 176214,
+      "unchanged": true
+    },
+    {
+      "id": "quarantined-sft-0056",
+      "path": "docs/dataset/curated/quarantine/0056-policy-snapshot-bounded-immutable.messages.json",
+      "sha256": "7ff0bb46b132a23d29834e8a4e2419255310c94b4470f49bf94f8c7c3742760e",
+      "byteSize": 143076,
+      "messageCount": 100,
+      "structuredToolPairs": 49,
+      "messagesCanonicalSha256": "5a622a2207ca24cb52575899d077685aa37c46c7f6a6ee77b19d83cc458a2c5c",
+      "unchanged": true
+    },
+    {
+      "id": "implementation-patch",
+      "path": "docs/dataset/artifacts/0056-policy-snapshot-bounded-immutable/worktree.patch",
+      "sha256": "26e56cdcaae8a9f7c1ce692a52e16d360f5cb7a754798e5a547ee93731328cf1",
+      "byteSize": 7768,
+      "unchanged": true
+    },
+    {
+      "id": "trace-validation",
+      "path": "docs/dataset/artifacts/0056-policy-snapshot-bounded-immutable/trace-validation.json",
+      "sha256": "712df68576041491ecb344a51a05895189ea6ccfffda0cb2da2174c942e6db72",
+      "byteSize": 29111,
+      "unchanged": true
+    },
+    {
+      "id": "verification-evidence",
+      "path": "docs/dataset/artifacts/0056-policy-snapshot-bounded-immutable/verification-evidence.json",
+      "sha256": "73e77db6d6bc9135b07b2f7786a95ad34298f06abd2a625bd3ff99c30666a670",
+      "byteSize": 8974,
+      "unchanged": true
+    }
+  ],
+  "sourceSealedTrace": {
+    "traceId": "b27f3ead-9a4f-45e6-93f5-35b7fb279546",
+    "eventsSha256": "78232b18bdf618ff16ccf8751d90119a58d4699091d6378eb5f88b5d707d96a7",
+    "metadataSha256": "2c955354d465fab9f8c87df8eb573dfcb11b33d83fa1befd8a885c4d39d2cbf0",
+    "sealSha256": "4f222ae4f3706e8622e0606e557d723a9b5a53b7bb1de9b4451054c72e4e9ed2",
+    "eventCount": 485,
+    "finalEventHash": "5549dc8fc5441ca4cfb0b05e62079b4d3aaacfbbd681d6ac658c41c7bb30037d",
+    "toolPairing": "79/79/79",
+    "hashChainValid": true
+  },
+  "checksPerformed": {
+    "validPureDomainTrainingTarget": "PASS",
+    "directChildExactThreeFilePatch": "PASS",
+    "describeGenerateFirstCreation": "PASS",
+    "redGreenChronology": "PASS",
+    "candidateOrderingAndPairing": "PASS_49_PAIRS_100_MESSAGES",
+    "exactToolNamesAndArguments": "PASS",
+    "candidatePrivacy": "PASS_ONLY_TWO_PRIVATE_ROOT_SUBSTITUTIONS",
+    "implementationActionsAndCompletePatchPresent": "PASS",
+    "snapshotBoundsDuplicateOrderingImmutabilityAtomicity": "PASS",
+    "temporaryArchiveReplay": "PASS_MAVEN_SELECTED_1_OF_1_FULL_42_OF_42",
+    "datasetValidator": "PASS",
+    "auditValidatorAtReview": "PASS_BUT_DID_NOT_COMPARE_STRUCTURED_EXIT_CODE_TO_SEALED_TERMINAL_CODE",
+    "toolRegistryWarning": "NON_BLOCKING_PRESERVED_VALUES_AGREE_FALSE",
+    "partitionGrouping": "PASS",
+    "rawExitCodeFidelity": "FAIL"
+  },
+  "blockingFindings": [
+    {
+      "id": "0056-RAW-EXIT-CODE-CONTRADICTION",
+      "artifact": "raw-v2-0056",
+      "jsonPointer": "/rawObservableEvents/28/exitCode",
+      "sourceSequence": 146,
+      "recordedExitCode": 1,
+      "sealedExitCode": 64,
+      "exactTerminalLine": "Command exited with code 64",
+      "sealedEventHash": "d3305b7d9a34c8d1c248b1be25d50627b02bdb875a30821882d29874cd6a5deb",
+      "resultSha256": "f61e3efdb8e5931dffce12ccaa688c70e60e0d88d67a49c8f73bcdfda5b067b5",
+      "resultByteSize": 3712,
+      "finding": "The immutable raw observable records exitCode 1 even though the hash-valid sealed observation ends exactly 'Command exited with code 64'. This contradiction blocks SFT promotion."
+    }
+  ],
+  "nonBlockingFindings": [
+    {
+      "id": "TOOL_REGISTRY_FINGERPRINT_DISAGREEMENT",
+      "runtime": "e173ee8606117faa8c98e39f2a851f2206b1505f9e1b60cb68e039bd33ad057d",
+      "metadataAndHandoff": "e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5",
+      "valuesAgree": false,
+      "disposition": "DISCLOSED_NON_BLOCKING_PROVENANCE_WARNING_PRESERVED"
+    }
+  ],
+  "requiredCorrection": {
+    "preserveExistingRawAndCandidateBytes": true,
+    "appendOnlyCorrectionOverlayRequired": true,
+    "requestedPath": "docs/dataset/artifacts/0056-policy-snapshot-bounded-immutable/curator-correction-overlay.json",
+    "supersedeRecordedExitCodeWith": 64,
+    "bindCorrectionToSealedSequenceAndHashes": true,
+    "freshIndependentRereviewRequired": true,
+    "promotionAuthorized": false
+  },
+  "exclusions": {
+    "rl": "NOT_EMITTED",
+    "preference": "NOT_EMITTED",
+    "evaluation": "NOT_EMITTED"
+  },
+  "evaluationEligibility": "NOT_ELIGIBLE",
+  "reason": "Independent curator trace 7ba09f40-ecd7-48eb-a50a-d0f58b42576b rejected SFT promotion because immutable raw field /rawObservableEvents/28/exitCode records 1 while sealed source sequence 146 and its exact terminal line establish exit 64. Behavior verification remains effective. Preserve raw and candidate bytes, append a hash-bound correction overlay, retain quarantine and the tool-registry warning with valuesAgree=false, and require fresh independent rereview before promotion."
+}

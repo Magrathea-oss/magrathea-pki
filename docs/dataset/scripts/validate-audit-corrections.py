@@ -13,6 +13,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import re
 
 ROOT = Path(__file__).resolve().parents[3]
 DATASET = ROOT / "docs/dataset"
@@ -39,6 +40,33 @@ def load(path: Path):
     except (OSError, json.JSONDecodeError) as exc:
         failures.append(f"cannot load {path.relative_to(ROOT)}: {exc}")
         return {}
+
+
+_EXIT_CODE_TERMINAL = re.compile(r"(?:^|\n)Command exited with code ([0-9]+)\s*$")
+
+
+def raw_exit_code_contradictions(episode: dict) -> list[dict]:
+    """Find structured raw exit codes that disagree with exact terminal output."""
+    contradictions = []
+    for index, event in enumerate(episode.get("rawObservableEvents", [])):
+        result = event.get("result")
+        if not isinstance(result, str):
+            continue
+        match = _EXIT_CODE_TERMINAL.search(result)
+        if not match:
+            continue
+        sealed_exit_code = int(match.group(1))
+        if event.get("exitCode") != sealed_exit_code:
+            contradictions.append({
+                "jsonPointer": f"/rawObservableEvents/{index}/exitCode",
+                "sourceSequence": event.get("sequence"),
+                "recordedExitCode": event.get("exitCode"),
+                "sealedExitCode": sealed_exit_code,
+                "exactTerminalLine": f"Command exited with code {sealed_exit_code}",
+                "resultSha256": hashlib.sha256(result.encode("utf-8")).hexdigest(),
+                "resultByteSize": len(result.encode("utf-8")),
+            })
+    return contradictions
 
 
 def local_ref(ref: dict, owner: str) -> None:
@@ -7569,13 +7597,19 @@ def main() -> int:
             "episode 0055 persistence synchronization, replay, or output classification mismatch")
 
     # Episode 0056 preserves immutable raw evidence and a privacy-safe quarantine
-    # candidate pending independent curator review. It has no promoted export.
+    # candidate. Independent review found one raw structured exit-code field that
+    # contradicts the exact sealed terminal output, so an append-only overlay
+    # supplies the effective correction while promotion remains blocked.
     episode_0056_id = "0056-policy-snapshot-bounded-immutable"
     raw_0056_path = DATASET / f"raw/v2/{episode_0056_id}.json"
     candidate_0056_path = DATASET / f"curated/quarantine/{episode_0056_id}.messages.json"
+    review_0056_path = DATASET / "artifacts/final-curation/0056-independent-review.json"
+    overlay_0056_path = DATASET / f"artifacts/{episode_0056_id}/curator-correction-overlay.json"
     expected_raw_hash_0056 = "9ce9c0310a3a87aae2e3d48a0282b5b42bbe46ab1e2d1680b6b6ad6666ae927d"
     expected_candidate_hash_0056 = "7ff0bb46b132a23d29834e8a4e2419255310c94b4470f49bf94f8c7c3742760e"
     expected_messages_hash_0056 = "5a622a2207ca24cb52575899d077685aa37c46c7f6a6ee77b19d83cc458a2c5c"
+    expected_review_hash_0056 = "046905c50a3f47463a689fb459ae5a8b15d3726649c39fbf377c7f55473e6011"
+    expected_overlay_hash_0056 = "c5298632f1f0a6cf30dde6acc81f49473d156f92260a969ca4d6e7f4b875b803"
     expected_runtime_fingerprint_0056 = "e173ee8606117faa8c98e39f2a851f2206b1505f9e1b60cb68e039bd33ad057d"
     expected_metadata_fingerprint_0056 = "e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5"
     expected_partition_0056 = [
@@ -7589,6 +7623,8 @@ def main() -> int:
     entry_0056 = by_id.get(episode_0056_id, {})
     raw_0056 = load(raw_0056_path)
     candidate_0056 = load(candidate_0056_path)
+    review_0056 = load(review_0056_path)
+    overlay_0056 = load(overlay_0056_path)
     require(raw_0056_path.is_file() and digest(raw_0056_path) == expected_raw_hash_0056 and
             raw_0056_path.stat().st_size == 176214,
             "episode 0056 raw hash or size mismatch")
@@ -7596,6 +7632,12 @@ def main() -> int:
             digest(candidate_0056_path) == expected_candidate_hash_0056 and
             candidate_0056_path.stat().st_size == 143076,
             "episode 0056 quarantine hash or size mismatch")
+    require(review_0056_path.is_file() and digest(review_0056_path) == expected_review_hash_0056 and
+            review_0056_path.stat().st_size == 8171,
+            "episode 0056 independent nonapproval review hash or size mismatch")
+    require(overlay_0056_path.is_file() and digest(overlay_0056_path) == expected_overlay_hash_0056 and
+            overlay_0056_path.stat().st_size == 11709,
+            "episode 0056 correction overlay hash or size mismatch")
     require(candidate_0056.get("derivation", {}).get("messagesCanonicalSha256") ==
             expected_messages_hash_0056 and
             candidate_0056.get("derivation", {}).get("structuredToolPairs") == 49 and
@@ -7611,6 +7653,8 @@ def main() -> int:
             entry_0056.get("datasetWriterStatus") == "ACCEPTED_RAW" and
             entry_0056.get("recordedCurationStatus") == "BEHAVIOR_VERIFIED" and
             entry_0056.get("effectiveCurationStatus") == "BEHAVIOR_VERIFIED" and
+            entry_0056.get("correctionStatus") == "CORRECTED_PENDING_REREVIEW" and
+            entry_0056.get("curatorRereviewRequired") is True and
             entry_0056.get("derivedSftView", {}).get("status") == "QUARANTINED" and
             entry_0056.get("derivedSftView", {}).get("independentApprovalRequired") is True and
             entry_0056.get("sftEligibility", {}).get("status") == "NEEDS_HUMAN_REVIEW" and
@@ -7622,6 +7666,16 @@ def main() -> int:
             "episode 0056 manifest quarantine gate or partition mismatch")
     derived_0056 = entry_0056.get("derivedSftView", {})
     local_ref(derived_0056, "episode 0056 quarantined SFT")
+    correction_ref_0056 = entry_0056.get("evidenceCorrections", [{}])[0]
+    review_ref_0056 = entry_0056.get("independentCurationReview", {})
+    local_ref(correction_ref_0056, "episode 0056 correction overlay")
+    local_ref(review_ref_0056, "episode 0056 nonapproval review")
+    require(correction_ref_0056.get("sha256") == expected_overlay_hash_0056 and
+            correction_ref_0056.get("status") == "CORRECTED_PENDING_REREVIEW" and
+            review_ref_0056.get("sha256") == expected_review_hash_0056 and
+            review_ref_0056.get("status") == "QUALITY_REJECTED" and
+            review_ref_0056.get("curatorTraceId") == "7ba09f40-ecd7-48eb-a50a-d0f58b42576b",
+            "episode 0056 manifest correction or nonapproval review binding mismatch")
     require(derived_0056.get("sha256") == expected_candidate_hash_0056 and
             derived_0056.get("messagesCanonicalSha256") == expected_messages_hash_0056 and
             derived_0056.get("structuredToolPairs") == 49,
@@ -7641,6 +7695,70 @@ def main() -> int:
             not (DATASET / f"rl/v1/sidecars/{episode_0056_id}.json").exists() and
             not (DATASET / f"rl/v1/preferences/{episode_0056_id}.json").exists(),
             "episode 0056 emitted an unauthorized RL, preference, or evaluation artifact")
+    expected_exit_contradiction_0056 = {
+        "jsonPointer": "/rawObservableEvents/28/exitCode",
+        "sourceSequence": 146,
+        "recordedExitCode": 1,
+        "sealedExitCode": 64,
+        "exactTerminalLine": "Command exited with code 64",
+        "resultSha256": "f61e3efdb8e5931dffce12ccaa688c70e60e0d88d67a49c8f73bcdfda5b067b5",
+        "resultByteSize": 3712,
+    }
+    all_exit_code_contradictions = {
+        episode_id: raw_exit_code_contradictions(episode)
+        for episode_id, episode in raw.items()
+        if raw_exit_code_contradictions(episode)
+    }
+    require(all_exit_code_contradictions == {
+                episode_0056_id: [expected_exit_contradiction_0056]
+            },
+            "raw structured exit-code contradictions changed or lack explicit correction handling")
+    correction_0056 = overlay_0056.get("evidenceCorrections", [{}])[0]
+    supersedes_0056 = correction_0056.get("supersedes", {})
+    sealed_observation_0056 = correction_0056.get("sealedObservation", {})
+    require(overlay_0056.get("status") == "CORRECTED_PENDING_REREVIEW" and
+            overlay_0056.get("curatorDecision", {}).get("curatorStatus") == "QUALITY_REJECTED" and
+            overlay_0056.get("curatorDecision", {}).get("decision") == "SFT_EVIDENCE_CORRECTION_REQUIRED" and
+            overlay_0056.get("curatorDecision", {}).get("promotionAuthorized") is False and
+            overlay_0056.get("effectiveStatus", {}).get("derivedSftViewStatus") == "QUARANTINED" and
+            overlay_0056.get("effectiveStatus", {}).get("promotionBlocked") is True and
+            overlay_0056.get("effectiveStatus", {}).get("curatorRereviewRequired") is True and
+            overlay_0056.get("effectiveStatus", {}).get("correctionStatus") == "CORRECTED_PENDING_REREVIEW",
+            "episode 0056 overlay status does not preserve nonapproval and rereview gate")
+    require(supersedes_0056.get("artifactSha256") == expected_raw_hash_0056 and
+            supersedes_0056.get("jsonPointer") == expected_exit_contradiction_0056["jsonPointer"] and
+            supersedes_0056.get("sourceSequence") == 146 and
+            supersedes_0056.get("recordedExitCode") == 1 and
+            correction_0056.get("correctedExitCode") == 64 and
+            sealed_observation_0056.get("toolExecutionEndSequence") == 146 and
+            sealed_observation_0056.get("eventHash") ==
+            "d3305b7d9a34c8d1c248b1be25d50627b02bdb875a30821882d29874cd6a5deb" and
+            sealed_observation_0056.get("resultSha256") ==
+            expected_exit_contradiction_0056["resultSha256"] and
+            sealed_observation_0056.get("resultByteSize") == 3712 and
+            sealed_observation_0056.get("exactTerminalLine") == "Command exited with code 64",
+            "episode 0056 overlay does not bind the exact raw field to sealed exit 64 evidence")
+    require(review_0056.get("decision") == "QUALITY_REJECTED" and
+            review_0056.get("curatorProvenance", {}).get("decision") ==
+            "SFT_EVIDENCE_CORRECTION_REQUIRED" and
+            review_0056.get("curatorProvenance", {}).get("decisionTraceId") ==
+            "7ba09f40-ecd7-48eb-a50a-d0f58b42576b" and
+            review_0056.get("promotionBlocked") is True and
+            review_0056.get("curatorRereviewRequired") is True and
+            review_0056.get("blockingFindings", [{}])[0].get("sealedExitCode") == 64,
+            "episode 0056 independent nonapproval review mismatch")
+    overlay_registry_0056 = overlay_0056.get("toolRegistryProvenance", {})
+    require(overlay_registry_0056.get("runtimeFingerprint") == expected_runtime_fingerprint_0056 and
+            overlay_registry_0056.get("metadataFingerprint") == expected_metadata_fingerprint_0056 and
+            overlay_registry_0056.get("handoffFingerprint") == expected_metadata_fingerprint_0056 and
+            overlay_registry_0056.get("valuesAgree") is False and
+            overlay_registry_0056.get("valuesPreservedWithoutNormalization") is True,
+            "episode 0056 correction overlay normalized or dropped the fingerprint warning")
+    for ref in overlay_0056.get("curatorDecision", {}).get("reviewedArtifacts", []):
+        local_ref(ref, "episode 0056 overlay reviewed artifact")
+    local_ref(overlay_0056.get("curatorDecision", {}).get("persistedReview", {}),
+              "episode 0056 overlay persisted review")
+
     generated_red_0056 = [
         event for event in raw_0056.get("rawObservableEvents", [])
         if event.get("summary") == "generateSkeletonRed"
@@ -7683,6 +7801,58 @@ def main() -> int:
                                                   "episode 0056 source") ==
                 expected_runtime_fingerprint_0056,
                 "episode 0056 source runtime tool-registry fingerprint mismatch")
+        source_lines_0056 = resolved_source_0056["events"].read_text(encoding="utf-8").splitlines()
+        source_event_146 = json.loads(source_lines_0056[146])
+        source_result_146 = "".join(
+            item.get("text", "")
+            for item in source_event_146.get("event", {}).get("result", {}).get("content", [])
+            if item.get("type") == "text"
+        )
+        require(source_event_146.get("sequence") == 146 and
+                source_event_146.get("hash") ==
+                "d3305b7d9a34c8d1c248b1be25d50627b02bdb875a30821882d29874cd6a5deb" and
+                hashlib.sha256(source_result_146.encode("utf-8")).hexdigest() ==
+                expected_exit_contradiction_0056["resultSha256"] and
+                len(source_result_146.encode("utf-8")) == 3712 and
+                source_result_146.splitlines()[-1] == "Command exited with code 64",
+                "episode 0056 sealed source sequence 146 correction evidence mismatch")
+
+    curator_trace_0056 = overlay_0056.get("curatorDecision", {}).get("sealedTrace", {})
+    resolved_curator_0056 = {
+        name: trace_ref(curator_trace_0056.get(name, {}), "episode 0056 curator nonapproval", args.sealed_traces)
+        for name in ("events", "metadata", "seal")
+    }
+    if args.sealed_traces and all(resolved_curator_0056.values()):
+        curator_seal_0056 = load(resolved_curator_0056["seal"])
+        curator_metadata_0056 = load(resolved_curator_0056["metadata"])
+        require(curator_seal_0056.get("complete") is True and
+                curator_seal_0056.get("exitCode") == 0 and
+                curator_seal_0056.get("eventCount") == 253 and
+                curator_seal_0056.get("finalEventHash") ==
+                "788cb7b307e1870eba0ada724886324fe312c38bcbd0ad102f71b508db37c321",
+                "episode 0056 curator nonapproval trace is incomplete or moved")
+        require(curator_metadata_0056.get("agent") == "dataset-curator" and
+                curator_metadata_0056.get("promptVersion") == "bdd-java-dataset-curator-v2" and
+                curator_metadata_0056.get("captureMode") == "RAW_EVENT_STREAM",
+                "episode 0056 curator nonapproval agent provenance mismatch")
+        audit_event_chain(resolved_curator_0056["events"], curator_seal_0056,
+                          "episode 0056 curator nonapproval")
+        require(audit_event_pairs(resolved_curator_0056["events"],
+                                  "episode 0056 curator nonapproval") == (59, 59, 59),
+                "episode 0056 curator nonapproval tool proof is not 59/59/59")
+        curator_text_0056 = resolved_curator_0056["events"].read_text(encoding="utf-8")
+        for expected_decision_text_0056 in (
+            "QUALITY_REJECTED",
+            "SFT_EVIDENCE_CORRECTION_REQUIRED",
+            expected_raw_hash_0056,
+            expected_candidate_hash_0056,
+            "d3305b7d9a34c8d1c248b1be25d50627b02bdb875a30821882d29874cd6a5deb",
+            "f61e3efdb8e5931dffce12ccaa688c70e60e0d88d67a49c8f73bcdfda5b067b5",
+            "Command exited with code 64",
+            "kms-key-policy-identity",
+        ):
+            require(expected_decision_text_0056 in curator_text_0056,
+                    f"episode 0056 curator trace lacks correction binding {expected_decision_text_0056}")
 
     # README corpus counts and status ranges are accepted only when they match the
     # mechanically enumerated raw, promoted, quarantine, and manifest classifications.
