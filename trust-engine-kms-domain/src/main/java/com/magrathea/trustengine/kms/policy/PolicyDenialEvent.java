@@ -2,6 +2,9 @@ package com.magrathea.trustengine.kms.policy;
 
 import com.magrathea.trustengine.kms.key.KeyHandle;
 
+import java.nio.CharBuffer;
+import java.nio.charset.CharacterCodingException;
+import java.nio.charset.CodingErrorAction;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.util.ArrayList;
@@ -24,8 +27,7 @@ public record PolicyDenialEvent(
     public PolicyDenialEvent {
         if (policyEvaluationId == null || keyHandle == null || callerIdentity == null
                 || callerIdentity.isBlank()
-                || callerIdentity.getBytes(StandardCharsets.UTF_8).length
-                        > MAXIMUM_CALLER_IDENTITY_BYTES
+                || strictUtf8Length(callerIdentity) > MAXIMUM_CALLER_IDENTITY_BYTES
                 || policyOperation == null || policyId == null || policyVersion == null
                 || denyingRuleIds == null
                 || denyingRuleIds.size() > MAXIMUM_DENYING_RULE_ID_COUNT
@@ -43,6 +45,18 @@ public record PolicyDenialEvent(
         }
         canonicalIds.sort((left, right) -> left.token().compareTo(right.token()));
         denyingRuleIds = List.copyOf(canonicalIds);
+    }
+
+    private static int strictUtf8Length(String callerIdentity) {
+        try {
+            return StandardCharsets.UTF_8.newEncoder()
+                    .onMalformedInput(CodingErrorAction.REPORT)
+                    .onUnmappableCharacter(CodingErrorAction.REPORT)
+                    .encode(CharBuffer.wrap(callerIdentity))
+                    .remaining();
+        } catch (CharacterCodingException malformedIdentity) {
+            throw new InvalidPolicyDenialEventException();
+        }
     }
 
     public PolicyAuditEventType type() {
