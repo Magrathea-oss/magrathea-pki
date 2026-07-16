@@ -9,17 +9,17 @@ import java.nio.file.StandardOpenOption;
 public final class FileChannelPolicyDenialOutboxDurability
         implements PolicyDenialOutboxDurability {
     @Override
-    public void forceAllocation(FileChannel channel) throws IOException {
+    public void forceAllocation(FileChannel channel, long offset) throws IOException {
         channel.force(true);
     }
 
     @Override
-    public void forceEvent(FileChannel channel) throws IOException {
+    public void forceEvent(FileChannel channel, long offset) throws IOException {
         channel.force(true);
     }
 
     @Override
-    public void forceCommitMarker(FileChannel channel) throws IOException {
+    public void forceCommitMarker(FileChannel channel, long offset) throws IOException {
         channel.force(true);
     }
 

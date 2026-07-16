@@ -19,7 +19,9 @@ import java.io.DataOutputStream;
 import java.io.EOFException;
 import java.io.IOException;
 import java.nio.ByteBuffer;
+import java.nio.CharBuffer;
 import java.nio.channels.FileChannel;
+import java.nio.channels.OverlappingFileLockException;
 import java.nio.charset.CharacterCodingException;
 import java.nio.charset.CodingErrorAction;
 import java.nio.charset.StandardCharsets;
@@ -49,10 +51,10 @@ import java.util.concurrent.locks.ReentrantLock;
 /**
  * Owner-only restricted local durable outbox for canonical policy-denial events.
  *
- * <p>Each identity receives immutable allocation, event, and commit-marker regions. Event bytes
- * are forced before a commit marker is written. A failed or torn event force therefore leaves
- * preserved pending evidence rather than a visible committed event; no byte range is truncated,
- * replaced, or rewritten.</p>
+ * <p>Format 2 gives each identity one immutable allocation and fixed primary/recovery event and
+ * marker frames. Complete bytes whose force acknowledgement is unknown are re-forced unchanged;
+ * physically torn primary bytes remain evidence and recovery uses only the pre-reserved sibling.
+ * No allocated byte range is truncated, replaced, rewritten, or reused.</p>
  *
  * <p>This local outbox is not WORM storage, an authenticated archive, policy or administration
  * persistence, hostile-filesystem protection, or external immutable assurance.</p>
@@ -62,33 +64,43 @@ import java.util.concurrent.locks.ReentrantLock;
  */
 public final class RestrictedLocalPolicyDenialAuditOutboxAdapter
         implements PolicyDenialAuditPort {
-    public static final String FILE_NAME = "policy-denial-audit-outbox-v1.bin";
+    public static final String FILE_NAME = "policy-denial-audit-outbox-v2.bin";
     public static final long MAX_OUTBOX_BYTES = 16L * 1024L * 1024L;
-    public static final int MAX_CANONICAL_BYTES = 4096;
+    public static final int MAX_CANONICAL_BYTES = 4000;
+    public static final int EXTENT_BYTES = 8576;
 
     private static final int MAGIC = 0x4d504441; // MPDA
     private static final int ALLOCATION_MAGIC = 0x50414c43; // PALC
+    private static final int EVENT_MAGIC = 0x50455654; // PEVT
     private static final int COMMIT_MAGIC = 0x50434d54; // PCMT
-    private static final short FORMAT_VERSION = 1;
+    private static final short FORMAT_VERSION = 2;
     private static final short HEADER_BYTES = 8;
-    private static final short ALLOCATION_VERSION = 1;
-    private static final short COMMIT_VERSION = 1;
+    private static final short FRAME_VERSION = 2;
     private static final int CHECKSUM_BYTES = 32;
     private static final int ALLOCATION_BYTES = 128;
-    private static final int SEGMENT_BYTES = 4096;
+    private static final int EVENT_BYTES = 4096;
     private static final int COMMIT_MARKER_BYTES = 128;
-    private static final int SEGMENT_OFFSET = ALLOCATION_BYTES;
-    private static final int COMMIT_OFFSET = SEGMENT_OFFSET + SEGMENT_BYTES;
-    private static final int SLOT_BYTES = COMMIT_OFFSET + COMMIT_MARKER_BYTES;
+    private static final int PRIMARY_EVENT_OFFSET = ALLOCATION_BYTES;
+    private static final int PRIMARY_MARKER_OFFSET = PRIMARY_EVENT_OFFSET + EVENT_BYTES;
+    private static final int RECOVERY_EVENT_OFFSET = PRIMARY_MARKER_OFFSET + COMMIT_MARKER_BYTES;
+    private static final int RECOVERY_MARKER_OFFSET = RECOVERY_EVENT_OFFSET + EVENT_BYTES;
+    private static final int PRIMARY_ORDINAL = 0;
+    private static final int RECOVERY_ORDINAL = 1;
     private static final int POLICY_EVALUATION_ID_BYTES = 22;
     private static final int MAX_FIELD_NAME_BYTES = 32;
     private static final int MAX_FIELD_VALUE_BYTES = 2048;
-    private static final byte[] ALLOCATION_DOMAIN =
-            "MAG_POLICY_DENIAL_ALLOCATION_V1".getBytes(StandardCharsets.US_ASCII);
-    private static final byte[] SEGMENT_DOMAIN =
-            "MAG_POLICY_DENIAL_CANONICAL_EVENT_V1".getBytes(StandardCharsets.US_ASCII);
-    private static final byte[] COMMIT_DOMAIN =
-            "MAG_POLICY_DENIAL_COMMIT_V1".getBytes(StandardCharsets.US_ASCII);
+    private static final byte[] CANONICAL_DOMAIN =
+            "MAG_POLICY_DENIAL_CANONICAL_EVENT_V2".getBytes(StandardCharsets.US_ASCII);
+    private static final byte[] ALLOCATION_FRAME_DOMAIN =
+            "MAG_POLICY_DENIAL_ALLOCATION_FRAME_V2".getBytes(StandardCharsets.US_ASCII);
+    private static final byte[] ALLOCATION_BINDING_DOMAIN =
+            "MAG_POLICY_DENIAL_ALLOCATION_BINDING_V2".getBytes(StandardCharsets.US_ASCII);
+    private static final byte[] EVENT_FRAME_DOMAIN =
+            "MAG_POLICY_DENIAL_EVENT_FRAME_V2".getBytes(StandardCharsets.US_ASCII);
+    private static final byte[] EVENT_FRAME_BINDING_DOMAIN =
+            "MAG_POLICY_DENIAL_EVENT_FRAME_BINDING_V2".getBytes(StandardCharsets.US_ASCII);
+    private static final byte[] MARKER_FRAME_DOMAIN =
+            "MAG_POLICY_DENIAL_MARKER_FRAME_V2".getBytes(StandardCharsets.US_ASCII);
     private static final List<String> CANONICAL_FIELD_NAMES = List.of(
             "eventType",
             "PolicyEvaluationId",
@@ -112,7 +124,7 @@ public final class RestrictedLocalPolicyDenialAuditOutboxAdapter
     private final PolicyDenialOutboxDurability durability;
     private final ReentrantLock processLock;
     private final UserPrincipal processOwner;
-    private final Set<PolicyEvaluationId> unacknowledgedCommitMarkers =
+    private final Set<PolicyEvaluationId> unavailableUntilReopen =
             ConcurrentHashMap.newKeySet();
 
     public RestrictedLocalPolicyDenialAuditOutboxAdapter(Path directory) {
@@ -137,11 +149,14 @@ public final class RestrictedLocalPolicyDenialAuditOutboxAdapter
             try (FileChannel channel = openOutbox(
                             StandardOpenOption.READ, StandardOpenOption.WRITE);
                     var ignored = channel.lock()) {
+                ParsedOutbox parsed = parse(channel);
+                recoverOnReopen(channel, parsed);
                 parse(channel);
-                // Reopening establishes any complete marker whose earlier force outcome was unknown.
-                durability.forceCommitMarker(channel);
             }
-        } catch (IOException failure) {
+        } catch (PolicyDenialAuditCommitFailureException failure) {
+            throw failure;
+        } catch (IOException | OverlappingFileLockException | SecurityException
+                | UnsupportedOperationException failure) {
             throw new PolicyDenialAuditCommitFailureException();
         } finally {
             processLock.unlock();
@@ -151,71 +166,175 @@ public final class RestrictedLocalPolicyDenialAuditOutboxAdapter
     @Override
     public void commitOnce(PolicyDenialEvent event) {
         PolicyDenialEvent exactEvent = Objects.requireNonNull(event, "event");
-        byte[] canonical;
-        try {
-            canonical = encodeCanonical(exactEvent);
-        } catch (IOException failure) {
-            throw new PolicyDenialAuditCommitFailureException();
-        }
+        byte[] canonical = canonicalOrFail(exactEvent);
+        byte[] canonicalHash = boundHash(CANONICAL_DOMAIN, canonical);
 
         processLock.lock();
         try (FileChannel channel = openOutbox(
                         StandardOpenOption.READ, StandardOpenOption.WRITE);
                 var ignored = channel.lock()) {
             ParsedOutbox parsed = parse(channel);
+            Allocation existing = parsed.allocations().stream()
+                    .filter(candidate -> candidate.policyEvaluationId()
+                            .equals(exactEvent.policyEvaluationId()))
+                    .findFirst()
+                    .orElse(null);
+            if (existing != null && !MessageDigest.isEqual(
+                    existing.canonicalHash(), canonicalHash)) {
+                throw new PolicyEvaluationIdConflictException();
+            }
             CommittedEvent committed = parsed.events().stream()
                     .filter(candidate -> candidate.event().policyEvaluationId()
                             .equals(exactEvent.policyEvaluationId()))
                     .findFirst()
                     .orElse(null);
             if (committed != null) {
-                if (!MessageDigest.isEqual(committed.canonical(), canonical)) {
-                    throw new PolicyEvaluationIdConflictException();
-                }
-                if (unacknowledgedCommitMarkers.contains(exactEvent.policyEvaluationId())) {
-                    durability.forceCommitMarker(channel);
-                    unacknowledgedCommitMarkers.remove(exactEvent.policyEvaluationId());
+                if (unavailableUntilReopen.contains(exactEvent.policyEvaluationId())) {
+                    throw new PolicyDenialAuditCommitFailureException();
                 }
                 return;
             }
+            if (unavailableUntilReopen.contains(exactEvent.policyEvaluationId())) {
+                throw new PolicyDenialAuditCommitFailureException();
+            }
 
-            Slot pending = parsed.pendingSlot();
-            if (pending != null && !pending.policyEvaluationId()
+            Extent pending = parsed.pendingExtent();
+            if (pending != null && !pending.allocation().policyEvaluationId()
                     .equals(exactEvent.policyEvaluationId())) {
                 throw new PolicyDenialAuditCommitFailureException();
             }
-            Slot slot = pending == null
-                    ? allocateSlot(channel, parsed.nextSlotOffset(), exactEvent.policyEvaluationId())
-                    : pending;
-            SegmentProbe segment = probeSegment(channel, slot.offset() + SEGMENT_OFFSET);
-            if (segment.state() == SegmentState.COMPLETE) {
-                if (!MessageDigest.isEqual(segment.canonical(), canonical)) {
-                    throw new PolicyEvaluationIdConflictException();
-                }
-                durability.forceEvent(channel);
-            } else if (segment.state() == SegmentState.EMPTY) {
-                writeAndForceEvent(channel, slot.offset() + SEGMENT_OFFSET, canonical);
+            Allocation allocation = pending == null
+                    ? allocateExtent(
+                            channel,
+                            parsed.nextExtentOffset(),
+                            parsed.allocations().size(),
+                            exactEvent.policyEvaluationId(),
+                            canonicalHash)
+                    : pending.allocation();
+            if (pending == null || pending.primaryEvent().state() == FrameState.EMPTY) {
+                byte[] primary = encodeEventFrame(
+                        PRIMARY_ORDINAL, canonical, canonicalHash);
+                writeAndForceEvent(
+                        channel,
+                        allocation.offset() + PRIMARY_EVENT_OFFSET,
+                        primary,
+                        exactEvent.policyEvaluationId());
+                writeAndForceMarker(
+                        channel,
+                        allocation,
+                        PRIMARY_ORDINAL,
+                        PRIMARY_ORDINAL,
+                        primary,
+                        exactEvent.policyEvaluationId());
+            } else if (pending.primaryEvent().state() == FrameState.COMPLETE
+                    && pending.primaryMarker().state() == FrameState.EMPTY) {
+                writeAndForceMarker(
+                        channel,
+                        allocation,
+                        PRIMARY_ORDINAL,
+                        PRIMARY_ORDINAL,
+                        pending.primaryEvent().bytes(),
+                        exactEvent.policyEvaluationId());
+            } else if (pending.primaryEvent().state() == FrameState.TORN
+                    && pending.primaryMarker().state() == FrameState.EMPTY
+                    && pending.recoveryEvent().state() == FrameState.EMPTY) {
+                byte[] recovery = encodeEventFrame(
+                        RECOVERY_ORDINAL, canonical, canonicalHash);
+                writeAndForceEvent(
+                        channel,
+                        allocation.offset() + RECOVERY_EVENT_OFFSET,
+                        recovery,
+                        exactEvent.policyEvaluationId());
+                writeAndForceMarker(
+                        channel,
+                        allocation,
+                        RECOVERY_ORDINAL,
+                        RECOVERY_ORDINAL,
+                        recovery,
+                        exactEvent.policyEvaluationId());
+            } else if (pending.primaryEvent().state() == FrameState.COMPLETE
+                    && pending.primaryMarker().state() == FrameState.TORN
+                    && pending.recoveryMarker().state() == FrameState.EMPTY) {
+                writeAndForceMarker(
+                        channel,
+                        allocation,
+                        RECOVERY_ORDINAL,
+                        PRIMARY_ORDINAL,
+                        pending.primaryEvent().bytes(),
+                        exactEvent.policyEvaluationId());
             } else {
                 throw new PolicyDenialAuditCommitFailureException();
-            }
-
-            byte[] marker = encodeCommitMarker(slot.allocation(), canonical);
-            channel.position(slot.offset() + COMMIT_OFFSET);
-            durability.writeCommitMarker(channel, ByteBuffer.wrap(marker));
-            try {
-                durability.forceCommitMarker(channel);
-                unacknowledgedCommitMarkers.remove(exactEvent.policyEvaluationId());
-            } catch (IOException failure) {
-                unacknowledgedCommitMarkers.add(exactEvent.policyEvaluationId());
-                throw failure;
             }
         } catch (PolicyEvaluationIdConflictException
                 | PolicyDenialAuditCommitFailureException failure) {
             throw failure;
-        } catch (IOException failure) {
+        } catch (IOException | OverlappingFileLockException | SecurityException
+                | UnsupportedOperationException failure) {
+            unavailableUntilReopen.add(exactEvent.policyEvaluationId());
             throw new PolicyDenialAuditCommitFailureException();
         } finally {
             processLock.unlock();
+        }
+    }
+
+    /**
+     * Completes the bounded recovery copy from the exact upstream canonical event without returning
+     * the audit-port acknowledgement that releases an application denial.
+     */
+    public void recoverPending(PolicyDenialEvent event) {
+        PolicyDenialEvent exactEvent = Objects.requireNonNull(event, "event");
+        byte[] canonical = canonicalOrFail(exactEvent);
+        byte[] canonicalHash = boundHash(CANONICAL_DOMAIN, canonical);
+        processLock.lock();
+        try (FileChannel channel = openOutbox(
+                        StandardOpenOption.READ, StandardOpenOption.WRITE);
+                var ignored = channel.lock()) {
+            ParsedOutbox parsed = parse(channel);
+            Extent pending = parsed.pendingExtent();
+            if (pending == null || !pending.allocation().policyEvaluationId()
+                    .equals(exactEvent.policyEvaluationId())) {
+                throw new PolicyDenialAuditCommitFailureException();
+            }
+            if (!MessageDigest.isEqual(pending.allocation().canonicalHash(), canonicalHash)) {
+                throw new PolicyEvaluationIdConflictException();
+            }
+            if (pending.primaryEvent().state() != FrameState.TORN
+                    || pending.primaryMarker().state() != FrameState.EMPTY
+                    || pending.recoveryEvent().state() != FrameState.EMPTY
+                    || pending.recoveryMarker().state() != FrameState.EMPTY) {
+                throw new PolicyDenialAuditCommitFailureException();
+            }
+            byte[] recovery = encodeEventFrame(RECOVERY_ORDINAL, canonical, canonicalHash);
+            writeAndForceEvent(
+                    channel,
+                    pending.allocation().offset() + RECOVERY_EVENT_OFFSET,
+                    recovery,
+                    exactEvent.policyEvaluationId());
+            writeAndForceMarker(
+                    channel,
+                    pending.allocation(),
+                    RECOVERY_ORDINAL,
+                    RECOVERY_ORDINAL,
+                    recovery,
+                    exactEvent.policyEvaluationId());
+            parse(channel);
+        } catch (PolicyEvaluationIdConflictException
+                | PolicyDenialAuditCommitFailureException failure) {
+            throw failure;
+        } catch (IOException | OverlappingFileLockException | SecurityException
+                | UnsupportedOperationException failure) {
+            unavailableUntilReopen.add(exactEvent.policyEvaluationId());
+            throw new PolicyDenialAuditCommitFailureException();
+        } finally {
+            processLock.unlock();
+        }
+    }
+
+    private static byte[] canonicalOrFail(PolicyDenialEvent event) {
+        try {
+            return encodeCanonical(event);
+        } catch (IOException failure) {
+            throw new PolicyDenialAuditCommitFailureException();
         }
     }
 
@@ -244,13 +363,12 @@ public final class RestrictedLocalPolicyDenialAuditOutboxAdapter
         try (FileChannel channel = openOutbox(
                         StandardOpenOption.READ, StandardOpenOption.WRITE);
                 var ignored = channel.lock()) {
-            ParsedOutbox parsed = parse(channel);
-            if (parsed.events().stream().anyMatch(committed -> unacknowledgedCommitMarkers
-                    .contains(committed.event().policyEvaluationId()))) {
-                throw new PolicyDenialAuditCommitFailureException();
-            }
-            return parsed.events();
-        } catch (IOException failure) {
+            return parse(channel).events().stream()
+                    .filter(committed -> !unavailableUntilReopen.contains(
+                            committed.event().policyEvaluationId()))
+                    .toList();
+        } catch (IOException | OverlappingFileLockException | SecurityException
+                | UnsupportedOperationException failure) {
             throw new PolicyDenialAuditCommitFailureException();
         } finally {
             processLock.unlock();
@@ -271,219 +389,492 @@ public final class RestrictedLocalPolicyDenialAuditOutboxAdapter
         }
 
         List<CommittedEvent> committed = new ArrayList<>();
+        List<Allocation> allocations = new ArrayList<>();
         Set<PolicyEvaluationId> identities = new HashSet<>();
-        Slot pending = null;
-        long slotOffset = HEADER_BYTES;
-        while (size > slotOffset) {
-            if (size < slotOffset + ALLOCATION_BYTES) {
+        Extent pending = null;
+        long extentOffset = HEADER_BYTES;
+        int extentOrdinal = 0;
+        while (size > extentOffset) {
+            if (size < extentOffset + ALLOCATION_BYTES) {
                 throw new IOException("Policy-denial allocation is torn");
             }
-            byte[] allocation = readExact(channel, slotOffset, ALLOCATION_BYTES).array();
-            PolicyEvaluationId identity = decodeAllocation(allocation);
-            if (!identities.add(identity)) {
+            byte[] allocationBytes = readExact(channel, extentOffset, ALLOCATION_BYTES).array();
+            Allocation allocation = decodeAllocation(
+                    extentOffset, extentOrdinal, allocationBytes);
+            if (!identities.add(allocation.policyEvaluationId())) {
                 throw new IOException("Duplicate PolicyEvaluationId allocation");
             }
-            SegmentProbe segment = probeSegment(channel, slotOffset + SEGMENT_OFFSET);
-            MarkerProbe marker = probeMarker(channel, slotOffset + COMMIT_OFFSET);
-            if (marker.state() == MarkerState.VALID) {
-                if (segment.state() != SegmentState.COMPLETE
-                        || !MessageDigest.isEqual(
-                                marker.allocationBinding(), boundHash(ALLOCATION_DOMAIN, allocation))
-                        || !MessageDigest.isEqual(
-                                marker.segmentBinding(), boundHash(SEGMENT_DOMAIN, segment.canonical()))) {
-                    throw new IOException("Policy-denial commit binding is invalid");
+            allocations.add(allocation);
+
+            EventFrame primaryEvent = probeEventFrame(
+                    channel, extentOffset + PRIMARY_EVENT_OFFSET, PRIMARY_ORDINAL);
+            MarkerFrame primaryMarker = probeMarkerFrame(
+                    channel, extentOffset + PRIMARY_MARKER_OFFSET, PRIMARY_ORDINAL);
+            EventFrame recoveryEvent = probeEventFrame(
+                    channel, extentOffset + RECOVERY_EVENT_OFFSET, RECOVERY_ORDINAL);
+            MarkerFrame recoveryMarker = probeMarkerFrame(
+                    channel, extentOffset + RECOVERY_MARKER_OFFSET, RECOVERY_ORDINAL);
+            Extent extent = new Extent(
+                    allocation,
+                    primaryEvent,
+                    primaryMarker,
+                    recoveryEvent,
+                    recoveryMarker);
+            rejectCorruptFrames(extent);
+            validateCompleteEvent(allocation, primaryEvent);
+            validateCompleteEvent(allocation, recoveryEvent);
+            validateCompleteMarker(allocation, primaryMarker, primaryEvent, recoveryEvent);
+            validateCompleteMarker(allocation, recoveryMarker, primaryEvent, recoveryEvent);
+
+            if (primaryMarker.state() == FrameState.COMPLETE) {
+                if (recoveryEvent.state() != FrameState.EMPTY
+                        || recoveryMarker.state() != FrameState.EMPTY
+                        || primaryMarker.selectedOrdinal() != PRIMARY_ORDINAL) {
+                    throw new IOException("Recovery data follows a committed primary path");
                 }
-                PolicyDenialEvent event = decodeCanonical(segment.canonical());
-                if (!event.policyEvaluationId().equals(identity)) {
-                    throw new IOException("Policy-denial allocation identity is mismatched");
-                }
-                committed.add(new CommittedEvent(event, segment.canonical()));
-                slotOffset += SLOT_BYTES;
-            } else if (marker.state() == MarkerState.EMPTY) {
-                if (pending != null || size > slotOffset + SLOT_BYTES) {
-                    throw new IOException("Data follows an uncommitted policy-denial slot");
-                }
-                if (segment.state() == SegmentState.COMPLETE) {
-                    PolicyDenialEvent event = decodeCanonical(segment.canonical());
-                    if (!event.policyEvaluationId().equals(identity)) {
-                        throw new IOException("Pending policy-denial identity is mismatched");
-                    }
-                }
-                pending = new Slot(slotOffset, identity, allocation);
-                break;
+                committed.add(committedEvent(extent, primaryMarker));
+            } else if (recoveryMarker.state() == FrameState.COMPLETE) {
+                validateRecoveryPath(extent);
+                committed.add(committedEvent(extent, recoveryMarker));
             } else {
-                throw new IOException("Policy-denial commit marker is invalid");
+                validatePendingPath(extent);
+                if (pending != null || size > extentOffset + EXTENT_BYTES) {
+                    throw new IOException("Data follows an unfinished policy-denial extent");
+                }
+                pending = extent;
+                break;
             }
+            extentOffset += EXTENT_BYTES;
+            extentOrdinal++;
         }
-        if (pending == null && size != slotOffset) {
-            throw new IOException("Policy-denial outbox has trailing bytes");
-        }
-        return new ParsedOutbox(List.copyOf(committed), pending, slotOffset);
+        long nextOffset = pending == null
+                ? HEADER_BYTES + (long) allocations.size() * EXTENT_BYTES
+                : pending.allocation().offset() + EXTENT_BYTES;
+        return new ParsedOutbox(
+                List.copyOf(committed),
+                List.copyOf(allocations),
+                pending,
+                nextOffset);
     }
 
-    private Slot allocateSlot(
+    private void recoverOnReopen(FileChannel channel, ParsedOutbox parsed) throws IOException {
+        for (CommittedEvent committed : parsed.events()) {
+            long markerOffset = committed.allocation().offset()
+                    + (committed.markerOrdinal() == PRIMARY_ORDINAL
+                            ? PRIMARY_MARKER_OFFSET
+                            : RECOVERY_MARKER_OFFSET);
+            durability.forceCommitMarker(channel, markerOffset);
+        }
+        Extent pending = parsed.pendingExtent();
+        if (pending == null) {
+            return;
+        }
+        Allocation allocation = pending.allocation();
+        durability.forceAllocation(channel, allocation.offset());
+        if (pending.primaryEvent().state() == FrameState.COMPLETE
+                && pending.primaryMarker().state() == FrameState.EMPTY) {
+            long eventOffset = allocation.offset() + PRIMARY_EVENT_OFFSET;
+            durability.forceEvent(channel, eventOffset);
+            writeAndForceMarker(
+                    channel,
+                    allocation,
+                    PRIMARY_ORDINAL,
+                    PRIMARY_ORDINAL,
+                    pending.primaryEvent().bytes(),
+                    allocation.policyEvaluationId());
+        } else if (pending.primaryEvent().state() == FrameState.TORN
+                && pending.recoveryEvent().state() == FrameState.COMPLETE) {
+            long eventOffset = allocation.offset() + RECOVERY_EVENT_OFFSET;
+            durability.forceEvent(channel, eventOffset);
+            writeAndForceMarker(
+                    channel,
+                    allocation,
+                    RECOVERY_ORDINAL,
+                    RECOVERY_ORDINAL,
+                    pending.recoveryEvent().bytes(),
+                    allocation.policyEvaluationId());
+        } else if (pending.primaryEvent().state() == FrameState.COMPLETE
+                && pending.primaryMarker().state() == FrameState.TORN) {
+            writeAndForceMarker(
+                    channel,
+                    allocation,
+                    RECOVERY_ORDINAL,
+                    PRIMARY_ORDINAL,
+                    pending.primaryEvent().bytes(),
+                    allocation.policyEvaluationId());
+        }
+    }
+
+    private Allocation allocateExtent(
             FileChannel channel,
-            long slotOffset,
-            PolicyEvaluationId policyEvaluationId) throws IOException {
-        if (slotOffset + SLOT_BYTES > MAX_OUTBOX_BYTES) {
+            long offset,
+            int ordinal,
+            PolicyEvaluationId policyEvaluationId,
+            byte[] canonicalHash) throws IOException {
+        if (offset > MAX_OUTBOX_BYTES - EXTENT_BYTES) {
             throw new PolicyDenialAuditCommitFailureException();
         }
-        byte[] allocation = encodeAllocation(policyEvaluationId);
-        channel.position(slotOffset);
-        durability.writeAllocation(channel, ByteBuffer.wrap(allocation));
-        durability.forceAllocation(channel);
-        return new Slot(slotOffset, policyEvaluationId, allocation);
+        byte[] bytes = encodeAllocation(ordinal, policyEvaluationId, canonicalHash);
+        durability.writeAllocation(channel, offset, ByteBuffer.wrap(bytes));
+        durability.forceAllocation(channel, offset);
+        return new Allocation(offset, ordinal, policyEvaluationId, canonicalHash, bytes);
     }
 
-    private void writeAndForceEvent(FileChannel channel, long offset, byte[] canonical)
-            throws IOException {
-        byte[] segment = encodeSegment(canonical);
-        channel.position(offset);
-        durability.writeEvent(channel, ByteBuffer.wrap(segment));
-        durability.forceEvent(channel);
+    private void writeAndForceEvent(
+            FileChannel channel,
+            long offset,
+            byte[] frame,
+            PolicyEvaluationId identity) throws IOException {
+        try {
+            durability.writeEvent(channel, offset, ByteBuffer.wrap(frame));
+            durability.forceEvent(channel, offset);
+        } catch (IOException failure) {
+            unavailableUntilReopen.add(identity);
+            throw failure;
+        }
     }
 
-    private static byte[] encodeAllocation(PolicyEvaluationId identity) {
+    private void writeAndForceMarker(
+            FileChannel channel,
+            Allocation allocation,
+            int markerOrdinal,
+            int selectedOrdinal,
+            byte[] eventFrame,
+            PolicyEvaluationId identity) throws IOException {
+        long offset = allocation.offset()
+                + (markerOrdinal == PRIMARY_ORDINAL
+                        ? PRIMARY_MARKER_OFFSET
+                        : RECOVERY_MARKER_OFFSET);
+        byte[] marker = encodeCommitMarker(
+                markerOrdinal, selectedOrdinal, allocation.bytes(), eventFrame);
+        try {
+            durability.writeCommitMarker(channel, offset, ByteBuffer.wrap(marker));
+            durability.forceCommitMarker(channel, offset);
+        } catch (IOException failure) {
+            unavailableUntilReopen.add(identity);
+            throw failure;
+        }
+    }
+
+    private static byte[] encodeAllocation(
+            int ordinal,
+            PolicyEvaluationId identity,
+            byte[] canonicalHash) {
         byte[] token = identity.token().getBytes(StandardCharsets.US_ASCII);
         ByteBuffer allocation = ByteBuffer.allocate(ALLOCATION_BYTES);
         allocation.putInt(ALLOCATION_MAGIC)
-                .putShort(ALLOCATION_VERSION)
+                .putShort(FRAME_VERSION)
                 .putShort((short) ALLOCATION_BYTES)
+                .putInt(ordinal)
                 .putShort((short) token.length)
-                .put(token);
+                .putShort((short) 0)
+                .put(token)
+                .put(canonicalHash);
         allocation.position(ALLOCATION_BYTES - CHECKSUM_BYTES);
         allocation.put(boundHash(
-                ALLOCATION_DOMAIN,
+                ALLOCATION_FRAME_DOMAIN,
                 Arrays.copyOf(allocation.array(), ALLOCATION_BYTES - CHECKSUM_BYTES)));
         return allocation.array();
     }
 
-    private static PolicyEvaluationId decodeAllocation(byte[] allocation) throws IOException {
+    private static Allocation decodeAllocation(
+            long offset,
+            int expectedOrdinal,
+            byte[] allocation) throws IOException {
         if (allocation.length != ALLOCATION_BYTES
                 || !MessageDigest.isEqual(
                         Arrays.copyOfRange(
                                 allocation, ALLOCATION_BYTES - CHECKSUM_BYTES, ALLOCATION_BYTES),
                         boundHash(
-                                ALLOCATION_DOMAIN,
+                                ALLOCATION_FRAME_DOMAIN,
                                 Arrays.copyOf(allocation, ALLOCATION_BYTES - CHECKSUM_BYTES)))) {
             throw new IOException("Policy-denial allocation checksum is invalid");
         }
         ByteBuffer input = ByteBuffer.wrap(allocation);
         if (input.getInt() != ALLOCATION_MAGIC
-                || input.getShort() != ALLOCATION_VERSION
+                || input.getShort() != FRAME_VERSION
                 || input.getShort() != ALLOCATION_BYTES
-                || input.getShort() != POLICY_EVALUATION_ID_BYTES) {
+                || input.getInt() != expectedOrdinal
+                || input.getShort() != POLICY_EVALUATION_ID_BYTES
+                || input.getShort() != 0) {
             throw new IOException("Unsupported policy-denial allocation");
         }
         byte[] token = new byte[POLICY_EVALUATION_ID_BYTES];
         input.get(token);
+        byte[] canonicalHash = new byte[CHECKSUM_BYTES];
+        input.get(canonicalHash);
         requireZeroes(allocation, input.position(), ALLOCATION_BYTES - CHECKSUM_BYTES);
         try {
-            return new PolicyEvaluationId(new String(token, StandardCharsets.US_ASCII));
+            PolicyEvaluationId identity = new PolicyEvaluationId(
+                    new String(token, StandardCharsets.US_ASCII));
+            return new Allocation(
+                    offset, expectedOrdinal, identity, canonicalHash, allocation);
         } catch (IllegalArgumentException failure) {
             throw new IOException("Policy-denial allocation identity is invalid", failure);
         }
     }
 
-    private static byte[] encodeSegment(byte[] canonical) throws IOException {
+    private static byte[] encodeEventFrame(
+            int ordinal,
+            byte[] canonical,
+            byte[] canonicalHash) throws IOException {
         if (canonical.length == 0 || canonical.length > MAX_CANONICAL_BYTES) {
             throw new IOException("Canonical policy-denial event is outside bounds");
         }
-        int encodedLength = Integer.BYTES + canonical.length + CHECKSUM_BYTES;
-        if (encodedLength > SEGMENT_BYTES) {
-            throw new IOException("Canonical policy-denial event exceeds its immutable segment");
-        }
-        ByteBuffer segment = ByteBuffer.allocate(SEGMENT_BYTES);
-        segment.putInt(canonical.length)
-                .put(canonical)
-                .put(boundHash(SEGMENT_DOMAIN, canonical));
-        return segment.array();
+        ByteBuffer frame = ByteBuffer.allocate(EVENT_BYTES);
+        frame.putInt(EVENT_MAGIC)
+                .putShort(FRAME_VERSION)
+                .putShort((short) EVENT_BYTES)
+                .putInt(ordinal)
+                .putInt(canonical.length)
+                .put(canonicalHash)
+                .put(canonical);
+        int checksumOffset = frame.position();
+        frame.put(boundHash(
+                EVENT_FRAME_DOMAIN,
+                Arrays.copyOf(frame.array(), checksumOffset)));
+        return frame.array();
     }
 
-    private static SegmentProbe probeSegment(FileChannel channel, long offset) throws IOException {
-        long available = channel.size() - offset;
-        if (available <= 0L) {
-            return SegmentProbe.empty();
+    private static EventFrame probeEventFrame(
+            FileChannel channel,
+            long offset,
+            int expectedOrdinal) throws IOException {
+        byte[] bytes = readAvailable(channel, offset, EVENT_BYTES);
+        if (bytes.length == 0 || allZero(bytes)) {
+            return EventFrame.empty();
         }
-        int readable = (int) Math.min(available, SEGMENT_BYTES);
-        byte[] segment = readExact(channel, offset, readable).array();
-        if (allZero(segment)) {
-            return SegmentProbe.empty();
+        if (bytes.length < 16) {
+            return EventFrame.torn(bytes);
         }
-        if (readable < Integer.BYTES) {
-            return SegmentProbe.invalid();
+        try {
+            ByteBuffer input = ByteBuffer.wrap(bytes);
+            if (input.getInt() != EVENT_MAGIC
+                    || input.getShort() != FRAME_VERSION
+                    || input.getShort() != EVENT_BYTES
+                    || input.getInt() != expectedOrdinal) {
+                return EventFrame.corrupt(bytes);
+            }
+            int canonicalLength = input.getInt();
+            int checksumOffset = 16 + CHECKSUM_BYTES + canonicalLength;
+            int encodedLength = checksumOffset + CHECKSUM_BYTES;
+            if (canonicalLength <= 0
+                    || canonicalLength > MAX_CANONICAL_BYTES
+                    || encodedLength > EVENT_BYTES
+                    || bytes.length < encodedLength) {
+                return EventFrame.torn(bytes);
+            }
+            byte[] canonicalHash = new byte[CHECKSUM_BYTES];
+            input.get(canonicalHash);
+            byte[] canonical = new byte[canonicalLength];
+            input.get(canonical);
+            byte[] storedChecksum = Arrays.copyOfRange(
+                    bytes, checksumOffset, encodedLength);
+            if (!allZero(bytes, encodedLength, bytes.length)) {
+                return EventFrame.corrupt(bytes);
+            }
+            byte[] expectedChecksum = boundHash(
+                    EVENT_FRAME_DOMAIN,
+                    Arrays.copyOf(bytes, checksumOffset));
+            if (!MessageDigest.isEqual(storedChecksum, expectedChecksum)) {
+                return allZero(storedChecksum)
+                        ? EventFrame.torn(bytes)
+                        : EventFrame.corrupt(bytes);
+            }
+            if (bytes.length != EVENT_BYTES) {
+                return EventFrame.torn(bytes);
+            }
+            return EventFrame.complete(
+                    expectedOrdinal, canonicalHash, canonical, bytes);
+        } catch (RuntimeException failure) {
+            return EventFrame.corrupt(bytes);
         }
-        int canonicalLength = ByteBuffer.wrap(segment).getInt();
-        int encodedLength = Integer.BYTES + canonicalLength + CHECKSUM_BYTES;
-        if (canonicalLength <= 0
-                || canonicalLength > MAX_CANONICAL_BYTES
-                || encodedLength > SEGMENT_BYTES
-                || readable < encodedLength) {
-            return SegmentProbe.invalid();
-        }
-        byte[] canonical = Arrays.copyOfRange(
-                segment, Integer.BYTES, Integer.BYTES + canonicalLength);
-        byte[] storedChecksum = Arrays.copyOfRange(
-                segment, Integer.BYTES + canonicalLength, encodedLength);
-        if (!MessageDigest.isEqual(storedChecksum, boundHash(SEGMENT_DOMAIN, canonical))
-                || !allZero(segment, encodedLength, readable)) {
-            return SegmentProbe.invalid();
-        }
-        return SegmentProbe.complete(canonical);
     }
 
-    private static byte[] encodeCommitMarker(byte[] allocation, byte[] canonical) {
+    private static byte[] encodeCommitMarker(
+            int markerOrdinal,
+            int selectedOrdinal,
+            byte[] allocation,
+            byte[] eventFrame) {
         ByteBuffer marker = ByteBuffer.allocate(COMMIT_MARKER_BYTES);
         marker.putInt(COMMIT_MAGIC)
-                .putShort(COMMIT_VERSION)
+                .putShort(FRAME_VERSION)
                 .putShort((short) COMMIT_MARKER_BYTES)
-                .put(boundHash(ALLOCATION_DOMAIN, allocation))
-                .put(boundHash(SEGMENT_DOMAIN, canonical));
+                .putInt(markerOrdinal)
+                .putInt(selectedOrdinal)
+                .put(boundHash(ALLOCATION_BINDING_DOMAIN, allocation))
+                .put(boundHash(EVENT_FRAME_BINDING_DOMAIN, eventFrame));
         marker.position(COMMIT_MARKER_BYTES - CHECKSUM_BYTES);
         marker.put(boundHash(
-                COMMIT_DOMAIN,
+                MARKER_FRAME_DOMAIN,
                 Arrays.copyOf(marker.array(), COMMIT_MARKER_BYTES - CHECKSUM_BYTES)));
         return marker.array();
     }
 
-    private static MarkerProbe probeMarker(FileChannel channel, long offset) throws IOException {
-        long available = channel.size() - offset;
-        if (available <= 0L) {
-            return MarkerProbe.empty();
+    private static MarkerFrame probeMarkerFrame(
+            FileChannel channel,
+            long offset,
+            int expectedOrdinal) throws IOException {
+        byte[] bytes = readAvailable(channel, offset, COMMIT_MARKER_BYTES);
+        if (bytes.length == 0 || allZero(bytes)) {
+            return MarkerFrame.empty();
         }
-        int readable = (int) Math.min(available, COMMIT_MARKER_BYTES);
-        byte[] bytes = readExact(channel, offset, readable).array();
-        if (allZero(bytes)) {
-            return MarkerProbe.empty();
-        }
-        if (readable != COMMIT_MARKER_BYTES) {
-            return MarkerProbe.invalid();
+        if (bytes.length < 16) {
+            return MarkerFrame.torn(bytes);
         }
         try {
             ByteBuffer input = ByteBuffer.wrap(bytes);
             if (input.getInt() != COMMIT_MAGIC
-                    || input.getShort() != COMMIT_VERSION
-                    || input.getShort() != COMMIT_MARKER_BYTES) {
-                return MarkerProbe.invalid();
+                    || input.getShort() != FRAME_VERSION
+                    || input.getShort() != COMMIT_MARKER_BYTES
+                    || input.getInt() != expectedOrdinal) {
+                return MarkerFrame.corrupt(bytes);
+            }
+            int selectedOrdinal = input.getInt();
+            if (bytes.length < COMMIT_MARKER_BYTES) {
+                return MarkerFrame.torn(bytes);
             }
             byte[] allocationBinding = new byte[CHECKSUM_BYTES];
             input.get(allocationBinding);
-            byte[] segmentBinding = new byte[CHECKSUM_BYTES];
-            input.get(segmentBinding);
-            requireZeroes(bytes, input.position(), COMMIT_MARKER_BYTES - CHECKSUM_BYTES);
+            byte[] eventFrameBinding = new byte[CHECKSUM_BYTES];
+            input.get(eventFrameBinding);
+            if (bytes.length != COMMIT_MARKER_BYTES
+                    || !allZero(bytes, input.position(), COMMIT_MARKER_BYTES - CHECKSUM_BYTES)) {
+                return MarkerFrame.corrupt(bytes);
+            }
             byte[] storedChecksum = Arrays.copyOfRange(
                     bytes, COMMIT_MARKER_BYTES - CHECKSUM_BYTES, COMMIT_MARKER_BYTES);
-            if (!MessageDigest.isEqual(
-                    storedChecksum,
-                    boundHash(
-                            COMMIT_DOMAIN,
-                            Arrays.copyOf(bytes, COMMIT_MARKER_BYTES - CHECKSUM_BYTES)))) {
-                return MarkerProbe.invalid();
+            byte[] expectedChecksum = boundHash(
+                    MARKER_FRAME_DOMAIN,
+                    Arrays.copyOf(bytes, COMMIT_MARKER_BYTES - CHECKSUM_BYTES));
+            if (!MessageDigest.isEqual(storedChecksum, expectedChecksum)) {
+                return allZero(storedChecksum)
+                        ? MarkerFrame.torn(bytes)
+                        : MarkerFrame.corrupt(bytes);
             }
-            return MarkerProbe.valid(allocationBinding, segmentBinding);
+            return MarkerFrame.complete(
+                    expectedOrdinal,
+                    selectedOrdinal,
+                    allocationBinding,
+                    eventFrameBinding,
+                    bytes);
         } catch (RuntimeException failure) {
-            return MarkerProbe.invalid();
+            return MarkerFrame.corrupt(bytes);
         }
+    }
+
+    private static void rejectCorruptFrames(Extent extent) throws IOException {
+        if (extent.primaryEvent().state() == FrameState.CORRUPT
+                || extent.primaryMarker().state() == FrameState.CORRUPT
+                || extent.recoveryEvent().state() == FrameState.CORRUPT
+                || extent.recoveryMarker().state() == FrameState.CORRUPT) {
+            throw new IOException("Policy-denial extent contains non-prefix corruption: "
+                    + extent.primaryEvent().state() + "/"
+                    + extent.primaryMarker().state() + "/"
+                    + extent.recoveryEvent().state() + "/"
+                    + extent.recoveryMarker().state());
+        }
+    }
+
+    private static void validateCompleteEvent(
+            Allocation allocation,
+            EventFrame frame) throws IOException {
+        if (frame.state() != FrameState.COMPLETE) {
+            return;
+        }
+        if (!MessageDigest.isEqual(frame.canonicalHash(), allocation.canonicalHash())
+                || !MessageDigest.isEqual(
+                        frame.canonicalHash(), boundHash(CANONICAL_DOMAIN, frame.canonical()))) {
+            throw new IOException("Policy-denial canonical-event hash is mismatched");
+        }
+        PolicyDenialEvent event = decodeCanonical(frame.canonical());
+        if (!event.policyEvaluationId().equals(allocation.policyEvaluationId())) {
+            throw new IOException("Policy-denial allocation identity is mismatched");
+        }
+    }
+
+    private static void validateCompleteMarker(
+            Allocation allocation,
+            MarkerFrame marker,
+            EventFrame primary,
+            EventFrame recovery) throws IOException {
+        if (marker.state() != FrameState.COMPLETE) {
+            return;
+        }
+        EventFrame selected = marker.selectedOrdinal() == PRIMARY_ORDINAL
+                ? primary
+                : marker.selectedOrdinal() == RECOVERY_ORDINAL ? recovery : null;
+        if (selected == null
+                || selected.state() != FrameState.COMPLETE
+                || !MessageDigest.isEqual(
+                        marker.allocationBinding(),
+                        boundHash(ALLOCATION_BINDING_DOMAIN, allocation.bytes()))
+                || !MessageDigest.isEqual(
+                        marker.eventFrameBinding(),
+                        boundHash(EVENT_FRAME_BINDING_DOMAIN, selected.bytes()))) {
+            throw new IOException("Policy-denial marker binding is invalid");
+        }
+    }
+
+    private static void validateRecoveryPath(Extent extent) throws IOException {
+        MarkerFrame marker = extent.recoveryMarker();
+        if (extent.primaryMarker().state() == FrameState.COMPLETE) {
+            throw new IOException("Conflicting policy-denial commit markers");
+        }
+        if (marker.selectedOrdinal() == PRIMARY_ORDINAL) {
+            if (extent.primaryEvent().state() != FrameState.COMPLETE
+                    || extent.primaryMarker().state() != FrameState.TORN
+                    || extent.recoveryEvent().state() != FrameState.EMPTY) {
+                throw new IOException("Illegal primary-event recovery marker");
+            }
+        } else if (marker.selectedOrdinal() == RECOVERY_ORDINAL) {
+            if (extent.primaryEvent().state() != FrameState.TORN
+                    || extent.primaryMarker().state() != FrameState.EMPTY
+                    || extent.recoveryEvent().state() != FrameState.COMPLETE) {
+                throw new IOException("Illegal recovery-event marker");
+            }
+        } else {
+            throw new IOException("Unsupported selected policy-denial event ordinal");
+        }
+    }
+
+    private static void validatePendingPath(Extent extent) throws IOException {
+        if (extent.recoveryMarker().state() == FrameState.TORN) {
+            throw new IOException("Policy-denial recovery marker is exhausted");
+        }
+        if (extent.primaryMarker().state() == FrameState.TORN) {
+            if (extent.primaryEvent().state() != FrameState.COMPLETE
+                    || extent.recoveryEvent().state() != FrameState.EMPTY) {
+                throw new IOException("Illegal torn primary marker state");
+            }
+            return;
+        }
+        if (extent.primaryMarker().state() != FrameState.EMPTY) {
+            throw new IOException("Illegal primary marker state");
+        }
+        if (extent.primaryEvent().state() == FrameState.EMPTY
+                || extent.primaryEvent().state() == FrameState.COMPLETE) {
+            if (extent.recoveryEvent().state() != FrameState.EMPTY) {
+                throw new IOException("Recovery event precedes an unusable primary path");
+            }
+        } else if (extent.primaryEvent().state() == FrameState.TORN) {
+            if (extent.recoveryEvent().state() == FrameState.TORN) {
+                throw new IOException("Policy-denial recovery event is exhausted");
+            }
+        }
+    }
+
+    private static CommittedEvent committedEvent(Extent extent, MarkerFrame marker)
+            throws IOException {
+        EventFrame selected = marker.selectedOrdinal() == PRIMARY_ORDINAL
+                ? extent.primaryEvent()
+                : extent.recoveryEvent();
+        return new CommittedEvent(
+                decodeCanonical(selected.canonical()),
+                selected.canonical(),
+                extent.allocation(),
+                marker.ordinal(),
+                marker.selectedOrdinal());
     }
 
     private static byte[] encodeCanonical(PolicyDenialEvent event) throws IOException {
@@ -579,12 +970,13 @@ public final class RestrictedLocalPolicyDenialAuditOutboxAdapter
             throw new IOException("Policy-denial outbox directory is unsafe");
         }
         Files.setPosixFilePermissions(directory, DIRECTORY_PERMISSIONS);
+        durability.requirePosixInspection(directory);
         var posix = Files.readAttributes(
                 directory,
                 java.nio.file.attribute.PosixFileAttributes.class,
                 LinkOption.NOFOLLOW_LINKS);
         if (!posix.permissions().equals(DIRECTORY_PERMISSIONS)
-                || !posix.owner().equals(processOwner)) {
+                || !durability.ownerMatchesProcess(posix.owner(), processOwner)) {
             throw new IOException("Policy-denial outbox directory is not owner-only");
         }
     }
@@ -606,14 +998,15 @@ public final class RestrictedLocalPolicyDenialAuditOutboxAdapter
                         .putShort(FORMAT_VERSION)
                         .putShort(HEADER_BYTES)
                         .flip();
-                durability.writeAllocation(channel, header);
-                durability.forceAllocation(channel);
+                durability.writeAllocation(channel, 0L, header);
+                durability.forceAllocation(channel, 0L);
             }
             durability.forceDirectory(directory);
         }
     }
 
     private FileChannel openOutbox(StandardOpenOption... options) throws IOException {
+        durability.requireStableIdentityInspection(outbox);
         BasicFileAttributes before = readAttributes(outbox);
         Set<OpenOption> noFollow = new HashSet<>(Arrays.asList(options));
         noFollow.add(LinkOption.NOFOLLOW_LINKS);
@@ -628,15 +1021,17 @@ public final class RestrictedLocalPolicyDenialAuditOutboxAdapter
 
     private void verifyOutboxBoundary() throws IOException {
         BasicFileAttributes attributes = readAttributes(outbox);
+        durability.requirePosixInspection(outbox);
         var posix = Files.readAttributes(
                 outbox,
                 java.nio.file.attribute.PosixFileAttributes.class,
                 LinkOption.NOFOLLOW_LINKS);
+        durability.requireHardlinkCountInspection(outbox);
         Object linkCount = Files.getAttribute(outbox, "unix:nlink", LinkOption.NOFOLLOW_LINKS);
         if (!attributes.isRegularFile()
                 || attributes.isSymbolicLink()
                 || !posix.permissions().equals(FILE_PERMISSIONS)
-                || !posix.owner().equals(processOwner)
+                || !durability.ownerMatchesProcess(posix.owner(), processOwner)
                 || !(linkCount instanceof Number count)
                 || count.longValue() != 1L) {
             throw new IOException("Policy-denial outbox boundary is unsafe");
@@ -650,7 +1045,7 @@ public final class RestrictedLocalPolicyDenialAuditOutboxAdapter
             return directory.getFileSystem()
                     .getUserPrincipalLookupService()
                     .lookupPrincipalByName(user);
-        } catch (IOException failure) {
+        } catch (IOException | SecurityException | UnsupportedOperationException failure) {
             throw new PolicyDenialAuditCommitFailureException();
         }
     }
@@ -679,14 +1074,32 @@ public final class RestrictedLocalPolicyDenialAuditOutboxAdapter
         return target.flip();
     }
 
+    private static byte[] readAvailable(FileChannel channel, long offset, int maximum)
+            throws IOException {
+        long available = channel.size() - offset;
+        if (available <= 0L) {
+            return new byte[0];
+        }
+        return readExact(channel, offset, (int) Math.min(available, maximum)).array();
+    }
+
     private static void writeUtf8(DataOutputStream output, String value, int maximum)
             throws IOException {
-        byte[] encoded = Objects.requireNonNull(value, "value").getBytes(StandardCharsets.UTF_8);
-        if (encoded.length > maximum) {
-            throw new IOException("Canonical policy-denial field exceeds its bound");
+        try {
+            ByteBuffer strict = StandardCharsets.UTF_8.newEncoder()
+                    .onMalformedInput(CodingErrorAction.REPORT)
+                    .onUnmappableCharacter(CodingErrorAction.REPORT)
+                    .encode(CharBuffer.wrap(Objects.requireNonNull(value, "value")));
+            byte[] encoded = new byte[strict.remaining()];
+            strict.get(encoded);
+            if (encoded.length > maximum) {
+                throw new IOException("Canonical policy-denial field exceeds its bound");
+            }
+            output.writeShort(encoded.length);
+            output.write(encoded);
+        } catch (CharacterCodingException failure) {
+            throw new IOException("Canonical policy-denial field is not strict UTF-8", failure);
         }
-        output.writeShort(encoded.length);
-        output.write(encoded);
     }
 
     private static String readUtf8(DataInputStream input, int maximum) throws IOException {
@@ -740,61 +1153,104 @@ public final class RestrictedLocalPolicyDenialAuditOutboxAdapter
         return true;
     }
 
-    private record CommittedEvent(PolicyDenialEvent event, byte[] canonical) {
+    private record CommittedEvent(
+            PolicyDenialEvent event,
+            byte[] canonical,
+            Allocation allocation,
+            int markerOrdinal,
+            int selectedOrdinal) {
     }
 
     private record ParsedOutbox(
             List<CommittedEvent> events,
-            Slot pendingSlot,
-            long nextSlotOffset) {
+            List<Allocation> allocations,
+            Extent pendingExtent,
+            long nextExtentOffset) {
     }
 
-    private record Slot(
+    private record Allocation(
             long offset,
+            int ordinal,
             PolicyEvaluationId policyEvaluationId,
-            byte[] allocation) {
+            byte[] canonicalHash,
+            byte[] bytes) {
     }
 
-    private enum SegmentState {
+    private record Extent(
+            Allocation allocation,
+            EventFrame primaryEvent,
+            MarkerFrame primaryMarker,
+            EventFrame recoveryEvent,
+            MarkerFrame recoveryMarker) {
+    }
+
+    private enum FrameState {
         EMPTY,
         COMPLETE,
-        INVALID
+        TORN,
+        CORRUPT
     }
 
-    private record SegmentProbe(SegmentState state, byte[] canonical) {
-        private static SegmentProbe empty() {
-            return new SegmentProbe(SegmentState.EMPTY, null);
+    private record EventFrame(
+            FrameState state,
+            int ordinal,
+            byte[] canonicalHash,
+            byte[] canonical,
+            byte[] bytes) {
+        private static EventFrame empty() {
+            return new EventFrame(FrameState.EMPTY, -1, null, null, new byte[0]);
         }
 
-        private static SegmentProbe complete(byte[] canonical) {
-            return new SegmentProbe(SegmentState.COMPLETE, canonical);
+        private static EventFrame complete(
+                int ordinal,
+                byte[] canonicalHash,
+                byte[] canonical,
+                byte[] bytes) {
+            return new EventFrame(
+                    FrameState.COMPLETE, ordinal, canonicalHash, canonical, bytes);
         }
 
-        private static SegmentProbe invalid() {
-            return new SegmentProbe(SegmentState.INVALID, null);
+        private static EventFrame torn(byte[] bytes) {
+            return new EventFrame(FrameState.TORN, -1, null, null, bytes);
+        }
+
+        private static EventFrame corrupt(byte[] bytes) {
+            return new EventFrame(FrameState.CORRUPT, -1, null, null, bytes);
         }
     }
 
-    private enum MarkerState {
-        EMPTY,
-        VALID,
-        INVALID
-    }
-
-    private record MarkerProbe(
-            MarkerState state,
+    private record MarkerFrame(
+            FrameState state,
+            int ordinal,
+            int selectedOrdinal,
             byte[] allocationBinding,
-            byte[] segmentBinding) {
-        private static MarkerProbe empty() {
-            return new MarkerProbe(MarkerState.EMPTY, null, null);
+            byte[] eventFrameBinding,
+            byte[] bytes) {
+        private static MarkerFrame empty() {
+            return new MarkerFrame(FrameState.EMPTY, -1, -1, null, null, new byte[0]);
         }
 
-        private static MarkerProbe valid(byte[] allocationBinding, byte[] segmentBinding) {
-            return new MarkerProbe(MarkerState.VALID, allocationBinding, segmentBinding);
+        private static MarkerFrame complete(
+                int ordinal,
+                int selectedOrdinal,
+                byte[] allocationBinding,
+                byte[] eventFrameBinding,
+                byte[] bytes) {
+            return new MarkerFrame(
+                    FrameState.COMPLETE,
+                    ordinal,
+                    selectedOrdinal,
+                    allocationBinding,
+                    eventFrameBinding,
+                    bytes);
         }
 
-        private static MarkerProbe invalid() {
-            return new MarkerProbe(MarkerState.INVALID, null, null);
+        private static MarkerFrame torn(byte[] bytes) {
+            return new MarkerFrame(FrameState.TORN, -1, -1, null, null, bytes);
+        }
+
+        private static MarkerFrame corrupt(byte[] bytes) {
+            return new MarkerFrame(FrameState.CORRUPT, -1, -1, null, null, bytes);
         }
     }
 }
