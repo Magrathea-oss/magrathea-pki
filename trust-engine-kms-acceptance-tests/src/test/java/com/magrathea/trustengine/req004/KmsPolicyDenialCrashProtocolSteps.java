@@ -97,6 +97,7 @@ public final class KmsPolicyDenialCrashProtocolSteps {
     private PolicyDenialEvent canonicalEvent;
     private byte[] canonicalBytes;
     private byte[] templateBytes;
+    private byte[] recoveryTemplateBytes;
     private byte[] recordedBytes;
     private byte[] completeFrameAfterFailure;
     private byte[] tornFrameAfterFailure;
@@ -110,6 +111,9 @@ public final class KmsPolicyDenialCrashProtocolSteps {
     private String applicationResult;
     private String activeFrame;
     private String activeTornFrame;
+    private String activeCorruption;
+    private int corruptedSlotOffset;
+    private int corruptedSlotLength;
     private String unsafeState;
     private String boundaryFailure;
     private boolean invalidEventRejected;
@@ -688,6 +692,141 @@ public final class KmsPolicyDenialCrashProtocolSteps {
         }
     }
 
+    @Given("no primary event or marker has been written")
+    public void noPrimaryPathBytes() throws IOException {
+        prepareTemplate();
+        writeFixture(Arrays.copyOf(templateBytes, PRIMARY_EVENT));
+    }
+
+    @Given("the primary event is true prefix-torn and the primary marker is empty")
+    public void truePrefixTornPrimaryEvent() throws IOException {
+        prepareRecoveryTemplate();
+        writeFixture(Arrays.copyOf(recoveryTemplateBytes, RECOVERY_EVENT));
+    }
+
+    @Given("the primary event is complete and durable")
+    public void completeDurablePrimaryEvent() throws IOException {
+        prepareTemplate();
+        writeFixture(Arrays.copyOf(templateBytes, PRIMARY_MARKER));
+    }
+
+    @Given("the primary event is true prefix-torn, the primary marker is empty, and the recovery event is complete and durable")
+    public void completeDurableRecoveryEventAfterTornPrimary() throws IOException {
+        prepareRecoveryTemplate();
+        writeFixture(Arrays.copyOf(recoveryTemplateBytes, RECOVERY_MARKER));
+    }
+
+    @Given("^the (primary|recovery) event slot contains a complete (\\d+)-byte event frame with (.+)$")
+    public void completeCorruptEventFrame(
+            String slot, int frameBytes, String corruption) throws IOException {
+        requireEqual(frameBytes, EVENT_BYTES, "published event frame length");
+        byte[] source = slot.equals("primary")
+                ? Arrays.copyOfRange(templateBytes, PRIMARY_EVENT, PRIMARY_MARKER)
+                : Arrays.copyOfRange(
+                        recoveryTemplateBytes, RECOVERY_EVENT, RECOVERY_MARKER);
+        byte[] corrupted = corruptEventFrame(source, slot, corruption);
+        corruptedSlotOffset = slot.equals("primary") ? PRIMARY_EVENT : RECOVERY_EVENT;
+        corruptedSlotLength = EVENT_BYTES;
+        activeCorruption = corruption;
+        writeSlotAndTruncate(corruptedSlotOffset, corrupted);
+        requireEqual(Files.size(adapter.outboxPath()),
+                (long) corruptedSlotOffset + EVENT_BYTES,
+                "physical complete event frame");
+    }
+
+    @Given("^a complete checksum-valid (primary|recovery) marker slot is derived for the (primary|recovery) event slot but has (.+)$")
+    public void completeCorruptMarkerBinding(
+            String markerSlot, String selectedEventSlot, String corruption) throws IOException {
+        byte[] source = markerSlot.equals("primary")
+                ? Arrays.copyOfRange(
+                        templateBytes, PRIMARY_MARKER, PRIMARY_MARKER + MARKER_BYTES)
+                : Arrays.copyOfRange(
+                        recoveryTemplateBytes, RECOVERY_MARKER, RECOVERY_MARKER + MARKER_BYTES);
+        byte[] corrupted = corruptMarkerBinding(source, markerSlot, corruption);
+        corruptedSlotOffset = markerSlot.equals("primary") ? PRIMARY_MARKER : RECOVERY_MARKER;
+        corruptedSlotLength = MARKER_BYTES;
+        activeCorruption = corruption;
+        requireEqual(selectedEventSlot, markerSlot, "marker/event path before corruption");
+        writeSlotAndTruncate(corruptedSlotOffset, corrupted);
+        requireArrayEqual(
+                Arrays.copyOfRange(corrupted, MARKER_CHECKSUM_OFFSET, MARKER_BYTES),
+                boundHash(MARKER_FRAME_DOMAIN,
+                        Arrays.copyOf(corrupted, MARKER_CHECKSUM_OFFSET)),
+                "mutated marker checksum");
+    }
+
+    @Given("every later slot is empty")
+    public void everyLaterSlotIsEmpty() throws IOException {
+        requireEqual(Files.size(adapter.outboxPath()),
+                (long) corruptedSlotOffset + corruptedSlotLength,
+                "later slots are physically absent");
+    }
+
+    @When("a new audit port attempts to reopen the outbox and retry the exact canonical event")
+    public void reopenAndRetryCorruptOutbox() {
+        stableError = null;
+        applicationResult = null;
+        adapter = null;
+        try {
+            adapter = new RestrictedLocalPolicyDenialAuditOutboxAdapter(
+                    outboxDirectory, durability);
+            adapter.commitOnce(canonicalEvent);
+            applicationResult = CommitPolicyDenialUseCase.DENIAL_RESULT;
+        } catch (PolicyDenialAuditCommitFailureException failure) {
+            stableError = failure.code();
+        }
+    }
+
+    @Then("the complete frame corruption is rejected as non-prefix corruption rather than treated as empty or true prefix-torn")
+    public void completeEventCorruptionIsRejected() {
+        require(activeCorruption != null, "event corruption fixture was not materialized");
+        requireEqual(stableError, "POLICY_DENIAL_AUDIT_COMMIT_FAILURE",
+                "complete event corruption classification");
+        requireEqual(applicationResult, null, "corrupt event acknowledgement");
+    }
+
+    @Then("the complete marker binding is rejected as corrupt rather than treated as empty or true prefix-torn")
+    public void completeMarkerBindingIsRejected() {
+        require(activeCorruption != null, "marker corruption fixture was not materialized");
+        requireEqual(stableError, "POLICY_DENIAL_AUDIT_COMMIT_FAILURE",
+                "complete marker binding classification");
+        requireEqual(applicationResult, null, "corrupt marker acknowledgement");
+    }
+
+    @Then("no recovery event or marker write, force, selection, or commitment occurs")
+    public void corruptionTriggersNoRecoveryMutation() {
+        requireEqual(durability.frameWrites(), recordedWrites, "corruption recovery writes");
+        requireEqual(durability.frameForces(), recordedForces, "corruption recovery forces");
+        requireEqual(applicationResult, null, "corruption commitment");
+        require(adapter == null, "corrupt outbox was exposed by a reopened adapter");
+    }
+
+    @Then("the write count and force count remain unchanged")
+    public void corruptionCountsRemainUnchanged() {
+        requireEqual(durability.frameWrites(), recordedWrites, "corruption write count");
+        requireEqual(durability.frameForces(), recordedForces, "corruption force count");
+    }
+
+    @Then("reopening again yields the complete outbox bytes unchanged")
+    public void reopeningCorruptionAgainIsByteExact() throws IOException {
+        byte[] before = Files.readAllBytes(outboxDirectory.resolve(
+                RestrictedLocalPolicyDenialAuditOutboxAdapter.FILE_NAME));
+        stableError = null;
+        try {
+            new RestrictedLocalPolicyDenialAuditOutboxAdapter(outboxDirectory, durability);
+        } catch (PolicyDenialAuditCommitFailureException failure) {
+            stableError = failure.code();
+        }
+        requireEqual(stableError, "POLICY_DENIAL_AUDIT_COMMIT_FAILURE",
+                "second corrupt reopen");
+        requireArrayEqual(Files.readAllBytes(outboxDirectory.resolve(
+                RestrictedLocalPolicyDenialAuditOutboxAdapter.FILE_NAME)), before,
+                "bytes after second corrupt reopen");
+        requireArrayEqual(before, recordedBytes, "recorded corrupt bytes");
+        requireEqual(durability.frameWrites(), recordedWrites, "second reopen writes");
+        requireEqual(durability.frameForces(), recordedForces, "second reopen forces");
+    }
+
     @Given("^the outbox contains (.+)$")
     public void outboxContainsUnsafeState(String state) throws IOException {
         unsafeState = state;
@@ -730,7 +869,7 @@ public final class KmsPolicyDenialCrashProtocolSteps {
         requireEqual(durability.frameForces(), recordedForces, "unsafe-state forces");
     }
 
-    @Then("every complete, torn, corrupt, and unallocated byte remains unchanged")
+    @Then("every complete, true prefix-torn, corrupt, empty, and unallocated byte remains unchanged")
     public void unsafeBytesRemainUnchanged() throws IOException {
         requireArrayEqual(Files.readAllBytes(outboxDirectory.resolve(
                 RestrictedLocalPolicyDenialAuditOutboxAdapter.FILE_NAME)), recordedBytes,
@@ -1102,31 +1241,76 @@ public final class KmsPolicyDenialCrashProtocolSteps {
                 templateBytes, PRIMARY_MARKER, PRIMARY_MARKER + MARKER_BYTES);
         byte[] recoveryEvent = encodeEventFrame(RECOVERY_ORDINAL, canonicalBytes);
         switch (state) {
-            case "an unsupported outbox header or extent format version" -> {
+            case "an unsupported outbox header version" -> {
                 byte[] bytes = templateBytes.clone();
-                bytes[5] = 3;
+                ByteBuffer.wrap(bytes).putShort(4, (short) 3);
                 writeFixture(bytes);
             }
-            case "a torn allocation or an allocation with an invalid checksum" ->
+            case "an unsupported extent format version" -> {
+                byte[] corruptAllocation = allocation.clone();
+                ByteBuffer.wrap(corruptAllocation).putShort(4, (short) 3);
+                refreshChecksum(
+                        corruptAllocation, ALLOCATION_CHECKSUM_OFFSET, ALLOCATION_FRAME_DOMAIN);
+                byte[] bytes = templateBytes.clone();
+                System.arraycopy(
+                        corruptAllocation, 0, bytes, HEADER_BYTES, ALLOCATION_BYTES);
+                writeFixture(bytes);
+            }
+            case "a true prefix-torn allocation" ->
                     writeFixture(Arrays.copyOf(templateBytes, HEADER_BYTES + TORN_PREFIX_BYTES));
-            case "an allocation whose PolicyEvaluationId or canonical-event hash does not bind the requested event" -> {
+            case "a complete allocation with an invalid checksum" -> {
+                byte[] bytes = Arrays.copyOf(templateBytes, PRIMARY_EVENT);
+                bytes[PRIMARY_EVENT - 1] ^= 0x5a;
+                writeFixture(bytes);
+            }
+            case "an allocation whose PolicyEvaluationId does not bind the requested event" -> {
+                PolicyDenialEvent otherIdentity = copyEvent(
+                        new PolicyEvaluationId("ZXZhbHVhdGlvbi0wMDAwMg"),
+                        canonicalEvent.keyHandle(),
+                        canonicalEvent.callerIdentity(),
+                        canonicalEvent.policyOperation(),
+                        canonicalEvent.policyId(),
+                        canonicalEvent.policyVersion(),
+                        canonicalEvent.denyingRuleIds(),
+                        canonicalEvent.originalTimestamp());
+                byte[] mismatched = encodeAllocation(0, otherIdentity, canonicalBytes);
+                byte[] marker = encodeMarker(
+                        PRIMARY_ORDINAL, PRIMARY_ORDINAL, mismatched, primaryEvent);
+                byte[] bytes = templateBytes.clone();
+                System.arraycopy(mismatched, 0, bytes, HEADER_BYTES, ALLOCATION_BYTES);
+                System.arraycopy(marker, 0, bytes, PRIMARY_MARKER, MARKER_BYTES);
+                writeFixture(bytes);
+            }
+            case "an allocation whose canonical-event hash does not bind the requested event" -> {
                 byte[] mismatched = allocation.clone();
                 mismatched[ALLOCATION_HASH_OFFSET] ^= 0x01;
                 refreshChecksum(mismatched, ALLOCATION_CHECKSUM_OFFSET, ALLOCATION_FRAME_DOMAIN);
+                byte[] marker = encodeMarker(
+                        PRIMARY_ORDINAL, PRIMARY_ORDINAL, mismatched, primaryEvent);
                 byte[] bytes = templateBytes.clone();
                 System.arraycopy(mismatched, 0, bytes, HEADER_BYTES, ALLOCATION_BYTES);
+                System.arraycopy(marker, 0, bytes, PRIMARY_MARKER, MARKER_BYTES);
                 writeFixture(bytes);
             }
-            case "a marker selecting an empty, torn, or corrupt event slot" -> {
+            case "a marker selecting an empty event slot" -> {
                 byte[] bytes = templateBytes.clone();
                 Arrays.fill(bytes, PRIMARY_EVENT, PRIMARY_MARKER, (byte) 0);
                 writeFixture(bytes);
             }
-            case "a marker whose allocation, selected-slot, or canonical-event-hash binding is invalid" -> {
-                byte[] marker = primaryMarker.clone();
-                marker[16] ^= 0x01;
-                refreshChecksum(marker, MARKER_CHECKSUM_OFFSET, MARKER_FRAME_DOMAIN);
+            case "a marker selecting a true prefix-torn event slot" -> {
                 byte[] bytes = templateBytes.clone();
+                Arrays.fill(bytes, PRIMARY_EVENT, PRIMARY_MARKER, (byte) 0);
+                System.arraycopy(primaryEvent, 0, bytes, PRIMARY_EVENT, TORN_PREFIX_BYTES);
+                writeFixture(bytes);
+            }
+            case "a marker selecting a structurally corrupt complete event slot" -> {
+                byte[] corruptEvent = primaryEvent.clone();
+                ByteBuffer.wrap(corruptEvent).putInt(0, 0x50455655);
+                refreshEventChecksum(corruptEvent);
+                byte[] marker = encodeMarker(
+                        PRIMARY_ORDINAL, PRIMARY_ORDINAL, allocation, corruptEvent);
+                byte[] bytes = templateBytes.clone();
+                System.arraycopy(corruptEvent, 0, bytes, PRIMARY_EVENT, EVENT_BYTES);
                 System.arraycopy(marker, 0, bytes, PRIMARY_MARKER, MARKER_BYTES);
                 writeFixture(bytes);
             }
@@ -1150,18 +1334,50 @@ public final class KmsPolicyDenialCrashProtocolSteps {
                 bytes[bytes.length - 1] = 1;
                 writeFixture(bytes);
             }
-            case "primary and recovery event slots that are both physically torn or corrupt" -> {
+            case "primary and recovery event slots that are both true prefix-torn" -> {
                 byte[] bytes = new byte[RECOVERY_EVENT + TORN_PREFIX_BYTES];
                 System.arraycopy(templateBytes, 0, bytes, 0, PRIMARY_EVENT + TORN_PREFIX_BYTES);
                 System.arraycopy(recoveryEvent, 0, bytes, RECOVERY_EVENT, TORN_PREFIX_BYTES);
                 writeFixture(bytes);
             }
-            case "primary and recovery marker slots that are both physically torn or corrupt" -> {
+            case "primary and recovery event slots that are both structurally corrupt and complete" -> {
+                byte[] corruptPrimary = primaryEvent.clone();
+                byte[] corruptRecovery = recoveryEvent.clone();
+                ByteBuffer.wrap(corruptPrimary).putInt(0, 0x50455655);
+                ByteBuffer.wrap(corruptRecovery).putInt(0, 0x50455655);
+                refreshEventChecksum(corruptPrimary);
+                refreshEventChecksum(corruptRecovery);
+                byte[] bytes = new byte[RECOVERY_EVENT + EVENT_BYTES];
+                System.arraycopy(templateBytes, 0, bytes, 0, PRIMARY_EVENT);
+                System.arraycopy(corruptPrimary, 0, bytes, PRIMARY_EVENT, EVENT_BYTES);
+                System.arraycopy(corruptRecovery, 0, bytes, RECOVERY_EVENT, EVENT_BYTES);
+                writeFixture(bytes);
+            }
+            case "primary and recovery marker slots that are both true prefix-torn" -> {
                 byte[] recoveryMarker = encodeMarker(
                         RECOVERY_ORDINAL, PRIMARY_ORDINAL, allocation, primaryEvent);
                 byte[] bytes = new byte[RECOVERY_MARKER + TORN_PREFIX_BYTES];
-                System.arraycopy(templateBytes, 0, bytes, 0, PRIMARY_MARKER + TORN_PREFIX_BYTES);
+                System.arraycopy(templateBytes, 0, bytes, 0, PRIMARY_MARKER);
+                System.arraycopy(primaryMarker, 0, bytes, PRIMARY_MARKER, TORN_PREFIX_BYTES);
                 System.arraycopy(recoveryMarker, 0, bytes, RECOVERY_MARKER, TORN_PREFIX_BYTES);
+                writeFixture(bytes);
+            }
+            case "primary and recovery marker slots that are both structurally corrupt and complete" -> {
+                byte[] corruptPrimaryMarker = primaryMarker.clone();
+                byte[] corruptRecoveryMarker = encodeMarker(
+                        RECOVERY_ORDINAL, PRIMARY_ORDINAL, allocation, primaryEvent);
+                ByteBuffer.wrap(corruptPrimaryMarker).putInt(0, 0x50434d55);
+                ByteBuffer.wrap(corruptRecoveryMarker).putInt(0, 0x50434d55);
+                refreshChecksum(
+                        corruptPrimaryMarker, MARKER_CHECKSUM_OFFSET, MARKER_FRAME_DOMAIN);
+                refreshChecksum(
+                        corruptRecoveryMarker, MARKER_CHECKSUM_OFFSET, MARKER_FRAME_DOMAIN);
+                byte[] bytes = new byte[RECOVERY_MARKER + MARKER_BYTES];
+                System.arraycopy(templateBytes, 0, bytes, 0, PRIMARY_MARKER);
+                System.arraycopy(
+                        corruptPrimaryMarker, 0, bytes, PRIMARY_MARKER, MARKER_BYTES);
+                System.arraycopy(
+                        corruptRecoveryMarker, 0, bytes, RECOVERY_MARKER, MARKER_BYTES);
                 writeFixture(bytes);
             }
             case "primary and recovery markers that validly select different event slots" -> {
@@ -1183,6 +1399,112 @@ public final class KmsPolicyDenialCrashProtocolSteps {
             }
             default -> throw new AssertionError("Unknown unsafe state " + state);
         }
+    }
+
+    private void prepareRecoveryTemplate() throws IOException {
+        createOutbox();
+        canonicalBytes = encodeCanonical(canonicalEvent);
+        durability.tearWriteAt(PRIMARY_EVENT);
+        commitCapturing();
+        requireEqual(stableError, "POLICY_DENIAL_AUDIT_COMMIT_FAILURE",
+                "recovery template primary tear");
+        reopen();
+        adapter.recoverPending(canonicalEvent);
+        recoveryTemplateBytes = Files.readAllBytes(adapter.outboxPath());
+        requireEqual(recoveryTemplateBytes.length, RECOVERY_MARKER + MARKER_BYTES,
+                "production recovery template length");
+        durability.resetObservations();
+        stableError = null;
+        applicationResult = null;
+    }
+
+    private void writeSlotAndTruncate(int offset, byte[] slot) throws IOException {
+        byte[] current = Files.readAllBytes(adapter.outboxPath());
+        byte[] bytes = Arrays.copyOf(current, offset + slot.length);
+        System.arraycopy(slot, 0, bytes, offset, slot.length);
+        writeFixture(bytes);
+    }
+
+    private static byte[] corruptEventFrame(
+            byte[] productionFrame, String slot, String corruption) {
+        byte[] frame = productionFrame.clone();
+        int canonicalLength = ByteBuffer.wrap(frame).getInt(12);
+        int checksumOffset = 16 + CHECKSUM_BYTES + canonicalLength;
+        switch (corruption) {
+            case "invalid event magic" -> {
+                ByteBuffer.wrap(frame).putInt(0, 0x50455655);
+                refreshEventChecksum(frame);
+            }
+            case "unsupported event-frame version" -> {
+                ByteBuffer.wrap(frame).putShort(4, (short) 3);
+                refreshEventChecksum(frame);
+            }
+            case "fixed frame length other than 4096" -> {
+                ByteBuffer.wrap(frame).putShort(6, (short) (EVENT_BYTES - 1));
+                refreshEventChecksum(frame);
+            }
+            case "copy ordinal other than the primary ordinal" -> {
+                requireEqual(slot, "primary", "primary ordinal fixture");
+                ByteBuffer.wrap(frame).putInt(8, RECOVERY_ORDINAL);
+                refreshEventChecksum(frame);
+            }
+            case "copy ordinal other than the recovery ordinal" -> {
+                requireEqual(slot, "recovery", "recovery ordinal fixture");
+                ByteBuffer.wrap(frame).putInt(8, PRIMARY_ORDINAL);
+                refreshEventChecksum(frame);
+            }
+            case "canonicalLength zero" -> {
+                ByteBuffer.wrap(frame).putInt(12, 0);
+                Arrays.fill(frame, 16 + CHECKSUM_BYTES, frame.length, (byte) 0);
+            }
+            case "canonicalLength greater than 4000" -> {
+                ByteBuffer.wrap(frame).putInt(12, 4001);
+                Arrays.fill(frame, 16 + CHECKSUM_BYTES, frame.length, (byte) 0);
+            }
+            case "canonicalLength inconsistent with the complete canonical bytes" -> {
+                ByteBuffer.wrap(frame).putInt(12, canonicalLength + 1);
+                Arrays.fill(frame, checksumOffset, frame.length, (byte) 0);
+                int shiftedChecksum = checksumOffset + 1;
+                System.arraycopy(
+                        boundHash(EVENT_FRAME_DOMAIN, Arrays.copyOf(frame, shiftedChecksum)),
+                        0, frame, shiftedChecksum, CHECKSUM_BYTES);
+            }
+            case "canonical-event hash mismatch with the frame checksum recomputed for the modified complete frame" -> {
+                frame[16] ^= 0x01;
+                refreshEventChecksum(frame);
+            }
+            case "a nonzero incorrect frame checksum" ->
+                    frame[checksumOffset] = frame[checksumOffset] == 1 ? (byte) 2 : (byte) 1;
+            case "nonzero padding after the encoded frame" -> frame[frame.length - 1] = 1;
+            default -> throw new AssertionError("Unknown event corruption " + corruption);
+        }
+        return frame;
+    }
+
+    private static byte[] corruptMarkerBinding(
+            byte[] productionMarker, String markerSlot, String corruption) {
+        byte[] marker = productionMarker.clone();
+        switch (corruption) {
+            case "an allocation-frame binding that does not hash the exact allocation" ->
+                    marker[16] ^= 0x01;
+            case "a selected-slot ordinal that does not identify the permitted complete event" ->
+                    ByteBuffer.wrap(marker).putInt(
+                            12, markerSlot.equals("primary") ? RECOVERY_ORDINAL : PRIMARY_ORDINAL);
+            case "an event-frame binding that does not hash the exact selected frame and canonical hash" ->
+                    marker[16 + CHECKSUM_BYTES] ^= 0x01;
+            default -> throw new AssertionError("Unknown marker corruption " + corruption);
+        }
+        refreshChecksum(marker, MARKER_CHECKSUM_OFFSET, MARKER_FRAME_DOMAIN);
+        return marker;
+    }
+
+    private static void refreshEventChecksum(byte[] frame) {
+        int canonicalLength = ByteBuffer.wrap(frame).getInt(12);
+        int checksumOffset = 16 + CHECKSUM_BYTES + canonicalLength;
+        Arrays.fill(frame, checksumOffset, checksumOffset + CHECKSUM_BYTES, (byte) 0);
+        System.arraycopy(
+                boundHash(EVENT_FRAME_DOMAIN, Arrays.copyOf(frame, checksumOffset)),
+                0, frame, checksumOffset, CHECKSUM_BYTES);
     }
 
     private byte[] buildCapacityFile() throws IOException {

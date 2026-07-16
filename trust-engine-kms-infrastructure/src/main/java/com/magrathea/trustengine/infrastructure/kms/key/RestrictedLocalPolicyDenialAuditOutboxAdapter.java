@@ -656,12 +656,17 @@ public final class RestrictedLocalPolicyDenialAuditOutboxAdapter
                 return EventFrame.corrupt(bytes);
             }
             int canonicalLength = input.getInt();
-            int checksumOffset = 16 + CHECKSUM_BYTES + canonicalLength;
-            int encodedLength = checksumOffset + CHECKSUM_BYTES;
-            if (canonicalLength <= 0
-                    || canonicalLength > MAX_CANONICAL_BYTES
-                    || encodedLength > EVENT_BYTES
-                    || bytes.length < encodedLength) {
+            if (canonicalLength <= 0 || canonicalLength > MAX_CANONICAL_BYTES) {
+                return EventFrame.corrupt(bytes);
+            }
+            long checksumOffsetCandidate = 16L + CHECKSUM_BYTES + canonicalLength;
+            long encodedLengthCandidate = checksumOffsetCandidate + CHECKSUM_BYTES;
+            if (encodedLengthCandidate > EVENT_BYTES) {
+                return EventFrame.corrupt(bytes);
+            }
+            int checksumOffset = Math.toIntExact(checksumOffsetCandidate);
+            int encodedLength = Math.toIntExact(encodedLengthCandidate);
+            if (bytes.length < encodedLength) {
                 return EventFrame.torn(bytes);
             }
             byte[] canonicalHash = new byte[CHECKSUM_BYTES];
