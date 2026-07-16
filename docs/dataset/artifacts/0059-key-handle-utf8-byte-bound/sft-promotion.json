@@ -1,0 +1,153 @@
+{
+  "schemaVersion": "dataset-sft-promotion-v1",
+  "approvalId": "approval0059",
+  "episodeId": "0059-key-handle-utf8-byte-bound",
+  "status": "CURATED_SFT",
+  "datasetWriterStatus": "ACCEPTED_RAW",
+  "reviewedRepositoryHead": "d4b45a6faa17aedb544dfdab166c64df09afac85",
+  "reviewedRepositoryTree": "c68eec8640528197b8197f01e6ba5b2e12204f14",
+  "rawEpisode": {
+    "path": "docs/dataset/raw/v2/0059-key-handle-utf8-byte-bound.json",
+    "sha256": "f60a5d1a374d436444cb9341b8022918e73618f5da5961c8f9396d22a66f61da",
+    "byteSize": 199752,
+    "unchanged": true
+  },
+  "sourceSealedTrace": {
+    "traceId": "9bb182bb-8a2f-4ea8-8db8-02cf6a0a2c49",
+    "eventsSha256": "9d6136998b7d341e04c68a045e2ab6681860088ef82869ef14442861f739b95d",
+    "metadataSha256": "4a1c9b531489a77ae455aa06631d7e0e2037295dc3f51e2938c7f44ad3110c4d",
+    "sealSha256": "35bf058c112bc7237a93904251c2112a2bf89075fa53d730d7c5b8d2e1e31aa8",
+    "eventCount": 400,
+    "finalEventHash": "0fc6bf40cba364daa6c3113ace6826bc398a8a4a29ffb1efe21625b5a738ef5e",
+    "toolPairing": "65/65/65"
+  },
+  "reviewedArtifact": {
+    "path": "docs/dataset/curated/quarantine/0059-key-handle-utf8-byte-bound.messages.json",
+    "sha256": "085329d2c2a81cc7dd112b16dcdda3e4e5591493b25cb6777f192c0f89cfd34b",
+    "byteSize": 171163,
+    "messagesCanonicalSha256": "b9bb023d85ec0245f7c13aaf1803524954a94570855551656534eb651648b377",
+    "statusAtReview": "QUARANTINED",
+    "dispositionAtReview": "NEEDS_INDEPENDENT_CURATOR_REVIEW",
+    "unchanged": true
+  },
+  "promotedArtifact": {
+    "path": "docs/dataset/curated/sft/0059-key-handle-utf8-byte-bound.messages.json",
+    "sha256": "085329d2c2a81cc7dd112b16dcdda3e4e5591493b25cb6777f192c0f89cfd34b",
+    "byteSize": 171163,
+    "messagesCanonicalSha256": "b9bb023d85ec0245f7c13aaf1803524954a94570855551656534eb651648b377",
+    "byteIdenticalToReviewedArtifact": true,
+    "statusProvidedByOverlay": true
+  },
+  "independentCuration": {
+    "approvalId": "approval0059",
+    "reviewer": "dataset-curator",
+    "curatorStatus": "APPROVED",
+    "decision": "CURATED_SFT_STATUS_ONLY_PROMOTION",
+    "promotionEligibility": "CURATED_SFT_STATUS_ONLY_PROMOTION",
+    "decisionTraceId": "f13524e7-fb5d-45ed-8cc5-ab39087c26bd",
+    "curatorEventsSha256": "01da5296e802c0331e3de4e9936660faa4294052f6cc3debdc4e1abd80b20e77",
+    "curatorMetadataSha256": "4f1417000a667fcb2e90b57ad962ff5d0a8c425418e69b9b5e02978a1b5962ad",
+    "curatorSealSha256": "70b9aa0eea7c0d40d4b4128ba9fc5e4a12643ae795c8d9179580f47a725fd941",
+    "curatorEventCount": 181,
+    "curatorFinalEventHash": "bcd56bf5aeb0aa20256b56961d8129d42fc81e7c2d2538c1cf7a5bd5dbda4b75",
+    "curatorToolPairing": "44/44/44",
+    "reviewPath": "docs/dataset/artifacts/final-curation/0059-independent-review.json",
+    "reviewSha256": "96fcad09311cad8c34d3196bad73e863655a57db8c2845ad2e3dfdea24555d79",
+    "reviewByteSize": 13781
+  },
+  "parentEpisodeId": "0058-policy-evaluator-deterministic-composition",
+  "partitionFamily": "kms-key-policy-identity",
+  "coPartitionWith": [
+    "0050-policy-id-canonical-base64url",
+    "0051-policy-version-canonical-unsigned-decimal",
+    "0052-policy-rule-id-canonical-base64url",
+    "0053-policy-evaluation-id-canonical-base64url",
+    "0054-policy-operation-effect-closed-vocabulary",
+    "0055-policy-rule-typed-immutable",
+    "0056-policy-snapshot-bounded-immutable",
+    "0057-policy-decision-immutable-distinct-effect",
+    "0058-policy-evaluator-deterministic-composition"
+  ],
+  "futureContinuationsMustRemainInFamily": true,
+  "requirementCoverage": {
+    "canonicalRequirementIds": [
+      "ADR-0012",
+      "REQ-KMS-KEY-AUDIT-004"
+    ],
+    "coverage": "PARTIAL_DOMAIN_EVIDENCE",
+    "scenarioCompletion": "NOT_CLAIMED",
+    "scenarioIds": [],
+    "note": "The finite UTF-8 byte bound of exact opaque KeyHandle values is partial pure-domain evidence and does not establish PolicyDenialEvent, policy evaluation, denial-audit persistence, application, adapters, providers, or acceptance-scenario completion."
+  },
+  "toolRegistryProvenance": {
+    "authoritativeRuntimeSource": "sealed source events.jsonl sequence 0 multi_agent_trace_metadata.toolRegistryFingerprint",
+    "runtimeEventSequence": 0,
+    "runtimeCombinedFingerprint": "e173ee8606117faa8c98e39f2a851f2206b1505f9e1b60cb68e039bd33ad057d",
+    "metadataCombinedFingerprint": "e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5",
+    "handoffCombinedFingerprint": "e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5",
+    "runtimeMetadataAndHandoffValuesAgree": false,
+    "valuesPreservedWithoutNormalization": true,
+    "disposition": "PRESERVED_NON_BLOCKING_AFTER_INDEPENDENT_REVIEW",
+    "exactFinding": "The sealed process runtime reports combined tool-registry fingerprint e173ee8606117faa8c98e39f2a851f2206b1505f9e1b60cb68e039bd33ad057d, while immutable trajectory metadata and the implementation handoff report combined fingerprint e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5; valuesAgree=false. All exact values are preserved without normalization; this is a non-blocking provenance warning pending independent curator review."
+  },
+  "rawImmutable": true,
+  "quarantineImmutable": true,
+  "quarantineIndependentReviewDispositionPreserved": true,
+  "sourceTraceReferencesImmutable": true,
+  "promotionBlocked": false,
+  "independentApprovalRequired": false,
+  "independentCuratorReviewRequested": false,
+  "replayValidation": {
+    "status": "PASS",
+    "datasetWriterReplayClaim": "NOT_PERFORMED",
+    "curatorReplayClaim": "PERFORMED_IN_TEMPORARY_ARCHIVE",
+    "prerequisite": "RUN_NORMAL_MAVEN_GENERATION_AND_VERIFY_BEFORE_DIRECT_JAVASPEC_REPLAY",
+    "mavenResult": "PASS_MODULE_VERIFY",
+    "selectedResult": "PASS_1_OF_1",
+    "subjectResult": "PASS_2_OF_2",
+    "fullResult": "PASS_45_OF_45",
+    "repositoryMutatedByCurator": false
+  },
+  "persistenceSynchronization": {
+    "curatorFindingId": "0059-AUDIT-VALIDATOR-COUNTS",
+    "auditValidatorCountsBeforePromotion": {
+      "raw": 59,
+      "promoted": 39,
+      "quarantine": 59
+    },
+    "auditValidatorCountsAfterPromotion": {
+      "raw": 59,
+      "promoted": 40,
+      "quarantine": 59
+    },
+    "readmeCountsSynchronized": true,
+    "reviewedBytesAltered": false,
+    "status": "RESOLVED_DURING_PROMOTION"
+  },
+  "nonBlockingFindings": [
+    {
+      "id": "0059-TOOL-REGISTRY-FINGERPRINT",
+      "finding": "The sealed process runtime reports combined tool-registry fingerprint e173ee8606117faa8c98e39f2a851f2206b1505f9e1b60cb68e039bd33ad057d, while immutable trajectory metadata and the implementation handoff report combined fingerprint e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5; valuesAgree=false. All exact values are preserved without normalization; this is a non-blocking provenance warning pending independent curator review.",
+      "status": "PRESERVED_NON_BLOCKING_AFTER_INDEPENDENT_REVIEW"
+    },
+    {
+      "finding": "The immutable quarantine keeps its NEEDS_INDEPENDENT_CURATOR_REVIEW disposition; effective approval is supplied only by the independent review, this promotion overlay, and the mutable manifest.",
+      "status": "NON_BLOCKING_APPEND_ONLY_STATUS_MODEL"
+    },
+    {
+      "finding": "Curator replay ran only in a temporary archive after Maven regenerated ignored JavaSpec support; repository evidence bytes remain unchanged.",
+      "status": "PRESERVED_REPLAY_BOUNDARY"
+    }
+  ],
+  "externalGovernanceWarning": {
+    "status": "NON_BLOCKING",
+    "finding": "Pre-existing installed agent-contract policy-text findings remain outside this status-only promotion.",
+    "remediationAttempted": false
+  },
+  "evaluationEligibility": "NOT_ELIGIBLE",
+  "outputs": {
+    "rl": "NOT_EMITTED",
+    "preference": "NOT_EMITTED",
+    "evaluation": "NOT_EMITTED"
+  }
+}
