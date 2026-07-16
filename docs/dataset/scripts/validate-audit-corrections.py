@@ -6662,19 +6662,109 @@ def main() -> int:
             not (DATASET / f"rl/v1/preferences/{episode_0052_id}.json").exists(),
             "episode 0052 emitted an unauthorized RL, preference, or evaluation artifact")
 
+    # Episode 0053 is a behavior-verified, curator-pending continuation in the
+    # kms-key-policy-identity family. Its source seal and derived candidate must
+    # remain independently hash-bound with the registry disagreement preserved.
+    episode_0053_id = "0053-policy-evaluation-id-canonical-base64url"
+    raw_0053_path = DATASET / f"raw/v2/{episode_0053_id}.json"
+    candidate_0053_path = DATASET / f"curated/quarantine/{episode_0053_id}.messages.json"
+    expected_raw_hash_0053 = "8a01f2115d2f744545536acd87ab4b0bd2b0d5f448455c81ec260807d2d5e0a9"
+    expected_candidate_hash_0053 = "3e01650fe34a1004d9a05ad402f714d6eacacc74566a5ed80d0ac34789610907"
+    expected_messages_hash_0053 = "ea5e68f55db0e0e9e8de486349faebc931fcf6e42b949a6f0a7dfadd6f25475a"
+    expected_runtime_fingerprint_0053 = "e173ee8606117faa8c98e39f2a851f2206b1505f9e1b60cb68e039bd33ad057d"
+    expected_metadata_fingerprint_0053 = "e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5"
+    entry_0053 = by_id.get(episode_0053_id, {})
+    raw_0053 = load(raw_0053_path)
+    candidate_0053 = load(candidate_0053_path)
+    require(digest(raw_0053_path) == expected_raw_hash_0053,
+            "episode 0053 raw hash mismatch")
+    require(digest(candidate_0053_path) == expected_candidate_hash_0053,
+            "episode 0053 candidate hash mismatch")
+    require(candidate_0053.get("derivation", {}).get("messagesCanonicalSha256") ==
+            expected_messages_hash_0053 and
+            candidate_0053.get("derivation", {}).get("structuredToolPairs") == 32 and
+            candidate_0053.get("derivation", {}).get("messageCount") == 66 and
+            has_sft_tool_structure(candidate_0053),
+            "episode 0053 candidate structure or message hash mismatch")
+    candidate_text_0053 = candidate_0053_path.read_text(encoding="utf-8")
+    require("/home/paperboy" not in candidate_text_0053 and
+            "[Showing lines" not in candidate_text_0053 and
+            "Full output:" not in candidate_text_0053,
+            "episode 0053 candidate retains a private path or harness trailer")
+    require(entry_0053.get("datasetWriterStatus") == "ACCEPTED_RAW" and
+            entry_0053.get("effectiveCurationStatus") == "BEHAVIOR_VERIFIED" and
+            entry_0053.get("promotionBlocked") is True and
+            entry_0053.get("independentCuratorReviewRequested") is True and
+            entry_0053.get("partitionFamily") == "kms-key-policy-identity" and
+            entry_0053.get("coPartitionWith") == [
+                "0050-policy-id-canonical-base64url",
+                "0051-policy-version-canonical-unsigned-decimal",
+                "0052-policy-rule-id-canonical-base64url",
+            ], "episode 0053 manifest review gate or partition mismatch")
+    registry_0053 = entry_0053.get("toolRegistryProvenance", {})
+    require(registry_0053.get("runtimeFingerprint") == expected_runtime_fingerprint_0053 and
+            registry_0053.get("metadataFingerprint") == expected_metadata_fingerprint_0053 and
+            registry_0053.get("handoffFingerprint") == expected_metadata_fingerprint_0053 and
+            registry_0053.get("valuesAgree") is False and
+            registry_0053.get("valuesPreservedWithoutNormalization") is True,
+            "episode 0053 registry warning was normalized or dropped")
+    generation_events_0053 = [
+        event for event in raw_0053.get("rawObservableEvents", [])
+        if event.get("summary") == "generatedProductionRed"
+    ]
+    require(len(generation_events_0053) == 2 and
+            generation_events_0053[0].get("arguments", {}).get("command", "").find("run --generate") >= 0 and
+            "Generated record skeleton: src/main/java/com/magrathea/trustengine/kms/policy/PolicyEvaluationId.java"
+            in str(generation_events_0053[1].get("result")) and
+            generation_events_0053[1].get("exitCode") == 1,
+            "episode 0053 generation boundary or generated RED mismatch")
+    require(entry_0053.get("outputs") ==
+            {"rl": "NOT_EMITTED", "preference": "NOT_EMITTED", "evaluation": "NOT_EMITTED"} and
+            not (DATASET / f"evaluation/{episode_0053_id}.json").exists() and
+            not (DATASET / f"rl/v1/sidecars/{episode_0053_id}.json").exists() and
+            not (DATASET / f"rl/v1/preferences/{episode_0053_id}.json").exists(),
+            "episode 0053 emitted an unauthorized RL, preference, or evaluation artifact")
+    source_trace_0053 = entry_0053.get("sealedTraceArtifacts", {})
+    resolved_source_0053 = {
+        name: trace_ref(source_trace_0053.get(name, {}), "episode 0053 source", args.sealed_traces)
+        for name in ("events", "metadata", "seal")
+    }
+    if args.sealed_traces and all(resolved_source_0053.values()):
+        source_seal_0053 = load(resolved_source_0053["seal"])
+        source_metadata_0053 = load(resolved_source_0053["metadata"])
+        require(source_seal_0053.get("complete") is True and
+                source_seal_0053.get("exitCode") == 0 and
+                source_seal_0053.get("eventCount") == 269 and
+                source_seal_0053.get("finalGit", {}).get("head") ==
+                "5e94417b1ce43ac57b1c8de0f0ee8416b55400d2" and
+                source_seal_0053.get("initialGit", {}).get("head") ==
+                "bdafb60cf2eefeab405cc01437fd5032389b989d",
+                "episode 0053 source seal is incomplete, failed, or moved")
+        require(source_metadata_0053.get("agent") == "spec-driven" and
+                source_metadata_0053.get("promptVersion") == "bdd-java-spec-driven-v9" and
+                source_metadata_0053.get("captureMode") == "RAW_EVENT_STREAM" and
+                source_metadata_0053.get("toolRegistryFingerprint") ==
+                expected_metadata_fingerprint_0053,
+                "episode 0053 source metadata provenance mismatch")
+        audit_event_chain(resolved_source_0053["events"], source_seal_0053,
+                          "episode 0053 source")
+        require(audit_event_pairs(resolved_source_0053["events"],
+                                  "episode 0053 source") == (45, 45, 45),
+                "episode 0053 source tool proof is not 45/45/45")
+
     # README corpus counts and status ranges are accepted only when they match the
     # mechanically enumerated raw, promoted, quarantine, and manifest classifications.
     readme_text = (DATASET / "README.md").read_text(encoding="utf-8")
-    require(len(raw) == 52 and len(promoted_views) == 33 and len(quarantined_views) == 52,
-            "README corpus-count prerequisites are not 52 raw / 33 promoted / 52 quarantine")
+    require(len(raw) == 53 and len(promoted_views) == 33 and len(quarantined_views) == 53,
+            "README corpus-count prerequisites are not 53 raw / 33 promoted / 53 quarantine")
     require(all(by_id.get(episode_id, {}).get("behaviorVerification", {}).get("status") == "VERIFIED"
                 for episode_id in raw),
             "README historical BEHAVIOR_VERIFIED count is not supported by manifest behavior verification")
-    require("`raw/v2/` contains 52 immutable structured episode records" in readme_text and
-            "All 52 raw behaviors remain historically `BEHAVIOR_VERIFIED`" in readme_text and
+    require("`raw/v2/` contains 53 immutable structured episode records" in readme_text and
+            "All 53 raw behaviors remain historically `BEHAVIOR_VERIFIED`" in readme_text and
             "Episodes `0020` through `0052` have final `CURATED_SFT` exports" in readme_text and
             "episodes 0035–0049 are co-partitioned in `kms-signing-operation-identity`" in readme_text and
-            "episodes 0050–0052 are co-partitioned in `kms-key-policy-identity`" in readme_text and
+            "episodes 0050–0053 are co-partitioned in `kms-key-policy-identity`" in readme_text and
             "contains episodes 0020 through 0052" in readme_text,
             "README corpus counts, curation range, or partition range are stale")
 
