@@ -192,8 +192,70 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
             "Boundary" "Provides cooperating-process ownership on one host. Cross-host coordination and privileged-hostile resistance are absent."
           }
         }
-        encryptionService = component "Encryption Service" "Planned provider-neutral plaintext encryption and ciphertext decryption orchestration. The implemented client-access boundary denies cryptographic use for every non-ENABLED state, including PENDING_AUDIT, DISABLED, DESTROYING, and DESTROYED; no successful encryption or decryption path exists." "Application/domain component (planned)" {
-          tags "Planned"
+        encryptionService = component "Encryption Service" "Orchestrates provider-neutral AES_256 operations with the independently selected AES_256_GCM scheme." "Java 21 application component (planned)" {
+          tags "Planned", "ProposedADR0013", "HumanDecisionRequired"
+          properties {
+            "Decision status" "Planned under proposed ADR 0013; HUMAN_DECISION_REQUIRED. This is not an implementation or deployment claim."
+            "Vocabulary" "AES_256 identifies key material; AES_256_GCM identifies the per-operation scheme and is not persisted as the key algorithm."
+            "Admission boundary" "Authorization -> ENABLED lifecycle -> separate intrinsic ENCRYPT or DECRYPT -> separate configured-policy ENCRYPT or DECRYPT -> provider."
+            "Envelope boundary" "MAGRAEAD v1 is a bounded provider-neutral AEAD envelope with canonical internal AAD and no caller AAD."
+            "Decryption boundary" "Post-admission framing, binding, and authentication failures collapse to DECRYPTION_FAILED; partial plaintext never crosses the release boundary."
+            "Release boundary" "A terminal KEY_USED_FOR_ENCRYPT gates envelope release; KEY_USED_FOR_DECRYPT gates plaintext release."
+            "Scope boundary" "Restricted-local only; exact result replay, valid-envelope anti-replay, distributed allocation, rollback resistance, HSM assurance, and compliance are not claimed."
+          }
+        }
+        aeadAuthorizationPort = component "AEAD Authorization Port" "Supplies authorization before AES lifecycle, usage, policy, or provider access; it does not authenticate callers." "Java 21 application contract (planned)" {
+          tags "Contract", "Planned", "ProposedADR0013", "HumanDecisionRequired"
+          properties {
+            "Decision status" "Planned under proposed ADR 0013; HUMAN_DECISION_REQUIRED."
+          }
+        }
+        aeadPolicyAdmission = component "AEAD Policy Admission" "Applies separate configured ENCRYPT and DECRYPT admission after intrinsic capability checks." "Java 21 application component (planned)" {
+          tags "Planned", "ProposedADR0013", "HumanDecisionRequired"
+          properties {
+            "Decision status" "Planned under proposed ADR 0013; HUMAN_DECISION_REQUIRED."
+            "Capability boundary" "Configured policy may narrow but never add intrinsic ENCRYPT or DECRYPT capability."
+            "Denial boundary" "PolicyEvaluationId retains ADR 0012 denial identity semantics and is not an AEAD operation identity."
+          }
+        }
+        restrictedLocalAesCustodyAdapter = component "Restricted-Local AES Custody and Nonce Adapter" "Holds typed AES_256 material and reserves durable local nonces before provider access." "Java 21 outbound adapter (planned)" {
+          tags "Adapter", "Restricted", "Planned", "ProposedADR0013", "HumanDecisionRequired"
+          properties {
+            "Decision status" "Planned under proposed ADR 0013; HUMAN_DECISION_REQUIRED."
+            "Custody boundary" "Stores typed raw 32-byte AES_256 material without PKCS#8 or SPKI and fails closed on ambiguous legacy records."
+            "Nonce boundary" "Reserves a per-key fixed-field/counter nonce by forcing the durable high-water transition before provider entry."
+            "Authority boundary" "One restricted-local authority with cooperating JVM and process locks; distributed allocation and hostile rollback resistance are outside scope."
+          }
+        }
+        aeadProviderPort = component "AEAD Provider Port" "Defines provider-neutral AES_256_GCM invocation and all-or-nothing authenticated decryption." "Java 21 outbound port (planned)" {
+          tags "Contract", "Planned", "ProposedADR0013", "HumanDecisionRequired"
+          properties {
+            "Decision status" "Planned under proposed ADR 0013; HUMAN_DECISION_REQUIRED."
+            "Protocol boundary" "Accepts the bounded nonce and canonical AAD profile without exposing JCA or PKCS #11 types, mechanisms, exceptions, or native codes."
+          }
+        }
+        jcaAeadAdapter = component "JCA AEAD Adapter" "Maps the restricted-local provider-neutral AEAD contract to Java AES/GCM/NoPadding." "Java 21 JCA outbound adapter (planned)" {
+          tags "Adapter", "Restricted", "Planned", "ProposedADR0013", "HumanDecisionRequired"
+          properties {
+            "Decision status" "Planned under proposed ADR 0013; HUMAN_DECISION_REQUIRED."
+            "Mapping boundary" "Maps AES_256_GCM to Java 21 JCA internally and releases no provisional plaintext before final authentication."
+            "Nonclaim" "No provider integration, deployment, assurance, HSM, rollback-resistance, or compliance claim is made."
+          }
+        }
+        aeadAuditPort = component "AEAD Audit Port" "Defines durable terminal key-use evidence required before AEAD output release." "Java 21 outbound port (planned)" {
+          tags "Contract", "Planned", "ProposedADR0013", "HumanDecisionRequired"
+          properties {
+            "Decision status" "Planned under proposed ADR 0013; HUMAN_DECISION_REQUIRED."
+            "Release gate" "KEY_USED_FOR_ENCRYPT precedes envelope release; KEY_USED_FOR_DECRYPT precedes plaintext release."
+            "Secrecy boundary" "Terminal events exclude plaintext, ciphertext, envelope, nonce, tag, key material, provider details, credentials, and transport identifiers."
+          }
+        }
+        restrictedLocalAeadAuditAdapter = component "Restricted-Local AEAD Audit Adapter" "Maps terminal AEAD key-use events to the restricted local audit boundary." "Java 21 outbound adapter (planned)" {
+          tags "Adapter", "Restricted", "Planned", "ProposedADR0013", "HumanDecisionRequired"
+          properties {
+            "Decision status" "Planned under proposed ADR 0013; HUMAN_DECISION_REQUIRED."
+            "Scope boundary" "Maps the planned AEAD audit port to restricted local storage without external delivery, WORM, rollback resistance, assurance, or compliance claims."
+          }
         }
         keyUseAuthorizationPort = component "AuditedSigningAuthorizationPort" "Injected authorization contract used before lifecycle, intrinsic usage, policy, or provider entry; it does not authenticate callers." "Java 21 application contract (implemented)" {
           tags "Contract", "Implemented"
@@ -260,8 +322,12 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
         auditService = component "Audit Service" "Restricted local components persist key-lifecycle, signing, and policy-denial evidence. Review, external delivery, retention, and WORM are absent." "Application/domain boundary" {
           tags "Partial"
         }
-        keyRepository = component "Key Metadata Repository" "Planned repository boundary for future custody-independent metadata queries used by broader cryptographic orchestration. The implemented ordinary list, metadata read, disable, admission, and reconciliation paths use RecoverableKeyCustodyPort and KeyCustodyPort instead; no separate repository implementation exists." "Outbound port (planned)" {
+        keyRepository = component "Key Metadata Repository" "Planned provider-neutral metadata query boundary for cryptographic orchestration; it does not own key custody." "Java 21 outbound port (planned)" {
           tags "Planned"
+          properties {
+            "Proposed ADR 0013 extension" "Planned under proposed ADR 0013; HUMAN_DECISION_REQUIRED. Exposes AES_256 metadata with separate intrinsic ENCRYPT and DECRYPT usages; AES_256_GCM remains an operation scheme."
+            "Boundary" "No separate repository implementation, deployment, custody reference, or secret-material access is claimed."
+          }
         }
         keyCustodyPort = component "KeyCustodyPort and RecoverableKeyCustodyPort" "Implemented provider-neutral application contracts for generation behind a custody boundary, durable metadata-transition persistence, recovery by opaque handle, and recovery of every latest committed key identity for ordinary listing. They expose opaque handles, complete metadata, and DER SubjectPublicKeyInfo without private material." "Java application outbound ports (implemented restricted slice)" {
           tags "Contract", "Implemented"
@@ -312,8 +378,12 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
         encryptedSoftwareKeyStoreAdapter = component "EncryptedSoftwareKeyStoreAdapter" "Planned portable software custody adapter for encrypted software-held key material; it is distinct from the initial plaintext development/bootstrap adapter." "Outbound adapter (planned)" {
           tags "Adapter", "Planned"
         }
-        pkcs11Adapter = component "PKCS11Adapter" "KMS-internal adapter from provider-neutral contracts to a generic HSM interface. Nitrokey is the initial integration target, without a vendor-wide support, certification, or compliance claim." "Outbound adapter (planned)" {
+        pkcs11Adapter = component "PKCS11Adapter" "KMS-internal adapter from provider-neutral contracts to a generic HSM interface. Nitrokey is an initial target, not a support claim." "Outbound adapter (planned)" {
           tags "Adapter", "Planned"
+          properties {
+            "Proposed ADR 0013 mapping" "Planned under proposed ADR 0013; HUMAN_DECISION_REQUIRED. A future mapping may use CKM_AES_GCM with the bounded MAGRAEAD v1 nonce, AAD, and tag profile."
+            "AES nonclaim" "No PKCS #11 adapter, token integration, HSM support, key migration, assurance, module validation, rollback resistance, or compliance is claimed for AES_256_GCM."
+          }
         }
         tpmAdapter = component "TPMAdapter" "KMS-internal adapter from provider-neutral contracts to a generic TPM interface." "Outbound adapter (planned)" {
           tags "Adapter", "Planned"
@@ -344,6 +414,10 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
 
       plainFileKeyStore = container "Plain File Key Store" "Implemented restricted development/bootstrap POSIX custody store with unencrypted PKCS#8 files and a checksummed append-only recovery-index journal. The journal durably records established DESTROYING operations and permanent DESTROYED tombstones with the non-secret binding and assurance data needed for authorized continuation and exact completed-result replay. Restricted destruction unlinks a present final pathname or recognizes established absence, fsyncs this custody directory, and permanently prevents handle reuse or live-key recovery." "Local POSIX filesystem store with implemented latest-state lifecycle journal (restricted; not deployed)" {
         tags "ContainerDb", "DataStore", "Restricted", "Implemented"
+        properties {
+          "Proposed ADR 0013 extension" "Planned under proposed ADR 0013; HUMAN_DECISION_REQUIRED. Would add typed raw AES_256 custody, material-kind indexing, and durable local nonce high-water state."
+          "AES scope boundary" "No AES_256 custody implementation, deployment, rollback resistance, HSM assurance, or compliance is claimed."
+        }
       }
 
       encryptedSoftwareKeyStore = container "Encrypted Software Key Store" "Planned portable software-backed production target for encrypted-at-rest key material. Its planned status is not a production approval or compliance claim; access is exclusively through EncryptedSoftwareKeyStoreAdapter inside KMS." "Encrypted data store (planned)" {
@@ -356,6 +430,8 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
           "Key lifecycle evidence" "Bounded KEY_CREATED evidence and identity-first KEY_DESTROYED behavior are implemented in the restricted local key-audit adapter."
           "Signing evidence" "The signing-specific outbox allocates immutable primary/recovery slots for KEY_SIGNING_INTENT and one terminal success, failure, or uncertainty event. Exact replay payloads remain outside audit."
           "Policy-denial evidence" "Format-2 immutable 8576-byte PolicyEvaluationId extents implement canonical denial commitment, exact no-op replay, conflict refusal, and fail-closed force, tear, corruption, capacity, filesystem, and strict UTF-8 behavior."
+          "Proposed ADR 0013 extension" "Planned under proposed ADR 0013; HUMAN_DECISION_REQUIRED. Would receive secret-minimized terminal AES_256_GCM key-use events before output release."
+          "AES scope boundary" "No AEAD audit implementation, deployment, external delivery, WORM, rollback resistance, assurance, or compliance is claimed."
           "Not an archive" "Local permissions and checksums do not establish immutable external evidence, WORM storage, privileged-tamper resistance, hostile-rollback protection, external delivery, retention, or compliance."
         }
       }
@@ -407,7 +483,7 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
     cvcCa -> kms "maps CVC key and signing semantics through an explicit anti-corruption layer" "Provider-neutral internal contract"
 
     consumer -> signingService "invokes provider-neutral signContent, verifyContent, or signPrehashed in process; no external delivery API is implemented"
-    consumer -> encryptionService "requests provider-neutral encryption or decryption through a future delivery adapter"
+    consumer -> encryptionService "requests provider-neutral AEAD operations" "Planned; proposed ADR 0013; HUMAN_DECISION_REQUIRED"
     complianceOfficer -> auditService "reviews key-operation evidence through a future delivery adapter"
 
     signingService -> policyAllowedSignContent "invokes policy-enforced audited SIGN_CONTENT"
@@ -457,7 +533,24 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
     signingService -> keyLifecycleModel "checks lifecycle usability before SIGN usage and returns typed denial before the corresponding signing-provider invocation"
     signingService -> keyCustodyPort "recovers latest committed key metadata through RecoverableKeyCustodyPort"
     signingService -> plainFileKeyStoreAdapter "uses the selected restricted metadata recovery implementation through RecoverableKeyCustodyPort"
-    encryptionService -> keyRepository "loads encryption-key metadata and custody references"
+    encryptionService -> aeadAuthorizationPort "requires authorization before every later admission gate" "Planned; proposed ADR 0013; HUMAN_DECISION_REQUIRED"
+    encryptionService -> keyRepository "loads AES_256 metadata without secret custody" "Planned; proposed ADR 0013; HUMAN_DECISION_REQUIRED"
+    encryptionService -> keyLifecycleModel "applies ENABLED lifecycle and intrinsic ENCRYPT or DECRYPT gates" "Planned; proposed ADR 0013; HUMAN_DECISION_REQUIRED"
+    encryptionService -> aeadPolicyAdmission "delegates separate configured ENCRYPT or DECRYPT admission" "Planned; proposed ADR 0013; HUMAN_DECISION_REQUIRED"
+    aeadPolicyAdmission -> activePolicySnapshotPort "reads one pinned snapshot for a new AEAD operation" "Planned; proposed ADR 0013; HUMAN_DECISION_REQUIRED"
+    aeadPolicyAdmission -> policyDomainModel "evaluates policy for the selected operation" "Planned; proposed ADR 0013; HUMAN_DECISION_REQUIRED"
+    aeadPolicyAdmission -> policyDenialAuditPort "retains ADR 0012 denial identity and release gating" "Planned; proposed ADR 0013; HUMAN_DECISION_REQUIRED"
+    aeadPolicyAdmission -> policyDenialAuditAdapter "uses configured denial evidence through the policy-denial audit port" "Planned; proposed ADR 0013; HUMAN_DECISION_REQUIRED"
+    encryptionService -> restrictedLocalAesCustodyAdapter "requests typed AES custody and nonce reservation" "Planned; proposed ADR 0013; HUMAN_DECISION_REQUIRED"
+    restrictedLocalAesCustodyAdapter -> plainFileKeyStore "stores raw AES custody and durable nonce high-water state" "Planned; proposed ADR 0013; HUMAN_DECISION_REQUIRED"
+    encryptionService -> aeadProviderPort "depends on the provider-neutral AEAD contract" "Planned; proposed ADR 0013; HUMAN_DECISION_REQUIRED"
+    encryptionService -> jcaAeadAdapter "invokes restricted-local AEAD through the provider port" "Planned; proposed ADR 0013; HUMAN_DECISION_REQUIRED"
+    jcaAeadAdapter -> aeadProviderPort "maps the port to Java 21 AES/GCM/NoPadding" "Planned; proposed ADR 0013; HUMAN_DECISION_REQUIRED"
+    jcaAeadAdapter -> restrictedLocalAesCustodyAdapter "requests restricted-local AES key capability access" "Planned; proposed ADR 0013; HUMAN_DECISION_REQUIRED"
+    encryptionService -> aeadAuditPort "requires terminal audit before output release" "Planned; proposed ADR 0013; HUMAN_DECISION_REQUIRED"
+    encryptionService -> restrictedLocalAeadAuditAdapter "commits terminal key-use events through the audit port" "Planned; proposed ADR 0013; HUMAN_DECISION_REQUIRED"
+    restrictedLocalAeadAuditAdapter -> aeadAuditPort "maps the port to restricted-local terminal audit storage" "Planned; proposed ADR 0013; HUMAN_DECISION_REQUIRED"
+    restrictedLocalAeadAuditAdapter -> durableLocalAuditOutbox "stores secret-minimized terminal key-use events" "Planned; proposed ADR 0013; HUMAN_DECISION_REQUIRED"
     keyService -> keyCustodyPort "depends on the provider-neutral key generation and custody contract"
     plainFileKeyStoreAdapter -> keyCustodyPort "implements restricted generation, one/all recovery, and lifecycle-transition custody contracts"
     keyService -> plainFileKeyStoreAdapter "invokes the explicitly selected implementation through KeyCustodyPort"
@@ -498,7 +591,7 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
     keyDestructionRecovery -> durableLocalAuditOutboxAdapter "uses exact committed-event checks and conditional KEY_DESTROYED append during authorized recovery"
     keyClientAccess -> keyUseAdmissionCoordinator "shares implemented in-process cryptographic-use admission and release with destruction"
     signingService -> keyUseAdmissionCoordinator "has planned integration with the in-process admission lease; the implemented content and prehashed signing paths do not yet acquire it"
-    encryptionService -> keyUseAdmissionCoordinator "would use the in-process per-handle admission gate before provider capability acquisition"
+    encryptionService -> keyUseAdmissionCoordinator "coordinates per-handle admission before provider capability access" "Planned; proposed ADR 0013; HUMAN_DECISION_REQUIRED"
     plainFileKeyStoreAdapter -> keyDestructionStatePort "implements restricted lifecycle-journal persistence and lookup for established DESTROYING operations and permanent replayable DESTROYED tombstones"
     plainFileKeyStoreAdapter -> keyDestructionPort "implements present-path unlink or established absent-path recognition followed by custody-directory fsync"
     plainFileKeyStoreAdapter -> destructionAssurance "constructs the bounded restricted-plaintext assurance report carried by its destruction receipt"
@@ -510,7 +603,7 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
     signingService -> jcaContentSignatureAdapters "uses the configured JCA implementations through provider-neutral ports"
     jcaContentSignatureAdapters -> cryptoOperationPorts "implements ContentSigningProviderPort, ContentVerificationProviderPort, and PrehashedSigningProviderPort"
     jcaContentSignatureAdapters -> plainFileKeyStoreAdapter "loads the restricted EC private key for content or prehashed signing, or recovers SubjectPublicKeyInfo for verification"
-    encryptionService -> cryptoOperationPorts "uses planned provider-neutral encryption contracts"
+    pkcs11Adapter -> aeadProviderPort "reserves a future bounded CKM_AES_GCM mapping" "Planned; proposed ADR 0013; HUMAN_DECISION_REQUIRED"
     cryptoOperationPorts -> encryptedSoftwareKeyStoreAdapter "selects planned encrypted software custody"
     cryptoOperationPorts -> pkcs11Adapter "selects HSM custody when policy requires it"
     cryptoOperationPorts -> tpmAdapter "selects TPM custody when policy requires it"
@@ -617,8 +710,37 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
       autoLayout lr
     }
 
-    component kms "KmsComponents" "C3 KMS view including configured policy for audited SIGN_CONTENT, exact replay, restricted stores, local OS locking, and recovery." {
+    component kms "KmsComponents" "C3 KMS view with current signing architecture and planned AES_256/AES_256_GCM boundaries from proposed ADR 0013; HUMAN_DECISION_REQUIRED." {
       include *
+      autoLayout lr
+    }
+
+    dynamic kms "KmsProposedAeadEncryptionRuntime" "Planned runtime for proposed ADR 0013; HUMAN_DECISION_REQUIRED. AES_256 metadata is distinct from AES_256_GCM; nonce high-water precedes provider entry, and terminal audit gates envelope release." {
+      encryptionService -> aeadAuthorizationPort "1. Authorizes before later admission gates"
+      encryptionService -> keyRepository "2. Reads AES_256 metadata without secret custody"
+      encryptionService -> keyLifecycleModel "3. Applies ENABLED lifecycle and intrinsic ENCRYPT gates"
+      encryptionService -> aeadPolicyAdmission "4. Applies the separate configured ENCRYPT gate"
+      aeadPolicyAdmission -> activePolicySnapshotPort "5. Pins one active snapshot for the operation"
+      aeadPolicyAdmission -> policyDomainModel "6. Evaluates configured ENCRYPT policy"
+      encryptionService -> restrictedLocalAesCustodyAdapter "7. Reserves the next restricted-local nonce"
+      restrictedLocalAesCustodyAdapter -> plainFileKeyStore "8. Forces the nonce high-water transition"
+      encryptionService -> jcaAeadAdapter "9. Invokes AES_256_GCM only after durable reservation"
+      encryptionService -> restrictedLocalAeadAuditAdapter "10. Requests terminal KEY_USED_FOR_ENCRYPT commitment"
+      restrictedLocalAeadAuditAdapter -> durableLocalAuditOutbox "11. Commits terminal evidence before envelope release"
+      autoLayout lr
+    }
+
+    dynamic kms "KmsProposedAeadDecryptionRuntime" "Planned runtime for proposed ADR 0013; HUMAN_DECISION_REQUIRED. Separate DECRYPT gates precede bounded MAGRAEAD v1 handling; failure is uniform, no partial plaintext escapes, and terminal audit gates success." {
+      encryptionService -> aeadAuthorizationPort "1. Authorizes before later admission gates"
+      encryptionService -> keyRepository "2. Reads AES_256 metadata without secret custody"
+      encryptionService -> keyLifecycleModel "3. Applies ENABLED lifecycle and intrinsic DECRYPT gates"
+      encryptionService -> aeadPolicyAdmission "4. Applies the separate configured DECRYPT gate"
+      aeadPolicyAdmission -> activePolicySnapshotPort "5. Pins one active snapshot for the operation"
+      aeadPolicyAdmission -> policyDomainModel "6. Evaluates configured DECRYPT policy"
+      encryptionService -> jcaAeadAdapter "7. Parses bounded MAGRAEAD v1 and authenticates all input"
+      jcaAeadAdapter -> aeadProviderPort "8. Returns plaintext only after final authentication"
+      encryptionService -> restrictedLocalAeadAuditAdapter "9. Requests terminal KEY_USED_FOR_DECRYPT commitment"
+      restrictedLocalAeadAuditAdapter -> durableLocalAuditOutbox "10. Commits terminal evidence before plaintext release"
       autoLayout lr
     }
 
