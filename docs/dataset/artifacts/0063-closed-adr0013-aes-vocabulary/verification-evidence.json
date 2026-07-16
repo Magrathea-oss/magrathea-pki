@@ -1,0 +1,138 @@
+{
+  "schemaVersion": "dataset-verification-evidence-v1",
+  "episodeId": "0063-closed-adr0013-aes-vocabulary",
+  "status": "PASS_WITH_TOOL_REGISTRY_WARNING_CANDIDATE_QUARANTINED_PENDING_INDEPENDENT_REVIEW",
+  "behavior": "One closed provider-neutral AES vocabulary exposes exact AES_256, separate ENCRYPT and DECRYPT intrinsic and policy values, and AES_256_GCM; strict lookups reject aliases, case/whitespace variants, unknown values, and provider/JCA/PKCS #11 vocabulary without normalization or input echo.",
+  "requirements": [
+    "ADR-0013",
+    "REQ-KMS-ENCRYPTION-001",
+    "REQ-KMS-ENCRYPTION-003"
+  ],
+  "singleBehaviorAnalysis": {
+    "status": "PASS",
+    "analysis": "Algorithm, intrinsic usage, policy operation, and envelope scheme are the four coordinated finite vocabularies required to name one AES-256-GCM capability coherently. No compatibility, nonce, envelope record, custody, execution, provider, or application behavior was admitted."
+  },
+  "productionCreation": {
+    "mode": "JAVASPEC_RUN_GENERATE",
+    "toolCallId": "call_M7T6QqZk9BrLMpeRnUEXCCLa|fc_025b02b90f08a385016a596955839c8191b29ea9ab56ed1fee",
+    "outputLine": "Generated enum skeleton: src/main/java/com/magrathea/trustengine/kms/encryption/KmsEncryptionScheme.java",
+    "productionPath": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/KmsEncryptionScheme.java",
+    "boundary": "Describe created the initial specification; production remained absent through the first specification edit, structural RED, and non-writing dry-run; the captured generation command first created the production path."
+  },
+  "red": {
+    "structural": "Missing described enum before generation; no production write.",
+    "generated": "Generated empty enum compiled RED on the approved missing algorithm/usage/policy/scheme members and typed exception.",
+    "reportStatus": "RED reports not written because discovery/compilation halted."
+  },
+  "green": {
+    "firstSelected": "1/1",
+    "intermediateFull": "46/49; exactly three stale pre-ADR closed-taxonomy expectations",
+    "specReconciliation": "Existing algorithm, usage, and policy examples expanded without removing preserved values; alias rejection strengthened.",
+    "finalSelected": "1/1",
+    "fullDomain": "49/49",
+    "module": "BUILD_SUCCESS_49",
+    "pending": 0,
+    "selectedReportSha256": "cfb52b43d76ed153ad79e97be7aa2784cae63d69dade0d5aa5846fdfef46dcbc",
+    "fullReportSha256": "3c9dc6a7fc062638e2b0fc6bc41fb8b12dfdcb620ebea6c7289cc61fa4da1283",
+    "moduleLogSha256": "f3f636153285b163d294409b6ada147c22fe68d540a113dd950319e6e6732bed"
+  },
+  "scope": {
+    "baseCommit": "ff142871c27e23cc65b0568fcba9c278eb87be88",
+    "baseTree": "34b2488d57761283eb3c16df284a196b6bc59aaa",
+    "finalCommit": "9408084d20a1eabab3d48ad4653451325f6f3a65",
+    "finalTree": "d358d2dd59bbc4ebe2fcc4d364ffe264fadeb2d3",
+    "directChild": true,
+    "exactChangedPaths": [
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidKmsEncryptionSchemeException.java",
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/KmsEncryptionScheme.java",
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KmsKeyAlgorithm.java",
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KmsKeyUsage.java",
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/InvalidPolicyOperationException.java",
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicyOperation.java",
+      "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/KmsEncryptionSchemeSpec.java",
+      "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KmsKeyAlgorithmSpec.java",
+      "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KmsKeyUsageSpec.java",
+      "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyOperationSpec.java"
+    ],
+    "sealChangedFiles": [],
+    "sealChangedFilesDisposition": "Committed before sealing; exact direct-child range used.",
+    "patchSha256": "8ef7332c265212ae569746626fd389cb0d209469117f60d15dcd5e2f9f3309a7",
+    "patchByteSize": 20578,
+    "fileHashes": [
+      {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidKmsEncryptionSchemeException.java",
+        "sha256": "2029f9b3e1f27682962db22a4c69fcda801cf216559894347d43089e60f9b2b5",
+        "byteSize": 461
+      },
+      {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/KmsEncryptionScheme.java",
+        "sha256": "abd49add0b0b665536f4f166cd97e759c2bb88454b18d1303dde727beb6dfba6",
+        "byteSize": 607
+      },
+      {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KmsKeyAlgorithm.java",
+        "sha256": "4d5fb3b8def6bf7e703aea2cee52226a1ea7e07fc3ffb1d7ebd0ee7916a2ff09",
+        "byteSize": 646
+      },
+      {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KmsKeyUsage.java",
+        "sha256": "f0720eff7651d13549802a7f31fff041a5bd62ed0dd9a3fec8438e21db64a68e",
+        "byteSize": 636
+      },
+      {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/InvalidPolicyOperationException.java",
+        "sha256": "0bfaacd821040bc771e667845524daea3317d7821ddc4fafc3ec81977631fa78",
+        "byteSize": 478
+      },
+      {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicyOperation.java",
+        "sha256": "81b998a17d43e3c8511db38ce91017222de70e1a0462bc2ff96d3f4766bcb9c5",
+        "byteSize": 503
+      },
+      {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/KmsEncryptionSchemeSpec.java",
+        "sha256": "9b17cf179d90f63f9a5f3aff14ecf76bcd4de2b15431f61293c1602893c46530",
+        "byteSize": 6007
+      },
+      {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KmsKeyAlgorithmSpec.java",
+        "sha256": "8236da2e6683c54bec949758b7790a234cfef85bf02cd84ef9dd75a7717bf8b8",
+        "byteSize": 2851
+      },
+      {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KmsKeyUsageSpec.java",
+        "sha256": "8a58c457f0cef7286c9d181b325d8c9d839b6238acd2ab61775aef47b7a7deae",
+        "byteSize": 3162
+      },
+      {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyOperationSpec.java",
+        "sha256": "d617d6e30b11fbb59fb75c7ae5b96f50dc682cc53446ef26365fe9032f317cd5",
+        "byteSize": 4392
+      }
+    ]
+  },
+  "toolRegistryProvenance": {
+    "runtimeCombinedFingerprint": "e173ee8606117faa8c98e39f2a851f2206b1505f9e1b60cb68e039bd33ad057d",
+    "metadataCombinedFingerprint": "e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5",
+    "handoffCombinedFingerprint": "e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5",
+    "valuesAgree": false,
+    "valuesPreservedWithoutNormalization": true,
+    "status": "NON_BLOCKING_PROVENANCE_WARNING_PENDING_INDEPENDENT_REVIEW"
+  },
+  "privacyAndMinimization": {
+    "status": "PASS",
+    "selectedPairs": 33,
+    "messages": 68,
+    "privateRootsNeutralized": true,
+    "harnessTrailersAbsent": true,
+    "broadAndRepetitiveOutputOmitted": true,
+    "completeSemanticEditsAndFinalPatchRetained": true
+  },
+  "partitionFamily": "kms-aes-gcm-vocabulary",
+  "coPartitionWith": [],
+  "futureContinuationsMustRemainInFamily": true,
+  "overclaimAnalysis": {
+    "status": "PASS",
+    "analysis": "No metadata compatibility, key generation, nonce, envelope, custody, encryption/decryption execution, JCA/provider mapping, application, adapter, persistence, RL, preference, evaluation, or scenario completion is claimed."
+  }
+}

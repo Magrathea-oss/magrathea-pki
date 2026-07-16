@@ -1,0 +1,381 @@
+diff --git a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidKmsEncryptionSchemeException.java b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidKmsEncryptionSchemeException.java
+new file mode 100644
+index 0000000..3af811a
+--- /dev/null
++++ b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidKmsEncryptionSchemeException.java
+@@ -0,0 +1,15 @@
++package com.magrathea.trustengine.kms.encryption;
++
++public final class InvalidKmsEncryptionSchemeException extends IllegalArgumentException {
++    private static final String CODE = "INVALID_KMS_ENCRYPTION_SCHEME";
++    private static final String MESSAGE =
++            "KmsEncryptionScheme wire token must be exactly AES_256_GCM";
++
++    InvalidKmsEncryptionSchemeException() {
++        super(MESSAGE);
++    }
++
++    public String code() {
++        return CODE;
++    }
++}
+diff --git a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/KmsEncryptionScheme.java b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/KmsEncryptionScheme.java
+new file mode 100644
+index 0000000..775467f
+--- /dev/null
++++ b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/KmsEncryptionScheme.java
+@@ -0,0 +1,24 @@
++package com.magrathea.trustengine.kms.encryption;
++
++public enum KmsEncryptionScheme {
++    AES_256_GCM("AES_256_GCM");
++
++    private final String wireToken;
++
++    KmsEncryptionScheme(String wireToken) {
++        this.wireToken = wireToken;
++    }
++
++    public String wireToken() {
++        return wireToken;
++    }
++
++    public static KmsEncryptionScheme fromWireToken(String wireToken) {
++        for (KmsEncryptionScheme scheme : values()) {
++            if (scheme.wireToken.equals(wireToken)) {
++                return scheme;
++            }
++        }
++        throw new InvalidKmsEncryptionSchemeException();
++    }
++}
+diff --git a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KmsKeyAlgorithm.java b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KmsKeyAlgorithm.java
+index 6f16e3e..42bb613 100644
+--- a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KmsKeyAlgorithm.java
++++ b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KmsKeyAlgorithm.java
+@@ -3,7 +3,8 @@ package com.magrathea.trustengine.kms.key;
+ import java.util.Optional;
+ 
+ public enum KmsKeyAlgorithm {
+-    EC_P256("EC_P256");
++    EC_P256("EC_P256"),
++    AES_256("AES_256");
+ 
+     private final String wireToken;
+ 
+diff --git a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KmsKeyUsage.java b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KmsKeyUsage.java
+index 0f63643..2da6d1c 100644
+--- a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KmsKeyUsage.java
++++ b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KmsKeyUsage.java
+@@ -3,7 +3,9 @@ package com.magrathea.trustengine.kms.key;
+ import java.util.Optional;
+ 
+ public enum KmsKeyUsage {
+-    SIGN("SIGN");
++    SIGN("SIGN"),
++    ENCRYPT("ENCRYPT"),
++    DECRYPT("DECRYPT");
+ 
+     private final String wireToken;
+ 
+diff --git a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/InvalidPolicyOperationException.java b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/InvalidPolicyOperationException.java
+index af57ef9..1bff515 100644
+--- a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/InvalidPolicyOperationException.java
++++ b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/InvalidPolicyOperationException.java
+@@ -3,7 +3,7 @@ package com.magrathea.trustengine.kms.policy;
+ public final class InvalidPolicyOperationException extends IllegalArgumentException {
+     private static final String CODE = "INVALID_POLICY_OPERATION";
+     private static final String MESSAGE =
+-            "PolicyOperation wire token must be exactly SIGN_CONTENT or SIGN_PREHASHED";
++            "PolicyOperation wire token must be exactly SIGN_CONTENT, SIGN_PREHASHED, ENCRYPT, or DECRYPT";
+ 
+     InvalidPolicyOperationException() {
+         super(MESSAGE);
+diff --git a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicyOperation.java b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicyOperation.java
+index e9341b3..c9915e7 100644
+--- a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicyOperation.java
++++ b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicyOperation.java
+@@ -2,7 +2,9 @@ package com.magrathea.trustengine.kms.policy;
+ 
+ public enum PolicyOperation {
+     SIGN_CONTENT,
+-    SIGN_PREHASHED;
++    SIGN_PREHASHED,
++    ENCRYPT,
++    DECRYPT;
+ 
+     public String wireToken() {
+         return name();
+diff --git a/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/KmsEncryptionSchemeSpec.java b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/KmsEncryptionSchemeSpec.java
+new file mode 100644
+index 0000000..79eda5b
+--- /dev/null
++++ b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/KmsEncryptionSchemeSpec.java
+@@ -0,0 +1,124 @@
++package spec.com.magrathea.trustengine.kms.encryption;
++
++import com.magrathea.trustengine.kms.encryption.KmsEncryptionScheme;
++import com.magrathea.trustengine.kms.key.KmsKeyAlgorithm;
++import com.magrathea.trustengine.kms.key.KmsKeyUsage;
++import com.magrathea.trustengine.kms.policy.PolicyOperation;
++
++import java.lang.reflect.InvocationTargetException;
++import java.util.Optional;
++import java.util.Set;
++
++public class KmsEncryptionSchemeSpec extends KmsEncryptionSchemeSpecSupport {
++    /**
++     * ADR 0013; REQ-KMS-ENCRYPTION-001/003 — features/kms/key-encryption.feature
++     */
++    public void it_defines_the_closed_provider_neutral_aes_vocabulary_without_aliases() {
++        shouldBeAnEnum();
++
++        shouldEqual(Set.of(KmsKeyAlgorithm.values()),
++                Set.of(KmsKeyAlgorithm.EC_P256, KmsKeyAlgorithm.AES_256));
++        shouldEqual(KmsKeyAlgorithm.EC_P256.wireToken(), "EC_P256");
++        shouldEqual(KmsKeyAlgorithm.AES_256.wireToken(), "AES_256");
++        shouldEqual(KmsKeyAlgorithm.findByWireToken("EC_P256"), Optional.of(KmsKeyAlgorithm.EC_P256));
++        shouldEqual(KmsKeyAlgorithm.findByWireToken("AES_256"), Optional.of(KmsKeyAlgorithm.AES_256));
++
++        shouldEqual(Set.of(KmsKeyUsage.values()),
++                Set.of(KmsKeyUsage.SIGN, KmsKeyUsage.ENCRYPT, KmsKeyUsage.DECRYPT));
++        shouldEqual(KmsKeyUsage.SIGN.wireToken(), "SIGN");
++        shouldEqual(KmsKeyUsage.ENCRYPT.wireToken(), "ENCRYPT");
++        shouldEqual(KmsKeyUsage.DECRYPT.wireToken(), "DECRYPT");
++        shouldEqual(KmsKeyUsage.findByWireToken("SIGN"), Optional.of(KmsKeyUsage.SIGN));
++        shouldEqual(KmsKeyUsage.findByWireToken("ENCRYPT"), Optional.of(KmsKeyUsage.ENCRYPT));
++        shouldEqual(KmsKeyUsage.findByWireToken("DECRYPT"), Optional.of(KmsKeyUsage.DECRYPT));
++
++        shouldEqual(Set.of(PolicyOperation.values()), Set.of(
++                PolicyOperation.SIGN_CONTENT,
++                PolicyOperation.SIGN_PREHASHED,
++                PolicyOperation.ENCRYPT,
++                PolicyOperation.DECRYPT));
++        assertPolicyOperation("SIGN_CONTENT", PolicyOperation.SIGN_CONTENT);
++        assertPolicyOperation("SIGN_PREHASHED", PolicyOperation.SIGN_PREHASHED);
++        assertPolicyOperation("ENCRYPT", PolicyOperation.ENCRYPT);
++        assertPolicyOperation("DECRYPT", PolicyOperation.DECRYPT);
++
++        shouldEqual(Set.of(KmsEncryptionScheme.values()), Set.of(KmsEncryptionScheme.AES_256_GCM));
++        shouldEqual(KmsEncryptionScheme.AES_256_GCM.wireToken(), "AES_256_GCM");
++        shouldEqual(KmsEncryptionScheme.fromWireToken("AES_256_GCM"), KmsEncryptionScheme.AES_256_GCM);
++
++        assertOptionalRejections();
++        assertTypedRejections();
++    }
++
++    private void assertPolicyOperation(String wireToken, PolicyOperation expected) {
++        shouldEqual(expected.wireToken(), wireToken);
++        shouldEqual(PolicyOperation.fromWireToken(wireToken), expected);
++    }
++
++    private void assertOptionalRejections() {
++        String[] invalidAlgorithms = {
++                null, "", " ", "aes_256", "Aes_256", " AES_256", "AES_256 ",
++                "AES_256_GCM", "AES/GCM/NoPadding", "CKM_AES_GCM", "PKCS11", "SunJCE"
++        };
++        for (String invalid : invalidAlgorithms) {
++            shouldEqual(KmsKeyAlgorithm.findByWireToken(invalid), Optional.empty());
++        }
++
++        String[] invalidUsages = {
++                null, "", " ", "encrypt", "Encrypt", " ENCRYPT", "ENCRYPT ",
++                "ENCRYPT_DECRYPT", "Cipher.ENCRYPT_MODE", "CKA_ENCRYPT", "PKCS11", "SunJCE"
++        };
++        for (String invalid : invalidUsages) {
++            shouldEqual(KmsKeyUsage.findByWireToken(invalid), Optional.empty());
++        }
++    }
++
++    private void assertTypedRejections() {
++        String[] invalidOperations = {
++                null, "", " ", "encrypt", "Encrypt", " ENCRYPT", "ENCRYPT ",
++                "ENCRYPT_DECRYPT", "Cipher.ENCRYPT_MODE", "CKA_ENCRYPT", "PKCS11", "SunJCE"
++        };
++        for (String invalid : invalidOperations) {
++            assertInvalid(
++                    () -> PolicyOperation.fromWireToken(invalid),
++                    "com.magrathea.trustengine.kms.policy.InvalidPolicyOperationException",
++                    "INVALID_POLICY_OPERATION",
++                    "PolicyOperation wire token must be exactly SIGN_CONTENT, SIGN_PREHASHED, ENCRYPT, or DECRYPT");
++        }
++
++        String[] invalidSchemes = {
++                null, "", " ", "aes_256_gcm", "Aes_256_Gcm", " AES_256_GCM", "AES_256_GCM ",
++                "AES_256", "AES_128_GCM", "AES/GCM/NoPadding", "CKM_AES_GCM", "PKCS11", "SunJCE"
++        };
++        for (String invalid : invalidSchemes) {
++            assertInvalid(
++                    () -> KmsEncryptionScheme.fromWireToken(invalid),
++                    "com.magrathea.trustengine.kms.encryption.InvalidKmsEncryptionSchemeException",
++                    "INVALID_KMS_ENCRYPTION_SCHEME",
++                    "KmsEncryptionScheme wire token must be exactly AES_256_GCM");
++        }
++    }
++
++    private void assertInvalid(
++            Runnable conversion,
++            String expectedType,
++            String expectedCode,
++            String expectedMessage) {
++        try {
++            conversion.run();
++            throw new AssertionError("Expected a non-canonical AES vocabulary token to be rejected");
++        } catch (IllegalArgumentException invalidVocabulary) {
++            shouldEqual(invalidVocabulary.getClass().getName(), expectedType);
++            shouldEqual(readCode(invalidVocabulary), expectedCode);
++            shouldEqual(invalidVocabulary.getMessage(), expectedMessage);
++        }
++    }
++
++    private String readCode(IllegalArgumentException invalidVocabulary) {
++        try {
++            return (String) invalidVocabulary.getClass().getMethod("code").invoke(invalidVocabulary);
++        } catch (NoSuchMethodException | IllegalAccessException | InvocationTargetException reflectionFailure) {
++            throw new AssertionError("Expected a stable typed AES vocabulary failure", reflectionFailure);
++        }
++    }
++}
+diff --git a/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KmsKeyAlgorithmSpec.java b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KmsKeyAlgorithmSpec.java
+index af72f35..1ccb691 100644
+--- a/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KmsKeyAlgorithmSpec.java
++++ b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KmsKeyAlgorithmSpec.java
+@@ -11,31 +11,36 @@ import java.util.Set;
+ import java.util.stream.Collectors;
+ 
+ public class KmsKeyAlgorithmSpec extends KmsKeyAlgorithmSpecSupport {
+-    public void it_defines_the_initial_provider_neutral_kms_key_algorithm_taxonomy() throws Exception {
++    public void it_defines_the_provider_neutral_kms_key_algorithm_taxonomy() throws Exception {
+         shouldBeAnEnum();
+ 
+         Set<String> vocabulary = Arrays.stream(KmsKeyAlgorithm.values())
+                 .map(KmsKeyAlgorithm::name)
+                 .collect(Collectors.toUnmodifiableSet());
+-        shouldEqual(vocabulary, Set.of("EC_P256"));
++        shouldEqual(vocabulary, Set.of("EC_P256", "AES_256"));
+ 
+         KmsKeyAlgorithm ecP256 = Enum.valueOf(KmsKeyAlgorithm.class, "EC_P256");
++        KmsKeyAlgorithm aes256 = Enum.valueOf(KmsKeyAlgorithm.class, "AES_256");
+         Field wireToken = KmsKeyAlgorithm.class.getDeclaredField("wireToken");
+         shouldEqual(wireToken.getType(), String.class);
+         shouldEqual(wireToken.getModifiers(), Modifier.PRIVATE | Modifier.FINAL);
+         wireToken.setAccessible(true);
+         shouldEqual(wireToken.get(ecP256), "EC_P256");
++        shouldEqual(wireToken.get(aes256), "AES_256");
+ 
+         Method accessor = KmsKeyAlgorithm.class.getDeclaredMethod("wireToken");
+         shouldEqual(accessor.getReturnType(), String.class);
+         shouldEqual(accessor.getModifiers(), Modifier.PUBLIC);
+         shouldEqual(accessor.invoke(ecP256), "EC_P256");
++        shouldEqual(accessor.invoke(aes256), "AES_256");
+ 
+         Method finder = KmsKeyAlgorithm.class.getDeclaredMethod("findByWireToken", String.class);
+         shouldEqual(finder.getReturnType(), Optional.class);
+         shouldEqual(finder.getModifiers(), Modifier.PUBLIC | Modifier.STATIC);
+         shouldEqual(finder.invoke(null, "EC_P256"), Optional.of(ecP256));
++        shouldEqual(finder.invoke(null, "AES_256"), Optional.of(aes256));
+         shouldEqual(finder.invoke(null, "ec_p256"), Optional.empty());
++        shouldEqual(finder.invoke(null, "aes_256"), Optional.empty());
+         shouldEqual(finder.invoke(null, " EC_P256"), Optional.empty());
+         shouldEqual(finder.invoke(null, "EC_P256 "), Optional.empty());
+ 
+diff --git a/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KmsKeyUsageSpec.java b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KmsKeyUsageSpec.java
+index d783224..af6c638 100644
+--- a/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KmsKeyUsageSpec.java
++++ b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KmsKeyUsageSpec.java
+@@ -11,31 +11,42 @@ import java.util.Set;
+ import java.util.stream.Collectors;
+ 
+ public class KmsKeyUsageSpec extends KmsKeyUsageSpecSupport {
+-    public void it_defines_the_initial_kms_key_usage_taxonomy() throws Exception {
++    public void it_defines_the_kms_key_usage_taxonomy() throws Exception {
+         shouldBeAnEnum();
+ 
+         Set<String> vocabulary = Arrays.stream(KmsKeyUsage.values())
+                 .map(KmsKeyUsage::name)
+                 .collect(Collectors.toUnmodifiableSet());
+-        shouldEqual(vocabulary, Set.of("SIGN"));
++        shouldEqual(vocabulary, Set.of("SIGN", "ENCRYPT", "DECRYPT"));
+ 
+         KmsKeyUsage sign = Enum.valueOf(KmsKeyUsage.class, "SIGN");
++        KmsKeyUsage encrypt = Enum.valueOf(KmsKeyUsage.class, "ENCRYPT");
++        KmsKeyUsage decrypt = Enum.valueOf(KmsKeyUsage.class, "DECRYPT");
+         Field wireToken = KmsKeyUsage.class.getDeclaredField("wireToken");
+         shouldEqual(wireToken.getType(), String.class);
+         shouldEqual(wireToken.getModifiers(), Modifier.PRIVATE | Modifier.FINAL);
+         wireToken.setAccessible(true);
+         shouldEqual(wireToken.get(sign), "SIGN");
++        shouldEqual(wireToken.get(encrypt), "ENCRYPT");
++        shouldEqual(wireToken.get(decrypt), "DECRYPT");
+ 
+         Method accessor = KmsKeyUsage.class.getDeclaredMethod("wireToken");
+         shouldEqual(accessor.getReturnType(), String.class);
+         shouldEqual(accessor.getModifiers(), Modifier.PUBLIC);
+         shouldEqual(accessor.invoke(sign), "SIGN");
++        shouldEqual(accessor.invoke(encrypt), "ENCRYPT");
++        shouldEqual(accessor.invoke(decrypt), "DECRYPT");
+ 
+         Method finder = KmsKeyUsage.class.getDeclaredMethod("findByWireToken", String.class);
+         shouldEqual(finder.getReturnType(), Optional.class);
+         shouldEqual(finder.getModifiers(), Modifier.PUBLIC | Modifier.STATIC);
+         shouldEqual(finder.invoke(null, "SIGN"), Optional.of(sign));
++        shouldEqual(finder.invoke(null, "ENCRYPT"), Optional.of(encrypt));
++        shouldEqual(finder.invoke(null, "DECRYPT"), Optional.of(decrypt));
+         shouldEqual(finder.invoke(null, "sign"), Optional.empty());
++        shouldEqual(finder.invoke(null, "encrypt"), Optional.empty());
++        shouldEqual(finder.invoke(null, "decrypt"), Optional.empty());
++        shouldEqual(finder.invoke(null, "ENCRYPT_DECRYPT"), Optional.empty());
+         shouldEqual(finder.invoke(null, " SIGN"), Optional.empty());
+         shouldEqual(finder.invoke(null, "SIGN "), Optional.empty());
+ 
+diff --git a/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyOperationSpec.java b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyOperationSpec.java
+index 1301215..26b6647 100644
+--- a/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyOperationSpec.java
++++ b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyOperationSpec.java
+@@ -8,17 +8,24 @@ import java.util.Set;
+ 
+ public class PolicyOperationSpec extends PolicyOperationSpecSupport {
+     /**
+-     * ADR 0012; REQ-KMS-KEY-POLICY-001/002/005 — features/kms/key-policy.feature
++     * ADR 0012/0013; REQ-KMS-KEY-POLICY-001/002/005 and REQ-KMS-ENCRYPTION-003
+      */
+     public void it_defines_the_closed_provider_neutral_policy_operation_and_effect_vocabulary() {
+         shouldBeAnEnum();
+ 
+-        shouldEqual(Set.of(PolicyOperation.values()),
+-                Set.of(PolicyOperation.SIGN_CONTENT, PolicyOperation.SIGN_PREHASHED));
++        shouldEqual(Set.of(PolicyOperation.values()), Set.of(
++                PolicyOperation.SIGN_CONTENT,
++                PolicyOperation.SIGN_PREHASHED,
++                PolicyOperation.ENCRYPT,
++                PolicyOperation.DECRYPT));
+         shouldEqual(PolicyOperation.SIGN_CONTENT.wireToken(), "SIGN_CONTENT");
+         shouldEqual(PolicyOperation.SIGN_PREHASHED.wireToken(), "SIGN_PREHASHED");
++        shouldEqual(PolicyOperation.ENCRYPT.wireToken(), "ENCRYPT");
++        shouldEqual(PolicyOperation.DECRYPT.wireToken(), "DECRYPT");
+         shouldEqual(PolicyOperation.fromWireToken("SIGN_CONTENT"), PolicyOperation.SIGN_CONTENT);
+         shouldEqual(PolicyOperation.fromWireToken("SIGN_PREHASHED"), PolicyOperation.SIGN_PREHASHED);
++        shouldEqual(PolicyOperation.fromWireToken("ENCRYPT"), PolicyOperation.ENCRYPT);
++        shouldEqual(PolicyOperation.fromWireToken("DECRYPT"), PolicyOperation.DECRYPT);
+ 
+         shouldEqual(Set.of(PolicyEffect.values()), Set.of(PolicyEffect.ALLOW, PolicyEffect.DENY));
+         shouldEqual(PolicyEffect.ALLOW.wireToken(), "ALLOW");
+@@ -28,7 +35,8 @@ public class PolicyOperationSpec extends PolicyOperationSpecSupport {
+ 
+         String[] invalidOperations = {
+                 null, "", " ", "sign_content", "Sign_Content", " SIGN_CONTENT", "SIGN_CONTENT ",
+-                "SIGN", "ENCRYPT", "DECRYPT", "HSM", "SOFTWARE", "PKCS11", "SHA256withECDSA"
++                "SIGN", "ENCRYPT_DECRYPT", "HSM", "SOFTWARE", "PKCS11", "SHA256withECDSA",
++                "Cipher.ENCRYPT_MODE", "CKA_ENCRYPT", "SunJCE"
+         };
+         for (String invalidOperation : invalidOperations) {
+             assertInvalidOperation(invalidOperation);
+@@ -48,7 +56,7 @@ public class PolicyOperationSpec extends PolicyOperationSpecSupport {
+                 () -> PolicyOperation.fromWireToken(invalidWireToken),
+                 "com.magrathea.trustengine.kms.policy.InvalidPolicyOperationException",
+                 "INVALID_POLICY_OPERATION",
+-                "PolicyOperation wire token must be exactly SIGN_CONTENT or SIGN_PREHASHED");
++                "PolicyOperation wire token must be exactly SIGN_CONTENT, SIGN_PREHASHED, ENCRYPT, or DECRYPT");
+     }
+ 
+     private void assertInvalidEffect(String invalidWireToken) {
