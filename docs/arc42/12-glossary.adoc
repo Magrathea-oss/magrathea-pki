@@ -38,7 +38,7 @@ Status: confirmed/planned terms from Chapter 1, repository policy, C4 model, and
 
 | KMS
 | confirmed design / partially implemented runtime
-| Foundational upstream, standalone-capable bounded context that owns provider-neutral key lifecycle, signing, encryption, policy, audit, and custody contracts; it has no certificate-type dependency. Current restricted generation/signing/destruction behavior and ADR 0011 restricted-local audited-`SIGN_CONTENT` coordination, encrypted result journal, exact replay/recovery, release gating, signing audit slots, and locking are implemented as documented. Encryption, PKCS #11/HSM signing, audited `signPrehashed`, cross-host ownership, deployed API/e2e, production key custody, and broader production operations remain planned.
+| Foundational upstream, standalone-capable bounded context that owns provider-neutral key lifecycle, signing, encryption, policy, audit, and custody contracts; it has no certificate-type dependency. Current restricted generation/signing/destruction behavior, ADR 0011 restricted-local audited-`SIGN_CONTENT` coordination, encrypted result journal, exact replay/recovery, release gating, signing audit slots and locking, and the narrow explicit-ALLOW policy admission path are implemented as documented. Encryption, PKCS #11/HSM signing, audited `signPrehashed`, cross-host ownership, deployed API/e2e, production key custody, and broader production operations remain planned.
 | ADRs 0006, 0007, 0010, and 0011; C4; implemented lifecycle/signing requirements and audit `002`/`006`–`017`
 
 | Anti-corruption layer (ACL)
@@ -92,8 +92,8 @@ Status: confirmed/planned terms from Chapter 1, repository policy, C4 model, and
 | Chapter 1
 
 | Policy Kernel
-| confirmed/planned
-| Shared provider-neutral language for intrinsic usage, configured restrictions, typed rule identities, and denial reasons. Accepted ADR 0012 initially excludes backend requirements and approval/quorum from its bounded policy scope.
+| confirmed / partially implementation-informed
+| Shared provider-neutral language for intrinsic usage, configured restrictions, typed rule identities, decisions, and denial-event values. The deterministic domain model exists and policy `001` validates only explicit-ALLOW `SIGN_CONTENT`; stable denial runtime and operational policy controls do not. Accepted ADR 0012 initially excludes backend requirements and approval/quorum from its bounded policy scope.
 | Chapter 1, KMS features, ADR 0012
 
 | Audit Kernel
@@ -162,28 +162,28 @@ Status: confirmed/planned terms from Chapter 1, repository policy, C4 model, and
 | `KeyMetadata`, `REQ-KMS-SIGNING-003`, JavaSpec and Cucumber evidence, ADR 0012
 
 | Configured key policy
-| accepted design / planned / not implemented
-| Additional provider-neutral restriction evaluated only after authorization, lifecycle eligibility, and intrinsic metadata usage. It may deny an otherwise permitted operation but can never add or restore a missing key usage.
-| ADR 0012, accepted 2026-07-16; `REQ-KMS-KEY-POLICY-001`, `002`, and `005` are planned/not implemented; `003` and `004` are placeholders
+| accepted design / narrow explicit allowance implemented
+| Additional provider-neutral restriction evaluated for a new policy-enforced audited `SIGN_CONTENT` operation only after authorization, lifecycle eligibility, and intrinsic metadata usage. It may deny an otherwise permitted operation but can never add or restore a missing key usage. Exact ADR 0011 terminal replay bypasses current policy; the legacy audited-signing entry point remains policy-neutral.
+| ADR 0012, accepted 2026-07-16; `REQ-KMS-KEY-POLICY-001` implemented and validated; `002`/`005` not implemented; `003`/`004` placeholders
 
 | Policy operation
-| accepted design / planned / not implemented
+| implementation-informed domain vocabulary / explicit `SIGN_CONTENT` allowance validated
 | Provider-neutral input/trust-boundary identity used by configured policy. `SIGN_CONTENT` means the caller supplies original bytes and selected `SHA_256_WITH_ECDSA` applies SHA-256 exactly once inside KMS/JCA before ECDSA. `SIGN_PREHASHED` means the caller supplies a 32-byte value asserted to be SHA-256; KMS validates algorithm and shape but cannot prove digest provenance, and a no-digest mechanism prevents double hashing. These names do not claim EC arithmetic directly processes arbitrary content. Future `ENCRYPT` and `DECRYPT` names reserve no implemented behavior; provider mechanisms never cross this boundary.
 | ADRs 0012, 0006, and 0011
 
 | `PolicyEvaluationId`
-| accepted design / planned / not implemented
+| implementation-informed domain identity / denial replay not implemented
 | Canonical bounded caller-known identity supplied before one configured-policy evaluation. It is not derived from request, key, caller, cryptographic data, policy, provider, credential, network, or trace data. It identifies retry and policy-denial audit behavior but does not replace `SigningOperationId` or make provider effects replayable.
 | ADR 0012
 
 | `POLICY_DENIED_OPERATION`
-| accepted design / planned / not implemented
-| Secret-minimized canonical denial event that must be committed exactly once under `PolicyEvaluationId` before `KEY_POLICY_DENIED` is released. Identical replay is a no-op, conflicting reuse returns `POLICY_EVALUATION_ID_CONFLICT` while preserving the original event, and unavailable commit produces `POLICY_DENIAL_AUDIT_COMMIT_FAILURE`; every branch stops before provider invocation.
+| canonical domain value implemented / runtime persistence and release not implemented
+| Secret-minimized canonical denial-event value that the planned runtime must commit exactly once under `PolicyEvaluationId` before `KEY_POLICY_DENIED` is released. Identical replay is a no-op, conflicting reuse returns `POLICY_EVALUATION_ID_CONFLICT` while preserving the original event, and unavailable commit produces `POLICY_DENIAL_AUDIT_COMMIT_FAILURE`; every branch stops before provider invocation.
 | ADR 0012; refreshed `REQ-KMS-KEY-POLICY-005` and `REQ-KMS-KEY-AUDIT-004`, both planned/not implemented
 
 | Trusted Policy Configuration Adapter
-| accepted design / planned / not implemented
-| Initial outbound adapter boundary that supplies one validated immutable `PolicyId`/version/typed-rule snapshot. “Trusted” means accepted configuration input, not authenticated administration or proven provenance; management, persistence, distribution, signing, rollout, and dynamic reload remain unclaimed.
+| `ActivePolicySnapshotPort` implemented / production adapter not implemented
+| Initial outbound adapter boundary that supplies one validated immutable `PolicyId`/version/typed-rule snapshot. Acceptance wiring reads and pins one snapshot for policy `001`; no production adapter exists. “Trusted” means accepted configuration input, not authenticated administration or proven provenance; management, persistence, distribution, signing, rollout, and dynamic reload remain unclaimed.
 | ADR 0012, C4 planned component
 
 | `signContent`
@@ -198,7 +198,7 @@ Status: confirmed/planned terms from Chapter 1, repository policy, C4 model, and
 
 | Audited signing coordinator
 | implementation-informed restricted-local
-| `AuditedSignContentUseCase` and `RecoverAuditedSigningUseCase` coordinate audited `SIGN_CONTENT`. They enforce reservation -> durable intent -> provider at most once -> durable exact terminal result -> durable terminal audit -> response release and perform exact replay or conservative uncertainty recovery without re-signing while holding one local protocol lease.
+| `AuditedSignContentUseCase` and `RecoverAuditedSigningUseCase` coordinate audited `SIGN_CONTENT`; `PolicyEnforcedAuditedSignContentUseCase` adds explicit-ALLOW admission only for new operations. Exact terminal replay occurs before the policy callback, while the pre-existing audited-signing entry point remains a deliberate legacy policy-neutral path. They enforce reservation -> durable intent -> provider at most once -> durable exact terminal result -> durable terminal audit -> response release and perform exact replay or conservative uncertainty recovery without re-signing while holding one local protocol lease.
 | ADR 0011; audit `002`, `006`–`017`; C4
 
 | Encrypted Signing Result Journal
@@ -249,7 +249,7 @@ Status: confirmed/planned terms from Chapter 1, repository policy, C4 model, and
 | KMS key lifecycle state
 | implementation-informed / lifecycle vocabulary
 | Provider-neutral lifecycle vocabulary with stable wire identities `PENDING_AUDIT`, `ENABLED`, `DISABLED`, `DESTROYING`, and `DESTROYED`. Only `ENABLED` permits cryptographic use. Terminal destruction starts only from `ENABLED` or `DISABLED` and completes only from `DESTROYING`; invalid source transitions are rejected.
-| `trust-engine-kms-domain`, KMS JavaSpec 35/35, lifecycle `006`/`007`, custody `010` through `013`
+| `trust-engine-kms-domain`, KMS JavaSpec 46/46, lifecycle `006`/`007`, custody `010` through `013`
 
 | KMS key origin
 | implementation-informed / minimal vocabulary
@@ -264,7 +264,7 @@ Status: confirmed/planned terms from Chapter 1, repository policy, C4 model, and
 | Key metadata
 | implementation-informed
 | Immutable snapshot of algorithm, allowed usages, label, lifecycle state, origin, and creation time. Admission, disable, and terminal-destruction transitions create snapshots that change only lifecycle state and preserve all other fields, including across `ENABLED` or `DISABLED` -> `DESTROYING` -> `DESTROYED`.
-| `KeyMetadata`, KMS JavaSpec 35/35, lifecycle `005` through `007`, custody `010`/`013`
+| `KeyMetadata`, KMS JavaSpec 46/46, lifecycle `005` through `007`, custody `010`/`013`
 
 | Ordinary key list
 | implementation-informed

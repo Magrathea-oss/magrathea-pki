@@ -66,10 +66,15 @@ IMPORTANT: Audit and signing-result assurance has unresolved high-priority secur
 | implemented and validated in-process / restricted-local
 | `REQ-KMS-KEY-AUDIT-010` through `013`, `015`, and `016`; immutable primary/recovery slots and one local OS lock are validated. Production/external key custody/rotation, privileged-mutation/key-theft resistance, coordinated rollback detection, cross-host ownership, and external immutable archive remain unresolved.
 
+| Security / Correctness
+| For a new policy-enforced audited `SIGN_CONTENT` operation, one immutable snapshot is pinned and explicit `ALLOW` is required after authorization, lifecycle, and intrinsic `SIGN` usage but before a new ADR 0011 reservation, intent, or provider effect. Exact terminal replay bypasses current policy, and the legacy audited-signing entry point remains policy-neutral.
+| implemented and validated in-process / narrow allowance only
+| ADR 0012; `REQ-KMS-KEY-POLICY-001`; `PolicyEnforcedAuditedSignContentUseCase`, `ActivePolicySnapshotPort`, and the deterministic domain model. Independent JDK 21 semantic coverage returned `PROMOTE` for 1 scenario/21 hook-inclusive steps. No general policy-support claim follows.
+
 | Security / Correctness / Auditability
-| A configured `SIGN_CONTENT` policy is evaluated only after authorization, lifecycle, and intrinsic `SIGN` usage; a matching denial or absence of a matching operation rule stops before ADR 0011 reservation and provider entry, and `KEY_POLICY_DENIED` is released only after matching durable identity-aware denial evidence. Snapshot absence and invalidity retain distinct typed failures and produce no denial event.
+| A configured denial or absence of a matching operation rule stops before ADR 0011 reservation and provider entry, and `KEY_POLICY_DENIED` is released only after matching durable identity-aware denial evidence. Snapshot absence and invalidity retain distinct typed failures and produce no denial event.
 | planned / not implemented
-| ADR 0012; `REQ-KMS-KEY-POLICY-001`, `002`, and `005`; `REQ-KMS-KEY-AUDIT-004`. Backend-policy `003` and approval-policy `004` are placeholders rather than supported or implementation-ready behavior.
+| ADR 0012; `REQ-KMS-KEY-POLICY-002` and `005`; `REQ-KMS-KEY-AUDIT-004`. Stable denial and snapshot-failure mapping, denial audit/store/replay/conflict, and administration/persistence/authentication/provenance are absent. Backend-policy `003` and approval-policy `004` are placeholders.
 
 | Correctness
 | Decryption with a different key than the encryption key fails.
@@ -244,7 +249,7 @@ IMPORTANT: Audit and signing-result assurance has unresolved high-priority secur
 | Testability
 | Full Maven reactor verification succeeds on the Java 21 / Spring Boot 4.1.0 baseline.
 | implementation-informed
-| Full JDK 21 Maven verification is GREEN at HEAD `cd72edd8`. Repository-unique Cucumber evidence is X.509 35 scenarios/178 steps and KMS 72 scenarios/1063 steps: 107 scenarios/1241 steps overall. Generalized audit contributes 29/483; isolated process-lock `012` contributes 1/21 and initial-request-time `017` 1/19 without double-counting overlapping physical runners. X.509 JavaSpec is GREEN at 16/16 and KMS JavaSpec at 35/35. Latest JDK 21 aggregate JaCoCo is 86.48% line / 63.14% branch overall; KMS application is 90.90% / 55.18%, infrastructure 83.72% / 59.07%, and domain 99.66% / 92.31%. Broader malformed-signature/input, audited prehashed, production/external adapters, cross-host behavior, external archival/delivery, privileged-filesystem tamper resistance, and defensive I/O paths remain gaps. JaCoCo 0.8.12 remains tooling debt for the host-default JDK 25; verification/coverage uses target JDK 21.
+| Independent JDK 21 KMS verification and semantic coverage are GREEN at `e12f87f`. Repository-unique Cucumber evidence is X.509 35 scenarios/178 steps and KMS 73 scenarios/1084 steps: 108 scenarios/1262 steps overall. Generalized audit contributes 29/483; isolated process-lock `012` contributes 1/21 and initial-request-time `017` 1/19 without double-counting overlapping physical runners; policy `001` contributes 1/21. X.509 JavaSpec is GREEN at 16/16 and KMS JavaSpec at 46/46. The selected policy coverage returned `PROMOTE`, covering 4/4 methods and 17/18 lines in `PolicyEnforcedAuditedSignContentUseCase`; the sole missed line is the unimplemented denial throw. Broader policy denial/failure behavior, malformed-signature/input handling, audited prehashed signing, production/external adapters, cross-host behavior, external archival/delivery, privileged-filesystem tamper resistance, and defensive I/O paths remain gaps. The host-default JDK 25 remains outside the selected Java 21 coverage baseline.
 
 | Operability
 | Platform dependency versions are managed by Spring Boot rather than explicit Reactor/R2DBC overrides.
