@@ -40,7 +40,7 @@ Feature: Provider-Neutral KMS Key Policy Enforcement
     And the signing provider is invoked exactly once through the existing audited signing protocol
     And no POLICY_DENIED_OPERATION event is produced
 
-  @functional-requirement @non-functional-requirement @not-implemented @adr-0012 @REQ-KMS-KEY-POLICY-002
+  @functional-requirement @non-functional-requirement @implemented-and-validated @adr-0012 @REQ-KMS-KEY-POLICY-002
   Scenario Outline: Fail closed at the deciding admission gate before any signing effect
     Given caller identity "certificate-service" is supplied by the trusted inbound application context without claiming authentication
     And PolicyEvaluationId "ZXZhbHVhdGlvbi0wMDAwMQ" is supplied by the caller before evaluation and is not derived from request data
