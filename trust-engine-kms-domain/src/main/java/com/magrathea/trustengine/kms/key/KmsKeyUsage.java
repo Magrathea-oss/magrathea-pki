@@ -3,7 +3,9 @@ package com.magrathea.trustengine.kms.key;
 import java.util.Optional;
 
 public enum KmsKeyUsage {
-    SIGN("SIGN");
+    SIGN("SIGN"),
+    ENCRYPT("ENCRYPT"),
+    DECRYPT("DECRYPT");
 
     private final String wireToken;
 

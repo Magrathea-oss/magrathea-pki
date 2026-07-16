@@ -2,7 +2,9 @@ package com.magrathea.trustengine.kms.policy;
 
 public enum PolicyOperation {
     SIGN_CONTENT,
-    SIGN_PREHASHED;
+    SIGN_PREHASHED,
+    ENCRYPT,
+    DECRYPT;
 
     public String wireToken() {
         return name();

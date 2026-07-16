@@ -11,31 +11,42 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 public class KmsKeyUsageSpec extends KmsKeyUsageSpecSupport {
-    public void it_defines_the_initial_kms_key_usage_taxonomy() throws Exception {
+    public void it_defines_the_kms_key_usage_taxonomy() throws Exception {
         shouldBeAnEnum();
 
         Set<String> vocabulary = Arrays.stream(KmsKeyUsage.values())
                 .map(KmsKeyUsage::name)
                 .collect(Collectors.toUnmodifiableSet());
-        shouldEqual(vocabulary, Set.of("SIGN"));
+        shouldEqual(vocabulary, Set.of("SIGN", "ENCRYPT", "DECRYPT"));
 
         KmsKeyUsage sign = Enum.valueOf(KmsKeyUsage.class, "SIGN");
+        KmsKeyUsage encrypt = Enum.valueOf(KmsKeyUsage.class, "ENCRYPT");
+        KmsKeyUsage decrypt = Enum.valueOf(KmsKeyUsage.class, "DECRYPT");
         Field wireToken = KmsKeyUsage.class.getDeclaredField("wireToken");
         shouldEqual(wireToken.getType(), String.class);
         shouldEqual(wireToken.getModifiers(), Modifier.PRIVATE | Modifier.FINAL);
         wireToken.setAccessible(true);
         shouldEqual(wireToken.get(sign), "SIGN");
+        shouldEqual(wireToken.get(encrypt), "ENCRYPT");
+        shouldEqual(wireToken.get(decrypt), "DECRYPT");
 
         Method accessor = KmsKeyUsage.class.getDeclaredMethod("wireToken");
         shouldEqual(accessor.getReturnType(), String.class);
         shouldEqual(accessor.getModifiers(), Modifier.PUBLIC);
         shouldEqual(accessor.invoke(sign), "SIGN");
+        shouldEqual(accessor.invoke(encrypt), "ENCRYPT");
+        shouldEqual(accessor.invoke(decrypt), "DECRYPT");
 
         Method finder = KmsKeyUsage.class.getDeclaredMethod("findByWireToken", String.class);
         shouldEqual(finder.getReturnType(), Optional.class);
         shouldEqual(finder.getModifiers(), Modifier.PUBLIC | Modifier.STATIC);
         shouldEqual(finder.invoke(null, "SIGN"), Optional.of(sign));
+        shouldEqual(finder.invoke(null, "ENCRYPT"), Optional.of(encrypt));
+        shouldEqual(finder.invoke(null, "DECRYPT"), Optional.of(decrypt));
         shouldEqual(finder.invoke(null, "sign"), Optional.empty());
+        shouldEqual(finder.invoke(null, "encrypt"), Optional.empty());
+        shouldEqual(finder.invoke(null, "decrypt"), Optional.empty());
+        shouldEqual(finder.invoke(null, "ENCRYPT_DECRYPT"), Optional.empty());
         shouldEqual(finder.invoke(null, " SIGN"), Optional.empty());
         shouldEqual(finder.invoke(null, "SIGN "), Optional.empty());
 
