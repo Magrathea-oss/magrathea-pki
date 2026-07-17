@@ -15,5 +15,5 @@ import org.junit.platform.suite.api.Suite;
 @ConfigurationParameter(key = GLUE_PROPERTY_NAME, value = "com.magrathea.trustengine.apiadapter.kms")
 @ConfigurationParameter(key = FILTER_TAGS_PROPERTY_NAME, value = "@REQ-KMS-PLAINTEXT-CUSTODY-017")
 @ConfigurationParameter(key = PLUGIN_PROPERTY_NAME, value = "pretty, summary")
-public class RestrictedPlaintextTypedCustodyMaterialCucumber {
+public class RestrictedPlaintextTypedCustodyMaterialCucumberTest {
 }

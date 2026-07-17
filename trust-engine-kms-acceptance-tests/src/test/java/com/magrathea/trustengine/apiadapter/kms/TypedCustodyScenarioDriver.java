@@ -2,11 +2,13 @@ package com.magrathea.trustengine.apiadapter.kms;
 
 import com.magrathea.trustengine.application.kms.key.ContentSigningAlgorithm;
 import com.magrathea.trustengine.application.kms.key.CustodiedKey;
+import com.magrathea.trustengine.application.kms.key.DestructionAssuranceReport;
 import com.magrathea.trustengine.application.kms.key.KeyClientAccessUseCase;
 import com.magrathea.trustengine.application.kms.key.KeyDestructionRecoveryState;
 import com.magrathea.trustengine.application.kms.key.KeyListEntry;
 import com.magrathea.trustengine.application.kms.key.KeyMaterialDestructionReceipt;
 import com.magrathea.trustengine.application.kms.key.RecoveredCustodiedKey;
+import com.magrathea.trustengine.application.kms.key.SignContentUseCase;
 import com.magrathea.trustengine.infrastructure.kms.key.JcaContentSigningAdapter;
 import com.magrathea.trustengine.infrastructure.kms.key.PlainFileKeyStoreAdapter;
 import com.magrathea.trustengine.infrastructure.kms.key.PlainFileKeyStoreConfiguration;
@@ -39,6 +41,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
@@ -97,6 +100,7 @@ final class TypedCustodyScenarioDriver {
     private DestroyingEvidence destroyingEvidence;
     private KeyMaterialDestructionReceipt destructionReceipt;
     private TombstoneEvidence tombstoneEvidence;
+    private List<IndependentRejectionEvidence> independentRejectionEvidence;
 
     void configureAcknowledgement(String acknowledgement) {
         privateAndSecretAcknowledged = acknowledgement.startsWith(
@@ -216,6 +220,52 @@ final class TypedCustodyScenarioDriver {
                     .orElseThrow();
             ParsedFrame destroying = acceptedSchemaThreeFrames().getLast();
             byte[] presentObject = Files.readAllBytes(evidenceObjectPath);
+            KeyMaterialDestructionReceipt provisionalReceipt = new KeyMaterialDestructionReceipt(
+                    DestructionAssuranceReport.forRestrictedPlaintextCompletion(
+                            "PlainFileKeyStoreAdapter",
+                            "acceptance refusal evidence only"));
+            Map<String, RuntimeException> tombstoneRefusals = Map.of(
+                    "material-present",
+                    capture(() -> presentRestart.appendDestroyedTombstone(
+                            evidenceHandle,
+                            operationId,
+                            "acceptance",
+                            requestedAt,
+                            requestedAt.plusSeconds(1),
+                            provisionalReceipt)),
+                    "operation-id-mismatch",
+                    capture(() -> presentRestart.appendDestroyedTombstone(
+                            evidenceHandle,
+                            new DestructionOperationId("typed-selected-destroy-other"),
+                            "acceptance",
+                            requestedAt,
+                            requestedAt.plusSeconds(1),
+                            provisionalReceipt)),
+                    "caller-mismatch",
+                    capture(() -> presentRestart.appendDestroyedTombstone(
+                            evidenceHandle,
+                            operationId,
+                            "other-caller",
+                            requestedAt,
+                            requestedAt.plusSeconds(1),
+                            provisionalReceipt)),
+                    "request-time-mismatch",
+                    capture(() -> presentRestart.appendDestroyedTombstone(
+                            evidenceHandle,
+                            operationId,
+                            "acceptance",
+                            requestedAt.minusSeconds(1),
+                            requestedAt.plusSeconds(1),
+                            provisionalReceipt)));
+            requireFailureMessage(
+                    tombstoneRefusals.get("material-present"),
+                    "provider key material remains addressable");
+            tombstoneRefusals.entrySet().stream()
+                    .filter(entry -> !entry.getKey().equals("material-present"))
+                    .forEach(entry -> requireFailureMessage(
+                            entry.getValue(), "does not match the durable DESTROYING intent"));
+            TerminalBoundaryEvidence terminalBoundaryEvidence =
+                    invokeTerminalRefusalAvailabilityBoundaries(evidenceDirectory);
             destructionReceipt = presentRestart.destroy(evidenceHandle, operationId);
             PlainFileKeyStoreAdapter absentRestart = PlainFileKeyStoreAdapter.selected(
                     configuration(evidenceDirectory, privateAndSecretAcknowledged));
@@ -241,6 +291,8 @@ final class TypedCustodyScenarioDriver {
                     requestedAt,
                     evidenceObjectPath,
                     presentObject,
+                    tombstoneRefusals,
+                    terminalBoundaryEvidence,
                     tamperRefusal);
             return destroyingEvidence;
         } catch (IOException error) {
@@ -285,6 +337,88 @@ final class TypedCustodyScenarioDriver {
             return tombstoneEvidence;
         } catch (IOException error) {
             throw new AssertionError("Cannot exercise selected TOMBSTONE lifecycle", error);
+        }
+    }
+
+    List<IndependentRejectionEvidence> exerciseIndependentRejectionCoverage() {
+        if (outcome != Outcome.RAW_PUBLICATION_ADMITTED) {
+            return List.of();
+        }
+        if (independentRejectionEvidence != null) {
+            return independentRejectionEvidence;
+        }
+        try {
+            List<FixtureCase> cases = new ArrayList<>();
+            Fixture validRaw = rawFixture(SECRET, FIXED_FIELD, 0L, sha256(SECRET));
+            cases.add(new FixtureCase(
+                    "frame-checksum-mismatch",
+                    mutateFrame(validRaw, frame -> frame[frame.length - 1] ^= 0x01),
+                    "checksum mismatch"));
+            cases.add(new FixtureCase(
+                    "frame-bad-magic",
+                    mutateFrame(validRaw, frame -> {
+                        ByteBuffer.wrap(frame).putInt(Integer.BYTES, 0x42414421);
+                        refreshChecksum(frame);
+                    }),
+                    "Unsupported custody recovery format magic"));
+            cases.add(new FixtureCase(
+                    "frame-nonconsecutive-sequence",
+                    mutateFrame(validRaw, frame -> {
+                        ByteBuffer.wrap(frame).putLong(Integer.BYTES * 2 + Short.BYTES, 2L);
+                        refreshChecksum(frame);
+                    }),
+                    "Nonconsecutive custody recovery commit sequence"));
+            cases.add(new FixtureCase(
+                    "frame-length-below-bound",
+                    mutateFrame(validRaw, frame -> ByteBuffer.wrap(frame).putInt(CHECKSUM_BYTES + 31)),
+                    "Malformed or out-of-bounds custody recovery frame length"));
+            cases.add(new FixtureCase(
+                    "frame-length-above-bound",
+                    mutateFrame(validRaw, frame -> ByteBuffer.wrap(frame).putInt(Integer.MAX_VALUE)),
+                    "Malformed or out-of-bounds custody recovery frame length"));
+
+            KeyPair shapePair = ecKeyPair();
+            byte[] validPrivateKey = shapePair.getPrivate().getEncoded();
+            byte[] validSpki = shapePair.getPublic().getEncoded();
+            cases.add(new FixtureCase(
+                    "raw-shape-with-spki",
+                    fixture(new FrameValues(
+                            3, 0, RAW, aesMetadata(), validSpki, sha256(SECRET),
+                            FIXED_FIELD, 0L, KindLayout.NORMAL, false),
+                            ".aes256", SECRET),
+                    "RAW_AES_256 typed custody shape is invalid"));
+            cases.add(new FixtureCase(
+                    "asymmetric-shape-with-nonce",
+                    fixture(new FrameValues(
+                            3, 0, ASYMMETRIC, ecMetadata(), validSpki, sha256(validPrivateKey),
+                            FIXED_FIELD, 0L, KindLayout.NORMAL, false),
+                            ".pk8", validPrivateKey),
+                    "ASYMMETRIC_PKCS8 typed custody shape is invalid"));
+            cases.add(new FixtureCase(
+                    "asymmetric-shape-with-counter",
+                    fixture(new FrameValues(
+                            3, 0, ASYMMETRIC, ecMetadata(), validSpki, sha256(validPrivateKey),
+                            new byte[0], 1L, KindLayout.NORMAL, false),
+                            ".pk8", validPrivateKey),
+                    "ASYMMETRIC_PKCS8 typed custody shape is invalid"));
+
+            cases.addAll(malformedTypedTombstoneCases(validSpki));
+            cases.addAll(typedAsymmetricDerCases(validSpki));
+
+            List<IndependentRejectionEvidence> evidence = new ArrayList<>();
+            for (FixtureCase fixtureCase : cases) {
+                evidence.add(rejectInstalledFixture(fixtureCase));
+            }
+            evidence.add(rejectTrailingTornJournal(
+                    "frame-trailing-torn-length-prefix",
+                    Arrays.copyOf(validRaw.frame(), Integer.BYTES - 1)));
+            evidence.add(rejectTrailingTornJournal(
+                    "frame-trailing-torn-body",
+                    Arrays.copyOf(validRaw.frame(), validRaw.frame().length - 1)));
+            independentRejectionEvidence = List.copyOf(evidence);
+            return independentRejectionEvidence;
+        } catch (Exception error) {
+            throw new AssertionError("Cannot establish independent typed-custody rejection evidence", error);
         }
     }
 
@@ -505,6 +639,191 @@ final class TypedCustodyScenarioDriver {
                 && !containsAscii(schemaTwoAfter, ASYMMETRIC);
     }
 
+    private List<FixtureCase> malformedTypedTombstoneCases(byte[] validSpki) {
+        return List.of(
+                tombstoneCase(
+                        "tombstone-kind-algorithm-mismatch",
+                        ASYMMETRIC,
+                        metadata(KmsKeyAlgorithm.AES_256, KeyLifecycleState.DESTROYED),
+                        new byte[0],
+                        "",
+                        new byte[0],
+                        new byte[0],
+                        0L),
+                tombstoneCase(
+                        "tombstone-state-mismatch",
+                        ASYMMETRIC,
+                        ecMetadata(),
+                        new byte[0],
+                        "",
+                        new byte[0],
+                        new byte[0],
+                        0L),
+                tombstoneCase(
+                        "tombstone-spki-present",
+                        ASYMMETRIC,
+                        metadata(KmsKeyAlgorithm.EC_P256, KeyLifecycleState.DESTROYED),
+                        validSpki,
+                        "",
+                        new byte[0],
+                        new byte[0],
+                        0L),
+                tombstoneCase(
+                        "tombstone-digest-tag-present",
+                        ASYMMETRIC,
+                        metadata(KmsKeyAlgorithm.EC_P256, KeyLifecycleState.DESTROYED),
+                        new byte[0],
+                        "SHA-256",
+                        new byte[0],
+                        new byte[0],
+                        0L),
+                tombstoneCase(
+                        "tombstone-digest-present",
+                        ASYMMETRIC,
+                        metadata(KmsKeyAlgorithm.EC_P256, KeyLifecycleState.DESTROYED),
+                        new byte[0],
+                        "",
+                        sha256(SECRET),
+                        new byte[0],
+                        0L),
+                tombstoneCase(
+                        "tombstone-nonce-present",
+                        ASYMMETRIC,
+                        metadata(KmsKeyAlgorithm.EC_P256, KeyLifecycleState.DESTROYED),
+                        new byte[0],
+                        "",
+                        new byte[0],
+                        new byte[] {0x01},
+                        0L),
+                tombstoneCase(
+                        "tombstone-counter-nonzero",
+                        ASYMMETRIC,
+                        metadata(KmsKeyAlgorithm.EC_P256, KeyLifecycleState.DESTROYED),
+                        new byte[0],
+                        "",
+                        new byte[0],
+                        new byte[0],
+                        1L));
+    }
+
+    private FixtureCase tombstoneCase(
+            String label,
+            String materialKind,
+            KeyMetadata metadata,
+            byte[] spki,
+            String digestTag,
+            byte[] digest,
+            byte[] fixedField,
+            long counter) {
+        return new FixtureCase(
+                label,
+                new Fixture(
+                        schemaThreeTombstoneFrame(
+                                materialKind,
+                                metadata,
+                                spki,
+                                digestTag,
+                                digest,
+                                fixedField,
+                                counter),
+                        ".pk8",
+                        null),
+                "Schema-3 typed custody tombstone shape is invalid");
+    }
+
+    private List<FixtureCase> typedAsymmetricDerCases(byte[] validSpki) {
+        return List.of(
+                asymmetricDerCase(
+                        "pkcs8-indefinite-der-length",
+                        new byte[] {0x30, (byte) 0x80},
+                        validSpki,
+                        "PKCS#8 has invalid DER length"),
+                asymmetricDerCase(
+                        "pkcs8-excessive-der-length-octets",
+                        new byte[] {0x30, (byte) 0x85, 0, 0, 0, 0, 0},
+                        validSpki,
+                        "PKCS#8 has invalid DER length"),
+                asymmetricDerCase(
+                        "pkcs8-nonminimal-long-form-length",
+                        new byte[] {0x30, (byte) 0x81, 0x01, 0x00},
+                        validSpki,
+                        "PKCS#8 uses non-minimal DER length"));
+    }
+
+    private FixtureCase asymmetricDerCase(
+            String label, byte[] object, byte[] validSpki, String refusalMessage) {
+        FrameValues values = new FrameValues(
+                3,
+                0,
+                ASYMMETRIC,
+                ecMetadata(),
+                validSpki,
+                sha256(object),
+                new byte[0],
+                0L,
+                KindLayout.NORMAL,
+                false);
+        return new FixtureCase(label, fixture(values, ".pk8", object), refusalMessage);
+    }
+
+    private IndependentRejectionEvidence rejectInstalledFixture(FixtureCase fixtureCase) {
+        try {
+            Path directory = root.resolve("independent-refusal-" + fixtureCase.label());
+            Fixture fixture = fixtureCase.fixture();
+            if (fixture.object() == null) {
+                installJournal(directory, fixture.frame());
+            } else {
+                install(directory, fixture.frame(), fixture.suffix(), fixture.object());
+            }
+            RuntimeException refusal = capture(() -> PlainFileKeyStoreAdapter.selected(
+                    configuration(directory, true)));
+            requireFailureMessage(refusal, fixtureCase.refusalMessage());
+            return new IndependentRejectionEvidence(
+                    fixtureCase.label(),
+                    refusal,
+                    invokeRejectedAvailabilityBoundaries(new RejectedBoundaryTarget(directory, true)));
+        } catch (IOException error) {
+            throw new AssertionError("Cannot install independent rejection fixture", error);
+        }
+    }
+
+    private IndependentRejectionEvidence rejectTrailingTornJournal(
+            String label, byte[] tornJournal) {
+        try {
+            Path directory = root.resolve("independent-refusal-" + label);
+            installJournal(directory, tornJournal);
+            PlainFileKeyStoreAdapter adapter = PlainFileKeyStoreAdapter.selected(
+                    configuration(directory, true));
+            RuntimeException refusal = capture(() -> adapter.appendDestroyingIntent(
+                    new KeyHandle(HANDLE),
+                    new DestructionOperationId("torn-frame-destroy"),
+                    "acceptance",
+                    CREATED_AT.plusSeconds(1)));
+            requireFailureMessage(refusal, "unrepaired trailing torn append");
+            return new IndependentRejectionEvidence(
+                    label,
+                    refusal,
+                    invokeRejectedAvailabilityBoundaries(new RejectedBoundaryTarget(directory, true)));
+        } catch (IOException error) {
+            throw new AssertionError("Cannot install trailing torn-frame fixture", error);
+        }
+    }
+
+    private Fixture mutateFrame(Fixture fixture, java.util.function.Consumer<byte[]> mutation) {
+        byte[] mutated = fixture.frame().clone();
+        mutation.accept(mutated);
+        return new Fixture(mutated, fixture.suffix(), fixture.object());
+    }
+
+    private Fixture fixture(FrameValues values, String suffix, byte[] object) {
+        return new Fixture(schemaThreeFrame(values), suffix, object);
+    }
+
+    private static void refreshChecksum(byte[] frame) {
+        byte[] checksum = sha256(Arrays.copyOf(frame, frame.length - CHECKSUM_BYTES));
+        System.arraycopy(checksum, 0, frame, frame.length - CHECKSUM_BYTES, CHECKSUM_BYTES);
+    }
+
     private Fixture unsupportedVersionFixture() {
         return rawFixture(SECRET, FIXED_FIELD, 0L, sha256(SECRET), 4, 0, RAW, KindLayout.NORMAL, false);
     }
@@ -599,6 +918,33 @@ final class TypedCustodyScenarioDriver {
         }
     }
 
+    private static byte[] schemaThreeTombstoneFrame(
+            String materialKind,
+            KeyMetadata metadata,
+            byte[] spki,
+            String digestTag,
+            byte[] digest,
+            byte[] fixedField,
+            long counter) {
+        try {
+            ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+            try (DataOutputStream body = new DataOutputStream(bytes)) {
+                body.writeInt(MAGIC);
+                body.writeShort(3);
+                body.writeLong(1L);
+                body.writeByte(2);
+                writeAscii(body, materialKind);
+                writeCommonLiveBody(body, metadata, spki, digestTag, digest);
+                body.writeInt(fixedField.length);
+                body.write(fixedField);
+                body.writeLong(counter);
+            }
+            return frame(bytes.toByteArray());
+        } catch (IOException error) {
+            throw new AssertionError(error);
+        }
+    }
+
     private static byte[] schemaOneFrame(KeyPair pair, byte[] digest) throws IOException {
         ByteArrayOutputStream bytes = new ByteArrayOutputStream();
         try (DataOutputStream body = new DataOutputStream(bytes)) {
@@ -635,6 +981,15 @@ final class TypedCustodyScenarioDriver {
             KeyMetadata metadata,
             byte[] spki,
             byte[] digest) throws IOException {
+        writeCommonLiveBody(body, metadata, spki, "SHA-256", digest);
+    }
+
+    private static void writeCommonLiveBody(
+            DataOutputStream body,
+            KeyMetadata metadata,
+            byte[] spki,
+            String digestTag,
+            byte[] digest) throws IOException {
         writeString(body, HANDLE);
         writeString(body, metadata.algorithm().wireToken());
         List<KmsKeyUsage> usages = metadata.usages().stream()
@@ -649,7 +1004,7 @@ final class TypedCustodyScenarioDriver {
         writeString(body, metadata.origin().wireToken());
         writeInstant(body, metadata.createdAt());
         writeBytes(body, spki);
-        writeString(body, "SHA-256");
+        writeString(body, digestTag);
         writeBytes(body, digest);
     }
 
@@ -764,6 +1119,30 @@ final class TypedCustodyScenarioDriver {
         }
     }
 
+    private TerminalBoundaryEvidence invokeTerminalRefusalAvailabilityBoundaries(Path directory) {
+        PlainFileKeyStoreAdapter adapter = PlainFileKeyStoreAdapter.selected(
+                configuration(directory, privateAndSecretAcknowledged));
+        KeyClientAccessUseCase access = new KeyClientAccessUseCase(adapter);
+        List<KeyListEntry> listedKeys = access.listKeys();
+        RecoveredCustodiedKey terminalRecovery = adapter.recoverCommitted(evidenceHandle);
+        RuntimeException readFailure = capture(() -> access.readMetadata(evidenceHandle));
+        RuntimeException cryptographicAdmissionFailure =
+                capture(() -> access.authorizeCryptographicUse(evidenceHandle));
+        RuntimeException materialAdmissionFailure = capture(() -> new SignContentUseCase(
+                        adapter, new JcaContentSigningAdapter(adapter))
+                .signContent(
+                        evidenceHandle,
+                        ContentSigningAlgorithm.SHA_256_WITH_ECDSA,
+                        "terminal-refusal-material-admission".getBytes(
+                                java.nio.charset.StandardCharsets.US_ASCII)));
+        return new TerminalBoundaryEvidence(
+                listedKeys,
+                terminalRecovery,
+                readFailure,
+                cryptographicAdmissionFailure,
+                materialAdmissionFailure);
+    }
+
     private BoundaryEvidence invokeRejectedAvailabilityBoundaries(RejectedBoundaryTarget target) {
         List<KeyListEntry> listedKeys = List.of();
         RuntimeException listFailure = null;
@@ -839,11 +1218,15 @@ final class TypedCustodyScenarioDriver {
 
     private static void install(Path directory, byte[] frame, String suffix, byte[] object)
             throws IOException {
-        Files.createDirectories(directory);
-        Files.setPosixFilePermissions(directory, PosixFilePermissions.fromString("rwx------"));
+        installJournal(directory, frame);
         Path objectPath = directory.resolve(HANDLE + suffix);
         Files.write(objectPath, object);
         Files.setPosixFilePermissions(objectPath, PosixFilePermissions.fromString("rw-------"));
+    }
+
+    private static void installJournal(Path directory, byte[] frame) throws IOException {
+        Files.createDirectories(directory);
+        Files.setPosixFilePermissions(directory, PosixFilePermissions.fromString("rwx------"));
         Path journal = directory.resolve(JOURNAL);
         Files.write(journal, frame);
         Files.setPosixFilePermissions(journal, PosixFilePermissions.fromString("rw-------"));
@@ -1001,15 +1384,35 @@ final class TypedCustodyScenarioDriver {
             Instant requestedAt,
             Path objectPath,
             byte[] presentObject,
+            Map<String, RuntimeException> tombstoneRefusals,
+            TerminalBoundaryEvidence terminalBoundaryEvidence,
             RuntimeException tamperRefusal) {
         DestroyingEvidence {
             presentObject = presentObject.clone();
+            tombstoneRefusals = Map.copyOf(tombstoneRefusals);
         }
 
         @Override
         public byte[] presentObject() {
             return presentObject.clone();
         }
+    }
+
+    record TerminalBoundaryEvidence(
+            List<KeyListEntry> listedKeys,
+            RecoveredCustodiedKey terminalRecovery,
+            RuntimeException directReadFailure,
+            RuntimeException cryptographicAdmissionFailure,
+            RuntimeException materialAdmissionFailure) {
+        TerminalBoundaryEvidence {
+            listedKeys = List.copyOf(listedKeys);
+        }
+    }
+
+    record IndependentRejectionEvidence(
+            String label,
+            RuntimeException refusal,
+            BoundaryEvidence boundaryEvidence) {
     }
 
     record TombstoneEvidence(
@@ -1086,6 +1489,9 @@ final class TypedCustodyScenarioDriver {
     }
 
     private record Fixture(byte[] frame, String suffix, byte[] object) {
+    }
+
+    private record FixtureCase(String label, Fixture fixture, String refusalMessage) {
     }
 
     private record RejectedBoundaryTarget(Path directory, boolean secretAcknowledged) {

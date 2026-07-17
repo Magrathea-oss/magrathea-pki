@@ -92,13 +92,8 @@ public final class RestrictedPlaintextTypedCustodyMaterialSteps {
         } else {
             assertNotNull(scenario.failure());
             assertFalse(scenario.rejectionBoundaryEvidence().isEmpty());
-            scenario.rejectionBoundaryEvidence().forEach(evidence -> {
-                assertTrue(evidence.listedKeys().isEmpty());
-                assertNotNull(evidence.directReadFailure());
-                assertNotNull(evidence.recoveryFailure());
-                assertNotNull(evidence.cryptographicAdmissionFailure());
-                assertNotNull(evidence.materialAdmissionFailure());
-            });
+            scenario.rejectionBoundaryEvidence().forEach(
+                    RestrictedPlaintextTypedCustodyMaterialSteps::assertNoUsableRejectedBoundary);
         }
     }
 
@@ -257,6 +252,22 @@ public final class RestrictedPlaintextTypedCustodyMaterialSteps {
         assertEquals(KeyLifecycleState.DESTROYING, evidence.absentRestart().metadata().state());
         assertEquals(evidence.operationId(), evidence.recoveryState().operationId());
         assertEquals(evidence.requestedAt(), evidence.recoveryState().requestedAt());
+        assertEquals(
+                Set.of(
+                        "material-present",
+                        "operation-id-mismatch",
+                        "caller-mismatch",
+                        "request-time-mismatch"),
+                evidence.tombstoneRefusals().keySet());
+        evidence.tombstoneRefusals().values().forEach(org.junit.jupiter.api.Assertions::assertNotNull);
+        var terminalBoundary = evidence.terminalBoundaryEvidence();
+        assertTrue(terminalBoundary.listedKeys().isEmpty());
+        assertEquals(
+                KeyLifecycleState.DESTROYING,
+                terminalBoundary.terminalRecovery().metadata().state());
+        assertNotNull(terminalBoundary.directReadFailure());
+        assertNotNull(terminalBoundary.cryptographicAdmissionFailure());
+        assertNotNull(terminalBoundary.materialAdmissionFailure());
         assertFalse(Files.exists(evidence.objectPath()));
         assertNotNull(evidence.tamperRefusal());
     }
@@ -289,17 +300,53 @@ public final class RestrictedPlaintextTypedCustodyMaterialSteps {
 
     @And("every rejection occurs before a usable key is published, recovered, listed, read, or admitted to a cryptographic operation")
     public void assertRejectionsAreUnusable() {
-        if (scenario.failure() == null) {
-            return;
+        if (scenario.failure() != null) {
+            assertFalse(scenario.rejectionBoundaryEvidence().isEmpty());
+            scenario.rejectionBoundaryEvidence().forEach(
+                    RestrictedPlaintextTypedCustodyMaterialSteps::assertNoUsableRejectedBoundary);
         }
-        assertFalse(scenario.rejectionBoundaryEvidence().isEmpty());
-        scenario.rejectionBoundaryEvidence().forEach(evidence -> {
-            assertTrue(evidence.listedKeys().isEmpty());
-            assertNotNull(evidence.directReadFailure());
-            assertNotNull(evidence.recoveryFailure());
-            assertNotNull(evidence.cryptographicAdmissionFailure());
-            assertNotNull(evidence.materialAdmissionFailure());
-        });
+        var independent = scenario.exerciseIndependentRejectionCoverage();
+        if (!independent.isEmpty()) {
+            assertEquals(20, independent.size());
+            assertEquals(
+                    Set.of(
+                            "frame-checksum-mismatch",
+                            "frame-bad-magic",
+                            "frame-nonconsecutive-sequence",
+                            "frame-length-below-bound",
+                            "frame-length-above-bound",
+                            "frame-trailing-torn-length-prefix",
+                            "frame-trailing-torn-body",
+                            "raw-shape-with-spki",
+                            "asymmetric-shape-with-nonce",
+                            "asymmetric-shape-with-counter",
+                            "tombstone-kind-algorithm-mismatch",
+                            "tombstone-state-mismatch",
+                            "tombstone-spki-present",
+                            "tombstone-digest-tag-present",
+                            "tombstone-digest-present",
+                            "tombstone-nonce-present",
+                            "tombstone-counter-nonzero",
+                            "pkcs8-indefinite-der-length",
+                            "pkcs8-excessive-der-length-octets",
+                            "pkcs8-nonminimal-long-form-length"),
+                    independent.stream()
+                            .map(TypedCustodyScenarioDriver.IndependentRejectionEvidence::label)
+                            .collect(Collectors.toSet()));
+            independent.forEach(evidence -> {
+                assertNotNull(evidence.refusal());
+                assertNoUsableRejectedBoundary(evidence.boundaryEvidence());
+            });
+        }
+    }
+
+    private static void assertNoUsableRejectedBoundary(
+            TypedCustodyScenarioDriver.BoundaryEvidence evidence) {
+        assertTrue(evidence.listedKeys().isEmpty());
+        assertNotNull(evidence.directReadFailure());
+        assertNotNull(evidence.recoveryFailure());
+        assertNotNull(evidence.cryptographicAdmissionFailure());
+        assertNotNull(evidence.materialAdmissionFailure());
     }
 
     @And("no path silently rewrites, migrates, or reinterprets a legacy asymmetric record as AES material")
