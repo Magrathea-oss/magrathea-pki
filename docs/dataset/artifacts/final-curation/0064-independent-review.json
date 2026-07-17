@@ -1,0 +1,220 @@
+{
+  "schemaVersion": "independent-sft-review-v1",
+  "approvalId": "approval0064",
+  "episodeId": "0064-keymetadata-aes-compatibility-eligibility",
+  "decision": "CURATED_SFT",
+  "reviewer": "dataset-curator",
+  "reviewedAt": "2026-07-17",
+  "readOnly": true,
+  "curatorProvenance": {
+    "approvalId": "approval0064",
+    "curatorStatus": "APPROVED",
+    "decision": "CURATED_SFT_STATUS_ONLY_PROMOTION",
+    "promotionAuthorized": true,
+    "promotionEligibility": "CURATED_SFT_STATUS_ONLY_PROMOTION",
+    "decisionTraceId": "85ebf1f9-b459-4709-800f-497eb157bdcb",
+    "reviewedRepositoryHead": "fab60a64d37b5aa675a657d1a601035df119a405",
+    "reviewedRepositoryTree": "d36cbb4a29b99f947a3243cd9ce439c5f08ba206",
+    "reviewedRepositoryParent": "ced1c66a73f03ba9f059f18497aa952e8f24e1d4",
+    "implementationCommit": "ced1c66a73f03ba9f059f18497aa952e8f24e1d4",
+    "implementationTree": "c346795e2a39d3efc8844cc78380350b4b910b96",
+    "promptVersion": "bdd-java-dataset-curator-v2",
+    "captureMode": "RAW_EVENT_STREAM",
+    "sealedTrace": {
+      "events": {
+        "path": "trajectory://019f5dc5-436e-7600-9301-15f4d2cd4e03/85ebf1f9-b459-4709-800f-497eb157bdcb/events.jsonl",
+        "sha256": "ee1c21ec7e81df1ea8cbd40d6dcd3bf94e3f71479bb6a5ed0b316028d00ac488",
+        "mediaType": "application/x-ndjson",
+        "byteSize": 2086976
+      },
+      "metadata": {
+        "path": "trajectory://019f5dc5-436e-7600-9301-15f4d2cd4e03/85ebf1f9-b459-4709-800f-497eb157bdcb/metadata.json",
+        "sha256": "16cda5573dc62aeb13d0160e77e589615043c34c273609f4177915dc30f394e2",
+        "mediaType": "application/json",
+        "byteSize": 147725
+      },
+      "seal": {
+        "path": "trajectory://019f5dc5-436e-7600-9301-15f4d2cd4e03/85ebf1f9-b459-4709-800f-497eb157bdcb/seal.json",
+        "sha256": "14a51c804306d3fe2b814a06680bf6675f7d22b6a6074bbe05fb10e7f8a431ab",
+        "mediaType": "application/json",
+        "byteSize": 293961
+      },
+      "eventCount": 241,
+      "finalEventHash": "00c04897e2557a751b82ca079ed1977c9f5fcd5c4ce404320fc7d237f7e83a8f",
+      "assistantToolCalls": 54,
+      "toolExecutionStarts": 54,
+      "toolExecutionEnds": 54,
+      "complete": true,
+      "exitCode": 0,
+      "changedFiles": []
+    }
+  },
+  "sourceCaptureMode": "RAW_EVENT_STREAM",
+  "rawCurationStatus": "BEHAVIOR_VERIFIED",
+  "recordedCurationStatus": "BEHAVIOR_VERIFIED",
+  "effectiveCurationStatus": "CURATED_SFT",
+  "derivedSftStatus": "CURATED_SFT",
+  "sftEligibility": "APPROVED",
+  "promotionBlocked": false,
+  "independentApprovalRequired": false,
+  "independentCuratorReviewRequested": false,
+  "partitionFamily": "kms-aes-gcm-vocabulary",
+  "coPartitionWith": [
+    "0063-closed-adr0013-aes-vocabulary"
+  ],
+  "futureContinuationsMustRemainInFamily": true,
+  "reviewedArtifacts": [
+    {
+      "id": "episode0064-raw",
+      "path": "docs/dataset/raw/v2/0064-keymetadata-aes-compatibility-eligibility.json",
+      "sha256": "bcc58e04bd3cae6bc8082bb9ec3d0667e5c146a460ab30e3e72e3e5b29446d2e",
+      "byteSize": 96035,
+      "unchanged": true
+    },
+    {
+      "id": "episode0064-candidate-24-pairs-50-messages",
+      "path": "docs/dataset/curated/quarantine/0064-keymetadata-aes-compatibility-eligibility.messages.json",
+      "sha256": "088c4687ffd028241e2d5333fef87dde9dadb198e01e85e77614647b9da117bc",
+      "byteSize": 54072,
+      "unchanged": true,
+      "messageCount": 50,
+      "structuredToolPairs": 24,
+      "messagesCanonicalSha256": "67de51b8ce019b4c0d45a4ddeed2a72594d5340249ff394ac3b9b686621511f2",
+      "preservedDisposition": "NEEDS_INDEPENDENT_CURATOR_REVIEW"
+    },
+    {
+      "id": "episode0064-worktree-patch",
+      "path": "docs/dataset/artifacts/0064-keymetadata-aes-compatibility-eligibility/worktree.patch",
+      "sha256": "4af3d6f394636e2bd16b921c0821b1b3947a78596f6132149c108d87c060139c",
+      "byteSize": 9589,
+      "unchanged": true
+    },
+    {
+      "id": "episode0064-trace-validation",
+      "path": "docs/dataset/artifacts/0064-keymetadata-aes-compatibility-eligibility/trace-validation.json",
+      "sha256": "b495d18ffb829ddab49ea9f177cec02ad64b391f063179f3e2012e8258035361",
+      "byteSize": 20942,
+      "unchanged": true
+    },
+    {
+      "id": "episode0064-verification-evidence",
+      "path": "docs/dataset/artifacts/0064-keymetadata-aes-compatibility-eligibility/verification-evidence.json",
+      "sha256": "9d596bec56d53b5bcbffe2f58e584e72b3ca4221aacad8ebee0506934a3b81ba",
+      "byteSize": 5390,
+      "unchanged": true
+    }
+  ],
+  "reviewedArtifact": {
+    "path": "docs/dataset/curated/quarantine/0064-keymetadata-aes-compatibility-eligibility.messages.json",
+    "sha256": "088c4687ffd028241e2d5333fef87dde9dadb198e01e85e77614647b9da117bc",
+    "byteSize": 54072,
+    "messageCount": 50,
+    "structuredToolPairs": 24,
+    "messagesCanonicalSha256": "67de51b8ce019b4c0d45a4ddeed2a72594d5340249ff394ac3b9b686621511f2",
+    "statusAtReview": "QUARANTINED",
+    "dispositionAtReview": "NEEDS_INDEPENDENT_CURATOR_REVIEW",
+    "reasonAtReview": "Mechanically validated minimized derivation remains blocked pending separate read-only curation.",
+    "unchanged": true
+  },
+  "approvedExport": {
+    "path": "docs/dataset/curated/sft/0064-keymetadata-aes-compatibility-eligibility.messages.json",
+    "sha256": "088c4687ffd028241e2d5333fef87dde9dadb198e01e85e77614647b9da117bc",
+    "byteSize": 54072,
+    "messageCount": 50,
+    "structuredToolPairs": 24,
+    "messagesCanonicalSha256": "67de51b8ce019b4c0d45a4ddeed2a72594d5340249ff394ac3b9b686621511f2",
+    "byteIdenticalToReviewedArtifact": true,
+    "statusProvidedByOverlay": true
+  },
+  "sourceSealedTrace": {
+    "traceId": "a4e1a571-7323-4ba1-bc13-56373718059f",
+    "eventsSha256": "17ea1016653fd129b394e052ee3cfb598d8cd230a756d8513b95c45f575ad135",
+    "metadataSha256": "775df7a63d8423c27ec0f7276abb7f7e54e0947e07b530530eb2b0dd62aea180",
+    "sealSha256": "921408c90d2f6b7b2c2a4f8a2fd7e4f7cfa2349ea6dae95c048ed77e6ee899f1",
+    "eventCount": 347,
+    "finalEventHash": "4c1891e03ac4c6ccc510918148ed0ab1ff5ccd1133b6854ac8756eff68951988",
+    "toolPairing": "56/56/56"
+  },
+  "checks": {
+    "immutableHistory": "PASS",
+    "sourceSealAndHashChain": "PASS_347_EVENTS",
+    "sourceStructuredToolPairing": "PASS_56_OF_56_OF_56",
+    "curatorSealAndHashChain": "PASS_241_EVENTS",
+    "curatorStructuredToolPairing": "PASS_54_OF_54_OF_54",
+    "candidateShape": "PASS_24_PAIRS_50_MESSAGES",
+    "candidateSourceFaithfulness": "PASS_EXACT_ARGUMENTS_22_EXACT_OBSERVATIONS_2_DECLARED_LINE_SUBSEQUENCES",
+    "structuredToolCalls": "PASS",
+    "causalRedGreenPatchEvidence": "PASS",
+    "implementationScope": "PASS_DIRECT_CHILD_EXACT_THREE_PATHS",
+    "sliceAtomicity": "PASS_ONE_COHERENT_KEYMETADATA_ADMISSION_AND_INTRINSIC_ELIGIBILITY_BEHAVIOR",
+    "signingAndLifecyclePreservation": "PASS",
+    "privacySecretsAndHiddenReasoning": "PASS",
+    "outputMinimization": "PASS",
+    "independentIsolatedReplay": "PASS_BASE_6_AND_49_FINAL_1_AND_7_AND_50_MAVEN",
+    "partition": "PASS_KMS_AES_GCM_VOCABULARY_WITH_0063",
+    "toolRegistryWarning": "PASS_VALUES_AGREE_FALSE_PRESERVED",
+    "quarantineWording": "PASS_IMMUTABLE_NEEDS_INDEPENDENT_CURATOR_REVIEW",
+    "datasetValidator": "PASS",
+    "sftCandidateValidator": "PASS",
+    "auditValidatorWithSealedTraces": "PASS_AT_REVIEW",
+    "unauthorizedOutputs": "PASS_NO_RL_PREFERENCE_OR_EVALUATION",
+    "corpusCountSynchronization": "REQUIRED_DURING_PROMOTION_64_RAW_45_PROMOTED_64_ORIGINAL_QUARANTINE_65_TOTAL_ARTIFACTS"
+  },
+  "requirementCoverage": {
+    "canonicalRequirementIds": [
+      "ADR-0013",
+      "REQ-KMS-KEY-LIFECYCLE-002",
+      "REQ-KMS-KEY-LIFECYCLE-008",
+      "REQ-KMS-ENCRYPTION-003"
+    ],
+    "coverage": "PARTIAL_DOMAIN_EVIDENCE",
+    "scenarioCompletion": "NOT_CLAIMED",
+    "scenarioIds": [],
+    "note": "Only KeyMetadata algorithm compatibility and intrinsic AES eligibility are verified; generation, configured policy, nonce, envelope, custody, crypto execution, provider/JCA mapping, application, adapters, persistence, and acceptance completion remain unclaimed."
+  },
+  "replayValidation": {
+    "status": "PASS_INDEPENDENT_TEMPORARY_ARCHIVE_REPLAY",
+    "baselineKeyMetadata": "PASS_6_OF_6",
+    "baselineFullDomain": "PASS_49_OF_49",
+    "compilationRed": "PASS",
+    "selected": "PASS_1_OF_1",
+    "fullKeyMetadata": "PASS_7_OF_7",
+    "fullDomain": "PASS_50_OF_50",
+    "mavenModule": "PASS",
+    "repositoryMutated": false
+  },
+  "toolRegistryProvenance": {
+    "runtimeCombinedFingerprint": "e173ee8606117faa8c98e39f2a851f2206b1505f9e1b60cb68e039bd33ad057d",
+    "metadataCombinedFingerprint": "e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5",
+    "handoffCombinedFingerprint": "e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5",
+    "valuesAgree": false,
+    "valuesPreservedWithoutNormalization": true,
+    "disposition": "NON_BLOCKING_PROVENANCE_WARNING_PRESERVED_AFTER_INDEPENDENT_REVIEW"
+  },
+  "persistenceRequest": {
+    "requestedPersistedOverlayStatus": "CURATED_SFT_STATUS_ONLY_PROMOTION",
+    "effectiveCurationStatus": "CURATED_SFT",
+    "candidateSha256": "088c4687ffd028241e2d5333fef87dde9dadb198e01e85e77614647b9da117bc",
+    "requireByteIdenticalExport": true,
+    "preserveQuarantineBytesAndWording": true,
+    "synchronizeRawCount": 64,
+    "synchronizePromotedCount": 45,
+    "synchronizeOriginalQuarantineViewCount": 64,
+    "synchronizeTotalQuarantineArtifactCount": 65
+  },
+  "blockingFindings": [],
+  "nonBlockingFindings": [
+    {
+      "id": "TOOL_REGISTRY_FINGERPRINT_DISAGREEMENT",
+      "finding": "Runtime combined fingerprint e173ee8606117faa8c98e39f2a851f2206b1505f9e1b60cb68e039bd33ad057d differs from metadata and handoff combined fingerprint e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5; exact values remain preserved without normalization and valuesAgree=false.",
+      "status": "PRESERVED_NON_BLOCKING_AFTER_INDEPENDENT_REVIEW"
+    }
+  ],
+  "exclusions": {
+    "rl": "NOT_EMITTED",
+    "preference": "NOT_EMITTED",
+    "evaluation": "NOT_EMITTED"
+  },
+  "evaluationEligibility": "NOT_ELIGIBLE",
+  "reason": "Independent curator trace 85ebf1f9-b459-4709-800f-497eb157bdcb approved exact 24-pair/50-message candidate SHA-256 088c4687ffd028241e2d5333fef87dde9dadb198e01e85e77614647b9da117bc for byte-identical CURATED_SFT status-only promotion after reviewing commit fab60a64d37b5aa675a657d1a601035df119a405. Raw and quarantine evidence, exact NEEDS_INDEPENDENT_CURATOR_REVIEW quarantine wording, kms-aes-gcm-vocabulary co-partition with episode 0063, signing/lifecycle preservation, and runtime-versus-metadata/handoff registry warning remain preserved. No RL, preference, or evaluation output is authorized."
+}
