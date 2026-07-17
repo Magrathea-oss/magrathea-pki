@@ -10,7 +10,7 @@ Feature: Bounded Provider-Neutral AES-256-GCM Encryption
   - AES_256 identifies 32-byte secret key material; AES_256_GCM is a separate per-operation scheme
   - ENCRYPT and DECRYPT are separate intrinsic usages and configured-policy operations; no ENCRYPT_DECRYPT usage or operation exists
   - Admission order is authorization, lifecycle eligibility, intrinsic operation usage, configured operation policy, and provider invocation; every denial stops all later gates
-  - Version 1 accepts plaintext from 0 through 1,048,576 bytes, a strict byte-preserving UTF-8 KeyHandle from 0 through 255 bytes, and no caller-supplied AAD; this feature does not establish a global non-empty KeyHandle invariant
+  - Version 1 accepts plaintext from 0 through 1,048,576 bytes, a strict byte-preserving UTF-8 KeyHandle from 1 through 255 bytes, and no caller-supplied AAD; this establishes a global non-empty KeyHandle invariant of 1 through 255 UTF-8 bytes
   - Every version 1 envelope is at most 1,048,877 bytes and uses exact network-byte-order MAGRAEAD framing with a 96-bit nonce and detached 128-bit authentication tag
   - A canonical handle decodes with strict malformed and unmappable UTF-8 rejection and re-encodes to exactly the original bytes; canonical internal AAD uses those original bytes without Unicode normalization, case folding, trimming, alias resolution, substitution, or replacement
   - Parsing validates each declared length and the checked exact total before slicing, copying, allocating, converting, adding, or invoking a provider; truncation, trailing bytes, unsupported values, non-canonical handles, and every bound violation are rejected
@@ -27,7 +27,7 @@ Feature: Bounded Provider-Neutral AES-256-GCM Encryption
   Scenario Outline: Encrypt bounded plaintext into the exact MAGRAEAD version 1 envelope
     Given caller "data-service" is authorized to use an ENABLED AES_256 key with intrinsic usage ENCRYPT
     And configured ENCRYPT policy allows the operation under the ADR 0012 admission protocol
-    And the opaque KeyHandle has from 0 through 255 strict UTF-8 bytes whose strict decode and UTF-8 re-encode equal the original bytes exactly
+    And the opaque KeyHandle has from 1 through 255 strict UTF-8 bytes whose strict decode and UTF-8 re-encode equal the original bytes exactly
     And the KeyHandle bytes undergo no Unicode normalization, case folding, trimming, alias resolution, substitution, or replacement
     And the caller supplies no additional authenticated data
     And the caller supplies "<plaintext-description>" containing exactly <plaintext-length> bytes
@@ -124,7 +124,7 @@ Feature: Bounded Provider-Neutral AES-256-GCM Encryption
   Scenario Outline: Reserve exact MAGNONCE high-water durably before provider entry and recover without reuse
     Given an AES_256 key has one exact durably stored generated 8-byte fixedField and allocator state "<allocator-state>"
     And its journal filename is exactly "nonce-" followed by lowercase hexadecimal SHA-256 of the exact KeyHandle UTF-8 bytes followed by ".v1"
-    And a canonical journal KeyHandle has length 0 through 255 and its strict UTF-8 decode and re-encode equal the original bytes without normalization
+    And a canonical journal KeyHandle has length 1 through 255 and its strict UTF-8 decode and re-encode equal the original bytes without normalization
     And the exact MAGNONCE version-1 header contains these unsigned network-byte-order fields in order:
       | field                  | width or exact value                                               |
       | magic                  | 8 bytes containing ASCII MAGNONCE                                  |
@@ -134,7 +134,7 @@ Feature: Bounded Provider-Neutral AES-256-GCM Encryption
       | recordLength           | unsigned 16-bit value 96                                            |
       | checksumAlgorithmId    | unsigned 8-bit value 1 for SHA-256                                  |
       | hashChainAlgorithmId   | unsigned 8-bit value 1 for SHA-256                                  |
-      | keyHandleLength        | unsigned 16-bit value from 0 through 255                            |
+      | keyHandleLength        | unsigned 16-bit value from 1 through 255                            |
       | fixedField             | exact 8 bytes matching schema-3 custody                             |
       | initialHighWater       | unsigned 64-bit value 0                                             |
       | keyHandle              | exact strict UTF-8 bytes matching schema-3 custody                  |
