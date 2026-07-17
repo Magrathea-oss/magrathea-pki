@@ -1,0 +1,1010 @@
+{
+  "schemaVersion": "2.0",
+  "episodeId": "0064-keymetadata-aes-compatibility-eligibility",
+  "parentEpisodeId": "0063-closed-adr0013-aes-vocabulary",
+  "continuationId": "kms-aes-gcm-vocabulary",
+  "provenance": {
+    "captureMode": "RAW_EVENT_STREAM",
+    "promptVersion": "bdd-java-spec-driven-v9",
+    "toolRegistryVersion": "sealed-runtime-combined-sha256:e173ee8606117faa8c98e39f2a851f2206b1505f9e1b60cb68e039bd33ad057d; metadata-combined-sha256:e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5; handoff-combined-sha256:e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5; valuesAgree:false",
+    "initialCommit": "615799eb9219d42b3d784152c3df67f1b898feac",
+    "initialTree": "d2613f39409b972618b0631a41404cfc87d0bfc2",
+    "finalCommit": "ced1c66a73f03ba9f059f18497aa952e8f24e1d4",
+    "finalTree": "c346795e2a39d3efc8844cc78380350b4b910b96",
+    "workflow": "bdd-java",
+    "agent": "spec-driven",
+    "effectiveModel": "openai-codex/gpt-5.6-sol",
+    "javaspec": {
+      "version": "1.0.0-RC4-dev-4a140c9",
+      "commit": "4a140c9",
+      "fingerprint": "launcher=1.0.0-RC4-dev-4a140c9; selectedJar=<maven-repository>/io/github/jvmspec/javaspec/1.0.0-RC4-dev-4a140c9/javaspec-1.0.0-RC4-dev-4a140c9.jar; jarSha256=09d4270b13c761d76ac27b876b4d883dace290477b3314ffbded008e97c84ba6"
+    }
+  },
+  "environment": {
+    "os": "Linux x86_64",
+    "javaVersion": "JavaSpec Java 21 target profile",
+    "buildTool": "Apache Maven (installed command)",
+    "repositoryStatus": "Exact implementation commit; clean tracked tree; pre-existing untracked .ide excluded.",
+    "variables": {}
+  },
+  "task": {
+    "userRequest": "Implement exactly one pure-domain JavaSpec RED→GREEN slice for Accepted ADR0013: algorithm-compatible KeyMetadata and independent intrinsic AES eligibility. Preserve existing signing behavior. Enforce immutable non-null, non-empty usage set compatible with algorithm: EC_P256 permits only SIGN; AES_256 permits only ENCRYPT and/or DECRYPT, never SIGN; no algorithm may carry unsupported mixed usages. Add permitsEncryption() and permitsDecryption() returning true only when algorithm AES_256, corresponding separate usage present, and lifecycle state permits cryptographic use; ENCRYPT never implies DECRYPT and vice versa. Existing permitsContentSigning remains EC/sign behavior (tighten algorithm check if necessary). Stable non-echoing typed invalid metadata failure consistent with domain conventions; preserve activation/disable/destruction copies/invariants. One meaningful RED, smallest GREEN, full domain/module verify. No policy, nonce, custody, JCA. Commit production/spec only, sealed dataset handoff.",
+    "requirements": [
+      "ADR-0013",
+      "REQ-KMS-KEY-LIFECYCLE-002",
+      "REQ-KMS-KEY-LIFECYCLE-008",
+      "REQ-KMS-ENCRYPTION-003"
+    ],
+    "requirementIds": [
+      "ADR-0013",
+      "REQ-KMS-KEY-LIFECYCLE-002",
+      "REQ-KMS-KEY-LIFECYCLE-008",
+      "REQ-KMS-ENCRYPTION-003"
+    ],
+    "scenarioIds": [],
+    "allowedFiles": [
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/InvalidKeyMetadataException.java",
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java",
+      "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyMetadataSpec.java",
+      "trust-engine-kms-domain/target/** (ignored)",
+      "target/** (ignored)",
+      "docs/dataset/** (dataset-writer only)"
+    ]
+  },
+  "admission": {
+    "decision": "ACCEPTED",
+    "reason": "Sealed spec-driven RAW_EVENT_STREAM proves one existing-subject KeyMetadata compatibility/eligibility behavior with pre-baseline executable fingerprint, 6/6 and 49/49 Java 21 baselines, compilation RED, bounded GREEN, selected 1/1, subject 7/7, full domain 50/50, Maven verify, lifecycle/signing preservation, exact three-path direct-child scope, privacy-safe proactive minimization, disclosed registry warning, and mandatory co-partition with episode 0063. Promotion awaits independent curator.",
+    "checks": [
+      {
+        "name": "trainingTarget",
+        "status": "PASS",
+        "evidence": "spec-driven v9 pure-domain ADR0013 KeyMetadata behavior; JavaSpec RED/GREEN."
+      },
+      {
+        "name": "sealAndToolChronology",
+        "status": "PASS",
+        "evidence": "347-event canonical chain and exact 56/56/56 tool triples."
+      },
+      {
+        "name": "toolRegistryProvenance",
+        "status": "WARN",
+        "evidence": "Runtime e173ee8606117faa8c98e39f2a851f2206b1505f9e1b60cb68e039bd33ad057d differs from metadata/handoff e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5; valuesAgree=false."
+      },
+      {
+        "name": "launcherProvenance",
+        "status": "PASS",
+        "evidence": "Exact selected JAR path, launcher version, and SHA captured before authoritative Java 21 baseline."
+      },
+      {
+        "name": "existingSubjectBoundary",
+        "status": "PASS",
+        "evidence": "KeyMetadata and specification existed at base; describe/generate is not applicable."
+      },
+      {
+        "name": "redGreen",
+        "status": "PASS",
+        "evidence": "Baseline subject 6/6 and domain 49/49; compilation RED; selected 1/1; subject 7/7; domain 50/50; Maven verify; zero pending."
+      },
+      {
+        "name": "singleBehaviorNoWeakening",
+        "status": "PASS",
+        "evidence": "One metadata compatibility/eligibility behavior; signing and lifecycle-copy examples preserved in 7/7 subject suite."
+      },
+      {
+        "name": "scopeCommitChronology",
+        "status": "PASS",
+        "evidence": "Direct-child exact authorized three-file commit with staging, complete patch, hashes, commit, and final Git state."
+      },
+      {
+        "name": "privacyMinimizationPartition",
+        "status": "PASS",
+        "evidence": "24-pair privacy-safe proactively minimized view; co-partitioned with 0063 in kms-aes-gcm-vocabulary."
+      },
+      {
+        "name": "independentRuntimeReplay",
+        "status": "WARN",
+        "evidence": "Not performed by dataset-writer; sealed GREEN and static exact-commit validation only."
+      },
+      {
+        "name": "rlContract",
+        "status": "NOT_APPLICABLE",
+        "evidence": "No RL, preference, or evaluation artifact."
+      }
+    ]
+  },
+  "rawObservableEvents": [
+    {
+      "sequence": 0,
+      "timestamp": "2026-07-17T00:01:38.555Z",
+      "eventType": "sealed_provenance",
+      "actor": "trajectory-harness",
+      "toolName": null,
+      "arguments": null,
+      "result": {
+        "traceId": "a4e1a571-7323-4ba1-bc13-56373718059f",
+        "captureMode": "RAW_EVENT_STREAM",
+        "agent": "spec-driven",
+        "promptVersion": "bdd-java-spec-driven-v9",
+        "runtimeToolRegistryFingerprint": "e173ee8606117faa8c98e39f2a851f2206b1505f9e1b60cb68e039bd33ad057d",
+        "metadataToolRegistryFingerprint": "e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5",
+        "handoffToolRegistryFingerprint": "e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5",
+        "runtimeMetadataAndHandoffAgree": false,
+        "complete": true,
+        "eventCount": 347,
+        "eventsSha256": "17ea1016653fd129b394e052ee3cfb598d8cd230a756d8513b95c45f575ad135",
+        "metadataSha256": "775df7a63d8423c27ec0f7276abb7f7e54e0947e07b530530eb2b0dd62aea180",
+        "sealSha256": "921408c90d2f6b7b2c2a4f8a2fd7e4f7cfa2349ea6dae95c048ed77e6ee899f1",
+        "finalEventHash": "4c1891e03ac4c6ccc510918148ed0ab1ff5ccd1133b6854ac8756eff68951988"
+      },
+      "exitCode": null,
+      "summary": "sealedRawEventStreamWithRegistryWarning"
+    },
+    {
+      "sequence": 13,
+      "timestamp": "2026-07-17T00:01:53.106Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "printf 'MULTI_AGENT_TRACE_ID=%s\\nMULTI_AGENT_TRACE_PATH=%s\\nMULTI_AGENT_TRACE_METADATA_PATH=%s\\n' \"${MULTI_AGENT_TRACE_ID-}\" \"${MULTI_AGENT_TRACE_PATH-}\" \"${MULTI_AGENT_TRACE_METADATA_PATH-}\""
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "captureAvailability"
+    },
+    {
+      "sequence": 14,
+      "timestamp": "2026-07-17T00:01:53.106Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "printf 'MULTI_AGENT_TRACE_ID=%s\\nMULTI_AGENT_TRACE_PATH=%s\\nMULTI_AGENT_TRACE_METADATA_PATH=%s\\n' \"${MULTI_AGENT_TRACE_ID-}\" \"${MULTI_AGENT_TRACE_PATH-}\" \"${MULTI_AGENT_TRACE_METADATA_PATH-}\""
+      },
+      "result": "MULTI_AGENT_TRACE_ID=a4e1a571-7323-4ba1-bc13-56373718059f\nMULTI_AGENT_TRACE_PATH=/home/paperboy/.pi/agent/trajectories/019f5dc5-436e-7600-9301-15f4d2cd4e03/a4e1a571-7323-4ba1-bc13-56373718059f/events.jsonl\nMULTI_AGENT_TRACE_METADATA_PATH=/home/paperboy/.pi/agent/trajectories/019f5dc5-436e-7600-9301-15f4d2cd4e03/a4e1a571-7323-4ba1-bc13-56373718059f/metadata.json\n",
+      "exitCode": 0,
+      "summary": "captureAvailability"
+    },
+    {
+      "sequence": 19,
+      "timestamp": "2026-07-17T00:01:56.803Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "./bin/javaspec --launcher-fingerprint"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "launcherFingerprint"
+    },
+    {
+      "sequence": 20,
+      "timestamp": "2026-07-17T00:01:56.804Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "./bin/javaspec --launcher-fingerprint"
+      },
+      "result": "javaspec.launcher.version=1.0.0-RC4-dev-4a140c9\njavaspec.launcher.jar=/home/paperboy/.m2/repository/io/github/jvmspec/javaspec/1.0.0-RC4-dev-4a140c9/javaspec-1.0.0-RC4-dev-4a140c9.jar\njavaspec.launcher.sha256=09d4270b13c761d76ac27b876b4d883dace290477b3314ffbded008e97c84ba6\n",
+      "exitCode": 0,
+      "summary": "launcherFingerprint"
+    },
+    {
+      "sequence": 37,
+      "timestamp": "2026-07-17T00:02:08.815Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git status --short --branch && printf '\\nHEAD=' && git rev-parse HEAD && printf 'TREE=' && git rev-parse HEAD^{tree}"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "initialGit"
+    },
+    {
+      "sequence": 38,
+      "timestamp": "2026-07-17T00:02:08.820Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git status --short --branch && printf '\\nHEAD=' && git rev-parse HEAD && printf 'TREE=' && git rev-parse HEAD^{tree}"
+      },
+      "result": "## master...origin/master [avanti 480]\n?? .ide/\n\nHEAD=615799eb9219d42b3d784152c3df67f1b898feac\nTREE=d2613f39409b972618b0631a41404cfc87d0bfc2\n",
+      "exitCode": 0,
+      "summary": "initialGit"
+    },
+    {
+      "sequence": 73,
+      "timestamp": "2026-07-17T00:02:31.328Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "read",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "keyMetadataRead"
+    },
+    {
+      "sequence": 74,
+      "timestamp": "2026-07-17T00:02:31.328Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "read",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java"
+      },
+      "result": "package com.magrathea.trustengine.kms.key;\n\nimport java.time.Instant;\nimport java.util.Set;\n\npublic record KeyMetadata(\n        KmsKeyAlgorithm algorithm,\n        Set<KmsKeyUsage> usages,\n        String label,\n        KeyLifecycleState state,\n        KeyOrigin origin,\n        Instant createdAt\n) {\n    public KeyMetadata {\n        usages = Set.copyOf(usages);\n    }\n\n    public boolean permitsContentSigning() {\n        return state.permitsCryptographicUse() && usages.contains(KmsKeyUsage.SIGN);\n    }\n\n    public KeyMetadata completeAuditBackedActivation() {\n        return new KeyMetadata(\n                algorithm, usages, label, state.completeAuditBackedActivation(), origin, createdAt);\n    }\n\n    public KeyMetadata completeOperatorDisable() {\n        return new KeyMetadata(\n                algorithm, usages, label, state.completeOperatorDisable(), origin, createdAt);\n    }\n\n    public KeyMetadata beginTerminalDestruction() {\n        return new KeyMetadata(\n                algorithm, usages, label, state.beginTerminalDestruction(), origin, createdAt);\n    }\n\n    public KeyMetadata completeTerminalDestruction() {\n        return new KeyMetadata(\n                algorithm, usages, label, state.completeTerminalDestruction(), origin, createdAt);\n    }\n}\n",
+      "exitCode": 0,
+      "summary": "keyMetadataRead"
+    },
+    {
+      "sequence": 85,
+      "timestamp": "2026-07-17T00:02:46.952Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "read",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KmsKeyAlgorithm.java"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "algorithmRead"
+    },
+    {
+      "sequence": 86,
+      "timestamp": "2026-07-17T00:02:46.952Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "read",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KmsKeyAlgorithm.java"
+      },
+      "result": "package com.magrathea.trustengine.kms.key;\n\nimport java.util.Optional;\n\npublic enum KmsKeyAlgorithm {\n    EC_P256(\"EC_P256\"),\n    AES_256(\"AES_256\");\n\n    private final String wireToken;\n\n    private KmsKeyAlgorithm(String wireToken) {\n        this.wireToken = wireToken;\n    }\n\n    public String wireToken() {\n        return wireToken;\n    }\n\n    public static Optional<KmsKeyAlgorithm> findByWireToken(String wireToken) {\n        for (KmsKeyAlgorithm algorithm : values()) {\n            if (algorithm.wireToken.equals(wireToken)) {\n                return Optional.of(algorithm);\n            }\n        }\n        return Optional.empty();\n    }\n}\n",
+      "exitCode": 0,
+      "summary": "algorithmRead"
+    },
+    {
+      "sequence": 91,
+      "timestamp": "2026-07-17T00:02:50.303Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "read",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KmsKeyUsage.java"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "usageRead"
+    },
+    {
+      "sequence": 92,
+      "timestamp": "2026-07-17T00:02:50.303Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "read",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KmsKeyUsage.java"
+      },
+      "result": "package com.magrathea.trustengine.kms.key;\n\nimport java.util.Optional;\n\npublic enum KmsKeyUsage {\n    SIGN(\"SIGN\"),\n    ENCRYPT(\"ENCRYPT\"),\n    DECRYPT(\"DECRYPT\");\n\n    private final String wireToken;\n\n    private KmsKeyUsage(String wireToken) {\n        this.wireToken = wireToken;\n    }\n\n    public String wireToken() {\n        return wireToken;\n    }\n\n    public static Optional<KmsKeyUsage> findByWireToken(String wireToken) {\n        for (KmsKeyUsage usage : values()) {\n            if (usage.wireToken.equals(wireToken)) {\n                return Optional.of(usage);\n            }\n        }\n        return Optional.empty();\n    }\n}\n",
+      "exitCode": 0,
+      "summary": "usageRead"
+    },
+    {
+      "sequence": 169,
+      "timestamp": "2026-07-17T00:04:10.077Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter pretty --class com.magrathea.trustengine.kms.key.KeyMetadata --report target/javaspec-baseline-key-metadata.json",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "keyMetadataBaseline6"
+    },
+    {
+      "sequence": 170,
+      "timestamp": "2026-07-17T00:04:10.585Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter pretty --class com.magrathea.trustengine.kms.key.KeyMetadata --report target/javaspec-baseline-key-metadata.json",
+        "timeout": 120
+      },
+      "result": "Found 1 specification(s) in src/test/java.\nspec.com.magrathea.trustengine.kms.key.KeyMetadataSpec describes record com.magrathea.trustengine.kms.key.KeyMetadata; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java\nCompilation up to date (96 source file(s), target/javaspec-classes).\nExample results:\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyMetadataSpec#it_preserves_generated_key_metadata_as_an_immutable_snapshot (it preserves generated key metadata as an immutable snapshot)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyMetadataSpec#it_completes_audit_backed_activation_as_a_new_preserved_metadata_snapshot (it completes audit backed activation as a new preserved metadata snapshot)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyMetadataSpec#it_completes_operator_disable_as_a_new_preserved_metadata_snapshot (it completes operator disable as a new preserved metadata snapshot)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyMetadataSpec#it_begins_terminal_destruction_as_a_new_preserved_metadata_snapshot (it begins terminal destruction as a new preserved metadata snapshot)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyMetadataSpec#it_permits_content_signing_only_for_a_usable_key_with_sign_usage (it permits content signing only for a usable key with sign usage)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyMetadataSpec#it_completes_terminal_destruction_as_a_new_preserved_metadata_snapshot (it completes terminal destruction as a new preserved metadata snapshot)\nExamples: 6 total, 6 passed, 0 failed, 0 broken, 0 skipped, 0 pending.\n",
+      "exitCode": 0,
+      "summary": "keyMetadataBaseline6"
+    },
+    {
+      "sequence": 175,
+      "timestamp": "2026-07-17T00:04:13.304Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter progress --report target/javaspec-baseline-full.json",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "fullDomainBaseline49"
+    },
+    {
+      "sequence": 176,
+      "timestamp": "2026-07-17T00:04:13.960Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter progress --report target/javaspec-baseline-full.json",
+        "timeout": 120
+      },
+      "result": "Found 34 specification(s) in src/test/java.\nspec.com.magrathea.trustengine.kms.encryption.KmsEncryptionSchemeSpec describes enum com.magrathea.trustengine.kms.encryption.KmsEncryptionScheme; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/encryption/KmsEncryptionScheme.java\nspec.com.magrathea.trustengine.kms.key.DestructionOperationIdSpec describes record com.magrathea.trustengine.kms.key.DestructionOperationId; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/DestructionOperationId.java\nspec.com.magrathea.trustengine.kms.key.KeyHandleSpec describes record com.magrathea.trustengine.kms.key.KeyHandle; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KeyHandle.java\nspec.com.magrathea.trustengine.kms.key.KeyLifecycleStateSpec describes enum com.magrathea.trustengine.kms.key.KeyLifecycleState; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KeyLifecycleState.java\nspec.com.magrathea.trustengine.kms.key.KeyMetadataSpec describes record com.magrathea.trustengine.kms.key.KeyMetadata; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java\nspec.com.magrathea.trustengine.kms.key.KeyOriginSpec describes enum com.magrathea.trustengine.kms.key.KeyOrigin; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KeyOrigin.java\nspec.com.magrathea.trustengine.kms.key.KmsKeyAlgorithmSpec describes enum com.magrathea.trustengine.kms.key.KmsKeyAlgorithm; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KmsKeyAlgorithm.java\nspec.com.magrathea.trustengine.kms.key.KmsKeyUsageSpec describes enum com.magrathea.trustengine.kms.key.KmsKeyUsage; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KmsKeyUsage.java\nspec.com.magrathea.trustengine.kms.policy.PolicyDecisionEffectSpec describes enum com.magrathea.trustengine.kms.policy.PolicyDecisionEffect; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyDecisionEffect.java\nspec.com.magrathea.trustengine.kms.policy.PolicyDecisionSpec describes record com.magrathea.trustengine.kms.policy.PolicyDecision; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyDecision.java\nspec.com.magrathea.trustengine.kms.policy.PolicyDenialEventSpec describes record com.magrathea.trustengine.kms.policy.PolicyDenialEvent; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyDenialEvent.java\nspec.com.magrathea.trustengine.kms.policy.PolicyEffectSpec describes enum com.magrathea.trustengine.kms.policy.PolicyEffect; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyEffect.java\nspec.com.magrathea.trustengine.kms.policy.PolicyEvaluationIdSpec describes record com.magrathea.trustengine.kms.policy.PolicyEvaluationId; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyEvaluationId.java\nspec.com.magrathea.trustengine.kms.policy.PolicyEvaluatorSpec describes com.magrathea.trustengine.kms.policy.PolicyEvaluator; class exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyEvaluator.java\nspec.com.magrathea.trustengine.kms.policy.PolicyIdSpec describes record com.magrathea.trustengine.kms.policy.PolicyId; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyId.java\nspec.com.magrathea.trustengine.kms.policy.PolicyOperationSpec describes enum com.magrathea.trustengine.kms.policy.PolicyOperation; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyOperation.java\nspec.com.magrathea.trustengine.kms.policy.PolicyRuleIdSpec describes record com.magrathea.trustengine.kms.policy.PolicyRuleId; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyRuleId.java\nspec.com.magrathea.trustengine.kms.policy.PolicyRuleSpec describes record com.magrathea.trustengine.kms.policy.PolicyRule; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyRule.java\nspec.com.magrathea.trustengine.kms.policy.PolicySnapshotSpec describes record com.magrathea.trustengine.kms.policy.PolicySnapshot; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicySnapshot.java\nspec.com.magrathea.trustengine.kms.policy.PolicyVersionSpec describes record com.magrathea.trustengine.kms.policy.PolicyVersion; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyVersion.java\nspec.com.magrathea.trustengine.kms.signing.Sha256PrehashedDigestSpec describes record com.magrathea.trustengine.kms.signing.Sha256PrehashedDigest; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/Sha256PrehashedDigest.java\nspec.com.magrathea.trustengine.kms.signing.SigningAuditEventIdSpec describes record com.magrathea.trustengine.kms.signing.SigningAuditEventId; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningAuditEventId.java\nspec.com.magrathea.trustengine.kms.signing.SigningAuditEventTypeSpec describes enum com.magrathea.trustengine.kms.signing.SigningAuditEventType; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningAuditEventType.java\nspec.com.magrathea.trustengine.kms.signing.SigningFailureResultSpec describes record com.magrathea.trustengine.kms.signing.SigningFailureResult; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningFailureResult.java\nspec.com.magrathea.trustengine.kms.signing.SigningOperationIdSpec describes record com.magrathea.trustengine.kms.signing.SigningOperationId; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationId.java\nspec.com.magrathea.trustengine.kms.signing.SigningOperationKindSpec describes enum com.magrathea.trustengine.kms.signing.SigningOperationKind; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationKind.java\nspec.com.magrathea.trustengine.kms.signing.SigningOperationStateSpec describes record com.magrathea.trustengine.kms.signing.SigningOperationState; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationState.java\nspec.com.magrathea.trustengine.kms.signing.SigningRequestBindingSpec describes record com.magrathea.trustengine.kms.signing.SigningRequestBinding; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningRequestBinding.java\nspec.com.magrathea.trustengine.kms.signing.SigningRequestFingerprintSpec describes record com.magrathea.trustengine.kms.signing.SigningRequestFingerprint; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningRequestFingerprint.java\nspec.com.magrathea.trustengine.kms.signing.SigningSchemeSpec describes enum com.magrathea.trustengine.kms.signing.SigningScheme; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningScheme.java\nspec.com.magrathea.trustengine.kms.signing.SigningSuccessResultSpec describes record com.magrathea.trustengine.kms.signing.SigningSuccessResult; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningSuccessResult.java\nspec.com.magrathea.trustengine.kms.signing.SigningTerminalOutcomeSpec describes enum com.magrathea.trustengine.kms.signing.SigningTerminalOutcome; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningTerminalOutcome.java\nspec.com.magrathea.trustengine.kms.signing.SigningTerminalResultSpec describes interface com.magrathea.trustengine.kms.signing.SigningTerminalResult; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningTerminalResult.java\nspec.com.magrathea.trustengine.kms.signing.SigningUncertainResultSpec describes record com.magrathea.trustengine.kms.signing.SigningUncertainResult; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningUncertainResult.java\nCompilation up to date (96 source file(s), target/javaspec-classes).\nExamples: 49 total, 49 passed, 0 failed, 0 broken, 0 skipped, 0 pending.\n",
+      "exitCode": 0,
+      "summary": "fullDomainBaseline49"
+    },
+    {
+      "sequence": 205,
+      "timestamp": "2026-07-17T00:04:48.023Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "sha256sum trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyMetadataSpec.java; test ! -e trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/InvalidKeyMetadataException.java && echo 'InvalidKeyMetadataException.java=ABSENT'"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "preEditHashes"
+    },
+    {
+      "sequence": 206,
+      "timestamp": "2026-07-17T00:04:48.024Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "sha256sum trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyMetadataSpec.java; test ! -e trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/InvalidKeyMetadataException.java && echo 'InvalidKeyMetadataException.java=ABSENT'"
+      },
+      "result": "6f03c729f2d5970279a8c839f5b0dd7fc32309d69417b4c2a6fbf7c1afc61c01  trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java\n8c48c25c3fec628354835a07be99e52fd70dd2c72bb33a5a71088436fb5f1801  trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyMetadataSpec.java\nInvalidKeyMetadataException.java=ABSENT\n",
+      "exitCode": 0,
+      "summary": "preEditHashes"
+    },
+    {
+      "sequence": 211,
+      "timestamp": "2026-07-17T00:05:24.424Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyMetadataSpec.java",
+        "edits": [
+          {
+            "oldText": "import com.magrathea.trustengine.kms.key.KeyLifecycleState;\nimport com.magrathea.trustengine.kms.key.KeyLifecycleTransitionRejectedException;",
+            "newText": "import com.magrathea.trustengine.kms.key.InvalidKeyMetadataException;\nimport com.magrathea.trustengine.kms.key.KeyLifecycleState;\nimport com.magrathea.trustengine.kms.key.KeyLifecycleTransitionRejectedException;"
+          },
+          {
+            "oldText": "        KeyMetadata enabledKeyWithoutSignUsage = new KeyMetadata(\n                algorithm, Set.of(), label, KeyLifecycleState.ENABLED, origin, createdAt);\n        shouldEqual(enabledKeyWithoutSignUsage.permitsContentSigning(), false);",
+            "newText": "        KeyMetadata enabledEncryptionKey = new KeyMetadata(\n                KmsKeyAlgorithm.AES_256, Set.of(KmsKeyUsage.ENCRYPT),\n                label, KeyLifecycleState.ENABLED, origin, createdAt);\n        shouldEqual(enabledEncryptionKey.permitsContentSigning(), false);"
+          },
+          {
+            "oldText": "    public void it_completes_terminal_destruction_as_a_new_preserved_metadata_snapshot() {",
+            "newText": "    public void it_enforces_algorithm_compatible_usages_and_independent_intrinsic_eligibility() {\n        String label = \"data-encryption-key\";\n        KeyOrigin origin = KeyOrigin.GENERATED;\n        Instant createdAt = Instant.parse(\"2026-07-17T00:00:00Z\");\n\n        KeyMetadata encryptOnly = new KeyMetadata(\n                KmsKeyAlgorithm.AES_256, Set.of(KmsKeyUsage.ENCRYPT),\n                label, KeyLifecycleState.ENABLED, origin, createdAt);\n        shouldEqual(encryptOnly.permitsEncryption(), true);\n        shouldEqual(encryptOnly.permitsDecryption(), false);\n        shouldEqual(encryptOnly.permitsContentSigning(), false);\n\n        KeyMetadata decryptOnly = new KeyMetadata(\n                KmsKeyAlgorithm.AES_256, Set.of(KmsKeyUsage.DECRYPT),\n                label, KeyLifecycleState.ENABLED, origin, createdAt);\n        shouldEqual(decryptOnly.permitsEncryption(), false);\n        shouldEqual(decryptOnly.permitsDecryption(), true);\n\n        KeyMetadata encryptAndDecrypt = new KeyMetadata(\n                KmsKeyAlgorithm.AES_256, Set.of(KmsKeyUsage.ENCRYPT, KmsKeyUsage.DECRYPT),\n                label, KeyLifecycleState.ENABLED, origin, createdAt);\n        shouldEqual(encryptAndDecrypt.permitsEncryption(), true);\n        shouldEqual(encryptAndDecrypt.permitsDecryption(), true);\n\n        for (KeyLifecycleState nonUsableState : KeyLifecycleState.values()) {\n            if (!nonUsableState.permitsCryptographicUse()) {\n                KeyMetadata nonUsableAesKey = new KeyMetadata(\n                        KmsKeyAlgorithm.AES_256, Set.of(KmsKeyUsage.ENCRYPT, KmsKeyUsage.DECRYPT),\n                        label, nonUsableState, origin, createdAt);\n                shouldEqual(nonUsableAesKey.permitsEncryption(), false);\n                shouldEqual(nonUsableAesKey.permitsDecryption(), false);\n            }\n        }\n\n        Runnable[] invalidMetadata = {\n                () -> new KeyMetadata(null, Set.of(KmsKeyUsage.SIGN),\n                        label, KeyLifecycleState.ENABLED, origin, createdAt),\n                () -> new KeyMetadata(KmsKeyAlgorithm.EC_P256, null,\n                        label, KeyLifecycleState.ENABLED, origin, createdAt),\n                () -> new KeyMetadata(KmsKeyAlgorithm.EC_P256, Set.of(),\n                        label, KeyLifecycleState.ENABLED, origin, createdAt),\n                () -> new KeyMetadata(KmsKeyAlgorithm.EC_P256, Set.of(KmsKeyUsage.ENCRYPT),\n                        label, KeyLifecycleState.ENABLED, origin, createdAt),\n                () -> new KeyMetadata(KmsKeyAlgorithm.EC_P256,\n                        Set.of(KmsKeyUsage.SIGN, KmsKeyUsage.DECRYPT),\n                        label, KeyLifecycleState.ENABLED, origin, createdAt),\n                () -> new KeyMetadata(KmsKeyAlgorithm.AES_256, Set.of(KmsKeyUsage.SIGN),\n                        label, KeyLifecycleState.ENABLED, origin, createdAt),\n                () -> new KeyMetadata(KmsKeyAlgorithm.AES_256,\n                        Set.of(KmsKeyUsage.ENCRYPT, KmsKeyUsage.SIGN),\n                        label, KeyLifecycleState.ENABLED, origin, createdAt),\n                () -> new KeyMetadata(KmsKeyAlgorithm.EC_P256, Set.of(KmsKeyUsage.SIGN),\n                        null, KeyLifecycleState.ENABLED, origin, createdAt),\n                () -> new KeyMetadata(KmsKeyAlgorithm.EC_P256, Set.of(KmsKeyUsage.SIGN),\n                        label, null, origin, createdAt),\n                () -> new KeyMetadata(KmsKeyAlgorithm.EC_P256, Set.of(KmsKeyUsage.SIGN),\n                        label, KeyLifecycleState.ENABLED, null, createdAt),\n                () -> new KeyMetadata(KmsKeyAlgorithm.EC_P256, Set.of(KmsKeyUsage.SIGN),\n                        label, KeyLifecycleState.ENABLED, origin, null)\n        };\n\n        for (Runnable invalidConstruction : invalidMetadata) {\n            try {\n                invalidConstruction.run();\n                throw new AssertionError(\"Expected invalid key metadata to be rejected\");\n            } catch (InvalidKeyMetadataException rejection) {\n                shouldEqual(rejection.code(), \"INVALID_KEY_METADATA\");\n                shouldEqual(rejection.getMessage(),\n                        \"KeyMetadata requires non-null components and non-empty usages compatible with its algorithm\");\n            }\n        }\n    }\n\n    public void it_completes_terminal_destruction_as_a_new_preserved_metadata_snapshot() {"
+          }
+        ]
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "specificationEdit"
+    },
+    {
+      "sequence": 212,
+      "timestamp": "2026-07-17T00:05:24.425Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyMetadataSpec.java",
+        "edits": [
+          {
+            "oldText": "import com.magrathea.trustengine.kms.key.KeyLifecycleState;\nimport com.magrathea.trustengine.kms.key.KeyLifecycleTransitionRejectedException;",
+            "newText": "import com.magrathea.trustengine.kms.key.InvalidKeyMetadataException;\nimport com.magrathea.trustengine.kms.key.KeyLifecycleState;\nimport com.magrathea.trustengine.kms.key.KeyLifecycleTransitionRejectedException;"
+          },
+          {
+            "oldText": "        KeyMetadata enabledKeyWithoutSignUsage = new KeyMetadata(\n                algorithm, Set.of(), label, KeyLifecycleState.ENABLED, origin, createdAt);\n        shouldEqual(enabledKeyWithoutSignUsage.permitsContentSigning(), false);",
+            "newText": "        KeyMetadata enabledEncryptionKey = new KeyMetadata(\n                KmsKeyAlgorithm.AES_256, Set.of(KmsKeyUsage.ENCRYPT),\n                label, KeyLifecycleState.ENABLED, origin, createdAt);\n        shouldEqual(enabledEncryptionKey.permitsContentSigning(), false);"
+          },
+          {
+            "oldText": "    public void it_completes_terminal_destruction_as_a_new_preserved_metadata_snapshot() {",
+            "newText": "    public void it_enforces_algorithm_compatible_usages_and_independent_intrinsic_eligibility() {\n        String label = \"data-encryption-key\";\n        KeyOrigin origin = KeyOrigin.GENERATED;\n        Instant createdAt = Instant.parse(\"2026-07-17T00:00:00Z\");\n\n        KeyMetadata encryptOnly = new KeyMetadata(\n                KmsKeyAlgorithm.AES_256, Set.of(KmsKeyUsage.ENCRYPT),\n                label, KeyLifecycleState.ENABLED, origin, createdAt);\n        shouldEqual(encryptOnly.permitsEncryption(), true);\n        shouldEqual(encryptOnly.permitsDecryption(), false);\n        shouldEqual(encryptOnly.permitsContentSigning(), false);\n\n        KeyMetadata decryptOnly = new KeyMetadata(\n                KmsKeyAlgorithm.AES_256, Set.of(KmsKeyUsage.DECRYPT),\n                label, KeyLifecycleState.ENABLED, origin, createdAt);\n        shouldEqual(decryptOnly.permitsEncryption(), false);\n        shouldEqual(decryptOnly.permitsDecryption(), true);\n\n        KeyMetadata encryptAndDecrypt = new KeyMetadata(\n                KmsKeyAlgorithm.AES_256, Set.of(KmsKeyUsage.ENCRYPT, KmsKeyUsage.DECRYPT),\n                label, KeyLifecycleState.ENABLED, origin, createdAt);\n        shouldEqual(encryptAndDecrypt.permitsEncryption(), true);\n        shouldEqual(encryptAndDecrypt.permitsDecryption(), true);\n\n        for (KeyLifecycleState nonUsableState : KeyLifecycleState.values()) {\n            if (!nonUsableState.permitsCryptographicUse()) {\n                KeyMetadata nonUsableAesKey = new KeyMetadata(\n                        KmsKeyAlgorithm.AES_256, Set.of(KmsKeyUsage.ENCRYPT, KmsKeyUsage.DECRYPT),\n                        label, nonUsableState, origin, createdAt);\n                shouldEqual(nonUsableAesKey.permitsEncryption(), false);\n                shouldEqual(nonUsableAesKey.permitsDecryption(), false);\n            }\n        }\n\n        Runnable[] invalidMetadata = {\n                () -> new KeyMetadata(null, Set.of(KmsKeyUsage.SIGN),\n                        label, KeyLifecycleState.ENABLED, origin, createdAt),\n                () -> new KeyMetadata(KmsKeyAlgorithm.EC_P256, null,\n                        label, KeyLifecycleState.ENABLED, origin, createdAt),\n                () -> new KeyMetadata(KmsKeyAlgorithm.EC_P256, Set.of(),\n                        label, KeyLifecycleState.ENABLED, origin, createdAt),\n                () -> new KeyMetadata(KmsKeyAlgorithm.EC_P256, Set.of(KmsKeyUsage.ENCRYPT),\n                        label, KeyLifecycleState.ENABLED, origin, createdAt),\n                () -> new KeyMetadata(KmsKeyAlgorithm.EC_P256,\n                        Set.of(KmsKeyUsage.SIGN, KmsKeyUsage.DECRYPT),\n                        label, KeyLifecycleState.ENABLED, origin, createdAt),\n                () -> new KeyMetadata(KmsKeyAlgorithm.AES_256, Set.of(KmsKeyUsage.SIGN),\n                        label, KeyLifecycleState.ENABLED, origin, createdAt),\n                () -> new KeyMetadata(KmsKeyAlgorithm.AES_256,\n                        Set.of(KmsKeyUsage.ENCRYPT, KmsKeyUsage.SIGN),\n                        label, KeyLifecycleState.ENABLED, origin, createdAt),\n                () -> new KeyMetadata(KmsKeyAlgorithm.EC_P256, Set.of(KmsKeyUsage.SIGN),\n                        null, KeyLifecycleState.ENABLED, origin, createdAt),\n                () -> new KeyMetadata(KmsKeyAlgorithm.EC_P256, Set.of(KmsKeyUsage.SIGN),\n                        label, null, origin, createdAt),\n                () -> new KeyMetadata(KmsKeyAlgorithm.EC_P256, Set.of(KmsKeyUsage.SIGN),\n                        label, KeyLifecycleState.ENABLED, null, createdAt),\n                () -> new KeyMetadata(KmsKeyAlgorithm.EC_P256, Set.of(KmsKeyUsage.SIGN),\n                        label, KeyLifecycleState.ENABLED, origin, null)\n        };\n\n        for (Runnable invalidConstruction : invalidMetadata) {\n            try {\n                invalidConstruction.run();\n                throw new AssertionError(\"Expected invalid key metadata to be rejected\");\n            } catch (InvalidKeyMetadataException rejection) {\n                shouldEqual(rejection.code(), \"INVALID_KEY_METADATA\");\n                shouldEqual(rejection.getMessage(),\n                        \"KeyMetadata requires non-null components and non-empty usages compatible with its algorithm\");\n            }\n        }\n    }\n\n    public void it_completes_terminal_destruction_as_a_new_preserved_metadata_snapshot() {"
+          }
+        ]
+      },
+      "result": "Successfully replaced 3 block(s) in trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyMetadataSpec.java.",
+      "exitCode": 0,
+      "summary": "specificationEdit"
+    },
+    {
+      "sequence": 223,
+      "timestamp": "2026-07-17T00:05:34.143Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter pretty --class com.magrathea.trustengine.kms.key.KeyMetadata --example it_enforces_algorithm_compatible_usages_and_independent_intrinsic_eligibility --report target/javaspec-red-key-metadata-aes.json",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "compilationRed"
+    },
+    {
+      "sequence": 224,
+      "timestamp": "2026-07-17T00:05:34.957Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter pretty --class com.magrathea.trustengine.kms.key.KeyMetadata --example it_enforces_algorithm_compatible_usages_and_independent_intrinsic_eligibility --report target/javaspec-red-key-metadata-aes.json",
+        "timeout": 120
+      },
+      "result": "Found 1 specification(s) in src/test/java.\nspec.com.magrathea.trustengine.kms.key.KeyMetadataSpec describes record com.magrathea.trustengine.kms.key.KeyMetadata; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java\nCompilation failed:\n  src/test/java/spec/com/magrathea/trustengine/kms/key/KeyMetadataSpec.java:3:41: error: cannot find symbol   symbol:   class InvalidKeyMetadataException   location: package com.magrathea.trustengine.kms.key\n  src/test/java/spec/com/magrathea/trustengine/kms/key/KeyMetadataSpec.java:174:32: error: cannot find symbol   symbol:   method permitsEncryption()   location: variable encryptOnly of type com.magrathea.trustengine.kms.key.KeyMetadata\n  src/test/java/spec/com/magrathea/trustengine/kms/key/KeyMetadataSpec.java:175:32: error: cannot find symbol   symbol:   method permitsDecryption()   location: variable encryptOnly of type com.magrathea.trustengine.kms.key.KeyMetadata\n  src/test/java/spec/com/magrathea/trustengine/kms/key/KeyMetadataSpec.java:181:32: error: cannot find symbol   symbol:   method permitsEncryption()   location: variable decryptOnly of type com.magrathea.trustengine.kms.key.KeyMetadata\n  src/test/java/spec/com/magrathea/trustengine/kms/key/KeyMetadataSpec.java:182:32: error: cannot find symbol   symbol:   method permitsDecryption()   location: variable decryptOnly of type com.magrathea.trustengine.kms.key.KeyMetadata\n  src/test/java/spec/com/magrathea/trustengine/kms/key/KeyMetadataSpec.java:187:38: error: cannot find symbol   symbol:   method permitsEncryption()   location: variable encryptAndDecrypt of type com.magrathea.trustengine.kms.key.KeyMetadata\n  src/test/java/spec/com/magrathea/trustengine/kms/key/KeyMetadataSpec.java:188:38: error: cannot find symbol   symbol:   method permitsDecryption()   location: variable encryptAndDecrypt of type com.magrathea.trustengine.kms.key.KeyMetadata\n  src/test/java/spec/com/magrathea/trustengine/kms/key/KeyMetadataSpec.java:195:44: error: cannot find symbol   symbol:   method permitsEncryption()   location: variable nonUsableAesKey of type com.magrathea.trustengine.kms.key.KeyMetadata\n  src/test/java/spec/com/magrathea/trustengine/kms/key/KeyMetadataSpec.java:196:44: error: cannot find symbol   symbol:   method permitsDecryption()   location: variable nonUsableAesKey of type com.magrathea.trustengine.kms.key.KeyMetadata\n  src/test/java/spec/com/magrathea/trustengine/kms/key/KeyMetadataSpec.java:231:22: error: cannot find symbol   symbol:   class InvalidKeyMetadataException   location: class spec.com.magrathea.trustengine.kms.key.KeyMetadataSpec\n\n\nCommand exited with code 1",
+      "exitCode": 1,
+      "summary": "compilationRed"
+    },
+    {
+      "sequence": 229,
+      "timestamp": "2026-07-17T00:05:59.749Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "write",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/InvalidKeyMetadataException.java",
+        "content": "package com.magrathea.trustengine.kms.key;\n\npublic final class InvalidKeyMetadataException extends IllegalArgumentException {\n    private static final String CODE = \"INVALID_KEY_METADATA\";\n    private static final String MESSAGE =\n            \"KeyMetadata requires non-null components and non-empty usages compatible with its algorithm\";\n\n    InvalidKeyMetadataException() {\n        super(MESSAGE);\n    }\n\n    public String code() {\n        return CODE;\n    }\n}\n"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "typedExceptionWrite"
+    },
+    {
+      "sequence": 230,
+      "timestamp": "2026-07-17T00:05:59.750Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "write",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/InvalidKeyMetadataException.java",
+        "content": "package com.magrathea.trustengine.kms.key;\n\npublic final class InvalidKeyMetadataException extends IllegalArgumentException {\n    private static final String CODE = \"INVALID_KEY_METADATA\";\n    private static final String MESSAGE =\n            \"KeyMetadata requires non-null components and non-empty usages compatible with its algorithm\";\n\n    InvalidKeyMetadataException() {\n        super(MESSAGE);\n    }\n\n    public String code() {\n        return CODE;\n    }\n}\n"
+      },
+      "result": "Successfully wrote 462 bytes to trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/InvalidKeyMetadataException.java",
+      "exitCode": 0,
+      "summary": "typedExceptionWrite"
+    },
+    {
+      "sequence": 241,
+      "timestamp": "2026-07-17T00:06:21.768Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java",
+        "edits": [
+          {
+            "oldText": "    public KeyMetadata {\n        usages = Set.copyOf(usages);\n    }\n\n    public boolean permitsContentSigning() {\n        return state.permitsCryptographicUse() && usages.contains(KmsKeyUsage.SIGN);\n    }",
+            "newText": "    public KeyMetadata {\n        if (algorithm == null || usages == null || label == null\n                || state == null || origin == null || createdAt == null) {\n            throw new InvalidKeyMetadataException();\n        }\n\n        try {\n            usages = Set.copyOf(usages);\n        } catch (NullPointerException invalidUsage) {\n            throw new InvalidKeyMetadataException();\n        }\n\n        if (usages.isEmpty() || !algorithmAccepts(usages)) {\n            throw new InvalidKeyMetadataException();\n        }\n    }\n\n    public boolean permitsContentSigning() {\n        return algorithm == KmsKeyAlgorithm.EC_P256\n                && usages.contains(KmsKeyUsage.SIGN)\n                && state.permitsCryptographicUse();\n    }\n\n    public boolean permitsEncryption() {\n        return algorithm == KmsKeyAlgorithm.AES_256\n                && usages.contains(KmsKeyUsage.ENCRYPT)\n                && state.permitsCryptographicUse();\n    }\n\n    public boolean permitsDecryption() {\n        return algorithm == KmsKeyAlgorithm.AES_256\n                && usages.contains(KmsKeyUsage.DECRYPT)\n                && state.permitsCryptographicUse();\n    }\n\n    private boolean algorithmAccepts(Set<KmsKeyUsage> candidateUsages) {\n        return switch (algorithm) {\n            case EC_P256 -> candidateUsages.equals(Set.of(KmsKeyUsage.SIGN));\n            case AES_256 -> candidateUsages.stream()\n                    .allMatch(usage -> usage == KmsKeyUsage.ENCRYPT || usage == KmsKeyUsage.DECRYPT);\n        };\n    }"
+          }
+        ]
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "keyMetadataGreenEdit"
+    },
+    {
+      "sequence": 242,
+      "timestamp": "2026-07-17T00:06:21.769Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java",
+        "edits": [
+          {
+            "oldText": "    public KeyMetadata {\n        usages = Set.copyOf(usages);\n    }\n\n    public boolean permitsContentSigning() {\n        return state.permitsCryptographicUse() && usages.contains(KmsKeyUsage.SIGN);\n    }",
+            "newText": "    public KeyMetadata {\n        if (algorithm == null || usages == null || label == null\n                || state == null || origin == null || createdAt == null) {\n            throw new InvalidKeyMetadataException();\n        }\n\n        try {\n            usages = Set.copyOf(usages);\n        } catch (NullPointerException invalidUsage) {\n            throw new InvalidKeyMetadataException();\n        }\n\n        if (usages.isEmpty() || !algorithmAccepts(usages)) {\n            throw new InvalidKeyMetadataException();\n        }\n    }\n\n    public boolean permitsContentSigning() {\n        return algorithm == KmsKeyAlgorithm.EC_P256\n                && usages.contains(KmsKeyUsage.SIGN)\n                && state.permitsCryptographicUse();\n    }\n\n    public boolean permitsEncryption() {\n        return algorithm == KmsKeyAlgorithm.AES_256\n                && usages.contains(KmsKeyUsage.ENCRYPT)\n                && state.permitsCryptographicUse();\n    }\n\n    public boolean permitsDecryption() {\n        return algorithm == KmsKeyAlgorithm.AES_256\n                && usages.contains(KmsKeyUsage.DECRYPT)\n                && state.permitsCryptographicUse();\n    }\n\n    private boolean algorithmAccepts(Set<KmsKeyUsage> candidateUsages) {\n        return switch (algorithm) {\n            case EC_P256 -> candidateUsages.equals(Set.of(KmsKeyUsage.SIGN));\n            case AES_256 -> candidateUsages.stream()\n                    .allMatch(usage -> usage == KmsKeyUsage.ENCRYPT || usage == KmsKeyUsage.DECRYPT);\n        };\n    }"
+          }
+        ]
+      },
+      "result": "Successfully replaced 1 block(s) in trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java.",
+      "exitCode": 0,
+      "summary": "keyMetadataGreenEdit"
+    },
+    {
+      "sequence": 253,
+      "timestamp": "2026-07-17T00:06:35.636Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java",
+        "edits": [
+          {
+            "oldText": "        if (usages.isEmpty() || !algorithmAccepts(usages)) {",
+            "newText": "        if (usages.isEmpty() || !algorithmAccepts(algorithm, usages)) {"
+          },
+          {
+            "oldText": "    private boolean algorithmAccepts(Set<KmsKeyUsage> candidateUsages) {\n        return switch (algorithm) {",
+            "newText": "    private static boolean algorithmAccepts(\n            KmsKeyAlgorithm candidateAlgorithm, Set<KmsKeyUsage> candidateUsages) {\n        return switch (candidateAlgorithm) {"
+          }
+        ]
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "keyMetadataRefinement"
+    },
+    {
+      "sequence": 254,
+      "timestamp": "2026-07-17T00:06:35.636Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java",
+        "edits": [
+          {
+            "oldText": "        if (usages.isEmpty() || !algorithmAccepts(usages)) {",
+            "newText": "        if (usages.isEmpty() || !algorithmAccepts(algorithm, usages)) {"
+          },
+          {
+            "oldText": "    private boolean algorithmAccepts(Set<KmsKeyUsage> candidateUsages) {\n        return switch (algorithm) {",
+            "newText": "    private static boolean algorithmAccepts(\n            KmsKeyAlgorithm candidateAlgorithm, Set<KmsKeyUsage> candidateUsages) {\n        return switch (candidateAlgorithm) {"
+          }
+        ]
+      },
+      "result": "Successfully replaced 2 block(s) in trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java.",
+      "exitCode": 0,
+      "summary": "keyMetadataRefinement"
+    },
+    {
+      "sequence": 265,
+      "timestamp": "2026-07-17T00:06:46.806Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter pretty --class com.magrathea.trustengine.kms.key.KeyMetadata --example it_enforces_algorithm_compatible_usages_and_independent_intrinsic_eligibility --report target/javaspec-green-key-metadata-aes.json",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "selectedGreen"
+    },
+    {
+      "sequence": 266,
+      "timestamp": "2026-07-17T00:06:47.830Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter pretty --class com.magrathea.trustengine.kms.key.KeyMetadata --example it_enforces_algorithm_compatible_usages_and_independent_intrinsic_eligibility --report target/javaspec-green-key-metadata-aes.json",
+        "timeout": 120
+      },
+      "result": "Found 1 specification(s) in src/test/java.\nspec.com.magrathea.trustengine.kms.key.KeyMetadataSpec describes record com.magrathea.trustengine.kms.key.KeyMetadata; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java\nCompiled 97 source file(s) to target/javaspec-classes.\nExample results:\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyMetadataSpec#it_enforces_algorithm_compatible_usages_and_independent_intrinsic_eligibility (it enforces algorithm compatible usages and independent intrinsic eligibility)\nExamples: 1 total, 1 passed, 0 failed, 0 broken, 0 skipped, 0 pending.\n",
+      "exitCode": 0,
+      "summary": "selectedGreen"
+    },
+    {
+      "sequence": 271,
+      "timestamp": "2026-07-17T00:06:54.326Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter pretty --class com.magrathea.trustengine.kms.key.KeyMetadata --report target/javaspec-green-key-metadata-full.json",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "keyMetadataGreen7"
+    },
+    {
+      "sequence": 272,
+      "timestamp": "2026-07-17T00:06:54.836Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter pretty --class com.magrathea.trustengine.kms.key.KeyMetadata --report target/javaspec-green-key-metadata-full.json",
+        "timeout": 120
+      },
+      "result": "Found 1 specification(s) in src/test/java.\nspec.com.magrathea.trustengine.kms.key.KeyMetadataSpec describes record com.magrathea.trustengine.kms.key.KeyMetadata; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java\nCompilation up to date (97 source file(s), target/javaspec-classes).\nExample results:\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyMetadataSpec#it_preserves_generated_key_metadata_as_an_immutable_snapshot (it preserves generated key metadata as an immutable snapshot)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyMetadataSpec#it_completes_audit_backed_activation_as_a_new_preserved_metadata_snapshot (it completes audit backed activation as a new preserved metadata snapshot)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyMetadataSpec#it_completes_operator_disable_as_a_new_preserved_metadata_snapshot (it completes operator disable as a new preserved metadata snapshot)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyMetadataSpec#it_begins_terminal_destruction_as_a_new_preserved_metadata_snapshot (it begins terminal destruction as a new preserved metadata snapshot)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyMetadataSpec#it_permits_content_signing_only_for_a_usable_key_with_sign_usage (it permits content signing only for a usable key with sign usage)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyMetadataSpec#it_enforces_algorithm_compatible_usages_and_independent_intrinsic_eligibility (it enforces algorithm compatible usages and independent intrinsic eligibility)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyMetadataSpec#it_completes_terminal_destruction_as_a_new_preserved_metadata_snapshot (it completes terminal destruction as a new preserved metadata snapshot)\nExamples: 7 total, 7 passed, 0 failed, 0 broken, 0 skipped, 0 pending.\n",
+      "exitCode": 0,
+      "summary": "keyMetadataGreen7"
+    },
+    {
+      "sequence": 277,
+      "timestamp": "2026-07-17T00:06:57.447Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter progress --report target/javaspec-green-full.json",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "fullDomainGreen50"
+    },
+    {
+      "sequence": 278,
+      "timestamp": "2026-07-17T00:06:58.068Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter progress --report target/javaspec-green-full.json",
+        "timeout": 120
+      },
+      "result": "Found 34 specification(s) in src/test/java.\nspec.com.magrathea.trustengine.kms.encryption.KmsEncryptionSchemeSpec describes enum com.magrathea.trustengine.kms.encryption.KmsEncryptionScheme; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/encryption/KmsEncryptionScheme.java\nspec.com.magrathea.trustengine.kms.key.DestructionOperationIdSpec describes record com.magrathea.trustengine.kms.key.DestructionOperationId; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/DestructionOperationId.java\nspec.com.magrathea.trustengine.kms.key.KeyHandleSpec describes record com.magrathea.trustengine.kms.key.KeyHandle; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KeyHandle.java\nspec.com.magrathea.trustengine.kms.key.KeyLifecycleStateSpec describes enum com.magrathea.trustengine.kms.key.KeyLifecycleState; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KeyLifecycleState.java\nspec.com.magrathea.trustengine.kms.key.KeyMetadataSpec describes record com.magrathea.trustengine.kms.key.KeyMetadata; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java\nspec.com.magrathea.trustengine.kms.key.KeyOriginSpec describes enum com.magrathea.trustengine.kms.key.KeyOrigin; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KeyOrigin.java\nspec.com.magrathea.trustengine.kms.key.KmsKeyAlgorithmSpec describes enum com.magrathea.trustengine.kms.key.KmsKeyAlgorithm; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KmsKeyAlgorithm.java\nspec.com.magrathea.trustengine.kms.key.KmsKeyUsageSpec describes enum com.magrathea.trustengine.kms.key.KmsKeyUsage; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KmsKeyUsage.java\nspec.com.magrathea.trustengine.kms.policy.PolicyDecisionEffectSpec describes enum com.magrathea.trustengine.kms.policy.PolicyDecisionEffect; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyDecisionEffect.java\nspec.com.magrathea.trustengine.kms.policy.PolicyDecisionSpec describes record com.magrathea.trustengine.kms.policy.PolicyDecision; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyDecision.java\nspec.com.magrathea.trustengine.kms.policy.PolicyDenialEventSpec describes record com.magrathea.trustengine.kms.policy.PolicyDenialEvent; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyDenialEvent.java\nspec.com.magrathea.trustengine.kms.policy.PolicyEffectSpec describes enum com.magrathea.trustengine.kms.policy.PolicyEffect; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyEffect.java\nspec.com.magrathea.trustengine.kms.policy.PolicyEvaluationIdSpec describes record com.magrathea.trustengine.kms.policy.PolicyEvaluationId; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyEvaluationId.java\nspec.com.magrathea.trustengine.kms.policy.PolicyEvaluatorSpec describes com.magrathea.trustengine.kms.policy.PolicyEvaluator; class exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyEvaluator.java\nspec.com.magrathea.trustengine.kms.policy.PolicyIdSpec describes record com.magrathea.trustengine.kms.policy.PolicyId; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyId.java\nspec.com.magrathea.trustengine.kms.policy.PolicyOperationSpec describes enum com.magrathea.trustengine.kms.policy.PolicyOperation; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyOperation.java\nspec.com.magrathea.trustengine.kms.policy.PolicyRuleIdSpec describes record com.magrathea.trustengine.kms.policy.PolicyRuleId; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyRuleId.java\nspec.com.magrathea.trustengine.kms.policy.PolicyRuleSpec describes record com.magrathea.trustengine.kms.policy.PolicyRule; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyRule.java\nspec.com.magrathea.trustengine.kms.policy.PolicySnapshotSpec describes record com.magrathea.trustengine.kms.policy.PolicySnapshot; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicySnapshot.java\nspec.com.magrathea.trustengine.kms.policy.PolicyVersionSpec describes record com.magrathea.trustengine.kms.policy.PolicyVersion; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyVersion.java\nspec.com.magrathea.trustengine.kms.signing.Sha256PrehashedDigestSpec describes record com.magrathea.trustengine.kms.signing.Sha256PrehashedDigest; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/Sha256PrehashedDigest.java\nspec.com.magrathea.trustengine.kms.signing.SigningAuditEventIdSpec describes record com.magrathea.trustengine.kms.signing.SigningAuditEventId; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningAuditEventId.java\nspec.com.magrathea.trustengine.kms.signing.SigningAuditEventTypeSpec describes enum com.magrathea.trustengine.kms.signing.SigningAuditEventType; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningAuditEventType.java\nspec.com.magrathea.trustengine.kms.signing.SigningFailureResultSpec describes record com.magrathea.trustengine.kms.signing.SigningFailureResult; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningFailureResult.java\nspec.com.magrathea.trustengine.kms.signing.SigningOperationIdSpec describes record com.magrathea.trustengine.kms.signing.SigningOperationId; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationId.java\nspec.com.magrathea.trustengine.kms.signing.SigningOperationKindSpec describes enum com.magrathea.trustengine.kms.signing.SigningOperationKind; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationKind.java\nspec.com.magrathea.trustengine.kms.signing.SigningOperationStateSpec describes record com.magrathea.trustengine.kms.signing.SigningOperationState; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationState.java\nspec.com.magrathea.trustengine.kms.signing.SigningRequestBindingSpec describes record com.magrathea.trustengine.kms.signing.SigningRequestBinding; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningRequestBinding.java\nspec.com.magrathea.trustengine.kms.signing.SigningRequestFingerprintSpec describes record com.magrathea.trustengine.kms.signing.SigningRequestFingerprint; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningRequestFingerprint.java\nspec.com.magrathea.trustengine.kms.signing.SigningSchemeSpec describes enum com.magrathea.trustengine.kms.signing.SigningScheme; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningScheme.java\nspec.com.magrathea.trustengine.kms.signing.SigningSuccessResultSpec describes record com.magrathea.trustengine.kms.signing.SigningSuccessResult; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningSuccessResult.java\nspec.com.magrathea.trustengine.kms.signing.SigningTerminalOutcomeSpec describes enum com.magrathea.trustengine.kms.signing.SigningTerminalOutcome; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningTerminalOutcome.java\nspec.com.magrathea.trustengine.kms.signing.SigningTerminalResultSpec describes interface com.magrathea.trustengine.kms.signing.SigningTerminalResult; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningTerminalResult.java\nspec.com.magrathea.trustengine.kms.signing.SigningUncertainResultSpec describes record com.magrathea.trustengine.kms.signing.SigningUncertainResult; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningUncertainResult.java\nCompilation up to date (97 source file(s), target/javaspec-classes).\nExamples: 50 total, 50 passed, 0 failed, 0 broken, 0 skipped, 0 pending.\n",
+      "exitCode": 0,
+      "summary": "fullDomainGreen50"
+    },
+    {
+      "sequence": 283,
+      "timestamp": "2026-07-17T00:07:00.895Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "mvn -pl trust-engine-kms-domain verify -q",
+        "timeout": 240
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "mavenDomainGreen"
+    },
+    {
+      "sequence": 284,
+      "timestamp": "2026-07-17T00:07:05.105Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "mvn -pl trust-engine-kms-domain verify -q",
+        "timeout": 240
+      },
+      "result": "(no output)",
+      "exitCode": 0,
+      "summary": "mavenDomainGreen"
+    },
+    {
+      "sequence": 295,
+      "timestamp": "2026-07-17T00:07:25.545Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git add trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/InvalidKeyMetadataException.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyMetadataSpec.java"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "staging"
+    },
+    {
+      "sequence": 296,
+      "timestamp": "2026-07-17T00:07:25.545Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git add trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/InvalidKeyMetadataException.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyMetadataSpec.java"
+      },
+      "result": "(no output)",
+      "exitCode": 0,
+      "summary": "staging"
+    },
+    {
+      "sequence": 301,
+      "timestamp": "2026-07-17T00:07:29.357Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git diff --cached --check && git diff --cached --stat && git status --short && git diff --cached -- trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/InvalidKeyMetadataException.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyMetadataSpec.java"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "completeCachedPatchReview"
+    },
+    {
+      "sequence": 302,
+      "timestamp": "2026-07-17T00:07:29.374Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git diff --cached --check && git diff --cached --stat && git status --short && git diff --cached -- trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/InvalidKeyMetadataException.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyMetadataSpec.java"
+      },
+      "result": " .../kms/key/InvalidKeyMetadataException.java       | 15 ++++\n .../magrathea/trustengine/kms/key/KeyMetadata.java | 40 ++++++++++-\n .../trustengine/kms/key/KeyMetadataSpec.java       | 81 +++++++++++++++++++++-\n 3 files changed, 131 insertions(+), 5 deletions(-)\nA  trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/InvalidKeyMetadataException.java\nM  trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java\nM  trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyMetadataSpec.java\n?? .ide/\ndiff --git a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/InvalidKeyMetadataException.java b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/InvalidKeyMetadataException.java\nnew file mode 100644\nindex 0000000..c3ecb66\n--- /dev/null\n+++ b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/InvalidKeyMetadataException.java\n@@ -0,0 +1,15 @@\n+package com.magrathea.trustengine.kms.key;\n+\n+public final class InvalidKeyMetadataException extends IllegalArgumentException {\n+    private static final String CODE = \"INVALID_KEY_METADATA\";\n+    private static final String MESSAGE =\n+            \"KeyMetadata requires non-null components and non-empty usages compatible with its algorithm\";\n+\n+    InvalidKeyMetadataException() {\n+        super(MESSAGE);\n+    }\n+\n+    public String code() {\n+        return CODE;\n+    }\n+}\ndiff --git a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java\nindex 03af3f3..483a45d 100644\n--- a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java\n+++ b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java\n@@ -12,11 +12,47 @@ public record KeyMetadata(\n         Instant createdAt\n ) {\n     public KeyMetadata {\n-        usages = Set.copyOf(usages);\n+        if (algorithm == null || usages == null || label == null\n+                || state == null || origin == null || createdAt == null) {\n+            throw new InvalidKeyMetadataException();\n+        }\n+\n+        try {\n+            usages = Set.copyOf(usages);\n+        } catch (NullPointerException invalidUsage) {\n+            throw new InvalidKeyMetadataException();\n+        }\n+\n+        if (usages.isEmpty() || !algorithmAccepts(algorithm, usages)) {\n+            throw new InvalidKeyMetadataException();\n+        }\n     }\n \n     public boolean permitsContentSigning() {\n-        return state.permitsCryptographicUse() && usages.contains(KmsKeyUsage.SIGN);\n+        return algorithm == KmsKeyAlgorithm.EC_P256\n+                && usages.contains(KmsKeyUsage.SIGN)\n+                && state.permitsCryptographicUse();\n+    }\n+\n+    public boolean permitsEncryption() {\n+        return algorithm == KmsKeyAlgorithm.AES_256\n+                && usages.contains(KmsKeyUsage.ENCRYPT)\n+                && state.permitsCryptographicUse();\n+    }\n+\n+    public boolean permitsDecryption() {\n+        return algorithm == KmsKeyAlgorithm.AES_256\n+                && usages.contains(KmsKeyUsage.DECRYPT)\n+                && state.permitsCryptographicUse();\n+    }\n+\n+    private static boolean algorithmAccepts(\n+            KmsKeyAlgorithm candidateAlgorithm, Set<KmsKeyUsage> candidateUsages) {\n+        return switch (candidateAlgorithm) {\n+            case EC_P256 -> candidateUsages.equals(Set.of(KmsKeyUsage.SIGN));\n+            case AES_256 -> candidateUsages.stream()\n+                    .allMatch(usage -> usage == KmsKeyUsage.ENCRYPT || usage == KmsKeyUsage.DECRYPT);\n+        };\n     }\n \n     public KeyMetadata completeAuditBackedActivation() {\ndiff --git a/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyMetadataSpec.java b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyMetadataSpec.java\nindex 83cc4ce..6f9b3fa 100644\n--- a/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyMetadataSpec.java\n+++ b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyMetadataSpec.java\n@@ -1,5 +1,6 @@\n package spec.com.magrathea.trustengine.kms.key;\n \n+import com.magrathea.trustengine.kms.key.InvalidKeyMetadataException;\n import com.magrathea.trustengine.kms.key.KeyLifecycleState;\n import com.magrathea.trustengine.kms.key.KeyLifecycleTransitionRejectedException;\n import com.magrathea.trustengine.kms.key.KeyMetadata;\n@@ -148,9 +149,10 @@ public class KeyMetadataSpec extends KeyMetadataSpecSupport {\n                 algorithm, Set.of(KmsKeyUsage.SIGN), label, KeyLifecycleState.ENABLED, origin, createdAt);\n         shouldEqual(enabledSigningKey.permitsContentSigning(), true);\n \n-        KeyMetadata enabledKeyWithoutSignUsage = new KeyMetadata(\n-                algorithm, Set.of(), label, KeyLifecycleState.ENABLED, origin, createdAt);\n-        shouldEqual(enabledKeyWithoutSignUsage.permitsContentSigning(), false);\n+        KeyMetadata enabledEncryptionKey = new KeyMetadata(\n+                KmsKeyAlgorithm.AES_256, Set.of(KmsKeyUsage.ENCRYPT),\n+                label, KeyLifecycleState.ENABLED, origin, createdAt);\n+        shouldEqual(enabledEncryptionKey.permitsContentSigning(), false);\n \n         for (KeyLifecycleState nonUsableState : KeyLifecycleState.values()) {\n             if (!nonUsableState.permitsCryptographicUse()) {\n@@ -161,6 +163,79 @@ public class KeyMetadataSpec extends KeyMetadataSpecSupport {\n         }\n     }\n \n+    public void it_enforces_algorithm_compatible_usages_and_independent_intrinsic_eligibility() {\n+        String label = \"data-encryption-key\";\n+        KeyOrigin origin = KeyOrigin.GENERATED;\n+        Instant createdAt = Instant.parse(\"2026-07-17T00:00:00Z\");\n+\n+        KeyMetadata encryptOnly = new KeyMetadata(\n+                KmsKeyAlgorithm.AES_256, Set.of(KmsKeyUsage.ENCRYPT),\n+                label, KeyLifecycleState.ENABLED, origin, createdAt);\n+        shouldEqual(encryptOnly.permitsEncryption(), true);\n+        shouldEqual(encryptOnly.permitsDecryption(), false);\n+        shouldEqual(encryptOnly.permitsContentSigning(), false);\n+\n+        KeyMetadata decryptOnly = new KeyMetadata(\n+                KmsKeyAlgorithm.AES_256, Set.of(KmsKeyUsage.DECRYPT),\n+                label, KeyLifecycleState.ENABLED, origin, createdAt);\n+        shouldEqual(decryptOnly.permitsEncryption(), false);\n+        shouldEqual(decryptOnly.permitsDecryption(), true);\n+\n+        KeyMetadata encryptAndDecrypt = new KeyMetadata(\n+                KmsKeyAlgorithm.AES_256, Set.of(KmsKeyUsage.ENCRYPT, KmsKeyUsage.DECRYPT),\n+                label, KeyLifecycleState.ENABLED, origin, createdAt);\n+        shouldEqual(encryptAndDecrypt.permitsEncryption(), true);\n+        shouldEqual(encryptAndDecrypt.permitsDecryption(), true);\n+\n+        for (KeyLifecycleState nonUsableState : KeyLifecycleState.values()) {\n+            if (!nonUsableState.permitsCryptographicUse()) {\n+                KeyMetadata nonUsableAesKey = new KeyMetadata(\n+                        KmsKeyAlgorithm.AES_256, Set.of(KmsKeyUsage.ENCRYPT, KmsKeyUsage.DECRYPT),\n+                        label, nonUsableState, origin, createdAt);\n+                shouldEqual(nonUsableAesKey.permitsEncryption(), false);\n+                shouldEqual(nonUsableAesKey.permitsDecryption(), false);\n+            }\n+        }\n+\n+        Runnable[] invalidMetadata = {\n+                () -> new KeyMetadata(null, Set.of(KmsKeyUsage.SIGN),\n+                        label, KeyLifecycleState.ENABLED, origin, createdAt),\n+                () -> new KeyMetadata(KmsKeyAlgorithm.EC_P256, null,\n+                        label, KeyLifecycleState.ENABLED, origin, createdAt),\n+                () -> new KeyMetadata(KmsKeyAlgorithm.EC_P256, Set.of(),\n+                        label, KeyLifecycleState.ENABLED, origin, createdAt),\n+                () -> new KeyMetadata(KmsKeyAlgorithm.EC_P256, Set.of(KmsKeyUsage.ENCRYPT),\n+                        label, KeyLifecycleState.ENABLED, origin, createdAt),\n+                () -> new KeyMetadata(KmsKeyAlgorithm.EC_P256,\n+                        Set.of(KmsKeyUsage.SIGN, KmsKeyUsage.DECRYPT),\n+                        label, KeyLifecycleState.ENABLED, origin, createdAt),\n+                () -> new KeyMetadata(KmsKeyAlgorithm.AES_256, Set.of(KmsKeyUsage.SIGN),\n+                        label, KeyLifecycleState.ENABLED, origin, createdAt),\n+                () -> new KeyMetadata(KmsKeyAlgorithm.AES_256,\n+                        Set.of(KmsKeyUsage.ENCRYPT, KmsKeyUsage.SIGN),\n+                        label, KeyLifecycleState.ENABLED, origin, createdAt),\n+                () -> new KeyMetadata(KmsKeyAlgorithm.EC_P256, Set.of(KmsKeyUsage.SIGN),\n+                        null, KeyLifecycleState.ENABLED, origin, createdAt),\n+                () -> new KeyMetadata(KmsKeyAlgorithm.EC_P256, Set.of(KmsKeyUsage.SIGN),\n+                        label, null, origin, createdAt),\n+                () -> new KeyMetadata(KmsKeyAlgorithm.EC_P256, Set.of(KmsKeyUsage.SIGN),\n+                        label, KeyLifecycleState.ENABLED, null, createdAt),\n+                () -> new KeyMetadata(KmsKeyAlgorithm.EC_P256, Set.of(KmsKeyUsage.SIGN),\n+                        label, KeyLifecycleState.ENABLED, origin, null)\n+        };\n+\n+        for (Runnable invalidConstruction : invalidMetadata) {\n+            try {\n+                invalidConstruction.run();\n+                throw new AssertionError(\"Expected invalid key metadata to be rejected\");\n+            } catch (InvalidKeyMetadataException rejection) {\n+                shouldEqual(rejection.code(), \"INVALID_KEY_METADATA\");\n+                shouldEqual(rejection.getMessage(),\n+                        \"KeyMetadata requires non-null components and non-empty usages compatible with its algorithm\");\n+            }\n+        }\n+    }\n+\n     public void it_completes_terminal_destruction_as_a_new_preserved_metadata_snapshot() {\n         KmsKeyAlgorithm algorithm = KmsKeyAlgorithm.EC_P256;\n         Set<KmsKeyUsage> usages = Set.of(KmsKeyUsage.SIGN);\n",
+      "exitCode": 0,
+      "summary": "completeCachedPatchReview"
+    },
+    {
+      "sequence": 307,
+      "timestamp": "2026-07-17T00:07:33.457Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "sha256sum trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/InvalidKeyMetadataException.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyMetadataSpec.java"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "postEditHashes"
+    },
+    {
+      "sequence": 308,
+      "timestamp": "2026-07-17T00:07:33.468Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "sha256sum trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/InvalidKeyMetadataException.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyMetadataSpec.java"
+      },
+      "result": "8cef7b168793e752a0e133592cfd6a2c020d1642968e0ff03dfc20eaaf92735e  trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/InvalidKeyMetadataException.java\nba3cd23b6789db21770b16bd991ef91270e6f72133f6d14c9b34437822cb568d  trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java\na133642f0bac31e205d66dbc84cf5856cecd5ff986b8faa1efd94c7d29e0a0bc  trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyMetadataSpec.java\n",
+      "exitCode": 0,
+      "summary": "postEditHashes"
+    },
+    {
+      "sequence": 313,
+      "timestamp": "2026-07-17T00:07:36.367Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git commit -m \"Enforce algorithm-compatible key metadata\"",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "implementationCommit"
+    },
+    {
+      "sequence": 314,
+      "timestamp": "2026-07-17T00:07:36.368Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git commit -m \"Enforce algorithm-compatible key metadata\"",
+        "timeout": 120
+      },
+      "result": "[master ced1c66] Enforce algorithm-compatible key metadata\n 3 files changed, 131 insertions(+), 5 deletions(-)\n create mode 100644 trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/InvalidKeyMetadataException.java\n",
+      "exitCode": 0,
+      "summary": "implementationCommit"
+    },
+    {
+      "sequence": 319,
+      "timestamp": "2026-07-17T00:07:42.827Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git status --short --branch && printf '\\nHEAD=' && git rev-parse HEAD && printf 'TREE=' && git rev-parse HEAD^{tree} && printf 'PARENT=' && git rev-parse HEAD^"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "finalGit"
+    },
+    {
+      "sequence": 320,
+      "timestamp": "2026-07-17T00:07:42.841Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git status --short --branch && printf '\\nHEAD=' && git rev-parse HEAD && printf 'TREE=' && git rev-parse HEAD^{tree} && printf 'PARENT=' && git rev-parse HEAD^"
+      },
+      "result": "## master...origin/master [avanti 481]\n?? .ide/\n\nHEAD=ced1c66a73f03ba9f059f18497aa952e8f24e1d4\nTREE=c346795e2a39d3efc8844cc78380350b4b910b96\nPARENT=615799eb9219d42b3d784152c3df67f1b898feac\n",
+      "exitCode": 0,
+      "summary": "finalGit"
+    }
+  ],
+  "patches": [
+    {
+      "path": "docs/dataset/artifacts/0064-keymetadata-aes-compatibility-eligibility/worktree.patch",
+      "sha256": "4af3d6f394636e2bd16b921c0821b1b3947a78596f6132149c108d87c060139c",
+      "byteSize": 9589,
+      "description": "Exact direct-child three-file patch."
+    }
+  ],
+  "verification": {
+    "commands": [
+      {
+        "command": "sealed pre-baseline launcher fingerprint and Java 21 baselines",
+        "exitCode": 0,
+        "summary": "Exact launcher provenance; KeyMetadata 6/6 and full domain 49/49."
+      },
+      {
+        "command": "sealed focused JavaSpec compilation RED",
+        "exitCode": 1,
+        "summary": "Typed exception and independent eligibility methods absent."
+      },
+      {
+        "command": "sealed selected/subject/full JavaSpec GREEN",
+        "exitCode": 0,
+        "summary": "Selected 1/1; KeyMetadata 7/7; full domain 50/50; zero pending."
+      },
+      {
+        "command": "sealed Maven domain verification",
+        "exitCode": 0,
+        "summary": "Installed Maven domain verify passed."
+      },
+      {
+        "command": "static trace/commit/schema/privacy validation",
+        "exitCode": 0,
+        "summary": "Chain, 56 pairs, exact three paths, lifecycle preservation, candidate privacy, minimization, registry warning, and partition pass."
+      }
+    ],
+    "outcome": "PASSED",
+    "evidence": [
+      {
+        "path": "docs/dataset/artifacts/0064-keymetadata-aes-compatibility-eligibility/trace-validation.json",
+        "sha256": "b495d18ffb829ddab49ea9f177cec02ad64b391f063179f3e2012e8258035361",
+        "mediaType": "application/json",
+        "byteSize": 20942,
+        "description": "Trace, pairing, privacy, minimization, scope, registry, preservation, and partition checks."
+      },
+      {
+        "path": "docs/dataset/artifacts/0064-keymetadata-aes-compatibility-eligibility/verification-evidence.json",
+        "sha256": "9d596bec56d53b5bcbffe2f58e584e72b3ca4221aacad8ebee0506934a3b81ba",
+        "mediaType": "application/json",
+        "byteSize": 5390,
+        "description": "Behavior, RED/GREEN 50, lifecycle preservation, exact three-path scope, and partition evidence."
+      },
+      {
+        "path": "docs/dataset/artifacts/0064-keymetadata-aes-compatibility-eligibility/worktree.patch",
+        "sha256": "4af3d6f394636e2bd16b921c0821b1b3947a78596f6132149c108d87c060139c",
+        "mediaType": "text/x-patch",
+        "byteSize": 9589,
+        "description": "Exact direct-child three-file patch."
+      }
+    ]
+  },
+  "termination": {
+    "type": "VERIFIED_SUCCESS",
+    "suspectedOwner": "SPEC_DRIVEN",
+    "summary": "Algorithm-compatible KeyMetadata and independent AES eligibility verified with domain 50/50, lifecycle/signing preservation, zero pending, and exact three-path scope."
+  },
+  "contextMetrics": {
+    "metricCollectionStatus": "PARTIAL",
+    "maximumContextTokens": null,
+    "peakContextTokens": 77527,
+    "totalInputTokens": 127487,
+    "cachedInputTokens": 2679296,
+    "outputTokens": 12919,
+    "uniqueSourceBytesRead": null,
+    "repeatedSourceBytesRead": null,
+    "toolOutputBytesPresentedToModel": null,
+    "compactionCount": 0,
+    "iterationCount": 57
+  },
+  "curation": {
+    "status": "BEHAVIOR_VERIFIED",
+    "reviewers": [
+      "dataset-writer"
+    ],
+    "knownIssues": [
+      "Runtime registry e173ee8606117faa8c98e39f2a851f2206b1505f9e1b60cb68e039bd33ad057d differs from metadata/handoff e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5; valuesAgree=false is preserved.",
+      "The initial no-profile JavaSpec attempt selected Java 8 and failed before the authoritative Java 21 baseline; omitted from the minimized view as setup noise.",
+      "Existing described subject: JavaSpec describe/generate is not required and no production-generation claim is made.",
+      "Baseline KeyMetadata 6/6 and full domain 49/49 passed before the specification edit.",
+      "The one admitted example produced compilation RED because InvalidKeyMetadataException, permitsEncryption(), and permitsDecryption() were absent.",
+      "Selected 1/1, complete KeyMetadata 7/7, full domain 50/50, Maven domain verify, and zero pending passed.",
+      "Complete subject verification preserves existing immutable snapshot, activation, disable, content-signing, and destruction-copy examples.",
+      "Direct-child scope is exactly three authorized pure-domain production/specification paths; seal changedFiles is empty because commit preceded sealing.",
+      "The 24-pair candidate proactively removes broad/repetitive output while preserving every semantic edit, RED/GREEN transition, complete staged patch, commit, and final scope.",
+      "Co-partition with episode 0063 in kms-aes-gcm-vocabulary.",
+      "Only metadata compatibility and intrinsic eligibility are verified; no key generation, configured policy, nonce, envelope, custody, cryptographic execution, provider/JCA, application, adapter, persistence, RL, preference, evaluation, or scenario completion is claimed."
+    ],
+    "sftEligibility": {
+      "status": "NEEDS_HUMAN_REVIEW",
+      "reason": "Mechanically validated minimized candidate awaits independent curator review."
+    },
+    "evaluationEligibility": {
+      "status": "NOT_ELIGIBLE",
+      "reason": "No independent evaluation approval or artifact."
+    }
+  },
+  "artifacts": [
+    {
+      "path": "docs/dataset/artifacts/0064-keymetadata-aes-compatibility-eligibility/trace-validation.json",
+      "sha256": "b495d18ffb829ddab49ea9f177cec02ad64b391f063179f3e2012e8258035361",
+      "mediaType": "application/json",
+      "byteSize": 20942,
+      "description": "Trace, pairing, privacy, minimization, scope, registry, preservation, and partition checks."
+    },
+    {
+      "path": "docs/dataset/artifacts/0064-keymetadata-aes-compatibility-eligibility/verification-evidence.json",
+      "sha256": "9d596bec56d53b5bcbffe2f58e584e72b3ca4221aacad8ebee0506934a3b81ba",
+      "mediaType": "application/json",
+      "byteSize": 5390,
+      "description": "Behavior, RED/GREEN 50, lifecycle preservation, exact three-path scope, and partition evidence."
+    },
+    {
+      "path": "docs/dataset/artifacts/0064-keymetadata-aes-compatibility-eligibility/worktree.patch",
+      "sha256": "4af3d6f394636e2bd16b921c0821b1b3947a78596f6132149c108d87c060139c",
+      "mediaType": "text/x-patch",
+      "byteSize": 9589,
+      "description": "Exact direct-child three-file patch."
+    },
+    {
+      "path": "docs/dataset/artifacts/0064-keymetadata-aes-compatibility-eligibility/evidence-summary.md",
+      "sha256": "777001ea0bd5a0281f8a47b833d3cfd6f370b20fed9a6ac81933793a38fb05d5",
+      "mediaType": "text/markdown",
+      "byteSize": 2018,
+      "description": "Evidence summary."
+    },
+    {
+      "path": "docs/dataset/artifacts/0064-keymetadata-aes-compatibility-eligibility/resume-capsule.md",
+      "sha256": "5f645e54d2c0f389302036b38642484617c7ea7e18a5bd2746622868761227cd",
+      "mediaType": "text/markdown",
+      "byteSize": 1574,
+      "description": "Resume capsule."
+    }
+  ],
+  "resumeCapsule": {
+    "currentCommit": "ced1c66a73f03ba9f059f18497aa952e8f24e1d4",
+    "currentTree": "c346795e2a39d3efc8844cc78380350b4b910b96",
+    "requirementIds": [
+      "ADR-0013",
+      "REQ-KMS-KEY-LIFECYCLE-002",
+      "REQ-KMS-KEY-LIFECYCLE-008",
+      "REQ-KMS-ENCRYPTION-003"
+    ],
+    "scenarioIds": [],
+    "currentBehavior": "Algorithm-compatible immutable non-empty KeyMetadata usages and independent AES encryption/decryption eligibility gated by lifecycle.",
+    "owningAgent": "spec-driven",
+    "fileHashes": [
+      {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/InvalidKeyMetadataException.java",
+        "sha256": "8cef7b168793e752a0e133592cfd6a2c020d1642968e0ff03dfc20eaaf92735e",
+        "byteSize": 462
+      },
+      {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java",
+        "sha256": "ba3cd23b6789db21770b16bd991ef91270e6f72133f6d14c9b34437822cb568d",
+        "byteSize": 2656
+      },
+      {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyMetadataSpec.java",
+        "sha256": "a133642f0bac31e205d66dbc84cf5856cecd5ff986b8faa1efd94c7d29e0a0bc",
+        "byteSize": 14299
+      }
+    ],
+    "lastVerifiedResult": "KeyMetadata/full baselines 6/6 and 49/49; compilation RED; selected 1/1; KeyMetadata 7/7; full domain 50/50; Maven verify; zero pending; exact three paths.",
+    "lastFailureOrStop": "Runtime registry differs from metadata/handoff; the expected behavior RED was a compilation failure on absent exception and methods.",
+    "unresolvedWork": [
+      "Independent curator review.",
+      "Preserve registry mismatch.",
+      "Co-partition with episode 0063 and future kms-aes-gcm-vocabulary continuations.",
+      "No broader implementation or completion claim."
+    ],
+    "allowedFiles": [
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/InvalidKeyMetadataException.java",
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java",
+      "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyMetadataSpec.java",
+      "trust-engine-kms-domain/target/** (ignored)",
+      "target/** (ignored)",
+      "docs/dataset/** (dataset-writer only)"
+    ],
+    "javaspecFingerprint": "launcher=1.0.0-RC4-dev-4a140c9; jarSha256=09d4270b13c761d76ac27b876b4d883dace290477b3314ffbded008e97c84ba6",
+    "nextPermittedAction": "Independent read-only curator review of exact raw/candidate hashes, RED/GREEN chronology, lifecycle preservation, output minimization, three-path scope, registry warning, and partition."
+  }
+}
