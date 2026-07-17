@@ -1,0 +1,143 @@
+diff --git a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/AesOperationFailureCode.java b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/AesOperationFailureCode.java
+new file mode 100644
+index 0000000..7c13a73
+--- /dev/null
++++ b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/AesOperationFailureCode.java
+@@ -0,0 +1,28 @@
++package com.magrathea.trustengine.kms.encryption;
++
++public enum AesOperationFailureCode {
++    DECRYPTION_FAILED("DECRYPTION_FAILED"),
++    ENCRYPTION_NONCE_ALLOCATION_FAILURE("ENCRYPTION_NONCE_ALLOCATION_FAILURE"),
++    ENCRYPTION_NONCE_EXHAUSTED("ENCRYPTION_NONCE_EXHAUSTED"),
++    ENCRYPTION_AUDIT_COMMIT_FAILURE("ENCRYPTION_AUDIT_COMMIT_FAILURE"),
++    DECRYPTION_AUDIT_COMMIT_FAILURE("DECRYPTION_AUDIT_COMMIT_FAILURE");
++
++    private final String wireToken;
++
++    AesOperationFailureCode(String wireToken) {
++        this.wireToken = wireToken;
++    }
++
++    public String wireToken() {
++        return wireToken;
++    }
++
++    public static AesOperationFailureCode fromWireToken(String wireToken) {
++        for (AesOperationFailureCode code : values()) {
++            if (code.wireToken.equals(wireToken)) {
++                return code;
++            }
++        }
++        throw new InvalidAesOperationFailureCodeException();
++    }
++}
+diff --git a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/EncryptionNonceExhaustedException.java b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/EncryptionNonceExhaustedException.java
+index 41b8d8a..80aafa1 100644
+--- a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/EncryptionNonceExhaustedException.java
++++ b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/EncryptionNonceExhaustedException.java
+@@ -1,7 +1,8 @@
+ package com.magrathea.trustengine.kms.encryption;
+ 
+ public final class EncryptionNonceExhaustedException extends IllegalStateException {
+-    private static final String CODE = "ENCRYPTION_NONCE_EXHAUSTED";
++    private static final AesOperationFailureCode CODE =
++            AesOperationFailureCode.ENCRYPTION_NONCE_EXHAUSTED;
+     private static final String MESSAGE = "No encryption nonce reservations remain";
+ 
+     EncryptionNonceExhaustedException() {
+@@ -9,6 +10,6 @@ public final class EncryptionNonceExhaustedException extends IllegalStateExcepti
+     }
+ 
+     public String code() {
+-        return CODE;
++        return CODE.wireToken();
+     }
+ }
+diff --git a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidAesOperationFailureCodeException.java b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidAesOperationFailureCodeException.java
+new file mode 100644
+index 0000000..831537e
+--- /dev/null
++++ b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidAesOperationFailureCodeException.java
+@@ -0,0 +1,15 @@
++package com.magrathea.trustengine.kms.encryption;
++
++public final class InvalidAesOperationFailureCodeException extends IllegalArgumentException {
++    private static final String CODE = "INVALID_AES_OPERATION_FAILURE_CODE";
++    private static final String MESSAGE =
++            "AesOperationFailureCode wire token must be one of the defined exact values";
++
++    InvalidAesOperationFailureCodeException() {
++        super(MESSAGE);
++    }
++
++    public String code() {
++        return CODE;
++    }
++}
+diff --git a/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesOperationFailureCodeSpec.java b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesOperationFailureCodeSpec.java
+new file mode 100644
+index 0000000..e73199b
+--- /dev/null
++++ b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesOperationFailureCodeSpec.java
+@@ -0,0 +1,60 @@
++package spec.com.magrathea.trustengine.kms.encryption;
++
++import com.magrathea.trustengine.kms.encryption.AesOperationFailureCode;
++
++import java.lang.reflect.InvocationTargetException;
++import java.util.Set;
++
++public class AesOperationFailureCodeSpec extends AesOperationFailureCodeSpecSupport {
++    /**
++     * ADR 0013; REQ-KMS-ENCRYPTION-004/005/006/007 — features/kms/key-encryption.feature
++     */
++    public void it_defines_only_exact_provider_neutral_aes_failure_codes() {
++        shouldBeAnEnum();
++
++        shouldEqual(Set.of(AesOperationFailureCode.values()), Set.of(
++                AesOperationFailureCode.DECRYPTION_FAILED,
++                AesOperationFailureCode.ENCRYPTION_NONCE_ALLOCATION_FAILURE,
++                AesOperationFailureCode.ENCRYPTION_NONCE_EXHAUSTED,
++                AesOperationFailureCode.ENCRYPTION_AUDIT_COMMIT_FAILURE,
++                AesOperationFailureCode.DECRYPTION_AUDIT_COMMIT_FAILURE));
++
++        for (AesOperationFailureCode code : AesOperationFailureCode.values()) {
++            shouldEqual(code.wireToken(), code.name());
++            shouldEqual(AesOperationFailureCode.fromWireToken(code.name()), code);
++        }
++
++        String[] invalidTokens = {
++                null, "", " ", "decryption_failed", "Decryption_Failed",
++                " DECRYPTION_FAILED", "DECRYPTION_FAILED ", "UNKNOWN",
++                "AEADBadTagException", "AES/GCM/NoPadding", "CKR_ENCRYPTED_DATA_INVALID",
++                "CKM_AES_GCM", "PKCS11", "SunJCE"
++        };
++        for (String invalidToken : invalidTokens) {
++            assertInvalid(invalidToken);
++        }
++    }
++
++    private void assertInvalid(String invalidToken) {
++        try {
++            AesOperationFailureCode.fromWireToken(invalidToken);
++            throw new AssertionError("Expected a non-canonical AES failure code to be rejected");
++        } catch (IllegalArgumentException invalidCode) {
++            shouldEqual(
++                    invalidCode.getClass().getName(),
++                    "com.magrathea.trustengine.kms.encryption.InvalidAesOperationFailureCodeException");
++            shouldEqual(readCode(invalidCode), "INVALID_AES_OPERATION_FAILURE_CODE");
++            shouldEqual(
++                    invalidCode.getMessage(),
++                    "AesOperationFailureCode wire token must be one of the defined exact values");
++        }
++    }
++
++    private String readCode(IllegalArgumentException invalidCode) {
++        try {
++            return (String) invalidCode.getClass().getMethod("code").invoke(invalidCode);
++        } catch (NoSuchMethodException | IllegalAccessException | InvocationTargetException reflectionFailure) {
++            throw new AssertionError("Expected a stable typed AES failure-code error", reflectionFailure);
++        }
++    }
++}

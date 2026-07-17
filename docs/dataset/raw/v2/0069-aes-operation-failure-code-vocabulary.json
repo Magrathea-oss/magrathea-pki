@@ -1,0 +1,1108 @@
+{
+  "schemaVersion": "2.0",
+  "episodeId": "0069-aes-operation-failure-code-vocabulary",
+  "parentEpisodeId": "0068-aes-key-use-audit-event",
+  "continuationId": "kms-aes-gcm-vocabulary",
+  "provenance": {
+    "captureMode": "RAW_EVENT_STREAM",
+    "promptVersion": "bdd-java-spec-driven-v9",
+    "toolRegistryVersion": "sealed-runtime-combined-sha256:e173ee8606117faa8c98e39f2a851f2206b1505f9e1b60cb68e039bd33ad057d; metadata-combined-sha256:e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5; handoff-combined-sha256:e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5; valuesAgree:false",
+    "initialCommit": "85578a493cf520482e8613b5f832cd3bbd1d0c0b",
+    "initialTree": "30073cc861caa70e3f60f5de102718f80491b199",
+    "finalCommit": "7b3e8058a3dcb08d66d02e8180d6c903456fdfee",
+    "finalTree": "bd3079c2f4afda37fac2d0df968783ce2aac2743",
+    "workflow": "bdd-java",
+    "agent": "spec-driven",
+    "effectiveModel": "openai-codex/gpt-5.6-sol",
+    "javaspec": {
+      "version": "1.0.0-RC4-dev-4a140c9",
+      "commit": "4a140c9",
+      "fingerprint": "launcher=1.0.0-RC4-dev-4a140c9; selectedJar=<maven-repository>/io/github/jvmspec/javaspec/1.0.0-RC4-dev-4a140c9/javaspec-1.0.0-RC4-dev-4a140c9.jar; jarSha256=09d4270b13c761d76ac27b876b4d883dace290477b3314ffbded008e97c84ba6"
+    }
+  },
+  "environment": {
+    "os": "Linux x86_64",
+    "javaVersion": "JavaSpec Java 21 target profile",
+    "buildTool": "Installed Maven command; exact version not captured in sealed trace.",
+    "repositoryStatus": "Exact implementation commit; clean tracked tree; pre-existing untracked .ide excluded.",
+    "variables": {}
+  },
+  "task": {
+    "userRequest": "Implement exactly one pure-domain JavaSpec RED→GREEN behavior for ADR0013: closed provider-neutral AES failure-code vocabulary. Add AesOperationFailureCode with exact wire tokens only: DECRYPTION_FAILED, ENCRYPTION_NONCE_ALLOCATION_FAILURE, ENCRYPTION_NONCE_EXHAUSTED, ENCRYPTION_AUDIT_COMMIT_FAILURE, DECRYPTION_AUDIT_COMMIT_FAILURE. Strict exact lookup rejects null/blank/case/whitespace/unknown/provider/JCA/native aliases through stable non-echoing typed error; no normalization. Align existing EncryptionNonceExhaustedException code with the enum without changing behavior if coherent. No application mapping, exceptions for other codes, provider or persistence. One meaningful RED, smallest GREEN, full domain/module verify, commit production/spec only and sealed handoff.",
+    "requirements": [
+      "ADR-0013",
+      "REQ-KMS-ENCRYPTION-004",
+      "REQ-KMS-ENCRYPTION-005",
+      "REQ-KMS-ENCRYPTION-006",
+      "REQ-KMS-ENCRYPTION-007"
+    ],
+    "requirementIds": [
+      "ADR-0013",
+      "REQ-KMS-ENCRYPTION-004",
+      "REQ-KMS-ENCRYPTION-005",
+      "REQ-KMS-ENCRYPTION-006",
+      "REQ-KMS-ENCRYPTION-007"
+    ],
+    "scenarioIds": [],
+    "allowedFiles": [
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/AesOperationFailureCode.java",
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/EncryptionNonceExhaustedException.java",
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidAesOperationFailureCodeException.java",
+      "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesOperationFailureCodeSpec.java",
+      "trust-engine-kms-domain/target/** (ignored)",
+      "target/** (ignored)",
+      "docs/dataset/** (dataset-writer only)"
+    ]
+  },
+  "admission": {
+    "decision": "ACCEPTED",
+    "reason": "Sealed spec-driven RAW_EVENT_STREAM proves one atomic AES operation failure-code representation behavior with pre-baseline executable fingerprint, valid describe/generate first-creation boundary, structural/dry-run/generated RED, bounded GREEN, selected 1/1, full/Maven 55, zero pending, exact four-path scope, exact five codes, strict non-echoing rejection, exception alignment, privacy-safe minimization, registry warning and mandatory co-partition with episodes 0063–0068. Promotion awaits independent curator.",
+    "checks": [
+      {
+        "name": "trainingTarget",
+        "status": "PASS",
+        "evidence": "spec-driven v9 pure-domain ADR0013 failure-code vocabulary; JavaSpec RED/GREEN."
+      },
+      {
+        "name": "sealAndToolChronology",
+        "status": "PASS",
+        "evidence": "293-event canonical chain and 49 exact assistant/start/end triples; sole five-read parallel group preserved in source and omitted from serialized derivation."
+      },
+      {
+        "name": "toolRegistryProvenance",
+        "status": "WARN",
+        "evidence": "Runtime e173ee8606117faa8c98e39f2a851f2206b1505f9e1b60cb68e039bd33ad057d differs from metadata/handoff e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5; valuesAgree=false."
+      },
+      {
+        "name": "launcherProvenance",
+        "status": "PASS",
+        "evidence": "Exact selected JAR path, launcher version and SHA captured before authoritative Java 21 baseline."
+      },
+      {
+        "name": "newSubjectDescribeGenerateBoundary",
+        "status": "PASS",
+        "evidence": "Describe created the initial specification; production remained absent through authoring, structural RED and dry-run; exact generation call first created enum with matching Generated line."
+      },
+      {
+        "name": "redGreen",
+        "status": "PASS",
+        "evidence": "54/54 baseline; missing-subject structural RED; no-write dry-run; generated missing-member compilation RED; selected 1/1; full/Maven 55; zero pending."
+      },
+      {
+        "name": "exactVocabularyStrictRejection",
+        "status": "PASS",
+        "evidence": "Exactly five same-spelling codes; strict equality rejects null/blank/case/whitespace/unknown/JCA/PKCS11/native/provider aliases through fixed typed error."
+      },
+      {
+        "name": "exceptionAlignment",
+        "status": "PASS",
+        "evidence": "Existing EncryptionNonceExhaustedException String code and message remain unchanged while code derives through enum."
+      },
+      {
+        "name": "singleBehaviorNoWeakening",
+        "status": "PASS",
+        "evidence": "No specification correction or weakening; one coherent representation behavior."
+      },
+      {
+        "name": "scopeCommitChronology",
+        "status": "PASS",
+        "evidence": "Direct-child exact authorized four-file commit with complete patch, hashes, staging and final transitions."
+      },
+      {
+        "name": "privacyMinimizationPartition",
+        "status": "PASS",
+        "evidence": "26-pair privacy-safe proactively minimized view; co-partitioned with episodes 0063–0068."
+      },
+      {
+        "name": "independentRuntimeReplay",
+        "status": "WARN",
+        "evidence": "Not performed by dataset-writer; sealed GREEN and static exact-commit validation only."
+      },
+      {
+        "name": "rlContract",
+        "status": "NOT_APPLICABLE",
+        "evidence": "No RL, preference or evaluation artifact."
+      }
+    ]
+  },
+  "rawObservableEvents": [
+    {
+      "sequence": 0,
+      "timestamp": "2026-07-17T09:30:04.544Z",
+      "eventType": "sealed_provenance",
+      "actor": "trajectory-harness",
+      "toolName": null,
+      "arguments": null,
+      "result": {
+        "traceId": "35f3f96f-66a9-4317-84ae-ab3fb9471ab1",
+        "captureMode": "RAW_EVENT_STREAM",
+        "agent": "spec-driven",
+        "promptVersion": "bdd-java-spec-driven-v9",
+        "runtimeToolRegistryFingerprint": "e173ee8606117faa8c98e39f2a851f2206b1505f9e1b60cb68e039bd33ad057d",
+        "metadataToolRegistryFingerprint": "e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5",
+        "handoffToolRegistryFingerprint": "e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5",
+        "runtimeMetadataAndHandoffAgree": false,
+        "complete": true,
+        "eventCount": 293,
+        "eventsSha256": "b9c4b725169188a071aa8959ad48c1b290c9d998fe24e2c40348ef603e6ab2fc",
+        "metadataSha256": "cf78cd329f95151fd3d55b70380b72092601a2e8a0a4fd0f1340fd16ceefc5c4",
+        "sealSha256": "50051582c73ededaa381c0ff11e557b87cb59a3a02a42f78c59ce8a72d941120",
+        "finalEventHash": "36611e22f53c4e47623d11d1ceebe718f63e8bd086847062414ba2e84433ab45",
+        "traceDuration": "PT6M9.299S",
+        "largestEventGap": "PT54.995S"
+      },
+      "exitCode": null,
+      "summary": "sealedRawEventStreamWithRegistryWarning"
+    },
+    {
+      "sequence": 13,
+      "timestamp": "2026-07-17T09:30:16.591Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "printf 'MULTI_AGENT_TRACE_ID=%s\\nMULTI_AGENT_TRACE_PATH=%s\\nMULTI_AGENT_TRACE_METADATA_PATH=%s\\n' \"${MULTI_AGENT_TRACE_ID-}\" \"${MULTI_AGENT_TRACE_PATH-}\" \"${MULTI_AGENT_TRACE_METADATA_PATH-}\""
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "captureAvailability"
+    },
+    {
+      "sequence": 14,
+      "timestamp": "2026-07-17T09:30:16.603Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "printf 'MULTI_AGENT_TRACE_ID=%s\\nMULTI_AGENT_TRACE_PATH=%s\\nMULTI_AGENT_TRACE_METADATA_PATH=%s\\n' \"${MULTI_AGENT_TRACE_ID-}\" \"${MULTI_AGENT_TRACE_PATH-}\" \"${MULTI_AGENT_TRACE_METADATA_PATH-}\""
+      },
+      "result": "MULTI_AGENT_TRACE_ID=35f3f96f-66a9-4317-84ae-ab3fb9471ab1\nMULTI_AGENT_TRACE_PATH=/home/paperboy/.pi/agent/trajectories/019f5dc5-436e-7600-9301-15f4d2cd4e03/35f3f96f-66a9-4317-84ae-ab3fb9471ab1/events.jsonl\nMULTI_AGENT_TRACE_METADATA_PATH=/home/paperboy/.pi/agent/trajectories/019f5dc5-436e-7600-9301-15f4d2cd4e03/35f3f96f-66a9-4317-84ae-ab3fb9471ab1/metadata.json\n",
+      "exitCode": 0,
+      "summary": "captureAvailability"
+    },
+    {
+      "sequence": 19,
+      "timestamp": "2026-07-17T09:30:21.012Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git status --short --branch && git rev-parse HEAD HEAD^{tree} && git log -1 --oneline"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "initialGit"
+    },
+    {
+      "sequence": 20,
+      "timestamp": "2026-07-17T09:30:21.016Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git status --short --branch && git rev-parse HEAD HEAD^{tree} && git log -1 --oneline"
+      },
+      "result": "## master...origin/master [avanti 496]\n?? .ide/\n85578a493cf520482e8613b5f832cd3bbd1d0c0b\n30073cc861caa70e3f60f5de102718f80491b199\n85578a4 docs(dataset): promote episode 0068\n",
+      "exitCode": 0,
+      "summary": "initialGit"
+    },
+    {
+      "sequence": 37,
+      "timestamp": "2026-07-17T09:30:32.856Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec --launcher-fingerprint",
+        "timeout": 30
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "launcherFingerprint"
+    },
+    {
+      "sequence": 38,
+      "timestamp": "2026-07-17T09:30:32.856Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec --launcher-fingerprint",
+        "timeout": 30
+      },
+      "result": "javaspec.launcher.version=1.0.0-RC4-dev-4a140c9\njavaspec.launcher.jar=/home/paperboy/.m2/repository/io/github/jvmspec/javaspec/1.0.0-RC4-dev-4a140c9/javaspec-1.0.0-RC4-dev-4a140c9.jar\njavaspec.launcher.sha256=09d4270b13c761d76ac27b876b4d883dace290477b3314ffbded008e97c84ba6\n",
+      "exitCode": 0,
+      "summary": "launcherFingerprint"
+    },
+    {
+      "sequence": 97,
+      "timestamp": "2026-07-17T09:31:14.507Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter progress --profile java21 --report target/javaspec-aes-failure-code-baseline.json",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "java21Baseline54"
+    },
+    {
+      "sequence": 98,
+      "timestamp": "2026-07-17T09:31:15.218Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter progress --profile java21 --report target/javaspec-aes-failure-code-baseline.json",
+        "timeout": 120
+      },
+      "result": "Found 40 specification(s) in src/test/java.\nspec.com.magrathea.trustengine.kms.encryption.AesKeyUseAuditEventSpec describes record com.magrathea.trustengine.kms.encryption.AesKeyUseAuditEvent; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEvent.java\nspec.com.magrathea.trustengine.kms.encryption.AesKeyUseAuditEventTypeSpec describes enum com.magrathea.trustengine.kms.encryption.AesKeyUseAuditEventType; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEventType.java\nspec.com.magrathea.trustengine.kms.encryption.AesKeyUseAuditOutcomeSpec describes enum com.magrathea.trustengine.kms.encryption.AesKeyUseAuditOutcome; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditOutcome.java\nspec.com.magrathea.trustengine.kms.encryption.KmsEncryptionSchemeSpec describes enum com.magrathea.trustengine.kms.encryption.KmsEncryptionScheme; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/encryption/KmsEncryptionScheme.java\nspec.com.magrathea.trustengine.kms.encryption.MagraeadEnvelopeSpec describes record com.magrathea.trustengine.kms.encryption.MagraeadEnvelope; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/encryption/MagraeadEnvelope.java\nspec.com.magrathea.trustengine.kms.encryption.NonceFixedFieldSpec describes record com.magrathea.trustengine.kms.encryption.NonceFixedField; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/encryption/NonceFixedField.java\nspec.com.magrathea.trustengine.kms.encryption.NonceHighWaterSpec describes record com.magrathea.trustengine.kms.encryption.NonceHighWater; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/encryption/NonceHighWater.java\nspec.com.magrathea.trustengine.kms.key.DestructionOperationIdSpec describes record com.magrathea.trustengine.kms.key.DestructionOperationId; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/DestructionOperationId.java\nspec.com.magrathea.trustengine.kms.key.KeyHandleSpec describes record com.magrathea.trustengine.kms.key.KeyHandle; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KeyHandle.java\nspec.com.magrathea.trustengine.kms.key.KeyLifecycleStateSpec describes enum com.magrathea.trustengine.kms.key.KeyLifecycleState; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KeyLifecycleState.java\nspec.com.magrathea.trustengine.kms.key.KeyMetadataSpec describes record com.magrathea.trustengine.kms.key.KeyMetadata; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java\nspec.com.magrathea.trustengine.kms.key.KeyOriginSpec describes enum com.magrathea.trustengine.kms.key.KeyOrigin; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KeyOrigin.java\nspec.com.magrathea.trustengine.kms.key.KmsKeyAlgorithmSpec describes enum com.magrathea.trustengine.kms.key.KmsKeyAlgorithm; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KmsKeyAlgorithm.java\nspec.com.magrathea.trustengine.kms.key.KmsKeyUsageSpec describes enum com.magrathea.trustengine.kms.key.KmsKeyUsage; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KmsKeyUsage.java\nspec.com.magrathea.trustengine.kms.policy.PolicyDecisionEffectSpec describes enum com.magrathea.trustengine.kms.policy.PolicyDecisionEffect; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyDecisionEffect.java\nspec.com.magrathea.trustengine.kms.policy.PolicyDecisionSpec describes record com.magrathea.trustengine.kms.policy.PolicyDecision; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyDecision.java\nspec.com.magrathea.trustengine.kms.policy.PolicyDenialEventSpec describes record com.magrathea.trustengine.kms.policy.PolicyDenialEvent; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyDenialEvent.java\nspec.com.magrathea.trustengine.kms.policy.PolicyEffectSpec describes enum com.magrathea.trustengine.kms.policy.PolicyEffect; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyEffect.java\nspec.com.magrathea.trustengine.kms.policy.PolicyEvaluationIdSpec describes record com.magrathea.trustengine.kms.policy.PolicyEvaluationId; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyEvaluationId.java\nspec.com.magrathea.trustengine.kms.policy.PolicyEvaluatorSpec describes com.magrathea.trustengine.kms.policy.PolicyEvaluator; class exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyEvaluator.java\nspec.com.magrathea.trustengine.kms.policy.PolicyIdSpec describes record com.magrathea.trustengine.kms.policy.PolicyId; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyId.java\nspec.com.magrathea.trustengine.kms.policy.PolicyOperationSpec describes enum com.magrathea.trustengine.kms.policy.PolicyOperation; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyOperation.java\nspec.com.magrathea.trustengine.kms.policy.PolicyRuleIdSpec describes record com.magrathea.trustengine.kms.policy.PolicyRuleId; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyRuleId.java\nspec.com.magrathea.trustengine.kms.policy.PolicyRuleSpec describes record com.magrathea.trustengine.kms.policy.PolicyRule; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyRule.java\nspec.com.magrathea.trustengine.kms.policy.PolicySnapshotSpec describes record com.magrathea.trustengine.kms.policy.PolicySnapshot; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicySnapshot.java\nspec.com.magrathea.trustengine.kms.policy.PolicyVersionSpec describes record com.magrathea.trustengine.kms.policy.PolicyVersion; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyVersion.java\nspec.com.magrathea.trustengine.kms.signing.Sha256PrehashedDigestSpec describes record com.magrathea.trustengine.kms.signing.Sha256PrehashedDigest; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/Sha256PrehashedDigest.java\nspec.com.magrathea.trustengine.kms.signing.SigningAuditEventIdSpec describes record com.magrathea.trustengine.kms.signing.SigningAuditEventId; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningAuditEventId.java\nspec.com.magrathea.trustengine.kms.signing.SigningAuditEventTypeSpec describes enum com.magrathea.trustengine.kms.signing.SigningAuditEventType; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningAuditEventType.java\nspec.com.magrathea.trustengine.kms.signing.SigningFailureResultSpec describes record com.magrathea.trustengine.kms.signing.SigningFailureResult; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningFailureResult.java\nspec.com.magrathea.trustengine.kms.signing.SigningOperationIdSpec describes record com.magrathea.trustengine.kms.signing.SigningOperationId; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationId.java\nspec.com.magrathea.trustengine.kms.signing.SigningOperationKindSpec describes enum com.magrathea.trustengine.kms.signing.SigningOperationKind; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationKind.java\nspec.com.magrathea.trustengine.kms.signing.SigningOperationStateSpec describes record com.magrathea.trustengine.kms.signing.SigningOperationState; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationState.java\nspec.com.magrathea.trustengine.kms.signing.SigningRequestBindingSpec describes record com.magrathea.trustengine.kms.signing.SigningRequestBinding; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningRequestBinding.java\nspec.com.magrathea.trustengine.kms.signing.SigningRequestFingerprintSpec describes record com.magrathea.trustengine.kms.signing.SigningRequestFingerprint; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningRequestFingerprint.java\nspec.com.magrathea.trustengine.kms.signing.SigningSchemeSpec describes enum com.magrathea.trustengine.kms.signing.SigningScheme; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningScheme.java\nspec.com.magrathea.trustengine.kms.signing.SigningSuccessResultSpec describes record com.magrathea.trustengine.kms.signing.SigningSuccessResult; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningSuccessResult.java\nspec.com.magrathea.trustengine.kms.signing.SigningTerminalOutcomeSpec describes enum com.magrathea.trustengine.kms.signing.SigningTerminalOutcome; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningTerminalOutcome.java\nspec.com.magrathea.trustengine.kms.signing.SigningTerminalResultSpec describes interface com.magrathea.trustengine.kms.signing.SigningTerminalResult; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningTerminalResult.java\nspec.com.magrathea.trustengine.kms.signing.SigningUncertainResultSpec describes record com.magrathea.trustengine.kms.signing.SigningUncertainResult; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningUncertainResult.java\nCompilation up to date (114 source file(s), target/javaspec-classes).\nExamples: 54 total, 54 passed, 0 failed, 0 broken, 0 skipped, 0 pending.\n",
+      "exitCode": 0,
+      "summary": "java21Baseline54"
+    },
+    {
+      "sequence": 109,
+      "timestamp": "2026-07-17T09:31:26.846Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "sha256sum trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/EncryptionNonceExhaustedException.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/NonceHighWaterSpec.java && test ! -e trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/AesOperationFailureCode.java && echo 'AesOperationFailureCode.java=ABSENT' && test ! -e trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidAesOperationFailureCodeException.java && echo 'InvalidAesOperationFailureCodeException.java=ABSENT' && test ! -e trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesOperationFailureCodeSpec.java && echo 'AesOperationFailureCodeSpec.java=ABSENT'"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "preAuthoringHashesAndAbsence"
+    },
+    {
+      "sequence": 110,
+      "timestamp": "2026-07-17T09:31:26.847Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "sha256sum trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/EncryptionNonceExhaustedException.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/NonceHighWaterSpec.java && test ! -e trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/AesOperationFailureCode.java && echo 'AesOperationFailureCode.java=ABSENT' && test ! -e trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidAesOperationFailureCodeException.java && echo 'InvalidAesOperationFailureCodeException.java=ABSENT' && test ! -e trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesOperationFailureCodeSpec.java && echo 'AesOperationFailureCodeSpec.java=ABSENT'"
+      },
+      "result": "4077f7c5cb2952c618a6e91b038d4b59b84597fc6bdec33aaa461442e368f773  trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/EncryptionNonceExhaustedException.java\ne8436cbaaf44c2eab9b115dbc74b8b91d9143777a09ad8d0f02e037b6d948ceb  trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/NonceHighWaterSpec.java\nAesOperationFailureCode.java=ABSENT\nInvalidAesOperationFailureCodeException.java=ABSENT\nAesOperationFailureCodeSpec.java=ABSENT\n",
+      "exitCode": 0,
+      "summary": "preAuthoringHashesAndAbsence"
+    },
+    {
+      "sequence": 115,
+      "timestamp": "2026-07-17T09:31:31.929Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec describe com.magrathea.trustengine.kms.encryption.AesOperationFailureCode",
+        "timeout": 30
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "describeFailureCode"
+    },
+    {
+      "sequence": 116,
+      "timestamp": "2026-07-17T09:31:32.215Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec describe com.magrathea.trustengine.kms.encryption.AesOperationFailureCode",
+        "timeout": 30
+      },
+      "result": "Generated specification support: target/generated-sources/javaspec/spec/com/magrathea/trustengine/kms/encryption/AesOperationFailureCodeSpecSupport.java\nGenerated specification: src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesOperationFailureCodeSpec.java\nSpecification class: spec.com.magrathea.trustengine.kms.encryption.AesOperationFailureCodeSpec\nDescribed class: com.magrathea.trustengine.kms.encryption.AesOperationFailureCode\nNo production class was generated. Run `javaspec run` to continue the PHPSpec-style workflow.\n",
+      "exitCode": 0,
+      "summary": "describeFailureCode"
+    },
+    {
+      "sequence": 133,
+      "timestamp": "2026-07-17T09:32:01.261Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesOperationFailureCodeSpec.java",
+        "edits": [
+          {
+            "oldText": "import com.magrathea.trustengine.kms.encryption.AesOperationFailureCode;\n\npublic class AesOperationFailureCodeSpec extends AesOperationFailureCodeSpecSupport {\n    public void it_is_initializable() {\n        shouldHaveType(AesOperationFailureCode.class);\n    }\n}\n",
+            "newText": "import com.magrathea.trustengine.kms.encryption.AesOperationFailureCode;\n\nimport java.lang.reflect.InvocationTargetException;\nimport java.util.Set;\n\npublic class AesOperationFailureCodeSpec extends AesOperationFailureCodeSpecSupport {\n    /**\n     * ADR 0013; REQ-KMS-ENCRYPTION-004/005/006/007 — features/kms/key-encryption.feature\n     */\n    public void it_defines_only_exact_provider_neutral_aes_failure_codes() {\n        shouldBeAnEnum();\n\n        shouldEqual(Set.of(AesOperationFailureCode.values()), Set.of(\n                AesOperationFailureCode.DECRYPTION_FAILED,\n                AesOperationFailureCode.ENCRYPTION_NONCE_ALLOCATION_FAILURE,\n                AesOperationFailureCode.ENCRYPTION_NONCE_EXHAUSTED,\n                AesOperationFailureCode.ENCRYPTION_AUDIT_COMMIT_FAILURE,\n                AesOperationFailureCode.DECRYPTION_AUDIT_COMMIT_FAILURE));\n\n        for (AesOperationFailureCode code : AesOperationFailureCode.values()) {\n            shouldEqual(code.wireToken(), code.name());\n            shouldEqual(AesOperationFailureCode.fromWireToken(code.name()), code);\n        }\n\n        String[] invalidTokens = {\n                null, \"\", \" \", \"decryption_failed\", \"Decryption_Failed\",\n                \" DECRYPTION_FAILED\", \"DECRYPTION_FAILED \", \"UNKNOWN\",\n                \"AEADBadTagException\", \"AES/GCM/NoPadding\", \"CKR_ENCRYPTED_DATA_INVALID\",\n                \"CKM_AES_GCM\", \"PKCS11\", \"SunJCE\"\n        };\n        for (String invalidToken : invalidTokens) {\n            assertInvalid(invalidToken);\n        }\n    }\n\n    private void assertInvalid(String invalidToken) {\n        try {\n            AesOperationFailureCode.fromWireToken(invalidToken);\n            throw new AssertionError(\"Expected a non-canonical AES failure code to be rejected\");\n        } catch (IllegalArgumentException invalidCode) {\n            shouldEqual(\n                    invalidCode.getClass().getName(),\n                    \"com.magrathea.trustengine.kms.encryption.InvalidAesOperationFailureCodeException\");\n            shouldEqual(readCode(invalidCode), \"INVALID_AES_OPERATION_FAILURE_CODE\");\n            shouldEqual(\n                    invalidCode.getMessage(),\n                    \"AesOperationFailureCode wire token must be one of the defined exact values\");\n        }\n    }\n\n    private String readCode(IllegalArgumentException invalidCode) {\n        try {\n            return (String) invalidCode.getClass().getMethod(\"code\").invoke(invalidCode);\n        } catch (NoSuchMethodException | IllegalAccessException | InvocationTargetException reflectionFailure) {\n            throw new AssertionError(\"Expected a stable typed AES failure-code error\", reflectionFailure);\n        }\n    }\n}\n"
+          }
+        ]
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "failureCodeSpecificationEdit"
+    },
+    {
+      "sequence": 134,
+      "timestamp": "2026-07-17T09:32:01.263Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesOperationFailureCodeSpec.java",
+        "edits": [
+          {
+            "oldText": "import com.magrathea.trustengine.kms.encryption.AesOperationFailureCode;\n\npublic class AesOperationFailureCodeSpec extends AesOperationFailureCodeSpecSupport {\n    public void it_is_initializable() {\n        shouldHaveType(AesOperationFailureCode.class);\n    }\n}\n",
+            "newText": "import com.magrathea.trustengine.kms.encryption.AesOperationFailureCode;\n\nimport java.lang.reflect.InvocationTargetException;\nimport java.util.Set;\n\npublic class AesOperationFailureCodeSpec extends AesOperationFailureCodeSpecSupport {\n    /**\n     * ADR 0013; REQ-KMS-ENCRYPTION-004/005/006/007 — features/kms/key-encryption.feature\n     */\n    public void it_defines_only_exact_provider_neutral_aes_failure_codes() {\n        shouldBeAnEnum();\n\n        shouldEqual(Set.of(AesOperationFailureCode.values()), Set.of(\n                AesOperationFailureCode.DECRYPTION_FAILED,\n                AesOperationFailureCode.ENCRYPTION_NONCE_ALLOCATION_FAILURE,\n                AesOperationFailureCode.ENCRYPTION_NONCE_EXHAUSTED,\n                AesOperationFailureCode.ENCRYPTION_AUDIT_COMMIT_FAILURE,\n                AesOperationFailureCode.DECRYPTION_AUDIT_COMMIT_FAILURE));\n\n        for (AesOperationFailureCode code : AesOperationFailureCode.values()) {\n            shouldEqual(code.wireToken(), code.name());\n            shouldEqual(AesOperationFailureCode.fromWireToken(code.name()), code);\n        }\n\n        String[] invalidTokens = {\n                null, \"\", \" \", \"decryption_failed\", \"Decryption_Failed\",\n                \" DECRYPTION_FAILED\", \"DECRYPTION_FAILED \", \"UNKNOWN\",\n                \"AEADBadTagException\", \"AES/GCM/NoPadding\", \"CKR_ENCRYPTED_DATA_INVALID\",\n                \"CKM_AES_GCM\", \"PKCS11\", \"SunJCE\"\n        };\n        for (String invalidToken : invalidTokens) {\n            assertInvalid(invalidToken);\n        }\n    }\n\n    private void assertInvalid(String invalidToken) {\n        try {\n            AesOperationFailureCode.fromWireToken(invalidToken);\n            throw new AssertionError(\"Expected a non-canonical AES failure code to be rejected\");\n        } catch (IllegalArgumentException invalidCode) {\n            shouldEqual(\n                    invalidCode.getClass().getName(),\n                    \"com.magrathea.trustengine.kms.encryption.InvalidAesOperationFailureCodeException\");\n            shouldEqual(readCode(invalidCode), \"INVALID_AES_OPERATION_FAILURE_CODE\");\n            shouldEqual(\n                    invalidCode.getMessage(),\n                    \"AesOperationFailureCode wire token must be one of the defined exact values\");\n        }\n    }\n\n    private String readCode(IllegalArgumentException invalidCode) {\n        try {\n            return (String) invalidCode.getClass().getMethod(\"code\").invoke(invalidCode);\n        } catch (NoSuchMethodException | IllegalAccessException | InvocationTargetException reflectionFailure) {\n            throw new AssertionError(\"Expected a stable typed AES failure-code error\", reflectionFailure);\n        }\n    }\n}\n"
+          }
+        ]
+      },
+      "result": "Successfully replaced 1 block(s) in trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesOperationFailureCodeSpec.java.",
+      "exitCode": 0,
+      "summary": "failureCodeSpecificationEdit"
+    },
+    {
+      "sequence": 139,
+      "timestamp": "2026-07-17T09:32:05.368Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git diff --check && git diff --stat && git diff -- trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesOperationFailureCodeSpec.java && git status --short"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "postSpecificationState"
+    },
+    {
+      "sequence": 140,
+      "timestamp": "2026-07-17T09:32:05.381Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git diff --check && git diff --stat && git diff -- trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesOperationFailureCodeSpec.java && git status --short"
+      },
+      "result": "?? .ide/\n?? trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesOperationFailureCodeSpec.java\n",
+      "exitCode": 0,
+      "summary": "postSpecificationState"
+    },
+    {
+      "sequence": 145,
+      "timestamp": "2026-07-17T09:32:12.656Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter pretty --profile java21 --class com.magrathea.trustengine.kms.encryption.AesOperationFailureCode --example it_defines_only_exact_provider_neutral_aes_failure_codes --report target/javaspec-aes-failure-code-red.json",
+        "timeout": 60
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "meaningfulStructuralRed"
+    },
+    {
+      "sequence": 146,
+      "timestamp": "2026-07-17T09:32:13.043Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter pretty --profile java21 --class com.magrathea.trustengine.kms.encryption.AesOperationFailureCode --example it_defines_only_exact_provider_neutral_aes_failure_codes --report target/javaspec-aes-failure-code-red.json",
+        "timeout": 60
+      },
+      "result": "Found 1 specification(s) in src/test/java.\nspec.com.magrathea.trustengine.kms.encryption.AesOperationFailureCodeSpec describes missing enum com.magrathea.trustengine.kms.encryption.AesOperationFailureCode.\nSpec file: src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesOperationFailureCodeSpec.java\nTarget path: src/main/java/com/magrathea/trustengine/kms/encryption/AesOperationFailureCode.java\nDo you want me to create enum com.magrathea.trustengine.kms.encryption.AesOperationFailureCode for you? [Y/n]\nNo production files were written.\n\n\nCommand exited with code 1",
+      "exitCode": 1,
+      "summary": "meaningfulStructuralRed"
+    },
+    {
+      "sequence": 151,
+      "timestamp": "2026-07-17T09:32:16.928Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --generate --dry-run --compile --formatter pretty --profile java21 --class com.magrathea.trustengine.kms.encryption.AesOperationFailureCode --example it_defines_only_exact_provider_neutral_aes_failure_codes",
+        "timeout": 60
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "generationDryRun"
+    },
+    {
+      "sequence": 152,
+      "timestamp": "2026-07-17T09:32:17.305Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --generate --dry-run --compile --formatter pretty --profile java21 --class com.magrathea.trustengine.kms.encryption.AesOperationFailureCode --example it_defines_only_exact_provider_neutral_aes_failure_codes",
+        "timeout": 60
+      },
+      "result": "Found 1 specification(s) in src/test/java.\nspec.com.magrathea.trustengine.kms.encryption.AesOperationFailureCodeSpec describes missing enum com.magrathea.trustengine.kms.encryption.AesOperationFailureCode.\nSpec file: src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesOperationFailureCodeSpec.java\nTarget path: src/main/java/com/magrathea/trustengine/kms/encryption/AesOperationFailureCode.java\nWould generate enum skeleton: src/main/java/com/magrathea/trustengine/kms/encryption/AesOperationFailureCode.java\nDry-run found pending generation/update work; no files were written.\n\n\nCommand exited with code 1",
+      "exitCode": 1,
+      "summary": "generationDryRun"
+    },
+    {
+      "sequence": 157,
+      "timestamp": "2026-07-17T09:32:22.178Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --generate --compile --formatter pretty --profile java21 --class com.magrathea.trustengine.kms.encryption.AesOperationFailureCode --example it_defines_only_exact_provider_neutral_aes_failure_codes --report target/javaspec-aes-failure-code-generated-red.json",
+        "timeout": 60
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "generationAndGeneratedRed"
+    },
+    {
+      "sequence": 158,
+      "timestamp": "2026-07-17T09:32:23.226Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --generate --compile --formatter pretty --profile java21 --class com.magrathea.trustengine.kms.encryption.AesOperationFailureCode --example it_defines_only_exact_provider_neutral_aes_failure_codes --report target/javaspec-aes-failure-code-generated-red.json",
+        "timeout": 60
+      },
+      "result": "Found 1 specification(s) in src/test/java.\nspec.com.magrathea.trustengine.kms.encryption.AesOperationFailureCodeSpec describes missing enum com.magrathea.trustengine.kms.encryption.AesOperationFailureCode.\nSpec file: src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesOperationFailureCodeSpec.java\nTarget path: src/main/java/com/magrathea/trustengine/kms/encryption/AesOperationFailureCode.java\nGenerated enum skeleton: src/main/java/com/magrathea/trustengine/kms/encryption/AesOperationFailureCode.java\nCompilation failed:\n  src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesOperationFailureCodeSpec.java:16:40: error: cannot find symbol   symbol:   variable DECRYPTION_FAILED   location: class com.magrathea.trustengine.kms.encryption.AesOperationFailureCode\n  src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesOperationFailureCodeSpec.java:17:40: error: cannot find symbol   symbol:   variable ENCRYPTION_NONCE_ALLOCATION_FAILURE   location: class com.magrathea.trustengine.kms.encryption.AesOperationFailureCode\n  src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesOperationFailureCodeSpec.java:18:40: error: cannot find symbol   symbol:   variable ENCRYPTION_NONCE_EXHAUSTED   location: class com.magrathea.trustengine.kms.encryption.AesOperationFailureCode\n  src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesOperationFailureCodeSpec.java:19:40: error: cannot find symbol   symbol:   variable ENCRYPTION_AUDIT_COMMIT_FAILURE   location: class com.magrathea.trustengine.kms.encryption.AesOperationFailureCode\n  src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesOperationFailureCodeSpec.java:20:40: error: cannot find symbol   symbol:   variable DECRYPTION_AUDIT_COMMIT_FAILURE   location: class com.magrathea.trustengine.kms.encryption.AesOperationFailureCode\n  src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesOperationFailureCodeSpec.java:23:29: error: cannot find symbol   symbol:   method wireToken()   location: variable code of type com.magrathea.trustengine.kms.encryption.AesOperationFailureCode\n  src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesOperationFailureCodeSpec.java:24:48: error: cannot find symbol   symbol:   method fromWireToken(java.lang.String)   location: class com.magrathea.trustengine.kms.encryption.AesOperationFailureCode\n  src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesOperationFailureCodeSpec.java:40:36: error: cannot find symbol   symbol:   method fromWireToken(java.lang.String)   location: class com.magrathea.trustengine.kms.encryption.AesOperationFailureCode\n\n\nCommand exited with code 1",
+      "exitCode": 1,
+      "summary": "generationAndGeneratedRed"
+    },
+    {
+      "sequence": 169,
+      "timestamp": "2026-07-17T09:32:32.124Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git diff --check && git diff --stat && git status --short && git diff --no-index -- /dev/null trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/AesOperationFailureCode.java; test $? -eq 1"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "generatedShellAndState"
+    },
+    {
+      "sequence": 170,
+      "timestamp": "2026-07-17T09:32:32.139Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git diff --check && git diff --stat && git status --short && git diff --no-index -- /dev/null trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/AesOperationFailureCode.java; test $? -eq 1"
+      },
+      "result": "?? .ide/\n?? trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/AesOperationFailureCode.java\n?? trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesOperationFailureCodeSpec.java\ndiff --git a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/AesOperationFailureCode.java b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/AesOperationFailureCode.java\nnew file mode 100644\nindex 0000000..5179ee0\n--- /dev/null\n+++ b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/AesOperationFailureCode.java\n@@ -0,0 +1,3 @@\n+package com.magrathea.trustengine.kms.encryption;\n+\n+public enum AesOperationFailureCode { }\n",
+      "exitCode": 0,
+      "summary": "generatedShellAndState"
+    },
+    {
+      "sequence": 175,
+      "timestamp": "2026-07-17T09:32:49.239Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/AesOperationFailureCode.java",
+        "edits": [
+          {
+            "oldText": "public enum AesOperationFailureCode { }\n",
+            "newText": "public enum AesOperationFailureCode {\n    DECRYPTION_FAILED(\"DECRYPTION_FAILED\"),\n    ENCRYPTION_NONCE_ALLOCATION_FAILURE(\"ENCRYPTION_NONCE_ALLOCATION_FAILURE\"),\n    ENCRYPTION_NONCE_EXHAUSTED(\"ENCRYPTION_NONCE_EXHAUSTED\"),\n    ENCRYPTION_AUDIT_COMMIT_FAILURE(\"ENCRYPTION_AUDIT_COMMIT_FAILURE\"),\n    DECRYPTION_AUDIT_COMMIT_FAILURE(\"DECRYPTION_AUDIT_COMMIT_FAILURE\");\n\n    private final String wireToken;\n\n    AesOperationFailureCode(String wireToken) {\n        this.wireToken = wireToken;\n    }\n\n    public String wireToken() {\n        return wireToken;\n    }\n\n    public static AesOperationFailureCode fromWireToken(String wireToken) {\n        for (AesOperationFailureCode code : values()) {\n            if (code.wireToken.equals(wireToken)) {\n                return code;\n            }\n        }\n        throw new InvalidAesOperationFailureCodeException();\n    }\n}\n"
+          }
+        ]
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "failureCodeGreenEdit"
+    },
+    {
+      "sequence": 176,
+      "timestamp": "2026-07-17T09:32:49.239Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/AesOperationFailureCode.java",
+        "edits": [
+          {
+            "oldText": "public enum AesOperationFailureCode { }\n",
+            "newText": "public enum AesOperationFailureCode {\n    DECRYPTION_FAILED(\"DECRYPTION_FAILED\"),\n    ENCRYPTION_NONCE_ALLOCATION_FAILURE(\"ENCRYPTION_NONCE_ALLOCATION_FAILURE\"),\n    ENCRYPTION_NONCE_EXHAUSTED(\"ENCRYPTION_NONCE_EXHAUSTED\"),\n    ENCRYPTION_AUDIT_COMMIT_FAILURE(\"ENCRYPTION_AUDIT_COMMIT_FAILURE\"),\n    DECRYPTION_AUDIT_COMMIT_FAILURE(\"DECRYPTION_AUDIT_COMMIT_FAILURE\");\n\n    private final String wireToken;\n\n    AesOperationFailureCode(String wireToken) {\n        this.wireToken = wireToken;\n    }\n\n    public String wireToken() {\n        return wireToken;\n    }\n\n    public static AesOperationFailureCode fromWireToken(String wireToken) {\n        for (AesOperationFailureCode code : values()) {\n            if (code.wireToken.equals(wireToken)) {\n                return code;\n            }\n        }\n        throw new InvalidAesOperationFailureCodeException();\n    }\n}\n"
+          }
+        ]
+      },
+      "result": "Successfully replaced 1 block(s) in trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/AesOperationFailureCode.java.",
+      "exitCode": 0,
+      "summary": "failureCodeGreenEdit"
+    },
+    {
+      "sequence": 181,
+      "timestamp": "2026-07-17T09:32:52.796Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git diff --check && git diff --stat && git status --short && git diff --no-index -- /dev/null trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/AesOperationFailureCode.java; test $? -eq 1"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "failureCodeDiff"
+    },
+    {
+      "sequence": 182,
+      "timestamp": "2026-07-17T09:32:52.811Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git diff --check && git diff --stat && git status --short && git diff --no-index -- /dev/null trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/AesOperationFailureCode.java; test $? -eq 1"
+      },
+      "result": "?? .ide/\n?? trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/AesOperationFailureCode.java\n?? trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesOperationFailureCodeSpec.java\ndiff --git a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/AesOperationFailureCode.java b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/AesOperationFailureCode.java\nnew file mode 100644\nindex 0000000..7c13a73\n--- /dev/null\n+++ b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/AesOperationFailureCode.java\n@@ -0,0 +1,28 @@\n+package com.magrathea.trustengine.kms.encryption;\n+\n+public enum AesOperationFailureCode {\n+    DECRYPTION_FAILED(\"DECRYPTION_FAILED\"),\n+    ENCRYPTION_NONCE_ALLOCATION_FAILURE(\"ENCRYPTION_NONCE_ALLOCATION_FAILURE\"),\n+    ENCRYPTION_NONCE_EXHAUSTED(\"ENCRYPTION_NONCE_EXHAUSTED\"),\n+    ENCRYPTION_AUDIT_COMMIT_FAILURE(\"ENCRYPTION_AUDIT_COMMIT_FAILURE\"),\n+    DECRYPTION_AUDIT_COMMIT_FAILURE(\"DECRYPTION_AUDIT_COMMIT_FAILURE\");\n+\n+    private final String wireToken;\n+\n+    AesOperationFailureCode(String wireToken) {\n+        this.wireToken = wireToken;\n+    }\n+\n+    public String wireToken() {\n+        return wireToken;\n+    }\n+\n+    public static AesOperationFailureCode fromWireToken(String wireToken) {\n+        for (AesOperationFailureCode code : values()) {\n+            if (code.wireToken.equals(wireToken)) {\n+                return code;\n+            }\n+        }\n+        throw new InvalidAesOperationFailureCodeException();\n+    }\n+}\n",
+      "exitCode": 0,
+      "summary": "failureCodeDiff"
+    },
+    {
+      "sequence": 187,
+      "timestamp": "2026-07-17T09:32:57.740Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "write",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidAesOperationFailureCodeException.java",
+        "content": "package com.magrathea.trustengine.kms.encryption;\n\npublic final class InvalidAesOperationFailureCodeException extends IllegalArgumentException {\n    private static final String CODE = \"INVALID_AES_OPERATION_FAILURE_CODE\";\n    private static final String MESSAGE =\n            \"AesOperationFailureCode wire token must be one of the defined exact values\";\n\n    InvalidAesOperationFailureCodeException() {\n        super(MESSAGE);\n    }\n\n    public String code() {\n        return CODE;\n    }\n}\n"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "stableInvalidExceptionWrite"
+    },
+    {
+      "sequence": 188,
+      "timestamp": "2026-07-17T09:32:57.741Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "write",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidAesOperationFailureCodeException.java",
+        "content": "package com.magrathea.trustengine.kms.encryption;\n\npublic final class InvalidAesOperationFailureCodeException extends IllegalArgumentException {\n    private static final String CODE = \"INVALID_AES_OPERATION_FAILURE_CODE\";\n    private static final String MESSAGE =\n            \"AesOperationFailureCode wire token must be one of the defined exact values\";\n\n    InvalidAesOperationFailureCodeException() {\n        super(MESSAGE);\n    }\n\n    public String code() {\n        return CODE;\n    }\n}\n"
+      },
+      "result": "Successfully wrote 490 bytes to trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidAesOperationFailureCodeException.java",
+      "exitCode": 0,
+      "summary": "stableInvalidExceptionWrite"
+    },
+    {
+      "sequence": 193,
+      "timestamp": "2026-07-17T09:33:01.408Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git diff --check && git diff --stat && git status --short && git diff --no-index -- /dev/null trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidAesOperationFailureCodeException.java; test $? -eq 1"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "invalidExceptionDiff"
+    },
+    {
+      "sequence": 194,
+      "timestamp": "2026-07-17T09:33:01.424Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git diff --check && git diff --stat && git status --short && git diff --no-index -- /dev/null trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidAesOperationFailureCodeException.java; test $? -eq 1"
+      },
+      "result": "?? .ide/\n?? trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/AesOperationFailureCode.java\n?? trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidAesOperationFailureCodeException.java\n?? trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesOperationFailureCodeSpec.java\ndiff --git a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidAesOperationFailureCodeException.java b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidAesOperationFailureCodeException.java\nnew file mode 100644\nindex 0000000..831537e\n--- /dev/null\n+++ b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidAesOperationFailureCodeException.java\n@@ -0,0 +1,15 @@\n+package com.magrathea.trustengine.kms.encryption;\n+\n+public final class InvalidAesOperationFailureCodeException extends IllegalArgumentException {\n+    private static final String CODE = \"INVALID_AES_OPERATION_FAILURE_CODE\";\n+    private static final String MESSAGE =\n+            \"AesOperationFailureCode wire token must be one of the defined exact values\";\n+\n+    InvalidAesOperationFailureCodeException() {\n+        super(MESSAGE);\n+    }\n+\n+    public String code() {\n+        return CODE;\n+    }\n+}\n",
+      "exitCode": 0,
+      "summary": "invalidExceptionDiff"
+    },
+    {
+      "sequence": 199,
+      "timestamp": "2026-07-17T09:33:06.674Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/EncryptionNonceExhaustedException.java",
+        "edits": [
+          {
+            "oldText": "    private static final String CODE = \"ENCRYPTION_NONCE_EXHAUSTED\";\n",
+            "newText": "    private static final AesOperationFailureCode CODE =\n            AesOperationFailureCode.ENCRYPTION_NONCE_EXHAUSTED;\n"
+          },
+          {
+            "oldText": "    public String code() {\n        return CODE;\n",
+            "newText": "    public String code() {\n        return CODE.wireToken();\n"
+          }
+        ]
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "nonceExhaustionAlignmentEdit"
+    },
+    {
+      "sequence": 200,
+      "timestamp": "2026-07-17T09:33:06.675Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/EncryptionNonceExhaustedException.java",
+        "edits": [
+          {
+            "oldText": "    private static final String CODE = \"ENCRYPTION_NONCE_EXHAUSTED\";\n",
+            "newText": "    private static final AesOperationFailureCode CODE =\n            AesOperationFailureCode.ENCRYPTION_NONCE_EXHAUSTED;\n"
+          },
+          {
+            "oldText": "    public String code() {\n        return CODE;\n",
+            "newText": "    public String code() {\n        return CODE.wireToken();\n"
+          }
+        ]
+      },
+      "result": "Successfully replaced 2 block(s) in trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/EncryptionNonceExhaustedException.java.",
+      "exitCode": 0,
+      "summary": "nonceExhaustionAlignmentEdit"
+    },
+    {
+      "sequence": 205,
+      "timestamp": "2026-07-17T09:33:10.384Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git diff --check && git diff --stat && git diff -- trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/EncryptionNonceExhaustedException.java && git status --short"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "nonceExhaustionAlignmentDiff"
+    },
+    {
+      "sequence": 206,
+      "timestamp": "2026-07-17T09:33:10.401Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git diff --check && git diff --stat && git diff -- trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/EncryptionNonceExhaustedException.java && git status --short"
+      },
+      "result": " .../kms/encryption/EncryptionNonceExhaustedException.java            | 5 +++--\n 1 file changed, 3 insertions(+), 2 deletions(-)\ndiff --git a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/EncryptionNonceExhaustedException.java b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/EncryptionNonceExhaustedException.java\nindex 41b8d8a..80aafa1 100644\n--- a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/EncryptionNonceExhaustedException.java\n+++ b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/EncryptionNonceExhaustedException.java\n@@ -1,7 +1,8 @@\n package com.magrathea.trustengine.kms.encryption;\n \n public final class EncryptionNonceExhaustedException extends IllegalStateException {\n-    private static final String CODE = \"ENCRYPTION_NONCE_EXHAUSTED\";\n+    private static final AesOperationFailureCode CODE =\n+            AesOperationFailureCode.ENCRYPTION_NONCE_EXHAUSTED;\n     private static final String MESSAGE = \"No encryption nonce reservations remain\";\n \n     EncryptionNonceExhaustedException() {\n@@ -9,6 +10,6 @@ public final class EncryptionNonceExhaustedException extends IllegalStateExcepti\n     }\n \n     public String code() {\n-        return CODE;\n+        return CODE.wireToken();\n     }\n }\n M trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/EncryptionNonceExhaustedException.java\n?? .ide/\n?? trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/AesOperationFailureCode.java\n?? trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidAesOperationFailureCodeException.java\n?? trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesOperationFailureCodeSpec.java\n",
+      "exitCode": 0,
+      "summary": "nonceExhaustionAlignmentDiff"
+    },
+    {
+      "sequence": 211,
+      "timestamp": "2026-07-17T09:33:17.683Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter pretty --profile java21 --class com.magrathea.trustengine.kms.encryption.AesOperationFailureCode --example it_defines_only_exact_provider_neutral_aes_failure_codes --report target/javaspec-aes-failure-code-green.json",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "selectedGreen"
+    },
+    {
+      "sequence": 212,
+      "timestamp": "2026-07-17T09:33:19.154Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter pretty --profile java21 --class com.magrathea.trustengine.kms.encryption.AesOperationFailureCode --example it_defines_only_exact_provider_neutral_aes_failure_codes --report target/javaspec-aes-failure-code-green.json",
+        "timeout": 120
+      },
+      "result": "Found 1 specification(s) in src/test/java.\nspec.com.magrathea.trustengine.kms.encryption.AesOperationFailureCodeSpec describes enum com.magrathea.trustengine.kms.encryption.AesOperationFailureCode; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/encryption/AesOperationFailureCode.java\nCompiled 117 source file(s) to target/javaspec-classes.\nExample results:\n  PASSED spec.com.magrathea.trustengine.kms.encryption.AesOperationFailureCodeSpec#it_defines_only_exact_provider_neutral_aes_failure_codes (it defines only exact provider neutral aes failure codes)\nExamples: 1 total, 1 passed, 0 failed, 0 broken, 0 skipped, 0 pending.\n",
+      "exitCode": 0,
+      "summary": "selectedGreen"
+    },
+    {
+      "sequence": 217,
+      "timestamp": "2026-07-17T09:33:21.983Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter progress --profile java21 --report target/javaspec-aes-failure-code-full-green.json",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "fullDomainGreen55"
+    },
+    {
+      "sequence": 218,
+      "timestamp": "2026-07-17T09:33:22.997Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter progress --profile java21 --report target/javaspec-aes-failure-code-full-green.json",
+        "timeout": 120
+      },
+      "result": "Found 41 specification(s) in src/test/java.\nspec.com.magrathea.trustengine.kms.encryption.AesKeyUseAuditEventSpec describes record com.magrathea.trustengine.kms.encryption.AesKeyUseAuditEvent; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEvent.java\nspec.com.magrathea.trustengine.kms.encryption.AesKeyUseAuditEventTypeSpec describes enum com.magrathea.trustengine.kms.encryption.AesKeyUseAuditEventType; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEventType.java\nspec.com.magrathea.trustengine.kms.encryption.AesKeyUseAuditOutcomeSpec describes enum com.magrathea.trustengine.kms.encryption.AesKeyUseAuditOutcome; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditOutcome.java\nspec.com.magrathea.trustengine.kms.encryption.AesOperationFailureCodeSpec describes enum com.magrathea.trustengine.kms.encryption.AesOperationFailureCode; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/encryption/AesOperationFailureCode.java\nspec.com.magrathea.trustengine.kms.encryption.KmsEncryptionSchemeSpec describes enum com.magrathea.trustengine.kms.encryption.KmsEncryptionScheme; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/encryption/KmsEncryptionScheme.java\nspec.com.magrathea.trustengine.kms.encryption.MagraeadEnvelopeSpec describes record com.magrathea.trustengine.kms.encryption.MagraeadEnvelope; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/encryption/MagraeadEnvelope.java\nspec.com.magrathea.trustengine.kms.encryption.NonceFixedFieldSpec describes record com.magrathea.trustengine.kms.encryption.NonceFixedField; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/encryption/NonceFixedField.java\nspec.com.magrathea.trustengine.kms.encryption.NonceHighWaterSpec describes record com.magrathea.trustengine.kms.encryption.NonceHighWater; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/encryption/NonceHighWater.java\nspec.com.magrathea.trustengine.kms.key.DestructionOperationIdSpec describes record com.magrathea.trustengine.kms.key.DestructionOperationId; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/DestructionOperationId.java\nspec.com.magrathea.trustengine.kms.key.KeyHandleSpec describes record com.magrathea.trustengine.kms.key.KeyHandle; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KeyHandle.java\nspec.com.magrathea.trustengine.kms.key.KeyLifecycleStateSpec describes enum com.magrathea.trustengine.kms.key.KeyLifecycleState; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KeyLifecycleState.java\nspec.com.magrathea.trustengine.kms.key.KeyMetadataSpec describes record com.magrathea.trustengine.kms.key.KeyMetadata; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java\nspec.com.magrathea.trustengine.kms.key.KeyOriginSpec describes enum com.magrathea.trustengine.kms.key.KeyOrigin; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KeyOrigin.java\nspec.com.magrathea.trustengine.kms.key.KmsKeyAlgorithmSpec describes enum com.magrathea.trustengine.kms.key.KmsKeyAlgorithm; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KmsKeyAlgorithm.java\nspec.com.magrathea.trustengine.kms.key.KmsKeyUsageSpec describes enum com.magrathea.trustengine.kms.key.KmsKeyUsage; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KmsKeyUsage.java\nspec.com.magrathea.trustengine.kms.policy.PolicyDecisionEffectSpec describes enum com.magrathea.trustengine.kms.policy.PolicyDecisionEffect; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyDecisionEffect.java\nspec.com.magrathea.trustengine.kms.policy.PolicyDecisionSpec describes record com.magrathea.trustengine.kms.policy.PolicyDecision; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyDecision.java\nspec.com.magrathea.trustengine.kms.policy.PolicyDenialEventSpec describes record com.magrathea.trustengine.kms.policy.PolicyDenialEvent; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyDenialEvent.java\nspec.com.magrathea.trustengine.kms.policy.PolicyEffectSpec describes enum com.magrathea.trustengine.kms.policy.PolicyEffect; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyEffect.java\nspec.com.magrathea.trustengine.kms.policy.PolicyEvaluationIdSpec describes record com.magrathea.trustengine.kms.policy.PolicyEvaluationId; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyEvaluationId.java\nspec.com.magrathea.trustengine.kms.policy.PolicyEvaluatorSpec describes com.magrathea.trustengine.kms.policy.PolicyEvaluator; class exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyEvaluator.java\nspec.com.magrathea.trustengine.kms.policy.PolicyIdSpec describes record com.magrathea.trustengine.kms.policy.PolicyId; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyId.java\nspec.com.magrathea.trustengine.kms.policy.PolicyOperationSpec describes enum com.magrathea.trustengine.kms.policy.PolicyOperation; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyOperation.java\nspec.com.magrathea.trustengine.kms.policy.PolicyRuleIdSpec describes record com.magrathea.trustengine.kms.policy.PolicyRuleId; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyRuleId.java\nspec.com.magrathea.trustengine.kms.policy.PolicyRuleSpec describes record com.magrathea.trustengine.kms.policy.PolicyRule; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyRule.java\nspec.com.magrathea.trustengine.kms.policy.PolicySnapshotSpec describes record com.magrathea.trustengine.kms.policy.PolicySnapshot; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicySnapshot.java\nspec.com.magrathea.trustengine.kms.policy.PolicyVersionSpec describes record com.magrathea.trustengine.kms.policy.PolicyVersion; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyVersion.java\nspec.com.magrathea.trustengine.kms.signing.Sha256PrehashedDigestSpec describes record com.magrathea.trustengine.kms.signing.Sha256PrehashedDigest; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/Sha256PrehashedDigest.java\nspec.com.magrathea.trustengine.kms.signing.SigningAuditEventIdSpec describes record com.magrathea.trustengine.kms.signing.SigningAuditEventId; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningAuditEventId.java\nspec.com.magrathea.trustengine.kms.signing.SigningAuditEventTypeSpec describes enum com.magrathea.trustengine.kms.signing.SigningAuditEventType; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningAuditEventType.java\nspec.com.magrathea.trustengine.kms.signing.SigningFailureResultSpec describes record com.magrathea.trustengine.kms.signing.SigningFailureResult; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningFailureResult.java\nspec.com.magrathea.trustengine.kms.signing.SigningOperationIdSpec describes record com.magrathea.trustengine.kms.signing.SigningOperationId; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationId.java\nspec.com.magrathea.trustengine.kms.signing.SigningOperationKindSpec describes enum com.magrathea.trustengine.kms.signing.SigningOperationKind; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationKind.java\nspec.com.magrathea.trustengine.kms.signing.SigningOperationStateSpec describes record com.magrathea.trustengine.kms.signing.SigningOperationState; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationState.java\nspec.com.magrathea.trustengine.kms.signing.SigningRequestBindingSpec describes record com.magrathea.trustengine.kms.signing.SigningRequestBinding; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningRequestBinding.java\nspec.com.magrathea.trustengine.kms.signing.SigningRequestFingerprintSpec describes record com.magrathea.trustengine.kms.signing.SigningRequestFingerprint; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningRequestFingerprint.java\nspec.com.magrathea.trustengine.kms.signing.SigningSchemeSpec describes enum com.magrathea.trustengine.kms.signing.SigningScheme; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningScheme.java\nspec.com.magrathea.trustengine.kms.signing.SigningSuccessResultSpec describes record com.magrathea.trustengine.kms.signing.SigningSuccessResult; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningSuccessResult.java\nspec.com.magrathea.trustengine.kms.signing.SigningTerminalOutcomeSpec describes enum com.magrathea.trustengine.kms.signing.SigningTerminalOutcome; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningTerminalOutcome.java\nspec.com.magrathea.trustengine.kms.signing.SigningTerminalResultSpec describes interface com.magrathea.trustengine.kms.signing.SigningTerminalResult; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningTerminalResult.java\nspec.com.magrathea.trustengine.kms.signing.SigningUncertainResultSpec describes record com.magrathea.trustengine.kms.signing.SigningUncertainResult; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningUncertainResult.java\nCompilation up to date (117 source file(s), target/javaspec-classes).\nExamples: 55 total, 55 passed, 0 failed, 0 broken, 0 skipped, 0 pending.\n",
+      "exitCode": 0,
+      "summary": "fullDomainGreen55"
+    },
+    {
+      "sequence": 223,
+      "timestamp": "2026-07-17T09:33:29.920Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "mvn -pl trust-engine-kms-domain verify > trust-engine-kms-domain/target/maven-aes-failure-code-verify.log 2>&1; status=$?; if [ $status -eq 0 ]; then grep -E 'Tests run:|BUILD SUCCESS|Total time:' trust-engine-kms-domain/target/maven-aes-failure-code-verify.log | tail -n 8; else tail -n 80 trust-engine-kms-domain/target/maven-aes-failure-code-verify.log; fi; exit $status",
+        "timeout": 180
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "installedMavenGreen55"
+    },
+    {
+      "sequence": 224,
+      "timestamp": "2026-07-17T09:33:37.561Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "mvn -pl trust-engine-kms-domain verify > trust-engine-kms-domain/target/maven-aes-failure-code-verify.log 2>&1; status=$?; if [ $status -eq 0 ]; then grep -E 'Tests run:|BUILD SUCCESS|Total time:' trust-engine-kms-domain/target/maven-aes-failure-code-verify.log | tail -n 8; else tail -n 80 trust-engine-kms-domain/target/maven-aes-failure-code-verify.log; fi; exit $status",
+        "timeout": 180
+      },
+      "result": "[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in spec.com.magrathea.trustengine.kms.signing.SigningSchemeSpec\n[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s -- in spec.com.magrathea.trustengine.kms.signing.SigningSuccessResultSpec\n[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s -- in spec.com.magrathea.trustengine.kms.signing.SigningTerminalOutcomeSpec\n[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in spec.com.magrathea.trustengine.kms.signing.SigningTerminalResultSpec\n[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in spec.com.magrathea.trustengine.kms.signing.SigningUncertainResultSpec\n[INFO] Tests run: 55, Failures: 0, Errors: 0, Skipped: 0\n[INFO] BUILD SUCCESS\n[INFO] Total time:  6.780 s\n",
+      "exitCode": 0,
+      "summary": "installedMavenGreen55"
+    },
+    {
+      "sequence": 229,
+      "timestamp": "2026-07-17T09:33:48.446Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "jq '{summary, generation, discovery}' trust-engine-kms-domain/target/javaspec-aes-failure-code-green.json trust-engine-kms-domain/target/javaspec-aes-failure-code-full-green.json"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "zeroPendingReportSummaries"
+    },
+    {
+      "sequence": 230,
+      "timestamp": "2026-07-17T09:33:48.466Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "jq '{summary, generation, discovery}' trust-engine-kms-domain/target/javaspec-aes-failure-code-green.json trust-engine-kms-domain/target/javaspec-aes-failure-code-full-green.json"
+      },
+      "result": "{\n  \"summary\": {\n    \"total\": 1,\n    \"passed\": 1,\n    \"failed\": 0,\n    \"broken\": 0,\n    \"skipped\": 0,\n    \"pending\": 0,\n    \"successful\": true\n  },\n  \"generation\": null,\n  \"discovery\": null\n}\n{\n  \"summary\": {\n    \"total\": 55,\n    \"passed\": 55,\n    \"failed\": 0,\n    \"broken\": 0,\n    \"skipped\": 0,\n    \"pending\": 0,\n    \"successful\": true\n  },\n  \"generation\": null,\n  \"discovery\": null\n}\n",
+      "exitCode": 0,
+      "summary": "zeroPendingReportSummaries"
+    },
+    {
+      "sequence": 235,
+      "timestamp": "2026-07-17T09:33:57.184Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git add -- trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/AesOperationFailureCode.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/EncryptionNonceExhaustedException.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidAesOperationFailureCodeException.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesOperationFailureCodeSpec.java && git diff --cached --check && git diff --cached --stat && git diff --cached -- trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/AesOperationFailureCode.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/EncryptionNonceExhaustedException.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidAesOperationFailureCodeException.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesOperationFailureCodeSpec.java && git status --short"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "exactStageAndCompletePatch"
+    },
+    {
+      "sequence": 236,
+      "timestamp": "2026-07-17T09:33:57.200Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git add -- trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/AesOperationFailureCode.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/EncryptionNonceExhaustedException.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidAesOperationFailureCodeException.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesOperationFailureCodeSpec.java && git diff --cached --check && git diff --cached --stat && git diff --cached -- trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/AesOperationFailureCode.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/EncryptionNonceExhaustedException.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidAesOperationFailureCodeException.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesOperationFailureCodeSpec.java && git status --short"
+      },
+      "result": " .../kms/encryption/AesOperationFailureCode.java    | 28 ++++++++++\n .../EncryptionNonceExhaustedException.java         |  5 +-\n .../InvalidAesOperationFailureCodeException.java   | 15 ++++++\n .../encryption/AesOperationFailureCodeSpec.java    | 60 ++++++++++++++++++++++\n 4 files changed, 106 insertions(+), 2 deletions(-)\ndiff --git a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/AesOperationFailureCode.java b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/AesOperationFailureCode.java\nnew file mode 100644\nindex 0000000..7c13a73\n--- /dev/null\n+++ b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/AesOperationFailureCode.java\n@@ -0,0 +1,28 @@\n+package com.magrathea.trustengine.kms.encryption;\n+\n+public enum AesOperationFailureCode {\n+    DECRYPTION_FAILED(\"DECRYPTION_FAILED\"),\n+    ENCRYPTION_NONCE_ALLOCATION_FAILURE(\"ENCRYPTION_NONCE_ALLOCATION_FAILURE\"),\n+    ENCRYPTION_NONCE_EXHAUSTED(\"ENCRYPTION_NONCE_EXHAUSTED\"),\n+    ENCRYPTION_AUDIT_COMMIT_FAILURE(\"ENCRYPTION_AUDIT_COMMIT_FAILURE\"),\n+    DECRYPTION_AUDIT_COMMIT_FAILURE(\"DECRYPTION_AUDIT_COMMIT_FAILURE\");\n+\n+    private final String wireToken;\n+\n+    AesOperationFailureCode(String wireToken) {\n+        this.wireToken = wireToken;\n+    }\n+\n+    public String wireToken() {\n+        return wireToken;\n+    }\n+\n+    public static AesOperationFailureCode fromWireToken(String wireToken) {\n+        for (AesOperationFailureCode code : values()) {\n+            if (code.wireToken.equals(wireToken)) {\n+                return code;\n+            }\n+        }\n+        throw new InvalidAesOperationFailureCodeException();\n+    }\n+}\ndiff --git a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/EncryptionNonceExhaustedException.java b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/EncryptionNonceExhaustedException.java\nindex 41b8d8a..80aafa1 100644\n--- a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/EncryptionNonceExhaustedException.java\n+++ b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/EncryptionNonceExhaustedException.java\n@@ -1,7 +1,8 @@\n package com.magrathea.trustengine.kms.encryption;\n \n public final class EncryptionNonceExhaustedException extends IllegalStateException {\n-    private static final String CODE = \"ENCRYPTION_NONCE_EXHAUSTED\";\n+    private static final AesOperationFailureCode CODE =\n+            AesOperationFailureCode.ENCRYPTION_NONCE_EXHAUSTED;\n     private static final String MESSAGE = \"No encryption nonce reservations remain\";\n \n     EncryptionNonceExhaustedException() {\n@@ -9,6 +10,6 @@ public final class EncryptionNonceExhaustedException extends IllegalStateExcepti\n     }\n \n     public String code() {\n-        return CODE;\n+        return CODE.wireToken();\n     }\n }\ndiff --git a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidAesOperationFailureCodeException.java b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidAesOperationFailureCodeException.java\nnew file mode 100644\nindex 0000000..831537e\n--- /dev/null\n+++ b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidAesOperationFailureCodeException.java\n@@ -0,0 +1,15 @@\n+package com.magrathea.trustengine.kms.encryption;\n+\n+public final class InvalidAesOperationFailureCodeException extends IllegalArgumentException {\n+    private static final String CODE = \"INVALID_AES_OPERATION_FAILURE_CODE\";\n+    private static final String MESSAGE =\n+            \"AesOperationFailureCode wire token must be one of the defined exact values\";\n+\n+    InvalidAesOperationFailureCodeException() {\n+        super(MESSAGE);\n+    }\n+\n+    public String code() {\n+        return CODE;\n+    }\n+}\ndiff --git a/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesOperationFailureCodeSpec.java b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesOperationFailureCodeSpec.java\nnew file mode 100644\nindex 0000000..e73199b\n--- /dev/null\n+++ b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesOperationFailureCodeSpec.java\n@@ -0,0 +1,60 @@\n+package spec.com.magrathea.trustengine.kms.encryption;\n+\n+import com.magrathea.trustengine.kms.encryption.AesOperationFailureCode;\n+\n+import java.lang.reflect.InvocationTargetException;\n+import java.util.Set;\n+\n+public class AesOperationFailureCodeSpec extends AesOperationFailureCodeSpecSupport {\n+    /**\n+     * ADR 0013; REQ-KMS-ENCRYPTION-004/005/006/007 — features/kms/key-encryption.feature\n+     */\n+    public void it_defines_only_exact_provider_neutral_aes_failure_codes() {\n+        shouldBeAnEnum();\n+\n+        shouldEqual(Set.of(AesOperationFailureCode.values()), Set.of(\n+                AesOperationFailureCode.DECRYPTION_FAILED,\n+                AesOperationFailureCode.ENCRYPTION_NONCE_ALLOCATION_FAILURE,\n+                AesOperationFailureCode.ENCRYPTION_NONCE_EXHAUSTED,\n+                AesOperationFailureCode.ENCRYPTION_AUDIT_COMMIT_FAILURE,\n+                AesOperationFailureCode.DECRYPTION_AUDIT_COMMIT_FAILURE));\n+\n+        for (AesOperationFailureCode code : AesOperationFailureCode.values()) {\n+            shouldEqual(code.wireToken(), code.name());\n+            shouldEqual(AesOperationFailureCode.fromWireToken(code.name()), code);\n+        }\n+\n+        String[] invalidTokens = {\n+                null, \"\", \" \", \"decryption_failed\", \"Decryption_Failed\",\n+                \" DECRYPTION_FAILED\", \"DECRYPTION_FAILED \", \"UNKNOWN\",\n+                \"AEADBadTagException\", \"AES/GCM/NoPadding\", \"CKR_ENCRYPTED_DATA_INVALID\",\n+                \"CKM_AES_GCM\", \"PKCS11\", \"SunJCE\"\n+        };\n+        for (String invalidToken : invalidTokens) {\n+            assertInvalid(invalidToken);\n+        }\n+    }\n+\n+    private void assertInvalid(String invalidToken) {\n+        try {\n+            AesOperationFailureCode.fromWireToken(invalidToken);\n+            throw new AssertionError(\"Expected a non-canonical AES failure code to be rejected\");\n+        } catch (IllegalArgumentException invalidCode) {\n+            shouldEqual(\n+                    invalidCode.getClass().getName(),\n+                    \"com.magrathea.trustengine.kms.encryption.InvalidAesOperationFailureCodeException\");\n+            shouldEqual(readCode(invalidCode), \"INVALID_AES_OPERATION_FAILURE_CODE\");\n+            shouldEqual(\n+                    invalidCode.getMessage(),\n+                    \"AesOperationFailureCode wire token must be one of the defined exact values\");\n+        }\n+    }\n+\n+    private String readCode(IllegalArgumentException invalidCode) {\n+        try {\n+            return (String) invalidCode.getClass().getMethod(\"code\").invoke(invalidCode);\n+        } catch (NoSuchMethodException | IllegalAccessException | InvocationTargetException reflectionFailure) {\n+            throw new AssertionError(\"Expected a stable typed AES failure-code error\", reflectionFailure);\n+        }\n+    }\n+}\nA  trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/AesOperationFailureCode.java\nM  trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/EncryptionNonceExhaustedException.java\nA  trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidAesOperationFailureCodeException.java\nA  trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesOperationFailureCodeSpec.java\n?? .ide/\n",
+      "exitCode": 0,
+      "summary": "exactStageAndCompletePatch"
+    },
+    {
+      "sequence": 241,
+      "timestamp": "2026-07-17T09:34:04.637Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "sha256sum trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/AesOperationFailureCode.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/EncryptionNonceExhaustedException.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidAesOperationFailureCodeException.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesOperationFailureCodeSpec.java trust-engine-kms-domain/target/javaspec-aes-failure-code-baseline.json trust-engine-kms-domain/target/javaspec-aes-failure-code-green.json trust-engine-kms-domain/target/javaspec-aes-failure-code-full-green.json trust-engine-kms-domain/target/maven-aes-failure-code-verify.log"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "finalSourceAndReportHashes"
+    },
+    {
+      "sequence": 242,
+      "timestamp": "2026-07-17T09:34:04.637Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "sha256sum trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/AesOperationFailureCode.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/EncryptionNonceExhaustedException.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidAesOperationFailureCodeException.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesOperationFailureCodeSpec.java trust-engine-kms-domain/target/javaspec-aes-failure-code-baseline.json trust-engine-kms-domain/target/javaspec-aes-failure-code-green.json trust-engine-kms-domain/target/javaspec-aes-failure-code-full-green.json trust-engine-kms-domain/target/maven-aes-failure-code-verify.log"
+      },
+      "result": "50ee9ba13ebf70182fbb03c8cbeb318f28505d861ae0e98ff82789bb75846de1  trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/AesOperationFailureCode.java\n01465980c667bc886fe8591368f24b448b733a76d80ebb9b3e053dae590491cf  trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/EncryptionNonceExhaustedException.java\n0bd5c1b97578c6796fb4f683d1ebc2d8a4629ae5c042fd18ceb6f7bb79aae21f  trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidAesOperationFailureCodeException.java\nf0d38813cbc5aaa94fe1eada6683d580add1f97ca4f6d37694727cb58f69b7d8  trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesOperationFailureCodeSpec.java\n9193e48a13d1a3a160fe47e4882b7f680eda60c992be0b52e86e0e61cb79dc76  trust-engine-kms-domain/target/javaspec-aes-failure-code-baseline.json\nd8aad7ebff8dcc8b21e25e8532f7f1895498b5bd3708e800c30593f51e0f02ae  trust-engine-kms-domain/target/javaspec-aes-failure-code-green.json\nf0bf8b4f083859317d06b7b45f42a0c24802a1c6a6727ed140539012cb00a766  trust-engine-kms-domain/target/javaspec-aes-failure-code-full-green.json\n60282b2af423cfae6536067a4c6cc203f4e3421d350caf57721374770de36800  trust-engine-kms-domain/target/maven-aes-failure-code-verify.log\n",
+      "exitCode": 0,
+      "summary": "finalSourceAndReportHashes"
+    },
+    {
+      "sequence": 247,
+      "timestamp": "2026-07-17T09:34:08.581Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git commit -m \"feat(kms): define AES operation failure codes\"",
+        "timeout": 60
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "implementationCommit"
+    },
+    {
+      "sequence": 248,
+      "timestamp": "2026-07-17T09:34:08.582Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git commit -m \"feat(kms): define AES operation failure codes\"",
+        "timeout": 60
+      },
+      "result": "[master 7b3e805] feat(kms): define AES operation failure codes\n 4 files changed, 106 insertions(+), 2 deletions(-)\n create mode 100644 trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/AesOperationFailureCode.java\n create mode 100644 trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidAesOperationFailureCodeException.java\n create mode 100644 trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesOperationFailureCodeSpec.java\n",
+      "exitCode": 0,
+      "summary": "implementationCommit"
+    },
+    {
+      "sequence": 253,
+      "timestamp": "2026-07-17T09:34:14.839Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "printf 'FINAL_COMMIT=' && git rev-parse HEAD && printf 'FINAL_TREE=' && git rev-parse HEAD^{tree} && git show --stat --oneline --summary HEAD && printf '%s\\n' '--- changed paths ---' && git diff-tree --no-commit-id --name-status -r HEAD && printf '%s\\n' '--- status ---' && git status --short"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "finalGitState"
+    },
+    {
+      "sequence": 254,
+      "timestamp": "2026-07-17T09:34:14.855Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "printf 'FINAL_COMMIT=' && git rev-parse HEAD && printf 'FINAL_TREE=' && git rev-parse HEAD^{tree} && git show --stat --oneline --summary HEAD && printf '%s\\n' '--- changed paths ---' && git diff-tree --no-commit-id --name-status -r HEAD && printf '%s\\n' '--- status ---' && git status --short"
+      },
+      "result": "FINAL_COMMIT=7b3e8058a3dcb08d66d02e8180d6c903456fdfee\nFINAL_TREE=bd3079c2f4afda37fac2d0df968783ce2aac2743\n7b3e805 feat(kms): define AES operation failure codes\n .../kms/encryption/AesOperationFailureCode.java    | 28 ++++++++++\n .../EncryptionNonceExhaustedException.java         |  5 +-\n .../InvalidAesOperationFailureCodeException.java   | 15 ++++++\n .../encryption/AesOperationFailureCodeSpec.java    | 60 ++++++++++++++++++++++\n 4 files changed, 106 insertions(+), 2 deletions(-)\n create mode 100644 trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/AesOperationFailureCode.java\n create mode 100644 trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidAesOperationFailureCodeException.java\n create mode 100644 trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesOperationFailureCodeSpec.java\n--- changed paths ---\nA\ttrust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/AesOperationFailureCode.java\nM\ttrust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/EncryptionNonceExhaustedException.java\nA\ttrust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidAesOperationFailureCodeException.java\nA\ttrust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesOperationFailureCodeSpec.java\n--- status ---\n?? .ide/\n",
+      "exitCode": 0,
+      "summary": "finalGitState"
+    }
+  ],
+  "patches": [
+    {
+      "path": "docs/dataset/artifacts/0069-aes-operation-failure-code-vocabulary/worktree.patch",
+      "sha256": "e7a921866c88d4f0f1dcdd51c8098b23a40034cfab886acf4c3953bf0286ff3a",
+      "byteSize": 6806,
+      "description": "Exact direct-child four-file patch."
+    }
+  ],
+  "verification": {
+    "commands": [
+      {
+        "command": "sealed launcher fingerprint before authoritative baseline",
+        "exitCode": 0,
+        "summary": "Exact launcher JAR/version/SHA captured."
+      },
+      {
+        "command": "sealed Java 21 full-domain baseline",
+        "exitCode": 0,
+        "summary": "54/54; zero pending."
+      },
+      {
+        "command": "sealed describe, structural RED, generation dry-run and generated compilation RED",
+        "exitCode": 1,
+        "summary": "Describe-only spec creation; production absent; dry-run no writes; exact enum first creation; all five constants and both methods remained RED."
+      },
+      {
+        "command": "sealed selected GREEN",
+        "exitCode": 0,
+        "summary": "Failure-code behavior 1/1; zero failed, broken, skipped or pending."
+      },
+      {
+        "command": "sealed full domain and installed Maven GREEN",
+        "exitCode": 0,
+        "summary": "JavaSpec 55/55 and Maven 55 tests/BUILD SUCCESS."
+      },
+      {
+        "command": "static trace/commit/schema/privacy validation",
+        "exitCode": 0,
+        "summary": "Chain, pairing, generation, five-code strict semantics, exception alignment, exact four paths, candidate privacy, duplicate absence, registry warning and partition pass."
+      }
+    ],
+    "outcome": "PASSED",
+    "evidence": [
+      {
+        "path": "docs/dataset/artifacts/0069-aes-operation-failure-code-vocabulary/trace-validation.json",
+        "sha256": "0f202222808e177764591cd88a74d67e9f2d337557ba8f004a1b5b3b2a7c480d",
+        "mediaType": "application/json",
+        "byteSize": 23890,
+        "description": "Seal, chain, exact execution pairing, describe/generate chronology, privacy, four-path scope, registry, duplicate and partition checks."
+      },
+      {
+        "path": "docs/dataset/artifacts/0069-aes-operation-failure-code-vocabulary/verification-evidence.json",
+        "sha256": "581dfabbd532b72cb8aa5a1ab677b4d1c7807b48d257b0d73412a66b5441fb86",
+        "mediaType": "application/json",
+        "byteSize": 8115,
+        "description": "Exact five-code vocabulary, strict rejection, exception alignment, generated RED/GREEN 55, four-path scope and partition evidence."
+      },
+      {
+        "path": "docs/dataset/artifacts/0069-aes-operation-failure-code-vocabulary/worktree.patch",
+        "sha256": "e7a921866c88d4f0f1dcdd51c8098b23a40034cfab886acf4c3953bf0286ff3a",
+        "mediaType": "text/x-patch",
+        "byteSize": 6806,
+        "description": "Exact direct-child four-file patch."
+      }
+    ]
+  },
+  "termination": {
+    "type": "VERIFIED_SUCCESS",
+    "suspectedOwner": "SPEC_DRIVEN",
+    "summary": "Closed AES operation failure-code vocabulary verified with exact generated provenance, five codes, strict rejection, nonce-exhaustion exception alignment, final JavaSpec/Maven 55, zero pending, exact four-path scope and disclosed registry warning."
+  },
+  "contextMetrics": {
+    "metricCollectionStatus": "PARTIAL",
+    "maximumContextTokens": null,
+    "peakContextTokens": 67152,
+    "totalInputTokens": 147586,
+    "cachedInputTokens": 1857024,
+    "outputTokens": 10590,
+    "uniqueSourceBytesRead": null,
+    "repeatedSourceBytesRead": null,
+    "toolOutputBytesPresentedToModel": null,
+    "compactionCount": 0,
+    "iterationCount": 46
+  },
+  "curation": {
+    "status": "BEHAVIOR_VERIFIED",
+    "reviewers": [
+      "dataset-writer"
+    ],
+    "knownIssues": [
+      "Runtime registry e173ee8606117faa8c98e39f2a851f2206b1505f9e1b60cb68e039bd33ad057d differs from metadata/handoff e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5; valuesAgree=false is preserved.",
+      "The initial wrong-root launcher attempt exited 127 before the successful pre-baseline launcher fingerprint; it is disclosed but omitted from the minimized view as setup noise.",
+      "AesOperationFailureCode, InvalidAesOperationFailureCodeException and the specification were absent at base; JavaSpec describe created only the specification and ignored support.",
+      "Production remained absent through specification authoring, the selected structural RED and the generation dry-run.",
+      "Generation call call_z0X93nPMpTtHOuKgIwZIyWvh|fc_0f688ddebcd57ba2016a59f6a4f4f0819190f443f289e6ae51 first created AesOperationFailureCode.java and emitted the exact matching Generated enum skeleton line.",
+      "Generated compilation remained RED on the five exact constants, wireToken() and fromWireToken(String); the generated empty enum is not presented as GREEN.",
+      "The coherent GREEN added exactly five provider-neutral codes, same-spelling wire tokens, strict exact lookup and one stable non-echoing typed rejection.",
+      "Invalid lookup covers null, empty, blank, case variants, surrounding whitespace, unknown, JCA exception/algorithm, PKCS #11 mechanism/return-code, native and provider aliases without normalization.",
+      "EncryptionNonceExhaustedException retains its existing public string code and message while deriving the code through AesOperationFailureCode.ENCRYPTION_NONCE_EXHAUSTED.wireToken().",
+      "Selected 1/1, full domain 55/55, installed Maven verify 55 tests and zero pending passed in the sealed trace.",
+      "Direct-child scope is exactly four authorized pure-domain production/specification paths; seal changedFiles is empty because implementation commit preceded sealing.",
+      "The 26-pair candidate retains capture, Git base, launcher, baseline count, pre-state hashes, describe, complete specification edit, structural/dry-run/generated RED, generated shell state, every GREEN edit, selected/full/module gates, zero-pending reports, complete staged patch, hashes, commit and final scope while minimizing broad suite listings.",
+      "The sole source parallel assistant group contains five reference reads and is omitted as non-causal discovery; no selected call is falsely serialized.",
+      "Co-partition with episodes 0063 through 0068 in kms-aes-gcm-vocabulary; future continuations remain in this family.",
+      "Dataset-writer performed static sealed-trace and exact-commit validation but did not perform an independent runtime replay.",
+      "Only the failure-code representation vocabulary and existing nonce-exhaustion code alignment are verified; no encryption/decryption execution, failure mapping, other exceptions, audit commit, application, adapter, provider, persistence, RL, preference, evaluation or scenario completion is claimed."
+    ],
+    "sftEligibility": {
+      "status": "NEEDS_HUMAN_REVIEW",
+      "reason": "Mechanically validated minimized candidate awaits independent curator review; registry mismatch, exact generation chronology, exception alignment and partition must remain preserved."
+    },
+    "evaluationEligibility": {
+      "status": "NOT_ELIGIBLE",
+      "reason": "No independent evaluation approval or artifact."
+    }
+  },
+  "artifacts": [
+    {
+      "path": "docs/dataset/artifacts/0069-aes-operation-failure-code-vocabulary/trace-validation.json",
+      "sha256": "0f202222808e177764591cd88a74d67e9f2d337557ba8f004a1b5b3b2a7c480d",
+      "mediaType": "application/json",
+      "byteSize": 23890,
+      "description": "Seal, chain, exact execution pairing, describe/generate chronology, privacy, four-path scope, registry, duplicate and partition checks."
+    },
+    {
+      "path": "docs/dataset/artifacts/0069-aes-operation-failure-code-vocabulary/verification-evidence.json",
+      "sha256": "581dfabbd532b72cb8aa5a1ab677b4d1c7807b48d257b0d73412a66b5441fb86",
+      "mediaType": "application/json",
+      "byteSize": 8115,
+      "description": "Exact five-code vocabulary, strict rejection, exception alignment, generated RED/GREEN 55, four-path scope and partition evidence."
+    },
+    {
+      "path": "docs/dataset/artifacts/0069-aes-operation-failure-code-vocabulary/worktree.patch",
+      "sha256": "e7a921866c88d4f0f1dcdd51c8098b23a40034cfab886acf4c3953bf0286ff3a",
+      "mediaType": "text/x-patch",
+      "byteSize": 6806,
+      "description": "Exact direct-child four-file patch."
+    },
+    {
+      "path": "docs/dataset/artifacts/0069-aes-operation-failure-code-vocabulary/evidence-summary.md",
+      "sha256": "fc4587601f8ebee07d513bd70fb81c78a8b794a8e7a87da9e792da15b00367b5",
+      "mediaType": "text/markdown",
+      "byteSize": 2720,
+      "description": "Evidence summary."
+    },
+    {
+      "path": "docs/dataset/artifacts/0069-aes-operation-failure-code-vocabulary/resume-capsule.md",
+      "sha256": "bf36297f4ae1cc0d853d55c94282bf268e20925bfc939da37c5c476d6931e65f",
+      "mediaType": "text/markdown",
+      "byteSize": 1537,
+      "description": "Resume capsule."
+    }
+  ],
+  "resumeCapsule": {
+    "currentCommit": "7b3e8058a3dcb08d66d02e8180d6c903456fdfee",
+    "currentTree": "bd3079c2f4afda37fac2d0df968783ce2aac2743",
+    "requirementIds": [
+      "ADR-0013",
+      "REQ-KMS-ENCRYPTION-004",
+      "REQ-KMS-ENCRYPTION-005",
+      "REQ-KMS-ENCRYPTION-006",
+      "REQ-KMS-ENCRYPTION-007"
+    ],
+    "scenarioIds": [],
+    "currentBehavior": "Exactly five provider-neutral AES operation failure codes with same-spelling wire tokens, strict no-normalization lookup, stable non-echoing rejection and unchanged nonce-exhaustion string contract derived through the enum.",
+    "owningAgent": "spec-driven",
+    "fileHashes": [
+      {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/AesOperationFailureCode.java",
+        "sha256": "50ee9ba13ebf70182fbb03c8cbeb318f28505d861ae0e98ff82789bb75846de1",
+        "byteSize": 919
+      },
+      {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/EncryptionNonceExhaustedException.java",
+        "sha256": "01465980c667bc886fe8591368f24b448b733a76d80ebb9b3e053dae590491cf",
+        "byteSize": 483
+      },
+      {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidAesOperationFailureCodeException.java",
+        "sha256": "0bd5c1b97578c6796fb4f683d1ebc2d8a4629ae5c042fd18ceb6f7bb79aae21f",
+        "byteSize": 490
+      },
+      {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesOperationFailureCodeSpec.java",
+        "sha256": "f0d38813cbc5aaa94fe1eada6683d580add1f97ca4f6d37694727cb58f69b7d8",
+        "byteSize": 2751
+      }
+    ],
+    "lastVerifiedResult": "54/54 baseline; structural/dry-run/generated RED; selected 1/1; domain 55/55; installed Maven 55/BUILD SUCCESS; zero pending; exact four paths.",
+    "lastFailureOrStop": "Runtime registry mismatch; expected structural/dry-run/generated RED; wrong-root launcher setup failure before successful pre-baseline fingerprint.",
+    "unresolvedWork": [
+      "Independent curator review.",
+      "Preserve registry mismatch, exact enum generation chronology, exception alignment and strict rejection evidence.",
+      "Keep episodes 0063–0069 and future continuations in kms-aes-gcm-vocabulary.",
+      "No broader implementation or completion claim."
+    ],
+    "allowedFiles": [
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/AesOperationFailureCode.java",
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/EncryptionNonceExhaustedException.java",
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidAesOperationFailureCodeException.java",
+      "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesOperationFailureCodeSpec.java",
+      "trust-engine-kms-domain/target/** (ignored)",
+      "target/** (ignored)",
+      "docs/dataset/** (dataset-writer only)"
+    ],
+    "javaspecFingerprint": "launcher=1.0.0-RC4-dev-4a140c9; jarSha256=09d4270b13c761d76ac27b876b4d883dace290477b3314ffbded008e97c84ba6",
+    "nextPermittedAction": "Independent read-only curator review of exact raw/candidate hashes, describe/generate chronology, RED/GREEN 55, exact five-code strict semantics, exception alignment, minimization, four-path scope, registry warning and kms-aes-gcm-vocabulary partition."
+  }
+}

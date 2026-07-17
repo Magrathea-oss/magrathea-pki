@@ -1,0 +1,166 @@
+{
+  "schemaVersion": "dataset-verification-evidence-v1",
+  "episodeId": "0069-aes-operation-failure-code-vocabulary",
+  "status": "PASS_WITH_TOOL_REGISTRY_WARNING_CANDIDATE_QUARANTINED_PENDING_INDEPENDENT_REVIEW",
+  "behavior": "AesOperationFailureCode defines exactly five provider-neutral ADR0013 failure codes with same-spelling wire tokens, strict exact lookup, stable non-echoing rejection and unchanged EncryptionNonceExhaustedException string behavior derived through the enum.",
+  "requirements": [
+    "ADR-0013",
+    "REQ-KMS-ENCRYPTION-004",
+    "REQ-KMS-ENCRYPTION-005",
+    "REQ-KMS-ENCRYPTION-006",
+    "REQ-KMS-ENCRYPTION-007"
+  ],
+  "singleBehaviorAnalysis": {
+    "status": "PASS",
+    "analysis": "The five-token vocabulary, exact representation parser, one invalid-representation error and existing nonce-exhaustion code alignment are inseparable parts of one closed failure-code contract. No execution mapping, other failure exception, application, adapter or provider behavior was admitted."
+  },
+  "productionCreation": {
+    "mode": "JAVASPEC_RUN_GENERATE",
+    "generationRequired": true,
+    "subjects": [
+      {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/AesOperationFailureCode.java",
+        "specificationPath": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesOperationFailureCodeSpec.java",
+        "kind": "enum",
+        "generatedPreImageSha256": "32d32af40f0a2367be2c3d774004cab3a9ed5bbcaecd3f8a65312ab617eaccc9",
+        "outputLine": "Generated enum skeleton: src/main/java/com/magrathea/trustengine/kms/encryption/AesOperationFailureCode.java"
+      }
+    ],
+    "describeCreatedInitialSpecification": true,
+    "productionAbsentThroughSpecificationEditStructuralRedAndDryRun": true,
+    "generationToolCallId": "call_z0X93nPMpTtHOuKgIwZIyWvh|fc_0f688ddebcd57ba2016a59f6a4f4f0819190f443f289e6ae51",
+    "generationCommand": "cd trust-engine-kms-domain && ../bin/javaspec run --generate --compile --formatter pretty --profile java21 --class com.magrathea.trustengine.kms.encryption.AesOperationFailureCode --example it_defines_only_exact_provider_neutral_aes_failure_codes --report target/javaspec-aes-failure-code-generated-red.json"
+  },
+  "red": {
+    "baseline": "54/54",
+    "structuralClassification": "MISSING_PRODUCTION_MEMBER",
+    "structuralExecution": "Selected run reported the described enum missing and wrote no production files.",
+    "structuralExitCode": 1,
+    "generationPlan": "Dry-run reported the enum skeleton pending and wrote no files.",
+    "generatedClassification": "COMPILATION_FAILURE",
+    "generatedExitCode": 1,
+    "generatedFailure": "Exact five constants, wireToken() and fromWireToken(String) were absent from the generated empty enum; generated state is not presented as GREEN."
+  },
+  "green": {
+    "selected": "1/1",
+    "fullDomain": "55/55",
+    "module": "MAVEN_VERIFY_55_TESTS_BUILD_SUCCESS",
+    "pending": 0,
+    "hashDisposition": "Ignored reports/logs are not promoted as sealed provenance."
+  },
+  "vocabulary": {
+    "status": "PASS",
+    "exactCodes": [
+      "DECRYPTION_FAILED",
+      "ENCRYPTION_NONCE_ALLOCATION_FAILURE",
+      "ENCRYPTION_NONCE_EXHAUSTED",
+      "ENCRYPTION_AUDIT_COMMIT_FAILURE",
+      "DECRYPTION_AUDIT_COMMIT_FAILURE"
+    ],
+    "wireTokenContract": "EXACT_SAME_SPELLING",
+    "lookupContract": "STRICT_EQUALITY_NO_NORMALIZATION"
+  },
+  "strictRejection": {
+    "status": "PASS",
+    "rejectedClasses": [
+      "null",
+      "empty",
+      "blank",
+      "lowercase",
+      "mixed case",
+      "leading whitespace",
+      "trailing whitespace",
+      "unknown",
+      "JCA exception",
+      "JCA algorithm",
+      "PKCS11 return code",
+      "PKCS11 mechanism",
+      "native alias",
+      "provider name"
+    ],
+    "exception": "InvalidAesOperationFailureCodeException",
+    "code": "INVALID_AES_OPERATION_FAILURE_CODE",
+    "message": "AesOperationFailureCode wire token must be one of the defined exact values",
+    "nonEchoing": true
+  },
+  "exceptionAlignment": {
+    "status": "PASS",
+    "exception": "EncryptionNonceExhaustedException",
+    "preExistingCode": "ENCRYPTION_NONCE_EXHAUSTED",
+    "finalCodeExpression": "AesOperationFailureCode.ENCRYPTION_NONCE_EXHAUSTED.wireToken()",
+    "publicReturnType": "String",
+    "messageUnchanged": "No encryption nonce reservations remain",
+    "behaviorUnchanged": true
+  },
+  "scope": {
+    "baseCommit": "85578a493cf520482e8613b5f832cd3bbd1d0c0b",
+    "baseTree": "30073cc861caa70e3f60f5de102718f80491b199",
+    "finalCommit": "7b3e8058a3dcb08d66d02e8180d6c903456fdfee",
+    "finalTree": "bd3079c2f4afda37fac2d0df968783ce2aac2743",
+    "directChild": true,
+    "exactChangedPaths": [
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/AesOperationFailureCode.java",
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/EncryptionNonceExhaustedException.java",
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidAesOperationFailureCodeException.java",
+      "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesOperationFailureCodeSpec.java"
+    ],
+    "sealChangedFiles": [],
+    "sealChangedFilesDisposition": "Committed before sealing; exact direct-child range used.",
+    "patchSha256": "e7a921866c88d4f0f1dcdd51c8098b23a40034cfab886acf4c3953bf0286ff3a",
+    "patchByteSize": 6806,
+    "fileHashes": [
+      {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/AesOperationFailureCode.java",
+        "sha256": "50ee9ba13ebf70182fbb03c8cbeb318f28505d861ae0e98ff82789bb75846de1",
+        "byteSize": 919
+      },
+      {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/EncryptionNonceExhaustedException.java",
+        "sha256": "01465980c667bc886fe8591368f24b448b733a76d80ebb9b3e053dae590491cf",
+        "byteSize": 483
+      },
+      {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidAesOperationFailureCodeException.java",
+        "sha256": "0bd5c1b97578c6796fb4f683d1ebc2d8a4629ae5c042fd18ceb6f7bb79aae21f",
+        "byteSize": 490
+      },
+      {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesOperationFailureCodeSpec.java",
+        "sha256": "f0d38813cbc5aaa94fe1eada6683d580add1f97ca4f6d37694727cb58f69b7d8",
+        "byteSize": 2751
+      }
+    ]
+  },
+  "toolRegistryProvenance": {
+    "runtimeCombinedFingerprint": "e173ee8606117faa8c98e39f2a851f2206b1505f9e1b60cb68e039bd33ad057d",
+    "metadataCombinedFingerprint": "e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5",
+    "handoffCombinedFingerprint": "e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5",
+    "valuesAgree": false,
+    "valuesPreservedWithoutNormalization": true,
+    "status": "NON_BLOCKING_PROVENANCE_WARNING_PENDING_INDEPENDENT_REVIEW"
+  },
+  "privacyAndMinimization": {
+    "status": "PASS",
+    "selectedPairs": 26,
+    "messages": 54,
+    "privateRootsNeutralized": true,
+    "harnessTrailersAbsent": true,
+    "broadAndRepetitiveOutputOmitted": true,
+    "completeSemanticEditsFailuresGenerationGitChronologyAndFinalPatchRetained": true,
+    "selectedParallelGroups": 0
+  },
+  "partitionFamily": "kms-aes-gcm-vocabulary",
+  "coPartitionWith": [
+    "0063-closed-adr0013-aes-vocabulary",
+    "0064-keymetadata-aes-compatibility-eligibility",
+    "0065-nonce-fixed-field-immutable-eight-byte",
+    "0066-nonce-high-water-reservation",
+    "0067-magraead-v1-envelope",
+    "0068-aes-key-use-audit-event"
+  ],
+  "futureContinuationsMustRemainInFamily": true,
+  "overclaimAnalysis": {
+    "status": "PASS",
+    "analysis": "No encryption/decryption execution, failure-to-exception mapping beyond the existing nonce-exhaustion string alignment, other exceptions, audit commit, application, adapter, provider, persistence, RL, preference, evaluation or scenario completion is claimed."
+  }
+}
