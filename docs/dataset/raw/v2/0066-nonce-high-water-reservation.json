@@ -1,0 +1,1076 @@
+{
+  "schemaVersion": "2.0",
+  "episodeId": "0066-nonce-high-water-reservation",
+  "parentEpisodeId": "0065-nonce-fixed-field-immutable-eight-byte",
+  "continuationId": "kms-aes-gcm-vocabulary",
+  "provenance": {
+    "captureMode": "RAW_EVENT_STREAM",
+    "promptVersion": "bdd-java-spec-driven-v9",
+    "toolRegistryVersion": "sealed-runtime-combined-sha256:e173ee8606117faa8c98e39f2a851f2206b1505f9e1b60cb68e039bd33ad057d; metadata-combined-sha256:e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5; handoff-combined-sha256:e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5; valuesAgree:false",
+    "initialCommit": "27c508dba3f298816abdc960befdcb28f839e42c",
+    "initialTree": "84641871fad968d93fe63b36477eaf38ecc7454f",
+    "finalCommit": "dae2311e9c9d70d2641e494e2256a32a7dc54a04",
+    "finalTree": "e9fe37572a32c94daa52dc67a8a073f2408a519a",
+    "workflow": "bdd-java",
+    "agent": "spec-driven",
+    "effectiveModel": "openai-codex/gpt-5.6-sol",
+    "javaspec": {
+      "version": "1.0.0-RC4-dev-4a140c9",
+      "commit": "4a140c9",
+      "fingerprint": "launcher=1.0.0-RC4-dev-4a140c9; selectedJar=<maven-repository>/io/github/jvmspec/javaspec/1.0.0-RC4-dev-4a140c9/javaspec-1.0.0-RC4-dev-4a140c9.jar; jarSha256=09d4270b13c761d76ac27b876b4d883dace290477b3314ffbded008e97c84ba6"
+    }
+  },
+  "environment": {
+    "os": "Linux x86_64",
+    "javaVersion": "JavaSpec Java 21 target profile",
+    "buildTool": "Apache Maven 3.9.16 (installed command)",
+    "repositoryStatus": "Exact implementation commit; clean tracked tree; pre-existing untracked .ide excluded.",
+    "variables": {}
+  },
+  "task": {
+    "userRequest": "Implement exactly one pure-domain JavaSpec RED→GREEN behavior for ADR0013: unsigned nonce high-water reservation and exact nonce construction. Add immutable NonceHighWater accepting 0..2^32 inclusive; values outside reject stably. reserve(NonceFixedField) when value<2^32 selects counter=value, returns an immutable reservation containing selected unsigned counter, next high-water=value+1, and exact 12-byte nonce fixedField[8] || counter[4] unsigned network byte order. At value2^32 reserve throws stable ENCRYPTION_NONCE_EXHAUSTED typed exception; no wrap/reset. Reservation defensively owns nonce bytes and uses content value semantics. Keep one coherent domain behavior; no persistence, locking, provider, random generation or application code. One meaningful RED covering first/last/exhaustion/big-endian, smallest GREEN, full domain/module verify, commit production/spec only and sealed handoff.",
+    "requirements": [
+      "ADR-0013",
+      "REQ-KMS-ENCRYPTION-005",
+      "REQ-KMS-ENCRYPTION-006"
+    ],
+    "requirementIds": [
+      "ADR-0013",
+      "REQ-KMS-ENCRYPTION-005",
+      "REQ-KMS-ENCRYPTION-006"
+    ],
+    "scenarioIds": [],
+    "allowedFiles": [
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/EncryptionNonceExhaustedException.java",
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidNonceHighWaterException.java",
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/NonceHighWater.java",
+      "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/NonceHighWaterSpec.java",
+      "trust-engine-kms-domain/target/** (ignored)",
+      "target/** (ignored)",
+      "docs/dataset/** (dataset-writer only)"
+    ]
+  },
+  "admission": {
+    "decision": "ACCEPTED",
+    "reason": "Sealed spec-driven RAW_EVENT_STREAM proves one new-subject nonce high-water reservation behavior with pre-baseline executable fingerprint, exact describe/generate first creation, corrected structural/generated RED, bounded GREEN, selected/subject 1/1, full/Maven 52/52, exact four-path scope, privacy-safe minimization, disclosed registry and long-retry warnings, and mandatory co-partition with episodes 0063/0064/0065. Promotion awaits independent curator.",
+    "checks": [
+      {
+        "name": "trainingTarget",
+        "status": "PASS",
+        "evidence": "spec-driven v9 pure-domain ADR0013 NonceHighWater reservation behavior; JavaSpec RED/GREEN."
+      },
+      {
+        "name": "sealAndToolChronology",
+        "status": "WARN",
+        "evidence": "270-event chain and 49 exact executed tool triples pass; one provider-terminated assistant proposal never started and has no observation."
+      },
+      {
+        "name": "traceDuration",
+        "status": "WARN",
+        "evidence": "2:56:27.466 total with a disclosed 2:49:56.567 provider-termination/retry event gap."
+      },
+      {
+        "name": "toolRegistryProvenance",
+        "status": "WARN",
+        "evidence": "Runtime e173ee8606117faa8c98e39f2a851f2206b1505f9e1b60cb68e039bd33ad057d differs from metadata/handoff e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5; valuesAgree=false."
+      },
+      {
+        "name": "launcherProvenance",
+        "status": "PASS",
+        "evidence": "Exact selected JAR path, launcher version, and SHA captured before the Java 21 baseline."
+      },
+      {
+        "name": "newSubjectDescribeGenerateBoundary",
+        "status": "PASS",
+        "evidence": "Describe created initial spec; production absent through corrected spec and structural RED; exact generation call first created the production path with matching Generated line."
+      },
+      {
+        "name": "redGreen",
+        "status": "PASS",
+        "evidence": "51/51 baseline; generator stop then corrected structural/generated RED; selected and subject 1/1; domain/Maven 52/52; zero pending."
+      },
+      {
+        "name": "atomicReservationSemantics",
+        "status": "PASS",
+        "evidence": "First/final/exhaustion/big-endian, inclusive range, exact advance, stable failures, and immutable/content-valued reservation are one coherent behavior."
+      },
+      {
+        "name": "singleBehaviorNoWeakening",
+        "status": "PASS",
+        "evidence": "One high-water reservation example; no specification weakening or unrelated semantics."
+      },
+      {
+        "name": "scopeCommitChronology",
+        "status": "PASS",
+        "evidence": "Direct-child exact authorized four-file commit with complete staged patch, hashes, commit, and final transitions."
+      },
+      {
+        "name": "privacyMinimizationPartition",
+        "status": "PASS",
+        "evidence": "24-pair privacy-safe proactively minimized view; co-partitioned with episodes 0063/0064/0065."
+      },
+      {
+        "name": "independentRuntimeReplay",
+        "status": "WARN",
+        "evidence": "Not performed by dataset-writer; sealed GREEN and static exact-commit validation only."
+      },
+      {
+        "name": "rlContract",
+        "status": "NOT_APPLICABLE",
+        "evidence": "No RL, preference, or evaluation artifact."
+      }
+    ]
+  },
+  "rawObservableEvents": [
+    {
+      "sequence": 0,
+      "timestamp": "2026-07-17T02:35:38.599Z",
+      "eventType": "sealed_provenance",
+      "actor": "trajectory-harness",
+      "toolName": null,
+      "arguments": null,
+      "result": {
+        "traceId": "4893b907-1471-480e-91be-1d6295a5ad80",
+        "captureMode": "RAW_EVENT_STREAM",
+        "agent": "spec-driven",
+        "promptVersion": "bdd-java-spec-driven-v9",
+        "runtimeToolRegistryFingerprint": "e173ee8606117faa8c98e39f2a851f2206b1505f9e1b60cb68e039bd33ad057d",
+        "metadataToolRegistryFingerprint": "e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5",
+        "handoffToolRegistryFingerprint": "e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5",
+        "runtimeMetadataAndHandoffAgree": false,
+        "complete": true,
+        "eventCount": 270,
+        "eventsSha256": "14f8baf43f4b0f3e20dbf304b29eebf0da80f99d61cfe343305d9abdb8d509f7",
+        "metadataSha256": "6791a3f69121af2b3d8b9e5f02bf53df43212f1fbc9ef93aff7dfc5f6eff8da4",
+        "sealSha256": "7679c5dac2d1f53e5dc963608f49809561e7b624ee2b490f01a56f58d6972d30",
+        "finalEventHash": "acfdc5c842de8a4533b68aeb71420ae751d6d314392f7ac627c5632edea61b58",
+        "traceDuration": "PT2H56M27.466S",
+        "largestEventGap": "PT2H49M56.567S"
+      },
+      "exitCode": null,
+      "summary": "sealedRawEventStreamWithRegistryAndLongRetryWarnings"
+    },
+    {
+      "sequence": 9,
+      "timestamp": "2026-07-17T02:36:01.472Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "printf 'TRACE_ID=%s\\nTRACE_PATH=%s\\nTRACE_METADATA_PATH=%s\\n' \"${MULTI_AGENT_TRACE_ID-}\" \"${MULTI_AGENT_TRACE_PATH-}\" \"${MULTI_AGENT_TRACE_METADATA_PATH-}\"",
+        "timeout": 10
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "captureAvailability"
+    },
+    {
+      "sequence": 11,
+      "timestamp": "2026-07-17T02:36:01.482Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "printf 'TRACE_ID=%s\\nTRACE_PATH=%s\\nTRACE_METADATA_PATH=%s\\n' \"${MULTI_AGENT_TRACE_ID-}\" \"${MULTI_AGENT_TRACE_PATH-}\" \"${MULTI_AGENT_TRACE_METADATA_PATH-}\"",
+        "timeout": 10
+      },
+      "result": "TRACE_ID=4893b907-1471-480e-91be-1d6295a5ad80\nTRACE_PATH=/home/paperboy/.pi/agent/trajectories/019f5dc5-436e-7600-9301-15f4d2cd4e03/4893b907-1471-480e-91be-1d6295a5ad80/events.jsonl\nTRACE_METADATA_PATH=/home/paperboy/.pi/agent/trajectories/019f5dc5-436e-7600-9301-15f4d2cd4e03/4893b907-1471-480e-91be-1d6295a5ad80/metadata.json\n",
+      "exitCode": 0,
+      "summary": "captureAvailability"
+    },
+    {
+      "sequence": 19,
+      "timestamp": "2026-07-17T02:36:11.171Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec --launcher-fingerprint",
+        "timeout": 30
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "launcherFingerprint"
+    },
+    {
+      "sequence": 20,
+      "timestamp": "2026-07-17T02:36:11.172Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec --launcher-fingerprint",
+        "timeout": 30
+      },
+      "result": "javaspec.launcher.version=1.0.0-RC4-dev-4a140c9\njavaspec.launcher.jar=/home/paperboy/.m2/repository/io/github/jvmspec/javaspec/1.0.0-RC4-dev-4a140c9/javaspec-1.0.0-RC4-dev-4a140c9.jar\njavaspec.launcher.sha256=09d4270b13c761d76ac27b876b4d883dace290477b3314ffbded008e97c84ba6\n",
+      "exitCode": 0,
+      "summary": "launcherFingerprint"
+    },
+    {
+      "sequence": 58,
+      "timestamp": "2026-07-17T02:36:47.764Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git status --short && printf 'HEAD=' && git rev-parse HEAD && printf 'TREE=' && git rev-parse 'HEAD^{tree}' && printf '%s\\n' '--- ADR ---' && find docs/adr -maxdepth 1 -type f -iname '*0013*' -print && printf '%s\\n' '--- nonce Java files ---' && find trust-engine-kms-domain/src -type f -iname '*nonce*.java' -print | sort && printf '%s\\n' '--- encryption production files ---' && find trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption -maxdepth 1 -type f -print | sort",
+        "timeout": 30
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "initialGitAndSubjectDiscovery"
+    },
+    {
+      "sequence": 59,
+      "timestamp": "2026-07-17T02:36:47.779Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git status --short && printf 'HEAD=' && git rev-parse HEAD && printf 'TREE=' && git rev-parse 'HEAD^{tree}' && printf '%s\\n' '--- ADR ---' && find docs/adr -maxdepth 1 -type f -iname '*0013*' -print && printf '%s\\n' '--- nonce Java files ---' && find trust-engine-kms-domain/src -type f -iname '*nonce*.java' -print | sort && printf '%s\\n' '--- encryption production files ---' && find trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption -maxdepth 1 -type f -print | sort",
+        "timeout": 30
+      },
+      "result": "?? .ide/\nHEAD=27c508dba3f298816abdc960befdcb28f839e42c\nTREE=84641871fad968d93fe63b36477eaf38ecc7454f\n--- ADR ---\ndocs/adr/0013-establish-bounded-provider-neutral-aes-256-gcm-encryption-with-durable-nonce-allocation.md\n--- nonce Java files ---\ntrust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidNonceFixedFieldException.java\ntrust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/NonceFixedField.java\ntrust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/NonceFixedFieldSpec.java\n--- encryption production files ---\ntrust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidKmsEncryptionSchemeException.java\ntrust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidNonceFixedFieldException.java\ntrust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/KmsEncryptionScheme.java\ntrust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/NonceFixedField.java\n",
+      "exitCode": 0,
+      "summary": "initialGitAndSubjectDiscovery"
+    },
+    {
+      "sequence": 90,
+      "timestamp": "2026-07-17T02:37:19.675Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter progress --report target/javaspec-nonce-high-water-baseline.json",
+        "timeout": 180
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "baseline51"
+    },
+    {
+      "sequence": 91,
+      "timestamp": "2026-07-17T02:37:20.340Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter progress --report target/javaspec-nonce-high-water-baseline.json",
+        "timeout": 180
+      },
+      "result": "Found 35 specification(s) in src/test/java.\nspec.com.magrathea.trustengine.kms.encryption.KmsEncryptionSchemeSpec describes enum com.magrathea.trustengine.kms.encryption.KmsEncryptionScheme; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/encryption/KmsEncryptionScheme.java\nspec.com.magrathea.trustengine.kms.encryption.NonceFixedFieldSpec describes record com.magrathea.trustengine.kms.encryption.NonceFixedField; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/encryption/NonceFixedField.java\nspec.com.magrathea.trustengine.kms.key.DestructionOperationIdSpec describes record com.magrathea.trustengine.kms.key.DestructionOperationId; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/DestructionOperationId.java\nspec.com.magrathea.trustengine.kms.key.KeyHandleSpec describes record com.magrathea.trustengine.kms.key.KeyHandle; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KeyHandle.java\nspec.com.magrathea.trustengine.kms.key.KeyLifecycleStateSpec describes enum com.magrathea.trustengine.kms.key.KeyLifecycleState; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KeyLifecycleState.java\nspec.com.magrathea.trustengine.kms.key.KeyMetadataSpec describes record com.magrathea.trustengine.kms.key.KeyMetadata; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java\nspec.com.magrathea.trustengine.kms.key.KeyOriginSpec describes enum com.magrathea.trustengine.kms.key.KeyOrigin; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KeyOrigin.java\nspec.com.magrathea.trustengine.kms.key.KmsKeyAlgorithmSpec describes enum com.magrathea.trustengine.kms.key.KmsKeyAlgorithm; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KmsKeyAlgorithm.java\nspec.com.magrathea.trustengine.kms.key.KmsKeyUsageSpec describes enum com.magrathea.trustengine.kms.key.KmsKeyUsage; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KmsKeyUsage.java\nspec.com.magrathea.trustengine.kms.policy.PolicyDecisionEffectSpec describes enum com.magrathea.trustengine.kms.policy.PolicyDecisionEffect; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyDecisionEffect.java\nspec.com.magrathea.trustengine.kms.policy.PolicyDecisionSpec describes record com.magrathea.trustengine.kms.policy.PolicyDecision; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyDecision.java\nspec.com.magrathea.trustengine.kms.policy.PolicyDenialEventSpec describes record com.magrathea.trustengine.kms.policy.PolicyDenialEvent; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyDenialEvent.java\nspec.com.magrathea.trustengine.kms.policy.PolicyEffectSpec describes enum com.magrathea.trustengine.kms.policy.PolicyEffect; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyEffect.java\nspec.com.magrathea.trustengine.kms.policy.PolicyEvaluationIdSpec describes record com.magrathea.trustengine.kms.policy.PolicyEvaluationId; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyEvaluationId.java\nspec.com.magrathea.trustengine.kms.policy.PolicyEvaluatorSpec describes com.magrathea.trustengine.kms.policy.PolicyEvaluator; class exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyEvaluator.java\nspec.com.magrathea.trustengine.kms.policy.PolicyIdSpec describes record com.magrathea.trustengine.kms.policy.PolicyId; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyId.java\nspec.com.magrathea.trustengine.kms.policy.PolicyOperationSpec describes enum com.magrathea.trustengine.kms.policy.PolicyOperation; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyOperation.java\nspec.com.magrathea.trustengine.kms.policy.PolicyRuleIdSpec describes record com.magrathea.trustengine.kms.policy.PolicyRuleId; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyRuleId.java\nspec.com.magrathea.trustengine.kms.policy.PolicyRuleSpec describes record com.magrathea.trustengine.kms.policy.PolicyRule; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyRule.java\nspec.com.magrathea.trustengine.kms.policy.PolicySnapshotSpec describes record com.magrathea.trustengine.kms.policy.PolicySnapshot; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicySnapshot.java\nspec.com.magrathea.trustengine.kms.policy.PolicyVersionSpec describes record com.magrathea.trustengine.kms.policy.PolicyVersion; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyVersion.java\nspec.com.magrathea.trustengine.kms.signing.Sha256PrehashedDigestSpec describes record com.magrathea.trustengine.kms.signing.Sha256PrehashedDigest; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/Sha256PrehashedDigest.java\nspec.com.magrathea.trustengine.kms.signing.SigningAuditEventIdSpec describes record com.magrathea.trustengine.kms.signing.SigningAuditEventId; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningAuditEventId.java\nspec.com.magrathea.trustengine.kms.signing.SigningAuditEventTypeSpec describes enum com.magrathea.trustengine.kms.signing.SigningAuditEventType; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningAuditEventType.java\nspec.com.magrathea.trustengine.kms.signing.SigningFailureResultSpec describes record com.magrathea.trustengine.kms.signing.SigningFailureResult; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningFailureResult.java\nspec.com.magrathea.trustengine.kms.signing.SigningOperationIdSpec describes record com.magrathea.trustengine.kms.signing.SigningOperationId; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationId.java\nspec.com.magrathea.trustengine.kms.signing.SigningOperationKindSpec describes enum com.magrathea.trustengine.kms.signing.SigningOperationKind; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationKind.java\nspec.com.magrathea.trustengine.kms.signing.SigningOperationStateSpec describes record com.magrathea.trustengine.kms.signing.SigningOperationState; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationState.java\nspec.com.magrathea.trustengine.kms.signing.SigningRequestBindingSpec describes record com.magrathea.trustengine.kms.signing.SigningRequestBinding; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningRequestBinding.java\nspec.com.magrathea.trustengine.kms.signing.SigningRequestFingerprintSpec describes record com.magrathea.trustengine.kms.signing.SigningRequestFingerprint; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningRequestFingerprint.java\nspec.com.magrathea.trustengine.kms.signing.SigningSchemeSpec describes enum com.magrathea.trustengine.kms.signing.SigningScheme; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningScheme.java\nspec.com.magrathea.trustengine.kms.signing.SigningSuccessResultSpec describes record com.magrathea.trustengine.kms.signing.SigningSuccessResult; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningSuccessResult.java\nspec.com.magrathea.trustengine.kms.signing.SigningTerminalOutcomeSpec describes enum com.magrathea.trustengine.kms.signing.SigningTerminalOutcome; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningTerminalOutcome.java\nspec.com.magrathea.trustengine.kms.signing.SigningTerminalResultSpec describes interface com.magrathea.trustengine.kms.signing.SigningTerminalResult; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningTerminalResult.java\nspec.com.magrathea.trustengine.kms.signing.SigningUncertainResultSpec describes record com.magrathea.trustengine.kms.signing.SigningUncertainResult; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningUncertainResult.java\nCompilation up to date (100 source file(s), target/javaspec-classes).\nExamples: 51 total, 51 passed, 0 failed, 0 broken, 0 skipped, 0 pending.\n",
+      "exitCode": 0,
+      "summary": "baseline51"
+    },
+    {
+      "sequence": 96,
+      "timestamp": "2026-07-17T02:37:26.914Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec describe com.magrathea.trustengine.kms.encryption.NonceHighWater",
+        "timeout": 60
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "describeNewSubject"
+    },
+    {
+      "sequence": 97,
+      "timestamp": "2026-07-17T02:37:27.207Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec describe com.magrathea.trustengine.kms.encryption.NonceHighWater",
+        "timeout": 60
+      },
+      "result": "Generated specification support: target/generated-sources/javaspec/spec/com/magrathea/trustengine/kms/encryption/NonceHighWaterSpecSupport.java\nGenerated specification: src/test/java/spec/com/magrathea/trustengine/kms/encryption/NonceHighWaterSpec.java\nSpecification class: spec.com.magrathea.trustengine.kms.encryption.NonceHighWaterSpec\nDescribed class: com.magrathea.trustengine.kms.encryption.NonceHighWater\nNo production class was generated. Run `javaspec run` to continue the PHPSpec-style workflow.\n",
+      "exitCode": 0,
+      "summary": "describeNewSubject"
+    },
+    {
+      "sequence": 103,
+      "timestamp": "2026-07-17T02:37:32.442Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "sha256sum trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/NonceHighWaterSpec.java && test ! -e trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/NonceHighWater.java && printf 'production=ABSENT\\n' && git diff --check && git diff --stat && git diff -- trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/NonceHighWaterSpec.java && git status --short",
+        "timeout": 30
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "postDescribeAbsenceAndHash"
+    },
+    {
+      "sequence": 105,
+      "timestamp": "2026-07-17T02:37:32.458Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "sha256sum trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/NonceHighWaterSpec.java && test ! -e trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/NonceHighWater.java && printf 'production=ABSENT\\n' && git diff --check && git diff --stat && git diff -- trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/NonceHighWaterSpec.java && git status --short",
+        "timeout": 30
+      },
+      "result": "007da7c467bba41740e8bc0dd8f670bbee838382062512130ed252fc914868a6  trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/NonceHighWaterSpec.java\nproduction=ABSENT\n?? .ide/\n?? trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/NonceHighWaterSpec.java\n",
+      "exitCode": 0,
+      "summary": "postDescribeAbsenceAndHash"
+    },
+    {
+      "sequence": 111,
+      "timestamp": "2026-07-17T02:38:21.465Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/NonceHighWaterSpec.java",
+        "edits": [
+          {
+            "oldText": "import com.magrathea.trustengine.kms.encryption.NonceHighWater;\n\npublic class NonceHighWaterSpec extends NonceHighWaterSpecSupport {\n    public void it_is_initializable() {\n        shouldHaveType(NonceHighWater.class);\n    }\n}\n",
+            "newText": "import com.magrathea.trustengine.kms.encryption.NonceFixedField;\nimport com.magrathea.trustengine.kms.encryption.NonceHighWater;\n\nimport java.lang.reflect.InvocationTargetException;\nimport java.util.Arrays;\n\npublic class NonceHighWaterSpec extends NonceHighWaterSpecSupport {\n    private static final long EXHAUSTED = 1L << 32;\n\n    /**\n     * ADR 0013; REQ-KMS-ENCRYPTION-005 and REQ-KMS-ENCRYPTION-006.\n     */\n    public void it_reserves_unsigned_counters_with_exact_nonces_until_permanently_exhausted() {\n        shouldBeARecord();\n        beConstructedWith(0L);\n\n        assertInvalidHighWater(-1L);\n        assertInvalidHighWater(EXHAUSTED + 1L);\n\n        byte[] fixedBytes = {\n                (byte) 0x80, 0x01, 0x23, 0x45, 0x67, (byte) 0x89, (byte) 0xab, (byte) 0xcd\n        };\n        NonceFixedField fixedField = new NonceFixedField(fixedBytes);\n\n        NonceHighWater.Reservation first = new NonceHighWater(0L).reserve(fixedField);\n        shouldEqual(first.selectedCounter(), 0L);\n        shouldEqual(first.nextHighWater(), new NonceHighWater(1L));\n        byte[] expectedFirstNonce = {\n                (byte) 0x80, 0x01, 0x23, 0x45, 0x67, (byte) 0x89, (byte) 0xab, (byte) 0xcd,\n                0, 0, 0, 0\n        };\n        shouldEqual(Arrays.equals(first.nonce(), expectedFirstNonce), true);\n\n        NonceHighWater.Reservation bigEndian =\n                new NonceHighWater(0x01020304L).reserve(fixedField);\n        byte[] expectedBigEndianNonce = {\n                (byte) 0x80, 0x01, 0x23, 0x45, 0x67, (byte) 0x89, (byte) 0xab, (byte) 0xcd,\n                0x01, 0x02, 0x03, 0x04\n        };\n        shouldEqual(Arrays.equals(bigEndian.nonce(), expectedBigEndianNonce), true);\n\n        byte[] exposedNonce = first.nonce();\n        exposedNonce[0] = 0;\n        shouldEqual(Arrays.equals(first.nonce(), expectedFirstNonce), true);\n        NonceHighWater.Reservation equalFirst =\n                new NonceHighWater(0L).reserve(new NonceFixedField(fixedBytes.clone()));\n        shouldEqual(first, equalFirst);\n        shouldEqual(first.hashCode(), equalFirst.hashCode());\n        shouldEqual(first.equals(bigEndian), false);\n\n        NonceHighWater.Reservation last =\n                new NonceHighWater(EXHAUSTED - 1L).reserve(fixedField);\n        shouldEqual(last.selectedCounter(), 0xffff_ffffL);\n        shouldEqual(last.nextHighWater(), new NonceHighWater(EXHAUSTED));\n        byte[] expectedLastNonce = {\n                (byte) 0x80, 0x01, 0x23, 0x45, 0x67, (byte) 0x89, (byte) 0xab, (byte) 0xcd,\n                (byte) 0xff, (byte) 0xff, (byte) 0xff, (byte) 0xff\n        };\n        shouldEqual(Arrays.equals(last.nonce(), expectedLastNonce), true);\n\n        assertExhausted(new NonceHighWater(EXHAUSTED), fixedField);\n    }\n\n    private void assertInvalidHighWater(long invalidValue) {\n        try {\n            new NonceHighWater(invalidValue);\n            throw new AssertionError(\"Expected invalid nonce high-water to be rejected\");\n        } catch (IllegalArgumentException invalidHighWater) {\n            shouldEqual(\n                    invalidHighWater.getClass().getName(),\n                    \"com.magrathea.trustengine.kms.encryption.InvalidNonceHighWaterException\");\n            shouldEqual(readCode(invalidHighWater), \"INVALID_NONCE_HIGH_WATER\");\n            shouldEqual(\n                    invalidHighWater.getMessage(),\n                    \"NonceHighWater must be between 0 and 4294967296 inclusive\");\n        }\n    }\n\n    private void assertExhausted(NonceHighWater exhausted, NonceFixedField fixedField) {\n        try {\n            exhausted.reserve(fixedField);\n            throw new AssertionError(\"Expected nonce reservation to be permanently exhausted\");\n        } catch (IllegalStateException exhaustion) {\n            shouldEqual(\n                    exhaustion.getClass().getName(),\n                    \"com.magrathea.trustengine.kms.encryption.EncryptionNonceExhaustedException\");\n            shouldEqual(readCode(exhaustion), \"ENCRYPTION_NONCE_EXHAUSTED\");\n            shouldEqual(exhaustion.getMessage(), \"No encryption nonce reservations remain\");\n        }\n    }\n\n    private String readCode(RuntimeException failure) {\n        try {\n            return (String) failure.getClass().getMethod(\"code\").invoke(failure);\n        } catch (NoSuchMethodException | IllegalAccessException | InvocationTargetException reflectionFailure) {\n            throw new AssertionError(\"Expected a stable typed nonce failure\", reflectionFailure);\n        }\n    }\n}\n"
+          }
+        ]
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "singleSpecificationEdit"
+    },
+    {
+      "sequence": 112,
+      "timestamp": "2026-07-17T02:38:21.465Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/NonceHighWaterSpec.java",
+        "edits": [
+          {
+            "oldText": "import com.magrathea.trustengine.kms.encryption.NonceHighWater;\n\npublic class NonceHighWaterSpec extends NonceHighWaterSpecSupport {\n    public void it_is_initializable() {\n        shouldHaveType(NonceHighWater.class);\n    }\n}\n",
+            "newText": "import com.magrathea.trustengine.kms.encryption.NonceFixedField;\nimport com.magrathea.trustengine.kms.encryption.NonceHighWater;\n\nimport java.lang.reflect.InvocationTargetException;\nimport java.util.Arrays;\n\npublic class NonceHighWaterSpec extends NonceHighWaterSpecSupport {\n    private static final long EXHAUSTED = 1L << 32;\n\n    /**\n     * ADR 0013; REQ-KMS-ENCRYPTION-005 and REQ-KMS-ENCRYPTION-006.\n     */\n    public void it_reserves_unsigned_counters_with_exact_nonces_until_permanently_exhausted() {\n        shouldBeARecord();\n        beConstructedWith(0L);\n\n        assertInvalidHighWater(-1L);\n        assertInvalidHighWater(EXHAUSTED + 1L);\n\n        byte[] fixedBytes = {\n                (byte) 0x80, 0x01, 0x23, 0x45, 0x67, (byte) 0x89, (byte) 0xab, (byte) 0xcd\n        };\n        NonceFixedField fixedField = new NonceFixedField(fixedBytes);\n\n        NonceHighWater.Reservation first = new NonceHighWater(0L).reserve(fixedField);\n        shouldEqual(first.selectedCounter(), 0L);\n        shouldEqual(first.nextHighWater(), new NonceHighWater(1L));\n        byte[] expectedFirstNonce = {\n                (byte) 0x80, 0x01, 0x23, 0x45, 0x67, (byte) 0x89, (byte) 0xab, (byte) 0xcd,\n                0, 0, 0, 0\n        };\n        shouldEqual(Arrays.equals(first.nonce(), expectedFirstNonce), true);\n\n        NonceHighWater.Reservation bigEndian =\n                new NonceHighWater(0x01020304L).reserve(fixedField);\n        byte[] expectedBigEndianNonce = {\n                (byte) 0x80, 0x01, 0x23, 0x45, 0x67, (byte) 0x89, (byte) 0xab, (byte) 0xcd,\n                0x01, 0x02, 0x03, 0x04\n        };\n        shouldEqual(Arrays.equals(bigEndian.nonce(), expectedBigEndianNonce), true);\n\n        byte[] exposedNonce = first.nonce();\n        exposedNonce[0] = 0;\n        shouldEqual(Arrays.equals(first.nonce(), expectedFirstNonce), true);\n        NonceHighWater.Reservation equalFirst =\n                new NonceHighWater(0L).reserve(new NonceFixedField(fixedBytes.clone()));\n        shouldEqual(first, equalFirst);\n        shouldEqual(first.hashCode(), equalFirst.hashCode());\n        shouldEqual(first.equals(bigEndian), false);\n\n        NonceHighWater.Reservation last =\n                new NonceHighWater(EXHAUSTED - 1L).reserve(fixedField);\n        shouldEqual(last.selectedCounter(), 0xffff_ffffL);\n        shouldEqual(last.nextHighWater(), new NonceHighWater(EXHAUSTED));\n        byte[] expectedLastNonce = {\n                (byte) 0x80, 0x01, 0x23, 0x45, 0x67, (byte) 0x89, (byte) 0xab, (byte) 0xcd,\n                (byte) 0xff, (byte) 0xff, (byte) 0xff, (byte) 0xff\n        };\n        shouldEqual(Arrays.equals(last.nonce(), expectedLastNonce), true);\n\n        assertExhausted(new NonceHighWater(EXHAUSTED), fixedField);\n    }\n\n    private void assertInvalidHighWater(long invalidValue) {\n        try {\n            new NonceHighWater(invalidValue);\n            throw new AssertionError(\"Expected invalid nonce high-water to be rejected\");\n        } catch (IllegalArgumentException invalidHighWater) {\n            shouldEqual(\n                    invalidHighWater.getClass().getName(),\n                    \"com.magrathea.trustengine.kms.encryption.InvalidNonceHighWaterException\");\n            shouldEqual(readCode(invalidHighWater), \"INVALID_NONCE_HIGH_WATER\");\n            shouldEqual(\n                    invalidHighWater.getMessage(),\n                    \"NonceHighWater must be between 0 and 4294967296 inclusive\");\n        }\n    }\n\n    private void assertExhausted(NonceHighWater exhausted, NonceFixedField fixedField) {\n        try {\n            exhausted.reserve(fixedField);\n            throw new AssertionError(\"Expected nonce reservation to be permanently exhausted\");\n        } catch (IllegalStateException exhaustion) {\n            shouldEqual(\n                    exhaustion.getClass().getName(),\n                    \"com.magrathea.trustengine.kms.encryption.EncryptionNonceExhaustedException\");\n            shouldEqual(readCode(exhaustion), \"ENCRYPTION_NONCE_EXHAUSTED\");\n            shouldEqual(exhaustion.getMessage(), \"No encryption nonce reservations remain\");\n        }\n    }\n\n    private String readCode(RuntimeException failure) {\n        try {\n            return (String) failure.getClass().getMethod(\"code\").invoke(failure);\n        } catch (NoSuchMethodException | IllegalAccessException | InvocationTargetException reflectionFailure) {\n            throw new AssertionError(\"Expected a stable typed nonce failure\", reflectionFailure);\n        }\n    }\n}\n"
+          }
+        ]
+      },
+      "result": "Successfully replaced 1 block(s) in trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/NonceHighWaterSpec.java.",
+      "exitCode": 0,
+      "summary": "singleSpecificationEdit"
+    },
+    {
+      "sequence": 129,
+      "timestamp": "2026-07-17T02:38:34.364Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --dry-run --compile --profile java21 --class com.magrathea.trustengine.kms.encryption.NonceHighWater --example it_reserves_unsigned_counters_with_exact_nonces_until_permanently_exhausted --stop-on-failure --formatter pretty --report target/javaspec-nonce-high-water-red.json",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "generatorNamingStop"
+    },
+    {
+      "sequence": 130,
+      "timestamp": "2026-07-17T02:38:34.783Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --dry-run --compile --profile java21 --class com.magrathea.trustengine.kms.encryption.NonceHighWater --example it_reserves_unsigned_counters_with_exact_nonces_until_permanently_exhausted --stop-on-failure --formatter pretty --report target/javaspec-nonce-high-water-red.json",
+        "timeout": 120
+      },
+      "result": "Found 1 specification(s) in src/test/java.\nAMBIGUOUS_RECORD_COMPONENT_NAME: subject com.magrathea.trustengine.kms.encryption.NonceHighWater, component index 0, inferred type long, available naming evidence [constructor parameter 'arg0', compatible accessors []], reason: no matching accessor expectation or reliable constructor parameter.\nSpec file: src/test/java/spec/com/magrathea/trustengine/kms/encryption/NonceHighWaterSpec.java\nProduction source was not written. Add one unambiguous zero-argument accessor expectation for each constructor value or use a reliably named local/formal parameter.\n\n\nCommand exited with code 1",
+      "exitCode": 1,
+      "summary": "generatorNamingStop"
+    },
+    {
+      "sequence": 135,
+      "timestamp": "2026-07-17T02:38:42.004Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/NonceHighWaterSpec.java",
+        "edits": [
+          {
+            "oldText": "        shouldBeARecord();\n        beConstructedWith(0L);\n",
+            "newText": "        shouldBeARecord();\n        long value = 0L;\n        beConstructedWith(value);\n"
+          }
+        ]
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "boundedGeneratorEvidenceCorrection"
+    },
+    {
+      "sequence": 136,
+      "timestamp": "2026-07-17T02:38:42.004Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/NonceHighWaterSpec.java",
+        "edits": [
+          {
+            "oldText": "        shouldBeARecord();\n        beConstructedWith(0L);\n",
+            "newText": "        shouldBeARecord();\n        long value = 0L;\n        beConstructedWith(value);\n"
+          }
+        ]
+      },
+      "result": "Successfully replaced 1 block(s) in trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/NonceHighWaterSpec.java.",
+      "exitCode": 0,
+      "summary": "boundedGeneratorEvidenceCorrection"
+    },
+    {
+      "sequence": 147,
+      "timestamp": "2026-07-17T02:38:48.548Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --dry-run --compile --profile java21 --class com.magrathea.trustengine.kms.encryption.NonceHighWater --example it_reserves_unsigned_counters_with_exact_nonces_until_permanently_exhausted --stop-on-failure --formatter pretty --report target/javaspec-nonce-high-water-red.json",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "meaningfulStructuralRed"
+    },
+    {
+      "sequence": 148,
+      "timestamp": "2026-07-17T02:38:48.968Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --dry-run --compile --profile java21 --class com.magrathea.trustengine.kms.encryption.NonceHighWater --example it_reserves_unsigned_counters_with_exact_nonces_until_permanently_exhausted --stop-on-failure --formatter pretty --report target/javaspec-nonce-high-water-red.json",
+        "timeout": 120
+      },
+      "result": "Found 1 specification(s) in src/test/java.\nWould update specification support: target/generated-sources/javaspec/spec/com/magrathea/trustengine/kms/encryption/NonceHighWaterSpecSupport.java\nspec.com.magrathea.trustengine.kms.encryption.NonceHighWaterSpec describes missing record com.magrathea.trustengine.kms.encryption.NonceHighWater.\nSpec file: src/test/java/spec/com/magrathea/trustengine/kms/encryption/NonceHighWaterSpec.java\nTarget path: src/main/java/com/magrathea/trustengine/kms/encryption/NonceHighWater.java\nWould generate record skeleton: src/main/java/com/magrathea/trustengine/kms/encryption/NonceHighWater.java\nDry-run found pending generation/update work; no files were written.\n\n\nCommand exited with code 1",
+      "exitCode": 1,
+      "summary": "meaningfulStructuralRed"
+    },
+    {
+      "sequence": 153,
+      "timestamp": "2026-07-17T02:38:54.215Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --generate --compile --profile java21 --class com.magrathea.trustengine.kms.encryption.NonceHighWater --example it_reserves_unsigned_counters_with_exact_nonces_until_permanently_exhausted --stop-on-failure --formatter pretty --report target/javaspec-nonce-high-water-generated-red.json",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "generationAndGeneratedRed"
+    },
+    {
+      "sequence": 154,
+      "timestamp": "2026-07-17T02:38:55.068Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --generate --compile --profile java21 --class com.magrathea.trustengine.kms.encryption.NonceHighWater --example it_reserves_unsigned_counters_with_exact_nonces_until_permanently_exhausted --stop-on-failure --formatter pretty --report target/javaspec-nonce-high-water-generated-red.json",
+        "timeout": 120
+      },
+      "result": "Found 1 specification(s) in src/test/java.\nUpdated specification support: target/generated-sources/javaspec/spec/com/magrathea/trustengine/kms/encryption/NonceHighWaterSpecSupport.java\nspec.com.magrathea.trustengine.kms.encryption.NonceHighWaterSpec describes missing record com.magrathea.trustengine.kms.encryption.NonceHighWater.\nSpec file: src/test/java/spec/com/magrathea/trustengine/kms/encryption/NonceHighWaterSpec.java\nTarget path: src/main/java/com/magrathea/trustengine/kms/encryption/NonceHighWater.java\nGenerated record skeleton: src/main/java/com/magrathea/trustengine/kms/encryption/NonceHighWater.java\nCompilation failed:\n  src/test/java/spec/com/magrathea/trustengine/kms/encryption/NonceHighWaterSpec.java:28:23: error: cannot find symbol   symbol:   class Reservation   location: class com.magrathea.trustengine.kms.encryption.NonceHighWater\n  src/test/java/spec/com/magrathea/trustengine/kms/encryption/NonceHighWaterSpec.java:28:66: error: cannot find symbol   symbol:   method reserve(com.magrathea.trustengine.kms.encryption.NonceFixedField)   location: class com.magrathea.trustengine.kms.encryption.NonceHighWater\n  src/test/java/spec/com/magrathea/trustengine/kms/encryption/NonceHighWaterSpec.java:37:23: error: cannot find symbol   symbol:   class Reservation   location: class com.magrathea.trustengine.kms.encryption.NonceHighWater\n  src/test/java/spec/com/magrathea/trustengine/kms/encryption/NonceHighWaterSpec.java:38:48: error: cannot find symbol   symbol:   method reserve(com.magrathea.trustengine.kms.encryption.NonceFixedField)   location: class com.magrathea.trustengine.kms.encryption.NonceHighWater\n  src/test/java/spec/com/magrathea/trustengine/kms/encryption/NonceHighWaterSpec.java:48:23: error: cannot find symbol   symbol:   class Reservation   location: class com.magrathea.trustengine.kms.encryption.NonceHighWater\n  src/test/java/spec/com/magrathea/trustengine/kms/encryption/NonceHighWaterSpec.java:49:39: error: cannot find symbol   symbol:   method reserve(com.magrathea.trustengine.kms.encryption.NonceFixedField)   location: class com.magrathea.trustengine.kms.encryption.NonceHighWater\n  src/test/java/spec/com/magrathea/trustengine/kms/encryption/NonceHighWaterSpec.java:54:23: error: cannot find symbol   symbol:   class Reservation   location: class com.magrathea.trustengine.kms.encryption.NonceHighWater\n  src/test/java/spec/com/magrathea/trustengine/kms/encryption/NonceHighWaterSpec.java:55:51: error: cannot find symbol   symbol:   method reserve(com.magrathea.trustengine.kms.encryption.NonceFixedField)   location: class com.magrathea.trustengine.kms.encryption.NonceHighWater\n  src/test/java/spec/com/magrathea/trustengine/kms/encryption/NonceHighWaterSpec.java:84:22: error: cannot find symbol   symbol:   method reserve(com.magrathea.trustengine.kms.encryption.NonceFixedField)   location: variable exhausted of type com.magrathea.trustengine.kms.encryption.NonceHighWater\n\n\nCommand exited with code 1",
+      "exitCode": 1,
+      "summary": "generationAndGeneratedRed"
+    },
+    {
+      "sequence": 159,
+      "timestamp": "2026-07-17T02:39:02.954Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "read",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/NonceHighWater.java"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "generatedSubjectRead"
+    },
+    {
+      "sequence": 160,
+      "timestamp": "2026-07-17T02:39:02.954Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "sha256sum trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/NonceHighWater.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/NonceHighWaterSpec.java && test ! -e trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidNonceHighWaterException.java && echo 'invalidException=ABSENT' && test ! -e trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/EncryptionNonceExhaustedException.java && echo 'exhaustedException=ABSENT' && git diff --check && git diff --stat && git diff -- trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/NonceHighWater.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/NonceHighWaterSpec.java && git status --short",
+        "timeout": 30
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "generatedPreGreenHashes"
+    },
+    {
+      "sequence": 161,
+      "timestamp": "2026-07-17T02:39:02.954Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "read",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/NonceHighWater.java"
+      },
+      "result": "package com.magrathea.trustengine.kms.encryption;\n\npublic record NonceHighWater(long value) { }\n",
+      "exitCode": 0,
+      "summary": "generatedSubjectRead"
+    },
+    {
+      "sequence": 162,
+      "timestamp": "2026-07-17T02:39:02.968Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "sha256sum trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/NonceHighWater.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/NonceHighWaterSpec.java && test ! -e trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidNonceHighWaterException.java && echo 'invalidException=ABSENT' && test ! -e trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/EncryptionNonceExhaustedException.java && echo 'exhaustedException=ABSENT' && git diff --check && git diff --stat && git diff -- trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/NonceHighWater.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/NonceHighWaterSpec.java && git status --short",
+        "timeout": 30
+      },
+      "result": "3e66a64c7d4084267467cf52547dd9a03c635f16904f57cb3b7d8e3665c54314  trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/NonceHighWater.java\ne8436cbaaf44c2eab9b115dbc74b8b91d9143777a09ad8d0f02e037b6d948ceb  trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/NonceHighWaterSpec.java\ninvalidException=ABSENT\nexhaustedException=ABSENT\n?? .ide/\n?? trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/NonceHighWater.java\n?? trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/NonceHighWaterSpec.java\n",
+      "exitCode": 0,
+      "summary": "generatedPreGreenHashes"
+    },
+    {
+      "sequence": 168,
+      "timestamp": "2026-07-17T02:39:24.355Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/NonceHighWater.java",
+        "edits": [
+          {
+            "oldText": "package com.magrathea.trustengine.kms.encryption;\n\npublic record NonceHighWater(long value) { }\n",
+            "newText": "package com.magrathea.trustengine.kms.encryption;\n\nimport java.util.Arrays;\nimport java.util.Objects;\n\npublic record NonceHighWater(long value) {\n    private static final long EXHAUSTED = 1L << 32;\n    private static final int NONCE_LENGTH = 12;\n    private static final int COUNTER_OFFSET = 8;\n\n    public NonceHighWater {\n        if (value < 0 || value > EXHAUSTED) {\n            throw new InvalidNonceHighWaterException();\n        }\n    }\n\n    public Reservation reserve(NonceFixedField fixedField) {\n        if (value == EXHAUSTED) {\n            throw new EncryptionNonceExhaustedException();\n        }\n\n        byte[] nonce = Arrays.copyOf(\n                Objects.requireNonNull(fixedField, \"fixedField\").bytes(),\n                NONCE_LENGTH);\n        nonce[COUNTER_OFFSET] = (byte) (value >>> 24);\n        nonce[COUNTER_OFFSET + 1] = (byte) (value >>> 16);\n        nonce[COUNTER_OFFSET + 2] = (byte) (value >>> 8);\n        nonce[COUNTER_OFFSET + 3] = (byte) value;\n        return new Reservation(value, new NonceHighWater(value + 1), nonce);\n    }\n\n    public static final class Reservation {\n        private final long selectedCounter;\n        private final NonceHighWater nextHighWater;\n        private final byte[] nonce;\n\n        private Reservation(\n                long selectedCounter,\n                NonceHighWater nextHighWater,\n                byte[] nonce) {\n            this.selectedCounter = selectedCounter;\n            this.nextHighWater = nextHighWater;\n            this.nonce = nonce.clone();\n        }\n\n        public long selectedCounter() {\n            return selectedCounter;\n        }\n\n        public NonceHighWater nextHighWater() {\n            return nextHighWater;\n        }\n\n        public byte[] nonce() {\n            return nonce.clone();\n        }\n\n        @Override\n        public boolean equals(Object candidate) {\n            return this == candidate\n                    || candidate instanceof Reservation other\n                    && selectedCounter == other.selectedCounter\n                    && nextHighWater.equals(other.nextHighWater)\n                    && Arrays.equals(nonce, other.nonce);\n        }\n\n        @Override\n        public int hashCode() {\n            int result = Long.hashCode(selectedCounter);\n            result = 31 * result + nextHighWater.hashCode();\n            return 31 * result + Arrays.hashCode(nonce);\n        }\n    }\n}\n"
+          }
+        ]
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "reservationGreenEdit"
+    },
+    {
+      "sequence": 169,
+      "timestamp": "2026-07-17T02:39:24.356Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/NonceHighWater.java",
+        "edits": [
+          {
+            "oldText": "package com.magrathea.trustengine.kms.encryption;\n\npublic record NonceHighWater(long value) { }\n",
+            "newText": "package com.magrathea.trustengine.kms.encryption;\n\nimport java.util.Arrays;\nimport java.util.Objects;\n\npublic record NonceHighWater(long value) {\n    private static final long EXHAUSTED = 1L << 32;\n    private static final int NONCE_LENGTH = 12;\n    private static final int COUNTER_OFFSET = 8;\n\n    public NonceHighWater {\n        if (value < 0 || value > EXHAUSTED) {\n            throw new InvalidNonceHighWaterException();\n        }\n    }\n\n    public Reservation reserve(NonceFixedField fixedField) {\n        if (value == EXHAUSTED) {\n            throw new EncryptionNonceExhaustedException();\n        }\n\n        byte[] nonce = Arrays.copyOf(\n                Objects.requireNonNull(fixedField, \"fixedField\").bytes(),\n                NONCE_LENGTH);\n        nonce[COUNTER_OFFSET] = (byte) (value >>> 24);\n        nonce[COUNTER_OFFSET + 1] = (byte) (value >>> 16);\n        nonce[COUNTER_OFFSET + 2] = (byte) (value >>> 8);\n        nonce[COUNTER_OFFSET + 3] = (byte) value;\n        return new Reservation(value, new NonceHighWater(value + 1), nonce);\n    }\n\n    public static final class Reservation {\n        private final long selectedCounter;\n        private final NonceHighWater nextHighWater;\n        private final byte[] nonce;\n\n        private Reservation(\n                long selectedCounter,\n                NonceHighWater nextHighWater,\n                byte[] nonce) {\n            this.selectedCounter = selectedCounter;\n            this.nextHighWater = nextHighWater;\n            this.nonce = nonce.clone();\n        }\n\n        public long selectedCounter() {\n            return selectedCounter;\n        }\n\n        public NonceHighWater nextHighWater() {\n            return nextHighWater;\n        }\n\n        public byte[] nonce() {\n            return nonce.clone();\n        }\n\n        @Override\n        public boolean equals(Object candidate) {\n            return this == candidate\n                    || candidate instanceof Reservation other\n                    && selectedCounter == other.selectedCounter\n                    && nextHighWater.equals(other.nextHighWater)\n                    && Arrays.equals(nonce, other.nonce);\n        }\n\n        @Override\n        public int hashCode() {\n            int result = Long.hashCode(selectedCounter);\n            result = 31 * result + nextHighWater.hashCode();\n            return 31 * result + Arrays.hashCode(nonce);\n        }\n    }\n}\n"
+          }
+        ]
+      },
+      "result": "Successfully replaced 1 block(s) in trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/NonceHighWater.java.",
+      "exitCode": 0,
+      "summary": "reservationGreenEdit"
+    },
+    {
+      "sequence": 180,
+      "timestamp": "2026-07-17T02:39:31.864Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "write",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidNonceHighWaterException.java",
+        "content": "package com.magrathea.trustengine.kms.encryption;\n\npublic final class InvalidNonceHighWaterException extends IllegalArgumentException {\n    private static final String CODE = \"INVALID_NONCE_HIGH_WATER\";\n    private static final String MESSAGE =\n            \"NonceHighWater must be between 0 and 4294967296 inclusive\";\n\n    InvalidNonceHighWaterException() {\n        super(MESSAGE);\n    }\n\n    public String code() {\n        return CODE;\n    }\n}\n"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "invalidRangeExceptionWrite"
+    },
+    {
+      "sequence": 181,
+      "timestamp": "2026-07-17T02:39:31.864Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "write",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidNonceHighWaterException.java",
+        "content": "package com.magrathea.trustengine.kms.encryption;\n\npublic final class InvalidNonceHighWaterException extends IllegalArgumentException {\n    private static final String CODE = \"INVALID_NONCE_HIGH_WATER\";\n    private static final String MESSAGE =\n            \"NonceHighWater must be between 0 and 4294967296 inclusive\";\n\n    InvalidNonceHighWaterException() {\n        super(MESSAGE);\n    }\n\n    public String code() {\n        return CODE;\n    }\n}\n"
+      },
+      "result": "Successfully wrote 445 bytes to trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidNonceHighWaterException.java",
+      "exitCode": 0,
+      "summary": "invalidRangeExceptionWrite"
+    },
+    {
+      "sequence": 192,
+      "timestamp": "2026-07-17T02:39:40.694Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "write",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/EncryptionNonceExhaustedException.java",
+        "content": "package com.magrathea.trustengine.kms.encryption;\n\npublic final class EncryptionNonceExhaustedException extends IllegalStateException {\n    private static final String CODE = \"ENCRYPTION_NONCE_EXHAUSTED\";\n    private static final String MESSAGE = \"No encryption nonce reservations remain\";\n\n    EncryptionNonceExhaustedException() {\n        super(MESSAGE);\n    }\n\n    public String code() {\n        return CODE;\n    }\n}\n"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "exhaustionExceptionWrite"
+    },
+    {
+      "sequence": 193,
+      "timestamp": "2026-07-17T02:39:40.694Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "write",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/EncryptionNonceExhaustedException.java",
+        "content": "package com.magrathea.trustengine.kms.encryption;\n\npublic final class EncryptionNonceExhaustedException extends IllegalStateException {\n    private static final String CODE = \"ENCRYPTION_NONCE_EXHAUSTED\";\n    private static final String MESSAGE = \"No encryption nonce reservations remain\";\n\n    EncryptionNonceExhaustedException() {\n        super(MESSAGE);\n    }\n\n    public String code() {\n        return CODE;\n    }\n}\n"
+      },
+      "result": "Successfully wrote 420 bytes to trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/EncryptionNonceExhaustedException.java",
+      "exitCode": 0,
+      "summary": "exhaustionExceptionWrite"
+    },
+    {
+      "sequence": 197,
+      "timestamp": "2026-07-17T05:29:37.261Z",
+      "eventType": "assistant_tool_call_unexecuted",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git diff --check && git diff --stat && git diff --no-index -- /dev/null <exhaustion-exception-path> || test $? -eq 1"
+      },
+      "result": {
+        "status": "PROVIDER_RESPONSE_TERMINATED",
+        "willRetry": true,
+        "toolExecutionStarted": false,
+        "toolObservationExists": false,
+        "replacementStartSequence": 203
+      },
+      "exitCode": null,
+      "summary": "unexecutedProviderTerminatedProposalAfterLongEventGap"
+    },
+    {
+      "sequence": 209,
+      "timestamp": "2026-07-17T05:29:48.929Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --class com.magrathea.trustengine.kms.encryption.NonceHighWater --example it_reserves_unsigned_counters_with_exact_nonces_until_permanently_exhausted --stop-on-failure --formatter pretty --report target/javaspec-nonce-high-water-green.json",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "selectedGreen"
+    },
+    {
+      "sequence": 210,
+      "timestamp": "2026-07-17T05:29:49.917Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --class com.magrathea.trustengine.kms.encryption.NonceHighWater --example it_reserves_unsigned_counters_with_exact_nonces_until_permanently_exhausted --stop-on-failure --formatter pretty --report target/javaspec-nonce-high-water-green.json",
+        "timeout": 120
+      },
+      "result": "Found 1 specification(s) in src/test/java.\nspec.com.magrathea.trustengine.kms.encryption.NonceHighWaterSpec describes record com.magrathea.trustengine.kms.encryption.NonceHighWater; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/encryption/NonceHighWater.java\nCompiled 104 source file(s) to target/javaspec-classes.\nExample results:\n  PASSED spec.com.magrathea.trustengine.kms.encryption.NonceHighWaterSpec#it_reserves_unsigned_counters_with_exact_nonces_until_permanently_exhausted (it reserves unsigned counters with exact nonces until permanently exhausted)\nExamples: 1 total, 1 passed, 0 failed, 0 broken, 0 skipped, 0 pending.\n",
+      "exitCode": 0,
+      "summary": "selectedGreen"
+    },
+    {
+      "sequence": 215,
+      "timestamp": "2026-07-17T05:29:54.978Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --class com.magrathea.trustengine.kms.encryption.NonceHighWater --formatter progress --report target/javaspec-nonce-high-water-full-spec.json",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "fullSubjectGreen"
+    },
+    {
+      "sequence": 216,
+      "timestamp": "2026-07-17T05:29:55.391Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --class com.magrathea.trustengine.kms.encryption.NonceHighWater --formatter progress --report target/javaspec-nonce-high-water-full-spec.json",
+        "timeout": 120
+      },
+      "result": "Found 1 specification(s) in src/test/java.\nspec.com.magrathea.trustengine.kms.encryption.NonceHighWaterSpec describes record com.magrathea.trustengine.kms.encryption.NonceHighWater; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/encryption/NonceHighWater.java\nCompilation up to date (104 source file(s), target/javaspec-classes).\nExamples: 1 total, 1 passed, 0 failed, 0 broken, 0 skipped, 0 pending.\n",
+      "exitCode": 0,
+      "summary": "fullSubjectGreen"
+    },
+    {
+      "sequence": 221,
+      "timestamp": "2026-07-17T05:29:58.636Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter progress --report target/javaspec-nonce-high-water-full-domain.json",
+        "timeout": 180
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "fullDomainGreen52"
+    },
+    {
+      "sequence": 222,
+      "timestamp": "2026-07-17T05:29:59.262Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter progress --report target/javaspec-nonce-high-water-full-domain.json",
+        "timeout": 180
+      },
+      "result": "Found 36 specification(s) in src/test/java.\nspec.com.magrathea.trustengine.kms.encryption.KmsEncryptionSchemeSpec describes enum com.magrathea.trustengine.kms.encryption.KmsEncryptionScheme; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/encryption/KmsEncryptionScheme.java\nspec.com.magrathea.trustengine.kms.encryption.NonceFixedFieldSpec describes record com.magrathea.trustengine.kms.encryption.NonceFixedField; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/encryption/NonceFixedField.java\nspec.com.magrathea.trustengine.kms.encryption.NonceHighWaterSpec describes record com.magrathea.trustengine.kms.encryption.NonceHighWater; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/encryption/NonceHighWater.java\nspec.com.magrathea.trustengine.kms.key.DestructionOperationIdSpec describes record com.magrathea.trustengine.kms.key.DestructionOperationId; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/DestructionOperationId.java\nspec.com.magrathea.trustengine.kms.key.KeyHandleSpec describes record com.magrathea.trustengine.kms.key.KeyHandle; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KeyHandle.java\nspec.com.magrathea.trustengine.kms.key.KeyLifecycleStateSpec describes enum com.magrathea.trustengine.kms.key.KeyLifecycleState; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KeyLifecycleState.java\nspec.com.magrathea.trustengine.kms.key.KeyMetadataSpec describes record com.magrathea.trustengine.kms.key.KeyMetadata; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java\nspec.com.magrathea.trustengine.kms.key.KeyOriginSpec describes enum com.magrathea.trustengine.kms.key.KeyOrigin; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KeyOrigin.java\nspec.com.magrathea.trustengine.kms.key.KmsKeyAlgorithmSpec describes enum com.magrathea.trustengine.kms.key.KmsKeyAlgorithm; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KmsKeyAlgorithm.java\nspec.com.magrathea.trustengine.kms.key.KmsKeyUsageSpec describes enum com.magrathea.trustengine.kms.key.KmsKeyUsage; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KmsKeyUsage.java\nspec.com.magrathea.trustengine.kms.policy.PolicyDecisionEffectSpec describes enum com.magrathea.trustengine.kms.policy.PolicyDecisionEffect; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyDecisionEffect.java\nspec.com.magrathea.trustengine.kms.policy.PolicyDecisionSpec describes record com.magrathea.trustengine.kms.policy.PolicyDecision; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyDecision.java\nspec.com.magrathea.trustengine.kms.policy.PolicyDenialEventSpec describes record com.magrathea.trustengine.kms.policy.PolicyDenialEvent; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyDenialEvent.java\nspec.com.magrathea.trustengine.kms.policy.PolicyEffectSpec describes enum com.magrathea.trustengine.kms.policy.PolicyEffect; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyEffect.java\nspec.com.magrathea.trustengine.kms.policy.PolicyEvaluationIdSpec describes record com.magrathea.trustengine.kms.policy.PolicyEvaluationId; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyEvaluationId.java\nspec.com.magrathea.trustengine.kms.policy.PolicyEvaluatorSpec describes com.magrathea.trustengine.kms.policy.PolicyEvaluator; class exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyEvaluator.java\nspec.com.magrathea.trustengine.kms.policy.PolicyIdSpec describes record com.magrathea.trustengine.kms.policy.PolicyId; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyId.java\nspec.com.magrathea.trustengine.kms.policy.PolicyOperationSpec describes enum com.magrathea.trustengine.kms.policy.PolicyOperation; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyOperation.java\nspec.com.magrathea.trustengine.kms.policy.PolicyRuleIdSpec describes record com.magrathea.trustengine.kms.policy.PolicyRuleId; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyRuleId.java\nspec.com.magrathea.trustengine.kms.policy.PolicyRuleSpec describes record com.magrathea.trustengine.kms.policy.PolicyRule; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyRule.java\nspec.com.magrathea.trustengine.kms.policy.PolicySnapshotSpec describes record com.magrathea.trustengine.kms.policy.PolicySnapshot; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicySnapshot.java\nspec.com.magrathea.trustengine.kms.policy.PolicyVersionSpec describes record com.magrathea.trustengine.kms.policy.PolicyVersion; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyVersion.java\nspec.com.magrathea.trustengine.kms.signing.Sha256PrehashedDigestSpec describes record com.magrathea.trustengine.kms.signing.Sha256PrehashedDigest; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/Sha256PrehashedDigest.java\nspec.com.magrathea.trustengine.kms.signing.SigningAuditEventIdSpec describes record com.magrathea.trustengine.kms.signing.SigningAuditEventId; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningAuditEventId.java\nspec.com.magrathea.trustengine.kms.signing.SigningAuditEventTypeSpec describes enum com.magrathea.trustengine.kms.signing.SigningAuditEventType; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningAuditEventType.java\nspec.com.magrathea.trustengine.kms.signing.SigningFailureResultSpec describes record com.magrathea.trustengine.kms.signing.SigningFailureResult; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningFailureResult.java\nspec.com.magrathea.trustengine.kms.signing.SigningOperationIdSpec describes record com.magrathea.trustengine.kms.signing.SigningOperationId; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationId.java\nspec.com.magrathea.trustengine.kms.signing.SigningOperationKindSpec describes enum com.magrathea.trustengine.kms.signing.SigningOperationKind; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationKind.java\nspec.com.magrathea.trustengine.kms.signing.SigningOperationStateSpec describes record com.magrathea.trustengine.kms.signing.SigningOperationState; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationState.java\nspec.com.magrathea.trustengine.kms.signing.SigningRequestBindingSpec describes record com.magrathea.trustengine.kms.signing.SigningRequestBinding; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningRequestBinding.java\nspec.com.magrathea.trustengine.kms.signing.SigningRequestFingerprintSpec describes record com.magrathea.trustengine.kms.signing.SigningRequestFingerprint; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningRequestFingerprint.java\nspec.com.magrathea.trustengine.kms.signing.SigningSchemeSpec describes enum com.magrathea.trustengine.kms.signing.SigningScheme; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningScheme.java\nspec.com.magrathea.trustengine.kms.signing.SigningSuccessResultSpec describes record com.magrathea.trustengine.kms.signing.SigningSuccessResult; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningSuccessResult.java\nspec.com.magrathea.trustengine.kms.signing.SigningTerminalOutcomeSpec describes enum com.magrathea.trustengine.kms.signing.SigningTerminalOutcome; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningTerminalOutcome.java\nspec.com.magrathea.trustengine.kms.signing.SigningTerminalResultSpec describes interface com.magrathea.trustengine.kms.signing.SigningTerminalResult; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningTerminalResult.java\nspec.com.magrathea.trustengine.kms.signing.SigningUncertainResultSpec describes record com.magrathea.trustengine.kms.signing.SigningUncertainResult; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningUncertainResult.java\nCompilation up to date (104 source file(s), target/javaspec-classes).\nExamples: 52 total, 52 passed, 0 failed, 0 broken, 0 skipped, 0 pending.\n",
+      "exitCode": 0,
+      "summary": "fullDomainGreen52"
+    },
+    {
+      "sequence": 227,
+      "timestamp": "2026-07-17T05:30:04.238Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "mvn -pl trust-engine-kms-domain -am verify > trust-engine-kms-domain/target/nonce-high-water-maven-verify.log 2>&1; status=$?; tail -n 35 trust-engine-kms-domain/target/nonce-high-water-maven-verify.log; exit $status",
+        "timeout": 300
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "mavenGreen52"
+    },
+    {
+      "sequence": 228,
+      "timestamp": "2026-07-17T05:30:08.368Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "mvn -pl trust-engine-kms-domain -am verify > trust-engine-kms-domain/target/nonce-high-water-maven-verify.log 2>&1; status=$?; tail -n 35 trust-engine-kms-domain/target/nonce-high-water-maven-verify.log; exit $status",
+        "timeout": 300
+      },
+      "result": "[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in spec.com.magrathea.trustengine.kms.signing.SigningSchemeSpec\n[INFO] Running spec.com.magrathea.trustengine.kms.signing.SigningSuccessResultSpec\n[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s -- in spec.com.magrathea.trustengine.kms.signing.SigningSuccessResultSpec\n[INFO] Running spec.com.magrathea.trustengine.kms.signing.SigningTerminalOutcomeSpec\n[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s -- in spec.com.magrathea.trustengine.kms.signing.SigningTerminalOutcomeSpec\n[INFO] Running spec.com.magrathea.trustengine.kms.signing.SigningTerminalResultSpec\n[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s -- in spec.com.magrathea.trustengine.kms.signing.SigningTerminalResultSpec\n[INFO] Running spec.com.magrathea.trustengine.kms.signing.SigningUncertainResultSpec\n[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s -- in spec.com.magrathea.trustengine.kms.signing.SigningUncertainResultSpec\n[INFO] \n[INFO] Results:\n[INFO] \n[INFO] Tests run: 52, Failures: 0, Errors: 0, Skipped: 0\n[INFO] \n[INFO] \n[INFO] --- jar:3.5.0:jar (default-jar) @ trust-engine-kms-domain ---\n[INFO] Building jar: /home/paperboy/workspace/magrathea-pki/trust-engine-kms-domain/target/trust-engine-kms-domain-1.0.0-SNAPSHOT.jar\n[INFO] \n[INFO] --- javaspec:1.0.0-RC4-dev-4a140c9:run (javaspec-verify) @ trust-engine-kms-domain ---\n[INFO] javaspec: running suite 'default' from /home/paperboy/workspace/magrathea-pki/trust-engine-kms-domain/src/test/java.\n[INFO] javaspec: formatter progress.\n[INFO] javaspec: found 36 specification(s).\n[INFO] javaspec: examples total=52, passed=52, failed=0, broken=0, skipped=0, pending=0.\n[INFO] javaspec: Examples: 52 total, 52 passed, 0 failed, 0 broken, 0 skipped, 0 pending.\n[INFO] ------------------------------------------------------------------------\n[INFO] Reactor Summary for Magrathea PKI Trust Engine 1.0.0-SNAPSHOT:\n[INFO] \n[INFO] Magrathea PKI Trust Engine ......................... SUCCESS [  0.001 s]\n[INFO] Trust Engine KMS Domain ............................ SUCCESS [  3.454 s]\n[INFO] ------------------------------------------------------------------------\n[INFO] BUILD SUCCESS\n[INFO] ------------------------------------------------------------------------\n[INFO] Total time:  3.609 s\n[INFO] Finished at: 2026-07-17T07:30:08+02:00\n[INFO] ------------------------------------------------------------------------\n",
+      "exitCode": 0,
+      "summary": "mavenGreen52"
+    },
+    {
+      "sequence": 233,
+      "timestamp": "2026-07-17T05:30:39.009Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git add -- trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/EncryptionNonceExhaustedException.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidNonceHighWaterException.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/NonceHighWater.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/NonceHighWaterSpec.java && git diff --cached --check && git diff --cached --stat && git diff --cached -- trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/EncryptionNonceExhaustedException.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidNonceHighWaterException.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/NonceHighWater.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/NonceHighWaterSpec.java && git status --short",
+        "timeout": 60
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "stageAndCompletePatchReview"
+    },
+    {
+      "sequence": 234,
+      "timestamp": "2026-07-17T05:30:39.023Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git add -- trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/EncryptionNonceExhaustedException.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidNonceHighWaterException.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/NonceHighWater.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/NonceHighWaterSpec.java && git diff --cached --check && git diff --cached --stat && git diff --cached -- trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/EncryptionNonceExhaustedException.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidNonceHighWaterException.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/NonceHighWater.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/NonceHighWaterSpec.java && git status --short",
+        "timeout": 60
+      },
+      "result": " .../EncryptionNonceExhaustedException.java         |  14 +++\n .../encryption/InvalidNonceHighWaterException.java |  15 +++\n .../trustengine/kms/encryption/NonceHighWater.java |  74 +++++++++++++++\n .../kms/encryption/NonceHighWaterSpec.java         | 102 +++++++++++++++++++++\n 4 files changed, 205 insertions(+)\ndiff --git a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/EncryptionNonceExhaustedException.java b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/EncryptionNonceExhaustedException.java\nnew file mode 100644\nindex 0000000..41b8d8a\n--- /dev/null\n+++ b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/EncryptionNonceExhaustedException.java\n@@ -0,0 +1,14 @@\n+package com.magrathea.trustengine.kms.encryption;\n+\n+public final class EncryptionNonceExhaustedException extends IllegalStateException {\n+    private static final String CODE = \"ENCRYPTION_NONCE_EXHAUSTED\";\n+    private static final String MESSAGE = \"No encryption nonce reservations remain\";\n+\n+    EncryptionNonceExhaustedException() {\n+        super(MESSAGE);\n+    }\n+\n+    public String code() {\n+        return CODE;\n+    }\n+}\ndiff --git a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidNonceHighWaterException.java b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidNonceHighWaterException.java\nnew file mode 100644\nindex 0000000..f1c96a6\n--- /dev/null\n+++ b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidNonceHighWaterException.java\n@@ -0,0 +1,15 @@\n+package com.magrathea.trustengine.kms.encryption;\n+\n+public final class InvalidNonceHighWaterException extends IllegalArgumentException {\n+    private static final String CODE = \"INVALID_NONCE_HIGH_WATER\";\n+    private static final String MESSAGE =\n+            \"NonceHighWater must be between 0 and 4294967296 inclusive\";\n+\n+    InvalidNonceHighWaterException() {\n+        super(MESSAGE);\n+    }\n+\n+    public String code() {\n+        return CODE;\n+    }\n+}\ndiff --git a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/NonceHighWater.java b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/NonceHighWater.java\nnew file mode 100644\nindex 0000000..a76d988\n--- /dev/null\n+++ b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/NonceHighWater.java\n@@ -0,0 +1,74 @@\n+package com.magrathea.trustengine.kms.encryption;\n+\n+import java.util.Arrays;\n+import java.util.Objects;\n+\n+public record NonceHighWater(long value) {\n+    private static final long EXHAUSTED = 1L << 32;\n+    private static final int NONCE_LENGTH = 12;\n+    private static final int COUNTER_OFFSET = 8;\n+\n+    public NonceHighWater {\n+        if (value < 0 || value > EXHAUSTED) {\n+            throw new InvalidNonceHighWaterException();\n+        }\n+    }\n+\n+    public Reservation reserve(NonceFixedField fixedField) {\n+        if (value == EXHAUSTED) {\n+            throw new EncryptionNonceExhaustedException();\n+        }\n+\n+        byte[] nonce = Arrays.copyOf(\n+                Objects.requireNonNull(fixedField, \"fixedField\").bytes(),\n+                NONCE_LENGTH);\n+        nonce[COUNTER_OFFSET] = (byte) (value >>> 24);\n+        nonce[COUNTER_OFFSET + 1] = (byte) (value >>> 16);\n+        nonce[COUNTER_OFFSET + 2] = (byte) (value >>> 8);\n+        nonce[COUNTER_OFFSET + 3] = (byte) value;\n+        return new Reservation(value, new NonceHighWater(value + 1), nonce);\n+    }\n+\n+    public static final class Reservation {\n+        private final long selectedCounter;\n+        private final NonceHighWater nextHighWater;\n+        private final byte[] nonce;\n+\n+        private Reservation(\n+                long selectedCounter,\n+                NonceHighWater nextHighWater,\n+                byte[] nonce) {\n+            this.selectedCounter = selectedCounter;\n+            this.nextHighWater = nextHighWater;\n+            this.nonce = nonce.clone();\n+        }\n+\n+        public long selectedCounter() {\n+            return selectedCounter;\n+        }\n+\n+        public NonceHighWater nextHighWater() {\n+            return nextHighWater;\n+        }\n+\n+        public byte[] nonce() {\n+            return nonce.clone();\n+        }\n+\n+        @Override\n+        public boolean equals(Object candidate) {\n+            return this == candidate\n+                    || candidate instanceof Reservation other\n+                    && selectedCounter == other.selectedCounter\n+                    && nextHighWater.equals(other.nextHighWater)\n+                    && Arrays.equals(nonce, other.nonce);\n+        }\n+\n+        @Override\n+        public int hashCode() {\n+            int result = Long.hashCode(selectedCounter);\n+            result = 31 * result + nextHighWater.hashCode();\n+            return 31 * result + Arrays.hashCode(nonce);\n+        }\n+    }\n+}\ndiff --git a/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/NonceHighWaterSpec.java b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/NonceHighWaterSpec.java\nnew file mode 100644\nindex 0000000..acf0068\n--- /dev/null\n+++ b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/NonceHighWaterSpec.java\n@@ -0,0 +1,102 @@\n+package spec.com.magrathea.trustengine.kms.encryption;\n+\n+import com.magrathea.trustengine.kms.encryption.NonceFixedField;\n+import com.magrathea.trustengine.kms.encryption.NonceHighWater;\n+\n+import java.lang.reflect.InvocationTargetException;\n+import java.util.Arrays;\n+\n+public class NonceHighWaterSpec extends NonceHighWaterSpecSupport {\n+    private static final long EXHAUSTED = 1L << 32;\n+\n+    /**\n+     * ADR 0013; REQ-KMS-ENCRYPTION-005 and REQ-KMS-ENCRYPTION-006.\n+     */\n+    public void it_reserves_unsigned_counters_with_exact_nonces_until_permanently_exhausted() {\n+        shouldBeARecord();\n+        long value = 0L;\n+        beConstructedWith(value);\n+\n+        assertInvalidHighWater(-1L);\n+        assertInvalidHighWater(EXHAUSTED + 1L);\n+\n+        byte[] fixedBytes = {\n+                (byte) 0x80, 0x01, 0x23, 0x45, 0x67, (byte) 0x89, (byte) 0xab, (byte) 0xcd\n+        };\n+        NonceFixedField fixedField = new NonceFixedField(fixedBytes);\n+\n+        NonceHighWater.Reservation first = new NonceHighWater(0L).reserve(fixedField);\n+        shouldEqual(first.selectedCounter(), 0L);\n+        shouldEqual(first.nextHighWater(), new NonceHighWater(1L));\n+        byte[] expectedFirstNonce = {\n+                (byte) 0x80, 0x01, 0x23, 0x45, 0x67, (byte) 0x89, (byte) 0xab, (byte) 0xcd,\n+                0, 0, 0, 0\n+        };\n+        shouldEqual(Arrays.equals(first.nonce(), expectedFirstNonce), true);\n+\n+        NonceHighWater.Reservation bigEndian =\n+                new NonceHighWater(0x01020304L).reserve(fixedField);\n+        byte[] expectedBigEndianNonce = {\n+                (byte) 0x80, 0x01, 0x23, 0x45, 0x67, (byte) 0x89, (byte) 0xab, (byte) 0xcd,\n+                0x01, 0x02, 0x03, 0x04\n+        };\n+        shouldEqual(Arrays.equals(bigEndian.nonce(), expectedBigEndianNonce), true);\n+\n+        byte[] exposedNonce = first.nonce();\n+        exposedNonce[0] = 0;\n+        shouldEqual(Arrays.equals(first.nonce(), expectedFirstNonce), true);\n+        NonceHighWater.Reservation equalFirst =\n+                new NonceHighWater(0L).reserve(new NonceFixedField(fixedBytes.clone()));\n+        shouldEqual(first, equalFirst);\n+        shouldEqual(first.hashCode(), equalFirst.hashCode());\n+        shouldEqual(first.equals(bigEndian), false);\n+\n+        NonceHighWater.Reservation last =\n+                new NonceHighWater(EXHAUSTED - 1L).reserve(fixedField);\n+        shouldEqual(last.selectedCounter(), 0xffff_ffffL);\n+        shouldEqual(last.nextHighWater(), new NonceHighWater(EXHAUSTED));\n+        byte[] expectedLastNonce = {\n+                (byte) 0x80, 0x01, 0x23, 0x45, 0x67, (byte) 0x89, (byte) 0xab, (byte) 0xcd,\n+                (byte) 0xff, (byte) 0xff, (byte) 0xff, (byte) 0xff\n+        };\n+        shouldEqual(Arrays.equals(last.nonce(), expectedLastNonce), true);\n+\n+        assertExhausted(new NonceHighWater(EXHAUSTED), fixedField);\n+    }\n+\n+    private void assertInvalidHighWater(long invalidValue) {\n+        try {\n+            new NonceHighWater(invalidValue);\n+            throw new AssertionError(\"Expected invalid nonce high-water to be rejected\");\n+        } catch (IllegalArgumentException invalidHighWater) {\n+            shouldEqual(\n+                    invalidHighWater.getClass().getName(),\n+                    \"com.magrathea.trustengine.kms.encryption.InvalidNonceHighWaterException\");\n+            shouldEqual(readCode(invalidHighWater), \"INVALID_NONCE_HIGH_WATER\");\n+            shouldEqual(\n+                    invalidHighWater.getMessage(),\n+                    \"NonceHighWater must be between 0 and 4294967296 inclusive\");\n+        }\n+    }\n+\n+    private void assertExhausted(NonceHighWater exhausted, NonceFixedField fixedField) {\n+        try {\n+            exhausted.reserve(fixedField);\n+            throw new AssertionError(\"Expected nonce reservation to be permanently exhausted\");\n+        } catch (IllegalStateException exhaustion) {\n+            shouldEqual(\n+                    exhaustion.getClass().getName(),\n+                    \"com.magrathea.trustengine.kms.encryption.EncryptionNonceExhaustedException\");\n+            shouldEqual(readCode(exhaustion), \"ENCRYPTION_NONCE_EXHAUSTED\");\n+            shouldEqual(exhaustion.getMessage(), \"No encryption nonce reservations remain\");\n+        }\n+    }\n+\n+    private String readCode(RuntimeException failure) {\n+        try {\n+            return (String) failure.getClass().getMethod(\"code\").invoke(failure);\n+        } catch (NoSuchMethodException | IllegalAccessException | InvocationTargetException reflectionFailure) {\n+            throw new AssertionError(\"Expected a stable typed nonce failure\", reflectionFailure);\n+        }\n+    }\n+}\nA  trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/EncryptionNonceExhaustedException.java\nA  trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidNonceHighWaterException.java\nA  trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/NonceHighWater.java\nA  trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/NonceHighWaterSpec.java\n?? .ide/\n",
+      "exitCode": 0,
+      "summary": "stageAndCompletePatchReview"
+    },
+    {
+      "sequence": 239,
+      "timestamp": "2026-07-17T05:30:48.290Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "sha256sum \\\n  trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/EncryptionNonceExhaustedException.java \\\n  trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidNonceHighWaterException.java \\\n  trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/NonceHighWater.java \\\n  trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/NonceHighWaterSpec.java \\\n  trust-engine-kms-domain/target/javaspec-nonce-high-water-generated-red.json \\\n  trust-engine-kms-domain/target/javaspec-nonce-high-water-green.json \\\n  trust-engine-kms-domain/target/javaspec-nonce-high-water-full-spec.json \\\n  trust-engine-kms-domain/target/javaspec-nonce-high-water-full-domain.json \\\n  trust-engine-kms-domain/target/nonce-high-water-maven-verify.log",
+        "timeout": 30
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "sourceAndReportHashes"
+    },
+    {
+      "sequence": 240,
+      "timestamp": "2026-07-17T05:30:48.301Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "sha256sum \\\n  trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/EncryptionNonceExhaustedException.java \\\n  trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidNonceHighWaterException.java \\\n  trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/NonceHighWater.java \\\n  trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/NonceHighWaterSpec.java \\\n  trust-engine-kms-domain/target/javaspec-nonce-high-water-generated-red.json \\\n  trust-engine-kms-domain/target/javaspec-nonce-high-water-green.json \\\n  trust-engine-kms-domain/target/javaspec-nonce-high-water-full-spec.json \\\n  trust-engine-kms-domain/target/javaspec-nonce-high-water-full-domain.json \\\n  trust-engine-kms-domain/target/nonce-high-water-maven-verify.log",
+        "timeout": 30
+      },
+      "result": "4077f7c5cb2952c618a6e91b038d4b59b84597fc6bdec33aaa461442e368f773  trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/EncryptionNonceExhaustedException.java\n4d06917080d5682a2e9af4eb19cbfc46a1eb485d11f873030083dea65053a897  trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidNonceHighWaterException.java\nd34a48d7ee4cff99ea66ab6324099e4c00c188100db2e997da4eddcd798b191e  trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/NonceHighWater.java\ne8436cbaaf44c2eab9b115dbc74b8b91d9143777a09ad8d0f02e037b6d948ceb  trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/NonceHighWaterSpec.java\n95558abbbef463b084d6ae6cf45abca219d8c738c61095c2b843c71eaba29984  trust-engine-kms-domain/target/javaspec-nonce-high-water-green.json\n95e2c7d620d448d753bffae90e8427ab32e12b55eee090b80db1b9bca369bd35  trust-engine-kms-domain/target/javaspec-nonce-high-water-full-spec.json\n275156c01686da41d9838ba9ff351ad2df5c40a1b6fb00cceebd97c9000da885  trust-engine-kms-domain/target/javaspec-nonce-high-water-full-domain.json\n8099c0354a8b9c4ff0f3cab5d15e60c17c96437af3a577d3f3789f767e8f3fb6  trust-engine-kms-domain/target/nonce-high-water-maven-verify.log\nsha256sum: trust-engine-kms-domain/target/javaspec-nonce-high-water-generated-red.json: File o directory non esistente\n\n\nCommand exited with code 1",
+      "exitCode": 1,
+      "summary": "sourceAndReportHashes"
+    },
+    {
+      "sequence": 245,
+      "timestamp": "2026-07-17T05:31:09.562Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git commit -m \"feat(kms): reserve bounded encryption nonces\"",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "implementationCommit"
+    },
+    {
+      "sequence": 246,
+      "timestamp": "2026-07-17T05:31:09.574Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git commit -m \"feat(kms): reserve bounded encryption nonces\"",
+        "timeout": 120
+      },
+      "result": "[master dae2311] feat(kms): reserve bounded encryption nonces\n 4 files changed, 205 insertions(+)\n create mode 100644 trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/EncryptionNonceExhaustedException.java\n create mode 100644 trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidNonceHighWaterException.java\n create mode 100644 trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/NonceHighWater.java\n create mode 100644 trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/NonceHighWaterSpec.java\n",
+      "exitCode": 0,
+      "summary": "implementationCommit"
+    },
+    {
+      "sequence": 251,
+      "timestamp": "2026-07-17T05:31:14.829Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "printf 'FINAL_COMMIT=' && git rev-parse HEAD && printf 'FINAL_TREE=' && git rev-parse 'HEAD^{tree}' && git show --stat --oneline --decorate --no-renames HEAD && printf '%s\\n' '--- changed paths ---' && git diff-tree --no-commit-id --name-status -r HEAD && printf '%s\\n' '--- status ---' && git status --short",
+        "timeout": 30
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "finalGitHashesAndScope"
+    },
+    {
+      "sequence": 252,
+      "timestamp": "2026-07-17T05:31:14.841Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "printf 'FINAL_COMMIT=' && git rev-parse HEAD && printf 'FINAL_TREE=' && git rev-parse 'HEAD^{tree}' && git show --stat --oneline --decorate --no-renames HEAD && printf '%s\\n' '--- changed paths ---' && git diff-tree --no-commit-id --name-status -r HEAD && printf '%s\\n' '--- status ---' && git status --short",
+        "timeout": 30
+      },
+      "result": "FINAL_COMMIT=dae2311e9c9d70d2641e494e2256a32a7dc54a04\nFINAL_TREE=e9fe37572a32c94daa52dc67a8a073f2408a519a\ndae2311 (HEAD -> master) feat(kms): reserve bounded encryption nonces\n .../EncryptionNonceExhaustedException.java         |  14 +++\n .../encryption/InvalidNonceHighWaterException.java |  15 +++\n .../trustengine/kms/encryption/NonceHighWater.java |  74 +++++++++++++++\n .../kms/encryption/NonceHighWaterSpec.java         | 102 +++++++++++++++++++++\n 4 files changed, 205 insertions(+)\n--- changed paths ---\nA\ttrust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/EncryptionNonceExhaustedException.java\nA\ttrust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidNonceHighWaterException.java\nA\ttrust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/NonceHighWater.java\nA\ttrust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/NonceHighWaterSpec.java\n--- status ---\n?? .ide/\n",
+      "exitCode": 0,
+      "summary": "finalGitHashesAndScope"
+    }
+  ],
+  "patches": [
+    {
+      "path": "docs/dataset/artifacts/0066-nonce-high-water-reservation/worktree.patch",
+      "sha256": "f1026e21b2295f23048e916cdb8b6a06d603989062df298b5d65f4301250e205",
+      "byteSize": 9746,
+      "description": "Exact direct-child four-file patch."
+    }
+  ],
+  "verification": {
+    "commands": [
+      {
+        "command": "sealed launcher fingerprint before baseline",
+        "exitCode": 0,
+        "summary": "Exact launcher JAR/version/SHA captured."
+      },
+      {
+        "command": "sealed Java 21 full-domain baseline",
+        "exitCode": 0,
+        "summary": "51/51; zero pending."
+      },
+      {
+        "command": "sealed describe, corrected structural RED, and JavaSpec generation/generated RED",
+        "exitCode": 1,
+        "summary": "Describe-only spec creation; bounded generator-evidence correction; exact skeleton first creation; missing reservation behavior remained RED."
+      },
+      {
+        "command": "sealed selected and complete-subject GREEN",
+        "exitCode": 0,
+        "summary": "Selected and subject 1/1; zero pending."
+      },
+      {
+        "command": "sealed full domain and Maven reactor GREEN",
+        "exitCode": 0,
+        "summary": "JavaSpec/Maven 52/52; BUILD SUCCESS; zero pending."
+      },
+      {
+        "command": "static trace/commit/schema/privacy validation",
+        "exitCode": 0,
+        "summary": "Chain, executed pairing, long retry disclosure, generation boundary, reservation semantics, exact four paths, candidate privacy, duplicate absence, registry warning, and partition pass."
+      }
+    ],
+    "outcome": "PASSED",
+    "evidence": [
+      {
+        "path": "docs/dataset/artifacts/0066-nonce-high-water-reservation/trace-validation.json",
+        "sha256": "e03f194bdc70529386e1110be072c49735c1f537d02afd23ac59bf9b53fd33ad",
+        "mediaType": "application/json",
+        "byteSize": 20144,
+        "description": "Seal, chain, execution pairing, generation chronology, long retry gap, privacy, scope, registry, duplicate, and partition checks."
+      },
+      {
+        "path": "docs/dataset/artifacts/0066-nonce-high-water-reservation/verification-evidence.json",
+        "sha256": "1a686cf484e89e05a14eca1556baa85b7c02d0ff93d38d6b8beb663af03dabe6",
+        "mediaType": "application/json",
+        "byteSize": 8060,
+        "description": "Atomic reservation semantics, generated RED/GREEN 52, exact four-path scope, duration, and partition evidence."
+      },
+      {
+        "path": "docs/dataset/artifacts/0066-nonce-high-water-reservation/worktree.patch",
+        "sha256": "f1026e21b2295f23048e916cdb8b6a06d603989062df298b5d65f4301250e205",
+        "mediaType": "text/x-patch",
+        "byteSize": 9746,
+        "description": "Exact direct-child four-file patch."
+      }
+    ]
+  },
+  "termination": {
+    "type": "VERIFIED_SUCCESS",
+    "suspectedOwner": "SPEC_DRIVEN",
+    "summary": "Nonce high-water reservation verified with exact generated provenance, first/final/exhaustion/big-endian and immutable reservation semantics, final domain/Maven 52/52, zero pending, exact four-path scope, and disclosed retry gap."
+  },
+  "contextMetrics": {
+    "metricCollectionStatus": "PARTIAL",
+    "maximumContextTokens": null,
+    "peakContextTokens": 64592,
+    "totalInputTokens": 191641,
+    "cachedInputTokens": 1375744,
+    "outputTokens": 13581,
+    "uniqueSourceBytesRead": null,
+    "repeatedSourceBytesRead": null,
+    "toolOutputBytesPresentedToModel": null,
+    "compactionCount": 0,
+    "iterationCount": 37
+  },
+  "curation": {
+    "status": "BEHAVIOR_VERIFIED",
+    "reviewers": [
+      "dataset-writer"
+    ],
+    "knownIssues": [
+      "Runtime registry e173ee8606117faa8c98e39f2a851f2206b1505f9e1b60cb68e039bd33ad057d differs from metadata/handoff e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5; valuesAgree=false is preserved.",
+      "The sealed trace spans 2:56:27 from metadata start to seal and contains an unusual 2:49:56.567 event gap after the exhaustion-exception write; the provider response terminated before its proposed diff command executed, the harness retried, and the replacement command then executed successfully. The unexecuted call has no fabricated observation and is omitted from the derived view.",
+      "NonceHighWater and its specification were absent at base. JavaSpec describe created the initial specification while production remained absent through the first specification edit, generator naming correction, and meaningful structural RED.",
+      "An initial dry-run stopped on AMBIGUOUS_RECORD_COMPONENT_NAME for literal constructor evidence; the bounded specification correction named the local value and the subsequent dry-run established the accepted missing-production structural RED without changing behavior.",
+      "JavaSpec generation call call_rdjQSpqZQvGEY6Yo7BFbQ4Y2|fc_0092f442d8a98f1f016a5995bca5f0819185fe1f562c7c35b6 first created NonceHighWater.java and emitted the exact matching Generated record skeleton line.",
+      "RED is preserved as missing-record structural failure followed by generated-skeleton compilation failure on absent Reservation and reserve(NonceFixedField); neither is presented as GREEN.",
+      "The one admitted example covers inclusive 0..2^32 high-water admission, stable invalid-range rejection, first and final counter reservation, exact 0x01020304 network order, one-step advancement, immutable/content-valued reservation nonce bytes, and stable permanent exhaustion.",
+      "Selected and complete subject 1/1, full domain 52/52, Maven reactor 52/52, BUILD SUCCESS, and zero pending passed in the sealed trace.",
+      "Direct-child scope is exactly four authorized pure-domain production/specification paths; seal changedFiles is empty because commit preceded sealing.",
+      "The 24-pair candidate proactively removes wiki/ADR discovery, blocked broad feature inspection, broad suite listings, repetitive diffs/status, and bookkeeping while preserving launcher/Git provenance, baseline, describe/generate chronology, generator correction, semantic edits, RED/GREEN gates, hashes, complete staged patch, commit, and final scope.",
+      "Co-partition with episodes 0063, 0064, and 0065 in kms-aes-gcm-vocabulary; future continuations remain in this family.",
+      "Dataset-writer performed static sealed-trace and exact-commit validation but did not perform an independent runtime replay.",
+      "Only immutable in-memory high-water reservation and exact nonce construction are verified; no durable allocation, persistence, locking, multi-writer coordination, random generation, journal, envelope, cryptographic execution, provider/JCA, application, adapter, RL, preference, evaluation, or scenario-completion claim is made."
+    ],
+    "sftEligibility": {
+      "status": "NEEDS_HUMAN_REVIEW",
+      "reason": "Mechanically validated minimized candidate awaits independent curator review; registry mismatch, long retry gap, and unexecuted proposal disclosure must remain preserved."
+    },
+    "evaluationEligibility": {
+      "status": "NOT_ELIGIBLE",
+      "reason": "No independent evaluation approval or artifact."
+    }
+  },
+  "artifacts": [
+    {
+      "path": "docs/dataset/artifacts/0066-nonce-high-water-reservation/trace-validation.json",
+      "sha256": "e03f194bdc70529386e1110be072c49735c1f537d02afd23ac59bf9b53fd33ad",
+      "mediaType": "application/json",
+      "byteSize": 20144,
+      "description": "Seal, chain, execution pairing, generation chronology, long retry gap, privacy, scope, registry, duplicate, and partition checks."
+    },
+    {
+      "path": "docs/dataset/artifacts/0066-nonce-high-water-reservation/verification-evidence.json",
+      "sha256": "1a686cf484e89e05a14eca1556baa85b7c02d0ff93d38d6b8beb663af03dabe6",
+      "mediaType": "application/json",
+      "byteSize": 8060,
+      "description": "Atomic reservation semantics, generated RED/GREEN 52, exact four-path scope, duration, and partition evidence."
+    },
+    {
+      "path": "docs/dataset/artifacts/0066-nonce-high-water-reservation/worktree.patch",
+      "sha256": "f1026e21b2295f23048e916cdb8b6a06d603989062df298b5d65f4301250e205",
+      "mediaType": "text/x-patch",
+      "byteSize": 9746,
+      "description": "Exact direct-child four-file patch."
+    },
+    {
+      "path": "docs/dataset/artifacts/0066-nonce-high-water-reservation/evidence-summary.md",
+      "sha256": "877fc2b9cf2e238d79292a5a09758e81a08ef67ad58e21ec34ae9294f511985f",
+      "mediaType": "text/markdown",
+      "byteSize": 2495,
+      "description": "Evidence summary."
+    },
+    {
+      "path": "docs/dataset/artifacts/0066-nonce-high-water-reservation/resume-capsule.md",
+      "sha256": "4eeb2627c1165e10e4b6f1064c345de20588fe982f51900da46b68a70e2d77a2",
+      "mediaType": "text/markdown",
+      "byteSize": 1694,
+      "description": "Resume capsule."
+    }
+  ],
+  "resumeCapsule": {
+    "currentCommit": "dae2311e9c9d70d2641e494e2256a32a7dc54a04",
+    "currentTree": "e9fe37572a32c94daa52dc67a8a073f2408a519a",
+    "requirementIds": [
+      "ADR-0013",
+      "REQ-KMS-ENCRYPTION-005",
+      "REQ-KMS-ENCRYPTION-006"
+    ],
+    "scenarioIds": [],
+    "currentBehavior": "Inclusive 0..2^32 nonce high-water reservation with first/final selection, exact one-step advance, fixed-field plus big-endian counter nonce, permanent exhaustion, and immutable/content-valued reservation bytes.",
+    "owningAgent": "spec-driven",
+    "fileHashes": [
+      {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/EncryptionNonceExhaustedException.java",
+        "sha256": "4077f7c5cb2952c618a6e91b038d4b59b84597fc6bdec33aaa461442e368f773",
+        "byteSize": 420
+      },
+      {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidNonceHighWaterException.java",
+        "sha256": "4d06917080d5682a2e9af4eb19cbfc46a1eb485d11f873030083dea65053a897",
+        "byteSize": 445
+      },
+      {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/NonceHighWater.java",
+        "sha256": "d34a48d7ee4cff99ea66ab6324099e4c00c188100db2e997da4eddcd798b191e",
+        "byteSize": 2395
+      },
+      {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/NonceHighWaterSpec.java",
+        "sha256": "e8436cbaaf44c2eab9b115dbc74b8b91d9143777a09ad8d0f02e037b6d948ceb",
+        "byteSize": 4576
+      }
+    ],
+    "lastVerifiedResult": "51/51 baseline; corrected structural/generated RED; selected and subject 1/1; domain/Maven 52/52; zero pending; exact four paths.",
+    "lastFailureOrStop": "Runtime registry mismatch; 2:49:56.567 provider-termination/retry gap with one unexecuted proposal; expected generator stop and structural/generated RED preceded GREEN.",
+    "unresolvedWork": [
+      "Independent curator review.",
+      "Preserve registry mismatch and long retry disclosure.",
+      "Keep episodes 0063/0064/0065/0066 and future continuations in kms-aes-gcm-vocabulary.",
+      "No broader implementation or completion claim."
+    ],
+    "allowedFiles": [
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/EncryptionNonceExhaustedException.java",
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidNonceHighWaterException.java",
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/NonceHighWater.java",
+      "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/NonceHighWaterSpec.java",
+      "trust-engine-kms-domain/target/** (ignored)",
+      "target/** (ignored)",
+      "docs/dataset/** (dataset-writer only)"
+    ],
+    "javaspecFingerprint": "launcher=1.0.0-RC4-dev-4a140c9; jarSha256=09d4270b13c761d76ac27b876b4d883dace290477b3314ffbded008e97c84ba6",
+    "nextPermittedAction": "Independent read-only curator review of exact raw/candidate hashes, describe/generate chronology, retry-gap disclosure, atomic reservation semantics, output minimization, four-path scope, registry warning, and kms-aes-gcm-vocabulary partition."
+  }
+}

@@ -1,0 +1,147 @@
+{
+  "schemaVersion": "dataset-verification-evidence-v1",
+  "episodeId": "0066-nonce-high-water-reservation",
+  "status": "PASS_WITH_TOOL_REGISTRY_AND_LONG_RETRY_WARNING_CANDIDATE_QUARANTINED_PENDING_INDEPENDENT_REVIEW",
+  "behavior": "NonceHighWater admits exactly 0..2^32 inclusive; values below exhaustion reserve the current unsigned counter, advance exactly once, and construct fixedField[8] plus four big-endian counter bytes; the terminal value rejects permanently; nested Reservation owns nonce bytes and uses content value semantics.",
+  "requirements": [
+    "ADR-0013",
+    "REQ-KMS-ENCRYPTION-005",
+    "REQ-KMS-ENCRYPTION-006"
+  ],
+  "singleBehaviorAnalysis": {
+    "status": "PASS",
+    "analysis": "Range admission, selection, one-step transition, exact nonce construction, immutable result value, and terminal refusal are one atomic high-water reservation behavior. No durability, persistence, locking, coordination, randomness, provider, application, or adapter behavior was admitted."
+  },
+  "productionCreation": {
+    "mode": "JAVASPEC_RUN_GENERATE",
+    "generationRequired": true,
+    "subjectPath": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/NonceHighWater.java",
+    "specificationPath": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/NonceHighWaterSpec.java",
+    "describeCreatedInitialSpecification": true,
+    "productionAbsentThroughFirstSpecificationEditAndStructuralRed": true,
+    "generationToolCallId": "call_rdjQSpqZQvGEY6Yo7BFbQ4Y2|fc_0092f442d8a98f1f016a5995bca5f0819185fe1f562c7c35b6",
+    "generationCommand": "cd trust-engine-kms-domain && ../bin/javaspec run --generate --compile --profile java21 --class com.magrathea.trustengine.kms.encryption.NonceHighWater --example it_reserves_unsigned_counters_with_exact_nonces_until_permanently_exhausted --stop-on-failure --formatter pretty --report target/javaspec-nonce-high-water-generated-red.json",
+    "generationOutputLine": "Generated record skeleton: src/main/java/com/magrathea/trustengine/kms/encryption/NonceHighWater.java",
+    "generatedPreImageSha256": "3e66a64c7d4084267467cf52547dd9a03c635f16904f57cb3b7d8e3665c54314"
+  },
+  "red": {
+    "preMeaningfulGeneratorStop": "AMBIGUOUS_RECORD_COMPONENT_NAME corrected by naming the constructor-evidence local value; no production was written.",
+    "structuralClassification": "MISSING_PRODUCTION_MEMBER",
+    "structuralExecution": "Dry-run reported the missing record and exact target path without writing production.",
+    "structuralExitCode": 1,
+    "generatedClassification": "COMPILATION_FAILURE",
+    "generatedExecution": "JavaSpec first generated the exact record skeleton, then compilation failed on missing Reservation and reserve(NonceFixedField).",
+    "generatedExitCode": 1,
+    "reportStatus": "No generated RED JSON report; exact command and diagnostics remain in sealed events."
+  },
+  "green": {
+    "baseline": "51/51",
+    "selected": "1/1",
+    "completeSubject": "1/1",
+    "fullDomain": "52/52",
+    "module": "MAVEN_VERIFY_52_BUILD_SUCCESS",
+    "pending": 0,
+    "baselineReportSha256": null,
+    "selectedReportSha256": "95558abbbef463b084d6ae6cf45abca219d8c738c61095c2b843c71eaba29984",
+    "subjectReportSha256": "95e2c7d620d448d753bffae90e8427ab32e12b55eee090b80db1b9bca369bd35",
+    "fullReportSha256": "275156c01686da41d9838ba9ff351ad2df5c40a1b6fb00cceebd97c9000da885",
+    "mavenLogSha256": "8099c0354a8b9c4ff0f3cab5d15e60c17c96437af3a577d3f3789f767e8f3fb6"
+  },
+  "reservationSemantics": {
+    "status": "PASS",
+    "validMinimum": 0,
+    "validMaximumInclusive": 4294967296,
+    "invalidBelowRejected": true,
+    "invalidAboveRejected": true,
+    "invalidCode": "INVALID_NONCE_HIGH_WATER",
+    "firstSelectedCounter": 0,
+    "lastSelectedCounter": 4294967295,
+    "terminalHighWater": 4294967296,
+    "nextHighWaterAdvancesExactlyOne": true,
+    "networkByteOrderExample": "0x01020304 -> [0x01,0x02,0x03,0x04]",
+    "nonceLength": 12,
+    "fixedFieldPrefixLength": 8,
+    "terminalCode": "ENCRYPTION_NONCE_EXHAUSTED",
+    "wrapOrResetExcluded": true,
+    "reservationConstructorPrivate": true,
+    "defensiveConstructionCopy": true,
+    "defensiveAccessorCopy": true,
+    "contentEqualsAndHash": true
+  },
+  "scope": {
+    "baseCommit": "27c508dba3f298816abdc960befdcb28f839e42c",
+    "baseTree": "84641871fad968d93fe63b36477eaf38ecc7454f",
+    "finalCommit": "dae2311e9c9d70d2641e494e2256a32a7dc54a04",
+    "finalTree": "e9fe37572a32c94daa52dc67a8a073f2408a519a",
+    "directChild": true,
+    "exactChangedPaths": [
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/EncryptionNonceExhaustedException.java",
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidNonceHighWaterException.java",
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/NonceHighWater.java",
+      "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/NonceHighWaterSpec.java"
+    ],
+    "sealChangedFiles": [],
+    "sealChangedFilesDisposition": "Committed before sealing; exact direct-child range used.",
+    "patchSha256": "f1026e21b2295f23048e916cdb8b6a06d603989062df298b5d65f4301250e205",
+    "patchByteSize": 9746,
+    "fileHashes": [
+      {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/EncryptionNonceExhaustedException.java",
+        "sha256": "4077f7c5cb2952c618a6e91b038d4b59b84597fc6bdec33aaa461442e368f773",
+        "byteSize": 420
+      },
+      {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidNonceHighWaterException.java",
+        "sha256": "4d06917080d5682a2e9af4eb19cbfc46a1eb485d11f873030083dea65053a897",
+        "byteSize": 445
+      },
+      {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/NonceHighWater.java",
+        "sha256": "d34a48d7ee4cff99ea66ab6324099e4c00c188100db2e997da4eddcd798b191e",
+        "byteSize": 2395
+      },
+      {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/NonceHighWaterSpec.java",
+        "sha256": "e8436cbaaf44c2eab9b115dbc74b8b91d9143777a09ad8d0f02e037b6d948ceb",
+        "byteSize": 4576
+      }
+    ]
+  },
+  "traceDuration": {
+    "startedAt": "2026-07-17T02:35:38.049Z",
+    "sealedAt": "2026-07-17T05:32:05.515Z",
+    "durationMilliseconds": 10587466,
+    "duration": "PT2H56M27.466S",
+    "largestEventGapMilliseconds": 10196567,
+    "largestEventGap": "PT2H49M56.567S",
+    "cause": "Provider response terminated before tool execution; harness retried and executed a replacement call."
+  },
+  "toolRegistryProvenance": {
+    "runtimeCombinedFingerprint": "e173ee8606117faa8c98e39f2a851f2206b1505f9e1b60cb68e039bd33ad057d",
+    "metadataCombinedFingerprint": "e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5",
+    "handoffCombinedFingerprint": "e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5",
+    "valuesAgree": false,
+    "valuesPreservedWithoutNormalization": true,
+    "status": "NON_BLOCKING_PROVENANCE_WARNING_PENDING_INDEPENDENT_REVIEW"
+  },
+  "privacyAndMinimization": {
+    "status": "PASS",
+    "selectedPairs": 24,
+    "messages": 50,
+    "privateRootsNeutralized": true,
+    "harnessTrailersAbsent": true,
+    "broadAndRepetitiveOutputOmitted": true,
+    "completeSemanticEditsAndFinalPatchRetained": true
+  },
+  "partitionFamily": "kms-aes-gcm-vocabulary",
+  "coPartitionWith": [
+    "0063-closed-adr0013-aes-vocabulary",
+    "0064-keymetadata-aes-compatibility-eligibility",
+    "0065-nonce-fixed-field-immutable-eight-byte"
+  ],
+  "futureContinuationsMustRemainInFamily": true,
+  "overclaimAnalysis": {
+    "status": "PASS",
+    "analysis": "No durable allocation, persistence, locking, concurrent coordination, randomness, journal, envelope, crypto execution, provider/JCA, application, adapter, RL, preference, evaluation, or scenario completion is claimed."
+  }
+}
