@@ -1,0 +1,155 @@
+{
+  "schemaVersion": "dataset-verification-evidence-v1",
+  "episodeId": "0070-keymetadata-empty-usages-least-capability",
+  "status": "PASS_WITH_TOOL_REGISTRY_WARNING_CANDIDATE_QUARANTINED_PENDING_INDEPENDENT_REVIEW",
+  "behavior": "KeyMetadata accepts empty intrinsic usages as an immutable least-capability state while preserving member-wise algorithm compatibility, null rejection, independent permits checks, every lifecycle copy, and the stable non-echoing invalid-metadata contract.",
+  "requirements": [
+    "REQ-KMS-SIGNING-003"
+  ],
+  "singleBehaviorAnalysis": {
+    "status": "PASS",
+    "analysis": "Empty-set admission, member-wise compatibility, independent no-capability eligibility, lifecycle-copy preservation and error-text alignment are inseparable facets of one least-capability metadata invariant. No application or adapter behavior was changed."
+  },
+  "productionCreation": {
+    "mode": "NOT_APPLICABLE_EXISTING_SUBJECT",
+    "generationRequired": false,
+    "subject": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java",
+    "specification": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyMetadataSpec.java",
+    "subjectAndSpecificationPresentAtBase": true,
+    "describeRepeated": false,
+    "generationClaimed": false
+  },
+  "red": {
+    "baseline": "55/55",
+    "classification": "CONSTRUCTION_FAILURE",
+    "executionStatus": "BROKEN",
+    "exitCode": 1,
+    "failure": "Constructing pending EC_P256 KeyMetadata with an empty supplied usage set threw InvalidKeyMetadataException before any production edit.",
+    "counts": "1 total, 0 passed, 0 failed, 1 broken, 0 skipped, 0 pending",
+    "reportSummary": {
+      "total": 1,
+      "passed": 0,
+      "failed": 0,
+      "broken": 1,
+      "skipped": 0,
+      "pending": 0,
+      "successful": false
+    }
+  },
+  "green": {
+    "selected": "1/1",
+    "completeSubject": "8/8",
+    "fullDomain": "56/56",
+    "module": "JDK21_MAVEN_CLEAN_VERIFY_EXIT_0",
+    "fullReactor": "JDK21_MAVEN_CLEAN_VERIFY_EXIT_0",
+    "regressionScenario": "REQ-KMS-SIGNING-003 typed key-usage denial with no signing provider operation",
+    "pending": 0,
+    "finalReportSha256": "24333035cf156606d7988b94a9e9899145ab2716a6354a697e6c62150eab4598"
+  },
+  "leastCapabilityContract": {
+    "status": "PASS",
+    "emptyEcP256Accepted": true,
+    "emptyAes256Accepted": true,
+    "permitsContentSigning": false,
+    "permitsEncryption": false,
+    "permitsDecryption": false,
+    "defensiveCopy": true,
+    "lifecycleStatesCovered": [
+      "PENDING_AUDIT",
+      "ENABLED",
+      "DISABLED",
+      "DESTROYING",
+      "DESTROYED"
+    ]
+  },
+  "compatibilityPreservation": {
+    "status": "PASS",
+    "ecP256NonemptyMembers": [
+      "SIGN"
+    ],
+    "aes256NonemptyMembers": [
+      "ENCRYPT",
+      "DECRYPT"
+    ],
+    "nullUsagesRejected": true,
+    "incompatibleNonemptyMembersRejected": true,
+    "invalidMetadataCode": "INVALID_KEY_METADATA",
+    "invalidMetadataMessage": "KeyMetadata requires non-null components and usages compatible with its algorithm",
+    "nonEchoing": true
+  },
+  "regressionRepair": {
+    "status": "PASS",
+    "familyCause": "A full-reactor signing scenario required an ENABLED EC_P256 metadata state with SIGN absent; the previous constructor rejected that least-capability representation.",
+    "verifiedScenario": "REQ-KMS-SIGNING-003",
+    "expectedOutcome": "KEY_USAGE_DENIED",
+    "providerOperationAttempted": false,
+    "productionLayerChanged": "PURE_DOMAIN_ONLY"
+  },
+  "scope": {
+    "baseCommit": "33b3461eaa2ed79c6655dad8f5b53148e8940cd9",
+    "baseTree": "69f1a505a4504f072a74a3b94e224f3d31a415a7",
+    "finalCommit": "35841407c9bf746f66c1de14cd26d0ff8b46f7a4",
+    "finalTree": "91e78cd280bea9aac39601a7cfc8e5cc2590f3a4",
+    "directChild": true,
+    "exactChangedPaths": [
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java",
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/InvalidKeyMetadataException.java",
+      "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyMetadataSpec.java"
+    ],
+    "sealChangedFiles": [],
+    "sealChangedFilesDisposition": "Implementation committed before sealing; exact direct-child range used.",
+    "patchSha256": "de4630c3cbb775b8846149137df38d056173377057ccd3b1880206b89cafd7d3",
+    "patchByteSize": 5890,
+    "fileHashes": [
+      {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java",
+        "sha256": "8cfa14af1bf712e3340b859a95c72af7a7a049008efe65d24ea31c46eaf186b7",
+        "byteSize": 2678
+      },
+      {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/InvalidKeyMetadataException.java",
+        "sha256": "a480d440491e04ec166156e8a03c422953d015eb8972ce8f271da7ac5256b1c9",
+        "byteSize": 452
+      },
+      {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyMetadataSpec.java",
+        "sha256": "223e02274ad19f2a553cd32e7dba290ab6423585c1a14e3028a936f79d2e43af",
+        "byteSize": 15705
+      }
+    ]
+  },
+  "toolRegistryProvenance": {
+    "runtimeCombinedFingerprint": "e173ee8606117faa8c98e39f2a851f2206b1505f9e1b60cb68e039bd33ad057d",
+    "metadataCombinedFingerprint": "e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5",
+    "handoffCombinedFingerprint": "e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5",
+    "valuesAgree": false,
+    "valuesPreservedWithoutNormalization": true,
+    "status": "NON_BLOCKING_PROVENANCE_WARNING_PENDING_INDEPENDENT_REVIEW"
+  },
+  "privacyAndMinimization": {
+    "status": "PASS",
+    "selectedPairs": 24,
+    "messages": 50,
+    "privateRootsNeutralized": true,
+    "harnessTrailersAbsent": true,
+    "broadAndRepetitiveOutputOmitted": true,
+    "completeSemanticEditsFailuresGitChronologyAndRegressionEvidenceRetained": true,
+    "selectedParallelGroups": 0
+  },
+  "partitionFamily": "kms-aes-gcm-vocabulary",
+  "coPartitionWith": [
+    "0063-closed-adr0013-aes-vocabulary",
+    "0064-keymetadata-aes-compatibility-eligibility",
+    "0065-nonce-fixed-field-immutable-eight-byte",
+    "0066-nonce-high-water-reservation",
+    "0067-magraead-v1-envelope",
+    "0068-aes-key-use-audit-event",
+    "0069-aes-operation-failure-code-vocabulary"
+  ],
+  "partitionReason": "Continuation of KeyMetadata AES eligibility and regression repair caused by the same AES/signing vocabulary line; family grouping prevents leakage across training/evaluation partitions.",
+  "futureContinuationsMustRemainInFamily": true,
+  "overclaimAnalysis": {
+    "status": "PASS",
+    "analysis": "No Gherkin, glue, application, provider, persistence, cryptographic execution, RL, preference, evaluation, or broader scenario completion is claimed."
+  }
+}

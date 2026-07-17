@@ -1,0 +1,1075 @@
+{
+  "schemaVersion": "2.0",
+  "episodeId": "0070-keymetadata-empty-usages-least-capability",
+  "parentEpisodeId": "0069-aes-operation-failure-code-vocabulary",
+  "continuationId": "kms-aes-gcm-vocabulary",
+  "provenance": {
+    "captureMode": "RAW_EVENT_STREAM",
+    "promptVersion": "bdd-java-spec-driven-v9",
+    "toolRegistryVersion": "sealed-runtime-combined-sha256:e173ee8606117faa8c98e39f2a851f2206b1505f9e1b60cb68e039bd33ad057d; metadata-combined-sha256:e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5; handoff-combined-sha256:e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5; valuesAgree:false",
+    "initialCommit": "33b3461eaa2ed79c6655dad8f5b53148e8940cd9",
+    "initialTree": "69f1a505a4504f072a74a3b94e224f3d31a415a7",
+    "finalCommit": "35841407c9bf746f66c1de14cd26d0ff8b46f7a4",
+    "finalTree": "91e78cd280bea9aac39601a7cfc8e5cc2590f3a4",
+    "workflow": "bdd-java",
+    "agent": "spec-driven",
+    "effectiveModel": "openai-codex/gpt-5.6-sol",
+    "javaspec": {
+      "version": "1.0.0-RC4-dev-4a140c9",
+      "commit": "4a140c9",
+      "fingerprint": "launcher=1.0.0-RC4-dev-4a140c9; selectedJar=<maven-repository>/io/github/jvmspec/javaspec/1.0.0-RC4-dev-4a140c9/javaspec-1.0.0-RC4-dev-4a140c9.jar; jarSha256=09d4270b13c761d76ac27b876b4d883dace290477b3314ffbded008e97c84ba6"
+    }
+  },
+  "environment": {
+    "os": "Linux x86_64",
+    "javaVersion": "Java 21 for Maven verification; JavaSpec java21 profile",
+    "buildTool": "Apache Maven 3.9.16",
+    "repositoryStatus": "Exact implementation commit; clean tracked tree; pre-existing untracked .ide excluded.",
+    "variables": {}
+  },
+  "task": {
+    "userRequest": "Repair one pure-domain inconsistency exposed by full-reactor baseline: KeyMetadata must allow an empty intrinsic usage set as a valid least-capability state so existing REQ-KMS-SIGNING-003 can represent an ENABLED EC_P256 key with SIGN absent and return KEY_USAGE_DENIED. Preserve algorithm compatibility for every nonempty member (EC only SIGN; AES only ENCRYPT/DECRYPT), immutability, null rejection, independent permits methods, and all lifecycle copies. Empty usages imply no signing/encryption/decryption eligibility. Establish a meaningful JavaSpec RED before production edit, smallest GREEN, full domain/module and full reactor JDK21; this should repair the signing baseline. Do not alter Gherkin/glue/application. Commit production/spec only and sealed dataset handoff. If requirement semantics are ambiguous, typed stop.",
+    "requirements": [
+      "REQ-KMS-SIGNING-003"
+    ],
+    "requirementIds": [
+      "REQ-KMS-SIGNING-003"
+    ],
+    "scenarioIds": [
+      "REQ-KMS-SIGNING-003"
+    ],
+    "allowedFiles": [
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java",
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/InvalidKeyMetadataException.java",
+      "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyMetadataSpec.java",
+      "trust-engine-kms-domain/target/** (ignored)",
+      "target/** (ignored)",
+      "docs/dataset/** (dataset-writer only)"
+    ]
+  },
+  "admission": {
+    "decision": "ACCEPTED",
+    "reason": "Sealed spec-driven RAW_EVENT_STREAM proves one atomic existing-subject KeyMetadata least-capability repair with pre-baseline executable fingerprint, 55/55 baseline, meaningful construction RED, bounded GREEN, selected 1/1, subject 8/8, domain 56/56, JDK 21 module/full-reactor success, exact REQ-KMS-SIGNING-003 denial regression evidence, exact three-path scope, privacy-safe minimization, registry warning, and mandatory co-partition with episodes 0063–0069. Promotion awaits independent curator.",
+    "checks": [
+      {
+        "name": "trainingTarget",
+        "status": "PASS",
+        "evidence": "spec-driven v9 pure-domain KeyMetadata behavior; JavaSpec RED/GREEN."
+      },
+      {
+        "name": "sealAndToolChronology",
+        "status": "PASS",
+        "evidence": "318-event canonical chain and 57 exact assistant/start/end triples; four source-parallel groups are omitted completely from derivation."
+      },
+      {
+        "name": "toolRegistryProvenance",
+        "status": "WARN",
+        "evidence": "Runtime e173ee8606117faa8c98e39f2a851f2206b1505f9e1b60cb68e039bd33ad057d differs from metadata/handoff e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5; valuesAgree=false."
+      },
+      {
+        "name": "launcherProvenance",
+        "status": "PASS",
+        "evidence": "Exact selected JAR path, launcher version and SHA captured before the authoritative 55/55 baseline."
+      },
+      {
+        "name": "existingSubjectBoundary",
+        "status": "PASS",
+        "evidence": "KeyMetadata and KeyMetadataSpec existed at base; repeated describe and production generation are not required or claimed."
+      },
+      {
+        "name": "redGreen",
+        "status": "PASS",
+        "evidence": "55/55 baseline; selected CONSTRUCTION_FAILURE/BROKEN RED; selected 1/1, subject 8/8, domain 56/56, JDK 21 module/full reactor, zero pending."
+      },
+      {
+        "name": "leastCapabilitySemantics",
+        "status": "PASS",
+        "evidence": "Empty EC/AES sets admit immutable no-capability state across all lifecycle copies; nonempty member compatibility and null rejection remain fail-closed."
+      },
+      {
+        "name": "regressionRepair",
+        "status": "PASS",
+        "evidence": "Full reactor verifies REQ-KMS-SIGNING-003 typed key-usage denial without provider operation."
+      },
+      {
+        "name": "singleBehaviorNoWeakening",
+        "status": "PASS",
+        "evidence": "Obsolete empty-set rejection moved to explicit positive behavior; incompatible nonempty/null assertions remain."
+      },
+      {
+        "name": "scopeCommitChronology",
+        "status": "PASS",
+        "evidence": "Direct-child exact authorized three-file commit with complete patches, hashes, commit and final transitions."
+      },
+      {
+        "name": "privacyMinimizationPartition",
+        "status": "PASS",
+        "evidence": "24-pair privacy-safe proactive minimization; co-partitioned with episodes 0063–0069."
+      },
+      {
+        "name": "independentRuntimeReplay",
+        "status": "WARN",
+        "evidence": "Not performed by dataset-writer; sealed GREEN and static exact-commit validation only."
+      },
+      {
+        "name": "rlContract",
+        "status": "NOT_APPLICABLE",
+        "evidence": "No RL, preference or evaluation artifact."
+      }
+    ]
+  },
+  "rawObservableEvents": [
+    {
+      "sequence": 0,
+      "timestamp": "2026-07-17T11:07:45.032Z",
+      "eventType": "sealed_provenance",
+      "actor": "trajectory-harness",
+      "toolName": null,
+      "arguments": null,
+      "result": {
+        "traceId": "e95336b6-a2b4-4764-a7c4-feee29091fda",
+        "captureMode": "RAW_EVENT_STREAM",
+        "agent": "spec-driven",
+        "promptVersion": "bdd-java-spec-driven-v9",
+        "runtimeToolRegistryFingerprint": "e173ee8606117faa8c98e39f2a851f2206b1505f9e1b60cb68e039bd33ad057d",
+        "metadataToolRegistryFingerprint": "e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5",
+        "handoffToolRegistryFingerprint": "e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5",
+        "runtimeMetadataAndHandoffAgree": false,
+        "complete": true,
+        "eventCount": 318,
+        "eventsSha256": "ceac5456fee2aa79cf2ca351e07c67eab31f668556beb07057a13eb5c661359a",
+        "metadataSha256": "d6bc15235cffaf124ff05b7ab957f420d87569c3c55dad894333f90442db80db",
+        "sealSha256": "6d2a102ad9e04cbdab29249f433e953a1bd732d39b7ded01fb641b7b9e900db1",
+        "finalEventHash": "cadcdf8860fa9d444df80acdb204bc55cc860f061d9e3b6f9f39f8945d7d8e80",
+        "traceDuration": "PT5M31.240S",
+        "largestEventGap": "PT35.256S"
+      },
+      "exitCode": null,
+      "summary": "sealedRawEventStreamWithRegistryWarning"
+    },
+    {
+      "sequence": 23,
+      "timestamp": "2026-07-17T11:02:37.870Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "printf 'TRACE_ID=%s\\nTRACE_PATH=%s\\nTRACE_METADATA_PATH=%s\\n' \"$MULTI_AGENT_TRACE_ID\" \"$MULTI_AGENT_TRACE_PATH\" \"$MULTI_AGENT_TRACE_METADATA_PATH\""
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "captureAvailability"
+    },
+    {
+      "sequence": 24,
+      "timestamp": "2026-07-17T11:02:37.883Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "printf 'TRACE_ID=%s\\nTRACE_PATH=%s\\nTRACE_METADATA_PATH=%s\\n' \"$MULTI_AGENT_TRACE_ID\" \"$MULTI_AGENT_TRACE_PATH\" \"$MULTI_AGENT_TRACE_METADATA_PATH\""
+      },
+      "result": "TRACE_ID=e95336b6-a2b4-4764-a7c4-feee29091fda\nTRACE_PATH=/home/paperboy/.pi/agent/trajectories/019f5dc5-436e-7600-9301-15f4d2cd4e03/e95336b6-a2b4-4764-a7c4-feee29091fda/events.jsonl\nTRACE_METADATA_PATH=/home/paperboy/.pi/agent/trajectories/019f5dc5-436e-7600-9301-15f4d2cd4e03/e95336b6-a2b4-4764-a7c4-feee29091fda/metadata.json\n",
+      "exitCode": 0,
+      "summary": "captureAvailability"
+    },
+    {
+      "sequence": 29,
+      "timestamp": "2026-07-17T11:02:40.612Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "./bin/javaspec --launcher-fingerprint",
+        "timeout": 30
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "launcherFingerprint"
+    },
+    {
+      "sequence": 30,
+      "timestamp": "2026-07-17T11:02:40.623Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "./bin/javaspec --launcher-fingerprint",
+        "timeout": 30
+      },
+      "result": "javaspec.launcher.version=1.0.0-RC4-dev-4a140c9\njavaspec.launcher.jar=/home/paperboy/.m2/repository/io/github/jvmspec/javaspec/1.0.0-RC4-dev-4a140c9/javaspec-1.0.0-RC4-dev-4a140c9.jar\njavaspec.launcher.sha256=09d4270b13c761d76ac27b876b4d883dace290477b3314ffbded008e97c84ba6\n",
+      "exitCode": 0,
+      "summary": "launcherFingerprint"
+    },
+    {
+      "sequence": 35,
+      "timestamp": "2026-07-17T11:02:43.628Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git status --short --branch && git rev-parse HEAD && git rev-parse HEAD^{tree}",
+        "timeout": 30
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "initialGit"
+    },
+    {
+      "sequence": 36,
+      "timestamp": "2026-07-17T11:02:43.632Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git status --short --branch && git rev-parse HEAD && git rev-parse HEAD^{tree}",
+        "timeout": 30
+      },
+      "result": "## master...origin/master [avanti 500]\n?? .ide/\n33b3461eaa2ed79c6655dad8f5b53148e8940cd9\n69f1a505a4504f072a74a3b94e224f3d31a415a7\n",
+      "exitCode": 0,
+      "summary": "initialGit"
+    },
+    {
+      "sequence": 89,
+      "timestamp": "2026-07-17T11:03:13.569Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter pretty --profile java21 --report target/javaspec-keymetadata-empty-usages-baseline.json",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "java21Baseline55"
+    },
+    {
+      "sequence": 90,
+      "timestamp": "2026-07-17T11:03:15.000Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter pretty --profile java21 --report target/javaspec-keymetadata-empty-usages-baseline.json",
+        "timeout": 120
+      },
+      "result": "Found 41 specification(s) in src/test/java.\nspec.com.magrathea.trustengine.kms.encryption.AesKeyUseAuditEventSpec describes record com.magrathea.trustengine.kms.encryption.AesKeyUseAuditEvent; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEvent.java\nspec.com.magrathea.trustengine.kms.encryption.AesKeyUseAuditEventTypeSpec describes enum com.magrathea.trustengine.kms.encryption.AesKeyUseAuditEventType; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEventType.java\nspec.com.magrathea.trustengine.kms.encryption.AesKeyUseAuditOutcomeSpec describes enum com.magrathea.trustengine.kms.encryption.AesKeyUseAuditOutcome; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditOutcome.java\nspec.com.magrathea.trustengine.kms.encryption.AesOperationFailureCodeSpec describes enum com.magrathea.trustengine.kms.encryption.AesOperationFailureCode; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/encryption/AesOperationFailureCode.java\nspec.com.magrathea.trustengine.kms.encryption.KmsEncryptionSchemeSpec describes enum com.magrathea.trustengine.kms.encryption.KmsEncryptionScheme; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/encryption/KmsEncryptionScheme.java\nspec.com.magrathea.trustengine.kms.encryption.MagraeadEnvelopeSpec describes record com.magrathea.trustengine.kms.encryption.MagraeadEnvelope; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/encryption/MagraeadEnvelope.java\nspec.com.magrathea.trustengine.kms.encryption.NonceFixedFieldSpec describes record com.magrathea.trustengine.kms.encryption.NonceFixedField; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/encryption/NonceFixedField.java\nspec.com.magrathea.trustengine.kms.encryption.NonceHighWaterSpec describes record com.magrathea.trustengine.kms.encryption.NonceHighWater; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/encryption/NonceHighWater.java\nspec.com.magrathea.trustengine.kms.key.DestructionOperationIdSpec describes record com.magrathea.trustengine.kms.key.DestructionOperationId; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/DestructionOperationId.java\nspec.com.magrathea.trustengine.kms.key.KeyHandleSpec describes record com.magrathea.trustengine.kms.key.KeyHandle; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KeyHandle.java\nspec.com.magrathea.trustengine.kms.key.KeyLifecycleStateSpec describes enum com.magrathea.trustengine.kms.key.KeyLifecycleState; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KeyLifecycleState.java\nspec.com.magrathea.trustengine.kms.key.KeyMetadataSpec describes record com.magrathea.trustengine.kms.key.KeyMetadata; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java\nspec.com.magrathea.trustengine.kms.key.KeyOriginSpec describes enum com.magrathea.trustengine.kms.key.KeyOrigin; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KeyOrigin.java\nspec.com.magrathea.trustengine.kms.key.KmsKeyAlgorithmSpec describes enum com.magrathea.trustengine.kms.key.KmsKeyAlgorithm; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KmsKeyAlgorithm.java\nspec.com.magrathea.trustengine.kms.key.KmsKeyUsageSpec describes enum com.magrathea.trustengine.kms.key.KmsKeyUsage; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KmsKeyUsage.java\nspec.com.magrathea.trustengine.kms.policy.PolicyDecisionEffectSpec describes enum com.magrathea.trustengine.kms.policy.PolicyDecisionEffect; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyDecisionEffect.java\nspec.com.magrathea.trustengine.kms.policy.PolicyDecisionSpec describes record com.magrathea.trustengine.kms.policy.PolicyDecision; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyDecision.java\nspec.com.magrathea.trustengine.kms.policy.PolicyDenialEventSpec describes record com.magrathea.trustengine.kms.policy.PolicyDenialEvent; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyDenialEvent.java\nspec.com.magrathea.trustengine.kms.policy.PolicyEffectSpec describes enum com.magrathea.trustengine.kms.policy.PolicyEffect; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyEffect.java\nspec.com.magrathea.trustengine.kms.policy.PolicyEvaluationIdSpec describes record com.magrathea.trustengine.kms.policy.PolicyEvaluationId; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyEvaluationId.java\nspec.com.magrathea.trustengine.kms.policy.PolicyEvaluatorSpec describes com.magrathea.trustengine.kms.policy.PolicyEvaluator; class exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyEvaluator.java\nspec.com.magrathea.trustengine.kms.policy.PolicyIdSpec describes record com.magrathea.trustengine.kms.policy.PolicyId; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyId.java\nspec.com.magrathea.trustengine.kms.policy.PolicyOperationSpec describes enum com.magrathea.trustengine.kms.policy.PolicyOperation; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyOperation.java\nspec.com.magrathea.trustengine.kms.policy.PolicyRuleIdSpec describes record com.magrathea.trustengine.kms.policy.PolicyRuleId; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyRuleId.java\nspec.com.magrathea.trustengine.kms.policy.PolicyRuleSpec describes record com.magrathea.trustengine.kms.policy.PolicyRule; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyRule.java\nspec.com.magrathea.trustengine.kms.policy.PolicySnapshotSpec describes record com.magrathea.trustengine.kms.policy.PolicySnapshot; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicySnapshot.java\nspec.com.magrathea.trustengine.kms.policy.PolicyVersionSpec describes record com.magrathea.trustengine.kms.policy.PolicyVersion; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyVersion.java\nspec.com.magrathea.trustengine.kms.signing.Sha256PrehashedDigestSpec describes record com.magrathea.trustengine.kms.signing.Sha256PrehashedDigest; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/Sha256PrehashedDigest.java\nspec.com.magrathea.trustengine.kms.signing.SigningAuditEventIdSpec describes record com.magrathea.trustengine.kms.signing.SigningAuditEventId; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningAuditEventId.java\nspec.com.magrathea.trustengine.kms.signing.SigningAuditEventTypeSpec describes enum com.magrathea.trustengine.kms.signing.SigningAuditEventType; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningAuditEventType.java\nspec.com.magrathea.trustengine.kms.signing.SigningFailureResultSpec describes record com.magrathea.trustengine.kms.signing.SigningFailureResult; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningFailureResult.java\nspec.com.magrathea.trustengine.kms.signing.SigningOperationIdSpec describes record com.magrathea.trustengine.kms.signing.SigningOperationId; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationId.java\nspec.com.magrathea.trustengine.kms.signing.SigningOperationKindSpec describes enum com.magrathea.trustengine.kms.signing.SigningOperationKind; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationKind.java\nspec.com.magrathea.trustengine.kms.signing.SigningOperationStateSpec describes record com.magrathea.trustengine.kms.signing.SigningOperationState; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationState.java\nspec.com.magrathea.trustengine.kms.signing.SigningRequestBindingSpec describes record com.magrathea.trustengine.kms.signing.SigningRequestBinding; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningRequestBinding.java\nspec.com.magrathea.trustengine.kms.signing.SigningRequestFingerprintSpec describes record com.magrathea.trustengine.kms.signing.SigningRequestFingerprint; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningRequestFingerprint.java\nspec.com.magrathea.trustengine.kms.signing.SigningSchemeSpec describes enum com.magrathea.trustengine.kms.signing.SigningScheme; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningScheme.java\nspec.com.magrathea.trustengine.kms.signing.SigningSuccessResultSpec describes record com.magrathea.trustengine.kms.signing.SigningSuccessResult; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningSuccessResult.java\nspec.com.magrathea.trustengine.kms.signing.SigningTerminalOutcomeSpec describes enum com.magrathea.trustengine.kms.signing.SigningTerminalOutcome; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningTerminalOutcome.java\nspec.com.magrathea.trustengine.kms.signing.SigningTerminalResultSpec describes interface com.magrathea.trustengine.kms.signing.SigningTerminalResult; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningTerminalResult.java\nspec.com.magrathea.trustengine.kms.signing.SigningUncertainResultSpec describes record com.magrathea.trustengine.kms.signing.SigningUncertainResult; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningUncertainResult.java\nCompiled 117 source file(s) to target/javaspec-classes.\nExample results:\n  PASSED spec.com.magrathea.trustengine.kms.encryption.AesKeyUseAuditEventSpec#it_preserves_one_canonical_secret_minimized_aes_terminal_key_use_event (it preserves one canonical secret minimized aes terminal key use event)\n  PASSED spec.com.magrathea.trustengine.kms.encryption.AesOperationFailureCodeSpec#it_defines_only_exact_provider_neutral_aes_failure_codes (it defines only exact provider neutral aes failure codes)\n  PASSED spec.com.magrathea.trustengine.kms.encryption.KmsEncryptionSchemeSpec#it_defines_the_closed_provider_neutral_aes_vocabulary_without_aliases (it defines the closed provider neutral aes vocabulary without aliases)\n  PASSED spec.com.magrathea.trustengine.kms.encryption.MagraeadEnvelopeSpec#it_is_the_immutable_strictly_canonical_magraead_version_1_envelope (it is the immutable strictly canonical magraead version 1 envelope)\n  PASSED spec.com.magrathea.trustengine.kms.encryption.NonceFixedFieldSpec#it_preserves_exactly_eight_opaque_bytes_as_an_immutable_value (it preserves exactly eight opaque bytes as an immutable value)\n  PASSED spec.com.magrathea.trustengine.kms.encryption.NonceHighWaterSpec#it_reserves_unsigned_counters_with_exact_nonces_until_permanently_exhausted (it reserves unsigned counters with exact nonces until permanently exhausted)\n  PASSED spec.com.magrathea.trustengine.kms.key.DestructionOperationIdSpec#it_preserves_a_non_null_opaque_token (it preserves a non null opaque token)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyHandleSpec#it_preserves_a_non_null_opaque_token (it preserves a non null opaque token)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyHandleSpec#it_accepts_only_opaque_tokens_of_at_most_255_utf8_bytes (it accepts only opaque tokens of at most 255 utf8 bytes)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyHandleSpec#it_rejects_malformed_utf16_tokens_before_utf8_byte_counting (it rejects malformed utf16 tokens before utf8 byte counting)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyLifecycleStateSpec#it_preserves_enabled_and_the_key_lifecycle_state_contract (it preserves enabled and the key lifecycle state contract)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyLifecycleStateSpec#it_identifies_pending_audit_with_its_stable_wire_token (it identifies pending audit with its stable wire token)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyLifecycleStateSpec#it_permits_cryptographic_use_only_after_a_key_is_enabled (it permits cryptographic use only after a key is enabled)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyLifecycleStateSpec#it_completes_only_pending_audit_as_audit_backed_activation (it completes only pending audit as audit backed activation)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyLifecycleStateSpec#it_identifies_disabled_with_its_stable_exact_wire_token (it identifies disabled with its stable exact wire token)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyLifecycleStateSpec#it_completes_operator_disable_only_from_enabled (it completes operator disable only from enabled)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyLifecycleStateSpec#it_identifies_the_terminal_destruction_protocol_with_stable_exact_wire_tokens (it identifies the terminal destruction protocol with stable exact wire tokens)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyLifecycleStateSpec#it_begins_terminal_destruction_only_from_enabled_or_disabled (it begins terminal destruction only from enabled or disabled)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyLifecycleStateSpec#it_completes_terminal_destruction_only_after_provider_scoped_destruction (it completes terminal destruction only after provider scoped destruction)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyMetadataSpec#it_preserves_generated_key_metadata_as_an_immutable_snapshot (it preserves generated key metadata as an immutable snapshot)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyMetadataSpec#it_completes_audit_backed_activation_as_a_new_preserved_metadata_snapshot (it completes audit backed activation as a new preserved metadata snapshot)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyMetadataSpec#it_completes_operator_disable_as_a_new_preserved_metadata_snapshot (it completes operator disable as a new preserved metadata snapshot)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyMetadataSpec#it_begins_terminal_destruction_as_a_new_preserved_metadata_snapshot (it begins terminal destruction as a new preserved metadata snapshot)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyMetadataSpec#it_permits_content_signing_only_for_a_usable_key_with_sign_usage (it permits content signing only for a usable key with sign usage)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyMetadataSpec#it_enforces_algorithm_compatible_usages_and_independent_intrinsic_eligibility (it enforces algorithm compatible usages and independent intrinsic eligibility)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyMetadataSpec#it_completes_terminal_destruction_as_a_new_preserved_metadata_snapshot (it completes terminal destruction as a new preserved metadata snapshot)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyOriginSpec#it_defines_generated_as_the_initial_key_origin (it defines generated as the initial key origin)\n  PASSED spec.com.magrathea.trustengine.kms.key.KmsKeyAlgorithmSpec#it_defines_the_provider_neutral_kms_key_algorithm_taxonomy (it defines the provider neutral kms key algorithm taxonomy)\n  PASSED spec.com.magrathea.trustengine.kms.key.KmsKeyUsageSpec#it_defines_the_kms_key_usage_taxonomy (it defines the kms key usage taxonomy)\n  PASSED spec.com.magrathea.trustengine.kms.policy.PolicyDecisionSpec#it_preserves_one_canonical_immutable_allow_or_deny_decision (it preserves one canonical immutable allow or deny decision)\n  PASSED spec.com.magrathea.trustengine.kms.policy.PolicyDenialEventSpec#it_preserves_one_canonical_secret_minimized_policy_denial_event (it preserves one canonical secret minimized policy denial event)\n  PASSED spec.com.magrathea.trustengine.kms.policy.PolicyDenialEventSpec#it_rejects_malformed_utf16_caller_identity_before_strict_utf8_sizing (it rejects malformed utf16 caller identity before strict utf8 sizing)\n  PASSED spec.com.magrathea.trustengine.kms.policy.PolicyEvaluationIdSpec#it_preserves_only_a_caller_supplied_canonical_16_byte_base64url_policy_evaluation_identity (it preserves only a caller supplied canonical 16 byte base64url policy evaluation identity)\n  PASSED spec.com.magrathea.trustengine.kms.policy.PolicyEvaluatorSpec#it_deterministically_composes_exact_operation_rules_with_a_fail_closed_default (it deterministically composes exact operation rules with a fail closed default)\n  PASSED spec.com.magrathea.trustengine.kms.policy.PolicyIdSpec#it_accepts_only_a_canonical_16_byte_base64url_policy_identity_without_normalization (it accepts only a canonical 16 byte base64url policy identity without normalization)\n  PASSED spec.com.magrathea.trustengine.kms.policy.PolicyOperationSpec#it_defines_the_closed_provider_neutral_policy_operation_and_effect_vocabulary (it defines the closed provider neutral policy operation and effect vocabulary)\n  PASSED spec.com.magrathea.trustengine.kms.policy.PolicyRuleIdSpec#it_accepts_only_a_canonical_16_byte_base64url_policy_rule_identity_without_normalization (it accepts only a canonical 16 byte base64url policy rule identity without normalization)\n  PASSED spec.com.magrathea.trustengine.kms.policy.PolicyRuleSpec#it_preserves_one_typed_immutable_policy_rule_and_rejects_incomplete_rules (it preserves one typed immutable policy rule and rejects incomplete rules)\n  PASSED spec.com.magrathea.trustengine.kms.policy.PolicySnapshotSpec#it_preserves_one_bounded_immutable_policy_snapshot_in_canonical_rule_order (it preserves one bounded immutable policy snapshot in canonical rule order)\n  PASSED spec.com.magrathea.trustengine.kms.policy.PolicyVersionSpec#it_is_a_positive_immutable_version_with_one_canonical_unsigned_decimal_wire_form (it is a positive immutable version with one canonical unsigned decimal wire form)\n  PASSED spec.com.magrathea.trustengine.kms.signing.Sha256PrehashedDigestSpec#it_accepts_only_an_exact_sha256_digest_as_an_immutable_value (it accepts only an exact sha256 digest as an immutable value)\n  PASSED spec.com.magrathea.trustengine.kms.signing.SigningAuditEventIdSpec#it_composes_the_exact_operation_and_audit_phase_as_a_stable_event_identity (it composes the exact operation and audit phase as a stable event identity)\n  PASSED spec.com.magrathea.trustengine.kms.signing.SigningAuditEventTypeSpec#it_defines_the_complete_audited_signing_event_vocabulary_and_semantic_mapping (it defines the complete audited signing event vocabulary and semantic mapping)\n  PASSED spec.com.magrathea.trustengine.kms.signing.SigningFailureResultSpec#it_represents_only_a_definite_provider_failure_with_a_stable_code (it represents only a definite provider failure with a stable code)\n  PASSED spec.com.magrathea.trustengine.kms.signing.SigningOperationIdSpec#it_accepts_only_a_canonical_16_byte_base64url_identity_without_normalization (it accepts only a canonical 16 byte base64url identity without normalization)\n  PASSED spec.com.magrathea.trustengine.kms.signing.SigningOperationKindSpec#it_defines_the_complete_operation_kind_comparison_vocabulary_with_exact_stable_wire_tokens (it defines the complete operation kind comparison vocabulary with exact stable wire tokens)\n  PASSED spec.com.magrathea.trustengine.kms.signing.SigningOperationStateSpec#it_releases_an_exact_terminal_result_only_after_the_strict_protocol_is_complete (it releases an exact terminal result only after the strict protocol is complete)\n  PASSED spec.com.magrathea.trustengine.kms.signing.SigningRequestBindingSpec#it_composes_the_exact_complete_logical_audited_sign_content_identity (it composes the exact complete logical audited sign content identity)\n  PASSED spec.com.magrathea.trustengine.kms.signing.SigningRequestBindingSpec#it_classifies_the_exact_symmetric_relation_between_valid_request_bindings (it classifies the exact symmetric relation between valid request bindings)\n  PASSED spec.com.magrathea.trustengine.kms.signing.SigningRequestFingerprintSpec#it_preserves_only_an_exact_32_byte_opaque_commitment_as_an_immutable_value (it preserves only an exact 32 byte opaque commitment as an immutable value)\n  PASSED spec.com.magrathea.trustengine.kms.signing.SigningSchemeSpec#it_identifies_the_initial_audited_signing_scheme_with_an_exact_stable_wire_token (it identifies the initial audited signing scheme with an exact stable wire token)\n  PASSED spec.com.magrathea.trustengine.kms.signing.SigningSuccessResultSpec#it_is_the_exact_immutable_validated_ec_p256_der_success_payload (it is the exact immutable validated ec p256 der success payload)\n  PASSED spec.com.magrathea.trustengine.kms.signing.SigningTerminalOutcomeSpec#it_defines_the_complete_initial_terminal_result_vocabulary_with_exact_stable_wire_tokens (it defines the complete initial terminal result vocabulary with exact stable wire tokens)\n  PASSED spec.com.magrathea.trustengine.kms.signing.SigningTerminalResultSpec#it_closes_terminal_results_to_success_failure_or_outcome_uncertain (it closes terminal results to success failure or outcome uncertain)\n  PASSED spec.com.magrathea.trustengine.kms.signing.SigningUncertainResultSpec#it_is_the_code_only_terminal_uncertainty_value_that_never_authorizes_re_signing (it is the code only terminal uncertainty value that never authorizes re signing)\nExamples: 55 total, 55 passed, 0 failed, 0 broken, 0 skipped, 0 pending.\n",
+      "exitCode": 0,
+      "summary": "java21Baseline55"
+    },
+    {
+      "sequence": 113,
+      "timestamp": "2026-07-17T11:03:28.898Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "JAVA_HOME=/usr/lib/jvm/java-21-openjdk PATH=/usr/lib/jvm/java-21-openjdk/bin:$PATH mvn -q -pl trust-engine-kms-domain clean verify",
+        "timeout": 180
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "jdk21MavenBaseline"
+    },
+    {
+      "sequence": 114,
+      "timestamp": "2026-07-17T11:03:33.639Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "JAVA_HOME=/usr/lib/jvm/java-21-openjdk PATH=/usr/lib/jvm/java-21-openjdk/bin:$PATH mvn -q -pl trust-engine-kms-domain clean verify",
+        "timeout": 180
+      },
+      "result": "(no output)",
+      "exitCode": 0,
+      "summary": "jdk21MavenBaseline"
+    },
+    {
+      "sequence": 119,
+      "timestamp": "2026-07-17T11:03:52.520Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "sha256sum trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/InvalidKeyMetadataException.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyMetadataSpec.java",
+        "timeout": 30
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "preEditHashes"
+    },
+    {
+      "sequence": 120,
+      "timestamp": "2026-07-17T11:03:52.520Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "sha256sum trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/InvalidKeyMetadataException.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyMetadataSpec.java",
+        "timeout": 30
+      },
+      "result": "ba3cd23b6789db21770b16bd991ef91270e6f72133f6d14c9b34437822cb568d  trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java\n8cef7b168793e752a0e133592cfd6a2c020d1642968e0ff03dfc20eaaf92735e  trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/InvalidKeyMetadataException.java\na133642f0bac31e205d66dbc84cf5856cecd5ff986b8faa1efd94c7d29e0a0bc  trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyMetadataSpec.java\n",
+      "exitCode": 0,
+      "summary": "preEditHashes"
+    },
+    {
+      "sequence": 125,
+      "timestamp": "2026-07-17T11:04:11.339Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyMetadataSpec.java",
+        "edits": [
+          {
+            "oldText": "    public void it_enforces_algorithm_compatible_usages_and_independent_intrinsic_eligibility() {\n",
+            "newText": "    public void it_accepts_empty_usages_as_an_immutable_least_capability_state_across_lifecycle_copies() {\n        Set<KmsKeyUsage> suppliedUsages = new HashSet<>();\n        String label = \"least-capability-key\";\n        KeyOrigin origin = KeyOrigin.GENERATED;\n        Instant createdAt = Instant.parse(\"2026-07-17T08:00:00Z\");\n        KeyMetadata pendingAudit = new KeyMetadata(\n                KmsKeyAlgorithm.EC_P256, suppliedUsages,\n                label, KeyLifecycleState.PENDING_AUDIT, origin, createdAt);\n\n        suppliedUsages.add(KmsKeyUsage.SIGN);\n\n        KeyMetadata enabled = pendingAudit.completeAuditBackedActivation();\n        KeyMetadata disabled = enabled.completeOperatorDisable();\n        KeyMetadata destroying = disabled.beginTerminalDestruction();\n        KeyMetadata destroyed = destroying.completeTerminalDestruction();\n\n        for (KeyMetadata metadata : Set.of(pendingAudit, enabled, disabled, destroying, destroyed)) {\n            shouldEqual(metadata.usages(), Set.of());\n            shouldEqual(metadata.permitsContentSigning(), false);\n            shouldEqual(metadata.permitsEncryption(), false);\n            shouldEqual(metadata.permitsDecryption(), false);\n        }\n\n        KeyMetadata enabledAes = new KeyMetadata(\n                KmsKeyAlgorithm.AES_256, Set.of(),\n                label, KeyLifecycleState.ENABLED, origin, createdAt);\n        shouldEqual(enabledAes.permitsContentSigning(), false);\n        shouldEqual(enabledAes.permitsEncryption(), false);\n        shouldEqual(enabledAes.permitsDecryption(), false);\n    }\n\n    public void it_enforces_algorithm_compatible_usages_and_independent_intrinsic_eligibility() {\n"
+          },
+          {
+            "oldText": "                () -> new KeyMetadata(KmsKeyAlgorithm.EC_P256, Set.of(),\n                        label, KeyLifecycleState.ENABLED, origin, createdAt),\n",
+            "newText": ""
+          },
+          {
+            "oldText": "                        \"KeyMetadata requires non-null components and non-empty usages compatible with its algorithm\");\n",
+            "newText": "                        \"KeyMetadata requires non-null components and usages compatible with its algorithm\");\n"
+          }
+        ]
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "leastCapabilitySpecificationEdit"
+    },
+    {
+      "sequence": 126,
+      "timestamp": "2026-07-17T11:04:11.339Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyMetadataSpec.java",
+        "edits": [
+          {
+            "oldText": "    public void it_enforces_algorithm_compatible_usages_and_independent_intrinsic_eligibility() {\n",
+            "newText": "    public void it_accepts_empty_usages_as_an_immutable_least_capability_state_across_lifecycle_copies() {\n        Set<KmsKeyUsage> suppliedUsages = new HashSet<>();\n        String label = \"least-capability-key\";\n        KeyOrigin origin = KeyOrigin.GENERATED;\n        Instant createdAt = Instant.parse(\"2026-07-17T08:00:00Z\");\n        KeyMetadata pendingAudit = new KeyMetadata(\n                KmsKeyAlgorithm.EC_P256, suppliedUsages,\n                label, KeyLifecycleState.PENDING_AUDIT, origin, createdAt);\n\n        suppliedUsages.add(KmsKeyUsage.SIGN);\n\n        KeyMetadata enabled = pendingAudit.completeAuditBackedActivation();\n        KeyMetadata disabled = enabled.completeOperatorDisable();\n        KeyMetadata destroying = disabled.beginTerminalDestruction();\n        KeyMetadata destroyed = destroying.completeTerminalDestruction();\n\n        for (KeyMetadata metadata : Set.of(pendingAudit, enabled, disabled, destroying, destroyed)) {\n            shouldEqual(metadata.usages(), Set.of());\n            shouldEqual(metadata.permitsContentSigning(), false);\n            shouldEqual(metadata.permitsEncryption(), false);\n            shouldEqual(metadata.permitsDecryption(), false);\n        }\n\n        KeyMetadata enabledAes = new KeyMetadata(\n                KmsKeyAlgorithm.AES_256, Set.of(),\n                label, KeyLifecycleState.ENABLED, origin, createdAt);\n        shouldEqual(enabledAes.permitsContentSigning(), false);\n        shouldEqual(enabledAes.permitsEncryption(), false);\n        shouldEqual(enabledAes.permitsDecryption(), false);\n    }\n\n    public void it_enforces_algorithm_compatible_usages_and_independent_intrinsic_eligibility() {\n"
+          },
+          {
+            "oldText": "                () -> new KeyMetadata(KmsKeyAlgorithm.EC_P256, Set.of(),\n                        label, KeyLifecycleState.ENABLED, origin, createdAt),\n",
+            "newText": ""
+          },
+          {
+            "oldText": "                        \"KeyMetadata requires non-null components and non-empty usages compatible with its algorithm\");\n",
+            "newText": "                        \"KeyMetadata requires non-null components and usages compatible with its algorithm\");\n"
+          }
+        ]
+      },
+      "result": "Successfully replaced 3 block(s) in trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyMetadataSpec.java.",
+      "exitCode": 0,
+      "summary": "leastCapabilitySpecificationEdit"
+    },
+    {
+      "sequence": 143,
+      "timestamp": "2026-07-17T11:04:20.328Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git diff -- trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyMetadataSpec.java",
+        "timeout": 30
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "completeSpecificationPatch"
+    },
+    {
+      "sequence": 144,
+      "timestamp": "2026-07-17T11:04:20.328Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git diff -- trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyMetadataSpec.java",
+        "timeout": 30
+      },
+      "result": "diff --git a/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyMetadataSpec.java b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyMetadataSpec.java\nindex 6f9b3fa..83b1691 100644\n--- a/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyMetadataSpec.java\n+++ b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyMetadataSpec.java\n@@ -163,6 +163,37 @@ public class KeyMetadataSpec extends KeyMetadataSpecSupport {\n         }\n     }\n \n+    public void it_accepts_empty_usages_as_an_immutable_least_capability_state_across_lifecycle_copies() {\n+        Set<KmsKeyUsage> suppliedUsages = new HashSet<>();\n+        String label = \"least-capability-key\";\n+        KeyOrigin origin = KeyOrigin.GENERATED;\n+        Instant createdAt = Instant.parse(\"2026-07-17T08:00:00Z\");\n+        KeyMetadata pendingAudit = new KeyMetadata(\n+                KmsKeyAlgorithm.EC_P256, suppliedUsages,\n+                label, KeyLifecycleState.PENDING_AUDIT, origin, createdAt);\n+\n+        suppliedUsages.add(KmsKeyUsage.SIGN);\n+\n+        KeyMetadata enabled = pendingAudit.completeAuditBackedActivation();\n+        KeyMetadata disabled = enabled.completeOperatorDisable();\n+        KeyMetadata destroying = disabled.beginTerminalDestruction();\n+        KeyMetadata destroyed = destroying.completeTerminalDestruction();\n+\n+        for (KeyMetadata metadata : Set.of(pendingAudit, enabled, disabled, destroying, destroyed)) {\n+            shouldEqual(metadata.usages(), Set.of());\n+            shouldEqual(metadata.permitsContentSigning(), false);\n+            shouldEqual(metadata.permitsEncryption(), false);\n+            shouldEqual(metadata.permitsDecryption(), false);\n+        }\n+\n+        KeyMetadata enabledAes = new KeyMetadata(\n+                KmsKeyAlgorithm.AES_256, Set.of(),\n+                label, KeyLifecycleState.ENABLED, origin, createdAt);\n+        shouldEqual(enabledAes.permitsContentSigning(), false);\n+        shouldEqual(enabledAes.permitsEncryption(), false);\n+        shouldEqual(enabledAes.permitsDecryption(), false);\n+    }\n+\n     public void it_enforces_algorithm_compatible_usages_and_independent_intrinsic_eligibility() {\n         String label = \"data-encryption-key\";\n         KeyOrigin origin = KeyOrigin.GENERATED;\n@@ -202,8 +233,6 @@ public class KeyMetadataSpec extends KeyMetadataSpecSupport {\n                         label, KeyLifecycleState.ENABLED, origin, createdAt),\n                 () -> new KeyMetadata(KmsKeyAlgorithm.EC_P256, null,\n                         label, KeyLifecycleState.ENABLED, origin, createdAt),\n-                () -> new KeyMetadata(KmsKeyAlgorithm.EC_P256, Set.of(),\n-                        label, KeyLifecycleState.ENABLED, origin, createdAt),\n                 () -> new KeyMetadata(KmsKeyAlgorithm.EC_P256, Set.of(KmsKeyUsage.ENCRYPT),\n                         label, KeyLifecycleState.ENABLED, origin, createdAt),\n                 () -> new KeyMetadata(KmsKeyAlgorithm.EC_P256,\n@@ -231,7 +260,7 @@ public class KeyMetadataSpec extends KeyMetadataSpecSupport {\n             } catch (InvalidKeyMetadataException rejection) {\n                 shouldEqual(rejection.code(), \"INVALID_KEY_METADATA\");\n                 shouldEqual(rejection.getMessage(),\n-                        \"KeyMetadata requires non-null components and non-empty usages compatible with its algorithm\");\n+                        \"KeyMetadata requires non-null components and usages compatible with its algorithm\");\n             }\n         }\n     }\n",
+      "exitCode": 0,
+      "summary": "completeSpecificationPatch"
+    },
+    {
+      "sequence": 149,
+      "timestamp": "2026-07-17T11:04:24.859Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter pretty --profile java21 --class com.magrathea.trustengine.kms.key.KeyMetadata --example it_accepts_empty_usages_as_an_immutable_least_capability_state_across_lifecycle_copies --report target/javaspec-keymetadata-empty-usages-red.json",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "meaningfulConstructionRed"
+    },
+    {
+      "sequence": 150,
+      "timestamp": "2026-07-17T11:04:25.999Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter pretty --profile java21 --class com.magrathea.trustengine.kms.key.KeyMetadata --example it_accepts_empty_usages_as_an_immutable_least_capability_state_across_lifecycle_copies --report target/javaspec-keymetadata-empty-usages-red.json",
+        "timeout": 120
+      },
+      "result": "Found 1 specification(s) in src/test/java.\nspec.com.magrathea.trustengine.kms.key.KeyMetadataSpec describes record com.magrathea.trustengine.kms.key.KeyMetadata; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java\nCompiled 117 source file(s) to target/javaspec-classes.\nExample results:\n  BROKEN spec.com.magrathea.trustengine.kms.key.KeyMetadataSpec#it_accepts_empty_usages_as_an_immutable_least_capability_state_across_lifecycle_copies (it accepts empty usages as an immutable least capability state across lifecycle copies): Example method threw an unexpected throwable - com.magrathea.trustengine.kms.key.InvalidKeyMetadataException: KeyMetadata requires non-null components and non-empty usages compatible with its algorithm\nExamples: 1 total, 0 passed, 0 failed, 1 broken, 0 skipped, 0 pending.\nBroken examples:\n  BROKEN spec.com.magrathea.trustengine.kms.key.KeyMetadataSpec#it_accepts_empty_usages_as_an_immutable_least_capability_state_across_lifecycle_copies (it accepts empty usages as an immutable least capability state across lifecycle copies): Example method threw an unexpected throwable - com.magrathea.trustengine.kms.key.InvalidKeyMetadataException: KeyMetadata requires non-null components and non-empty usages compatible with its algorithm\n\n\nCommand exited with code 1",
+      "exitCode": 1,
+      "summary": "meaningfulConstructionRed"
+    },
+    {
+      "sequence": 161,
+      "timestamp": "2026-07-17T11:04:40.550Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java",
+        "edits": [
+          {
+            "oldText": "        if (usages.isEmpty() || !algorithmAccepts(algorithm, usages)) {\n",
+            "newText": "        if (!algorithmAccepts(algorithm, usages)) {\n"
+          },
+          {
+            "oldText": "            case EC_P256 -> candidateUsages.equals(Set.of(KmsKeyUsage.SIGN));\n",
+            "newText": "            case EC_P256 -> candidateUsages.stream()\n                    .allMatch(usage -> usage == KmsKeyUsage.SIGN);\n"
+          }
+        ]
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "keyMetadataGreenEdit"
+    },
+    {
+      "sequence": 162,
+      "timestamp": "2026-07-17T11:04:40.550Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java",
+        "edits": [
+          {
+            "oldText": "        if (usages.isEmpty() || !algorithmAccepts(algorithm, usages)) {\n",
+            "newText": "        if (!algorithmAccepts(algorithm, usages)) {\n"
+          },
+          {
+            "oldText": "            case EC_P256 -> candidateUsages.equals(Set.of(KmsKeyUsage.SIGN));\n",
+            "newText": "            case EC_P256 -> candidateUsages.stream()\n                    .allMatch(usage -> usage == KmsKeyUsage.SIGN);\n"
+          }
+        ]
+      },
+      "result": "Successfully replaced 2 block(s) in trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java.",
+      "exitCode": 0,
+      "summary": "keyMetadataGreenEdit"
+    },
+    {
+      "sequence": 167,
+      "timestamp": "2026-07-17T11:04:44.420Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/InvalidKeyMetadataException.java",
+        "edits": [
+          {
+            "oldText": "            \"KeyMetadata requires non-null components and non-empty usages compatible with its algorithm\";\n",
+            "newText": "            \"KeyMetadata requires non-null components and usages compatible with its algorithm\";\n"
+          }
+        ]
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "stableInvalidMessageEdit"
+    },
+    {
+      "sequence": 168,
+      "timestamp": "2026-07-17T11:04:44.420Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/InvalidKeyMetadataException.java",
+        "edits": [
+          {
+            "oldText": "            \"KeyMetadata requires non-null components and non-empty usages compatible with its algorithm\";\n",
+            "newText": "            \"KeyMetadata requires non-null components and usages compatible with its algorithm\";\n"
+          }
+        ]
+      },
+      "result": "Successfully replaced 1 block(s) in trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/InvalidKeyMetadataException.java.",
+      "exitCode": 0,
+      "summary": "stableInvalidMessageEdit"
+    },
+    {
+      "sequence": 185,
+      "timestamp": "2026-07-17T11:04:54.099Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git diff -- trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/InvalidKeyMetadataException.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyMetadataSpec.java",
+        "timeout": 30
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "completePreGreenPatch"
+    },
+    {
+      "sequence": 186,
+      "timestamp": "2026-07-17T11:04:54.100Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git diff -- trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/InvalidKeyMetadataException.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyMetadataSpec.java",
+        "timeout": 30
+      },
+      "result": "diff --git a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/InvalidKeyMetadataException.java b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/InvalidKeyMetadataException.java\nindex c3ecb66..35b5ad7 100644\n--- a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/InvalidKeyMetadataException.java\n+++ b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/InvalidKeyMetadataException.java\n@@ -3,7 +3,7 @@ package com.magrathea.trustengine.kms.key;\n public final class InvalidKeyMetadataException extends IllegalArgumentException {\n     private static final String CODE = \"INVALID_KEY_METADATA\";\n     private static final String MESSAGE =\n-            \"KeyMetadata requires non-null components and non-empty usages compatible with its algorithm\";\n+            \"KeyMetadata requires non-null components and usages compatible with its algorithm\";\n \n     InvalidKeyMetadataException() {\n         super(MESSAGE);\ndiff --git a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java\nindex 483a45d..074a57a 100644\n--- a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java\n+++ b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java\n@@ -23,7 +23,7 @@ public record KeyMetadata(\n             throw new InvalidKeyMetadataException();\n         }\n \n-        if (usages.isEmpty() || !algorithmAccepts(algorithm, usages)) {\n+        if (!algorithmAccepts(algorithm, usages)) {\n             throw new InvalidKeyMetadataException();\n         }\n     }\n@@ -49,7 +49,8 @@ public record KeyMetadata(\n     private static boolean algorithmAccepts(\n             KmsKeyAlgorithm candidateAlgorithm, Set<KmsKeyUsage> candidateUsages) {\n         return switch (candidateAlgorithm) {\n-            case EC_P256 -> candidateUsages.equals(Set.of(KmsKeyUsage.SIGN));\n+            case EC_P256 -> candidateUsages.stream()\n+                    .allMatch(usage -> usage == KmsKeyUsage.SIGN);\n             case AES_256 -> candidateUsages.stream()\n                     .allMatch(usage -> usage == KmsKeyUsage.ENCRYPT || usage == KmsKeyUsage.DECRYPT);\n         };\ndiff --git a/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyMetadataSpec.java b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyMetadataSpec.java\nindex 6f9b3fa..83b1691 100644\n--- a/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyMetadataSpec.java\n+++ b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyMetadataSpec.java\n@@ -163,6 +163,37 @@ public class KeyMetadataSpec extends KeyMetadataSpecSupport {\n         }\n     }\n \n+    public void it_accepts_empty_usages_as_an_immutable_least_capability_state_across_lifecycle_copies() {\n+        Set<KmsKeyUsage> suppliedUsages = new HashSet<>();\n+        String label = \"least-capability-key\";\n+        KeyOrigin origin = KeyOrigin.GENERATED;\n+        Instant createdAt = Instant.parse(\"2026-07-17T08:00:00Z\");\n+        KeyMetadata pendingAudit = new KeyMetadata(\n+                KmsKeyAlgorithm.EC_P256, suppliedUsages,\n+                label, KeyLifecycleState.PENDING_AUDIT, origin, createdAt);\n+\n+        suppliedUsages.add(KmsKeyUsage.SIGN);\n+\n+        KeyMetadata enabled = pendingAudit.completeAuditBackedActivation();\n+        KeyMetadata disabled = enabled.completeOperatorDisable();\n+        KeyMetadata destroying = disabled.beginTerminalDestruction();\n+        KeyMetadata destroyed = destroying.completeTerminalDestruction();\n+\n+        for (KeyMetadata metadata : Set.of(pendingAudit, enabled, disabled, destroying, destroyed)) {\n+            shouldEqual(metadata.usages(), Set.of());\n+            shouldEqual(metadata.permitsContentSigning(), false);\n+            shouldEqual(metadata.permitsEncryption(), false);\n+            shouldEqual(metadata.permitsDecryption(), false);\n+        }\n+\n+        KeyMetadata enabledAes = new KeyMetadata(\n+                KmsKeyAlgorithm.AES_256, Set.of(),\n+                label, KeyLifecycleState.ENABLED, origin, createdAt);\n+        shouldEqual(enabledAes.permitsContentSigning(), false);\n+        shouldEqual(enabledAes.permitsEncryption(), false);\n+        shouldEqual(enabledAes.permitsDecryption(), false);\n+    }\n+\n     public void it_enforces_algorithm_compatible_usages_and_independent_intrinsic_eligibility() {\n         String label = \"data-encryption-key\";\n         KeyOrigin origin = KeyOrigin.GENERATED;\n@@ -202,8 +233,6 @@ public class KeyMetadataSpec extends KeyMetadataSpecSupport {\n                         label, KeyLifecycleState.ENABLED, origin, createdAt),\n                 () -> new KeyMetadata(KmsKeyAlgorithm.EC_P256, null,\n                         label, KeyLifecycleState.ENABLED, origin, createdAt),\n-                () -> new KeyMetadata(KmsKeyAlgorithm.EC_P256, Set.of(),\n-                        label, KeyLifecycleState.ENABLED, origin, createdAt),\n                 () -> new KeyMetadata(KmsKeyAlgorithm.EC_P256, Set.of(KmsKeyUsage.ENCRYPT),\n                         label, KeyLifecycleState.ENABLED, origin, createdAt),\n                 () -> new KeyMetadata(KmsKeyAlgorithm.EC_P256,\n@@ -231,7 +260,7 @@ public class KeyMetadataSpec extends KeyMetadataSpecSupport {\n             } catch (InvalidKeyMetadataException rejection) {\n                 shouldEqual(rejection.code(), \"INVALID_KEY_METADATA\");\n                 shouldEqual(rejection.getMessage(),\n-                        \"KeyMetadata requires non-null components and non-empty usages compatible with its algorithm\");\n+                        \"KeyMetadata requires non-null components and usages compatible with its algorithm\");\n             }\n         }\n     }\n",
+      "exitCode": 0,
+      "summary": "completePreGreenPatch"
+    },
+    {
+      "sequence": 191,
+      "timestamp": "2026-07-17T11:04:58.561Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter pretty --profile java21 --class com.magrathea.trustengine.kms.key.KeyMetadata --example it_accepts_empty_usages_as_an_immutable_least_capability_state_across_lifecycle_copies --report target/javaspec-keymetadata-empty-usages-green.json",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "selectedGreen"
+    },
+    {
+      "sequence": 192,
+      "timestamp": "2026-07-17T11:04:59.619Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter pretty --profile java21 --class com.magrathea.trustengine.kms.key.KeyMetadata --example it_accepts_empty_usages_as_an_immutable_least_capability_state_across_lifecycle_copies --report target/javaspec-keymetadata-empty-usages-green.json",
+        "timeout": 120
+      },
+      "result": "Found 1 specification(s) in src/test/java.\nspec.com.magrathea.trustengine.kms.key.KeyMetadataSpec describes record com.magrathea.trustengine.kms.key.KeyMetadata; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java\nCompiled 117 source file(s) to target/javaspec-classes.\nExample results:\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyMetadataSpec#it_accepts_empty_usages_as_an_immutable_least_capability_state_across_lifecycle_copies (it accepts empty usages as an immutable least capability state across lifecycle copies)\nExamples: 1 total, 1 passed, 0 failed, 0 broken, 0 skipped, 0 pending.\n",
+      "exitCode": 0,
+      "summary": "selectedGreen"
+    },
+    {
+      "sequence": 197,
+      "timestamp": "2026-07-17T11:05:03.240Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter pretty --profile java21 --class com.magrathea.trustengine.kms.key.KeyMetadata --report target/javaspec-keymetadata-full-green.json",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "completeSubjectGreen8"
+    },
+    {
+      "sequence": 198,
+      "timestamp": "2026-07-17T11:05:03.703Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter pretty --profile java21 --class com.magrathea.trustengine.kms.key.KeyMetadata --report target/javaspec-keymetadata-full-green.json",
+        "timeout": 120
+      },
+      "result": "Found 1 specification(s) in src/test/java.\nspec.com.magrathea.trustengine.kms.key.KeyMetadataSpec describes record com.magrathea.trustengine.kms.key.KeyMetadata; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java\nCompilation up to date (117 source file(s), target/javaspec-classes).\nExample results:\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyMetadataSpec#it_preserves_generated_key_metadata_as_an_immutable_snapshot (it preserves generated key metadata as an immutable snapshot)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyMetadataSpec#it_completes_audit_backed_activation_as_a_new_preserved_metadata_snapshot (it completes audit backed activation as a new preserved metadata snapshot)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyMetadataSpec#it_completes_operator_disable_as_a_new_preserved_metadata_snapshot (it completes operator disable as a new preserved metadata snapshot)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyMetadataSpec#it_begins_terminal_destruction_as_a_new_preserved_metadata_snapshot (it begins terminal destruction as a new preserved metadata snapshot)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyMetadataSpec#it_permits_content_signing_only_for_a_usable_key_with_sign_usage (it permits content signing only for a usable key with sign usage)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyMetadataSpec#it_accepts_empty_usages_as_an_immutable_least_capability_state_across_lifecycle_copies (it accepts empty usages as an immutable least capability state across lifecycle copies)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyMetadataSpec#it_enforces_algorithm_compatible_usages_and_independent_intrinsic_eligibility (it enforces algorithm compatible usages and independent intrinsic eligibility)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyMetadataSpec#it_completes_terminal_destruction_as_a_new_preserved_metadata_snapshot (it completes terminal destruction as a new preserved metadata snapshot)\nExamples: 8 total, 8 passed, 0 failed, 0 broken, 0 skipped, 0 pending.\n",
+      "exitCode": 0,
+      "summary": "completeSubjectGreen8"
+    },
+    {
+      "sequence": 203,
+      "timestamp": "2026-07-17T11:05:07.157Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter pretty --profile java21 --report target/javaspec-kms-domain-full-green.json",
+        "timeout": 180
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "fullDomainGreen56"
+    },
+    {
+      "sequence": 204,
+      "timestamp": "2026-07-17T11:05:07.893Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter pretty --profile java21 --report target/javaspec-kms-domain-full-green.json",
+        "timeout": 180
+      },
+      "result": "Found 41 specification(s) in src/test/java.\nspec.com.magrathea.trustengine.kms.encryption.AesKeyUseAuditEventSpec describes record com.magrathea.trustengine.kms.encryption.AesKeyUseAuditEvent; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEvent.java\nspec.com.magrathea.trustengine.kms.encryption.AesKeyUseAuditEventTypeSpec describes enum com.magrathea.trustengine.kms.encryption.AesKeyUseAuditEventType; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEventType.java\nspec.com.magrathea.trustengine.kms.encryption.AesKeyUseAuditOutcomeSpec describes enum com.magrathea.trustengine.kms.encryption.AesKeyUseAuditOutcome; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditOutcome.java\nspec.com.magrathea.trustengine.kms.encryption.AesOperationFailureCodeSpec describes enum com.magrathea.trustengine.kms.encryption.AesOperationFailureCode; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/encryption/AesOperationFailureCode.java\nspec.com.magrathea.trustengine.kms.encryption.KmsEncryptionSchemeSpec describes enum com.magrathea.trustengine.kms.encryption.KmsEncryptionScheme; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/encryption/KmsEncryptionScheme.java\nspec.com.magrathea.trustengine.kms.encryption.MagraeadEnvelopeSpec describes record com.magrathea.trustengine.kms.encryption.MagraeadEnvelope; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/encryption/MagraeadEnvelope.java\nspec.com.magrathea.trustengine.kms.encryption.NonceFixedFieldSpec describes record com.magrathea.trustengine.kms.encryption.NonceFixedField; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/encryption/NonceFixedField.java\nspec.com.magrathea.trustengine.kms.encryption.NonceHighWaterSpec describes record com.magrathea.trustengine.kms.encryption.NonceHighWater; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/encryption/NonceHighWater.java\nspec.com.magrathea.trustengine.kms.key.DestructionOperationIdSpec describes record com.magrathea.trustengine.kms.key.DestructionOperationId; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/DestructionOperationId.java\nspec.com.magrathea.trustengine.kms.key.KeyHandleSpec describes record com.magrathea.trustengine.kms.key.KeyHandle; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KeyHandle.java\nspec.com.magrathea.trustengine.kms.key.KeyLifecycleStateSpec describes enum com.magrathea.trustengine.kms.key.KeyLifecycleState; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KeyLifecycleState.java\nspec.com.magrathea.trustengine.kms.key.KeyMetadataSpec describes record com.magrathea.trustengine.kms.key.KeyMetadata; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java\nspec.com.magrathea.trustengine.kms.key.KeyOriginSpec describes enum com.magrathea.trustengine.kms.key.KeyOrigin; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KeyOrigin.java\nspec.com.magrathea.trustengine.kms.key.KmsKeyAlgorithmSpec describes enum com.magrathea.trustengine.kms.key.KmsKeyAlgorithm; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KmsKeyAlgorithm.java\nspec.com.magrathea.trustengine.kms.key.KmsKeyUsageSpec describes enum com.magrathea.trustengine.kms.key.KmsKeyUsage; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KmsKeyUsage.java\nspec.com.magrathea.trustengine.kms.policy.PolicyDecisionEffectSpec describes enum com.magrathea.trustengine.kms.policy.PolicyDecisionEffect; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyDecisionEffect.java\nspec.com.magrathea.trustengine.kms.policy.PolicyDecisionSpec describes record com.magrathea.trustengine.kms.policy.PolicyDecision; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyDecision.java\nspec.com.magrathea.trustengine.kms.policy.PolicyDenialEventSpec describes record com.magrathea.trustengine.kms.policy.PolicyDenialEvent; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyDenialEvent.java\nspec.com.magrathea.trustengine.kms.policy.PolicyEffectSpec describes enum com.magrathea.trustengine.kms.policy.PolicyEffect; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyEffect.java\nspec.com.magrathea.trustengine.kms.policy.PolicyEvaluationIdSpec describes record com.magrathea.trustengine.kms.policy.PolicyEvaluationId; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyEvaluationId.java\nspec.com.magrathea.trustengine.kms.policy.PolicyEvaluatorSpec describes com.magrathea.trustengine.kms.policy.PolicyEvaluator; class exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyEvaluator.java\nspec.com.magrathea.trustengine.kms.policy.PolicyIdSpec describes record com.magrathea.trustengine.kms.policy.PolicyId; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyId.java\nspec.com.magrathea.trustengine.kms.policy.PolicyOperationSpec describes enum com.magrathea.trustengine.kms.policy.PolicyOperation; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyOperation.java\nspec.com.magrathea.trustengine.kms.policy.PolicyRuleIdSpec describes record com.magrathea.trustengine.kms.policy.PolicyRuleId; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyRuleId.java\nspec.com.magrathea.trustengine.kms.policy.PolicyRuleSpec describes record com.magrathea.trustengine.kms.policy.PolicyRule; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyRule.java\nspec.com.magrathea.trustengine.kms.policy.PolicySnapshotSpec describes record com.magrathea.trustengine.kms.policy.PolicySnapshot; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicySnapshot.java\nspec.com.magrathea.trustengine.kms.policy.PolicyVersionSpec describes record com.magrathea.trustengine.kms.policy.PolicyVersion; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyVersion.java\nspec.com.magrathea.trustengine.kms.signing.Sha256PrehashedDigestSpec describes record com.magrathea.trustengine.kms.signing.Sha256PrehashedDigest; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/Sha256PrehashedDigest.java\nspec.com.magrathea.trustengine.kms.signing.SigningAuditEventIdSpec describes record com.magrathea.trustengine.kms.signing.SigningAuditEventId; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningAuditEventId.java\nspec.com.magrathea.trustengine.kms.signing.SigningAuditEventTypeSpec describes enum com.magrathea.trustengine.kms.signing.SigningAuditEventType; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningAuditEventType.java\nspec.com.magrathea.trustengine.kms.signing.SigningFailureResultSpec describes record com.magrathea.trustengine.kms.signing.SigningFailureResult; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningFailureResult.java\nspec.com.magrathea.trustengine.kms.signing.SigningOperationIdSpec describes record com.magrathea.trustengine.kms.signing.SigningOperationId; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationId.java\nspec.com.magrathea.trustengine.kms.signing.SigningOperationKindSpec describes enum com.magrathea.trustengine.kms.signing.SigningOperationKind; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationKind.java\nspec.com.magrathea.trustengine.kms.signing.SigningOperationStateSpec describes record com.magrathea.trustengine.kms.signing.SigningOperationState; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationState.java\nspec.com.magrathea.trustengine.kms.signing.SigningRequestBindingSpec describes record com.magrathea.trustengine.kms.signing.SigningRequestBinding; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningRequestBinding.java\nspec.com.magrathea.trustengine.kms.signing.SigningRequestFingerprintSpec describes record com.magrathea.trustengine.kms.signing.SigningRequestFingerprint; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningRequestFingerprint.java\nspec.com.magrathea.trustengine.kms.signing.SigningSchemeSpec describes enum com.magrathea.trustengine.kms.signing.SigningScheme; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningScheme.java\nspec.com.magrathea.trustengine.kms.signing.SigningSuccessResultSpec describes record com.magrathea.trustengine.kms.signing.SigningSuccessResult; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningSuccessResult.java\nspec.com.magrathea.trustengine.kms.signing.SigningTerminalOutcomeSpec describes enum com.magrathea.trustengine.kms.signing.SigningTerminalOutcome; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningTerminalOutcome.java\nspec.com.magrathea.trustengine.kms.signing.SigningTerminalResultSpec describes interface com.magrathea.trustengine.kms.signing.SigningTerminalResult; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningTerminalResult.java\nspec.com.magrathea.trustengine.kms.signing.SigningUncertainResultSpec describes record com.magrathea.trustengine.kms.signing.SigningUncertainResult; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningUncertainResult.java\nCompilation up to date (117 source file(s), target/javaspec-classes).\nExample results:\n  PASSED spec.com.magrathea.trustengine.kms.encryption.AesKeyUseAuditEventSpec#it_preserves_one_canonical_secret_minimized_aes_terminal_key_use_event (it preserves one canonical secret minimized aes terminal key use event)\n  PASSED spec.com.magrathea.trustengine.kms.encryption.AesOperationFailureCodeSpec#it_defines_only_exact_provider_neutral_aes_failure_codes (it defines only exact provider neutral aes failure codes)\n  PASSED spec.com.magrathea.trustengine.kms.encryption.KmsEncryptionSchemeSpec#it_defines_the_closed_provider_neutral_aes_vocabulary_without_aliases (it defines the closed provider neutral aes vocabulary without aliases)\n  PASSED spec.com.magrathea.trustengine.kms.encryption.MagraeadEnvelopeSpec#it_is_the_immutable_strictly_canonical_magraead_version_1_envelope (it is the immutable strictly canonical magraead version 1 envelope)\n  PASSED spec.com.magrathea.trustengine.kms.encryption.NonceFixedFieldSpec#it_preserves_exactly_eight_opaque_bytes_as_an_immutable_value (it preserves exactly eight opaque bytes as an immutable value)\n  PASSED spec.com.magrathea.trustengine.kms.encryption.NonceHighWaterSpec#it_reserves_unsigned_counters_with_exact_nonces_until_permanently_exhausted (it reserves unsigned counters with exact nonces until permanently exhausted)\n  PASSED spec.com.magrathea.trustengine.kms.key.DestructionOperationIdSpec#it_preserves_a_non_null_opaque_token (it preserves a non null opaque token)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyHandleSpec#it_preserves_a_non_null_opaque_token (it preserves a non null opaque token)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyHandleSpec#it_accepts_only_opaque_tokens_of_at_most_255_utf8_bytes (it accepts only opaque tokens of at most 255 utf8 bytes)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyHandleSpec#it_rejects_malformed_utf16_tokens_before_utf8_byte_counting (it rejects malformed utf16 tokens before utf8 byte counting)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyLifecycleStateSpec#it_preserves_enabled_and_the_key_lifecycle_state_contract (it preserves enabled and the key lifecycle state contract)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyLifecycleStateSpec#it_identifies_pending_audit_with_its_stable_wire_token (it identifies pending audit with its stable wire token)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyLifecycleStateSpec#it_permits_cryptographic_use_only_after_a_key_is_enabled (it permits cryptographic use only after a key is enabled)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyLifecycleStateSpec#it_completes_only_pending_audit_as_audit_backed_activation (it completes only pending audit as audit backed activation)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyLifecycleStateSpec#it_identifies_disabled_with_its_stable_exact_wire_token (it identifies disabled with its stable exact wire token)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyLifecycleStateSpec#it_completes_operator_disable_only_from_enabled (it completes operator disable only from enabled)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyLifecycleStateSpec#it_identifies_the_terminal_destruction_protocol_with_stable_exact_wire_tokens (it identifies the terminal destruction protocol with stable exact wire tokens)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyLifecycleStateSpec#it_begins_terminal_destruction_only_from_enabled_or_disabled (it begins terminal destruction only from enabled or disabled)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyLifecycleStateSpec#it_completes_terminal_destruction_only_after_provider_scoped_destruction (it completes terminal destruction only after provider scoped destruction)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyMetadataSpec#it_preserves_generated_key_metadata_as_an_immutable_snapshot (it preserves generated key metadata as an immutable snapshot)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyMetadataSpec#it_completes_audit_backed_activation_as_a_new_preserved_metadata_snapshot (it completes audit backed activation as a new preserved metadata snapshot)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyMetadataSpec#it_completes_operator_disable_as_a_new_preserved_metadata_snapshot (it completes operator disable as a new preserved metadata snapshot)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyMetadataSpec#it_begins_terminal_destruction_as_a_new_preserved_metadata_snapshot (it begins terminal destruction as a new preserved metadata snapshot)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyMetadataSpec#it_permits_content_signing_only_for_a_usable_key_with_sign_usage (it permits content signing only for a usable key with sign usage)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyMetadataSpec#it_accepts_empty_usages_as_an_immutable_least_capability_state_across_lifecycle_copies (it accepts empty usages as an immutable least capability state across lifecycle copies)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyMetadataSpec#it_enforces_algorithm_compatible_usages_and_independent_intrinsic_eligibility (it enforces algorithm compatible usages and independent intrinsic eligibility)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyMetadataSpec#it_completes_terminal_destruction_as_a_new_preserved_metadata_snapshot (it completes terminal destruction as a new preserved metadata snapshot)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyOriginSpec#it_defines_generated_as_the_initial_key_origin (it defines generated as the initial key origin)\n  PASSED spec.com.magrathea.trustengine.kms.key.KmsKeyAlgorithmSpec#it_defines_the_provider_neutral_kms_key_algorithm_taxonomy (it defines the provider neutral kms key algorithm taxonomy)\n  PASSED spec.com.magrathea.trustengine.kms.key.KmsKeyUsageSpec#it_defines_the_kms_key_usage_taxonomy (it defines the kms key usage taxonomy)\n  PASSED spec.com.magrathea.trustengine.kms.policy.PolicyDecisionSpec#it_preserves_one_canonical_immutable_allow_or_deny_decision (it preserves one canonical immutable allow or deny decision)\n  PASSED spec.com.magrathea.trustengine.kms.policy.PolicyDenialEventSpec#it_preserves_one_canonical_secret_minimized_policy_denial_event (it preserves one canonical secret minimized policy denial event)\n  PASSED spec.com.magrathea.trustengine.kms.policy.PolicyDenialEventSpec#it_rejects_malformed_utf16_caller_identity_before_strict_utf8_sizing (it rejects malformed utf16 caller identity before strict utf8 sizing)\n  PASSED spec.com.magrathea.trustengine.kms.policy.PolicyEvaluationIdSpec#it_preserves_only_a_caller_supplied_canonical_16_byte_base64url_policy_evaluation_identity (it preserves only a caller supplied canonical 16 byte base64url policy evaluation identity)\n  PASSED spec.com.magrathea.trustengine.kms.policy.PolicyEvaluatorSpec#it_deterministically_composes_exact_operation_rules_with_a_fail_closed_default (it deterministically composes exact operation rules with a fail closed default)\n  PASSED spec.com.magrathea.trustengine.kms.policy.PolicyIdSpec#it_accepts_only_a_canonical_16_byte_base64url_policy_identity_without_normalization (it accepts only a canonical 16 byte base64url policy identity without normalization)\n  PASSED spec.com.magrathea.trustengine.kms.policy.PolicyOperationSpec#it_defines_the_closed_provider_neutral_policy_operation_and_effect_vocabulary (it defines the closed provider neutral policy operation and effect vocabulary)\n  PASSED spec.com.magrathea.trustengine.kms.policy.PolicyRuleIdSpec#it_accepts_only_a_canonical_16_byte_base64url_policy_rule_identity_without_normalization (it accepts only a canonical 16 byte base64url policy rule identity without normalization)\n  PASSED spec.com.magrathea.trustengine.kms.policy.PolicyRuleSpec#it_preserves_one_typed_immutable_policy_rule_and_rejects_incomplete_rules (it preserves one typed immutable policy rule and rejects incomplete rules)\n  PASSED spec.com.magrathea.trustengine.kms.policy.PolicySnapshotSpec#it_preserves_one_bounded_immutable_policy_snapshot_in_canonical_rule_order (it preserves one bounded immutable policy snapshot in canonical rule order)\n  PASSED spec.com.magrathea.trustengine.kms.policy.PolicyVersionSpec#it_is_a_positive_immutable_version_with_one_canonical_unsigned_decimal_wire_form (it is a positive immutable version with one canonical unsigned decimal wire form)\n  PASSED spec.com.magrathea.trustengine.kms.signing.Sha256PrehashedDigestSpec#it_accepts_only_an_exact_sha256_digest_as_an_immutable_value (it accepts only an exact sha256 digest as an immutable value)\n  PASSED spec.com.magrathea.trustengine.kms.signing.SigningAuditEventIdSpec#it_composes_the_exact_operation_and_audit_phase_as_a_stable_event_identity (it composes the exact operation and audit phase as a stable event identity)\n  PASSED spec.com.magrathea.trustengine.kms.signing.SigningAuditEventTypeSpec#it_defines_the_complete_audited_signing_event_vocabulary_and_semantic_mapping (it defines the complete audited signing event vocabulary and semantic mapping)\n  PASSED spec.com.magrathea.trustengine.kms.signing.SigningFailureResultSpec#it_represents_only_a_definite_provider_failure_with_a_stable_code (it represents only a definite provider failure with a stable code)\n  PASSED spec.com.magrathea.trustengine.kms.signing.SigningOperationIdSpec#it_accepts_only_a_canonical_16_byte_base64url_identity_without_normalization (it accepts only a canonical 16 byte base64url identity without normalization)\n  PASSED spec.com.magrathea.trustengine.kms.signing.SigningOperationKindSpec#it_defines_the_complete_operation_kind_comparison_vocabulary_with_exact_stable_wire_tokens (it defines the complete operation kind comparison vocabulary with exact stable wire tokens)\n  PASSED spec.com.magrathea.trustengine.kms.signing.SigningOperationStateSpec#it_releases_an_exact_terminal_result_only_after_the_strict_protocol_is_complete (it releases an exact terminal result only after the strict protocol is complete)\n  PASSED spec.com.magrathea.trustengine.kms.signing.SigningRequestBindingSpec#it_composes_the_exact_complete_logical_audited_sign_content_identity (it composes the exact complete logical audited sign content identity)\n  PASSED spec.com.magrathea.trustengine.kms.signing.SigningRequestBindingSpec#it_classifies_the_exact_symmetric_relation_between_valid_request_bindings (it classifies the exact symmetric relation between valid request bindings)\n  PASSED spec.com.magrathea.trustengine.kms.signing.SigningRequestFingerprintSpec#it_preserves_only_an_exact_32_byte_opaque_commitment_as_an_immutable_value (it preserves only an exact 32 byte opaque commitment as an immutable value)\n  PASSED spec.com.magrathea.trustengine.kms.signing.SigningSchemeSpec#it_identifies_the_initial_audited_signing_scheme_with_an_exact_stable_wire_token (it identifies the initial audited signing scheme with an exact stable wire token)\n  PASSED spec.com.magrathea.trustengine.kms.signing.SigningSuccessResultSpec#it_is_the_exact_immutable_validated_ec_p256_der_success_payload (it is the exact immutable validated ec p256 der success payload)\n  PASSED spec.com.magrathea.trustengine.kms.signing.SigningTerminalOutcomeSpec#it_defines_the_complete_initial_terminal_result_vocabulary_with_exact_stable_wire_tokens (it defines the complete initial terminal result vocabulary with exact stable wire tokens)\n  PASSED spec.com.magrathea.trustengine.kms.signing.SigningTerminalResultSpec#it_closes_terminal_results_to_success_failure_or_outcome_uncertain (it closes terminal results to success failure or outcome uncertain)\n  PASSED spec.com.magrathea.trustengine.kms.signing.SigningUncertainResultSpec#it_is_the_code_only_terminal_uncertainty_value_that_never_authorizes_re_signing (it is the code only terminal uncertainty value that never authorizes re signing)\nExamples: 56 total, 56 passed, 0 failed, 0 broken, 0 skipped, 0 pending.\n",
+      "exitCode": 0,
+      "summary": "fullDomainGreen56"
+    },
+    {
+      "sequence": 209,
+      "timestamp": "2026-07-17T11:05:11.538Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "JAVA_HOME=/usr/lib/jvm/java-21-openjdk PATH=/usr/lib/jvm/java-21-openjdk/bin:$PATH mvn -q -pl trust-engine-kms-domain clean verify",
+        "timeout": 240
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "moduleJdk21Green"
+    },
+    {
+      "sequence": 210,
+      "timestamp": "2026-07-17T11:05:16.341Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "JAVA_HOME=/usr/lib/jvm/java-21-openjdk PATH=/usr/lib/jvm/java-21-openjdk/bin:$PATH mvn -q -pl trust-engine-kms-domain clean verify",
+        "timeout": 240
+      },
+      "result": "(no output)",
+      "exitCode": 0,
+      "summary": "moduleJdk21Green"
+    },
+    {
+      "sequence": 215,
+      "timestamp": "2026-07-17T11:05:20.870Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "JAVA_HOME=/usr/lib/jvm/java-21-openjdk PATH=/usr/lib/jvm/java-21-openjdk/bin:$PATH mvn -q clean verify",
+        "timeout": 900
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "fullReactorJdk21Green"
+    },
+    {
+      "sequence": 216,
+      "timestamp": "2026-07-17T11:05:32.155Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "JAVA_HOME=/usr/lib/jvm/java-21-openjdk PATH=/usr/lib/jvm/java-21-openjdk/bin:$PATH mvn -q clean verify",
+        "timeout": 900
+      },
+      "result": "  ✔ Given an otherwise valid YAML profile explicitly sets \"subjectTemplate\" to null    # com.magrathea.trustengine.apiadapter.x509.CertificateProfileIntegritySteps.profileExplicitlySetsFieldToNull(java.lang.String)\n  ✔ When Magrathea admits the YAML profile for identity formation                      # com.magrathea.trustengine.apiadapter.x509.CertificateProfileIntegritySteps.magratheaAdmitsTheYamlProfileForIdentityFormation()\n  ✔ Then schema admission fails because explicit null is not an absent optional value  # com.magrathea.trustengine.apiadapter.x509.CertificateProfileIntegritySteps.schemaAdmissionFailsForExplicitNull()\n  ✔ And no CertificateProfile model, canonical JSON, digest, or profile ID is produced # com.magrathea.trustengine.apiadapter.x509.CertificateProfileIntegritySteps.noIdentityOutputIsProduced()\n\n@x509 @certificate-profile @integrity @adr-0001 @uc-x509-profile-integrity @functional-requirement @implemented-and-validated @req-x509-profile-integrity-008\nScenario Outline: Reject explicit null values before default expansion                 # ../features/x509/certificate-profile-integrity.feature:110\n  ✔ Given an otherwise valid YAML profile explicitly sets \"extendedKeyUsages\" to null  # com.magrathea.trustengine.apiadapter.x509.CertificateProfileIntegritySteps.profileExplicitlySetsFieldToNull(java.lang.String)\n  ✔ When Magrathea admits the YAML profile for identity formation                      # com.magrathea.trustengine.apiadapter.x509.CertificateProfileIntegritySteps.magratheaAdmitsTheYamlProfileForIdentityFormation()\n  ✔ Then schema admission fails because explicit null is not an absent optional value  # com.magrathea.trustengine.apiadapter.x509.CertificateProfileIntegritySteps.schemaAdmissionFailsForExplicitNull()\n  ✔ And no CertificateProfile model, canonical JSON, digest, or profile ID is produced # com.magrathea.trustengine.apiadapter.x509.CertificateProfileIntegritySteps.noIdentityOutputIsProduced()\n\n@x509 @certificate-profile @integrity @adr-0001 @uc-x509-profile-integrity @functional-requirement @implemented-and-validated @req-x509-profile-integrity-008\nScenario Outline: Reject explicit null values before default expansion                  # ../features/x509/certificate-profile-integrity.feature:111\n  ✔ Given an otherwise valid YAML profile explicitly sets \"basicConstraints.ca\" to null # com.magrathea.trustengine.apiadapter.x509.CertificateProfileIntegritySteps.profileExplicitlySetsFieldToNull(java.lang.String)\n  ✔ When Magrathea admits the YAML profile for identity formation                       # com.magrathea.trustengine.apiadapter.x509.CertificateProfileIntegritySteps.magratheaAdmitsTheYamlProfileForIdentityFormation()\n  ✔ Then schema admission fails because explicit null is not an absent optional value   # com.magrathea.trustengine.apiadapter.x509.CertificateProfileIntegritySteps.schemaAdmissionFailsForExplicitNull()\n  ✔ And no CertificateProfile model, canonical JSON, digest, or profile ID is produced  # com.magrathea.trustengine.apiadapter.x509.CertificateProfileIntegritySteps.noIdentityOutputIsProduced()\n\n@x509 @certificate-profile @integrity @adr-0001 @uc-x509-profile-integrity @functional-requirement @implemented-and-validated @req-x509-profile-integrity-009\nScenario: Reject duplicate YAML mapping keys before identity formation                  # ../features/x509/certificate-profile-integrity.feature:114\n  ✔ Given an otherwise valid YAML profile declares the \"validityDays\" mapping key twice # com.magrathea.trustengine.apiadapter.x509.CertificateProfileIntegritySteps.profileDeclaresMappingKeyTwice(java.lang.String)\n  ✔ When Magrathea admits the YAML profile for identity formation                       # com.magrathea.trustengine.apiadapter.x509.CertificateProfileIntegritySteps.magratheaAdmitsTheYamlProfileForIdentityFormation()\n  ✔ Then YAML admission fails because duplicate mapping keys are not allowed            # com.magrathea.trustengine.apiadapter.x509.CertificateProfileIntegritySteps.yamlAdmissionFailsForDuplicateMappingKey()\n  ✔ And no CertificateProfile model, canonical JSON, digest, or profile ID is produced  # com.magrathea.trustengine.apiadapter.x509.CertificateProfileIntegritySteps.noIdentityOutputIsProduced()\n\n@x509 @certificate-profile @integrity @adr-0001 @uc-x509-profile-integrity @functional-requirement @implemented-and-validated @req-x509-profile-integrity-010\nScenario Outline: Reject duplicate members in unordered sets                                # ../features/x509/certificate-profile-integrity.feature:130\n  ✔ Given an otherwise valid YAML profile contains \"EC_P256\" twice in \"publicKeyAlgorithms\" # com.magrathea.trustengine.apiadapter.x509.CertificateProfileIntegritySteps.profileContainsDuplicateSetMember(java.lang.String,java.lang.String)\n  ✔ When Magrathea admits the YAML profile for identity formation                           # com.magrathea.trustengine.apiadapter.x509.CertificateProfileIntegritySteps.magratheaAdmitsTheYamlProfileForIdentityFormation()\n  ✔ Then schema admission fails because \"publicKeyAlgorithms\" must be duplicate-free        # com.magrathea.trustengine.apiadapter.x509.CertificateProfileIntegritySteps.schemaAdmissionFailsForDuplicateSetMember(java.lang.String)\n  ✔ And the duplicate is not silently removed or hashed                                     # com.magrathea.trustengine.apiadapter.x509.CertificateProfileIntegritySteps.duplicateIsNotSilentlyRemovedOrHashed()\n  ✔ And no CertificateProfile model, canonical JSON, digest, or profile ID is produced      # com.magrathea.trustengine.apiadapter.x509.CertificateProfileIntegritySteps.noIdentityOutputIsProduced()\n\n@x509 @certificate-profile @integrity @adr-0001 @uc-x509-profile-integrity @functional-requirement @implemented-and-validated @req-x509-profile-integrity-010\nScenario Outline: Reject duplicate members in unordered sets                               # ../features/x509/certificate-profile-integrity.feature:131\n  ✔ Given an otherwise valid YAML profile contains \"digitalSignature\" twice in \"keyUsages\" # com.magrathea.trustengine.apiadapter.x509.CertificateProfileIntegritySteps.profileContainsDuplicateSetMember(java.lang.String,java.lang.String)\n  ✔ When Magrathea admits the YAML profile for identity formation                          # com.magrathea.trustengine.apiadapter.x509.CertificateProfileIntegritySteps.magratheaAdmitsTheYamlProfileForIdentityFormation()\n  ✔ Then schema admission fails because \"keyUsages\" must be duplicate-free                 # com.magrathea.trustengine.apiadapter.x509.CertificateProfileIntegritySteps.schemaAdmissionFailsForDuplicateSetMember(java.lang.String)\n  ✔ And the duplicate is not silently removed or hashed                                    # com.magrathea.trustengine.apiadapter.x509.CertificateProfileIntegritySteps.duplicateIsNotSilentlyRemovedOrHashed()\n  ✔ And no CertificateProfile model, canonical JSON, digest, or profile ID is produced     # com.magrathea.trustengine.apiadapter.x509.CertificateProfileIntegritySteps.noIdentityOutputIsProduced()\n\n@x509 @certificate-profile @integrity @adr-0001 @uc-x509-profile-integrity @functional-requirement @implemented-and-validated @req-x509-profile-integrity-010\nScenario Outline: Reject duplicate members in unordered sets                                 # ../features/x509/certificate-profile-integrity.feature:132\n  ✔ Given an otherwise valid YAML profile contains \"serverAuth\" twice in \"extendedKeyUsages\" # com.magrathea.trustengine.apiadapter.x509.CertificateProfileIntegritySteps.profileContainsDuplicateSetMember(java.lang.String,java.lang.String)\n  ✔ When Magrathea admits the YAML profile for identity formation                            # com.magrathea.trustengine.apiadapter.x509.CertificateProfileIntegritySteps.magratheaAdmitsTheYamlProfileForIdentityFormation()\n  ✔ Then schema admission fails because \"extendedKeyUsages\" must be duplicate-free           # com.magrathea.trustengine.apiadapter.x509.CertificateProfileIntegritySteps.schemaAdmissionFailsForDuplicateSetMember(java.lang.String)\n  ✔ And the duplicate is not silently removed or hashed                                      # com.magrathea.trustengine.apiadapter.x509.CertificateProfileIntegritySteps.duplicateIsNotSilentlyRemovedOrHashed()\n  ✔ And no CertificateProfile model, canonical JSON, digest, or profile ID is produced       # com.magrathea.trustengine.apiadapter.x509.CertificateProfileIntegritySteps.noIdentityOutputIsProduced()\n\n@x509 @certificate-profile @integrity @adr-0001 @uc-x509-profile-integrity @functional-requirement @implemented-and-validated @req-x509-profile-integrity-011\nScenario Outline: Reject unknown or miscased enum tokens                                                                    # ../features/x509/certificate-profile-integrity.feature:143\n  ✔ Given an otherwise valid YAML profile contains enum token \"RSA_4096\" in \"publicKeyAlgorithms\"                           # com.magrathea.trustengine.apiadapter.x509.CertificateProfileIntegritySteps.profileContainsEnumTokenInField(java.lang.String,java.lang.String)\n  ✔ When Magrathea admits the YAML profile for identity formation                                                           # com.magrathea.trustengine.apiadapter.x509.CertificateProfileIntegritySteps.magratheaAdmitsTheYamlProfileForIdentityFormation()\n  ✔ Then schema admission fails because \"RSA_4096\" is not in the closed case-sensitive vocabulary for \"publicKeyAlgorithms\" # com.magrathea.trustengine.apiadapter.x509.CertificateProfileIntegritySteps.schemaAdmissionFailsForUnknownEnumToken(java.lang.String,java.lang.String)\n  ✔ And no CertificateProfile model, canonical JSON, digest, or profile ID is produced                                      # com.magrathea.trustengine.apiadapter.x509.CertificateProfileIntegritySteps.noIdentityOutputIsProduced()\n\n@x509 @certificate-profile @integrity @adr-0001 @uc-x509-profile-integrity @functional-requirement @implemented-and-validated @req-x509-profile-integrity-011\nScenario Outline: Reject unknown or miscased enum tokens                                                                   # ../features/x509/certificate-profile-integrity.feature:144\n  ✔ Given an otherwise valid YAML profile contains enum token \"ec_p256\" in \"publicKeyAlgorithms\"                           # com.magrathea.trustengine.apiadapter.x509.CertificateProfileIntegritySteps.profileContainsEnumTokenInField(java.lang.String,java.lang.String)\n  ✔ When Magrathea admits the YAML profile for identity formation                                                          # com.magrathea.trustengine.apiadapter.x509.CertificateProfileIntegritySteps.magratheaAdmitsTheYamlProfileForIdentityFormation()\n  ✔ Then schema admission fails because \"ec_p256\" is not in the closed case-sensitive vocabulary for \"publicKeyAlgorithms\" # com.magrathea.trustengine.apiadapter.x509.CertificateProfileIntegritySteps.schemaAdmissionFailsForUnknownEnumToken(java.lang.String,java.lang.String)\n  ✔ And no CertificateProfile model, canonical JSON, digest, or profile ID is produced                                     # com.magrathea.trustengine.apiadapter.x509.CertificateProfileIntegritySteps.noIdentityOutputIsProduced()\n\n@x509 @certificate-profile @integrity @adr-0001 @uc-x509-profile-integrity @functional-requirement @implemented-and-validated @req-x509-profile-integrity-011\nScenario Outline: Reject unknown or miscased enum tokens                                                                  # ../features/x509/certificate-profile-integrity.feature:145\n  ✔ Given an otherwise valid YAML profile contains enum token \"DigitalSignature\" in \"keyUsages\"                           # com.magrathea.trustengine.apiadapter.x509.CertificateProfileIntegritySteps.profileContainsEnumTokenInField(java.lang.String,java.lang.String)\n  ✔ When Magrathea admits the YAML profile for identity formation                                                         # com.magrathea.trustengine.apiadapter.x509.CertificateProfileIntegritySteps.magratheaAdmitsTheYamlProfileForIdentityFormation()\n  ✔ Then schema admission fails because \"DigitalSignature\" is not in the closed case-sensitive vocabulary for \"keyUsages\" # com.magrathea.trustengine.apiadapter.x509.CertificateProfileIntegritySteps.schemaAdmissionFailsForUnknownEnumToken(java.lang.String,java.lang.String)\n  ✔ And no CertificateProfile model, canonical JSON, digest, or profile ID is produced                                    # com.magrathea.trustengine.apiadapter.x509.CertificateProfileIntegritySteps.noIdentityOutputIsProduced()\n\n@x509 @certificate-profile @integrity @adr-0001 @uc-x509-profile-integrity @functional-requirement @implemented-and-validated @req-x509-profile-integrity-011\nScenario Outline: Reject unknown or miscased enum tokens                                                                      # ../features/x509/certificate-profile-integrity.feature:146\n  ✔ Given an otherwise valid YAML profile contains enum token \"OCSP_SIGNING\" in \"extendedKeyUsages\"                           # com.magrathea.trustengine.apiadapter.x509.CertificateProfileIntegritySteps.profileContainsEnumTokenInField(java.lang.String,java.lang.String)\n  ✔ When Magrathea admits the YAML profile for identity formation                                                             # com.magrathea.trustengine.apiadapter.x509.CertificateProfileIntegritySteps.magratheaAdmitsTheYamlProfileForIdentityFormation()\n  ✔ Then schema admission fails because \"OCSP_SIGNING\" is not in the closed case-sensitive vocabulary for \"extendedKeyUsages\" # com.magrathea.trustengine.apiadapter.x509.CertificateProfileIntegritySteps.schemaAdmissionFailsForUnknownEnumToken(java.lang.String,java.lang.String)\n  ✔ And no CertificateProfile model, canonical JSON, digest, or profile ID is produced                                        # com.magrathea.trustengine.apiadapter.x509.CertificateProfileIntegritySteps.noIdentityOutputIsProduced()\n\n@x509 @certificate-profile @integrity @adr-0001 @uc-x509-profile-integrity @functional-requirement @non-functional-requirement @implemented-and-validated @req-x509-profile-integrity-012\nScenario: Normalize canonically equivalent subject templates to NFC                                                                # ../features/x509/certificate-profile-integrity.feature:149\n  ✔ Given one admitted profile has subject template \"CN=Café,O=Example PKI\" using U+00E9                                           # com.magrathea.trustengine.apiadapter.x509.CertificateProfileIntegritySteps.oneProfileHasComposedSubjectTemplate(java.lang.String)\n  ✔ And another otherwise identical admitted profile has subject template \"CN=Café,O=Example PKI\" using U+0065 followed by U+0301 # com.magrathea.trustengine.apiadapter.x509.CertificateProfileIntegritySteps.anotherProfileHasDecomposedSubjectTemplate(java.lang.String)\n  ✔ When Magrathea forms the identity of each profile                                                                              # com.magrathea.trustengine.apiadapter.x509.CertificateProfileIntegritySteps.magratheaFormsTheIdentityOfEachProfile()\n  ✔ Then both canonical models contain the NFC subject template \"CN=Café,O=Example PKI\"                                            # com.magrathea.trustengine.apiadapter.x509.CertificateProfileIntegritySteps.bothCanonicalModelsContainNfcSubjectTemplate(java.lang.String)\n  ✔ And both profiles produce identical canonical JSON, SHA-256 digests, and profile IDs                                           # com.magrathea.trustengine.apiadapter.x509.CertificateProfileIntegritySteps.bothProfilesProduceIdenticalIdentities()\n\n@x509 @certificate-profile @integrity @adr-0001 @uc-x509-profile-integrity @functional-requirement @non-functional-requirement @implemented-and-validated @req-x509-profile-integrity-013\nScenario Outline: Preserve significant subject-template case and whitespace in identity                                                           # ../features/x509/certificate-profile-integrity.feature:167\n  ✔ Given the trusted TLS server baseline profile ID is \"x509-profile-v1-sha256-d40ed2a8c1f61164e3f540e7623608c9a8797a7ad1a657d4dffbb661cd1999ee\" # com.magrathea.trustengine.apiadapter.x509.CertificateProfileIntegritySteps.trustedTlsServerBaselineProfileIdIs(java.lang.String)\n  ✔ And an otherwise identical admitted profile uses subject template \"CN=${commonName},o=Example PKI\"                                            # com.magrathea.trustengine.apiadapter.x509.CertificateProfileIntegritySteps.otherwiseIdenticalProfileUsesSubjectTemplate(java.lang.String)\n  ✔ When Magrathea verifies the profile identity against the trusted TLS server baseline profile ID                                               # com.magrathea.trustengine.apiadapter.x509.CertificateProfileIntegritySteps.magratheaVerifiesAgainstTrustedTlsServerBaselineProfileId()\n  ✔ Then the canonical JSON preserves the subject template exactly after NFC normalization                                                        # com.magrathea.trustengine.apiadapter.x509.CertificateProfileIntegritySteps.canonicalJsonPreservesSubjectTemplateAfterNfcNormalization()\n  ✔ And the computed profile ID differs from the trusted TLS server baseline profile ID                                                           # com.magrathea.trustengine.apiadapter.x509.CertificateProfileIntegritySteps.computedProfileIdDiffersFromTrustedTlsServerBaselineProfileId()\n  ✔ And the profile is rejected by the integrity gate                                                                                             # com.magrathea.trustengine.apiadapter.x509.CertificateProfileIntegritySteps.profileIsRejectedByIntegrityGate()\n\n@x509 @certificate-profile @integrity @adr-0001 @uc-x509-profile-integrity @functional-requirement @non-functional-requirement @implemented-and-validated @req-x509-profile-integrity-013\nScenario Outline: Preserve significant subject-template case and whitespace in identity                                                           # ../features/x509/certificate-profile-integrity.feature:168\n  ✔ Given the trusted TLS server baseline profile ID is \"x509-profile-v1-sha256-d40ed2a8c1f61164e3f540e7623608c9a8797a7ad1a657d4dffbb661cd1999ee\" # com.magrathea.trustengine.apiadapter.x509.CertificateProfileIntegritySteps.trustedTlsServerBaselineProfileIdIs(java.lang.String)\n  ✔ And an otherwise identical admitted profile uses subject template \"CN=${commonName}, O=Example PKI\"                                           # com.magrathea.trustengine.apiadapter.x509.CertificateProfileIntegritySteps.otherwiseIdenticalProfileUsesSubjectTemplate(java.lang.String)\n  ✔ When Magrathea verifies the profile identity against the trusted TLS server baseline profile ID                                               # com.magrathea.trustengine.apiadapter.x509.CertificateProfileIntegritySteps.magratheaVerifiesAgainstTrustedTlsServerBaselineProfileId()\n  ✔ Then the canonical JSON preserves the subject template exactly after NFC normalization                                                        # com.magrathea.trustengine.apiadapter.x509.CertificateProfileIntegritySteps.canonicalJsonPreservesSubjectTemplateAfterNfcNormalization()\n  ✔ And the computed profile ID differs from the trusted TLS server baseline profile ID                                                           # com.magrathea.trustengine.apiadapter.x509.CertificateProfileIntegritySteps.computedProfileIdDiffersFromTrustedTlsServerBaselineProfileId()\n  ✔ And the profile is rejected by the integrity gate                                                                                             # com.magrathea.trustengine.apiadapter.x509.CertificateProfileIntegritySteps.profileIsRejectedByIntegrityGate()\n\n@x509 @certificate-profile @integrity @adr-0001 @uc-x509-profile-integrity @functional-requirement @implemented-and-validated @req-x509-profile-integrity-014\nScenario Outline: Reject a malformed expected profile ID without trimming or comparison                                                                                                          # ../features/x509/certificate-profile-integrity.feature:179\n  ✔ Given the manifest entry for \"profiles/x509/tls-server-baseline.yaml\" contains expected profile ID \"x509-profile-v2-sha256-d40ed2a8c1f61164e3f540e7623608c9a8797a7ad1a657d4dffbb661cd1999ee\" # com.magrathea.trustengine.apiadapter.x509.CertificateProfileIntegritySteps.manifestEntryContainsExpectedProfileId(java.lang.String,java.lang.String)\n  ✔ When Magrathea validates the expected profile ID                                                                                                                                             # com.magrathea.trustengine.apiadapter.x509.CertificateProfileIntegritySteps.magratheaValidatesExpectedProfileId()\n  ✔ Then the manifest entry is rejected because the value does not match the complete v1 profile-ID grammar                                                                                      # com.magrathea.trustengine.apiadapter.x509.CertificateProfileIntegritySteps.manifestEntryIsRejectedForMalformedExpectedProfileId()\n  ✔ And the profile is not loaded, hashed, or compared with the malformed expected profile ID                                                                                                    # com.magrathea.trustengine.apiadapter.x509.CertificateProfileIntegritySteps.malformedExpectedProfileIdStopsBeforeProfileProcessing()\n\n@x509 @certificate-profile @integrity @adr-0001 @uc-x509-profile-integrity @functional-requirement @implemented-and-validated @req-x509-profile-integrity-014\nScenario Outline: Reject a malformed expected profile ID without trimming or comparison                                                                                                          # ../features/x509/certificate-profile-integrity.feature:180\n  ✔ Given the manifest entry for \"profiles/x509/tls-server-baseline.yaml\" contains expected profile ID \"x509-profile-v1-sha256-D40ED2A8C1F61164E3F540E7623608C9A8797A7AD1A657D4DFFBB661CD1999EE\" # com.magrathea.trustengine.apiadapter.x509.CertificateProfileIntegritySteps.manifestEntryContainsExpectedProfileId(java.lang.String,java.lang.String)\n  ✔ When Magrathea validates the expected profile ID                                                                                                                                             # com.magrathea.trustengine.apiadapter.x509.CertificateProfileIntegritySteps.magratheaValidatesExpectedProfileId()\n  ✔ Then the manifest entry is rejected because the value does not match the complete v1 profile-ID grammar                                                                                      # com.magrathea.trustengine.apiadapter.x509.CertificateProfileIntegritySteps.manifestEntryIsRejectedForMalformedExpectedProfileId()\n  ✔ And the profile is not loaded, hashed, or compared with the malformed expected profile ID                                                                                                    # com.magrathea.trustengine.apiadapter.x509.CertificateProfileIntegritySteps.malformedExpectedProfileIdStopsBeforeProfileProcessing()\n\n@x509 @certificate-profile @integrity @adr-0001 @uc-x509-profile-integrity @functional-requirement @implemented-and-validated @req-x509-profile-integrity-014\nScenario Outline: Reject a malformed expected profile ID without trimming or comparison                                                # ../features/x509/certificate-profile-integrity.feature:181\n  ✔ Given the manifest entry for \"profiles/x509/tls-server-baseline.yaml\" contains expected profile ID \"x509-profile-v1-sha256-d40ed2\" # com.magrathea.trustengine.apiadapter.x509.CertificateProfileIntegritySteps.manifestEntryContainsExpectedProfileId(java.lang.String,java.lang.String)\n  ✔ When Magrathea validates the expected profile ID                                                                                   # com.magrathea.trustengine.apiadapter.x509.CertificateProfileIntegritySteps.magratheaValidatesExpectedProfileId()\n  ✔ Then the manifest entry is rejected because the value does not match the complete v1 profile-ID grammar                            # com.magrathea.trustengine.apiadapter.x509.CertificateProfileIntegritySteps.manifestEntryIsRejectedForMalformedExpectedProfileId()\n  ✔ And the profile is not loaded, hashed, or compared with the malformed expected profile ID                                          # com.magrathea.trustengine.apiadapter.x509.CertificateProfileIntegritySteps.malformedExpectedProfileIdStopsBeforeProfileProcessing()\n\n@x509 @certificate-profile @integrity @adr-0001 @uc-x509-profile-integrity @functional-requirement @implemented-and-validated @req-x509-profile-integrity-014\nScenario Outline: Reject a malformed expected profile ID without trimming or comparison                                                                                                                # ../features/x509/certificate-profile-integrity.feature:182\n  ✔ Given the manifest entry for \"profiles/x509/tls-server-baseline.yaml\" contains expected profile ID \"x509-profile-v1-sha256-d40ed2a8c1f61164e3f540e7623608c9a8797a7ad1a657d4dffbb661cd1999ee-extra\" # com.magrathea.trustengine.apiadapter.x509.CertificateProfileIntegritySteps.manifestEntryContainsExpectedProfileId(java.lang.String,java.lang.String)\n  ✔ When Magrathea validates the expected profile ID                                                                                                                                                   # com.magrathea.trustengine.apiadapter.x509.CertificateProfileIntegritySteps.magratheaValidatesExpectedProfileId()\n  ✔ Then the manifest entry is rejected because the value does not match the complete v1 profile-ID grammar                                                                                            # com.magrathea.trustengine.apiadapter.x509.CertificateProfileIntegritySteps.manifestEntryIsRejectedForMalformedExpectedProfileId()\n  ✔ And the profile is not loaded, hashed, or compared with the malformed expected profile ID                                                                                                          # com.magrathea.trustengine.apiadapter.x509.CertificateProfileIntegritySteps.malformedExpectedProfileIdStopsBeforeProfileProcessing()\n\n25 scenarios (25 passed)\n123 steps (123 passed)\n0m 0.647s\nlug 17, 2026 1:05:32 PM org.junit.platform.launcher.core.DiscoveryIssueNotifier logIssues\nAVVERTENZA: TestEngine with ID 'cucumber' encountered a non-critical issue during test discovery:\n\n(1) [WARNING] Discovering tests using the cucumber.features property. Other discovery selectors are ignored!\n\nThis is a work around for the limited JUnit 5 support in Maven and Gradle. Please request/upvote/sponsor/ect better support for JUnit 5 discovery selectors. For details see: https://github.com/cucumber/cucumber-jvm/pull/2498\n\nIf you are using the JUnit 5 Suite Engine, Platform Launcher API or Console Launcher you should not use this property. Please consult the JUnit 5 documentation on test selection.\n\n@x509 @certificate-profile @lifecycle @governance @event-envelope @adr-0002 @uc-x509-profile @functional-requirement @implemented-and-validated @req-x509-profile-lifecycle-001\nScenario: Register a certificate profile lifecycle change as a structured event envelope                                                                                # ../features/x509/certificate-profile-lifecycle.feature:16\n  ✔ Given a Registration Authority Operator \"ra-operator@example.test\" is registering the lifecycle of certificate profile aggregate \"x509-profile/tls-server-baseline\" # com.magrathea.trustengine.apiadapter.lifecycle.x509.CertificateProfileLifecycleSteps.registrationActorAndAggregate(java.lang.String,java.lang.String)\n  ✔ And the lifecycle change has these envelope inputs:                                                                                                                 # com.magrathea.trustengine.apiadapter.lifecycle.x509.CertificateProfileLifecycleSteps.lifecycleEnvelopeInputs(io.cucumber.datatable.DataTable)\n      | aggregateId      | x509-profile/tls-server-baseline       |\n      | aggregateVersion | 1                                      |\n      | eventType        | CERTIFICATE_PROFILE_REGISTERED         |\n      | actor            | ra-operator@example.test               |\n      | causationId      | cmd-register-profile-2026-0001         |\n      | correlationId    | profile-onboarding-2026-0001           |\n      | schemaVersion    | certificate-profile-lifecycle-event.v1 |\n  ✔ And the lifecycle change payload is:                                                                                                                                # com.magrathea.trustengine.apiadapter.lifecycle.x509.CertificateProfileLifecycleSteps.lifecyclePayloadInputs(io.cucumber.datatable.DataTable)\n      | profileId      | x509-profile-v1-sha256-d40ed2a8c1f61164e3f540e7623608c9a8797a7ad1a657d4dffbb661cd1999ee |\n      | profilePath    | profiles/x509/tls-server-baseline.yaml                                                  |\n      | lifecycleState | draft                                                                                   |\n      | reason         | Initial registration for TLS server certificate issuance policy                         |\n  ✔ When Magrathea records the certificate profile lifecycle change as an event envelope                                                                                # com.magrathea.trustengine.apiadapter.lifecycle.x509.CertificateProfileLifecycleSteps.registerLifecycleChange()\n  ✔ Then the event envelope contains these fields:                                                                                                                      # com.magrathea.trustengine.apiadapter.lifecycle.x509.CertificateProfileLifecycleSteps.exactEnvelopeFields(io.cucumber.datatable.DataTable)\n      | field            | expected value or constraint                                                           |\n      | eventId          | a non-empty unique event identifier                                                    |\n      | aggregateId      | x509-profile/tls-server-baseline                                                       |\n      | aggregateVersion | 1                                                                                      |\n      | eventType        | CERTIFICATE_PROFILE_REGISTERED                                                         |\n      | occurredAt       | an ISO-8601 UTC timestamp for when the lifecycle event occurred                        |\n      | actor            | ra-operator@example.test                                                               |\n      | causationId      | cmd-register-profile-2026-0001                                                         |\n      | correlationId    | profile-onboarding-2026-0001                                                           |\n      | schemaVersion    | certificate-profile-lifecycle-event.v1                                                 |\n      | payload          | the structured lifecycle change payload supplied for the certificate profile aggregate |\n  ✔ And the payload includes the profile identifier, profile path, lifecycle state, and reason from the lifecycle change                                                # com.magrathea.trustengine.apiadapter.lifecycle.x509.CertificateProfileLifecycleSteps.exactTypedPayload()\n  ✔ And no envelope field is omitted, empty, or represented only as unstructured text                                                                                   # com.magrathea.trustengine.apiadapter.lifecycle.x509.CertificateProfileLifecycleSteps.noOmittedOrUnstructuredFields()\n  ✔ And the envelope does not assert persistence, stream placement, publication, projection, read-model availability, replay support, or runtime Git integration        # com.magrathea.trustengine.apiadapter.lifecycle.x509.CertificateProfileLifecycleSteps.envelopeHasNoInfrastructureClaims()\n\n1 scenarios (1 passed)\n8 steps (8 passed)\n0m 0.19s\nlug 17, 2026 1:05:32 PM org.junit.platform.launcher.core.DiscoveryIssueNotifier logIssues\nAVVERTENZA: TestEngine with ID 'cucumber' encountered a non-critical issue during test discovery:\n\n(1) [WARNING] Discovering tests using the cucumber.features property. Other discovery selectors are ignored!\n\nThis is a work around for the limited JUnit 5 support in Maven and Gradle. Please request/upvote/sponsor/ect better support for JUnit 5 discovery selectors. For details see: https://github.com/cucumber/cucumber-jvm/pull/2498\n\nIf you are using the JUnit 5 Suite Engine, Platform Launcher API or Console Launcher you should not use this property. Please consult the JUnit 5 documentation on test selection.\n\n@x509 @algorithm-taxonomy @enriched-enum @adr-0003 @uc-x509-algorithm-taxonomy @functional-requirement @non-functional-requirement @implemented-and-validated @req-x509-subject-public-key-profile-001\nScenario: Preserve the existing subject public-key profile wire vocabulary          # ../features/x509/subject-public-key-profile-taxonomy.feature:17\n  ✔ Given the closed X.509 subject public-key profile taxonomy                      # com.magrathea.trustengine.apiadapter.taxonomy.x509.SubjectPublicKeyProfileTaxonomySteps.closedSubjectPublicKeyProfileTaxonomy()\n  ✔ When its enriched-enum values are inspected                                     # com.magrathea.trustengine.apiadapter.taxonomy.x509.SubjectPublicKeyProfileTaxonomySteps.inspectEnrichedEnumValues()\n  ✔ Then the complete wire-token vocabulary is:                                     # com.magrathea.trustengine.apiadapter.taxonomy.x509.SubjectPublicKeyProfileTaxonomySteps.completeWireTokenVocabulary(io.cucumber.datatable.DataTable)\n      | wireToken |\n      | EC_P256   |\n      | RSA_3072  |\n  ✔ And each value exposes its wire token as explicit immutable data                # com.magrathea.trustengine.apiadapter.taxonomy.x509.SubjectPublicKeyProfileTaxonomySteps.eachValueExposesExplicitImmutableWireToken()\n  ✔ And serialization uses the wire token rather than the Java enum name or ordinal # com.magrathea.trustengine.apiadapter.taxonomy.x509.SubjectPublicKeyProfileTaxonomySteps.serializationUsesWireTokenRatherThanEnumIdentity()\n\n@x509 @algorithm-taxonomy @enriched-enum @adr-0003 @uc-x509-algorithm-taxonomy @functional-requirement @implemented-and-validated @req-x509-subject-public-key-profile-002\nScenario Outline: Reject a subject public-key profile token unless it matches exactly                         # ../features/x509/subject-public-key-profile-taxonomy.feature:36\n  ✔ Given the closed X.509 subject public-key profile wire-token vocabulary contains \"EC_P256\" and \"RSA_3072\" # com.magrathea.trustengine.apiadapter.taxonomy.x509.SubjectPublicKeyProfileTaxonomySteps.closedWireTokenVocabularyContains(java.lang.String,java.lang.String)\n  ✔ When a CertificateProfile v1 reader parses the YAML string scalar \"ec_p256\"                               # com.magrathea.trustengine.apiadapter.taxonomy.x509.SubjectPublicKeyProfileTaxonomySteps.readerParsesYamlStringScalar(java.lang.String)\n  ✔ Then subject public-key profile parsing is rejected                                                       # com.magrathea.trustengine.apiadapter.taxonomy.x509.SubjectPublicKeyProfileTaxonomySteps.subjectPublicKeyProfileParsingIsRejected()\n  ✔ And the reader does not trim whitespace or fold case before comparison                                    # com.magrathea.trustengine.apiadapter.taxonomy.x509.SubjectPublicKeyProfileTaxonomySteps.readerDoesNotTrimWhitespaceOrFoldCase()\n\n@x509 @algorithm-taxonomy @enriched-enum @adr-0003 @uc-x509-algorithm-taxonomy @functional-requirement @implemented-and-validated @req-x509-subject-public-key-profile-002\nScenario Outline: Reject a subject public-key profile token unless it matches exactly                         # ../features/x509/subject-public-key-profile-taxonomy.feature:37\n  ✔ Given the closed X.509 subject public-key profile wire-token vocabulary contains \"EC_P256\" and \"RSA_3072\" # com.magrathea.trustengine.apiadapter.taxonomy.x509.SubjectPublicKeyProfileTaxonomySteps.closedWireTokenVocabularyContains(java.lang.String,java.lang.String)\n  ✔ When a CertificateProfile v1 reader parses the YAML string scalar \"Ec_P256\"                               # com.magrathea.trustengine.apiadapter.taxonomy.x509.SubjectPublicKeyProfileTaxonomySteps.readerParsesYamlStringScalar(java.lang.String)\n  ✔ Then subject public-key profile parsing is rejected                                                       # com.magrathea.trustengine.apiadapter.taxonomy.x509.SubjectPublicKeyProfileTaxonomySteps.subjectPublicKeyProfileParsingIsRejected()\n  ✔ And the reader does not trim whitespace or fold case before comparison                                    # com.magrathea.trustengine.apiadapter.taxonomy.x509.SubjectPublicKeyProfileTaxonomySteps.readerDoesNotTrimWhitespaceOrFoldCase()\n\n@x509 @algorithm-taxonomy @enriched-enum @adr-0003 @uc-x509-algorithm-taxonomy @functional-requirement @implemented-and-validated @req-x509-subject-public-key-profile-002\nScenario Outline: Reject a subject public-key profile token unless it matches exactly                         # ../features/x509/subject-public-key-profile-taxonomy.feature:38\n  ✔ Given the closed X.509 subject public-key profile wire-token vocabulary contains \"EC_P256\" and \"RSA_3072\" # com.magrathea.trustengine.apiadapter.taxonomy.x509.SubjectPublicKeyProfileTaxonomySteps.closedWireTokenVocabularyContains(java.lang.String,java.lang.String)\n  ✔ When a CertificateProfile v1 reader parses the YAML string scalar \" EC_P256\"                              # com.magrathea.trustengine.apiadapter.taxonomy.x509.SubjectPublicKeyProfileTaxonomySteps.readerParsesYamlStringScalar(java.lang.String)\n  ✔ Then subject public-key profile parsing is rejected                                                       # com.magrathea.trustengine.apiadapter.taxonomy.x509.SubjectPublicKeyProfileTaxonomySteps.subjectPublicKeyProfileParsingIsRejected()\n  ✔ And the reader does not trim whitespace or fold case before comparison                                    # com.magrathea.trustengine.apiadapter.taxonomy.x509.SubjectPublicKeyProfileTaxonomySteps.readerDoesNotTrimWhitespaceOrFoldCase()\n\n@x509 @algorithm-taxonomy @enriched-enum @adr-0003 @uc-x509-algorithm-taxonomy @functional-requirement @implemented-and-validated @req-x509-subject-public-key-profile-002\nScenario Outline: Reject a subject public-key profile token unless it matches exactly                         # ../features/x509/subject-public-key-profile-taxonomy.feature:39\n  ✔ Given the closed X.509 subject public-key profile wire-token vocabulary contains \"EC_P256\" and \"RSA_3072\" # com.magrathea.trustengine.apiadapter.taxonomy.x509.SubjectPublicKeyProfileTaxonomySteps.closedWireTokenVocabularyContains(java.lang.String,java.lang.String)\n  ✔ When a CertificateProfile v1 reader parses the YAML string scalar \"EC_P256 \"                              # com.magrathea.trustengine.apiadapter.taxonomy.x509.SubjectPublicKeyProfileTaxonomySteps.readerParsesYamlStringScalar(java.lang.String)\n  ✔ Then subject public-key profile parsing is rejected                                                       # com.magrathea.trustengine.apiadapter.taxonomy.x509.SubjectPublicKeyProfileTaxonomySteps.subjectPublicKeyProfileParsingIsRejected()\n  ✔ And the reader does not trim whitespace or fold case before comparison                                    # com.magrathea.trustengine.apiadapter.taxonomy.x509.SubjectPublicKeyProfileTaxonomySteps.readerDoesNotTrimWhitespaceOrFoldCase()\n\n@x509 @algorithm-taxonomy @enriched-enum @adr-0003 @uc-x509-algorithm-taxonomy @functional-requirement @implemented-and-validated @req-x509-subject-public-key-profile-002\nScenario Outline: Reject a subject public-key profile token unless it matches exactly                         # ../features/x509/subject-public-key-profile-taxonomy.feature:40\n  ✔ Given the closed X.509 subject public-key profile wire-token vocabulary contains \"EC_P256\" and \"RSA_3072\" # com.magrathea.trustengine.apiadapter.taxonomy.x509.SubjectPublicKeyProfileTaxonomySteps.closedWireTokenVocabularyContains(java.lang.String,java.lang.String)\n  ✔ When a CertificateProfile v1 reader parses the YAML string scalar \"RSA_3072\\t\"                            # com.magrathea.trustengine.apiadapter.taxonomy.x509.SubjectPublicKeyProfileTaxonomySteps.readerParsesYamlStringScalar(java.lang.String)\n  ✔ Then subject public-key profile parsing is rejected                                                       # com.magrathea.trustengine.apiadapter.taxonomy.x509.SubjectPublicKeyProfileTaxonomySteps.subjectPublicKeyProfileParsingIsRejected()\n  ✔ And the reader does not trim whitespace or fold case before comparison                                    # com.magrathea.trustengine.apiadapter.taxonomy.x509.SubjectPublicKeyProfileTaxonomySteps.readerDoesNotTrimWhitespaceOrFoldCase()\n\n@x509 @algorithm-taxonomy @enriched-enum @adr-0003 @uc-x509-algorithm-taxonomy @functional-requirement @implemented-and-validated @req-x509-subject-public-key-profile-003\nScenario: Keep the subject public-key profile nominally isolated                                      # ../features/x509/subject-public-key-profile-taxonomy.feature:43\n  ✔ Given SubjectPublicKeyProfile identifies only X.509 SPKI identity                                 # com.magrathea.trustengine.apiadapter.taxonomy.x509.SubjectPublicKeyProfileTaxonomySteps.subjectPublicKeyProfileIdentifiesOnlyX509SpkiIdentity()\n  ✔ When its public API and declared data are inspected                                               # com.magrathea.trustengine.apiadapter.taxonomy.x509.SubjectPublicKeyProfileTaxonomySteps.publicApiAndDeclaredDataAreInspected()\n  ✔ Then SubjectPublicKeyProfile has no universal Algorithm abstraction                               # com.magrathea.trustengine.apiadapter.taxonomy.x509.SubjectPublicKeyProfileTaxonomySteps.subjectPublicKeyProfileHasNoUniversalAlgorithmAbstraction()\n  ✔ And it exposes no implicit conversion API to any of these roles:                                  # com.magrathea.trustengine.apiadapter.taxonomy.x509.SubjectPublicKeyProfileTaxonomySteps.exposesNoImplicitConversionApi(io.cucumber.datatable.DataTable)\n      | role                      |\n      | X.509 issuer signature    |\n      | KMS key or signing scheme |\n      | CVC algorithm             |\n      | SSH algorithm             |\n      | content-hash algorithm    |\n  ✔ And it contains only stable X.509 SPKI identity                                                   # com.magrathea.trustengine.apiadapter.taxonomy.x509.SubjectPublicKeyProfileTaxonomySteps.containsOnlyStableX509SpkiIdentity()\n  ✔ And any future mapping is an explicit named anti-corruption layer owned by the target interaction # com.magrathea.trustengine.apiadapter.taxonomy.x509.SubjectPublicKeyProfileTaxonomySteps.futureMappingUsesExplicitNamedAntiCorruptionLayer()\n\n@x509 @algorithm-taxonomy @enriched-enum @adr-0003 @uc-x509-algorithm-taxonomy @functional-requirement @non-functional-requirement @implemented-and-validated @req-x509-subject-public-key-profile-004\nScenario: Rename the Java taxonomy without changing CertificateProfile v1 identity                                           # ../features/x509/subject-public-key-profile-taxonomy.feature:58\n  ✔ Given the normative CertificateProfile v1 golden fixture has subject public-key profile tokens \"EC_P256\" and \"RSA_3072\"  # com.magrathea.trustengine.apiadapter.taxonomy.x509.SubjectPublicKeyProfileTaxonomySteps.goldenFixtureHasSubjectPublicKeyProfileTokens(java.lang.String,java.lang.String)\n  ✔ And its approved profile ID is \"x509-profile-v1-sha256-d40ed2a8c1f61164e3f540e7623608c9a8797a7ad1a657d4dffbb661cd1999ee\" # com.magrathea.trustengine.apiadapter.taxonomy.x509.SubjectPublicKeyProfileTaxonomySteps.approvedProfileIdIs(java.lang.String)\n  ✔ When the Java type \"PublicKeyAlgorithm\" is renamed to \"SubjectPublicKeyProfile\"                                          # com.magrathea.trustengine.apiadapter.taxonomy.x509.SubjectPublicKeyProfileTaxonomySteps.javaTypeIsRenamed(java.lang.String,java.lang.String)\n  ✔ And the golden fixture identity is formed using the renamed type                                                         # com.magrathea.trustengine.apiadapter.taxonomy.x509.SubjectPublicKeyProfileTaxonomySteps.goldenFixtureIdentityIsFormedUsingRenamedType()\n  ✔ Then the YAML field remains \"publicKeyAlgorithms\"                                                                        # com.magrathea.trustengine.apiadapter.taxonomy.x509.SubjectPublicKeyProfileTaxonomySteps.yamlFieldRemains(java.lang.String)\n  ✔ And both wire tokens remain unchanged                                                                                    # com.magrathea.trustengine.apiadapter.taxonomy.x509.SubjectPublicKeyProfileTaxonomySteps.bothWireTokensRemainUnchanged()\n  ✔ And the canonical bytes are byte-for-byte equal to the approved CertificateProfile v1 golden bytes                       # com.magrathea.trustengine.apiadapter.taxonomy.x509.SubjectPublicKeyProfileTaxonomySteps.canonicalBytesEqualApprovedGoldenBytes()\n  ✔ And the SHA-256 digest remains \"d40ed2a8c1f61164e3f540e7623608c9a8797a7ad1a657d4dffbb661cd1999ee\"                        # com.magrathea.trustengine.apiadapter.taxonomy.x509.SubjectPublicKeyProfileTaxonomySteps.shaDigestRemains(int,java.lang.String)\n  ✔ And the profile ID remains \"x509-profile-v1-sha256-d40ed2a8c1f61164e3f540e7623608c9a8797a7ad1a657d4dffbb661cd1999ee\"     # com.magrathea.trustengine.apiadapter.taxonomy.x509.SubjectPublicKeyProfileTaxonomySteps.profileIdRemains(java.lang.String)\n\n@x509 @algorithm-taxonomy @enriched-enum @adr-0003 @uc-x509-algorithm-taxonomy @functional-requirement @non-functional-requirement @implemented-and-validated @req-x509-subject-public-key-profile-005\nScenario: Keep mutable deployment assertions out of the algorithm enum                                                    # ../features/x509/subject-public-key-profile-taxonomy.feature:70\n  ✔ Given an enriched-enum value identifies an X.509 subject public-key profile                                           # com.magrathea.trustengine.apiadapter.taxonomy.x509.SubjectPublicKeyProfileTaxonomySteps.enrichedEnumValueIdentifiesSubjectPublicKeyProfile()\n  ✔ When its declared data is inspected                                                                                   # com.magrathea.trustengine.apiadapter.taxonomy.x509.SubjectPublicKeyProfileTaxonomySteps.declaredDataIsInspected()\n  ✔ Then it contains no approval or deployment-permission flag                                                            # com.magrathea.trustengine.apiadapter.taxonomy.x509.SubjectPublicKeyProfileTaxonomySteps.containsNoApprovalOrDeploymentPermissionFlag()\n  ✔ And it contains no deprecation, transition, or security-horizon date                                                  # com.magrathea.trustengine.apiadapter.taxonomy.x509.SubjectPublicKeyProfileTaxonomySteps.containsNoLifecycleOrSecurityHorizonDate()\n  ✔ And it contains no standards-edition or jurisdiction assertion                                                        # com.magrathea.trustengine.apiadapter.taxonomy.x509.SubjectPublicKeyProfileTaxonomySteps.containsNoStandardsEditionOrJurisdictionAssertion()\n  ✔ And it contains no provider, module, configuration, certification, or compliance-evidence state                       # com.magrathea.trustengine.apiadapter.taxonomy.x509.SubjectPublicKeyProfileTaxonomySteps.containsNoProviderOrComplianceEvidenceState()\n  ✔ And those mutable assertions can only be supplied through a separate governed deployment-policy and evidence decision # com.magrathea.trustengine.apiadapter.taxonomy.x509.SubjectPublicKeyProfileTaxonomySteps.mutableAssertionsUseSeparateGovernedPolicyBoundary()\n\n9 scenarios (9 passed)\n47 steps (47 passed)\n0m 0.36s\nlug 17, 2026 1:05:32 PM org.junit.platform.launcher.core.DiscoveryIssueNotifier logIssues\nAVVERTENZA: TestEngine with ID 'cucumber' encountered a non-critical issue during test discovery:\n\n(1) [WARNING] Discovering tests using the cucumber.features property. Other discovery selectors are ignored!\n\nThis is a work around for the limited JUnit 5 support in Maven and Gradle. Please request/upvote/sponsor/ect better support for JUnit 5 discovery selectors. For details see: https://github.com/cucumber/cucumber-jvm/pull/2498\n\nIf you are using the JUnit 5 Suite Engine, Platform Launcher API or Console Launcher you should not use this property. Please consult the JUnit 5 documentation on test selection.\nlug 17, 2026 1:05:32 PM org.junit.platform.launcher.core.DiscoveryIssueNotifier logIssues\nAVVERTENZA: TestEngine with ID 'junit-platform-suite' encountered 3 non-critical issues during test discovery:\n\n(1) [WARNING] [cucumber] Discovering tests using the cucumber.features property. Other discovery selectors are ignored!\n\nThis is a work around for the limited JUnit 5 support in Maven and Gradle. Please request/upvote/sponsor/ect better support for JUnit 5 discovery selectors. For details see: https://github.com/cucumber/cucumber-jvm/pull/2498\n\nIf you are using the JUnit 5 Suite Engine, Platform Launcher API or Console Launcher you should not use this property. Please consult the JUnit 5 documentation on test selection (via @Suite com.magrathea.trustengine.apiadapter.x509.X509CertificateProfileIntegrityCucumberTest).\n\n(2) [WARNING] [cucumber] Discovering tests using the cucumber.features property. Other discovery selectors are ignored!\n\nThis is a work around for the limited JUnit 5 support in Maven and Gradle. Please request/upvote/sponsor/ect better support for JUnit 5 discovery selectors. For details see: https://github.com/cucumber/cucumber-jvm/pull/2498\n\nIf you are using the JUnit 5 Suite Engine, Platform Launcher API or Console Launcher you should not use this property. Please consult the JUnit 5 documentation on test selection (via @Suite com.magrathea.trustengine.apiadapter.x509.X509CertificateProfileLifecycleCucumberTest).\n\n(3) [WARNING] [cucumber] Discovering tests using the cucumber.features property. Other discovery selectors are ignored!\n\nThis is a work around for the limited JUnit 5 support in Maven and Gradle. Please request/upvote/sponsor/ect better support for JUnit 5 discovery selectors. For details see: https://github.com/cucumber/cucumber-jvm/pull/2498\n\nIf you are using the JUnit 5 Suite Engine, Platform Launcher API or Console Launcher you should not use this property. Please consult the JUnit 5 documentation on test selection (via @Suite com.magrathea.trustengine.apiadapter.x509.X509SubjectPublicKeyProfileTaxonomyCucumberTest).\n\n[Showing lines 3636-3938 of 3938 (50.0KB limit). Full output: /tmp/pi-bash-25768eee959b4db1.log]",
+      "exitCode": 0,
+      "summary": "fullReactorJdk21Green"
+    },
+    {
+      "sequence": 227,
+      "timestamp": "2026-07-17T11:05:41.709Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "read",
+      "arguments": {
+        "path": "/tmp/pi-bash-25768eee959b4db1.log",
+        "offset": 3177,
+        "limit": 9
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "signingRegressionExcerpt"
+    },
+    {
+      "sequence": 228,
+      "timestamp": "2026-07-17T11:05:41.710Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "read",
+      "arguments": {
+        "path": "/tmp/pi-bash-25768eee959b4db1.log",
+        "offset": 3177,
+        "limit": 9
+      },
+      "result": "@kms @key-signing @adr-0006 @functional-requirement @implemented-and-validated @REQ-KMS-SIGNING-003\nScenario: Sign content denied when SIGN usage is absent                                           # ../features/kms/key-signing.feature:40\n  ✔ Given an ENABLED EC_P256 key is available to the signing use case                             # com.magrathea.trustengine.apiadapter.kms.signing.KmsKeySigningSteps.enabledEcP256KeyIsAvailable()\n  ✔ And the key's effective allowed usages do not contain SIGN                                    # com.magrathea.trustengine.apiadapter.kms.signing.KmsKeySigningSteps.signUsageIsAbsent()\n  ✔ And the client content is the UTF-8 bytes of \"hello-world\"                                    # com.magrathea.trustengine.apiadapter.kms.signing.KmsKeySigningSteps.clientContentIsUtf8(java.lang.String)\n  ✔ When the client attempts to call signContent using the key's KeyHandle and SHA-256-with-ECDSA # com.magrathea.trustengine.apiadapter.kms.signing.KmsKeySigningSteps.clientAttemptsContentSigning()\n  ✔ Then the KMS returns a typed key-usage denial                                                 # com.magrathea.trustengine.apiadapter.kms.signing.KmsKeySigningSteps.kmsReturnsTypedKeyUsageDenial()\n  ✔ And no signing provider operation is attempted                                                # com.magrathea.trustengine.apiadapter.kms.signing.KmsKeySigningSteps.noSigningProviderOperationIsAttempted()\n\n\n[754 more lines in file. Use offset=3186 to continue.]",
+      "exitCode": 0,
+      "summary": "signingRegressionExcerpt"
+    },
+    {
+      "sequence": 251,
+      "timestamp": "2026-07-17T11:06:04.056Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "sha256sum trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/InvalidKeyMetadataException.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyMetadataSpec.java",
+        "timeout": 30
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "finalSourceHashes"
+    },
+    {
+      "sequence": 252,
+      "timestamp": "2026-07-17T11:06:04.058Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "sha256sum trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/InvalidKeyMetadataException.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyMetadataSpec.java",
+        "timeout": 30
+      },
+      "result": "8cfa14af1bf712e3340b859a95c72af7a7a049008efe65d24ea31c46eaf186b7  trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java\na480d440491e04ec166156e8a03c422953d015eb8972ce8f271da7ac5256b1c9  trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/InvalidKeyMetadataException.java\n223e02274ad19f2a553cd32e7dba290ab6423585c1a14e3028a936f79d2e43af  trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyMetadataSpec.java\n",
+      "exitCode": 0,
+      "summary": "finalSourceHashes"
+    },
+    {
+      "sequence": 269,
+      "timestamp": "2026-07-17T11:06:17.939Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git diff -- trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/InvalidKeyMetadataException.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyMetadataSpec.java",
+        "timeout": 30
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "exactFinalPatch"
+    },
+    {
+      "sequence": 270,
+      "timestamp": "2026-07-17T11:06:17.939Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git diff -- trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/InvalidKeyMetadataException.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyMetadataSpec.java",
+        "timeout": 30
+      },
+      "result": "diff --git a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/InvalidKeyMetadataException.java b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/InvalidKeyMetadataException.java\nindex c3ecb66..35b5ad7 100644\n--- a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/InvalidKeyMetadataException.java\n+++ b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/InvalidKeyMetadataException.java\n@@ -3,7 +3,7 @@ package com.magrathea.trustengine.kms.key;\n public final class InvalidKeyMetadataException extends IllegalArgumentException {\n     private static final String CODE = \"INVALID_KEY_METADATA\";\n     private static final String MESSAGE =\n-            \"KeyMetadata requires non-null components and non-empty usages compatible with its algorithm\";\n+            \"KeyMetadata requires non-null components and usages compatible with its algorithm\";\n \n     InvalidKeyMetadataException() {\n         super(MESSAGE);\ndiff --git a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java\nindex 483a45d..074a57a 100644\n--- a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java\n+++ b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java\n@@ -23,7 +23,7 @@ public record KeyMetadata(\n             throw new InvalidKeyMetadataException();\n         }\n \n-        if (usages.isEmpty() || !algorithmAccepts(algorithm, usages)) {\n+        if (!algorithmAccepts(algorithm, usages)) {\n             throw new InvalidKeyMetadataException();\n         }\n     }\n@@ -49,7 +49,8 @@ public record KeyMetadata(\n     private static boolean algorithmAccepts(\n             KmsKeyAlgorithm candidateAlgorithm, Set<KmsKeyUsage> candidateUsages) {\n         return switch (candidateAlgorithm) {\n-            case EC_P256 -> candidateUsages.equals(Set.of(KmsKeyUsage.SIGN));\n+            case EC_P256 -> candidateUsages.stream()\n+                    .allMatch(usage -> usage == KmsKeyUsage.SIGN);\n             case AES_256 -> candidateUsages.stream()\n                     .allMatch(usage -> usage == KmsKeyUsage.ENCRYPT || usage == KmsKeyUsage.DECRYPT);\n         };\ndiff --git a/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyMetadataSpec.java b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyMetadataSpec.java\nindex 6f9b3fa..83b1691 100644\n--- a/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyMetadataSpec.java\n+++ b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyMetadataSpec.java\n@@ -163,6 +163,37 @@ public class KeyMetadataSpec extends KeyMetadataSpecSupport {\n         }\n     }\n \n+    public void it_accepts_empty_usages_as_an_immutable_least_capability_state_across_lifecycle_copies() {\n+        Set<KmsKeyUsage> suppliedUsages = new HashSet<>();\n+        String label = \"least-capability-key\";\n+        KeyOrigin origin = KeyOrigin.GENERATED;\n+        Instant createdAt = Instant.parse(\"2026-07-17T08:00:00Z\");\n+        KeyMetadata pendingAudit = new KeyMetadata(\n+                KmsKeyAlgorithm.EC_P256, suppliedUsages,\n+                label, KeyLifecycleState.PENDING_AUDIT, origin, createdAt);\n+\n+        suppliedUsages.add(KmsKeyUsage.SIGN);\n+\n+        KeyMetadata enabled = pendingAudit.completeAuditBackedActivation();\n+        KeyMetadata disabled = enabled.completeOperatorDisable();\n+        KeyMetadata destroying = disabled.beginTerminalDestruction();\n+        KeyMetadata destroyed = destroying.completeTerminalDestruction();\n+\n+        for (KeyMetadata metadata : Set.of(pendingAudit, enabled, disabled, destroying, destroyed)) {\n+            shouldEqual(metadata.usages(), Set.of());\n+            shouldEqual(metadata.permitsContentSigning(), false);\n+            shouldEqual(metadata.permitsEncryption(), false);\n+            shouldEqual(metadata.permitsDecryption(), false);\n+        }\n+\n+        KeyMetadata enabledAes = new KeyMetadata(\n+                KmsKeyAlgorithm.AES_256, Set.of(),\n+                label, KeyLifecycleState.ENABLED, origin, createdAt);\n+        shouldEqual(enabledAes.permitsContentSigning(), false);\n+        shouldEqual(enabledAes.permitsEncryption(), false);\n+        shouldEqual(enabledAes.permitsDecryption(), false);\n+    }\n+\n     public void it_enforces_algorithm_compatible_usages_and_independent_intrinsic_eligibility() {\n         String label = \"data-encryption-key\";\n         KeyOrigin origin = KeyOrigin.GENERATED;\n@@ -202,8 +233,6 @@ public class KeyMetadataSpec extends KeyMetadataSpecSupport {\n                         label, KeyLifecycleState.ENABLED, origin, createdAt),\n                 () -> new KeyMetadata(KmsKeyAlgorithm.EC_P256, null,\n                         label, KeyLifecycleState.ENABLED, origin, createdAt),\n-                () -> new KeyMetadata(KmsKeyAlgorithm.EC_P256, Set.of(),\n-                        label, KeyLifecycleState.ENABLED, origin, createdAt),\n                 () -> new KeyMetadata(KmsKeyAlgorithm.EC_P256, Set.of(KmsKeyUsage.ENCRYPT),\n                         label, KeyLifecycleState.ENABLED, origin, createdAt),\n                 () -> new KeyMetadata(KmsKeyAlgorithm.EC_P256,\n@@ -231,7 +260,7 @@ public class KeyMetadataSpec extends KeyMetadataSpecSupport {\n             } catch (InvalidKeyMetadataException rejection) {\n                 shouldEqual(rejection.code(), \"INVALID_KEY_METADATA\");\n                 shouldEqual(rejection.getMessage(),\n-                        \"KeyMetadata requires non-null components and non-empty usages compatible with its algorithm\");\n+                        \"KeyMetadata requires non-null components and usages compatible with its algorithm\");\n             }\n         }\n     }\n",
+      "exitCode": 0,
+      "summary": "exactFinalPatch"
+    },
+    {
+      "sequence": 275,
+      "timestamp": "2026-07-17T11:06:22.919Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git add trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/InvalidKeyMetadataException.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyMetadataSpec.java && git commit -m \"Allow empty KMS key usages\"",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "implementationCommit"
+    },
+    {
+      "sequence": 276,
+      "timestamp": "2026-07-17T11:06:22.933Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git add trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/InvalidKeyMetadataException.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyMetadataSpec.java && git commit -m \"Allow empty KMS key usages\"",
+        "timeout": 120
+      },
+      "result": "[master 3584140] Allow empty KMS key usages\n 3 files changed, 36 insertions(+), 6 deletions(-)\n",
+      "exitCode": 0,
+      "summary": "implementationCommit"
+    },
+    {
+      "sequence": 281,
+      "timestamp": "2026-07-17T11:06:27.438Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git status --short --branch && git rev-parse HEAD && git rev-parse HEAD^{tree} && git show --stat --oneline --summary HEAD",
+        "timeout": 30
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "finalGitState"
+    },
+    {
+      "sequence": 282,
+      "timestamp": "2026-07-17T11:06:27.452Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git status --short --branch && git rev-parse HEAD && git rev-parse HEAD^{tree} && git show --stat --oneline --summary HEAD",
+        "timeout": 30
+      },
+      "result": "## master...origin/master [avanti 501]\n?? .ide/\n35841407c9bf746f66c1de14cd26d0ff8b46f7a4\n91e78cd280bea9aac39601a7cfc8e5cc2590f3a4\n3584140 Allow empty KMS key usages\n .../kms/key/InvalidKeyMetadataException.java       |  2 +-\n .../magrathea/trustengine/kms/key/KeyMetadata.java |  5 ++--\n .../trustengine/kms/key/KeyMetadataSpec.java       | 35 ++++++++++++++++++++--\n 3 files changed, 36 insertions(+), 6 deletions(-)\n",
+      "exitCode": 0,
+      "summary": "finalGitState"
+    },
+    {
+      "sequence": 296,
+      "timestamp": "2026-07-17T11:06:59.053Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && JAVA_HOME=/usr/lib/jvm/java-21-openjdk PATH=/usr/lib/jvm/java-21-openjdk/bin:$PATH ../bin/javaspec run --compile --formatter pretty --profile java21 --report target/javaspec-kms-domain-jdk21-final.json",
+        "timeout": 180
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "postCommitDomainGreen56"
+    },
+    {
+      "sequence": 297,
+      "timestamp": "2026-07-17T11:07:00.898Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && JAVA_HOME=/usr/lib/jvm/java-21-openjdk PATH=/usr/lib/jvm/java-21-openjdk/bin:$PATH ../bin/javaspec run --compile --formatter pretty --profile java21 --report target/javaspec-kms-domain-jdk21-final.json",
+        "timeout": 180
+      },
+      "result": "Found 41 specification(s) in src/test/java.\nspec.com.magrathea.trustengine.kms.encryption.AesKeyUseAuditEventSpec describes record com.magrathea.trustengine.kms.encryption.AesKeyUseAuditEvent; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEvent.java\nspec.com.magrathea.trustengine.kms.encryption.AesKeyUseAuditEventTypeSpec describes enum com.magrathea.trustengine.kms.encryption.AesKeyUseAuditEventType; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEventType.java\nspec.com.magrathea.trustengine.kms.encryption.AesKeyUseAuditOutcomeSpec describes enum com.magrathea.trustengine.kms.encryption.AesKeyUseAuditOutcome; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditOutcome.java\nspec.com.magrathea.trustengine.kms.encryption.AesOperationFailureCodeSpec describes enum com.magrathea.trustengine.kms.encryption.AesOperationFailureCode; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/encryption/AesOperationFailureCode.java\nspec.com.magrathea.trustengine.kms.encryption.KmsEncryptionSchemeSpec describes enum com.magrathea.trustengine.kms.encryption.KmsEncryptionScheme; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/encryption/KmsEncryptionScheme.java\nspec.com.magrathea.trustengine.kms.encryption.MagraeadEnvelopeSpec describes record com.magrathea.trustengine.kms.encryption.MagraeadEnvelope; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/encryption/MagraeadEnvelope.java\nspec.com.magrathea.trustengine.kms.encryption.NonceFixedFieldSpec describes record com.magrathea.trustengine.kms.encryption.NonceFixedField; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/encryption/NonceFixedField.java\nspec.com.magrathea.trustengine.kms.encryption.NonceHighWaterSpec describes record com.magrathea.trustengine.kms.encryption.NonceHighWater; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/encryption/NonceHighWater.java\nspec.com.magrathea.trustengine.kms.key.DestructionOperationIdSpec describes record com.magrathea.trustengine.kms.key.DestructionOperationId; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/DestructionOperationId.java\nspec.com.magrathea.trustengine.kms.key.KeyHandleSpec describes record com.magrathea.trustengine.kms.key.KeyHandle; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KeyHandle.java\nspec.com.magrathea.trustengine.kms.key.KeyLifecycleStateSpec describes enum com.magrathea.trustengine.kms.key.KeyLifecycleState; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KeyLifecycleState.java\nspec.com.magrathea.trustengine.kms.key.KeyMetadataSpec describes record com.magrathea.trustengine.kms.key.KeyMetadata; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java\nspec.com.magrathea.trustengine.kms.key.KeyOriginSpec describes enum com.magrathea.trustengine.kms.key.KeyOrigin; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KeyOrigin.java\nspec.com.magrathea.trustengine.kms.key.KmsKeyAlgorithmSpec describes enum com.magrathea.trustengine.kms.key.KmsKeyAlgorithm; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KmsKeyAlgorithm.java\nspec.com.magrathea.trustengine.kms.key.KmsKeyUsageSpec describes enum com.magrathea.trustengine.kms.key.KmsKeyUsage; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KmsKeyUsage.java\nspec.com.magrathea.trustengine.kms.policy.PolicyDecisionEffectSpec describes enum com.magrathea.trustengine.kms.policy.PolicyDecisionEffect; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyDecisionEffect.java\nspec.com.magrathea.trustengine.kms.policy.PolicyDecisionSpec describes record com.magrathea.trustengine.kms.policy.PolicyDecision; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyDecision.java\nspec.com.magrathea.trustengine.kms.policy.PolicyDenialEventSpec describes record com.magrathea.trustengine.kms.policy.PolicyDenialEvent; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyDenialEvent.java\nspec.com.magrathea.trustengine.kms.policy.PolicyEffectSpec describes enum com.magrathea.trustengine.kms.policy.PolicyEffect; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyEffect.java\nspec.com.magrathea.trustengine.kms.policy.PolicyEvaluationIdSpec describes record com.magrathea.trustengine.kms.policy.PolicyEvaluationId; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyEvaluationId.java\nspec.com.magrathea.trustengine.kms.policy.PolicyEvaluatorSpec describes com.magrathea.trustengine.kms.policy.PolicyEvaluator; class exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyEvaluator.java\nspec.com.magrathea.trustengine.kms.policy.PolicyIdSpec describes record com.magrathea.trustengine.kms.policy.PolicyId; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyId.java\nspec.com.magrathea.trustengine.kms.policy.PolicyOperationSpec describes enum com.magrathea.trustengine.kms.policy.PolicyOperation; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyOperation.java\nspec.com.magrathea.trustengine.kms.policy.PolicyRuleIdSpec describes record com.magrathea.trustengine.kms.policy.PolicyRuleId; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyRuleId.java\nspec.com.magrathea.trustengine.kms.policy.PolicyRuleSpec describes record com.magrathea.trustengine.kms.policy.PolicyRule; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyRule.java\nspec.com.magrathea.trustengine.kms.policy.PolicySnapshotSpec describes record com.magrathea.trustengine.kms.policy.PolicySnapshot; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicySnapshot.java\nspec.com.magrathea.trustengine.kms.policy.PolicyVersionSpec describes record com.magrathea.trustengine.kms.policy.PolicyVersion; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyVersion.java\nspec.com.magrathea.trustengine.kms.signing.Sha256PrehashedDigestSpec describes record com.magrathea.trustengine.kms.signing.Sha256PrehashedDigest; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/Sha256PrehashedDigest.java\nspec.com.magrathea.trustengine.kms.signing.SigningAuditEventIdSpec describes record com.magrathea.trustengine.kms.signing.SigningAuditEventId; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningAuditEventId.java\nspec.com.magrathea.trustengine.kms.signing.SigningAuditEventTypeSpec describes enum com.magrathea.trustengine.kms.signing.SigningAuditEventType; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningAuditEventType.java\nspec.com.magrathea.trustengine.kms.signing.SigningFailureResultSpec describes record com.magrathea.trustengine.kms.signing.SigningFailureResult; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningFailureResult.java\nspec.com.magrathea.trustengine.kms.signing.SigningOperationIdSpec describes record com.magrathea.trustengine.kms.signing.SigningOperationId; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationId.java\nspec.com.magrathea.trustengine.kms.signing.SigningOperationKindSpec describes enum com.magrathea.trustengine.kms.signing.SigningOperationKind; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationKind.java\nspec.com.magrathea.trustengine.kms.signing.SigningOperationStateSpec describes record com.magrathea.trustengine.kms.signing.SigningOperationState; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationState.java\nspec.com.magrathea.trustengine.kms.signing.SigningRequestBindingSpec describes record com.magrathea.trustengine.kms.signing.SigningRequestBinding; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningRequestBinding.java\nspec.com.magrathea.trustengine.kms.signing.SigningRequestFingerprintSpec describes record com.magrathea.trustengine.kms.signing.SigningRequestFingerprint; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningRequestFingerprint.java\nspec.com.magrathea.trustengine.kms.signing.SigningSchemeSpec describes enum com.magrathea.trustengine.kms.signing.SigningScheme; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningScheme.java\nspec.com.magrathea.trustengine.kms.signing.SigningSuccessResultSpec describes record com.magrathea.trustengine.kms.signing.SigningSuccessResult; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningSuccessResult.java\nspec.com.magrathea.trustengine.kms.signing.SigningTerminalOutcomeSpec describes enum com.magrathea.trustengine.kms.signing.SigningTerminalOutcome; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningTerminalOutcome.java\nspec.com.magrathea.trustengine.kms.signing.SigningTerminalResultSpec describes interface com.magrathea.trustengine.kms.signing.SigningTerminalResult; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningTerminalResult.java\nspec.com.magrathea.trustengine.kms.signing.SigningUncertainResultSpec describes record com.magrathea.trustengine.kms.signing.SigningUncertainResult; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningUncertainResult.java\nCompiled 117 source file(s) to target/javaspec-classes.\nExample results:\n  PASSED spec.com.magrathea.trustengine.kms.encryption.AesKeyUseAuditEventSpec#it_preserves_one_canonical_secret_minimized_aes_terminal_key_use_event (it preserves one canonical secret minimized aes terminal key use event)\n  PASSED spec.com.magrathea.trustengine.kms.encryption.AesOperationFailureCodeSpec#it_defines_only_exact_provider_neutral_aes_failure_codes (it defines only exact provider neutral aes failure codes)\n  PASSED spec.com.magrathea.trustengine.kms.encryption.KmsEncryptionSchemeSpec#it_defines_the_closed_provider_neutral_aes_vocabulary_without_aliases (it defines the closed provider neutral aes vocabulary without aliases)\n  PASSED spec.com.magrathea.trustengine.kms.encryption.MagraeadEnvelopeSpec#it_is_the_immutable_strictly_canonical_magraead_version_1_envelope (it is the immutable strictly canonical magraead version 1 envelope)\n  PASSED spec.com.magrathea.trustengine.kms.encryption.NonceFixedFieldSpec#it_preserves_exactly_eight_opaque_bytes_as_an_immutable_value (it preserves exactly eight opaque bytes as an immutable value)\n  PASSED spec.com.magrathea.trustengine.kms.encryption.NonceHighWaterSpec#it_reserves_unsigned_counters_with_exact_nonces_until_permanently_exhausted (it reserves unsigned counters with exact nonces until permanently exhausted)\n  PASSED spec.com.magrathea.trustengine.kms.key.DestructionOperationIdSpec#it_preserves_a_non_null_opaque_token (it preserves a non null opaque token)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyHandleSpec#it_preserves_a_non_null_opaque_token (it preserves a non null opaque token)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyHandleSpec#it_accepts_only_opaque_tokens_of_at_most_255_utf8_bytes (it accepts only opaque tokens of at most 255 utf8 bytes)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyHandleSpec#it_rejects_malformed_utf16_tokens_before_utf8_byte_counting (it rejects malformed utf16 tokens before utf8 byte counting)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyLifecycleStateSpec#it_preserves_enabled_and_the_key_lifecycle_state_contract (it preserves enabled and the key lifecycle state contract)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyLifecycleStateSpec#it_identifies_pending_audit_with_its_stable_wire_token (it identifies pending audit with its stable wire token)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyLifecycleStateSpec#it_permits_cryptographic_use_only_after_a_key_is_enabled (it permits cryptographic use only after a key is enabled)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyLifecycleStateSpec#it_completes_only_pending_audit_as_audit_backed_activation (it completes only pending audit as audit backed activation)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyLifecycleStateSpec#it_identifies_disabled_with_its_stable_exact_wire_token (it identifies disabled with its stable exact wire token)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyLifecycleStateSpec#it_completes_operator_disable_only_from_enabled (it completes operator disable only from enabled)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyLifecycleStateSpec#it_identifies_the_terminal_destruction_protocol_with_stable_exact_wire_tokens (it identifies the terminal destruction protocol with stable exact wire tokens)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyLifecycleStateSpec#it_begins_terminal_destruction_only_from_enabled_or_disabled (it begins terminal destruction only from enabled or disabled)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyLifecycleStateSpec#it_completes_terminal_destruction_only_after_provider_scoped_destruction (it completes terminal destruction only after provider scoped destruction)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyMetadataSpec#it_preserves_generated_key_metadata_as_an_immutable_snapshot (it preserves generated key metadata as an immutable snapshot)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyMetadataSpec#it_completes_audit_backed_activation_as_a_new_preserved_metadata_snapshot (it completes audit backed activation as a new preserved metadata snapshot)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyMetadataSpec#it_completes_operator_disable_as_a_new_preserved_metadata_snapshot (it completes operator disable as a new preserved metadata snapshot)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyMetadataSpec#it_begins_terminal_destruction_as_a_new_preserved_metadata_snapshot (it begins terminal destruction as a new preserved metadata snapshot)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyMetadataSpec#it_permits_content_signing_only_for_a_usable_key_with_sign_usage (it permits content signing only for a usable key with sign usage)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyMetadataSpec#it_accepts_empty_usages_as_an_immutable_least_capability_state_across_lifecycle_copies (it accepts empty usages as an immutable least capability state across lifecycle copies)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyMetadataSpec#it_enforces_algorithm_compatible_usages_and_independent_intrinsic_eligibility (it enforces algorithm compatible usages and independent intrinsic eligibility)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyMetadataSpec#it_completes_terminal_destruction_as_a_new_preserved_metadata_snapshot (it completes terminal destruction as a new preserved metadata snapshot)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyOriginSpec#it_defines_generated_as_the_initial_key_origin (it defines generated as the initial key origin)\n  PASSED spec.com.magrathea.trustengine.kms.key.KmsKeyAlgorithmSpec#it_defines_the_provider_neutral_kms_key_algorithm_taxonomy (it defines the provider neutral kms key algorithm taxonomy)\n  PASSED spec.com.magrathea.trustengine.kms.key.KmsKeyUsageSpec#it_defines_the_kms_key_usage_taxonomy (it defines the kms key usage taxonomy)\n  PASSED spec.com.magrathea.trustengine.kms.policy.PolicyDecisionSpec#it_preserves_one_canonical_immutable_allow_or_deny_decision (it preserves one canonical immutable allow or deny decision)\n  PASSED spec.com.magrathea.trustengine.kms.policy.PolicyDenialEventSpec#it_preserves_one_canonical_secret_minimized_policy_denial_event (it preserves one canonical secret minimized policy denial event)\n  PASSED spec.com.magrathea.trustengine.kms.policy.PolicyDenialEventSpec#it_rejects_malformed_utf16_caller_identity_before_strict_utf8_sizing (it rejects malformed utf16 caller identity before strict utf8 sizing)\n  PASSED spec.com.magrathea.trustengine.kms.policy.PolicyEvaluationIdSpec#it_preserves_only_a_caller_supplied_canonical_16_byte_base64url_policy_evaluation_identity (it preserves only a caller supplied canonical 16 byte base64url policy evaluation identity)\n  PASSED spec.com.magrathea.trustengine.kms.policy.PolicyEvaluatorSpec#it_deterministically_composes_exact_operation_rules_with_a_fail_closed_default (it deterministically composes exact operation rules with a fail closed default)\n  PASSED spec.com.magrathea.trustengine.kms.policy.PolicyIdSpec#it_accepts_only_a_canonical_16_byte_base64url_policy_identity_without_normalization (it accepts only a canonical 16 byte base64url policy identity without normalization)\n  PASSED spec.com.magrathea.trustengine.kms.policy.PolicyOperationSpec#it_defines_the_closed_provider_neutral_policy_operation_and_effect_vocabulary (it defines the closed provider neutral policy operation and effect vocabulary)\n  PASSED spec.com.magrathea.trustengine.kms.policy.PolicyRuleIdSpec#it_accepts_only_a_canonical_16_byte_base64url_policy_rule_identity_without_normalization (it accepts only a canonical 16 byte base64url policy rule identity without normalization)\n  PASSED spec.com.magrathea.trustengine.kms.policy.PolicyRuleSpec#it_preserves_one_typed_immutable_policy_rule_and_rejects_incomplete_rules (it preserves one typed immutable policy rule and rejects incomplete rules)\n  PASSED spec.com.magrathea.trustengine.kms.policy.PolicySnapshotSpec#it_preserves_one_bounded_immutable_policy_snapshot_in_canonical_rule_order (it preserves one bounded immutable policy snapshot in canonical rule order)\n  PASSED spec.com.magrathea.trustengine.kms.policy.PolicyVersionSpec#it_is_a_positive_immutable_version_with_one_canonical_unsigned_decimal_wire_form (it is a positive immutable version with one canonical unsigned decimal wire form)\n  PASSED spec.com.magrathea.trustengine.kms.signing.Sha256PrehashedDigestSpec#it_accepts_only_an_exact_sha256_digest_as_an_immutable_value (it accepts only an exact sha256 digest as an immutable value)\n  PASSED spec.com.magrathea.trustengine.kms.signing.SigningAuditEventIdSpec#it_composes_the_exact_operation_and_audit_phase_as_a_stable_event_identity (it composes the exact operation and audit phase as a stable event identity)\n  PASSED spec.com.magrathea.trustengine.kms.signing.SigningAuditEventTypeSpec#it_defines_the_complete_audited_signing_event_vocabulary_and_semantic_mapping (it defines the complete audited signing event vocabulary and semantic mapping)\n  PASSED spec.com.magrathea.trustengine.kms.signing.SigningFailureResultSpec#it_represents_only_a_definite_provider_failure_with_a_stable_code (it represents only a definite provider failure with a stable code)\n  PASSED spec.com.magrathea.trustengine.kms.signing.SigningOperationIdSpec#it_accepts_only_a_canonical_16_byte_base64url_identity_without_normalization (it accepts only a canonical 16 byte base64url identity without normalization)\n  PASSED spec.com.magrathea.trustengine.kms.signing.SigningOperationKindSpec#it_defines_the_complete_operation_kind_comparison_vocabulary_with_exact_stable_wire_tokens (it defines the complete operation kind comparison vocabulary with exact stable wire tokens)\n  PASSED spec.com.magrathea.trustengine.kms.signing.SigningOperationStateSpec#it_releases_an_exact_terminal_result_only_after_the_strict_protocol_is_complete (it releases an exact terminal result only after the strict protocol is complete)\n  PASSED spec.com.magrathea.trustengine.kms.signing.SigningRequestBindingSpec#it_composes_the_exact_complete_logical_audited_sign_content_identity (it composes the exact complete logical audited sign content identity)\n  PASSED spec.com.magrathea.trustengine.kms.signing.SigningRequestBindingSpec#it_classifies_the_exact_symmetric_relation_between_valid_request_bindings (it classifies the exact symmetric relation between valid request bindings)\n  PASSED spec.com.magrathea.trustengine.kms.signing.SigningRequestFingerprintSpec#it_preserves_only_an_exact_32_byte_opaque_commitment_as_an_immutable_value (it preserves only an exact 32 byte opaque commitment as an immutable value)\n  PASSED spec.com.magrathea.trustengine.kms.signing.SigningSchemeSpec#it_identifies_the_initial_audited_signing_scheme_with_an_exact_stable_wire_token (it identifies the initial audited signing scheme with an exact stable wire token)\n  PASSED spec.com.magrathea.trustengine.kms.signing.SigningSuccessResultSpec#it_is_the_exact_immutable_validated_ec_p256_der_success_payload (it is the exact immutable validated ec p256 der success payload)\n  PASSED spec.com.magrathea.trustengine.kms.signing.SigningTerminalOutcomeSpec#it_defines_the_complete_initial_terminal_result_vocabulary_with_exact_stable_wire_tokens (it defines the complete initial terminal result vocabulary with exact stable wire tokens)\n  PASSED spec.com.magrathea.trustengine.kms.signing.SigningTerminalResultSpec#it_closes_terminal_results_to_success_failure_or_outcome_uncertain (it closes terminal results to success failure or outcome uncertain)\n  PASSED spec.com.magrathea.trustengine.kms.signing.SigningUncertainResultSpec#it_is_the_code_only_terminal_uncertainty_value_that_never_authorizes_re_signing (it is the code only terminal uncertainty value that never authorizes re signing)\nExamples: 56 total, 56 passed, 0 failed, 0 broken, 0 skipped, 0 pending.\n",
+      "exitCode": 0,
+      "summary": "postCommitDomainGreen56"
+    },
+    {
+      "sequence": 302,
+      "timestamp": "2026-07-17T11:07:04.279Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "sha256sum trust-engine-kms-domain/target/javaspec-kms-domain-jdk21-final.json && git status --short",
+        "timeout": 30
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "finalReportHash"
+    },
+    {
+      "sequence": 303,
+      "timestamp": "2026-07-17T11:07:04.284Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "sha256sum trust-engine-kms-domain/target/javaspec-kms-domain-jdk21-final.json && git status --short",
+        "timeout": 30
+      },
+      "result": "24333035cf156606d7988b94a9e9899145ab2716a6354a697e6c62150eab4598  trust-engine-kms-domain/target/javaspec-kms-domain-jdk21-final.json\n?? .ide/\n",
+      "exitCode": 0,
+      "summary": "finalReportHash"
+    }
+  ],
+  "patches": [
+    {
+      "path": "docs/dataset/artifacts/0070-keymetadata-empty-usages-least-capability/worktree.patch",
+      "sha256": "de4630c3cbb775b8846149137df38d056173377057ccd3b1880206b89cafd7d3",
+      "byteSize": 5890,
+      "description": "Exact direct-child patch for three authorized KeyMetadata production/specification paths."
+    }
+  ],
+  "verification": {
+    "commands": [
+      {
+        "command": "sealed launcher fingerprint before authoritative baseline",
+        "exitCode": 0,
+        "summary": "Exact launcher JAR/version/SHA captured."
+      },
+      {
+        "command": "sealed Java 21 full-domain baseline",
+        "exitCode": 0,
+        "summary": "55/55; zero pending."
+      },
+      {
+        "command": "sealed selected JavaSpec construction RED",
+        "exitCode": 1,
+        "summary": "0 passed, 1 broken because empty EC_P256 metadata construction threw InvalidKeyMetadataException."
+      },
+      {
+        "command": "sealed selected, subject and full-domain GREEN",
+        "exitCode": 0,
+        "summary": "Selected 1/1; KeyMetadata 8/8; JavaSpec 56/56; zero pending."
+      },
+      {
+        "command": "sealed JDK 21 module and full-reactor Maven GREEN",
+        "exitCode": 0,
+        "summary": "Both clean verify commands succeeded; REQ-KMS-SIGNING-003 denied usage with no provider call."
+      },
+      {
+        "command": "static trace/commit/schema/privacy validation",
+        "exitCode": 0,
+        "summary": "Chain, pairing, existing-subject boundary, least-capability semantics, exact three paths, candidate privacy, duplicate absence, registry warning and partition pass."
+      }
+    ],
+    "outcome": "PASSED",
+    "evidence": [
+      {
+        "path": "docs/dataset/artifacts/0070-keymetadata-empty-usages-least-capability/trace-validation.json",
+        "sha256": "e95d556528f1de5b2b561915b04efdee4a80f113a740bbe0f57269c925de7105",
+        "mediaType": "application/json",
+        "byteSize": 23351,
+        "description": "Seal, chain, exact execution pairing, existing-subject chronology, privacy, three-path scope, registry, duplicate and partition checks."
+      },
+      {
+        "path": "docs/dataset/artifacts/0070-keymetadata-empty-usages-least-capability/verification-evidence.json",
+        "sha256": "6fb05ad424c62ecbbffc38f62786106561f7a7ef3c014ae0542ee779700f47dd",
+        "mediaType": "application/json",
+        "byteSize": 6877,
+        "description": "Least-capability semantics, construction RED, GREEN 56, regression repair, exact three-path scope and partition evidence."
+      },
+      {
+        "path": "docs/dataset/artifacts/0070-keymetadata-empty-usages-least-capability/worktree.patch",
+        "sha256": "de4630c3cbb775b8846149137df38d056173377057ccd3b1880206b89cafd7d3",
+        "mediaType": "text/x-patch",
+        "byteSize": 5890,
+        "description": "Exact direct-child three-file patch."
+      }
+    ]
+  },
+  "termination": {
+    "type": "VERIFIED_SUCCESS",
+    "suspectedOwner": "SPEC_DRIVEN",
+    "summary": "KeyMetadata empty usages least-capability repair verified with meaningful construction RED, final JavaSpec 56, JDK 21 module/full reactor, REQ-KMS-SIGNING-003 denial regression repair, exact three-path scope and disclosed registry warning."
+  },
+  "contextMetrics": {
+    "metricCollectionStatus": "PARTIAL",
+    "maximumContextTokens": null,
+    "peakContextTokens": 73274,
+    "totalInputTokens": 108849,
+    "cachedInputTokens": 1945600,
+    "outputTokens": 9328,
+    "uniqueSourceBytesRead": null,
+    "repeatedSourceBytesRead": null,
+    "toolOutputBytesPresentedToModel": null,
+    "compactionCount": 0,
+    "iterationCount": 46
+  },
+  "curation": {
+    "status": "BEHAVIOR_VERIFIED",
+    "reviewers": [
+      "dataset-writer"
+    ],
+    "knownIssues": [
+      "Runtime registry e173ee8606117faa8c98e39f2a851f2206b1505f9e1b60cb68e039bd33ad057d differs from metadata/handoff e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5; valuesAgree=false is preserved.",
+      "This is an existing KeyMetadata subject and specification; describe and production generation were not required or repeated.",
+      "JavaSpec domain baseline passed 55/55 before the specification edit.",
+      "The meaningful selected RED was CONSTRUCTION_FAILURE/BROKEN because existing KeyMetadata rejected the empty EC_P256 usage set through InvalidKeyMetadataException; 0 passed, 1 broken.",
+      "The specification removes only the obsolete empty-set rejection from the accumulated compatibility example and adds one explicit least-capability lifecycle example; incompatible nonempty members and null remain rejected.",
+      "The GREEN removes the independent nonempty guard, changes EC_P256 compatibility from exact singleton equality to all-members SIGN, retains all-members ENCRYPT/DECRYPT for AES_256, and aligns the stable non-echoing error message.",
+      "Empty usages are defensively copied, survive pending/enabled/disabled/destroying/destroyed snapshots, and independently permit no signing, encryption or decryption for EC_P256 and AES_256.",
+      "Final selected 1/1, complete KeyMetadata 8/8, domain JavaSpec 56/56, JDK 21 module Maven verify, and JDK 21 full reactor passed.",
+      "Full-reactor evidence includes REQ-KMS-SIGNING-003 typed key-usage denial with no provider operation.",
+      "Direct-child implementation commit changes exactly three authorized KMS domain production/specification paths; pre-existing untracked .ide remains excluded.",
+      "The 24-pair candidate proactively minimizes broad output while retaining complete specification/final patches and all causal RED/GREEN/regression gates.",
+      "Source parallel groups are omitted completely; no selected source-parallel calls are falsely serialized.",
+      "Co-partition with episodes 0063 through 0069 in kms-aes-gcm-vocabulary because this is a continuation and regression-repair family member.",
+      "Dataset-writer performed static sealed-trace and exact-commit validation but did not perform an independent runtime replay.",
+      "No Gherkin, glue, application, provider, persistence, cryptographic execution, RL, preference, evaluation or broader scenario completion is claimed."
+    ],
+    "sftEligibility": {
+      "status": "NEEDS_HUMAN_REVIEW",
+      "reason": "Mechanically validated minimized candidate awaits independent curator review; registry mismatch, regression-family partition and narrow scenario corroboration must remain preserved."
+    },
+    "evaluationEligibility": {
+      "status": "NOT_ELIGIBLE",
+      "reason": "No independent evaluation approval or artifact."
+    }
+  },
+  "artifacts": [
+    {
+      "path": "docs/dataset/artifacts/0070-keymetadata-empty-usages-least-capability/trace-validation.json",
+      "sha256": "e95d556528f1de5b2b561915b04efdee4a80f113a740bbe0f57269c925de7105",
+      "mediaType": "application/json",
+      "byteSize": 23351,
+      "description": "Seal, chain, exact execution pairing, existing-subject chronology, privacy, three-path scope, registry, duplicate and partition checks."
+    },
+    {
+      "path": "docs/dataset/artifacts/0070-keymetadata-empty-usages-least-capability/verification-evidence.json",
+      "sha256": "6fb05ad424c62ecbbffc38f62786106561f7a7ef3c014ae0542ee779700f47dd",
+      "mediaType": "application/json",
+      "byteSize": 6877,
+      "description": "Least-capability semantics, construction RED, GREEN 56, regression repair, exact three-path scope and partition evidence."
+    },
+    {
+      "path": "docs/dataset/artifacts/0070-keymetadata-empty-usages-least-capability/worktree.patch",
+      "sha256": "de4630c3cbb775b8846149137df38d056173377057ccd3b1880206b89cafd7d3",
+      "mediaType": "text/x-patch",
+      "byteSize": 5890,
+      "description": "Exact direct-child three-file patch."
+    },
+    {
+      "path": "docs/dataset/artifacts/0070-keymetadata-empty-usages-least-capability/evidence-summary.md",
+      "sha256": "15b7b2e1c8fac839af2247705e64cf8c89aceaf33e4f3bc828d0f1d0592cf891",
+      "mediaType": "text/markdown",
+      "byteSize": 2672,
+      "description": "Evidence summary."
+    },
+    {
+      "path": "docs/dataset/artifacts/0070-keymetadata-empty-usages-least-capability/resume-capsule.md",
+      "sha256": "394df6dcc1e6953cecb9d72690eaf336101f862f8c856c4e650d1fe9c6ca80f8",
+      "mediaType": "text/markdown",
+      "byteSize": 1664,
+      "description": "Resume capsule."
+    }
+  ],
+  "resumeCapsule": {
+    "currentCommit": "35841407c9bf746f66c1de14cd26d0ff8b46f7a4",
+    "currentTree": "91e78cd280bea9aac39601a7cfc8e5cc2590f3a4",
+    "requirementIds": [
+      "REQ-KMS-SIGNING-003"
+    ],
+    "scenarioIds": [
+      "REQ-KMS-SIGNING-003"
+    ],
+    "currentBehavior": "KeyMetadata accepts empty intrinsic usages as an immutable least-capability state while preserving algorithm compatibility, null rejection, independent no-capability eligibility and every lifecycle copy.",
+    "owningAgent": "spec-driven",
+    "fileHashes": [
+      {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java",
+        "sha256": "8cfa14af1bf712e3340b859a95c72af7a7a049008efe65d24ea31c46eaf186b7",
+        "byteSize": 2678
+      },
+      {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/InvalidKeyMetadataException.java",
+        "sha256": "a480d440491e04ec166156e8a03c422953d015eb8972ce8f271da7ac5256b1c9",
+        "byteSize": 452
+      },
+      {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyMetadataSpec.java",
+        "sha256": "223e02274ad19f2a553cd32e7dba290ab6423585c1a14e3028a936f79d2e43af",
+        "byteSize": 15705
+      }
+    ],
+    "lastVerifiedResult": "55/55 baseline; construction RED 0/1 broken; selected 1/1; KeyMetadata 8/8; domain 56/56; JDK 21 module/full reactor; REQ-KMS-SIGNING-003 denial; zero pending; exact three paths.",
+    "lastFailureOrStop": "Expected construction RED from prior empty-set rejection; runtime tool-registry fingerprint mismatch remains disclosed.",
+    "unresolvedWork": [
+      "Independent curator review.",
+      "Preserve registry mismatch and 0063–0070 regression-family partition.",
+      "Do not broaden scenario or implementation claims."
+    ],
+    "allowedFiles": [
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java",
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/InvalidKeyMetadataException.java",
+      "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyMetadataSpec.java",
+      "trust-engine-kms-domain/target/** (ignored)",
+      "target/** (ignored)",
+      "docs/dataset/** (dataset-writer only)"
+    ],
+    "javaspecFingerprint": "launcher=1.0.0-RC4-dev-4a140c9; jarSha256=09d4270b13c761d76ac27b876b4d883dace290477b3314ffbded008e97c84ba6",
+    "nextPermittedAction": "Independent read-only curator review of exact raw/candidate hashes, construction RED/GREEN 56, least-capability semantics, JDK 21 reactor regression evidence, three-path scope, minimization, registry warning and kms-aes-gcm-vocabulary partition."
+  }
+}
