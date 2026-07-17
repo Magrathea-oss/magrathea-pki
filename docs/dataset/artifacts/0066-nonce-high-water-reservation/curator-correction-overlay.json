@@ -1,0 +1,204 @@
+{
+  "schemaVersion": "dataset-curation-correction-overlay-v1",
+  "episodeId": "0066-nonce-high-water-reservation",
+  "status": "CORRECTED_PENDING_REREVIEW",
+  "scope": "APPEND_ONLY_PARALLEL_TOOL_CALL_ASSISTANT_BOUNDARY_CHRONOLOGY_CORRECTION_PLUS_MUTABLE_CLASSIFICATION_ONLY",
+  "curatorDecision": {
+    "curatorStatus": "NEEDS_HUMAN_REVIEW",
+    "decision": "CORRECTION",
+    "promotionAuthorized": false,
+    "behaviorVerificationPreserved": true,
+    "traceId": "a3b043d7-048c-4599-9402-665c9dca440e",
+    "promptVersion": "bdd-java-dataset-curator-v2",
+    "captureMode": "RAW_EVENT_STREAM",
+    "reviewedDatasetCommit": "5e3902d02da3c426f1f30771c112fa4737588607",
+    "reviewedDatasetTree": "45db58f874e1fa9352979f15c4a2782ec6c50157",
+    "requestedPersistedOverlayStatus": "CORRECTED_PENDING_REREVIEW",
+    "persistedReview": {
+      "path": "docs/dataset/artifacts/final-curation/0066-independent-review.json",
+      "sha256": "3d7c7adc156c44db9d4fdf0af3b0db1cfb25c64e62975050457a840bdb4d0fdc",
+      "byteSize": 8620,
+      "status": "NEEDS_HUMAN_REVIEW"
+    },
+    "sealedTrace": {
+      "events": {
+        "path": "trajectory://019f5dc5-436e-7600-9301-15f4d2cd4e03/a3b043d7-048c-4599-9402-665c9dca440e/events.jsonl",
+        "sha256": "65f87a1e8d59c13f4d76b8f12598fdab8cfe951830144569dbd2a2607cb09353",
+        "mediaType": "application/x-ndjson",
+        "byteSize": 2482147
+      },
+      "metadata": {
+        "path": "trajectory://019f5dc5-436e-7600-9301-15f4d2cd4e03/a3b043d7-048c-4599-9402-665c9dca440e/metadata.json",
+        "sha256": "06dbf22730732b9689a6e16536167a708e96051bcc8db43e948982ae8c40af1e",
+        "mediaType": "application/json",
+        "byteSize": 149389
+      },
+      "seal": {
+        "path": "trajectory://019f5dc5-436e-7600-9301-15f4d2cd4e03/a3b043d7-048c-4599-9402-665c9dca440e/seal.json",
+        "sha256": "31a7a4b8c335ae4d340ea76dc8eecde34ba953ca218f3f746edd2feab4412f31",
+        "mediaType": "application/json",
+        "byteSize": 297225
+      },
+      "eventCount": 291,
+      "finalEventHash": "0189be64b765b297bee4a5f9ce7bbb66d863389ac889b1eed71966e9ca146d2b",
+      "assistantToolCalls": 57,
+      "toolExecutionStarts": 57,
+      "toolExecutionEnds": 57,
+      "complete": true,
+      "exitCode": 0,
+      "changedFiles": []
+    },
+    "blockingFinding": "PARALLEL_TOOL_CALLS_FALSELY_SERIALIZED"
+  },
+  "immutableSources": {
+    "rawEpisode": {
+      "path": "docs/dataset/raw/v2/0066-nonce-high-water-reservation.json",
+      "sha256": "2ff626ee772ba0620abe510844c401fb5e21e37aa6c4b4fb39ba1e203e50692a",
+      "byteSize": 111824,
+      "unchanged": true
+    },
+    "reviewedQuarantinedSft": {
+      "path": "docs/dataset/curated/quarantine/0066-nonce-high-water-reservation.messages.json",
+      "sha256": "64a4cd86081f49562356519b4840f65f9ffaee4b3b6473bd67633ff4c3f60089",
+      "byteSize": 61145,
+      "messagesCanonicalSha256": "b5398f904d06b3f766a3183badd99e989db464e5882ac37033cc3b8d8cc3befd",
+      "messageCount": 50,
+      "structuredToolPairs": 24,
+      "unchanged": true,
+      "curatorDisposition": "NEEDS_HUMAN_REVIEW_CAUSAL_CHRONOLOGY_CORRECTION_REQUIRED"
+    },
+    "implementationPatch": {
+      "path": "docs/dataset/artifacts/0066-nonce-high-water-reservation/worktree.patch",
+      "sha256": "f1026e21b2295f23048e916cdb8b6a06d603989062df298b5d65f4301250e205",
+      "byteSize": 9746,
+      "unchanged": true
+    },
+    "sourceTrace": {
+      "traceId": "4893b907-1471-480e-91be-1d6295a5ad80",
+      "eventsSha256": "14f8baf43f4b0f3e20dbf304b29eebf0da80f99d61cfe343305d9abdb8d509f7",
+      "metadataSha256": "6791a3f69121af2b3d8b9e5f02bf53df43212f1fbc9ef93aff7dfc5f6eff8da4",
+      "sealSha256": "7679c5dac2d1f53e5dc963608f49809561e7b624ee2b490f01a56f58d6972d30",
+      "eventCount": 270,
+      "finalEventHash": "acfdc5c842de8a4533b68aeb71420ae751d6d314392f7ac627c5632edea61b58",
+      "toolPairing": "50_ASSISTANT_CALLS_49_STARTS_49_ENDS_ONE_DISCLOSED_UNEXECUTED",
+      "referencesUnchanged": true
+    }
+  },
+  "correctedDerivedCandidate": {
+    "status": "CORRECTED_PENDING_FRESH_INDEPENDENT_REREVIEW",
+    "path": "docs/dataset/curated/quarantine/0066-nonce-high-water-reservation.chronology-a3b043d7.messages.json",
+    "sha256": "761e97db29b94fb91a3c4e177a2f1a79ef0ceda60688aa54d9fe36f2ce91dbab",
+    "byteSize": 62452,
+    "messageCount": 49,
+    "selectedToolCalls": 24,
+    "structuredToolPairs": 24,
+    "roleCounts": {
+      "system": 1,
+      "user": 1,
+      "assistant": 23,
+      "tool": 24
+    },
+    "messagesCanonicalSha256": "c3c5a15f327fa4b82b185372a37ba39317f22234988d5ffb0785ff750498baa0",
+    "derivedFromReviewedCandidateSha256": "64a4cd86081f49562356519b4840f65f9ffaee4b3b6473bd67633ff4c3f60089",
+    "sourceAssistantSequence": 158,
+    "sourceAssistantEventHash": "49fc3cc3e5e34302192e39ae30f35a7977ededb805799eb68a7969ff3ba436c0",
+    "groupedToolCallIds": [
+      "call_SDrJRJ1xAQixHUijvjP5h6Kr|fc_0092f442d8a98f1f016a5995c6f6108191a56f0a0bab6b451c",
+      "call_5lhxVlrgE2413HT3eRLaAsV7|fc_0092f442d8a98f1f016a5995c6f6208191a0df046637d28c2a"
+    ],
+    "sourceStartSequences": [159, 160],
+    "sourceEndSequences": [161, 162],
+    "toolResultsRetainedInSourceOrder": true,
+    "allOtherMessagesRetainedInOriginalOrder": true,
+    "allToolCallsArgumentsAndResultsByteFaithful": true,
+    "validator": "PASS_VALIDATE_SFT_CANDIDATE",
+    "promotionAuthorized": false
+  },
+  "preservedDisclosures": {
+    "toolRegistryProvenance": {
+      "runtimeCombinedFingerprint": "e173ee8606117faa8c98e39f2a851f2206b1505f9e1b60cb68e039bd33ad057d",
+      "metadataCombinedFingerprint": "e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5",
+      "handoffCombinedFingerprint": "e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5",
+      "valuesAgree": false,
+      "valuesPreservedWithoutNormalization": true
+    },
+    "retryAndDuration": {
+      "duration": "PT2H56M27.466S",
+      "durationMilliseconds": 10587466,
+      "largestEventGap": "PT2H49M56.567S",
+      "largestEventGapMilliseconds": 10196567,
+      "cause": "Provider response terminated before tool execution; the proposed call remained unexecuted without an observation and the harness later executed a replacement call."
+    },
+    "partition": {
+      "partitionFamily": "kms-aes-gcm-vocabulary",
+      "coPartitionWith": [
+        "0063-closed-adr0013-aes-vocabulary",
+        "0064-keymetadata-aes-compatibility-eligibility",
+        "0065-nonce-fixed-field-immutable-eight-byte"
+      ],
+      "futureContinuationsMustRemainInFamily": true
+    },
+    "overclaimBoundary": "Only immutable in-memory high-water reservation and exact nonce construction are verified. Durable allocation, persistence, locking, multi-writer coordination, random generation, journal, envelope, cryptographic execution, provider/JCA, application, adapter, RL, preference, evaluation, and scenario completion remain unclaimed."
+  },
+  "effectiveStatus": {
+    "recordedCurationStatus": "BEHAVIOR_VERIFIED",
+    "effectiveCurationStatus": "BEHAVIOR_VERIFIED",
+    "reviewedDerivedSftViewStatus": "NEEDS_HUMAN_REVIEW_CAUSAL_CHRONOLOGY_CORRECTION_REQUIRED",
+    "correctedDerivedSftViewStatus": "CORRECTED_PENDING_FRESH_INDEPENDENT_REREVIEW",
+    "correctionStatus": "CORRECTED_PENDING_REREVIEW",
+    "sftEligibility": "NEEDS_HUMAN_REVIEW",
+    "promotionBlocked": true,
+    "independentCuratorReviewRequested": true,
+    "curatorRereviewRequired": true,
+    "evaluationEligibility": "NOT_ELIGIBLE",
+    "outputs": {
+      "promotion": "NOT_EMITTED",
+      "rl": "NOT_EMITTED",
+      "preference": "NOT_EMITTED",
+      "evaluation": "NOT_EMITTED"
+    }
+  },
+  "validation": {
+    "status": "PASS_PENDING_FRESH_INDEPENDENT_REREVIEW",
+    "rawEpisodeImmutability": "PASS_SHA256_2ff626ee772ba0620abe510844c401fb5e21e37aa6c4b4fb39ba1e203e50692a",
+    "reviewedCandidateImmutability": "PASS_SHA256_64a4cd86081f49562356519b4840f65f9ffaee4b3b6473bd67633ff4c3f60089",
+    "curatorNonapprovalPersistence": "PASS_SHA256_3d7c7adc156c44db9d4fdf0af3b0db1cfb25c64e62975050457a840bdb4d0fdc",
+    "correctedCandidateValidator": "PASS_SHA256_761e97db29b94fb91a3c4e177a2f1a79ef0ceda60688aa54d9fe36f2ce91dbab",
+    "assistantBoundaryChronology": "PASS_TWO_CALLS_GROUPED_RESULTS_SOURCE_ORDER",
+    "candidateStatus": "QUARANTINED_PROMOTION_BLOCKED",
+    "freshIndependentRereview": "REQUIRED"
+  },
+  "freshRereviewHandoff": {
+    "required": true,
+    "status": "PENDING_FRESH_INDEPENDENT_REVIEW",
+    "reviewer": "dataset-curator",
+    "artifactPath": "docs/dataset/curated/quarantine/0066-nonce-high-water-reservation.chronology-a3b043d7.messages.json",
+    "artifactSha256": "761e97db29b94fb91a3c4e177a2f1a79ef0ceda60688aa54d9fe36f2ce91dbab",
+    "artifactByteSize": 62452,
+    "messageCount": 49,
+    "selectedToolCalls": 24,
+    "structuredToolPairs": 24,
+    "messagesCanonicalSha256": "c3c5a15f327fa4b82b185372a37ba39317f22234988d5ffb0785ff750498baa0",
+    "rawEpisodeSha256": "2ff626ee772ba0620abe510844c401fb5e21e37aa6c4b4fb39ba1e203e50692a",
+    "reviewedCandidateSha256": "64a4cd86081f49562356519b4840f65f9ffaee4b3b6473bd67633ff4c3f60089",
+    "nonapprovalReviewPath": "docs/dataset/artifacts/final-curation/0066-independent-review.json",
+    "nonapprovalReviewSha256": "3d7c7adc156c44db9d4fdf0af3b0db1cfb25c64e62975050457a840bdb4d0fdc",
+    "partitionFamily": "kms-aes-gcm-vocabulary",
+    "requestedDecision": "FRESH_INDEPENDENT_SFT_REREVIEW",
+    "requiredChecks": [
+      "Bind exact unchanged raw and reviewed-candidate hashes plus the exact corrected-candidate, review, and correction-overlay hashes.",
+      "Confirm source assistant sequence 158 contains both selected calls before either observation and the corrected candidate keeps both calls in one assistant message.",
+      "Confirm both tool results follow in source order and every other selected message remains unchanged in order and content.",
+      "Confirm the runtime-versus-metadata/handoff registry warning remains disclosed with valuesAgree=false.",
+      "Confirm the long provider-termination/retry gap and one unexecuted proposal without observation remain disclosed.",
+      "Confirm kms-aes-gcm-vocabulary co-partitioning and the narrow overclaim boundary remain preserved.",
+      "Confirm promotion remains blocked unless a fresh curator explicitly approves the exact corrected candidate and overlay."
+    ],
+    "prohibitedOutputs": [
+      "PROMOTION",
+      "RL",
+      "PREFERENCE",
+      "EVALUATION"
+    ]
+  }
+}

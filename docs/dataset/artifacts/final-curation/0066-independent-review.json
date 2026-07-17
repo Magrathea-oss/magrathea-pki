@@ -1,0 +1,192 @@
+{
+  "schemaVersion": "independent-sft-review-v1",
+  "reviewId": "review0066-parallel-call-chronology-correction",
+  "episodeId": "0066-nonce-high-water-reservation",
+  "decision": "NEEDS_HUMAN_REVIEW",
+  "reviewer": "dataset-curator",
+  "reviewedAt": "2026-07-17",
+  "readOnly": true,
+  "curatorProvenance": {
+    "curatorStatus": "NEEDS_HUMAN_REVIEW",
+    "decision": "CORRECTION",
+    "promotionAuthorized": false,
+    "decisionTraceId": "a3b043d7-048c-4599-9402-665c9dca440e",
+    "reviewedRepositoryHead": "5e3902d02da3c426f1f30771c112fa4737588607",
+    "reviewedRepositoryTree": "45db58f874e1fa9352979f15c4a2782ec6c50157",
+    "promptVersion": "bdd-java-dataset-curator-v2",
+    "captureMode": "RAW_EVENT_STREAM",
+    "sealedTrace": {
+      "events": {
+        "path": "trajectory://019f5dc5-436e-7600-9301-15f4d2cd4e03/a3b043d7-048c-4599-9402-665c9dca440e/events.jsonl",
+        "sha256": "65f87a1e8d59c13f4d76b8f12598fdab8cfe951830144569dbd2a2607cb09353",
+        "mediaType": "application/x-ndjson",
+        "byteSize": 2482147
+      },
+      "metadata": {
+        "path": "trajectory://019f5dc5-436e-7600-9301-15f4d2cd4e03/a3b043d7-048c-4599-9402-665c9dca440e/metadata.json",
+        "sha256": "06dbf22730732b9689a6e16536167a708e96051bcc8db43e948982ae8c40af1e",
+        "mediaType": "application/json",
+        "byteSize": 149389
+      },
+      "seal": {
+        "path": "trajectory://019f5dc5-436e-7600-9301-15f4d2cd4e03/a3b043d7-048c-4599-9402-665c9dca440e/seal.json",
+        "sha256": "31a7a4b8c335ae4d340ea76dc8eecde34ba953ca218f3f746edd2feab4412f31",
+        "mediaType": "application/json",
+        "byteSize": 297225
+      },
+      "eventCount": 291,
+      "finalEventHash": "0189be64b765b297bee4a5f9ce7bbb66d863389ac889b1eed71966e9ca146d2b",
+      "assistantToolCalls": 57,
+      "toolExecutionStarts": 57,
+      "toolExecutionEnds": 57,
+      "complete": true,
+      "exitCode": 0,
+      "changedFiles": []
+    }
+  },
+  "reviewedRepository": {
+    "datasetCommit": "5e3902d02da3c426f1f30771c112fa4737588607",
+    "datasetTree": "45db58f874e1fa9352979f15c4a2782ec6c50157",
+    "implementationCommit": "dae2311e9c9d70d2641e494e2256a32a7dc54a04",
+    "implementationTree": "e9fe37572a32c94daa52dc67a8a073f2408a519a",
+    "implementationBase": "27c508dba3f298816abdc960befdcb28f839e42c"
+  },
+  "sourceCaptureMode": "RAW_EVENT_STREAM",
+  "rawCurationStatus": "BEHAVIOR_VERIFIED",
+  "recordedCurationStatus": "BEHAVIOR_VERIFIED",
+  "effectiveCurationStatus": "BEHAVIOR_VERIFIED",
+  "derivedSftStatus": "QUARANTINED",
+  "sftEligibility": "NEEDS_HUMAN_REVIEW",
+  "promotionBlocked": true,
+  "curatorRereviewRequired": true,
+  "independentCuratorReviewRequested": true,
+  "partitionFamily": "kms-aes-gcm-vocabulary",
+  "coPartitionWith": [
+    "0063-closed-adr0013-aes-vocabulary",
+    "0064-keymetadata-aes-compatibility-eligibility",
+    "0065-nonce-fixed-field-immutable-eight-byte"
+  ],
+  "reviewedArtifacts": [
+    {
+      "id": "raw-v2-0066",
+      "path": "docs/dataset/raw/v2/0066-nonce-high-water-reservation.json",
+      "sha256": "2ff626ee772ba0620abe510844c401fb5e21e37aa6c4b4fb39ba1e203e50692a",
+      "byteSize": 111824,
+      "unchanged": true
+    },
+    {
+      "id": "quarantined-sft-0066-24-call-50-message",
+      "path": "docs/dataset/curated/quarantine/0066-nonce-high-water-reservation.messages.json",
+      "sha256": "64a4cd86081f49562356519b4840f65f9ffaee4b3b6473bd67633ff4c3f60089",
+      "byteSize": 61145,
+      "messageCount": 50,
+      "structuredToolPairs": 24,
+      "messagesCanonicalSha256": "b5398f904d06b3f766a3183badd99e989db464e5882ac37033cc3b8d8cc3befd",
+      "unchanged": true
+    },
+    {
+      "id": "implementation-patch",
+      "path": "docs/dataset/artifacts/0066-nonce-high-water-reservation/worktree.patch",
+      "sha256": "f1026e21b2295f23048e916cdb8b6a06d603989062df298b5d65f4301250e205",
+      "byteSize": 9746,
+      "unchanged": true
+    },
+    {
+      "id": "trace-validation",
+      "path": "docs/dataset/artifacts/0066-nonce-high-water-reservation/trace-validation.json",
+      "sha256": "e03f194bdc70529386e1110be072c49735c1f537d02afd23ac59bf9b53fd33ad",
+      "byteSize": 20144,
+      "unchanged": true
+    },
+    {
+      "id": "verification-evidence",
+      "path": "docs/dataset/artifacts/0066-nonce-high-water-reservation/verification-evidence.json",
+      "sha256": "1a686cf484e89e05a14eca1556baa85b7c02d0ff93d38d6b8beb663af03dabe6",
+      "byteSize": 8060,
+      "unchanged": true
+    }
+  ],
+  "sourceSealedTrace": {
+    "traceId": "4893b907-1471-480e-91be-1d6295a5ad80",
+    "eventsSha256": "14f8baf43f4b0f3e20dbf304b29eebf0da80f99d61cfe343305d9abdb8d509f7",
+    "metadataSha256": "6791a3f69121af2b3d8b9e5f02bf53df43212f1fbc9ef93aff7dfc5f6eff8da4",
+    "sealSha256": "7679c5dac2d1f53e5dc963608f49809561e7b624ee2b490f01a56f58d6972d30",
+    "eventCount": 270,
+    "finalEventHash": "acfdc5c842de8a4533b68aeb71420ae751d6d314392f7ac627c5632edea61b58",
+    "assistantToolCalls": 50,
+    "toolExecutionStarts": 49,
+    "toolExecutionEnds": 49,
+    "unexecutedAssistantToolCalls": 1
+  },
+  "checksPerformed": {
+    "trainingTarget": "PASS_PURE_DOMAIN_ATOMIC_RESERVATION_BEHAVIOR",
+    "sealAndHashChain": "PASS_270_EVENTS",
+    "sourceToolPairing": "PASS_50_CALLS_49_STARTS_49_ENDS_ONE_DISCLOSED_UNEXECUTED",
+    "longRetryDisclosure": "PASS_2H49M56.567S_GAP",
+    "generatedRedGreenReplay": "PASS_BASELINE_51_AMBIGUITY_STRUCTURAL_RED_GENERATED_RED_GREEN_52",
+    "implementationScope": "PASS_DIRECT_CHILD_EXACT_FOUR_PATHS",
+    "privacyAndMinimization": "PASS",
+    "registryDisclosure": "PASS_VALUES_AGREE_FALSE",
+    "datasetValidators": "PASS",
+    "partitionAudit": "PASS",
+    "candidateIndividualPairMapping": "PASS_24_OF_24",
+    "candidateAssistantBoundaryChronology": "FAIL"
+  },
+  "blockingFindings": [
+    {
+      "id": "PARALLEL_TOOL_CALLS_FALSELY_SERIALIZED",
+      "finding": "Sealed assistant sequence 158 emitted both selected calls before either observation, but reviewed candidate messages 24-27 serialized the read call and result before the bash call, falsely making the bash action appear conditioned on the read observation.",
+      "sourceAssistantSequence": 158,
+      "sourceAssistantEventHash": "49fc3cc3e5e34302192e39ae30f35a7977ededb805799eb68a7969ff3ba436c0",
+      "toolCallIds": [
+        "call_SDrJRJ1xAQixHUijvjP5h6Kr|fc_0092f442d8a98f1f016a5995c6f6108191a56f0a0bab6b451c",
+        "call_5lhxVlrgE2413HT3eRLaAsV7|fc_0092f442d8a98f1f016a5995c6f6208191a0df046637d28c2a"
+      ],
+      "sourceStartSequences": [159, 160],
+      "sourceEndSequences": [161, 162],
+      "sourceStartEventHashes": [
+        "5f61ff761333880e288270069f894a33c235f02d247a4177f698305388e7ab56",
+        "2e6a6142bf7de4737caca4fe6f15a3f0b540184b554f7ab049507ed750e9ef7f"
+      ],
+      "sourceEndEventHashes": [
+        "b1e947a56768206384a889caa8000a2a0864d223972d5cc2d919b40dc78a0bc6",
+        "272bea453b7ec9c6ba200e69051027e8ddb135e7dc0251db5ad5458d6e93cd72"
+      ]
+    }
+  ],
+  "nonBlockingFindings": [
+    {
+      "id": "TOOL_REGISTRY_FINGERPRINT_DISAGREEMENT",
+      "runtime": "e173ee8606117faa8c98e39f2a851f2206b1505f9e1b60cb68e039bd33ad057d",
+      "metadataAndHandoff": "e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5",
+      "valuesAgree": false
+    }
+  ],
+  "requiredCorrection": {
+    "preserveExistingRawAndReviewedCandidateBytes": true,
+    "groupTheTwoCallsInOneAssistantMessage": true,
+    "thenRetainBothToolResultsInSourceOrder": true,
+    "expectedSelectedToolCalls": 24,
+    "expectedStructuredToolPairs": 24,
+    "expectedRoleCounts": {
+      "system": 1,
+      "user": 1,
+      "assistant": 23,
+      "tool": 24
+    },
+    "expectedMessageCount": 49,
+    "recomputeAllCandidateHashesAndMetadata": true,
+    "preserveRegistryRetryPartitionAndOverclaimDisclosures": true,
+    "freshIndependentRereviewRequired": true,
+    "promotionAuthorized": false
+  },
+  "requestedPersistedOverlayStatus": "CORRECTED_PENDING_REREVIEW",
+  "reviewedCandidateDisposition": "NEEDS_HUMAN_REVIEW_CAUSAL_CHRONOLOGY_CORRECTION_REQUIRED",
+  "exclusions": {
+    "promotion": "NOT_AUTHORIZED",
+    "rl": "NOT_EMITTED",
+    "preference": "NOT_EMITTED",
+    "evaluation": "NOT_EMITTED"
+  },
+  "reason": "The source behavior, RED/GREEN evidence, exact four-path implementation, minimization, privacy, registry warning, retry disclosure, partition, and overclaim boundary passed review, but the reviewed candidate did not preserve the assistant boundary for two source-parallel calls. Preserve reviewed bytes, derive a separately named chronology-correct candidate, keep promotion blocked, and request fresh independent rereview."
+}
