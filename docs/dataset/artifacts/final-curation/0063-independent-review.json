@@ -1,0 +1,216 @@
+{
+  "schemaVersion": "independent-sft-review-v1",
+  "approvalId": "approval0063",
+  "episodeId": "0063-closed-adr0013-aes-vocabulary",
+  "decision": "CURATED_SFT",
+  "reviewer": "dataset-curator",
+  "reviewedAt": "2026-07-16",
+  "readOnly": true,
+  "curatorProvenance": {
+    "approvalId": "approval0063",
+    "curatorStatus": "APPROVED",
+    "decision": "CURATED_SFT_STATUS_ONLY_PROMOTION",
+    "promotionAuthorized": true,
+    "promotionEligibility": "CURATED_SFT_STATUS_ONLY_PROMOTION",
+    "decisionTraceId": "d109d4c4-7fd3-489b-bcb1-21830a3776fb",
+    "reviewedRepositoryHead": "7b6973d13319dfebfc8f0752060f98e52e6a2192",
+    "reviewedRepositoryTree": "c00e411849d28937fabf2fd7dcdbbeddf6468872",
+    "reviewedRepositoryParent": "9408084d20a1eabab3d48ad4653451325f6f3a65",
+    "implementationCommit": "9408084d20a1eabab3d48ad4653451325f6f3a65",
+    "implementationTree": "d358d2dd59bbc4ebe2fcc4d364ffe264fadeb2d3",
+    "promptVersion": "bdd-java-dataset-curator-v2",
+    "captureMode": "RAW_EVENT_STREAM",
+    "sealedTrace": {
+      "events": {
+        "path": "trajectory://019f5dc5-436e-7600-9301-15f4d2cd4e03/d109d4c4-7fd3-489b-bcb1-21830a3776fb/events.jsonl",
+        "sha256": "e9760c21651037d8161a07402cb5156f91a4433c80c2c065ce1aa7223fb8683c",
+        "mediaType": "application/x-ndjson",
+        "byteSize": 2243564
+      },
+      "metadata": {
+        "path": "trajectory://019f5dc5-436e-7600-9301-15f4d2cd4e03/d109d4c4-7fd3-489b-bcb1-21830a3776fb/metadata.json",
+        "sha256": "ca6f2ed7b8e03ed1911db2ab0643fb8cc7b78b16ab7bfac127053e1c4a674363",
+        "mediaType": "application/json",
+        "byteSize": 146929
+      },
+      "seal": {
+        "path": "trajectory://019f5dc5-436e-7600-9301-15f4d2cd4e03/d109d4c4-7fd3-489b-bcb1-21830a3776fb/seal.json",
+        "sha256": "cd0b67b4c2071928e1c2b38aea1787c25e3652e6b39e134e1be5a479ae9398ab",
+        "mediaType": "application/json",
+        "byteSize": 292329
+      },
+      "eventCount": 235,
+      "finalEventHash": "4b34a1a8f5dbdbf77229bc6a1bf7d8288859e4f8ed4015723737cf1cd1585268",
+      "assistantToolCalls": 57,
+      "toolExecutionStarts": 57,
+      "toolExecutionEnds": 57,
+      "complete": true,
+      "exitCode": 0,
+      "changedFiles": []
+    }
+  },
+  "sourceCaptureMode": "RAW_EVENT_STREAM",
+  "rawCurationStatus": "BEHAVIOR_VERIFIED",
+  "recordedCurationStatus": "BEHAVIOR_VERIFIED",
+  "effectiveCurationStatus": "CURATED_SFT",
+  "derivedSftStatus": "CURATED_SFT",
+  "sftEligibility": "APPROVED",
+  "promotionBlocked": false,
+  "independentApprovalRequired": false,
+  "independentCuratorReviewRequested": false,
+  "partitionFamily": "kms-aes-gcm-vocabulary",
+  "coPartitionWith": [],
+  "futureContinuationsMustRemainInFamily": true,
+  "reviewedArtifacts": [
+    {
+      "id": "episode0063-raw",
+      "path": "docs/dataset/raw/v2/0063-closed-adr0013-aes-vocabulary.json",
+      "sha256": "1ab2741f8f551d4a32eba245eba382dbe046975beadeec0eb50f098270019be8",
+      "byteSize": 186531,
+      "unchanged": true
+    },
+    {
+      "id": "episode0063-candidate-33-pairs-68-messages",
+      "path": "docs/dataset/curated/quarantine/0063-closed-adr0013-aes-vocabulary.messages.json",
+      "sha256": "0169bd6dcd8a81c953bd6e6f93cecb970a1a82e5de5aa7245255c4c4ac5c86b1",
+      "byteSize": 94717,
+      "messageCount": 68,
+      "structuredToolPairs": 33,
+      "messagesCanonicalSha256": "49f231a08cbe9a0e456562b878be791f46c565c0802f01b1077ec0b1b926f819",
+      "unchanged": true,
+      "preservedDisposition": "NEEDS_INDEPENDENT_CURATOR_REVIEW"
+    },
+    {
+      "id": "episode0063-worktree-patch",
+      "path": "docs/dataset/artifacts/0063-closed-adr0013-aes-vocabulary/worktree.patch",
+      "sha256": "8ef7332c265212ae569746626fd389cb0d209469117f60d15dcd5e2f9f3309a7",
+      "byteSize": 20578,
+      "unchanged": true
+    },
+    {
+      "id": "episode0063-trace-validation",
+      "path": "docs/dataset/artifacts/0063-closed-adr0013-aes-vocabulary/trace-validation.json",
+      "sha256": "df92ec66751157a0a200132912e21e337a3eb4f1578dc165afe70939789d7b23",
+      "byteSize": 24089,
+      "unchanged": true
+    },
+    {
+      "id": "episode0063-verification-evidence",
+      "path": "docs/dataset/artifacts/0063-closed-adr0013-aes-vocabulary/verification-evidence.json",
+      "sha256": "d5b7c6d1b2666fb6b3d82ec7385e0080da420839fd20340c828384b305a64a31",
+      "byteSize": 8002,
+      "unchanged": true
+    }
+  ],
+  "reviewedArtifact": {
+    "path": "docs/dataset/curated/quarantine/0063-closed-adr0013-aes-vocabulary.messages.json",
+    "sha256": "0169bd6dcd8a81c953bd6e6f93cecb970a1a82e5de5aa7245255c4c4ac5c86b1",
+    "byteSize": 94717,
+    "messageCount": 68,
+    "structuredToolPairs": 33,
+    "messagesCanonicalSha256": "49f231a08cbe9a0e456562b878be791f46c565c0802f01b1077ec0b1b926f819",
+    "statusAtReview": "QUARANTINED",
+    "dispositionAtReview": "NEEDS_INDEPENDENT_CURATOR_REVIEW",
+    "reasonAtReview": "Mechanically validated minimized derivation remains blocked pending separate read-only curation.",
+    "unchanged": true
+  },
+  "approvedExport": {
+    "path": "docs/dataset/curated/sft/0063-closed-adr0013-aes-vocabulary.messages.json",
+    "sha256": "0169bd6dcd8a81c953bd6e6f93cecb970a1a82e5de5aa7245255c4c4ac5c86b1",
+    "byteSize": 94717,
+    "messageCount": 68,
+    "structuredToolPairs": 33,
+    "messagesCanonicalSha256": "49f231a08cbe9a0e456562b878be791f46c565c0802f01b1077ec0b1b926f819",
+    "byteIdenticalToReviewedArtifact": true,
+    "statusProvidedByOverlay": true
+  },
+  "sourceSealedTrace": {
+    "traceId": "8f84feba-0104-46df-82f6-2a68d703149e",
+    "eventsSha256": "e8fe97f1dbb1a009f63ca71d1e43b8d769fe57a719239d26a197fc88465527ac",
+    "metadataSha256": "91acea4511dd4e2c5f78b1378d5bdaa593b3565e52d004fe2ae6790f855d6fe3",
+    "sealSha256": "18886d12f92bac8620a8fdb69cfd490a29b1c046ad49358c055ef501ecf5c0ca",
+    "eventCount": 341,
+    "finalEventHash": "992b6821fd94194a38c153ccb25a5230097f469ea15aa6acc5bdf37f3858d1fa",
+    "toolPairing": "65/65/65"
+  },
+  "checks": {
+    "immutableHistory": "PASS",
+    "sourceSealAndHashChain": "PASS_341_EVENTS",
+    "sourceStructuredToolPairing": "PASS_65_OF_65_OF_65",
+    "curatorSealAndHashChain": "PASS_235_EVENTS",
+    "curatorStructuredToolPairing": "PASS_57_OF_57_OF_57",
+    "candidateShape": "PASS_33_PAIRS_68_MESSAGES",
+    "candidateSourceFaithfulness": "PASS_SOURCE_ORDER_AND_DECLARED_PRIVACY_SUBSTITUTIONS",
+    "structuredToolCalls": "PASS",
+    "causalRedGreenPatchEvidence": "PASS",
+    "implementationScope": "PASS_DIRECT_CHILD_EXACT_TEN_PATHS",
+    "sliceAtomicity": "PASS_ONE_COORDINATED_CLOSED_AES_VOCABULARY",
+    "privacySecretsAndHiddenReasoning": "PASS",
+    "outputMinimization": "PASS",
+    "independentIsolatedReplay": "PASS_BASELINE_48_STRUCTURAL_DRY_RUN_GENERATED_RED_SELECTED_1_FULL_49_MODULE",
+    "partition": "PASS_KMS_AES_GCM_VOCABULARY",
+    "toolRegistryWarning": "PASS_VALUES_AGREE_FALSE_PRESERVED",
+    "quarantineWording": "PASS_IMMUTABLE_NEEDS_INDEPENDENT_CURATOR_REVIEW",
+    "datasetValidator": "PASS",
+    "sftCandidateValidator": "PASS",
+    "auditValidatorWithSealedTraces": "PASS_AT_REVIEW",
+    "unauthorizedOutputs": "PASS_NO_RL_PREFERENCE_OR_EVALUATION",
+    "corpusCountSynchronization": "REQUIRED_DURING_PROMOTION_63_RAW_44_PROMOTED_63_ORIGINAL_QUARANTINE_64_TOTAL_ARTIFACTS"
+  },
+  "requirementCoverage": {
+    "canonicalRequirementIds": [
+      "ADR-0013",
+      "REQ-KMS-ENCRYPTION-001",
+      "REQ-KMS-ENCRYPTION-003"
+    ],
+    "coverage": "PARTIAL_DOMAIN_EVIDENCE",
+    "scenarioCompletion": "NOT_CLAIMED",
+    "scenarioIds": [],
+    "note": "Only the coordinated closed AES vocabulary is verified; compatibility, key generation, nonce, envelope, custody, crypto execution, provider/JCA mapping, application, adapters, persistence, and acceptance completion remain unclaimed."
+  },
+  "replayValidation": {
+    "status": "PASS_INDEPENDENT_ISOLATED_REPLAY",
+    "baseline": "PASS_48_OF_48",
+    "structuralRed": "PASS",
+    "generationDryRun": "PASS_NON_WRITING",
+    "generatedRed": "PASS_18_MISSING_SYMBOL_DIAGNOSTICS",
+    "selected": "PASS_1_OF_1",
+    "fullDomain": "PASS_49_OF_49",
+    "mavenModule": "PASS",
+    "repositoryMutated": false
+  },
+  "toolRegistryProvenance": {
+    "runtimeCombinedFingerprint": "e173ee8606117faa8c98e39f2a851f2206b1505f9e1b60cb68e039bd33ad057d",
+    "metadataCombinedFingerprint": "e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5",
+    "handoffCombinedFingerprint": "e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5",
+    "valuesAgree": false,
+    "valuesPreservedWithoutNormalization": true,
+    "disposition": "NON_BLOCKING_PROVENANCE_WARNING_PRESERVED_AFTER_INDEPENDENT_REVIEW"
+  },
+  "persistenceRequest": {
+    "requestedPersistedOverlayStatus": "CURATED_SFT_STATUS_ONLY_PROMOTION",
+    "effectiveCurationStatus": "CURATED_SFT",
+    "candidateSha256": "0169bd6dcd8a81c953bd6e6f93cecb970a1a82e5de5aa7245255c4c4ac5c86b1",
+    "requireByteIdenticalExport": true,
+    "preserveQuarantineBytesAndWording": true,
+    "synchronizeRawCount": 63,
+    "synchronizePromotedCount": 44,
+    "synchronizeOriginalQuarantineViewCount": 63,
+    "synchronizeTotalQuarantineArtifactCount": 64
+  },
+  "blockingFindings": [],
+  "nonBlockingFindings": [
+    {
+      "id": "TOOL_REGISTRY_FINGERPRINT_DISAGREEMENT",
+      "finding": "Runtime combined fingerprint e173ee8606117faa8c98e39f2a851f2206b1505f9e1b60cb68e039bd33ad057d differs from metadata and handoff combined fingerprint e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5; exact values remain preserved without normalization and valuesAgree=false.",
+      "status": "PRESERVED_NON_BLOCKING_AFTER_INDEPENDENT_REVIEW"
+    }
+  ],
+  "exclusions": {
+    "rl": "NOT_EMITTED",
+    "preference": "NOT_EMITTED",
+    "evaluation": "NOT_EMITTED"
+  },
+  "evaluationEligibility": "NOT_ELIGIBLE",
+  "reason": "Independent curator trace d109d4c4-7fd3-489b-bcb1-21830a3776fb approved exact 33-pair/68-message candidate SHA-256 0169bd6dcd8a81c953bd6e6f93cecb970a1a82e5de5aa7245255c4c4ac5c86b1 for byte-identical CURATED_SFT status-only promotion after reviewing commit 7b6973d13319dfebfc8f0752060f98e52e6a2192. Raw and quarantine evidence, exact NEEDS_INDEPENDENT_CURATOR_REVIEW quarantine wording, kms-aes-gcm-vocabulary partition binding, isolated replay results, and runtime-versus-metadata/handoff registry warning remain preserved. No RL, preference, or evaluation output is authorized."
+}

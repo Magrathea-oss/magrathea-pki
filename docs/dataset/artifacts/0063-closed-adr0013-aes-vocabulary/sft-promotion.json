@@ -1,0 +1,153 @@
+{
+  "schemaVersion": "dataset-sft-promotion-v1",
+  "approvalId": "approval0063",
+  "episodeId": "0063-closed-adr0013-aes-vocabulary",
+  "status": "CURATED_SFT",
+  "datasetWriterStatus": "ACCEPTED_RAW",
+  "reviewedRepositoryHead": "7b6973d13319dfebfc8f0752060f98e52e6a2192",
+  "reviewedRepositoryTree": "c00e411849d28937fabf2fd7dcdbbeddf6468872",
+  "implementationCommit": "9408084d20a1eabab3d48ad4653451325f6f3a65",
+  "implementationTree": "d358d2dd59bbc4ebe2fcc4d364ffe264fadeb2d3",
+  "rawEpisode": {
+    "path": "docs/dataset/raw/v2/0063-closed-adr0013-aes-vocabulary.json",
+    "sha256": "1ab2741f8f551d4a32eba245eba382dbe046975beadeec0eb50f098270019be8",
+    "byteSize": 186531,
+    "unchanged": true
+  },
+  "sourceSealedTrace": {
+    "traceId": "8f84feba-0104-46df-82f6-2a68d703149e",
+    "eventsSha256": "e8fe97f1dbb1a009f63ca71d1e43b8d769fe57a719239d26a197fc88465527ac",
+    "metadataSha256": "91acea4511dd4e2c5f78b1378d5bdaa593b3565e52d004fe2ae6790f855d6fe3",
+    "sealSha256": "18886d12f92bac8620a8fdb69cfd490a29b1c046ad49358c055ef501ecf5c0ca",
+    "eventCount": 341,
+    "finalEventHash": "992b6821fd94194a38c153ccb25a5230097f469ea15aa6acc5bdf37f3858d1fa",
+    "toolPairing": "65/65/65"
+  },
+  "reviewedArtifact": {
+    "path": "docs/dataset/curated/quarantine/0063-closed-adr0013-aes-vocabulary.messages.json",
+    "sha256": "0169bd6dcd8a81c953bd6e6f93cecb970a1a82e5de5aa7245255c4c4ac5c86b1",
+    "byteSize": 94717,
+    "messageCount": 68,
+    "structuredToolPairs": 33,
+    "messagesCanonicalSha256": "49f231a08cbe9a0e456562b878be791f46c565c0802f01b1077ec0b1b926f819",
+    "statusAtReview": "QUARANTINED",
+    "dispositionAtReview": "NEEDS_INDEPENDENT_CURATOR_REVIEW",
+    "reasonAtReview": "Mechanically validated minimized derivation remains blocked pending separate read-only curation.",
+    "unchanged": true
+  },
+  "promotedArtifact": {
+    "path": "docs/dataset/curated/sft/0063-closed-adr0013-aes-vocabulary.messages.json",
+    "sha256": "0169bd6dcd8a81c953bd6e6f93cecb970a1a82e5de5aa7245255c4c4ac5c86b1",
+    "byteSize": 94717,
+    "messageCount": 68,
+    "structuredToolPairs": 33,
+    "messagesCanonicalSha256": "49f231a08cbe9a0e456562b878be791f46c565c0802f01b1077ec0b1b926f819",
+    "byteIdenticalToReviewedArtifact": true,
+    "statusProvidedByOverlay": true
+  },
+  "independentCuration": {
+    "approvalId": "approval0063",
+    "reviewer": "dataset-curator",
+    "curatorStatus": "APPROVED",
+    "decision": "CURATED_SFT_STATUS_ONLY_PROMOTION",
+    "promotionEligibility": "CURATED_SFT_STATUS_ONLY_PROMOTION",
+    "decisionTraceId": "d109d4c4-7fd3-489b-bcb1-21830a3776fb",
+    "curatorEventsSha256": "e9760c21651037d8161a07402cb5156f91a4433c80c2c065ce1aa7223fb8683c",
+    "curatorMetadataSha256": "ca6f2ed7b8e03ed1911db2ab0643fb8cc7b78b16ab7bfac127053e1c4a674363",
+    "curatorSealSha256": "cd0b67b4c2071928e1c2b38aea1787c25e3652e6b39e134e1be5a479ae9398ab",
+    "curatorEventCount": 235,
+    "curatorFinalEventHash": "4b34a1a8f5dbdbf77229bc6a1bf7d8288859e4f8ed4015723737cf1cd1585268",
+    "curatorToolPairing": "57/57/57",
+    "reviewPath": "docs/dataset/artifacts/final-curation/0063-independent-review.json",
+    "reviewSha256": "12450b837b8750ff324656eea2aeed8b67695ef608fa6eecea9dba03f7ef3509",
+    "reviewByteSize": 10405
+  },
+  "partitionFamily": "kms-aes-gcm-vocabulary",
+  "coPartitionWith": [],
+  "futureContinuationsMustRemainInFamily": true,
+  "requirementCoverage": {
+    "canonicalRequirementIds": [
+      "ADR-0013",
+      "REQ-KMS-ENCRYPTION-001",
+      "REQ-KMS-ENCRYPTION-003"
+    ],
+    "coverage": "PARTIAL_DOMAIN_EVIDENCE",
+    "scenarioCompletion": "NOT_CLAIMED",
+    "scenarioIds": [],
+    "note": "Only the coordinated closed AES vocabulary is verified; compatibility, key generation, nonce, envelope, custody, crypto execution, provider/JCA mapping, application, adapters, persistence, and acceptance completion remain unclaimed."
+  },
+  "toolRegistryProvenance": {
+    "runtimeCombinedFingerprint": "e173ee8606117faa8c98e39f2a851f2206b1505f9e1b60cb68e039bd33ad057d",
+    "metadataCombinedFingerprint": "e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5",
+    "handoffCombinedFingerprint": "e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5",
+    "valuesAgree": false,
+    "valuesPreservedWithoutNormalization": true,
+    "disposition": "PRESERVED_NON_BLOCKING_AFTER_INDEPENDENT_REVIEW"
+  },
+  "rawImmutable": true,
+  "quarantineImmutable": true,
+  "quarantineIndependentReviewDispositionPreserved": true,
+  "quarantineWording": {
+    "curationStatus": "QUARANTINED",
+    "promotionBlocked": true,
+    "disposition": "NEEDS_INDEPENDENT_CURATOR_REVIEW",
+    "reason": "Mechanically validated minimized derivation remains blocked pending separate read-only curation."
+  },
+  "sourceTraceReferencesImmutable": true,
+  "promotionBlocked": false,
+  "independentApprovalRequired": false,
+  "independentCuratorReviewRequested": false,
+  "replayValidation": {
+    "status": "PASS_INDEPENDENT_ISOLATED_REPLAY",
+    "baseline": "PASS_48_OF_48",
+    "structuralRed": "PASS",
+    "generationDryRun": "PASS_NON_WRITING",
+    "generatedRed": "PASS_18_MISSING_SYMBOL_DIAGNOSTICS",
+    "selected": "PASS_1_OF_1",
+    "fullDomain": "PASS_49_OF_49",
+    "mavenModule": "PASS",
+    "repositoryMutatedByCurator": false
+  },
+  "persistenceSynchronization": {
+    "auditValidatorCountsBeforePromotion": {
+      "raw": 63,
+      "promoted": 43,
+      "originalQuarantineViews": 63,
+      "reducedCorrectionCandidates": 1,
+      "totalQuarantineArtifacts": 64
+    },
+    "auditValidatorCountsAfterPromotion": {
+      "raw": 63,
+      "promoted": 44,
+      "originalQuarantineViews": 63,
+      "reducedCorrectionCandidates": 1,
+      "totalQuarantineArtifacts": 64
+    },
+    "readmeCountsSynchronized": true,
+    "reviewedBytesAltered": false,
+    "status": "RESOLVED_DURING_PROMOTION"
+  },
+  "nonBlockingFindings": [
+    {
+      "id": "0063-TOOL-REGISTRY-FINGERPRINT",
+      "finding": "Runtime combined fingerprint differs from metadata and handoff combined fingerprint; all exact values remain preserved without normalization and valuesAgree=false.",
+      "status": "PRESERVED_NON_BLOCKING_AFTER_INDEPENDENT_REVIEW"
+    },
+    {
+      "id": "0063-APPEND-ONLY-QUARANTINE-STATUS",
+      "finding": "The immutable quarantine retains curationStatus QUARANTINED, promotionBlocked true, disposition NEEDS_INDEPENDENT_CURATOR_REVIEW, and its exact reason; effective approval is supplied only by the independent review, this promotion overlay, and the mutable manifest.",
+      "status": "PRESERVED_APPEND_ONLY_STATUS_MODEL"
+    }
+  ],
+  "externalGovernanceWarning": {
+    "status": "NON_BLOCKING",
+    "finding": "Four pre-existing installed AGENTS.md contract findings remain outside this dataset-only status promotion.",
+    "remediationAttempted": false
+  },
+  "evaluationEligibility": "NOT_ELIGIBLE",
+  "outputs": {
+    "rl": "NOT_EMITTED",
+    "preference": "NOT_EMITTED",
+    "evaluation": "NOT_EMITTED"
+  }
+}

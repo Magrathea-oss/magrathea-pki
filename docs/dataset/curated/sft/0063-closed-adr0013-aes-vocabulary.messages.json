@@ -1,0 +1,662 @@
+{
+  "schemaVersion": "sft-view-v1",
+  "sourceEpisodeId": "0063-closed-adr0013-aes-vocabulary",
+  "sourceCaptureMode": "RAW_EVENT_STREAM",
+  "curationStatus": "QUARANTINED",
+  "independentApprovalRequired": true,
+  "quarantine": {
+    "promotionBlocked": true,
+    "disposition": "NEEDS_INDEPENDENT_CURATOR_REVIEW",
+    "reason": "Mechanically validated minimized derivation remains blocked pending separate read-only curation."
+  },
+  "derivation": {
+    "sourceTraceId": "8f84feba-0104-46df-82f6-2a68d703149e",
+    "format": "structured-tool-call-candidate",
+    "selectedToolCalls": 33,
+    "messageCount": 68,
+    "structuredToolPairs": 33,
+    "roleCounts": {
+      "system": 1,
+      "user": 1,
+      "assistant": 33,
+      "tool": 33
+    },
+    "messagesCanonicalSha256": "49f231a08cbe9a0e456562b878be791f46c565c0802f01b1077ec0b1b926f819",
+    "outputMinimization": {
+      "policy": "PROACTIVE_CAUSAL_MINIMIZATION",
+      "omittedCategories": [
+        "wiki/workflow self-inspection",
+        "broad ADR/Gherkin reads",
+        "search/help/config exploration",
+        "repetitive intermediate diff reviews",
+        "redundant successful suite listings",
+        "metadata/report bookkeeping"
+      ],
+      "retained": "Capture, launcher, Git base, bounded source context, baseline, pre-edit absence/hashes, describe, specification edit/patch, structural RED, generation dry-run and generated RED, all semantic production/spec edits, first GREEN, stale-taxonomy failure, final selected/full/module GREEN, staging patch, hashes, commit, and final scope."
+    },
+    "sanitization": "Private trajectory and Maven roots use placeholders; suite outputs retain exact causal lines while repetitive successful listings are omitted; harness truncation trailers are absent. Real bounded tool arguments, patches, failures, and results remain faithful."
+  },
+  "knownIssues": [
+    "Runtime registry e173ee8606117faa8c98e39f2a851f2206b1505f9e1b60cb68e039bd33ad057d differs from metadata/handoff e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5; valuesAgree=false is preserved.",
+    "KmsEncryptionScheme was absent at base. JavaSpec describe created its initial specification; production remained absent through the first specification edit, structural RED, and generation dry-run.",
+    "JavaSpec generation tool call call_M7T6QqZk9BrLMpeRnUEXCCLa|fc_025b02b90f08a385016a596955839c8191b29ea9ab56ed1fee first created KmsEncryptionScheme.java and emitted the exact Generated enum skeleton line.",
+    "The selected structural RED stopped at the missing subject; generation then produced the expected compilation RED for the approved missing vocabulary members.",
+    "The first focused GREEN passed 1/1. Full JavaSpec then exposed exactly three stale closed-taxonomy expectations; only those existing specifications were expanded, preserving their prior values and strengthening alias rejection.",
+    "Final selected 1/1, full-domain 49/49, Maven module 49/49, and zero pending passed.",
+    "Direct-child scope is exactly ten authorized pure-domain production/specification paths; seal changedFiles is empty because commit preceded sealing.",
+    "Candidate proactively removes broad/repetitive output while retaining the generation boundary, every semantic edit, failure transition, complete cached patch, commit, and final scope.",
+    "Only vocabulary is verified; metadata compatibility, nonce, envelope, custody, encryption/decryption execution, JCA/provider mapping, application, adapter, persistence, RL, preference, evaluation, and scenario completion remain unclaimed."
+  ],
+  "partitionFamily": "kms-aes-gcm-vocabulary",
+  "coPartitionWith": [],
+  "futureContinuationsMustRemainInFamily": true,
+  "outputs": {
+    "rl": "NOT_EMITTED",
+    "preference": "NOT_EMITTED",
+    "evaluation": "NOT_EMITTED"
+  },
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are a spec-driven Java domain agent. Implement exactly one authorized pure-domain behavior using JavaSpec RED-GREEN-REFACTOR."
+    },
+    {
+      "role": "user",
+      "content": "Implement exactly one pure-domain JavaSpec RED→GREEN slice for Accepted ADR0013: closed provider-neutral AES vocabulary. Extend KmsKeyAlgorithm with exact wire token AES_256 (preserve EC_P256); extend KmsKeyUsage with exact separate ENCRYPT and DECRYPT (preserve SIGN; no ENCRYPT_DECRYPT); extend PolicyOperation with exact ENCRYPT and DECRYPT (preserve signing values, strict non-echoing fromWireToken); add KmsEncryptionScheme with only AES_256_GCM exact wire token and strict exact lookup/typed non-echoing rejection consistent with domain conventions. Reject lowercase/mixed/whitespace/unknown/JCA/PKCS11/provider aliases; no normalization. This is one coherent vocabulary behavior required by typed metadata/policy/envelope, not operation implementation. One meaningful JavaSpec RED then smallest GREEN, full domain/module verify. Do not implement metadata compatibility, nonce, envelope, custody, JCA or application. Commit production/spec only and sealed dataset handoff."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_LzkVA1LQRcuWe4JsMwQwyipW|fc_025b02b90f08a385016a5968c47d808191ac1267a62f7010b3",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"printf 'TRACE_ID=%s\\\\nTRACE_PATH=%s\\\\nTRACE_METADATA_PATH=%s\\\\n' \\\"${MULTI_AGENT_TRACE_ID:-}\\\" \\\"${MULTI_AGENT_TRACE_PATH:-}\\\" \\\"${MULTI_AGENT_TRACE_METADATA_PATH:-}\\\"\"}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_LzkVA1LQRcuWe4JsMwQwyipW|fc_025b02b90f08a385016a5968c47d808191ac1267a62f7010b3",
+      "content": "TRACE_ID=8f84feba-0104-46df-82f6-2a68d703149e\nTRACE_PATH=<trajectory-root>/019f5dc5-436e-7600-9301-15f4d2cd4e03/8f84feba-0104-46df-82f6-2a68d703149e/events.jsonl\nTRACE_METADATA_PATH=<trajectory-root>/019f5dc5-436e-7600-9301-15f4d2cd4e03/8f84feba-0104-46df-82f6-2a68d703149e/metadata.json\n"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_TUXlL4AgrCgbBLvaICo0hsFJ|fc_025b02b90f08a385016a5968c924e081919a42a4b80d7a7a41",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"./bin/javaspec --launcher-fingerprint\",\"timeout\":30}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_TUXlL4AgrCgbBLvaICo0hsFJ|fc_025b02b90f08a385016a5968c924e081919a42a4b80d7a7a41",
+      "content": "javaspec.launcher.version=1.0.0-RC4-dev-4a140c9\njavaspec.launcher.jar=<maven-repository>/io/github/jvmspec/javaspec/1.0.0-RC4-dev-4a140c9/javaspec-1.0.0-RC4-dev-4a140c9.jar\njavaspec.launcher.sha256=09d4270b13c761d76ac27b876b4d883dace290477b3314ffbded008e97c84ba6\n"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_1Bv9XjqMGyc9jDr2Aggm9boF|fc_025b02b90f08a385016a5968d14d348191b3c81730daa975e9",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"git status --short && git rev-parse HEAD && git rev-parse HEAD^{tree}\"}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_1Bv9XjqMGyc9jDr2Aggm9boF|fc_025b02b90f08a385016a5968d14d348191b3c81730daa975e9",
+      "content": "?? .ide/\nff142871c27e23cc65b0568fcba9c278eb87be88\n34b2488d57761283eb3c16df284a196b6bc59aaa\n"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_xmBdoAfo4aaQOW4mEztM3hey|fc_025b02b90f08a385016a5968deba5481919d45bf60180ef576",
+          "type": "function",
+          "function": {
+            "name": "read",
+            "arguments": "{\"path\":\"trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KmsKeyAlgorithm.java\"}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_xmBdoAfo4aaQOW4mEztM3hey|fc_025b02b90f08a385016a5968deba5481919d45bf60180ef576",
+      "content": "package com.magrathea.trustengine.kms.key;\n\nimport java.util.Optional;\n\npublic enum KmsKeyAlgorithm {\n    EC_P256(\"EC_P256\");\n\n    private final String wireToken;\n\n    private KmsKeyAlgorithm(String wireToken) {\n        this.wireToken = wireToken;\n    }\n\n    public String wireToken() {\n        return wireToken;\n    }\n\n    public static Optional<KmsKeyAlgorithm> findByWireToken(String wireToken) {\n        for (KmsKeyAlgorithm algorithm : values()) {\n            if (algorithm.wireToken.equals(wireToken)) {\n                return Optional.of(algorithm);\n            }\n        }\n        return Optional.empty();\n    }\n}\n"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_tCryDfqE5AYIGFtvp5OSk2cf|fc_025b02b90f08a385016a5968deba6081918deb43ce6d6d6a84",
+          "type": "function",
+          "function": {
+            "name": "read",
+            "arguments": "{\"path\":\"trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KmsKeyUsage.java\"}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_tCryDfqE5AYIGFtvp5OSk2cf|fc_025b02b90f08a385016a5968deba6081918deb43ce6d6d6a84",
+      "content": "package com.magrathea.trustengine.kms.key;\n\nimport java.util.Optional;\n\npublic enum KmsKeyUsage {\n    SIGN(\"SIGN\");\n\n    private final String wireToken;\n\n    private KmsKeyUsage(String wireToken) {\n        this.wireToken = wireToken;\n    }\n\n    public String wireToken() {\n        return wireToken;\n    }\n\n    public static Optional<KmsKeyUsage> findByWireToken(String wireToken) {\n        for (KmsKeyUsage usage : values()) {\n            if (usage.wireToken.equals(wireToken)) {\n                return Optional.of(usage);\n            }\n        }\n        return Optional.empty();\n    }\n}\n"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_eVngggJXP9QHhz8ZidnOu55c|fc_025b02b90f08a385016a5968deba68819198abc62a1f8fdbdb",
+          "type": "function",
+          "function": {
+            "name": "read",
+            "arguments": "{\"path\":\"trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicyOperation.java\"}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_eVngggJXP9QHhz8ZidnOu55c|fc_025b02b90f08a385016a5968deba68819198abc62a1f8fdbdb",
+      "content": "package com.magrathea.trustengine.kms.policy;\n\npublic enum PolicyOperation {\n    SIGN_CONTENT,\n    SIGN_PREHASHED;\n\n    public String wireToken() {\n        return name();\n    }\n\n    public static PolicyOperation fromWireToken(String wireToken) {\n        for (PolicyOperation operation : values()) {\n            if (operation.wireToken().equals(wireToken)) {\n                return operation;\n            }\n        }\n        throw new InvalidPolicyOperationException();\n    }\n}\n"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_59kJpQ5fkzBwALpwmz2SvTr6|fc_025b02b90f08a385016a5968e70f0881918ddea93d515bcc8a",
+          "type": "function",
+          "function": {
+            "name": "read",
+            "arguments": "{\"path\":\"trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/InvalidPolicyOperationException.java\"}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_59kJpQ5fkzBwALpwmz2SvTr6|fc_025b02b90f08a385016a5968e70f0881918ddea93d515bcc8a",
+      "content": "package com.magrathea.trustengine.kms.policy;\n\npublic final class InvalidPolicyOperationException extends IllegalArgumentException {\n    private static final String CODE = \"INVALID_POLICY_OPERATION\";\n    private static final String MESSAGE =\n            \"PolicyOperation wire token must be exactly SIGN_CONTENT or SIGN_PREHASHED\";\n\n    InvalidPolicyOperationException() {\n        super(MESSAGE);\n    }\n\n    public String code() {\n        return CODE;\n    }\n}\n"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_3picduxFwYNISlMM60ooi7bP|fc_025b02b90f08a385016a5968fca86c819182c82a55213c8bc9",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter pretty --profile java21 --report target/javaspec-baseline-report.json\",\"timeout\":120}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_3picduxFwYNISlMM60ooi7bP|fc_025b02b90f08a385016a5968fca86c819182c82a55213c8bc9",
+      "content": "Found 33 specification(s) in src/test/java.\nExamples: 48 total, 48 passed, 0 failed, 0 broken, 0 skipped, 0 pending.\n"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_tKdXytS8j726H7EXEVGqjvJ5|fc_025b02b90f08a385016a5969031478819192377830e6b70a30",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"sha256sum trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KmsKeyAlgorithm.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KmsKeyAlgorithmSpec.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KmsKeyUsage.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KmsKeyUsageSpec.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicyOperation.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/InvalidPolicyOperationException.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyOperationSpec.java; for path in trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/KmsEncryptionScheme.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidKmsEncryptionSchemeException.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/KmsEncryptionSchemeSpec.java; do test ! -e \\\"$path\\\" && printf 'ABSENT  %s\\\\n' \\\"$path\\\" || printf 'PRESENT %s\\\\n' \\\"$path\\\"; done\"}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_tKdXytS8j726H7EXEVGqjvJ5|fc_025b02b90f08a385016a5969031478819192377830e6b70a30",
+      "content": "172acee537a809bb69a5f93b933c1f30f960f88c9aa7c861a80e4e69fe9c2343  trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KmsKeyAlgorithm.java\n66f543dde9dd72326e2399b01cb7a6d3e3f7e346be3679694bb9db1ccf35ce39  trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KmsKeyAlgorithmSpec.java\n139ae7187071a5e881178e0fa1e476c2842284ce9c09cdebe3341bd297c48426  trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KmsKeyUsage.java\ncfe8aa11eb067e6886b0bc5c2bab60e8502e501849c07f5a00204c6a40877fcf  trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KmsKeyUsageSpec.java\n329d3b23166ca4fd45253a30836e15966063b15f574a6e08ac218e98fafc6091  trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicyOperation.java\n73195066c6acea4a5d0c16139c67a48c558b6aae40bde411ce0ea709555b9b18  trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/InvalidPolicyOperationException.java\n18697e7c384e45526fa337b81b4d25486b0479357d69de198df229510746b7e3  trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyOperationSpec.java\nABSENT  trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/KmsEncryptionScheme.java\nABSENT  trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidKmsEncryptionSchemeException.java\nABSENT  trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/KmsEncryptionSchemeSpec.java\n"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_GJ8B1YZJEqqzwExPYrjOelB0|fc_025b02b90f08a385016a59690a255481918b623700a2f99aa9",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"cd trust-engine-kms-domain && ../bin/javaspec describe com.magrathea.trustengine.kms.encryption.KmsEncryptionScheme --spec-dir src/test/java\",\"timeout\":30}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_GJ8B1YZJEqqzwExPYrjOelB0|fc_025b02b90f08a385016a59690a255481918b623700a2f99aa9",
+      "content": "Generated specification support: target/generated-sources/javaspec/spec/com/magrathea/trustengine/kms/encryption/KmsEncryptionSchemeSpecSupport.java\nGenerated specification: src/test/java/spec/com/magrathea/trustengine/kms/encryption/KmsEncryptionSchemeSpec.java\nSpecification class: spec.com.magrathea.trustengine.kms.encryption.KmsEncryptionSchemeSpec\nDescribed class: com.magrathea.trustengine.kms.encryption.KmsEncryptionScheme\nNo production class was generated. Run `javaspec run` to continue the PHPSpec-style workflow.\n"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_jX8YfxXHLZWeAnK417J3PnJc|fc_025b02b90f08a385016a5969239a30819182571361fa346459",
+          "type": "function",
+          "function": {
+            "name": "edit",
+            "arguments": "{\"path\":\"trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/KmsEncryptionSchemeSpec.java\",\"edits\":[{\"oldText\":\"package spec.com.magrathea.trustengine.kms.encryption;\\n\\nimport com.magrathea.trustengine.kms.encryption.KmsEncryptionScheme;\\n\\npublic class KmsEncryptionSchemeSpec extends KmsEncryptionSchemeSpecSupport {\\n    public void it_is_initializable() {\\n        shouldHaveType(KmsEncryptionScheme.class);\\n    }\\n}\\n\",\"newText\":\"package spec.com.magrathea.trustengine.kms.encryption;\\n\\nimport com.magrathea.trustengine.kms.encryption.KmsEncryptionScheme;\\nimport com.magrathea.trustengine.kms.key.KmsKeyAlgorithm;\\nimport com.magrathea.trustengine.kms.key.KmsKeyUsage;\\nimport com.magrathea.trustengine.kms.policy.PolicyOperation;\\n\\nimport java.lang.reflect.InvocationTargetException;\\nimport java.util.Optional;\\nimport java.util.Set;\\n\\npublic class KmsEncryptionSchemeSpec extends KmsEncryptionSchemeSpecSupport {\\n    /**\\n     * ADR 0013; REQ-KMS-ENCRYPTION-001/003 — features/kms/key-encryption.feature\\n     */\\n    public void it_defines_the_closed_provider_neutral_aes_vocabulary_without_aliases() {\\n        shouldBeAnEnum();\\n\\n        shouldEqual(Set.of(KmsKeyAlgorithm.values()),\\n                Set.of(KmsKeyAlgorithm.EC_P256, KmsKeyAlgorithm.AES_256));\\n        shouldEqual(KmsKeyAlgorithm.EC_P256.wireToken(), \\\"EC_P256\\\");\\n        shouldEqual(KmsKeyAlgorithm.AES_256.wireToken(), \\\"AES_256\\\");\\n        shouldEqual(KmsKeyAlgorithm.findByWireToken(\\\"EC_P256\\\"), Optional.of(KmsKeyAlgorithm.EC_P256));\\n        shouldEqual(KmsKeyAlgorithm.findByWireToken(\\\"AES_256\\\"), Optional.of(KmsKeyAlgorithm.AES_256));\\n\\n        shouldEqual(Set.of(KmsKeyUsage.values()),\\n                Set.of(KmsKeyUsage.SIGN, KmsKeyUsage.ENCRYPT, KmsKeyUsage.DECRYPT));\\n        shouldEqual(KmsKeyUsage.SIGN.wireToken(), \\\"SIGN\\\");\\n        shouldEqual(KmsKeyUsage.ENCRYPT.wireToken(), \\\"ENCRYPT\\\");\\n        shouldEqual(KmsKeyUsage.DECRYPT.wireToken(), \\\"DECRYPT\\\");\\n        shouldEqual(KmsKeyUsage.findByWireToken(\\\"SIGN\\\"), Optional.of(KmsKeyUsage.SIGN));\\n        shouldEqual(KmsKeyUsage.findByWireToken(\\\"ENCRYPT\\\"), Optional.of(KmsKeyUsage.ENCRYPT));\\n        shouldEqual(KmsKeyUsage.findByWireToken(\\\"DECRYPT\\\"), Optional.of(KmsKeyUsage.DECRYPT));\\n\\n        shouldEqual(Set.of(PolicyOperation.values()), Set.of(\\n                PolicyOperation.SIGN_CONTENT,\\n                PolicyOperation.SIGN_PREHASHED,\\n                PolicyOperation.ENCRYPT,\\n                PolicyOperation.DECRYPT));\\n        assertPolicyOperation(\\\"SIGN_CONTENT\\\", PolicyOperation.SIGN_CONTENT);\\n        assertPolicyOperation(\\\"SIGN_PREHASHED\\\", PolicyOperation.SIGN_PREHASHED);\\n        assertPolicyOperation(\\\"ENCRYPT\\\", PolicyOperation.ENCRYPT);\\n        assertPolicyOperation(\\\"DECRYPT\\\", PolicyOperation.DECRYPT);\\n\\n        shouldEqual(Set.of(KmsEncryptionScheme.values()), Set.of(KmsEncryptionScheme.AES_256_GCM));\\n        shouldEqual(KmsEncryptionScheme.AES_256_GCM.wireToken(), \\\"AES_256_GCM\\\");\\n        shouldEqual(KmsEncryptionScheme.fromWireToken(\\\"AES_256_GCM\\\"), KmsEncryptionScheme.AES_256_GCM);\\n\\n        assertOptionalRejections();\\n        assertTypedRejections();\\n    }\\n\\n    private void assertPolicyOperation(String wireToken, PolicyOperation expected) {\\n        shouldEqual(expected.wireToken(), wireToken);\\n        shouldEqual(PolicyOperation.fromWireToken(wireToken), expected);\\n    }\\n\\n    private void assertOptionalRejections() {\\n        String[] invalidAlgorithms = {\\n                null, \\\"\\\", \\\" \\\", \\\"aes_256\\\", \\\"Aes_256\\\", \\\" AES_256\\\", \\\"AES_256 \\\",\\n                \\\"AES_256_GCM\\\", \\\"AES/GCM/NoPadding\\\", \\\"CKM_AES_GCM\\\", \\\"PKCS11\\\", \\\"SunJCE\\\"\\n        };\\n        for (String invalid : invalidAlgorithms) {\\n            shouldEqual(KmsKeyAlgorithm.findByWireToken(invalid), Optional.empty());\\n        }\\n\\n        String[] invalidUsages = {\\n                null, \\\"\\\", \\\" \\\", \\\"encrypt\\\", \\\"Encrypt\\\", \\\" ENCRYPT\\\", \\\"ENCRYPT \\\",\\n                \\\"ENCRYPT_DECRYPT\\\", \\\"Cipher.ENCRYPT_MODE\\\", \\\"CKA_ENCRYPT\\\", \\\"PKCS11\\\", \\\"SunJCE\\\"\\n        };\\n        for (String invalid : invalidUsages) {\\n            shouldEqual(KmsKeyUsage.findByWireToken(invalid), Optional.empty());\\n        }\\n    }\\n\\n    private void assertTypedRejections() {\\n        String[] invalidOperations = {\\n                null, \\\"\\\", \\\" \\\", \\\"encrypt\\\", \\\"Encrypt\\\", \\\" ENCRYPT\\\", \\\"ENCRYPT \\\",\\n                \\\"ENCRYPT_DECRYPT\\\", \\\"Cipher.ENCRYPT_MODE\\\", \\\"CKA_ENCRYPT\\\", \\\"PKCS11\\\", \\\"SunJCE\\\"\\n        };\\n        for (String invalid : invalidOperations) {\\n            assertInvalid(\\n                    () -> PolicyOperation.fromWireToken(invalid),\\n                    \\\"com.magrathea.trustengine.kms.policy.InvalidPolicyOperationException\\\",\\n                    \\\"INVALID_POLICY_OPERATION\\\",\\n                    \\\"PolicyOperation wire token must be exactly SIGN_CONTENT, SIGN_PREHASHED, ENCRYPT, or DECRYPT\\\");\\n        }\\n\\n        String[] invalidSchemes = {\\n                null, \\\"\\\", \\\" \\\", \\\"aes_256_gcm\\\", \\\"Aes_256_Gcm\\\", \\\" AES_256_GCM\\\", \\\"AES_256_GCM \\\",\\n                \\\"AES_256\\\", \\\"AES_128_GCM\\\", \\\"AES/GCM/NoPadding\\\", \\\"CKM_AES_GCM\\\", \\\"PKCS11\\\", \\\"SunJCE\\\"\\n        };\\n        for (String invalid : invalidSchemes) {\\n            assertInvalid(\\n                    () -> KmsEncryptionScheme.fromWireToken(invalid),\\n                    \\\"com.magrathea.trustengine.kms.encryption.InvalidKmsEncryptionSchemeException\\\",\\n                    \\\"INVALID_KMS_ENCRYPTION_SCHEME\\\",\\n                    \\\"KmsEncryptionScheme wire token must be exactly AES_256_GCM\\\");\\n        }\\n    }\\n\\n    private void assertInvalid(\\n            Runnable conversion,\\n            String expectedType,\\n            String expectedCode,\\n            String expectedMessage) {\\n        try {\\n            conversion.run();\\n            throw new AssertionError(\\\"Expected a non-canonical AES vocabulary token to be rejected\\\");\\n        } catch (IllegalArgumentException invalidVocabulary) {\\n            shouldEqual(invalidVocabulary.getClass().getName(), expectedType);\\n            shouldEqual(readCode(invalidVocabulary), expectedCode);\\n            shouldEqual(invalidVocabulary.getMessage(), expectedMessage);\\n        }\\n    }\\n\\n    private String readCode(IllegalArgumentException invalidVocabulary) {\\n        try {\\n            return (String) invalidVocabulary.getClass().getMethod(\\\"code\\\").invoke(invalidVocabulary);\\n        } catch (NoSuchMethodException | IllegalAccessException | InvocationTargetException reflectionFailure) {\\n            throw new AssertionError(\\\"Expected a stable typed AES vocabulary failure\\\", reflectionFailure);\\n        }\\n    }\\n}\\n\"}]}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_jX8YfxXHLZWeAnK417J3PnJc|fc_025b02b90f08a385016a5969239a30819182571361fa346459",
+      "content": "Successfully replaced 1 block(s) in trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/KmsEncryptionSchemeSpec.java."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_ItvVQksuJDtHSIkizFb9ukU2|fc_025b02b90f08a385016a596944d26c81919fd111f572a5579d",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"git diff --check && git diff --stat && git status --short -- trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/KmsEncryptionSchemeSpec.java && git diff --no-index -- /dev/null trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/KmsEncryptionSchemeSpec.java || test $? -eq 1\"}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_ItvVQksuJDtHSIkizFb9ukU2|fc_025b02b90f08a385016a596944d26c81919fd111f572a5579d",
+      "content": "?? trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/KmsEncryptionSchemeSpec.java\ndiff --git a/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/KmsEncryptionSchemeSpec.java b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/KmsEncryptionSchemeSpec.java\nnew file mode 100644\nindex 0000000..79eda5b\n--- /dev/null\n+++ b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/KmsEncryptionSchemeSpec.java\n@@ -0,0 +1,124 @@\n+package spec.com.magrathea.trustengine.kms.encryption;\n+\n+import com.magrathea.trustengine.kms.encryption.KmsEncryptionScheme;\n+import com.magrathea.trustengine.kms.key.KmsKeyAlgorithm;\n+import com.magrathea.trustengine.kms.key.KmsKeyUsage;\n+import com.magrathea.trustengine.kms.policy.PolicyOperation;\n+\n+import java.lang.reflect.InvocationTargetException;\n+import java.util.Optional;\n+import java.util.Set;\n+\n+public class KmsEncryptionSchemeSpec extends KmsEncryptionSchemeSpecSupport {\n+    /**\n+     * ADR 0013; REQ-KMS-ENCRYPTION-001/003 — features/kms/key-encryption.feature\n+     */\n+    public void it_defines_the_closed_provider_neutral_aes_vocabulary_without_aliases() {\n+        shouldBeAnEnum();\n+\n+        shouldEqual(Set.of(KmsKeyAlgorithm.values()),\n+                Set.of(KmsKeyAlgorithm.EC_P256, KmsKeyAlgorithm.AES_256));\n+        shouldEqual(KmsKeyAlgorithm.EC_P256.wireToken(), \"EC_P256\");\n+        shouldEqual(KmsKeyAlgorithm.AES_256.wireToken(), \"AES_256\");\n+        shouldEqual(KmsKeyAlgorithm.findByWireToken(\"EC_P256\"), Optional.of(KmsKeyAlgorithm.EC_P256));\n+        shouldEqual(KmsKeyAlgorithm.findByWireToken(\"AES_256\"), Optional.of(KmsKeyAlgorithm.AES_256));\n+\n+        shouldEqual(Set.of(KmsKeyUsage.values()),\n+                Set.of(KmsKeyUsage.SIGN, KmsKeyUsage.ENCRYPT, KmsKeyUsage.DECRYPT));\n+        shouldEqual(KmsKeyUsage.SIGN.wireToken(), \"SIGN\");\n+        shouldEqual(KmsKeyUsage.ENCRYPT.wireToken(), \"ENCRYPT\");\n+        shouldEqual(KmsKeyUsage.DECRYPT.wireToken(), \"DECRYPT\");\n+        shouldEqual(KmsKeyUsage.findByWireToken(\"SIGN\"), Optional.of(KmsKeyUsage.SIGN));\n+        shouldEqual(KmsKeyUsage.findByWireToken(\"ENCRYPT\"), Optional.of(KmsKeyUsage.ENCRYPT));\n+        shouldEqual(KmsKeyUsage.findByWireToken(\"DECRYPT\"), Optional.of(KmsKeyUsage.DECRYPT));\n+\n+        shouldEqual(Set.of(PolicyOperation.values()), Set.of(\n+                PolicyOperation.SIGN_CONTENT,\n+                PolicyOperation.SIGN_PREHASHED,\n+                PolicyOperation.ENCRYPT,\n+                PolicyOperation.DECRYPT));\n+        assertPolicyOperation(\"SIGN_CONTENT\", PolicyOperation.SIGN_CONTENT);\n+        assertPolicyOperation(\"SIGN_PREHASHED\", PolicyOperation.SIGN_PREHASHED);\n+        assertPolicyOperation(\"ENCRYPT\", PolicyOperation.ENCRYPT);\n+        assertPolicyOperation(\"DECRYPT\", PolicyOperation.DECRYPT);\n+\n+        shouldEqual(Set.of(KmsEncryptionScheme.values()), Set.of(KmsEncryptionScheme.AES_256_GCM));\n+        shouldEqual(KmsEncryptionScheme.AES_256_GCM.wireToken(), \"AES_256_GCM\");\n+        shouldEqual(KmsEncryptionScheme.fromWireToken(\"AES_256_GCM\"), KmsEncryptionScheme.AES_256_GCM);\n+\n+        assertOptionalRejections();\n+        assertTypedRejections();\n+    }\n+\n+    private void assertPolicyOperation(String wireToken, PolicyOperation expected) {\n+        shouldEqual(expected.wireToken(), wireToken);\n+        shouldEqual(PolicyOperation.fromWireToken(wireToken), expected);\n+    }\n+\n+    private void assertOptionalRejections() {\n+        String[] invalidAlgorithms = {\n+                null, \"\", \" \", \"aes_256\", \"Aes_256\", \" AES_256\", \"AES_256 \",\n+                \"AES_256_GCM\", \"AES/GCM/NoPadding\", \"CKM_AES_GCM\", \"PKCS11\", \"SunJCE\"\n+        };\n+        for (String invalid : invalidAlgorithms) {\n+            shouldEqual(KmsKeyAlgorithm.findByWireToken(invalid), Optional.empty());\n+        }\n+\n+        String[] invalidUsages = {\n+                null, \"\", \" \", \"encrypt\", \"Encrypt\", \" ENCRYPT\", \"ENCRYPT \",\n+                \"ENCRYPT_DECRYPT\", \"Cipher.ENCRYPT_MODE\", \"CKA_ENCRYPT\", \"PKCS11\", \"SunJCE\"\n+        };\n+        for (String invalid : invalidUsages) {\n+            shouldEqual(KmsKeyUsage.findByWireToken(invalid), Optional.empty());\n+        }\n+    }\n+\n+    private void assertTypedRejections() {\n+        String[] invalidOperations = {\n+                null, \"\", \" \", \"encrypt\", \"Encrypt\", \" ENCRYPT\", \"ENCRYPT \",\n+                \"ENCRYPT_DECRYPT\", \"Cipher.ENCRYPT_MODE\", \"CKA_ENCRYPT\", \"PKCS11\", \"SunJCE\"\n+        };\n+        for (String invalid : invalidOperations) {\n+            assertInvalid(\n+                    () -> PolicyOperation.fromWireToken(invalid),\n+                    \"com.magrathea.trustengine.kms.policy.InvalidPolicyOperationException\",\n+                    \"INVALID_POLICY_OPERATION\",\n+                    \"PolicyOperation wire token must be exactly SIGN_CONTENT, SIGN_PREHASHED, ENCRYPT, or DECRYPT\");\n+        }\n+\n+        String[] invalidSchemes = {\n+                null, \"\", \" \", \"aes_256_gcm\", \"Aes_256_Gcm\", \" AES_256_GCM\", \"AES_256_GCM \",\n+                \"AES_256\", \"AES_128_GCM\", \"AES/GCM/NoPadding\", \"CKM_AES_GCM\", \"PKCS11\", \"SunJCE\"\n+        };\n+        for (String invalid : invalidSchemes) {\n+            assertInvalid(\n+                    () -> KmsEncryptionScheme.fromWireToken(invalid),\n+                    \"com.magrathea.trustengine.kms.encryption.InvalidKmsEncryptionSchemeException\",\n+                    \"INVALID_KMS_ENCRYPTION_SCHEME\",\n+                    \"KmsEncryptionScheme wire token must be exactly AES_256_GCM\");\n+        }\n+    }\n+\n+    private void assertInvalid(\n+            Runnable conversion,\n+            String expectedType,\n+            String expectedCode,\n+            String expectedMessage) {\n+        try {\n+            conversion.run();\n+            throw new AssertionError(\"Expected a non-canonical AES vocabulary token to be rejected\");\n+        } catch (IllegalArgumentException invalidVocabulary) {\n+            shouldEqual(invalidVocabulary.getClass().getName(), expectedType);\n+            shouldEqual(readCode(invalidVocabulary), expectedCode);\n+            shouldEqual(invalidVocabulary.getMessage(), expectedMessage);\n+        }\n+    }\n+\n+    private String readCode(IllegalArgumentException invalidVocabulary) {\n+        try {\n+            return (String) invalidVocabulary.getClass().getMethod(\"code\").invoke(invalidVocabulary);\n+        } catch (NoSuchMethodException | IllegalAccessException | InvocationTargetException reflectionFailure) {\n+            throw new AssertionError(\"Expected a stable typed AES vocabulary failure\", reflectionFailure);\n+        }\n+    }\n+}\n"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_mcg5m7OcqVoVqXQ5QFbsL90p|fc_025b02b90f08a385016a59694b9600819190b5a149fac8ade4",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter pretty --profile java21 --class com.magrathea.trustengine.kms.encryption.KmsEncryptionScheme --example it_defines_the_closed_provider_neutral_aes_vocabulary_without_aliases --report target/javaspec-aes-vocabulary-red.json\",\"timeout\":120}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_mcg5m7OcqVoVqXQ5QFbsL90p|fc_025b02b90f08a385016a59694b9600819190b5a149fac8ade4",
+      "content": "Found 1 specification(s) in src/test/java.\nspec.com.magrathea.trustengine.kms.encryption.KmsEncryptionSchemeSpec describes missing enum com.magrathea.trustengine.kms.encryption.KmsEncryptionScheme.\nSpec file: src/test/java/spec/com/magrathea/trustengine/kms/encryption/KmsEncryptionSchemeSpec.java\nTarget path: src/main/java/com/magrathea/trustengine/kms/encryption/KmsEncryptionScheme.java\nDo you want me to create enum com.magrathea.trustengine.kms.encryption.KmsEncryptionScheme for you? [Y/n]\nNo production files were written.\n\n\nCommand exited with code 1"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_m6GmynSbdaMJ4XY3foqtFWv3|fc_025b02b90f08a385016a59694fed0c819181277f34989fe0f9",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"cd trust-engine-kms-domain && ../bin/javaspec run --dry-run --compile --formatter pretty --profile java21 --class com.magrathea.trustengine.kms.encryption.KmsEncryptionScheme --example it_defines_the_closed_provider_neutral_aes_vocabulary_without_aliases\",\"timeout\":120}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_m6GmynSbdaMJ4XY3foqtFWv3|fc_025b02b90f08a385016a59694fed0c819181277f34989fe0f9",
+      "content": "Found 1 specification(s) in src/test/java.\nspec.com.magrathea.trustengine.kms.encryption.KmsEncryptionSchemeSpec describes missing enum com.magrathea.trustengine.kms.encryption.KmsEncryptionScheme.\nSpec file: src/test/java/spec/com/magrathea/trustengine/kms/encryption/KmsEncryptionSchemeSpec.java\nTarget path: src/main/java/com/magrathea/trustengine/kms/encryption/KmsEncryptionScheme.java\nWould generate enum skeleton: src/main/java/com/magrathea/trustengine/kms/encryption/KmsEncryptionScheme.java\nDry-run found pending generation/update work; no files were written.\n\n\nCommand exited with code 1"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_M7T6QqZk9BrLMpeRnUEXCCLa|fc_025b02b90f08a385016a596955839c8191b29ea9ab56ed1fee",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"cd trust-engine-kms-domain && ../bin/javaspec run --generate --compile --formatter pretty --profile java21 --class com.magrathea.trustengine.kms.encryption.KmsEncryptionScheme --example it_defines_the_closed_provider_neutral_aes_vocabulary_without_aliases --report target/javaspec-aes-vocabulary-generation.json\",\"timeout\":120}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_M7T6QqZk9BrLMpeRnUEXCCLa|fc_025b02b90f08a385016a596955839c8191b29ea9ab56ed1fee",
+      "content": "Found 1 specification(s) in src/test/java.\nspec.com.magrathea.trustengine.kms.encryption.KmsEncryptionSchemeSpec describes missing enum com.magrathea.trustengine.kms.encryption.KmsEncryptionScheme.\nSpec file: src/test/java/spec/com/magrathea/trustengine/kms/encryption/KmsEncryptionSchemeSpec.java\nTarget path: src/main/java/com/magrathea/trustengine/kms/encryption/KmsEncryptionScheme.java\nGenerated enum skeleton: src/main/java/com/magrathea/trustengine/kms/encryption/KmsEncryptionScheme.java\nCompilation failed:\n  src/test/java/spec/com/magrathea/trustengine/kms/encryption/KmsEncryptionSchemeSpec.java:20:64: error: cannot find symbol   symbol:   variable AES_256   location: class com.magrathea.trustengine.kms.key.KmsKeyAlgorithm\n  src/test/java/spec/com/magrathea/trustengine/kms/encryption/KmsEncryptionSchemeSpec.java:22:36: error: cannot find symbol   symbol:   variable AES_256   location: class com.magrathea.trustengine.kms.key.KmsKeyAlgorithm\n  src/test/java/spec/com/magrathea/trustengine/kms/encryption/KmsEncryptionSchemeSpec.java:24:92: error: cannot find symbol   symbol:   variable AES_256   location: class com.magrathea.trustengine.kms.key.KmsKeyAlgorithm\n  src/test/java/spec/com/magrathea/trustengine/kms/encryption/KmsEncryptionSchemeSpec.java:27:53: error: cannot find symbol   symbol:   variable ENCRYPT   location: class com.magrathea.trustengine.kms.key.KmsKeyUsage\n  src/test/java/spec/com/magrathea/trustengine/kms/encryption/KmsEncryptionSchemeSpec.java:27:74: error: cannot find symbol   symbol:   variable DECRYPT   location: class com.magrathea.trustengine.kms.key.KmsKeyUsage\n  src/test/java/spec/com/magrathea/trustengine/kms/encryption/KmsEncryptionSchemeSpec.java:29:32: error: cannot find symbol   symbol:   variable ENCRYPT   location: class com.magrathea.trustengine.kms.key.KmsKeyUsage\n  src/test/java/spec/com/magrathea/trustengine/kms/encryption/KmsEncryptionSchemeSpec.java:30:32: error: cannot find symbol   symbol:   variable DECRYPT   location: class com.magrathea.trustengine.kms.key.KmsKeyUsage\n  src/test/java/spec/com/magrathea/trustengine/kms/encryption/KmsEncryptionSchemeSpec.java:32:84: error: cannot find symbol   symbol:   variable ENCRYPT   location: class com.magrathea.trustengine.kms.key.KmsKeyUsage\n  src/test/java/spec/com/magrathea/trustengine/kms/encryption/KmsEncryptionSchemeSpec.java:33:84: error: cannot find symbol   symbol:   variable DECRYPT   location: class com.magrathea.trustengine.kms.key.KmsKeyUsage\n  src/test/java/spec/com/magrathea/trustengine/kms/encryption/KmsEncryptionSchemeSpec.java:38:32: error: cannot find symbol   symbol:   variable ENCRYPT   location: class com.magrathea.trustengine.kms.policy.PolicyOperation\n  src/test/java/spec/com/magrathea/trustengine/kms/encryption/KmsEncryptionSchemeSpec.java:39:32: error: cannot find symbol   symbol:   variable DECRYPT   location: class com.magrathea.trustengine.kms.policy.PolicyOperation\n  src/test/java/spec/com/magrathea/trustengine/kms/encryption/KmsEncryptionSchemeSpec.java:42:57: error: cannot find symbol   symbol:   variable ENCRYPT   location: class com.magrathea.trustengine.kms.policy.PolicyOperation\n  src/test/java/spec/com/magrathea/trustengine/kms/encryption/KmsEncryptionSchemeSpec.java:43:57: error: cannot find symbol   symbol:   variable DECRYPT   location: class com.magrathea.trustengine.kms.policy.PolicyOperation\n  src/test/java/spec/com/magrathea/trustengine/kms/encryption/KmsEncryptionSchemeSpec.java:45:85: error: cannot find symbol   symbol:   variable AES_256_GCM   location: class com.magrathea.trustengine.kms.encryption.KmsEncryptionScheme\n  src/test/java/spec/com/magrathea/trustengine/kms/encryption/KmsEncryptionSchemeSpec.java:46:40: error: cannot find symbol   symbol:   variable AES_256_GCM   location: class com.magrathea.trustengine.kms.encryption.KmsEncryptionScheme\n  src/test/java/spec/com/magrathea/trustengine/kms/encryption/KmsEncryptionSchemeSpec.java:47:90: error: cannot find symbol   symbol:   variable AES_256_GCM   location: class com.magrathea.trustengine.kms.encryption.KmsEncryptionScheme\n  src/test/java/spec/com/magrathea/trustengine/kms/encryption/KmsEncryptionSchemeSpec.java:47:40: error: cannot find symbol   symbol:   method fromWireToken(java.lang.String)   location: class com.magrathea.trustengine.kms.encryption.KmsEncryptionScheme\n  src/test/java/spec/com/magrathea/trustengine/kms/encryption/KmsEncryptionSchemeSpec.java:95:46: error: cannot find symbol   symbol:   method fromWireToken(java.lang.String)   location: class com.magrathea.trustengine.kms.encryption.KmsEncryptionScheme\n\n\nCommand exited with code 1"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_A5n5DVYXdy8OEjGsKXQ82HJD|fc_025b02b90f08a385016a596966bc58819189b7fc7a9952e5d9",
+          "type": "function",
+          "function": {
+            "name": "edit",
+            "arguments": "{\"path\":\"trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KmsKeyAlgorithm.java\",\"edits\":[{\"oldText\":\"public enum KmsKeyAlgorithm {\\n    EC_P256(\\\"EC_P256\\\");\",\"newText\":\"public enum KmsKeyAlgorithm {\\n    EC_P256(\\\"EC_P256\\\"),\\n    AES_256(\\\"AES_256\\\");\"}]}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_A5n5DVYXdy8OEjGsKXQ82HJD|fc_025b02b90f08a385016a596966bc58819189b7fc7a9952e5d9",
+      "content": "Successfully replaced 1 block(s) in trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KmsKeyAlgorithm.java."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_3blzvnnVI7TJ9kMfKsII6E9j|fc_025b02b90f08a385016a596970ea488191b54fbb457b1dccf0",
+          "type": "function",
+          "function": {
+            "name": "edit",
+            "arguments": "{\"path\":\"trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KmsKeyUsage.java\",\"edits\":[{\"oldText\":\"public enum KmsKeyUsage {\\n    SIGN(\\\"SIGN\\\");\",\"newText\":\"public enum KmsKeyUsage {\\n    SIGN(\\\"SIGN\\\"),\\n    ENCRYPT(\\\"ENCRYPT\\\"),\\n    DECRYPT(\\\"DECRYPT\\\");\"}]}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_3blzvnnVI7TJ9kMfKsII6E9j|fc_025b02b90f08a385016a596970ea488191b54fbb457b1dccf0",
+      "content": "Successfully replaced 1 block(s) in trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KmsKeyUsage.java."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_UpwUFgdourm2QNMKpVVK9bWP|fc_025b02b90f08a385016a596976f00481919b425bff885ca065",
+          "type": "function",
+          "function": {
+            "name": "edit",
+            "arguments": "{\"path\":\"trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicyOperation.java\",\"edits\":[{\"oldText\":\"public enum PolicyOperation {\\n    SIGN_CONTENT,\\n    SIGN_PREHASHED;\",\"newText\":\"public enum PolicyOperation {\\n    SIGN_CONTENT,\\n    SIGN_PREHASHED,\\n    ENCRYPT,\\n    DECRYPT;\"}]}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_UpwUFgdourm2QNMKpVVK9bWP|fc_025b02b90f08a385016a596976f00481919b425bff885ca065",
+      "content": "Successfully replaced 1 block(s) in trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicyOperation.java."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_0lmlh7n3XJcGtrjJXonSmuEB|fc_025b02b90f08a385016a59697fdad8819187d1060632071fed",
+          "type": "function",
+          "function": {
+            "name": "edit",
+            "arguments": "{\"path\":\"trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/InvalidPolicyOperationException.java\",\"edits\":[{\"oldText\":\"    private static final String MESSAGE =\\n            \\\"PolicyOperation wire token must be exactly SIGN_CONTENT or SIGN_PREHASHED\\\";\",\"newText\":\"    private static final String MESSAGE =\\n            \\\"PolicyOperation wire token must be exactly SIGN_CONTENT, SIGN_PREHASHED, ENCRYPT, or DECRYPT\\\";\"}]}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_0lmlh7n3XJcGtrjJXonSmuEB|fc_025b02b90f08a385016a59697fdad8819187d1060632071fed",
+      "content": "Successfully replaced 1 block(s) in trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/InvalidPolicyOperationException.java."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_W5CBfhEMrC1reATj9S4qG3HQ|fc_025b02b90f08a385016a59698bc09c8191a24844fdbf33f076",
+          "type": "function",
+          "function": {
+            "name": "edit",
+            "arguments": "{\"path\":\"trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/KmsEncryptionScheme.java\",\"edits\":[{\"oldText\":\"public enum KmsEncryptionScheme { }\\n\",\"newText\":\"public enum KmsEncryptionScheme {\\n    AES_256_GCM(\\\"AES_256_GCM\\\");\\n\\n    private final String wireToken;\\n\\n    KmsEncryptionScheme(String wireToken) {\\n        this.wireToken = wireToken;\\n    }\\n\\n    public String wireToken() {\\n        return wireToken;\\n    }\\n\\n    public static KmsEncryptionScheme fromWireToken(String wireToken) {\\n        for (KmsEncryptionScheme scheme : values()) {\\n            if (scheme.wireToken.equals(wireToken)) {\\n                return scheme;\\n            }\\n        }\\n        throw new InvalidKmsEncryptionSchemeException();\\n    }\\n}\\n\"}]}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_W5CBfhEMrC1reATj9S4qG3HQ|fc_025b02b90f08a385016a59698bc09c8191a24844fdbf33f076",
+      "content": "Successfully replaced 1 block(s) in trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/KmsEncryptionScheme.java."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_eh8xPq5SlHninfWOhWOpib5U|fc_025b02b90f08a385016a596995150081919f2a2ffa0d0b70dc",
+          "type": "function",
+          "function": {
+            "name": "write",
+            "arguments": "{\"path\":\"trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidKmsEncryptionSchemeException.java\",\"content\":\"package com.magrathea.trustengine.kms.encryption;\\n\\npublic final class InvalidKmsEncryptionSchemeException extends IllegalArgumentException {\\n    private static final String CODE = \\\"INVALID_KMS_ENCRYPTION_SCHEME\\\";\\n    private static final String MESSAGE =\\n            \\\"KmsEncryptionScheme wire token must be exactly AES_256_GCM\\\";\\n\\n    InvalidKmsEncryptionSchemeException() {\\n        super(MESSAGE);\\n    }\\n\\n    public String code() {\\n        return CODE;\\n    }\\n}\\n\"}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_eh8xPq5SlHninfWOhWOpib5U|fc_025b02b90f08a385016a596995150081919f2a2ffa0d0b70dc",
+      "content": "Successfully wrote 461 bytes to trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidKmsEncryptionSchemeException.java"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_DFYddrs1UwmAhVdOYGMrFqdD|fc_025b02b90f08a385016a59699e2a7c8191a1b6d4e6fa3d312d",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter pretty --profile java21 --class com.magrathea.trustengine.kms.encryption.KmsEncryptionScheme --example it_defines_the_closed_provider_neutral_aes_vocabulary_without_aliases --report target/javaspec-aes-vocabulary-green.json\",\"timeout\":120}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_DFYddrs1UwmAhVdOYGMrFqdD|fc_025b02b90f08a385016a59699e2a7c8191a1b6d4e6fa3d312d",
+      "content": "Found 1 specification(s) in src/test/java.\nspec.com.magrathea.trustengine.kms.encryption.KmsEncryptionSchemeSpec describes enum com.magrathea.trustengine.kms.encryption.KmsEncryptionScheme; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/encryption/KmsEncryptionScheme.java\nCompiled 96 source file(s) to target/javaspec-classes.\nExample results:\n  PASSED spec.com.magrathea.trustengine.kms.encryption.KmsEncryptionSchemeSpec#it_defines_the_closed_provider_neutral_aes_vocabulary_without_aliases (it defines the closed provider neutral aes vocabulary without aliases)\nExamples: 1 total, 1 passed, 0 failed, 0 broken, 0 skipped, 0 pending.\n"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_ebDoUhdqs3K0eNPSXKMi74l5|fc_025b02b90f08a385016a5969a5802081918de771acd56fad00",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter pretty --profile java21 --report target/javaspec-aes-vocabulary-full-pre-refactor.json\",\"timeout\":120}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_ebDoUhdqs3K0eNPSXKMi74l5|fc_025b02b90f08a385016a5969a5802081918de771acd56fad00",
+      "content": "Examples: 49 total, 46 passed, 3 failed, 0 broken, 0 skipped, 0 pending.\nFailed examples:\n  FAILED spec.com.magrathea.trustengine.kms.key.KmsKeyAlgorithmSpec#it_defines_the_initial_provider_neutral_kms_key_algorithm_taxonomy (it defines the initial provider neutral kms key algorithm taxonomy): Assertion failed - java.lang.AssertionError: Expected equality([EC_P256]) but got [EC_P256, AES_256]\n  FAILED spec.com.magrathea.trustengine.kms.key.KmsKeyUsageSpec#it_defines_the_initial_kms_key_usage_taxonomy (it defines the initial kms key usage taxonomy): Assertion failed - java.lang.AssertionError: Expected equality([SIGN]) but got [ENCRYPT, DECRYPT, SIGN]\n  FAILED spec.com.magrathea.trustengine.kms.policy.PolicyOperationSpec#it_defines_the_closed_provider_neutral_policy_operation_and_effect_vocabulary (it defines the closed provider neutral policy operation and effect vocabulary): Assertion failed - java.lang.AssertionError: Expected equality([SIGN_PREHASHED, SIGN_CONTENT]) but got [DECRYPT, SIGN_PREHASHED, SIGN_CONTENT, ENCRYPT]\n\n\nCommand exited with code 1\n"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_Gwg3Sj2fbHZOes8AusRhR0br|fc_025b02b90f08a385016a5969b4b8188191814ebaf55d72a98c",
+          "type": "function",
+          "function": {
+            "name": "edit",
+            "arguments": "{\"path\":\"trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KmsKeyAlgorithmSpec.java\",\"edits\":[{\"oldText\":\"    public void it_defines_the_initial_provider_neutral_kms_key_algorithm_taxonomy() throws Exception {\",\"newText\":\"    public void it_defines_the_provider_neutral_kms_key_algorithm_taxonomy() throws Exception {\"},{\"oldText\":\"        shouldEqual(vocabulary, Set.of(\\\"EC_P256\\\"));\\n\\n        KmsKeyAlgorithm ecP256 = Enum.valueOf(KmsKeyAlgorithm.class, \\\"EC_P256\\\");\",\"newText\":\"        shouldEqual(vocabulary, Set.of(\\\"EC_P256\\\", \\\"AES_256\\\"));\\n\\n        KmsKeyAlgorithm ecP256 = Enum.valueOf(KmsKeyAlgorithm.class, \\\"EC_P256\\\");\\n        KmsKeyAlgorithm aes256 = Enum.valueOf(KmsKeyAlgorithm.class, \\\"AES_256\\\");\"},{\"oldText\":\"        shouldEqual(wireToken.get(ecP256), \\\"EC_P256\\\");\",\"newText\":\"        shouldEqual(wireToken.get(ecP256), \\\"EC_P256\\\");\\n        shouldEqual(wireToken.get(aes256), \\\"AES_256\\\");\"},{\"oldText\":\"        shouldEqual(accessor.invoke(ecP256), \\\"EC_P256\\\");\",\"newText\":\"        shouldEqual(accessor.invoke(ecP256), \\\"EC_P256\\\");\\n        shouldEqual(accessor.invoke(aes256), \\\"AES_256\\\");\"},{\"oldText\":\"        shouldEqual(finder.invoke(null, \\\"EC_P256\\\"), Optional.of(ecP256));\\n        shouldEqual(finder.invoke(null, \\\"ec_p256\\\"), Optional.empty());\",\"newText\":\"        shouldEqual(finder.invoke(null, \\\"EC_P256\\\"), Optional.of(ecP256));\\n        shouldEqual(finder.invoke(null, \\\"AES_256\\\"), Optional.of(aes256));\\n        shouldEqual(finder.invoke(null, \\\"ec_p256\\\"), Optional.empty());\\n        shouldEqual(finder.invoke(null, \\\"aes_256\\\"), Optional.empty());\"}]}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_Gwg3Sj2fbHZOes8AusRhR0br|fc_025b02b90f08a385016a5969b4b8188191814ebaf55d72a98c",
+      "content": "Successfully replaced 5 block(s) in trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KmsKeyAlgorithmSpec.java."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_wodEJU0Zb3oMNtpNGAclXypw|fc_025b02b90f08a385016a5969c1388881918919a5902b248ce9",
+          "type": "function",
+          "function": {
+            "name": "edit",
+            "arguments": "{\"path\":\"trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KmsKeyUsageSpec.java\",\"edits\":[{\"oldText\":\"    public void it_defines_the_initial_kms_key_usage_taxonomy() throws Exception {\",\"newText\":\"    public void it_defines_the_kms_key_usage_taxonomy() throws Exception {\"},{\"oldText\":\"        shouldEqual(vocabulary, Set.of(\\\"SIGN\\\"));\\n\\n        KmsKeyUsage sign = Enum.valueOf(KmsKeyUsage.class, \\\"SIGN\\\");\",\"newText\":\"        shouldEqual(vocabulary, Set.of(\\\"SIGN\\\", \\\"ENCRYPT\\\", \\\"DECRYPT\\\"));\\n\\n        KmsKeyUsage sign = Enum.valueOf(KmsKeyUsage.class, \\\"SIGN\\\");\\n        KmsKeyUsage encrypt = Enum.valueOf(KmsKeyUsage.class, \\\"ENCRYPT\\\");\\n        KmsKeyUsage decrypt = Enum.valueOf(KmsKeyUsage.class, \\\"DECRYPT\\\");\"},{\"oldText\":\"        shouldEqual(wireToken.get(sign), \\\"SIGN\\\");\",\"newText\":\"        shouldEqual(wireToken.get(sign), \\\"SIGN\\\");\\n        shouldEqual(wireToken.get(encrypt), \\\"ENCRYPT\\\");\\n        shouldEqual(wireToken.get(decrypt), \\\"DECRYPT\\\");\"},{\"oldText\":\"        shouldEqual(accessor.invoke(sign), \\\"SIGN\\\");\",\"newText\":\"        shouldEqual(accessor.invoke(sign), \\\"SIGN\\\");\\n        shouldEqual(accessor.invoke(encrypt), \\\"ENCRYPT\\\");\\n        shouldEqual(accessor.invoke(decrypt), \\\"DECRYPT\\\");\"},{\"oldText\":\"        shouldEqual(finder.invoke(null, \\\"SIGN\\\"), Optional.of(sign));\\n        shouldEqual(finder.invoke(null, \\\"sign\\\"), Optional.empty());\",\"newText\":\"        shouldEqual(finder.invoke(null, \\\"SIGN\\\"), Optional.of(sign));\\n        shouldEqual(finder.invoke(null, \\\"ENCRYPT\\\"), Optional.of(encrypt));\\n        shouldEqual(finder.invoke(null, \\\"DECRYPT\\\"), Optional.of(decrypt));\\n        shouldEqual(finder.invoke(null, \\\"sign\\\"), Optional.empty());\\n        shouldEqual(finder.invoke(null, \\\"encrypt\\\"), Optional.empty());\\n        shouldEqual(finder.invoke(null, \\\"decrypt\\\"), Optional.empty());\\n        shouldEqual(finder.invoke(null, \\\"ENCRYPT_DECRYPT\\\"), Optional.empty());\"}]}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_wodEJU0Zb3oMNtpNGAclXypw|fc_025b02b90f08a385016a5969c1388881918919a5902b248ce9",
+      "content": "Successfully replaced 5 block(s) in trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KmsKeyUsageSpec.java."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_xFFBwXmpmGsh9uqqAGwdTwJV|fc_025b02b90f08a385016a5969d34cf081919c66c1997289e0d3",
+          "type": "function",
+          "function": {
+            "name": "edit",
+            "arguments": "{\"path\":\"trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyOperationSpec.java\",\"edits\":[{\"oldText\":\"     * ADR 0012; REQ-KMS-KEY-POLICY-001/002/005 — features/kms/key-policy.feature\",\"newText\":\"     * ADR 0012/0013; REQ-KMS-KEY-POLICY-001/002/005 and REQ-KMS-ENCRYPTION-003\"},{\"oldText\":\"        shouldEqual(Set.of(PolicyOperation.values()),\\n                Set.of(PolicyOperation.SIGN_CONTENT, PolicyOperation.SIGN_PREHASHED));\\n        shouldEqual(PolicyOperation.SIGN_CONTENT.wireToken(), \\\"SIGN_CONTENT\\\");\\n        shouldEqual(PolicyOperation.SIGN_PREHASHED.wireToken(), \\\"SIGN_PREHASHED\\\");\\n        shouldEqual(PolicyOperation.fromWireToken(\\\"SIGN_CONTENT\\\"), PolicyOperation.SIGN_CONTENT);\\n        shouldEqual(PolicyOperation.fromWireToken(\\\"SIGN_PREHASHED\\\"), PolicyOperation.SIGN_PREHASHED);\",\"newText\":\"        shouldEqual(Set.of(PolicyOperation.values()), Set.of(\\n                PolicyOperation.SIGN_CONTENT,\\n                PolicyOperation.SIGN_PREHASHED,\\n                PolicyOperation.ENCRYPT,\\n                PolicyOperation.DECRYPT));\\n        shouldEqual(PolicyOperation.SIGN_CONTENT.wireToken(), \\\"SIGN_CONTENT\\\");\\n        shouldEqual(PolicyOperation.SIGN_PREHASHED.wireToken(), \\\"SIGN_PREHASHED\\\");\\n        shouldEqual(PolicyOperation.ENCRYPT.wireToken(), \\\"ENCRYPT\\\");\\n        shouldEqual(PolicyOperation.DECRYPT.wireToken(), \\\"DECRYPT\\\");\\n        shouldEqual(PolicyOperation.fromWireToken(\\\"SIGN_CONTENT\\\"), PolicyOperation.SIGN_CONTENT);\\n        shouldEqual(PolicyOperation.fromWireToken(\\\"SIGN_PREHASHED\\\"), PolicyOperation.SIGN_PREHASHED);\\n        shouldEqual(PolicyOperation.fromWireToken(\\\"ENCRYPT\\\"), PolicyOperation.ENCRYPT);\\n        shouldEqual(PolicyOperation.fromWireToken(\\\"DECRYPT\\\"), PolicyOperation.DECRYPT);\"},{\"oldText\":\"                \\\"SIGN\\\", \\\"ENCRYPT\\\", \\\"DECRYPT\\\", \\\"HSM\\\", \\\"SOFTWARE\\\", \\\"PKCS11\\\", \\\"SHA256withECDSA\\\"\",\"newText\":\"                \\\"SIGN\\\", \\\"ENCRYPT_DECRYPT\\\", \\\"HSM\\\", \\\"SOFTWARE\\\", \\\"PKCS11\\\", \\\"SHA256withECDSA\\\",\\n                \\\"Cipher.ENCRYPT_MODE\\\", \\\"CKA_ENCRYPT\\\", \\\"SunJCE\\\"\"},{\"oldText\":\"                \\\"PolicyOperation wire token must be exactly SIGN_CONTENT or SIGN_PREHASHED\\\");\",\"newText\":\"                \\\"PolicyOperation wire token must be exactly SIGN_CONTENT, SIGN_PREHASHED, ENCRYPT, or DECRYPT\\\");\"}]}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_xFFBwXmpmGsh9uqqAGwdTwJV|fc_025b02b90f08a385016a5969d34cf081919c66c1997289e0d3",
+      "content": "Successfully replaced 4 block(s) in trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyOperationSpec.java."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_Bgd1nCXK5rqNtN10dVMai2lg|fc_025b02b90f08a385016a5969e6c42c8191af3c58f229cdfaf8",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter pretty --profile java21 --class com.magrathea.trustengine.kms.encryption.KmsEncryptionScheme --example it_defines_the_closed_provider_neutral_aes_vocabulary_without_aliases --report target/javaspec-aes-vocabulary-green-refactored.json\",\"timeout\":120}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_Bgd1nCXK5rqNtN10dVMai2lg|fc_025b02b90f08a385016a5969e6c42c8191af3c58f229cdfaf8",
+      "content": "Found 1 specification(s) in src/test/java.\nspec.com.magrathea.trustengine.kms.encryption.KmsEncryptionSchemeSpec describes enum com.magrathea.trustengine.kms.encryption.KmsEncryptionScheme; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/encryption/KmsEncryptionScheme.java\nCompiled 96 source file(s) to target/javaspec-classes.\nExample results:\n  PASSED spec.com.magrathea.trustengine.kms.encryption.KmsEncryptionSchemeSpec#it_defines_the_closed_provider_neutral_aes_vocabulary_without_aliases (it defines the closed provider neutral aes vocabulary without aliases)\nExamples: 1 total, 1 passed, 0 failed, 0 broken, 0 skipped, 0 pending.\n"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_7XcJQQXWBlHfgud3ezcH7vAk|fc_025b02b90f08a385016a5969eca83c819183dfd1f5e8f56381",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter progress --profile java21 --report target/javaspec-aes-vocabulary-full-green.json\",\"timeout\":120}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_7XcJQQXWBlHfgud3ezcH7vAk|fc_025b02b90f08a385016a5969eca83c819183dfd1f5e8f56381",
+      "content": "Found 34 specification(s) in src/test/java.\nCompilation up to date (96 source file(s), target/javaspec-classes).\nExamples: 49 total, 49 passed, 0 failed, 0 broken, 0 skipped, 0 pending.\n"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_CkBqPaPLPzMd4eiop8fgujdy|fc_025b02b90f08a385016a5969f821808191af206f4c3478d58b",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"log=trust-engine-kms-domain/target/maven-aes-vocabulary-verify.log; mvn -pl trust-engine-kms-domain verify >\\\"$log\\\" 2>&1; status=$?; sha256sum \\\"$log\\\"; grep -E 'Tests run:|Examples:|BUILD (SUCCESS|FAILURE)|Total time:' \\\"$log\\\" | tail -20; if [ \\\"$status\\\" -ne 0 ]; then tail -80 \\\"$log\\\"; fi; exit \\\"$status\\\"\",\"timeout\":240}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_CkBqPaPLPzMd4eiop8fgujdy|fc_025b02b90f08a385016a5969f821808191af206f4c3478d58b",
+      "content": "f3f636153285b163d294409b6ada147c22fe68d540a113dd950319e6e6732bed  trust-engine-kms-domain/target/maven-aes-vocabulary-verify.log\n[INFO] Tests run: 49, Failures: 0, Errors: 0, Skipped: 0\n[INFO] javaspec: Examples: 49 total, 49 passed, 0 failed, 0 broken, 0 skipped, 0 pending.\n[INFO] BUILD SUCCESS\n[INFO] Total time:  3.517 s\n"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_e4eFwtlLEmpn6Fn1pawMk2ml|fc_025b02b90f08a385016a596a097fa48191af60f96f1945b2ad",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"git add trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidKmsEncryptionSchemeException.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/KmsEncryptionScheme.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KmsKeyAlgorithm.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KmsKeyUsage.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/InvalidPolicyOperationException.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicyOperation.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/KmsEncryptionSchemeSpec.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KmsKeyAlgorithmSpec.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KmsKeyUsageSpec.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyOperationSpec.java && git diff --cached --check && git diff --cached --stat && git status --short && git diff --cached -- trust-engine-kms-domain/src/main/java trust-engine-kms-domain/src/test/java/spec\",\"timeout\":30}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_e4eFwtlLEmpn6Fn1pawMk2ml|fc_025b02b90f08a385016a596a097fa48191af60f96f1945b2ad",
+      "content": " .../InvalidKmsEncryptionSchemeException.java       |  15 +++\n .../kms/encryption/KmsEncryptionScheme.java        |  24 ++++\n .../trustengine/kms/key/KmsKeyAlgorithm.java       |   3 +-\n .../magrathea/trustengine/kms/key/KmsKeyUsage.java |   4 +-\n .../policy/InvalidPolicyOperationException.java    |   2 +-\n .../trustengine/kms/policy/PolicyOperation.java    |   4 +-\n .../kms/encryption/KmsEncryptionSchemeSpec.java    | 124 +++++++++++++++++++++\n .../trustengine/kms/key/KmsKeyAlgorithmSpec.java   |   9 +-\n .../trustengine/kms/key/KmsKeyUsageSpec.java       |  15 ++-\n .../kms/policy/PolicyOperationSpec.java            |  18 ++-\n 10 files changed, 205 insertions(+), 13 deletions(-)\nA  trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidKmsEncryptionSchemeException.java\nA  trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/KmsEncryptionScheme.java\nM  trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KmsKeyAlgorithm.java\nM  trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KmsKeyUsage.java\nM  trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/InvalidPolicyOperationException.java\nM  trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicyOperation.java\nA  trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/KmsEncryptionSchemeSpec.java\nM  trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KmsKeyAlgorithmSpec.java\nM  trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KmsKeyUsageSpec.java\nM  trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyOperationSpec.java\n?? .ide/\ndiff --git a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidKmsEncryptionSchemeException.java b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidKmsEncryptionSchemeException.java\nnew file mode 100644\nindex 0000000..3af811a\n--- /dev/null\n+++ b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidKmsEncryptionSchemeException.java\n@@ -0,0 +1,15 @@\n+package com.magrathea.trustengine.kms.encryption;\n+\n+public final class InvalidKmsEncryptionSchemeException extends IllegalArgumentException {\n+    private static final String CODE = \"INVALID_KMS_ENCRYPTION_SCHEME\";\n+    private static final String MESSAGE =\n+            \"KmsEncryptionScheme wire token must be exactly AES_256_GCM\";\n+\n+    InvalidKmsEncryptionSchemeException() {\n+        super(MESSAGE);\n+    }\n+\n+    public String code() {\n+        return CODE;\n+    }\n+}\ndiff --git a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/KmsEncryptionScheme.java b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/KmsEncryptionScheme.java\nnew file mode 100644\nindex 0000000..775467f\n--- /dev/null\n+++ b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/KmsEncryptionScheme.java\n@@ -0,0 +1,24 @@\n+package com.magrathea.trustengine.kms.encryption;\n+\n+public enum KmsEncryptionScheme {\n+    AES_256_GCM(\"AES_256_GCM\");\n+\n+    private final String wireToken;\n+\n+    KmsEncryptionScheme(String wireToken) {\n+        this.wireToken = wireToken;\n+    }\n+\n+    public String wireToken() {\n+        return wireToken;\n+    }\n+\n+    public static KmsEncryptionScheme fromWireToken(String wireToken) {\n+        for (KmsEncryptionScheme scheme : values()) {\n+            if (scheme.wireToken.equals(wireToken)) {\n+                return scheme;\n+            }\n+        }\n+        throw new InvalidKmsEncryptionSchemeException();\n+    }\n+}\ndiff --git a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KmsKeyAlgorithm.java b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KmsKeyAlgorithm.java\nindex 6f16e3e..42bb613 100644\n--- a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KmsKeyAlgorithm.java\n+++ b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KmsKeyAlgorithm.java\n@@ -3,7 +3,8 @@ package com.magrathea.trustengine.kms.key;\n import java.util.Optional;\n \n public enum KmsKeyAlgorithm {\n-    EC_P256(\"EC_P256\");\n+    EC_P256(\"EC_P256\"),\n+    AES_256(\"AES_256\");\n \n     private final String wireToken;\n \ndiff --git a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KmsKeyUsage.java b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KmsKeyUsage.java\nindex 0f63643..2da6d1c 100644\n--- a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KmsKeyUsage.java\n+++ b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KmsKeyUsage.java\n@@ -3,7 +3,9 @@ package com.magrathea.trustengine.kms.key;\n import java.util.Optional;\n \n public enum KmsKeyUsage {\n-    SIGN(\"SIGN\");\n+    SIGN(\"SIGN\"),\n+    ENCRYPT(\"ENCRYPT\"),\n+    DECRYPT(\"DECRYPT\");\n \n     private final String wireToken;\n \ndiff --git a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/InvalidPolicyOperationException.java b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/InvalidPolicyOperationException.java\nindex af57ef9..1bff515 100644\n--- a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/InvalidPolicyOperationException.java\n+++ b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/InvalidPolicyOperationException.java\n@@ -3,7 +3,7 @@ package com.magrathea.trustengine.kms.policy;\n public final class InvalidPolicyOperationException extends IllegalArgumentException {\n     private static final String CODE = \"INVALID_POLICY_OPERATION\";\n     private static final String MESSAGE =\n-            \"PolicyOperation wire token must be exactly SIGN_CONTENT or SIGN_PREHASHED\";\n+            \"PolicyOperation wire token must be exactly SIGN_CONTENT, SIGN_PREHASHED, ENCRYPT, or DECRYPT\";\n \n     InvalidPolicyOperationException() {\n         super(MESSAGE);\ndiff --git a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicyOperation.java b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicyOperation.java\nindex e9341b3..c9915e7 100644\n--- a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicyOperation.java\n+++ b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicyOperation.java\n@@ -2,7 +2,9 @@ package com.magrathea.trustengine.kms.policy;\n \n public enum PolicyOperation {\n     SIGN_CONTENT,\n-    SIGN_PREHASHED;\n+    SIGN_PREHASHED,\n+    ENCRYPT,\n+    DECRYPT;\n \n     public String wireToken() {\n         return name();\ndiff --git a/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/KmsEncryptionSchemeSpec.java b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/KmsEncryptionSchemeSpec.java\nnew file mode 100644\nindex 0000000..79eda5b\n--- /dev/null\n+++ b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/KmsEncryptionSchemeSpec.java\n@@ -0,0 +1,124 @@\n+package spec.com.magrathea.trustengine.kms.encryption;\n+\n+import com.magrathea.trustengine.kms.encryption.KmsEncryptionScheme;\n+import com.magrathea.trustengine.kms.key.KmsKeyAlgorithm;\n+import com.magrathea.trustengine.kms.key.KmsKeyUsage;\n+import com.magrathea.trustengine.kms.policy.PolicyOperation;\n+\n+import java.lang.reflect.InvocationTargetException;\n+import java.util.Optional;\n+import java.util.Set;\n+\n+public class KmsEncryptionSchemeSpec extends KmsEncryptionSchemeSpecSupport {\n+    /**\n+     * ADR 0013; REQ-KMS-ENCRYPTION-001/003 — features/kms/key-encryption.feature\n+     */\n+    public void it_defines_the_closed_provider_neutral_aes_vocabulary_without_aliases() {\n+        shouldBeAnEnum();\n+\n+        shouldEqual(Set.of(KmsKeyAlgorithm.values()),\n+                Set.of(KmsKeyAlgorithm.EC_P256, KmsKeyAlgorithm.AES_256));\n+        shouldEqual(KmsKeyAlgorithm.EC_P256.wireToken(), \"EC_P256\");\n+        shouldEqual(KmsKeyAlgorithm.AES_256.wireToken(), \"AES_256\");\n+        shouldEqual(KmsKeyAlgorithm.findByWireToken(\"EC_P256\"), Optional.of(KmsKeyAlgorithm.EC_P256));\n+        shouldEqual(KmsKeyAlgorithm.findByWireToken(\"AES_256\"), Optional.of(KmsKeyAlgorithm.AES_256));\n+\n+        shouldEqual(Set.of(KmsKeyUsage.values()),\n+                Set.of(KmsKeyUsage.SIGN, KmsKeyUsage.ENCRYPT, KmsKeyUsage.DECRYPT));\n+        shouldEqual(KmsKeyUsage.SIGN.wireToken(), \"SIGN\");\n+        shouldEqual(KmsKeyUsage.ENCRYPT.wireToken(), \"ENCRYPT\");\n+        shouldEqual(KmsKeyUsage.DECRYPT.wireToken(), \"DECRYPT\");\n+        shouldEqual(KmsKeyUsage.findByWireToken(\"SIGN\"), Optional.of(KmsKeyUsage.SIGN));\n+        shouldEqual(KmsKeyUsage.findByWireToken(\"ENCRYPT\"), Optional.of(KmsKeyUsage.ENCRYPT));\n+        shouldEqual(KmsKeyUsage.findByWireToken(\"DECRYPT\"), Optional.of(KmsKeyUsage.DECRYPT));\n+\n+        shouldEqual(Set.of(PolicyOperation.values()), Set.of(\n+                PolicyOperation.SIGN_CONTENT,\n+                PolicyOperation.SIGN_PREHASHED,\n+                PolicyOperation.ENCRYPT,\n+                PolicyOperation.DECRYPT));\n+        assertPolicyOperation(\"SIGN_CONTENT\", PolicyOperation.SIGN_CONTENT);\n+        assertPolicyOperation(\"SIGN_PREHASHED\", PolicyOperation.SIGN_PREHASHED);\n+        assertPolicyOperation(\"ENCRYPT\", PolicyOperation.ENCRYPT);\n+        assertPolicyOperation(\"DECRYPT\", PolicyOperation.DECRYPT);\n+\n+        shouldEqual(Set.of(KmsEncryptionScheme.values()), Set.of(KmsEncryptionScheme.AES_256_GCM));\n+        shouldEqual(KmsEncryptionScheme.AES_256_GCM.wireToken(), \"AES_256_GCM\");\n+        shouldEqual(KmsEncryptionScheme.fromWireToken(\"AES_256_GCM\"), KmsEncryptionScheme.AES_256_GCM);\n+\n+        assertOptionalRejections();\n+        assertTypedRejections();\n+    }\n+\n+    private void assertPolicyOperation(String wireToken, PolicyOperation expected) {\n+        shouldEqual(expected.wireToken(), wireToken);\n+        shouldEqual(PolicyOperation.fromWireToken(wireToken), expected);\n+    }\n+\n+    private void assertOptionalRejections() {\n+        String[] invalidAlgorithms = {\n+                null, \"\", \" \", \"aes_256\", \"Aes_256\", \" AES_256\", \"AES_256 \",\n+                \"AES_256_GCM\", \"AES/GCM/NoPadding\", \"CKM_AES_GCM\", \"PKCS11\", \"SunJCE\"\n+        };\n+        for (String invalid : invalidAlgorithms) {\n+            shouldEqual(KmsKeyAlgorithm.findByWireToken(invalid), Optional.empty());\n+        }\n+\n+        String[] invalidUsages = {\n+                null, \"\", \" \", \"encrypt\", \"Encrypt\", \" ENCRYPT\", \"ENCRYPT \",\n+                \"ENCRYPT_DECRYPT\", \"Cipher.ENCRYPT_MODE\", \"CKA_ENCRYPT\", \"PKCS11\", \"SunJCE\"\n+        };\n+        for (String invalid : invalidUsages) {\n+            shouldEqual(KmsKeyUsage.findByWireToken(invalid), Optional.empty());\n+        }\n+    }\n+\n+    private void assertTypedRejections() {\n+        String[] invalidOperations = {\n+                null, \"\", \" \", \"encrypt\", \"Encrypt\", \" ENCRYPT\", \"ENCRYPT \",\n+                \"ENCRYPT_DECRYPT\", \"Cipher.ENCRYPT_MODE\", \"CKA_ENCRYPT\", \"PKCS11\", \"SunJCE\"\n+        };\n+        for (String invalid : invalidOperations) {\n+            assertInvalid(\n+                    () -> PolicyOperation.fromWireToken(invalid),\n+                    \"com.magrathea.trustengine.kms.policy.InvalidPolicyOperationException\",\n+                    \"INVALID_POLICY_OPERATION\",\n+                    \"PolicyOperation wire token must be exactly SIGN_CONTENT, SIGN_PREHASHED, ENCRYPT, or DECRYPT\");\n+        }\n+\n+        String[] invalidSchemes = {\n+                null, \"\", \" \", \"aes_256_gcm\", \"Aes_256_Gcm\", \" AES_256_GCM\", \"AES_256_GCM \",\n+                \"AES_256\", \"AES_128_GCM\", \"AES/GCM/NoPadding\", \"CKM_AES_GCM\", \"PKCS11\", \"SunJCE\"\n+        };\n+        for (String invalid : invalidSchemes) {\n+            assertInvalid(\n+                    () -> KmsEncryptionScheme.fromWireToken(invalid),\n+                    \"com.magrathea.trustengine.kms.encryption.InvalidKmsEncryptionSchemeException\",\n+                    \"INVALID_KMS_ENCRYPTION_SCHEME\",\n+                    \"KmsEncryptionScheme wire token must be exactly AES_256_GCM\");\n+        }\n+    }\n+\n+    private void assertInvalid(\n+            Runnable conversion,\n+            String expectedType,\n+            String expectedCode,\n+            String expectedMessage) {\n+        try {\n+            conversion.run();\n+            throw new AssertionError(\"Expected a non-canonical AES vocabulary token to be rejected\");\n+        } catch (IllegalArgumentException invalidVocabulary) {\n+            shouldEqual(invalidVocabulary.getClass().getName(), expectedType);\n+            shouldEqual(readCode(invalidVocabulary), expectedCode);\n+            shouldEqual(invalidVocabulary.getMessage(), expectedMessage);\n+        }\n+    }\n+\n+    private String readCode(IllegalArgumentException invalidVocabulary) {\n+        try {\n+            return (String) invalidVocabulary.getClass().getMethod(\"code\").invoke(invalidVocabulary);\n+        } catch (NoSuchMethodException | IllegalAccessException | InvocationTargetException reflectionFailure) {\n+            throw new AssertionError(\"Expected a stable typed AES vocabulary failure\", reflectionFailure);\n+        }\n+    }\n+}\ndiff --git a/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KmsKeyAlgorithmSpec.java b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KmsKeyAlgorithmSpec.java\nindex af72f35..1ccb691 100644\n--- a/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KmsKeyAlgorithmSpec.java\n+++ b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KmsKeyAlgorithmSpec.java\n@@ -11,31 +11,36 @@ import java.util.Set;\n import java.util.stream.Collectors;\n \n public class KmsKeyAlgorithmSpec extends KmsKeyAlgorithmSpecSupport {\n-    public void it_defines_the_initial_provider_neutral_kms_key_algorithm_taxonomy() throws Exception {\n+    public void it_defines_the_provider_neutral_kms_key_algorithm_taxonomy() throws Exception {\n         shouldBeAnEnum();\n \n         Set<String> vocabulary = Arrays.stream(KmsKeyAlgorithm.values())\n                 .map(KmsKeyAlgorithm::name)\n                 .collect(Collectors.toUnmodifiableSet());\n-        shouldEqual(vocabulary, Set.of(\"EC_P256\"));\n+        shouldEqual(vocabulary, Set.of(\"EC_P256\", \"AES_256\"));\n \n         KmsKeyAlgorithm ecP256 = Enum.valueOf(KmsKeyAlgorithm.class, \"EC_P256\");\n+        KmsKeyAlgorithm aes256 = Enum.valueOf(KmsKeyAlgorithm.class, \"AES_256\");\n         Field wireToken = KmsKeyAlgorithm.class.getDeclaredField(\"wireToken\");\n         shouldEqual(wireToken.getType(), String.class);\n         shouldEqual(wireToken.getModifiers(), Modifier.PRIVATE | Modifier.FINAL);\n         wireToken.setAccessible(true);\n         shouldEqual(wireToken.get(ecP256), \"EC_P256\");\n+        shouldEqual(wireToken.get(aes256), \"AES_256\");\n \n         Method accessor = KmsKeyAlgorithm.class.getDeclaredMethod(\"wireToken\");\n         shouldEqual(accessor.getReturnType(), String.class);\n         shouldEqual(accessor.getModifiers(), Modifier.PUBLIC);\n         shouldEqual(accessor.invoke(ecP256), \"EC_P256\");\n+        shouldEqual(accessor.invoke(aes256), \"AES_256\");\n \n         Method finder = KmsKeyAlgorithm.class.getDeclaredMethod(\"findByWireToken\", String.class);\n         shouldEqual(finder.getReturnType(), Optional.class);\n         shouldEqual(finder.getModifiers(), Modifier.PUBLIC | Modifier.STATIC);\n         shouldEqual(finder.invoke(null, \"EC_P256\"), Optional.of(ecP256));\n+        shouldEqual(finder.invoke(null, \"AES_256\"), Optional.of(aes256));\n         shouldEqual(finder.invoke(null, \"ec_p256\"), Optional.empty());\n+        shouldEqual(finder.invoke(null, \"aes_256\"), Optional.empty());\n         shouldEqual(finder.invoke(null, \" EC_P256\"), Optional.empty());\n         shouldEqual(finder.invoke(null, \"EC_P256 \"), Optional.empty());\n \ndiff --git a/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KmsKeyUsageSpec.java b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KmsKeyUsageSpec.java\nindex d783224..af6c638 100644\n--- a/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KmsKeyUsageSpec.java\n+++ b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KmsKeyUsageSpec.java\n@@ -11,31 +11,42 @@ import java.util.Set;\n import java.util.stream.Collectors;\n \n public class KmsKeyUsageSpec extends KmsKeyUsageSpecSupport {\n-    public void it_defines_the_initial_kms_key_usage_taxonomy() throws Exception {\n+    public void it_defines_the_kms_key_usage_taxonomy() throws Exception {\n         shouldBeAnEnum();\n \n         Set<String> vocabulary = Arrays.stream(KmsKeyUsage.values())\n                 .map(KmsKeyUsage::name)\n                 .collect(Collectors.toUnmodifiableSet());\n-        shouldEqual(vocabulary, Set.of(\"SIGN\"));\n+        shouldEqual(vocabulary, Set.of(\"SIGN\", \"ENCRYPT\", \"DECRYPT\"));\n \n         KmsKeyUsage sign = Enum.valueOf(KmsKeyUsage.class, \"SIGN\");\n+        KmsKeyUsage encrypt = Enum.valueOf(KmsKeyUsage.class, \"ENCRYPT\");\n+        KmsKeyUsage decrypt = Enum.valueOf(KmsKeyUsage.class, \"DECRYPT\");\n         Field wireToken = KmsKeyUsage.class.getDeclaredField(\"wireToken\");\n         shouldEqual(wireToken.getType(), String.class);\n         shouldEqual(wireToken.getModifiers(), Modifier.PRIVATE | Modifier.FINAL);\n         wireToken.setAccessible(true);\n         shouldEqual(wireToken.get(sign), \"SIGN\");\n+        shouldEqual(wireToken.get(encrypt), \"ENCRYPT\");\n+        shouldEqual(wireToken.get(decrypt), \"DECRYPT\");\n \n         Method accessor = KmsKeyUsage.class.getDeclaredMethod(\"wireToken\");\n         shouldEqual(accessor.getReturnType(), String.class);\n         shouldEqual(accessor.getModifiers(), Modifier.PUBLIC);\n         shouldEqual(accessor.invoke(sign), \"SIGN\");\n+        shouldEqual(accessor.invoke(encrypt), \"ENCRYPT\");\n+        shouldEqual(accessor.invoke(decrypt), \"DECRYPT\");\n \n         Method finder = KmsKeyUsage.class.getDeclaredMethod(\"findByWireToken\", String.class);\n         shouldEqual(finder.getReturnType(), Optional.class);\n         shouldEqual(finder.getModifiers(), Modifier.PUBLIC | Modifier.STATIC);\n         shouldEqual(finder.invoke(null, \"SIGN\"), Optional.of(sign));\n+        shouldEqual(finder.invoke(null, \"ENCRYPT\"), Optional.of(encrypt));\n+        shouldEqual(finder.invoke(null, \"DECRYPT\"), Optional.of(decrypt));\n         shouldEqual(finder.invoke(null, \"sign\"), Optional.empty());\n+        shouldEqual(finder.invoke(null, \"encrypt\"), Optional.empty());\n+        shouldEqual(finder.invoke(null, \"decrypt\"), Optional.empty());\n+        shouldEqual(finder.invoke(null, \"ENCRYPT_DECRYPT\"), Optional.empty());\n         shouldEqual(finder.invoke(null, \" SIGN\"), Optional.empty());\n         shouldEqual(finder.invoke(null, \"SIGN \"), Optional.empty());\n \ndiff --git a/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyOperationSpec.java b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyOperationSpec.java\nindex 1301215..26b6647 100644\n--- a/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyOperationSpec.java\n+++ b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyOperationSpec.java\n@@ -8,17 +8,24 @@ import java.util.Set;\n \n public class PolicyOperationSpec extends PolicyOperationSpecSupport {\n     /**\n-     * ADR 0012; REQ-KMS-KEY-POLICY-001/002/005 — features/kms/key-policy.feature\n+     * ADR 0012/0013; REQ-KMS-KEY-POLICY-001/002/005 and REQ-KMS-ENCRYPTION-003\n      */\n     public void it_defines_the_closed_provider_neutral_policy_operation_and_effect_vocabulary() {\n         shouldBeAnEnum();\n \n-        shouldEqual(Set.of(PolicyOperation.values()),\n-                Set.of(PolicyOperation.SIGN_CONTENT, PolicyOperation.SIGN_PREHASHED));\n+        shouldEqual(Set.of(PolicyOperation.values()), Set.of(\n+                PolicyOperation.SIGN_CONTENT,\n+                PolicyOperation.SIGN_PREHASHED,\n+                PolicyOperation.ENCRYPT,\n+                PolicyOperation.DECRYPT));\n         shouldEqual(PolicyOperation.SIGN_CONTENT.wireToken(), \"SIGN_CONTENT\");\n         shouldEqual(PolicyOperation.SIGN_PREHASHED.wireToken(), \"SIGN_PREHASHED\");\n+        shouldEqual(PolicyOperation.ENCRYPT.wireToken(), \"ENCRYPT\");\n+        shouldEqual(PolicyOperation.DECRYPT.wireToken(), \"DECRYPT\");\n         shouldEqual(PolicyOperation.fromWireToken(\"SIGN_CONTENT\"), PolicyOperation.SIGN_CONTENT);\n         shouldEqual(PolicyOperation.fromWireToken(\"SIGN_PREHASHED\"), PolicyOperation.SIGN_PREHASHED);\n+        shouldEqual(PolicyOperation.fromWireToken(\"ENCRYPT\"), PolicyOperation.ENCRYPT);\n+        shouldEqual(PolicyOperation.fromWireToken(\"DECRYPT\"), PolicyOperation.DECRYPT);\n \n         shouldEqual(Set.of(PolicyEffect.values()), Set.of(PolicyEffect.ALLOW, PolicyEffect.DENY));\n         shouldEqual(PolicyEffect.ALLOW.wireToken(), \"ALLOW\");\n@@ -28,7 +35,8 @@ public class PolicyOperationSpec extends PolicyOperationSpecSupport {\n \n         String[] invalidOperations = {\n                 null, \"\", \" \", \"sign_content\", \"Sign_Content\", \" SIGN_CONTENT\", \"SIGN_CONTENT \",\n-                \"SIGN\", \"ENCRYPT\", \"DECRYPT\", \"HSM\", \"SOFTWARE\", \"PKCS11\", \"SHA256withECDSA\"\n+                \"SIGN\", \"ENCRYPT_DECRYPT\", \"HSM\", \"SOFTWARE\", \"PKCS11\", \"SHA256withECDSA\",\n+                \"Cipher.ENCRYPT_MODE\", \"CKA_ENCRYPT\", \"SunJCE\"\n         };\n         for (String invalidOperation : invalidOperations) {\n             assertInvalidOperation(invalidOperation);\n@@ -48,7 +56,7 @@ public class PolicyOperationSpec extends PolicyOperationSpecSupport {\n                 () -> PolicyOperation.fromWireToken(invalidWireToken),\n                 \"com.magrathea.trustengine.kms.policy.InvalidPolicyOperationException\",\n                 \"INVALID_POLICY_OPERATION\",\n-                \"PolicyOperation wire token must be exactly SIGN_CONTENT or SIGN_PREHASHED\");\n+                \"PolicyOperation wire token must be exactly SIGN_CONTENT, SIGN_PREHASHED, ENCRYPT, or DECRYPT\");\n     }\n \n     private void assertInvalidEffect(String invalidWireToken) {\n"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_PINf4fR38HA884a4y9GqDafx|fc_025b02b90f08a385016a596a1604d481919d9438f64d5cf535",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"sha256sum trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidKmsEncryptionSchemeException.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/KmsEncryptionScheme.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KmsKeyAlgorithm.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KmsKeyUsage.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/InvalidPolicyOperationException.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicyOperation.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/KmsEncryptionSchemeSpec.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KmsKeyAlgorithmSpec.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KmsKeyUsageSpec.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyOperationSpec.java\"}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_PINf4fR38HA884a4y9GqDafx|fc_025b02b90f08a385016a596a1604d481919d9438f64d5cf535",
+      "content": "2029f9b3e1f27682962db22a4c69fcda801cf216559894347d43089e60f9b2b5  trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidKmsEncryptionSchemeException.java\nabd49add0b0b665536f4f166cd97e759c2bb88454b18d1303dde727beb6dfba6  trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/KmsEncryptionScheme.java\n4d5fb3b8def6bf7e703aea2cee52226a1ea7e07fc3ffb1d7ebd0ee7916a2ff09  trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KmsKeyAlgorithm.java\nf0720eff7651d13549802a7f31fff041a5bd62ed0dd9a3fec8438e21db64a68e  trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KmsKeyUsage.java\n0bfaacd821040bc771e667845524daea3317d7821ddc4fafc3ec81977631fa78  trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/InvalidPolicyOperationException.java\n81b998a17d43e3c8511db38ce91017222de70e1a0462bc2ff96d3f4766bcb9c5  trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicyOperation.java\n9b17cf179d90f63f9a5f3aff14ecf76bcd4de2b15431f61293c1602893c46530  trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/KmsEncryptionSchemeSpec.java\n8236da2e6683c54bec949758b7790a234cfef85bf02cd84ef9dd75a7717bf8b8  trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KmsKeyAlgorithmSpec.java\n8a58c457f0cef7286c9d181b325d8c9d839b6238acd2ab61775aef47b7a7deae  trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KmsKeyUsageSpec.java\nd617d6e30b11fbb59fb75c7ae5b96f50dc682cc53446ef26365fe9032f317cd5  trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyOperationSpec.java\n"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_8zojcBwoOpACYnNUxRZTD4KA|fc_025b02b90f08a385016a596a1d0f448191be949a10ba7a753a",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"git commit -m \\\"feat(kms): define closed AES vocabulary\\\"\",\"timeout\":120}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_8zojcBwoOpACYnNUxRZTD4KA|fc_025b02b90f08a385016a596a1d0f448191be949a10ba7a753a",
+      "content": "[master 9408084] feat(kms): define closed AES vocabulary\n 10 files changed, 205 insertions(+), 13 deletions(-)\n create mode 100644 trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidKmsEncryptionSchemeException.java\n create mode 100644 trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/KmsEncryptionScheme.java\n create mode 100644 trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/KmsEncryptionSchemeSpec.java\n"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_MUNUddotwBb9pGFnB7Ml7R2v|fc_025b02b90f08a385016a596a20ca948191a0ea81647e1e1d46",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"git rev-parse HEAD && git rev-parse HEAD^{tree} && git status --short && git show --stat --oneline --summary HEAD && git diff HEAD^ HEAD --name-only\"}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_MUNUddotwBb9pGFnB7Ml7R2v|fc_025b02b90f08a385016a596a20ca948191a0ea81647e1e1d46",
+      "content": "9408084d20a1eabab3d48ad4653451325f6f3a65\nd358d2dd59bbc4ebe2fcc4d364ffe264fadeb2d3\n?? .ide/\n9408084 feat(kms): define closed AES vocabulary\n .../InvalidKmsEncryptionSchemeException.java       |  15 +++\n .../kms/encryption/KmsEncryptionScheme.java        |  24 ++++\n .../trustengine/kms/key/KmsKeyAlgorithm.java       |   3 +-\n .../magrathea/trustengine/kms/key/KmsKeyUsage.java |   4 +-\n .../policy/InvalidPolicyOperationException.java    |   2 +-\n .../trustengine/kms/policy/PolicyOperation.java    |   4 +-\n .../kms/encryption/KmsEncryptionSchemeSpec.java    | 124 +++++++++++++++++++++\n .../trustengine/kms/key/KmsKeyAlgorithmSpec.java   |   9 +-\n .../trustengine/kms/key/KmsKeyUsageSpec.java       |  15 ++-\n .../kms/policy/PolicyOperationSpec.java            |  18 ++-\n 10 files changed, 205 insertions(+), 13 deletions(-)\n create mode 100644 trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidKmsEncryptionSchemeException.java\n create mode 100644 trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/KmsEncryptionScheme.java\n create mode 100644 trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/KmsEncryptionSchemeSpec.java\ntrust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidKmsEncryptionSchemeException.java\ntrust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/KmsEncryptionScheme.java\ntrust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KmsKeyAlgorithm.java\ntrust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KmsKeyUsage.java\ntrust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/InvalidPolicyOperationException.java\ntrust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/policy/PolicyOperation.java\ntrust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/KmsEncryptionSchemeSpec.java\ntrust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KmsKeyAlgorithmSpec.java\ntrust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KmsKeyUsageSpec.java\ntrust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyOperationSpec.java\n"
+    }
+  ]
+}
