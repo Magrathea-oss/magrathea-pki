@@ -30,6 +30,9 @@ import java.util.Objects;
  * features/kms/key-policy.feature}; ARC42 requirements appendix, A.7.</p>
  */
 public final class PolicyEnforcedAesOperationAdmissionUseCase {
+    private static final String RECOVERED_KEY_HANDLE_MISMATCH =
+            "RECOVERED_KEY_HANDLE_MISMATCH";
+
     private final AesOperationAuthorizationPort authorization;
     private final RecoverableKeyCustodyPort custody;
     private final ActivePolicySnapshotPort activePolicySnapshot;
@@ -98,8 +101,12 @@ public final class PolicyEnforcedAesOperationAdmissionUseCase {
                 Objects.requireNonNull(encryptionScheme, "encryptionScheme");
 
         authorize(caller, exactKeyHandle, exactScheme, policyOperation);
-        KeyMetadata metadata = Objects.requireNonNull(
-                custody.recoverCommitted(exactKeyHandle), "recoveredKey").metadata();
+        RecoveredCustodiedKey recoveredKey = Objects.requireNonNull(
+                custody.recoverCommitted(exactKeyHandle), "recoveredKey");
+        if (!exactKeyHandle.equals(recoveredKey.keyHandle())) {
+            throw new IllegalStateException(RECOVERED_KEY_HANDLE_MISMATCH);
+        }
+        KeyMetadata metadata = recoveredKey.metadata();
         requireLifecycleEligibility(exactKeyHandle, metadata);
         requireIntrinsicUsage(exactKeyHandle, metadata, policyOperation, intrinsicUsage);
         reconcileOrEvaluate(caller, exactEvaluationId, exactKeyHandle, policyOperation);

@@ -58,6 +58,8 @@ import java.util.UUID;
 public class KmsAesPolicyGateSteps {
     private static final String CALLER = "data-service";
     private static final KeyHandle KEY_HANDLE = new KeyHandle("a2V5LWhhbmRsZS0wMDAwMQ");
+    private static final KeyHandle INCONSISTENT_RECOVERED_HANDLE =
+            new KeyHandle("a2V5LWhhbmRsZS0wMDAwMg");
     private static final PolicyId POLICY_ID = new PolicyId("cG9saWN5LTAwMDAwMDAwMQ");
     private static final PolicyVersion POLICY_VERSION = new PolicyVersion(1);
     private static final Instant FIXED_TIME =
@@ -243,6 +245,124 @@ public class KmsAesPolicyGateSteps {
             assertEquals(0, denialCommitCalls);
             assertTrue(providerOperations.isEmpty());
         }
+        assertInconsistentCustodyCannotSubstituteAnotherKeysMetadata();
+    }
+
+    private void assertInconsistentCustodyCannotSubstituteAnotherKeysMetadata() {
+        int[] adversarialSnapshotReads = {0};
+        int[] adversarialDenialReads = {0};
+        int[] adversarialDenialCommits = {0};
+        int[] adversarialProviderEntries = {0};
+        KeyMetadata requestedKeysRestrictedMetadata = new KeyMetadata(
+                KmsKeyAlgorithm.AES_256,
+                Set.of(operation == PolicyOperation.ENCRYPT
+                        ? KmsKeyUsage.DECRYPT
+                        : KmsKeyUsage.ENCRYPT),
+                "requested-key",
+                KeyLifecycleState.ENABLED,
+                KeyOrigin.GENERATED,
+                FIXED_TIME.minusSeconds(60));
+        KeyMetadata otherKeysPermissiveMetadata = new KeyMetadata(
+                KmsKeyAlgorithm.AES_256,
+                Set.of(KmsKeyUsage.ENCRYPT, KmsKeyUsage.DECRYPT),
+                "inconsistent-custody-key",
+                KeyLifecycleState.ENABLED,
+                KeyOrigin.GENERATED,
+                FIXED_TIME.minusSeconds(30));
+        assertFalse(operation == PolicyOperation.ENCRYPT
+                ? requestedKeysRestrictedMetadata.permitsEncryption()
+                : requestedKeysRestrictedMetadata.permitsDecryption());
+        assertTrue(operation == PolicyOperation.ENCRYPT
+                ? otherKeysPermissiveMetadata.permitsEncryption()
+                : otherKeysPermissiveMetadata.permitsDecryption());
+
+        AesOperationAuthorizationPort authorization = new AesOperationAuthorizationPort() {
+            @Override
+            public void authorizeEncrypt(
+                    String callerIdentity,
+                    KeyHandle keyHandle,
+                    KmsEncryptionScheme exactScheme) {
+                assertEquals(KEY_HANDLE, keyHandle);
+            }
+
+            @Override
+            public void authorizeDecrypt(
+                    String callerIdentity,
+                    KeyHandle keyHandle,
+                    KmsEncryptionScheme exactScheme) {
+                assertEquals(KEY_HANDLE, keyHandle);
+            }
+        };
+        RecoverableKeyCustodyPort inconsistentCustody = new RecoverableKeyCustodyPort() {
+            @Override
+            public RecoveredCustodiedKey recoverCommitted(KeyHandle keyHandle) {
+                assertEquals(KEY_HANDLE, keyHandle);
+                return new RecoveredCustodiedKey(
+                        INCONSISTENT_RECOVERED_HANDLE,
+                        new byte[0],
+                        otherKeysPermissiveMetadata);
+            }
+
+            @Override
+            public List<RecoveredCustodiedKey> recoverAllCommitted() {
+                throw new AssertionError("Bulk custody recovery is outside this admission slice");
+            }
+        };
+        PolicyDenialAuditPort denialAudit = new PolicyDenialAuditPort() {
+            @Override
+            public java.util.Optional<PolicyDenialEvent> findCommitted(
+                    PolicyEvaluationId exactEvaluationId) {
+                adversarialDenialReads[0]++;
+                return java.util.Optional.empty();
+            }
+
+            @Override
+            public void commitOnce(PolicyDenialEvent event) {
+                adversarialDenialCommits[0]++;
+            }
+        };
+        AesProviderEntryPort providerEntry = new AesProviderEntryPort() {
+            @Override
+            public void enterEncrypt(KeyHandle keyHandle, KmsEncryptionScheme exactScheme) {
+                adversarialProviderEntries[0]++;
+            }
+
+            @Override
+            public void enterDecrypt(KeyHandle keyHandle, KmsEncryptionScheme exactScheme) {
+                adversarialProviderEntries[0]++;
+            }
+        };
+        PolicySnapshot allowSnapshot = snapshot(List.of(rule(
+                operation == PolicyOperation.ENCRYPT ? ALLOW_ENCRYPT_RULE : ALLOW_DECRYPT_RULE,
+                PolicyEffect.ALLOW,
+                operation)));
+        PolicyEnforcedAesOperationAdmissionUseCase adversarialUseCase =
+                new PolicyEnforcedAesOperationAdmissionUseCase(
+                        authorization,
+                        inconsistentCustody,
+                        () -> {
+                            adversarialSnapshotReads[0]++;
+                            return allowSnapshot;
+                        },
+                        denialAudit,
+                        providerEntry,
+                        Clock.fixed(FIXED_TIME, ZoneOffset.UTC));
+
+        IllegalStateException failure = assertThrows(IllegalStateException.class, () -> {
+            if (operation == PolicyOperation.ENCRYPT) {
+                adversarialUseCase.admitEncrypt(
+                        CALLER, policyEvaluationId, KEY_HANDLE, encryptionScheme);
+            } else {
+                adversarialUseCase.admitDecrypt(
+                        CALLER, policyEvaluationId, KEY_HANDLE, encryptionScheme);
+            }
+        });
+
+        assertEquals("RECOVERED_KEY_HANDLE_MISMATCH", failure.getMessage());
+        assertEquals(0, adversarialSnapshotReads[0]);
+        assertEquals(0, adversarialDenialReads[0]);
+        assertEquals(0, adversarialDenialCommits[0]);
+        assertEquals(0, adversarialProviderEntries[0]);
     }
 
     @Then("neither intrinsic metadata nor configured policy uses or infers a generic ENCRYPT_DECRYPT value")
