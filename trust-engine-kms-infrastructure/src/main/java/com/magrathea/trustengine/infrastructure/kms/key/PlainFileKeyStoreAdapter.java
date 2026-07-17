@@ -42,6 +42,7 @@ import javax.crypto.SecretKey;
 import java.util.Arrays;
 import java.util.Base64;
 import java.util.List;
+import java.util.Map;
 import java.time.Instant;
 import java.util.Objects;
 import java.util.Optional;
@@ -279,6 +280,26 @@ public final class PlainFileKeyStoreAdapter implements
                 new FileChannelRecoveryIndexDurability(),
                 resolveExpectedProcessOwner(configuration),
                 filesystemCapabilityProbe);
+    }
+
+    /**
+     * Returns the bounded protocol and assurance declaration of this restricted adapter.
+     *
+     * <p>The declaration contains no key material and does not upgrade the adapter's restricted
+     * development/bootstrap assurance.</p>
+     */
+    public static RestrictedPlaintextCustodyDeclaration custodyDeclaration() {
+        return new RestrictedPlaintextCustodyDeclaration(
+                CustodyRecoveryIndex.TYPED_MATERIAL_SCHEMA_VERSION,
+                Map.of(
+                        (int) CustodyRecoveryIndex.LIVE_OR_METADATA_RECORD, "LIVE_OR_METADATA",
+                        (int) CustodyRecoveryIndex.DESTROYING_RECORD, "DESTROYING",
+                        (int) CustodyRecoveryIndex.TOMBSTONE_RECORD, "TOMBSTONE"),
+                Map.of(
+                        CustodyRecoveryIndex.ASYMMETRIC_PKCS8_TOKEN, ".pk8",
+                        CustodyRecoveryIndex.RAW_AES_256_TOKEN, ".aes256"),
+                Map.of(1, "ASYMMETRIC_PKCS8", 2, "ASYMMETRIC_PKCS8"),
+                Set.of(RestrictedPlaintextCustodyDeclaration.NonClaim.values()));
     }
 
     @Override

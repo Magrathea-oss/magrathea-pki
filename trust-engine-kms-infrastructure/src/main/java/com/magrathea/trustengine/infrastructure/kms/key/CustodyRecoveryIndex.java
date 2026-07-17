@@ -68,8 +68,8 @@ final class CustodyRecoveryIndex {
     private static final short DESTRUCTION_SCHEMA_VERSION = 2;
     static final short TYPED_MATERIAL_SCHEMA_VERSION = 3;
     static final byte LIVE_OR_METADATA_RECORD = 0;
-    private static final byte DESTROYING_RECORD = 1;
-    private static final byte TOMBSTONE_RECORD = 2;
+    static final byte DESTROYING_RECORD = 1;
+    static final byte TOMBSTONE_RECORD = 2;
     private static final int CHECKSUM_BYTES = 32;
     private static final int MAX_HANDLE_BYTES = 255;
     private static final int MAX_LABEL_BYTES = 4096;
@@ -498,7 +498,7 @@ final class CustodyRecoveryIndex {
                     || !requestedAt.equals(intent.requestedAt())) {
                 throw new IOException("Tombstone does not match the durable DESTROYING intent");
             }
-            if (readAttributesIfPresent(keyPath(handle)) != null) {
+            if (readAttributesIfPresent(keyPath(handle, intent.materialKind())) != null) {
                 throw new IOException("Cannot commit DESTROYED while provider key material remains addressable");
             }
             KeyMetadata destroyed = intent.recovered().metadata().completeTerminalDestruction();
@@ -927,14 +927,15 @@ final class CustodyRecoveryIndex {
         for (JournalRecord record : latestByHandle.values()) {
             KeyHandle handle = record.recovered().keyHandle();
             KeyLifecycleState state = record.recovered().metadata().state();
+            Path materialPath = keyPath(handle, record.materialKind());
             if (state == KeyLifecycleState.DESTROYED) {
-                if (readAttributesIfPresent(keyPath(handle)) != null) {
+                if (readAttributesIfPresent(materialPath) != null) {
                     throw new IOException("Destroyed handle still has addressable custody material");
                 }
                 continue;
             }
             if (state == KeyLifecycleState.DESTROYING
-                    && readAttributesIfPresent(keyPath(handle)) == null) {
+                    && readAttributesIfPresent(materialPath) == null) {
                 continue;
             }
             byte[] material = readAndValidateMaterialFile(
@@ -987,10 +988,6 @@ final class CustodyRecoveryIndex {
             throw new IOException("RAW_AES_256 custody material must be exactly 32 bytes");
         }
         return material;
-    }
-
-    private Path keyPath(KeyHandle handle) {
-        return keyPath(handle, MaterialKind.ASYMMETRIC_PKCS8);
     }
 
     private Path keyPath(KeyHandle handle, MaterialKind materialKind) {

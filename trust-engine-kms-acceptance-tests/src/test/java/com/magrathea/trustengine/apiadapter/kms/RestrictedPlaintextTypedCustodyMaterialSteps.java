@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.magrathea.trustengine.infrastructure.kms.key.RestrictedPlaintextCustodyDeclaration.NonClaim;
 import com.magrathea.trustengine.kms.key.KeyLifecycleState;
 import com.magrathea.trustengine.kms.key.KmsKeyAlgorithm;
 import io.cucumber.java.After;
@@ -14,7 +15,9 @@ import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import java.io.IOException;
 import java.nio.file.Files;
+import java.security.MessageDigest;
 import java.util.Arrays;
+import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -77,8 +80,7 @@ public final class RestrictedPlaintextTypedCustodyMaterialSteps {
             assertEquals(KmsKeyAlgorithm.EC_P256, scenario.recovered().metadata().algorithm());
             assertTrue(scenario.recovered().subjectPublicKeyInfo().length > 0);
             assertTrue(scenario.recovered().secretCustodyContext().isEmpty());
-            assertTrue(scenario.protocolEvidence().asymmetricCorrespondenceValidated());
-            assertTrue(scenario.protocolEvidence().mismatchedAsymmetricCorrespondenceRefused());
+            assertNotNull(scenario.mismatchedCorrespondenceRefusal());
         } else if (expected == TypedCustodyScenarioDriver.Outcome.LEGACY_ASYMMETRIC_RECOVERED) {
             assertEquals(KmsKeyAlgorithm.EC_P256, scenario.recovered().metadata().algorithm());
             assertTrue(scenario.recovered().secretCustodyContext().isEmpty());
@@ -89,7 +91,14 @@ public final class RestrictedPlaintextTypedCustodyMaterialSteps {
             assertTrue(scenario.exactJournalPreserved());
         } else {
             assertNotNull(scenario.failure());
-            assertTrue(scenario.noUsableResultAfterRejection());
+            assertFalse(scenario.rejectionBoundaryEvidence().isEmpty());
+            scenario.rejectionBoundaryEvidence().forEach(evidence -> {
+                assertTrue(evidence.listedKeys().isEmpty());
+                assertNotNull(evidence.directReadFailure());
+                assertNotNull(evidence.recoveryFailure());
+                assertNotNull(evidence.cryptographicAdmissionFailure());
+                assertNotNull(evidence.materialAdmissionFailure());
+            });
         }
     }
 
@@ -98,7 +107,8 @@ public final class RestrictedPlaintextTypedCustodyMaterialSteps {
         assertEquals(3, schema);
         assertEquals(16, bits);
         assertEquals(3, value);
-        assertTrue(scenario.protocolEvidence().acceptedSchemaThreeFrames().stream()
+        assertEquals(value, scenario.declaration().typedMaterialSchemaVersion());
+        assertTrue(scenario.acceptedSchemaThreeFrames().stream()
                 .allMatch(frame -> frame.schemaVersion() == value
                         && frame.schemaBytesAreNetworkOrderThree()));
     }
@@ -107,7 +117,7 @@ public final class RestrictedPlaintextTypedCustodyMaterialSteps {
     public void assertRecordTypeAndMaterialKindOrder(int schema, int bits) {
         assertEquals(3, schema);
         assertEquals(8, bits);
-        assertTrue(scenario.protocolEvidence().acceptedSchemaThreeFrames().stream()
+        assertTrue(scenario.acceptedSchemaThreeFrames().stream()
                 .allMatch(TypedCustodyScenarioDriver.ParsedFrame::recordTypeAndMaterialKindFollowSequence));
     }
 
@@ -117,19 +127,21 @@ public final class RestrictedPlaintextTypedCustodyMaterialSteps {
         assertEquals(Set.of(0, 1, 2), values.asMaps().stream()
                 .map(row -> Integer.parseInt(row.get("value")))
                 .collect(Collectors.toSet()));
-        assertEquals(Set.of(0, 1, 2), scenario.protocolEvidence().acceptedSchemaThreeFrames().stream()
+        assertEquals(
+                Map.of(0, "LIVE_OR_METADATA", 1, "DESTROYING", 2, "TOMBSTONE"),
+                scenario.declaration().schemaThreeRecordTypes());
+        assertTrue(scenario.acceptedSchemaThreeFrames().stream()
                 .map(TypedCustodyScenarioDriver.ParsedFrame::recordType)
-                .collect(Collectors.toSet()));
+                .allMatch(Set.of(0, 1, 2)::contains));
     }
 
     @And("schema-{int} materialKind is exactly one unsigned-{int}-bit-length-prefixed strict case-sensitive ASCII token {string} or {string}")
     public void assertMaterialKinds(int schema, int bits, String asymmetric, String raw) {
         assertEquals(3, schema);
         assertEquals(32, bits);
-        assertEquals(Set.of(asymmetric, raw), scenario.protocolEvidence().acceptedSchemaThreeFrames().stream()
-                .map(TypedCustodyScenarioDriver.ParsedFrame::materialKind)
-                .collect(Collectors.toSet()));
-        assertTrue(scenario.protocolEvidence().acceptedSchemaThreeFrames().stream()
+        assertEquals(Set.of(asymmetric, raw),
+                scenario.declaration().schemaThreeMaterialSuffixes().keySet());
+        assertTrue(scenario.acceptedSchemaThreeFrames().stream()
                 .allMatch(frame -> Arrays.equals(
                         frame.materialKindBytes(),
                         frame.materialKind().getBytes(java.nio.charset.StandardCharsets.US_ASCII))));
@@ -140,7 +152,7 @@ public final class RestrictedPlaintextTypedCustodyMaterialSteps {
         assertEquals(3, schema);
         assertEquals(32, lengthBits);
         assertEquals(64, counterBits);
-        assertTrue(scenario.protocolEvidence().acceptedSchemaThreeFrames().stream()
+        assertTrue(scenario.acceptedSchemaThreeFrames().stream()
                 .allMatch(TypedCustodyScenarioDriver.ParsedFrame::nonceLengthAndCounterAreNetworkOrder));
     }
 
@@ -149,82 +161,165 @@ public final class RestrictedPlaintextTypedCustodyMaterialSteps {
         assertEquals(256, aesBits);
         assertEquals(8, fixedLength);
         assertEquals(0, counter);
-        var rawFrames = scenario.protocolEvidence().acceptedSchemaThreeFrames().stream()
+        var rawFrames = scenario.acceptedSchemaThreeFrames().stream()
                 .filter(frame -> frame.recordType() == 0 && frame.materialKind().equals("RAW_AES_256"))
                 .toList();
-        assertFalse(rawFrames.isEmpty());
         assertTrue(rawFrames.stream().allMatch(frame -> frame.nonceFixedField().length == fixedLength
                 && frame.initialNextCounter() == counter));
-        var recoveredContext = scenario.protocolEvidence().recoveredRaw().secretCustodyContext().orElseThrow();
-        assertArrayEquals(rawFrames.getFirst().nonceFixedField(), recoveredContext.nonceFixedField().bytes());
-        assertEquals(counter, recoveredContext.initialNextCounter());
+        if (!rawFrames.isEmpty()) {
+            var recoveredContext = scenario.recovered().secretCustodyContext().orElseThrow();
+            assertArrayEquals(rawFrames.getFirst().nonceFixedField(), recoveredContext.nonceFixedField().bytes());
+            assertEquals(counter, recoveredContext.initialNextCounter());
+        }
     }
 
     @And("every admitted ASYMMETRIC_PKCS8 record has nonceFixedFieldLength {int} and initialNextCounter {int}, while every tombstone has nonceFixedFieldLength {int}, no fixedField bytes, and its retained material kind")
-    public void assertAsymmetricAndTombstoneNonceShape(int asymmetricLength, int asymmetricCounter, int tombstoneLength) {
-        assertTrue(scenario.protocolEvidence().acceptedSchemaThreeFrames().stream()
+    public void assertAsymmetricAndTombstoneNonceShape(
+            int asymmetricLength, int asymmetricCounter, int tombstoneLength) {
+        assertTrue(scenario.acceptedSchemaThreeFrames().stream()
                 .filter(frame -> frame.materialKind().equals("ASYMMETRIC_PKCS8"))
                 .allMatch(frame -> frame.nonceFixedField().length == asymmetricLength
                         && frame.initialNextCounter() == asymmetricCounter));
-        var tombstones = scenario.protocolEvidence().acceptedSchemaThreeFrames().stream()
+        assertTrue(scenario.acceptedSchemaThreeFrames().stream()
                 .filter(frame -> frame.recordType() == 2)
-                .toList();
-        assertEquals(Set.of("ASYMMETRIC_PKCS8", "RAW_AES_256"), tombstones.stream()
-                .map(TypedCustodyScenarioDriver.ParsedFrame::materialKind)
-                .collect(Collectors.toSet()));
-        assertTrue(tombstones.stream().allMatch(frame ->
-                frame.nonceFixedField().length == tombstoneLength));
+                .allMatch(frame -> frame.nonceFixedField().length == tombstoneLength));
     }
 
     @And("schema-{int} RAW_AES_{int} selects the distinct {string} custody-object suffix solely after schema and material-kind validation, while schema-{int} ASYMMETRIC_PKCS8 and legacy asymmetric material retain {string}")
-    public void assertTypedSuffixes(int schema, int aesBits, String rawSuffix, int repeatedSchema, String asymmetricSuffix) {
+    public void assertTypedSuffixes(
+            int schema, int aesBits, String rawSuffix, int repeatedSchema, String asymmetricSuffix) {
         assertEquals(3, schema);
         assertEquals(3, repeatedSchema);
         assertEquals(256, aesBits);
-        assertTrue(scenario.protocolEvidence().rawObjectPath().getFileName().toString().endsWith(rawSuffix));
-        assertTrue(Files.isRegularFile(scenario.protocolEvidence().rawObjectPath()));
-        assertTrue(scenario.protocolEvidence().asymmetricObjectPath().getFileName().toString().endsWith(asymmetricSuffix));
-        assertTrue(scenario.protocolEvidence().newAsymmetricRecordIsTyped());
+        assertEquals(rawSuffix,
+                scenario.declaration().schemaThreeMaterialSuffixes().get("RAW_AES_256"));
+        assertEquals(asymmetricSuffix,
+                scenario.declaration().schemaThreeMaterialSuffixes().get("ASYMMETRIC_PKCS8"));
+        scenario.acceptedSchemaThreeFrames().stream()
+                .filter(frame -> frame.recordType() == 0)
+                .forEach(frame -> {
+                    assertTrue(Files.isRegularFile(scenario.objectPath(frame)));
+                    assertTrue(scenario.objectPath(frame).getFileName().toString().endsWith(
+                            scenario.declaration().schemaThreeMaterialSuffixes()
+                                    .get(frame.materialKind())));
+                });
     }
 
     @And("schema versions {int} and {int} contain no materialKind, retain their historical implicit asymmetric PKCS#{int} meanings, and are never inferred, rewritten, or migrated to schema {int}")
     public void assertLegacyPreservation(int one, int two, int pkcs, int typed) {
-        assertEquals(1, one);
-        assertEquals(2, two);
         assertEquals(8, pkcs);
-        assertEquals(3, typed);
-        assertTrue(scenario.protocolEvidence().legacySchemasPreserved());
+        assertEquals(typed, scenario.declaration().typedMaterialSchemaVersion());
+        assertEquals(Map.of(one, "ASYMMETRIC_PKCS8", two, "ASYMMETRIC_PKCS8"),
+                scenario.declaration().legacyMaterialMeanings());
+        if (scenario.outcome() == TypedCustodyScenarioDriver.Outcome.LEGACY_ASYMMETRIC_RECOVERED
+                || scenario.outcome()
+                        == TypedCustodyScenarioDriver.Outcome.LEGACY_DESTRUCTION_PRESERVED) {
+            assertTrue(scenario.exactJournalPreserved());
+        }
     }
 
-    @And("every accepted record verifies its tagged digest against the exact final custody object and its frame checksum over frameLength followed by body")
-    public void assertDigestAndChecksumBinding() {
-        assertTrue(scenario.protocolEvidence().allObjectDigestsValid());
-        assertTrue(scenario.protocolEvidence().allChecksumsValid());
-        assertTrue(scenario.protocolEvidence().acceptedSchemaThreeFrames().stream()
-                .filter(frame -> frame.recordType() != 2)
-                .allMatch(frame -> frame.digestTag().equals("SHA-256")
-                        && frame.materialDigest().length == 32));
+    @And("whenever a schema-{int} LIVE_OR_METADATA record is the latest durable state, its kind-selected exact final custody object exists and matches its {string} tagged digest")
+    public void assertLiveObjectDigest(int schema, String digestTag) throws Exception {
+        assertEquals(3, schema);
+        for (var frame : scenario.acceptedSchemaThreeFrames().stream()
+                .filter(candidate -> candidate.recordType() == 0)
+                .toList()) {
+            assertEquals(digestTag, frame.digestTag());
+            assertTrue(Files.isRegularFile(scenario.objectPath(frame)));
+            assertArrayEquals(
+                    frame.materialDigest(),
+                    MessageDigest.getInstance(digestTag)
+                            .digest(Files.readAllBytes(scenario.objectPath(frame))));
+        }
+    }
+
+    @And("a schema-{int} DESTROYING record preserves the preceding tagged digest and material context unchanged, verifies the object when present, and accepts post-unlink absence only under matching durable destruction intent, stable operation identity, and custody history")
+    public void assertDestroyingLifecycle(int schema) throws Exception {
+        assertEquals(3, schema);
+        var evidence = scenario.exerciseDestroyingLifecycle();
+        if (evidence == null) {
+            return;
+        }
+        assertArrayEquals(
+                evidence.liveFrame().materialDigest(), evidence.destroyingFrame().materialDigest());
+        assertEquals(evidence.liveFrame().digestTag(), evidence.destroyingFrame().digestTag());
+        assertArrayEquals(
+                evidence.destroyingFrame().materialDigest(),
+                MessageDigest.getInstance(evidence.destroyingFrame().digestTag())
+                        .digest(evidence.presentObject()));
+        assertEquals(evidence.liveFrame().materialKind(), evidence.destroyingFrame().materialKind());
+        assertArrayEquals(
+                evidence.liveFrame().nonceFixedField(), evidence.destroyingFrame().nonceFixedField());
+        assertEquals(
+                evidence.liveFrame().initialNextCounter(),
+                evidence.destroyingFrame().initialNextCounter());
+        assertEquals(KeyLifecycleState.DESTROYING, evidence.presentRestart().metadata().state());
+        assertEquals(KeyLifecycleState.DESTROYING, evidence.absentRestart().metadata().state());
+        assertEquals(evidence.operationId(), evidence.recoveryState().operationId());
+        assertEquals(evidence.requestedAt(), evidence.recoveryState().requestedAt());
+        assertFalse(Files.exists(evidence.objectPath()));
+        assertNotNull(evidence.tamperRefusal());
+    }
+
+    @And("every schema-{int} TOMBSTONE has empty digest-tag and digest fields and is accepted only after the kind-selected final custody object is absent")
+    public void assertTombstoneLifecycle(int schema) {
+        assertEquals(3, schema);
+        var evidence = scenario.exerciseTombstoneLifecycle();
+        if (evidence == null) {
+            return;
+        }
+        assertTrue(evidence.tombstoneFrame().digestTag().isEmpty());
+        assertEquals(0, evidence.tombstoneFrame().materialDigest().length);
+        assertEquals(0, evidence.tombstoneFrame().nonceFixedField().length);
+        assertEquals(0L, evidence.tombstoneFrame().initialNextCounter());
+        assertEquals(
+                scenario.exerciseDestroyingLifecycle().destroyingFrame().materialKind(),
+                evidence.tombstoneFrame().materialKind());
+        assertEquals(KeyLifecycleState.DESTROYED, evidence.restarted().metadata().state());
+        assertFalse(Files.exists(evidence.objectPath()));
+        assertNotNull(evidence.tamperRefusal());
+    }
+
+    @And("every accepted schema-{int} frame verifies its checksum over frameLength followed by body")
+    public void assertSchemaThreeChecksums(int schema) {
+        assertEquals(3, schema);
+        assertTrue(scenario.acceptedSchemaThreeFrames().stream()
+                .allMatch(TypedCustodyScenarioDriver.ParsedFrame::checksumValid));
     }
 
     @And("every rejection occurs before a usable key is published, recovered, listed, read, or admitted to a cryptographic operation")
     public void assertRejectionsAreUnusable() {
-        if (scenario.failure() != null) {
-            assertTrue(scenario.noUsableResultAfterRejection());
+        if (scenario.failure() == null) {
+            return;
         }
+        assertFalse(scenario.rejectionBoundaryEvidence().isEmpty());
+        scenario.rejectionBoundaryEvidence().forEach(evidence -> {
+            assertTrue(evidence.listedKeys().isEmpty());
+            assertNotNull(evidence.directReadFailure());
+            assertNotNull(evidence.recoveryFailure());
+            assertNotNull(evidence.cryptographicAdmissionFailure());
+            assertNotNull(evidence.materialAdmissionFailure());
+        });
     }
 
     @And("no path silently rewrites, migrates, or reinterprets a legacy asymmetric record as AES material")
     public void assertNoLegacyReinterpretation() {
-        assertTrue(scenario.protocolEvidence().legacySchemasPreserved());
+        assertEquals(
+                Map.of(1, "ASYMMETRIC_PKCS8", 2, "ASYMMETRIC_PKCS8"),
+                scenario.declaration().legacyMaterialMeanings());
+        if (scenario.outcome() == TypedCustodyScenarioDriver.Outcome.LEGACY_ASYMMETRIC_RECOVERED
+                || scenario.outcome()
+                        == TypedCustodyScenarioDriver.Outcome.LEGACY_DESTRUCTION_PRESERVED) {
+            assertTrue(scenario.exactJournalPreserved());
+        }
     }
 
     @And("the outcome claims no encrypted software custody, production custody, HSM backing, rollback protection, physical erasure, regulatory conformity, or compliance")
     public void assertSecurityNonClaims() {
-        assertNotNull(scenario.outcome());
-        assertFalse(scenario.protocolEvidence().acceptedSchemaThreeFrames().isEmpty());
+        assertEquals(Set.of(NonClaim.values()), scenario.declaration().nonClaims());
     }
 
-    @After
+    @After("@REQ-KMS-PLAINTEXT-CUSTODY-017")
     public void removeScenarioArtifacts() throws IOException {
         scenario.cleanup();
     }

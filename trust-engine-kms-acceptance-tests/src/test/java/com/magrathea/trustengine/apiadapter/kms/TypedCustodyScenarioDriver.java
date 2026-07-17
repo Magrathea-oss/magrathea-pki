@@ -1,10 +1,16 @@
 package com.magrathea.trustengine.apiadapter.kms;
 
+import com.magrathea.trustengine.application.kms.key.ContentSigningAlgorithm;
 import com.magrathea.trustengine.application.kms.key.CustodiedKey;
+import com.magrathea.trustengine.application.kms.key.KeyClientAccessUseCase;
+import com.magrathea.trustengine.application.kms.key.KeyDestructionRecoveryState;
+import com.magrathea.trustengine.application.kms.key.KeyListEntry;
 import com.magrathea.trustengine.application.kms.key.KeyMaterialDestructionReceipt;
 import com.magrathea.trustengine.application.kms.key.RecoveredCustodiedKey;
+import com.magrathea.trustengine.infrastructure.kms.key.JcaContentSigningAdapter;
 import com.magrathea.trustengine.infrastructure.kms.key.PlainFileKeyStoreAdapter;
 import com.magrathea.trustengine.infrastructure.kms.key.PlainFileKeyStoreConfiguration;
+import com.magrathea.trustengine.infrastructure.kms.key.RestrictedPlaintextCustodyDeclaration;
 import com.magrathea.trustengine.application.kms.key.PlaintextPrivateKeyCustodyConstraint;
 import com.magrathea.trustengine.kms.key.DestructionOperationId;
 import com.magrathea.trustengine.kms.key.KeyHandle;
@@ -24,22 +30,15 @@ import java.nio.file.Files;
 import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.nio.file.attribute.PosixFilePermissions;
-import java.security.KeyFactory;
 import java.security.KeyPair;
 import java.security.KeyPairGenerator;
 import java.security.MessageDigest;
-import java.security.PrivateKey;
-import java.security.PublicKey;
-import java.security.Signature;
 import java.security.spec.ECGenParameterSpec;
-import java.security.spec.PKCS8EncodedKeySpec;
-import java.security.spec.X509EncodedKeySpec;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
@@ -88,12 +87,16 @@ final class TypedCustodyScenarioDriver {
     private byte[] generatedFixedField;
     private byte[] journalBeforeRecovery;
     private byte[] journalAfterRecovery;
-    private boolean usablePublication;
-    private boolean usableRecovery;
-    private boolean listed;
-    private boolean directRead;
-    private boolean cryptographicUse;
-    private ProtocolEvidence protocolEvidence;
+    private Path evidenceDirectory;
+    private KeyHandle evidenceHandle;
+    private Path evidenceObjectPath;
+    private byte[] evidenceMaterial;
+    private RuntimeException mismatchedCorrespondenceRefusal;
+    private final List<RejectedBoundaryTarget> rejectedBoundaryTargets = new ArrayList<>();
+    private List<BoundaryEvidence> rejectionBoundaryEvidence = List.of();
+    private DestroyingEvidence destroyingEvidence;
+    private KeyMaterialDestructionReceipt destructionReceipt;
+    private TombstoneEvidence tombstoneEvidence;
 
     void configureAcknowledgement(String acknowledgement) {
         privateAndSecretAcknowledged = acknowledgement.startsWith(
@@ -110,8 +113,7 @@ final class TypedCustodyScenarioDriver {
 
     void attempt(String requestedOperation) {
         operation = requestedOperation;
-        try {
-            outcome = switch (recordCondition) {
+        outcome = switch (recordCondition) {
                 case "a schema-3 LIVE_OR_METADATA record with materialKind RAW_AES_256, algorithm AES_256, no SPKI, an exact generated 8-byte fixedField, and initialNextCounter 0" ->
                         operation.equals("publication") ? publishValidRaw() : recoverValidRaw();
                 case "a schema-3 LIVE_OR_METADATA record with materialKind RAW_AES_256, algorithm AES_256, no SPKI, the durably bound exact 8-byte fixedField, and initialNextCounter 0" -> recoverValidRaw();
@@ -134,10 +136,12 @@ final class TypedCustodyScenarioDriver {
                                         ? refuseFixture(rawFixture(bytes(33, 0x41), FIXED_FIELD, 0L, sha256(bytes(33, 0x41))), Outcome.LONG_SECRET_REFUSED)
                                         : refuseFixture(rawFixture(SECRET, FIXED_FIELD, 0L, sha256(bytes(32, 0x11))), Outcome.DIGEST_MISMATCH_REFUSED);
                 case "a schema-3 record with materialKind ASYMMETRIC_PKCS8 without its required SPKI" -> refuseFixture(missingSpkiFixture(), Outcome.MISSING_SPKI_REFUSED);
-                default -> throw new AssertionError("Unrecognized recovery-index condition: " + recordCondition);
-            };
-        } finally {
-            protocolEvidence = buildProtocolEvidence();
+            default -> throw new AssertionError("Unrecognized recovery-index condition: " + recordCondition);
+        };
+        if (failure != null) {
+            rejectionBoundaryEvidence = rejectedBoundaryTargets.stream()
+                    .map(this::invokeRejectedAvailabilityBoundaries)
+                    .toList();
         }
     }
 
@@ -162,12 +166,126 @@ final class TypedCustodyScenarioDriver {
                 && Arrays.equals(journalBeforeRecovery, journalAfterRecovery);
     }
 
-    boolean noUsableResultAfterRejection() {
-        return !usablePublication && !usableRecovery && !listed && !directRead && !cryptographicUse;
+    List<BoundaryEvidence> rejectionBoundaryEvidence() {
+        return rejectionBoundaryEvidence;
     }
 
-    ProtocolEvidence protocolEvidence() {
-        return protocolEvidence;
+    List<ParsedFrame> acceptedSchemaThreeFrames() {
+        if (evidenceDirectory == null) {
+            return List.of();
+        }
+        try {
+            return parseSchemaThreeFrames(Files.readAllBytes(evidenceDirectory.resolve(JOURNAL)));
+        } catch (IOException error) {
+            throw new AssertionError("Cannot inspect selected scenario journal", error);
+        }
+    }
+
+    RestrictedPlaintextCustodyDeclaration declaration() {
+        return PlainFileKeyStoreAdapter.custodyDeclaration();
+    }
+
+    Path objectPath(ParsedFrame frame) {
+        String suffix = declaration().schemaThreeMaterialSuffixes().get(frame.materialKind());
+        if (suffix == null || evidenceDirectory == null) {
+            throw new AssertionError("No selected custody object path for material kind " + frame.materialKind());
+        }
+        return evidenceDirectory.resolve(frame.handle() + suffix);
+    }
+
+    RuntimeException mismatchedCorrespondenceRefusal() {
+        return mismatchedCorrespondenceRefusal;
+    }
+
+    DestroyingEvidence exerciseDestroyingLifecycle() {
+        if (destroyingEvidence != null || acceptedSchemaThreeFrames().isEmpty()) {
+            return destroyingEvidence;
+        }
+        try {
+            ParsedFrame live = acceptedSchemaThreeFrames().getLast();
+            DestructionOperationId operationId = new DestructionOperationId("typed-selected-destroy-01");
+            Instant requestedAt = CREATED_AT.plusSeconds(1);
+            PlainFileKeyStoreAdapter adapter = PlainFileKeyStoreAdapter.selected(
+                    configuration(evidenceDirectory, privateAndSecretAcknowledged));
+            adapter.appendDestroyingIntent(evidenceHandle, operationId, "acceptance", requestedAt);
+            PlainFileKeyStoreAdapter presentRestart = PlainFileKeyStoreAdapter.selected(
+                    configuration(evidenceDirectory, privateAndSecretAcknowledged));
+            RecoveredCustodiedKey present = presentRestart.recoverCommitted(evidenceHandle);
+            KeyDestructionRecoveryState recoveryState = presentRestart
+                    .findDestructionRecovery(evidenceHandle)
+                    .orElseThrow();
+            ParsedFrame destroying = acceptedSchemaThreeFrames().getLast();
+            byte[] presentObject = Files.readAllBytes(evidenceObjectPath);
+            destructionReceipt = presentRestart.destroy(evidenceHandle, operationId);
+            PlainFileKeyStoreAdapter absentRestart = PlainFileKeyStoreAdapter.selected(
+                    configuration(evidenceDirectory, privateAndSecretAcknowledged));
+            RecoveredCustodiedKey absent = absentRestart.recoverCommitted(evidenceHandle);
+
+            byte[] tampered = evidenceMaterial.clone();
+            tampered[0] ^= 0x5a;
+            Files.write(evidenceObjectPath, tampered);
+            Files.setPosixFilePermissions(
+                    evidenceObjectPath, PosixFilePermissions.fromString("rw-------"));
+            RuntimeException tamperRefusal = capture(() -> PlainFileKeyStoreAdapter.selected(
+                    configuration(evidenceDirectory, privateAndSecretAcknowledged)));
+            Files.delete(evidenceObjectPath);
+            PlainFileKeyStoreAdapter.selected(
+                    configuration(evidenceDirectory, privateAndSecretAcknowledged));
+            destroyingEvidence = new DestroyingEvidence(
+                    live,
+                    destroying,
+                    present,
+                    absent,
+                    recoveryState,
+                    operationId,
+                    requestedAt,
+                    evidenceObjectPath,
+                    presentObject,
+                    tamperRefusal);
+            return destroyingEvidence;
+        } catch (IOException error) {
+            throw new AssertionError("Cannot exercise selected DESTROYING lifecycle", error);
+        }
+    }
+
+    TombstoneEvidence exerciseTombstoneLifecycle() {
+        if (tombstoneEvidence != null) {
+            return tombstoneEvidence;
+        }
+        DestroyingEvidence destroying = exerciseDestroyingLifecycle();
+        if (destroying == null) {
+            return null;
+        }
+        try {
+            PlainFileKeyStoreAdapter adapter = PlainFileKeyStoreAdapter.selected(
+                    configuration(evidenceDirectory, privateAndSecretAcknowledged));
+            Instant completedAt = destroying.requestedAt().plusSeconds(1);
+            adapter.appendDestroyedTombstone(
+                    evidenceHandle,
+                    destroying.operationId(),
+                    "acceptance",
+                    destroying.requestedAt(),
+                    completedAt,
+                    destructionReceipt);
+            ParsedFrame tombstone = acceptedSchemaThreeFrames().getLast();
+            RecoveredCustodiedKey restarted = PlainFileKeyStoreAdapter.selected(
+                            configuration(evidenceDirectory, privateAndSecretAcknowledged))
+                    .recoverCommitted(evidenceHandle);
+
+            Files.write(evidenceObjectPath, evidenceMaterial);
+            Files.setPosixFilePermissions(
+                    evidenceObjectPath, PosixFilePermissions.fromString("rw-------"));
+            RuntimeException tamperRefusal = capture(() -> PlainFileKeyStoreAdapter.selected(
+                    configuration(evidenceDirectory, privateAndSecretAcknowledged)));
+            Files.delete(evidenceObjectPath);
+            PlainFileKeyStoreAdapter.selected(
+                    configuration(evidenceDirectory, privateAndSecretAcknowledged));
+            tombstoneEvidence = new TombstoneEvidence(
+                    tombstone, restarted, evidenceObjectPath, tamperRefusal);
+            return tombstoneEvidence;
+        } catch (IOException error) {
+            throw new AssertionError("Cannot exercise selected TOMBSTONE lifecycle", error);
+        }
     }
 
     void cleanup() throws IOException {
@@ -181,9 +299,8 @@ final class TypedCustodyScenarioDriver {
         generatedFixedField = FIXED_FIELD.clone();
         CustodiedKey stored = adapter.storeRawSecretForAcceptance(
                 aesMetadata(), SECRET, generatedFixedField, 0L);
-        usablePublication = Files.isRegularFile(directory.resolve(HANDLE + ".aes256"));
         recovered = adapter.recoverCommitted(stored.keyHandle());
-        usableRecovery = recovered.keyHandle().equals(stored.keyHandle());
+        selectEvidence(directory, stored.keyHandle(), ".aes256");
         return Outcome.RAW_PUBLICATION_ADMITTED;
     }
 
@@ -197,7 +314,7 @@ final class TypedCustodyScenarioDriver {
         recovered = PlainFileKeyStoreAdapter.selected(
                         configuration(directory, privateAndSecretAcknowledged))
                 .recoverCommitted(stored.keyHandle());
-        usableRecovery = recovered.keyHandle().equals(stored.keyHandle());
+        selectEvidence(directory, stored.keyHandle(), ".aes256");
         return Outcome.RAW_RECOVERY_ADMITTED;
     }
 
@@ -209,7 +326,13 @@ final class TypedCustodyScenarioDriver {
         recovered = PlainFileKeyStoreAdapter.selected(
                         configuration(directory, privateAndSecretAcknowledged))
                 .recoverCommitted(stored.keyHandle());
-        usableRecovery = recovered.keyHandle().equals(stored.keyHandle());
+        selectEvidence(directory, stored.keyHandle(), ".pk8");
+        try {
+            mismatchedCorrespondenceRefusal = verifyMismatchedCorrespondenceRefusal(
+                    root.resolve("selected-mismatched-correspondence"));
+        } catch (Exception error) {
+            throw new AssertionError("Cannot exercise asymmetric correspondence refusal", error);
+        }
         return Outcome.ASYMMETRIC_RECOVERY_ADMITTED;
     }
 
@@ -223,6 +346,7 @@ final class TypedCustodyScenarioDriver {
                 failure,
                 PlainFileKeyStoreConfiguration.PRIVATE_AND_SECRET_ACKNOWLEDGEMENT_CONFIGURATION_KEY);
         assertNoFinalMaterial(directory);
+        rejectedBoundaryTargets.add(new RejectedBoundaryTarget(directory, privateAndSecretAcknowledged));
         return Outcome.PRIVATE_ONLY_ACKNOWLEDGEMENT_REFUSED;
     }
 
@@ -238,7 +362,7 @@ final class TypedCustodyScenarioDriver {
                             configuration(directory, privateAndSecretAcknowledged))
                     .recoverCommitted(new KeyHandle(HANDLE));
             journalAfterRecovery = Files.readAllBytes(directory.resolve(JOURNAL));
-            usableRecovery = recovered.metadata().algorithm() == KmsKeyAlgorithm.EC_P256;
+            evidenceDirectory = directory;
             return Outcome.LEGACY_ASYMMETRIC_RECOVERED;
         } catch (Exception error) {
             throw new AssertionError("Cannot establish schema-1 recovery fixture", error);
@@ -257,7 +381,7 @@ final class TypedCustodyScenarioDriver {
                     configuration(directory, privateAndSecretAcknowledged));
             recovered = adapter.recoverCommitted(new KeyHandle(HANDLE));
             journalAfterRecovery = Files.readAllBytes(directory.resolve(JOURNAL));
-            usableRecovery = false;
+            evidenceDirectory = directory;
             return Outcome.LEGACY_DESTRUCTION_PRESERVED;
         } catch (Exception error) {
             throw new AssertionError("Cannot establish schema-2 recovery fixture", error);
@@ -277,6 +401,7 @@ final class TypedCustodyScenarioDriver {
                 metadata, material, fixedField, counter));
         requireFailureMessage(failure, refusalMessage(refusal));
         assertNoFinalMaterial(directory);
+        rejectedBoundaryTargets.add(new RejectedBoundaryTarget(directory, privateAndSecretAcknowledged));
         return refusal;
     }
 
@@ -287,6 +412,7 @@ final class TypedCustodyScenarioDriver {
             failure = capture(() -> PlainFileKeyStoreAdapter.selected(
                     configuration(directory, privateAndSecretAcknowledged)));
             requireFailureMessage(failure, refusalMessage(refusal));
+            rejectedBoundaryTargets.add(new RejectedBoundaryTarget(directory, privateAndSecretAcknowledged));
             return refusal;
         } catch (IOException error) {
             throw new AssertionError("Cannot install recovery refusal fixture", error);
@@ -308,6 +434,8 @@ final class TypedCustodyScenarioDriver {
                 }
                 requireFailureMessage(rejected, "custody");
                 failure = rejected;
+                rejectedBoundaryTargets.add(
+                        new RejectedBoundaryTarget(directory, privateAndSecretAcknowledged));
             } catch (IOException error) {
                 throw new AssertionError("Cannot install malformed material-kind fixture", error);
             }
@@ -315,108 +443,8 @@ final class TypedCustodyScenarioDriver {
         return Outcome.AMBIGUOUS_MATERIAL_KIND_REFUSED;
     }
 
-    private ProtocolEvidence buildProtocolEvidence() {
-        try {
-            Path aesDirectory = root.resolve("protocol-aes");
-            PlainFileKeyStoreAdapter aes = adapter(aesDirectory, true, "cHJvdG9jb2wtYWVzLTAx");
-            CustodiedKey raw = aes.storeRawSecretForAcceptance(
-                    aesMetadata(), SECRET, FIXED_FIELD, 0L);
-            RecoveredCustodiedKey rawRecovered = PlainFileKeyStoreAdapter.selected(
-                    configuration(aesDirectory, true)).recoverCommitted(raw.keyHandle());
-            byte[] aesJournal = Files.readAllBytes(aesDirectory.resolve(JOURNAL));
-
-            Path rawDestroyDirectory = root.resolve("protocol-aes-destruction");
-            String rawDestroyHandle = "cHJvdG9jb2wtYWVzLWRlc3Ryb3k";
-            PlainFileKeyStoreAdapter rawDestroy = adapter(
-                    rawDestroyDirectory, true, rawDestroyHandle);
-            CustodiedKey rawToDestroy = rawDestroy.storeRawSecretForAcceptance(
-                    aesMetadata(), SECRET, FIXED_FIELD, 0L);
-            DestructionOperationId rawDestroyOperation =
-                    new DestructionOperationId("typed-raw-destroy-01");
-            Instant rawDestroyRequestedAt = CREATED_AT.plusSeconds(1);
-            rawDestroy.appendDestroyingIntent(
-                    rawToDestroy.keyHandle(), rawDestroyOperation, "acceptance", rawDestroyRequestedAt);
-            rawDestroy.destroy(rawToDestroy.keyHandle(), rawDestroyOperation);
-            KeyMaterialDestructionReceipt rawDestroyReceipt = new KeyMaterialDestructionReceipt(
-                    com.magrathea.trustengine.application.kms.key.DestructionAssuranceReport
-                            .forRestrictedPlaintextCompletion(
-                                    "PlainFileKeyStoreAdapter",
-                                    "logical KMS destruction and provider-scoped namespace removal"));
-            rawDestroy.appendDestroyedTombstone(
-                    rawToDestroy.keyHandle(),
-                    rawDestroyOperation,
-                    "acceptance",
-                    rawDestroyRequestedAt,
-                    rawDestroyRequestedAt.plusSeconds(1),
-                    rawDestroyReceipt);
-            byte[] rawDestroyJournal = Files.readAllBytes(rawDestroyDirectory.resolve(JOURNAL));
-
-            Path ecDirectory = root.resolve("protocol-ec");
-            PlainFileKeyStoreAdapter ec = adapter(ecDirectory, true, "cHJvdG9jb2wtZWMtMDE");
-            CustodiedKey asymmetric = ec.generateAndStore(ecMetadata());
-            byte[] asymmetricObject = Files.readAllBytes(
-                    ecDirectory.resolve(asymmetric.keyHandle().token() + ".pk8"));
-            byte[] ecLiveJournal = Files.readAllBytes(ecDirectory.resolve(JOURNAL));
-            RecoveredCustodiedKey asymmetricRecovered = PlainFileKeyStoreAdapter.selected(
-                    configuration(ecDirectory, true)).recoverCommitted(asymmetric.keyHandle());
-            DestructionOperationId operationId = new DestructionOperationId("typed-custody-destroy-01");
-            Instant requestedAt = CREATED_AT.plusSeconds(1);
-            ec.appendDestroyingIntent(asymmetric.keyHandle(), operationId, "acceptance", requestedAt);
-            ec.destroy(asymmetric.keyHandle(), operationId);
-            KeyMaterialDestructionReceipt receipt = new KeyMaterialDestructionReceipt(
-                    com.magrathea.trustengine.application.kms.key.DestructionAssuranceReport
-                            .forRestrictedPlaintextCompletion(
-                                    "PlainFileKeyStoreAdapter",
-                                    "logical KMS destruction and provider-scoped namespace removal"));
-            ec.appendDestroyedTombstone(
-                    asymmetric.keyHandle(),
-                    operationId,
-                    "acceptance",
-                    requestedAt,
-                    requestedAt.plusSeconds(1),
-                    receipt);
-            byte[] ecJournal = Files.readAllBytes(ecDirectory.resolve(JOURNAL));
-
-            List<ParsedFrame> accepted = new ArrayList<>();
-            accepted.addAll(parseFrames(aesJournal));
-            accepted.addAll(parseFrames(rawDestroyJournal));
-            accepted.addAll(parseFrames(ecJournal));
-            Map<String, byte[]> exactObjects = Map.of(
-                    raw.keyHandle().token() + "|" + RAW, SECRET,
-                    rawToDestroy.keyHandle().token() + "|" + RAW, SECRET,
-                    asymmetric.keyHandle().token() + "|" + ASYMMETRIC, asymmetricObject);
-            boolean checksums = accepted.stream().allMatch(ParsedFrame::checksumValid);
-            boolean digests = accepted.stream()
-                    .filter(frame -> frame.recordType() != 2)
-                    .allMatch(frame -> Arrays.equals(
-                            frame.materialDigest(),
-                            sha256(exactObjects.get(frame.handle() + "|" + frame.materialKind()))));
-            boolean correspondence = validatesCorrespondence(
-                    asymmetricObject, asymmetricRecovered.subjectPublicKeyInfo());
-            boolean mismatchedCorrespondenceRefused = verifyMismatchedCorrespondenceRefusal(
-                    root.resolve("protocol-mismatched-correspondence"));
-            boolean legacy = verifyLegacyEvidence(root.resolve("protocol-legacy"));
-            boolean ecLiveWasTyped = parseFrames(ecLiveJournal).stream()
-                    .allMatch(frame -> frame.schemaVersion() == 3
-                            && frame.materialKind().equals(ASYMMETRIC));
-            return new ProtocolEvidence(
-                    List.copyOf(accepted),
-                    checksums,
-                    digests,
-                    correspondence,
-                    mismatchedCorrespondenceRefused,
-                    legacy,
-                    ecLiveWasTyped,
-                    rawRecovered,
-                    asymmetricRecovered,
-                    aesDirectory.resolve(raw.keyHandle().token() + ".aes256"),
-                    ecDirectory.resolve(asymmetric.keyHandle().token() + ".pk8"));
-        } catch (Exception error) {
-            throw new AssertionError("Cannot establish typed custody protocol evidence", error);
-        }
-    }
-
-    private static boolean verifyMismatchedCorrespondenceRefusal(Path directory) throws Exception {
+    private static RuntimeException verifyMismatchedCorrespondenceRefusal(Path directory)
+            throws Exception {
         KeyPair privatePair = ecKeyPair();
         KeyPair unrelatedPublicPair = ecKeyPair();
         byte[] object = privatePair.getPrivate().getEncoded();
@@ -435,7 +463,7 @@ final class TypedCustodyScenarioDriver {
         RuntimeException refusal = capture(
                 () -> PlainFileKeyStoreAdapter.selected(configuration(directory, true)));
         requireFailureMessage(refusal, "Custody recovery key identity validation failed");
-        return true;
+        return refusal;
     }
 
     static boolean legacySchemasRemainImplicit(Path base) {
@@ -656,7 +684,7 @@ final class TypedCustodyScenarioDriver {
         return framed.toByteArray();
     }
 
-    private static List<ParsedFrame> parseFrames(byte[] journal) throws IOException {
+    private static List<ParsedFrame> parseSchemaThreeFrames(byte[] journal) throws IOException {
         List<ParsedFrame> frames = new ArrayList<>();
         ByteBuffer cursor = ByteBuffer.wrap(journal);
         while (cursor.hasRemaining()) {
@@ -664,7 +692,9 @@ final class TypedCustodyScenarioDriver {
             byte[] frame = new byte[Integer.BYTES + length];
             ByteBuffer.wrap(frame).putInt(length);
             cursor.get(frame, Integer.BYTES, length);
-            frames.add(parseFrame(frame));
+            if (Short.toUnsignedInt(ByteBuffer.wrap(frame).getShort(8)) == 3) {
+                frames.add(parseFrame(frame));
+            }
         }
         return List.copyOf(frames);
     }
@@ -723,24 +753,52 @@ final class TypedCustodyScenarioDriver {
         }
     }
 
-    private static boolean validatesCorrespondence(byte[] pkcs8, byte[] spki) {
+    private void selectEvidence(Path directory, KeyHandle handle, String suffix) {
         try {
-            KeyFactory factory = KeyFactory.getInstance("EC");
-            PrivateKey privateKey = factory.generatePrivate(new PKCS8EncodedKeySpec(pkcs8));
-            PublicKey publicKey = factory.generatePublic(new X509EncodedKeySpec(spki));
-            byte[] challenge = "typed-custody-correspondence".getBytes(
-                    java.nio.charset.StandardCharsets.US_ASCII);
-            Signature signer = Signature.getInstance("SHA256withECDSA");
-            signer.initSign(privateKey);
-            signer.update(challenge);
-            byte[] signature = signer.sign();
-            Signature verifier = Signature.getInstance("SHA256withECDSA");
-            verifier.initVerify(publicKey);
-            verifier.update(challenge);
-            return verifier.verify(signature);
-        } catch (Exception failure) {
-            return false;
+            evidenceDirectory = directory;
+            evidenceHandle = handle;
+            evidenceObjectPath = directory.resolve(handle.token() + suffix);
+            evidenceMaterial = Files.readAllBytes(evidenceObjectPath);
+        } catch (IOException error) {
+            throw new AssertionError("Cannot retain selected custody operation evidence", error);
         }
+    }
+
+    private BoundaryEvidence invokeRejectedAvailabilityBoundaries(RejectedBoundaryTarget target) {
+        List<KeyListEntry> listedKeys = List.of();
+        RuntimeException listFailure = null;
+        try {
+            listedKeys = new KeyClientAccessUseCase(PlainFileKeyStoreAdapter.selected(
+                    configuration(target.directory(), target.secretAcknowledged()))).listKeys();
+        } catch (RuntimeException refused) {
+            listFailure = refused;
+        }
+        RuntimeException readFailure = capture(() -> new KeyClientAccessUseCase(
+                        PlainFileKeyStoreAdapter.selected(configuration(
+                                target.directory(), target.secretAcknowledged())))
+                .readMetadata(new KeyHandle(HANDLE)));
+        RuntimeException recoveryFailure = capture(() -> PlainFileKeyStoreAdapter.selected(
+                        configuration(target.directory(), target.secretAcknowledged()))
+                .recoverCommitted(new KeyHandle(HANDLE)));
+        RuntimeException cryptographicAdmissionFailure = capture(() -> new KeyClientAccessUseCase(
+                        PlainFileKeyStoreAdapter.selected(configuration(
+                                target.directory(), target.secretAcknowledged())))
+                .authorizeCryptographicUse(new KeyHandle(HANDLE)));
+        RuntimeException materialAdmissionFailure = capture(() -> new JcaContentSigningAdapter(
+                        PlainFileKeyStoreAdapter.selected(configuration(
+                                target.directory(), target.secretAcknowledged())))
+                .signContent(
+                        new KeyHandle(HANDLE),
+                        ContentSigningAlgorithm.SHA_256_WITH_ECDSA,
+                        "rejected-custody-material-admission".getBytes(
+                                java.nio.charset.StandardCharsets.US_ASCII)));
+        return new BoundaryEvidence(
+                listedKeys,
+                listFailure,
+                readFailure,
+                recoveryFailure,
+                cryptographicAdmissionFailure,
+                materialAdmissionFailure);
     }
 
     private PlainFileKeyStoreAdapter adapter(Path directory, boolean secretAck, String handle) {
@@ -921,18 +979,44 @@ final class TypedCustodyScenarioDriver {
         }
     }
 
-    record ProtocolEvidence(
-            List<ParsedFrame> acceptedSchemaThreeFrames,
-            boolean allChecksumsValid,
-            boolean allObjectDigestsValid,
-            boolean asymmetricCorrespondenceValidated,
-            boolean mismatchedAsymmetricCorrespondenceRefused,
-            boolean legacySchemasPreserved,
-            boolean newAsymmetricRecordIsTyped,
-            RecoveredCustodiedKey recoveredRaw,
-            RecoveredCustodiedKey recoveredAsymmetric,
-            Path rawObjectPath,
-            Path asymmetricObjectPath) {
+    record BoundaryEvidence(
+            List<KeyListEntry> listedKeys,
+            RuntimeException listFailure,
+            RuntimeException directReadFailure,
+            RuntimeException recoveryFailure,
+            RuntimeException cryptographicAdmissionFailure,
+            RuntimeException materialAdmissionFailure) {
+        BoundaryEvidence {
+            listedKeys = List.copyOf(listedKeys);
+        }
+    }
+
+    record DestroyingEvidence(
+            ParsedFrame liveFrame,
+            ParsedFrame destroyingFrame,
+            RecoveredCustodiedKey presentRestart,
+            RecoveredCustodiedKey absentRestart,
+            KeyDestructionRecoveryState recoveryState,
+            DestructionOperationId operationId,
+            Instant requestedAt,
+            Path objectPath,
+            byte[] presentObject,
+            RuntimeException tamperRefusal) {
+        DestroyingEvidence {
+            presentObject = presentObject.clone();
+        }
+
+        @Override
+        public byte[] presentObject() {
+            return presentObject.clone();
+        }
+    }
+
+    record TombstoneEvidence(
+            ParsedFrame tombstoneFrame,
+            RecoveredCustodiedKey restarted,
+            Path objectPath,
+            RuntimeException tamperRefusal) {
     }
 
     record ParsedFrame(
@@ -1002,5 +1086,8 @@ final class TypedCustodyScenarioDriver {
     }
 
     private record Fixture(byte[] frame, String suffix, byte[] object) {
+    }
+
+    private record RejectedBoundaryTarget(Path directory, boolean secretAcknowledged) {
     }
 }
