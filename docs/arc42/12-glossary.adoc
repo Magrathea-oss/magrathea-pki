@@ -254,7 +254,7 @@ Status: confirmed/planned terms from Chapter 1, repository policy, C4 model, and
 | KMS key lifecycle state
 | implementation-informed / lifecycle vocabulary
 | Provider-neutral lifecycle vocabulary with stable wire identities `PENDING_AUDIT`, `ENABLED`, `DISABLED`, `DESTROYING`, and `DESTROYED`. Only `ENABLED` permits cryptographic use. Terminal destruction starts only from `ENABLED` or `DISABLED` and completes only from `DESTROYING`; invalid source transitions are rejected.
-| `trust-engine-kms-domain`, KMS JavaSpec 48/48, lifecycle `006`/`007`, custody `010` through `013`
+| `trust-engine-kms-domain`, KMS JavaSpec 57/57, lifecycle `002`/`006`/`007`, custody `010` through `013`
 
 | KMS key origin
 | implementation-informed / minimal vocabulary
@@ -262,13 +262,13 @@ Status: confirmed/planned terms from Chapter 1, repository policy, C4 model, and
 | `trust-engine-kms-domain`, JavaSpec evidence
 
 | KeyHandle
-| implementation-informed current generation / accepted planned AES encoding rule
-| Provider-neutral opaque key reference. The restricted adapter currently derives it from 16 CSPRNG bytes and unpadded base64url encoding (128 bits) and uses it as the plaintext PKCS#8 filename; consumers receive no path or provider detail. ADR 0013 defines canonical envelope/journal bytes as strict UTF-8 decode with malformed/unmappable rejection followed by byte-identical UTF-8 re-encode. It applies no normalization, case folding, trimming, aliasing, or substitution and preserves the current potential empty-token state. Making handles non-empty requires a separate user/domain decision and executable coverage.
-| `REQ-KMS-KEY-LIFECYCLE-001`, KMS source and Cucumber evidence, ADR 0013
+| implementation-informed global invariant
+| Non-null provider-neutral opaque key reference containing exactly 1 through 255 strict UTF-8 bytes. Strict decode must reject malformed or unmappable input, and UTF-8 re-encoding must preserve the original bytes exactly. No normalization, case folding, trimming, aliasing, substitution, replacement, or empty token is permitted. The restricted adapter currently derives generated handles from 16 CSPRNG bytes and unpadded base64url encoding (128 bits); consumers receive no path or provider detail.
+| `REQ-KMS-KEY-LIFECYCLE-001`/`002`, `features/kms/key-encryption.feature`, KMS source and Cucumber evidence, ADR 0013
 
 | Custody material kind
-| accepted design / planned and unimplemented
-| Strict schema-3 custody token distinguishing `ASYMMETRIC_PKCS8` from `RAW_AES_256`. Schemas 1/2 retain historical implicit asymmetric PKCS #8 meaning. A live raw-AES record requires exact 32-byte `.aes256` material, no SPKI, one eight-byte fixed field, and initial counter zero under a new private-and-secret-material acknowledgement. No typed schema-3 behavior exists.
+| accepted design / implementation-informed only for lifecycle `002`
+| Strict schema-3 custody token distinguishing `ASYMMETRIC_PKCS8` from `RAW_AES_256`. Schemas 1/2 retain historical implicit asymmetric PKCS #8 meaning. Lifecycle `002` implements the restricted-local raw-AES generation/admission happy path with exact 32-byte `.aes256` material, no SPKI, one eight-byte fixed field, and initial counter zero under a new private-and-secret-material acknowledgement. Custody `017`'s complete 18-case publication/recovery validation matrix remains not implemented; no production custody or migration support follows.
 | ADR 0013; lifecycle `002`; custody `017`
 
 | MAGRAEAD v1
@@ -284,7 +284,7 @@ Status: confirmed/planned terms from Chapter 1, repository policy, C4 model, and
 | Key metadata
 | implementation-informed
 | Immutable snapshot of algorithm, allowed usages, label, lifecycle state, origin, and creation time. Admission, disable, and terminal-destruction transitions create snapshots that change only lifecycle state and preserve all other fields, including across `ENABLED` or `DISABLED` -> `DESTROYING` -> `DESTROYED`.
-| `KeyMetadata`, KMS JavaSpec 48/48, lifecycle `005` through `007`, custody `010`/`013`
+| `KeyMetadata`, KMS JavaSpec 57/57, lifecycle `002` and `005` through `007`, custody `010`/`013`
 
 | Ordinary key list
 | implementation-informed

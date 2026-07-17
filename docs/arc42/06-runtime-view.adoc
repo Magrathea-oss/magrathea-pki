@@ -66,7 +66,7 @@ All five requirements `REQ-X509-SUBJECT-PUBLIC-KEY-PROFILE-001` through `005` ar
 
 == 6.5 Validated Restricted KMS Key-Generation Runtime
 
-KMS lifecycle requirements `REQ-KMS-KEY-LIFECYCLE-001`, `004` through `007`, restricted custody requirements `001` through `016`, signing requirements `001` through `007`, all audit requirements `001` through `017`, and policy requirements `001`, `002`, and `005` are `@implemented-and-validated`. They comprise 48 declarations / 159 repository-unique source cases. Java 21 full-reactor verification executes 169 KMS Cucumber scenarios / 2374 steps because focused runners intentionally repeat ten source cases. The successful generation interaction is:
+KMS lifecycle requirements `REQ-KMS-KEY-LIFECYCLE-001`, `002`, and `004` through `007`, restricted custody requirements `001` through `016`, signing requirements `001` through `007`, all audit requirements `001` through `017`, and policy requirements `001`, `002`, and `005` are `@implemented-and-validated`. They comprise 49 declarations / 160 repository-unique source cases. Java 21 full-reactor verification executes 170 KMS Cucumber scenarios / 2400 steps because focused runners intentionally repeat ten source cases. The successful EC generation interaction is:
 
 [source,text]
 ----
@@ -91,6 +91,8 @@ Cucumber caller/test boundary
          -> append and force the ENABLED recovery-index frame
 -> ENABLED metadata + DER SubjectPublicKeyInfo; no private key in response
 ----
+
+`REQ-KMS-KEY-LIFECYCLE-002` separately validates restricted-local AES-256 generation through the same ordered `PENDING_AUDIT -> KEY_CREATED -> ENABLED` admission boundary. It generates exactly 32 secret bytes plus one eight-byte fixed field, writes the `.aes256` object and matching schema-3 `RAW_AES_256` lifecycle record under the distinct private-and-secret-material acknowledgement, and returns `GeneratedSecretKey` with the opaque handle and metadata only. It returns no secret bytes, public-key bytes, or SubjectPublicKeyInfo. This one implemented case does not implement custody `017`'s 18-case validation matrix, lifecycle `008`, policy `006`, encryption/decryption `001`–`007`, a nonce allocator, production custody, HSM, migration, rollback protection, compliance, or e2e support.
 
 Separately, `REQ-KMS-PLAINTEXT-CUSTODY-001`/`002` pass 2 scenarios/15 steps for startup-configuration validation. Typed `PlainFileKeyStoreConfiguration` must acknowledge unencrypted private keys and carry provider-neutral `PlaintextPrivateKeyCustodyConstraint`; missing acknowledgement or `PROHIBITED` raises typed `PlaintextCustodyConfigurationFailure` before `PlainFileKeyStoreAdapter` creates its filesystem directory or a key, while `PERMITTED` allows acknowledged initialization. Named assurance-profile tokens were rejected as ambiguous. This is not a deployed startup flow or endpoint because no server assembly exists, and it does not determine policy applicability or certification; governed YAML selection and evidence evaluation remain future work.
 
@@ -394,9 +396,9 @@ This capability is local-only. The outbox is not WORM and does not resist a priv
 
 == 6.13 Planned Bounded AES-256-GCM Runtime
 
-Status: accepted design under ADR 0013; planned and unimplemented. The matching C4 elements and dynamic views are explicitly tagged `Planned`. No step below is implementation or validation evidence.
+Status: accepted design under ADR 0013; implementation-informed only for lifecycle `002` restricted-local AES-256 generation and ordered durable admission; encryption/decryption runtime planned and unimplemented. The matching AEAD C4 elements and dynamic views are explicitly tagged `Planned`. No encryption/decryption step below is implementation or validation evidence.
 
-Planned generation/custody first creates a sealed `GeneratedSecretKey`, exactly 32 raw secret bytes, and one eight-byte nonce fixed field under a new explicit private-and-secret-material acknowledgement. A schema-3 `RAW_AES_256` live record durably binds that fixed field and `initialNextCounter = 0`; legacy schema-1/2 records remain implicitly asymmetric PKCS #8. Existing private-key-only acknowledgement is not reinterpreted as AES consent.
+The implemented generation slice creates a sealed `GeneratedSecretKey`, exactly 32 raw secret bytes, and one eight-byte fixed field under a new explicit private-and-secret-material acknowledgement. A schema-3 `RAW_AES_256` lifecycle record durably binds that fixed field and `initialNextCounter = 0`; legacy schema-1/2 records remain implicitly asymmetric PKCS #8. Existing private-key-only acknowledgement is not reinterpreted as AES consent. Custody `017`'s complete publication/recovery validation matrix remains unimplemented.
 
 The planned encryption interaction is:
 
@@ -440,7 +442,7 @@ KMS consumer + requested exact KeyHandle + MAGRAEAD v1 envelope
 
 After the normal gates, every attacker-controlled framing, handle-binding, nonce, ciphertext, tag, unsupported-profile, wrong-key, and provider-authentication failure returns only `DECRYPTION_FAILED` and releases no plaintext. Terminal audit failure instead returns `ENCRYPTION_AUDIT_COMMIT_FAILURE` or `DECRYPTION_AUDIT_COMMIT_FAILURE` and withholds output; an authenticated decrypt followed by audit failure is not `DECRYPTION_FAILED`. Every frame-v4 success event must contain exact handle, caller, matching operation, `AES_256_GCM`, `SUCCESS`, and timestamp, and no cryptographic payload or provider detail. A force-uncertain event does not enable output recovery because no AEAD operation identity or exact-result replay exists. Successful retries are fresh operations, and valid-envelope anti-replay is absent.
 
-Lifecycle `002`/`008`, custody `017`, policy `006`, and encryption `001` through `007` are `@not-implemented` without `@needs-review`; they are executable planning input, not behavior evidence. Lifecycle `003` RSA import is a separate `@placeholder @needs-adr`. Whether `KeyHandle` must become non-empty remains a separate user/domain decision and is not resolved by ADR 0013.
+Lifecycle `002` is `@implemented-and-validated` for restricted-local AES-256 generation and ordered durable admission only. Lifecycle `008`, custody `017`, policy `006`, and encryption `001` through `007` are `@not-implemented` without `@needs-review`; they are executable planning input, not behavior evidence. Lifecycle `003` RSA import is a separate `@placeholder @needs-adr`. Every `KeyHandle` is non-null, non-empty, byte-preserving strict UTF-8 without normalization, and exactly 1 through 255 bytes.
 
 == 6.14 Other Candidate Runtime Scenarios
 
@@ -497,13 +499,13 @@ Lifecycle `002`/`008`, custody `017`, policy `006`, and encryption `001` through
 | A deployed integrity-to-issuance flow cannot be modeled as implemented until issuance policy and target product assemblies exist.
 
 | actionable / needs-review
-| KMS lifecycle `001`, `004` through `007`, restricted custody `001` through `016`, signing `001` through `007`, all audit requirements `001` through `017`, and policy `001`, `002`, and `005` validate the current restricted behavior, including ADR 0011 signing replay and ADR 0012 policy-denial durability. Audited `signPrehashed` remains absent. Production use requires a deployed API/e2e path; concrete authentication/authorization; production journal-key HSM custody, rotation and historical-key recovery; cross-host ownership; provider idempotency/result lookup; broader malformed-signature/input contracts; hostile rollback resistance; external anchoring and immutable/WORM archive delivery acknowledgement; retention/legal hold/export/compliance evidence; PKCS #11/HSM signing; and pending-key disposition.
+| KMS lifecycle `001`, `002`, and `004` through `007`, restricted custody `001` through `016`, signing `001` through `007`, all audit requirements `001` through `017`, and policy `001`, `002`, and `005` validate the current restricted behavior, including lifecycle `002` restricted-local AES-256 generation, ADR 0011 signing replay, and ADR 0012 policy-denial durability. Audited `signPrehashed` remains absent. Production use requires a deployed API/e2e path; concrete authentication/authorization; production journal-key HSM custody, rotation and historical-key recovery; cross-host ownership; provider idempotency/result lookup; broader malformed-signature/input contracts; hostile rollback resistance; external anchoring and immutable/WORM archive delivery acknowledgement; retention/legal hold/export/compliance evidence; PKCS #11/HSM signing; and pending-key disposition.
 
 | actionable / blocked remainder
 | Implement and validate product-delivery requirements `001`–`008` before claiming runtime support. Resolve placeholder requirements `009`–`010` before implementing offline exchange or removable-media automation.
 
 | actionable
-| Implement and validate ADR 0013 only through lifecycle `002`/`008`, custody `017`, policy `006`, and encryption `001`–`007`, preserving exact schema-3 custody, fixed-field assertion, MAGNONCE force/recovery semantics, frame-v4 audit failures, and all nonclaims. Keep RSA import and the non-empty-`KeyHandle` decision separate. Do not infer AEAD behavior from the current planned views.
+| Preserve implemented lifecycle `002`, and implement the remaining ADR 0013 scope only through lifecycle `008`, custody `017`, policy `006`, and encryption `001`–`007`, preserving exact schema-3 custody, fixed-field assertion, MAGNONCE force/recovery semantics, frame-v4 audit failures, the global non-null 1-through-255-byte strict UTF-8 `KeyHandle` invariant, and all nonclaims. Keep RSA import separate. Do not infer AEAD behavior from the current planned views.
 
 | actionable / blocked remainder
 | Preserve the implemented policy `001`/`002`/`005` and audit `004` restricted-local boundary, exact ADR 0011 replay bypass, and legacy policy-neutral compatibility. Backend-policy `003` and approval-policy `004` remain placeholders pending separate decisions. Operator authentication, policy administration/persistence/provenance/distribution/signing, audited `SIGN_PREHASHED`, hostile-rollback resistance, and external evidence governance remain unspecified, absent, or deferred.

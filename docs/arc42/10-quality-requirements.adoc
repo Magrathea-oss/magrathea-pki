@@ -79,7 +79,7 @@ IMPORTANT: Audit and signing-result assurance has unresolved high-priority secur
 | Security / Correctness / Reliability
 | AES encryption uses exact MAGRAEAD v1 framing and strict byte-preserving UTF-8 handle binding; decryption releases no provisional plaintext and maps every post-gate attacker-controlled framing, binding, wrong-key, and authentication failure to exactly `DECRYPTION_FAILED`.
 | accepted design / planned and unimplemented
-| ADR 0013; `REQ-KMS-ENCRYPTION-001`, `002`, and `004`. Canonical handle means strict decode plus exact UTF-8 re-encode, with no normalization. Whether handles must be non-empty remains a separate decision.
+| ADR 0013; `REQ-KMS-ENCRYPTION-001`, `002`, and `004`. Every `KeyHandle` is non-null, non-empty, and exactly 1 through 255 strict UTF-8 bytes; canonicality requires strict decode plus byte-identical UTF-8 re-encode with no normalization.
 
 | Reliability / Security
 | Every encryption reserves a unique `fixedField[64] \|\| counter[32]` nonce by strictly validating and re-forcing the per-key MAGNONCE v1 journal, appending one chained 96-byte transition, and forcing it before provider entry. Complete force-uncertain records are burned; zero attempted bytes retain prior state; partial tails or invalid complete records fail permanently; exhaustion after `2^32` reservations blocks only encryption.
@@ -233,8 +233,8 @@ IMPORTANT: Audit and signing-result assurance has unresolved high-priority secur
 
 | Security / Delivery safety
 | Development/bootstrap configuration identifies plaintext custody as restricted, requires explicit acknowledgement, and obeys the active provider-neutral plaintext-custody constraint. Raw AES custody additionally requires a new explicit private-and-secret-material acknowledgement; the existing private-key-only property is never reinterpreted as AES consent.
-| private-key acknowledgement implementation-informed; AES acknowledgement planned and unimplemented
-| ADR 0007 and implemented `REQ-KMS-PLAINTEXT-CUSTODY-001`/`002`; accepted ADR 0013 and planned lifecycle `002`/custody `017`. Existing missing acknowledgement or `PROHIBITED` raises a typed failure before creating a directory or key. No AES acknowledgement or custody behavior exists. This is not deployed-endpoint evidence because no assembly exists.
+| private-key acknowledgement implementation-informed; AES acknowledgement implementation-informed only for lifecycle `002`
+| ADR 0007 and implemented `REQ-KMS-PLAINTEXT-CUSTODY-001`/`002`; accepted ADR 0013 and implemented lifecycle `002` plus planned custody `017`. Existing missing acknowledgement or `PROHIBITED` raises a typed failure before creating a directory or key. The distinct private-and-secret-material acknowledgement gates lifecycle `002` restricted-local AES generation; custody `017`'s complete typed publication/recovery matrix remains unimplemented. This establishes no encryption/decryption, nonce allocator, production custody, HSM, migration, rollback protection, compliance, or deployed e2e behavior.
 
 | Operability / Portability
 | Both product families provide `server-api` and `server-web` as validated Alpine-based Docker images.
@@ -259,7 +259,7 @@ IMPORTANT: Audit and signing-result assurance has unresolved high-priority secur
 | Testability
 | Full Maven reactor verification succeeds on the Java 21 / Spring Boot 4.1.0 baseline.
 | implementation-informed
-| Independent JDK 21 promotion is GREEN for the 194 implemented source cases at implementation baseline `72f9bc8`: X.509 35 plus KMS 159. Authoritative Gherkin commit `14e1ee6` adds planned ADR 0013 cases without implementation evidence. The historical Java 21 full-reactor verification executes 169 KMS Cucumber scenarios / 2374 steps because ten source cases are intentionally repeated by focused runners. Policy `001` passes 1/21, policy `002` 8/112, policy `005` 7/147, and audit `004` 71/889, for 87 unique ADR 0012 scenarios / 1169 hook-inclusive steps. X.509 JavaSpec remains GREEN at 16/16 and KMS JavaSpec at 48/48. AES behavior, malformed signing inputs, audited prehashed signing, production/external adapters, cross-host behavior, hostile rollback resistance, external archival/delivery, privileged-filesystem tamper resistance, and additional multi-fault I/O paths remain gaps. The host-default JDK 25 remains outside the selected Java 21 coverage baseline.
+| Java 21 verification is GREEN for the 195 implemented source cases at authoritative Gherkin commit `157bd27`: X.509 35 plus KMS 160. ADR 0013 contributes lifecycle `002` as one implemented case; its other 10 declarations / 76 cases remain planned without implementation evidence. Full-reactor verification executes 170 KMS Cucumber scenarios / 2400 steps because ten source cases are intentionally repeated by focused runners. Policy `001` passes 1/21, policy `002` 8/112, policy `005` 7/147, and audit `004` 71/889, for 87 unique ADR 0012 scenarios / 1169 hook-inclusive steps. X.509 JavaSpec remains GREEN at 16/16 and KMS JavaSpec at 57/57. AES-GCM encryption/decryption and nonce allocation, malformed signing inputs, audited prehashed signing, production/external adapters, cross-host behavior, hostile rollback resistance, external archival/delivery, privileged-filesystem tamper resistance, and additional multi-fault I/O paths remain gaps. The host-default JDK 25 remains outside the selected Java 21 coverage baseline.
 
 | Operability
 | Platform dependency versions are managed by Spring Boot rather than explicit Reactor/R2DBC overrides.
