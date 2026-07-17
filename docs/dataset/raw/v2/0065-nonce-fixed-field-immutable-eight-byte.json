@@ -1,0 +1,1077 @@
+{
+  "schemaVersion": "2.0",
+  "episodeId": "0065-nonce-fixed-field-immutable-eight-byte",
+  "parentEpisodeId": "0064-keymetadata-aes-compatibility-eligibility",
+  "continuationId": "kms-aes-gcm-vocabulary",
+  "provenance": {
+    "captureMode": "RAW_EVENT_STREAM",
+    "promptVersion": "bdd-java-spec-driven-v9",
+    "toolRegistryVersion": "sealed-runtime-combined-sha256:e173ee8606117faa8c98e39f2a851f2206b1505f9e1b60cb68e039bd33ad057d; metadata-combined-sha256:e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5; handoff-combined-sha256:e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5; valuesAgree:false",
+    "initialCommit": "e747445f9ec9201e605d15d1dba620cd5a7c896b",
+    "initialTree": "105df0ca3460baba2d6514b260b0778562aea1d6",
+    "finalCommit": "288d7dc8d67bc6b6ca87b5b1a9dc800a1277eeb4",
+    "finalTree": "af84c7ae3d84c192aa67bb25ebf0cfb8a74a9731",
+    "workflow": "bdd-java",
+    "agent": "spec-driven",
+    "effectiveModel": "openai-codex/gpt-5.6-sol",
+    "javaspec": {
+      "version": "1.0.0-RC4-dev-4a140c9",
+      "commit": "4a140c9",
+      "fingerprint": "launcher=1.0.0-RC4-dev-4a140c9; selectedJar=<maven-repository>/io/github/jvmspec/javaspec/1.0.0-RC4-dev-4a140c9/javaspec-1.0.0-RC4-dev-4a140c9.jar; jarSha256=09d4270b13c761d76ac27b876b4d883dace290477b3314ffbded008e97c84ba6"
+    }
+  },
+  "environment": {
+    "os": "Linux x86_64",
+    "javaVersion": "JavaSpec Java 21 target profile",
+    "buildTool": "Apache Maven 3.9.16 (installed command)",
+    "repositoryStatus": "Exact implementation commit; clean tracked tree; pre-existing untracked .ide excluded.",
+    "variables": {}
+  },
+  "task": {
+    "userRequest": "Implement exactly one pure-domain JavaSpec RED→GREEN slice for Accepted ADR0013: immutable NonceFixedField value in kms.encryption. It represents exactly 8 bytes/64 bits, rejects null or any other length with stable non-echoing typed exception, defensively copies input and output, and uses byte-content equality/hash (not array identity). Preserve exact bytes; no generation, counter, nonce construction, journal, provider or encoding aliases. A class is acceptable if required for correct array value semantics; otherwise record with explicit equals/hash. One meaningful RED, smallest GREEN, full domain/module verification, commit production/spec only and sealed dataset handoff.",
+    "requirements": [
+      "ADR-0013",
+      "REQ-KMS-KEY-LIFECYCLE-002",
+      "REQ-KMS-PLAINTEXT-CUSTODY-017"
+    ],
+    "requirementIds": [
+      "ADR-0013",
+      "REQ-KMS-KEY-LIFECYCLE-002",
+      "REQ-KMS-PLAINTEXT-CUSTODY-017"
+    ],
+    "scenarioIds": [],
+    "allowedFiles": [
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidNonceFixedFieldException.java",
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/NonceFixedField.java",
+      "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/NonceFixedFieldSpec.java",
+      "trust-engine-kms-domain/target/** (ignored)",
+      "target/** (ignored)",
+      "docs/dataset/** (dataset-writer only)"
+    ]
+  },
+  "admission": {
+    "decision": "ACCEPTED",
+    "reason": "Sealed spec-driven RAW_EVENT_STREAM proves one new-subject immutable eight-byte array value behavior with pre-baseline executable fingerprint, exact describe/generate first creation, structural/generated RED, bounded GREEN, selected/subject 1/1, full/Maven 51/51, exact three-path scope, privacy-safe proactive minimization, disclosed registry warning, and mandatory co-partition with episodes 0063/0064. Promotion awaits independent curator.",
+    "checks": [
+      {
+        "name": "trainingTarget",
+        "status": "PASS",
+        "evidence": "spec-driven v9 pure-domain ADR0013 NonceFixedField behavior; JavaSpec RED/GREEN."
+      },
+      {
+        "name": "sealAndToolChronology",
+        "status": "PASS",
+        "evidence": "347-event canonical chain and exact 56/56/56 tool triples."
+      },
+      {
+        "name": "toolRegistryProvenance",
+        "status": "WARN",
+        "evidence": "Runtime e173ee8606117faa8c98e39f2a851f2206b1505f9e1b60cb68e039bd33ad057d differs from metadata/handoff e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5; valuesAgree=false."
+      },
+      {
+        "name": "launcherProvenance",
+        "status": "PASS",
+        "evidence": "Exact selected JAR path, launcher version, and SHA captured before authoritative Java 21 baseline."
+      },
+      {
+        "name": "newSubjectDescribeGenerateBoundary",
+        "status": "PASS",
+        "evidence": "Describe created initial spec; production absent through spec/structural RED; call_typhbgTVpbvUweYUaTEG208f|fc_06b4229c6e2c9e0c016a5979931eac81919891843ef2cac842 first created exact record path with exact Generated line."
+      },
+      {
+        "name": "redGreen",
+        "status": "PASS",
+        "evidence": "50/50 baseline; structural/generated RED; selected and subject 1/1; domain/Maven 51/51; zero pending."
+      },
+      {
+        "name": "arrayDefensiveValueSemantics",
+        "status": "PASS",
+        "evidence": "Exact eight-byte admission, defensive input/output copies, exact-byte preservation, content equals/hash, and stable non-echoing typed rejection."
+      },
+      {
+        "name": "singleBehaviorNoWeakening",
+        "status": "PASS",
+        "evidence": "One immutable fixed-field value behavior in one example; no unrelated semantics or specification weakening."
+      },
+      {
+        "name": "scopeCommitChronology",
+        "status": "PASS",
+        "evidence": "Direct-child exact authorized three-file commit with complete staged patch, hashes, commit, and final transitions."
+      },
+      {
+        "name": "privacyMinimizationPartition",
+        "status": "PASS",
+        "evidence": "26-pair privacy-safe proactively minimized view; co-partitioned with episodes 0063/0064 in kms-aes-gcm-vocabulary."
+      },
+      {
+        "name": "independentRuntimeReplay",
+        "status": "WARN",
+        "evidence": "Not performed by dataset-writer; sealed GREEN and static exact-commit validation only."
+      },
+      {
+        "name": "rlContract",
+        "status": "NOT_APPLICABLE",
+        "evidence": "No RL, preference, or evaluation artifact."
+      }
+    ]
+  },
+  "rawObservableEvents": [
+    {
+      "sequence": 0,
+      "timestamp": "2026-07-17T00:35:52.947Z",
+      "eventType": "sealed_provenance",
+      "actor": "trajectory-harness",
+      "toolName": null,
+      "arguments": null,
+      "result": {
+        "traceId": "fb554fd6-b881-4aaa-bdc8-00e46c79364e",
+        "captureMode": "RAW_EVENT_STREAM",
+        "agent": "spec-driven",
+        "promptVersion": "bdd-java-spec-driven-v9",
+        "runtimeToolRegistryFingerprint": "e173ee8606117faa8c98e39f2a851f2206b1505f9e1b60cb68e039bd33ad057d",
+        "metadataToolRegistryFingerprint": "e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5",
+        "handoffToolRegistryFingerprint": "e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5",
+        "runtimeMetadataAndHandoffAgree": false,
+        "complete": true,
+        "eventCount": 347,
+        "eventsSha256": "8bcc97deee7ef9c4ebdc7860145b8079732fb4ffd898a16a070601096f5faedc",
+        "metadataSha256": "687e17ab53767de2056717fad3e8286b1be5175e0c5fd58796f4360cbeb2a1ca",
+        "sealSha256": "3fc5efe814d20f559fa3a5ed1768c0902b322dd27292683adc90b69d39e83ced",
+        "finalEventHash": "2c5778df6478a03fcc500f51530b9d64fd9e5958e9a97dd98a3863d03b61faf9"
+      },
+      "exitCode": null,
+      "summary": "sealedRawEventStreamWithRegistryWarning"
+    },
+    {
+      "sequence": 7,
+      "timestamp": "2026-07-17T00:36:00.870Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "printf 'MULTI_AGENT_TRACE_ID=%s\\nMULTI_AGENT_TRACE_PATH=%s\\nMULTI_AGENT_TRACE_METADATA_PATH=%s\\n' \"${MULTI_AGENT_TRACE_ID-}\" \"${MULTI_AGENT_TRACE_PATH-}\" \"${MULTI_AGENT_TRACE_METADATA_PATH-}\""
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "captureAvailability"
+    },
+    {
+      "sequence": 8,
+      "timestamp": "2026-07-17T00:36:00.870Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "printf 'MULTI_AGENT_TRACE_ID=%s\\nMULTI_AGENT_TRACE_PATH=%s\\nMULTI_AGENT_TRACE_METADATA_PATH=%s\\n' \"${MULTI_AGENT_TRACE_ID-}\" \"${MULTI_AGENT_TRACE_PATH-}\" \"${MULTI_AGENT_TRACE_METADATA_PATH-}\""
+      },
+      "result": "MULTI_AGENT_TRACE_ID=fb554fd6-b881-4aaa-bdc8-00e46c79364e\nMULTI_AGENT_TRACE_PATH=/home/paperboy/.pi/agent/trajectories/019f5dc5-436e-7600-9301-15f4d2cd4e03/fb554fd6-b881-4aaa-bdc8-00e46c79364e/events.jsonl\nMULTI_AGENT_TRACE_METADATA_PATH=/home/paperboy/.pi/agent/trajectories/019f5dc5-436e-7600-9301-15f4d2cd4e03/fb554fd6-b881-4aaa-bdc8-00e46c79364e/metadata.json\n",
+      "exitCode": 0,
+      "summary": "captureAvailability"
+    },
+    {
+      "sequence": 31,
+      "timestamp": "2026-07-17T00:36:12.628Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "./bin/javaspec --launcher-fingerprint",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "launcherFingerprint"
+    },
+    {
+      "sequence": 32,
+      "timestamp": "2026-07-17T00:36:12.628Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "./bin/javaspec --launcher-fingerprint",
+        "timeout": 120
+      },
+      "result": "javaspec.launcher.version=1.0.0-RC4-dev-4a140c9\njavaspec.launcher.jar=/home/paperboy/.m2/repository/io/github/jvmspec/javaspec/1.0.0-RC4-dev-4a140c9/javaspec-1.0.0-RC4-dev-4a140c9.jar\njavaspec.launcher.sha256=09d4270b13c761d76ac27b876b4d883dace290477b3314ffbded008e97c84ba6\n",
+      "exitCode": 0,
+      "summary": "launcherFingerprint"
+    },
+    {
+      "sequence": 37,
+      "timestamp": "2026-07-17T00:36:16.583Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git status --short --branch && printf 'HEAD=%s\\nTREE=%s\\n' \"$(git rev-parse HEAD)\" \"$(git rev-parse HEAD^{tree})\""
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "initialGit"
+    },
+    {
+      "sequence": 38,
+      "timestamp": "2026-07-17T00:36:16.588Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git status --short --branch && printf 'HEAD=%s\\nTREE=%s\\n' \"$(git rev-parse HEAD)\" \"$(git rev-parse HEAD^{tree})\""
+      },
+      "result": "## master...origin/master [avanti 483]\n?? .ide/\nHEAD=e747445f9ec9201e605d15d1dba620cd5a7c896b\nTREE=105df0ca3460baba2d6514b260b0778562aea1d6\n",
+      "exitCode": 0,
+      "summary": "initialGit"
+    },
+    {
+      "sequence": 109,
+      "timestamp": "2026-07-17T00:37:01.813Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "read",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidSigningRequestFingerprintException.java"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "typedArrayExceptionRead"
+    },
+    {
+      "sequence": 110,
+      "timestamp": "2026-07-17T00:37:01.813Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "read",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/InvalidSigningRequestFingerprintException.java"
+      },
+      "result": "package com.magrathea.trustengine.kms.signing;\n\npublic final class InvalidSigningRequestFingerprintException extends IllegalArgumentException {\n    private static final String CODE = \"INVALID_SIGNING_REQUEST_FINGERPRINT\";\n    private static final String MESSAGE =\n            \"SigningRequestFingerprint must contain exactly 32 opaque bytes\";\n\n    InvalidSigningRequestFingerprintException() {\n        super(MESSAGE);\n    }\n\n    public String code() {\n        return CODE;\n    }\n}\n",
+      "exitCode": 0,
+      "summary": "typedArrayExceptionRead"
+    },
+    {
+      "sequence": 115,
+      "timestamp": "2026-07-17T00:37:04.853Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "read",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningRequestFingerprint.java"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "arrayValueRead"
+    },
+    {
+      "sequence": 116,
+      "timestamp": "2026-07-17T00:37:04.854Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "read",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningRequestFingerprint.java"
+      },
+      "result": "package com.magrathea.trustengine.kms.signing;\n\nimport java.util.Arrays;\n\npublic record SigningRequestFingerprint(byte[] bytes) {\n    private static final int REQUIRED_LENGTH = 32;\n\n    public SigningRequestFingerprint {\n        if (bytes == null || bytes.length != REQUIRED_LENGTH) {\n            throw new InvalidSigningRequestFingerprintException();\n        }\n        bytes = bytes.clone();\n    }\n\n    @Override\n    public byte[] bytes() {\n        return bytes.clone();\n    }\n\n    @Override\n    public boolean equals(Object candidate) {\n        return this == candidate\n                || candidate instanceof SigningRequestFingerprint other\n                && Arrays.equals(bytes, other.bytes);\n    }\n\n    @Override\n    public int hashCode() {\n        return Arrays.hashCode(bytes);\n    }\n}\n",
+      "exitCode": 0,
+      "summary": "arrayValueRead"
+    },
+    {
+      "sequence": 121,
+      "timestamp": "2026-07-17T00:37:06.891Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "read",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningRequestFingerprintSpec.java"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "arrayValueSpecRead"
+    },
+    {
+      "sequence": 122,
+      "timestamp": "2026-07-17T00:37:06.891Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "read",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningRequestFingerprintSpec.java"
+      },
+      "result": "package spec.com.magrathea.trustengine.kms.signing;\n\nimport com.magrathea.trustengine.kms.signing.InvalidSigningRequestFingerprintException;\nimport com.magrathea.trustengine.kms.signing.SigningRequestFingerprint;\n\nimport java.util.Arrays;\n\npublic class SigningRequestFingerprintSpec extends SigningRequestFingerprintSpecSupport {\n    /**\n     * ADR 0011; REQ-KMS-KEY-AUDIT-009/010 — features/kms/key-audit.feature\n     */\n    public void it_preserves_only_an_exact_32_byte_opaque_commitment_as_an_immutable_value() {\n        byte[] suppliedBytes = new byte[32];\n        suppliedBytes[0] = 7;\n\n        shouldBeARecord();\n        beConstructedWith(suppliedBytes);\n\n        byte[] expectedBytes = suppliedBytes.clone();\n        SigningRequestFingerprint fingerprint = new SigningRequestFingerprint(suppliedBytes);\n        suppliedBytes[0] = 9;\n        shouldEqual(Arrays.equals(fingerprint.bytes(), expectedBytes), true);\n\n        byte[] exposedBytes = fingerprint.bytes();\n        exposedBytes[0] = 11;\n        shouldEqual(Arrays.equals(fingerprint.bytes(), expectedBytes), true);\n\n        byte[] equalBytes = new byte[32];\n        equalBytes[0] = 7;\n        SigningRequestFingerprint equalFingerprint = new SigningRequestFingerprint(equalBytes);\n        shouldEqual(fingerprint, equalFingerprint);\n        shouldEqual(fingerprint.hashCode(), equalFingerprint.hashCode());\n\n        assertInvalidFingerprint(null);\n        assertInvalidFingerprint(new byte[] {18, 52});\n        assertInvalidFingerprint(new byte[31]);\n        assertInvalidFingerprint(new byte[33]);\n    }\n\n    private void assertInvalidFingerprint(byte[] invalidBytes) {\n        try {\n            new SigningRequestFingerprint(invalidBytes);\n            throw new AssertionError(\"Expected an invalid signing request fingerprint to be rejected\");\n        } catch (InvalidSigningRequestFingerprintException invalidFingerprint) {\n            shouldEqual(invalidFingerprint.code(), \"INVALID_SIGNING_REQUEST_FINGERPRINT\");\n            shouldEqual(\n                    invalidFingerprint.getMessage(),\n                    \"SigningRequestFingerprint must contain exactly 32 opaque bytes\");\n            shouldEqual(invalidFingerprint.getMessage().contains(\"18\"), false);\n            shouldEqual(invalidFingerprint.getMessage().contains(\"52\"), false);\n        }\n    }\n}\n",
+      "exitCode": 0,
+      "summary": "arrayValueSpecRead"
+    },
+    {
+      "sequence": 127,
+      "timestamp": "2026-07-17T00:37:14.693Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "test ! -e trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/NonceFixedField.java && test ! -e trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidNonceFixedFieldException.java && test ! -e trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/NonceFixedFieldSpec.java && printf 'subject=absent\\nexception=absent\\nspec=absent\\n'"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "newSubjectAbsence"
+    },
+    {
+      "sequence": 128,
+      "timestamp": "2026-07-17T00:37:14.693Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "test ! -e trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/NonceFixedField.java && test ! -e trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidNonceFixedFieldException.java && test ! -e trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/NonceFixedFieldSpec.java && printf 'subject=absent\\nexception=absent\\nspec=absent\\n'"
+      },
+      "result": "subject=absent\nexception=absent\nspec=absent\n",
+      "exitCode": 0,
+      "summary": "newSubjectAbsence"
+    },
+    {
+      "sequence": 145,
+      "timestamp": "2026-07-17T00:37:27.510Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter progress --report target/javaspec-nonce-fixed-field-baseline.json",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "baseline50"
+    },
+    {
+      "sequence": 146,
+      "timestamp": "2026-07-17T00:37:28.141Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter progress --report target/javaspec-nonce-fixed-field-baseline.json",
+        "timeout": 120
+      },
+      "result": "Found 34 specification(s) in src/test/java.\nspec.com.magrathea.trustengine.kms.encryption.KmsEncryptionSchemeSpec describes enum com.magrathea.trustengine.kms.encryption.KmsEncryptionScheme; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/encryption/KmsEncryptionScheme.java\nspec.com.magrathea.trustengine.kms.key.DestructionOperationIdSpec describes record com.magrathea.trustengine.kms.key.DestructionOperationId; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/DestructionOperationId.java\nspec.com.magrathea.trustengine.kms.key.KeyHandleSpec describes record com.magrathea.trustengine.kms.key.KeyHandle; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KeyHandle.java\nspec.com.magrathea.trustengine.kms.key.KeyLifecycleStateSpec describes enum com.magrathea.trustengine.kms.key.KeyLifecycleState; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KeyLifecycleState.java\nspec.com.magrathea.trustengine.kms.key.KeyMetadataSpec describes record com.magrathea.trustengine.kms.key.KeyMetadata; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java\nspec.com.magrathea.trustengine.kms.key.KeyOriginSpec describes enum com.magrathea.trustengine.kms.key.KeyOrigin; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KeyOrigin.java\nspec.com.magrathea.trustengine.kms.key.KmsKeyAlgorithmSpec describes enum com.magrathea.trustengine.kms.key.KmsKeyAlgorithm; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KmsKeyAlgorithm.java\nspec.com.magrathea.trustengine.kms.key.KmsKeyUsageSpec describes enum com.magrathea.trustengine.kms.key.KmsKeyUsage; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KmsKeyUsage.java\nspec.com.magrathea.trustengine.kms.policy.PolicyDecisionEffectSpec describes enum com.magrathea.trustengine.kms.policy.PolicyDecisionEffect; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyDecisionEffect.java\nspec.com.magrathea.trustengine.kms.policy.PolicyDecisionSpec describes record com.magrathea.trustengine.kms.policy.PolicyDecision; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyDecision.java\nspec.com.magrathea.trustengine.kms.policy.PolicyDenialEventSpec describes record com.magrathea.trustengine.kms.policy.PolicyDenialEvent; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyDenialEvent.java\nspec.com.magrathea.trustengine.kms.policy.PolicyEffectSpec describes enum com.magrathea.trustengine.kms.policy.PolicyEffect; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyEffect.java\nspec.com.magrathea.trustengine.kms.policy.PolicyEvaluationIdSpec describes record com.magrathea.trustengine.kms.policy.PolicyEvaluationId; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyEvaluationId.java\nspec.com.magrathea.trustengine.kms.policy.PolicyEvaluatorSpec describes com.magrathea.trustengine.kms.policy.PolicyEvaluator; class exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyEvaluator.java\nspec.com.magrathea.trustengine.kms.policy.PolicyIdSpec describes record com.magrathea.trustengine.kms.policy.PolicyId; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyId.java\nspec.com.magrathea.trustengine.kms.policy.PolicyOperationSpec describes enum com.magrathea.trustengine.kms.policy.PolicyOperation; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyOperation.java\nspec.com.magrathea.trustengine.kms.policy.PolicyRuleIdSpec describes record com.magrathea.trustengine.kms.policy.PolicyRuleId; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyRuleId.java\nspec.com.magrathea.trustengine.kms.policy.PolicyRuleSpec describes record com.magrathea.trustengine.kms.policy.PolicyRule; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyRule.java\nspec.com.magrathea.trustengine.kms.policy.PolicySnapshotSpec describes record com.magrathea.trustengine.kms.policy.PolicySnapshot; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicySnapshot.java\nspec.com.magrathea.trustengine.kms.policy.PolicyVersionSpec describes record com.magrathea.trustengine.kms.policy.PolicyVersion; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyVersion.java\nspec.com.magrathea.trustengine.kms.signing.Sha256PrehashedDigestSpec describes record com.magrathea.trustengine.kms.signing.Sha256PrehashedDigest; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/Sha256PrehashedDigest.java\nspec.com.magrathea.trustengine.kms.signing.SigningAuditEventIdSpec describes record com.magrathea.trustengine.kms.signing.SigningAuditEventId; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningAuditEventId.java\nspec.com.magrathea.trustengine.kms.signing.SigningAuditEventTypeSpec describes enum com.magrathea.trustengine.kms.signing.SigningAuditEventType; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningAuditEventType.java\nspec.com.magrathea.trustengine.kms.signing.SigningFailureResultSpec describes record com.magrathea.trustengine.kms.signing.SigningFailureResult; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningFailureResult.java\nspec.com.magrathea.trustengine.kms.signing.SigningOperationIdSpec describes record com.magrathea.trustengine.kms.signing.SigningOperationId; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationId.java\nspec.com.magrathea.trustengine.kms.signing.SigningOperationKindSpec describes enum com.magrathea.trustengine.kms.signing.SigningOperationKind; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationKind.java\nspec.com.magrathea.trustengine.kms.signing.SigningOperationStateSpec describes record com.magrathea.trustengine.kms.signing.SigningOperationState; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationState.java\nspec.com.magrathea.trustengine.kms.signing.SigningRequestBindingSpec describes record com.magrathea.trustengine.kms.signing.SigningRequestBinding; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningRequestBinding.java\nspec.com.magrathea.trustengine.kms.signing.SigningRequestFingerprintSpec describes record com.magrathea.trustengine.kms.signing.SigningRequestFingerprint; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningRequestFingerprint.java\nspec.com.magrathea.trustengine.kms.signing.SigningSchemeSpec describes enum com.magrathea.trustengine.kms.signing.SigningScheme; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningScheme.java\nspec.com.magrathea.trustengine.kms.signing.SigningSuccessResultSpec describes record com.magrathea.trustengine.kms.signing.SigningSuccessResult; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningSuccessResult.java\nspec.com.magrathea.trustengine.kms.signing.SigningTerminalOutcomeSpec describes enum com.magrathea.trustengine.kms.signing.SigningTerminalOutcome; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningTerminalOutcome.java\nspec.com.magrathea.trustengine.kms.signing.SigningTerminalResultSpec describes interface com.magrathea.trustengine.kms.signing.SigningTerminalResult; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningTerminalResult.java\nspec.com.magrathea.trustengine.kms.signing.SigningUncertainResultSpec describes record com.magrathea.trustengine.kms.signing.SigningUncertainResult; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningUncertainResult.java\nCompilation up to date (97 source file(s), target/javaspec-classes).\nExamples: 50 total, 50 passed, 0 failed, 0 broken, 0 skipped, 0 pending.\n",
+      "exitCode": 0,
+      "summary": "baseline50"
+    },
+    {
+      "sequence": 157,
+      "timestamp": "2026-07-17T00:37:36.233Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec describe com.magrathea.trustengine.kms.encryption.NonceFixedField",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "describeNewSubject"
+    },
+    {
+      "sequence": 158,
+      "timestamp": "2026-07-17T00:37:36.518Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec describe com.magrathea.trustengine.kms.encryption.NonceFixedField",
+        "timeout": 120
+      },
+      "result": "Generated specification support: target/generated-sources/javaspec/spec/com/magrathea/trustengine/kms/encryption/NonceFixedFieldSpecSupport.java\nGenerated specification: src/test/java/spec/com/magrathea/trustengine/kms/encryption/NonceFixedFieldSpec.java\nSpecification class: spec.com.magrathea.trustengine.kms.encryption.NonceFixedFieldSpec\nDescribed class: com.magrathea.trustengine.kms.encryption.NonceFixedField\nNo production class was generated. Run `javaspec run` to continue the PHPSpec-style workflow.\n",
+      "exitCode": 0,
+      "summary": "describeNewSubject"
+    },
+    {
+      "sequence": 169,
+      "timestamp": "2026-07-17T00:37:45.562Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "sha256sum trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/NonceFixedFieldSpec.java && test ! -e trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/NonceFixedField.java && printf 'production=ABSENT\\nexception=ABSENT\\n'"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "preEditHashesAndAbsence"
+    },
+    {
+      "sequence": 170,
+      "timestamp": "2026-07-17T00:37:45.562Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "sha256sum trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/NonceFixedFieldSpec.java && test ! -e trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/NonceFixedField.java && printf 'production=ABSENT\\nexception=ABSENT\\n'"
+      },
+      "result": "832bd8d747a0544d8a76135d987c4764ad3c6011bcf407df37b5ebb5bd6b7d55  trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/NonceFixedFieldSpec.java\nproduction=ABSENT\nexception=ABSENT\n",
+      "exitCode": 0,
+      "summary": "preEditHashesAndAbsence"
+    },
+    {
+      "sequence": 175,
+      "timestamp": "2026-07-17T00:38:16.662Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/NonceFixedFieldSpec.java",
+        "edits": [
+          {
+            "oldText": "import com.magrathea.trustengine.kms.encryption.NonceFixedField;\n\npublic class NonceFixedFieldSpec extends NonceFixedFieldSpecSupport {\n    public void it_is_initializable() {\n        shouldHaveType(NonceFixedField.class);\n    }\n}\n",
+            "newText": "import com.magrathea.trustengine.kms.encryption.NonceFixedField;\n\nimport java.lang.reflect.InvocationTargetException;\nimport java.util.Arrays;\n\npublic class NonceFixedFieldSpec extends NonceFixedFieldSpecSupport {\n    /**\n     * ADR 0013; REQ-KMS-KEY-LIFECYCLE-002 and REQ-KMS-PLAINTEXT-CUSTODY-017.\n     */\n    public void it_preserves_exactly_eight_opaque_bytes_as_an_immutable_value() {\n        byte[] suppliedBytes = {0, 1, 2, 3, 4, 5, 6, (byte) 255};\n\n        shouldBeARecord();\n        beConstructedWith(suppliedBytes);\n\n        byte[] expectedBytes = suppliedBytes.clone();\n        NonceFixedField fixedField = new NonceFixedField(suppliedBytes);\n        suppliedBytes[0] = 9;\n        shouldEqual(Arrays.equals(fixedField.bytes(), expectedBytes), true);\n\n        byte[] exposedBytes = fixedField.bytes();\n        exposedBytes[1] = 10;\n        shouldEqual(Arrays.equals(fixedField.bytes(), expectedBytes), true);\n\n        NonceFixedField equalFixedField = new NonceFixedField(expectedBytes.clone());\n        shouldEqual(fixedField, equalFixedField);\n        shouldEqual(fixedField.hashCode(), equalFixedField.hashCode());\n\n        byte[] differentBytes = expectedBytes.clone();\n        differentBytes[7] = 7;\n        shouldEqual(fixedField.equals(new NonceFixedField(differentBytes)), false);\n\n        assertInvalidFixedField(null);\n        assertInvalidFixedField(new byte[0]);\n        assertInvalidFixedField(new byte[] {18, 52});\n        assertInvalidFixedField(new byte[7]);\n        assertInvalidFixedField(new byte[9]);\n    }\n\n    private void assertInvalidFixedField(byte[] invalidBytes) {\n        try {\n            new NonceFixedField(invalidBytes);\n            throw new AssertionError(\"Expected an invalid nonce fixed field to be rejected\");\n        } catch (IllegalArgumentException invalidFixedField) {\n            shouldEqual(\n                    invalidFixedField.getClass().getName(),\n                    \"com.magrathea.trustengine.kms.encryption.InvalidNonceFixedFieldException\");\n            shouldEqual(readCode(invalidFixedField), \"INVALID_NONCE_FIXED_FIELD\");\n            shouldEqual(\n                    invalidFixedField.getMessage(),\n                    \"NonceFixedField must contain exactly 8 opaque bytes\");\n            shouldEqual(invalidFixedField.getMessage().contains(\"18\"), false);\n            shouldEqual(invalidFixedField.getMessage().contains(\"52\"), false);\n        }\n    }\n\n    private String readCode(IllegalArgumentException invalidFixedField) {\n        try {\n            return (String) invalidFixedField.getClass().getMethod(\"code\").invoke(invalidFixedField);\n        } catch (NoSuchMethodException | IllegalAccessException | InvocationTargetException reflectionFailure) {\n            throw new AssertionError(\"Expected a stable typed nonce fixed field failure\", reflectionFailure);\n        }\n    }\n}\n"
+          }
+        ]
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "singleSpecificationEdit"
+    },
+    {
+      "sequence": 176,
+      "timestamp": "2026-07-17T00:38:16.663Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/NonceFixedFieldSpec.java",
+        "edits": [
+          {
+            "oldText": "import com.magrathea.trustengine.kms.encryption.NonceFixedField;\n\npublic class NonceFixedFieldSpec extends NonceFixedFieldSpecSupport {\n    public void it_is_initializable() {\n        shouldHaveType(NonceFixedField.class);\n    }\n}\n",
+            "newText": "import com.magrathea.trustengine.kms.encryption.NonceFixedField;\n\nimport java.lang.reflect.InvocationTargetException;\nimport java.util.Arrays;\n\npublic class NonceFixedFieldSpec extends NonceFixedFieldSpecSupport {\n    /**\n     * ADR 0013; REQ-KMS-KEY-LIFECYCLE-002 and REQ-KMS-PLAINTEXT-CUSTODY-017.\n     */\n    public void it_preserves_exactly_eight_opaque_bytes_as_an_immutable_value() {\n        byte[] suppliedBytes = {0, 1, 2, 3, 4, 5, 6, (byte) 255};\n\n        shouldBeARecord();\n        beConstructedWith(suppliedBytes);\n\n        byte[] expectedBytes = suppliedBytes.clone();\n        NonceFixedField fixedField = new NonceFixedField(suppliedBytes);\n        suppliedBytes[0] = 9;\n        shouldEqual(Arrays.equals(fixedField.bytes(), expectedBytes), true);\n\n        byte[] exposedBytes = fixedField.bytes();\n        exposedBytes[1] = 10;\n        shouldEqual(Arrays.equals(fixedField.bytes(), expectedBytes), true);\n\n        NonceFixedField equalFixedField = new NonceFixedField(expectedBytes.clone());\n        shouldEqual(fixedField, equalFixedField);\n        shouldEqual(fixedField.hashCode(), equalFixedField.hashCode());\n\n        byte[] differentBytes = expectedBytes.clone();\n        differentBytes[7] = 7;\n        shouldEqual(fixedField.equals(new NonceFixedField(differentBytes)), false);\n\n        assertInvalidFixedField(null);\n        assertInvalidFixedField(new byte[0]);\n        assertInvalidFixedField(new byte[] {18, 52});\n        assertInvalidFixedField(new byte[7]);\n        assertInvalidFixedField(new byte[9]);\n    }\n\n    private void assertInvalidFixedField(byte[] invalidBytes) {\n        try {\n            new NonceFixedField(invalidBytes);\n            throw new AssertionError(\"Expected an invalid nonce fixed field to be rejected\");\n        } catch (IllegalArgumentException invalidFixedField) {\n            shouldEqual(\n                    invalidFixedField.getClass().getName(),\n                    \"com.magrathea.trustengine.kms.encryption.InvalidNonceFixedFieldException\");\n            shouldEqual(readCode(invalidFixedField), \"INVALID_NONCE_FIXED_FIELD\");\n            shouldEqual(\n                    invalidFixedField.getMessage(),\n                    \"NonceFixedField must contain exactly 8 opaque bytes\");\n            shouldEqual(invalidFixedField.getMessage().contains(\"18\"), false);\n            shouldEqual(invalidFixedField.getMessage().contains(\"52\"), false);\n        }\n    }\n\n    private String readCode(IllegalArgumentException invalidFixedField) {\n        try {\n            return (String) invalidFixedField.getClass().getMethod(\"code\").invoke(invalidFixedField);\n        } catch (NoSuchMethodException | IllegalAccessException | InvocationTargetException reflectionFailure) {\n            throw new AssertionError(\"Expected a stable typed nonce fixed field failure\", reflectionFailure);\n        }\n    }\n}\n"
+          }
+        ]
+      },
+      "result": "Successfully replaced 1 block(s) in trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/NonceFixedFieldSpec.java.",
+      "exitCode": 0,
+      "summary": "singleSpecificationEdit"
+    },
+    {
+      "sequence": 187,
+      "timestamp": "2026-07-17T00:38:27.343Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git diff --no-index -- /dev/null trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/NonceFixedFieldSpec.java || test $? -eq 1"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "specificationPatchReview"
+    },
+    {
+      "sequence": 188,
+      "timestamp": "2026-07-17T00:38:27.356Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git diff --no-index -- /dev/null trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/NonceFixedFieldSpec.java || test $? -eq 1"
+      },
+      "result": "diff --git a/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/NonceFixedFieldSpec.java b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/NonceFixedFieldSpec.java\nnew file mode 100644\nindex 0000000..37f8cf7\n--- /dev/null\n+++ b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/NonceFixedFieldSpec.java\n@@ -0,0 +1,66 @@\n+package spec.com.magrathea.trustengine.kms.encryption;\n+\n+import com.magrathea.trustengine.kms.encryption.NonceFixedField;\n+\n+import java.lang.reflect.InvocationTargetException;\n+import java.util.Arrays;\n+\n+public class NonceFixedFieldSpec extends NonceFixedFieldSpecSupport {\n+    /**\n+     * ADR 0013; REQ-KMS-KEY-LIFECYCLE-002 and REQ-KMS-PLAINTEXT-CUSTODY-017.\n+     */\n+    public void it_preserves_exactly_eight_opaque_bytes_as_an_immutable_value() {\n+        byte[] suppliedBytes = {0, 1, 2, 3, 4, 5, 6, (byte) 255};\n+\n+        shouldBeARecord();\n+        beConstructedWith(suppliedBytes);\n+\n+        byte[] expectedBytes = suppliedBytes.clone();\n+        NonceFixedField fixedField = new NonceFixedField(suppliedBytes);\n+        suppliedBytes[0] = 9;\n+        shouldEqual(Arrays.equals(fixedField.bytes(), expectedBytes), true);\n+\n+        byte[] exposedBytes = fixedField.bytes();\n+        exposedBytes[1] = 10;\n+        shouldEqual(Arrays.equals(fixedField.bytes(), expectedBytes), true);\n+\n+        NonceFixedField equalFixedField = new NonceFixedField(expectedBytes.clone());\n+        shouldEqual(fixedField, equalFixedField);\n+        shouldEqual(fixedField.hashCode(), equalFixedField.hashCode());\n+\n+        byte[] differentBytes = expectedBytes.clone();\n+        differentBytes[7] = 7;\n+        shouldEqual(fixedField.equals(new NonceFixedField(differentBytes)), false);\n+\n+        assertInvalidFixedField(null);\n+        assertInvalidFixedField(new byte[0]);\n+        assertInvalidFixedField(new byte[] {18, 52});\n+        assertInvalidFixedField(new byte[7]);\n+        assertInvalidFixedField(new byte[9]);\n+    }\n+\n+    private void assertInvalidFixedField(byte[] invalidBytes) {\n+        try {\n+            new NonceFixedField(invalidBytes);\n+            throw new AssertionError(\"Expected an invalid nonce fixed field to be rejected\");\n+        } catch (IllegalArgumentException invalidFixedField) {\n+            shouldEqual(\n+                    invalidFixedField.getClass().getName(),\n+                    \"com.magrathea.trustengine.kms.encryption.InvalidNonceFixedFieldException\");\n+            shouldEqual(readCode(invalidFixedField), \"INVALID_NONCE_FIXED_FIELD\");\n+            shouldEqual(\n+                    invalidFixedField.getMessage(),\n+                    \"NonceFixedField must contain exactly 8 opaque bytes\");\n+            shouldEqual(invalidFixedField.getMessage().contains(\"18\"), false);\n+            shouldEqual(invalidFixedField.getMessage().contains(\"52\"), false);\n+        }\n+    }\n+\n+    private String readCode(IllegalArgumentException invalidFixedField) {\n+        try {\n+            return (String) invalidFixedField.getClass().getMethod(\"code\").invoke(invalidFixedField);\n+        } catch (NoSuchMethodException | IllegalAccessException | InvocationTargetException reflectionFailure) {\n+            throw new AssertionError(\"Expected a stable typed nonce fixed field failure\", reflectionFailure);\n+        }\n+    }\n+}\n",
+      "exitCode": 0,
+      "summary": "specificationPatchReview"
+    },
+    {
+      "sequence": 193,
+      "timestamp": "2026-07-17T00:38:34.112Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --dry-run --compile --profile java21 --class com.magrathea.trustengine.kms.encryption.NonceFixedField --example it_preserves_exactly_eight_opaque_bytes_as_an_immutable_value --stop-on-failure --formatter pretty --report target/javaspec-nonce-fixed-field-red.json",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "structuralRed"
+    },
+    {
+      "sequence": 194,
+      "timestamp": "2026-07-17T00:38:34.495Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --dry-run --compile --profile java21 --class com.magrathea.trustengine.kms.encryption.NonceFixedField --example it_preserves_exactly_eight_opaque_bytes_as_an_immutable_value --stop-on-failure --formatter pretty --report target/javaspec-nonce-fixed-field-red.json",
+        "timeout": 120
+      },
+      "result": "Found 1 specification(s) in src/test/java.\nWould update specification support: target/generated-sources/javaspec/spec/com/magrathea/trustengine/kms/encryption/NonceFixedFieldSpecSupport.java\nspec.com.magrathea.trustengine.kms.encryption.NonceFixedFieldSpec describes missing record com.magrathea.trustengine.kms.encryption.NonceFixedField.\nSpec file: src/test/java/spec/com/magrathea/trustengine/kms/encryption/NonceFixedFieldSpec.java\nTarget path: src/main/java/com/magrathea/trustengine/kms/encryption/NonceFixedField.java\nWould generate record skeleton: src/main/java/com/magrathea/trustengine/kms/encryption/NonceFixedField.java\nDry-run found pending generation/update work; no files were written.\n\n\nCommand exited with code 1",
+      "exitCode": 1,
+      "summary": "structuralRed"
+    },
+    {
+      "sequence": 199,
+      "timestamp": "2026-07-17T00:38:44.035Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --generate --compile --profile java21 --class com.magrathea.trustengine.kms.encryption.NonceFixedField --example it_preserves_exactly_eight_opaque_bytes_as_an_immutable_value --stop-on-failure --formatter pretty --report target/javaspec-nonce-fixed-field-generated-red.json",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "javaspecGenerationAndGeneratedRed"
+    },
+    {
+      "sequence": 200,
+      "timestamp": "2026-07-17T00:38:44.953Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --generate --compile --profile java21 --class com.magrathea.trustengine.kms.encryption.NonceFixedField --example it_preserves_exactly_eight_opaque_bytes_as_an_immutable_value --stop-on-failure --formatter pretty --report target/javaspec-nonce-fixed-field-generated-red.json",
+        "timeout": 120
+      },
+      "result": "Found 1 specification(s) in src/test/java.\nUpdated specification support: target/generated-sources/javaspec/spec/com/magrathea/trustengine/kms/encryption/NonceFixedFieldSpecSupport.java\nspec.com.magrathea.trustengine.kms.encryption.NonceFixedFieldSpec describes missing record com.magrathea.trustengine.kms.encryption.NonceFixedField.\nSpec file: src/test/java/spec/com/magrathea/trustengine/kms/encryption/NonceFixedFieldSpec.java\nTarget path: src/main/java/com/magrathea/trustengine/kms/encryption/NonceFixedField.java\nGenerated record skeleton: src/main/java/com/magrathea/trustengine/kms/encryption/NonceFixedField.java\nCompilation failed:\n  src/test/java/spec/com/magrathea/trustengine/kms/encryption/NonceFixedFieldSpec.java:21:45: error: cannot find symbol   symbol:   method bytes()   location: variable fixedField of type com.magrathea.trustengine.kms.encryption.NonceFixedField\n  src/test/java/spec/com/magrathea/trustengine/kms/encryption/NonceFixedFieldSpec.java:23:41: error: cannot find symbol   symbol:   method bytes()   location: variable fixedField of type com.magrathea.trustengine.kms.encryption.NonceFixedField\n  src/test/java/spec/com/magrathea/trustengine/kms/encryption/NonceFixedFieldSpec.java:25:45: error: cannot find symbol   symbol:   method bytes()   location: variable fixedField of type com.magrathea.trustengine.kms.encryption.NonceFixedField\n\n\nCommand exited with code 1",
+      "exitCode": 1,
+      "summary": "javaspecGenerationAndGeneratedRed"
+    },
+    {
+      "sequence": 205,
+      "timestamp": "2026-07-17T00:38:47.623Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "read",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/NonceFixedField.java"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "generatedSubjectRead"
+    },
+    {
+      "sequence": 206,
+      "timestamp": "2026-07-17T00:38:47.623Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "read",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/NonceFixedField.java"
+      },
+      "result": "package com.magrathea.trustengine.kms.encryption;\n\npublic record NonceFixedField(byte[] suppliedBytes) { }\n",
+      "exitCode": 0,
+      "summary": "generatedSubjectRead"
+    },
+    {
+      "sequence": 211,
+      "timestamp": "2026-07-17T00:38:54.115Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "sha256sum trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/NonceFixedField.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/NonceFixedFieldSpec.java && test ! -e trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidNonceFixedFieldException.java && printf 'exception=ABSENT\\n'"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "generatedPreGreenHashes"
+    },
+    {
+      "sequence": 212,
+      "timestamp": "2026-07-17T00:38:54.116Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "sha256sum trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/NonceFixedField.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/NonceFixedFieldSpec.java && test ! -e trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidNonceFixedFieldException.java && printf 'exception=ABSENT\\n'"
+      },
+      "result": "7b1e1d8057816fdf6e6100ac57eb2a1585d7b91d560a6d16e8e6747d3370ae11  trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/NonceFixedField.java\n7e05aea3b23f700a6ce4ac8c50e69f6579cdcdffb684509a309ee1aacbfe3b28  trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/NonceFixedFieldSpec.java\nexception=ABSENT\n",
+      "exitCode": 0,
+      "summary": "generatedPreGreenHashes"
+    },
+    {
+      "sequence": 217,
+      "timestamp": "2026-07-17T00:39:04.901Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/NonceFixedField.java",
+        "edits": [
+          {
+            "oldText": "package com.magrathea.trustengine.kms.encryption;\n\npublic record NonceFixedField(byte[] suppliedBytes) { }\n",
+            "newText": "package com.magrathea.trustengine.kms.encryption;\n\nimport java.util.Arrays;\n\npublic record NonceFixedField(byte[] bytes) {\n    private static final int REQUIRED_LENGTH = 8;\n\n    public NonceFixedField {\n        if (bytes == null || bytes.length != REQUIRED_LENGTH) {\n            throw new InvalidNonceFixedFieldException();\n        }\n        bytes = bytes.clone();\n    }\n\n    @Override\n    public byte[] bytes() {\n        return bytes.clone();\n    }\n\n    @Override\n    public boolean equals(Object candidate) {\n        return this == candidate\n                || candidate instanceof NonceFixedField other\n                && Arrays.equals(bytes, other.bytes);\n    }\n\n    @Override\n    public int hashCode() {\n        return Arrays.hashCode(bytes);\n    }\n}\n"
+          }
+        ]
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "arrayValueGreenEdit"
+    },
+    {
+      "sequence": 218,
+      "timestamp": "2026-07-17T00:39:04.901Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/NonceFixedField.java",
+        "edits": [
+          {
+            "oldText": "package com.magrathea.trustengine.kms.encryption;\n\npublic record NonceFixedField(byte[] suppliedBytes) { }\n",
+            "newText": "package com.magrathea.trustengine.kms.encryption;\n\nimport java.util.Arrays;\n\npublic record NonceFixedField(byte[] bytes) {\n    private static final int REQUIRED_LENGTH = 8;\n\n    public NonceFixedField {\n        if (bytes == null || bytes.length != REQUIRED_LENGTH) {\n            throw new InvalidNonceFixedFieldException();\n        }\n        bytes = bytes.clone();\n    }\n\n    @Override\n    public byte[] bytes() {\n        return bytes.clone();\n    }\n\n    @Override\n    public boolean equals(Object candidate) {\n        return this == candidate\n                || candidate instanceof NonceFixedField other\n                && Arrays.equals(bytes, other.bytes);\n    }\n\n    @Override\n    public int hashCode() {\n        return Arrays.hashCode(bytes);\n    }\n}\n"
+          }
+        ]
+      },
+      "result": "Successfully replaced 1 block(s) in trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/NonceFixedField.java.",
+      "exitCode": 0,
+      "summary": "arrayValueGreenEdit"
+    },
+    {
+      "sequence": 229,
+      "timestamp": "2026-07-17T00:39:15.003Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "write",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidNonceFixedFieldException.java",
+        "content": "package com.magrathea.trustengine.kms.encryption;\n\npublic final class InvalidNonceFixedFieldException extends IllegalArgumentException {\n    private static final String CODE = \"INVALID_NONCE_FIXED_FIELD\";\n    private static final String MESSAGE =\n            \"NonceFixedField must contain exactly 8 opaque bytes\";\n\n    InvalidNonceFixedFieldException() {\n        super(MESSAGE);\n    }\n\n    public String code() {\n        return CODE;\n    }\n}\n"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "typedExceptionWrite"
+    },
+    {
+      "sequence": 230,
+      "timestamp": "2026-07-17T00:39:15.003Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "write",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidNonceFixedFieldException.java",
+        "content": "package com.magrathea.trustengine.kms.encryption;\n\npublic final class InvalidNonceFixedFieldException extends IllegalArgumentException {\n    private static final String CODE = \"INVALID_NONCE_FIXED_FIELD\";\n    private static final String MESSAGE =\n            \"NonceFixedField must contain exactly 8 opaque bytes\";\n\n    InvalidNonceFixedFieldException() {\n        super(MESSAGE);\n    }\n\n    public String code() {\n        return CODE;\n    }\n}\n"
+      },
+      "result": "Successfully wrote 442 bytes to trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidNonceFixedFieldException.java",
+      "exitCode": 0,
+      "summary": "typedExceptionWrite"
+    },
+    {
+      "sequence": 247,
+      "timestamp": "2026-07-17T00:39:32.863Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --class com.magrathea.trustengine.kms.encryption.NonceFixedField --example it_preserves_exactly_eight_opaque_bytes_as_an_immutable_value --stop-on-failure --formatter pretty --report target/javaspec-nonce-fixed-field-green.json",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "selectedGreen"
+    },
+    {
+      "sequence": 248,
+      "timestamp": "2026-07-17T00:39:33.871Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --class com.magrathea.trustengine.kms.encryption.NonceFixedField --example it_preserves_exactly_eight_opaque_bytes_as_an_immutable_value --stop-on-failure --formatter pretty --report target/javaspec-nonce-fixed-field-green.json",
+        "timeout": 120
+      },
+      "result": "Found 1 specification(s) in src/test/java.\nspec.com.magrathea.trustengine.kms.encryption.NonceFixedFieldSpec describes record com.magrathea.trustengine.kms.encryption.NonceFixedField; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/encryption/NonceFixedField.java\nCompiled 100 source file(s) to target/javaspec-classes.\nExample results:\n  PASSED spec.com.magrathea.trustengine.kms.encryption.NonceFixedFieldSpec#it_preserves_exactly_eight_opaque_bytes_as_an_immutable_value (it preserves exactly eight opaque bytes as an immutable value)\nExamples: 1 total, 1 passed, 0 failed, 0 broken, 0 skipped, 0 pending.\n",
+      "exitCode": 0,
+      "summary": "selectedGreen"
+    },
+    {
+      "sequence": 253,
+      "timestamp": "2026-07-17T00:39:38.813Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --class com.magrathea.trustengine.kms.encryption.NonceFixedField --formatter progress --report target/javaspec-nonce-fixed-field-full-spec.json",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "fullSubjectGreen"
+    },
+    {
+      "sequence": 254,
+      "timestamp": "2026-07-17T00:39:39.230Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --class com.magrathea.trustengine.kms.encryption.NonceFixedField --formatter progress --report target/javaspec-nonce-fixed-field-full-spec.json",
+        "timeout": 120
+      },
+      "result": "Found 1 specification(s) in src/test/java.\nspec.com.magrathea.trustengine.kms.encryption.NonceFixedFieldSpec describes record com.magrathea.trustengine.kms.encryption.NonceFixedField; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/encryption/NonceFixedField.java\nCompilation up to date (100 source file(s), target/javaspec-classes).\nExamples: 1 total, 1 passed, 0 failed, 0 broken, 0 skipped, 0 pending.\n",
+      "exitCode": 0,
+      "summary": "fullSubjectGreen"
+    },
+    {
+      "sequence": 259,
+      "timestamp": "2026-07-17T00:39:42.522Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter progress --report target/javaspec-nonce-fixed-field-full-domain.json",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "fullDomainGreen51"
+    },
+    {
+      "sequence": 260,
+      "timestamp": "2026-07-17T00:39:43.147Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter progress --report target/javaspec-nonce-fixed-field-full-domain.json",
+        "timeout": 120
+      },
+      "result": "Found 35 specification(s) in src/test/java.\nspec.com.magrathea.trustengine.kms.encryption.KmsEncryptionSchemeSpec describes enum com.magrathea.trustengine.kms.encryption.KmsEncryptionScheme; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/encryption/KmsEncryptionScheme.java\nspec.com.magrathea.trustengine.kms.encryption.NonceFixedFieldSpec describes record com.magrathea.trustengine.kms.encryption.NonceFixedField; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/encryption/NonceFixedField.java\nspec.com.magrathea.trustengine.kms.key.DestructionOperationIdSpec describes record com.magrathea.trustengine.kms.key.DestructionOperationId; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/DestructionOperationId.java\nspec.com.magrathea.trustengine.kms.key.KeyHandleSpec describes record com.magrathea.trustengine.kms.key.KeyHandle; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KeyHandle.java\nspec.com.magrathea.trustengine.kms.key.KeyLifecycleStateSpec describes enum com.magrathea.trustengine.kms.key.KeyLifecycleState; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KeyLifecycleState.java\nspec.com.magrathea.trustengine.kms.key.KeyMetadataSpec describes record com.magrathea.trustengine.kms.key.KeyMetadata; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java\nspec.com.magrathea.trustengine.kms.key.KeyOriginSpec describes enum com.magrathea.trustengine.kms.key.KeyOrigin; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KeyOrigin.java\nspec.com.magrathea.trustengine.kms.key.KmsKeyAlgorithmSpec describes enum com.magrathea.trustengine.kms.key.KmsKeyAlgorithm; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KmsKeyAlgorithm.java\nspec.com.magrathea.trustengine.kms.key.KmsKeyUsageSpec describes enum com.magrathea.trustengine.kms.key.KmsKeyUsage; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KmsKeyUsage.java\nspec.com.magrathea.trustengine.kms.policy.PolicyDecisionEffectSpec describes enum com.magrathea.trustengine.kms.policy.PolicyDecisionEffect; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyDecisionEffect.java\nspec.com.magrathea.trustengine.kms.policy.PolicyDecisionSpec describes record com.magrathea.trustengine.kms.policy.PolicyDecision; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyDecision.java\nspec.com.magrathea.trustengine.kms.policy.PolicyDenialEventSpec describes record com.magrathea.trustengine.kms.policy.PolicyDenialEvent; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyDenialEvent.java\nspec.com.magrathea.trustengine.kms.policy.PolicyEffectSpec describes enum com.magrathea.trustengine.kms.policy.PolicyEffect; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyEffect.java\nspec.com.magrathea.trustengine.kms.policy.PolicyEvaluationIdSpec describes record com.magrathea.trustengine.kms.policy.PolicyEvaluationId; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyEvaluationId.java\nspec.com.magrathea.trustengine.kms.policy.PolicyEvaluatorSpec describes com.magrathea.trustengine.kms.policy.PolicyEvaluator; class exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyEvaluator.java\nspec.com.magrathea.trustengine.kms.policy.PolicyIdSpec describes record com.magrathea.trustengine.kms.policy.PolicyId; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyId.java\nspec.com.magrathea.trustengine.kms.policy.PolicyOperationSpec describes enum com.magrathea.trustengine.kms.policy.PolicyOperation; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyOperation.java\nspec.com.magrathea.trustengine.kms.policy.PolicyRuleIdSpec describes record com.magrathea.trustengine.kms.policy.PolicyRuleId; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyRuleId.java\nspec.com.magrathea.trustengine.kms.policy.PolicyRuleSpec describes record com.magrathea.trustengine.kms.policy.PolicyRule; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyRule.java\nspec.com.magrathea.trustengine.kms.policy.PolicySnapshotSpec describes record com.magrathea.trustengine.kms.policy.PolicySnapshot; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicySnapshot.java\nspec.com.magrathea.trustengine.kms.policy.PolicyVersionSpec describes record com.magrathea.trustengine.kms.policy.PolicyVersion; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyVersion.java\nspec.com.magrathea.trustengine.kms.signing.Sha256PrehashedDigestSpec describes record com.magrathea.trustengine.kms.signing.Sha256PrehashedDigest; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/Sha256PrehashedDigest.java\nspec.com.magrathea.trustengine.kms.signing.SigningAuditEventIdSpec describes record com.magrathea.trustengine.kms.signing.SigningAuditEventId; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningAuditEventId.java\nspec.com.magrathea.trustengine.kms.signing.SigningAuditEventTypeSpec describes enum com.magrathea.trustengine.kms.signing.SigningAuditEventType; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningAuditEventType.java\nspec.com.magrathea.trustengine.kms.signing.SigningFailureResultSpec describes record com.magrathea.trustengine.kms.signing.SigningFailureResult; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningFailureResult.java\nspec.com.magrathea.trustengine.kms.signing.SigningOperationIdSpec describes record com.magrathea.trustengine.kms.signing.SigningOperationId; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationId.java\nspec.com.magrathea.trustengine.kms.signing.SigningOperationKindSpec describes enum com.magrathea.trustengine.kms.signing.SigningOperationKind; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationKind.java\nspec.com.magrathea.trustengine.kms.signing.SigningOperationStateSpec describes record com.magrathea.trustengine.kms.signing.SigningOperationState; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationState.java\nspec.com.magrathea.trustengine.kms.signing.SigningRequestBindingSpec describes record com.magrathea.trustengine.kms.signing.SigningRequestBinding; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningRequestBinding.java\nspec.com.magrathea.trustengine.kms.signing.SigningRequestFingerprintSpec describes record com.magrathea.trustengine.kms.signing.SigningRequestFingerprint; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningRequestFingerprint.java\nspec.com.magrathea.trustengine.kms.signing.SigningSchemeSpec describes enum com.magrathea.trustengine.kms.signing.SigningScheme; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningScheme.java\nspec.com.magrathea.trustengine.kms.signing.SigningSuccessResultSpec describes record com.magrathea.trustengine.kms.signing.SigningSuccessResult; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningSuccessResult.java\nspec.com.magrathea.trustengine.kms.signing.SigningTerminalOutcomeSpec describes enum com.magrathea.trustengine.kms.signing.SigningTerminalOutcome; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningTerminalOutcome.java\nspec.com.magrathea.trustengine.kms.signing.SigningTerminalResultSpec describes interface com.magrathea.trustengine.kms.signing.SigningTerminalResult; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningTerminalResult.java\nspec.com.magrathea.trustengine.kms.signing.SigningUncertainResultSpec describes record com.magrathea.trustengine.kms.signing.SigningUncertainResult; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningUncertainResult.java\nCompilation up to date (100 source file(s), target/javaspec-classes).\nExamples: 51 total, 51 passed, 0 failed, 0 broken, 0 skipped, 0 pending.\n",
+      "exitCode": 0,
+      "summary": "fullDomainGreen51"
+    },
+    {
+      "sequence": 289,
+      "timestamp": "2026-07-17T00:40:06.192Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "log=trust-engine-kms-domain/target/nonce-fixed-field-maven-verify.log; mvn -pl trust-engine-kms-domain -am verify >\"$log\" 2>&1; status=$?; printf 'exit=%s\\n' \"$status\"; sha256sum \"$log\"; rg 'Tests run:|Examples:|BUILD (SUCCESS|FAILURE)|Reactor Summary' \"$log\" | tail -n 20; exit \"$status\"",
+        "timeout": 300
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "mavenGreen51"
+    },
+    {
+      "sequence": 290,
+      "timestamp": "2026-07-17T00:40:10.552Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "log=trust-engine-kms-domain/target/nonce-fixed-field-maven-verify.log; mvn -pl trust-engine-kms-domain -am verify >\"$log\" 2>&1; status=$?; printf 'exit=%s\\n' \"$status\"; sha256sum \"$log\"; rg 'Tests run:|Examples:|BUILD (SUCCESS|FAILURE)|Reactor Summary' \"$log\" | tail -n 20; exit \"$status\"",
+        "timeout": 300
+      },
+      "result": "exit=0\n0ee6a8ac51d1d04d106acdcd5d30eb56d4eb0994eaac243b4629010f425b806d  trust-engine-kms-domain/target/nonce-fixed-field-maven-verify.log\n[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s -- in spec.com.magrathea.trustengine.kms.policy.PolicySnapshotSpec\n[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s -- in spec.com.magrathea.trustengine.kms.policy.PolicyVersionSpec\n[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s -- in spec.com.magrathea.trustengine.kms.signing.Sha256PrehashedDigestSpec\n[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s -- in spec.com.magrathea.trustengine.kms.signing.SigningAuditEventIdSpec\n[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in spec.com.magrathea.trustengine.kms.signing.SigningAuditEventTypeSpec\n[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s -- in spec.com.magrathea.trustengine.kms.signing.SigningFailureResultSpec\n[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s -- in spec.com.magrathea.trustengine.kms.signing.SigningOperationIdSpec\n[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s -- in spec.com.magrathea.trustengine.kms.signing.SigningOperationKindSpec\n[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s -- in spec.com.magrathea.trustengine.kms.signing.SigningOperationStateSpec\n[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s -- in spec.com.magrathea.trustengine.kms.signing.SigningRequestBindingSpec\n[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in spec.com.magrathea.trustengine.kms.signing.SigningRequestFingerprintSpec\n[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s -- in spec.com.magrathea.trustengine.kms.signing.SigningSchemeSpec\n[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s -- in spec.com.magrathea.trustengine.kms.signing.SigningSuccessResultSpec\n[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in spec.com.magrathea.trustengine.kms.signing.SigningTerminalOutcomeSpec\n[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s -- in spec.com.magrathea.trustengine.kms.signing.SigningTerminalResultSpec\n[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in spec.com.magrathea.trustengine.kms.signing.SigningUncertainResultSpec\n[INFO] Tests run: 51, Failures: 0, Errors: 0, Skipped: 0\n[INFO] javaspec: Examples: 51 total, 51 passed, 0 failed, 0 broken, 0 skipped, 0 pending.\n[INFO] Reactor Summary for Magrathea PKI Trust Engine 1.0.0-SNAPSHOT:\n[INFO] BUILD SUCCESS\n",
+      "exitCode": 0,
+      "summary": "mavenGreen51"
+    },
+    {
+      "sequence": 295,
+      "timestamp": "2026-07-17T00:40:25.572Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "sha256sum \\\n  trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidNonceFixedFieldException.java \\\n  trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/NonceFixedField.java \\\n  trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/NonceFixedFieldSpec.java \\\n  trust-engine-kms-domain/target/javaspec-nonce-fixed-field-red.json \\\n  trust-engine-kms-domain/target/javaspec-nonce-fixed-field-green.json \\\n  trust-engine-kms-domain/target/javaspec-nonce-fixed-field-full-spec.json \\\n  trust-engine-kms-domain/target/javaspec-nonce-fixed-field-full-domain.json \\\n  trust-engine-kms-domain/target/nonce-fixed-field-maven-verify.log"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "postEditAndReportHashes"
+    },
+    {
+      "sequence": 296,
+      "timestamp": "2026-07-17T00:40:25.572Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "sha256sum \\\n  trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidNonceFixedFieldException.java \\\n  trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/NonceFixedField.java \\\n  trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/NonceFixedFieldSpec.java \\\n  trust-engine-kms-domain/target/javaspec-nonce-fixed-field-red.json \\\n  trust-engine-kms-domain/target/javaspec-nonce-fixed-field-green.json \\\n  trust-engine-kms-domain/target/javaspec-nonce-fixed-field-full-spec.json \\\n  trust-engine-kms-domain/target/javaspec-nonce-fixed-field-full-domain.json \\\n  trust-engine-kms-domain/target/nonce-fixed-field-maven-verify.log"
+      },
+      "result": "17f837dc87753cfef3dac98001ab613dc6f4bc43e2891def4475d1ad30e3448a  trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidNonceFixedFieldException.java\n17b5c7070e7d9aa58a706c62bc5c4c37a8e3b55331d38b9b20afb54f6dde1cc5  trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/NonceFixedField.java\n7e05aea3b23f700a6ce4ac8c50e69f6579cdcdffb684509a309ee1aacbfe3b28  trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/NonceFixedFieldSpec.java\nsha256sum: trust-engine-kms-domain/target/javaspec-nonce-fixed-field-red.json: File o directory non esistente\n68d5e34fc739f6b71bd354a2295bac0ff30abeca696b5aa74ae799860011473d  trust-engine-kms-domain/target/javaspec-nonce-fixed-field-green.json\nb81ad4f9a09d9d3d801357bd1519148e6b6063425388681d6bae504f0a168e33  trust-engine-kms-domain/target/javaspec-nonce-fixed-field-full-spec.json\ncb3c5061f0de91c0f4ec68e98dff3b5a2e56e6f2b402b735028a525b3d2874a9  trust-engine-kms-domain/target/javaspec-nonce-fixed-field-full-domain.json\n0ee6a8ac51d1d04d106acdcd5d30eb56d4eb0994eaac243b4629010f425b806d  trust-engine-kms-domain/target/nonce-fixed-field-maven-verify.log\n\n\nCommand exited with code 1",
+      "exitCode": 1,
+      "summary": "postEditAndReportHashes"
+    },
+    {
+      "sequence": 301,
+      "timestamp": "2026-07-17T00:40:33.902Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git add -- \\\n  trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidNonceFixedFieldException.java \\\n  trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/NonceFixedField.java \\\n  trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/NonceFixedFieldSpec.java && \\\ngit diff --cached --check && \\\ngit diff --cached --stat && \\\ngit diff --cached -- \\\n  trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidNonceFixedFieldException.java \\\n  trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/NonceFixedField.java \\\n  trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/NonceFixedFieldSpec.java && \\\ngit status --short",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "stageAndCompletePatchReview"
+    },
+    {
+      "sequence": 302,
+      "timestamp": "2026-07-17T00:40:33.917Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git add -- \\\n  trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidNonceFixedFieldException.java \\\n  trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/NonceFixedField.java \\\n  trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/NonceFixedFieldSpec.java && \\\ngit diff --cached --check && \\\ngit diff --cached --stat && \\\ngit diff --cached -- \\\n  trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidNonceFixedFieldException.java \\\n  trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/NonceFixedField.java \\\n  trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/NonceFixedFieldSpec.java && \\\ngit status --short",
+        "timeout": 120
+      },
+      "result": " .../InvalidNonceFixedFieldException.java           | 15 +++++\n .../kms/encryption/NonceFixedField.java            | 31 ++++++++++\n .../kms/encryption/NonceFixedFieldSpec.java        | 66 ++++++++++++++++++++++\n 3 files changed, 112 insertions(+)\ndiff --git a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidNonceFixedFieldException.java b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidNonceFixedFieldException.java\nnew file mode 100644\nindex 0000000..8b8df7c\n--- /dev/null\n+++ b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidNonceFixedFieldException.java\n@@ -0,0 +1,15 @@\n+package com.magrathea.trustengine.kms.encryption;\n+\n+public final class InvalidNonceFixedFieldException extends IllegalArgumentException {\n+    private static final String CODE = \"INVALID_NONCE_FIXED_FIELD\";\n+    private static final String MESSAGE =\n+            \"NonceFixedField must contain exactly 8 opaque bytes\";\n+\n+    InvalidNonceFixedFieldException() {\n+        super(MESSAGE);\n+    }\n+\n+    public String code() {\n+        return CODE;\n+    }\n+}\ndiff --git a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/NonceFixedField.java b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/NonceFixedField.java\nnew file mode 100644\nindex 0000000..a6e3365\n--- /dev/null\n+++ b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/NonceFixedField.java\n@@ -0,0 +1,31 @@\n+package com.magrathea.trustengine.kms.encryption;\n+\n+import java.util.Arrays;\n+\n+public record NonceFixedField(byte[] bytes) {\n+    private static final int REQUIRED_LENGTH = 8;\n+\n+    public NonceFixedField {\n+        if (bytes == null || bytes.length != REQUIRED_LENGTH) {\n+            throw new InvalidNonceFixedFieldException();\n+        }\n+        bytes = bytes.clone();\n+    }\n+\n+    @Override\n+    public byte[] bytes() {\n+        return bytes.clone();\n+    }\n+\n+    @Override\n+    public boolean equals(Object candidate) {\n+        return this == candidate\n+                || candidate instanceof NonceFixedField other\n+                && Arrays.equals(bytes, other.bytes);\n+    }\n+\n+    @Override\n+    public int hashCode() {\n+        return Arrays.hashCode(bytes);\n+    }\n+}\ndiff --git a/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/NonceFixedFieldSpec.java b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/NonceFixedFieldSpec.java\nnew file mode 100644\nindex 0000000..37f8cf7\n--- /dev/null\n+++ b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/NonceFixedFieldSpec.java\n@@ -0,0 +1,66 @@\n+package spec.com.magrathea.trustengine.kms.encryption;\n+\n+import com.magrathea.trustengine.kms.encryption.NonceFixedField;\n+\n+import java.lang.reflect.InvocationTargetException;\n+import java.util.Arrays;\n+\n+public class NonceFixedFieldSpec extends NonceFixedFieldSpecSupport {\n+    /**\n+     * ADR 0013; REQ-KMS-KEY-LIFECYCLE-002 and REQ-KMS-PLAINTEXT-CUSTODY-017.\n+     */\n+    public void it_preserves_exactly_eight_opaque_bytes_as_an_immutable_value() {\n+        byte[] suppliedBytes = {0, 1, 2, 3, 4, 5, 6, (byte) 255};\n+\n+        shouldBeARecord();\n+        beConstructedWith(suppliedBytes);\n+\n+        byte[] expectedBytes = suppliedBytes.clone();\n+        NonceFixedField fixedField = new NonceFixedField(suppliedBytes);\n+        suppliedBytes[0] = 9;\n+        shouldEqual(Arrays.equals(fixedField.bytes(), expectedBytes), true);\n+\n+        byte[] exposedBytes = fixedField.bytes();\n+        exposedBytes[1] = 10;\n+        shouldEqual(Arrays.equals(fixedField.bytes(), expectedBytes), true);\n+\n+        NonceFixedField equalFixedField = new NonceFixedField(expectedBytes.clone());\n+        shouldEqual(fixedField, equalFixedField);\n+        shouldEqual(fixedField.hashCode(), equalFixedField.hashCode());\n+\n+        byte[] differentBytes = expectedBytes.clone();\n+        differentBytes[7] = 7;\n+        shouldEqual(fixedField.equals(new NonceFixedField(differentBytes)), false);\n+\n+        assertInvalidFixedField(null);\n+        assertInvalidFixedField(new byte[0]);\n+        assertInvalidFixedField(new byte[] {18, 52});\n+        assertInvalidFixedField(new byte[7]);\n+        assertInvalidFixedField(new byte[9]);\n+    }\n+\n+    private void assertInvalidFixedField(byte[] invalidBytes) {\n+        try {\n+            new NonceFixedField(invalidBytes);\n+            throw new AssertionError(\"Expected an invalid nonce fixed field to be rejected\");\n+        } catch (IllegalArgumentException invalidFixedField) {\n+            shouldEqual(\n+                    invalidFixedField.getClass().getName(),\n+                    \"com.magrathea.trustengine.kms.encryption.InvalidNonceFixedFieldException\");\n+            shouldEqual(readCode(invalidFixedField), \"INVALID_NONCE_FIXED_FIELD\");\n+            shouldEqual(\n+                    invalidFixedField.getMessage(),\n+                    \"NonceFixedField must contain exactly 8 opaque bytes\");\n+            shouldEqual(invalidFixedField.getMessage().contains(\"18\"), false);\n+            shouldEqual(invalidFixedField.getMessage().contains(\"52\"), false);\n+        }\n+    }\n+\n+    private String readCode(IllegalArgumentException invalidFixedField) {\n+        try {\n+            return (String) invalidFixedField.getClass().getMethod(\"code\").invoke(invalidFixedField);\n+        } catch (NoSuchMethodException | IllegalAccessException | InvocationTargetException reflectionFailure) {\n+            throw new AssertionError(\"Expected a stable typed nonce fixed field failure\", reflectionFailure);\n+        }\n+    }\n+}\nA  trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidNonceFixedFieldException.java\nA  trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/NonceFixedField.java\nA  trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/NonceFixedFieldSpec.java\n?? .ide/\n",
+      "exitCode": 0,
+      "summary": "stageAndCompletePatchReview"
+    },
+    {
+      "sequence": 307,
+      "timestamp": "2026-07-17T00:40:37.764Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git commit -m \"feat(kms): add immutable nonce fixed field\"",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "implementationCommit"
+    },
+    {
+      "sequence": 308,
+      "timestamp": "2026-07-17T00:40:37.765Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git commit -m \"feat(kms): add immutable nonce fixed field\"",
+        "timeout": 120
+      },
+      "result": "[master 288d7dc] feat(kms): add immutable nonce fixed field\n 3 files changed, 112 insertions(+)\n create mode 100644 trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidNonceFixedFieldException.java\n create mode 100644 trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/NonceFixedField.java\n create mode 100644 trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/NonceFixedFieldSpec.java\n",
+      "exitCode": 0,
+      "summary": "implementationCommit"
+    },
+    {
+      "sequence": 313,
+      "timestamp": "2026-07-17T00:40:41.775Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "printf 'FINAL_COMMIT=%s\\nFINAL_TREE=%s\\n' \"$(git rev-parse HEAD)\" \"$(git rev-parse HEAD^{tree})\"; git show --format='COMMIT=%H%nPARENT=%P%nSUBJECT=%s' --name-status --stat HEAD; git status --short"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "finalGitHashesAndScope"
+    },
+    {
+      "sequence": 314,
+      "timestamp": "2026-07-17T00:40:41.788Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "printf 'FINAL_COMMIT=%s\\nFINAL_TREE=%s\\n' \"$(git rev-parse HEAD)\" \"$(git rev-parse HEAD^{tree})\"; git show --format='COMMIT=%H%nPARENT=%P%nSUBJECT=%s' --name-status --stat HEAD; git status --short"
+      },
+      "result": "FINAL_COMMIT=288d7dc8d67bc6b6ca87b5b1a9dc800a1277eeb4\nFINAL_TREE=af84c7ae3d84c192aa67bb25ebf0cfb8a74a9731\nCOMMIT=288d7dc8d67bc6b6ca87b5b1a9dc800a1277eeb4\nPARENT=e747445f9ec9201e605d15d1dba620cd5a7c896b\nSUBJECT=feat(kms): add immutable nonce fixed field\n\nA\ttrust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidNonceFixedFieldException.java\nA\ttrust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/NonceFixedField.java\nA\ttrust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/NonceFixedFieldSpec.java\n?? .ide/\n",
+      "exitCode": 0,
+      "summary": "finalGitHashesAndScope"
+    },
+    {
+      "sequence": 342,
+      "timestamp": "2026-07-17T00:42:14.843Z",
+      "eventType": "assistant_handoff",
+      "actor": "spec-driven",
+      "toolName": null,
+      "arguments": null,
+      "result": "```yaml\nhandoff:\n  outcome: BEHAVIOR_VERIFIED\n  sliceId: kms-encryption-nonce-fixed-field\n  workflowName: bdd-java\n  implementationPromptVersion: bdd-java-spec-driven-v9\n\n  requirements:\n    - ADR-0013\n    - REQ-KMS-KEY-LIFECYCLE-002\n    - REQ-KMS-PLAINTEXT-CUSTODY-017\n\n  approvedBehavior: >\n    NonceFixedField preserves exactly eight opaque bytes as an immutable,\n    content-valued domain value and rejects null or any other length through\n    one stable non-echoing typed exception.\n\n  captureMode: RAW_EVENT_STREAM\n  implementationTraceId: fb554fd6-b881-4aaa-bdc8-00e46c79364e\n  rawEventStreamLocation: /home/paperboy/.pi/agent/trajectories/019f5dc5-436e-7600-9301-15f4d2cd4e03/fb554fd6-b881-4aaa-bdc8-00e46c79364e/events.jsonl\n  rawEventStreamStatus: OPEN_AWAITING_PARENT_SEAL\n  datasetRecordingRequested: true\n\n  toolRegistryFingerprint: e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5\n  javaspecFingerprint:\n    launcherVersion: 1.0.0-RC4-dev-4a140c9\n    jarSha256: 09d4270b13c761d76ac27b876b4d883dace290477b3314ffbded008e97c84ba6\n\n  productionCreationMode: JAVASPEC_RUN_GENERATE\n  generationToolCallId: call_typhbgTVpbvUweYUaTEG208f|fc_06b4229c6e2c9e0c016a5979931eac81919891843ef2cac842\n  generationCommand: >\n    cd trust-engine-kms-domain &&\n    ../bin/javaspec run --generate --compile --profile java21\n    --class com.magrathea.trustengine.kms.encryption.NonceFixedField\n    --example it_preserves_exactly_eight_opaque_bytes_as_an_immutable_value\n    --stop-on-failure --formatter pretty\n    --report target/javaspec-nonce-fixed-field-generated-red.json\n  generatedOutputLine: \"Generated record skeleton: src/main/java/com/magrathea/trustengine/kms/encryption/NonceFixedField.java\"\n  generatedProductionPath: trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/NonceFixedField.java\n\n  baseCommit: e747445f9ec9201e605d15d1dba620cd5a7c896b\n  baseTree: 105df0ca3460baba2d6514b260b0778562aea1d6\n  finalCommit: 288d7dc8d67bc6b6ca87b5b1a9dc800a1277eeb4\n  finalTree: af84c7ae3d84c192aa67bb25ebf0cfb8a74a9731\n\n  filesChanged:\n    - trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidNonceFixedFieldException.java\n    - trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/NonceFixedField.java\n    - trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/NonceFixedFieldSpec.java\n\n  preEditHashes:\n    NonceFixedFieldSpec.java: 832bd8d747a0544d8a76135d987c4764ad3c6011bcf407df37b5ebb5bd6b7d55\n    generated-NonceFixedField.java: 7b1e1d8057816fdf6e6100ac57eb2a1585d7b91d560a6d16e8e6747d3370ae11\n    InvalidNonceFixedFieldException.java: ABSENT\n  postEditHashes:\n    InvalidNonceFixedFieldException.java: 17f837dc87753cfef3dac98001ab613dc6f4bc43e2891def4475d1ad30e3448a\n    NonceFixedField.java: 17b5c7070e7d9aa58a706c62bc5c4c37a8e3b55331d38b9b20afb54f6dde1cc5\n    NonceFixedFieldSpec.java: 7e05aea3b23f700a6ce4ac8c50e69f6579cdcdffb684509a309ee1aacbfe3b28\n\n  redEvidence:\n    classification: MISSING_PRODUCTION_MEMBER\n    command: >\n      ../bin/javaspec run --dry-run --compile --profile java21\n      --class com.magrathea.trustengine.kms.encryption.NonceFixedField\n      --example it_preserves_exactly_eight_opaque_bytes_as_an_immutable_value\n    exitCode: 1\n    summary: >\n      Missing NonceFixedField record; JavaSpec predicted the exact production\n      path and wrote no files.\n    generatedRedClassification: COMPILATION_FAILURE\n    generatedRedSummary: >\n      Generated skeleton compiled without the specified bytes() member;\n      three missing-member diagnostics preserved before GREEN.\n    exampleExecutionStatus: NOT_EXECUTED_COMPILATION_FAILED\n    generationStatus: APPLIED_EXPECTED_SKELETON\n    overallStatus: RED\n\n  greenEvidence:\n    selectedExample: \"1 passed, 0 failed, 0 broken, 0 skipped, 0 pending\"\n    completeSpecification: \"1 passed, 0 failed, 0 broken, 0 skipped, 0 pending\"\n    completeDomainJavaSpec: \"51 passed, 0 failed, 0 broken, 0 skipped, 0 pending\"\n    moduleVerification: \"BUILD SUCCESS; 51 tests; JavaSpec 51/51\"\n    pendingStubCount: 0\n\n  verificationCommands:\n    - command: \"../bin/javaspec run --compile --profile java21 --class com.magrathea.trustengine.kms.encryption.NonceFixedField --example it_preserves_exactly_eight_opaque_bytes_as_an_immutable_value\"\n      exitCode: 0\n    - command: \"../bin/javaspec run --compile --profile java21 --class com.magrathea.trustengine.kms.encryption.NonceFixedField\"\n      exitCode: 0\n    - command: \"../bin/javaspec run --compile --profile java21\"\n      exitCode: 0\n    - command: \"mvn -pl trust-engine-kms-domain -am verify\"\n      exitCode: 0\n\n  reports:\n    selectedGreen:\n      path: trust-engine-kms-domain/target/javaspec-nonce-fixed-field-green.json\n      sha256: 68d5e34fc739f6b71bd354a2295bac0ff30abeca696b5aa74ae799860011473d\n    completeSpecification:\n      path: trust-engine-kms-domain/target/javaspec-nonce-fixed-field-full-spec.json\n      sha256: b81ad4f9a09d9d3d801357bd1519148e6b6063425388681d6bae504f0a168e33\n    completeDomain:\n      path: trust-engine-kms-domain/target/javaspec-nonce-fixed-field-full-domain.json\n      sha256: cb3c5061f0de91c0f4ec68e98dff3b5a2e56e6f2b402b735028a525b3d2874a9\n    mavenVerify:\n      path: trust-engine-kms-domain/target/nonce-fixed-field-maven-verify.log\n      sha256: 0ee6a8ac51d1d04d106acdcd5d30eb56d4eb0994eaac243b4629010f425b806d\n\n  patch:\n    commit: 288d7dc8d67bc6b6ca87b5b1a9dc800a1277eeb4\n    subject: \"feat(kms): add immutable nonce fixed field\"\n    summary: \"3 files changed, 112 insertions\"\n    unexpectedChanges: false\n    preExistingUntracked: \".ide/\"\n\n  stopReason: NONE\n  suspectedOwner: NONE\n  contextMetricsStatus: UNAVAILABLE_NOT_EXPOSED_BY_HARNESS\n  observableRationale: >\n    The record clones input and accessor output, explicitly implements\n    byte-content equality/hash, preserves all byte values, and has no nonce\n    generation, counter, journal, provider, construction, or encoding aliases.\n  nextRecommendedAction: >\n    bdd-java-planner should seal raw trace fb554fd6-b881-4aaa-bdc8-00e46c79364e,\n    add sealed path/SHA-256, and delegate independent validation to dataset-writer.\n```",
+      "exitCode": null,
+      "summary": "implementationHandoff"
+    }
+  ],
+  "patches": [
+    {
+      "path": "docs/dataset/artifacts/0065-nonce-fixed-field-immutable-eight-byte/worktree.patch",
+      "sha256": "15501404adaa81bd729f4f19c4f8b1ffddfc95abcd8f40603f4da64090d6094c",
+      "byteSize": 5473,
+      "description": "Exact direct-child three-file patch."
+    }
+  ],
+  "verification": {
+    "commands": [
+      {
+        "command": "sealed pre-baseline launcher fingerprint and Java 21 baseline",
+        "exitCode": 0,
+        "summary": "Exact launcher provenance; baseline 50/50."
+      },
+      {
+        "command": "sealed structural JavaSpec RED before generation",
+        "exitCode": 1,
+        "summary": "Missing NonceFixedField; no production write."
+      },
+      {
+        "command": "sealed JavaSpec generation and generated compilation RED",
+        "exitCode": 1,
+        "summary": "Exact record skeleton generated first; three bytes() calls remained missing."
+      },
+      {
+        "command": "sealed selected and complete-subject GREEN",
+        "exitCode": 0,
+        "summary": "Selected and subject 1/1; zero pending."
+      },
+      {
+        "command": "sealed full domain and Maven reactor GREEN",
+        "exitCode": 0,
+        "summary": "JavaSpec/Maven 51/51; BUILD SUCCESS; zero pending."
+      },
+      {
+        "command": "static trace/commit/schema/privacy validation",
+        "exitCode": 0,
+        "summary": "Chain, 56 pairs, generation boundary, array semantics, exact three paths, candidate privacy, duplicate absence, registry warning, and partition pass."
+      }
+    ],
+    "outcome": "PASSED",
+    "evidence": [
+      {
+        "path": "docs/dataset/artifacts/0065-nonce-fixed-field-immutable-eight-byte/trace-validation.json",
+        "sha256": "7848ae435116a9be3206ac690cd950da67b73a8b8213dfa69bcb325a45497532",
+        "mediaType": "application/json",
+        "byteSize": 21830,
+        "description": "Trace, pairing, generation, privacy, minimization, scope, registry, duplicate, and partition checks."
+      },
+      {
+        "path": "docs/dataset/artifacts/0065-nonce-fixed-field-immutable-eight-byte/verification-evidence.json",
+        "sha256": "9b567e6a60aed9b256466d0f64b6d7b29222e4f50435dc9305183aeaad11754c",
+        "mediaType": "application/json",
+        "byteSize": 6923,
+        "description": "Array value semantics, generated RED/GREEN 51, exact three-path scope, and partition evidence."
+      },
+      {
+        "path": "docs/dataset/artifacts/0065-nonce-fixed-field-immutable-eight-byte/worktree.patch",
+        "sha256": "15501404adaa81bd729f4f19c4f8b1ffddfc95abcd8f40603f4da64090d6094c",
+        "mediaType": "text/x-patch",
+        "byteSize": 5473,
+        "description": "Exact direct-child three-file patch."
+      }
+    ]
+  },
+  "termination": {
+    "type": "VERIFIED_SUCCESS",
+    "suspectedOwner": "SPEC_DRIVEN",
+    "summary": "Immutable eight-byte NonceFixedField value verified with exact generated provenance, array defensive/content semantics, final domain/Maven 51/51, zero pending, and exact three-path scope."
+  },
+  "contextMetrics": {
+    "metricCollectionStatus": "PARTIAL",
+    "maximumContextTokens": null,
+    "peakContextTokens": 80638,
+    "totalInputTokens": 108123,
+    "cachedInputTokens": 2927616,
+    "outputTokens": 13746,
+    "uniqueSourceBytesRead": null,
+    "repeatedSourceBytesRead": null,
+    "toolOutputBytesPresentedToModel": null,
+    "compactionCount": 0,
+    "iterationCount": 57
+  },
+  "curation": {
+    "status": "BEHAVIOR_VERIFIED",
+    "reviewers": [
+      "dataset-writer"
+    ],
+    "knownIssues": [
+      "Runtime registry e173ee8606117faa8c98e39f2a851f2206b1505f9e1b60cb68e039bd33ad057d differs from metadata/handoff e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5; valuesAgree=false is preserved.",
+      "The initial wrong-root launcher attempt, Java 8-profile baseline, invalid describe option, absent Maven wrapper, and bookkeeping-only calls are omitted as setup or reporting noise; the authoritative fingerprint, Java 21 baseline, successful describe, and installed-Maven verification are retained.",
+      "NonceFixedField and its specification were absent at base; JavaSpec describe created the initial specification while production remained absent through the first specification edit and structural RED.",
+      "JavaSpec generation call call_typhbgTVpbvUweYUaTEG208f|fc_06b4229c6e2c9e0c016a5979931eac81919891843ef2cac842 first created NonceFixedField.java and emitted the exact matching Generated record skeleton line.",
+      "RED is preserved as missing-record structural failure followed by generated-skeleton compilation failure on three missing bytes() calls; neither is presented as GREEN.",
+      "The one admitted example covers exact eight-byte admission, null/all-other-length rejection through one stable non-echoing typed exception, defensive input/output copies, exact-byte preservation, and byte-content equality/hash.",
+      "Selected and complete subject 1/1, full domain 51/51, Maven reactor 51/51, BUILD SUCCESS, and zero pending passed in the sealed trace.",
+      "Direct-child scope is exactly three authorized pure-domain production/specification paths; seal changedFiles is empty because commit preceded sealing.",
+      "The 26-pair candidate proactively removes broad and repetitive output while preserving launcher/Git provenance, bounded array-value conventions, baseline, describe/generate chronology, all semantic edits, both RED stages, all GREEN gates, hashes, complete staged patch, commit, and final scope.",
+      "Co-partition with episodes 0063 and 0064 in kms-aes-gcm-vocabulary; future continuations remain in this family.",
+      "Dataset-writer performed static sealed-trace and exact-commit validation but did not perform an independent runtime replay.",
+      "Only the immutable fixed-field value is verified; no nonce generation, counter, construction, journal, envelope, custody operation, cryptographic execution, provider/JCA, encoding alias, application, adapter, persistence, RL, preference, evaluation, or scenario-completion claim is made."
+    ],
+    "sftEligibility": {
+      "status": "NEEDS_HUMAN_REVIEW",
+      "reason": "Mechanically validated minimized candidate awaits independent curator review."
+    },
+    "evaluationEligibility": {
+      "status": "NOT_ELIGIBLE",
+      "reason": "No independent evaluation approval or artifact."
+    }
+  },
+  "artifacts": [
+    {
+      "path": "docs/dataset/artifacts/0065-nonce-fixed-field-immutable-eight-byte/trace-validation.json",
+      "sha256": "7848ae435116a9be3206ac690cd950da67b73a8b8213dfa69bcb325a45497532",
+      "mediaType": "application/json",
+      "byteSize": 21830,
+      "description": "Trace, pairing, generation, privacy, minimization, scope, registry, duplicate, and partition checks."
+    },
+    {
+      "path": "docs/dataset/artifacts/0065-nonce-fixed-field-immutable-eight-byte/verification-evidence.json",
+      "sha256": "9b567e6a60aed9b256466d0f64b6d7b29222e4f50435dc9305183aeaad11754c",
+      "mediaType": "application/json",
+      "byteSize": 6923,
+      "description": "Array value semantics, generated RED/GREEN 51, exact three-path scope, and partition evidence."
+    },
+    {
+      "path": "docs/dataset/artifacts/0065-nonce-fixed-field-immutable-eight-byte/worktree.patch",
+      "sha256": "15501404adaa81bd729f4f19c4f8b1ffddfc95abcd8f40603f4da64090d6094c",
+      "mediaType": "text/x-patch",
+      "byteSize": 5473,
+      "description": "Exact direct-child three-file patch."
+    },
+    {
+      "path": "docs/dataset/artifacts/0065-nonce-fixed-field-immutable-eight-byte/evidence-summary.md",
+      "sha256": "9233b84a318cdeb13f13a2e08b27beac470e88403309994fe55df11c63491bb4",
+      "mediaType": "text/markdown",
+      "byteSize": 2323,
+      "description": "Evidence summary."
+    },
+    {
+      "path": "docs/dataset/artifacts/0065-nonce-fixed-field-immutable-eight-byte/resume-capsule.md",
+      "sha256": "ddd0b8a29e932ac26b431f678a9350acb28fcf6053e2518494dc2088d1c63ff1",
+      "mediaType": "text/markdown",
+      "byteSize": 1624,
+      "description": "Resume capsule."
+    }
+  ],
+  "resumeCapsule": {
+    "currentCommit": "288d7dc8d67bc6b6ca87b5b1a9dc800a1277eeb4",
+    "currentTree": "af84c7ae3d84c192aa67bb25ebf0cfb8a74a9731",
+    "requirementIds": [
+      "ADR-0013",
+      "REQ-KMS-KEY-LIFECYCLE-002",
+      "REQ-KMS-PLAINTEXT-CUSTODY-017"
+    ],
+    "scenarioIds": [],
+    "currentBehavior": "Immutable exact-eight-byte NonceFixedField with stable typed rejection, defensive input/output copies, exact-byte preservation, and byte-content equality/hash.",
+    "owningAgent": "spec-driven",
+    "fileHashes": [
+      {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidNonceFixedFieldException.java",
+        "sha256": "17f837dc87753cfef3dac98001ab613dc6f4bc43e2891def4475d1ad30e3448a",
+        "byteSize": 442
+      },
+      {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/NonceFixedField.java",
+        "sha256": "17b5c7070e7d9aa58a706c62bc5c4c37a8e3b55331d38b9b20afb54f6dde1cc5",
+        "byteSize": 756
+      },
+      {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/NonceFixedFieldSpec.java",
+        "sha256": "7e05aea3b23f700a6ce4ac8c50e69f6579cdcdffb684509a309ee1aacbfe3b28",
+        "byteSize": 2900
+      }
+    ],
+    "lastVerifiedResult": "50/50 baseline; structural/generated RED; selected and subject 1/1; domain/Maven 51/51; zero pending; exact three paths.",
+    "lastFailureOrStop": "Runtime registry differs from metadata/handoff; expected structural and generated compilation RED preceded GREEN.",
+    "unresolvedWork": [
+      "Independent curator review.",
+      "Preserve registry mismatch.",
+      "Keep episodes 0063/0064/0065 and future continuations in kms-aes-gcm-vocabulary.",
+      "No broader implementation or completion claim."
+    ],
+    "allowedFiles": [
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidNonceFixedFieldException.java",
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/NonceFixedField.java",
+      "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/NonceFixedFieldSpec.java",
+      "trust-engine-kms-domain/target/** (ignored)",
+      "target/** (ignored)",
+      "docs/dataset/** (dataset-writer only)"
+    ],
+    "javaspecFingerprint": "launcher=1.0.0-RC4-dev-4a140c9; jarSha256=09d4270b13c761d76ac27b876b4d883dace290477b3314ffbded008e97c84ba6",
+    "nextPermittedAction": "Independent read-only curator review of exact raw/candidate hashes, describe/generate chronology, array defensive/value semantics, output minimization, three-path scope, registry warning, and kms-aes-gcm-vocabulary partition."
+  }
+}

@@ -1,0 +1,130 @@
+diff --git a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidNonceFixedFieldException.java b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidNonceFixedFieldException.java
+new file mode 100644
+index 0000000..8b8df7c
+--- /dev/null
++++ b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidNonceFixedFieldException.java
+@@ -0,0 +1,15 @@
++package com.magrathea.trustengine.kms.encryption;
++
++public final class InvalidNonceFixedFieldException extends IllegalArgumentException {
++    private static final String CODE = "INVALID_NONCE_FIXED_FIELD";
++    private static final String MESSAGE =
++            "NonceFixedField must contain exactly 8 opaque bytes";
++
++    InvalidNonceFixedFieldException() {
++        super(MESSAGE);
++    }
++
++    public String code() {
++        return CODE;
++    }
++}
+diff --git a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/NonceFixedField.java b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/NonceFixedField.java
+new file mode 100644
+index 0000000..a6e3365
+--- /dev/null
++++ b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/NonceFixedField.java
+@@ -0,0 +1,31 @@
++package com.magrathea.trustengine.kms.encryption;
++
++import java.util.Arrays;
++
++public record NonceFixedField(byte[] bytes) {
++    private static final int REQUIRED_LENGTH = 8;
++
++    public NonceFixedField {
++        if (bytes == null || bytes.length != REQUIRED_LENGTH) {
++            throw new InvalidNonceFixedFieldException();
++        }
++        bytes = bytes.clone();
++    }
++
++    @Override
++    public byte[] bytes() {
++        return bytes.clone();
++    }
++
++    @Override
++    public boolean equals(Object candidate) {
++        return this == candidate
++                || candidate instanceof NonceFixedField other
++                && Arrays.equals(bytes, other.bytes);
++    }
++
++    @Override
++    public int hashCode() {
++        return Arrays.hashCode(bytes);
++    }
++}
+diff --git a/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/NonceFixedFieldSpec.java b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/NonceFixedFieldSpec.java
+new file mode 100644
+index 0000000..37f8cf7
+--- /dev/null
++++ b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/NonceFixedFieldSpec.java
+@@ -0,0 +1,66 @@
++package spec.com.magrathea.trustengine.kms.encryption;
++
++import com.magrathea.trustengine.kms.encryption.NonceFixedField;
++
++import java.lang.reflect.InvocationTargetException;
++import java.util.Arrays;
++
++public class NonceFixedFieldSpec extends NonceFixedFieldSpecSupport {
++    /**
++     * ADR 0013; REQ-KMS-KEY-LIFECYCLE-002 and REQ-KMS-PLAINTEXT-CUSTODY-017.
++     */
++    public void it_preserves_exactly_eight_opaque_bytes_as_an_immutable_value() {
++        byte[] suppliedBytes = {0, 1, 2, 3, 4, 5, 6, (byte) 255};
++
++        shouldBeARecord();
++        beConstructedWith(suppliedBytes);
++
++        byte[] expectedBytes = suppliedBytes.clone();
++        NonceFixedField fixedField = new NonceFixedField(suppliedBytes);
++        suppliedBytes[0] = 9;
++        shouldEqual(Arrays.equals(fixedField.bytes(), expectedBytes), true);
++
++        byte[] exposedBytes = fixedField.bytes();
++        exposedBytes[1] = 10;
++        shouldEqual(Arrays.equals(fixedField.bytes(), expectedBytes), true);
++
++        NonceFixedField equalFixedField = new NonceFixedField(expectedBytes.clone());
++        shouldEqual(fixedField, equalFixedField);
++        shouldEqual(fixedField.hashCode(), equalFixedField.hashCode());
++
++        byte[] differentBytes = expectedBytes.clone();
++        differentBytes[7] = 7;
++        shouldEqual(fixedField.equals(new NonceFixedField(differentBytes)), false);
++
++        assertInvalidFixedField(null);
++        assertInvalidFixedField(new byte[0]);
++        assertInvalidFixedField(new byte[] {18, 52});
++        assertInvalidFixedField(new byte[7]);
++        assertInvalidFixedField(new byte[9]);
++    }
++
++    private void assertInvalidFixedField(byte[] invalidBytes) {
++        try {
++            new NonceFixedField(invalidBytes);
++            throw new AssertionError("Expected an invalid nonce fixed field to be rejected");
++        } catch (IllegalArgumentException invalidFixedField) {
++            shouldEqual(
++                    invalidFixedField.getClass().getName(),
++                    "com.magrathea.trustengine.kms.encryption.InvalidNonceFixedFieldException");
++            shouldEqual(readCode(invalidFixedField), "INVALID_NONCE_FIXED_FIELD");
++            shouldEqual(
++                    invalidFixedField.getMessage(),
++                    "NonceFixedField must contain exactly 8 opaque bytes");
++            shouldEqual(invalidFixedField.getMessage().contains("18"), false);
++            shouldEqual(invalidFixedField.getMessage().contains("52"), false);
++        }
++    }
++
++    private String readCode(IllegalArgumentException invalidFixedField) {
++        try {
++            return (String) invalidFixedField.getClass().getMethod("code").invoke(invalidFixedField);
++        } catch (NoSuchMethodException | IllegalAccessException | InvocationTargetException reflectionFailure) {
++            throw new AssertionError("Expected a stable typed nonce fixed field failure", reflectionFailure);
++        }
++    }
++}

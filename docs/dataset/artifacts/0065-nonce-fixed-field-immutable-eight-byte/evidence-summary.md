@@ -1,0 +1,11 @@
+# Evidence summary — 0065-nonce-fixed-field-immutable-eight-byte
+
+The sealed `spec-driven` RAW_EVENT_STREAM records one pure-domain new-subject behavior: `NonceFixedField` is an immutable value over exactly eight opaque bytes. It rejects null and every non-eight-byte length through one stable non-echoing typed exception, clones accepted input and accessor output, preserves exact bytes, and uses byte-content equality/hash rather than array identity.
+
+JavaSpec launcher `1.0.0-RC4-dev-4a140c9` and JAR SHA-256 `09d4270b13c761d76ac27b876b4d883dace290477b3314ffbded008e97c84ba6` were captured before the authoritative Java 21 baseline. The 347-envelope hash chain and all 56 assistant/start/end tool triples validate. Runtime tool-registry fingerprint `e173ee8606117faa8c98e39f2a851f2206b1505f9e1b60cb68e039bd33ad057d` differs from metadata/handoff `e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5`; `valuesAgree=false` is preserved.
+
+The subject and specification were absent at base. JavaSpec `describe` created the initial specification while production stayed absent through the first specification edit and structural RED. Generation call `call_typhbgTVpbvUweYUaTEG208f|fc_06b4229c6e2c9e0c016a5979931eac81919891843ef2cac842` first created the production path and emitted the exact `Generated record skeleton:` line; compilation then remained RED on three missing `bytes()` calls.
+
+Baseline 50/50 passed. The bounded GREEN passed selected and complete subject 1/1, full domain 51/51 with zero pending, and Maven reactor 51/51 with `BUILD SUCCESS`. The exact direct-child commit changes three authorized production/specification paths. Its complete patch and committed hashes are retained.
+
+The privacy-safe candidate proactively keeps 26 causal tool pairs and omits wiki, broad requirements/searches, wrong-root/profile/describe/wrapper setup failures, repetitive status/diff output, broad passing listings, and bookkeeping. It retains launcher/Git provenance, bounded array-value conventions, baseline, describe/generate chronology, structural/generated RED, every semantic edit, all GREEN gates, hashes, staging, complete cached patch, commit, and final scope. It remains quarantined pending independent curator review and is co-partitioned with episodes 0063 and 0064 in `kms-aes-gcm-vocabulary`.

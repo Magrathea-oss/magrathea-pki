@@ -1,0 +1,125 @@
+{
+  "schemaVersion": "dataset-verification-evidence-v1",
+  "episodeId": "0065-nonce-fixed-field-immutable-eight-byte",
+  "status": "PASS_WITH_TOOL_REGISTRY_WARNING_CANDIDATE_QUARANTINED_PENDING_INDEPENDENT_REVIEW",
+  "behavior": "NonceFixedField accepts exactly eight opaque bytes, rejects null or every other length through one stable non-echoing typed exception, preserves exact bytes with defensive input/output copies, and implements byte-content equality/hash.",
+  "requirements": [
+    "ADR-0013",
+    "REQ-KMS-KEY-LIFECYCLE-002",
+    "REQ-KMS-PLAINTEXT-CUSTODY-017"
+  ],
+  "singleBehaviorAnalysis": {
+    "status": "PASS",
+    "analysis": "Exact-length admission, typed rejection, defensive boundaries, and content value semantics are one coherent immutable byte-value behavior. No nonce generation, counter, construction, journal, envelope, provider, encoding, application, or adapter behavior was admitted."
+  },
+  "productionCreation": {
+    "mode": "JAVASPEC_RUN_GENERATE",
+    "generationRequired": true,
+    "subjectPath": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/NonceFixedField.java",
+    "specificationPath": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/NonceFixedFieldSpec.java",
+    "describeCreatedInitialSpecification": true,
+    "productionAbsentThroughFirstSpecificationEditAndStructuralRed": true,
+    "generationToolCallId": "call_typhbgTVpbvUweYUaTEG208f|fc_06b4229c6e2c9e0c016a5979931eac81919891843ef2cac842",
+    "generationCommand": "cd trust-engine-kms-domain && ../bin/javaspec run --generate --compile --profile java21 --class com.magrathea.trustengine.kms.encryption.NonceFixedField --example it_preserves_exactly_eight_opaque_bytes_as_an_immutable_value --stop-on-failure --formatter pretty --report target/javaspec-nonce-fixed-field-generated-red.json",
+    "generationOutputLine": "Generated record skeleton: src/main/java/com/magrathea/trustengine/kms/encryption/NonceFixedField.java",
+    "generatedPreImageSha256": "7b1e1d8057816fdf6e6100ac57eb2a1585d7b91d560a6d16e8e6747d3370ae11"
+  },
+  "red": {
+    "structuralClassification": "MISSING_PRODUCTION_MEMBER",
+    "structuralExecution": "Dry-run reported the missing record and exact target path without writing production.",
+    "structuralExitCode": 1,
+    "generatedClassification": "COMPILATION_FAILURE",
+    "generatedExecution": "JavaSpec first generated the exact record skeleton, then compilation failed on three absent bytes() calls.",
+    "generatedExitCode": 1,
+    "reportStatus": "No structural RED report because dry-run exited before report creation."
+  },
+  "green": {
+    "baseline": "50/50",
+    "selected": "1/1",
+    "completeSubject": "1/1",
+    "fullDomain": "51/51",
+    "module": "MAVEN_VERIFY_51_BUILD_SUCCESS",
+    "pending": 0,
+    "baselineReportSha256": "b6956bbf60c9a73236280654630d08720b23e9a48aacbccde193c2ae6d4379fc",
+    "selectedReportSha256": "68d5e34fc739f6b71bd354a2295bac0ff30abeca696b5aa74ae799860011473d",
+    "subjectReportSha256": "b81ad4f9a09d9d3d801357bd1519148e6b6063425388681d6bae504f0a168e33",
+    "fullReportSha256": "cb3c5061f0de91c0f4ec68e98dff3b5a2e56e6f2b402b735028a525b3d2874a9",
+    "mavenLogSha256": "0ee6a8ac51d1d04d106acdcd5d30eb56d4eb0994eaac243b4629010f425b806d"
+  },
+  "arrayValueSemantics": {
+    "status": "PASS",
+    "exactLength": 8,
+    "nullRejected": true,
+    "allOtherLengthsRejected": true,
+    "stableExceptionClass": "com.magrathea.trustengine.kms.encryption.InvalidNonceFixedFieldException",
+    "stableCode": "INVALID_NONCE_FIXED_FIELD",
+    "stableMessage": "NonceFixedField must contain exactly 8 opaque bytes",
+    "invalidBytesNotEchoed": true,
+    "defensiveInputCopy": true,
+    "defensiveOutputCopy": true,
+    "exactBytePreservation": true,
+    "contentEquals": "Arrays.equals",
+    "contentHashCode": "Arrays.hashCode",
+    "arrayIdentitySemanticsExcluded": true
+  },
+  "scope": {
+    "baseCommit": "e747445f9ec9201e605d15d1dba620cd5a7c896b",
+    "baseTree": "105df0ca3460baba2d6514b260b0778562aea1d6",
+    "finalCommit": "288d7dc8d67bc6b6ca87b5b1a9dc800a1277eeb4",
+    "finalTree": "af84c7ae3d84c192aa67bb25ebf0cfb8a74a9731",
+    "directChild": true,
+    "exactChangedPaths": [
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidNonceFixedFieldException.java",
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/NonceFixedField.java",
+      "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/NonceFixedFieldSpec.java"
+    ],
+    "sealChangedFiles": [],
+    "sealChangedFilesDisposition": "Committed before sealing; exact direct-child range used.",
+    "patchSha256": "15501404adaa81bd729f4f19c4f8b1ffddfc95abcd8f40603f4da64090d6094c",
+    "patchByteSize": 5473,
+    "fileHashes": [
+      {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidNonceFixedFieldException.java",
+        "sha256": "17f837dc87753cfef3dac98001ab613dc6f4bc43e2891def4475d1ad30e3448a",
+        "byteSize": 442
+      },
+      {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/NonceFixedField.java",
+        "sha256": "17b5c7070e7d9aa58a706c62bc5c4c37a8e3b55331d38b9b20afb54f6dde1cc5",
+        "byteSize": 756
+      },
+      {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/NonceFixedFieldSpec.java",
+        "sha256": "7e05aea3b23f700a6ce4ac8c50e69f6579cdcdffb684509a309ee1aacbfe3b28",
+        "byteSize": 2900
+      }
+    ]
+  },
+  "toolRegistryProvenance": {
+    "runtimeCombinedFingerprint": "e173ee8606117faa8c98e39f2a851f2206b1505f9e1b60cb68e039bd33ad057d",
+    "metadataCombinedFingerprint": "e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5",
+    "handoffCombinedFingerprint": "e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5",
+    "valuesAgree": false,
+    "valuesPreservedWithoutNormalization": true,
+    "status": "NON_BLOCKING_PROVENANCE_WARNING_PENDING_INDEPENDENT_REVIEW"
+  },
+  "privacyAndMinimization": {
+    "status": "PASS",
+    "selectedPairs": 26,
+    "messages": 54,
+    "privateRootsNeutralized": true,
+    "harnessTrailersAbsent": true,
+    "broadAndRepetitiveOutputOmitted": true,
+    "completeSemanticEditsAndFinalPatchRetained": true
+  },
+  "partitionFamily": "kms-aes-gcm-vocabulary",
+  "coPartitionWith": [
+    "0063-closed-adr0013-aes-vocabulary",
+    "0064-keymetadata-aes-compatibility-eligibility"
+  ],
+  "futureContinuationsMustRemainInFamily": true,
+  "overclaimAnalysis": {
+    "status": "PASS",
+    "analysis": "No nonce generation, counter allocation, nonce construction, journal, envelope, custody operation, encryption execution, provider/JCA, encoding alias, application, adapter, persistence, RL, preference, evaluation, or scenario completion is claimed."
+  }
+}
