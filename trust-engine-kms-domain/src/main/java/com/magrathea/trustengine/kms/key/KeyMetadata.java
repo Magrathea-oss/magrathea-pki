@@ -23,7 +23,7 @@ public record KeyMetadata(
             throw new InvalidKeyMetadataException();
         }
 
-        if (usages.isEmpty() || !algorithmAccepts(algorithm, usages)) {
+        if (!algorithmAccepts(algorithm, usages)) {
             throw new InvalidKeyMetadataException();
         }
     }
@@ -49,7 +49,8 @@ public record KeyMetadata(
     private static boolean algorithmAccepts(
             KmsKeyAlgorithm candidateAlgorithm, Set<KmsKeyUsage> candidateUsages) {
         return switch (candidateAlgorithm) {
-            case EC_P256 -> candidateUsages.equals(Set.of(KmsKeyUsage.SIGN));
+            case EC_P256 -> candidateUsages.stream()
+                    .allMatch(usage -> usage == KmsKeyUsage.SIGN);
             case AES_256 -> candidateUsages.stream()
                     .allMatch(usage -> usage == KmsKeyUsage.ENCRYPT || usage == KmsKeyUsage.DECRYPT);
         };

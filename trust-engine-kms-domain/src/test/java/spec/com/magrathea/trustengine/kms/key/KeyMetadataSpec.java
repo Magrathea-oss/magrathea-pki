@@ -163,6 +163,37 @@ public class KeyMetadataSpec extends KeyMetadataSpecSupport {
         }
     }
 
+    public void it_accepts_empty_usages_as_an_immutable_least_capability_state_across_lifecycle_copies() {
+        Set<KmsKeyUsage> suppliedUsages = new HashSet<>();
+        String label = "least-capability-key";
+        KeyOrigin origin = KeyOrigin.GENERATED;
+        Instant createdAt = Instant.parse("2026-07-17T08:00:00Z");
+        KeyMetadata pendingAudit = new KeyMetadata(
+                KmsKeyAlgorithm.EC_P256, suppliedUsages,
+                label, KeyLifecycleState.PENDING_AUDIT, origin, createdAt);
+
+        suppliedUsages.add(KmsKeyUsage.SIGN);
+
+        KeyMetadata enabled = pendingAudit.completeAuditBackedActivation();
+        KeyMetadata disabled = enabled.completeOperatorDisable();
+        KeyMetadata destroying = disabled.beginTerminalDestruction();
+        KeyMetadata destroyed = destroying.completeTerminalDestruction();
+
+        for (KeyMetadata metadata : Set.of(pendingAudit, enabled, disabled, destroying, destroyed)) {
+            shouldEqual(metadata.usages(), Set.of());
+            shouldEqual(metadata.permitsContentSigning(), false);
+            shouldEqual(metadata.permitsEncryption(), false);
+            shouldEqual(metadata.permitsDecryption(), false);
+        }
+
+        KeyMetadata enabledAes = new KeyMetadata(
+                KmsKeyAlgorithm.AES_256, Set.of(),
+                label, KeyLifecycleState.ENABLED, origin, createdAt);
+        shouldEqual(enabledAes.permitsContentSigning(), false);
+        shouldEqual(enabledAes.permitsEncryption(), false);
+        shouldEqual(enabledAes.permitsDecryption(), false);
+    }
+
     public void it_enforces_algorithm_compatible_usages_and_independent_intrinsic_eligibility() {
         String label = "data-encryption-key";
         KeyOrigin origin = KeyOrigin.GENERATED;
@@ -202,8 +233,6 @@ public class KeyMetadataSpec extends KeyMetadataSpecSupport {
                         label, KeyLifecycleState.ENABLED, origin, createdAt),
                 () -> new KeyMetadata(KmsKeyAlgorithm.EC_P256, null,
                         label, KeyLifecycleState.ENABLED, origin, createdAt),
-                () -> new KeyMetadata(KmsKeyAlgorithm.EC_P256, Set.of(),
-                        label, KeyLifecycleState.ENABLED, origin, createdAt),
                 () -> new KeyMetadata(KmsKeyAlgorithm.EC_P256, Set.of(KmsKeyUsage.ENCRYPT),
                         label, KeyLifecycleState.ENABLED, origin, createdAt),
                 () -> new KeyMetadata(KmsKeyAlgorithm.EC_P256,
@@ -231,7 +260,7 @@ public class KeyMetadataSpec extends KeyMetadataSpecSupport {
             } catch (InvalidKeyMetadataException rejection) {
                 shouldEqual(rejection.code(), "INVALID_KEY_METADATA");
                 shouldEqual(rejection.getMessage(),
-                        "KeyMetadata requires non-null components and non-empty usages compatible with its algorithm");
+                        "KeyMetadata requires non-null components and usages compatible with its algorithm");
             }
         }
     }
