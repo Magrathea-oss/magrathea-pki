@@ -1,0 +1,187 @@
+{
+  "schemaVersion": "dataset-sft-promotion-v1",
+  "approvalId": "approval0070",
+  "episodeId": "0070-keymetadata-empty-usages-least-capability",
+  "status": "CURATED_SFT",
+  "datasetWriterStatus": "ACCEPTED_RAW",
+  "reviewedRepositoryHead": "daf4b4a1f0e869b2071530dd9eb15b5620b99768",
+  "reviewedRepositoryTree": "e1d8382b67e260959512f32960cc9215e64a4fab",
+  "rawEpisode": {
+    "path": "docs/dataset/raw/v2/0070-keymetadata-empty-usages-least-capability.json",
+    "sha256": "ac36a00b8c4b76920af0b41ab933bb539fa3c0646d71fcf75cbca6a3f67dee22",
+    "byteSize": 191196,
+    "unchanged": true
+  },
+  "sourceSealedTrace": {
+    "traceId": "e95336b6-a2b4-4764-a7c4-feee29091fda",
+    "eventsSha256": "ceac5456fee2aa79cf2ca351e07c67eab31f668556beb07057a13eb5c661359a",
+    "metadataSha256": "d6bc15235cffaf124ff05b7ab957f420d87569c3c55dad894333f90442db80db",
+    "sealSha256": "6d2a102ad9e04cbdab29249f433e953a1bd732d39b7ded01fb641b7b9e900db1",
+    "eventCount": 318,
+    "finalEventHash": "cadcdf8860fa9d444df80acdb204bc55cc860f061d9e3b6f9f39f8945d7d8e80",
+    "toolPairing": "57/57/57"
+  },
+  "reviewedArtifact": {
+    "path": "docs/dataset/curated/quarantine/0070-keymetadata-empty-usages-least-capability.messages.json",
+    "sha256": "77feeeca3fbf0b09dfa1e192950ef8b95e3024e2f8e2a6314d8d94d61fcdbe2c",
+    "byteSize": 56089,
+    "messageCount": 50,
+    "structuredToolPairs": 24,
+    "roleCounts": {
+      "system": 1,
+      "user": 1,
+      "assistant": 24,
+      "tool": 24
+    },
+    "messagesCanonicalSha256": "e46482fb52e07a90df4e7c79f242cf4cbbd66cfbdde628160691bd1045b29876",
+    "statusAtReview": "QUARANTINED",
+    "dispositionAtReview": "NEEDS_INDEPENDENT_CURATOR_REVIEW",
+    "reasonAtReview": "Mechanically validated minimized derivation remains blocked pending separate read-only curation.",
+    "unchanged": true
+  },
+  "promotedArtifact": {
+    "path": "docs/dataset/curated/sft/0070-keymetadata-empty-usages-least-capability.messages.json",
+    "sha256": "77feeeca3fbf0b09dfa1e192950ef8b95e3024e2f8e2a6314d8d94d61fcdbe2c",
+    "byteSize": 56089,
+    "messageCount": 50,
+    "structuredToolPairs": 24,
+    "roleCounts": {
+      "system": 1,
+      "user": 1,
+      "assistant": 24,
+      "tool": 24
+    },
+    "messagesCanonicalSha256": "e46482fb52e07a90df4e7c79f242cf4cbbd66cfbdde628160691bd1045b29876",
+    "byteIdenticalToReviewedArtifact": true,
+    "statusProvidedByOverlay": true
+  },
+  "independentCuration": {
+    "approvalId": "approval0070",
+    "reviewer": "dataset-curator",
+    "curatorStatus": "APPROVED",
+    "decision": "CURATED_SFT_STATUS_ONLY_PROMOTION",
+    "promotionEligibility": "CURATED_SFT_STATUS_ONLY_PROMOTION",
+    "decisionTraceId": "9a8bf4d2-1295-45c7-8e36-d04bbd4a35ab",
+    "curatorEventsSha256": "a8274193b2eb5f5e725dd236f4c2ba3bd57a224d5801e2381222a0f0e33390b4",
+    "curatorMetadataSha256": "71ffe56096b2ce44251c4e64992c3b0fb49e3f90d339f2ba7903e3d7e6bcbb48",
+    "curatorSealSha256": "274bfa15b0d406cbe3646366d5a5974d2da0b0750497ed83c4ae2fd0a85855ec",
+    "curatorEventCount": 230,
+    "curatorFinalEventHash": "96b21ff279b0c85c3b18f57331acdf48a4e573a47939709044ba51e5a39c6ec7",
+    "curatorToolPairing": "49/49/49",
+    "reviewPath": "docs/dataset/artifacts/final-curation/0070-independent-review.json",
+    "reviewSha256": "16dc53663b340b8d24ec794822b9d3269666121d5d8ee187925f103f4232d519",
+    "reviewByteSize": 13140
+  },
+  "parentEpisodeId": "0069-aes-operation-failure-code-vocabulary",
+  "partitionFamily": "kms-aes-gcm-vocabulary",
+  "coPartitionWith": [
+    "0063-closed-adr0013-aes-vocabulary",
+    "0064-keymetadata-aes-compatibility-eligibility",
+    "0065-nonce-fixed-field-immutable-eight-byte",
+    "0066-nonce-high-water-reservation",
+    "0067-magraead-v1-envelope",
+    "0068-aes-key-use-audit-event",
+    "0069-aes-operation-failure-code-vocabulary"
+  ],
+  "futureContinuationsMustRemainInFamily": true,
+  "requirementCoverage": {
+    "canonicalRequirementIds": [
+      "REQ-KMS-SIGNING-003"
+    ],
+    "coverage": "PARTIAL_DOMAIN_EVIDENCE_WITH_ACCEPTANCE_CORROBORATION",
+    "scenarioCompletion": "CORROBORATED_NOT_CLAIMED",
+    "scenarioIds": [
+      "REQ-KMS-SIGNING-003"
+    ],
+    "note": "The episode verifies the pure-domain least-capability metadata state and full-reactor corroboration of typed usage denial without a provider call. It does not implement or claim Gherkin, glue, application, provider, persistence, or broader scenario behavior."
+  },
+  "toolRegistryProvenance": {
+    "runtimeCombinedFingerprint": "e173ee8606117faa8c98e39f2a851f2206b1505f9e1b60cb68e039bd33ad057d",
+    "metadataCombinedFingerprint": "e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5",
+    "handoffCombinedFingerprint": "e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5",
+    "valuesAgree": false,
+    "valuesPreservedWithoutNormalization": true,
+    "disposition": "NON_BLOCKING_PROVENANCE_WARNING_PRESERVED_AFTER_INDEPENDENT_REVIEW"
+  },
+  "chronologyPreservation": {
+    "existingSubjectAndSpecification": true,
+    "describeOrGenerateRequired": false,
+    "baselineGreen": "FULL_DOMAIN_55_OF_55",
+    "constructionRed": "SELECTED_ZERO_PASSED_ONE_BROKEN_INVALID_KEY_METADATA_EXCEPTION",
+    "leastCapabilityRepair": true,
+    "nonemptyCompatibilityPreserved": true,
+    "lifecycleCopiesPreserved": true,
+    "finalGreen": "SELECTED_1_OF_1_SUBJECT_8_OF_8_FULL_DOMAIN_56_OF_56_MODULE_AND_REACTOR_SUCCESS"
+  },
+  "rawImmutable": true,
+  "quarantineImmutable": true,
+  "quarantineIndependentReviewDispositionPreserved": true,
+  "quarantineWording": {
+    "curationStatus": "QUARANTINED",
+    "promotionBlocked": true,
+    "disposition": "NEEDS_INDEPENDENT_CURATOR_REVIEW",
+    "reason": "Mechanically validated minimized derivation remains blocked pending separate read-only curation."
+  },
+  "sourceTraceReferencesImmutable": true,
+  "promotionBlocked": false,
+  "independentApprovalRequired": false,
+  "independentCuratorReviewRequested": false,
+  "replayValidation": {
+    "status": "NOT_CLAIMED_BY_CURATOR",
+    "reason": "Capability enforcement prevented a curator-side domain replay; the read-only curator independently validated sealed execution and exact hash-bound actions.",
+    "sealedBaseline": "PASS_55_OF_55",
+    "sealedConstructionRed": "PASS_ZERO_OF_ONE_BROKEN",
+    "sealedSelected": "PASS_1_OF_1",
+    "sealedSubject": "PASS_8_OF_8",
+    "sealedFullDomain": "PASS_56_OF_56",
+    "sealedMavenModuleAndReactor": "PASS_JAVA_21",
+    "repositoryMutated": false
+  },
+  "persistenceSynchronization": {
+    "auditValidatorCountsBeforePromotion": {
+      "raw": 70,
+      "promoted": 50,
+      "originalQuarantineViews": 70,
+      "correctionCandidates": 2,
+      "totalQuarantineArtifacts": 72
+    },
+    "auditValidatorCountsAfterPromotion": {
+      "raw": 70,
+      "promoted": 51,
+      "originalQuarantineViews": 70,
+      "correctionCandidates": 2,
+      "totalQuarantineArtifacts": 72
+    },
+    "readmeCountsSynchronized": true,
+    "reviewedBytesAltered": false,
+    "status": "RESOLVED_DURING_PROMOTION"
+  },
+  "nonBlockingFindings": [
+    {
+      "id": "0070-TOOL_REGISTRY_FINGERPRINT_DISAGREEMENT",
+      "finding": "Runtime combined fingerprint differs from metadata and handoff combined fingerprint; exact values remain preserved without normalization and valuesAgree=false.",
+      "status": "PRESERVED_NON_BLOCKING_AFTER_INDEPENDENT_REVIEW"
+    },
+    {
+      "id": "0070-PARTIAL_DOMAIN_EVIDENCE_BOUNDARY",
+      "finding": "Approval covers the pure-domain least-capability metadata repair with full-reactor acceptance corroboration only; Gherkin, glue, application, provider, persistence, cryptographic execution, broader scenario completion, evaluation, and curator runtime replay remain unclaimed.",
+      "status": "PRESERVED_NON_BLOCKING_AFTER_INDEPENDENT_REVIEW"
+    },
+    {
+      "id": "0070-APPEND-ONLY-QUARANTINE-STATUS",
+      "finding": "The immutable quarantine retains curationStatus QUARANTINED, promotionBlocked true, disposition NEEDS_INDEPENDENT_CURATOR_REVIEW, and its exact reason; effective approval is supplied only by the independent review, this promotion overlay, and the mutable manifest.",
+      "status": "PRESERVED_APPEND_ONLY_STATUS_MODEL"
+    }
+  ],
+  "externalGovernanceWarning": {
+    "status": "NON_BLOCKING",
+    "finding": "Four pre-existing installed AGENTS.md contract findings remain outside this dataset-only status promotion.",
+    "remediationAttempted": false
+  },
+  "evaluationEligibility": "NOT_ELIGIBLE",
+  "outputs": {
+    "rl": "NOT_EMITTED",
+    "preference": "NOT_EMITTED",
+    "evaluation": "NOT_EMITTED"
+  }
+}

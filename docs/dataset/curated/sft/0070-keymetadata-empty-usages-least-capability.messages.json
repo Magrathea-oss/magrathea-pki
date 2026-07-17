@@ -1,0 +1,547 @@
+{
+  "schemaVersion": "sft-view-v1",
+  "sourceEpisodeId": "0070-keymetadata-empty-usages-least-capability",
+  "sourceCaptureMode": "RAW_EVENT_STREAM",
+  "curationStatus": "QUARANTINED",
+  "independentApprovalRequired": true,
+  "quarantine": {
+    "promotionBlocked": true,
+    "disposition": "NEEDS_INDEPENDENT_CURATOR_REVIEW",
+    "reason": "Mechanically validated minimized derivation remains blocked pending separate read-only curation."
+  },
+  "derivation": {
+    "sourceTraceId": "e95336b6-a2b4-4764-a7c4-feee29091fda",
+    "format": "structured-tool-call-candidate",
+    "selectedToolCalls": 24,
+    "messageCount": 50,
+    "structuredToolPairs": 24,
+    "roleCounts": {
+      "system": 1,
+      "user": 1,
+      "assistant": 24,
+      "tool": 24
+    },
+    "messagesCanonicalSha256": "e46482fb52e07a90df4e7c79f242cf4cbbd66cfbdde628160691bd1045b29876",
+    "outputMinimization": {
+      "policy": "PROACTIVE_CAUSAL_MINIMIZATION",
+      "omittedCategories": [
+        "wiki and prior-incident discovery",
+        "broad source and feature reads",
+        "Java installation discovery",
+        "duplicate RED report body",
+        "repetitive diff/status checks",
+        "broad JavaSpec type and example listings",
+        "metadata self-inspection and post-handoff wiki bookkeeping"
+      ],
+      "retained": "Capture, exact Git base, pre-baseline launcher fingerprint, JavaSpec 55 baseline, JDK 21 Maven baseline, pre-edit hashes, complete specification patch, construction RED, every production edit, complete final patch, selected/subject/domain/module/full-reactor gates, exact REQ-KMS-SIGNING-003 scenario excerpt, hashes, commit and final scope."
+    },
+    "sanitization": "Private trajectory, Maven, Java and temporary roots use explicit neutral placeholders; harness truncation/read continuation trailers are absent. Real bounded tool arguments, complete semantic patches, RED and GREEN results remain faithful.",
+    "traceDurationDisclosure": {
+      "startedAt": "2026-07-17T11:02:13.792Z",
+      "sealedAt": "2026-07-17T11:07:45.032Z",
+      "durationMilliseconds": 331240,
+      "duration": "PT5M31.240S",
+      "largestEventGapMilliseconds": 35256,
+      "largestEventGap": "PT35.256S"
+    }
+  },
+  "knownIssues": [
+    "Runtime registry e173ee8606117faa8c98e39f2a851f2206b1505f9e1b60cb68e039bd33ad057d differs from metadata/handoff e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5; valuesAgree=false is preserved.",
+    "This is an existing KeyMetadata subject and specification; describe and production generation were not required or repeated.",
+    "JavaSpec domain baseline passed 55/55 before the specification edit.",
+    "The meaningful selected RED was CONSTRUCTION_FAILURE/BROKEN because existing KeyMetadata rejected the empty EC_P256 usage set through InvalidKeyMetadataException; 0 passed, 1 broken.",
+    "The specification removes only the obsolete empty-set rejection from the accumulated compatibility example and adds one explicit least-capability lifecycle example; incompatible nonempty members and null remain rejected.",
+    "The GREEN removes the independent nonempty guard, changes EC_P256 compatibility from exact singleton equality to all-members SIGN, retains all-members ENCRYPT/DECRYPT for AES_256, and aligns the stable non-echoing error message.",
+    "Empty usages are defensively copied, survive pending/enabled/disabled/destroying/destroyed snapshots, and independently permit no signing, encryption or decryption for EC_P256 and AES_256.",
+    "Final selected 1/1, complete KeyMetadata 8/8, domain JavaSpec 56/56, JDK 21 module Maven verify, and JDK 21 full reactor passed.",
+    "Full-reactor evidence includes REQ-KMS-SIGNING-003 typed key-usage denial with no provider operation.",
+    "Direct-child implementation commit changes exactly three authorized KMS domain production/specification paths; pre-existing untracked .ide remains excluded.",
+    "The 24-pair candidate proactively minimizes broad output while retaining complete specification/final patches and all causal RED/GREEN/regression gates.",
+    "Source parallel groups are omitted completely; no selected source-parallel calls are falsely serialized.",
+    "Co-partition with episodes 0063 through 0069 in kms-aes-gcm-vocabulary because this is a continuation and regression-repair family member.",
+    "Dataset-writer performed static sealed-trace and exact-commit validation but did not perform an independent runtime replay.",
+    "No Gherkin, glue, application, provider, persistence, cryptographic execution, RL, preference, evaluation or broader scenario completion is claimed."
+  ],
+  "partitionFamily": "kms-aes-gcm-vocabulary",
+  "coPartitionWith": [
+    "0063-closed-adr0013-aes-vocabulary",
+    "0064-keymetadata-aes-compatibility-eligibility",
+    "0065-nonce-fixed-field-immutable-eight-byte",
+    "0066-nonce-high-water-reservation",
+    "0067-magraead-v1-envelope",
+    "0068-aes-key-use-audit-event",
+    "0069-aes-operation-failure-code-vocabulary"
+  ],
+  "futureContinuationsMustRemainInFamily": true,
+  "outputs": {
+    "rl": "NOT_EMITTED",
+    "preference": "NOT_EMITTED",
+    "evaluation": "NOT_EMITTED"
+  },
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are a spec-driven Java domain agent. Implement exactly one authorized pure-domain behavior using JavaSpec RED-GREEN-REFACTOR."
+    },
+    {
+      "role": "user",
+      "content": "Repair one pure-domain inconsistency exposed by full-reactor baseline: KeyMetadata must allow an empty intrinsic usage set as a valid least-capability state so existing REQ-KMS-SIGNING-003 can represent an ENABLED EC_P256 key with SIGN absent and return KEY_USAGE_DENIED. Preserve algorithm compatibility for every nonempty member (EC only SIGN; AES only ENCRYPT/DECRYPT), immutability, null rejection, independent permits methods, and all lifecycle copies. Empty usages imply no signing/encryption/decryption eligibility. Establish a meaningful JavaSpec RED before production edit, smallest GREEN, full domain/module and full reactor JDK21; this should repair the signing baseline. Do not alter Gherkin/glue/application. Commit production/spec only and sealed dataset handoff. If requirement semantics are ambiguous, typed stop."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_ntsphx1xLT7tDsQv9d745E26|fc_0924ae9eb5b484a6016a5a0bcd611c8191afe9e9d85372071e",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"printf 'TRACE_ID=%s\\\\nTRACE_PATH=%s\\\\nTRACE_METADATA_PATH=%s\\\\n' \\\"$MULTI_AGENT_TRACE_ID\\\" \\\"$MULTI_AGENT_TRACE_PATH\\\" \\\"$MULTI_AGENT_TRACE_METADATA_PATH\\\"\"}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_ntsphx1xLT7tDsQv9d745E26|fc_0924ae9eb5b484a6016a5a0bcd611c8191afe9e9d85372071e",
+      "name": "bash",
+      "content": "TRACE_ID=e95336b6-a2b4-4764-a7c4-feee29091fda\nTRACE_PATH=<trajectory-root>/e95336b6-a2b4-4764-a7c4-feee29091fda/events.jsonl\nTRACE_METADATA_PATH=<trajectory-root>/e95336b6-a2b4-4764-a7c4-feee29091fda/metadata.json\n"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_pBJeRP1vFWBTYb0lUo1cHw9p|fc_0924ae9eb5b484a6016a5a0bd05c908191b9779491e39bba88",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"./bin/javaspec --launcher-fingerprint\",\"timeout\":30}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_pBJeRP1vFWBTYb0lUo1cHw9p|fc_0924ae9eb5b484a6016a5a0bd05c908191b9779491e39bba88",
+      "name": "bash",
+      "content": "javaspec.launcher.version=1.0.0-RC4-dev-4a140c9\njavaspec.launcher.jar=<maven-repository>/io/github/jvmspec/javaspec/1.0.0-RC4-dev-4a140c9/javaspec-1.0.0-RC4-dev-4a140c9.jar\njavaspec.launcher.sha256=09d4270b13c761d76ac27b876b4d883dace290477b3314ffbded008e97c84ba6\n"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_wyxF6r8p9cC9TtFycEtWYnG3|fc_0924ae9eb5b484a6016a5a0bd3350c819187a9ab3c8ba85f26",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"git status --short --branch && git rev-parse HEAD && git rev-parse HEAD^{tree}\",\"timeout\":30}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_wyxF6r8p9cC9TtFycEtWYnG3|fc_0924ae9eb5b484a6016a5a0bd3350c819187a9ab3c8ba85f26",
+      "name": "bash",
+      "content": "## master...origin/master [avanti 500]\n?? .ide/\n33b3461eaa2ed79c6655dad8f5b53148e8940cd9\n69f1a505a4504f072a74a3b94e224f3d31a415a7\n"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_gn8ZJeChzVotDqrSFBOCNr5W|fc_0924ae9eb5b484a6016a5a0beef1588191b4e0a237eca32ad2",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter pretty --profile java21 --report target/javaspec-keymetadata-empty-usages-baseline.json\",\"timeout\":120}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_gn8ZJeChzVotDqrSFBOCNr5W|fc_0924ae9eb5b484a6016a5a0beef1588191b4e0a237eca32ad2",
+      "name": "bash",
+      "content": "Found 41 specification(s) in src/test/java.\nCompiled 117 source file(s) to target/javaspec-classes.\nExamples: 55 total, 55 passed, 0 failed, 0 broken, 0 skipped, 0 pending.\n"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_5kxW9rC0tUIuLVBR6H7tYUX3|fc_0924ae9eb5b484a6016a5a0c0034dc81918a7650f1d9f34a9c",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"JAVA_HOME=<java21-home> PATH=<java21-home>/bin:$PATH mvn -q -pl trust-engine-kms-domain clean verify\",\"timeout\":180}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_5kxW9rC0tUIuLVBR6H7tYUX3|fc_0924ae9eb5b484a6016a5a0c0034dc81918a7650f1d9f34a9c",
+      "name": "bash",
+      "content": "(no output)"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_MuvvXvYvvHi2W8fKRY1H0H0y|fc_0924ae9eb5b484a6016a5a0c171b9c8191bf0b949023b2c61c",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"sha256sum trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/InvalidKeyMetadataException.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyMetadataSpec.java\",\"timeout\":30}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_MuvvXvYvvHi2W8fKRY1H0H0y|fc_0924ae9eb5b484a6016a5a0c171b9c8191bf0b949023b2c61c",
+      "name": "bash",
+      "content": "ba3cd23b6789db21770b16bd991ef91270e6f72133f6d14c9b34437822cb568d  trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java\n8cef7b168793e752a0e133592cfd6a2c020d1642968e0ff03dfc20eaaf92735e  trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/InvalidKeyMetadataException.java\na133642f0bac31e205d66dbc84cf5856cecd5ff986b8faa1efd94c7d29e0a0bc  trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyMetadataSpec.java\n"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_xQUGmXmvoGRadsL2MGHoaGQZ|fc_0924ae9eb5b484a6016a5a0c254d2c8191a206044a35ee9f2b",
+          "type": "function",
+          "function": {
+            "name": "edit",
+            "arguments": "{\"path\":\"trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyMetadataSpec.java\",\"edits\":[{\"oldText\":\"    public void it_enforces_algorithm_compatible_usages_and_independent_intrinsic_eligibility() {\\n\",\"newText\":\"    public void it_accepts_empty_usages_as_an_immutable_least_capability_state_across_lifecycle_copies() {\\n        Set<KmsKeyUsage> suppliedUsages = new HashSet<>();\\n        String label = \\\"least-capability-key\\\";\\n        KeyOrigin origin = KeyOrigin.GENERATED;\\n        Instant createdAt = Instant.parse(\\\"2026-07-17T08:00:00Z\\\");\\n        KeyMetadata pendingAudit = new KeyMetadata(\\n                KmsKeyAlgorithm.EC_P256, suppliedUsages,\\n                label, KeyLifecycleState.PENDING_AUDIT, origin, createdAt);\\n\\n        suppliedUsages.add(KmsKeyUsage.SIGN);\\n\\n        KeyMetadata enabled = pendingAudit.completeAuditBackedActivation();\\n        KeyMetadata disabled = enabled.completeOperatorDisable();\\n        KeyMetadata destroying = disabled.beginTerminalDestruction();\\n        KeyMetadata destroyed = destroying.completeTerminalDestruction();\\n\\n        for (KeyMetadata metadata : Set.of(pendingAudit, enabled, disabled, destroying, destroyed)) {\\n            shouldEqual(metadata.usages(), Set.of());\\n            shouldEqual(metadata.permitsContentSigning(), false);\\n            shouldEqual(metadata.permitsEncryption(), false);\\n            shouldEqual(metadata.permitsDecryption(), false);\\n        }\\n\\n        KeyMetadata enabledAes = new KeyMetadata(\\n                KmsKeyAlgorithm.AES_256, Set.of(),\\n                label, KeyLifecycleState.ENABLED, origin, createdAt);\\n        shouldEqual(enabledAes.permitsContentSigning(), false);\\n        shouldEqual(enabledAes.permitsEncryption(), false);\\n        shouldEqual(enabledAes.permitsDecryption(), false);\\n    }\\n\\n    public void it_enforces_algorithm_compatible_usages_and_independent_intrinsic_eligibility() {\\n\"},{\"oldText\":\"                () -> new KeyMetadata(KmsKeyAlgorithm.EC_P256, Set.of(),\\n                        label, KeyLifecycleState.ENABLED, origin, createdAt),\\n\",\"newText\":\"\"},{\"oldText\":\"                        \\\"KeyMetadata requires non-null components and non-empty usages compatible with its algorithm\\\");\\n\",\"newText\":\"                        \\\"KeyMetadata requires non-null components and usages compatible with its algorithm\\\");\\n\"}]}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_xQUGmXmvoGRadsL2MGHoaGQZ|fc_0924ae9eb5b484a6016a5a0c254d2c8191a206044a35ee9f2b",
+      "name": "edit",
+      "content": "Successfully replaced 3 block(s) in trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyMetadataSpec.java."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_tO7T3UdXOb4aLZLHdqUx7js0|fc_0924ae9eb5b484a6016a5a0c336aa08191adcb28bcbc948593",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"git diff -- trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyMetadataSpec.java\",\"timeout\":30}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_tO7T3UdXOb4aLZLHdqUx7js0|fc_0924ae9eb5b484a6016a5a0c336aa08191adcb28bcbc948593",
+      "name": "bash",
+      "content": "diff --git a/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyMetadataSpec.java b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyMetadataSpec.java\nindex 6f9b3fa..83b1691 100644\n--- a/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyMetadataSpec.java\n+++ b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyMetadataSpec.java\n@@ -163,6 +163,37 @@ public class KeyMetadataSpec extends KeyMetadataSpecSupport {\n         }\n     }\n \n+    public void it_accepts_empty_usages_as_an_immutable_least_capability_state_across_lifecycle_copies() {\n+        Set<KmsKeyUsage> suppliedUsages = new HashSet<>();\n+        String label = \"least-capability-key\";\n+        KeyOrigin origin = KeyOrigin.GENERATED;\n+        Instant createdAt = Instant.parse(\"2026-07-17T08:00:00Z\");\n+        KeyMetadata pendingAudit = new KeyMetadata(\n+                KmsKeyAlgorithm.EC_P256, suppliedUsages,\n+                label, KeyLifecycleState.PENDING_AUDIT, origin, createdAt);\n+\n+        suppliedUsages.add(KmsKeyUsage.SIGN);\n+\n+        KeyMetadata enabled = pendingAudit.completeAuditBackedActivation();\n+        KeyMetadata disabled = enabled.completeOperatorDisable();\n+        KeyMetadata destroying = disabled.beginTerminalDestruction();\n+        KeyMetadata destroyed = destroying.completeTerminalDestruction();\n+\n+        for (KeyMetadata metadata : Set.of(pendingAudit, enabled, disabled, destroying, destroyed)) {\n+            shouldEqual(metadata.usages(), Set.of());\n+            shouldEqual(metadata.permitsContentSigning(), false);\n+            shouldEqual(metadata.permitsEncryption(), false);\n+            shouldEqual(metadata.permitsDecryption(), false);\n+        }\n+\n+        KeyMetadata enabledAes = new KeyMetadata(\n+                KmsKeyAlgorithm.AES_256, Set.of(),\n+                label, KeyLifecycleState.ENABLED, origin, createdAt);\n+        shouldEqual(enabledAes.permitsContentSigning(), false);\n+        shouldEqual(enabledAes.permitsEncryption(), false);\n+        shouldEqual(enabledAes.permitsDecryption(), false);\n+    }\n+\n     public void it_enforces_algorithm_compatible_usages_and_independent_intrinsic_eligibility() {\n         String label = \"data-encryption-key\";\n         KeyOrigin origin = KeyOrigin.GENERATED;\n@@ -202,8 +233,6 @@ public class KeyMetadataSpec extends KeyMetadataSpecSupport {\n                         label, KeyLifecycleState.ENABLED, origin, createdAt),\n                 () -> new KeyMetadata(KmsKeyAlgorithm.EC_P256, null,\n                         label, KeyLifecycleState.ENABLED, origin, createdAt),\n-                () -> new KeyMetadata(KmsKeyAlgorithm.EC_P256, Set.of(),\n-                        label, KeyLifecycleState.ENABLED, origin, createdAt),\n                 () -> new KeyMetadata(KmsKeyAlgorithm.EC_P256, Set.of(KmsKeyUsage.ENCRYPT),\n                         label, KeyLifecycleState.ENABLED, origin, createdAt),\n                 () -> new KeyMetadata(KmsKeyAlgorithm.EC_P256,\n@@ -231,7 +260,7 @@ public class KeyMetadataSpec extends KeyMetadataSpecSupport {\n             } catch (InvalidKeyMetadataException rejection) {\n                 shouldEqual(rejection.code(), \"INVALID_KEY_METADATA\");\n                 shouldEqual(rejection.getMessage(),\n-                        \"KeyMetadata requires non-null components and non-empty usages compatible with its algorithm\");\n+                        \"KeyMetadata requires non-null components and usages compatible with its algorithm\");\n             }\n         }\n     }\n"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_BfN7P00VnPihUJ8jE0iHeGa4|fc_0924ae9eb5b484a6016a5a0c378814819195b44d33f3522541",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter pretty --profile java21 --class com.magrathea.trustengine.kms.key.KeyMetadata --example it_accepts_empty_usages_as_an_immutable_least_capability_state_across_lifecycle_copies --report target/javaspec-keymetadata-empty-usages-red.json\",\"timeout\":120}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_BfN7P00VnPihUJ8jE0iHeGa4|fc_0924ae9eb5b484a6016a5a0c378814819195b44d33f3522541",
+      "name": "bash",
+      "content": "Found 1 specification(s) in src/test/java.\nspec.com.magrathea.trustengine.kms.key.KeyMetadataSpec describes record com.magrathea.trustengine.kms.key.KeyMetadata; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java\nCompiled 117 source file(s) to target/javaspec-classes.\nExample results:\n  BROKEN spec.com.magrathea.trustengine.kms.key.KeyMetadataSpec#it_accepts_empty_usages_as_an_immutable_least_capability_state_across_lifecycle_copies (it accepts empty usages as an immutable least capability state across lifecycle copies): Example method threw an unexpected throwable - com.magrathea.trustengine.kms.key.InvalidKeyMetadataException: KeyMetadata requires non-null components and non-empty usages compatible with its algorithm\nExamples: 1 total, 0 passed, 0 failed, 1 broken, 0 skipped, 0 pending.\nBroken examples:\n  BROKEN spec.com.magrathea.trustengine.kms.key.KeyMetadataSpec#it_accepts_empty_usages_as_an_immutable_least_capability_state_across_lifecycle_copies (it accepts empty usages as an immutable least capability state across lifecycle copies): Example method threw an unexpected throwable - com.magrathea.trustengine.kms.key.InvalidKeyMetadataException: KeyMetadata requires non-null components and non-empty usages compatible with its algorithm\n\n\nCommand exited with code 1"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_FLagY97xpmFzLc8btaucobJ5|fc_0924ae9eb5b484a6016a5a0c46b1788191892d639b9ca1fc92",
+          "type": "function",
+          "function": {
+            "name": "edit",
+            "arguments": "{\"path\":\"trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java\",\"edits\":[{\"oldText\":\"        if (usages.isEmpty() || !algorithmAccepts(algorithm, usages)) {\\n\",\"newText\":\"        if (!algorithmAccepts(algorithm, usages)) {\\n\"},{\"oldText\":\"            case EC_P256 -> candidateUsages.equals(Set.of(KmsKeyUsage.SIGN));\\n\",\"newText\":\"            case EC_P256 -> candidateUsages.stream()\\n                    .allMatch(usage -> usage == KmsKeyUsage.SIGN);\\n\"}]}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_FLagY97xpmFzLc8btaucobJ5|fc_0924ae9eb5b484a6016a5a0c46b1788191892d639b9ca1fc92",
+      "name": "edit",
+      "content": "Successfully replaced 2 block(s) in trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_Z12KKqPoS08SVmLxg0qrorf7|fc_0924ae9eb5b484a6016a5a0c4afebc8191b047ec2f5b1a1c20",
+          "type": "function",
+          "function": {
+            "name": "edit",
+            "arguments": "{\"path\":\"trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/InvalidKeyMetadataException.java\",\"edits\":[{\"oldText\":\"            \\\"KeyMetadata requires non-null components and non-empty usages compatible with its algorithm\\\";\\n\",\"newText\":\"            \\\"KeyMetadata requires non-null components and usages compatible with its algorithm\\\";\\n\"}]}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_Z12KKqPoS08SVmLxg0qrorf7|fc_0924ae9eb5b484a6016a5a0c4afebc8191b047ec2f5b1a1c20",
+      "name": "edit",
+      "content": "Successfully replaced 1 block(s) in trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/InvalidKeyMetadataException.java."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_4FGnCTvekR4pKoyRJisfkczw|fc_0924ae9eb5b484a6016a5a0c544c688191a10d8a38366ab0b8",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"git diff -- trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/InvalidKeyMetadataException.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyMetadataSpec.java\",\"timeout\":30}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_4FGnCTvekR4pKoyRJisfkczw|fc_0924ae9eb5b484a6016a5a0c544c688191a10d8a38366ab0b8",
+      "name": "bash",
+      "content": "diff --git a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/InvalidKeyMetadataException.java b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/InvalidKeyMetadataException.java\nindex c3ecb66..35b5ad7 100644\n--- a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/InvalidKeyMetadataException.java\n+++ b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/InvalidKeyMetadataException.java\n@@ -3,7 +3,7 @@ package com.magrathea.trustengine.kms.key;\n public final class InvalidKeyMetadataException extends IllegalArgumentException {\n     private static final String CODE = \"INVALID_KEY_METADATA\";\n     private static final String MESSAGE =\n-            \"KeyMetadata requires non-null components and non-empty usages compatible with its algorithm\";\n+            \"KeyMetadata requires non-null components and usages compatible with its algorithm\";\n \n     InvalidKeyMetadataException() {\n         super(MESSAGE);\ndiff --git a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java\nindex 483a45d..074a57a 100644\n--- a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java\n+++ b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java\n@@ -23,7 +23,7 @@ public record KeyMetadata(\n             throw new InvalidKeyMetadataException();\n         }\n \n-        if (usages.isEmpty() || !algorithmAccepts(algorithm, usages)) {\n+        if (!algorithmAccepts(algorithm, usages)) {\n             throw new InvalidKeyMetadataException();\n         }\n     }\n@@ -49,7 +49,8 @@ public record KeyMetadata(\n     private static boolean algorithmAccepts(\n             KmsKeyAlgorithm candidateAlgorithm, Set<KmsKeyUsage> candidateUsages) {\n         return switch (candidateAlgorithm) {\n-            case EC_P256 -> candidateUsages.equals(Set.of(KmsKeyUsage.SIGN));\n+            case EC_P256 -> candidateUsages.stream()\n+                    .allMatch(usage -> usage == KmsKeyUsage.SIGN);\n             case AES_256 -> candidateUsages.stream()\n                     .allMatch(usage -> usage == KmsKeyUsage.ENCRYPT || usage == KmsKeyUsage.DECRYPT);\n         };\ndiff --git a/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyMetadataSpec.java b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyMetadataSpec.java\nindex 6f9b3fa..83b1691 100644\n--- a/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyMetadataSpec.java\n+++ b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyMetadataSpec.java\n@@ -163,6 +163,37 @@ public class KeyMetadataSpec extends KeyMetadataSpecSupport {\n         }\n     }\n \n+    public void it_accepts_empty_usages_as_an_immutable_least_capability_state_across_lifecycle_copies() {\n+        Set<KmsKeyUsage> suppliedUsages = new HashSet<>();\n+        String label = \"least-capability-key\";\n+        KeyOrigin origin = KeyOrigin.GENERATED;\n+        Instant createdAt = Instant.parse(\"2026-07-17T08:00:00Z\");\n+        KeyMetadata pendingAudit = new KeyMetadata(\n+                KmsKeyAlgorithm.EC_P256, suppliedUsages,\n+                label, KeyLifecycleState.PENDING_AUDIT, origin, createdAt);\n+\n+        suppliedUsages.add(KmsKeyUsage.SIGN);\n+\n+        KeyMetadata enabled = pendingAudit.completeAuditBackedActivation();\n+        KeyMetadata disabled = enabled.completeOperatorDisable();\n+        KeyMetadata destroying = disabled.beginTerminalDestruction();\n+        KeyMetadata destroyed = destroying.completeTerminalDestruction();\n+\n+        for (KeyMetadata metadata : Set.of(pendingAudit, enabled, disabled, destroying, destroyed)) {\n+            shouldEqual(metadata.usages(), Set.of());\n+            shouldEqual(metadata.permitsContentSigning(), false);\n+            shouldEqual(metadata.permitsEncryption(), false);\n+            shouldEqual(metadata.permitsDecryption(), false);\n+        }\n+\n+        KeyMetadata enabledAes = new KeyMetadata(\n+                KmsKeyAlgorithm.AES_256, Set.of(),\n+                label, KeyLifecycleState.ENABLED, origin, createdAt);\n+        shouldEqual(enabledAes.permitsContentSigning(), false);\n+        shouldEqual(enabledAes.permitsEncryption(), false);\n+        shouldEqual(enabledAes.permitsDecryption(), false);\n+    }\n+\n     public void it_enforces_algorithm_compatible_usages_and_independent_intrinsic_eligibility() {\n         String label = \"data-encryption-key\";\n         KeyOrigin origin = KeyOrigin.GENERATED;\n@@ -202,8 +233,6 @@ public class KeyMetadataSpec extends KeyMetadataSpecSupport {\n                         label, KeyLifecycleState.ENABLED, origin, createdAt),\n                 () -> new KeyMetadata(KmsKeyAlgorithm.EC_P256, null,\n                         label, KeyLifecycleState.ENABLED, origin, createdAt),\n-                () -> new KeyMetadata(KmsKeyAlgorithm.EC_P256, Set.of(),\n-                        label, KeyLifecycleState.ENABLED, origin, createdAt),\n                 () -> new KeyMetadata(KmsKeyAlgorithm.EC_P256, Set.of(KmsKeyUsage.ENCRYPT),\n                         label, KeyLifecycleState.ENABLED, origin, createdAt),\n                 () -> new KeyMetadata(KmsKeyAlgorithm.EC_P256,\n@@ -231,7 +260,7 @@ public class KeyMetadataSpec extends KeyMetadataSpecSupport {\n             } catch (InvalidKeyMetadataException rejection) {\n                 shouldEqual(rejection.code(), \"INVALID_KEY_METADATA\");\n                 shouldEqual(rejection.getMessage(),\n-                        \"KeyMetadata requires non-null components and non-empty usages compatible with its algorithm\");\n+                        \"KeyMetadata requires non-null components and usages compatible with its algorithm\");\n             }\n         }\n     }\n"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_k4nxxJdkss3n344o7iR1P55C|fc_0924ae9eb5b484a6016a5a0c59451c8191b83c201d6a788778",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter pretty --profile java21 --class com.magrathea.trustengine.kms.key.KeyMetadata --example it_accepts_empty_usages_as_an_immutable_least_capability_state_across_lifecycle_copies --report target/javaspec-keymetadata-empty-usages-green.json\",\"timeout\":120}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_k4nxxJdkss3n344o7iR1P55C|fc_0924ae9eb5b484a6016a5a0c59451c8191b83c201d6a788778",
+      "name": "bash",
+      "content": "Found 1 specification(s) in src/test/java.\nspec.com.magrathea.trustengine.kms.key.KeyMetadataSpec describes record com.magrathea.trustengine.kms.key.KeyMetadata; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java\nCompiled 117 source file(s) to target/javaspec-classes.\nExample results:\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyMetadataSpec#it_accepts_empty_usages_as_an_immutable_least_capability_state_across_lifecycle_copies (it accepts empty usages as an immutable least capability state across lifecycle copies)\nExamples: 1 total, 1 passed, 0 failed, 0 broken, 0 skipped, 0 pending.\n"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_YTJrHgTykywm6uEU1qfsZIM8|fc_0924ae9eb5b484a6016a5a0c5e267881918dfebe0049c1f4ab",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter pretty --profile java21 --class com.magrathea.trustengine.kms.key.KeyMetadata --report target/javaspec-keymetadata-full-green.json\",\"timeout\":120}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_YTJrHgTykywm6uEU1qfsZIM8|fc_0924ae9eb5b484a6016a5a0c5e267881918dfebe0049c1f4ab",
+      "name": "bash",
+      "content": "Found 1 specification(s) in src/test/java.\nCompilation up to date (117 source file(s), target/javaspec-classes).\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyMetadataSpec#it_preserves_generated_key_metadata_as_an_immutable_snapshot (it preserves generated key metadata as an immutable snapshot)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyMetadataSpec#it_completes_audit_backed_activation_as_a_new_preserved_metadata_snapshot (it completes audit backed activation as a new preserved metadata snapshot)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyMetadataSpec#it_completes_operator_disable_as_a_new_preserved_metadata_snapshot (it completes operator disable as a new preserved metadata snapshot)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyMetadataSpec#it_begins_terminal_destruction_as_a_new_preserved_metadata_snapshot (it begins terminal destruction as a new preserved metadata snapshot)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyMetadataSpec#it_permits_content_signing_only_for_a_usable_key_with_sign_usage (it permits content signing only for a usable key with sign usage)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyMetadataSpec#it_accepts_empty_usages_as_an_immutable_least_capability_state_across_lifecycle_copies (it accepts empty usages as an immutable least capability state across lifecycle copies)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyMetadataSpec#it_enforces_algorithm_compatible_usages_and_independent_intrinsic_eligibility (it enforces algorithm compatible usages and independent intrinsic eligibility)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyMetadataSpec#it_completes_terminal_destruction_as_a_new_preserved_metadata_snapshot (it completes terminal destruction as a new preserved metadata snapshot)\nExamples: 8 total, 8 passed, 0 failed, 0 broken, 0 skipped, 0 pending.\n"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_AmjMg1b9Ykd19X3V8fgXCddd|fc_0924ae9eb5b484a6016a5a0c625d088191b304a3d9571f6cbf",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter pretty --profile java21 --report target/javaspec-kms-domain-full-green.json\",\"timeout\":180}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_AmjMg1b9Ykd19X3V8fgXCddd|fc_0924ae9eb5b484a6016a5a0c625d088191b304a3d9571f6cbf",
+      "name": "bash",
+      "content": "Found 41 specification(s) in src/test/java.\nCompilation up to date (117 source file(s), target/javaspec-classes).\nExamples: 56 total, 56 passed, 0 failed, 0 broken, 0 skipped, 0 pending.\n"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_6WksU6w8P93UNyGbVSGxFOQq|fc_0924ae9eb5b484a6016a5a0c66b49881919f029c8c8de00fa7",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"JAVA_HOME=<java21-home> PATH=<java21-home>/bin:$PATH mvn -q -pl trust-engine-kms-domain clean verify\",\"timeout\":240}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_6WksU6w8P93UNyGbVSGxFOQq|fc_0924ae9eb5b484a6016a5a0c66b49881919f029c8c8de00fa7",
+      "name": "bash",
+      "content": "(no output)"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_uhJIr3LS7XFjvMMrWueTogqN|fc_0924ae9eb5b484a6016a5a0c704f848191ab56b7b3f3b316f6",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"JAVA_HOME=<java21-home> PATH=<java21-home>/bin:$PATH mvn -q clean verify\",\"timeout\":900}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_uhJIr3LS7XFjvMMrWueTogqN|fc_0924ae9eb5b484a6016a5a0c704f848191ab56b7b3f3b316f6",
+      "name": "bash",
+      "content": "  ✔ Given an otherwise valid YAML profile explicitly sets \"subjectTemplate\" to null    # com.magrathea.trustengine.apiadapter.x509.CertificateProfileIntegritySteps.profileExplicitlySetsFieldToNull(java.lang.String)\n  ✔ When Magrathea admits the YAML profile for identity formation                      # com.magrathea.trustengine.apiadapter.x509.CertificateProfileIntegritySteps.magratheaAdmitsTheYamlProfileForIdentityFormation()\n  ✔ Then schema admission fails because explicit null is not an absent optional value  # com.magrathea.trustengine.apiadapter.x509.CertificateProfileIntegritySteps.schemaAdmissionFailsForExplicitNull()\n  ✔ And no CertificateProfile model, canonical JSON, digest, or profile ID is produced # com.magrathea.trustengine.apiadapter.x509.CertificateProfileIntegritySteps.noIdentityOutputIsProduced()\n  ✔ When Magrathea admits the YAML profile for identity formation                      # com.magrathea.trustengine.apiadapter.x509.CertificateProfileIntegritySteps.magratheaAdmitsTheYamlProfileForIdentityFormation()\n  ✔ Then schema admission fails because explicit null is not an absent optional value  # com.magrathea.trustengine.apiadapter.x509.CertificateProfileIntegritySteps.schemaAdmissionFailsForExplicitNull()\n  ✔ And no CertificateProfile model, canonical JSON, digest, or profile ID is produced # com.magrathea.trustengine.apiadapter.x509.CertificateProfileIntegritySteps.noIdentityOutputIsProduced()\n  ✔ When Magrathea admits the YAML profile for identity formation                       # com.magrathea.trustengine.apiadapter.x509.CertificateProfileIntegritySteps.magratheaAdmitsTheYamlProfileForIdentityFormation()\n  ✔ Then schema admission fails because explicit null is not an absent optional value   # com.magrathea.trustengine.apiadapter.x509.CertificateProfileIntegritySteps.schemaAdmissionFailsForExplicitNull()\n  ✔ And no CertificateProfile model, canonical JSON, digest, or profile ID is produced  # com.magrathea.trustengine.apiadapter.x509.CertificateProfileIntegritySteps.noIdentityOutputIsProduced()\n  ✔ When Magrathea admits the YAML profile for identity formation                       # com.magrathea.trustengine.apiadapter.x509.CertificateProfileIntegritySteps.magratheaAdmitsTheYamlProfileForIdentityFormation()\n  ✔ And no CertificateProfile model, canonical JSON, digest, or profile ID is produced  # com.magrathea.trustengine.apiadapter.x509.CertificateProfileIntegritySteps.noIdentityOutputIsProduced()\n  ✔ When Magrathea admits the YAML profile for identity formation                           # com.magrathea.trustengine.apiadapter.x509.CertificateProfileIntegritySteps.magratheaAdmitsTheYamlProfileForIdentityFormation()\n  ✔ And no CertificateProfile model, canonical JSON, digest, or profile ID is produced      # com.magrathea.trustengine.apiadapter.x509.CertificateProfileIntegritySteps.noIdentityOutputIsProduced()\n  ✔ When Magrathea admits the YAML profile for identity formation                          # com.magrathea.trustengine.apiadapter.x509.CertificateProfileIntegritySteps.magratheaAdmitsTheYamlProfileForIdentityFormation()\n  ✔ And no CertificateProfile model, canonical JSON, digest, or profile ID is produced     # com.magrathea.trustengine.apiadapter.x509.CertificateProfileIntegritySteps.noIdentityOutputIsProduced()\n  ✔ When Magrathea admits the YAML profile for identity formation                            # com.magrathea.trustengine.apiadapter.x509.CertificateProfileIntegritySteps.magratheaAdmitsTheYamlProfileForIdentityFormation()\n  ✔ And no CertificateProfile model, canonical JSON, digest, or profile ID is produced       # com.magrathea.trustengine.apiadapter.x509.CertificateProfileIntegritySteps.noIdentityOutputIsProduced()\n  ✔ When Magrathea admits the YAML profile for identity formation                                                           # com.magrathea.trustengine.apiadapter.x509.CertificateProfileIntegritySteps.magratheaAdmitsTheYamlProfileForIdentityFormation()\n  ✔ And no CertificateProfile model, canonical JSON, digest, or profile ID is produced                                      # com.magrathea.trustengine.apiadapter.x509.CertificateProfileIntegritySteps.noIdentityOutputIsProduced()\n  ✔ When Magrathea admits the YAML profile for identity formation                                                          # com.magrathea.trustengine.apiadapter.x509.CertificateProfileIntegritySteps.magratheaAdmitsTheYamlProfileForIdentityFormation()\n  ✔ And no CertificateProfile model, canonical JSON, digest, or profile ID is produced                                     # com.magrathea.trustengine.apiadapter.x509.CertificateProfileIntegritySteps.noIdentityOutputIsProduced()\n  ✔ When Magrathea admits the YAML profile for identity formation                                                         # com.magrathea.trustengine.apiadapter.x509.CertificateProfileIntegritySteps.magratheaAdmitsTheYamlProfileForIdentityFormation()\n  ✔ And no CertificateProfile model, canonical JSON, digest, or profile ID is produced                                    # com.magrathea.trustengine.apiadapter.x509.CertificateProfileIntegritySteps.noIdentityOutputIsProduced()\n  ✔ When Magrathea admits the YAML profile for identity formation                                                             # com.magrathea.trustengine.apiadapter.x509.CertificateProfileIntegritySteps.magratheaAdmitsTheYamlProfileForIdentityFormation()\n  ✔ And no CertificateProfile model, canonical JSON, digest, or profile ID is produced                                        # com.magrathea.trustengine.apiadapter.x509.CertificateProfileIntegritySteps.noIdentityOutputIsProduced()\n"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_CDhHhax86otzETEI3V80gdmi|fc_0924ae9eb5b484a6016a5a0c852b708191be437bd7a017cad2",
+          "type": "function",
+          "function": {
+            "name": "read",
+            "arguments": "{\"path\":\"<temp>/full-reactor.log\",\"offset\":3177,\"limit\":9}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_CDhHhax86otzETEI3V80gdmi|fc_0924ae9eb5b484a6016a5a0c852b708191be437bd7a017cad2",
+      "name": "read",
+      "content": "@kms @key-signing @adr-0006 @functional-requirement @implemented-and-validated @REQ-KMS-SIGNING-003\nScenario: Sign content denied when SIGN usage is absent                                           # ../features/kms/key-signing.feature:40\n  ✔ Given an ENABLED EC_P256 key is available to the signing use case                             # com.magrathea.trustengine.apiadapter.kms.signing.KmsKeySigningSteps.enabledEcP256KeyIsAvailable()\n  ✔ And the key's effective allowed usages do not contain SIGN                                    # com.magrathea.trustengine.apiadapter.kms.signing.KmsKeySigningSteps.signUsageIsAbsent()\n  ✔ And the client content is the UTF-8 bytes of \"hello-world\"                                    # com.magrathea.trustengine.apiadapter.kms.signing.KmsKeySigningSteps.clientContentIsUtf8(java.lang.String)\n  ✔ When the client attempts to call signContent using the key's KeyHandle and SHA-256-with-ECDSA # com.magrathea.trustengine.apiadapter.kms.signing.KmsKeySigningSteps.clientAttemptsContentSigning()\n  ✔ Then the KMS returns a typed key-usage denial                                                 # com.magrathea.trustengine.apiadapter.kms.signing.KmsKeySigningSteps.kmsReturnsTypedKeyUsageDenial()\n  ✔ And no signing provider operation is attempted                                                # com.magrathea.trustengine.apiadapter.kms.signing.KmsKeySigningSteps.noSigningProviderOperationIsAttempted()\n"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_6N5nocek0qgtUEmhHKxVn4gm|fc_0924ae9eb5b484a6016a5a0c9a6860819188f68426b965816c",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"sha256sum trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/InvalidKeyMetadataException.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyMetadataSpec.java\",\"timeout\":30}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_6N5nocek0qgtUEmhHKxVn4gm|fc_0924ae9eb5b484a6016a5a0c9a6860819188f68426b965816c",
+      "name": "bash",
+      "content": "8cfa14af1bf712e3340b859a95c72af7a7a049008efe65d24ea31c46eaf186b7  trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java\na480d440491e04ec166156e8a03c422953d015eb8972ce8f271da7ac5256b1c9  trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/InvalidKeyMetadataException.java\n223e02274ad19f2a553cd32e7dba290ab6423585c1a14e3028a936f79d2e43af  trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyMetadataSpec.java\n"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_ALdrZqIejJskkNveSU2RcqlG|fc_0924ae9eb5b484a6016a5a0ca819408191bfc12238dfdb5c8b",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"git diff -- trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/InvalidKeyMetadataException.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyMetadataSpec.java\",\"timeout\":30}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_ALdrZqIejJskkNveSU2RcqlG|fc_0924ae9eb5b484a6016a5a0ca819408191bfc12238dfdb5c8b",
+      "name": "bash",
+      "content": "diff --git a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/InvalidKeyMetadataException.java b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/InvalidKeyMetadataException.java\nindex c3ecb66..35b5ad7 100644\n--- a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/InvalidKeyMetadataException.java\n+++ b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/InvalidKeyMetadataException.java\n@@ -3,7 +3,7 @@ package com.magrathea.trustengine.kms.key;\n public final class InvalidKeyMetadataException extends IllegalArgumentException {\n     private static final String CODE = \"INVALID_KEY_METADATA\";\n     private static final String MESSAGE =\n-            \"KeyMetadata requires non-null components and non-empty usages compatible with its algorithm\";\n+            \"KeyMetadata requires non-null components and usages compatible with its algorithm\";\n \n     InvalidKeyMetadataException() {\n         super(MESSAGE);\ndiff --git a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java\nindex 483a45d..074a57a 100644\n--- a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java\n+++ b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java\n@@ -23,7 +23,7 @@ public record KeyMetadata(\n             throw new InvalidKeyMetadataException();\n         }\n \n-        if (usages.isEmpty() || !algorithmAccepts(algorithm, usages)) {\n+        if (!algorithmAccepts(algorithm, usages)) {\n             throw new InvalidKeyMetadataException();\n         }\n     }\n@@ -49,7 +49,8 @@ public record KeyMetadata(\n     private static boolean algorithmAccepts(\n             KmsKeyAlgorithm candidateAlgorithm, Set<KmsKeyUsage> candidateUsages) {\n         return switch (candidateAlgorithm) {\n-            case EC_P256 -> candidateUsages.equals(Set.of(KmsKeyUsage.SIGN));\n+            case EC_P256 -> candidateUsages.stream()\n+                    .allMatch(usage -> usage == KmsKeyUsage.SIGN);\n             case AES_256 -> candidateUsages.stream()\n                     .allMatch(usage -> usage == KmsKeyUsage.ENCRYPT || usage == KmsKeyUsage.DECRYPT);\n         };\ndiff --git a/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyMetadataSpec.java b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyMetadataSpec.java\nindex 6f9b3fa..83b1691 100644\n--- a/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyMetadataSpec.java\n+++ b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyMetadataSpec.java\n@@ -163,6 +163,37 @@ public class KeyMetadataSpec extends KeyMetadataSpecSupport {\n         }\n     }\n \n+    public void it_accepts_empty_usages_as_an_immutable_least_capability_state_across_lifecycle_copies() {\n+        Set<KmsKeyUsage> suppliedUsages = new HashSet<>();\n+        String label = \"least-capability-key\";\n+        KeyOrigin origin = KeyOrigin.GENERATED;\n+        Instant createdAt = Instant.parse(\"2026-07-17T08:00:00Z\");\n+        KeyMetadata pendingAudit = new KeyMetadata(\n+                KmsKeyAlgorithm.EC_P256, suppliedUsages,\n+                label, KeyLifecycleState.PENDING_AUDIT, origin, createdAt);\n+\n+        suppliedUsages.add(KmsKeyUsage.SIGN);\n+\n+        KeyMetadata enabled = pendingAudit.completeAuditBackedActivation();\n+        KeyMetadata disabled = enabled.completeOperatorDisable();\n+        KeyMetadata destroying = disabled.beginTerminalDestruction();\n+        KeyMetadata destroyed = destroying.completeTerminalDestruction();\n+\n+        for (KeyMetadata metadata : Set.of(pendingAudit, enabled, disabled, destroying, destroyed)) {\n+            shouldEqual(metadata.usages(), Set.of());\n+            shouldEqual(metadata.permitsContentSigning(), false);\n+            shouldEqual(metadata.permitsEncryption(), false);\n+            shouldEqual(metadata.permitsDecryption(), false);\n+        }\n+\n+        KeyMetadata enabledAes = new KeyMetadata(\n+                KmsKeyAlgorithm.AES_256, Set.of(),\n+                label, KeyLifecycleState.ENABLED, origin, createdAt);\n+        shouldEqual(enabledAes.permitsContentSigning(), false);\n+        shouldEqual(enabledAes.permitsEncryption(), false);\n+        shouldEqual(enabledAes.permitsDecryption(), false);\n+    }\n+\n     public void it_enforces_algorithm_compatible_usages_and_independent_intrinsic_eligibility() {\n         String label = \"data-encryption-key\";\n         KeyOrigin origin = KeyOrigin.GENERATED;\n@@ -202,8 +233,6 @@ public class KeyMetadataSpec extends KeyMetadataSpecSupport {\n                         label, KeyLifecycleState.ENABLED, origin, createdAt),\n                 () -> new KeyMetadata(KmsKeyAlgorithm.EC_P256, null,\n                         label, KeyLifecycleState.ENABLED, origin, createdAt),\n-                () -> new KeyMetadata(KmsKeyAlgorithm.EC_P256, Set.of(),\n-                        label, KeyLifecycleState.ENABLED, origin, createdAt),\n                 () -> new KeyMetadata(KmsKeyAlgorithm.EC_P256, Set.of(KmsKeyUsage.ENCRYPT),\n                         label, KeyLifecycleState.ENABLED, origin, createdAt),\n                 () -> new KeyMetadata(KmsKeyAlgorithm.EC_P256,\n@@ -231,7 +260,7 @@ public class KeyMetadataSpec extends KeyMetadataSpecSupport {\n             } catch (InvalidKeyMetadataException rejection) {\n                 shouldEqual(rejection.code(), \"INVALID_KEY_METADATA\");\n                 shouldEqual(rejection.getMessage(),\n-                        \"KeyMetadata requires non-null components and non-empty usages compatible with its algorithm\");\n+                        \"KeyMetadata requires non-null components and usages compatible with its algorithm\");\n             }\n         }\n     }\n"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_0xjePaaGabEELGEG67ZTlGwC|fc_0924ae9eb5b484a6016a5a0cad1da88191a019c7960fbf568a",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"git add trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/InvalidKeyMetadataException.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyMetadataSpec.java && git commit -m \\\"Allow empty KMS key usages\\\"\",\"timeout\":120}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_0xjePaaGabEELGEG67ZTlGwC|fc_0924ae9eb5b484a6016a5a0cad1da88191a019c7960fbf568a",
+      "name": "bash",
+      "content": "[master 3584140] Allow empty KMS key usages\n 3 files changed, 36 insertions(+), 6 deletions(-)\n"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_08wZNmYleBkX6cZTT38jUyWe|fc_0924ae9eb5b484a6016a5a0cb244a48191adf9967570896cae",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"git status --short --branch && git rev-parse HEAD && git rev-parse HEAD^{tree} && git show --stat --oneline --summary HEAD\",\"timeout\":30}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_08wZNmYleBkX6cZTT38jUyWe|fc_0924ae9eb5b484a6016a5a0cb244a48191adf9967570896cae",
+      "name": "bash",
+      "content": "## master...origin/master [avanti 501]\n?? .ide/\n35841407c9bf746f66c1de14cd26d0ff8b46f7a4\n91e78cd280bea9aac39601a7cfc8e5cc2590f3a4\n3584140 Allow empty KMS key usages\n .../kms/key/InvalidKeyMetadataException.java       |  2 +-\n .../magrathea/trustengine/kms/key/KeyMetadata.java |  5 ++--\n .../trustengine/kms/key/KeyMetadataSpec.java       | 35 ++++++++++++++++++++--\n 3 files changed, 36 insertions(+), 6 deletions(-)\n"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_A4hVlsgta1QwcbEcBo4fzG4X|fc_0924ae9eb5b484a6016a5a0cd22e9c8191b985fdd2b63bdba1",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"cd trust-engine-kms-domain && JAVA_HOME=<java21-home> PATH=<java21-home>/bin:$PATH ../bin/javaspec run --compile --formatter pretty --profile java21 --report target/javaspec-kms-domain-jdk21-final.json\",\"timeout\":180}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_A4hVlsgta1QwcbEcBo4fzG4X|fc_0924ae9eb5b484a6016a5a0cd22e9c8191b985fdd2b63bdba1",
+      "name": "bash",
+      "content": "Found 41 specification(s) in src/test/java.\nCompiled 117 source file(s) to target/javaspec-classes.\nExamples: 56 total, 56 passed, 0 failed, 0 broken, 0 skipped, 0 pending.\n"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_qtYnyKz33SIaJsnmyrzadnuz|fc_0924ae9eb5b484a6016a5a0cd7c7a88191824abe03ba14b300",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"sha256sum trust-engine-kms-domain/target/javaspec-kms-domain-jdk21-final.json && git status --short\",\"timeout\":30}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_qtYnyKz33SIaJsnmyrzadnuz|fc_0924ae9eb5b484a6016a5a0cd7c7a88191824abe03ba14b300",
+      "name": "bash",
+      "content": "24333035cf156606d7988b94a9e9899145ab2716a6354a697e6c62150eab4598  trust-engine-kms-domain/target/javaspec-kms-domain-jdk21-final.json\n?? .ide/\n"
+    }
+  ]
+}
