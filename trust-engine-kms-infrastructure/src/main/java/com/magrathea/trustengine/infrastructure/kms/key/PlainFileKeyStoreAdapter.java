@@ -57,8 +57,8 @@ import java.util.Set;
  * custody is required.</p>
  *
  * <p>Traceability: REQ-KMS-KEY-LIFECYCLE-001, REQ-KMS-KEY-LIFECYCLE-002,
- * REQ-KMS-PLAINTEXT-CUSTODY-001, and the admitted generation subset of
- * REQ-KMS-PLAINTEXT-CUSTODY-017; {@code features/kms/key-lifecycle.feature} and
+ * REQ-KMS-PLAINTEXT-CUSTODY-001, and REQ-KMS-PLAINTEXT-CUSTODY-017;
+ * {@code features/kms/key-lifecycle.feature} and
  * {@code features/kms/restricted-plaintext-custody.feature}; ARC42 requirements appendix,
  * KMS Key Lifecycle Management and Restricted Plaintext Custody.</p>
  */
@@ -323,6 +323,33 @@ public final class PlainFileKeyStoreAdapter implements
         }
         byte[] nonceFixedField = new byte[8];
         secureRandom.nextBytes(nonceFixedField);
+        return storeRawSecret(metadata, secretKey, nonceFixedField, 0L);
+    }
+
+    /**
+     * Exercises the real raw-secret publication boundary with acceptance-controlled material.
+     * Production generation always uses the Java AES key generator and CSPRNG nonce bytes.
+     */
+    public CustodiedKey storeRawSecretForAcceptance(
+            KeyMetadata metadata,
+            byte[] secretKey,
+            byte[] nonceFixedField,
+            long initialNextCounter) {
+        try {
+            return storeRawSecret(metadata, secretKey, nonceFixedField, initialNextCounter);
+        } catch (GeneralSecurityException | IOException failure) {
+            throw new KeyCustodyFailure("Restricted plaintext raw-secret storage failed", failure);
+        }
+    }
+
+    private CustodiedKey storeRawSecret(
+            KeyMetadata metadata,
+            byte[] secretKey,
+            byte[] nonceFixedField,
+            long initialNextCounter) throws GeneralSecurityException, IOException {
+        requireRawSecretMaterialAcknowledgement();
+        recoveryIndex.validateSecretMaterialForPublication(
+                metadata, secretKey, nonceFixedField, initialNextCounter);
         while (true) {
             KeyHandle handle = nextHandle();
             if (recoveryIndex.isReserved(handle)) {
@@ -332,7 +359,7 @@ public final class PlainFileKeyStoreAdapter implements
                 publishExclusively(
                         handle, secretKey, CustodyRecoveryIndex.MaterialKind.RAW_AES_256);
                 recoveryIndex.appendSecretCommitted(
-                        handle, metadata, secretKey, nonceFixedField, 0L);
+                        handle, metadata, secretKey, nonceFixedField, initialNextCounter);
                 return new CustodiedKey(handle, new byte[0]);
             } catch (FinalPathCollision collision) {
                 // Keep the same generated key and nonce context while allocating a fresh handle.
@@ -410,24 +437,25 @@ public final class PlainFileKeyStoreAdapter implements
             CustodyRecoveryIndex.DestructionMaterial material =
                     recoveryIndex.destructionMaterial(keyHandle, operationId);
             verifyCustodyDirectoryBoundary();
-            Path keyPath = custodyDirectory.resolve(keyHandle.token() + ".pk8");
+            Path keyPath = custodyDirectory.resolve(
+                    keyHandle.token() + material.materialKind().suffix());
             BasicFileAttributes initial = readAttributesIfPresentWithoutFollowing(keyPath);
             if (initial != null) {
                 if (!initial.isRegularFile() || initial.isSymbolicLink()) {
                     throw new IOException("Destroy target is symbolic or non-regular");
                 }
                 verifyRestrictedPosixAttributes(keyPath, FILE_PERMISSIONS);
-                byte[] privateKeyBytes = readOwnedPrivateKeyDescriptor(keyPath, initial.size());
+                byte[] materialBytes = readOwnedPrivateKeyDescriptor(keyPath, initial.size());
                 try {
                     if (!MessageDigest.isEqual(
-                            material.privateKeyDigest(),
-                            MessageDigest.getInstance("SHA-256").digest(privateKeyBytes))) {
-                        throw new IOException("Destroy target does not match committed PKCS#8 identity");
+                            material.materialDigest(),
+                            MessageDigest.getInstance("SHA-256").digest(materialBytes))) {
+                        throw new IOException("Destroy target does not match committed custody identity");
                     }
-                    // The journal already validated this exact digest as PKCS#8. Do not create a
-                    // new usable JCA private-key capability while preparing terminal unlink.
+                    // The journal already validated this exact material identity. Do not create a
+                    // new usable JCA private- or secret-key capability while preparing terminal unlink.
                 } finally {
-                    Arrays.fill(privateKeyBytes, (byte) 0);
+                    Arrays.fill(materialBytes, (byte) 0);
                 }
                 BasicFileAttributes beforeUnlink = readAttributesWithoutFollowing(keyPath);
                 if (!beforeUnlink.isRegularFile()

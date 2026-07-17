@@ -604,9 +604,14 @@ public class KmsKeyLifecycleSteps {
         assertTrue(ecRegressionResult.subjectPublicKeyInfo().length > 0);
         assertTrue(Files.isRegularFile(
                 ecDirectory.resolve(ecRegressionResult.keyHandle().token() + suffix)));
-        byte[] legacyIndex = Files.readAllBytes(ecDirectory.resolve(".custody-recovery-index-v1"));
-        assertEquals(schemaOne, ByteBuffer.wrap(legacyIndex, 8, 2).getShort());
-        assertFalse(new String(legacyIndex, StandardCharsets.ISO_8859_1).contains("ASYMMETRIC_PKCS8"));
+        byte[] typedIndex = Files.readAllBytes(ecDirectory.resolve(".custody-recovery-index-v1"));
+        AesIndexFrame typedAsymmetric = parseAesFrame(firstFrame(typedIndex));
+        assertEquals(typedSchema, typedAsymmetric.schemaVersion());
+        assertEquals("ASYMMETRIC_PKCS8", typedAsymmetric.materialKind());
+        assertEquals(0, typedAsymmetric.nonceFixedField().length);
+        assertEquals(0L, typedAsymmetric.initialNextCounter());
+        assertTrue(TypedCustodyScenarioDriver.legacySchemasRemainImplicit(
+                ecDirectory.resolveSibling(ecDirectory.getFileName() + "-legacy-evidence")));
     }
 
     @And("a durable KEY_CREATED event identifies that KeyHandle and caller {string}")
@@ -764,6 +769,11 @@ public class KmsKeyLifecycleSteps {
                     checksummed,
                     checksum);
         }
+    }
+
+    private static byte[] firstFrame(byte[] journal) {
+        int frameLength = ByteBuffer.wrap(journal).getInt();
+        return Arrays.copyOf(journal, Integer.BYTES + frameLength);
     }
 
     private static void skipLengthPrefixed(DataInputStream input) throws IOException {
