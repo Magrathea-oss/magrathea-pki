@@ -1,0 +1,1487 @@
+{
+  "schemaVersion": "2.0",
+  "episodeId": "0067-magraead-v1-envelope",
+  "parentEpisodeId": "0066-nonce-high-water-reservation",
+  "continuationId": "kms-aes-gcm-vocabulary",
+  "provenance": {
+    "captureMode": "RAW_EVENT_STREAM",
+    "promptVersion": "bdd-java-spec-driven-v9",
+    "toolRegistryVersion": "sealed-runtime-combined-sha256:e173ee8606117faa8c98e39f2a851f2206b1505f9e1b60cb68e039bd33ad057d; metadata-combined-sha256:e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5; handoff-combined-sha256:e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5; valuesAgree:false",
+    "initialCommit": "3667917bedb75b8cb62a011cac0de9a3d9c3772f",
+    "initialTree": "82fd1d2719975a1f6948fc89a7dd1700a62df7ef",
+    "finalCommit": "07fe1688f2f8fd8b1693608e2638b1b486d79546",
+    "finalTree": "4e33a7e1fbb6c567ab7d76f490573d604519bac7",
+    "workflow": "bdd-java",
+    "agent": "spec-driven",
+    "effectiveModel": "openai-codex/gpt-5.6-sol",
+    "javaspec": {
+      "version": "1.0.0-RC4-dev-4a140c9",
+      "commit": "4a140c9",
+      "fingerprint": "launcher=1.0.0-RC4-dev-4a140c9; selectedJar=<maven-repository>/io/github/jvmspec/javaspec/1.0.0-RC4-dev-4a140c9/javaspec-1.0.0-RC4-dev-4a140c9.jar; jarSha256=09d4270b13c761d76ac27b876b4d883dace290477b3314ffbded008e97c84ba6"
+    }
+  },
+  "environment": {
+    "os": "Linux x86_64",
+    "javaVersion": "JavaSpec Java 21 target profile",
+    "buildTool": "Installed Maven command; exact version not captured in sealed trace.",
+    "repositoryStatus": "Exact implementation commit; clean tracked tree; pre-existing untracked .ide excluded.",
+    "variables": {}
+  },
+  "task": {
+    "userRequest": "Implement exactly one pure-domain JavaSpec RED→GREEN behavior for ADR0013: immutable MAGRAEAD v1 envelope value/model and strict parser/encoder, without cryptography. Exact format/network order: magic MAGRAEAD[8], version1 u8, schemeId1 u8 AES_256_GCM, flags0 u16, keyHandleLength u16 + exact strict UTF8 KeyHandle bytes (<=255; no normalization), nonce12, ciphertextLength u32 (0..1,048,576), ciphertext exact, detached tag16; exact total <=1,048,877. Canonical internal AAD is exact header fields magic through ciphertextLength, excluding nonce/ciphertext/tag. Validate checked totals before slice/copy/allocation; reject null, malformed/truncated/trailing, bad magic/version/scheme/flags/handle UTF8/length, nonce/tag length, inconsistent/oversize lengths with stable non-echoing InvalidMagraeadEnvelopeException. Immutable defensive byte ownership/content equality/hash; encode(parse(x)) exact for valid canonical bytes. No JCA, plaintext, provider, decryption error mapping or caller AAD. One meaningful RED covering empty/max/roundtrip and malformed boundary as one envelope behavior, smallest GREEN, full domain/module verify, commit production/spec only and sealed handoff.",
+    "requirements": [
+      "ADR-0013",
+      "REQ-KMS-ENCRYPTION-001"
+    ],
+    "requirementIds": [
+      "ADR-0013",
+      "REQ-KMS-ENCRYPTION-001"
+    ],
+    "scenarioIds": [],
+    "allowedFiles": [
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidMagraeadEnvelopeException.java",
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/MagraeadEnvelope.java",
+      "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagraeadEnvelopeSpec.java",
+      "trust-engine-kms-domain/target/** (ignored)",
+      "target/** (ignored)",
+      "docs/dataset/** (dataset-writer only)"
+    ]
+  },
+  "admission": {
+    "decision": "ACCEPTED",
+    "reason": "Sealed spec-driven RAW_EVENT_STREAM proves one new-subject strict MAGRAEAD v1 envelope behavior with pre-baseline executable fingerprint, exact describe/generate first creation, disclosed framework-evidence corrections, structural/generated RED, proxy-array failure/correction, bounded GREEN, selected/subject 1/1, full/Maven 53/53, exact three-path scope, privacy-safe minimization, registry warning, and mandatory co-partition with episodes 0063–0066. Promotion awaits independent curator.",
+    "checks": [
+      {
+        "name": "trainingTarget",
+        "status": "PASS",
+        "evidence": "spec-driven v9 pure-domain ADR0013 envelope behavior; JavaSpec RED/GREEN."
+      },
+      {
+        "name": "sealAndToolChronology",
+        "status": "PASS",
+        "evidence": "641-event chain and 105 exact assistant/start/end triples; no unexecuted or parallel calls."
+      },
+      {
+        "name": "toolRegistryProvenance",
+        "status": "WARN",
+        "evidence": "Runtime e173ee8606117faa8c98e39f2a851f2206b1505f9e1b60cb68e039bd33ad057d differs from metadata/handoff e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5; valuesAgree=false."
+      },
+      {
+        "name": "launcherProvenance",
+        "status": "PASS",
+        "evidence": "Exact selected JAR path, launcher version, and SHA captured before the authoritative Java 21 baseline."
+      },
+      {
+        "name": "newSubjectDescribeGenerateBoundary",
+        "status": "PASS",
+        "evidence": "Describe created initial spec; production absent through authoring and structural RED; exact generation call first created production with matching Generated line."
+      },
+      {
+        "name": "redGreen",
+        "status": "PASS",
+        "evidence": "52/52 baseline; four disclosed framework stops; structural/generated RED; proxy-array failure/correction; selected and subject 1/1; domain/Maven 53/53; zero pending."
+      },
+      {
+        "name": "strictEnvelopeSemantics",
+        "status": "PASS",
+        "evidence": "Bounds, checked totals, strict UTF-8, exact framing/round-trip, canonical AAD, stable rejection, and defensive/content semantics are covered."
+      },
+      {
+        "name": "singleBehaviorNoWeakening",
+        "status": "PASS",
+        "evidence": "One envelope example; proxy-only array expectations removed while direct content/mutation assertions remain; no behavior weakening."
+      },
+      {
+        "name": "scopeCommitChronology",
+        "status": "PASS",
+        "evidence": "Direct-child exact authorized three-file commit with complete patch, hashes, commit, and final transitions."
+      },
+      {
+        "name": "privacyMinimizationPartition",
+        "status": "PASS",
+        "evidence": "38-pair privacy-safe causally minimized view; co-partitioned with episodes 0063–0066."
+      },
+      {
+        "name": "independentRuntimeReplay",
+        "status": "WARN",
+        "evidence": "Not performed by dataset-writer; sealed GREEN and static exact-commit validation only."
+      },
+      {
+        "name": "rlContract",
+        "status": "NOT_APPLICABLE",
+        "evidence": "No RL, preference, or evaluation artifact."
+      }
+    ]
+  },
+  "rawObservableEvents": [
+    {
+      "sequence": 0,
+      "timestamp": "2026-07-17T07:13:44.796Z",
+      "eventType": "sealed_provenance",
+      "actor": "trajectory-harness",
+      "toolName": null,
+      "arguments": null,
+      "result": {
+        "traceId": "bfdadc2c-bc7f-491f-9d99-bda92f325f4d",
+        "captureMode": "RAW_EVENT_STREAM",
+        "agent": "spec-driven",
+        "promptVersion": "bdd-java-spec-driven-v9",
+        "runtimeToolRegistryFingerprint": "e173ee8606117faa8c98e39f2a851f2206b1505f9e1b60cb68e039bd33ad057d",
+        "metadataToolRegistryFingerprint": "e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5",
+        "handoffToolRegistryFingerprint": "e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5",
+        "runtimeMetadataAndHandoffAgree": false,
+        "complete": true,
+        "eventCount": 641,
+        "eventsSha256": "9876b95b8b257ad48374dd4ab0da46b64edc526d9b0f710355a6405847022f9c",
+        "metadataSha256": "4c1190320023c2c7742657b3f09ed45b69a9f571045b97cce29f5d480f930c89",
+        "sealSha256": "760773baf735479203836619732d4c85a56209a4234a9a96aafe19c7b3ef83a2",
+        "finalEventHash": "8c709ead474d49f9b016c1eabf000738760cc9689c1180a22180acefd90d3d33",
+        "traceDuration": "PT15M18.446S",
+        "largestEventGap": "PT1M6.040S"
+      },
+      "exitCode": null,
+      "summary": "sealedRawEventStreamWithRegistryWarning"
+    },
+    {
+      "sequence": 14,
+      "timestamp": "2026-07-17T07:14:07.369Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "for name in MULTI_AGENT_TRACE_ID MULTI_AGENT_TRACE_PATH MULTI_AGENT_TRACE_METADATA_PATH; do if [ -n \"${!name:-}\" ]; then printf '%s=%s\\n' \"$name\" \"${!name}\"; else printf '%s=<UNAVAILABLE>\\n' \"$name\"; fi; done"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "captureAvailability"
+    },
+    {
+      "sequence": 15,
+      "timestamp": "2026-07-17T07:14:07.369Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "for name in MULTI_AGENT_TRACE_ID MULTI_AGENT_TRACE_PATH MULTI_AGENT_TRACE_METADATA_PATH; do if [ -n \"${!name:-}\" ]; then printf '%s=%s\\n' \"$name\" \"${!name}\"; else printf '%s=<UNAVAILABLE>\\n' \"$name\"; fi; done"
+      },
+      "result": "MULTI_AGENT_TRACE_ID=bfdadc2c-bc7f-491f-9d99-bda92f325f4d\nMULTI_AGENT_TRACE_PATH=/home/paperboy/.pi/agent/trajectories/019f5dc5-436e-7600-9301-15f4d2cd4e03/bfdadc2c-bc7f-491f-9d99-bda92f325f4d/events.jsonl\nMULTI_AGENT_TRACE_METADATA_PATH=/home/paperboy/.pi/agent/trajectories/019f5dc5-436e-7600-9301-15f4d2cd4e03/bfdadc2c-bc7f-491f-9d99-bda92f325f4d/metadata.json\n",
+      "exitCode": 0,
+      "summary": "captureAvailability"
+    },
+    {
+      "sequence": 32,
+      "timestamp": "2026-07-17T07:14:20.830Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec --launcher-fingerprint",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "launcherFingerprint"
+    },
+    {
+      "sequence": 33,
+      "timestamp": "2026-07-17T07:14:20.844Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec --launcher-fingerprint",
+        "timeout": 120
+      },
+      "result": "javaspec.launcher.version=1.0.0-RC4-dev-4a140c9\njavaspec.launcher.jar=/home/paperboy/.m2/repository/io/github/jvmspec/javaspec/1.0.0-RC4-dev-4a140c9/javaspec-1.0.0-RC4-dev-4a140c9.jar\njavaspec.launcher.sha256=09d4270b13c761d76ac27b876b4d883dace290477b3314ffbded008e97c84ba6\n",
+      "exitCode": 0,
+      "summary": "launcherFingerprint"
+    },
+    {
+      "sequence": 38,
+      "timestamp": "2026-07-17T07:14:25.159Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git status --short --branch && git rev-parse HEAD && git rev-parse HEAD^{tree}"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "initialGit"
+    },
+    {
+      "sequence": 39,
+      "timestamp": "2026-07-17T07:14:25.161Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git status --short --branch && git rev-parse HEAD && git rev-parse HEAD^{tree}"
+      },
+      "result": "## master...origin/master [avanti 490]\n?? .ide/\n3667917bedb75b8cb62a011cac0de9a3d9c3772f\n82fd1d2719975a1f6948fc89a7dd1700a62df7ef\n",
+      "exitCode": 0,
+      "summary": "initialGit"
+    },
+    {
+      "sequence": 104,
+      "timestamp": "2026-07-17T07:15:20.088Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter pretty --report target/javaspec-magraead-baseline.json",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "java21Baseline52"
+    },
+    {
+      "sequence": 105,
+      "timestamp": "2026-07-17T07:15:20.736Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter pretty --report target/javaspec-magraead-baseline.json",
+        "timeout": 120
+      },
+      "result": "Found 36 specification(s) in src/test/java.\nspec.com.magrathea.trustengine.kms.encryption.KmsEncryptionSchemeSpec describes enum com.magrathea.trustengine.kms.encryption.KmsEncryptionScheme; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/encryption/KmsEncryptionScheme.java\nspec.com.magrathea.trustengine.kms.encryption.NonceFixedFieldSpec describes record com.magrathea.trustengine.kms.encryption.NonceFixedField; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/encryption/NonceFixedField.java\nspec.com.magrathea.trustengine.kms.encryption.NonceHighWaterSpec describes record com.magrathea.trustengine.kms.encryption.NonceHighWater; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/encryption/NonceHighWater.java\nspec.com.magrathea.trustengine.kms.key.DestructionOperationIdSpec describes record com.magrathea.trustengine.kms.key.DestructionOperationId; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/DestructionOperationId.java\nspec.com.magrathea.trustengine.kms.key.KeyHandleSpec describes record com.magrathea.trustengine.kms.key.KeyHandle; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KeyHandle.java\nspec.com.magrathea.trustengine.kms.key.KeyLifecycleStateSpec describes enum com.magrathea.trustengine.kms.key.KeyLifecycleState; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KeyLifecycleState.java\nspec.com.magrathea.trustengine.kms.key.KeyMetadataSpec describes record com.magrathea.trustengine.kms.key.KeyMetadata; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java\nspec.com.magrathea.trustengine.kms.key.KeyOriginSpec describes enum com.magrathea.trustengine.kms.key.KeyOrigin; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KeyOrigin.java\nspec.com.magrathea.trustengine.kms.key.KmsKeyAlgorithmSpec describes enum com.magrathea.trustengine.kms.key.KmsKeyAlgorithm; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KmsKeyAlgorithm.java\nspec.com.magrathea.trustengine.kms.key.KmsKeyUsageSpec describes enum com.magrathea.trustengine.kms.key.KmsKeyUsage; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KmsKeyUsage.java\nspec.com.magrathea.trustengine.kms.policy.PolicyDecisionEffectSpec describes enum com.magrathea.trustengine.kms.policy.PolicyDecisionEffect; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyDecisionEffect.java\nspec.com.magrathea.trustengine.kms.policy.PolicyDecisionSpec describes record com.magrathea.trustengine.kms.policy.PolicyDecision; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyDecision.java\nspec.com.magrathea.trustengine.kms.policy.PolicyDenialEventSpec describes record com.magrathea.trustengine.kms.policy.PolicyDenialEvent; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyDenialEvent.java\nspec.com.magrathea.trustengine.kms.policy.PolicyEffectSpec describes enum com.magrathea.trustengine.kms.policy.PolicyEffect; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyEffect.java\nspec.com.magrathea.trustengine.kms.policy.PolicyEvaluationIdSpec describes record com.magrathea.trustengine.kms.policy.PolicyEvaluationId; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyEvaluationId.java\nspec.com.magrathea.trustengine.kms.policy.PolicyEvaluatorSpec describes com.magrathea.trustengine.kms.policy.PolicyEvaluator; class exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyEvaluator.java\nspec.com.magrathea.trustengine.kms.policy.PolicyIdSpec describes record com.magrathea.trustengine.kms.policy.PolicyId; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyId.java\nspec.com.magrathea.trustengine.kms.policy.PolicyOperationSpec describes enum com.magrathea.trustengine.kms.policy.PolicyOperation; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyOperation.java\nspec.com.magrathea.trustengine.kms.policy.PolicyRuleIdSpec describes record com.magrathea.trustengine.kms.policy.PolicyRuleId; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyRuleId.java\nspec.com.magrathea.trustengine.kms.policy.PolicyRuleSpec describes record com.magrathea.trustengine.kms.policy.PolicyRule; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyRule.java\nspec.com.magrathea.trustengine.kms.policy.PolicySnapshotSpec describes record com.magrathea.trustengine.kms.policy.PolicySnapshot; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicySnapshot.java\nspec.com.magrathea.trustengine.kms.policy.PolicyVersionSpec describes record com.magrathea.trustengine.kms.policy.PolicyVersion; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyVersion.java\nspec.com.magrathea.trustengine.kms.signing.Sha256PrehashedDigestSpec describes record com.magrathea.trustengine.kms.signing.Sha256PrehashedDigest; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/Sha256PrehashedDigest.java\nspec.com.magrathea.trustengine.kms.signing.SigningAuditEventIdSpec describes record com.magrathea.trustengine.kms.signing.SigningAuditEventId; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningAuditEventId.java\nspec.com.magrathea.trustengine.kms.signing.SigningAuditEventTypeSpec describes enum com.magrathea.trustengine.kms.signing.SigningAuditEventType; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningAuditEventType.java\nspec.com.magrathea.trustengine.kms.signing.SigningFailureResultSpec describes record com.magrathea.trustengine.kms.signing.SigningFailureResult; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningFailureResult.java\nspec.com.magrathea.trustengine.kms.signing.SigningOperationIdSpec describes record com.magrathea.trustengine.kms.signing.SigningOperationId; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationId.java\nspec.com.magrathea.trustengine.kms.signing.SigningOperationKindSpec describes enum com.magrathea.trustengine.kms.signing.SigningOperationKind; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationKind.java\nspec.com.magrathea.trustengine.kms.signing.SigningOperationStateSpec describes record com.magrathea.trustengine.kms.signing.SigningOperationState; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationState.java\nspec.com.magrathea.trustengine.kms.signing.SigningRequestBindingSpec describes record com.magrathea.trustengine.kms.signing.SigningRequestBinding; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningRequestBinding.java\nspec.com.magrathea.trustengine.kms.signing.SigningRequestFingerprintSpec describes record com.magrathea.trustengine.kms.signing.SigningRequestFingerprint; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningRequestFingerprint.java\nspec.com.magrathea.trustengine.kms.signing.SigningSchemeSpec describes enum com.magrathea.trustengine.kms.signing.SigningScheme; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningScheme.java\nspec.com.magrathea.trustengine.kms.signing.SigningSuccessResultSpec describes record com.magrathea.trustengine.kms.signing.SigningSuccessResult; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningSuccessResult.java\nspec.com.magrathea.trustengine.kms.signing.SigningTerminalOutcomeSpec describes enum com.magrathea.trustengine.kms.signing.SigningTerminalOutcome; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningTerminalOutcome.java\nspec.com.magrathea.trustengine.kms.signing.SigningTerminalResultSpec describes interface com.magrathea.trustengine.kms.signing.SigningTerminalResult; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningTerminalResult.java\nspec.com.magrathea.trustengine.kms.signing.SigningUncertainResultSpec describes record com.magrathea.trustengine.kms.signing.SigningUncertainResult; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningUncertainResult.java\nCompilation up to date (104 source file(s), target/javaspec-classes).\nExample results:\n  PASSED spec.com.magrathea.trustengine.kms.encryption.KmsEncryptionSchemeSpec#it_defines_the_closed_provider_neutral_aes_vocabulary_without_aliases (it defines the closed provider neutral aes vocabulary without aliases)\n  PASSED spec.com.magrathea.trustengine.kms.encryption.NonceFixedFieldSpec#it_preserves_exactly_eight_opaque_bytes_as_an_immutable_value (it preserves exactly eight opaque bytes as an immutable value)\n  PASSED spec.com.magrathea.trustengine.kms.encryption.NonceHighWaterSpec#it_reserves_unsigned_counters_with_exact_nonces_until_permanently_exhausted (it reserves unsigned counters with exact nonces until permanently exhausted)\n  PASSED spec.com.magrathea.trustengine.kms.key.DestructionOperationIdSpec#it_preserves_a_non_null_opaque_token (it preserves a non null opaque token)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyHandleSpec#it_preserves_a_non_null_opaque_token (it preserves a non null opaque token)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyHandleSpec#it_accepts_only_opaque_tokens_of_at_most_255_utf8_bytes (it accepts only opaque tokens of at most 255 utf8 bytes)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyHandleSpec#it_rejects_malformed_utf16_tokens_before_utf8_byte_counting (it rejects malformed utf16 tokens before utf8 byte counting)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyLifecycleStateSpec#it_preserves_enabled_and_the_key_lifecycle_state_contract (it preserves enabled and the key lifecycle state contract)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyLifecycleStateSpec#it_identifies_pending_audit_with_its_stable_wire_token (it identifies pending audit with its stable wire token)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyLifecycleStateSpec#it_permits_cryptographic_use_only_after_a_key_is_enabled (it permits cryptographic use only after a key is enabled)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyLifecycleStateSpec#it_completes_only_pending_audit_as_audit_backed_activation (it completes only pending audit as audit backed activation)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyLifecycleStateSpec#it_identifies_disabled_with_its_stable_exact_wire_token (it identifies disabled with its stable exact wire token)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyLifecycleStateSpec#it_completes_operator_disable_only_from_enabled (it completes operator disable only from enabled)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyLifecycleStateSpec#it_identifies_the_terminal_destruction_protocol_with_stable_exact_wire_tokens (it identifies the terminal destruction protocol with stable exact wire tokens)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyLifecycleStateSpec#it_begins_terminal_destruction_only_from_enabled_or_disabled (it begins terminal destruction only from enabled or disabled)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyLifecycleStateSpec#it_completes_terminal_destruction_only_after_provider_scoped_destruction (it completes terminal destruction only after provider scoped destruction)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyMetadataSpec#it_preserves_generated_key_metadata_as_an_immutable_snapshot (it preserves generated key metadata as an immutable snapshot)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyMetadataSpec#it_completes_audit_backed_activation_as_a_new_preserved_metadata_snapshot (it completes audit backed activation as a new preserved metadata snapshot)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyMetadataSpec#it_completes_operator_disable_as_a_new_preserved_metadata_snapshot (it completes operator disable as a new preserved metadata snapshot)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyMetadataSpec#it_begins_terminal_destruction_as_a_new_preserved_metadata_snapshot (it begins terminal destruction as a new preserved metadata snapshot)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyMetadataSpec#it_permits_content_signing_only_for_a_usable_key_with_sign_usage (it permits content signing only for a usable key with sign usage)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyMetadataSpec#it_enforces_algorithm_compatible_usages_and_independent_intrinsic_eligibility (it enforces algorithm compatible usages and independent intrinsic eligibility)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyMetadataSpec#it_completes_terminal_destruction_as_a_new_preserved_metadata_snapshot (it completes terminal destruction as a new preserved metadata snapshot)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyOriginSpec#it_defines_generated_as_the_initial_key_origin (it defines generated as the initial key origin)\n  PASSED spec.com.magrathea.trustengine.kms.key.KmsKeyAlgorithmSpec#it_defines_the_provider_neutral_kms_key_algorithm_taxonomy (it defines the provider neutral kms key algorithm taxonomy)\n  PASSED spec.com.magrathea.trustengine.kms.key.KmsKeyUsageSpec#it_defines_the_kms_key_usage_taxonomy (it defines the kms key usage taxonomy)\n  PASSED spec.com.magrathea.trustengine.kms.policy.PolicyDecisionSpec#it_preserves_one_canonical_immutable_allow_or_deny_decision (it preserves one canonical immutable allow or deny decision)\n  PASSED spec.com.magrathea.trustengine.kms.policy.PolicyDenialEventSpec#it_preserves_one_canonical_secret_minimized_policy_denial_event (it preserves one canonical secret minimized policy denial event)\n  PASSED spec.com.magrathea.trustengine.kms.policy.PolicyDenialEventSpec#it_rejects_malformed_utf16_caller_identity_before_strict_utf8_sizing (it rejects malformed utf16 caller identity before strict utf8 sizing)\n  PASSED spec.com.magrathea.trustengine.kms.policy.PolicyEvaluationIdSpec#it_preserves_only_a_caller_supplied_canonical_16_byte_base64url_policy_evaluation_identity (it preserves only a caller supplied canonical 16 byte base64url policy evaluation identity)\n  PASSED spec.com.magrathea.trustengine.kms.policy.PolicyEvaluatorSpec#it_deterministically_composes_exact_operation_rules_with_a_fail_closed_default (it deterministically composes exact operation rules with a fail closed default)\n  PASSED spec.com.magrathea.trustengine.kms.policy.PolicyIdSpec#it_accepts_only_a_canonical_16_byte_base64url_policy_identity_without_normalization (it accepts only a canonical 16 byte base64url policy identity without normalization)\n  PASSED spec.com.magrathea.trustengine.kms.policy.PolicyOperationSpec#it_defines_the_closed_provider_neutral_policy_operation_and_effect_vocabulary (it defines the closed provider neutral policy operation and effect vocabulary)\n  PASSED spec.com.magrathea.trustengine.kms.policy.PolicyRuleIdSpec#it_accepts_only_a_canonical_16_byte_base64url_policy_rule_identity_without_normalization (it accepts only a canonical 16 byte base64url policy rule identity without normalization)\n  PASSED spec.com.magrathea.trustengine.kms.policy.PolicyRuleSpec#it_preserves_one_typed_immutable_policy_rule_and_rejects_incomplete_rules (it preserves one typed immutable policy rule and rejects incomplete rules)\n  PASSED spec.com.magrathea.trustengine.kms.policy.PolicySnapshotSpec#it_preserves_one_bounded_immutable_policy_snapshot_in_canonical_rule_order (it preserves one bounded immutable policy snapshot in canonical rule order)\n  PASSED spec.com.magrathea.trustengine.kms.policy.PolicyVersionSpec#it_is_a_positive_immutable_version_with_one_canonical_unsigned_decimal_wire_form (it is a positive immutable version with one canonical unsigned decimal wire form)\n  PASSED spec.com.magrathea.trustengine.kms.signing.Sha256PrehashedDigestSpec#it_accepts_only_an_exact_sha256_digest_as_an_immutable_value (it accepts only an exact sha256 digest as an immutable value)\n  PASSED spec.com.magrathea.trustengine.kms.signing.SigningAuditEventIdSpec#it_composes_the_exact_operation_and_audit_phase_as_a_stable_event_identity (it composes the exact operation and audit phase as a stable event identity)\n  PASSED spec.com.magrathea.trustengine.kms.signing.SigningAuditEventTypeSpec#it_defines_the_complete_audited_signing_event_vocabulary_and_semantic_mapping (it defines the complete audited signing event vocabulary and semantic mapping)\n  PASSED spec.com.magrathea.trustengine.kms.signing.SigningFailureResultSpec#it_represents_only_a_definite_provider_failure_with_a_stable_code (it represents only a definite provider failure with a stable code)\n  PASSED spec.com.magrathea.trustengine.kms.signing.SigningOperationIdSpec#it_accepts_only_a_canonical_16_byte_base64url_identity_without_normalization (it accepts only a canonical 16 byte base64url identity without normalization)\n  PASSED spec.com.magrathea.trustengine.kms.signing.SigningOperationKindSpec#it_defines_the_complete_operation_kind_comparison_vocabulary_with_exact_stable_wire_tokens (it defines the complete operation kind comparison vocabulary with exact stable wire tokens)\n  PASSED spec.com.magrathea.trustengine.kms.signing.SigningOperationStateSpec#it_releases_an_exact_terminal_result_only_after_the_strict_protocol_is_complete (it releases an exact terminal result only after the strict protocol is complete)\n  PASSED spec.com.magrathea.trustengine.kms.signing.SigningRequestBindingSpec#it_composes_the_exact_complete_logical_audited_sign_content_identity (it composes the exact complete logical audited sign content identity)\n  PASSED spec.com.magrathea.trustengine.kms.signing.SigningRequestBindingSpec#it_classifies_the_exact_symmetric_relation_between_valid_request_bindings (it classifies the exact symmetric relation between valid request bindings)\n  PASSED spec.com.magrathea.trustengine.kms.signing.SigningRequestFingerprintSpec#it_preserves_only_an_exact_32_byte_opaque_commitment_as_an_immutable_value (it preserves only an exact 32 byte opaque commitment as an immutable value)\n  PASSED spec.com.magrathea.trustengine.kms.signing.SigningSchemeSpec#it_identifies_the_initial_audited_signing_scheme_with_an_exact_stable_wire_token (it identifies the initial audited signing scheme with an exact stable wire token)\n  PASSED spec.com.magrathea.trustengine.kms.signing.SigningSuccessResultSpec#it_is_the_exact_immutable_validated_ec_p256_der_success_payload (it is the exact immutable validated ec p256 der success payload)\n  PASSED spec.com.magrathea.trustengine.kms.signing.SigningTerminalOutcomeSpec#it_defines_the_complete_initial_terminal_result_vocabulary_with_exact_stable_wire_tokens (it defines the complete initial terminal result vocabulary with exact stable wire tokens)\n  PASSED spec.com.magrathea.trustengine.kms.signing.SigningTerminalResultSpec#it_closes_terminal_results_to_success_failure_or_outcome_uncertain (it closes terminal results to success failure or outcome uncertain)\n  PASSED spec.com.magrathea.trustengine.kms.signing.SigningUncertainResultSpec#it_is_the_code_only_terminal_uncertainty_value_that_never_authorizes_re_signing (it is the code only terminal uncertainty value that never authorizes re signing)\nExamples: 52 total, 52 passed, 0 failed, 0 broken, 0 skipped, 0 pending.\n",
+      "exitCode": 0,
+      "summary": "java21Baseline52"
+    },
+    {
+      "sequence": 140,
+      "timestamp": "2026-07-17T07:16:20.003Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec describe com.magrathea.trustengine.kms.encryption.MagraeadEnvelope",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "describeNewSubject"
+    },
+    {
+      "sequence": 141,
+      "timestamp": "2026-07-17T07:16:20.267Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec describe com.magrathea.trustengine.kms.encryption.MagraeadEnvelope",
+        "timeout": 120
+      },
+      "result": "Generated specification support: target/generated-sources/javaspec/spec/com/magrathea/trustengine/kms/encryption/MagraeadEnvelopeSpecSupport.java\nGenerated specification: src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagraeadEnvelopeSpec.java\nSpecification class: spec.com.magrathea.trustengine.kms.encryption.MagraeadEnvelopeSpec\nDescribed class: com.magrathea.trustengine.kms.encryption.MagraeadEnvelope\nNo production class was generated. Run `javaspec run` to continue the PHPSpec-style workflow.\n",
+      "exitCode": 0,
+      "summary": "describeNewSubject"
+    },
+    {
+      "sequence": 158,
+      "timestamp": "2026-07-17T07:16:40.911Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "sha256sum trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagraeadEnvelopeSpec.java && test ! -e trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/MagraeadEnvelope.java && printf 'production-path=ABSENT\\n'"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "postDescribeAbsenceAndHash"
+    },
+    {
+      "sequence": 159,
+      "timestamp": "2026-07-17T07:16:40.911Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "sha256sum trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagraeadEnvelopeSpec.java && test ! -e trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/MagraeadEnvelope.java && printf 'production-path=ABSENT\\n'"
+      },
+      "result": "c6f5ba035169a28175d97ffcc37b93f29b100eb171dfbfe8262d30e9f07470d8  trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagraeadEnvelopeSpec.java\nproduction-path=ABSENT\n",
+      "exitCode": 0,
+      "summary": "postDescribeAbsenceAndHash"
+    },
+    {
+      "sequence": 164,
+      "timestamp": "2026-07-17T07:17:46.953Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagraeadEnvelopeSpec.java",
+        "edits": [
+          {
+            "oldText": "import com.magrathea.trustengine.kms.encryption.MagraeadEnvelope;\n\npublic class MagraeadEnvelopeSpec extends MagraeadEnvelopeSpecSupport {\n    public void it_is_initializable() {\n        shouldHaveType(MagraeadEnvelope.class);\n    }\n}\n",
+            "newText": "import com.magrathea.trustengine.kms.encryption.MagraeadEnvelope;\nimport com.magrathea.trustengine.kms.key.KeyHandle;\n\nimport java.lang.reflect.InvocationTargetException;\nimport java.nio.ByteBuffer;\nimport java.nio.charset.StandardCharsets;\nimport java.util.Arrays;\n\npublic class MagraeadEnvelopeSpec extends MagraeadEnvelopeSpecSupport {\n    private static final byte[] MAGIC = \"MAGRAEAD\".getBytes(StandardCharsets.US_ASCII);\n    private static final int MAX_CIPHERTEXT_LENGTH = 1_048_576;\n    private static final int MAX_ENVELOPE_LENGTH = 1_048_877;\n\n    /**\n     * ADR 0013; REQ-KMS-ENCRYPTION-001 — features/kms/key-encryption.feature.\n     */\n    public void it_is_the_immutable_strictly_canonical_magraead_version_1_envelope() {\n        byte[] emptyNonce = sequence(12, 1);\n        byte[] emptyTag = sequence(16, 21);\n        byte[] emptyBytes = canonicalBytes(new byte[0], emptyNonce, new byte[0], emptyTag);\n        MagraeadEnvelope emptyEnvelope = new MagraeadEnvelope(\n                new KeyHandle(\"\"), emptyNonce, new byte[0], emptyTag);\n\n        shouldBeARecord();\n        beConstructedWith(new KeyHandle(\"\"), emptyNonce, new byte[0], emptyTag);\n        shouldEqual(Arrays.equals(emptyEnvelope.encode(), emptyBytes), true);\n        shouldEqual(MagraeadEnvelope.parse(emptyBytes), emptyEnvelope);\n        shouldEqual(Arrays.equals(emptyEnvelope.canonicalAad(), canonicalAad(new byte[0], 0)), true);\n\n        byte[] maximumHandle = \"h\".repeat(255).getBytes(StandardCharsets.UTF_8);\n        byte[] maximumNonce = sequence(12, 41);\n        byte[] maximumCiphertext = sequence(MAX_CIPHERTEXT_LENGTH, 61);\n        byte[] maximumTag = sequence(16, 81);\n        byte[] maximumBytes = canonicalBytes(maximumHandle, maximumNonce, maximumCiphertext, maximumTag);\n        MagraeadEnvelope maximumEnvelope = MagraeadEnvelope.parse(maximumBytes);\n\n        shouldEqual(maximumBytes.length, MAX_ENVELOPE_LENGTH);\n        shouldEqual(Arrays.equals(maximumEnvelope.encode(), maximumBytes), true);\n        shouldEqual(Arrays.equals(maximumEnvelope.canonicalAad(),\n                canonicalAad(maximumHandle, MAX_CIPHERTEXT_LENGTH)), true);\n        shouldEqual(maximumEnvelope, new MagraeadEnvelope(\n                new KeyHandle(\"h\".repeat(255)), maximumNonce, maximumCiphertext, maximumTag));\n        shouldEqual(maximumEnvelope.hashCode(), MagraeadEnvelope.parse(maximumBytes).hashCode());\n\n        byte[] decomposedHandle = \"e\\u0301\".getBytes(StandardCharsets.UTF_8);\n        byte[] decomposedBytes = canonicalBytes(decomposedHandle, emptyNonce, new byte[0], emptyTag);\n        shouldEqual(Arrays.equals(MagraeadEnvelope.parse(decomposedBytes).encode(), decomposedBytes), true);\n        shouldEqual(MagraeadEnvelope.parse(decomposedBytes).keyHandle().token(), \"e\\u0301\");\n\n        assertDefensiveByteOwnership();\n        assertStrictMalformedBoundaries(emptyBytes);\n        assertInvalidConstruction();\n    }\n\n    private void assertDefensiveByteOwnership() {\n        byte[] nonce = sequence(12, 101);\n        byte[] ciphertext = sequence(32, 121);\n        byte[] tag = sequence(16, 161);\n        MagraeadEnvelope envelope = new MagraeadEnvelope(new KeyHandle(\"opaque\"), nonce, ciphertext, tag);\n        byte[] expected = envelope.encode();\n\n        nonce[0] = 0;\n        ciphertext[0] = 0;\n        tag[0] = 0;\n        shouldEqual(Arrays.equals(envelope.encode(), expected), true);\n\n        byte[] exposedNonce = envelope.nonce();\n        byte[] exposedCiphertext = envelope.ciphertext();\n        byte[] exposedTag = envelope.tag();\n        byte[] exposedAad = envelope.canonicalAad();\n        byte[] exposedEncoding = envelope.encode();\n        exposedNonce[0] = 0;\n        exposedCiphertext[0] = 0;\n        exposedTag[0] = 0;\n        exposedAad[0] = 0;\n        exposedEncoding[0] = 0;\n        shouldEqual(Arrays.equals(envelope.encode(), expected), true);\n    }\n\n    private void assertStrictMalformedBoundaries(byte[] validEmptyEnvelope) {\n        assertInvalidEnvelope(null);\n        for (int length = 0; length < validEmptyEnvelope.length; length++) {\n            assertInvalidEnvelope(Arrays.copyOf(validEmptyEnvelope, length));\n        }\n        assertInvalidEnvelope(Arrays.copyOf(validEmptyEnvelope, validEmptyEnvelope.length + 1));\n        assertInvalidEnvelope(new byte[MAX_ENVELOPE_LENGTH + 1]);\n\n        assertInvalidEnvelope(changed(validEmptyEnvelope, 0, (byte) 'X'));\n        assertInvalidEnvelope(changed(validEmptyEnvelope, 8, (byte) 2));\n        assertInvalidEnvelope(changed(validEmptyEnvelope, 9, (byte) 2));\n        assertInvalidEnvelope(changed(validEmptyEnvelope, 11, (byte) 1));\n        assertInvalidEnvelope(withUnsignedShort(validEmptyEnvelope, 12, 256));\n        assertInvalidEnvelope(withUnsignedInt(validEmptyEnvelope, 26, 1));\n        assertInvalidEnvelope(withUnsignedInt(validEmptyEnvelope, 26, 1_048_577L));\n        assertInvalidEnvelope(withUnsignedInt(validEmptyEnvelope, 26, 0xffff_ffffL));\n\n        byte[] malformedUtf8 = canonicalBytes(new byte[] {(byte) 0x80},\n                sequence(12, 1), new byte[0], sequence(16, 21));\n        assertInvalidEnvelope(malformedUtf8);\n    }\n\n    private void assertInvalidConstruction() {\n        assertInvalidEnvelope(() -> new MagraeadEnvelope(null, new byte[12], new byte[0], new byte[16]));\n        assertInvalidEnvelope(() -> new MagraeadEnvelope(new KeyHandle(\"handle\"), null, new byte[0], new byte[16]));\n        assertInvalidEnvelope(() -> new MagraeadEnvelope(new KeyHandle(\"handle\"), new byte[11], new byte[0], new byte[16]));\n        assertInvalidEnvelope(() -> new MagraeadEnvelope(new KeyHandle(\"handle\"), new byte[13], new byte[0], new byte[16]));\n        assertInvalidEnvelope(() -> new MagraeadEnvelope(new KeyHandle(\"handle\"), new byte[12], null, new byte[16]));\n        assertInvalidEnvelope(() -> new MagraeadEnvelope(\n                new KeyHandle(\"handle\"), new byte[12], new byte[MAX_CIPHERTEXT_LENGTH + 1], new byte[16]));\n        assertInvalidEnvelope(() -> new MagraeadEnvelope(new KeyHandle(\"handle\"), new byte[12], new byte[0], null));\n        assertInvalidEnvelope(() -> new MagraeadEnvelope(new KeyHandle(\"handle\"), new byte[12], new byte[0], new byte[15]));\n        assertInvalidEnvelope(() -> new MagraeadEnvelope(new KeyHandle(\"handle\"), new byte[12], new byte[0], new byte[17]));\n    }\n\n    private void assertInvalidEnvelope(byte[] invalidBytes) {\n        assertInvalidEnvelope(() -> MagraeadEnvelope.parse(invalidBytes));\n    }\n\n    private void assertInvalidEnvelope(Runnable behavior) {\n        try {\n            behavior.run();\n            throw new AssertionError(\"Expected an invalid MAGRAEAD envelope to be rejected\");\n        } catch (IllegalArgumentException invalidEnvelope) {\n            shouldEqual(invalidEnvelope.getClass().getName(),\n                    \"com.magrathea.trustengine.kms.encryption.InvalidMagraeadEnvelopeException\");\n            shouldEqual(readCode(invalidEnvelope), \"INVALID_MAGRAEAD_ENVELOPE\");\n            shouldEqual(invalidEnvelope.getMessage(), \"MAGRAEAD envelope is invalid\");\n        }\n    }\n\n    private String readCode(IllegalArgumentException invalidEnvelope) {\n        try {\n            return (String) invalidEnvelope.getClass().getMethod(\"code\").invoke(invalidEnvelope);\n        } catch (NoSuchMethodException | IllegalAccessException | InvocationTargetException reflectionFailure) {\n            throw new AssertionError(\"Expected a stable typed MAGRAEAD envelope failure\", reflectionFailure);\n        }\n    }\n\n    private byte[] canonicalBytes(byte[] handle, byte[] nonce, byte[] ciphertext, byte[] tag) {\n        return ByteBuffer.allocate(46 + handle.length + ciphertext.length)\n                .put(MAGIC)\n                .put((byte) 1)\n                .put((byte) 1)\n                .putShort((short) 0)\n                .putShort((short) handle.length)\n                .put(handle)\n                .put(nonce)\n                .putInt(ciphertext.length)\n                .put(ciphertext)\n                .put(tag)\n                .array();\n    }\n\n    private byte[] canonicalAad(byte[] handle, int ciphertextLength) {\n        return ByteBuffer.allocate(18 + handle.length)\n                .put(MAGIC)\n                .put((byte) 1)\n                .put((byte) 1)\n                .putShort((short) 0)\n                .putShort((short) handle.length)\n                .put(handle)\n                .putInt(ciphertextLength)\n                .array();\n    }\n\n    private byte[] changed(byte[] source, int index, byte replacement) {\n        byte[] changed = source.clone();\n        changed[index] = replacement;\n        return changed;\n    }\n\n    private byte[] withUnsignedShort(byte[] source, int offset, int value) {\n        byte[] changed = source.clone();\n        ByteBuffer.wrap(changed).putShort(offset, (short) value);\n        return changed;\n    }\n\n    private byte[] withUnsignedInt(byte[] source, int offset, long value) {\n        byte[] changed = source.clone();\n        ByteBuffer.wrap(changed).putInt(offset, (int) value);\n        return changed;\n    }\n\n    private byte[] sequence(int length, int start) {\n        byte[] bytes = new byte[length];\n        for (int index = 0; index < length; index++) {\n            bytes[index] = (byte) (start + index);\n        }\n        return bytes;\n    }\n}\n"
+          }
+        ]
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "singleEnvelopeSpecificationEdit"
+    },
+    {
+      "sequence": 165,
+      "timestamp": "2026-07-17T07:17:46.956Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagraeadEnvelopeSpec.java",
+        "edits": [
+          {
+            "oldText": "import com.magrathea.trustengine.kms.encryption.MagraeadEnvelope;\n\npublic class MagraeadEnvelopeSpec extends MagraeadEnvelopeSpecSupport {\n    public void it_is_initializable() {\n        shouldHaveType(MagraeadEnvelope.class);\n    }\n}\n",
+            "newText": "import com.magrathea.trustengine.kms.encryption.MagraeadEnvelope;\nimport com.magrathea.trustengine.kms.key.KeyHandle;\n\nimport java.lang.reflect.InvocationTargetException;\nimport java.nio.ByteBuffer;\nimport java.nio.charset.StandardCharsets;\nimport java.util.Arrays;\n\npublic class MagraeadEnvelopeSpec extends MagraeadEnvelopeSpecSupport {\n    private static final byte[] MAGIC = \"MAGRAEAD\".getBytes(StandardCharsets.US_ASCII);\n    private static final int MAX_CIPHERTEXT_LENGTH = 1_048_576;\n    private static final int MAX_ENVELOPE_LENGTH = 1_048_877;\n\n    /**\n     * ADR 0013; REQ-KMS-ENCRYPTION-001 — features/kms/key-encryption.feature.\n     */\n    public void it_is_the_immutable_strictly_canonical_magraead_version_1_envelope() {\n        byte[] emptyNonce = sequence(12, 1);\n        byte[] emptyTag = sequence(16, 21);\n        byte[] emptyBytes = canonicalBytes(new byte[0], emptyNonce, new byte[0], emptyTag);\n        MagraeadEnvelope emptyEnvelope = new MagraeadEnvelope(\n                new KeyHandle(\"\"), emptyNonce, new byte[0], emptyTag);\n\n        shouldBeARecord();\n        beConstructedWith(new KeyHandle(\"\"), emptyNonce, new byte[0], emptyTag);\n        shouldEqual(Arrays.equals(emptyEnvelope.encode(), emptyBytes), true);\n        shouldEqual(MagraeadEnvelope.parse(emptyBytes), emptyEnvelope);\n        shouldEqual(Arrays.equals(emptyEnvelope.canonicalAad(), canonicalAad(new byte[0], 0)), true);\n\n        byte[] maximumHandle = \"h\".repeat(255).getBytes(StandardCharsets.UTF_8);\n        byte[] maximumNonce = sequence(12, 41);\n        byte[] maximumCiphertext = sequence(MAX_CIPHERTEXT_LENGTH, 61);\n        byte[] maximumTag = sequence(16, 81);\n        byte[] maximumBytes = canonicalBytes(maximumHandle, maximumNonce, maximumCiphertext, maximumTag);\n        MagraeadEnvelope maximumEnvelope = MagraeadEnvelope.parse(maximumBytes);\n\n        shouldEqual(maximumBytes.length, MAX_ENVELOPE_LENGTH);\n        shouldEqual(Arrays.equals(maximumEnvelope.encode(), maximumBytes), true);\n        shouldEqual(Arrays.equals(maximumEnvelope.canonicalAad(),\n                canonicalAad(maximumHandle, MAX_CIPHERTEXT_LENGTH)), true);\n        shouldEqual(maximumEnvelope, new MagraeadEnvelope(\n                new KeyHandle(\"h\".repeat(255)), maximumNonce, maximumCiphertext, maximumTag));\n        shouldEqual(maximumEnvelope.hashCode(), MagraeadEnvelope.parse(maximumBytes).hashCode());\n\n        byte[] decomposedHandle = \"e\\u0301\".getBytes(StandardCharsets.UTF_8);\n        byte[] decomposedBytes = canonicalBytes(decomposedHandle, emptyNonce, new byte[0], emptyTag);\n        shouldEqual(Arrays.equals(MagraeadEnvelope.parse(decomposedBytes).encode(), decomposedBytes), true);\n        shouldEqual(MagraeadEnvelope.parse(decomposedBytes).keyHandle().token(), \"e\\u0301\");\n\n        assertDefensiveByteOwnership();\n        assertStrictMalformedBoundaries(emptyBytes);\n        assertInvalidConstruction();\n    }\n\n    private void assertDefensiveByteOwnership() {\n        byte[] nonce = sequence(12, 101);\n        byte[] ciphertext = sequence(32, 121);\n        byte[] tag = sequence(16, 161);\n        MagraeadEnvelope envelope = new MagraeadEnvelope(new KeyHandle(\"opaque\"), nonce, ciphertext, tag);\n        byte[] expected = envelope.encode();\n\n        nonce[0] = 0;\n        ciphertext[0] = 0;\n        tag[0] = 0;\n        shouldEqual(Arrays.equals(envelope.encode(), expected), true);\n\n        byte[] exposedNonce = envelope.nonce();\n        byte[] exposedCiphertext = envelope.ciphertext();\n        byte[] exposedTag = envelope.tag();\n        byte[] exposedAad = envelope.canonicalAad();\n        byte[] exposedEncoding = envelope.encode();\n        exposedNonce[0] = 0;\n        exposedCiphertext[0] = 0;\n        exposedTag[0] = 0;\n        exposedAad[0] = 0;\n        exposedEncoding[0] = 0;\n        shouldEqual(Arrays.equals(envelope.encode(), expected), true);\n    }\n\n    private void assertStrictMalformedBoundaries(byte[] validEmptyEnvelope) {\n        assertInvalidEnvelope(null);\n        for (int length = 0; length < validEmptyEnvelope.length; length++) {\n            assertInvalidEnvelope(Arrays.copyOf(validEmptyEnvelope, length));\n        }\n        assertInvalidEnvelope(Arrays.copyOf(validEmptyEnvelope, validEmptyEnvelope.length + 1));\n        assertInvalidEnvelope(new byte[MAX_ENVELOPE_LENGTH + 1]);\n\n        assertInvalidEnvelope(changed(validEmptyEnvelope, 0, (byte) 'X'));\n        assertInvalidEnvelope(changed(validEmptyEnvelope, 8, (byte) 2));\n        assertInvalidEnvelope(changed(validEmptyEnvelope, 9, (byte) 2));\n        assertInvalidEnvelope(changed(validEmptyEnvelope, 11, (byte) 1));\n        assertInvalidEnvelope(withUnsignedShort(validEmptyEnvelope, 12, 256));\n        assertInvalidEnvelope(withUnsignedInt(validEmptyEnvelope, 26, 1));\n        assertInvalidEnvelope(withUnsignedInt(validEmptyEnvelope, 26, 1_048_577L));\n        assertInvalidEnvelope(withUnsignedInt(validEmptyEnvelope, 26, 0xffff_ffffL));\n\n        byte[] malformedUtf8 = canonicalBytes(new byte[] {(byte) 0x80},\n                sequence(12, 1), new byte[0], sequence(16, 21));\n        assertInvalidEnvelope(malformedUtf8);\n    }\n\n    private void assertInvalidConstruction() {\n        assertInvalidEnvelope(() -> new MagraeadEnvelope(null, new byte[12], new byte[0], new byte[16]));\n        assertInvalidEnvelope(() -> new MagraeadEnvelope(new KeyHandle(\"handle\"), null, new byte[0], new byte[16]));\n        assertInvalidEnvelope(() -> new MagraeadEnvelope(new KeyHandle(\"handle\"), new byte[11], new byte[0], new byte[16]));\n        assertInvalidEnvelope(() -> new MagraeadEnvelope(new KeyHandle(\"handle\"), new byte[13], new byte[0], new byte[16]));\n        assertInvalidEnvelope(() -> new MagraeadEnvelope(new KeyHandle(\"handle\"), new byte[12], null, new byte[16]));\n        assertInvalidEnvelope(() -> new MagraeadEnvelope(\n                new KeyHandle(\"handle\"), new byte[12], new byte[MAX_CIPHERTEXT_LENGTH + 1], new byte[16]));\n        assertInvalidEnvelope(() -> new MagraeadEnvelope(new KeyHandle(\"handle\"), new byte[12], new byte[0], null));\n        assertInvalidEnvelope(() -> new MagraeadEnvelope(new KeyHandle(\"handle\"), new byte[12], new byte[0], new byte[15]));\n        assertInvalidEnvelope(() -> new MagraeadEnvelope(new KeyHandle(\"handle\"), new byte[12], new byte[0], new byte[17]));\n    }\n\n    private void assertInvalidEnvelope(byte[] invalidBytes) {\n        assertInvalidEnvelope(() -> MagraeadEnvelope.parse(invalidBytes));\n    }\n\n    private void assertInvalidEnvelope(Runnable behavior) {\n        try {\n            behavior.run();\n            throw new AssertionError(\"Expected an invalid MAGRAEAD envelope to be rejected\");\n        } catch (IllegalArgumentException invalidEnvelope) {\n            shouldEqual(invalidEnvelope.getClass().getName(),\n                    \"com.magrathea.trustengine.kms.encryption.InvalidMagraeadEnvelopeException\");\n            shouldEqual(readCode(invalidEnvelope), \"INVALID_MAGRAEAD_ENVELOPE\");\n            shouldEqual(invalidEnvelope.getMessage(), \"MAGRAEAD envelope is invalid\");\n        }\n    }\n\n    private String readCode(IllegalArgumentException invalidEnvelope) {\n        try {\n            return (String) invalidEnvelope.getClass().getMethod(\"code\").invoke(invalidEnvelope);\n        } catch (NoSuchMethodException | IllegalAccessException | InvocationTargetException reflectionFailure) {\n            throw new AssertionError(\"Expected a stable typed MAGRAEAD envelope failure\", reflectionFailure);\n        }\n    }\n\n    private byte[] canonicalBytes(byte[] handle, byte[] nonce, byte[] ciphertext, byte[] tag) {\n        return ByteBuffer.allocate(46 + handle.length + ciphertext.length)\n                .put(MAGIC)\n                .put((byte) 1)\n                .put((byte) 1)\n                .putShort((short) 0)\n                .putShort((short) handle.length)\n                .put(handle)\n                .put(nonce)\n                .putInt(ciphertext.length)\n                .put(ciphertext)\n                .put(tag)\n                .array();\n    }\n\n    private byte[] canonicalAad(byte[] handle, int ciphertextLength) {\n        return ByteBuffer.allocate(18 + handle.length)\n                .put(MAGIC)\n                .put((byte) 1)\n                .put((byte) 1)\n                .putShort((short) 0)\n                .putShort((short) handle.length)\n                .put(handle)\n                .putInt(ciphertextLength)\n                .array();\n    }\n\n    private byte[] changed(byte[] source, int index, byte replacement) {\n        byte[] changed = source.clone();\n        changed[index] = replacement;\n        return changed;\n    }\n\n    private byte[] withUnsignedShort(byte[] source, int offset, int value) {\n        byte[] changed = source.clone();\n        ByteBuffer.wrap(changed).putShort(offset, (short) value);\n        return changed;\n    }\n\n    private byte[] withUnsignedInt(byte[] source, int offset, long value) {\n        byte[] changed = source.clone();\n        ByteBuffer.wrap(changed).putInt(offset, (int) value);\n        return changed;\n    }\n\n    private byte[] sequence(int length, int start) {\n        byte[] bytes = new byte[length];\n        for (int index = 0; index < length; index++) {\n            bytes[index] = (byte) (start + index);\n        }\n        return bytes;\n    }\n}\n"
+          }
+        ]
+      },
+      "result": "Successfully replaced 1 block(s) in trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagraeadEnvelopeSpec.java.",
+      "exitCode": 0,
+      "summary": "singleEnvelopeSpecificationEdit"
+    },
+    {
+      "sequence": 194,
+      "timestamp": "2026-07-17T07:18:21.659Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --class com.magrathea.trustengine.kms.encryption.MagraeadEnvelope --example it_is_the_immutable_strictly_canonical_magraead_version_1_envelope --formatter pretty --report target/javaspec-magraead-red.json",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "generatorAmbiguityStopOne"
+    },
+    {
+      "sequence": 195,
+      "timestamp": "2026-07-17T07:18:22.043Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --class com.magrathea.trustengine.kms.encryption.MagraeadEnvelope --example it_is_the_immutable_strictly_canonical_magraead_version_1_envelope --formatter pretty --report target/javaspec-magraead-red.json",
+        "timeout": 120
+      },
+      "result": "Found 1 specification(s) in src/test/java.\nAMBIGUOUS_RECORD_COMPONENT_NAME: subject com.magrathea.trustengine.kms.encryption.MagraeadEnvelope, component index 0, inferred type com.magrathea.trustengine.kms.key.KeyHandle, available naming evidence [constructor parameter 'arg0', compatible accessors []], reason: no matching accessor expectation or reliable constructor parameter.\nSpec file: src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagraeadEnvelopeSpec.java\nProduction source was not written. Add one unambiguous zero-argument accessor expectation for each constructor value or use a reliably named local/formal parameter.\n\n\nCommand exited with code 1",
+      "exitCode": 1,
+      "summary": "generatorAmbiguityStopOne"
+    },
+    {
+      "sequence": 200,
+      "timestamp": "2026-07-17T07:18:40.072Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagraeadEnvelopeSpec.java",
+        "edits": [
+          {
+            "oldText": "        byte[] emptyNonce = sequence(12, 1);\n        byte[] emptyTag = sequence(16, 21);\n        byte[] emptyBytes = canonicalBytes(new byte[0], emptyNonce, new byte[0], emptyTag);\n        MagraeadEnvelope emptyEnvelope = new MagraeadEnvelope(\n                new KeyHandle(\"\"), emptyNonce, new byte[0], emptyTag);\n\n        shouldBeARecord();\n        beConstructedWith(new KeyHandle(\"\"), emptyNonce, new byte[0], emptyTag);\n",
+            "newText": "        KeyHandle keyHandle = new KeyHandle(\"\");\n        byte[] nonce = sequence(12, 1);\n        byte[] ciphertext = new byte[0];\n        byte[] tag = sequence(16, 21);\n        byte[] emptyBytes = canonicalBytes(new byte[0], nonce, ciphertext, tag);\n        MagraeadEnvelope emptyEnvelope = new MagraeadEnvelope(keyHandle, nonce, ciphertext, tag);\n\n        shouldBeARecord();\n        beConstructedWith(keyHandle, nonce, ciphertext, tag);\n"
+          }
+        ]
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "constructorEvidenceCorrection"
+    },
+    {
+      "sequence": 201,
+      "timestamp": "2026-07-17T07:18:40.073Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagraeadEnvelopeSpec.java",
+        "edits": [
+          {
+            "oldText": "        byte[] emptyNonce = sequence(12, 1);\n        byte[] emptyTag = sequence(16, 21);\n        byte[] emptyBytes = canonicalBytes(new byte[0], emptyNonce, new byte[0], emptyTag);\n        MagraeadEnvelope emptyEnvelope = new MagraeadEnvelope(\n                new KeyHandle(\"\"), emptyNonce, new byte[0], emptyTag);\n\n        shouldBeARecord();\n        beConstructedWith(new KeyHandle(\"\"), emptyNonce, new byte[0], emptyTag);\n",
+            "newText": "        KeyHandle keyHandle = new KeyHandle(\"\");\n        byte[] nonce = sequence(12, 1);\n        byte[] ciphertext = new byte[0];\n        byte[] tag = sequence(16, 21);\n        byte[] emptyBytes = canonicalBytes(new byte[0], nonce, ciphertext, tag);\n        MagraeadEnvelope emptyEnvelope = new MagraeadEnvelope(keyHandle, nonce, ciphertext, tag);\n\n        shouldBeARecord();\n        beConstructedWith(keyHandle, nonce, ciphertext, tag);\n"
+          }
+        ]
+      },
+      "result": "Successfully replaced 1 block(s) in trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagraeadEnvelopeSpec.java.",
+      "exitCode": 0,
+      "summary": "constructorEvidenceCorrection"
+    },
+    {
+      "sequence": 212,
+      "timestamp": "2026-07-17T07:18:54.071Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagraeadEnvelopeSpec.java",
+        "edits": [
+          {
+            "oldText": "        byte[] decomposedBytes = canonicalBytes(decomposedHandle, emptyNonce, new byte[0], emptyTag);",
+            "newText": "        byte[] decomposedBytes = canonicalBytes(decomposedHandle, nonce, new byte[0], tag);"
+          }
+        ]
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "staleLocalReferenceCorrection"
+    },
+    {
+      "sequence": 213,
+      "timestamp": "2026-07-17T07:18:54.071Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagraeadEnvelopeSpec.java",
+        "edits": [
+          {
+            "oldText": "        byte[] decomposedBytes = canonicalBytes(decomposedHandle, emptyNonce, new byte[0], emptyTag);",
+            "newText": "        byte[] decomposedBytes = canonicalBytes(decomposedHandle, nonce, new byte[0], tag);"
+          }
+        ]
+      },
+      "result": "Successfully replaced 1 block(s) in trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagraeadEnvelopeSpec.java.",
+      "exitCode": 0,
+      "summary": "staleLocalReferenceCorrection"
+    },
+    {
+      "sequence": 236,
+      "timestamp": "2026-07-17T07:19:14.977Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --class com.magrathea.trustengine.kms.encryption.MagraeadEnvelope --example it_is_the_immutable_strictly_canonical_magraead_version_1_envelope --formatter pretty --report target/javaspec-magraead-red.json",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "generatorAmbiguityStopTwo"
+    },
+    {
+      "sequence": 237,
+      "timestamp": "2026-07-17T07:19:15.357Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --class com.magrathea.trustengine.kms.encryption.MagraeadEnvelope --example it_is_the_immutable_strictly_canonical_magraead_version_1_envelope --formatter pretty --report target/javaspec-magraead-red.json",
+        "timeout": 120
+      },
+      "result": "Found 1 specification(s) in src/test/java.\nAMBIGUOUS_RECORD_COMPONENT_NAME: subject com.magrathea.trustengine.kms.encryption.MagraeadEnvelope, component index 0, inferred type com.magrathea.trustengine.kms.key.KeyHandle, available naming evidence [constructor parameter 'keyHandle', compatible accessors []], reason: no matching accessor expectation or reliable constructor parameter.\nSpec file: src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagraeadEnvelopeSpec.java\nProduction source was not written. Add one unambiguous zero-argument accessor expectation for each constructor value or use a reliably named local/formal parameter.\n\n\nCommand exited with code 1",
+      "exitCode": 1,
+      "summary": "generatorAmbiguityStopTwo"
+    },
+    {
+      "sequence": 242,
+      "timestamp": "2026-07-17T07:19:26.538Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagraeadEnvelopeSpec.java",
+        "edits": [
+          {
+            "oldText": "        shouldBeARecord();\n        beConstructedWith(keyHandle, nonce, ciphertext, tag);\n        shouldEqual(Arrays.equals(emptyEnvelope.encode(), emptyBytes), true);",
+            "newText": "        shouldBeARecord();\n        beConstructedWith(keyHandle, nonce, ciphertext, tag);\n        shouldEqual(emptyEnvelope.keyHandle(), keyHandle);\n        shouldEqual(Arrays.equals(emptyEnvelope.nonce(), nonce), true);\n        shouldEqual(Arrays.equals(emptyEnvelope.ciphertext(), ciphertext), true);\n        shouldEqual(Arrays.equals(emptyEnvelope.tag(), tag), true);\n        shouldEqual(Arrays.equals(emptyEnvelope.encode(), emptyBytes), true);"
+          }
+        ]
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "directAccessorEvidenceCorrection"
+    },
+    {
+      "sequence": 243,
+      "timestamp": "2026-07-17T07:19:26.538Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagraeadEnvelopeSpec.java",
+        "edits": [
+          {
+            "oldText": "        shouldBeARecord();\n        beConstructedWith(keyHandle, nonce, ciphertext, tag);\n        shouldEqual(Arrays.equals(emptyEnvelope.encode(), emptyBytes), true);",
+            "newText": "        shouldBeARecord();\n        beConstructedWith(keyHandle, nonce, ciphertext, tag);\n        shouldEqual(emptyEnvelope.keyHandle(), keyHandle);\n        shouldEqual(Arrays.equals(emptyEnvelope.nonce(), nonce), true);\n        shouldEqual(Arrays.equals(emptyEnvelope.ciphertext(), ciphertext), true);\n        shouldEqual(Arrays.equals(emptyEnvelope.tag(), tag), true);\n        shouldEqual(Arrays.equals(emptyEnvelope.encode(), emptyBytes), true);"
+          }
+        ]
+      },
+      "result": "Successfully replaced 1 block(s) in trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagraeadEnvelopeSpec.java.",
+      "exitCode": 0,
+      "summary": "directAccessorEvidenceCorrection"
+    },
+    {
+      "sequence": 266,
+      "timestamp": "2026-07-17T07:19:39.720Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --class com.magrathea.trustengine.kms.encryption.MagraeadEnvelope --example it_is_the_immutable_strictly_canonical_magraead_version_1_envelope --formatter pretty --report target/javaspec-magraead-red.json",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "generatorAmbiguityStopThree"
+    },
+    {
+      "sequence": 267,
+      "timestamp": "2026-07-17T07:19:40.089Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --class com.magrathea.trustengine.kms.encryption.MagraeadEnvelope --example it_is_the_immutable_strictly_canonical_magraead_version_1_envelope --formatter pretty --report target/javaspec-magraead-red.json",
+        "timeout": 120
+      },
+      "result": "Found 1 specification(s) in src/test/java.\nAMBIGUOUS_RECORD_COMPONENT_NAME: subject com.magrathea.trustengine.kms.encryption.MagraeadEnvelope, component index 0, inferred type com.magrathea.trustengine.kms.key.KeyHandle, available naming evidence [constructor parameter 'keyHandle', compatible accessors []], reason: no matching accessor expectation or reliable constructor parameter.\nSpec file: src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagraeadEnvelopeSpec.java\nProduction source was not written. Add one unambiguous zero-argument accessor expectation for each constructor value or use a reliably named local/formal parameter.\n\n\nCommand exited with code 1",
+      "exitCode": 1,
+      "summary": "generatorAmbiguityStopThree"
+    },
+    {
+      "sequence": 290,
+      "timestamp": "2026-07-17T07:20:17.653Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagraeadEnvelopeSpec.java",
+        "edits": [
+          {
+            "oldText": "        KeyHandle keyHandle = new KeyHandle(\"\");\n        byte[] nonce = sequence(12, 1);\n        byte[] ciphertext = new byte[0];\n        byte[] tag = sequence(16, 21);\n        byte[] emptyBytes = canonicalBytes(new byte[0], nonce, ciphertext, tag);\n        MagraeadEnvelope emptyEnvelope = new MagraeadEnvelope(keyHandle, nonce, ciphertext, tag);\n\n        shouldBeARecord();\n        beConstructedWith(keyHandle, nonce, ciphertext, tag);\n",
+            "newText": "        shouldBeARecord();\n        KeyHandle keyHandle = new KeyHandle(\"\");\n        byte[] nonce = sequence(12, 1);\n        byte[] ciphertext = new byte[0];\n        byte[] tag = sequence(16, 21);\n        beConstructedWith(keyHandle, nonce, ciphertext, tag);\n\n        byte[] emptyBytes = canonicalBytes(new byte[0], nonce, ciphertext, tag);\n        MagraeadEnvelope emptyEnvelope = new MagraeadEnvelope(keyHandle, nonce, ciphertext, tag);\n"
+          }
+        ]
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "componentLocalEvidenceCorrection"
+    },
+    {
+      "sequence": 291,
+      "timestamp": "2026-07-17T07:20:17.653Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagraeadEnvelopeSpec.java",
+        "edits": [
+          {
+            "oldText": "        KeyHandle keyHandle = new KeyHandle(\"\");\n        byte[] nonce = sequence(12, 1);\n        byte[] ciphertext = new byte[0];\n        byte[] tag = sequence(16, 21);\n        byte[] emptyBytes = canonicalBytes(new byte[0], nonce, ciphertext, tag);\n        MagraeadEnvelope emptyEnvelope = new MagraeadEnvelope(keyHandle, nonce, ciphertext, tag);\n\n        shouldBeARecord();\n        beConstructedWith(keyHandle, nonce, ciphertext, tag);\n",
+            "newText": "        shouldBeARecord();\n        KeyHandle keyHandle = new KeyHandle(\"\");\n        byte[] nonce = sequence(12, 1);\n        byte[] ciphertext = new byte[0];\n        byte[] tag = sequence(16, 21);\n        beConstructedWith(keyHandle, nonce, ciphertext, tag);\n\n        byte[] emptyBytes = canonicalBytes(new byte[0], nonce, ciphertext, tag);\n        MagraeadEnvelope emptyEnvelope = new MagraeadEnvelope(keyHandle, nonce, ciphertext, tag);\n"
+          }
+        ]
+      },
+      "result": "Successfully replaced 1 block(s) in trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagraeadEnvelopeSpec.java.",
+      "exitCode": 0,
+      "summary": "componentLocalEvidenceCorrection"
+    },
+    {
+      "sequence": 314,
+      "timestamp": "2026-07-17T07:20:46.630Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --dry-run --compile --profile java21 --class com.magrathea.trustengine.kms.encryption.MagraeadEnvelope --example it_is_the_immutable_strictly_canonical_magraead_version_1_envelope --stop-on-failure --formatter pretty --report target/javaspec-magraead-red.json",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "generatorAmbiguityStopFour"
+    },
+    {
+      "sequence": 315,
+      "timestamp": "2026-07-17T07:20:47.016Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --dry-run --compile --profile java21 --class com.magrathea.trustengine.kms.encryption.MagraeadEnvelope --example it_is_the_immutable_strictly_canonical_magraead_version_1_envelope --stop-on-failure --formatter pretty --report target/javaspec-magraead-red.json",
+        "timeout": 120
+      },
+      "result": "Found 1 specification(s) in src/test/java.\nAMBIGUOUS_RECORD_COMPONENT_NAME: subject com.magrathea.trustengine.kms.encryption.MagraeadEnvelope, component index 0, inferred type com.magrathea.trustengine.kms.key.KeyHandle, available naming evidence [constructor parameter 'keyHandle', compatible accessors []], reason: no matching accessor expectation or reliable constructor parameter.\nSpec file: src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagraeadEnvelopeSpec.java\nProduction source was not written. Add one unambiguous zero-argument accessor expectation for each constructor value or use a reliably named local/formal parameter.\n\n\nCommand exited with code 1",
+      "exitCode": 1,
+      "summary": "generatorAmbiguityStopFour"
+    },
+    {
+      "sequence": 332,
+      "timestamp": "2026-07-17T07:21:09.902Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagraeadEnvelopeSpec.java",
+        "edits": [
+          {
+            "oldText": "        beConstructedWith(keyHandle, nonce, ciphertext, tag);\n\n        byte[] emptyBytes",
+            "newText": "        beConstructedWith(keyHandle, nonce, ciphertext, tag);\n        keyHandle().shouldReturn(keyHandle);\n        nonce().shouldReturn(nonce);\n        ciphertext().shouldReturn(ciphertext);\n        tag().shouldReturn(tag);\n\n        byte[] emptyBytes"
+          }
+        ]
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "generatedProxyAccessorEvidenceCorrection"
+    },
+    {
+      "sequence": 333,
+      "timestamp": "2026-07-17T07:21:09.902Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagraeadEnvelopeSpec.java",
+        "edits": [
+          {
+            "oldText": "        beConstructedWith(keyHandle, nonce, ciphertext, tag);\n\n        byte[] emptyBytes",
+            "newText": "        beConstructedWith(keyHandle, nonce, ciphertext, tag);\n        keyHandle().shouldReturn(keyHandle);\n        nonce().shouldReturn(nonce);\n        ciphertext().shouldReturn(ciphertext);\n        tag().shouldReturn(tag);\n\n        byte[] emptyBytes"
+          }
+        ]
+      },
+      "result": "Successfully replaced 1 block(s) in trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagraeadEnvelopeSpec.java.",
+      "exitCode": 0,
+      "summary": "generatedProxyAccessorEvidenceCorrection"
+    },
+    {
+      "sequence": 356,
+      "timestamp": "2026-07-17T07:21:28.092Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --dry-run --compile --profile java21 --class com.magrathea.trustengine.kms.encryption.MagraeadEnvelope --example it_is_the_immutable_strictly_canonical_magraead_version_1_envelope --stop-on-failure --formatter pretty --report target/javaspec-magraead-red.json",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "meaningfulStructuralRed"
+    },
+    {
+      "sequence": 357,
+      "timestamp": "2026-07-17T07:21:28.484Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --dry-run --compile --profile java21 --class com.magrathea.trustengine.kms.encryption.MagraeadEnvelope --example it_is_the_immutable_strictly_canonical_magraead_version_1_envelope --stop-on-failure --formatter pretty --report target/javaspec-magraead-red.json",
+        "timeout": 120
+      },
+      "result": "Found 1 specification(s) in src/test/java.\nWould update specification support: target/generated-sources/javaspec/spec/com/magrathea/trustengine/kms/encryption/MagraeadEnvelopeSpecSupport.java\nspec.com.magrathea.trustengine.kms.encryption.MagraeadEnvelopeSpec describes missing record com.magrathea.trustengine.kms.encryption.MagraeadEnvelope.\nSpec file: src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagraeadEnvelopeSpec.java\nTarget path: src/main/java/com/magrathea/trustengine/kms/encryption/MagraeadEnvelope.java\nWould generate record skeleton: src/main/java/com/magrathea/trustengine/kms/encryption/MagraeadEnvelope.java\nDry-run found pending generation/update work; no files were written.\n\n\nCommand exited with code 1",
+      "exitCode": 1,
+      "summary": "meaningfulStructuralRed"
+    },
+    {
+      "sequence": 362,
+      "timestamp": "2026-07-17T07:21:36.094Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --generate --compile --profile java21 --class com.magrathea.trustengine.kms.encryption.MagraeadEnvelope --example it_is_the_immutable_strictly_canonical_magraead_version_1_envelope --stop-on-failure --formatter pretty --report target/javaspec-magraead-generated-red.json",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "generationAndGeneratedRed"
+    },
+    {
+      "sequence": 363,
+      "timestamp": "2026-07-17T07:21:37.139Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --generate --compile --profile java21 --class com.magrathea.trustengine.kms.encryption.MagraeadEnvelope --example it_is_the_immutable_strictly_canonical_magraead_version_1_envelope --stop-on-failure --formatter pretty --report target/javaspec-magraead-generated-red.json",
+        "timeout": 120
+      },
+      "result": "Found 1 specification(s) in src/test/java.\nUpdated specification support: target/generated-sources/javaspec/spec/com/magrathea/trustengine/kms/encryption/MagraeadEnvelopeSpecSupport.java\nspec.com.magrathea.trustengine.kms.encryption.MagraeadEnvelopeSpec describes missing record com.magrathea.trustengine.kms.encryption.MagraeadEnvelope.\nSpec file: src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagraeadEnvelopeSpec.java\nTarget path: src/main/java/com/magrathea/trustengine/kms/encryption/MagraeadEnvelope.java\nGenerated record skeleton: src/main/java/com/magrathea/trustengine/kms/encryption/MagraeadEnvelope.java\nCompilation failed:\n  src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagraeadEnvelopeSpec.java:37:48: error: cannot find symbol   symbol:   method encode()   location: variable emptyEnvelope of type com.magrathea.trustengine.kms.encryption.MagraeadEnvelope\n  src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagraeadEnvelopeSpec.java:38:37: error: cannot find symbol   symbol:   method parse(byte[])   location: class com.magrathea.trustengine.kms.encryption.MagraeadEnvelope\n  src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagraeadEnvelopeSpec.java:39:48: error: cannot find symbol   symbol:   method canonicalAad()   location: variable emptyEnvelope of type com.magrathea.trustengine.kms.encryption.MagraeadEnvelope\n  src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagraeadEnvelopeSpec.java:46:60: error: cannot find symbol   symbol:   method parse(byte[])   location: class com.magrathea.trustengine.kms.encryption.MagraeadEnvelope\n  src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagraeadEnvelopeSpec.java:49:50: error: cannot find symbol   symbol:   method encode()   location: variable maximumEnvelope of type com.magrathea.trustengine.kms.encryption.MagraeadEnvelope\n  src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagraeadEnvelopeSpec.java:50:50: error: cannot find symbol   symbol:   method canonicalAad()   location: variable maximumEnvelope of type com.magrathea.trustengine.kms.encryption.MagraeadEnvelope\n  src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagraeadEnvelopeSpec.java:54:65: error: cannot find symbol   symbol:   method parse(byte[])   location: class com.magrathea.trustengine.kms.encryption.MagraeadEnvelope\n  src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagraeadEnvelopeSpec.java:58:51: error: cannot find symbol   symbol:   method parse(byte[])   location: class com.magrathea.trustengine.kms.encryption.MagraeadEnvelope\n  src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagraeadEnvelopeSpec.java:59:37: error: cannot find symbol   symbol:   method parse(byte[])   location: class com.magrathea.trustengine.kms.encryption.MagraeadEnvelope\n  src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagraeadEnvelopeSpec.java:71:35: error: cannot find symbol   symbol:   method encode()   location: variable envelope of type com.magrathea.trustengine.kms.encryption.MagraeadEnvelope\n  src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagraeadEnvelopeSpec.java:76:43: error: cannot find symbol   symbol:   method encode()   location: variable envelope of type com.magrathea.trustengine.kms.encryption.MagraeadEnvelope\n  src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagraeadEnvelopeSpec.java:81:37: error: cannot find symbol   symbol:   method canonicalAad()   location: variable envelope of type com.magrathea.trustengine.kms.encryption.MagraeadEnvelope\n  src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagraeadEnvelopeSpec.java:82:42: error: cannot find symbol   symbol:   method encode()   location: variable envelope of type com.magrathea.trustengine.kms.encryption.MagraeadEnvelope\n  src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagraeadEnvelopeSpec.java:88:43: error: cannot find symbol   symbol:   method encode()   location: variable envelope of type com.magrathea.trustengine.kms.encryption.MagraeadEnvelope\n  src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagraeadEnvelopeSpec.java:92:9: error: reference to assertInvalidEnvelope is ambiguous   both method assertInvalidEnvelope(byte[]) in spec.com.magrathea.trustengine.kms.encryption.MagraeadEnvelopeSpec and method assertInvalidEnvelope(java.lang.Runnable) in spec.com.magrathea.trustengine.kms.encryption.MagraeadEnvelopeSpec match\n  src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagraeadEnvelopeSpec.java:127:53: error: cannot find symbol   symbol:   method parse(byte[])   location: class com.magrathea.trustengine.kms.encryption.MagraeadEnvelope\n\n\nCommand exited with code 1",
+      "exitCode": 1,
+      "summary": "generationAndGeneratedRed"
+    },
+    {
+      "sequence": 368,
+      "timestamp": "2026-07-17T07:21:44.252Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "read",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/MagraeadEnvelope.java"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "generatedSubjectRead"
+    },
+    {
+      "sequence": 369,
+      "timestamp": "2026-07-17T07:21:44.252Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "read",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/MagraeadEnvelope.java"
+      },
+      "result": "package com.magrathea.trustengine.kms.encryption;\n\nimport com.magrathea.trustengine.kms.key.KeyHandle;\n\npublic record MagraeadEnvelope(KeyHandle keyHandle, byte[] nonce, byte[] ciphertext, byte[] tag) { }\n",
+      "exitCode": 0,
+      "summary": "generatedSubjectRead"
+    },
+    {
+      "sequence": 404,
+      "timestamp": "2026-07-17T07:22:09.988Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagraeadEnvelopeSpec.java",
+        "edits": [
+          {
+            "oldText": "        assertInvalidEnvelope(null);",
+            "newText": "        assertInvalidEnvelope((byte[]) null);"
+          }
+        ]
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "specOnlyNullOverloadCorrection"
+    },
+    {
+      "sequence": 405,
+      "timestamp": "2026-07-17T07:22:09.989Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagraeadEnvelopeSpec.java",
+        "edits": [
+          {
+            "oldText": "        assertInvalidEnvelope(null);",
+            "newText": "        assertInvalidEnvelope((byte[]) null);"
+          }
+        ]
+      },
+      "result": "Successfully replaced 1 block(s) in trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagraeadEnvelopeSpec.java.",
+      "exitCode": 0,
+      "summary": "specOnlyNullOverloadCorrection"
+    },
+    {
+      "sequence": 428,
+      "timestamp": "2026-07-17T07:22:40.614Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --class com.magrathea.trustengine.kms.encryption.MagraeadEnvelope --example it_is_the_immutable_strictly_canonical_magraead_version_1_envelope --stop-on-failure --formatter pretty --report target/javaspec-magraead-red-clean.json",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "cleanGeneratedRed"
+    },
+    {
+      "sequence": 429,
+      "timestamp": "2026-07-17T07:22:41.642Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --class com.magrathea.trustengine.kms.encryption.MagraeadEnvelope --example it_is_the_immutable_strictly_canonical_magraead_version_1_envelope --stop-on-failure --formatter pretty --report target/javaspec-magraead-red-clean.json",
+        "timeout": 120
+      },
+      "result": "Found 1 specification(s) in src/test/java.\nspec.com.magrathea.trustengine.kms.encryption.MagraeadEnvelopeSpec describes record com.magrathea.trustengine.kms.encryption.MagraeadEnvelope; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/encryption/MagraeadEnvelope.java\nCompilation failed:\n  src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagraeadEnvelopeSpec.java:37:48: error: cannot find symbol   symbol:   method encode()   location: variable emptyEnvelope of type com.magrathea.trustengine.kms.encryption.MagraeadEnvelope\n  src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagraeadEnvelopeSpec.java:38:37: error: cannot find symbol   symbol:   method parse(byte[])   location: class com.magrathea.trustengine.kms.encryption.MagraeadEnvelope\n  src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagraeadEnvelopeSpec.java:39:48: error: cannot find symbol   symbol:   method canonicalAad()   location: variable emptyEnvelope of type com.magrathea.trustengine.kms.encryption.MagraeadEnvelope\n  src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagraeadEnvelopeSpec.java:46:60: error: cannot find symbol   symbol:   method parse(byte[])   location: class com.magrathea.trustengine.kms.encryption.MagraeadEnvelope\n  src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagraeadEnvelopeSpec.java:49:50: error: cannot find symbol   symbol:   method encode()   location: variable maximumEnvelope of type com.magrathea.trustengine.kms.encryption.MagraeadEnvelope\n  src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagraeadEnvelopeSpec.java:50:50: error: cannot find symbol   symbol:   method canonicalAad()   location: variable maximumEnvelope of type com.magrathea.trustengine.kms.encryption.MagraeadEnvelope\n  src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagraeadEnvelopeSpec.java:54:65: error: cannot find symbol   symbol:   method parse(byte[])   location: class com.magrathea.trustengine.kms.encryption.MagraeadEnvelope\n  src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagraeadEnvelopeSpec.java:58:51: error: cannot find symbol   symbol:   method parse(byte[])   location: class com.magrathea.trustengine.kms.encryption.MagraeadEnvelope\n  src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagraeadEnvelopeSpec.java:59:37: error: cannot find symbol   symbol:   method parse(byte[])   location: class com.magrathea.trustengine.kms.encryption.MagraeadEnvelope\n  src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagraeadEnvelopeSpec.java:71:35: error: cannot find symbol   symbol:   method encode()   location: variable envelope of type com.magrathea.trustengine.kms.encryption.MagraeadEnvelope\n  src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagraeadEnvelopeSpec.java:76:43: error: cannot find symbol   symbol:   method encode()   location: variable envelope of type com.magrathea.trustengine.kms.encryption.MagraeadEnvelope\n  src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagraeadEnvelopeSpec.java:81:37: error: cannot find symbol   symbol:   method canonicalAad()   location: variable envelope of type com.magrathea.trustengine.kms.encryption.MagraeadEnvelope\n  src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagraeadEnvelopeSpec.java:82:42: error: cannot find symbol   symbol:   method encode()   location: variable envelope of type com.magrathea.trustengine.kms.encryption.MagraeadEnvelope\n  src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagraeadEnvelopeSpec.java:88:43: error: cannot find symbol   symbol:   method encode()   location: variable envelope of type com.magrathea.trustengine.kms.encryption.MagraeadEnvelope\n  src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagraeadEnvelopeSpec.java:127:53: error: cannot find symbol   symbol:   method parse(byte[])   location: class com.magrathea.trustengine.kms.encryption.MagraeadEnvelope\n\n\nCommand exited with code 1",
+      "exitCode": 1,
+      "summary": "cleanGeneratedRed"
+    },
+    {
+      "sequence": 434,
+      "timestamp": "2026-07-17T07:22:48.013Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "sha256sum trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/MagraeadEnvelope.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagraeadEnvelopeSpec.java && test ! -e trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidMagraeadEnvelopeException.java && printf 'exception-path=ABSENT\\n'"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "generatedPreGreenHashes"
+    },
+    {
+      "sequence": 435,
+      "timestamp": "2026-07-17T07:22:48.014Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "sha256sum trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/MagraeadEnvelope.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagraeadEnvelopeSpec.java && test ! -e trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidMagraeadEnvelopeException.java && printf 'exception-path=ABSENT\\n'"
+      },
+      "result": "59a7979c073684c76b8f3bf33e991c820fc15772a6196b5299e6c4f95b2bf28e  trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/MagraeadEnvelope.java\n6b06a7ee099dc1c07e4aa0880b6a8cd2bf52a1fdfdd9749b239fdaaec1a1f096  trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagraeadEnvelopeSpec.java\nexception-path=ABSENT\n",
+      "exitCode": 0,
+      "summary": "generatedPreGreenHashes"
+    },
+    {
+      "sequence": 440,
+      "timestamp": "2026-07-17T07:23:42.210Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/MagraeadEnvelope.java",
+        "edits": [
+          {
+            "oldText": "import com.magrathea.trustengine.kms.key.KeyHandle;\n\npublic record MagraeadEnvelope(KeyHandle keyHandle, byte[] nonce, byte[] ciphertext, byte[] tag) { }\n",
+            "newText": "import com.magrathea.trustengine.kms.key.KeyHandle;\n\nimport java.nio.ByteBuffer;\nimport java.nio.CharBuffer;\nimport java.nio.charset.CharacterCodingException;\nimport java.nio.charset.CodingErrorAction;\nimport java.nio.charset.StandardCharsets;\nimport java.util.Arrays;\n\npublic record MagraeadEnvelope(KeyHandle keyHandle, byte[] nonce, byte[] ciphertext, byte[] tag) {\n    private static final byte[] MAGIC = \"MAGRAEAD\".getBytes(StandardCharsets.US_ASCII);\n    private static final int FORMAT_VERSION = 1;\n    private static final int AES_256_GCM_SCHEME_ID = 1;\n    private static final int MAX_KEY_HANDLE_LENGTH = 255;\n    private static final int NONCE_LENGTH = 12;\n    private static final int MAX_CIPHERTEXT_LENGTH = 1_048_576;\n    private static final int TAG_LENGTH = 16;\n    private static final int KEY_HANDLE_OFFSET = 14;\n    private static final int FIXED_ENVELOPE_LENGTH = 46;\n    private static final int MAX_ENVELOPE_LENGTH = 1_048_877;\n\n    public MagraeadEnvelope {\n        if (keyHandle == null\n                || nonce == null\n                || nonce.length != NONCE_LENGTH\n                || ciphertext == null\n                || ciphertext.length > MAX_CIPHERTEXT_LENGTH\n                || tag == null\n                || tag.length != TAG_LENGTH) {\n            throw new InvalidMagraeadEnvelopeException();\n        }\n        byte[] keyHandleBytes = keyHandle.token().getBytes(StandardCharsets.UTF_8);\n        if (keyHandleBytes.length > MAX_KEY_HANDLE_LENGTH) {\n            throw new InvalidMagraeadEnvelopeException();\n        }\n        nonce = nonce.clone();\n        ciphertext = ciphertext.clone();\n        tag = tag.clone();\n    }\n\n    public static MagraeadEnvelope parse(byte[] encoded) {\n        if (encoded == null\n                || encoded.length < FIXED_ENVELOPE_LENGTH\n                || encoded.length > MAX_ENVELOPE_LENGTH\n                || !hasMagic(encoded)\n                || unsignedByte(encoded[8]) != FORMAT_VERSION\n                || unsignedByte(encoded[9]) != AES_256_GCM_SCHEME_ID\n                || unsignedShort(encoded, 10) != 0) {\n            throw new InvalidMagraeadEnvelopeException();\n        }\n\n        int keyHandleLength = unsignedShort(encoded, 12);\n        if (keyHandleLength > MAX_KEY_HANDLE_LENGTH) {\n            throw new InvalidMagraeadEnvelopeException();\n        }\n\n        long nonceOffset = Math.addExact((long) KEY_HANDLE_OFFSET, keyHandleLength);\n        long ciphertextLengthOffset = Math.addExact(nonceOffset, NONCE_LENGTH);\n        long minimumTotal = Math.addExact(Math.addExact(ciphertextLengthOffset, Integer.BYTES), TAG_LENGTH);\n        if (minimumTotal > encoded.length) {\n            throw new InvalidMagraeadEnvelopeException();\n        }\n\n        long ciphertextLength = unsignedInt(encoded, Math.toIntExact(ciphertextLengthOffset));\n        if (ciphertextLength > MAX_CIPHERTEXT_LENGTH) {\n            throw new InvalidMagraeadEnvelopeException();\n        }\n        long exactTotal = Math.addExact(minimumTotal, ciphertextLength);\n        if (exactTotal != encoded.length || exactTotal > MAX_ENVELOPE_LENGTH) {\n            throw new InvalidMagraeadEnvelopeException();\n        }\n\n        KeyHandle keyHandle = strictKeyHandle(encoded, keyHandleLength);\n        int nonceStart = Math.toIntExact(nonceOffset);\n        int ciphertextStart = Math.toIntExact(Math.addExact(ciphertextLengthOffset, Integer.BYTES));\n        int tagStart = Math.toIntExact(Math.addExact((long) ciphertextStart, ciphertextLength));\n        return new MagraeadEnvelope(\n                keyHandle,\n                Arrays.copyOfRange(encoded, nonceStart, nonceStart + NONCE_LENGTH),\n                Arrays.copyOfRange(encoded, ciphertextStart, tagStart),\n                Arrays.copyOfRange(encoded, tagStart, tagStart + TAG_LENGTH));\n    }\n\n    public byte[] encode() {\n        byte[] keyHandleBytes = keyHandle.token().getBytes(StandardCharsets.UTF_8);\n        return ByteBuffer.allocate(FIXED_ENVELOPE_LENGTH + keyHandleBytes.length + ciphertext.length)\n                .put(MAGIC)\n                .put((byte) FORMAT_VERSION)\n                .put((byte) AES_256_GCM_SCHEME_ID)\n                .putShort((short) 0)\n                .putShort((short) keyHandleBytes.length)\n                .put(keyHandleBytes)\n                .put(nonce)\n                .putInt(ciphertext.length)\n                .put(ciphertext)\n                .put(tag)\n                .array();\n    }\n\n    public byte[] canonicalAad() {\n        byte[] keyHandleBytes = keyHandle.token().getBytes(StandardCharsets.UTF_8);\n        return ByteBuffer.allocate(18 + keyHandleBytes.length)\n                .put(MAGIC)\n                .put((byte) FORMAT_VERSION)\n                .put((byte) AES_256_GCM_SCHEME_ID)\n                .putShort((short) 0)\n                .putShort((short) keyHandleBytes.length)\n                .put(keyHandleBytes)\n                .putInt(ciphertext.length)\n                .array();\n    }\n\n    @Override\n    public byte[] nonce() {\n        return nonce.clone();\n    }\n\n    @Override\n    public byte[] ciphertext() {\n        return ciphertext.clone();\n    }\n\n    @Override\n    public byte[] tag() {\n        return tag.clone();\n    }\n\n    @Override\n    public boolean equals(Object candidate) {\n        return this == candidate\n                || candidate instanceof MagraeadEnvelope other\n                && keyHandle.equals(other.keyHandle)\n                && Arrays.equals(nonce, other.nonce)\n                && Arrays.equals(ciphertext, other.ciphertext)\n                && Arrays.equals(tag, other.tag);\n    }\n\n    @Override\n    public int hashCode() {\n        int result = keyHandle.hashCode();\n        result = 31 * result + Arrays.hashCode(nonce);\n        result = 31 * result + Arrays.hashCode(ciphertext);\n        return 31 * result + Arrays.hashCode(tag);\n    }\n\n    private static boolean hasMagic(byte[] encoded) {\n        for (int index = 0; index < MAGIC.length; index++) {\n            if (encoded[index] != MAGIC[index]) {\n                return false;\n            }\n        }\n        return true;\n    }\n\n    private static KeyHandle strictKeyHandle(byte[] encoded, int length) {\n        try {\n            String token = StandardCharsets.UTF_8.newDecoder()\n                    .onMalformedInput(CodingErrorAction.REPORT)\n                    .onUnmappableCharacter(CodingErrorAction.REPORT)\n                    .decode(ByteBuffer.wrap(encoded, KEY_HANDLE_OFFSET, length))\n                    .toString();\n            byte[] reencoded = StandardCharsets.UTF_8.newEncoder()\n                    .onMalformedInput(CodingErrorAction.REPORT)\n                    .onUnmappableCharacter(CodingErrorAction.REPORT)\n                    .encode(CharBuffer.wrap(token))\n                    .array();\n            if (reencoded.length != length) {\n                throw new InvalidMagraeadEnvelopeException();\n            }\n            for (int index = 0; index < length; index++) {\n                if (reencoded[index] != encoded[KEY_HANDLE_OFFSET + index]) {\n                    throw new InvalidMagraeadEnvelopeException();\n                }\n            }\n            return new KeyHandle(token);\n        } catch (CharacterCodingException | IllegalArgumentException invalidKeyHandle) {\n            throw new InvalidMagraeadEnvelopeException();\n        }\n    }\n\n    private static int unsignedByte(byte value) {\n        return Byte.toUnsignedInt(value);\n    }\n\n    private static int unsignedShort(byte[] bytes, int offset) {\n        return unsignedByte(bytes[offset]) << 8 | unsignedByte(bytes[offset + 1]);\n    }\n\n    private static long unsignedInt(byte[] bytes, int offset) {\n        return (long) unsignedByte(bytes[offset]) << 24\n                | (long) unsignedByte(bytes[offset + 1]) << 16\n                | (long) unsignedByte(bytes[offset + 2]) << 8\n                | unsignedByte(bytes[offset + 3]);\n    }\n}\n"
+          }
+        ]
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "envelopeGreenEdit"
+    },
+    {
+      "sequence": 441,
+      "timestamp": "2026-07-17T07:23:42.210Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/MagraeadEnvelope.java",
+        "edits": [
+          {
+            "oldText": "import com.magrathea.trustengine.kms.key.KeyHandle;\n\npublic record MagraeadEnvelope(KeyHandle keyHandle, byte[] nonce, byte[] ciphertext, byte[] tag) { }\n",
+            "newText": "import com.magrathea.trustengine.kms.key.KeyHandle;\n\nimport java.nio.ByteBuffer;\nimport java.nio.CharBuffer;\nimport java.nio.charset.CharacterCodingException;\nimport java.nio.charset.CodingErrorAction;\nimport java.nio.charset.StandardCharsets;\nimport java.util.Arrays;\n\npublic record MagraeadEnvelope(KeyHandle keyHandle, byte[] nonce, byte[] ciphertext, byte[] tag) {\n    private static final byte[] MAGIC = \"MAGRAEAD\".getBytes(StandardCharsets.US_ASCII);\n    private static final int FORMAT_VERSION = 1;\n    private static final int AES_256_GCM_SCHEME_ID = 1;\n    private static final int MAX_KEY_HANDLE_LENGTH = 255;\n    private static final int NONCE_LENGTH = 12;\n    private static final int MAX_CIPHERTEXT_LENGTH = 1_048_576;\n    private static final int TAG_LENGTH = 16;\n    private static final int KEY_HANDLE_OFFSET = 14;\n    private static final int FIXED_ENVELOPE_LENGTH = 46;\n    private static final int MAX_ENVELOPE_LENGTH = 1_048_877;\n\n    public MagraeadEnvelope {\n        if (keyHandle == null\n                || nonce == null\n                || nonce.length != NONCE_LENGTH\n                || ciphertext == null\n                || ciphertext.length > MAX_CIPHERTEXT_LENGTH\n                || tag == null\n                || tag.length != TAG_LENGTH) {\n            throw new InvalidMagraeadEnvelopeException();\n        }\n        byte[] keyHandleBytes = keyHandle.token().getBytes(StandardCharsets.UTF_8);\n        if (keyHandleBytes.length > MAX_KEY_HANDLE_LENGTH) {\n            throw new InvalidMagraeadEnvelopeException();\n        }\n        nonce = nonce.clone();\n        ciphertext = ciphertext.clone();\n        tag = tag.clone();\n    }\n\n    public static MagraeadEnvelope parse(byte[] encoded) {\n        if (encoded == null\n                || encoded.length < FIXED_ENVELOPE_LENGTH\n                || encoded.length > MAX_ENVELOPE_LENGTH\n                || !hasMagic(encoded)\n                || unsignedByte(encoded[8]) != FORMAT_VERSION\n                || unsignedByte(encoded[9]) != AES_256_GCM_SCHEME_ID\n                || unsignedShort(encoded, 10) != 0) {\n            throw new InvalidMagraeadEnvelopeException();\n        }\n\n        int keyHandleLength = unsignedShort(encoded, 12);\n        if (keyHandleLength > MAX_KEY_HANDLE_LENGTH) {\n            throw new InvalidMagraeadEnvelopeException();\n        }\n\n        long nonceOffset = Math.addExact((long) KEY_HANDLE_OFFSET, keyHandleLength);\n        long ciphertextLengthOffset = Math.addExact(nonceOffset, NONCE_LENGTH);\n        long minimumTotal = Math.addExact(Math.addExact(ciphertextLengthOffset, Integer.BYTES), TAG_LENGTH);\n        if (minimumTotal > encoded.length) {\n            throw new InvalidMagraeadEnvelopeException();\n        }\n\n        long ciphertextLength = unsignedInt(encoded, Math.toIntExact(ciphertextLengthOffset));\n        if (ciphertextLength > MAX_CIPHERTEXT_LENGTH) {\n            throw new InvalidMagraeadEnvelopeException();\n        }\n        long exactTotal = Math.addExact(minimumTotal, ciphertextLength);\n        if (exactTotal != encoded.length || exactTotal > MAX_ENVELOPE_LENGTH) {\n            throw new InvalidMagraeadEnvelopeException();\n        }\n\n        KeyHandle keyHandle = strictKeyHandle(encoded, keyHandleLength);\n        int nonceStart = Math.toIntExact(nonceOffset);\n        int ciphertextStart = Math.toIntExact(Math.addExact(ciphertextLengthOffset, Integer.BYTES));\n        int tagStart = Math.toIntExact(Math.addExact((long) ciphertextStart, ciphertextLength));\n        return new MagraeadEnvelope(\n                keyHandle,\n                Arrays.copyOfRange(encoded, nonceStart, nonceStart + NONCE_LENGTH),\n                Arrays.copyOfRange(encoded, ciphertextStart, tagStart),\n                Arrays.copyOfRange(encoded, tagStart, tagStart + TAG_LENGTH));\n    }\n\n    public byte[] encode() {\n        byte[] keyHandleBytes = keyHandle.token().getBytes(StandardCharsets.UTF_8);\n        return ByteBuffer.allocate(FIXED_ENVELOPE_LENGTH + keyHandleBytes.length + ciphertext.length)\n                .put(MAGIC)\n                .put((byte) FORMAT_VERSION)\n                .put((byte) AES_256_GCM_SCHEME_ID)\n                .putShort((short) 0)\n                .putShort((short) keyHandleBytes.length)\n                .put(keyHandleBytes)\n                .put(nonce)\n                .putInt(ciphertext.length)\n                .put(ciphertext)\n                .put(tag)\n                .array();\n    }\n\n    public byte[] canonicalAad() {\n        byte[] keyHandleBytes = keyHandle.token().getBytes(StandardCharsets.UTF_8);\n        return ByteBuffer.allocate(18 + keyHandleBytes.length)\n                .put(MAGIC)\n                .put((byte) FORMAT_VERSION)\n                .put((byte) AES_256_GCM_SCHEME_ID)\n                .putShort((short) 0)\n                .putShort((short) keyHandleBytes.length)\n                .put(keyHandleBytes)\n                .putInt(ciphertext.length)\n                .array();\n    }\n\n    @Override\n    public byte[] nonce() {\n        return nonce.clone();\n    }\n\n    @Override\n    public byte[] ciphertext() {\n        return ciphertext.clone();\n    }\n\n    @Override\n    public byte[] tag() {\n        return tag.clone();\n    }\n\n    @Override\n    public boolean equals(Object candidate) {\n        return this == candidate\n                || candidate instanceof MagraeadEnvelope other\n                && keyHandle.equals(other.keyHandle)\n                && Arrays.equals(nonce, other.nonce)\n                && Arrays.equals(ciphertext, other.ciphertext)\n                && Arrays.equals(tag, other.tag);\n    }\n\n    @Override\n    public int hashCode() {\n        int result = keyHandle.hashCode();\n        result = 31 * result + Arrays.hashCode(nonce);\n        result = 31 * result + Arrays.hashCode(ciphertext);\n        return 31 * result + Arrays.hashCode(tag);\n    }\n\n    private static boolean hasMagic(byte[] encoded) {\n        for (int index = 0; index < MAGIC.length; index++) {\n            if (encoded[index] != MAGIC[index]) {\n                return false;\n            }\n        }\n        return true;\n    }\n\n    private static KeyHandle strictKeyHandle(byte[] encoded, int length) {\n        try {\n            String token = StandardCharsets.UTF_8.newDecoder()\n                    .onMalformedInput(CodingErrorAction.REPORT)\n                    .onUnmappableCharacter(CodingErrorAction.REPORT)\n                    .decode(ByteBuffer.wrap(encoded, KEY_HANDLE_OFFSET, length))\n                    .toString();\n            byte[] reencoded = StandardCharsets.UTF_8.newEncoder()\n                    .onMalformedInput(CodingErrorAction.REPORT)\n                    .onUnmappableCharacter(CodingErrorAction.REPORT)\n                    .encode(CharBuffer.wrap(token))\n                    .array();\n            if (reencoded.length != length) {\n                throw new InvalidMagraeadEnvelopeException();\n            }\n            for (int index = 0; index < length; index++) {\n                if (reencoded[index] != encoded[KEY_HANDLE_OFFSET + index]) {\n                    throw new InvalidMagraeadEnvelopeException();\n                }\n            }\n            return new KeyHandle(token);\n        } catch (CharacterCodingException | IllegalArgumentException invalidKeyHandle) {\n            throw new InvalidMagraeadEnvelopeException();\n        }\n    }\n\n    private static int unsignedByte(byte value) {\n        return Byte.toUnsignedInt(value);\n    }\n\n    private static int unsignedShort(byte[] bytes, int offset) {\n        return unsignedByte(bytes[offset]) << 8 | unsignedByte(bytes[offset + 1]);\n    }\n\n    private static long unsignedInt(byte[] bytes, int offset) {\n        return (long) unsignedByte(bytes[offset]) << 24\n                | (long) unsignedByte(bytes[offset + 1]) << 16\n                | (long) unsignedByte(bytes[offset + 2]) << 8\n                | unsignedByte(bytes[offset + 3]);\n    }\n}\n"
+          }
+        ]
+      },
+      "result": "Successfully replaced 1 block(s) in trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/MagraeadEnvelope.java.",
+      "exitCode": 0,
+      "summary": "envelopeGreenEdit"
+    },
+    {
+      "sequence": 446,
+      "timestamp": "2026-07-17T07:23:58.501Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "write",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidMagraeadEnvelopeException.java",
+        "content": "package com.magrathea.trustengine.kms.encryption;\n\npublic final class InvalidMagraeadEnvelopeException extends IllegalArgumentException {\n    private static final String CODE = \"INVALID_MAGRAEAD_ENVELOPE\";\n    private static final String MESSAGE = \"MAGRAEAD envelope is invalid\";\n\n    InvalidMagraeadEnvelopeException() {\n        super(MESSAGE);\n    }\n\n    public String code() {\n        return CODE;\n    }\n}\n"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "stableExceptionWrite"
+    },
+    {
+      "sequence": 447,
+      "timestamp": "2026-07-17T07:23:58.501Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "write",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidMagraeadEnvelopeException.java",
+        "content": "package com.magrathea.trustengine.kms.encryption;\n\npublic final class InvalidMagraeadEnvelopeException extends IllegalArgumentException {\n    private static final String CODE = \"INVALID_MAGRAEAD_ENVELOPE\";\n    private static final String MESSAGE = \"MAGRAEAD envelope is invalid\";\n\n    InvalidMagraeadEnvelopeException() {\n        super(MESSAGE);\n    }\n\n    public String code() {\n        return CODE;\n    }\n}\n"
+      },
+      "result": "Successfully wrote 409 bytes to trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidMagraeadEnvelopeException.java",
+      "exitCode": 0,
+      "summary": "stableExceptionWrite"
+    },
+    {
+      "sequence": 452,
+      "timestamp": "2026-07-17T07:24:14.442Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/MagraeadEnvelope.java",
+        "edits": [
+          {
+            "oldText": "            byte[] reencoded = StandardCharsets.UTF_8.newEncoder()\n                    .onMalformedInput(CodingErrorAction.REPORT)\n                    .onUnmappableCharacter(CodingErrorAction.REPORT)\n                    .encode(CharBuffer.wrap(token))\n                    .array();\n            if (reencoded.length != length) {\n                throw new InvalidMagraeadEnvelopeException();\n            }\n            for (int index = 0; index < length; index++) {\n                if (reencoded[index] != encoded[KEY_HANDLE_OFFSET + index]) {\n                    throw new InvalidMagraeadEnvelopeException();\n                }\n            }\n",
+            "newText": "            ByteBuffer reencoded = StandardCharsets.UTF_8.newEncoder()\n                    .onMalformedInput(CodingErrorAction.REPORT)\n                    .onUnmappableCharacter(CodingErrorAction.REPORT)\n                    .encode(CharBuffer.wrap(token));\n            if (reencoded.remaining() != length) {\n                throw new InvalidMagraeadEnvelopeException();\n            }\n            for (int index = 0; index < length; index++) {\n                if (reencoded.get(index) != encoded[KEY_HANDLE_OFFSET + index]) {\n                    throw new InvalidMagraeadEnvelopeException();\n                }\n            }\n"
+          }
+        ]
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "preExecutionUtf8BufferCorrection"
+    },
+    {
+      "sequence": 453,
+      "timestamp": "2026-07-17T07:24:14.442Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/MagraeadEnvelope.java",
+        "edits": [
+          {
+            "oldText": "            byte[] reencoded = StandardCharsets.UTF_8.newEncoder()\n                    .onMalformedInput(CodingErrorAction.REPORT)\n                    .onUnmappableCharacter(CodingErrorAction.REPORT)\n                    .encode(CharBuffer.wrap(token))\n                    .array();\n            if (reencoded.length != length) {\n                throw new InvalidMagraeadEnvelopeException();\n            }\n            for (int index = 0; index < length; index++) {\n                if (reencoded[index] != encoded[KEY_HANDLE_OFFSET + index]) {\n                    throw new InvalidMagraeadEnvelopeException();\n                }\n            }\n",
+            "newText": "            ByteBuffer reencoded = StandardCharsets.UTF_8.newEncoder()\n                    .onMalformedInput(CodingErrorAction.REPORT)\n                    .onUnmappableCharacter(CodingErrorAction.REPORT)\n                    .encode(CharBuffer.wrap(token));\n            if (reencoded.remaining() != length) {\n                throw new InvalidMagraeadEnvelopeException();\n            }\n            for (int index = 0; index < length; index++) {\n                if (reencoded.get(index) != encoded[KEY_HANDLE_OFFSET + index]) {\n                    throw new InvalidMagraeadEnvelopeException();\n                }\n            }\n"
+          }
+        ]
+      },
+      "result": "Successfully replaced 1 block(s) in trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/MagraeadEnvelope.java.",
+      "exitCode": 0,
+      "summary": "preExecutionUtf8BufferCorrection"
+    },
+    {
+      "sequence": 482,
+      "timestamp": "2026-07-17T07:24:37.510Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --class com.magrathea.trustengine.kms.encryption.MagraeadEnvelope --example it_is_the_immutable_strictly_canonical_magraead_version_1_envelope --stop-on-failure --formatter pretty --report target/javaspec-magraead-green.json",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "proxyArrayEqualityFailure"
+    },
+    {
+      "sequence": 483,
+      "timestamp": "2026-07-17T07:24:38.696Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --class com.magrathea.trustengine.kms.encryption.MagraeadEnvelope --example it_is_the_immutable_strictly_canonical_magraead_version_1_envelope --stop-on-failure --formatter pretty --report target/javaspec-magraead-green.json",
+        "timeout": 120
+      },
+      "result": "Found 1 specification(s) in src/test/java.\nspec.com.magrathea.trustengine.kms.encryption.MagraeadEnvelopeSpec describes record com.magrathea.trustengine.kms.encryption.MagraeadEnvelope; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/encryption/MagraeadEnvelope.java\nCompiled 107 source file(s) to target/javaspec-classes.\nExample results:\n  FAILED spec.com.magrathea.trustengine.kms.encryption.MagraeadEnvelopeSpec#it_is_the_immutable_strictly_canonical_magraead_version_1_envelope (it is the immutable strictly canonical magraead version 1 envelope): Assertion failed - java.lang.AssertionError: Expected equality([B@227c0cf7) but got [B@13cc3984\nExamples: 1 total, 0 passed, 1 failed, 0 broken, 0 skipped, 0 pending.\nFailed examples:\n  FAILED spec.com.magrathea.trustengine.kms.encryption.MagraeadEnvelopeSpec#it_is_the_immutable_strictly_canonical_magraead_version_1_envelope (it is the immutable strictly canonical magraead version 1 envelope): Assertion failed - java.lang.AssertionError: Expected equality([B@227c0cf7) but got [B@13cc3984\n\n\nCommand exited with code 1",
+      "exitCode": 1,
+      "summary": "proxyArrayEqualityFailure"
+    },
+    {
+      "sequence": 494,
+      "timestamp": "2026-07-17T07:25:04.532Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagraeadEnvelopeSpec.java",
+        "edits": [
+          {
+            "oldText": "        keyHandle().shouldReturn(keyHandle);\n        nonce().shouldReturn(nonce);\n        ciphertext().shouldReturn(ciphertext);\n        tag().shouldReturn(tag);\n",
+            "newText": "        keyHandle().shouldReturn(keyHandle);\n"
+          }
+        ]
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "behaviorPreservingProxyArrayCorrection"
+    },
+    {
+      "sequence": 495,
+      "timestamp": "2026-07-17T07:25:04.532Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagraeadEnvelopeSpec.java",
+        "edits": [
+          {
+            "oldText": "        keyHandle().shouldReturn(keyHandle);\n        nonce().shouldReturn(nonce);\n        ciphertext().shouldReturn(ciphertext);\n        tag().shouldReturn(tag);\n",
+            "newText": "        keyHandle().shouldReturn(keyHandle);\n"
+          }
+        ]
+      },
+      "result": "Successfully replaced 1 block(s) in trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagraeadEnvelopeSpec.java.",
+      "exitCode": 0,
+      "summary": "behaviorPreservingProxyArrayCorrection"
+    },
+    {
+      "sequence": 518,
+      "timestamp": "2026-07-17T07:25:28.232Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --class com.magrathea.trustengine.kms.encryption.MagraeadEnvelope --example it_is_the_immutable_strictly_canonical_magraead_version_1_envelope --stop-on-failure --formatter pretty --report target/javaspec-magraead-green.json",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "selectedGreen"
+    },
+    {
+      "sequence": 519,
+      "timestamp": "2026-07-17T07:25:29.273Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --class com.magrathea.trustengine.kms.encryption.MagraeadEnvelope --example it_is_the_immutable_strictly_canonical_magraead_version_1_envelope --stop-on-failure --formatter pretty --report target/javaspec-magraead-green.json",
+        "timeout": 120
+      },
+      "result": "Found 1 specification(s) in src/test/java.\nspec.com.magrathea.trustengine.kms.encryption.MagraeadEnvelopeSpec describes record com.magrathea.trustengine.kms.encryption.MagraeadEnvelope; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/encryption/MagraeadEnvelope.java\nCompiled 107 source file(s) to target/javaspec-classes.\nExample results:\n  PASSED spec.com.magrathea.trustengine.kms.encryption.MagraeadEnvelopeSpec#it_is_the_immutable_strictly_canonical_magraead_version_1_envelope (it is the immutable strictly canonical magraead version 1 envelope)\nExamples: 1 total, 1 passed, 0 failed, 0 broken, 0 skipped, 0 pending.\n",
+      "exitCode": 0,
+      "summary": "selectedGreen"
+    },
+    {
+      "sequence": 524,
+      "timestamp": "2026-07-17T07:25:43.543Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --class com.magrathea.trustengine.kms.encryption.MagraeadEnvelope --formatter pretty --report target/javaspec-magraead-subject-green.json",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "fullSubjectGreen"
+    },
+    {
+      "sequence": 525,
+      "timestamp": "2026-07-17T07:25:43.979Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --class com.magrathea.trustengine.kms.encryption.MagraeadEnvelope --formatter pretty --report target/javaspec-magraead-subject-green.json",
+        "timeout": 120
+      },
+      "result": "Found 1 specification(s) in src/test/java.\nspec.com.magrathea.trustengine.kms.encryption.MagraeadEnvelopeSpec describes record com.magrathea.trustengine.kms.encryption.MagraeadEnvelope; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/encryption/MagraeadEnvelope.java\nCompilation up to date (107 source file(s), target/javaspec-classes).\nExample results:\n  PASSED spec.com.magrathea.trustengine.kms.encryption.MagraeadEnvelopeSpec#it_is_the_immutable_strictly_canonical_magraead_version_1_envelope (it is the immutable strictly canonical magraead version 1 envelope)\nExamples: 1 total, 1 passed, 0 failed, 0 broken, 0 skipped, 0 pending.\n",
+      "exitCode": 0,
+      "summary": "fullSubjectGreen"
+    },
+    {
+      "sequence": 530,
+      "timestamp": "2026-07-17T07:25:49.283Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter progress --report target/javaspec-magraead-full-green.json",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "fullDomainGreen53"
+    },
+    {
+      "sequence": 531,
+      "timestamp": "2026-07-17T07:25:49.950Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter progress --report target/javaspec-magraead-full-green.json",
+        "timeout": 120
+      },
+      "result": "Found 37 specification(s) in src/test/java.\nspec.com.magrathea.trustengine.kms.encryption.KmsEncryptionSchemeSpec describes enum com.magrathea.trustengine.kms.encryption.KmsEncryptionScheme; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/encryption/KmsEncryptionScheme.java\nspec.com.magrathea.trustengine.kms.encryption.MagraeadEnvelopeSpec describes record com.magrathea.trustengine.kms.encryption.MagraeadEnvelope; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/encryption/MagraeadEnvelope.java\nspec.com.magrathea.trustengine.kms.encryption.NonceFixedFieldSpec describes record com.magrathea.trustengine.kms.encryption.NonceFixedField; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/encryption/NonceFixedField.java\nspec.com.magrathea.trustengine.kms.encryption.NonceHighWaterSpec describes record com.magrathea.trustengine.kms.encryption.NonceHighWater; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/encryption/NonceHighWater.java\nspec.com.magrathea.trustengine.kms.key.DestructionOperationIdSpec describes record com.magrathea.trustengine.kms.key.DestructionOperationId; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/DestructionOperationId.java\nspec.com.magrathea.trustengine.kms.key.KeyHandleSpec describes record com.magrathea.trustengine.kms.key.KeyHandle; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KeyHandle.java\nspec.com.magrathea.trustengine.kms.key.KeyLifecycleStateSpec describes enum com.magrathea.trustengine.kms.key.KeyLifecycleState; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KeyLifecycleState.java\nspec.com.magrathea.trustengine.kms.key.KeyMetadataSpec describes record com.magrathea.trustengine.kms.key.KeyMetadata; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java\nspec.com.magrathea.trustengine.kms.key.KeyOriginSpec describes enum com.magrathea.trustengine.kms.key.KeyOrigin; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KeyOrigin.java\nspec.com.magrathea.trustengine.kms.key.KmsKeyAlgorithmSpec describes enum com.magrathea.trustengine.kms.key.KmsKeyAlgorithm; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KmsKeyAlgorithm.java\nspec.com.magrathea.trustengine.kms.key.KmsKeyUsageSpec describes enum com.magrathea.trustengine.kms.key.KmsKeyUsage; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KmsKeyUsage.java\nspec.com.magrathea.trustengine.kms.policy.PolicyDecisionEffectSpec describes enum com.magrathea.trustengine.kms.policy.PolicyDecisionEffect; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyDecisionEffect.java\nspec.com.magrathea.trustengine.kms.policy.PolicyDecisionSpec describes record com.magrathea.trustengine.kms.policy.PolicyDecision; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyDecision.java\nspec.com.magrathea.trustengine.kms.policy.PolicyDenialEventSpec describes record com.magrathea.trustengine.kms.policy.PolicyDenialEvent; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyDenialEvent.java\nspec.com.magrathea.trustengine.kms.policy.PolicyEffectSpec describes enum com.magrathea.trustengine.kms.policy.PolicyEffect; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyEffect.java\nspec.com.magrathea.trustengine.kms.policy.PolicyEvaluationIdSpec describes record com.magrathea.trustengine.kms.policy.PolicyEvaluationId; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyEvaluationId.java\nspec.com.magrathea.trustengine.kms.policy.PolicyEvaluatorSpec describes com.magrathea.trustengine.kms.policy.PolicyEvaluator; class exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyEvaluator.java\nspec.com.magrathea.trustengine.kms.policy.PolicyIdSpec describes record com.magrathea.trustengine.kms.policy.PolicyId; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyId.java\nspec.com.magrathea.trustengine.kms.policy.PolicyOperationSpec describes enum com.magrathea.trustengine.kms.policy.PolicyOperation; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyOperation.java\nspec.com.magrathea.trustengine.kms.policy.PolicyRuleIdSpec describes record com.magrathea.trustengine.kms.policy.PolicyRuleId; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyRuleId.java\nspec.com.magrathea.trustengine.kms.policy.PolicyRuleSpec describes record com.magrathea.trustengine.kms.policy.PolicyRule; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyRule.java\nspec.com.magrathea.trustengine.kms.policy.PolicySnapshotSpec describes record com.magrathea.trustengine.kms.policy.PolicySnapshot; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicySnapshot.java\nspec.com.magrathea.trustengine.kms.policy.PolicyVersionSpec describes record com.magrathea.trustengine.kms.policy.PolicyVersion; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyVersion.java\nspec.com.magrathea.trustengine.kms.signing.Sha256PrehashedDigestSpec describes record com.magrathea.trustengine.kms.signing.Sha256PrehashedDigest; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/Sha256PrehashedDigest.java\nspec.com.magrathea.trustengine.kms.signing.SigningAuditEventIdSpec describes record com.magrathea.trustengine.kms.signing.SigningAuditEventId; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningAuditEventId.java\nspec.com.magrathea.trustengine.kms.signing.SigningAuditEventTypeSpec describes enum com.magrathea.trustengine.kms.signing.SigningAuditEventType; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningAuditEventType.java\nspec.com.magrathea.trustengine.kms.signing.SigningFailureResultSpec describes record com.magrathea.trustengine.kms.signing.SigningFailureResult; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningFailureResult.java\nspec.com.magrathea.trustengine.kms.signing.SigningOperationIdSpec describes record com.magrathea.trustengine.kms.signing.SigningOperationId; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationId.java\nspec.com.magrathea.trustengine.kms.signing.SigningOperationKindSpec describes enum com.magrathea.trustengine.kms.signing.SigningOperationKind; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationKind.java\nspec.com.magrathea.trustengine.kms.signing.SigningOperationStateSpec describes record com.magrathea.trustengine.kms.signing.SigningOperationState; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationState.java\nspec.com.magrathea.trustengine.kms.signing.SigningRequestBindingSpec describes record com.magrathea.trustengine.kms.signing.SigningRequestBinding; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningRequestBinding.java\nspec.com.magrathea.trustengine.kms.signing.SigningRequestFingerprintSpec describes record com.magrathea.trustengine.kms.signing.SigningRequestFingerprint; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningRequestFingerprint.java\nspec.com.magrathea.trustengine.kms.signing.SigningSchemeSpec describes enum com.magrathea.trustengine.kms.signing.SigningScheme; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningScheme.java\nspec.com.magrathea.trustengine.kms.signing.SigningSuccessResultSpec describes record com.magrathea.trustengine.kms.signing.SigningSuccessResult; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningSuccessResult.java\nspec.com.magrathea.trustengine.kms.signing.SigningTerminalOutcomeSpec describes enum com.magrathea.trustengine.kms.signing.SigningTerminalOutcome; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningTerminalOutcome.java\nspec.com.magrathea.trustengine.kms.signing.SigningTerminalResultSpec describes interface com.magrathea.trustengine.kms.signing.SigningTerminalResult; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningTerminalResult.java\nspec.com.magrathea.trustengine.kms.signing.SigningUncertainResultSpec describes record com.magrathea.trustengine.kms.signing.SigningUncertainResult; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningUncertainResult.java\nCompilation up to date (107 source file(s), target/javaspec-classes).\nExamples: 53 total, 53 passed, 0 failed, 0 broken, 0 skipped, 0 pending.\n",
+      "exitCode": 0,
+      "summary": "fullDomainGreen53"
+    },
+    {
+      "sequence": 542,
+      "timestamp": "2026-07-17T07:26:01.302Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "mvn -pl trust-engine-kms-domain -am verify > trust-engine-kms-domain/target/magraead-maven-verify.log 2>&1; status=$?; grep -E 'Tests run:|BUILD (SUCCESS|FAILURE)|Total time:' trust-engine-kms-domain/target/magraead-maven-verify.log | tail -20; exit $status",
+        "timeout": 240
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "mavenGreen53"
+    },
+    {
+      "sequence": 543,
+      "timestamp": "2026-07-17T07:26:05.776Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "mvn -pl trust-engine-kms-domain -am verify > trust-engine-kms-domain/target/magraead-maven-verify.log 2>&1; status=$?; grep -E 'Tests run:|BUILD (SUCCESS|FAILURE)|Total time:' trust-engine-kms-domain/target/magraead-maven-verify.log | tail -20; exit $status",
+        "timeout": 240
+      },
+      "result": "[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s -- in spec.com.magrathea.trustengine.kms.policy.PolicyRuleSpec\n[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in spec.com.magrathea.trustengine.kms.policy.PolicySnapshotSpec\n[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s -- in spec.com.magrathea.trustengine.kms.policy.PolicyVersionSpec\n[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s -- in spec.com.magrathea.trustengine.kms.signing.Sha256PrehashedDigestSpec\n[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in spec.com.magrathea.trustengine.kms.signing.SigningAuditEventIdSpec\n[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s -- in spec.com.magrathea.trustengine.kms.signing.SigningAuditEventTypeSpec\n[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s -- in spec.com.magrathea.trustengine.kms.signing.SigningFailureResultSpec\n[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s -- in spec.com.magrathea.trustengine.kms.signing.SigningOperationIdSpec\n[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in spec.com.magrathea.trustengine.kms.signing.SigningOperationKindSpec\n[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s -- in spec.com.magrathea.trustengine.kms.signing.SigningOperationStateSpec\n[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in spec.com.magrathea.trustengine.kms.signing.SigningRequestBindingSpec\n[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in spec.com.magrathea.trustengine.kms.signing.SigningRequestFingerprintSpec\n[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s -- in spec.com.magrathea.trustengine.kms.signing.SigningSchemeSpec\n[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s -- in spec.com.magrathea.trustengine.kms.signing.SigningSuccessResultSpec\n[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in spec.com.magrathea.trustengine.kms.signing.SigningTerminalOutcomeSpec\n[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s -- in spec.com.magrathea.trustengine.kms.signing.SigningTerminalResultSpec\n[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in spec.com.magrathea.trustengine.kms.signing.SigningUncertainResultSpec\n[INFO] Tests run: 53, Failures: 0, Errors: 0, Skipped: 0\n[INFO] BUILD SUCCESS\n[INFO] Total time:  3.934 s\n",
+      "exitCode": 0,
+      "summary": "mavenGreen53"
+    },
+    {
+      "sequence": 566,
+      "timestamp": "2026-07-17T07:26:32.000Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git diff -- trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidMagraeadEnvelopeException.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/MagraeadEnvelope.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagraeadEnvelopeSpec.java",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "completePatchReview"
+    },
+    {
+      "sequence": 567,
+      "timestamp": "2026-07-17T07:26:32.003Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git diff -- trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidMagraeadEnvelopeException.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/MagraeadEnvelope.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagraeadEnvelopeSpec.java",
+        "timeout": 120
+      },
+      "result": "diff --git a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidMagraeadEnvelopeException.java b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidMagraeadEnvelopeException.java\nnew file mode 100644\nindex 0000000..70df68d\n--- /dev/null\n+++ b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidMagraeadEnvelopeException.java\n@@ -0,0 +1,14 @@\n+package com.magrathea.trustengine.kms.encryption;\n+\n+public final class InvalidMagraeadEnvelopeException extends IllegalArgumentException {\n+    private static final String CODE = \"INVALID_MAGRAEAD_ENVELOPE\";\n+    private static final String MESSAGE = \"MAGRAEAD envelope is invalid\";\n+\n+    InvalidMagraeadEnvelopeException() {\n+        super(MESSAGE);\n+    }\n+\n+    public String code() {\n+        return CODE;\n+    }\n+}\ndiff --git a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/MagraeadEnvelope.java b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/MagraeadEnvelope.java\nnew file mode 100644\nindex 0000000..a709ab3\n--- /dev/null\n+++ b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/MagraeadEnvelope.java\n@@ -0,0 +1,196 @@\n+package com.magrathea.trustengine.kms.encryption;\n+\n+import com.magrathea.trustengine.kms.key.KeyHandle;\n+\n+import java.nio.ByteBuffer;\n+import java.nio.CharBuffer;\n+import java.nio.charset.CharacterCodingException;\n+import java.nio.charset.CodingErrorAction;\n+import java.nio.charset.StandardCharsets;\n+import java.util.Arrays;\n+\n+public record MagraeadEnvelope(KeyHandle keyHandle, byte[] nonce, byte[] ciphertext, byte[] tag) {\n+    private static final byte[] MAGIC = \"MAGRAEAD\".getBytes(StandardCharsets.US_ASCII);\n+    private static final int FORMAT_VERSION = 1;\n+    private static final int AES_256_GCM_SCHEME_ID = 1;\n+    private static final int MAX_KEY_HANDLE_LENGTH = 255;\n+    private static final int NONCE_LENGTH = 12;\n+    private static final int MAX_CIPHERTEXT_LENGTH = 1_048_576;\n+    private static final int TAG_LENGTH = 16;\n+    private static final int KEY_HANDLE_OFFSET = 14;\n+    private static final int FIXED_ENVELOPE_LENGTH = 46;\n+    private static final int MAX_ENVELOPE_LENGTH = 1_048_877;\n+\n+    public MagraeadEnvelope {\n+        if (keyHandle == null\n+                || nonce == null\n+                || nonce.length != NONCE_LENGTH\n+                || ciphertext == null\n+                || ciphertext.length > MAX_CIPHERTEXT_LENGTH\n+                || tag == null\n+                || tag.length != TAG_LENGTH) {\n+            throw new InvalidMagraeadEnvelopeException();\n+        }\n+        byte[] keyHandleBytes = keyHandle.token().getBytes(StandardCharsets.UTF_8);\n+        if (keyHandleBytes.length > MAX_KEY_HANDLE_LENGTH) {\n+            throw new InvalidMagraeadEnvelopeException();\n+        }\n+        nonce = nonce.clone();\n+        ciphertext = ciphertext.clone();\n+        tag = tag.clone();\n+    }\n+\n+    public static MagraeadEnvelope parse(byte[] encoded) {\n+        if (encoded == null\n+                || encoded.length < FIXED_ENVELOPE_LENGTH\n+                || encoded.length > MAX_ENVELOPE_LENGTH\n+                || !hasMagic(encoded)\n+                || unsignedByte(encoded[8]) != FORMAT_VERSION\n+                || unsignedByte(encoded[9]) != AES_256_GCM_SCHEME_ID\n+                || unsignedShort(encoded, 10) != 0) {\n+            throw new InvalidMagraeadEnvelopeException();\n+        }\n+\n+        int keyHandleLength = unsignedShort(encoded, 12);\n+        if (keyHandleLength > MAX_KEY_HANDLE_LENGTH) {\n+            throw new InvalidMagraeadEnvelopeException();\n+        }\n+\n+        long nonceOffset = Math.addExact((long) KEY_HANDLE_OFFSET, keyHandleLength);\n+        long ciphertextLengthOffset = Math.addExact(nonceOffset, NONCE_LENGTH);\n+        long minimumTotal = Math.addExact(Math.addExact(ciphertextLengthOffset, Integer.BYTES), TAG_LENGTH);\n+        if (minimumTotal > encoded.length) {\n+            throw new InvalidMagraeadEnvelopeException();\n+        }\n+\n+        long ciphertextLength = unsignedInt(encoded, Math.toIntExact(ciphertextLengthOffset));\n+        if (ciphertextLength > MAX_CIPHERTEXT_LENGTH) {\n+            throw new InvalidMagraeadEnvelopeException();\n+        }\n+        long exactTotal = Math.addExact(minimumTotal, ciphertextLength);\n+        if (exactTotal != encoded.length || exactTotal > MAX_ENVELOPE_LENGTH) {\n+            throw new InvalidMagraeadEnvelopeException();\n+        }\n+\n+        KeyHandle keyHandle = strictKeyHandle(encoded, keyHandleLength);\n+        int nonceStart = Math.toIntExact(nonceOffset);\n+        int ciphertextStart = Math.toIntExact(Math.addExact(ciphertextLengthOffset, Integer.BYTES));\n+        int tagStart = Math.toIntExact(Math.addExact((long) ciphertextStart, ciphertextLength));\n+        return new MagraeadEnvelope(\n+                keyHandle,\n+                Arrays.copyOfRange(encoded, nonceStart, nonceStart + NONCE_LENGTH),\n+                Arrays.copyOfRange(encoded, ciphertextStart, tagStart),\n+                Arrays.copyOfRange(encoded, tagStart, tagStart + TAG_LENGTH));\n+    }\n+\n+    public byte[] encode() {\n+        byte[] keyHandleBytes = keyHandle.token().getBytes(StandardCharsets.UTF_8);\n+        return ByteBuffer.allocate(FIXED_ENVELOPE_LENGTH + keyHandleBytes.length + ciphertext.length)\n+                .put(MAGIC)\n+                .put((byte) FORMAT_VERSION)\n+                .put((byte) AES_256_GCM_SCHEME_ID)\n+                .putShort((short) 0)\n+                .putShort((short) keyHandleBytes.length)\n+                .put(keyHandleBytes)\n+                .put(nonce)\n+                .putInt(ciphertext.length)\n+                .put(ciphertext)\n+                .put(tag)\n+                .array();\n+    }\n+\n+    public byte[] canonicalAad() {\n+        byte[] keyHandleBytes = keyHandle.token().getBytes(StandardCharsets.UTF_8);\n+        return ByteBuffer.allocate(18 + keyHandleBytes.length)\n+                .put(MAGIC)\n+                .put((byte) FORMAT_VERSION)\n+                .put((byte) AES_256_GCM_SCHEME_ID)\n+                .putShort((short) 0)\n+                .putShort((short) keyHandleBytes.length)\n+                .put(keyHandleBytes)\n+                .putInt(ciphertext.length)\n+                .array();\n+    }\n+\n+    @Override\n+    public byte[] nonce() {\n+        return nonce.clone();\n+    }\n+\n+    @Override\n+    public byte[] ciphertext() {\n+        return ciphertext.clone();\n+    }\n+\n+    @Override\n+    public byte[] tag() {\n+        return tag.clone();\n+    }\n+\n+    @Override\n+    public boolean equals(Object candidate) {\n+        return this == candidate\n+                || candidate instanceof MagraeadEnvelope other\n+                && keyHandle.equals(other.keyHandle)\n+                && Arrays.equals(nonce, other.nonce)\n+                && Arrays.equals(ciphertext, other.ciphertext)\n+                && Arrays.equals(tag, other.tag);\n+    }\n+\n+    @Override\n+    public int hashCode() {\n+        int result = keyHandle.hashCode();\n+        result = 31 * result + Arrays.hashCode(nonce);\n+        result = 31 * result + Arrays.hashCode(ciphertext);\n+        return 31 * result + Arrays.hashCode(tag);\n+    }\n+\n+    private static boolean hasMagic(byte[] encoded) {\n+        for (int index = 0; index < MAGIC.length; index++) {\n+            if (encoded[index] != MAGIC[index]) {\n+                return false;\n+            }\n+        }\n+        return true;\n+    }\n+\n+    private static KeyHandle strictKeyHandle(byte[] encoded, int length) {\n+        try {\n+            String token = StandardCharsets.UTF_8.newDecoder()\n+                    .onMalformedInput(CodingErrorAction.REPORT)\n+                    .onUnmappableCharacter(CodingErrorAction.REPORT)\n+                    .decode(ByteBuffer.wrap(encoded, KEY_HANDLE_OFFSET, length))\n+                    .toString();\n+            ByteBuffer reencoded = StandardCharsets.UTF_8.newEncoder()\n+                    .onMalformedInput(CodingErrorAction.REPORT)\n+                    .onUnmappableCharacter(CodingErrorAction.REPORT)\n+                    .encode(CharBuffer.wrap(token));\n+            if (reencoded.remaining() != length) {\n+                throw new InvalidMagraeadEnvelopeException();\n+            }\n+            for (int index = 0; index < length; index++) {\n+                if (reencoded.get(index) != encoded[KEY_HANDLE_OFFSET + index]) {\n+                    throw new InvalidMagraeadEnvelopeException();\n+                }\n+            }\n+            return new KeyHandle(token);\n+        } catch (CharacterCodingException | IllegalArgumentException invalidKeyHandle) {\n+            throw new InvalidMagraeadEnvelopeException();\n+        }\n+    }\n+\n+    private static int unsignedByte(byte value) {\n+        return Byte.toUnsignedInt(value);\n+    }\n+\n+    private static int unsignedShort(byte[] bytes, int offset) {\n+        return unsignedByte(bytes[offset]) << 8 | unsignedByte(bytes[offset + 1]);\n+    }\n+\n+    private static long unsignedInt(byte[] bytes, int offset) {\n+        return (long) unsignedByte(bytes[offset]) << 24\n+                | (long) unsignedByte(bytes[offset + 1]) << 16\n+                | (long) unsignedByte(bytes[offset + 2]) << 8\n+                | unsignedByte(bytes[offset + 3]);\n+    }\n+}\ndiff --git a/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagraeadEnvelopeSpec.java b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagraeadEnvelopeSpec.java\nnew file mode 100644\nindex 0000000..3cb6b10\n--- /dev/null\n+++ b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagraeadEnvelopeSpec.java\n@@ -0,0 +1,199 @@\n+package spec.com.magrathea.trustengine.kms.encryption;\n+\n+import com.magrathea.trustengine.kms.encryption.MagraeadEnvelope;\n+import com.magrathea.trustengine.kms.key.KeyHandle;\n+\n+import java.lang.reflect.InvocationTargetException;\n+import java.nio.ByteBuffer;\n+import java.nio.charset.StandardCharsets;\n+import java.util.Arrays;\n+\n+public class MagraeadEnvelopeSpec extends MagraeadEnvelopeSpecSupport {\n+    private static final byte[] MAGIC = \"MAGRAEAD\".getBytes(StandardCharsets.US_ASCII);\n+    private static final int MAX_CIPHERTEXT_LENGTH = 1_048_576;\n+    private static final int MAX_ENVELOPE_LENGTH = 1_048_877;\n+\n+    /**\n+     * ADR 0013; REQ-KMS-ENCRYPTION-001 — features/kms/key-encryption.feature.\n+     */\n+    public void it_is_the_immutable_strictly_canonical_magraead_version_1_envelope() {\n+        shouldBeARecord();\n+        KeyHandle keyHandle = new KeyHandle(\"\");\n+        byte[] nonce = sequence(12, 1);\n+        byte[] ciphertext = new byte[0];\n+        byte[] tag = sequence(16, 21);\n+        beConstructedWith(keyHandle, nonce, ciphertext, tag);\n+        keyHandle().shouldReturn(keyHandle);\n+\n+        byte[] emptyBytes = canonicalBytes(new byte[0], nonce, ciphertext, tag);\n+        MagraeadEnvelope emptyEnvelope = new MagraeadEnvelope(keyHandle, nonce, ciphertext, tag);\n+        shouldEqual(emptyEnvelope.keyHandle(), keyHandle);\n+        shouldEqual(Arrays.equals(emptyEnvelope.nonce(), nonce), true);\n+        shouldEqual(Arrays.equals(emptyEnvelope.ciphertext(), ciphertext), true);\n+        shouldEqual(Arrays.equals(emptyEnvelope.tag(), tag), true);\n+        shouldEqual(Arrays.equals(emptyEnvelope.encode(), emptyBytes), true);\n+        shouldEqual(MagraeadEnvelope.parse(emptyBytes), emptyEnvelope);\n+        shouldEqual(Arrays.equals(emptyEnvelope.canonicalAad(), canonicalAad(new byte[0], 0)), true);\n+\n+        byte[] maximumHandle = \"h\".repeat(255).getBytes(StandardCharsets.UTF_8);\n+        byte[] maximumNonce = sequence(12, 41);\n+        byte[] maximumCiphertext = sequence(MAX_CIPHERTEXT_LENGTH, 61);\n+        byte[] maximumTag = sequence(16, 81);\n+        byte[] maximumBytes = canonicalBytes(maximumHandle, maximumNonce, maximumCiphertext, maximumTag);\n+        MagraeadEnvelope maximumEnvelope = MagraeadEnvelope.parse(maximumBytes);\n+\n+        shouldEqual(maximumBytes.length, MAX_ENVELOPE_LENGTH);\n+        shouldEqual(Arrays.equals(maximumEnvelope.encode(), maximumBytes), true);\n+        shouldEqual(Arrays.equals(maximumEnvelope.canonicalAad(),\n+                canonicalAad(maximumHandle, MAX_CIPHERTEXT_LENGTH)), true);\n+        shouldEqual(maximumEnvelope, new MagraeadEnvelope(\n+                new KeyHandle(\"h\".repeat(255)), maximumNonce, maximumCiphertext, maximumTag));\n+        shouldEqual(maximumEnvelope.hashCode(), MagraeadEnvelope.parse(maximumBytes).hashCode());\n+\n+        byte[] decomposedHandle = \"e\\u0301\".getBytes(StandardCharsets.UTF_8);\n+        byte[] decomposedBytes = canonicalBytes(decomposedHandle, nonce, new byte[0], tag);\n+        shouldEqual(Arrays.equals(MagraeadEnvelope.parse(decomposedBytes).encode(), decomposedBytes), true);\n+        shouldEqual(MagraeadEnvelope.parse(decomposedBytes).keyHandle().token(), \"e\\u0301\");\n+\n+        assertDefensiveByteOwnership();\n+        assertStrictMalformedBoundaries(emptyBytes);\n+        assertInvalidConstruction();\n+    }\n+\n+    private void assertDefensiveByteOwnership() {\n+        byte[] nonce = sequence(12, 101);\n+        byte[] ciphertext = sequence(32, 121);\n+        byte[] tag = sequence(16, 161);\n+        MagraeadEnvelope envelope = new MagraeadEnvelope(new KeyHandle(\"opaque\"), nonce, ciphertext, tag);\n+        byte[] expected = envelope.encode();\n+\n+        nonce[0] = 0;\n+        ciphertext[0] = 0;\n+        tag[0] = 0;\n+        shouldEqual(Arrays.equals(envelope.encode(), expected), true);\n+\n+        byte[] exposedNonce = envelope.nonce();\n+        byte[] exposedCiphertext = envelope.ciphertext();\n+        byte[] exposedTag = envelope.tag();\n+        byte[] exposedAad = envelope.canonicalAad();\n+        byte[] exposedEncoding = envelope.encode();\n+        exposedNonce[0] = 0;\n+        exposedCiphertext[0] = 0;\n+        exposedTag[0] = 0;\n+        exposedAad[0] = 0;\n+        exposedEncoding[0] = 0;\n+        shouldEqual(Arrays.equals(envelope.encode(), expected), true);\n+    }\n+\n+    private void assertStrictMalformedBoundaries(byte[] validEmptyEnvelope) {\n+        assertInvalidEnvelope((byte[]) null);\n+        for (int length = 0; length < validEmptyEnvelope.length; length++) {\n+            assertInvalidEnvelope(Arrays.copyOf(validEmptyEnvelope, length));\n+        }\n+        assertInvalidEnvelope(Arrays.copyOf(validEmptyEnvelope, validEmptyEnvelope.length + 1));\n+        assertInvalidEnvelope(new byte[MAX_ENVELOPE_LENGTH + 1]);\n+\n+        assertInvalidEnvelope(changed(validEmptyEnvelope, 0, (byte) 'X'));\n+        assertInvalidEnvelope(changed(validEmptyEnvelope, 8, (byte) 2));\n+        assertInvalidEnvelope(changed(validEmptyEnvelope, 9, (byte) 2));\n+        assertInvalidEnvelope(changed(validEmptyEnvelope, 11, (byte) 1));\n+        assertInvalidEnvelope(withUnsignedShort(validEmptyEnvelope, 12, 256));\n+        assertInvalidEnvelope(withUnsignedInt(validEmptyEnvelope, 26, 1));\n+        assertInvalidEnvelope(withUnsignedInt(validEmptyEnvelope, 26, 1_048_577L));\n+        assertInvalidEnvelope(withUnsignedInt(validEmptyEnvelope, 26, 0xffff_ffffL));\n+\n+        byte[] malformedUtf8 = canonicalBytes(new byte[] {(byte) 0x80},\n+                sequence(12, 1), new byte[0], sequence(16, 21));\n+        assertInvalidEnvelope(malformedUtf8);\n+    }\n+\n+    private void assertInvalidConstruction() {\n+        assertInvalidEnvelope(() -> new MagraeadEnvelope(null, new byte[12], new byte[0], new byte[16]));\n+        assertInvalidEnvelope(() -> new MagraeadEnvelope(new KeyHandle(\"handle\"), null, new byte[0], new byte[16]));\n+        assertInvalidEnvelope(() -> new MagraeadEnvelope(new KeyHandle(\"handle\"), new byte[11], new byte[0], new byte[16]));\n+        assertInvalidEnvelope(() -> new MagraeadEnvelope(new KeyHandle(\"handle\"), new byte[13], new byte[0], new byte[16]));\n+        assertInvalidEnvelope(() -> new MagraeadEnvelope(new KeyHandle(\"handle\"), new byte[12], null, new byte[16]));\n+        assertInvalidEnvelope(() -> new MagraeadEnvelope(\n+                new KeyHandle(\"handle\"), new byte[12], new byte[MAX_CIPHERTEXT_LENGTH + 1], new byte[16]));\n+        assertInvalidEnvelope(() -> new MagraeadEnvelope(new KeyHandle(\"handle\"), new byte[12], new byte[0], null));\n+        assertInvalidEnvelope(() -> new MagraeadEnvelope(new KeyHandle(\"handle\"), new byte[12], new byte[0], new byte[15]));\n+        assertInvalidEnvelope(() -> new MagraeadEnvelope(new KeyHandle(\"handle\"), new byte[12], new byte[0], new byte[17]));\n+    }\n+\n+    private void assertInvalidEnvelope(byte[] invalidBytes) {\n+        assertInvalidEnvelope(() -> MagraeadEnvelope.parse(invalidBytes));\n+    }\n+\n+    private void assertInvalidEnvelope(Runnable behavior) {\n+        try {\n+            behavior.run();\n+            throw new AssertionError(\"Expected an invalid MAGRAEAD envelope to be rejected\");\n+        } catch (IllegalArgumentException invalidEnvelope) {\n+            shouldEqual(invalidEnvelope.getClass().getName(),\n+                    \"com.magrathea.trustengine.kms.encryption.InvalidMagraeadEnvelopeException\");\n+            shouldEqual(readCode(invalidEnvelope), \"INVALID_MAGRAEAD_ENVELOPE\");\n+            shouldEqual(invalidEnvelope.getMessage(), \"MAGRAEAD envelope is invalid\");\n+        }\n+    }\n+\n+    private String readCode(IllegalArgumentException invalidEnvelope) {\n+        try {\n+            return (String) invalidEnvelope.getClass().getMethod(\"code\").invoke(invalidEnvelope);\n+        } catch (NoSuchMethodException | IllegalAccessException | InvocationTargetException reflectionFailure) {\n+            throw new AssertionError(\"Expected a stable typed MAGRAEAD envelope failure\", reflectionFailure);\n+        }\n+    }\n+\n+    private byte[] canonicalBytes(byte[] handle, byte[] nonce, byte[] ciphertext, byte[] tag) {\n+        return ByteBuffer.allocate(46 + handle.length + ciphertext.length)\n+                .put(MAGIC)\n+                .put((byte) 1)\n+                .put((byte) 1)\n+                .putShort((short) 0)\n+                .putShort((short) handle.length)\n+                .put(handle)\n+                .put(nonce)\n+                .putInt(ciphertext.length)\n+                .put(ciphertext)\n+                .put(tag)\n+                .array();\n+    }\n+\n+    private byte[] canonicalAad(byte[] handle, int ciphertextLength) {\n+        return ByteBuffer.allocate(18 + handle.length)\n+                .put(MAGIC)\n+                .put((byte) 1)\n+                .put((byte) 1)\n+                .putShort((short) 0)\n+                .putShort((short) handle.length)\n+                .put(handle)\n+                .putInt(ciphertextLength)\n+                .array();\n+    }\n+\n+    private byte[] changed(byte[] source, int index, byte replacement) {\n+        byte[] changed = source.clone();\n+        changed[index] = replacement;\n+        return changed;\n+    }\n+\n+    private byte[] withUnsignedShort(byte[] source, int offset, int value) {\n+        byte[] changed = source.clone();\n+        ByteBuffer.wrap(changed).putShort(offset, (short) value);\n+        return changed;\n+    }\n+\n+    private byte[] withUnsignedInt(byte[] source, int offset, long value) {\n+        byte[] changed = source.clone();\n+        ByteBuffer.wrap(changed).putInt(offset, (int) value);\n+        return changed;\n+    }\n+\n+    private byte[] sequence(int length, int start) {\n+        byte[] bytes = new byte[length];\n+        for (int index = 0; index < length; index++) {\n+            bytes[index] = (byte) (start + index);\n+        }\n+        return bytes;\n+    }\n+}\n",
+      "exitCode": 0,
+      "summary": "completePatchReview"
+    },
+    {
+      "sequence": 584,
+      "timestamp": "2026-07-17T07:27:03.824Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "if rg -n 'javax\\.crypto|java\\.security|Cipher|GCMParameterSpec|plaintext|provider|decrypt|caller|additional authenticated' trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/MagraeadEnvelope.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidMagraeadEnvelopeException.java; then exit 1; else printf 'scope-check=PASS\\n'; fi"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "excludedScopeStaticCheck"
+    },
+    {
+      "sequence": 585,
+      "timestamp": "2026-07-17T07:27:03.824Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "if rg -n 'javax\\.crypto|java\\.security|Cipher|GCMParameterSpec|plaintext|provider|decrypt|caller|additional authenticated' trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/MagraeadEnvelope.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidMagraeadEnvelopeException.java; then exit 1; else printf 'scope-check=PASS\\n'; fi"
+      },
+      "result": "scope-check=PASS\n",
+      "exitCode": 0,
+      "summary": "excludedScopeStaticCheck"
+    },
+    {
+      "sequence": 590,
+      "timestamp": "2026-07-17T07:27:11.203Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "sha256sum trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidMagraeadEnvelopeException.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/MagraeadEnvelope.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagraeadEnvelopeSpec.java"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "finalSourceHashes"
+    },
+    {
+      "sequence": 591,
+      "timestamp": "2026-07-17T07:27:11.205Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "sha256sum trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidMagraeadEnvelopeException.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/MagraeadEnvelope.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagraeadEnvelopeSpec.java"
+      },
+      "result": "1b1528d2e92426ce96a7675b435ccd0803ea162da2aea0e5f648a44c21708345  trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidMagraeadEnvelopeException.java\ncd8e7ae977a21a73ee433a2ab2c481ae7d9469b17ad4f25ccb28b6b2d815507e  trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/MagraeadEnvelope.java\n68b4b292d303a4b6877150b15387105b7e735eac5365e0f79bbfe57f14cd45be  trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagraeadEnvelopeSpec.java\n",
+      "exitCode": 0,
+      "summary": "finalSourceHashes"
+    },
+    {
+      "sequence": 596,
+      "timestamp": "2026-07-17T07:27:19.863Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git add trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidMagraeadEnvelopeException.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/MagraeadEnvelope.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagraeadEnvelopeSpec.java"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "exactStage"
+    },
+    {
+      "sequence": 597,
+      "timestamp": "2026-07-17T07:27:19.877Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git add trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidMagraeadEnvelopeException.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/MagraeadEnvelope.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagraeadEnvelopeSpec.java"
+      },
+      "result": "(no output)",
+      "exitCode": 0,
+      "summary": "exactStage"
+    },
+    {
+      "sequence": 608,
+      "timestamp": "2026-07-17T07:27:28.627Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git diff --cached --stat && git status --short"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "stagedScope"
+    },
+    {
+      "sequence": 609,
+      "timestamp": "2026-07-17T07:27:28.641Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git diff --cached --stat && git status --short"
+      },
+      "result": " .../InvalidMagraeadEnvelopeException.java          |  14 ++\n .../kms/encryption/MagraeadEnvelope.java           | 196 ++++++++++++++++++++\n .../kms/encryption/MagraeadEnvelopeSpec.java       | 199 +++++++++++++++++++++\n 3 files changed, 409 insertions(+)\nA  trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidMagraeadEnvelopeException.java\nA  trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/MagraeadEnvelope.java\nA  trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagraeadEnvelopeSpec.java\n?? .ide/\n",
+      "exitCode": 0,
+      "summary": "stagedScope"
+    },
+    {
+      "sequence": 614,
+      "timestamp": "2026-07-17T07:27:37.294Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git commit -m \"feat(kms): add strict MAGRAEAD v1 envelope\"",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "implementationCommit"
+    },
+    {
+      "sequence": 615,
+      "timestamp": "2026-07-17T07:27:37.330Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git commit -m \"feat(kms): add strict MAGRAEAD v1 envelope\"",
+        "timeout": 120
+      },
+      "result": "[master 07fe168] feat(kms): add strict MAGRAEAD v1 envelope\n 3 files changed, 409 insertions(+)\n create mode 100644 trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidMagraeadEnvelopeException.java\n create mode 100644 trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/MagraeadEnvelope.java\n create mode 100644 trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagraeadEnvelopeSpec.java\n",
+      "exitCode": 0,
+      "summary": "implementationCommit"
+    },
+    {
+      "sequence": 620,
+      "timestamp": "2026-07-17T07:27:42.353Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git rev-parse HEAD && git rev-parse HEAD^{tree} && git status --short --branch"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "finalGitState"
+    },
+    {
+      "sequence": 621,
+      "timestamp": "2026-07-17T07:27:42.367Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git rev-parse HEAD && git rev-parse HEAD^{tree} && git status --short --branch"
+      },
+      "result": "07fe1688f2f8fd8b1693608e2638b1b486d79546\n4e33a7e1fbb6c567ab7d76f490573d604519bac7\n## master...origin/master [avanti 491]\n?? .ide/\n",
+      "exitCode": 0,
+      "summary": "finalGitState"
+    }
+  ],
+  "patches": [
+    {
+      "path": "docs/dataset/artifacts/0067-magraead-v1-envelope/worktree.patch",
+      "sha256": "b997236303eb533b678ae922f4d6a6acc448f562791813729a75c0b57efbdc3e",
+      "byteSize": 19649,
+      "description": "Exact direct-child three-file patch."
+    }
+  ],
+  "verification": {
+    "commands": [
+      {
+        "command": "sealed launcher fingerprint before authoritative baseline",
+        "exitCode": 0,
+        "summary": "Exact launcher JAR/version/SHA captured."
+      },
+      {
+        "command": "sealed Java 21 full-domain baseline",
+        "exitCode": 0,
+        "summary": "52/52; zero pending."
+      },
+      {
+        "command": "sealed describe, corrected structural RED, JavaSpec generation, and clean generated RED",
+        "exitCode": 1,
+        "summary": "Describe-only spec creation; bounded framework-evidence corrections; exact shell first creation; absent parser/encoder/AAD remained RED."
+      },
+      {
+        "command": "sealed selected and complete-subject GREEN",
+        "exitCode": 0,
+        "summary": "After disclosed proxy-array failure/correction, selected and subject 1/1; zero pending."
+      },
+      {
+        "command": "sealed full domain and Maven reactor GREEN",
+        "exitCode": 0,
+        "summary": "JavaSpec/Maven 53/53; BUILD SUCCESS; zero pending."
+      },
+      {
+        "command": "static trace/commit/schema/privacy validation",
+        "exitCode": 0,
+        "summary": "Chain, pairing, generation boundary, strict envelope semantics, exact three paths, candidate privacy, duplicate absence, registry warning, and partition pass."
+      }
+    ],
+    "outcome": "PASSED",
+    "evidence": [
+      {
+        "path": "docs/dataset/artifacts/0067-magraead-v1-envelope/trace-validation.json",
+        "sha256": "eb7fc2f81675be359f6ce46632f8c40e8ac61892379321ae989a22fd2f4cdf29",
+        "byteSize": 37043,
+        "mediaType": "application/json",
+        "description": "Seal, chain, exact execution pairing, generation chronology, privacy, scope, registry, duplicate, and partition checks."
+      },
+      {
+        "path": "docs/dataset/artifacts/0067-magraead-v1-envelope/verification-evidence.json",
+        "sha256": "f48c617e972479d13de82db480294ffbd5fc6a068e6f274c39af06b7fb67ea46",
+        "byteSize": 8515,
+        "mediaType": "application/json",
+        "description": "Strict envelope semantics, generated RED/GREEN 53, exact three-path scope, and partition evidence."
+      },
+      {
+        "path": "docs/dataset/artifacts/0067-magraead-v1-envelope/worktree.patch",
+        "sha256": "b997236303eb533b678ae922f4d6a6acc448f562791813729a75c0b57efbdc3e",
+        "byteSize": 19649,
+        "mediaType": "text/x-patch",
+        "description": "Exact direct-child three-file patch."
+      }
+    ]
+  },
+  "termination": {
+    "type": "VERIFIED_SUCCESS",
+    "suspectedOwner": "SPEC_DRIVEN",
+    "summary": "Strict MAGRAEAD v1 envelope verified with exact generated provenance, bounded checked parser/encoder/AAD/round-trip/defensive semantics, final domain/Maven 53/53, zero pending, exact three-path scope, and disclosed registry/framework-correction warnings."
+  },
+  "contextMetrics": {
+    "metricCollectionStatus": "PARTIAL",
+    "maximumContextTokens": null,
+    "peakContextTokens": 106024,
+    "totalInputTokens": 164634,
+    "cachedInputTokens": 6514176,
+    "outputTokens": 22255,
+    "uniqueSourceBytesRead": null,
+    "repeatedSourceBytesRead": null,
+    "toolOutputBytesPresentedToModel": null,
+    "compactionCount": 0,
+    "iterationCount": 106
+  },
+  "curation": {
+    "status": "BEHAVIOR_VERIFIED",
+    "reviewers": [
+      "dataset-writer"
+    ],
+    "knownIssues": [
+      "Runtime registry e173ee8606117faa8c98e39f2a851f2206b1505f9e1b60cb68e039bd33ad057d differs from metadata/handoff e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5; valuesAgree=false is preserved.",
+      "The initial wrong-root launcher attempt and no-profile Java 8 baseline failure are setup errors; the successful executable fingerprint preceded the authoritative Java 21 52/52 baseline. They are disclosed here but omitted from the minimized view.",
+      "MagraeadEnvelope and its specification were absent at base. JavaSpec describe created the initial specification while production remained absent through specification authoring and the accepted structural RED.",
+      "Four pre-generation attempts stopped on AMBIGUOUS_RECORD_COMPONENT_NAME while the agent refined framework-only constructor/accessor evidence. No production was written. The final dry-run established missing-production structural RED without changing the admitted envelope behavior.",
+      "JavaSpec generation call call_gfN0P2Kz4xfBGQmt3R0CM06n|fc_01256160ea0a33d3016a59d7fec88c81918a5846a46a245407 first created MagraeadEnvelope.java and emitted the exact matching Generated record skeleton line.",
+      "Generation remained RED on missing parse, encode, and canonicalAad members plus one spec-only null-overload ambiguity. A cast-only specification correction produced the clean generated compilation RED.",
+      "The first production execution failed only because generated proxy shouldReturn used Java reference equality for defensive byte-array accessors. The subsequent specification correction removed those proxy array expectations while retaining direct content assertions and all behavior; final selected GREEN then passed.",
+      "The one example covers empty and maximum envelopes, strict non-normalizing UTF-8 handle bytes, exact encoding/round-trip, canonical AAD, malformed/truncated/trailing/oversize framing, stable non-echoing rejection, defensive ownership, and content equality/hash.",
+      "Selected and complete subject 1/1, full domain 53/53, Maven 53 tests with BUILD SUCCESS, and zero pending passed in the sealed trace.",
+      "Direct-child scope is exactly three authorized pure-domain production/specification paths; seal changedFiles is empty because commit preceded sealing.",
+      "The 38-pair candidate omits broad discovery, framework research, repetitive diff/status checks, wiki bookkeeping, and broad passing-suite listings while retaining all semantic edits, all generator corrections/failures, structural/generated RED, the proxy-array failure/correction, GREEN gates, exact patch, commit, and final scope.",
+      "Co-partition with episodes 0063, 0064, 0065, and 0066 in kms-aes-gcm-vocabulary; future continuations remain in this family.",
+      "Dataset-writer performed static sealed-trace and exact-commit validation but did not perform an independent runtime replay.",
+      "Only the immutable strict envelope model is verified; no encryption/decryption execution, nonce durability, provider/JCA, plaintext, caller AAD, decryption error mapping, application, adapter, persistence, RL, preference, evaluation, or scenario-completion claim is made."
+    ],
+    "sftEligibility": {
+      "status": "NEEDS_HUMAN_REVIEW",
+      "reason": "Mechanically validated minimized candidate awaits independent curator review; registry mismatch and generator/proxy correction chronology must remain preserved."
+    },
+    "evaluationEligibility": {
+      "status": "NOT_ELIGIBLE",
+      "reason": "No independent evaluation approval or artifact."
+    }
+  },
+  "artifacts": [
+    {
+      "path": "docs/dataset/artifacts/0067-magraead-v1-envelope/trace-validation.json",
+      "sha256": "eb7fc2f81675be359f6ce46632f8c40e8ac61892379321ae989a22fd2f4cdf29",
+      "byteSize": 37043,
+      "mediaType": "application/json",
+      "description": "Seal, chain, exact execution pairing, generation chronology, privacy, scope, registry, duplicate, and partition checks."
+    },
+    {
+      "path": "docs/dataset/artifacts/0067-magraead-v1-envelope/verification-evidence.json",
+      "sha256": "f48c617e972479d13de82db480294ffbd5fc6a068e6f274c39af06b7fb67ea46",
+      "byteSize": 8515,
+      "mediaType": "application/json",
+      "description": "Strict envelope semantics, generated RED/GREEN 53, exact three-path scope, and partition evidence."
+    },
+    {
+      "path": "docs/dataset/artifacts/0067-magraead-v1-envelope/worktree.patch",
+      "sha256": "b997236303eb533b678ae922f4d6a6acc448f562791813729a75c0b57efbdc3e",
+      "byteSize": 19649,
+      "mediaType": "text/x-patch",
+      "description": "Exact direct-child three-file patch."
+    },
+    {
+      "path": "docs/dataset/artifacts/0067-magraead-v1-envelope/evidence-summary.md",
+      "sha256": "7c054a0928d0f4c5e37c5bc0d7fbeb2f89af6da9834584973dfe61d4f3f7dca8",
+      "byteSize": 2473,
+      "mediaType": "text/markdown",
+      "description": "Evidence summary."
+    },
+    {
+      "path": "docs/dataset/artifacts/0067-magraead-v1-envelope/resume-capsule.md",
+      "sha256": "fe5b822e83a8692c72e59ab5381f03f7952174b66db698e6231f63697d30bf75",
+      "byteSize": 1781,
+      "mediaType": "text/markdown",
+      "description": "Resume capsule."
+    }
+  ],
+  "resumeCapsule": {
+    "currentCommit": "07fe1688f2f8fd8b1693608e2638b1b486d79546",
+    "currentTree": "4e33a7e1fbb6c567ab7d76f490573d604519bac7",
+    "requirementIds": [
+      "ADR-0013",
+      "REQ-KMS-ENCRYPTION-001"
+    ],
+    "scenarioIds": [],
+    "currentBehavior": "Strict bounded network-order MAGRAEAD v1 envelope parser/encoder with canonical internal AAD, exact byte round-trip, stable malformed rejection, and defensive/content byte semantics.",
+    "owningAgent": "spec-driven",
+    "fileHashes": [
+      {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidMagraeadEnvelopeException.java",
+        "sha256": "1b1528d2e92426ce96a7675b435ccd0803ea162da2aea0e5f648a44c21708345",
+        "byteSize": 409
+      },
+      {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/MagraeadEnvelope.java",
+        "sha256": "cd8e7ae977a21a73ee433a2ab2c481ae7d9469b17ad4f25ccb28b6b2d815507e",
+        "byteSize": 7902
+      },
+      {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagraeadEnvelopeSpec.java",
+        "sha256": "68b4b292d303a4b6877150b15387105b7e735eac5365e0f79bbfe57f14cd45be",
+        "byteSize": 9655
+      }
+    ],
+    "lastVerifiedResult": "52/52 baseline; corrected structural/generated RED; proxy-array failure/correction; selected and subject 1/1; domain/Maven 53/53; zero pending; exact three paths.",
+    "lastFailureOrStop": "Runtime registry mismatch; four expected framework naming stops; generated RED; one generated-proxy array equality failure before final GREEN.",
+    "unresolvedWork": [
+      "Independent curator review.",
+      "Preserve registry mismatch and complete correction chronology.",
+      "Keep episodes 0063–0067 and future continuations in kms-aes-gcm-vocabulary.",
+      "No broader implementation or completion claim."
+    ],
+    "allowedFiles": [
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidMagraeadEnvelopeException.java",
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/MagraeadEnvelope.java",
+      "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagraeadEnvelopeSpec.java",
+      "trust-engine-kms-domain/target/** (ignored)",
+      "target/** (ignored)",
+      "docs/dataset/** (dataset-writer only)"
+    ],
+    "javaspecFingerprint": "launcher=1.0.0-RC4-dev-4a140c9; jarSha256=09d4270b13c761d76ac27b876b4d883dace290477b3314ffbded008e97c84ba6",
+    "nextPermittedAction": "Independent read-only curator review of exact raw/candidate hashes, describe/generate chronology, generator/proxy corrections, strict envelope semantics, output minimization, three-path scope, registry warning, and kms-aes-gcm-vocabulary partition."
+  }
+}

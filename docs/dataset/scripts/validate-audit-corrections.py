@@ -11023,15 +11023,15 @@ def main() -> int:
     # README corpus counts and status ranges are accepted only when they match the
     # mechanically enumerated raw, promoted, quarantine, and manifest classifications.
     readme_text = (DATASET / "README.md").read_text(encoding="utf-8")
-    require(len(raw) == 66 and len(promoted_views) == 47 and
-            len(original_quarantined_views) == 66 and len(quarantined_views) == 68,
-            "README corpus-count prerequisites are not 66 raw / 47 promoted / "
-            "66 original quarantine views plus two separately named correction candidates")
+    require(len(raw) == 67 and len(promoted_views) == 47 and
+            len(original_quarantined_views) == 67 and len(quarantined_views) == 69,
+            "README corpus-count prerequisites are not 67 raw / 47 promoted / "
+            "67 original quarantine views plus two separately named correction candidates")
     require(all(by_id.get(episode_id, {}).get("behaviorVerification", {}).get("status") == "VERIFIED"
                 for episode_id in raw),
             "README historical BEHAVIOR_VERIFIED count is not supported by manifest behavior verification")
-    require("`raw/v2/` contains 66 immutable structured episode records" in readme_text and
-            "All 66 raw behaviors remain historically `BEHAVIOR_VERIFIED`" in readme_text and
+    require("`raw/v2/` contains 67 immutable structured episode records" in readme_text and
+            "All 67 raw behaviors remain historically `BEHAVIOR_VERIFIED`" in readme_text and
             "Episodes `0020` through `0066` provide 47 final `CURATED_SFT` exports" in readme_text and
             "Episode `0066` was promoted only after a fresh independent rereview approved its separately named chronology-corrected candidate" in readme_text and
             "Independent curator trace `0d967a4b-730b-426d-a4ad-0a5c9c9a113f` approved exact candidate SHA-256" in readme_text and
@@ -11046,14 +11046,15 @@ def main() -> int:
             "Episode `0064-keymetadata-aes-compatibility-eligibility` records one existing-subject metadata admission/eligibility behavior" in readme_text and
             "Episode `0065-nonce-fixed-field-immutable-eight-byte` records one new-subject immutable array-value behavior" in readme_text and
             "Episode `0066-nonce-high-water-reservation` records one atomic new-subject reservation behavior" in readme_text and
+            "Episode `0067-magraead-v1-envelope` records one strict new-subject envelope-model behavior" in readme_text and
             "Independent curator trace `2c805e91-ee1b-45a0-b74f-e3effbab39c3` approved exact candidate SHA-256 `4e677ea0865122c1f1cb92c7e4c32e7f6004b30bcaa20b03f1d82db8100ef3b3`" in readme_text and
             "Independent curator trace `d109d4c4-7fd3-489b-bcb1-21830a3776fb` approved exact candidate SHA-256 `0169bd6dcd8a81c953bd6e6f93cecb970a1a82e5de5aa7245255c4c4ac5c86b1`" in readme_text and
             "Independent curator trace `85ebf1f9-b459-4709-800f-497eb157bdcb` approved exact candidate SHA-256 `088c4687ffd028241e2d5333fef87dde9dadb198e01e85e77614647b9da117bc`" in readme_text and
             "Independent curator trace `0dddd053-ce08-4b54-9e46-81a661c2a9d7` approved exact candidate SHA-256 `7651485879ac8996bc584969ac7957b57d1ee925b6f63c569607df011954cfa3`" in readme_text and
             "Fresh independent curator trace `c5d81bae-f55b-4728-9045-7c50cc5601f0` approved episode `0066`'s exact chronology-corrected 24-pair/49-message candidate SHA-256 `761e97db29b94fb91a3c4e177a2f1a79ef0ceda60688aa54d9fe36f2ce91dbab`" in readme_text and
             "disposition `NEEDS_INDEPENDENT_CURATOR_REVIEW`" in readme_text and
-            "All 66 original per-episode quarantine views remain preserved" in readme_text and
-            "68 quarantine artifacts total" in readme_text and
+            "All 67 original per-episode quarantine views remain preserved" in readme_text and
+            "69 quarantine artifacts total" in readme_text and
             "Independent curator trace `a3b043d7-048c-4599-9402-665c9dca440e` withheld promotion" in readme_text and
             "corrected candidate SHA-256 `761e97db29b94fb91a3c4e177a2f1a79ef0ceda60688aa54d9fe36f2ce91dbab`" in readme_text and
             "role counts system 1, user 1, assistant 23, tool 24 and 49 messages" in readme_text and
@@ -11063,7 +11064,7 @@ def main() -> int:
             "Independent curator trace `6bf2e8de-b278-478e-9757-978a403387c8` rejected promotion" in readme_text and
             "episodes 0035–0049 are co-partitioned in `kms-signing-operation-identity`" in readme_text and
             "episodes 0050–0062 and incident `incident-0006-javaspec-nested-enum-return-type-support` are co-partitioned in `kms-key-policy-identity`" in readme_text and
-            "Episode 0063 starts `kms-aes-gcm-vocabulary`; episodes 0064, 0065, and 0066 are co-partitioned with it" in readme_text and
+            "Episode 0063 starts `kms-aes-gcm-vocabulary`; episodes 0064, 0065, 0066, and 0067 are co-partitioned with it" in readme_text and
             "policy-denial-event-nested-return-type-defect-retry" in readme_text and
             "contains episodes 0020 through 0066" in readme_text,
             "README corpus counts, curation range, or partition range are stale")

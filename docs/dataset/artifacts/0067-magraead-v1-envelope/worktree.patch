@@ -1,0 +1,427 @@
+diff --git a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidMagraeadEnvelopeException.java b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidMagraeadEnvelopeException.java
+new file mode 100644
+index 0000000..70df68d
+--- /dev/null
++++ b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidMagraeadEnvelopeException.java
+@@ -0,0 +1,14 @@
++package com.magrathea.trustengine.kms.encryption;
++
++public final class InvalidMagraeadEnvelopeException extends IllegalArgumentException {
++    private static final String CODE = "INVALID_MAGRAEAD_ENVELOPE";
++    private static final String MESSAGE = "MAGRAEAD envelope is invalid";
++
++    InvalidMagraeadEnvelopeException() {
++        super(MESSAGE);
++    }
++
++    public String code() {
++        return CODE;
++    }
++}
+diff --git a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/MagraeadEnvelope.java b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/MagraeadEnvelope.java
+new file mode 100644
+index 0000000..a709ab3
+--- /dev/null
++++ b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/MagraeadEnvelope.java
+@@ -0,0 +1,196 @@
++package com.magrathea.trustengine.kms.encryption;
++
++import com.magrathea.trustengine.kms.key.KeyHandle;
++
++import java.nio.ByteBuffer;
++import java.nio.CharBuffer;
++import java.nio.charset.CharacterCodingException;
++import java.nio.charset.CodingErrorAction;
++import java.nio.charset.StandardCharsets;
++import java.util.Arrays;
++
++public record MagraeadEnvelope(KeyHandle keyHandle, byte[] nonce, byte[] ciphertext, byte[] tag) {
++    private static final byte[] MAGIC = "MAGRAEAD".getBytes(StandardCharsets.US_ASCII);
++    private static final int FORMAT_VERSION = 1;
++    private static final int AES_256_GCM_SCHEME_ID = 1;
++    private static final int MAX_KEY_HANDLE_LENGTH = 255;
++    private static final int NONCE_LENGTH = 12;
++    private static final int MAX_CIPHERTEXT_LENGTH = 1_048_576;
++    private static final int TAG_LENGTH = 16;
++    private static final int KEY_HANDLE_OFFSET = 14;
++    private static final int FIXED_ENVELOPE_LENGTH = 46;
++    private static final int MAX_ENVELOPE_LENGTH = 1_048_877;
++
++    public MagraeadEnvelope {
++        if (keyHandle == null
++                || nonce == null
++                || nonce.length != NONCE_LENGTH
++                || ciphertext == null
++                || ciphertext.length > MAX_CIPHERTEXT_LENGTH
++                || tag == null
++                || tag.length != TAG_LENGTH) {
++            throw new InvalidMagraeadEnvelopeException();
++        }
++        byte[] keyHandleBytes = keyHandle.token().getBytes(StandardCharsets.UTF_8);
++        if (keyHandleBytes.length > MAX_KEY_HANDLE_LENGTH) {
++            throw new InvalidMagraeadEnvelopeException();
++        }
++        nonce = nonce.clone();
++        ciphertext = ciphertext.clone();
++        tag = tag.clone();
++    }
++
++    public static MagraeadEnvelope parse(byte[] encoded) {
++        if (encoded == null
++                || encoded.length < FIXED_ENVELOPE_LENGTH
++                || encoded.length > MAX_ENVELOPE_LENGTH
++                || !hasMagic(encoded)
++                || unsignedByte(encoded[8]) != FORMAT_VERSION
++                || unsignedByte(encoded[9]) != AES_256_GCM_SCHEME_ID
++                || unsignedShort(encoded, 10) != 0) {
++            throw new InvalidMagraeadEnvelopeException();
++        }
++
++        int keyHandleLength = unsignedShort(encoded, 12);
++        if (keyHandleLength > MAX_KEY_HANDLE_LENGTH) {
++            throw new InvalidMagraeadEnvelopeException();
++        }
++
++        long nonceOffset = Math.addExact((long) KEY_HANDLE_OFFSET, keyHandleLength);
++        long ciphertextLengthOffset = Math.addExact(nonceOffset, NONCE_LENGTH);
++        long minimumTotal = Math.addExact(Math.addExact(ciphertextLengthOffset, Integer.BYTES), TAG_LENGTH);
++        if (minimumTotal > encoded.length) {
++            throw new InvalidMagraeadEnvelopeException();
++        }
++
++        long ciphertextLength = unsignedInt(encoded, Math.toIntExact(ciphertextLengthOffset));
++        if (ciphertextLength > MAX_CIPHERTEXT_LENGTH) {
++            throw new InvalidMagraeadEnvelopeException();
++        }
++        long exactTotal = Math.addExact(minimumTotal, ciphertextLength);
++        if (exactTotal != encoded.length || exactTotal > MAX_ENVELOPE_LENGTH) {
++            throw new InvalidMagraeadEnvelopeException();
++        }
++
++        KeyHandle keyHandle = strictKeyHandle(encoded, keyHandleLength);
++        int nonceStart = Math.toIntExact(nonceOffset);
++        int ciphertextStart = Math.toIntExact(Math.addExact(ciphertextLengthOffset, Integer.BYTES));
++        int tagStart = Math.toIntExact(Math.addExact((long) ciphertextStart, ciphertextLength));
++        return new MagraeadEnvelope(
++                keyHandle,
++                Arrays.copyOfRange(encoded, nonceStart, nonceStart + NONCE_LENGTH),
++                Arrays.copyOfRange(encoded, ciphertextStart, tagStart),
++                Arrays.copyOfRange(encoded, tagStart, tagStart + TAG_LENGTH));
++    }
++
++    public byte[] encode() {
++        byte[] keyHandleBytes = keyHandle.token().getBytes(StandardCharsets.UTF_8);
++        return ByteBuffer.allocate(FIXED_ENVELOPE_LENGTH + keyHandleBytes.length + ciphertext.length)
++                .put(MAGIC)
++                .put((byte) FORMAT_VERSION)
++                .put((byte) AES_256_GCM_SCHEME_ID)
++                .putShort((short) 0)
++                .putShort((short) keyHandleBytes.length)
++                .put(keyHandleBytes)
++                .put(nonce)
++                .putInt(ciphertext.length)
++                .put(ciphertext)
++                .put(tag)
++                .array();
++    }
++
++    public byte[] canonicalAad() {
++        byte[] keyHandleBytes = keyHandle.token().getBytes(StandardCharsets.UTF_8);
++        return ByteBuffer.allocate(18 + keyHandleBytes.length)
++                .put(MAGIC)
++                .put((byte) FORMAT_VERSION)
++                .put((byte) AES_256_GCM_SCHEME_ID)
++                .putShort((short) 0)
++                .putShort((short) keyHandleBytes.length)
++                .put(keyHandleBytes)
++                .putInt(ciphertext.length)
++                .array();
++    }
++
++    @Override
++    public byte[] nonce() {
++        return nonce.clone();
++    }
++
++    @Override
++    public byte[] ciphertext() {
++        return ciphertext.clone();
++    }
++
++    @Override
++    public byte[] tag() {
++        return tag.clone();
++    }
++
++    @Override
++    public boolean equals(Object candidate) {
++        return this == candidate
++                || candidate instanceof MagraeadEnvelope other
++                && keyHandle.equals(other.keyHandle)
++                && Arrays.equals(nonce, other.nonce)
++                && Arrays.equals(ciphertext, other.ciphertext)
++                && Arrays.equals(tag, other.tag);
++    }
++
++    @Override
++    public int hashCode() {
++        int result = keyHandle.hashCode();
++        result = 31 * result + Arrays.hashCode(nonce);
++        result = 31 * result + Arrays.hashCode(ciphertext);
++        return 31 * result + Arrays.hashCode(tag);
++    }
++
++    private static boolean hasMagic(byte[] encoded) {
++        for (int index = 0; index < MAGIC.length; index++) {
++            if (encoded[index] != MAGIC[index]) {
++                return false;
++            }
++        }
++        return true;
++    }
++
++    private static KeyHandle strictKeyHandle(byte[] encoded, int length) {
++        try {
++            String token = StandardCharsets.UTF_8.newDecoder()
++                    .onMalformedInput(CodingErrorAction.REPORT)
++                    .onUnmappableCharacter(CodingErrorAction.REPORT)
++                    .decode(ByteBuffer.wrap(encoded, KEY_HANDLE_OFFSET, length))
++                    .toString();
++            ByteBuffer reencoded = StandardCharsets.UTF_8.newEncoder()
++                    .onMalformedInput(CodingErrorAction.REPORT)
++                    .onUnmappableCharacter(CodingErrorAction.REPORT)
++                    .encode(CharBuffer.wrap(token));
++            if (reencoded.remaining() != length) {
++                throw new InvalidMagraeadEnvelopeException();
++            }
++            for (int index = 0; index < length; index++) {
++                if (reencoded.get(index) != encoded[KEY_HANDLE_OFFSET + index]) {
++                    throw new InvalidMagraeadEnvelopeException();
++                }
++            }
++            return new KeyHandle(token);
++        } catch (CharacterCodingException | IllegalArgumentException invalidKeyHandle) {
++            throw new InvalidMagraeadEnvelopeException();
++        }
++    }
++
++    private static int unsignedByte(byte value) {
++        return Byte.toUnsignedInt(value);
++    }
++
++    private static int unsignedShort(byte[] bytes, int offset) {
++        return unsignedByte(bytes[offset]) << 8 | unsignedByte(bytes[offset + 1]);
++    }
++
++    private static long unsignedInt(byte[] bytes, int offset) {
++        return (long) unsignedByte(bytes[offset]) << 24
++                | (long) unsignedByte(bytes[offset + 1]) << 16
++                | (long) unsignedByte(bytes[offset + 2]) << 8
++                | unsignedByte(bytes[offset + 3]);
++    }
++}
+diff --git a/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagraeadEnvelopeSpec.java b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagraeadEnvelopeSpec.java
+new file mode 100644
+index 0000000..3cb6b10
+--- /dev/null
++++ b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagraeadEnvelopeSpec.java
+@@ -0,0 +1,199 @@
++package spec.com.magrathea.trustengine.kms.encryption;
++
++import com.magrathea.trustengine.kms.encryption.MagraeadEnvelope;
++import com.magrathea.trustengine.kms.key.KeyHandle;
++
++import java.lang.reflect.InvocationTargetException;
++import java.nio.ByteBuffer;
++import java.nio.charset.StandardCharsets;
++import java.util.Arrays;
++
++public class MagraeadEnvelopeSpec extends MagraeadEnvelopeSpecSupport {
++    private static final byte[] MAGIC = "MAGRAEAD".getBytes(StandardCharsets.US_ASCII);
++    private static final int MAX_CIPHERTEXT_LENGTH = 1_048_576;
++    private static final int MAX_ENVELOPE_LENGTH = 1_048_877;
++
++    /**
++     * ADR 0013; REQ-KMS-ENCRYPTION-001 — features/kms/key-encryption.feature.
++     */
++    public void it_is_the_immutable_strictly_canonical_magraead_version_1_envelope() {
++        shouldBeARecord();
++        KeyHandle keyHandle = new KeyHandle("");
++        byte[] nonce = sequence(12, 1);
++        byte[] ciphertext = new byte[0];
++        byte[] tag = sequence(16, 21);
++        beConstructedWith(keyHandle, nonce, ciphertext, tag);
++        keyHandle().shouldReturn(keyHandle);
++
++        byte[] emptyBytes = canonicalBytes(new byte[0], nonce, ciphertext, tag);
++        MagraeadEnvelope emptyEnvelope = new MagraeadEnvelope(keyHandle, nonce, ciphertext, tag);
++        shouldEqual(emptyEnvelope.keyHandle(), keyHandle);
++        shouldEqual(Arrays.equals(emptyEnvelope.nonce(), nonce), true);
++        shouldEqual(Arrays.equals(emptyEnvelope.ciphertext(), ciphertext), true);
++        shouldEqual(Arrays.equals(emptyEnvelope.tag(), tag), true);
++        shouldEqual(Arrays.equals(emptyEnvelope.encode(), emptyBytes), true);
++        shouldEqual(MagraeadEnvelope.parse(emptyBytes), emptyEnvelope);
++        shouldEqual(Arrays.equals(emptyEnvelope.canonicalAad(), canonicalAad(new byte[0], 0)), true);
++
++        byte[] maximumHandle = "h".repeat(255).getBytes(StandardCharsets.UTF_8);
++        byte[] maximumNonce = sequence(12, 41);
++        byte[] maximumCiphertext = sequence(MAX_CIPHERTEXT_LENGTH, 61);
++        byte[] maximumTag = sequence(16, 81);
++        byte[] maximumBytes = canonicalBytes(maximumHandle, maximumNonce, maximumCiphertext, maximumTag);
++        MagraeadEnvelope maximumEnvelope = MagraeadEnvelope.parse(maximumBytes);
++
++        shouldEqual(maximumBytes.length, MAX_ENVELOPE_LENGTH);
++        shouldEqual(Arrays.equals(maximumEnvelope.encode(), maximumBytes), true);
++        shouldEqual(Arrays.equals(maximumEnvelope.canonicalAad(),
++                canonicalAad(maximumHandle, MAX_CIPHERTEXT_LENGTH)), true);
++        shouldEqual(maximumEnvelope, new MagraeadEnvelope(
++                new KeyHandle("h".repeat(255)), maximumNonce, maximumCiphertext, maximumTag));
++        shouldEqual(maximumEnvelope.hashCode(), MagraeadEnvelope.parse(maximumBytes).hashCode());
++
++        byte[] decomposedHandle = "e\u0301".getBytes(StandardCharsets.UTF_8);
++        byte[] decomposedBytes = canonicalBytes(decomposedHandle, nonce, new byte[0], tag);
++        shouldEqual(Arrays.equals(MagraeadEnvelope.parse(decomposedBytes).encode(), decomposedBytes), true);
++        shouldEqual(MagraeadEnvelope.parse(decomposedBytes).keyHandle().token(), "e\u0301");
++
++        assertDefensiveByteOwnership();
++        assertStrictMalformedBoundaries(emptyBytes);
++        assertInvalidConstruction();
++    }
++
++    private void assertDefensiveByteOwnership() {
++        byte[] nonce = sequence(12, 101);
++        byte[] ciphertext = sequence(32, 121);
++        byte[] tag = sequence(16, 161);
++        MagraeadEnvelope envelope = new MagraeadEnvelope(new KeyHandle("opaque"), nonce, ciphertext, tag);
++        byte[] expected = envelope.encode();
++
++        nonce[0] = 0;
++        ciphertext[0] = 0;
++        tag[0] = 0;
++        shouldEqual(Arrays.equals(envelope.encode(), expected), true);
++
++        byte[] exposedNonce = envelope.nonce();
++        byte[] exposedCiphertext = envelope.ciphertext();
++        byte[] exposedTag = envelope.tag();
++        byte[] exposedAad = envelope.canonicalAad();
++        byte[] exposedEncoding = envelope.encode();
++        exposedNonce[0] = 0;
++        exposedCiphertext[0] = 0;
++        exposedTag[0] = 0;
++        exposedAad[0] = 0;
++        exposedEncoding[0] = 0;
++        shouldEqual(Arrays.equals(envelope.encode(), expected), true);
++    }
++
++    private void assertStrictMalformedBoundaries(byte[] validEmptyEnvelope) {
++        assertInvalidEnvelope((byte[]) null);
++        for (int length = 0; length < validEmptyEnvelope.length; length++) {
++            assertInvalidEnvelope(Arrays.copyOf(validEmptyEnvelope, length));
++        }
++        assertInvalidEnvelope(Arrays.copyOf(validEmptyEnvelope, validEmptyEnvelope.length + 1));
++        assertInvalidEnvelope(new byte[MAX_ENVELOPE_LENGTH + 1]);
++
++        assertInvalidEnvelope(changed(validEmptyEnvelope, 0, (byte) 'X'));
++        assertInvalidEnvelope(changed(validEmptyEnvelope, 8, (byte) 2));
++        assertInvalidEnvelope(changed(validEmptyEnvelope, 9, (byte) 2));
++        assertInvalidEnvelope(changed(validEmptyEnvelope, 11, (byte) 1));
++        assertInvalidEnvelope(withUnsignedShort(validEmptyEnvelope, 12, 256));
++        assertInvalidEnvelope(withUnsignedInt(validEmptyEnvelope, 26, 1));
++        assertInvalidEnvelope(withUnsignedInt(validEmptyEnvelope, 26, 1_048_577L));
++        assertInvalidEnvelope(withUnsignedInt(validEmptyEnvelope, 26, 0xffff_ffffL));
++
++        byte[] malformedUtf8 = canonicalBytes(new byte[] {(byte) 0x80},
++                sequence(12, 1), new byte[0], sequence(16, 21));
++        assertInvalidEnvelope(malformedUtf8);
++    }
++
++    private void assertInvalidConstruction() {
++        assertInvalidEnvelope(() -> new MagraeadEnvelope(null, new byte[12], new byte[0], new byte[16]));
++        assertInvalidEnvelope(() -> new MagraeadEnvelope(new KeyHandle("handle"), null, new byte[0], new byte[16]));
++        assertInvalidEnvelope(() -> new MagraeadEnvelope(new KeyHandle("handle"), new byte[11], new byte[0], new byte[16]));
++        assertInvalidEnvelope(() -> new MagraeadEnvelope(new KeyHandle("handle"), new byte[13], new byte[0], new byte[16]));
++        assertInvalidEnvelope(() -> new MagraeadEnvelope(new KeyHandle("handle"), new byte[12], null, new byte[16]));
++        assertInvalidEnvelope(() -> new MagraeadEnvelope(
++                new KeyHandle("handle"), new byte[12], new byte[MAX_CIPHERTEXT_LENGTH + 1], new byte[16]));
++        assertInvalidEnvelope(() -> new MagraeadEnvelope(new KeyHandle("handle"), new byte[12], new byte[0], null));
++        assertInvalidEnvelope(() -> new MagraeadEnvelope(new KeyHandle("handle"), new byte[12], new byte[0], new byte[15]));
++        assertInvalidEnvelope(() -> new MagraeadEnvelope(new KeyHandle("handle"), new byte[12], new byte[0], new byte[17]));
++    }
++
++    private void assertInvalidEnvelope(byte[] invalidBytes) {
++        assertInvalidEnvelope(() -> MagraeadEnvelope.parse(invalidBytes));
++    }
++
++    private void assertInvalidEnvelope(Runnable behavior) {
++        try {
++            behavior.run();
++            throw new AssertionError("Expected an invalid MAGRAEAD envelope to be rejected");
++        } catch (IllegalArgumentException invalidEnvelope) {
++            shouldEqual(invalidEnvelope.getClass().getName(),
++                    "com.magrathea.trustengine.kms.encryption.InvalidMagraeadEnvelopeException");
++            shouldEqual(readCode(invalidEnvelope), "INVALID_MAGRAEAD_ENVELOPE");
++            shouldEqual(invalidEnvelope.getMessage(), "MAGRAEAD envelope is invalid");
++        }
++    }
++
++    private String readCode(IllegalArgumentException invalidEnvelope) {
++        try {
++            return (String) invalidEnvelope.getClass().getMethod("code").invoke(invalidEnvelope);
++        } catch (NoSuchMethodException | IllegalAccessException | InvocationTargetException reflectionFailure) {
++            throw new AssertionError("Expected a stable typed MAGRAEAD envelope failure", reflectionFailure);
++        }
++    }
++
++    private byte[] canonicalBytes(byte[] handle, byte[] nonce, byte[] ciphertext, byte[] tag) {
++        return ByteBuffer.allocate(46 + handle.length + ciphertext.length)
++                .put(MAGIC)
++                .put((byte) 1)
++                .put((byte) 1)
++                .putShort((short) 0)
++                .putShort((short) handle.length)
++                .put(handle)
++                .put(nonce)
++                .putInt(ciphertext.length)
++                .put(ciphertext)
++                .put(tag)
++                .array();
++    }
++
++    private byte[] canonicalAad(byte[] handle, int ciphertextLength) {
++        return ByteBuffer.allocate(18 + handle.length)
++                .put(MAGIC)
++                .put((byte) 1)
++                .put((byte) 1)
++                .putShort((short) 0)
++                .putShort((short) handle.length)
++                .put(handle)
++                .putInt(ciphertextLength)
++                .array();
++    }
++
++    private byte[] changed(byte[] source, int index, byte replacement) {
++        byte[] changed = source.clone();
++        changed[index] = replacement;
++        return changed;
++    }
++
++    private byte[] withUnsignedShort(byte[] source, int offset, int value) {
++        byte[] changed = source.clone();
++        ByteBuffer.wrap(changed).putShort(offset, (short) value);
++        return changed;
++    }
++
++    private byte[] withUnsignedInt(byte[] source, int offset, long value) {
++        byte[] changed = source.clone();
++        ByteBuffer.wrap(changed).putInt(offset, (int) value);
++        return changed;
++    }
++
++    private byte[] sequence(int length, int start) {
++        byte[] bytes = new byte[length];
++        for (int index = 0; index < length; index++) {
++            bytes[index] = (byte) (start + index);
++        }
++        return bytes;
++    }
++}

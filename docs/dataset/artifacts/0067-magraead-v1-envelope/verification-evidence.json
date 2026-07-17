@@ -1,0 +1,187 @@
+{
+  "schemaVersion": "dataset-verification-evidence-v1",
+  "episodeId": "0067-magraead-v1-envelope",
+  "status": "PASS_WITH_TOOL_REGISTRY_AND_GENERATOR_CORRECTION_WARNINGS_CANDIDATE_QUARANTINED_PENDING_INDEPENDENT_REVIEW",
+  "behavior": "MagraeadEnvelope strictly parses and exactly encodes bounded network-order MAGRAEAD v1 bytes, produces canonical internal AAD, rejects invalid framing through one stable non-echoing typed exception, owns byte arrays defensively, and applies content value semantics.",
+  "requirements": [
+    "ADR-0013",
+    "REQ-KMS-ENCRYPTION-001"
+  ],
+  "singleBehaviorAnalysis": {
+    "status": "PASS",
+    "analysis": "Framing bounds, strict parsing, canonical encoding/AAD, defensive byte ownership, and value equality are one atomic immutable envelope-model behavior. No cryptographic execution or application behavior was admitted."
+  },
+  "productionCreation": {
+    "mode": "JAVASPEC_RUN_GENERATE",
+    "generationRequired": true,
+    "subjectPath": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/MagraeadEnvelope.java",
+    "specificationPath": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagraeadEnvelopeSpec.java",
+    "describeCreatedInitialSpecification": true,
+    "productionAbsentThroughSpecificationEditsAndStructuralRed": true,
+    "generationToolCallId": "call_gfN0P2Kz4xfBGQmt3R0CM06n|fc_01256160ea0a33d3016a59d7fec88c81918a5846a46a245407",
+    "generationCommand": "cd trust-engine-kms-domain && ../bin/javaspec run --generate --compile --profile java21 --class com.magrathea.trustengine.kms.encryption.MagraeadEnvelope --example it_is_the_immutable_strictly_canonical_magraead_version_1_envelope --stop-on-failure --formatter pretty --report target/javaspec-magraead-generated-red.json",
+    "generationOutputLine": "Generated record skeleton: src/main/java/com/magrathea/trustengine/kms/encryption/MagraeadEnvelope.java",
+    "generatedPreImageSha256": "59a7979c073684c76b8f3bf33e991c820fc15772a6196b5299e6c4f95b2bf28e"
+  },
+  "red": {
+    "preMeaningfulGeneratorStops": "Four AMBIGUOUS_RECORD_COMPONENT_NAME stops led only to bounded framework-evidence corrections; no production was written.",
+    "structuralClassification": "MISSING_PRODUCTION_MEMBER",
+    "structuralExecution": "Dry-run reported the missing record and exact target path without writing production.",
+    "structuralExitCode": 1,
+    "generatedClassification": "COMPILATION_FAILURE",
+    "generatedExecution": "JavaSpec first generated the exact record shell; compilation failed on absent parse/encode/canonicalAad and one spec-only null overload. A cast-only correction produced clean missing-member RED.",
+    "generatedExitCode": 1,
+    "firstProductionExecution": "FAILED_GENERATED_PROXY_ARRAY_REFERENCE_EQUALITY",
+    "firstProductionFailureDisposition": "Behavior-preserving specification correction removed only generated-proxy array reference-equality expectations; direct byte-content assertions, defensive mutation checks, and all envelope semantics remained."
+  },
+  "green": {
+    "baseline": "52/52",
+    "selected": "1/1",
+    "completeSubject": "1/1",
+    "fullDomain": "53/53",
+    "module": "MAVEN_VERIFY_53_BUILD_SUCCESS",
+    "pending": 0,
+    "baselineReportSha256": null,
+    "selectedReportSha256": null,
+    "subjectReportSha256": null,
+    "fullReportSha256": null,
+    "mavenLogSha256": null,
+    "hashDisposition": "Reports were ignored build outputs; no post-seal hash is promoted as sealed provenance."
+  },
+  "formatSemantics": {
+    "status": "PASS",
+    "magicAscii": "MAGRAEAD",
+    "version": 1,
+    "schemeId": 1,
+    "flags": 0,
+    "networkByteOrder": true,
+    "keyHandleLengthFieldBytes": 2,
+    "maximumKeyHandleUtf8Bytes": 255,
+    "keyHandleStrictUtf8": true,
+    "keyHandleNormalization": "NONE_BYTE_PRESERVING",
+    "nonceLength": 12,
+    "ciphertextLengthFieldBytes": 4,
+    "maximumCiphertextLength": 1048576,
+    "tagLength": 16,
+    "fixedEnvelopeLength": 46,
+    "maximumEnvelopeLength": 1048877,
+    "exactTotalRequired": true,
+    "checkedTotalsBeforeSliceCopyAllocation": true
+  },
+  "canonicalAad": {
+    "status": "PASS",
+    "included": [
+      "magic",
+      "version",
+      "schemeId",
+      "flags",
+      "keyHandleLength",
+      "exactKeyHandleUtf8Bytes",
+      "ciphertextLength"
+    ],
+    "excluded": [
+      "nonce",
+      "ciphertext",
+      "tag",
+      "callerAAD"
+    ],
+    "maximumLength": 273
+  },
+  "strictRejection": {
+    "status": "PASS",
+    "exception": "InvalidMagraeadEnvelopeException",
+    "code": "INVALID_MAGRAEAD_ENVELOPE",
+    "message": "MAGRAEAD envelope is invalid",
+    "nonEchoing": true,
+    "covered": [
+      "null",
+      "all truncations",
+      "trailing byte",
+      "over-maximum total",
+      "bad magic",
+      "bad version",
+      "bad scheme",
+      "nonzero flags",
+      "handle length 256",
+      "malformed UTF-8",
+      "inconsistent ciphertext length",
+      "oversize ciphertext length",
+      "unsigned-u32 maximum length",
+      "constructor nulls",
+      "nonce length 11/13",
+      "tag length 15/17"
+    ]
+  },
+  "roundTripAndValueSemantics": {
+    "status": "PASS",
+    "emptyEnvelope": true,
+    "maximumEnvelope": true,
+    "decomposedUnicodeByteRoundTripWithoutNormalization": true,
+    "encodeParseExact": true,
+    "defensiveConstructionCopies": true,
+    "defensiveAccessorCopies": true,
+    "contentEqualsAndHash": true
+  },
+  "scope": {
+    "baseCommit": "3667917bedb75b8cb62a011cac0de9a3d9c3772f",
+    "baseTree": "82fd1d2719975a1f6948fc89a7dd1700a62df7ef",
+    "finalCommit": "07fe1688f2f8fd8b1693608e2638b1b486d79546",
+    "finalTree": "4e33a7e1fbb6c567ab7d76f490573d604519bac7",
+    "directChild": true,
+    "exactChangedPaths": [
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidMagraeadEnvelopeException.java",
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/MagraeadEnvelope.java",
+      "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagraeadEnvelopeSpec.java"
+    ],
+    "sealChangedFiles": [],
+    "sealChangedFilesDisposition": "Committed before sealing; exact direct-child range used.",
+    "patchSha256": "b997236303eb533b678ae922f4d6a6acc448f562791813729a75c0b57efbdc3e",
+    "patchByteSize": 19649,
+    "fileHashes": [
+      {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidMagraeadEnvelopeException.java",
+        "sha256": "1b1528d2e92426ce96a7675b435ccd0803ea162da2aea0e5f648a44c21708345",
+        "byteSize": 409
+      },
+      {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/MagraeadEnvelope.java",
+        "sha256": "cd8e7ae977a21a73ee433a2ab2c481ae7d9469b17ad4f25ccb28b6b2d815507e",
+        "byteSize": 7902
+      },
+      {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagraeadEnvelopeSpec.java",
+        "sha256": "68b4b292d303a4b6877150b15387105b7e735eac5365e0f79bbfe57f14cd45be",
+        "byteSize": 9655
+      }
+    ]
+  },
+  "toolRegistryProvenance": {
+    "runtimeCombinedFingerprint": "e173ee8606117faa8c98e39f2a851f2206b1505f9e1b60cb68e039bd33ad057d",
+    "metadataCombinedFingerprint": "e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5",
+    "handoffCombinedFingerprint": "e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5",
+    "valuesAgree": false,
+    "valuesPreservedWithoutNormalization": true,
+    "status": "NON_BLOCKING_PROVENANCE_WARNING_PENDING_INDEPENDENT_REVIEW"
+  },
+  "privacyAndMinimization": {
+    "status": "PASS",
+    "selectedPairs": 38,
+    "messages": 78,
+    "privateRootsNeutralized": true,
+    "harnessTrailersAbsent": true,
+    "broadAndRepetitiveOutputOmitted": true,
+    "completeSemanticEditsFailuresCorrectionsAndFinalPatchRetained": true
+  },
+  "partitionFamily": "kms-aes-gcm-vocabulary",
+  "coPartitionWith": [
+    "0063-closed-adr0013-aes-vocabulary",
+    "0064-keymetadata-aes-compatibility-eligibility",
+    "0065-nonce-fixed-field-immutable-eight-byte",
+    "0066-nonce-high-water-reservation"
+  ],
+  "futureContinuationsMustRemainInFamily": true,
+  "overclaimAnalysis": {
+    "status": "PASS",
+    "analysis": "No cryptographic execution, nonce durability, provider/JCA, plaintext, caller AAD, decryption mapping, application, adapter, persistence, RL, preference, evaluation, or scenario completion is claimed."
+  }
+}
