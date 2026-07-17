@@ -1,0 +1,219 @@
+package com.magrathea.trustengine.application.kms.key;
+
+import com.magrathea.trustengine.kms.encryption.KmsEncryptionScheme;
+import com.magrathea.trustengine.kms.key.KeyHandle;
+import com.magrathea.trustengine.kms.key.KeyMetadata;
+import com.magrathea.trustengine.kms.key.KmsKeyUsage;
+import com.magrathea.trustengine.kms.policy.InvalidPolicySnapshotException;
+import com.magrathea.trustengine.kms.policy.PolicyDecision;
+import com.magrathea.trustengine.kms.policy.PolicyDecisionEffect;
+import com.magrathea.trustengine.kms.policy.PolicyDenialEvent;
+import com.magrathea.trustengine.kms.policy.PolicyEvaluationId;
+import com.magrathea.trustengine.kms.policy.PolicyEvaluator;
+import com.magrathea.trustengine.kms.policy.PolicyOperation;
+import com.magrathea.trustengine.kms.policy.PolicySnapshot;
+import java.time.Clock;
+import java.time.Instant;
+import java.util.Objects;
+
+/**
+ * Admits an AES operation through authorization, lifecycle, intrinsic usage, configured policy,
+ * and the provider-entry boundary in that order.
+ *
+ * <p>The distinct encrypt and decrypt methods deliberately stop at provider entry. They accept no
+ * plaintext, ciphertext, nonce, AAD, or result identity and perform no cryptography. A caller's
+ * {@link PolicyEvaluationId} identifies only configured-denial commitment and replay. Intrinsic
+ * denial occurs before a policy snapshot or denial-replay read. A new configured denial is released
+ * only after its {@link PolicyDenialEvent} is durably committed.</p>
+ *
+ * <p>Traceability: UC-KMS-AES-ADMISSION, REQ-KMS-KEY-POLICY-006; {@code
+ * features/kms/key-policy.feature}; ARC42 requirements appendix, A.7.</p>
+ */
+public final class PolicyEnforcedAesOperationAdmissionUseCase {
+    private final AesOperationAuthorizationPort authorization;
+    private final RecoverableKeyCustodyPort custody;
+    private final ActivePolicySnapshotPort activePolicySnapshot;
+    private final PolicyDenialAuditPort policyDenialAudit;
+    private final AesProviderEntryPort providerEntry;
+    private final Clock clock;
+    private final PolicyEvaluator policyEvaluator;
+
+    public PolicyEnforcedAesOperationAdmissionUseCase(
+            AesOperationAuthorizationPort authorization,
+            RecoverableKeyCustodyPort custody,
+            ActivePolicySnapshotPort activePolicySnapshot,
+            PolicyDenialAuditPort policyDenialAudit,
+            AesProviderEntryPort providerEntry,
+            Clock clock) {
+        this.authorization = Objects.requireNonNull(authorization, "authorization");
+        this.custody = Objects.requireNonNull(custody, "custody");
+        this.activePolicySnapshot =
+                Objects.requireNonNull(activePolicySnapshot, "activePolicySnapshot");
+        this.policyDenialAudit = Objects.requireNonNull(policyDenialAudit, "policyDenialAudit");
+        this.providerEntry = Objects.requireNonNull(providerEntry, "providerEntry");
+        this.clock = Objects.requireNonNull(clock, "clock");
+        this.policyEvaluator = new PolicyEvaluator();
+    }
+
+    public void admitEncrypt(
+            String callerIdentity,
+            PolicyEvaluationId policyEvaluationId,
+            KeyHandle keyHandle,
+            KmsEncryptionScheme encryptionScheme) {
+        admit(
+                callerIdentity,
+                policyEvaluationId,
+                keyHandle,
+                encryptionScheme,
+                PolicyOperation.ENCRYPT,
+                KmsKeyUsage.ENCRYPT);
+    }
+
+    public void admitDecrypt(
+            String callerIdentity,
+            PolicyEvaluationId policyEvaluationId,
+            KeyHandle keyHandle,
+            KmsEncryptionScheme encryptionScheme) {
+        admit(
+                callerIdentity,
+                policyEvaluationId,
+                keyHandle,
+                encryptionScheme,
+                PolicyOperation.DECRYPT,
+                KmsKeyUsage.DECRYPT);
+    }
+
+    private void admit(
+            String callerIdentity,
+            PolicyEvaluationId policyEvaluationId,
+            KeyHandle keyHandle,
+            KmsEncryptionScheme encryptionScheme,
+            PolicyOperation policyOperation,
+            KmsKeyUsage intrinsicUsage) {
+        String caller = requireCaller(callerIdentity);
+        PolicyEvaluationId exactEvaluationId =
+                Objects.requireNonNull(policyEvaluationId, "policyEvaluationId");
+        KeyHandle exactKeyHandle = Objects.requireNonNull(keyHandle, "keyHandle");
+        KmsEncryptionScheme exactScheme =
+                Objects.requireNonNull(encryptionScheme, "encryptionScheme");
+
+        authorize(caller, exactKeyHandle, exactScheme, policyOperation);
+        KeyMetadata metadata = Objects.requireNonNull(
+                custody.recoverCommitted(exactKeyHandle), "recoveredKey").metadata();
+        requireLifecycleEligibility(exactKeyHandle, metadata);
+        requireIntrinsicUsage(exactKeyHandle, metadata, policyOperation, intrinsicUsage);
+        reconcileOrEvaluate(caller, exactEvaluationId, exactKeyHandle, policyOperation);
+        enterProvider(exactKeyHandle, exactScheme, policyOperation);
+    }
+
+    private void authorize(
+            String caller,
+            KeyHandle keyHandle,
+            KmsEncryptionScheme encryptionScheme,
+            PolicyOperation operation) {
+        switch (operation) {
+            case ENCRYPT -> authorization.authorizeEncrypt(caller, keyHandle, encryptionScheme);
+            case DECRYPT -> authorization.authorizeDecrypt(caller, keyHandle, encryptionScheme);
+            default -> throw new IllegalArgumentException("Unsupported AES policy operation");
+        }
+    }
+
+    private static void requireLifecycleEligibility(KeyHandle keyHandle, KeyMetadata metadata) {
+        if (!metadata.state().permitsCryptographicUse()) {
+            throw new KeyNotUsableException(keyHandle, metadata.state());
+        }
+    }
+
+    private static void requireIntrinsicUsage(
+            KeyHandle keyHandle,
+            KeyMetadata metadata,
+            PolicyOperation operation,
+            KmsKeyUsage intrinsicUsage) {
+        boolean permitted = switch (operation) {
+            case ENCRYPT -> metadata.permitsEncryption();
+            case DECRYPT -> metadata.permitsDecryption();
+            default -> false;
+        };
+        if (!permitted) {
+            throw new KeyUsageDeniedException(keyHandle, intrinsicUsage);
+        }
+    }
+
+    private void reconcileOrEvaluate(
+            String caller,
+            PolicyEvaluationId policyEvaluationId,
+            KeyHandle keyHandle,
+            PolicyOperation policyOperation) {
+        PolicyDenialEvent committed =
+                policyDenialAudit.findCommitted(policyEvaluationId).orElse(null);
+        if (committed != null) {
+            replayOrReject(committed, caller, keyHandle, policyOperation);
+        }
+
+        PolicySnapshot pinnedSnapshot = readValidatedSnapshot();
+        PolicyDecision decision = policyEvaluator.evaluate(pinnedSnapshot, policyOperation);
+        if (decision.effect() == PolicyDecisionEffect.ALLOW) {
+            return;
+        }
+
+        Instant originalTimestamp = clock.instant();
+        PolicyDenialEvent denialEvent = new PolicyDenialEvent(
+                policyEvaluationId,
+                keyHandle,
+                caller,
+                policyOperation,
+                pinnedSnapshot.policyId(),
+                pinnedSnapshot.version(),
+                decision.denyingRuleIds(),
+                originalTimestamp);
+        policyDenialAudit.commitOnce(denialEvent);
+        throw new KeyPolicyDeniedException(denialEvent);
+    }
+
+    private PolicySnapshot readValidatedSnapshot() {
+        try {
+            PolicySnapshot snapshot = activePolicySnapshot.readActiveSnapshot();
+            if (snapshot == null) {
+                throw new KeyPolicySnapshotUnavailableException();
+            }
+            return snapshot;
+        } catch (InvalidPolicySnapshotException invalidSnapshot) {
+            throw new KeyPolicySnapshotInvalidException();
+        } catch (KeyPolicySnapshotUnavailableException unavailableSnapshot) {
+            throw unavailableSnapshot;
+        } catch (RuntimeException unavailableSnapshotPort) {
+            throw new KeyPolicySnapshotUnavailableException();
+        }
+    }
+
+    private static void replayOrReject(
+            PolicyDenialEvent committed,
+            String caller,
+            KeyHandle keyHandle,
+            PolicyOperation policyOperation) {
+        if (!committed.callerIdentity().equals(caller)
+                || !committed.keyHandle().equals(keyHandle)
+                || committed.policyOperation() != policyOperation) {
+            throw new PolicyEvaluationIdConflictException();
+        }
+        throw new KeyPolicyDeniedException(committed);
+    }
+
+    private void enterProvider(
+            KeyHandle keyHandle,
+            KmsEncryptionScheme encryptionScheme,
+            PolicyOperation operation) {
+        switch (operation) {
+            case ENCRYPT -> providerEntry.enterEncrypt(keyHandle, encryptionScheme);
+            case DECRYPT -> providerEntry.enterDecrypt(keyHandle, encryptionScheme);
+            default -> throw new IllegalArgumentException("Unsupported AES policy operation");
+        }
+    }
+
+    private static String requireCaller(String caller) {
+        if (caller == null || caller.isBlank()) {
+            throw new IllegalArgumentException("Trusted caller identity is required");
+        }
+        return caller;
+    }
+}
