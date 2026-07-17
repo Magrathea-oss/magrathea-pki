@@ -1,7 +1,8 @@
 package com.magrathea.trustengine.kms.encryption;
 
 public final class EncryptionNonceExhaustedException extends IllegalStateException {
-    private static final String CODE = "ENCRYPTION_NONCE_EXHAUSTED";
+    private static final AesOperationFailureCode CODE =
+            AesOperationFailureCode.ENCRYPTION_NONCE_EXHAUSTED;
     private static final String MESSAGE = "No encryption nonce reservations remain";
 
     EncryptionNonceExhaustedException() {
@@ -9,6 +10,6 @@ public final class EncryptionNonceExhaustedException extends IllegalStateExcepti
     }
 
     public String code() {
-        return CODE;
+        return CODE.wireToken();
     }
 }
