@@ -8,12 +8,14 @@ Accepted on 2026-07-17. The user explicitly answered “yes” to accepting ADR 
 
 ## Context
 
-KMS needs a bounded symmetric-encryption contract without exposing Java Cryptography Architecture (JCA), PKCS #11, or custody-provider vocabulary to consumers. The current executable requirements do not yet provide that contract:
+KMS needs a bounded symmetric-encryption contract without exposing Java Cryptography Architecture (JCA), PKCS #11, or custody-provider vocabulary to consumers. Current executable requirements implement and validate only the restricted-local AES-256 generation slice; they do not yet provide the AES-GCM encryption/decryption contract:
 
-* [`REQ-KMS-KEY-LIFECYCLE-002` and `008`](../../features/kms/key-lifecycle.feature) are currently `@not-implemented`. They specify AES generation and lifecycle boundaries aligned with this decision.
+* [`REQ-KMS-KEY-LIFECYCLE-002`](../../features/kms/key-lifecycle.feature) is currently `@implemented-and-validated` and covers restricted-local AES-256 generation and ordered durable admission only. [`REQ-KMS-KEY-LIFECYCLE-008`](../../features/kms/key-lifecycle.feature) remains `@not-implemented`.
 * [`REQ-KMS-ENCRYPTION-001` through `007`](../../features/kms/key-encryption.feature) are currently `@not-implemented`. They specify the bounded envelope, authenticated additional data (AAD), nonce allocation, limits, durable success evidence, concurrency, crash recovery, exhaustion, retry, replay nonclaims, and uniform authenticated-decryption failure semantics established here.
 * [`REQ-KMS-PLAINTEXT-CUSTODY-017`](../../features/kms/restricted-plaintext-custody.feature) and [`REQ-KMS-KEY-POLICY-006`](../../features/kms/key-policy.feature) are currently `@not-implemented`. They specify typed custody and independent AES policy gates, respectively.
 * [ADR 0012](0012-enforce-provider-neutral-configured-key-policy-with-durable-denial-audit.md) reserves `ENCRYPT` and `DECRYPT` policy-operation names but expressly does not establish their execution or denial-audit behavior.
+
+Across the requirements linked to this ADR, one declaration and one expanded case are `@implemented-and-validated`; the other 10 declarations and 76 expanded cases remain `@not-implemented`. The implemented slice makes no AES-GCM encrypt/decrypt support, encrypted or production custody, deployment, HSM, rollback-resistance, assurance, or compliance claim.
 
 Existing generated-key and restricted-custody contracts assume asymmetric material: a generated result has SubjectPublicKeyInfo (SPKI), and a custody object is PKCS #8 with a corresponding public key in the recovery index. Raw AES key material is neither SPKI nor PKCS #8. Nullable or empty SPKI and silent reinterpretation of an old asymmetric record would make that distinction ambiguous.
 
@@ -135,7 +137,7 @@ The exact first-slice limits are:
 
 ```text
 plaintext:       0..1,048,576 bytes
-key handle:      current strict UTF-8 form, at most 255 bytes
+key handle:      current strict UTF-8 form, `1..255` bytes
 nonce:           exactly 12 bytes / 96 bits
 tag:             exactly 16 bytes / 128 bits
 total envelope:  at most 1,048,877 bytes
@@ -144,7 +146,7 @@ caller AAD:      absent in version 1
 
 The 1,048,877-byte envelope maximum is the sum of the fixed fields, the maximum 255-byte handle, the maximum 1,048,576-byte ciphertext, and the detached 16-byte tag. `ciphertextLength` counts only `ciphertext`; it does not include the tag. For this no-padding GCM profile, it is also the exact plaintext length.
 
-The parser requires the exact total length implied by the fields. A canonical handle is defined only by byte-preserving strict UTF-8: decode with malformed and unmappable input rejection, then require the UTF-8 re-encoding to equal the original bytes exactly. There is no Unicode normalization, case folding, trimming, alias resolution, substitution, or replacement. The current contract permits a handle length from `0` through `255` bytes and therefore preserves the potential empty-token state; whether `KeyHandle` must become non-empty requires a separate user/domain decision and executable coverage, and is not decided here. The parser rejects trailing bytes, truncation, nonzero or unknown flags, unsupported versions or schemes, a non-canonical or oversized handle, a nonce or tag of any other size, and any length that exceeds the stated bounds. It validates every length and the checked total before slicing, copying, or allocating. No attacker-controlled length may drive an unchecked allocation, integer conversion, integer addition, or provider input.
+The parser requires the exact total length implied by the fields. A canonical handle is defined only by byte-preserving strict UTF-8: decode with malformed and unmappable input rejection, then require the UTF-8 re-encoding to equal the original bytes exactly. There is no Unicode normalization, case folding, trimming, alias resolution, substitution, or replacement. The current contract requires a non-empty canonical `KeyHandle` token in the range `1..255` bytes; empty handles are invalid. The parser rejects trailing bytes, truncation, nonzero or unknown flags, unsupported versions or schemes, a non-canonical or oversized handle, a nonce or tag of any other size, and any length that exceeds the stated bounds. It validates every length and the checked total before slicing, copying, or allocating. No attacker-controlled length may drive an unchecked allocation, integer conversion, integer addition, or provider input.
 
 ### Canonical internal AAD
 
@@ -192,7 +194,7 @@ flags u32                  = 0
 recordLength u16           = 96
 checksumAlgorithmId u8     = 1  // SHA-256
 hashChainAlgorithmId u8    = 1  // SHA-256
-keyHandleLength u16        = 0..255
+keyHandleLength u16        = 1..255
 fixedField[8]
 initialHighWater u64       = 0
 keyHandle[keyHandleLength] = exact strict UTF-8 bytes
@@ -206,7 +208,7 @@ headerChecksum =
   SHA-256(ASCII "MAGNONCE-HDR-V1" || all preceding header bytes)
 ```
 
-The maximum header length is exactly `325` bytes. Before the allocator becomes available, the exact handle and fixed field in this complete, checksum-valid header must equal those in the schema-3 custody record. The header's `keyHandleLength` preserves the current `0..255` range; this ADR does not introduce a non-empty `KeyHandle` invariant.
+The maximum header length is exactly `325` bytes. Before the allocator becomes available, the exact handle and fixed field in this complete, checksum-valid header must equal those in the schema-3 custody record. The header's `keyHandleLength` enforces the non-empty `1..255` `KeyHandle` range.
 
 Every high-water transition is this exact 96-byte record:
 
@@ -423,7 +425,7 @@ The user's explicit acceptance on 2026-07-17 confirms all of these selections. T
 - [x] Sealed `GeneratedAsymmetricKey(handle, metadata, subjectPublicKeyInfo)` and `GeneratedSecretKey(handle, metadata)` results.
 - [x] Exact schema-3 typed custody with `ASYMMETRIC_PKCS8` and `RAW_AES_256`, durable eight-byte AES fixed-field binding at initial counter zero, a distinct `.aes256` object suffix, a new private-and-secret-material acknowledgement, and unchanged legacy schema-1/2 asymmetric records.
 - [x] Ordered generation release only after `PENDING_AUDIT → KEY_CREATED → ENABLED` is durable.
-- [x] Exact network-order MAGRAEAD v1 envelope, one-MiB plaintext limit, 255-byte handle limit, 1,048,877-byte total limit, 96-bit nonce, 128-bit tag, canonical internal AAD, and no caller AAD.
+- [x] Exact network-order MAGRAEAD v1 envelope, one-MiB plaintext limit, 1..255-byte handle range, 1,048,877-byte total limit, 96-bit nonce, 128-bit tag, canonical internal AAD, and no caller AAD.
 - [x] `generated fixedField[64] || unsigned counter[32]`, the exact per-key MAGNONCE v1 header and chained 96-byte transitions, strict force/recovery failure classifications, one active authority, and exactly `2^32` hard reservations.
 - [x] ADR 0012 gate ordering, uniform post-gate `DECRYPTION_FAILED`, and no partial plaintext.
 - [x] Key-audit frame v4 terminal `KEY_USED_FOR_ENCRYPT` and `KEY_USED_FOR_DECRYPT` events, exact minimal key-use fields, operation-specific audit-commit failures, and output withholding without ADR 0011-grade operation identity, exact result replay, or idempotency.
@@ -457,13 +459,15 @@ The following is design source evidence for this accepted decision. Sources revi
 * [Java SE 21 `GCMParameterSpec`](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/javax/crypto/spec/GCMParameterSpec.html) defines the tag-length and IV parameter mapping.
 * [OASIS PKCS #11 Cryptographic Token Interface Base Specification Version 3.1](https://docs.oasis-open.org/pkcs11/pkcs11-spec/v3.1/os/pkcs11-spec-v3.1-os.html) defines `CKM_AES_GCM`, `CK_GCM_PARAMS`, AES object attributes, and separate encrypt/decrypt capabilities.
 
-No implementation command, semantic test, deployment check, provider integration, HSM test, FIPS review, or compliance assessment supports this ADR, and none is claimed.
+Implementation and semantic-validation evidence is limited to `REQ-KMS-KEY-LIFECYCLE-002`. Independently checked on 2026-07-17 at commit `02ad1c3ec22db94939fe23f03239b57d297745cc`, a read-only gate ran `mvn -Pcoverage -Djacoco.version=0.8.14 -Dtest=KmsAesGenerationCucumberTest -Dsurefire.failIfNoSpecifiedTests=false clean verify` on OpenJDK 21.0.11 and passed its one scenario and 26 steps; the same gate also reported the full KMS verification green with 56 JavaSpec examples and 170 Cucumber scenarios / 2,400 steps.
+
+That evidence supports restricted-local AES-256 generation and ordered durable admission only. No implementation command or semantic test cited here supports the remaining 10 declarations or 76 expanded cases. It establishes no AES-GCM encrypt/decrypt support, encrypted or production custody, deployment, HSM, rollback resistance, assurance, FIPS validation, or compliance.
 
 ## Related Requirements
 
-Requirement update commit `14e1ee6` removed the stale `@needs-review` tags from the AES requirements below. Their Gherkin remains executable planning input, not implementation or validation evidence.
+Requirement update commit `14e1ee6` removed the stale `@needs-review` tags from the AES requirements below. The current authoritative inventory has one `@implemented-and-validated` declaration / expanded case and 10 `@not-implemented` declarations / 76 expanded cases.
 
-* [`REQ-KMS-KEY-LIFECYCLE-002`](../../features/kms/key-lifecycle.feature) — AES generation, secret-result variant, initial eight-byte fixed field, and ordered durable admission; `@not-implemented`. Its executable contract binds the fixed field and initial counter but must be complemented by the exact custody publication/recovery assertion below.
+* [`REQ-KMS-KEY-LIFECYCLE-002`](../../features/kms/key-lifecycle.feature) — restricted-local AES-256 generation and ordered durable admission only; `@implemented-and-validated` (one declaration and one expanded case). Within that bounded generation contract, the fixed field and initial counter are bound; the separate custody publication/recovery assertion below remains necessary.
 * [`REQ-KMS-KEY-LIFECYCLE-008`](../../features/kms/key-lifecycle.feature) — AES disablement, destruction, tombstone, historical-envelope, and exhaustion boundaries; `@not-implemented`.
 * [`REQ-KMS-PLAINTEXT-CUSTODY-017`](../../features/kms/restricted-plaintext-custody.feature) — typed custody publication, recovery, and fail-closed validation; `@not-implemented`. It must explicitly assert that every admitted live AES schema-3 record durably stores and binds the exact eight-byte `fixedField` and `initialNextCounter = 0`, in addition to the lifecycle requirement's context binding.
 * [`REQ-KMS-KEY-POLICY-006`](../../features/kms/key-policy.feature) — independent intrinsic and configured `ENCRYPT`/`DECRYPT` gates; `@not-implemented`.
@@ -476,7 +480,7 @@ Requirement update commit `14e1ee6` removed the stale `@needs-review` tags from 
 * [`REQ-KMS-ENCRYPTION-007`](../../features/kms/key-encryption.feature) — terminal key-use audit, retry, and replay boundaries; `@not-implemented`. Its executable contract must use key-audit frame v4, the exact required event fields, and `ENCRYPTION_AUDIT_COMMIT_FAILURE` or `DECRYPTION_AUDIT_COMMIT_FAILURE`.
 * [`REQ-KMS-KEY-LIFECYCLE-003`](../../features/kms/key-lifecycle.feature) — RSA import; a separate `@placeholder` with `@needs-adr`, not part of AES-GCM scope.
 
-The linked Gherkin statuses identify current requirement state only. They provide no implementation or validation evidence for this ADR.
+The linked Gherkin statuses identify current requirement state; the validation evidence above applies only to `REQ-KMS-KEY-LIFECYCLE-002`. No linked status implies implementation or validation of the remaining 10 declarations or 76 expanded cases.
 
 ## Related ADRs
 
