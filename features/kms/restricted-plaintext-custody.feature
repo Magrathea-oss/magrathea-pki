@@ -239,7 +239,7 @@ Feature: Harden restricted plaintext KMS key custody
     And it does not claim removal from filesystem journals, remapped or overprovisioned storage cells, snapshots, replicas, backups, escrow, swap, crash dumps, or process memory
     And operators are directed to separate media-sanitization and managed-copy disposition policies
 
-  @functional-requirement @non-functional-requirement @not-implemented @adr-0013 @REQ-KMS-PLAINTEXT-CUSTODY-017
+  @functional-requirement @non-functional-requirement @implemented-and-validated @adr-0013 @REQ-KMS-PLAINTEXT-CUSTODY-017
   Scenario Outline: Publish and recover only explicitly typed custody material
     Given PlainFileKeyStoreAdapter is explicitly selected for a development or bootstrap environment
     And restricted-local custody has "<acknowledgement>"
