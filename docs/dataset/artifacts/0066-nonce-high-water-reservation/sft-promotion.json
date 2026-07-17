@@ -1,0 +1,206 @@
+{
+  "schemaVersion": "dataset-sft-promotion-v1",
+  "approvalId": "approval0066",
+  "episodeId": "0066-nonce-high-water-reservation",
+  "status": "CURATED_SFT",
+  "datasetWriterStatus": "ACCEPTED_RAW",
+  "correctionStatus": "APPROVED_BY_FRESH_INDEPENDENT_REREVIEW",
+  "reviewedRepositoryHead": "f4edbb2190c96863b33b682eb48990f6d88ecd34",
+  "reviewedRepositoryTree": "44939ed821ed5e9bc7e9e3a9848f1f01caa69a35",
+  "rawEpisode": {
+    "id": "raw-v2-0066",
+    "path": "docs/dataset/raw/v2/0066-nonce-high-water-reservation.json",
+    "sha256": "2ff626ee772ba0620abe510844c401fb5e21e37aa6c4b4fb39ba1e203e50692a",
+    "byteSize": 111824,
+    "unchanged": true
+  },
+  "sourceSealedTrace": {
+    "traceId": "4893b907-1471-480e-91be-1d6295a5ad80",
+    "eventsSha256": "14f8baf43f4b0f3e20dbf304b29eebf0da80f99d61cfe343305d9abdb8d509f7",
+    "metadataSha256": "6791a3f69121af2b3d8b9e5f02bf53df43212f1fbc9ef93aff7dfc5f6eff8da4",
+    "sealSha256": "7679c5dac2d1f53e5dc963608f49809561e7b624ee2b490f01a56f58d6972d30",
+    "eventCount": 270,
+    "finalEventHash": "acfdc5c842de8a4533b68aeb71420ae751d6d314392f7ac627c5632edea61b58",
+    "toolPairing": "50_ASSISTANT_CALLS_49_STARTS_49_ENDS_ONE_DISCLOSED_UNEXECUTED"
+  },
+  "originalReviewedArtifact": {
+    "path": "docs/dataset/curated/quarantine/0066-nonce-high-water-reservation.messages.json",
+    "sha256": "64a4cd86081f49562356519b4840f65f9ffaee4b3b6473bd67633ff4c3f60089",
+    "byteSize": 61145,
+    "messageCount": 50,
+    "structuredToolPairs": 24,
+    "messagesCanonicalSha256": "b5398f904d06b3f766a3183badd99e989db464e5882ac37033cc3b8d8cc3befd",
+    "statusAtReview": "QUARANTINED",
+    "dispositionAtReview": "NEEDS_HUMAN_REVIEW_CAUSAL_CHRONOLOGY_CORRECTION_REQUIRED",
+    "unchanged": true
+  },
+  "reviewedArtifact": {
+    "path": "docs/dataset/curated/quarantine/0066-nonce-high-water-reservation.chronology-a3b043d7.messages.json",
+    "sha256": "761e97db29b94fb91a3c4e177a2f1a79ef0ceda60688aa54d9fe36f2ce91dbab",
+    "byteSize": 62452,
+    "messageCount": 49,
+    "structuredToolPairs": 24,
+    "roleCounts": {
+      "system": 1,
+      "user": 1,
+      "assistant": 23,
+      "tool": 24
+    },
+    "messagesCanonicalSha256": "c3c5a15f327fa4b82b185372a37ba39317f22234988d5ffb0785ff750498baa0",
+    "statusAtReview": "QUARANTINED",
+    "dispositionAtReview": "CORRECTED_PENDING_FRESH_INDEPENDENT_REREVIEW",
+    "reasonAtReview": "Causal assistant-boundary chronology is corrected; promotion remains blocked pending fresh independent read-only rereview.",
+    "unchanged": true
+  },
+  "promotedArtifact": {
+    "path": "docs/dataset/curated/sft/0066-nonce-high-water-reservation.messages.json",
+    "sha256": "761e97db29b94fb91a3c4e177a2f1a79ef0ceda60688aa54d9fe36f2ce91dbab",
+    "byteSize": 62452,
+    "messageCount": 49,
+    "structuredToolPairs": 24,
+    "roleCounts": {
+      "system": 1,
+      "user": 1,
+      "assistant": 23,
+      "tool": 24
+    },
+    "messagesCanonicalSha256": "c3c5a15f327fa4b82b185372a37ba39317f22234988d5ffb0785ff750498baa0",
+    "byteIdenticalToReviewedArtifact": true,
+    "statusProvidedByOverlay": true
+  },
+  "independentCuration": {
+    "approvalId": "approval0066",
+    "reviewer": "dataset-curator",
+    "curatorStatus": "APPROVED",
+    "decision": "CURATED_SFT_STATUS_ONLY_PROMOTION",
+    "promotionEligibility": "CURATED_SFT_STATUS_ONLY_PROMOTION",
+    "decisionTraceId": "c5d81bae-f55b-4728-9045-7c50cc5601f0",
+    "curatorEventsSha256": "42627daa910bb3f394b31d20d1e08f272e6cdecd06fee77182efbd5673e29de7",
+    "curatorMetadataSha256": "851e20ce39ca384e65c9e7b879265cfe3e9bbecde0c8dd2dfd548b1408cc30f4",
+    "curatorSealSha256": "08724ef7b55183e219a36ad3111179d1ec0844f30a9e3e7823fe5266eec5f6ba",
+    "curatorEventCount": 270,
+    "curatorFinalEventHash": "f2830c28580178fc3fbef14df8f0ed3646586674e2727bcee1c19735aae7f49d",
+    "curatorToolPairing": "62/62/62",
+    "reviewPath": "docs/dataset/artifacts/final-curation/0066-independent-rereview-approval.json",
+    "reviewSha256": "851c50dc50c93e8cd53992d0f762bbd2607031ddaa76da8db8971ad78ff2ae65",
+    "reviewByteSize": 15217
+  },
+  "correctionBinding": {
+    "priorCuratorTraceId": "a3b043d7-048c-4599-9402-665c9dca440e",
+    "priorNonapprovalReviewPath": "docs/dataset/artifacts/final-curation/0066-independent-review.json",
+    "priorNonapprovalReviewSha256": "3d7c7adc156c44db9d4fdf0af3b0db1cfb25c64e62975050457a840bdb4d0fdc",
+    "correctionOverlayPath": "docs/dataset/artifacts/0066-nonce-high-water-reservation/curator-correction-overlay.json",
+    "correctionOverlaySha256": "e11dba8e1c686af364176ae54d79a828c273b310eb827dcb9390f6832bc66952",
+    "originalArtifactSha256": "64a4cd86081f49562356519b4840f65f9ffaee4b3b6473bd67633ff4c3f60089",
+    "correctedArtifactSha256": "761e97db29b94fb91a3c4e177a2f1a79ef0ceda60688aa54d9fe36f2ce91dbab",
+    "messagesCanonicalSha256": "c3c5a15f327fa4b82b185372a37ba39317f22234988d5ffb0785ff750498baa0",
+    "sourceAssistantSequence": 158,
+    "parallelAssistantGrouping": "PASS_SOURCE_158_CALLS_GROUPED_RESULTS_161_162_SOURCE_ORDER",
+    "status": "APPROVED_BY_FRESH_INDEPENDENT_REREVIEW",
+    "historyRewritten": false
+  },
+  "parentEpisodeId": "0065-nonce-fixed-field-immutable-eight-byte",
+  "partitionFamily": "kms-aes-gcm-vocabulary",
+  "coPartitionWith": [
+    "0063-closed-adr0013-aes-vocabulary",
+    "0064-keymetadata-aes-compatibility-eligibility",
+    "0065-nonce-fixed-field-immutable-eight-byte"
+  ],
+  "futureContinuationsMustRemainInFamily": true,
+  "rawImmutable": true,
+  "originalQuarantineImmutable": true,
+  "correctedQuarantineImmutable": true,
+  "priorNonapprovalImmutable": true,
+  "correctionOverlayImmutable": true,
+  "sourceTraceReferencesImmutable": true,
+  "promotionBlocked": false,
+  "independentApprovalRequired": false,
+  "independentCuratorReviewRequested": false,
+  "curatorRereviewRequired": false,
+  "originalQuarantineWording": {
+    "curationStatus": "QUARANTINED",
+    "promotionBlocked": true,
+    "disposition": "NEEDS_INDEPENDENT_CURATOR_REVIEW",
+    "reason": "Mechanically validated minimized derivation remains blocked pending separate read-only curation."
+  },
+  "correctedQuarantineWording": {
+    "curationStatus": "QUARANTINED",
+    "promotionBlocked": true,
+    "disposition": "CORRECTED_PENDING_FRESH_INDEPENDENT_REREVIEW",
+    "reason": "Causal assistant-boundary chronology is corrected; promotion remains blocked pending fresh independent read-only rereview."
+  },
+  "requirementCoverage": {
+    "canonicalRequirementIds": [
+      "ADR-0013",
+      "REQ-KMS-ENCRYPTION-005",
+      "REQ-KMS-ENCRYPTION-006"
+    ],
+    "coverage": "PARTIAL_DOMAIN_EVIDENCE",
+    "scenarioCompletion": "NOT_CLAIMED",
+    "scenarioIds": [],
+    "note": "Only immutable in-memory high-water reservation and exact nonce construction are verified; durable allocation, persistence, locking, coordination, crypto execution, provider/application/adapter behavior, and acceptance completion remain unclaimed."
+  },
+  "toolRegistryProvenance": {
+    "runtimeCombinedFingerprint": "e173ee8606117faa8c98e39f2a851f2206b1505f9e1b60cb68e039bd33ad057d",
+    "metadataCombinedFingerprint": "e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5",
+    "handoffCombinedFingerprint": "e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5",
+    "valuesAgree": false,
+    "valuesPreservedWithoutNormalization": true,
+    "disposition": "NON_BLOCKING_PROVENANCE_WARNING_PRESERVED_AFTER_FRESH_INDEPENDENT_REREVIEW"
+  },
+  "retryAndDuration": {
+    "duration": "PT2H56M27.466S",
+    "durationMilliseconds": 10587466,
+    "largestEventGap": "PT2H49M56.567S",
+    "largestEventGapMilliseconds": 10196567,
+    "cause": "Provider response terminated before tool execution; the proposed call remained unexecuted without an observation and the harness later executed a replacement call.",
+    "disposition": "PRESERVED_NON_BLOCKING_AFTER_FRESH_INDEPENDENT_REREVIEW"
+  },
+  "persistenceSynchronization": {
+    "auditValidatorCountsBeforePromotion": {
+      "raw": 66,
+      "promoted": 46,
+      "originalQuarantineViews": 66,
+      "correctionCandidates": 2,
+      "totalQuarantineArtifacts": 68
+    },
+    "auditValidatorCountsAfterPromotion": {
+      "raw": 66,
+      "promoted": 47,
+      "originalQuarantineViews": 66,
+      "correctionCandidates": 2,
+      "totalQuarantineArtifacts": 68
+    },
+    "readmeCountsSynchronized": true,
+    "reviewedBytesAltered": false,
+    "status": "RESOLVED_DURING_PROMOTION"
+  },
+  "nonBlockingFindings": [
+    {
+      "id": "0066-TOOL-REGISTRY-FINGERPRINT",
+      "finding": "Runtime combined fingerprint differs from metadata and handoff combined fingerprint; all exact values remain preserved without normalization and valuesAgree=false.",
+      "status": "PRESERVED_NON_BLOCKING_AFTER_FRESH_INDEPENDENT_REREVIEW"
+    },
+    {
+      "id": "0066-LONG-PROVIDER-RETRY-GAP",
+      "finding": "The 2:49:56.567 provider-termination/retry gap and one unexecuted proposal without an observation remain disclosed.",
+      "status": "PRESERVED_NON_BLOCKING_AFTER_FRESH_INDEPENDENT_REREVIEW"
+    },
+    {
+      "id": "0066-APPEND-ONLY-CORRECTION-HISTORY",
+      "finding": "The immutable original candidate, prior nonapproval, correction overlay, and corrected quarantine retain their historical statuses; effective approval is supplied only by the fresh review, this promotion overlay, and the mutable manifest.",
+      "status": "PRESERVED_APPEND_ONLY_STATUS_MODEL"
+    }
+  ],
+  "externalGovernanceWarning": {
+    "status": "NON_BLOCKING",
+    "finding": "Four pre-existing installed AGENTS.md contract findings remain outside this dataset-only status promotion.",
+    "remediationAttempted": false
+  },
+  "evaluationEligibility": "NOT_ELIGIBLE",
+  "outputs": {
+    "rl": "NOT_EMITTED",
+    "preference": "NOT_EMITTED",
+    "evaluation": "NOT_EMITTED"
+  }
+}
