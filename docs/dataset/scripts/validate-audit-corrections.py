@@ -288,8 +288,9 @@ def main() -> int:
         DATASET / "curated/sft/0065-nonce-fixed-field-immutable-eight-byte.messages.json",
         DATASET / "curated/sft/0066-nonce-high-water-reservation.messages.json",
         DATASET / "curated/sft/0067-magraead-v1-envelope.messages.json",
+        DATASET / "curated/sft/0068-aes-key-use-audit-event.messages.json",
     ]
-    require(promoted_views == expected_promoted, f"expected only episodes 0020 through 0067 as CURATED_SFT, found {[path.name for path in promoted_views]}")
+    require(promoted_views == expected_promoted, f"expected only episodes 0020 through 0068 as CURATED_SFT, found {[path.name for path in promoted_views]}")
     for path in promoted_views:
         require(has_sft_tool_structure(load(path)), f"{path.name}: promoted SFT lacks faithful structured tool/observation/patch/RED/GREEN evidence")
     quarantined_views = sorted((DATASET / "curated/quarantine").glob("*.json"))
@@ -381,6 +382,7 @@ def main() -> int:
             "0065-nonce-fixed-field-immutable-eight-byte",
             "0066-nonce-high-water-reservation",
             "0067-magraead-v1-envelope",
+            "0068-aes-key-use-audit-event",
         }
         expected_status = "CURATED_SFT" if promoted else "BEHAVIOR_VERIFIED"
         require(entry.get("effectiveCurationStatus") == expected_status, f"{episode_id}: effective curation status mismatch")
@@ -11314,16 +11316,22 @@ def main() -> int:
             require(expected_decision_text_0067 in curator_events_text_0067,
                     f"episode 0067 curator trace lacks approval binding {expected_decision_text_0067}")
 
-    # Episode 0068 is raw behavior evidence pending independent curator review.
+    # Episode 0068: exact byte-reviewed AES key-use audit-event promotion.
     episode_id_0068 = "0068-aes-key-use-audit-event"
     raw_path_0068 = DATASET / f"raw/v2/{episode_id_0068}.json"
     candidate_path_0068 = DATASET / f"curated/quarantine/{episode_id_0068}.messages.json"
+    promoted_path_0068 = DATASET / f"curated/sft/{episode_id_0068}.messages.json"
     trace_validation_path_0068 = DATASET / f"artifacts/{episode_id_0068}/trace-validation.json"
     verification_path_0068 = DATASET / f"artifacts/{episode_id_0068}/verification-evidence.json"
+    review_path_0068 = DATASET / "artifacts/final-curation/0068-independent-review.json"
+    promotion_path_0068 = DATASET / f"artifacts/{episode_id_0068}/sft-promotion.json"
     raw_0068 = raw.get(episode_id_0068, {})
     candidate_0068 = load(candidate_path_0068)
+    promoted_0068 = load(promoted_path_0068)
     trace_validation_0068 = load(trace_validation_path_0068)
     verification_0068 = load(verification_path_0068)
+    review_0068 = load(review_path_0068)
+    promotion_0068 = load(promotion_path_0068)
     entry_0068 = by_id.get(episode_id_0068, {})
     expected_hashes_0068 = {
         "raw": "c8fb033cf917d8723df98428b5e7e01be2fe5f70ca6ab34450153512bf63aa70",
@@ -11332,13 +11340,22 @@ def main() -> int:
         "patch": "3d5a4ae9ae856a574d545ea4e975a025a44a8487e69f806b0b107509515dad9e",
         "traceValidation": "52417172901f42fb5208002c26480b87c6dd837a4ac36e2f2d11a6fd431a091d",
         "verification": "a87bcd01cd4c7b734a038fed0852bbb808fb17e773d9e0caaa451e9d3cf8b9d6",
+        "review": "0cf9f3b4fcd64bd724aba15597497d09fe7885e2d4a24736c78db5d2fd143be6",
+        "promotion": "68ddbf932fd092e05e3773322b4b2d8f6caef413c9abf2ec467d2567a862ed2f",
     }
     require(digest(raw_path_0068) == expected_hashes_0068["raw"] and
             digest(candidate_path_0068) == expected_hashes_0068["candidate"] and
+            digest(promoted_path_0068) == expected_hashes_0068["candidate"] and
+            promoted_path_0068.read_bytes() == candidate_path_0068.read_bytes() and
+            promoted_0068 == candidate_0068 and
             digest(trace_validation_path_0068) == expected_hashes_0068["traceValidation"] and
             digest(verification_path_0068) == expected_hashes_0068["verification"] and
+            digest(review_path_0068) == expected_hashes_0068["review"] and
+            review_path_0068.stat().st_size == 13233 and
+            digest(promotion_path_0068) == expected_hashes_0068["promotion"] and
+            promotion_path_0068.stat().st_size == 8950 and
             digest(DATASET / f"artifacts/{episode_id_0068}/worktree.patch") == expected_hashes_0068["patch"],
-            "episode 0068 immutable artifact hashes mismatch")
+            "episode 0068 immutable, export, review, or promotion artifact hashes mismatch")
     canonical_messages_0068 = hashlib.sha256(json.dumps(
         candidate_0068.get("messages", []), sort_keys=True, separators=(",", ":"),
         ensure_ascii=False).encode("utf-8")).hexdigest()
@@ -11378,23 +11395,92 @@ def main() -> int:
             len(verification_0068.get("scope", {}).get("exactChangedPaths", [])) == 7 and
             verification_0068.get("partitionFamily") == "kms-aes-gcm-vocabulary",
             "episode 0068 behavior atomicity, strict caller/type, reflection secrecy, scope, or partition mismatch")
+    expected_co_partition_0068 = [
+        "0063-closed-adr0013-aes-vocabulary",
+        "0064-keymetadata-aes-compatibility-eligibility",
+        "0065-nonce-fixed-field-immutable-eight-byte",
+        "0066-nonce-high-water-reservation",
+        "0067-magraead-v1-envelope",
+    ]
+    require(candidate_0068.get("curationStatus") == "QUARANTINED" and
+            candidate_0068.get("independentApprovalRequired") is True and
+            candidate_0068.get("quarantine") == {
+                "promotionBlocked": True,
+                "disposition": "NEEDS_INDEPENDENT_CURATOR_REVIEW",
+                "reason": "Mechanically validated minimized derivation remains blocked pending separate read-only curation.",
+            } and candidate_0068.get("outputs") == {
+                "rl": "NOT_EMITTED", "preference": "NOT_EMITTED", "evaluation": "NOT_EMITTED"},
+            "episode 0068 immutable quarantine wording or output exclusions changed")
+    for ref_0068 in review_0068.get("reviewedArtifacts", []):
+        local_ref(ref_0068, "episode 0068 curator reviewed artifact")
+    local_ref(review_0068.get("approvedExport", {}), "episode 0068 approved export")
+    local_ref(entry_0068.get("promotionEvidence", {}), "episode 0068 promotion overlay")
+    require(review_0068.get("decision") == "CURATED_SFT" and
+            review_0068.get("curatorProvenance", {}).get("decisionTraceId") ==
+            "183bc7db-a492-41fd-91e0-3d219131a3d9" and
+            review_0068.get("curatorProvenance", {}).get("promotionAuthorized") is True and
+            review_0068.get("reviewedArtifact", {}).get("sha256") == expected_hashes_0068["candidate"] and
+            review_0068.get("reviewedArtifact", {}).get("dispositionAtReview") ==
+            "NEEDS_INDEPENDENT_CURATOR_REVIEW" and
+            review_0068.get("approvedExport", {}).get("sha256") == expected_hashes_0068["candidate"] and
+            review_0068.get("approvedExport", {}).get("byteIdenticalToReviewedArtifact") is True and
+            review_0068.get("blockingFindings") == [] and
+            review_0068.get("replayValidation", {}).get("status") == "NOT_CLAIMED_BY_CURATOR" and
+            review_0068.get("requirementCoverage", {}).get("coverage") == "PARTIAL_DOMAIN_EVIDENCE" and
+            review_0068.get("requirementCoverage", {}).get("scenarioCompletion") == "NOT_CLAIMED" and
+            review_0068.get("persistenceRequest", {}).get("synchronizeRawCount") == 68 and
+            review_0068.get("persistenceRequest", {}).get("synchronizePromotedCount") == 49 and
+            review_0068.get("persistenceRequest", {}).get("synchronizeOriginalQuarantineViewCount") == 68 and
+            review_0068.get("persistenceRequest", {}).get("synchronizeCorrectionCandidateCount") == 2 and
+            review_0068.get("persistenceRequest", {}).get("synchronizeTotalQuarantineArtifactCount") == 70,
+            "episode 0068 independent approval does not bind exact bytes, warnings, partial coverage, or counts")
+    require(promotion_0068.get("status") == "CURATED_SFT" and
+            promotion_0068.get("rawEpisode", {}).get("sha256") == expected_hashes_0068["raw"] and
+            promotion_0068.get("reviewedArtifact", {}).get("sha256") == expected_hashes_0068["candidate"] and
+            promotion_0068.get("promotedArtifact", {}).get("sha256") == expected_hashes_0068["candidate"] and
+            promotion_0068.get("promotedArtifact", {}).get("byteIdenticalToReviewedArtifact") is True and
+            promotion_0068.get("independentCuration", {}).get("reviewSha256") == expected_hashes_0068["review"] and
+            promotion_0068.get("quarantineWording") == {
+                "curationStatus": "QUARANTINED",
+                "promotionBlocked": True,
+                "disposition": "NEEDS_INDEPENDENT_CURATOR_REVIEW",
+                "reason": "Mechanically validated minimized derivation remains blocked pending separate read-only curation.",
+            } and promotion_0068.get("chronologyPreservation", {}).get(
+                "zeroPendingDryRunSkippedDiagnosticsPreservedNotGreen") is True and
+            promotion_0068.get("persistenceSynchronization", {}).get(
+                "auditValidatorCountsAfterPromotion") == {
+                    "raw": 68,
+                    "promoted": 49,
+                    "originalQuarantineViews": 68,
+                    "correctionCandidates": 2,
+                    "totalQuarantineArtifacts": 70,
+                },
+            "episode 0068 promotion, quarantine wording, diagnostic warning, or counts mismatch")
     require(entry_0068.get("sha256") == expected_hashes_0068["raw"] and
             entry_0068.get("datasetWriterStatus") == "ACCEPTED_RAW" and
-            entry_0068.get("effectiveCurationStatus") == "BEHAVIOR_VERIFIED" and
-            entry_0068.get("promotionBlocked") is True and
-            entry_0068.get("independentCuratorReviewRequested") is True and
+            entry_0068.get("effectiveCurationStatus") == "CURATED_SFT" and
+            entry_0068.get("promotionBlocked") is False and
+            entry_0068.get("independentCuratorReviewRequested") is False and
+            entry_0068.get("sftEligibility", {}).get("status") == "APPROVED" and
             entry_0068.get("derivedSftView", {}).get("sha256") == expected_hashes_0068["candidate"] and
-            entry_0068.get("derivedSftView", {}).get("status") == "QUARANTINED" and
+            entry_0068.get("derivedSftView", {}).get("status") == "CURATED_SFT" and
+            entry_0068.get("derivedSftView", {}).get("quarantineDispositionPreserved") ==
+            "NEEDS_INDEPENDENT_CURATOR_REVIEW" and
+            entry_0068.get("curatorDecision", {}).get("traceId") ==
+            "183bc7db-a492-41fd-91e0-3d219131a3d9" and
+            entry_0068.get("curatorDecision", {}).get("reviewSha256") == expected_hashes_0068["review"] and
+            entry_0068.get("promotionEvidence", {}).get("sha256") == expected_hashes_0068["promotion"] and
             entry_0068.get("toolRegistryProvenance", {}).get("valuesAgree") is False and
+            entry_0068.get("requirementCoverage", {}).get("coverage") == "PARTIAL_DOMAIN_EVIDENCE" and
+            entry_0068.get("requirementCoverage", {}).get("scenarioCompletion") == "NOT_CLAIMED" and
             entry_0068.get("partitionFamily") == "kms-aes-gcm-vocabulary" and
-            entry_0068.get("coPartitionWith") == [
-                "0063-closed-adr0013-aes-vocabulary",
-                "0064-keymetadata-aes-compatibility-eligibility",
-                "0065-nonce-fixed-field-immutable-eight-byte",
-                "0066-nonce-high-water-reservation",
-                "0067-magraead-v1-envelope"],
-            "episode 0068 manifest quarantine, registry, or partition binding mismatch")
+            entry_0068.get("coPartitionWith") == expected_co_partition_0068,
+            "episode 0068 manifest promotion, review binding, warnings, or partition mismatch")
     require(entry_0068.get("outputs") == {
+                "evaluation": "NOT_EMITTED", "preference": "NOT_EMITTED", "rl": "NOT_EMITTED"} and
+            review_0068.get("exclusions") == {
+                "evaluation": "NOT_EMITTED", "preference": "NOT_EMITTED", "rl": "NOT_EMITTED"} and
+            promotion_0068.get("outputs") == {
                 "evaluation": "NOT_EMITTED", "preference": "NOT_EMITTED", "rl": "NOT_EMITTED"} and
             not (DATASET / f"rl/v1/sidecars/{episode_id_0068}.json").exists() and
             not (DATASET / f"rl/v1/preferences/{episode_id_0068}.json").exists() and
@@ -11424,20 +11510,67 @@ def main() -> int:
                 metadata_0068.get("toolRegistryFingerprint") ==
                 "e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5",
                 "episode 0068 source runtime/metadata registry warning mismatch")
+    curator_trace_0068 = review_0068.get("curatorProvenance", {}).get("sealedTrace", {})
+    resolved_curator_0068 = {
+        name: trace_ref(curator_trace_0068.get(name, {}),
+                        "episode 0068 curator", args.sealed_traces)
+        for name in ("events", "metadata", "seal")
+    }
+    if args.sealed_traces and all(resolved_curator_0068.values()):
+        curator_seal_0068 = load(resolved_curator_0068["seal"])
+        curator_metadata_0068 = load(resolved_curator_0068["metadata"])
+        require(curator_seal_0068.get("complete") is True and
+                curator_seal_0068.get("exitCode") == 0 and
+                curator_seal_0068.get("eventCount") == 245 and
+                curator_seal_0068.get("eventsSha256") ==
+                curator_trace_0068.get("events", {}).get("sha256") and
+                curator_seal_0068.get("metadataSha256") ==
+                curator_trace_0068.get("metadata", {}).get("sha256") and
+                curator_seal_0068.get("initialGit", {}).get("head") ==
+                "5e46e94ee78af45153a4209d605bd151bd7d3738" and
+                curator_seal_0068.get("finalGit", {}).get("head") ==
+                "5e46e94ee78af45153a4209d605bd151bd7d3738" and
+                curator_metadata_0068.get("agent") == "dataset-curator" and
+                curator_metadata_0068.get("promptVersion") == "bdd-java-dataset-curator-v2" and
+                curator_metadata_0068.get("captureMode") == "RAW_EVENT_STREAM",
+                "episode 0068 curator sealed trace provenance mismatch")
+        audit_event_chain(resolved_curator_0068["events"], curator_seal_0068,
+                          "episode 0068 curator")
+        require(audit_event_pairs(resolved_curator_0068["events"],
+                                  "episode 0068 curator") == (62, 62, 62),
+                "episode 0068 curator tool proof is not 62/62/62")
+        curator_events_text_0068 = resolved_curator_0068["events"].read_text(encoding="utf-8")
+        for expected_decision_text_0068 in (
+            '\\"curatorStatus\\": \\"APPROVED\\"',
+            '\\"decision\\": \\"CURATED_SFT_STATUS_ONLY_PROMOTION\\"',
+            '\\"status\\": \\"CURATED_SFT_STATUS_ONLY_PROMOTION\\"',
+            expected_hashes_0068["raw"],
+            expected_hashes_0068["candidate"],
+            expected_hashes_0068["messagesCanonical"],
+            expected_hashes_0068["patch"],
+            expected_hashes_0068["traceValidation"],
+            expected_hashes_0068["verification"],
+            "PASS_NO_SELECTED_PARALLEL_GROUPS",
+            "PASS_PARTIAL_DOMAIN_NO_SCENARIO_COMPLETION",
+            "kms-aes-gcm-vocabulary",
+            "0067-magraead-v1-envelope",
+        ):
+            require(expected_decision_text_0068 in curator_events_text_0068,
+                    f"episode 0068 curator trace lacks approval binding {expected_decision_text_0068}")
 
     # README corpus counts and status ranges are accepted only when they match the
     # mechanically enumerated raw, promoted, quarantine, and manifest classifications.
     readme_text = (DATASET / "README.md").read_text(encoding="utf-8")
-    require(len(raw) == 68 and len(promoted_views) == 48 and
+    require(len(raw) == 68 and len(promoted_views) == 49 and
             len(original_quarantined_views) == 68 and len(quarantined_views) == 70,
-            "README corpus-count prerequisites are not 68 raw / 48 promoted / "
+            "README corpus-count prerequisites are not 68 raw / 49 promoted / "
             "68 original quarantine views plus two separately named correction candidates")
     require(all(by_id.get(episode_id, {}).get("behaviorVerification", {}).get("status") == "VERIFIED"
                 for episode_id in raw),
             "README historical BEHAVIOR_VERIFIED count is not supported by manifest behavior verification")
     require("`raw/v2/` contains 68 immutable structured episode records" in readme_text and
             "All 68 raw behaviors remain historically `BEHAVIOR_VERIFIED`" in readme_text and
-            "Episodes `0020` through `0067` provide 48 final `CURATED_SFT` exports" in readme_text and
+            "Episodes `0020` through `0068` provide 49 final `CURATED_SFT` exports" in readme_text and
             "Episode `0066` was promoted only after a fresh independent rereview approved its separately named chronology-corrected candidate" in readme_text and
             "Independent curator trace `0d967a4b-730b-426d-a4ad-0a5c9c9a113f` approved exact candidate SHA-256" in readme_text and
             "Independent curator trace `ea06d80b-8e55-45d3-8a84-0d5d36b0a1fc` approved exact candidate SHA-256" in readme_text and
@@ -11459,6 +11592,7 @@ def main() -> int:
             "Independent curator trace `0dddd053-ce08-4b54-9e46-81a661c2a9d7` approved exact candidate SHA-256 `7651485879ac8996bc584969ac7957b57d1ee925b6f63c569607df011954cfa3`" in readme_text and
             "Fresh independent curator trace `c5d81bae-f55b-4728-9045-7c50cc5601f0` approved episode `0066`'s exact chronology-corrected 24-pair/49-message candidate SHA-256 `761e97db29b94fb91a3c4e177a2f1a79ef0ceda60688aa54d9fe36f2ce91dbab`" in readme_text and
             "Independent curator trace `94b20174-28a8-4aa5-ba72-63aaa8c1f948` approved episode `0067`'s exact 38-pair/78-message candidate SHA-256 `f0d714e19bee2855a49f4bebe2ea9e96b5b6fec0422d738ba94d7633e012ffab`" in readme_text and
+            "Independent curator trace `183bc7db-a492-41fd-91e0-3d219131a3d9` approved episode `0068`'s exact 33-pair/68-message candidate SHA-256 `559dde9e54613038c3f8f5f084351ab2f4a90b7647dbdcadcaec5fab49695f85`" in readme_text and
             "disposition `NEEDS_INDEPENDENT_CURATOR_REVIEW`" in readme_text and
             "All 68 original per-episode quarantine views remain preserved" in readme_text and
             "70 quarantine artifacts total" in readme_text and
@@ -11473,7 +11607,7 @@ def main() -> int:
             "episodes 0050–0062 and incident `incident-0006-javaspec-nested-enum-return-type-support` are co-partitioned in `kms-key-policy-identity`" in readme_text and
             "Episode 0063 starts `kms-aes-gcm-vocabulary`; episodes 0064, 0065, 0066, 0067, and 0068 are co-partitioned with it" in readme_text and
             "policy-denial-event-nested-return-type-defect-retry" in readme_text and
-            "contains episodes 0020 through 0067" in readme_text,
+            "contains episodes 0020 through 0068" in readme_text,
             "README corpus counts, curation range, or partition range are stale")
 
     if failures:
