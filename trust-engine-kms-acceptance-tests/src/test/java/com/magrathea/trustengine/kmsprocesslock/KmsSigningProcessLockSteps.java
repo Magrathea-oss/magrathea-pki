@@ -14,6 +14,7 @@ import com.magrathea.trustengine.application.kms.key.CommittedAuditedSigningOper
 import com.magrathea.trustengine.application.kms.key.ContentSigningAlgorithm;
 import com.magrathea.trustengine.application.kms.key.GenerateKeyCommand;
 import com.magrathea.trustengine.application.kms.key.GenerateKeyResult;
+import com.magrathea.trustengine.application.kms.key.GeneratedAsymmetricKey;
 import com.magrathea.trustengine.application.kms.key.GenerateKeyUseCase;
 import com.magrathea.trustengine.application.kms.key.PlaintextPrivateKeyCustodyConstraint;
 import com.magrathea.trustengine.application.kms.key.SigningAuditEvent;
@@ -393,7 +394,8 @@ public final class KmsSigningProcessLockSteps {
         assertArrayEquals(providerSignature, releasedSignature);
         Signature verifier = Signature.getInstance("SHA256withECDSA");
         verifier.initVerify(KeyFactory.getInstance("EC").generatePublic(
-                new X509EncodedKeySpec(generatedKey.subjectPublicKeyInfo())));
+                new X509EncodedKeySpec(
+                        ((GeneratedAsymmetricKey) generatedKey).subjectPublicKeyInfo())));
         verifier.update(contentA);
         assertTrue(verifier.verify(exactStored));
     }

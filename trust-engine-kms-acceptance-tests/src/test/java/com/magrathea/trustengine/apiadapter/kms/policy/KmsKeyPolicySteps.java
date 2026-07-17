@@ -13,6 +13,7 @@ import com.magrathea.trustengine.application.kms.key.ContentSigningAlgorithm;
 import com.magrathea.trustengine.application.kms.key.ContentSigningProviderPort;
 import com.magrathea.trustengine.application.kms.key.GenerateKeyCommand;
 import com.magrathea.trustengine.application.kms.key.GenerateKeyResult;
+import com.magrathea.trustengine.application.kms.key.GeneratedAsymmetricKey;
 import com.magrathea.trustengine.application.kms.key.GenerateKeyUseCase;
 import com.magrathea.trustengine.application.kms.key.PlaintextPrivateKeyCustodyConstraint;
 import com.magrathea.trustengine.application.kms.key.PolicyEnforcedAuditedSignContentUseCase;
@@ -304,7 +305,8 @@ public class KmsKeyPolicySteps {
     public void contentIsHashedExactlyOnce(int digestBits) throws Exception {
         assertEquals(256, digestBits);
         var publicKey = KeyFactory.getInstance("EC").generatePublic(
-                new X509EncodedKeySpec(generatedKey.subjectPublicKeyInfo()));
+                new X509EncodedKeySpec(
+                        ((GeneratedAsymmetricKey) generatedKey).subjectPublicKeyInfo()));
         Signature originalContentVerifier = Signature.getInstance("SHA256withECDSA");
         originalContentVerifier.initVerify(publicKey);
         originalContentVerifier.update(content);

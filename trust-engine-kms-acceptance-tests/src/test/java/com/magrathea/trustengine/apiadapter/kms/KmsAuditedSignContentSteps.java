@@ -13,6 +13,7 @@ import com.magrathea.trustengine.application.kms.key.ContentSigningAlgorithm;
 import com.magrathea.trustengine.application.kms.key.ContentSigningProviderPort;
 import com.magrathea.trustengine.application.kms.key.GenerateKeyCommand;
 import com.magrathea.trustengine.application.kms.key.GenerateKeyResult;
+import com.magrathea.trustengine.application.kms.key.GeneratedAsymmetricKey;
 import com.magrathea.trustengine.application.kms.key.GenerateKeyUseCase;
 import com.magrathea.trustengine.application.kms.key.PlaintextPrivateKeyCustodyConstraint;
 import com.magrathea.trustengine.application.kms.key.RecoverableKeyCustodyPort;
@@ -309,7 +310,8 @@ public class KmsAuditedSignContentSteps {
         assertArrayEquals(releasedSignature, exactResult.derSignature());
         Signature verifier = Signature.getInstance("SHA256withECDSA");
         verifier.initVerify(KeyFactory.getInstance("EC").generatePublic(
-                new X509EncodedKeySpec(generatedKey.subjectPublicKeyInfo())));
+                new X509EncodedKeySpec(
+                        ((GeneratedAsymmetricKey) generatedKey).subjectPublicKeyInfo())));
         verifier.update(content);
         assertTrue(verifier.verify(exactResult.derSignature()));
         assertTrue(committedOperation.terminalResultCommitment().matches("[0-9a-f]{64}"));

@@ -3,17 +3,9 @@ package com.magrathea.trustengine.application.kms.key;
 import com.magrathea.trustengine.kms.key.KeyHandle;
 import com.magrathea.trustengine.kms.key.KeyMetadata;
 
-public record GenerateKeyResult(
-        KeyHandle keyHandle,
-        byte[] subjectPublicKeyInfo,
-        KeyMetadata metadata
-) {
-    public GenerateKeyResult {
-        subjectPublicKeyInfo = subjectPublicKeyInfo.clone();
-    }
+/** Provider-neutral generated-key result with material-safe asymmetric and secret variants. */
+public sealed interface GenerateKeyResult permits GeneratedAsymmetricKey, GeneratedSecretKey {
+    KeyHandle keyHandle();
 
-    @Override
-    public byte[] subjectPublicKeyInfo() {
-        return subjectPublicKeyInfo.clone();
-    }
+    KeyMetadata metadata();
 }

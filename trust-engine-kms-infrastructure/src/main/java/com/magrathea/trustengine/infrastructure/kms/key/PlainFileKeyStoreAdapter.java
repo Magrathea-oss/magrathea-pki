@@ -37,6 +37,8 @@ import java.security.PrivateKey;
 import java.security.SecureRandom;
 import java.security.spec.ECGenParameterSpec;
 import java.security.spec.PKCS8EncodedKeySpec;
+import javax.crypto.KeyGenerator;
+import javax.crypto.SecretKey;
 import java.util.Arrays;
 import java.util.Base64;
 import java.util.List;
@@ -46,12 +48,19 @@ import java.util.Optional;
 import java.util.Set;
 
 /**
- * Restricted, non-compliant plaintext private-key custody for explicitly selected bootstrap and
- * development environments only.
+ * Restricted, non-compliant plaintext private-and-secret key custody for explicitly selected
+ * bootstrap and development environments only.
  *
- * <p>This adapter stores unencrypted PKCS#8 private-key bytes. It makes no regulated-production
- * custody or compliance claim and must not be selected where encrypted software custody or
- * hardware-backed custody is required.</p>
+ * <p>This adapter stores unencrypted PKCS#8 private-key bytes and, only under the separate explicit
+ * acknowledgement, raw AES-256 secret bytes. It makes no regulated-production custody or
+ * compliance claim and must not be selected where encrypted software custody or hardware-backed
+ * custody is required.</p>
+ *
+ * <p>Traceability: REQ-KMS-KEY-LIFECYCLE-001, REQ-KMS-KEY-LIFECYCLE-002,
+ * REQ-KMS-PLAINTEXT-CUSTODY-001, and the admitted generation subset of
+ * REQ-KMS-PLAINTEXT-CUSTODY-017; {@code features/kms/key-lifecycle.feature} and
+ * {@code features/kms/restricted-plaintext-custody.feature}; ARC42 requirements appendix,
+ * KMS Key Lifecycle Management and Restricted Plaintext Custody.</p>
  */
 public final class PlainFileKeyStoreAdapter implements
         KeyCustodyPort,
@@ -65,6 +74,7 @@ public final class PlainFileKeyStoreAdapter implements
 
     private final Path custodyDirectory;
     private final SecureRandom secureRandom;
+    private final boolean unencryptedPrivateAndSecretKeysAcknowledged;
     private final OpaqueHandleTokenGenerator handleTokenGenerator;
     private final PendingFileTokenGenerator pendingFileTokenGenerator;
     private final CustodyPublicationDurability publicationDurability;
@@ -74,6 +84,7 @@ public final class PlainFileKeyStoreAdapter implements
     private PlainFileKeyStoreAdapter(
             Path custodyDirectory,
             SecureRandom secureRandom,
+            boolean unencryptedPrivateAndSecretKeysAcknowledged,
             OpaqueHandleTokenGenerator handleTokenGenerator,
             PendingFileTokenGenerator pendingFileTokenGenerator,
             CustodyPublicationDurability publicationDurability,
@@ -81,7 +92,9 @@ public final class PlainFileKeyStoreAdapter implements
             UserPrincipal expectedFilesystemOwner,
             CustodyFilesystemCapabilityProbe filesystemCapabilityProbe) {
         this.custodyDirectory = custodyDirectory.toAbsolutePath().normalize();
-        this.secureRandom = secureRandom;
+        this.secureRandom = Objects.requireNonNull(secureRandom, "secureRandom");
+        this.unencryptedPrivateAndSecretKeysAcknowledged =
+                unencryptedPrivateAndSecretKeysAcknowledged;
         this.handleTokenGenerator = Objects.requireNonNull(handleTokenGenerator, "handleTokenGenerator");
         this.pendingFileTokenGenerator =
                 Objects.requireNonNull(pendingFileTokenGenerator, "pendingFileTokenGenerator");
@@ -94,6 +107,7 @@ public final class PlainFileKeyStoreAdapter implements
             this.recoveryIndex = new CustodyRecoveryIndex(
                     this.custodyDirectory,
                     this.expectedFilesystemOwner,
+                    this.unencryptedPrivateAndSecretKeysAcknowledged,
                     new FileChannelCustodyPublicationDurability(),
                     Objects.requireNonNull(recoveryIndexDurability, "recoveryIndexDurability"));
         } catch (IOException failure) {
@@ -115,6 +129,7 @@ public final class PlainFileKeyStoreAdapter implements
         return new PlainFileKeyStoreAdapter(
                 configuration.custodyDirectory(),
                 secureRandom,
+                configuration.unencryptedPrivateAndSecretKeysAcknowledged(),
                 () -> nextCSPRNGToken(secureRandom),
                 () -> nextCSPRNGToken(secureRandom),
                 new FileChannelCustodyPublicationDurability(),
@@ -174,11 +189,35 @@ public final class PlainFileKeyStoreAdapter implements
             OpaqueHandleTokenGenerator handleTokenGenerator,
             CustodyPublicationDurability publicationDurability,
             RecoveryIndexDurability recoveryIndexDurability) {
+        return selectedForAcceptance(
+                configuration,
+                handleTokenGenerator,
+                publicationDurability,
+                recoveryIndexDurability,
+                new SecureRandom());
+    }
+
+    /**
+     * Initializes the adapter with an injected CSPRNG for generation-path acceptance evidence.
+     *
+     * @param configuration selected adapter configuration
+     * @param handleTokenGenerator acceptance-controlled token source
+     * @param publicationDurability filesystem publication durability
+     * @param recoveryIndexDurability recovery-index frame durability
+     * @param secureRandom injected CSPRNG used by Java 21 key and nonce generation
+     * @return initialized restricted plaintext custody adapter
+     */
+    public static PlainFileKeyStoreAdapter selectedForAcceptance(
+            PlainFileKeyStoreConfiguration configuration,
+            OpaqueHandleTokenGenerator handleTokenGenerator,
+            CustodyPublicationDurability publicationDurability,
+            RecoveryIndexDurability recoveryIndexDurability,
+            SecureRandom secureRandom) {
         configuration.validateForStartup();
-        SecureRandom secureRandom = new SecureRandom();
         return new PlainFileKeyStoreAdapter(
                 configuration.custodyDirectory(),
                 secureRandom,
+                configuration.unencryptedPrivateAndSecretKeysAcknowledged(),
                 handleTokenGenerator,
                 () -> nextCSPRNGToken(secureRandom),
                 publicationDurability,
@@ -233,6 +272,7 @@ public final class PlainFileKeyStoreAdapter implements
         return new PlainFileKeyStoreAdapter(
                 configuration.custodyDirectory(),
                 new SecureRandom(),
+                configuration.unencryptedPrivateAndSecretKeysAcknowledged(),
                 handleTokenGenerator,
                 pendingFileTokenGenerator,
                 publicationDurability,
@@ -244,6 +284,10 @@ public final class PlainFileKeyStoreAdapter implements
     @Override
     public CustodiedKey generateAndStore(KeyMetadata metadata) {
         try {
+            if (metadata.algorithm() == KmsKeyAlgorithm.AES_256) {
+                requireRawSecretMaterialAcknowledgement();
+                return generateAndStoreAes256(metadata);
+            }
             KeyPair keyPair = generateKeyPair(metadata.algorithm());
             byte[] privateKey = keyPair.getPrivate().getEncoded();
             byte[] subjectPublicKeyInfo = keyPair.getPublic().getEncoded();
@@ -253,7 +297,10 @@ public final class PlainFileKeyStoreAdapter implements
                     continue;
                 }
                 try {
-                    publishExclusively(handle, privateKey);
+                    publishExclusively(
+                            handle,
+                            privateKey,
+                            CustodyRecoveryIndex.MaterialKind.ASYMMETRIC_PKCS8);
                     recoveryIndex.appendCommitted(handle, metadata, subjectPublicKeyInfo, privateKey);
                     return new CustodiedKey(handle, subjectPublicKeyInfo);
                 } catch (FinalPathCollision collision) {
@@ -262,6 +309,41 @@ public final class PlainFileKeyStoreAdapter implements
             }
         } catch (GeneralSecurityException | IOException failure) {
             throw new KeyCustodyFailure("Restricted plaintext key generation or storage failed", failure);
+        }
+    }
+
+    private CustodiedKey generateAndStoreAes256(KeyMetadata metadata)
+            throws GeneralSecurityException, IOException {
+        KeyGenerator generator = KeyGenerator.getInstance("AES");
+        generator.init(256, secureRandom);
+        SecretKey generated = generator.generateKey();
+        byte[] secretKey = generated.getEncoded();
+        if (secretKey == null || secretKey.length != 32) {
+            throw new GeneralSecurityException("Java AES KeyGenerator did not produce exactly 256 bits");
+        }
+        byte[] nonceFixedField = new byte[8];
+        secureRandom.nextBytes(nonceFixedField);
+        while (true) {
+            KeyHandle handle = nextHandle();
+            if (recoveryIndex.isReserved(handle)) {
+                continue;
+            }
+            try {
+                publishExclusively(
+                        handle, secretKey, CustodyRecoveryIndex.MaterialKind.RAW_AES_256);
+                recoveryIndex.appendSecretCommitted(
+                        handle, metadata, secretKey, nonceFixedField, 0L);
+                return new CustodiedKey(handle, new byte[0]);
+            } catch (FinalPathCollision collision) {
+                // Keep the same generated key and nonce context while allocating a fresh handle.
+            }
+        }
+    }
+
+    private void requireRawSecretMaterialAcknowledgement() {
+        if (!unencryptedPrivateAndSecretKeysAcknowledged) {
+            throw PlaintextCustodyConfigurationFailure.missingAcknowledgement(
+                    PlainFileKeyStoreConfiguration.PRIVATE_AND_SECRET_ACKNOWLEDGEMENT_CONFIGURATION_KEY);
         }
     }
 
@@ -440,14 +522,17 @@ public final class PlainFileKeyStoreAdapter implements
         return Base64.getUrlEncoder().withoutPadding().encodeToString(entropy);
     }
 
-    private void publishExclusively(KeyHandle handle, byte[] privateKey) throws IOException {
+    private void publishExclusively(
+            KeyHandle handle,
+            byte[] material,
+            CustodyRecoveryIndex.MaterialKind materialKind) throws IOException {
         verifyCustodyDirectoryBoundary();
-        Path destination = custodyDirectory.resolve(handle.token() + ".pk8");
+        Path destination = custodyDirectory.resolve(handle.token() + materialKind.suffix());
         rejectUnsafeFinalPathOrReportCollision(destination);
-        CreatedPendingFile pending = createRestrictedPendingFile();
+        CreatedPendingFile pending = createRestrictedPendingFile(materialKind.suffix());
         boolean published = false;
         try {
-            publicationDurability.writeAndForce(pending.path(), privateKey);
+            publicationDurability.writeAndForce(pending.path(), material);
             try {
                 publicationDurability.publishAtomicallyWithoutReplacement(pending.path(), destination);
             } catch (FileAlreadyExistsException collision) {
@@ -465,8 +550,9 @@ public final class PlainFileKeyStoreAdapter implements
         }
     }
 
-    private CreatedPendingFile createRestrictedPendingFile() throws IOException {
-        Path pending = custodyDirectory.resolve(".pending-key-" + pendingFileTokenGenerator.nextToken() + ".pk8");
+    private CreatedPendingFile createRestrictedPendingFile(String suffix) throws IOException {
+        Path pending = custodyDirectory.resolve(
+                ".pending-key-" + pendingFileTokenGenerator.nextToken() + suffix);
         try {
             FileAttribute<Set<PosixFilePermission>> permissions =
                     PosixFilePermissions.asFileAttribute(FILE_PERMISSIONS);

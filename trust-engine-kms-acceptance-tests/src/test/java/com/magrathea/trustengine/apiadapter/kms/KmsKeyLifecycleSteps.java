@@ -10,6 +10,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.magrathea.trustengine.application.kms.key.DisableKeyUseCase;
 import com.magrathea.trustengine.application.kms.key.GenerateKeyCommand;
 import com.magrathea.trustengine.application.kms.key.GenerateKeyResult;
+import com.magrathea.trustengine.application.kms.key.GeneratedAsymmetricKey;
+import com.magrathea.trustengine.application.kms.key.GeneratedSecretKey;
 import com.magrathea.trustengine.application.kms.key.GenerateKeyUseCase;
 import com.magrathea.trustengine.application.kms.key.KeyAuditEvent;
 import com.magrathea.trustengine.application.kms.key.KeyAuditEventType;
@@ -19,9 +21,16 @@ import com.magrathea.trustengine.application.kms.key.KeyNotUsableException;
 import com.magrathea.trustengine.application.kms.key.PlaintextPrivateKeyCustodyConstraint;
 import com.magrathea.trustengine.application.kms.key.RecoveredCustodiedKey;
 import com.magrathea.trustengine.apiadapter.kms.KmsKeyLifecycleCucumberConfiguration.RecordingKeyAuditPort;
+import com.magrathea.trustengine.infrastructure.kms.key.AuditOutboxDurability;
 import com.magrathea.trustengine.infrastructure.kms.key.CommittedKeyAuditRecord;
+import com.magrathea.trustengine.infrastructure.kms.key.CustodyPublicationDurability;
+import com.magrathea.trustengine.infrastructure.kms.key.FileChannelAuditOutboxDurability;
+import com.magrathea.trustengine.infrastructure.kms.key.FileChannelCustodyPublicationDurability;
+import com.magrathea.trustengine.infrastructure.kms.key.FileChannelRecoveryIndexDurability;
 import com.magrathea.trustengine.infrastructure.kms.key.PlainFileKeyStoreAdapter;
 import com.magrathea.trustengine.infrastructure.kms.key.PlainFileKeyStoreConfiguration;
+import com.magrathea.trustengine.infrastructure.kms.key.PlaintextCustodyConfigurationFailure;
+import com.magrathea.trustengine.infrastructure.kms.key.RecoveryIndexDurability;
 import com.magrathea.trustengine.infrastructure.kms.key.RestrictedLocalKeyAuditOutboxAdapter;
 import com.magrathea.trustengine.kms.key.KeyLifecycleState;
 import com.magrathea.trustengine.kms.key.KeyMetadata;
@@ -34,13 +43,20 @@ import io.cucumber.java.en.And;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
+import java.io.ByteArrayInputStream;
+import java.io.DataInputStream;
 import java.io.IOException;
 import java.lang.reflect.RecordComponent;
+import java.nio.ByteBuffer;
+import java.nio.channels.FileChannel;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.attribute.PosixFilePermission;
 import java.security.KeyFactory;
+import java.security.MessageDigest;
 import java.security.PublicKey;
+import java.security.SecureRandom;
 import java.security.interfaces.ECPublicKey;
 import java.security.spec.PKCS8EncodedKeySpec;
 import java.security.spec.X509EncodedKeySpec;
@@ -51,6 +67,8 @@ import java.util.Base64;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.UUID;
 
 public class KmsKeyLifecycleSteps {
@@ -82,6 +100,17 @@ public class KmsKeyLifecycleSteps {
     private RecoveredCustodiedKey recoveredDisabledKey;
     private KeyNotUsableException disabledUseDenial;
     private int privateKeyProviderInvocationCount;
+    private final List<String> aesDurabilityOrder = new ArrayList<>();
+    private PlainFileKeyStoreConfiguration aesConfiguration;
+    private RestrictedLocalKeyAuditOutboxAdapter aesOutbox;
+    private RecordingSecureRandom aesSecureRandom;
+    private Path storedAesKey;
+    private AesIndexFrame pendingAesFrame;
+    private AesIndexFrame enabledAesFrame;
+    private boolean privateAndSecretAcknowledgementEnabled;
+    private boolean oldPrivateOnlyAcknowledgementProvedInsufficient;
+    private boolean noAesComplianceClaim;
+    private GeneratedAsymmetricKey ecRegressionResult;
 
     public KmsKeyLifecycleSteps(RecordingKeyAuditPort auditPort, Clock kmsClock) {
         this.auditPort = auditPort;
@@ -265,7 +294,7 @@ public class KmsKeyLifecycleSteps {
         assertEquals(enabled.label(), disabledMetadata.label());
         assertEquals(enabled.origin(), disabledMetadata.origin());
         assertEquals(enabled.createdAt(), disabledMetadata.createdAt());
-        assertArrayEquals(generatedKeyToDisable.subjectPublicKeyInfo(),
+        assertArrayEquals(asymmetric(generatedKeyToDisable).subjectPublicKeyInfo(),
                 recoveredDisabledKey.subjectPublicKeyInfo());
     }
 
@@ -310,11 +339,25 @@ public class KmsKeyLifecycleSteps {
         assertTrue(restrictedAdapterSelected);
         assertTrue(noComplianceClaim);
         Map<String, String> request = table.asMap(String.class, String.class);
+        Set<KmsKeyUsage> usages = Arrays.stream(request.get("usages").split(","))
+                .map(String::trim)
+                .map(token -> KmsKeyUsage.findByWireToken(token).orElseThrow())
+                .collect(java.util.stream.Collectors.toCollection(LinkedHashSet::new));
         result = useCase.generate(new GenerateKeyCommand(
                 caller,
                 KmsKeyAlgorithm.findByWireToken(request.get("algorithm")).orElseThrow(),
-                Set.of(KmsKeyUsage.findByWireToken(request.get("usages")).orElseThrow()),
+                usages,
                 request.get("label")));
+        if (result instanceof GeneratedSecretKey) {
+            storedAesKey = custodyDirectory.resolve(result.keyHandle().token() + ".aes256");
+            assertTrue(Files.isRegularFile(storedAesKey));
+            List<AesIndexFrame> frames = readAesIndexFrames();
+            assertEquals(2, frames.size(), "PENDING_AUDIT and ENABLED must each be durable frames");
+            pendingAesFrame = frames.get(0);
+            enabledAesFrame = frames.get(1);
+            aesDurabilityOrder.add("response-released");
+            return;
+        }
         try (var files = Files.list(custodyDirectory)) {
             List<Path> storedKeyFiles = files
                     .filter(path -> path.getFileName().toString().endsWith(".pk8"))
@@ -335,10 +378,11 @@ public class KmsKeyLifecycleSteps {
 
     @And("the KMS returns the public key encoded as DER SubjectPublicKeyInfo")
     public void derSubjectPublicKeyInfo() throws Exception {
+        GeneratedAsymmetricKey asymmetric = asymmetric(result);
         PublicKey publicKey = KeyFactory.getInstance("EC")
-                .generatePublic(new X509EncodedKeySpec(result.subjectPublicKeyInfo()));
+                .generatePublic(new X509EncodedKeySpec(asymmetric.subjectPublicKeyInfo()));
         assertTrue(publicKey instanceof ECPublicKey);
-        assertArrayEquals(publicKey.getEncoded(), result.subjectPublicKeyInfo());
+        assertArrayEquals(publicKey.getEncoded(), asymmetric.subjectPublicKeyInfo());
     }
 
     @And("the key metadata includes:")
@@ -359,10 +403,12 @@ public class KmsKeyLifecycleSteps {
     @And("the KMS response does not contain private key material")
     public void noPrivateMaterialInResponse() throws Exception {
         assertEquals(List.of("keyHandle", "subjectPublicKeyInfo", "metadata"),
-                Arrays.stream(GenerateKeyResult.class.getRecordComponents()).map(RecordComponent::getName).toList());
+                Arrays.stream(GeneratedAsymmetricKey.class.getRecordComponents())
+                        .map(RecordComponent::getName)
+                        .toList());
         byte[] storedBytes = Files.readAllBytes(storedPrivateKey);
         assertNotNull(KeyFactory.getInstance("EC").generatePrivate(new PKCS8EncodedKeySpec(storedBytes)));
-        assertFalse(Arrays.equals(storedBytes, result.subjectPublicKeyInfo()));
+        assertFalse(Arrays.equals(storedBytes, asymmetric(result).subjectPublicKeyInfo()));
         if (Files.getFileStore(storedPrivateKey).supportsFileAttributeView("posix")) {
             assertEquals(Set.of(PosixFilePermission.OWNER_READ, PosixFilePermission.OWNER_WRITE),
                     Files.getPosixFilePermissions(storedPrivateKey));
@@ -384,10 +430,494 @@ public class KmsKeyLifecycleSteps {
         assertEquals(EXPECTED_CREATED_AT, event.occurredAt());
     }
 
+    @Given("caller {string} is authenticated and authorized to generate a key")
+    public void authenticatedAndAuthorizedAesCaller(String callerIdentity) {
+        caller = callerIdentity;
+        assertFalse(callerIdentity.isBlank());
+    }
+
+    @And("the new explicit private-and-secret-material acknowledgement is enabled independently of the existing private-key-only acknowledgement")
+    public void enablePrivateAndSecretMaterialAcknowledgement() {
+        privateAndSecretAcknowledgementEnabled = true;
+        aesConfiguration = new PlainFileKeyStoreConfiguration(
+                custodyDirectory,
+                true,
+                true,
+                PlaintextPrivateKeyCustodyConstraint.PERMITTED,
+                ProcessHandle.current().info().user().orElseThrow());
+        aesSecureRandom = new RecordingSecureRandom();
+        CustodyPublicationDurability publication = new ObservingPublicationDurability(aesDurabilityOrder);
+        RecoveryIndexDurability index = new ObservingRecoveryIndexDurability(aesDurabilityOrder);
+        PlainFileKeyStoreAdapter custody = PlainFileKeyStoreAdapter.selectedForAcceptance(
+                aesConfiguration,
+                () -> "YWVzLTI1Ni1oYW5kbGUtMDAwMDE",
+                publication,
+                index,
+                aesSecureRandom);
+        aesOutbox = new RestrictedLocalKeyAuditOutboxAdapter(
+                auditOutboxDirectory,
+                new ObservingAuditDurability(aesDurabilityOrder));
+        aesDurabilityOrder.clear();
+        useCase = new GenerateKeyUseCase(custody, aesOutbox, kmsClock);
+    }
+
+    @And("the existing private-key-only acknowledgement alone is insufficient and is not reinterpreted as consent to store raw AES secret material")
+    public void privateOnlyAcknowledgementIsInsufficientForAes() throws IOException {
+        Path privateOnlyDirectory = custodyDirectory.resolve("private-only-acknowledgement");
+        PlainFileKeyStoreConfiguration privateOnly = new PlainFileKeyStoreConfiguration(
+                privateOnlyDirectory,
+                true,
+                PlaintextPrivateKeyCustodyConstraint.PERMITTED,
+                ProcessHandle.current().info().user().orElseThrow());
+        PlainFileKeyStoreAdapter adapter = PlainFileKeyStoreAdapter.selected(privateOnly);
+        PlaintextCustodyConfigurationFailure refusal = assertThrows(
+                PlaintextCustodyConfigurationFailure.class,
+                () -> adapter.generateAndStore(new KeyMetadata(
+                        KmsKeyAlgorithm.AES_256,
+                        Set.of(KmsKeyUsage.ENCRYPT, KmsKeyUsage.DECRYPT),
+                        "refused-aes-key",
+                        KeyLifecycleState.PENDING_AUDIT,
+                        KeyOrigin.GENERATED,
+                        EXPECTED_CREATED_AT)));
+        assertEquals(
+                PlainFileKeyStoreConfiguration.PRIVATE_AND_SECRET_ACKNOWLEDGEMENT_CONFIGURATION_KEY,
+                refusal.configurationKey());
+        try (var files = Files.list(privateOnlyDirectory)) {
+            assertFalse(files.anyMatch(path -> path.getFileName().toString().endsWith(".aes256")));
+        }
+        oldPrivateOnlyAcknowledgementProvedInsufficient = true;
+    }
+
+    @And("that environment makes no encrypted-custody, production-custody, HSM, regulatory, or compliance claim")
+    public void noAesProductionOrComplianceClaim() {
+        noAesComplianceClaim = true;
+        noComplianceClaim = true;
+    }
+
+    @Then("exactly {int} generated secret bytes are entrusted to restricted-local custody behind an opaque KeyHandle")
+    public void exactGeneratedSecretBytesAreCustodied(int expectedBytes) throws IOException {
+        assertTrue(privateAndSecretAcknowledgementEnabled);
+        assertTrue(oldPrivateOnlyAcknowledgementProvedInsufficient);
+        assertTrue(noAesComplianceClaim);
+        assertTrue(result instanceof GeneratedSecretKey);
+        assertEquals(expectedBytes, Files.size(storedAesKey));
+        assertTrue(result.keyHandle().token().matches("[A-Za-z0-9_-]+"));
+        assertEquals(result.keyHandle().token() + ".aes256", storedAesKey.getFileName().toString());
+        assertTrue(aesSecureRandom.generatedByteLengths().contains(32),
+                "the injected SecureRandom must supply Java AES KeyGenerator entropy");
+    }
+
+    @And("one exact generated {int}-byte nonce fixedField and initialNextCounter unsigned {int}-bit value {long} are durably bound to that key's single restricted-local encryption context")
+    public void exactNonceContextIsDurablyBound(int fixedFieldLength, int counterBits, long counter) {
+        assertEquals(64, counterBits);
+        assertEquals(fixedFieldLength, pendingAesFrame.nonceFixedField().length);
+        assertEquals(counter, pendingAesFrame.initialNextCounter());
+        assertArrayEquals(pendingAesFrame.nonceFixedField(), enabledAesFrame.nonceFixedField());
+        assertEquals(counter, enabledAesFrame.initialNextCounter());
+        assertTrue(aesSecureRandom.generatedValues().stream()
+                .filter(bytes -> bytes.length == fixedFieldLength)
+                .anyMatch(bytes -> Arrays.equals(bytes, pendingAesFrame.nonceFixedField())),
+                "the persisted fixedField must be the exact value produced by the injected SecureRandom");
+    }
+
+    @And("the key and typed recovery-index record are durably committed in state PENDING_AUDIT")
+    public void pendingAesCustodyAndIndexAreDurable() {
+        assertEquals(KeyLifecycleState.PENDING_AUDIT.wireToken(), pendingAesFrame.state());
+        assertEquals("custody-directory-force", aesDurabilityOrder.get(1));
+        assertEquals("index-force-1", aesDurabilityOrder.get(2));
+    }
+
+    @And("that recovery-index frame uses schemaVersion unsigned {int}-bit value {int} and places recordType unsigned {int}-bit value {int} for LIVE_OR_METADATA and then materialKind immediately after sequence")
+    public void schemaAndRecordTypeAreExact(int schemaBits, int schema, int recordBits, int recordType) {
+        assertEquals(16, schemaBits);
+        assertEquals(8, recordBits);
+        assertEquals(schema, pendingAesFrame.schemaVersion());
+        assertEquals(recordType, pendingAesFrame.recordType());
+        assertEquals(1L, pendingAesFrame.sequence());
+        assertArrayEquals(pendingAesFrame.frameChecksum(), sha256(pendingAesFrame.checksummedBytes()));
+    }
+
+    @And("materialKind is the exact unsigned-{int}-bit-length-prefixed strict case-sensitive ASCII token {string}")
+    public void materialKindIsExact(int lengthBits, String token) {
+        assertEquals(32, lengthBits);
+        assertEquals(token, pendingAesFrame.materialKind());
+        assertArrayEquals(token.getBytes(StandardCharsets.US_ASCII), pendingAesFrame.materialKindBytes());
+    }
+
+    @And("the schema-{int} body stores exactly once and in order nonceFixedFieldLength unsigned {int}-bit value {int}, the exact generated {int}-byte fixedField, and initialNextCounter unsigned {int}-bit value {long} in network byte order")
+    public void nonceFieldsAreExactAndOrdered(
+            int schema,
+            int lengthBits,
+            int expectedLength,
+            int fixedFieldBytes,
+            int counterBits,
+            long initialCounter) {
+        assertEquals(3, schema);
+        assertEquals(32, lengthBits);
+        assertEquals(64, counterBits);
+        assertEquals(expectedLength, pendingAesFrame.nonceFixedField().length);
+        assertEquals(fixedFieldBytes, pendingAesFrame.nonceFixedField().length);
+        assertEquals(initialCounter, pendingAesFrame.initialNextCounter());
+        assertTrue(pendingAesFrame.nonceFieldsAreFinalBodyFields());
+    }
+
+    @And("the exact {int}-byte custody object uses the distinct {string} suffix selected solely from validated schema {int} and materialKind RAW_AES_{int}")
+    public void aesCustodySuffixIsTyped(int size, String suffix, int schema, int bits) throws IOException {
+        assertEquals(32, size);
+        assertEquals(3, schema);
+        assertEquals(256, bits);
+        assertEquals("RAW_AES_256", pendingAesFrame.materialKind());
+        assertTrue(storedAesKey.getFileName().toString().endsWith(suffix));
+        assertEquals(size, Files.size(storedAesKey));
+        assertArrayEquals(pendingAesFrame.materialDigest(), sha256(Files.readAllBytes(storedAesKey)));
+        assertEquals("MAGRA-CUSTODY-MATERIAL-SHA-256-V1", pendingAesFrame.digestTag());
+    }
+
+    @And("schema-{int} ASYMMETRIC_PKCS8 remains the other exact materialKind token, uses {string}, and schema versions {int} and {int} remain implicit asymmetric PKCS#{int} without a materialKind field")
+    public void ecBehaviorRemainsMandatoryAndLegacy(
+            int typedSchema,
+            String suffix,
+            int schemaOne,
+            int schemaTwo,
+            int pkcsVersion) throws IOException {
+        assertEquals(3, typedSchema);
+        assertEquals(1, schemaOne);
+        assertEquals(2, schemaTwo);
+        assertEquals(8, pkcsVersion);
+        Path ecDirectory = custodyDirectory.resolve("ec-regression");
+        Path ecAudit = auditOutboxDirectory.resolve("ec-regression");
+        PlainFileKeyStoreConfiguration ecConfiguration = new PlainFileKeyStoreConfiguration(
+                ecDirectory,
+                true,
+                PlaintextPrivateKeyCustodyConstraint.PERMITTED,
+                ProcessHandle.current().info().user().orElseThrow());
+        GenerateKeyResult ec = new GenerateKeyUseCase(
+                        PlainFileKeyStoreAdapter.selected(ecConfiguration),
+                        new RestrictedLocalKeyAuditOutboxAdapter(ecAudit),
+                        kmsClock)
+                .generate(new GenerateKeyCommand(
+                        "ec-regression-caller",
+                        KmsKeyAlgorithm.EC_P256,
+                        Set.of(KmsKeyUsage.SIGN),
+                        "ec-regression"));
+        ecRegressionResult = asymmetric(ec);
+        assertTrue(ecRegressionResult.subjectPublicKeyInfo().length > 0);
+        assertTrue(Files.isRegularFile(
+                ecDirectory.resolve(ecRegressionResult.keyHandle().token() + suffix)));
+        byte[] legacyIndex = Files.readAllBytes(ecDirectory.resolve(".custody-recovery-index-v1"));
+        assertEquals(schemaOne, ByteBuffer.wrap(legacyIndex, 8, 2).getShort());
+        assertFalse(new String(legacyIndex, StandardCharsets.ISO_8859_1).contains("ASYMMETRIC_PKCS8"));
+    }
+
+    @And("a durable KEY_CREATED event identifies that KeyHandle and caller {string}")
+    public void durableAesCreatedEvent(String expectedCaller) throws IOException {
+        List<CommittedKeyAuditRecord> events = aesOutbox.readCommitted();
+        assertEquals(1, events.size());
+        CommittedKeyAuditRecord event = events.getFirst();
+        assertEquals(KeyAuditEventType.KEY_CREATED, event.type());
+        assertEquals(result.keyHandle(), event.keyHandle());
+        assertEquals(expectedCaller, event.callerIdentity());
+        byte[] secret = Files.readAllBytes(storedAesKey);
+        byte[] outbox = Files.readAllBytes(aesOutbox.outboxPath());
+        assertFalse(containsSubsequence(outbox, secret), "audit outbox must contain no secret key bytes");
+    }
+
+    @And("the transition from PENDING_AUDIT to ENABLED is durably committed after KEY_CREATED")
+    public void aesActivationFollowsCreatedEvent() {
+        assertEquals(KeyLifecycleState.ENABLED.wireToken(), enabledAesFrame.state());
+        assertEquals(List.of(
+                        "material-file-force",
+                        "custody-directory-force",
+                        "index-force-1",
+                        "key-created-outbox-force",
+                        "index-force-2",
+                        "response-released"),
+                aesDurabilityOrder);
+    }
+
+    @And("only after those outcomes occur in order does the KMS return GeneratedSecretKey containing the opaque KeyHandle and metadata:")
+    public void generatedSecretResultHasMetadata(DataTable table) {
+        assertTrue(result instanceof GeneratedSecretKey);
+        Map<String, String> expected = table.asMap(String.class, String.class);
+        assertEquals(KmsKeyAlgorithm.findByWireToken(expected.get("algorithm")).orElseThrow(),
+                result.metadata().algorithm());
+        assertEquals(Set.of(KmsKeyUsage.ENCRYPT, KmsKeyUsage.DECRYPT), result.metadata().usages());
+        assertEquals(expected.get("label"), result.metadata().label());
+        assertEquals(KeyLifecycleState.findByWireToken(expected.get("state")).orElseThrow(),
+                result.metadata().state());
+        assertEquals(KeyOrigin.findByWireToken(expected.get("origin")).orElseThrow(),
+                result.metadata().origin());
+        assertEquals(result.metadata(), PlainFileKeyStoreAdapter.selected(aesConfiguration)
+                .recoverCommitted(result.keyHandle()).metadata());
+    }
+
+    @And("the metadata includes the original createdAt timestamp")
+    public void aesMetadataKeepsOriginalCreatedAt() {
+        assertEquals(EXPECTED_CREATED_AT, result.metadata().createdAt());
+        assertEquals(EXPECTED_CREATED_AT, aesOutbox.readCommitted().getFirst().occurredAt());
+    }
+
+    @And("the result contains no secret bytes, public-key bytes, or SubjectPublicKeyInfo")
+    public void secretResultContainsNoMaterial() {
+        assertEquals(List.of("keyHandle", "metadata"),
+                Arrays.stream(GeneratedSecretKey.class.getRecordComponents())
+                        .map(RecordComponent::getName)
+                        .toList());
+        assertFalse(Arrays.stream(GeneratedSecretKey.class.getMethods())
+                .anyMatch(method -> method.getName().equals("subjectPublicKeyInfo")));
+        assertFalse(Arrays.stream(GeneratedSecretKey.class.getRecordComponents())
+                .anyMatch(component -> component.getType() == byte[].class));
+        assertEquals(0, pendingAesFrame.subjectPublicKeyInfo().length);
+        assertEquals(0, enabledAesFrame.subjectPublicKeyInfo().length);
+        PlainFileKeyStoreConfiguration oldPrivateOnly = new PlainFileKeyStoreConfiguration(
+                custodyDirectory,
+                true,
+                PlaintextPrivateKeyCustodyConstraint.PERMITTED,
+                ProcessHandle.current().info().user().orElseThrow());
+        PlaintextCustodyConfigurationFailure recoveryRefusal = assertThrows(
+                PlaintextCustodyConfigurationFailure.class,
+                () -> PlainFileKeyStoreAdapter.selected(oldPrivateOnly));
+        assertEquals(
+                PlainFileKeyStoreConfiguration.PRIVATE_AND_SECRET_ACKNOWLEDGEMENT_CONFIGURATION_KEY,
+                recoveryRefusal.configurationKey());
+    }
+
+    @And("the asymmetric result variant still requires SubjectPublicKeyInfo rather than using a null or empty value")
+    public void asymmetricResultStillRequiresSpki() {
+        assertNotNull(ecRegressionResult);
+        assertTrue(ecRegressionResult.subjectPublicKeyInfo().length > 0);
+        assertThrows(NullPointerException.class, () -> new GeneratedAsymmetricKey(
+                ecRegressionResult.keyHandle(), null, ecRegressionResult.metadata()));
+        assertThrows(IllegalArgumentException.class, () -> new GeneratedAsymmetricKey(
+                ecRegressionResult.keyHandle(), new byte[0], ecRegressionResult.metadata()));
+    }
+
     @After
     public void removeRestrictedPlaintextCustodyFixture() throws IOException {
         removeFixture(custodyDirectory);
         removeFixture(auditOutboxDirectory);
+    }
+
+    private static GeneratedAsymmetricKey asymmetric(GenerateKeyResult generated) {
+        assertTrue(generated instanceof GeneratedAsymmetricKey);
+        return (GeneratedAsymmetricKey) generated;
+    }
+
+    private List<AesIndexFrame> readAesIndexFrames() throws IOException {
+        byte[] journal = Files.readAllBytes(custodyDirectory.resolve(".custody-recovery-index-v1"));
+        List<AesIndexFrame> frames = new ArrayList<>();
+        ByteBuffer cursor = ByteBuffer.wrap(journal);
+        while (cursor.hasRemaining()) {
+            int frameLength = cursor.getInt();
+            byte[] frame = new byte[Integer.BYTES + frameLength];
+            ByteBuffer.wrap(frame).putInt(frameLength);
+            cursor.get(frame, Integer.BYTES, frameLength);
+            frames.add(parseAesFrame(frame));
+        }
+        return List.copyOf(frames);
+    }
+
+    private static AesIndexFrame parseAesFrame(byte[] frame) throws IOException {
+        int checksumOffset = frame.length - 32;
+        byte[] checksummed = Arrays.copyOf(frame, checksumOffset);
+        byte[] checksum = Arrays.copyOfRange(frame, checksumOffset, frame.length);
+        try (DataInputStream input = new DataInputStream(new ByteArrayInputStream(
+                frame, Integer.BYTES, checksumOffset - Integer.BYTES))) {
+            assertEquals(0x4d4b5249, input.readInt());
+            int schema = input.readUnsignedShort();
+            long sequence = input.readLong();
+            int recordType = input.readUnsignedByte();
+            byte[] materialKind = input.readNBytes(input.readInt());
+            skipLengthPrefixed(input); // handle
+            skipLengthPrefixed(input); // algorithm
+            int usageCount = input.readInt();
+            for (int index = 0; index < usageCount; index++) {
+                skipLengthPrefixed(input);
+            }
+            skipLengthPrefixed(input); // label
+            String state = readLengthPrefixed(input);
+            skipLengthPrefixed(input); // origin
+            input.readLong();
+            input.readInt();
+            byte[] spki = readBytes(input);
+            String digestTag = readLengthPrefixed(input);
+            byte[] digest = readBytes(input);
+            int nonceStart = checksumOffset - Integer.BYTES - input.available();
+            int nonceLength = input.readInt();
+            byte[] nonce = input.readNBytes(nonceLength);
+            long initialCounter = input.readLong();
+            int nonceEnd = checksumOffset - Integer.BYTES - input.available();
+            return new AesIndexFrame(
+                    schema,
+                    sequence,
+                    recordType,
+                    materialKind,
+                    state,
+                    spki,
+                    digestTag,
+                    digest,
+                    nonce,
+                    initialCounter,
+                    nonceStart,
+                    nonceEnd,
+                    checksumOffset - Integer.BYTES,
+                    checksummed,
+                    checksum);
+        }
+    }
+
+    private static void skipLengthPrefixed(DataInputStream input) throws IOException {
+        readBytes(input);
+    }
+
+    private static String readLengthPrefixed(DataInputStream input) throws IOException {
+        return new String(readBytes(input), StandardCharsets.UTF_8);
+    }
+
+    private static byte[] readBytes(DataInputStream input) throws IOException {
+        int length = input.readInt();
+        assertTrue(length >= 0);
+        byte[] value = input.readNBytes(length);
+        assertEquals(length, value.length);
+        return value;
+    }
+
+    private static byte[] sha256(byte[] value) {
+        try {
+            return MessageDigest.getInstance("SHA-256").digest(value);
+        } catch (java.security.NoSuchAlgorithmException impossible) {
+            throw new IllegalStateException(impossible);
+        }
+    }
+
+    private static boolean containsSubsequence(byte[] value, byte[] subsequence) {
+        outer:
+        for (int offset = 0; offset <= value.length - subsequence.length; offset++) {
+            for (int index = 0; index < subsequence.length; index++) {
+                if (value[offset + index] != subsequence[index]) {
+                    continue outer;
+                }
+            }
+            return true;
+        }
+        return false;
+    }
+
+    private record AesIndexFrame(
+            int schemaVersion,
+            long sequence,
+            int recordType,
+            byte[] materialKindBytes,
+            String state,
+            byte[] subjectPublicKeyInfo,
+            String digestTag,
+            byte[] materialDigest,
+            byte[] nonceFixedField,
+            long initialNextCounter,
+            int nonceFieldsStart,
+            int nonceFieldsEnd,
+            int bodyEnd,
+            byte[] checksummedBytes,
+            byte[] frameChecksum) {
+        private AesIndexFrame {
+            materialKindBytes = materialKindBytes.clone();
+            subjectPublicKeyInfo = subjectPublicKeyInfo.clone();
+            materialDigest = materialDigest.clone();
+            nonceFixedField = nonceFixedField.clone();
+            checksummedBytes = checksummedBytes.clone();
+            frameChecksum = frameChecksum.clone();
+        }
+
+        String materialKind() {
+            return new String(materialKindBytes, StandardCharsets.US_ASCII);
+        }
+
+        boolean nonceFieldsAreFinalBodyFields() {
+            return nonceFieldsEnd == bodyEnd;
+        }
+    }
+
+    private static final class RecordingSecureRandom extends SecureRandom {
+        private final SecureRandom delegate = new SecureRandom();
+        private final List<byte[]> generatedValues = new ArrayList<>();
+
+        @Override
+        public void nextBytes(byte[] bytes) {
+            delegate.nextBytes(bytes);
+            generatedValues.add(bytes.clone());
+        }
+
+        List<Integer> generatedByteLengths() {
+            return generatedValues.stream().map(bytes -> bytes.length).toList();
+        }
+
+        List<byte[]> generatedValues() {
+            return generatedValues.stream().map(byte[]::clone).toList();
+        }
+    }
+
+    private static final class ObservingPublicationDurability implements CustodyPublicationDurability {
+        private final CustodyPublicationDurability delegate = new FileChannelCustodyPublicationDurability();
+        private final List<String> order;
+
+        private ObservingPublicationDurability(List<String> order) {
+            this.order = order;
+        }
+
+        @Override
+        public void writeAndForce(Path pending, byte[] completeContent) throws IOException {
+            delegate.writeAndForce(pending, completeContent);
+            order.add("material-file-force");
+        }
+
+        @Override
+        public void publishAtomicallyWithoutReplacement(Path pending, Path destination) throws IOException {
+            delegate.publishAtomicallyWithoutReplacement(pending, destination);
+        }
+
+        @Override
+        public void forceDirectory(Path directory) throws IOException {
+            delegate.forceDirectory(directory);
+            order.add("custody-directory-force");
+        }
+    }
+
+    private static final class ObservingRecoveryIndexDurability implements RecoveryIndexDurability {
+        private final RecoveryIndexDurability delegate = new FileChannelRecoveryIndexDurability();
+        private final List<String> order;
+        private int commits;
+
+        private ObservingRecoveryIndexDurability(List<String> order) {
+            this.order = order;
+        }
+
+        @Override
+        public void appendAndForce(FileChannel channel, byte[] completeFrame) throws IOException {
+            delegate.appendAndForce(channel, completeFrame);
+            order.add("index-force-" + (++commits));
+        }
+    }
+
+    private static final class ObservingAuditDurability implements AuditOutboxDurability {
+        private final AuditOutboxDurability delegate = new FileChannelAuditOutboxDurability();
+        private final List<String> order;
+
+        private ObservingAuditDurability(List<String> order) {
+            this.order = order;
+        }
+
+        @Override
+        public void forceFile(FileChannel channel) throws IOException {
+            delegate.forceFile(channel);
+            if (channel.size() > 8L) {
+                order.add("key-created-outbox-force");
+            }
+        }
+
+        @Override
+        public void forceDirectory(Path directory) throws IOException {
+            delegate.forceDirectory(directory);
+        }
     }
 
     private static String withoutDisplayQuotes(String value) {

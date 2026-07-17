@@ -8,7 +8,8 @@ import java.time.Clock;
 /**
  * Generates a provider-neutral KMS key and records its creation.
  *
- * <p>Traceability: REQ-KMS-KEY-LIFECYCLE-001, REQ-KMS-KEY-AUDIT-001,
+ * <p>Traceability: REQ-KMS-KEY-LIFECYCLE-001, REQ-KMS-KEY-LIFECYCLE-002,
+ * REQ-KMS-KEY-AUDIT-001,
  * REQ-KMS-PLAINTEXT-CUSTODY-009, REQ-KMS-PLAINTEXT-CUSTODY-010, and
  * REQ-KMS-PLAINTEXT-CUSTODY-011; {@code features/kms/key-lifecycle.feature},
  * {@code features/kms/key-audit.feature}, and

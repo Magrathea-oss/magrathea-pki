@@ -12,6 +12,7 @@ import com.magrathea.trustengine.application.kms.key.CompletePendingKeyAdmission
 import com.magrathea.trustengine.application.kms.key.CustodiedKey;
 import com.magrathea.trustengine.application.kms.key.GenerateKeyCommand;
 import com.magrathea.trustengine.application.kms.key.GenerateKeyResult;
+import com.magrathea.trustengine.application.kms.key.GeneratedAsymmetricKey;
 import com.magrathea.trustengine.application.kms.key.GenerateKeyUseCase;
 import com.magrathea.trustengine.application.kms.key.KeyAuditEvent;
 import com.magrathea.trustengine.application.kms.key.KeyAuditEventType;
@@ -817,7 +818,8 @@ public class RestrictedPlaintextCustodySteps {
         assertEquals(handle, recoveredRestartKey.keyHandle().token());
         assertArrayEquals(originalRestartPrivateKey, Files.readAllBytes(restartKeyPath));
         assertArrayEquals(
-                originalRestartResult.subjectPublicKeyInfo(), recoveredRestartKey.subjectPublicKeyInfo());
+                ((GeneratedAsymmetricKey) originalRestartResult).subjectPublicKeyInfo(),
+                recoveredRestartKey.subjectPublicKeyInfo());
 
         KeyFactory keyFactory = KeyFactory.getInstance("EC");
         PrivateKey privateKey = keyFactory.generatePrivate(new PKCS8EncodedKeySpec(originalRestartPrivateKey));
@@ -917,7 +919,8 @@ public class RestrictedPlaintextCustodySteps {
         assertEquals(durableAuditResult.keyHandle(), pendingRecoveredBeforeOutbox.keyHandle());
         assertEquals(KeyLifecycleState.PENDING_AUDIT, pendingRecoveredBeforeOutbox.metadata().state());
         assertArrayEquals(
-                durableAuditResult.subjectPublicKeyInfo(), pendingRecoveredBeforeOutbox.subjectPublicKeyInfo());
+                ((GeneratedAsymmetricKey) durableAuditResult).subjectPublicKeyInfo(),
+                pendingRecoveredBeforeOutbox.subjectPublicKeyInfo());
         assertEquals(
                 durableAuditResult.metadata(),
                 pendingRecoveredBeforeOutbox.metadata().completeAuditBackedActivation());

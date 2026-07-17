@@ -64,6 +64,8 @@ final class CustodyRecoveryIndex {
     private static final int MAGIC = 0x4d4b5249; // MKRI
     private static final short LEGACY_SCHEMA_VERSION = 1;
     private static final short DESTRUCTION_SCHEMA_VERSION = 2;
+    static final short TYPED_MATERIAL_SCHEMA_VERSION = 3;
+    static final byte LIVE_OR_METADATA_RECORD = 0;
     private static final byte DESTROYING_RECORD = 1;
     private static final byte TOMBSTONE_RECORD = 2;
     private static final int CHECKSUM_BYTES = 32;
@@ -73,6 +75,9 @@ final class CustodyRecoveryIndex {
     private static final int MAX_SPKI_BYTES = 8192;
     private static final long MAX_PRIVATE_KEY_BYTES = 16 * 1024L;
     private static final String PRIVATE_KEY_DIGEST_TAG = "SHA-256";
+    static final String TYPED_MATERIAL_DIGEST_TAG = "MAGRA-CUSTODY-MATERIAL-SHA-256-V1";
+    static final String ASYMMETRIC_PKCS8_TOKEN = "ASYMMETRIC_PKCS8";
+    static final String RAW_AES_256_TOKEN = "RAW_AES_256";
     private static final byte[] CORRESPONDENCE_CHALLENGE =
             "magrathea-restricted-custody-recovery-v1".getBytes(StandardCharsets.US_ASCII);
     private static final Pattern SAFE_HANDLE = Pattern.compile("[A-Za-z0-9_-]{1,255}");
@@ -83,6 +88,7 @@ final class CustodyRecoveryIndex {
     private final Path custodyDirectory;
     private final Path journal;
     private final UserPrincipal expectedOwner;
+    private final boolean rawSecretMaterialAcknowledged;
     private final CustodyPublicationDurability durability;
     private final RecoveryIndexDurability indexDurability;
     private final ReentrantLock jvmLock;
@@ -91,11 +97,13 @@ final class CustodyRecoveryIndex {
     CustodyRecoveryIndex(
             Path custodyDirectory,
             UserPrincipal expectedOwner,
+            boolean rawSecretMaterialAcknowledged,
             CustodyPublicationDurability durability,
             RecoveryIndexDurability indexDurability) throws IOException {
         this.custodyDirectory = custodyDirectory;
         this.journal = custodyDirectory.resolve(FILE_NAME);
         this.expectedOwner = expectedOwner;
+        this.rawSecretMaterialAcknowledged = rawSecretMaterialAcknowledged;
         this.durability = durability;
         this.indexDurability = indexDurability;
         this.jvmLock = JVM_LOCKS.computeIfAbsent(journal.toAbsolutePath().normalize(), ignored -> new ReentrantLock());
@@ -183,7 +191,68 @@ final class CustodyRecoveryIndex {
             indexDurability.appendAndForce(channel, frame);
             RecoveredCustodiedKey recovered =
                     new RecoveredCustodiedKey(handle, subjectPublicKeyInfo, metadata);
-            byHandle.put(handle, JournalRecord.live(sequence, recovered, sha256(privateKey)));
+            byHandle.put(handle, JournalRecord.live(
+                    sequence,
+                    recovered,
+                    sha256(privateKey),
+                    MaterialKind.ASYMMETRIC_PKCS8,
+                    new byte[0],
+                    0L,
+                    LEGACY_SCHEMA_VERSION));
+            committed.clear();
+            committed.putAll(byHandle);
+        } finally {
+            jvmLock.unlock();
+        }
+    }
+
+    void appendSecretCommitted(
+            KeyHandle handle,
+            KeyMetadata metadata,
+            byte[] secretKey,
+            byte[] nonceFixedField,
+            long initialNextCounter) throws IOException, GeneralSecurityException {
+        Objects.requireNonNull(handle, "handle");
+        Objects.requireNonNull(metadata, "metadata");
+        validateMaterialIdentity(
+                MaterialKind.RAW_AES_256,
+                metadata.algorithm(),
+                secretKey,
+                new byte[0],
+                nonceFixedField,
+                initialNextCounter);
+        jvmLock.lock();
+        try (FileChannel channel = openJournal(StandardOpenOption.READ, StandardOpenOption.WRITE);
+                var ignored = channel.lock()) {
+            JournalSnapshot snapshot = parseAndValidate(channel);
+            if (snapshot.committedBytes() != channel.size()) {
+                throw new IOException("Custody recovery journal has an unrepaired trailing torn append");
+            }
+            Map<KeyHandle, JournalRecord> byHandle = indexByHandle(snapshot.records());
+            if (byHandle.containsKey(handle)) {
+                throw new IOException("Duplicate committed custody handle: " + handle.token());
+            }
+            long sequence = snapshot.records().size() + 1L;
+            byte[] digest = sha256(secretKey);
+            byte[] frame = encodeTypedMaterialFrame(
+                    sequence,
+                    handle,
+                    metadata,
+                    MaterialKind.RAW_AES_256,
+                    new byte[0],
+                    digest,
+                    nonceFixedField,
+                    initialNextCounter);
+            appendFrame(channel, frame);
+            RecoveredCustodiedKey recovered = new RecoveredCustodiedKey(handle, new byte[0], metadata);
+            byHandle.put(handle, JournalRecord.live(
+                    sequence,
+                    recovered,
+                    digest,
+                    MaterialKind.RAW_AES_256,
+                    nonceFixedField,
+                    initialNextCounter,
+                    TYPED_MATERIAL_SCHEMA_VERSION));
             committed.clear();
             committed.putAll(byHandle);
         } finally {
@@ -217,19 +286,42 @@ final class CustodyRecoveryIndex {
             if (!expected.equals(metadata)) {
                 throw new IOException("Custody metadata transition does not preserve the legal metadata snapshot");
             }
-            byte[] privateKey = readPrivateKeyFile(handle);
-            validateKeyIdentity(metadata.algorithm(), privateKey, existing.subjectPublicKeyInfo());
+            byte[] material = readMaterialFile(handle, existingRecord.materialKind());
+            validateMaterialIdentity(
+                    existingRecord.materialKind(),
+                    metadata.algorithm(),
+                    material,
+                    existing.subjectPublicKeyInfo(),
+                    existingRecord.nonceFixedField(),
+                    existingRecord.initialNextCounter());
             long sequence = current.size() + 1L;
-            byte[] frame = encodeFrame(
-                    sequence, handle, metadata, existing.subjectPublicKeyInfo(), sha256(privateKey));
+            byte[] digest = sha256(material);
+            byte[] frame = existingRecord.schemaVersion() == TYPED_MATERIAL_SCHEMA_VERSION
+                    ? encodeTypedMaterialFrame(
+                            sequence,
+                            handle,
+                            metadata,
+                            existingRecord.materialKind(),
+                            existing.subjectPublicKeyInfo(),
+                            digest,
+                            existingRecord.nonceFixedField(),
+                            existingRecord.initialNextCounter())
+                    : encodeFrame(
+                            sequence, handle, metadata, existing.subjectPublicKeyInfo(), digest);
             long size = channel.size();
             if (size + frame.length > MAX_JOURNAL_BYTES) {
                 throw new IOException("Custody recovery journal size limit exceeded");
             }
             channel.position(size);
             indexDurability.appendAndForce(channel, frame);
-            byHandle.put(handle, JournalRecord.live(sequence, new RecoveredCustodiedKey(
-                    handle, existing.subjectPublicKeyInfo(), metadata), sha256(privateKey)));
+            byHandle.put(handle, JournalRecord.live(
+                    sequence,
+                    new RecoveredCustodiedKey(handle, existing.subjectPublicKeyInfo(), metadata),
+                    digest,
+                    existingRecord.materialKind(),
+                    existingRecord.nonceFixedField(),
+                    existingRecord.initialNextCounter(),
+                    existingRecord.schemaVersion()));
             committed.clear();
             committed.putAll(byHandle);
         } finally {
@@ -465,14 +557,27 @@ final class CustodyRecoveryIndex {
                 throw new IOException("Unsupported custody recovery format magic");
             }
             short schemaVersion = input.readShort();
-            if (schemaVersion != LEGACY_SCHEMA_VERSION && schemaVersion != DESTRUCTION_SCHEMA_VERSION) {
+            if (schemaVersion != LEGACY_SCHEMA_VERSION
+                    && schemaVersion != DESTRUCTION_SCHEMA_VERSION
+                    && schemaVersion != TYPED_MATERIAL_SCHEMA_VERSION) {
                 throw new IOException("Unsupported custody recovery schema version");
             }
             long sequence = input.readLong();
             if (sequence != expectedSequence) {
                 throw new IOException("Nonconsecutive custody recovery commit sequence");
             }
-            byte destructionRecordType = schemaVersion == DESTRUCTION_SCHEMA_VERSION ? input.readByte() : 0;
+            byte recordType = schemaVersion == LEGACY_SCHEMA_VERSION
+                    ? LIVE_OR_METADATA_RECORD
+                    : input.readByte();
+            MaterialKind materialKind = schemaVersion == TYPED_MATERIAL_SCHEMA_VERSION
+                    ? MaterialKind.fromExactAsciiToken(readAsciiString(
+                            input, MAX_TOKEN_BYTES, "material kind"))
+                    : MaterialKind.ASYMMETRIC_PKCS8;
+            if (materialKind == MaterialKind.RAW_AES_256 && !rawSecretMaterialAcknowledged) {
+                throw PlaintextCustodyConfigurationFailure.missingAcknowledgement(
+                        PlainFileKeyStoreConfiguration
+                                .PRIVATE_AND_SECRET_ACKNOWLEDGEMENT_CONFIGURATION_KEY);
+            }
             String handleToken = readString(input, MAX_HANDLE_BYTES, "handle");
             if (!SAFE_HANDLE.matcher(handleToken).matches()) {
                 throw new IOException("Unsafe custody recovery handle encoding");
@@ -519,7 +624,46 @@ final class CustodyRecoveryIndex {
                         || input.available() != 0) {
                     throw new IOException("Malformed legacy custody recovery record payload");
                 }
-                return JournalRecord.live(sequence, recovered, privateKeyDigest);
+                return JournalRecord.live(
+                        sequence,
+                        recovered,
+                        privateKeyDigest,
+                        materialKind,
+                        new byte[0],
+                        0L,
+                        LEGACY_SCHEMA_VERSION);
+            }
+
+            if (schemaVersion == TYPED_MATERIAL_SCHEMA_VERSION) {
+                int nonceFixedFieldLength = input.readInt();
+                if (nonceFixedFieldLength < 0 || nonceFixedFieldLength > 8) {
+                    throw new IOException("Typed custody nonce fixedField length is invalid");
+                }
+                byte[] nonceFixedField = input.readNBytes(nonceFixedFieldLength);
+                if (nonceFixedField.length != nonceFixedFieldLength) {
+                    throw new EOFException("Truncated typed custody nonce fixedField");
+                }
+                long initialNextCounter = input.readLong();
+                if (recordType != LIVE_OR_METADATA_RECORD
+                        || !TYPED_MATERIAL_DIGEST_TAG.equals(digestTag)
+                        || privateKeyDigest.length != CHECKSUM_BYTES
+                        || input.available() != 0) {
+                    throw new IOException("Malformed schema-3 typed custody recovery record");
+                }
+                validateTypedRecordShape(
+                        materialKind,
+                        algorithm,
+                        spki,
+                        nonceFixedField,
+                        initialNextCounter);
+                return JournalRecord.live(
+                        sequence,
+                        recovered,
+                        privateKeyDigest,
+                        materialKind,
+                        nonceFixedField,
+                        initialNextCounter,
+                        TYPED_MATERIAL_SCHEMA_VERSION);
             }
 
             String operationToken = readString(
@@ -533,7 +677,7 @@ final class CustodyRecoveryIndex {
             KeyLifecycleState priorState = KeyLifecycleState.findByWireToken(
                             readString(input, MAX_TOKEN_BYTES, "prior lifecycle state"))
                     .orElseThrow(() -> new IOException("Unsupported prior lifecycle state"));
-            if (destructionRecordType == DESTROYING_RECORD) {
+            if (recordType == DESTROYING_RECORD) {
                 if (state != KeyLifecycleState.DESTROYING
                         || !PRIVATE_KEY_DIGEST_TAG.equals(digestTag)
                         || privateKeyDigest.length != CHECKSUM_BYTES
@@ -549,7 +693,7 @@ final class CustodyRecoveryIndex {
                         requestedAt,
                         priorState);
             }
-            if (destructionRecordType != TOMBSTONE_RECORD
+            if (recordType != TOMBSTONE_RECORD
                     || state != KeyLifecycleState.DESTROYED
                     || !digestTag.isEmpty()
                     || privateKeyDigest.length != 0
@@ -586,10 +730,13 @@ final class CustodyRecoveryIndex {
         KeyMetadata priorMetadata = previous.recovered().metadata();
         KeyMetadata currentMetadata = current.recovered().metadata();
         if (currentMetadata.state() != KeyLifecycleState.DESTROYED
-                && !Arrays.equals(
-                        previous.recovered().subjectPublicKeyInfo(),
-                        current.recovered().subjectPublicKeyInfo())) {
-            throw new IOException("Custody metadata transition changed the committed public-key identity");
+                && (!Arrays.equals(
+                                previous.recovered().subjectPublicKeyInfo(),
+                                current.recovered().subjectPublicKeyInfo())
+                        || previous.materialKind() != current.materialKind()
+                        || !Arrays.equals(previous.nonceFixedField(), current.nonceFixedField())
+                        || previous.initialNextCounter() != current.initialNextCounter())) {
+            throw new IOException("Custody metadata transition changed the committed material identity");
         }
         if (!expectedTransition(priorMetadata, currentMetadata.state()).equals(currentMetadata)) {
             throw new IOException("Custody recovery journal contains an illegal metadata transition");
@@ -644,28 +791,37 @@ final class CustodyRecoveryIndex {
                     && readAttributesIfPresent(keyPath(handle)) == null) {
                 continue;
             }
-            byte[] privateKey = readAndValidatePrivateKeyFile(handle, record.privateKeyDigest());
+            byte[] material = readAndValidateMaterialFile(
+                    handle, record.materialKind(), record.privateKeyDigest());
             try {
-                validateKeyIdentity(
+                validateMaterialIdentity(
+                        record.materialKind(),
                         record.recovered().metadata().algorithm(),
-                        privateKey,
-                        record.recovered().subjectPublicKeyInfo());
+                        material,
+                        record.recovered().subjectPublicKeyInfo(),
+                        record.nonceFixedField(),
+                        record.initialNextCounter());
             } catch (GeneralSecurityException failure) {
                 throw new IOException("Custody recovery key identity validation failed", failure);
             }
         }
     }
 
-    private byte[] readAndValidatePrivateKeyFile(KeyHandle handle, byte[] expectedDigest) throws IOException {
-        byte[] privateKey = readPrivateKeyFile(handle);
-        if (!MessageDigest.isEqual(expectedDigest, sha256(privateKey))) {
-            throw new IOException("Committed custody private-key digest mismatch");
+    private byte[] readAndValidateMaterialFile(
+            KeyHandle handle, MaterialKind materialKind, byte[] expectedDigest) throws IOException {
+        byte[] material = readMaterialFile(handle, materialKind);
+        if (!MessageDigest.isEqual(expectedDigest, sha256(material))) {
+            throw new IOException("Committed custody material tagged digest mismatch");
         }
-        return privateKey;
+        return material;
     }
 
     private byte[] readPrivateKeyFile(KeyHandle handle) throws IOException {
-        Path keyPath = keyPath(handle);
+        return readMaterialFile(handle, MaterialKind.ASYMMETRIC_PKCS8);
+    }
+
+    private byte[] readMaterialFile(KeyHandle handle, MaterialKind materialKind) throws IOException {
+        Path keyPath = keyPath(handle, materialKind);
         BasicFileAttributes basic = Files.readAttributes(
                 keyPath, BasicFileAttributes.class, LinkOption.NOFOLLOW_LINKS);
         if (!basic.isRegularFile() || basic.isSymbolicLink()) {
@@ -676,14 +832,23 @@ final class CustodyRecoveryIndex {
         if (!posix.owner().equals(expectedOwner) || !posix.permissions().equals(FILE_PERMISSIONS)) {
             throw new IOException("Committed custody key path violates owner-only boundary");
         }
-        if (basic.size() > MAX_PRIVATE_KEY_BYTES) {
-            throw new IOException("Committed custody private-key file exceeds bounded size");
+        long maximumSize = materialKind == MaterialKind.RAW_AES_256 ? 32L : MAX_PRIVATE_KEY_BYTES;
+        if (basic.size() < 1 || basic.size() > maximumSize) {
+            throw new IOException("Committed custody material file exceeds its bounded size");
         }
-        return Files.readAllBytes(keyPath);
+        byte[] material = Files.readAllBytes(keyPath);
+        if (materialKind == MaterialKind.RAW_AES_256 && material.length != 32) {
+            throw new IOException("RAW_AES_256 custody material must be exactly 32 bytes");
+        }
+        return material;
     }
 
     private Path keyPath(KeyHandle handle) {
-        return custodyDirectory.resolve(handle.token() + ".pk8");
+        return keyPath(handle, MaterialKind.ASYMMETRIC_PKCS8);
+    }
+
+    private Path keyPath(KeyHandle handle, MaterialKind materialKind) {
+        return custodyDirectory.resolve(handle.token() + materialKind.suffix());
     }
 
     private static BasicFileAttributes readAttributesIfPresent(Path path) throws IOException {
@@ -701,6 +866,47 @@ final class CustodyRecoveryIndex {
             return Instant.ofEpochSecond(epochSecond, nano);
         } catch (RuntimeException invalidInstant) {
             throw new IOException("Invalid custody recovery " + role + " instant", invalidInstant);
+        }
+    }
+
+    private static void validateMaterialIdentity(
+            MaterialKind materialKind,
+            KmsKeyAlgorithm algorithm,
+            byte[] materialBytes,
+            byte[] subjectPublicKeyInfo,
+            byte[] nonceFixedField,
+            long initialNextCounter) throws GeneralSecurityException, IOException {
+        validateTypedRecordShape(
+                materialKind, algorithm, subjectPublicKeyInfo, nonceFixedField, initialNextCounter);
+        if (materialKind == MaterialKind.RAW_AES_256) {
+            if (materialBytes.length != 32) {
+                throw new IOException("RAW_AES_256 material must be exactly 32 bytes");
+            }
+            return;
+        }
+        validateKeyIdentity(algorithm, materialBytes, subjectPublicKeyInfo);
+    }
+
+    private static void validateTypedRecordShape(
+            MaterialKind materialKind,
+            KmsKeyAlgorithm algorithm,
+            byte[] subjectPublicKeyInfo,
+            byte[] nonceFixedField,
+            long initialNextCounter) throws IOException {
+        if (materialKind == MaterialKind.RAW_AES_256) {
+            if (algorithm != KmsKeyAlgorithm.AES_256
+                    || subjectPublicKeyInfo.length != 0
+                    || nonceFixedField.length != 8
+                    || initialNextCounter != 0L) {
+                throw new IOException("RAW_AES_256 typed custody shape is invalid");
+            }
+            return;
+        }
+        if (algorithm != KmsKeyAlgorithm.EC_P256
+                || subjectPublicKeyInfo.length == 0
+                || nonceFixedField.length != 0
+                || initialNextCounter != 0L) {
+            throw new IOException("ASYMMETRIC_PKCS8 typed custody shape is invalid");
         }
     }
 
@@ -793,6 +999,63 @@ final class CustodyRecoveryIndex {
         int frameLength = bodyBytes.size() + CHECKSUM_BYTES;
         if (frameLength > MAX_FRAME_BYTES) {
             throw new IOException("Custody recovery frame size limit exceeded");
+        }
+        ByteArrayOutputStream framed = new ByteArrayOutputStream(Integer.BYTES + frameLength);
+        try (DataOutputStream output = new DataOutputStream(framed)) {
+            output.writeInt(frameLength);
+            output.write(bodyBytes.toByteArray());
+            output.write(sha256(framed.toByteArray()));
+        }
+        return framed.toByteArray();
+    }
+
+    private static byte[] encodeTypedMaterialFrame(
+            long sequence,
+            KeyHandle handle,
+            KeyMetadata metadata,
+            MaterialKind materialKind,
+            byte[] subjectPublicKeyInfo,
+            byte[] materialDigest,
+            byte[] nonceFixedField,
+            long initialNextCounter) throws IOException {
+        if (!SAFE_HANDLE.matcher(handle.token()).matches()) {
+            throw new IOException("Unsafe custody handle cannot be committed");
+        }
+        validateTypedRecordShape(
+                materialKind, metadata.algorithm(), subjectPublicKeyInfo, nonceFixedField, initialNextCounter);
+        ByteArrayOutputStream bodyBytes = new ByteArrayOutputStream();
+        try (DataOutputStream body = new DataOutputStream(bodyBytes)) {
+            body.writeInt(MAGIC);
+            body.writeShort(TYPED_MATERIAL_SCHEMA_VERSION);
+            body.writeLong(sequence);
+            body.writeByte(LIVE_OR_METADATA_RECORD);
+            writeAsciiString(body, materialKind.token(), MAX_TOKEN_BYTES, "material kind");
+            writeString(body, handle.token(), MAX_HANDLE_BYTES, "handle");
+            writeString(body, metadata.algorithm().wireToken(), MAX_TOKEN_BYTES, "algorithm");
+            List<KmsKeyUsage> usages = metadata.usages().stream()
+                    .sorted(Comparator.comparing(KmsKeyUsage::wireToken))
+                    .toList();
+            if (usages.isEmpty()) {
+                throw new IOException("At least one custody usage is required");
+            }
+            body.writeInt(usages.size());
+            for (KmsKeyUsage usage : usages) {
+                writeString(body, usage.wireToken(), MAX_TOKEN_BYTES, "usage");
+            }
+            writeString(body, metadata.label(), MAX_LABEL_BYTES, "label");
+            writeString(body, metadata.state().wireToken(), MAX_TOKEN_BYTES, "state");
+            writeString(body, metadata.origin().wireToken(), MAX_TOKEN_BYTES, "origin");
+            writeInstant(body, metadata.createdAt());
+            writeBytes(body, subjectPublicKeyInfo, MAX_SPKI_BYTES, "SubjectPublicKeyInfo");
+            writeString(body, TYPED_MATERIAL_DIGEST_TAG, MAX_TOKEN_BYTES, "material digest tag");
+            writeBytes(body, materialDigest, CHECKSUM_BYTES, "material digest");
+            body.writeInt(nonceFixedField.length);
+            body.write(nonceFixedField);
+            body.writeLong(initialNextCounter);
+        }
+        int frameLength = bodyBytes.size() + CHECKSUM_BYTES;
+        if (frameLength > MAX_FRAME_BYTES) {
+            throw new IOException("Custody typed-material recovery frame size limit exceeded");
         }
         ByteArrayOutputStream framed = new ByteArrayOutputStream(Integer.BYTES + frameLength);
         try (DataOutputStream output = new DataOutputStream(framed)) {
@@ -910,6 +1173,26 @@ final class CustodyRecoveryIndex {
         writeBytes(output, value.getBytes(StandardCharsets.UTF_8), maximumBytes, role);
     }
 
+    private static void writeAsciiString(
+            DataOutputStream output, String value, int maximumBytes, String role) throws IOException {
+        byte[] ascii = value.getBytes(StandardCharsets.US_ASCII);
+        if (!value.equals(new String(ascii, StandardCharsets.US_ASCII))) {
+            throw new IOException("Custody recovery " + role + " is not strict ASCII");
+        }
+        writeBytes(output, ascii, maximumBytes, role);
+    }
+
+    private static String readAsciiString(
+            DataInputStream input, int maximumBytes, String role) throws IOException {
+        byte[] value = readBytes(input, maximumBytes, role);
+        for (byte character : value) {
+            if ((character & 0x80) != 0) {
+                throw new IOException("Custody recovery " + role + " is not strict ASCII");
+            }
+        }
+        return new String(value, StandardCharsets.US_ASCII);
+    }
+
     private static String readString(DataInputStream input, int maximumBytes, String role) throws IOException {
         byte[] value = readBytes(input, maximumBytes, role);
         try {
@@ -953,6 +1236,36 @@ final class CustodyRecoveryIndex {
         }
     }
 
+    enum MaterialKind {
+        ASYMMETRIC_PKCS8(ASYMMETRIC_PKCS8_TOKEN, ".pk8"),
+        RAW_AES_256(RAW_AES_256_TOKEN, ".aes256");
+
+        private final String token;
+        private final String suffix;
+
+        MaterialKind(String token, String suffix) {
+            this.token = token;
+            this.suffix = suffix;
+        }
+
+        String token() {
+            return token;
+        }
+
+        String suffix() {
+            return suffix;
+        }
+
+        static MaterialKind fromExactAsciiToken(String token) throws IOException {
+            for (MaterialKind kind : values()) {
+                if (kind.token.equals(token)) {
+                    return kind;
+                }
+            }
+            throw new IOException("Unknown schema-3 custody material kind");
+        }
+    }
+
     record DestructionMaterial(byte[] privateKeyDigest) {
         DestructionMaterial {
             privateKeyDigest = privateKeyDigest.clone();
@@ -968,6 +1281,10 @@ final class CustodyRecoveryIndex {
             long sequence,
             RecoveredCustodiedKey recovered,
             byte[] privateKeyDigest,
+            MaterialKind materialKind,
+            byte[] nonceFixedField,
+            long initialNextCounter,
+            short schemaVersion,
             DestructionOperationId operationId,
             String callerIdentity,
             Instant requestedAt,
@@ -975,6 +1292,7 @@ final class CustodyRecoveryIndex {
             KeyDestructionTombstone tombstone) {
         private JournalRecord {
             privateKeyDigest = privateKeyDigest.clone();
+            nonceFixedField = nonceFixedField.clone();
         }
 
         @Override
@@ -982,10 +1300,32 @@ final class CustodyRecoveryIndex {
             return privateKeyDigest.clone();
         }
 
+        @Override
+        public byte[] nonceFixedField() {
+            return nonceFixedField.clone();
+        }
+
         private static JournalRecord live(
-                long sequence, RecoveredCustodiedKey recovered, byte[] privateKeyDigest) {
+                long sequence,
+                RecoveredCustodiedKey recovered,
+                byte[] privateKeyDigest,
+                MaterialKind materialKind,
+                byte[] nonceFixedField,
+                long initialNextCounter,
+                short schemaVersion) {
             return new JournalRecord(
-                    sequence, recovered, privateKeyDigest, null, null, null, null, null);
+                    sequence,
+                    recovered,
+                    privateKeyDigest,
+                    materialKind,
+                    nonceFixedField,
+                    initialNextCounter,
+                    schemaVersion,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null);
         }
 
         private static JournalRecord intent(
@@ -1000,6 +1340,10 @@ final class CustodyRecoveryIndex {
                     sequence,
                     recovered,
                     privateKeyDigest,
+                    MaterialKind.ASYMMETRIC_PKCS8,
+                    new byte[0],
+                    0L,
+                    DESTRUCTION_SCHEMA_VERSION,
                     operationId,
                     callerIdentity,
                     requestedAt,
@@ -1013,6 +1357,10 @@ final class CustodyRecoveryIndex {
                     new RecoveredCustodiedKey(
                             tombstone.keyHandle(), new byte[0], tombstone.metadata()),
                     new byte[0],
+                    MaterialKind.ASYMMETRIC_PKCS8,
+                    new byte[0],
+                    0L,
+                    DESTRUCTION_SCHEMA_VERSION,
                     tombstone.operationId(),
                     tombstone.callerIdentity(),
                     tombstone.requestedAt(),
