@@ -11,6 +11,9 @@ public record KeyHandle(String token) {
 
     public KeyHandle {
         Objects.requireNonNull(token, "token must not be null");
+        if (token.isEmpty()) {
+            throw new InvalidKeyHandleException();
+        }
         if (strictUtf8Length(token) > MAX_TOKEN_UTF8_BYTES) {
             throw new InvalidKeyHandleException();
         }

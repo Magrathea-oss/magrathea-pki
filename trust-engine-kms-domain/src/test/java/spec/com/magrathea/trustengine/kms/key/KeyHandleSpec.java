@@ -6,6 +6,9 @@ import com.magrathea.trustengine.kms.key.KeyHandle;
 import java.nio.charset.StandardCharsets;
 
 public class KeyHandleSpec extends KeyHandleSpecSupport {
+    private static final String INVALID_KEY_HANDLE_MESSAGE =
+            "KeyHandle token must be non-empty and not exceed 255 UTF-8 bytes";
+
     public void it_preserves_a_non_null_opaque_token() {
         String opaqueToken = "custody-internal:key/7f31";
 
@@ -17,6 +20,15 @@ public class KeyHandleSpec extends KeyHandleSpecSupport {
         KeyHandleSpec nullHandle = new KeyHandleSpec();
         nullHandle.beConstructedWith((String) null);
         nullHandle.shouldThrow(NullPointerException.class).duringInstantiation();
+    }
+
+    public void it_rejects_an_empty_token() {
+        try {
+            new KeyHandle("");
+            throw new AssertionError("Expected an empty KeyHandle token to be rejected");
+        } catch (InvalidKeyHandleException invalidHandle) {
+            shouldEqual(invalidHandle.getMessage(), INVALID_KEY_HANDLE_MESSAGE);
+        }
     }
 
     /**
@@ -41,7 +53,7 @@ public class KeyHandleSpec extends KeyHandleSpecSupport {
         } catch (InvalidKeyHandleException invalidHandle) {
             shouldEqual(
                     invalidHandle.getMessage(),
-                    "KeyHandle token must not exceed 255 UTF-8 bytes");
+                    INVALID_KEY_HANDLE_MESSAGE);
             shouldEqual(invalidHandle.getMessage().contains(oversizedToken), false);
         }
     }
@@ -70,7 +82,7 @@ public class KeyHandleSpec extends KeyHandleSpecSupport {
             } catch (InvalidKeyHandleException invalidHandle) {
                 shouldEqual(
                         invalidHandle.getMessage(),
-                        "KeyHandle token must not exceed 255 UTF-8 bytes");
+                        INVALID_KEY_HANDLE_MESSAGE);
                 shouldEqual(invalidHandle.getMessage().contains(malformedToken), false);
             }
         }

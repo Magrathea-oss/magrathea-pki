@@ -18,14 +18,15 @@ public class MagraeadEnvelopeSpec extends MagraeadEnvelopeSpecSupport {
      */
     public void it_is_the_immutable_strictly_canonical_magraead_version_1_envelope() {
         shouldBeARecord();
-        KeyHandle keyHandle = new KeyHandle("");
+        KeyHandle keyHandle = new KeyHandle("opaque-key");
         byte[] nonce = sequence(12, 1);
         byte[] ciphertext = new byte[0];
         byte[] tag = sequence(16, 21);
         beConstructedWith(keyHandle, nonce, ciphertext, tag);
         keyHandle().shouldReturn(keyHandle);
 
-        byte[] emptyBytes = canonicalBytes(new byte[0], nonce, ciphertext, tag);
+        byte[] keyHandleBytes = keyHandle.token().getBytes(StandardCharsets.UTF_8);
+        byte[] emptyBytes = canonicalBytes(keyHandleBytes, nonce, ciphertext, tag);
         MagraeadEnvelope emptyEnvelope = new MagraeadEnvelope(keyHandle, nonce, ciphertext, tag);
         shouldEqual(emptyEnvelope.keyHandle(), keyHandle);
         shouldEqual(Arrays.equals(emptyEnvelope.nonce(), nonce), true);
@@ -33,7 +34,7 @@ public class MagraeadEnvelopeSpec extends MagraeadEnvelopeSpecSupport {
         shouldEqual(Arrays.equals(emptyEnvelope.tag(), tag), true);
         shouldEqual(Arrays.equals(emptyEnvelope.encode(), emptyBytes), true);
         shouldEqual(MagraeadEnvelope.parse(emptyBytes), emptyEnvelope);
-        shouldEqual(Arrays.equals(emptyEnvelope.canonicalAad(), canonicalAad(new byte[0], 0)), true);
+        shouldEqual(Arrays.equals(emptyEnvelope.canonicalAad(), canonicalAad(keyHandleBytes, 0)), true);
 
         byte[] maximumHandle = "h".repeat(255).getBytes(StandardCharsets.UTF_8);
         byte[] maximumNonce = sequence(12, 41);
@@ -56,7 +57,7 @@ public class MagraeadEnvelopeSpec extends MagraeadEnvelopeSpecSupport {
         shouldEqual(MagraeadEnvelope.parse(decomposedBytes).keyHandle().token(), "e\u0301");
 
         assertDefensiveByteOwnership();
-        assertStrictMalformedBoundaries(emptyBytes);
+        assertStrictMalformedBoundaries(emptyBytes, keyHandleBytes.length);
         assertInvalidConstruction();
     }
 
@@ -85,7 +86,7 @@ public class MagraeadEnvelopeSpec extends MagraeadEnvelopeSpecSupport {
         shouldEqual(Arrays.equals(envelope.encode(), expected), true);
     }
 
-    private void assertStrictMalformedBoundaries(byte[] validEmptyEnvelope) {
+    private void assertStrictMalformedBoundaries(byte[] validEmptyEnvelope, int keyHandleLength) {
         assertInvalidEnvelope((byte[]) null);
         for (int length = 0; length < validEmptyEnvelope.length; length++) {
             assertInvalidEnvelope(Arrays.copyOf(validEmptyEnvelope, length));
@@ -98,9 +99,10 @@ public class MagraeadEnvelopeSpec extends MagraeadEnvelopeSpecSupport {
         assertInvalidEnvelope(changed(validEmptyEnvelope, 9, (byte) 2));
         assertInvalidEnvelope(changed(validEmptyEnvelope, 11, (byte) 1));
         assertInvalidEnvelope(withUnsignedShort(validEmptyEnvelope, 12, 256));
-        assertInvalidEnvelope(withUnsignedInt(validEmptyEnvelope, 26, 1));
-        assertInvalidEnvelope(withUnsignedInt(validEmptyEnvelope, 26, 1_048_577L));
-        assertInvalidEnvelope(withUnsignedInt(validEmptyEnvelope, 26, 0xffff_ffffL));
+        int cipherTextLengthOffset = 26 + keyHandleLength;
+        assertInvalidEnvelope(withUnsignedInt(validEmptyEnvelope, cipherTextLengthOffset, 1));
+        assertInvalidEnvelope(withUnsignedInt(validEmptyEnvelope, cipherTextLengthOffset, 1_048_577L));
+        assertInvalidEnvelope(withUnsignedInt(validEmptyEnvelope, cipherTextLengthOffset, 0xffff_ffffL));
 
         byte[] malformedUtf8 = canonicalBytes(new byte[] {(byte) 0x80},
                 sequence(12, 1), new byte[0], sequence(16, 21));
