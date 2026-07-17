@@ -260,7 +260,10 @@ Feature: Harden restricted plaintext KMS key custody
     And every admitted ASYMMETRIC_PKCS8 record has nonceFixedFieldLength 0 and initialNextCounter 0, while every tombstone has nonceFixedFieldLength 0, no fixedField bytes, and its retained material kind
     And schema-3 RAW_AES_256 selects the distinct ".aes256" custody-object suffix solely after schema and material-kind validation, while schema-3 ASYMMETRIC_PKCS8 and legacy asymmetric material retain ".pk8"
     And schema versions 1 and 2 contain no materialKind, retain their historical implicit asymmetric PKCS#8 meanings, and are never inferred, rewritten, or migrated to schema 3
-    And every accepted record verifies its tagged digest against the exact final custody object and its frame checksum over frameLength followed by body
+    And whenever a schema-3 LIVE_OR_METADATA record is the latest durable state, its kind-selected exact final custody object exists and matches its "SHA-256" tagged digest
+    And a schema-3 DESTROYING record preserves the preceding tagged digest and material context unchanged, verifies the object when present, and accepts post-unlink absence only under matching durable destruction intent, stable operation identity, and custody history
+    And every schema-3 TOMBSTONE has empty digest-tag and digest fields and is accepted only after the kind-selected final custody object is absent
+    And every accepted schema-3 frame verifies its checksum over frameLength followed by body
     And every rejection occurs before a usable key is published, recovered, listed, read, or admitted to a cryptographic operation
     And no path silently rewrites, migrates, or reinterprets a legacy asymmetric record as AES material
     And the outcome claims no encrypted software custody, production custody, HSM backing, rollback protection, physical erasure, regulatory conformity, or compliance
