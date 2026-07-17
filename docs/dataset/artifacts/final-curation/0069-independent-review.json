@@ -1,0 +1,267 @@
+{
+  "schemaVersion": "independent-sft-review-v1",
+  "approvalId": "approval0069",
+  "episodeId": "0069-aes-operation-failure-code-vocabulary",
+  "decision": "CURATED_SFT",
+  "reviewer": "dataset-curator",
+  "reviewedAt": "2026-07-17",
+  "readOnly": true,
+  "curatorProvenance": {
+    "approvalId": "approval0069",
+    "curatorStatus": "APPROVED",
+    "decision": "CURATED_SFT_STATUS_ONLY_PROMOTION",
+    "promotionAuthorized": true,
+    "promotionEligibility": "CURATED_SFT_STATUS_ONLY_PROMOTION",
+    "decisionTraceId": "9b90b433-5f15-4668-a2b8-8bf91298f3f8",
+    "reviewedRepositoryHead": "c82b888efc13ef83ebfe6c495e9756a9773b62d5",
+    "reviewedRepositoryTree": "f511a395399368120f0cb1d8e26ffa9dc278d021",
+    "promptVersion": "bdd-java-dataset-curator-v2",
+    "captureMode": "RAW_EVENT_STREAM",
+    "sealedTrace": {
+      "events": {
+        "path": "trajectory://019f5dc5-436e-7600-9301-15f4d2cd4e03/9b90b433-5f15-4668-a2b8-8bf91298f3f8/events.jsonl",
+        "sha256": "49923ef19fa4edf7a7d93401415c8c18b384afeaf7ab741f3b256baec2c018a1",
+        "mediaType": "application/x-ndjson",
+        "byteSize": 1771525
+      },
+      "metadata": {
+        "path": "trajectory://019f5dc5-436e-7600-9301-15f4d2cd4e03/9b90b433-5f15-4668-a2b8-8bf91298f3f8/metadata.json",
+        "sha256": "a6b2877604313351d2eebce58470d2e567a1eb1fc61b21e3ecdf3e7f1b312f08",
+        "mediaType": "application/json",
+        "byteSize": 152236
+      },
+      "seal": {
+        "path": "trajectory://019f5dc5-436e-7600-9301-15f4d2cd4e03/9b90b433-5f15-4668-a2b8-8bf91298f3f8/seal.json",
+        "sha256": "b1075e70839b72d6b8d92218e33f485abed240b71c0350a5039a85fddb32d3c0",
+        "mediaType": "application/json",
+        "byteSize": 302937
+      },
+      "eventCount": 238,
+      "finalEventHash": "b363270a1ab817749f48f6ee1b5360ed709bf79366dac687cad1bf7dd6080949",
+      "assistantToolCalls": 56,
+      "toolExecutionStarts": 56,
+      "toolExecutionEnds": 56,
+      "complete": true,
+      "exitCode": 0,
+      "changedFiles": []
+    }
+  },
+  "sourceCaptureMode": "RAW_EVENT_STREAM",
+  "rawCurationStatus": "BEHAVIOR_VERIFIED",
+  "recordedCurationStatus": "BEHAVIOR_VERIFIED",
+  "effectiveCurationStatus": "CURATED_SFT",
+  "derivedSftStatus": "CURATED_SFT",
+  "sftEligibility": "APPROVED",
+  "promotionBlocked": false,
+  "independentApprovalRequired": false,
+  "independentCuratorReviewRequested": false,
+  "partitionFamily": "kms-aes-gcm-vocabulary",
+  "coPartitionWith": [
+    "0063-closed-adr0013-aes-vocabulary",
+    "0064-keymetadata-aes-compatibility-eligibility",
+    "0065-nonce-fixed-field-immutable-eight-byte",
+    "0066-nonce-high-water-reservation",
+    "0067-magraead-v1-envelope",
+    "0068-aes-key-use-audit-event"
+  ],
+  "futureContinuationsMustRemainInFamily": true,
+  "reviewedRepository": {
+    "datasetEpisodeCommit": "c82b888efc13ef83ebfe6c495e9756a9773b62d5",
+    "datasetEpisodeTree": "f511a395399368120f0cb1d8e26ffa9dc278d021",
+    "implementationCommit": "7b3e8058a3dcb08d66d02e8180d6c903456fdfee",
+    "implementationTree": "bd3079c2f4afda37fac2d0df968783ce2aac2743",
+    "implementationBase": "85578a493cf520482e8613b5f832cd3bbd1d0c0b"
+  },
+  "reviewedArtifacts": [
+    {
+      "id": "episode0069-raw",
+      "path": "docs/dataset/raw/v2/0069-aes-operation-failure-code-vocabulary.json",
+      "sha256": "1ec819e0696d2aff4b9f77bb8845c90bc3bb55ad03dd4600371b3351b6a68db6",
+      "byteSize": 107078,
+      "unchanged": true
+    },
+    {
+      "id": "episode0069-candidate-26-pairs-54-messages",
+      "path": "docs/dataset/curated/quarantine/0069-aes-operation-failure-code-vocabulary.messages.json",
+      "sha256": "661eb8d05318dcd5eabaafd79fcb4d556af930257b3c05a2a1e0b26d841a7057",
+      "byteSize": 58046,
+      "unchanged": true,
+      "messageCount": 54,
+      "structuredToolPairs": 26,
+      "roleCounts": {
+        "system": 1,
+        "user": 1,
+        "assistant": 26,
+        "tool": 26
+      },
+      "messagesCanonicalSha256": "c46dff8032b28e3da505736b67ae7534bde8b54a5ea2bfdbfddafd231e3668ab",
+      "preservedDisposition": "NEEDS_INDEPENDENT_CURATOR_REVIEW"
+    },
+    {
+      "id": "episode0069-worktree-patch",
+      "path": "docs/dataset/artifacts/0069-aes-operation-failure-code-vocabulary/worktree.patch",
+      "sha256": "e7a921866c88d4f0f1dcdd51c8098b23a40034cfab886acf4c3953bf0286ff3a",
+      "byteSize": 6806,
+      "unchanged": true
+    },
+    {
+      "id": "episode0069-trace-validation",
+      "path": "docs/dataset/artifacts/0069-aes-operation-failure-code-vocabulary/trace-validation.json",
+      "sha256": "0f202222808e177764591cd88a74d67e9f2d337557ba8f004a1b5b3b2a7c480d",
+      "byteSize": 23890,
+      "unchanged": true
+    },
+    {
+      "id": "episode0069-verification-evidence",
+      "path": "docs/dataset/artifacts/0069-aes-operation-failure-code-vocabulary/verification-evidence.json",
+      "sha256": "581dfabbd532b72cb8aa5a1ab677b4d1c7807b48d257b0d73412a66b5441fb86",
+      "byteSize": 8115,
+      "unchanged": true
+    }
+  ],
+  "reviewedArtifact": {
+    "path": "docs/dataset/curated/quarantine/0069-aes-operation-failure-code-vocabulary.messages.json",
+    "sha256": "661eb8d05318dcd5eabaafd79fcb4d556af930257b3c05a2a1e0b26d841a7057",
+    "byteSize": 58046,
+    "messageCount": 54,
+    "structuredToolPairs": 26,
+    "roleCounts": {
+      "system": 1,
+      "user": 1,
+      "assistant": 26,
+      "tool": 26
+    },
+    "messagesCanonicalSha256": "c46dff8032b28e3da505736b67ae7534bde8b54a5ea2bfdbfddafd231e3668ab",
+    "statusAtReview": "QUARANTINED",
+    "dispositionAtReview": "NEEDS_INDEPENDENT_CURATOR_REVIEW",
+    "reasonAtReview": "Mechanically validated minimized derivation remains blocked pending separate read-only curation.",
+    "unchanged": true
+  },
+  "approvedExport": {
+    "path": "docs/dataset/curated/sft/0069-aes-operation-failure-code-vocabulary.messages.json",
+    "sha256": "661eb8d05318dcd5eabaafd79fcb4d556af930257b3c05a2a1e0b26d841a7057",
+    "byteSize": 58046,
+    "messageCount": 54,
+    "structuredToolPairs": 26,
+    "roleCounts": {
+      "system": 1,
+      "user": 1,
+      "assistant": 26,
+      "tool": 26
+    },
+    "messagesCanonicalSha256": "c46dff8032b28e3da505736b67ae7534bde8b54a5ea2bfdbfddafd231e3668ab",
+    "byteIdenticalToReviewedArtifact": true,
+    "statusProvidedByOverlay": true
+  },
+  "sourceSealedTrace": {
+    "traceId": "35f3f96f-66a9-4317-84ae-ab3fb9471ab1",
+    "eventsSha256": "b9c4b725169188a071aa8959ad48c1b290c9d998fe24e2c40348ef603e6ab2fc",
+    "metadataSha256": "cf78cd329f95151fd3d55b70380b72092601a2e8a0a4fd0f1340fd16ceefc5c4",
+    "sealSha256": "50051582c73ededaa381c0ff11e557b87cb59a3a02a42f78c59ce8a72d941120",
+    "eventCount": 293,
+    "finalEventHash": "36611e22f53c4e47623d11d1ceebe718f63e8bd086847062414ba2e84433ab45",
+    "toolPairing": "49/49/49"
+  },
+  "checks": {
+    "immutableHistory": "PASS",
+    "sourceSealAndHashChain": "PASS_293_EVENTS",
+    "sourceStructuredToolPairing": "PASS_49_OF_49_OF_49",
+    "curatorSealAndHashChain": "PASS_238_EVENTS",
+    "curatorStructuredToolPairing": "PASS_56_OF_56_OF_56",
+    "candidateShape": "PASS_26_PAIRS_54_MESSAGES",
+    "candidateSourceFaithfulness": "PASS_ALL_SELECTED_PAIRS_MAPPED_IN_SOURCE_CHRONOLOGY",
+    "parallelCallChronology": "PASS_ALL_SELECTED_CALLS_NONPARALLEL_AND_ORDERED",
+    "structuredToolCalls": "PASS_26_OF_26",
+    "singleAtomicFailureVocabularyBehavior": "PASS",
+    "describeGenerateAndRedGreenChronology": "PASS",
+    "exactFiveCodesAndStrictRejection": "PASS",
+    "nonceExhaustionExceptionAlignment": "PASS_BEHAVIOR_UNCHANGED",
+    "implementationScope": "PASS_DIRECT_CHILD_EXACT_FOUR_PATHS",
+    "privacyAndHarnessTrailerExclusion": "PASS",
+    "causalOutputMinimization": "PASS",
+    "canonicalRequirementsAndPartialDomainCoverage": "PASS",
+    "independentRuntimeReplay": "NOT_CLAIMED_READ_ONLY_CURATOR",
+    "partition": "PASS_KMS_AES_GCM_VOCABULARY_WITH_0063_THROUGH_0068",
+    "toolRegistryWarning": "PASS_VALUES_AGREE_FALSE_PRESERVED",
+    "quarantineWording": "PASS_IMMUTABLE_NEEDS_INDEPENDENT_CURATOR_REVIEW",
+    "datasetValidator": "PASS",
+    "sftCandidateValidator": "PASS_26_PAIRS_54_MESSAGES",
+    "auditValidatorWithSealedTraces": "PASS_AT_REVIEW",
+    "unauthorizedOutputs": "PASS_NO_RL_PREFERENCE_OR_EVALUATION",
+    "corpusCountSynchronization": "REQUIRED_DURING_PROMOTION_69_RAW_50_PROMOTED_69_ORIGINAL_QUARANTINE_2_CORRECTION_CANDIDATES_71_TOTAL_ARTIFACTS"
+  },
+  "requirementCoverage": {
+    "canonicalRequirementIds": [
+      "ADR-0013",
+      "REQ-KMS-ENCRYPTION-004",
+      "REQ-KMS-ENCRYPTION-005",
+      "REQ-KMS-ENCRYPTION-006",
+      "REQ-KMS-ENCRYPTION-007"
+    ],
+    "coverage": "PARTIAL_DOMAIN_EVIDENCE",
+    "scenarioCompletion": "NOT_CLAIMED",
+    "scenarioIds": [],
+    "note": "Only the closed failure-code representation vocabulary and existing nonce-exhaustion string-code alignment are verified; crypto execution, broader failure mapping/exceptions, audit commit, application/adapters/providers/persistence and acceptance completion remain unclaimed."
+  },
+  "replayValidation": {
+    "status": "NOT_CLAIMED_BY_CURATOR",
+    "reason": "The read-only curator validated sealed execution and exact hash-bound actions without claiming an independent domain runtime replay.",
+    "sealedBaseline": "PASS_54_OF_54",
+    "sealedStructuralDryRunAndGeneratedRed": "PASS",
+    "sealedSelected": "PASS_1_OF_1",
+    "sealedFullDomain": "PASS_55_OF_55",
+    "sealedMavenModule": "PASS_55_BUILD_SUCCESS",
+    "repositoryMutated": false
+  },
+  "toolRegistryProvenance": {
+    "runtimeCombinedFingerprint": "e173ee8606117faa8c98e39f2a851f2206b1505f9e1b60cb68e039bd33ad057d",
+    "metadataCombinedFingerprint": "e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5",
+    "handoffCombinedFingerprint": "e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5",
+    "valuesAgree": false,
+    "valuesPreservedWithoutNormalization": true,
+    "disposition": "NON_BLOCKING_PROVENANCE_WARNING_PRESERVED_AFTER_INDEPENDENT_REVIEW"
+  },
+  "chronologyPreservation": {
+    "describeCreatedOnlyInitialSpecification": true,
+    "productionRemainedAbsentThroughSpecificationEditStructuralRedAndDryRun": true,
+    "generationToolCallId": "call_z0X93nPMpTtHOuKgIwZIyWvh|fc_0f688ddebcd57ba2016a59f6a4f4f0819190f443f289e6ae51",
+    "generationOutputLine": "Generated enum skeleton: src/main/java/com/magrathea/trustengine/kms/encryption/AesOperationFailureCode.java",
+    "generatedCompilationRed": true,
+    "fiveExactCodesAndStrictLookup": true,
+    "nonceExhaustionStringCodeAndMessageBehaviorUnchanged": true,
+    "finalGreen": "SELECTED_1_OF_1_FULL_DOMAIN_AND_INSTALLED_MAVEN_55_OF_55"
+  },
+  "persistenceRequest": {
+    "requestedPersistedOverlayStatus": "CURATED_SFT_STATUS_ONLY_PROMOTION",
+    "effectiveCurationStatus": "CURATED_SFT",
+    "candidateSha256": "661eb8d05318dcd5eabaafd79fcb4d556af930257b3c05a2a1e0b26d841a7057",
+    "requireByteIdenticalExport": true,
+    "preserveQuarantineBytesAndWording": true,
+    "preserveWarningsPartialCoverageAndPartition": true,
+    "synchronizeRawCount": 69,
+    "synchronizePromotedCount": 50,
+    "synchronizeOriginalQuarantineViewCount": 69,
+    "synchronizeCorrectionCandidateCount": 2,
+    "synchronizeTotalQuarantineArtifactCount": 71
+  },
+  "blockingFindings": [],
+  "nonBlockingFindings": [
+    {
+      "id": "TOOL_REGISTRY_FINGERPRINT_DISAGREEMENT",
+      "finding": "Runtime combined fingerprint differs from metadata and handoff combined fingerprint; exact values remain preserved without normalization and valuesAgree=false.",
+      "status": "PRESERVED_NON_BLOCKING_AFTER_INDEPENDENT_REVIEW"
+    },
+    {
+      "id": "PARTIAL_DOMAIN_EVIDENCE_BOUNDARY",
+      "finding": "Approval covers only the closed failure-code representation vocabulary and existing nonce-exhaustion string-code alignment; crypto execution, broader failure mapping or exceptions, audit commit, application, adapter, provider, persistence, acceptance, evaluation, and scenario completion remain unclaimed.",
+      "status": "PRESERVED_NON_BLOCKING_AFTER_INDEPENDENT_REVIEW"
+    }
+  ],
+  "exclusions": {
+    "rl": "NOT_EMITTED",
+    "preference": "NOT_EMITTED",
+    "evaluation": "NOT_EMITTED"
+  },
+  "evaluationEligibility": "NOT_ELIGIBLE",
+  "reason": "Independent curator trace 9b90b433-5f15-4668-a2b8-8bf91298f3f8 approved exact 26-pair/54-message candidate SHA-256 661eb8d05318dcd5eabaafd79fcb4d556af930257b3c05a2a1e0b26d841a7057 for byte-identical CURATED_SFT status-only promotion after validating sealed chronology, the exact five-code failure vocabulary, strict rejection, behavior-preserving nonce-exhaustion exception alignment, exact four-path scope, privacy/minimization, and exact hash-bound actions. Raw and quarantine bytes, valuesAgree=false registry warning, partial-domain/no-scenario-completion boundary, and kms-aes-gcm-vocabulary co-partition with episodes 0063 through 0068 remain preserved. No curator runtime replay, RL, preference, or evaluation output is claimed or authorized."
+}
