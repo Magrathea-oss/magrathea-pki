@@ -1,5 +1,6 @@
 package spec.com.magrathea.trustengine.kms.key;
 
+import com.magrathea.trustengine.kms.key.InvalidKeyMetadataException;
 import com.magrathea.trustengine.kms.key.KeyLifecycleState;
 import com.magrathea.trustengine.kms.key.KeyLifecycleTransitionRejectedException;
 import com.magrathea.trustengine.kms.key.KeyMetadata;
@@ -148,15 +149,89 @@ public class KeyMetadataSpec extends KeyMetadataSpecSupport {
                 algorithm, Set.of(KmsKeyUsage.SIGN), label, KeyLifecycleState.ENABLED, origin, createdAt);
         shouldEqual(enabledSigningKey.permitsContentSigning(), true);
 
-        KeyMetadata enabledKeyWithoutSignUsage = new KeyMetadata(
-                algorithm, Set.of(), label, KeyLifecycleState.ENABLED, origin, createdAt);
-        shouldEqual(enabledKeyWithoutSignUsage.permitsContentSigning(), false);
+        KeyMetadata enabledEncryptionKey = new KeyMetadata(
+                KmsKeyAlgorithm.AES_256, Set.of(KmsKeyUsage.ENCRYPT),
+                label, KeyLifecycleState.ENABLED, origin, createdAt);
+        shouldEqual(enabledEncryptionKey.permitsContentSigning(), false);
 
         for (KeyLifecycleState nonUsableState : KeyLifecycleState.values()) {
             if (!nonUsableState.permitsCryptographicUse()) {
                 KeyMetadata nonUsableSigningKey = new KeyMetadata(
                         algorithm, Set.of(KmsKeyUsage.SIGN), label, nonUsableState, origin, createdAt);
                 shouldEqual(nonUsableSigningKey.permitsContentSigning(), false);
+            }
+        }
+    }
+
+    public void it_enforces_algorithm_compatible_usages_and_independent_intrinsic_eligibility() {
+        String label = "data-encryption-key";
+        KeyOrigin origin = KeyOrigin.GENERATED;
+        Instant createdAt = Instant.parse("2026-07-17T00:00:00Z");
+
+        KeyMetadata encryptOnly = new KeyMetadata(
+                KmsKeyAlgorithm.AES_256, Set.of(KmsKeyUsage.ENCRYPT),
+                label, KeyLifecycleState.ENABLED, origin, createdAt);
+        shouldEqual(encryptOnly.permitsEncryption(), true);
+        shouldEqual(encryptOnly.permitsDecryption(), false);
+        shouldEqual(encryptOnly.permitsContentSigning(), false);
+
+        KeyMetadata decryptOnly = new KeyMetadata(
+                KmsKeyAlgorithm.AES_256, Set.of(KmsKeyUsage.DECRYPT),
+                label, KeyLifecycleState.ENABLED, origin, createdAt);
+        shouldEqual(decryptOnly.permitsEncryption(), false);
+        shouldEqual(decryptOnly.permitsDecryption(), true);
+
+        KeyMetadata encryptAndDecrypt = new KeyMetadata(
+                KmsKeyAlgorithm.AES_256, Set.of(KmsKeyUsage.ENCRYPT, KmsKeyUsage.DECRYPT),
+                label, KeyLifecycleState.ENABLED, origin, createdAt);
+        shouldEqual(encryptAndDecrypt.permitsEncryption(), true);
+        shouldEqual(encryptAndDecrypt.permitsDecryption(), true);
+
+        for (KeyLifecycleState nonUsableState : KeyLifecycleState.values()) {
+            if (!nonUsableState.permitsCryptographicUse()) {
+                KeyMetadata nonUsableAesKey = new KeyMetadata(
+                        KmsKeyAlgorithm.AES_256, Set.of(KmsKeyUsage.ENCRYPT, KmsKeyUsage.DECRYPT),
+                        label, nonUsableState, origin, createdAt);
+                shouldEqual(nonUsableAesKey.permitsEncryption(), false);
+                shouldEqual(nonUsableAesKey.permitsDecryption(), false);
+            }
+        }
+
+        Runnable[] invalidMetadata = {
+                () -> new KeyMetadata(null, Set.of(KmsKeyUsage.SIGN),
+                        label, KeyLifecycleState.ENABLED, origin, createdAt),
+                () -> new KeyMetadata(KmsKeyAlgorithm.EC_P256, null,
+                        label, KeyLifecycleState.ENABLED, origin, createdAt),
+                () -> new KeyMetadata(KmsKeyAlgorithm.EC_P256, Set.of(),
+                        label, KeyLifecycleState.ENABLED, origin, createdAt),
+                () -> new KeyMetadata(KmsKeyAlgorithm.EC_P256, Set.of(KmsKeyUsage.ENCRYPT),
+                        label, KeyLifecycleState.ENABLED, origin, createdAt),
+                () -> new KeyMetadata(KmsKeyAlgorithm.EC_P256,
+                        Set.of(KmsKeyUsage.SIGN, KmsKeyUsage.DECRYPT),
+                        label, KeyLifecycleState.ENABLED, origin, createdAt),
+                () -> new KeyMetadata(KmsKeyAlgorithm.AES_256, Set.of(KmsKeyUsage.SIGN),
+                        label, KeyLifecycleState.ENABLED, origin, createdAt),
+                () -> new KeyMetadata(KmsKeyAlgorithm.AES_256,
+                        Set.of(KmsKeyUsage.ENCRYPT, KmsKeyUsage.SIGN),
+                        label, KeyLifecycleState.ENABLED, origin, createdAt),
+                () -> new KeyMetadata(KmsKeyAlgorithm.EC_P256, Set.of(KmsKeyUsage.SIGN),
+                        null, KeyLifecycleState.ENABLED, origin, createdAt),
+                () -> new KeyMetadata(KmsKeyAlgorithm.EC_P256, Set.of(KmsKeyUsage.SIGN),
+                        label, null, origin, createdAt),
+                () -> new KeyMetadata(KmsKeyAlgorithm.EC_P256, Set.of(KmsKeyUsage.SIGN),
+                        label, KeyLifecycleState.ENABLED, null, createdAt),
+                () -> new KeyMetadata(KmsKeyAlgorithm.EC_P256, Set.of(KmsKeyUsage.SIGN),
+                        label, KeyLifecycleState.ENABLED, origin, null)
+        };
+
+        for (Runnable invalidConstruction : invalidMetadata) {
+            try {
+                invalidConstruction.run();
+                throw new AssertionError("Expected invalid key metadata to be rejected");
+            } catch (InvalidKeyMetadataException rejection) {
+                shouldEqual(rejection.code(), "INVALID_KEY_METADATA");
+                shouldEqual(rejection.getMessage(),
+                        "KeyMetadata requires non-null components and non-empty usages compatible with its algorithm");
             }
         }
     }

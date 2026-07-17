@@ -12,11 +12,47 @@ public record KeyMetadata(
         Instant createdAt
 ) {
     public KeyMetadata {
-        usages = Set.copyOf(usages);
+        if (algorithm == null || usages == null || label == null
+                || state == null || origin == null || createdAt == null) {
+            throw new InvalidKeyMetadataException();
+        }
+
+        try {
+            usages = Set.copyOf(usages);
+        } catch (NullPointerException invalidUsage) {
+            throw new InvalidKeyMetadataException();
+        }
+
+        if (usages.isEmpty() || !algorithmAccepts(algorithm, usages)) {
+            throw new InvalidKeyMetadataException();
+        }
     }
 
     public boolean permitsContentSigning() {
-        return state.permitsCryptographicUse() && usages.contains(KmsKeyUsage.SIGN);
+        return algorithm == KmsKeyAlgorithm.EC_P256
+                && usages.contains(KmsKeyUsage.SIGN)
+                && state.permitsCryptographicUse();
+    }
+
+    public boolean permitsEncryption() {
+        return algorithm == KmsKeyAlgorithm.AES_256
+                && usages.contains(KmsKeyUsage.ENCRYPT)
+                && state.permitsCryptographicUse();
+    }
+
+    public boolean permitsDecryption() {
+        return algorithm == KmsKeyAlgorithm.AES_256
+                && usages.contains(KmsKeyUsage.DECRYPT)
+                && state.permitsCryptographicUse();
+    }
+
+    private static boolean algorithmAccepts(
+            KmsKeyAlgorithm candidateAlgorithm, Set<KmsKeyUsage> candidateUsages) {
+        return switch (candidateAlgorithm) {
+            case EC_P256 -> candidateUsages.equals(Set.of(KmsKeyUsage.SIGN));
+            case AES_256 -> candidateUsages.stream()
+                    .allMatch(usage -> usage == KmsKeyUsage.ENCRYPT || usage == KmsKeyUsage.DECRYPT);
+        };
     }
 
     public KeyMetadata completeAuditBackedActivation() {
