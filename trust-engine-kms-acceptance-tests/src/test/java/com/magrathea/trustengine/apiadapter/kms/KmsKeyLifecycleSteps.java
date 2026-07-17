@@ -570,7 +570,7 @@ public class KmsKeyLifecycleSteps {
         assertTrue(storedAesKey.getFileName().toString().endsWith(suffix));
         assertEquals(size, Files.size(storedAesKey));
         assertArrayEquals(pendingAesFrame.materialDigest(), sha256(Files.readAllBytes(storedAesKey)));
-        assertEquals("MAGRA-CUSTODY-MATERIAL-SHA-256-V1", pendingAesFrame.digestTag());
+        assertEquals("SHA-256", pendingAesFrame.digestTag());
     }
 
     @And("schema-{int} ASYMMETRIC_PKCS8 remains the other exact materialKind token, uses {string}, and schema versions {int} and {int} remain implicit asymmetric PKCS#{int} without a materialKind field")

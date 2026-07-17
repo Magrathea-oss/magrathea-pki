@@ -75,7 +75,7 @@ final class CustodyRecoveryIndex {
     private static final int MAX_SPKI_BYTES = 8192;
     private static final long MAX_PRIVATE_KEY_BYTES = 16 * 1024L;
     private static final String PRIVATE_KEY_DIGEST_TAG = "SHA-256";
-    static final String TYPED_MATERIAL_DIGEST_TAG = "MAGRA-CUSTODY-MATERIAL-SHA-256-V1";
+    static final String TYPED_MATERIAL_DIGEST_TAG = "SHA-256";
     static final String ASYMMETRIC_PKCS8_TOKEN = "ASYMMETRIC_PKCS8";
     static final String RAW_AES_256_TOKEN = "RAW_AES_256";
     private static final byte[] CORRESPONDENCE_CHALLENGE =
