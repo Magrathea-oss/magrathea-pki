@@ -1,0 +1,1354 @@
+{
+  "schemaVersion": "2.0",
+  "episodeId": "0068-aes-key-use-audit-event",
+  "parentEpisodeId": "0067-magraead-v1-envelope",
+  "continuationId": "kms-aes-gcm-vocabulary",
+  "provenance": {
+    "captureMode": "RAW_EVENT_STREAM",
+    "promptVersion": "bdd-java-spec-driven-v9",
+    "toolRegistryVersion": "sealed-runtime-combined-sha256:e173ee8606117faa8c98e39f2a851f2206b1505f9e1b60cb68e039bd33ad057d; metadata-combined-sha256:e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5; handoff-combined-sha256:e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5; valuesAgree:false",
+    "initialCommit": "f30e55de2fc27967741f487111a947f3265adc19",
+    "initialTree": "9776f0602cded7977041870e23a612c84c5f87f8",
+    "finalCommit": "42a581f84d79fee479375180a9671f9504a22dc6",
+    "finalTree": "b7dc6101240ee1e5e33710648bfa582c0d494d2b",
+    "workflow": "bdd-java",
+    "agent": "spec-driven",
+    "effectiveModel": "openai-codex/gpt-5.6-sol",
+    "javaspec": {
+      "version": "1.0.0-RC4-dev-4a140c9",
+      "commit": "4a140c9",
+      "fingerprint": "launcher=1.0.0-RC4-dev-4a140c9; selectedJar=<maven-repository>/io/github/jvmspec/javaspec/1.0.0-RC4-dev-4a140c9/javaspec-1.0.0-RC4-dev-4a140c9.jar; jarSha256=09d4270b13c761d76ac27b876b4d883dace290477b3314ffbded008e97c84ba6"
+    }
+  },
+  "environment": {
+    "os": "Linux x86_64",
+    "javaVersion": "JavaSpec Java 21 target profile",
+    "buildTool": "Installed Maven command; exact version not captured in sealed trace.",
+    "repositoryStatus": "Exact implementation commit; clean tracked tree; pre-existing untracked .ide excluded.",
+    "variables": {}
+  },
+  "task": {
+    "userRequest": "Implement exactly one pure-domain JavaSpec RED→GREEN behavior for ADR0013: canonical secret-minimized AES terminal key-use audit event. Add closed event type vocabulary KEY_USED_FOR_ENCRYPT and KEY_USED_FOR_DECRYPT, closed outcome SUCCESS, and immutable AesKeyUseAuditEvent containing exact KeyHandle, strict caller identity (nonblank, <=512 strict UTF-8 bytes, no normalization), operation restricted to PolicyOperation.ENCRYPT or DECRYPT, KmsEncryptionScheme.AES_256_GCM, full Instant, and matching fixed event type (encrypt↔KEY_USED_FOR_ENCRYPT, decrypt↔KEY_USED_FOR_DECRYPT). Stable non-echoing invalid-event error, exact value semantics. Public fields/APIs must not admit plaintext, ciphertext, envelope, nonce, tag, secret key, provider detail, exception, credential, transport, PolicyEvaluationId or SigningOperationId. No persistence, ID/replay, audit adapter or application behavior. One meaningful RED, smallest GREEN, full domain/module verify, commit production/spec only and sealed handoff.",
+    "requirements": [
+      "ADR-0013",
+      "REQ-KMS-ENCRYPTION-007"
+    ],
+    "requirementIds": [
+      "ADR-0013",
+      "REQ-KMS-ENCRYPTION-007"
+    ],
+    "scenarioIds": [],
+    "allowedFiles": [
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEvent.java",
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEventType.java",
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditOutcome.java",
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidAesKeyUseAuditEventException.java",
+      "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEventSpec.java",
+      "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEventTypeSpec.java",
+      "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditOutcomeSpec.java",
+      "trust-engine-kms-domain/target/** (ignored)",
+      "target/** (ignored)",
+      "docs/dataset/** (dataset-writer only)"
+    ]
+  },
+  "admission": {
+    "decision": "ACCEPTED",
+    "reason": "Sealed spec-driven RAW_EVENT_STREAM proves one atomic multi-type AES terminal audit-event behavior with pre-baseline executable fingerprint, three valid describe/generate first-creation boundaries, structural/generated RED, bounded GREEN, selected 1/1, full/Maven 54, exact seven-path scope, strict caller/type matching and reflection secrecy, privacy-safe minimization, registry warning, and mandatory co-partition with episodes 0063–0067. Promotion awaits independent curator.",
+    "checks": [
+      {
+        "name": "trainingTarget",
+        "status": "PASS",
+        "evidence": "spec-driven v9 pure-domain ADR0013 terminal key-use event behavior; JavaSpec RED/GREEN."
+      },
+      {
+        "name": "sealAndToolChronology",
+        "status": "PASS",
+        "evidence": "364-event canonical chain and 65 exact assistant/start/end triples; four source parallel groups preserved and none selected into the serialized derived view."
+      },
+      {
+        "name": "toolRegistryProvenance",
+        "status": "WARN",
+        "evidence": "Runtime e173ee8606117faa8c98e39f2a851f2206b1505f9e1b60cb68e039bd33ad057d differs from metadata/handoff e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5; valuesAgree=false."
+      },
+      {
+        "name": "launcherProvenance",
+        "status": "PASS",
+        "evidence": "Exact selected JAR path, launcher version and SHA captured before the authoritative Java 21 baseline."
+      },
+      {
+        "name": "newSubjectDescribeGenerateBoundary",
+        "status": "PASS",
+        "evidence": "Three describe actions created the three initial specs; all subjects remained absent through specification authoring and structural RED; one exact generation call first created all three with matching Generated lines."
+      },
+      {
+        "name": "redGreen",
+        "status": "PASS",
+        "evidence": "53/53 baseline; event structural RED; three-type generated compilation RED with two pending stubs; selected 1/1; full 54/54; installed Maven verify; zero pending."
+      },
+      {
+        "name": "atomicMultiTypeBehavior",
+        "status": "PASS",
+        "evidence": "One public event example owns record/type/outcome semantics; enum specs contain private generation support only."
+      },
+      {
+        "name": "strictCallerTypeSecrecy",
+        "status": "PASS",
+        "evidence": "Strict 512-byte UTF-8 caller, malformed surrogate rejection, no normalization, operation/type matching, fixed scheme/outcome, full Instant, record value semantics, and reflection-minimized API pass."
+      },
+      {
+        "name": "singleBehaviorNoWeakening",
+        "status": "PASS",
+        "evidence": "No specification correction or weakening occurred; one coherent event behavior."
+      },
+      {
+        "name": "scopeCommitChronology",
+        "status": "PASS",
+        "evidence": "Direct-child exact authorized seven-file commit with complete patch, hashes, staging and final transitions."
+      },
+      {
+        "name": "privacyMinimizationPartition",
+        "status": "PASS",
+        "evidence": "33-pair privacy-safe proactively minimized view; co-partitioned with episodes 0063–0067."
+      },
+      {
+        "name": "independentRuntimeReplay",
+        "status": "WARN",
+        "evidence": "Not performed by dataset-writer; sealed GREEN and static exact-commit validation only."
+      },
+      {
+        "name": "rlContract",
+        "status": "NOT_APPLICABLE",
+        "evidence": "No RL, preference, or evaluation artifact."
+      }
+    ]
+  },
+  "rawObservableEvents": [
+    {
+      "sequence": 0,
+      "timestamp": "2026-07-17T08:45:11.888Z",
+      "eventType": "sealed_provenance",
+      "actor": "trajectory-harness",
+      "toolName": null,
+      "arguments": null,
+      "result": {
+        "traceId": "8a3fc9db-4fb2-4ca2-b4ba-268b98b1f9f4",
+        "captureMode": "RAW_EVENT_STREAM",
+        "agent": "spec-driven",
+        "promptVersion": "bdd-java-spec-driven-v9",
+        "runtimeToolRegistryFingerprint": "e173ee8606117faa8c98e39f2a851f2206b1505f9e1b60cb68e039bd33ad057d",
+        "metadataToolRegistryFingerprint": "e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5",
+        "handoffToolRegistryFingerprint": "e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5",
+        "runtimeMetadataAndHandoffAgree": false,
+        "complete": true,
+        "eventCount": 364,
+        "eventsSha256": "395f58b394e4d7892f312f875038f4c2f9576f2fb0bb6b7853d8156343563d2d",
+        "metadataSha256": "fa0751912fe45a0cf76bdb927a32cb7a8ece1c717695dc393b70ed122862e7b9",
+        "sealSha256": "4220967d3ca386a54fe0060b31e662412393a6651a8eab752856186ad32b9187",
+        "finalEventHash": "4d583f6b8746aea69e3f108e14a2673800bfae20af3e5800b62faf9dacb69d19",
+        "traceDuration": "PT8M49.735S",
+        "largestEventGap": "PT1M4.915S"
+      },
+      "exitCode": null,
+      "summary": "sealedRawEventStreamWithRegistryWarning"
+    },
+    {
+      "sequence": 13,
+      "timestamp": "2026-07-17T08:45:29.710Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "printf 'MULTI_AGENT_TRACE_ID=%s\\nMULTI_AGENT_TRACE_PATH=%s\\nMULTI_AGENT_TRACE_METADATA_PATH=%s\\n' \"${MULTI_AGENT_TRACE_ID-}\" \"${MULTI_AGENT_TRACE_PATH-}\" \"${MULTI_AGENT_TRACE_METADATA_PATH-}\""
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "captureAvailability"
+    },
+    {
+      "sequence": 14,
+      "timestamp": "2026-07-17T08:45:29.710Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "printf 'MULTI_AGENT_TRACE_ID=%s\\nMULTI_AGENT_TRACE_PATH=%s\\nMULTI_AGENT_TRACE_METADATA_PATH=%s\\n' \"${MULTI_AGENT_TRACE_ID-}\" \"${MULTI_AGENT_TRACE_PATH-}\" \"${MULTI_AGENT_TRACE_METADATA_PATH-}\""
+      },
+      "result": "MULTI_AGENT_TRACE_ID=8a3fc9db-4fb2-4ca2-b4ba-268b98b1f9f4\nMULTI_AGENT_TRACE_PATH=/home/paperboy/.pi/agent/trajectories/019f5dc5-436e-7600-9301-15f4d2cd4e03/8a3fc9db-4fb2-4ca2-b4ba-268b98b1f9f4/events.jsonl\nMULTI_AGENT_TRACE_METADATA_PATH=/home/paperboy/.pi/agent/trajectories/019f5dc5-436e-7600-9301-15f4d2cd4e03/8a3fc9db-4fb2-4ca2-b4ba-268b98b1f9f4/metadata.json\n",
+      "exitCode": 0,
+      "summary": "captureAvailability"
+    },
+    {
+      "sequence": 31,
+      "timestamp": "2026-07-17T08:45:43.212Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "./bin/javaspec --launcher-fingerprint",
+        "timeout": 30
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "launcherFingerprint"
+    },
+    {
+      "sequence": 32,
+      "timestamp": "2026-07-17T08:45:43.214Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "./bin/javaspec --launcher-fingerprint",
+        "timeout": 30
+      },
+      "result": "javaspec.launcher.version=1.0.0-RC4-dev-4a140c9\njavaspec.launcher.jar=/home/paperboy/.m2/repository/io/github/jvmspec/javaspec/1.0.0-RC4-dev-4a140c9/javaspec-1.0.0-RC4-dev-4a140c9.jar\njavaspec.launcher.sha256=09d4270b13c761d76ac27b876b4d883dace290477b3314ffbded008e97c84ba6\n",
+      "exitCode": 0,
+      "summary": "launcherFingerprint"
+    },
+    {
+      "sequence": 37,
+      "timestamp": "2026-07-17T08:45:47.223Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git status --short --branch && git rev-parse HEAD HEAD^{tree}"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "initialGit"
+    },
+    {
+      "sequence": 38,
+      "timestamp": "2026-07-17T08:45:47.236Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git status --short --branch && git rev-parse HEAD HEAD^{tree}"
+      },
+      "result": "## master...origin/master [avanti 493]\n?? .ide/\nf30e55de2fc27967741f487111a947f3265adc19\n9776f0602cded7977041870e23a612c84c5f87f8\n",
+      "exitCode": 0,
+      "summary": "initialGit"
+    },
+    {
+      "sequence": 106,
+      "timestamp": "2026-07-17T08:46:39.349Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter progress --profile java21 --report target/javaspec-aes-key-use-audit-baseline.json",
+        "timeout": 180
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "java21Baseline53"
+    },
+    {
+      "sequence": 107,
+      "timestamp": "2026-07-17T08:46:40.066Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter progress --profile java21 --report target/javaspec-aes-key-use-audit-baseline.json",
+        "timeout": 180
+      },
+      "result": "Found 37 specification(s) in src/test/java.\nspec.com.magrathea.trustengine.kms.encryption.KmsEncryptionSchemeSpec describes enum com.magrathea.trustengine.kms.encryption.KmsEncryptionScheme; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/encryption/KmsEncryptionScheme.java\nspec.com.magrathea.trustengine.kms.encryption.MagraeadEnvelopeSpec describes record com.magrathea.trustengine.kms.encryption.MagraeadEnvelope; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/encryption/MagraeadEnvelope.java\nspec.com.magrathea.trustengine.kms.encryption.NonceFixedFieldSpec describes record com.magrathea.trustengine.kms.encryption.NonceFixedField; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/encryption/NonceFixedField.java\nspec.com.magrathea.trustengine.kms.encryption.NonceHighWaterSpec describes record com.magrathea.trustengine.kms.encryption.NonceHighWater; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/encryption/NonceHighWater.java\nspec.com.magrathea.trustengine.kms.key.DestructionOperationIdSpec describes record com.magrathea.trustengine.kms.key.DestructionOperationId; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/DestructionOperationId.java\nspec.com.magrathea.trustengine.kms.key.KeyHandleSpec describes record com.magrathea.trustengine.kms.key.KeyHandle; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KeyHandle.java\nspec.com.magrathea.trustengine.kms.key.KeyLifecycleStateSpec describes enum com.magrathea.trustengine.kms.key.KeyLifecycleState; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KeyLifecycleState.java\nspec.com.magrathea.trustengine.kms.key.KeyMetadataSpec describes record com.magrathea.trustengine.kms.key.KeyMetadata; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java\nspec.com.magrathea.trustengine.kms.key.KeyOriginSpec describes enum com.magrathea.trustengine.kms.key.KeyOrigin; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KeyOrigin.java\nspec.com.magrathea.trustengine.kms.key.KmsKeyAlgorithmSpec describes enum com.magrathea.trustengine.kms.key.KmsKeyAlgorithm; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KmsKeyAlgorithm.java\nspec.com.magrathea.trustengine.kms.key.KmsKeyUsageSpec describes enum com.magrathea.trustengine.kms.key.KmsKeyUsage; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KmsKeyUsage.java\nspec.com.magrathea.trustengine.kms.policy.PolicyDecisionEffectSpec describes enum com.magrathea.trustengine.kms.policy.PolicyDecisionEffect; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyDecisionEffect.java\nspec.com.magrathea.trustengine.kms.policy.PolicyDecisionSpec describes record com.magrathea.trustengine.kms.policy.PolicyDecision; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyDecision.java\nspec.com.magrathea.trustengine.kms.policy.PolicyDenialEventSpec describes record com.magrathea.trustengine.kms.policy.PolicyDenialEvent; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyDenialEvent.java\nspec.com.magrathea.trustengine.kms.policy.PolicyEffectSpec describes enum com.magrathea.trustengine.kms.policy.PolicyEffect; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyEffect.java\nspec.com.magrathea.trustengine.kms.policy.PolicyEvaluationIdSpec describes record com.magrathea.trustengine.kms.policy.PolicyEvaluationId; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyEvaluationId.java\nspec.com.magrathea.trustengine.kms.policy.PolicyEvaluatorSpec describes com.magrathea.trustengine.kms.policy.PolicyEvaluator; class exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyEvaluator.java\nspec.com.magrathea.trustengine.kms.policy.PolicyIdSpec describes record com.magrathea.trustengine.kms.policy.PolicyId; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyId.java\nspec.com.magrathea.trustengine.kms.policy.PolicyOperationSpec describes enum com.magrathea.trustengine.kms.policy.PolicyOperation; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyOperation.java\nspec.com.magrathea.trustengine.kms.policy.PolicyRuleIdSpec describes record com.magrathea.trustengine.kms.policy.PolicyRuleId; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyRuleId.java\nspec.com.magrathea.trustengine.kms.policy.PolicyRuleSpec describes record com.magrathea.trustengine.kms.policy.PolicyRule; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyRule.java\nspec.com.magrathea.trustengine.kms.policy.PolicySnapshotSpec describes record com.magrathea.trustengine.kms.policy.PolicySnapshot; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicySnapshot.java\nspec.com.magrathea.trustengine.kms.policy.PolicyVersionSpec describes record com.magrathea.trustengine.kms.policy.PolicyVersion; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyVersion.java\nspec.com.magrathea.trustengine.kms.signing.Sha256PrehashedDigestSpec describes record com.magrathea.trustengine.kms.signing.Sha256PrehashedDigest; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/Sha256PrehashedDigest.java\nspec.com.magrathea.trustengine.kms.signing.SigningAuditEventIdSpec describes record com.magrathea.trustengine.kms.signing.SigningAuditEventId; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningAuditEventId.java\nspec.com.magrathea.trustengine.kms.signing.SigningAuditEventTypeSpec describes enum com.magrathea.trustengine.kms.signing.SigningAuditEventType; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningAuditEventType.java\nspec.com.magrathea.trustengine.kms.signing.SigningFailureResultSpec describes record com.magrathea.trustengine.kms.signing.SigningFailureResult; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningFailureResult.java\nspec.com.magrathea.trustengine.kms.signing.SigningOperationIdSpec describes record com.magrathea.trustengine.kms.signing.SigningOperationId; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationId.java\nspec.com.magrathea.trustengine.kms.signing.SigningOperationKindSpec describes enum com.magrathea.trustengine.kms.signing.SigningOperationKind; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationKind.java\nspec.com.magrathea.trustengine.kms.signing.SigningOperationStateSpec describes record com.magrathea.trustengine.kms.signing.SigningOperationState; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationState.java\nspec.com.magrathea.trustengine.kms.signing.SigningRequestBindingSpec describes record com.magrathea.trustengine.kms.signing.SigningRequestBinding; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningRequestBinding.java\nspec.com.magrathea.trustengine.kms.signing.SigningRequestFingerprintSpec describes record com.magrathea.trustengine.kms.signing.SigningRequestFingerprint; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningRequestFingerprint.java\nspec.com.magrathea.trustengine.kms.signing.SigningSchemeSpec describes enum com.magrathea.trustengine.kms.signing.SigningScheme; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningScheme.java\nspec.com.magrathea.trustengine.kms.signing.SigningSuccessResultSpec describes record com.magrathea.trustengine.kms.signing.SigningSuccessResult; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningSuccessResult.java\nspec.com.magrathea.trustengine.kms.signing.SigningTerminalOutcomeSpec describes enum com.magrathea.trustengine.kms.signing.SigningTerminalOutcome; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningTerminalOutcome.java\nspec.com.magrathea.trustengine.kms.signing.SigningTerminalResultSpec describes interface com.magrathea.trustengine.kms.signing.SigningTerminalResult; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningTerminalResult.java\nspec.com.magrathea.trustengine.kms.signing.SigningUncertainResultSpec describes record com.magrathea.trustengine.kms.signing.SigningUncertainResult; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningUncertainResult.java\nCompilation up to date (107 source file(s), target/javaspec-classes).\nExamples: 53 total, 53 passed, 0 failed, 0 broken, 0 skipped, 0 pending.\n",
+      "exitCode": 0,
+      "summary": "java21Baseline53"
+    },
+    {
+      "sequence": 112,
+      "timestamp": "2026-07-17T08:47:00.464Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec describe com.magrathea.trustengine.kms.encryption.AesKeyUseAuditEvent",
+        "timeout": 30
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "describeEvent"
+    },
+    {
+      "sequence": 113,
+      "timestamp": "2026-07-17T08:47:00.735Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec describe com.magrathea.trustengine.kms.encryption.AesKeyUseAuditEvent",
+        "timeout": 30
+      },
+      "result": "Generated specification support: target/generated-sources/javaspec/spec/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEventSpecSupport.java\nGenerated specification: src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEventSpec.java\nSpecification class: spec.com.magrathea.trustengine.kms.encryption.AesKeyUseAuditEventSpec\nDescribed class: com.magrathea.trustengine.kms.encryption.AesKeyUseAuditEvent\nNo production class was generated. Run `javaspec run` to continue the PHPSpec-style workflow.\n",
+      "exitCode": 0,
+      "summary": "describeEvent"
+    },
+    {
+      "sequence": 118,
+      "timestamp": "2026-07-17T08:47:04.830Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec describe com.magrathea.trustengine.kms.encryption.AesKeyUseAuditEventType",
+        "timeout": 30
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "describeEventType"
+    },
+    {
+      "sequence": 119,
+      "timestamp": "2026-07-17T08:47:05.122Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec describe com.magrathea.trustengine.kms.encryption.AesKeyUseAuditEventType",
+        "timeout": 30
+      },
+      "result": "Generated specification support: target/generated-sources/javaspec/spec/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEventTypeSpecSupport.java\nGenerated specification: src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEventTypeSpec.java\nSpecification class: spec.com.magrathea.trustengine.kms.encryption.AesKeyUseAuditEventTypeSpec\nDescribed class: com.magrathea.trustengine.kms.encryption.AesKeyUseAuditEventType\nNo production class was generated. Run `javaspec run` to continue the PHPSpec-style workflow.\n",
+      "exitCode": 0,
+      "summary": "describeEventType"
+    },
+    {
+      "sequence": 124,
+      "timestamp": "2026-07-17T08:47:07.701Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec describe com.magrathea.trustengine.kms.encryption.AesKeyUseAuditOutcome",
+        "timeout": 30
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "describeOutcome"
+    },
+    {
+      "sequence": 125,
+      "timestamp": "2026-07-17T08:47:07.963Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec describe com.magrathea.trustengine.kms.encryption.AesKeyUseAuditOutcome",
+        "timeout": 30
+      },
+      "result": "Generated specification support: target/generated-sources/javaspec/spec/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditOutcomeSpecSupport.java\nGenerated specification: src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditOutcomeSpec.java\nSpecification class: spec.com.magrathea.trustengine.kms.encryption.AesKeyUseAuditOutcomeSpec\nDescribed class: com.magrathea.trustengine.kms.encryption.AesKeyUseAuditOutcome\nNo production class was generated. Run `javaspec run` to continue the PHPSpec-style workflow.\n",
+      "exitCode": 0,
+      "summary": "describeOutcome"
+    },
+    {
+      "sequence": 142,
+      "timestamp": "2026-07-17T08:47:22.330Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "sha256sum trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEventSpec.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEventTypeSpec.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditOutcomeSpec.java"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "postDescribeSpecHashes"
+    },
+    {
+      "sequence": 143,
+      "timestamp": "2026-07-17T08:47:22.331Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "sha256sum trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEventSpec.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEventTypeSpec.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditOutcomeSpec.java"
+      },
+      "result": "cb7bff0575a0f7f9322e5ead7dbe000172dc13b7dd4073855cac1681598c2fcf  trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEventSpec.java\n4a722278749c361d8a27df8986d2857bf17322edaf4501d0026faabd3152237e  trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEventTypeSpec.java\n92b4012cdf47685a5b1c580d80ba9c3fbbf49675d40045d9e17ca41ebaf5b9a8  trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditOutcomeSpec.java\n",
+      "exitCode": 0,
+      "summary": "postDescribeSpecHashes"
+    },
+    {
+      "sequence": 160,
+      "timestamp": "2026-07-17T08:49:04.630Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEventSpec.java",
+        "edits": [
+          {
+            "oldText": "package spec.com.magrathea.trustengine.kms.encryption;\n\nimport com.magrathea.trustengine.kms.encryption.AesKeyUseAuditEvent;\n\npublic class AesKeyUseAuditEventSpec extends AesKeyUseAuditEventSpecSupport {\n    public void it_is_initializable() {\n        shouldHaveType(AesKeyUseAuditEvent.class);\n    }\n}\n",
+            "newText": "package spec.com.magrathea.trustengine.kms.encryption;\n\nimport com.magrathea.trustengine.kms.encryption.AesKeyUseAuditEvent;\nimport com.magrathea.trustengine.kms.encryption.AesKeyUseAuditEventType;\nimport com.magrathea.trustengine.kms.encryption.AesKeyUseAuditOutcome;\nimport com.magrathea.trustengine.kms.encryption.InvalidAesKeyUseAuditEventException;\nimport com.magrathea.trustengine.kms.encryption.KmsEncryptionScheme;\nimport com.magrathea.trustengine.kms.key.KeyHandle;\nimport com.magrathea.trustengine.kms.policy.PolicyOperation;\n\nimport java.lang.reflect.Field;\nimport java.lang.reflect.Method;\nimport java.lang.reflect.Modifier;\nimport java.lang.reflect.RecordComponent;\nimport java.lang.reflect.Type;\nimport java.time.Instant;\nimport java.util.ArrayList;\nimport java.util.Arrays;\nimport java.util.List;\nimport java.util.Set;\nimport java.util.stream.Collectors;\n\npublic class AesKeyUseAuditEventSpec extends AesKeyUseAuditEventSpecSupport {\n    private static final String INVALID_EVENT_MESSAGE =\n            \"AesKeyUseAuditEvent requires non-null fields, a nonblank caller identity of at \"\n                    + \"most 512 strict UTF-8 bytes, ENCRYPT or DECRYPT, and AES_256_GCM\";\n\n    /**\n     * Accepted ADR 0013; REQ-KMS-ENCRYPTION-007 — features/kms/key-encryption.feature\n     */\n    public void it_preserves_one_canonical_secret_minimized_aes_terminal_key_use_event() {\n        KeyHandle keyHandle = new KeyHandle(\"aes-key-e\\u0301\");\n        String callerIdentity = \"certificate-service-e\\u0301\";\n        PolicyOperation policyOperation = PolicyOperation.ENCRYPT;\n        KmsEncryptionScheme encryptionScheme = KmsEncryptionScheme.AES_256_GCM;\n        Instant timestamp = Instant.parse(\"2026-07-17T10:15:30.123456789Z\");\n\n        shouldBeARecord();\n        beConstructedWith(\n                keyHandle,\n                callerIdentity,\n                policyOperation,\n                encryptionScheme,\n                timestamp);\n        keyHandle().shouldReturn(keyHandle);\n        callerIdentity().shouldReturn(callerIdentity);\n        policyOperation().shouldReturn(policyOperation);\n        encryptionScheme().shouldReturn(encryptionScheme);\n        timestamp().shouldReturn(timestamp);\n        type().shouldReturn(AesKeyUseAuditEventType.KEY_USED_FOR_ENCRYPT);\n        outcome().shouldReturn(AesKeyUseAuditOutcome.SUCCESS);\n\n        AesKeyUseAuditEvent encryptEvent = validEvent(\n                keyHandle,\n                callerIdentity,\n                PolicyOperation.ENCRYPT,\n                timestamp);\n        AesKeyUseAuditEvent equivalentEvent = validEvent(\n                new KeyHandle(\"aes-key-e\\u0301\"),\n                callerIdentity,\n                PolicyOperation.ENCRYPT,\n                Instant.parse(\"2026-07-17T10:15:30.123456789Z\"));\n        AesKeyUseAuditEvent decryptEvent = validEvent(\n                keyHandle,\n                callerIdentity,\n                PolicyOperation.DECRYPT,\n                timestamp);\n\n        shouldEqual(encryptEvent, equivalentEvent);\n        shouldEqual(encryptEvent.hashCode(), equivalentEvent.hashCode());\n        shouldEqual(encryptEvent.equals(decryptEvent), false);\n        shouldEqual(encryptEvent.equals(validEvent(\n                new KeyHandle(\"different-key\"),\n                callerIdentity,\n                PolicyOperation.ENCRYPT,\n                timestamp)), false);\n        shouldEqual(encryptEvent.equals(validEvent(\n                keyHandle,\n                \"different-caller\",\n                PolicyOperation.ENCRYPT,\n                timestamp)), false);\n        shouldEqual(encryptEvent.equals(validEvent(\n                keyHandle,\n                callerIdentity,\n                PolicyOperation.ENCRYPT,\n                timestamp.plusNanos(1))), false);\n        shouldEqual(encryptEvent.timestamp(), timestamp);\n        shouldEqual(encryptEvent.timestamp().getNano(), 123456789);\n        shouldEqual(encryptEvent.type(), AesKeyUseAuditEventType.KEY_USED_FOR_ENCRYPT);\n        shouldEqual(decryptEvent.type(), AesKeyUseAuditEventType.KEY_USED_FOR_DECRYPT);\n        shouldEqual(encryptEvent.outcome(), AesKeyUseAuditOutcome.SUCCESS);\n        shouldEqual(decryptEvent.outcome(), AesKeyUseAuditOutcome.SUCCESS);\n\n        shouldEqual(\n                Set.of(AesKeyUseAuditEventType.values()),\n                Set.of(\n                        AesKeyUseAuditEventType.KEY_USED_FOR_ENCRYPT,\n                        AesKeyUseAuditEventType.KEY_USED_FOR_DECRYPT));\n        shouldEqual(\n                Set.of(AesKeyUseAuditOutcome.values()),\n                Set.of(AesKeyUseAuditOutcome.SUCCESS));\n        shouldEqual(AesKeyUseAuditEvent.class.getDeclaredClasses().length, 0);\n        assertExactPublicSecretMinimizedShape();\n\n        String maximumCallerIdentity = \"é\".repeat(256);\n        shouldEqual(validEvent(\n                keyHandle,\n                maximumCallerIdentity,\n                PolicyOperation.ENCRYPT,\n                timestamp).callerIdentity(), maximumCallerIdentity);\n        String unnormalizedCallerIdentity = \"e\\u0301\";\n        shouldEqual(validEvent(\n                keyHandle,\n                unnormalizedCallerIdentity,\n                PolicyOperation.ENCRYPT,\n                timestamp).callerIdentity(), unnormalizedCallerIdentity);\n        shouldEqual(\n                validEvent(keyHandle, \"é\", PolicyOperation.ENCRYPT, timestamp).equals(\n                        validEvent(\n                                keyHandle,\n                                unnormalizedCallerIdentity,\n                                PolicyOperation.ENCRYPT,\n                                timestamp)),\n                false);\n\n        assertInvalid(null, callerIdentity, policyOperation, encryptionScheme, timestamp, null);\n        assertInvalid(keyHandle, null, policyOperation, encryptionScheme, timestamp, null);\n        assertInvalid(keyHandle, \"\", policyOperation, encryptionScheme, timestamp, null);\n        assertInvalid(keyHandle, \" \\t\\n\", policyOperation, encryptionScheme, timestamp, \" \\t\\n\");\n        assertInvalid(\n                keyHandle,\n                maximumCallerIdentity + \"a\",\n                policyOperation,\n                encryptionScheme,\n                timestamp,\n                maximumCallerIdentity + \"a\");\n        assertInvalid(keyHandle, \"\\uD800\", policyOperation, encryptionScheme, timestamp, \"\\uD800\");\n        assertInvalid(keyHandle, \"\\uDC00\", policyOperation, encryptionScheme, timestamp, \"\\uDC00\");\n        assertInvalid(keyHandle, callerIdentity, null, encryptionScheme, timestamp, null);\n        assertInvalid(\n                keyHandle,\n                callerIdentity,\n                PolicyOperation.SIGN_CONTENT,\n                encryptionScheme,\n                timestamp,\n                null);\n        assertInvalid(\n                keyHandle,\n                callerIdentity,\n                PolicyOperation.SIGN_PREHASHED,\n                encryptionScheme,\n                timestamp,\n                null);\n        assertInvalid(keyHandle, callerIdentity, policyOperation, null, timestamp, null);\n        assertInvalid(keyHandle, callerIdentity, policyOperation, encryptionScheme, null, null);\n    }\n\n    private AesKeyUseAuditEvent validEvent(\n            KeyHandle keyHandle,\n            String callerIdentity,\n            PolicyOperation policyOperation,\n            Instant timestamp) {\n        return new AesKeyUseAuditEvent(\n                keyHandle,\n                callerIdentity,\n                policyOperation,\n                KmsEncryptionScheme.AES_256_GCM,\n                timestamp);\n    }\n\n    private void assertExactPublicSecretMinimizedShape() {\n        RecordComponent[] components = AesKeyUseAuditEvent.class.getRecordComponents();\n        shouldEqual(components.length, 5);\n        shouldEqual(components[0].getName(), \"keyHandle\");\n        shouldEqual(components[0].getType(), KeyHandle.class);\n        shouldEqual(components[1].getName(), \"callerIdentity\");\n        shouldEqual(components[1].getType(), String.class);\n        shouldEqual(components[2].getName(), \"policyOperation\");\n        shouldEqual(components[2].getType(), PolicyOperation.class);\n        shouldEqual(components[3].getName(), \"encryptionScheme\");\n        shouldEqual(components[3].getType(), KmsEncryptionScheme.class);\n        shouldEqual(components[4].getName(), \"timestamp\");\n        shouldEqual(components[4].getType(), Instant.class);\n        shouldEqual(AesKeyUseAuditEvent.class.getDeclaredConstructors().length, 1);\n\n        Set<String> publicMethodNames = Arrays.stream(\n                        AesKeyUseAuditEvent.class.getDeclaredMethods())\n                .filter(method -> Modifier.isPublic(method.getModifiers()))\n                .map(Method::getName)\n                .collect(Collectors.toSet());\n        shouldEqual(\n                publicMethodNames,\n                Set.of(\n                        \"callerIdentity\",\n                        \"encryptionScheme\",\n                        \"equals\",\n                        \"hashCode\",\n                        \"keyHandle\",\n                        \"outcome\",\n                        \"policyOperation\",\n                        \"timestamp\",\n                        \"toString\",\n                        \"type\"));\n        shouldEqual(AesKeyUseAuditEvent.class.getFields().length, 0);\n\n        List<String> prohibitedFragments = List.of(\n                \"plaintext\", \"ciphertext\", \"envelope\", \"nonce\", \"tag\", \"secretkey\",\n                \"keymaterial\", \"provider\", \"exception\", \"credential\", \"transport\",\n                \"policyevaluationid\", \"signingoperationid\", \"operationid\", \"replayid\");\n        for (RecordComponent component : components) {\n            assertPermittedApi(\n                    component.getName(),\n                    List.of(component.getGenericType()),\n                    prohibitedFragments);\n        }\n        for (Field field : AesKeyUseAuditEvent.class.getDeclaredFields()) {\n            assertPermittedApi(\n                    field.getName(),\n                    List.of(field.getGenericType()),\n                    prohibitedFragments);\n        }\n        for (Method method : AesKeyUseAuditEvent.class.getDeclaredMethods()) {\n            List<Type> apiTypes = new ArrayList<>();\n            apiTypes.add(method.getGenericReturnType());\n            apiTypes.addAll(List.of(method.getGenericParameterTypes()));\n            assertPermittedApi(method.getName(), apiTypes, prohibitedFragments);\n        }\n    }\n\n    private void assertPermittedApi(\n            String name,\n            List<Type> types,\n            List<String> prohibitedFragments) {\n        String apiText = name.toLowerCase();\n        for (Type type : types) {\n            apiText += \" \" + type.getTypeName().toLowerCase();\n        }\n        for (String prohibitedFragment : prohibitedFragments) {\n            shouldEqual(apiText.contains(prohibitedFragment), false);\n        }\n    }\n\n    private void assertInvalid(\n            KeyHandle keyHandle,\n            String callerIdentity,\n            PolicyOperation policyOperation,\n            KmsEncryptionScheme encryptionScheme,\n            Instant timestamp,\n            String rejectedInput) {\n        try {\n            new AesKeyUseAuditEvent(\n                    keyHandle,\n                    callerIdentity,\n                    policyOperation,\n                    encryptionScheme,\n                    timestamp);\n            throw new AssertionError(\"Expected an invalid AES key-use audit event to be rejected\");\n        } catch (InvalidAesKeyUseAuditEventException invalidEvent) {\n            shouldEqual(invalidEvent.code(), \"INVALID_AES_KEY_USE_AUDIT_EVENT\");\n            shouldEqual(invalidEvent.getMessage(), INVALID_EVENT_MESSAGE);\n            if (rejectedInput != null) {\n                shouldEqual(invalidEvent.getMessage().contains(rejectedInput), false);\n            }\n        }\n    }\n}\n"
+          }
+        ]
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "eventSpecificationEdit"
+    },
+    {
+      "sequence": 161,
+      "timestamp": "2026-07-17T08:49:04.631Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEventSpec.java",
+        "edits": [
+          {
+            "oldText": "package spec.com.magrathea.trustengine.kms.encryption;\n\nimport com.magrathea.trustengine.kms.encryption.AesKeyUseAuditEvent;\n\npublic class AesKeyUseAuditEventSpec extends AesKeyUseAuditEventSpecSupport {\n    public void it_is_initializable() {\n        shouldHaveType(AesKeyUseAuditEvent.class);\n    }\n}\n",
+            "newText": "package spec.com.magrathea.trustengine.kms.encryption;\n\nimport com.magrathea.trustengine.kms.encryption.AesKeyUseAuditEvent;\nimport com.magrathea.trustengine.kms.encryption.AesKeyUseAuditEventType;\nimport com.magrathea.trustengine.kms.encryption.AesKeyUseAuditOutcome;\nimport com.magrathea.trustengine.kms.encryption.InvalidAesKeyUseAuditEventException;\nimport com.magrathea.trustengine.kms.encryption.KmsEncryptionScheme;\nimport com.magrathea.trustengine.kms.key.KeyHandle;\nimport com.magrathea.trustengine.kms.policy.PolicyOperation;\n\nimport java.lang.reflect.Field;\nimport java.lang.reflect.Method;\nimport java.lang.reflect.Modifier;\nimport java.lang.reflect.RecordComponent;\nimport java.lang.reflect.Type;\nimport java.time.Instant;\nimport java.util.ArrayList;\nimport java.util.Arrays;\nimport java.util.List;\nimport java.util.Set;\nimport java.util.stream.Collectors;\n\npublic class AesKeyUseAuditEventSpec extends AesKeyUseAuditEventSpecSupport {\n    private static final String INVALID_EVENT_MESSAGE =\n            \"AesKeyUseAuditEvent requires non-null fields, a nonblank caller identity of at \"\n                    + \"most 512 strict UTF-8 bytes, ENCRYPT or DECRYPT, and AES_256_GCM\";\n\n    /**\n     * Accepted ADR 0013; REQ-KMS-ENCRYPTION-007 — features/kms/key-encryption.feature\n     */\n    public void it_preserves_one_canonical_secret_minimized_aes_terminal_key_use_event() {\n        KeyHandle keyHandle = new KeyHandle(\"aes-key-e\\u0301\");\n        String callerIdentity = \"certificate-service-e\\u0301\";\n        PolicyOperation policyOperation = PolicyOperation.ENCRYPT;\n        KmsEncryptionScheme encryptionScheme = KmsEncryptionScheme.AES_256_GCM;\n        Instant timestamp = Instant.parse(\"2026-07-17T10:15:30.123456789Z\");\n\n        shouldBeARecord();\n        beConstructedWith(\n                keyHandle,\n                callerIdentity,\n                policyOperation,\n                encryptionScheme,\n                timestamp);\n        keyHandle().shouldReturn(keyHandle);\n        callerIdentity().shouldReturn(callerIdentity);\n        policyOperation().shouldReturn(policyOperation);\n        encryptionScheme().shouldReturn(encryptionScheme);\n        timestamp().shouldReturn(timestamp);\n        type().shouldReturn(AesKeyUseAuditEventType.KEY_USED_FOR_ENCRYPT);\n        outcome().shouldReturn(AesKeyUseAuditOutcome.SUCCESS);\n\n        AesKeyUseAuditEvent encryptEvent = validEvent(\n                keyHandle,\n                callerIdentity,\n                PolicyOperation.ENCRYPT,\n                timestamp);\n        AesKeyUseAuditEvent equivalentEvent = validEvent(\n                new KeyHandle(\"aes-key-e\\u0301\"),\n                callerIdentity,\n                PolicyOperation.ENCRYPT,\n                Instant.parse(\"2026-07-17T10:15:30.123456789Z\"));\n        AesKeyUseAuditEvent decryptEvent = validEvent(\n                keyHandle,\n                callerIdentity,\n                PolicyOperation.DECRYPT,\n                timestamp);\n\n        shouldEqual(encryptEvent, equivalentEvent);\n        shouldEqual(encryptEvent.hashCode(), equivalentEvent.hashCode());\n        shouldEqual(encryptEvent.equals(decryptEvent), false);\n        shouldEqual(encryptEvent.equals(validEvent(\n                new KeyHandle(\"different-key\"),\n                callerIdentity,\n                PolicyOperation.ENCRYPT,\n                timestamp)), false);\n        shouldEqual(encryptEvent.equals(validEvent(\n                keyHandle,\n                \"different-caller\",\n                PolicyOperation.ENCRYPT,\n                timestamp)), false);\n        shouldEqual(encryptEvent.equals(validEvent(\n                keyHandle,\n                callerIdentity,\n                PolicyOperation.ENCRYPT,\n                timestamp.plusNanos(1))), false);\n        shouldEqual(encryptEvent.timestamp(), timestamp);\n        shouldEqual(encryptEvent.timestamp().getNano(), 123456789);\n        shouldEqual(encryptEvent.type(), AesKeyUseAuditEventType.KEY_USED_FOR_ENCRYPT);\n        shouldEqual(decryptEvent.type(), AesKeyUseAuditEventType.KEY_USED_FOR_DECRYPT);\n        shouldEqual(encryptEvent.outcome(), AesKeyUseAuditOutcome.SUCCESS);\n        shouldEqual(decryptEvent.outcome(), AesKeyUseAuditOutcome.SUCCESS);\n\n        shouldEqual(\n                Set.of(AesKeyUseAuditEventType.values()),\n                Set.of(\n                        AesKeyUseAuditEventType.KEY_USED_FOR_ENCRYPT,\n                        AesKeyUseAuditEventType.KEY_USED_FOR_DECRYPT));\n        shouldEqual(\n                Set.of(AesKeyUseAuditOutcome.values()),\n                Set.of(AesKeyUseAuditOutcome.SUCCESS));\n        shouldEqual(AesKeyUseAuditEvent.class.getDeclaredClasses().length, 0);\n        assertExactPublicSecretMinimizedShape();\n\n        String maximumCallerIdentity = \"é\".repeat(256);\n        shouldEqual(validEvent(\n                keyHandle,\n                maximumCallerIdentity,\n                PolicyOperation.ENCRYPT,\n                timestamp).callerIdentity(), maximumCallerIdentity);\n        String unnormalizedCallerIdentity = \"e\\u0301\";\n        shouldEqual(validEvent(\n                keyHandle,\n                unnormalizedCallerIdentity,\n                PolicyOperation.ENCRYPT,\n                timestamp).callerIdentity(), unnormalizedCallerIdentity);\n        shouldEqual(\n                validEvent(keyHandle, \"é\", PolicyOperation.ENCRYPT, timestamp).equals(\n                        validEvent(\n                                keyHandle,\n                                unnormalizedCallerIdentity,\n                                PolicyOperation.ENCRYPT,\n                                timestamp)),\n                false);\n\n        assertInvalid(null, callerIdentity, policyOperation, encryptionScheme, timestamp, null);\n        assertInvalid(keyHandle, null, policyOperation, encryptionScheme, timestamp, null);\n        assertInvalid(keyHandle, \"\", policyOperation, encryptionScheme, timestamp, null);\n        assertInvalid(keyHandle, \" \\t\\n\", policyOperation, encryptionScheme, timestamp, \" \\t\\n\");\n        assertInvalid(\n                keyHandle,\n                maximumCallerIdentity + \"a\",\n                policyOperation,\n                encryptionScheme,\n                timestamp,\n                maximumCallerIdentity + \"a\");\n        assertInvalid(keyHandle, \"\\uD800\", policyOperation, encryptionScheme, timestamp, \"\\uD800\");\n        assertInvalid(keyHandle, \"\\uDC00\", policyOperation, encryptionScheme, timestamp, \"\\uDC00\");\n        assertInvalid(keyHandle, callerIdentity, null, encryptionScheme, timestamp, null);\n        assertInvalid(\n                keyHandle,\n                callerIdentity,\n                PolicyOperation.SIGN_CONTENT,\n                encryptionScheme,\n                timestamp,\n                null);\n        assertInvalid(\n                keyHandle,\n                callerIdentity,\n                PolicyOperation.SIGN_PREHASHED,\n                encryptionScheme,\n                timestamp,\n                null);\n        assertInvalid(keyHandle, callerIdentity, policyOperation, null, timestamp, null);\n        assertInvalid(keyHandle, callerIdentity, policyOperation, encryptionScheme, null, null);\n    }\n\n    private AesKeyUseAuditEvent validEvent(\n            KeyHandle keyHandle,\n            String callerIdentity,\n            PolicyOperation policyOperation,\n            Instant timestamp) {\n        return new AesKeyUseAuditEvent(\n                keyHandle,\n                callerIdentity,\n                policyOperation,\n                KmsEncryptionScheme.AES_256_GCM,\n                timestamp);\n    }\n\n    private void assertExactPublicSecretMinimizedShape() {\n        RecordComponent[] components = AesKeyUseAuditEvent.class.getRecordComponents();\n        shouldEqual(components.length, 5);\n        shouldEqual(components[0].getName(), \"keyHandle\");\n        shouldEqual(components[0].getType(), KeyHandle.class);\n        shouldEqual(components[1].getName(), \"callerIdentity\");\n        shouldEqual(components[1].getType(), String.class);\n        shouldEqual(components[2].getName(), \"policyOperation\");\n        shouldEqual(components[2].getType(), PolicyOperation.class);\n        shouldEqual(components[3].getName(), \"encryptionScheme\");\n        shouldEqual(components[3].getType(), KmsEncryptionScheme.class);\n        shouldEqual(components[4].getName(), \"timestamp\");\n        shouldEqual(components[4].getType(), Instant.class);\n        shouldEqual(AesKeyUseAuditEvent.class.getDeclaredConstructors().length, 1);\n\n        Set<String> publicMethodNames = Arrays.stream(\n                        AesKeyUseAuditEvent.class.getDeclaredMethods())\n                .filter(method -> Modifier.isPublic(method.getModifiers()))\n                .map(Method::getName)\n                .collect(Collectors.toSet());\n        shouldEqual(\n                publicMethodNames,\n                Set.of(\n                        \"callerIdentity\",\n                        \"encryptionScheme\",\n                        \"equals\",\n                        \"hashCode\",\n                        \"keyHandle\",\n                        \"outcome\",\n                        \"policyOperation\",\n                        \"timestamp\",\n                        \"toString\",\n                        \"type\"));\n        shouldEqual(AesKeyUseAuditEvent.class.getFields().length, 0);\n\n        List<String> prohibitedFragments = List.of(\n                \"plaintext\", \"ciphertext\", \"envelope\", \"nonce\", \"tag\", \"secretkey\",\n                \"keymaterial\", \"provider\", \"exception\", \"credential\", \"transport\",\n                \"policyevaluationid\", \"signingoperationid\", \"operationid\", \"replayid\");\n        for (RecordComponent component : components) {\n            assertPermittedApi(\n                    component.getName(),\n                    List.of(component.getGenericType()),\n                    prohibitedFragments);\n        }\n        for (Field field : AesKeyUseAuditEvent.class.getDeclaredFields()) {\n            assertPermittedApi(\n                    field.getName(),\n                    List.of(field.getGenericType()),\n                    prohibitedFragments);\n        }\n        for (Method method : AesKeyUseAuditEvent.class.getDeclaredMethods()) {\n            List<Type> apiTypes = new ArrayList<>();\n            apiTypes.add(method.getGenericReturnType());\n            apiTypes.addAll(List.of(method.getGenericParameterTypes()));\n            assertPermittedApi(method.getName(), apiTypes, prohibitedFragments);\n        }\n    }\n\n    private void assertPermittedApi(\n            String name,\n            List<Type> types,\n            List<String> prohibitedFragments) {\n        String apiText = name.toLowerCase();\n        for (Type type : types) {\n            apiText += \" \" + type.getTypeName().toLowerCase();\n        }\n        for (String prohibitedFragment : prohibitedFragments) {\n            shouldEqual(apiText.contains(prohibitedFragment), false);\n        }\n    }\n\n    private void assertInvalid(\n            KeyHandle keyHandle,\n            String callerIdentity,\n            PolicyOperation policyOperation,\n            KmsEncryptionScheme encryptionScheme,\n            Instant timestamp,\n            String rejectedInput) {\n        try {\n            new AesKeyUseAuditEvent(\n                    keyHandle,\n                    callerIdentity,\n                    policyOperation,\n                    encryptionScheme,\n                    timestamp);\n            throw new AssertionError(\"Expected an invalid AES key-use audit event to be rejected\");\n        } catch (InvalidAesKeyUseAuditEventException invalidEvent) {\n            shouldEqual(invalidEvent.code(), \"INVALID_AES_KEY_USE_AUDIT_EVENT\");\n            shouldEqual(invalidEvent.getMessage(), INVALID_EVENT_MESSAGE);\n            if (rejectedInput != null) {\n                shouldEqual(invalidEvent.getMessage().contains(rejectedInput), false);\n            }\n        }\n    }\n}\n"
+          }
+        ]
+      },
+      "result": "Successfully replaced 1 block(s) in trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEventSpec.java.",
+      "exitCode": 0,
+      "summary": "eventSpecificationEdit"
+    },
+    {
+      "sequence": 166,
+      "timestamp": "2026-07-17T08:49:19.510Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEventTypeSpec.java",
+        "edits": [
+          {
+            "oldText": "package spec.com.magrathea.trustengine.kms.encryption;\n\nimport com.magrathea.trustengine.kms.encryption.AesKeyUseAuditEventType;\n\npublic class AesKeyUseAuditEventTypeSpec extends AesKeyUseAuditEventTypeSpecSupport {\n    public void it_is_initializable() {\n        shouldHaveType(AesKeyUseAuditEventType.class);\n    }\n}\n",
+            "newText": "package spec.com.magrathea.trustengine.kms.encryption;\n\npublic class AesKeyUseAuditEventTypeSpec extends AesKeyUseAuditEventTypeSpecSupport {\n    private void describedTypeIsAnEnum() {\n        shouldBeAnEnum();\n    }\n}\n"
+          }
+        ]
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "eventTypeSpecificationEdit"
+    },
+    {
+      "sequence": 167,
+      "timestamp": "2026-07-17T08:49:19.522Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEventTypeSpec.java",
+        "edits": [
+          {
+            "oldText": "package spec.com.magrathea.trustengine.kms.encryption;\n\nimport com.magrathea.trustengine.kms.encryption.AesKeyUseAuditEventType;\n\npublic class AesKeyUseAuditEventTypeSpec extends AesKeyUseAuditEventTypeSpecSupport {\n    public void it_is_initializable() {\n        shouldHaveType(AesKeyUseAuditEventType.class);\n    }\n}\n",
+            "newText": "package spec.com.magrathea.trustengine.kms.encryption;\n\npublic class AesKeyUseAuditEventTypeSpec extends AesKeyUseAuditEventTypeSpecSupport {\n    private void describedTypeIsAnEnum() {\n        shouldBeAnEnum();\n    }\n}\n"
+          }
+        ]
+      },
+      "result": "Successfully replaced 1 block(s) in trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEventTypeSpec.java.",
+      "exitCode": 0,
+      "summary": "eventTypeSpecificationEdit"
+    },
+    {
+      "sequence": 172,
+      "timestamp": "2026-07-17T08:49:25.398Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditOutcomeSpec.java",
+        "edits": [
+          {
+            "oldText": "package spec.com.magrathea.trustengine.kms.encryption;\n\nimport com.magrathea.trustengine.kms.encryption.AesKeyUseAuditOutcome;\n\npublic class AesKeyUseAuditOutcomeSpec extends AesKeyUseAuditOutcomeSpecSupport {\n    public void it_is_initializable() {\n        shouldHaveType(AesKeyUseAuditOutcome.class);\n    }\n}\n",
+            "newText": "package spec.com.magrathea.trustengine.kms.encryption;\n\npublic class AesKeyUseAuditOutcomeSpec extends AesKeyUseAuditOutcomeSpecSupport {\n    private void describedTypeIsAnEnum() {\n        shouldBeAnEnum();\n    }\n}\n"
+          }
+        ]
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "outcomeSpecificationEdit"
+    },
+    {
+      "sequence": 173,
+      "timestamp": "2026-07-17T08:49:25.398Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditOutcomeSpec.java",
+        "edits": [
+          {
+            "oldText": "package spec.com.magrathea.trustengine.kms.encryption;\n\nimport com.magrathea.trustengine.kms.encryption.AesKeyUseAuditOutcome;\n\npublic class AesKeyUseAuditOutcomeSpec extends AesKeyUseAuditOutcomeSpecSupport {\n    public void it_is_initializable() {\n        shouldHaveType(AesKeyUseAuditOutcome.class);\n    }\n}\n",
+            "newText": "package spec.com.magrathea.trustengine.kms.encryption;\n\npublic class AesKeyUseAuditOutcomeSpec extends AesKeyUseAuditOutcomeSpecSupport {\n    private void describedTypeIsAnEnum() {\n        shouldBeAnEnum();\n    }\n}\n"
+          }
+        ]
+      },
+      "result": "Successfully replaced 1 block(s) in trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditOutcomeSpec.java.",
+      "exitCode": 0,
+      "summary": "outcomeSpecificationEdit"
+    },
+    {
+      "sequence": 184,
+      "timestamp": "2026-07-17T08:49:43.332Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git add -N trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEventSpec.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEventTypeSpec.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditOutcomeSpec.java && git diff --check && git diff --stat && git diff -- trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEventSpec.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEventTypeSpec.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditOutcomeSpec.java",
+        "timeout": 30
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "specificationIntentToAddAndPatch"
+    },
+    {
+      "sequence": 185,
+      "timestamp": "2026-07-17T08:49:43.346Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git add -N trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEventSpec.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEventTypeSpec.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditOutcomeSpec.java && git diff --check && git diff --stat && git diff -- trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEventSpec.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEventTypeSpec.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditOutcomeSpec.java",
+        "timeout": 30
+      },
+      "result": " .../kms/encryption/AesKeyUseAuditEventSpec.java    | 266 +++++++++++++++++++++\n .../encryption/AesKeyUseAuditEventTypeSpec.java    |   7 +\n .../kms/encryption/AesKeyUseAuditOutcomeSpec.java  |   7 +\n 3 files changed, 280 insertions(+)\ndiff --git a/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEventSpec.java b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEventSpec.java\nnew file mode 100644\nindex 0000000..45072f4\n--- /dev/null\n+++ b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEventSpec.java\n@@ -0,0 +1,266 @@\n+package spec.com.magrathea.trustengine.kms.encryption;\n+\n+import com.magrathea.trustengine.kms.encryption.AesKeyUseAuditEvent;\n+import com.magrathea.trustengine.kms.encryption.AesKeyUseAuditEventType;\n+import com.magrathea.trustengine.kms.encryption.AesKeyUseAuditOutcome;\n+import com.magrathea.trustengine.kms.encryption.InvalidAesKeyUseAuditEventException;\n+import com.magrathea.trustengine.kms.encryption.KmsEncryptionScheme;\n+import com.magrathea.trustengine.kms.key.KeyHandle;\n+import com.magrathea.trustengine.kms.policy.PolicyOperation;\n+\n+import java.lang.reflect.Field;\n+import java.lang.reflect.Method;\n+import java.lang.reflect.Modifier;\n+import java.lang.reflect.RecordComponent;\n+import java.lang.reflect.Type;\n+import java.time.Instant;\n+import java.util.ArrayList;\n+import java.util.Arrays;\n+import java.util.List;\n+import java.util.Set;\n+import java.util.stream.Collectors;\n+\n+public class AesKeyUseAuditEventSpec extends AesKeyUseAuditEventSpecSupport {\n+    private static final String INVALID_EVENT_MESSAGE =\n+            \"AesKeyUseAuditEvent requires non-null fields, a nonblank caller identity of at \"\n+                    + \"most 512 strict UTF-8 bytes, ENCRYPT or DECRYPT, and AES_256_GCM\";\n+\n+    /**\n+     * Accepted ADR 0013; REQ-KMS-ENCRYPTION-007 — features/kms/key-encryption.feature\n+     */\n+    public void it_preserves_one_canonical_secret_minimized_aes_terminal_key_use_event() {\n+        KeyHandle keyHandle = new KeyHandle(\"aes-key-e\\u0301\");\n+        String callerIdentity = \"certificate-service-e\\u0301\";\n+        PolicyOperation policyOperation = PolicyOperation.ENCRYPT;\n+        KmsEncryptionScheme encryptionScheme = KmsEncryptionScheme.AES_256_GCM;\n+        Instant timestamp = Instant.parse(\"2026-07-17T10:15:30.123456789Z\");\n+\n+        shouldBeARecord();\n+        beConstructedWith(\n+                keyHandle,\n+                callerIdentity,\n+                policyOperation,\n+                encryptionScheme,\n+                timestamp);\n+        keyHandle().shouldReturn(keyHandle);\n+        callerIdentity().shouldReturn(callerIdentity);\n+        policyOperation().shouldReturn(policyOperation);\n+        encryptionScheme().shouldReturn(encryptionScheme);\n+        timestamp().shouldReturn(timestamp);\n+        type().shouldReturn(AesKeyUseAuditEventType.KEY_USED_FOR_ENCRYPT);\n+        outcome().shouldReturn(AesKeyUseAuditOutcome.SUCCESS);\n+\n+        AesKeyUseAuditEvent encryptEvent = validEvent(\n+                keyHandle,\n+                callerIdentity,\n+                PolicyOperation.ENCRYPT,\n+                timestamp);\n+        AesKeyUseAuditEvent equivalentEvent = validEvent(\n+                new KeyHandle(\"aes-key-e\\u0301\"),\n+                callerIdentity,\n+                PolicyOperation.ENCRYPT,\n+                Instant.parse(\"2026-07-17T10:15:30.123456789Z\"));\n+        AesKeyUseAuditEvent decryptEvent = validEvent(\n+                keyHandle,\n+                callerIdentity,\n+                PolicyOperation.DECRYPT,\n+                timestamp);\n+\n+        shouldEqual(encryptEvent, equivalentEvent);\n+        shouldEqual(encryptEvent.hashCode(), equivalentEvent.hashCode());\n+        shouldEqual(encryptEvent.equals(decryptEvent), false);\n+        shouldEqual(encryptEvent.equals(validEvent(\n+                new KeyHandle(\"different-key\"),\n+                callerIdentity,\n+                PolicyOperation.ENCRYPT,\n+                timestamp)), false);\n+        shouldEqual(encryptEvent.equals(validEvent(\n+                keyHandle,\n+                \"different-caller\",\n+                PolicyOperation.ENCRYPT,\n+                timestamp)), false);\n+        shouldEqual(encryptEvent.equals(validEvent(\n+                keyHandle,\n+                callerIdentity,\n+                PolicyOperation.ENCRYPT,\n+                timestamp.plusNanos(1))), false);\n+        shouldEqual(encryptEvent.timestamp(), timestamp);\n+        shouldEqual(encryptEvent.timestamp().getNano(), 123456789);\n+        shouldEqual(encryptEvent.type(), AesKeyUseAuditEventType.KEY_USED_FOR_ENCRYPT);\n+        shouldEqual(decryptEvent.type(), AesKeyUseAuditEventType.KEY_USED_FOR_DECRYPT);\n+        shouldEqual(encryptEvent.outcome(), AesKeyUseAuditOutcome.SUCCESS);\n+        shouldEqual(decryptEvent.outcome(), AesKeyUseAuditOutcome.SUCCESS);\n+\n+        shouldEqual(\n+                Set.of(AesKeyUseAuditEventType.values()),\n+                Set.of(\n+                        AesKeyUseAuditEventType.KEY_USED_FOR_ENCRYPT,\n+                        AesKeyUseAuditEventType.KEY_USED_FOR_DECRYPT));\n+        shouldEqual(\n+                Set.of(AesKeyUseAuditOutcome.values()),\n+                Set.of(AesKeyUseAuditOutcome.SUCCESS));\n+        shouldEqual(AesKeyUseAuditEvent.class.getDeclaredClasses().length, 0);\n+        assertExactPublicSecretMinimizedShape();\n+\n+        String maximumCallerIdentity = \"é\".repeat(256);\n+        shouldEqual(validEvent(\n+                keyHandle,\n+                maximumCallerIdentity,\n+                PolicyOperation.ENCRYPT,\n+                timestamp).callerIdentity(), maximumCallerIdentity);\n+        String unnormalizedCallerIdentity = \"e\\u0301\";\n+        shouldEqual(validEvent(\n+                keyHandle,\n+                unnormalizedCallerIdentity,\n+                PolicyOperation.ENCRYPT,\n+                timestamp).callerIdentity(), unnormalizedCallerIdentity);\n+        shouldEqual(\n+                validEvent(keyHandle, \"é\", PolicyOperation.ENCRYPT, timestamp).equals(\n+                        validEvent(\n+                                keyHandle,\n+                                unnormalizedCallerIdentity,\n+                                PolicyOperation.ENCRYPT,\n+                                timestamp)),\n+                false);\n+\n+        assertInvalid(null, callerIdentity, policyOperation, encryptionScheme, timestamp, null);\n+        assertInvalid(keyHandle, null, policyOperation, encryptionScheme, timestamp, null);\n+        assertInvalid(keyHandle, \"\", policyOperation, encryptionScheme, timestamp, null);\n+        assertInvalid(keyHandle, \" \\t\\n\", policyOperation, encryptionScheme, timestamp, \" \\t\\n\");\n+        assertInvalid(\n+                keyHandle,\n+                maximumCallerIdentity + \"a\",\n+                policyOperation,\n+                encryptionScheme,\n+                timestamp,\n+                maximumCallerIdentity + \"a\");\n+        assertInvalid(keyHandle, \"\\uD800\", policyOperation, encryptionScheme, timestamp, \"\\uD800\");\n+        assertInvalid(keyHandle, \"\\uDC00\", policyOperation, encryptionScheme, timestamp, \"\\uDC00\");\n+        assertInvalid(keyHandle, callerIdentity, null, encryptionScheme, timestamp, null);\n+        assertInvalid(\n+                keyHandle,\n+                callerIdentity,\n+                PolicyOperation.SIGN_CONTENT,\n+                encryptionScheme,\n+                timestamp,\n+                null);\n+        assertInvalid(\n+                keyHandle,\n+                callerIdentity,\n+                PolicyOperation.SIGN_PREHASHED,\n+                encryptionScheme,\n+                timestamp,\n+                null);\n+        assertInvalid(keyHandle, callerIdentity, policyOperation, null, timestamp, null);\n+        assertInvalid(keyHandle, callerIdentity, policyOperation, encryptionScheme, null, null);\n+    }\n+\n+    private AesKeyUseAuditEvent validEvent(\n+            KeyHandle keyHandle,\n+            String callerIdentity,\n+            PolicyOperation policyOperation,\n+            Instant timestamp) {\n+        return new AesKeyUseAuditEvent(\n+                keyHandle,\n+                callerIdentity,\n+                policyOperation,\n+                KmsEncryptionScheme.AES_256_GCM,\n+                timestamp);\n+    }\n+\n+    private void assertExactPublicSecretMinimizedShape() {\n+        RecordComponent[] components = AesKeyUseAuditEvent.class.getRecordComponents();\n+        shouldEqual(components.length, 5);\n+        shouldEqual(components[0].getName(), \"keyHandle\");\n+        shouldEqual(components[0].getType(), KeyHandle.class);\n+        shouldEqual(components[1].getName(), \"callerIdentity\");\n+        shouldEqual(components[1].getType(), String.class);\n+        shouldEqual(components[2].getName(), \"policyOperation\");\n+        shouldEqual(components[2].getType(), PolicyOperation.class);\n+        shouldEqual(components[3].getName(), \"encryptionScheme\");\n+        shouldEqual(components[3].getType(), KmsEncryptionScheme.class);\n+        shouldEqual(components[4].getName(), \"timestamp\");\n+        shouldEqual(components[4].getType(), Instant.class);\n+        shouldEqual(AesKeyUseAuditEvent.class.getDeclaredConstructors().length, 1);\n+\n+        Set<String> publicMethodNames = Arrays.stream(\n+                        AesKeyUseAuditEvent.class.getDeclaredMethods())\n+                .filter(method -> Modifier.isPublic(method.getModifiers()))\n+                .map(Method::getName)\n+                .collect(Collectors.toSet());\n+        shouldEqual(\n+                publicMethodNames,\n+                Set.of(\n+                        \"callerIdentity\",\n+                        \"encryptionScheme\",\n+                        \"equals\",\n+                        \"hashCode\",\n+                        \"keyHandle\",\n+                        \"outcome\",\n+                        \"policyOperation\",\n+                        \"timestamp\",\n+                        \"toString\",\n+                        \"type\"));\n+        shouldEqual(AesKeyUseAuditEvent.class.getFields().length, 0);\n+\n+        List<String> prohibitedFragments = List.of(\n+                \"plaintext\", \"ciphertext\", \"envelope\", \"nonce\", \"tag\", \"secretkey\",\n+                \"keymaterial\", \"provider\", \"exception\", \"credential\", \"transport\",\n+                \"policyevaluationid\", \"signingoperationid\", \"operationid\", \"replayid\");\n+        for (RecordComponent component : components) {\n+            assertPermittedApi(\n+                    component.getName(),\n+                    List.of(component.getGenericType()),\n+                    prohibitedFragments);\n+        }\n+        for (Field field : AesKeyUseAuditEvent.class.getDeclaredFields()) {\n+            assertPermittedApi(\n+                    field.getName(),\n+                    List.of(field.getGenericType()),\n+                    prohibitedFragments);\n+        }\n+        for (Method method : AesKeyUseAuditEvent.class.getDeclaredMethods()) {\n+            List<Type> apiTypes = new ArrayList<>();\n+            apiTypes.add(method.getGenericReturnType());\n+            apiTypes.addAll(List.of(method.getGenericParameterTypes()));\n+            assertPermittedApi(method.getName(), apiTypes, prohibitedFragments);\n+        }\n+    }\n+\n+    private void assertPermittedApi(\n+            String name,\n+            List<Type> types,\n+            List<String> prohibitedFragments) {\n+        String apiText = name.toLowerCase();\n+        for (Type type : types) {\n+            apiText += \" \" + type.getTypeName().toLowerCase();\n+        }\n+        for (String prohibitedFragment : prohibitedFragments) {\n+            shouldEqual(apiText.contains(prohibitedFragment), false);\n+        }\n+    }\n+\n+    private void assertInvalid(\n+            KeyHandle keyHandle,\n+            String callerIdentity,\n+            PolicyOperation policyOperation,\n+            KmsEncryptionScheme encryptionScheme,\n+            Instant timestamp,\n+            String rejectedInput) {\n+        try {\n+            new AesKeyUseAuditEvent(\n+                    keyHandle,\n+                    callerIdentity,\n+                    policyOperation,\n+                    encryptionScheme,\n+                    timestamp);\n+            throw new AssertionError(\"Expected an invalid AES key-use audit event to be rejected\");\n+        } catch (InvalidAesKeyUseAuditEventException invalidEvent) {\n+            shouldEqual(invalidEvent.code(), \"INVALID_AES_KEY_USE_AUDIT_EVENT\");\n+            shouldEqual(invalidEvent.getMessage(), INVALID_EVENT_MESSAGE);\n+            if (rejectedInput != null) {\n+                shouldEqual(invalidEvent.getMessage().contains(rejectedInput), false);\n+            }\n+        }\n+    }\n+}\ndiff --git a/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEventTypeSpec.java b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEventTypeSpec.java\nnew file mode 100644\nindex 0000000..8d54454\n--- /dev/null\n+++ b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEventTypeSpec.java\n@@ -0,0 +1,7 @@\n+package spec.com.magrathea.trustengine.kms.encryption;\n+\n+public class AesKeyUseAuditEventTypeSpec extends AesKeyUseAuditEventTypeSpecSupport {\n+    private void describedTypeIsAnEnum() {\n+        shouldBeAnEnum();\n+    }\n+}\ndiff --git a/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditOutcomeSpec.java b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditOutcomeSpec.java\nnew file mode 100644\nindex 0000000..bb3daac\n--- /dev/null\n+++ b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditOutcomeSpec.java\n@@ -0,0 +1,7 @@\n+package spec.com.magrathea.trustengine.kms.encryption;\n+\n+public class AesKeyUseAuditOutcomeSpec extends AesKeyUseAuditOutcomeSpecSupport {\n+    private void describedTypeIsAnEnum() {\n+        shouldBeAnEnum();\n+    }\n+}\n",
+      "exitCode": 0,
+      "summary": "specificationIntentToAddAndPatch"
+    },
+    {
+      "sequence": 190,
+      "timestamp": "2026-07-17T08:49:53.682Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter pretty --profile java21 --class com.magrathea.trustengine.kms.encryption.AesKeyUseAuditEvent --example it_preserves_one_canonical_secret_minimized_aes_terminal_key_use_event --report target/javaspec-aes-key-use-audit-red.json",
+        "timeout": 180
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "meaningfulStructuralRed"
+    },
+    {
+      "sequence": 191,
+      "timestamp": "2026-07-17T08:49:54.076Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter pretty --profile java21 --class com.magrathea.trustengine.kms.encryption.AesKeyUseAuditEvent --example it_preserves_one_canonical_secret_minimized_aes_terminal_key_use_event --report target/javaspec-aes-key-use-audit-red.json",
+        "timeout": 180
+      },
+      "result": "Found 1 specification(s) in src/test/java.\nspec.com.magrathea.trustengine.kms.encryption.AesKeyUseAuditEventSpec describes missing record com.magrathea.trustengine.kms.encryption.AesKeyUseAuditEvent.\nSpec file: src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEventSpec.java\nTarget path: src/main/java/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEvent.java\nDo you want me to create record com.magrathea.trustengine.kms.encryption.AesKeyUseAuditEvent for you? [Y/n]\nNo production files were written.\n\n\nCommand exited with code 1",
+      "exitCode": 1,
+      "summary": "meaningfulStructuralRed"
+    },
+    {
+      "sequence": 196,
+      "timestamp": "2026-07-17T08:50:00.462Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --dry-run --profile java21 --formatter pretty --class com.magrathea.trustengine.kms.encryption.AesKeyUseAuditEvent --class com.magrathea.trustengine.kms.encryption.AesKeyUseAuditEventType --class com.magrathea.trustengine.kms.encryption.AesKeyUseAuditOutcome --report target/javaspec-aes-key-use-audit-generation-plan.json",
+        "timeout": 180
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "threeTypeGenerationPlan"
+    },
+    {
+      "sequence": 197,
+      "timestamp": "2026-07-17T08:50:00.863Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --dry-run --profile java21 --formatter pretty --class com.magrathea.trustengine.kms.encryption.AesKeyUseAuditEvent --class com.magrathea.trustengine.kms.encryption.AesKeyUseAuditEventType --class com.magrathea.trustengine.kms.encryption.AesKeyUseAuditOutcome --report target/javaspec-aes-key-use-audit-generation-plan.json",
+        "timeout": 180
+      },
+      "result": "Found 3 specification(s) in src/test/java.\nWould update specification support: target/generated-sources/javaspec/spec/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEventSpecSupport.java\nspec.com.magrathea.trustengine.kms.encryption.AesKeyUseAuditEventSpec describes missing record com.magrathea.trustengine.kms.encryption.AesKeyUseAuditEvent.\nSpec file: src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEventSpec.java\nTarget path: src/main/java/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEvent.java\nWould generate record skeleton: src/main/java/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEvent.java\nspec.com.magrathea.trustengine.kms.encryption.AesKeyUseAuditEventTypeSpec describes missing enum com.magrathea.trustengine.kms.encryption.AesKeyUseAuditEventType.\nSpec file: src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEventTypeSpec.java\nTarget path: src/main/java/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEventType.java\nWould generate enum skeleton: src/main/java/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEventType.java\nspec.com.magrathea.trustengine.kms.encryption.AesKeyUseAuditOutcomeSpec describes missing enum com.magrathea.trustengine.kms.encryption.AesKeyUseAuditOutcome.\nSpec file: src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditOutcomeSpec.java\nTarget path: src/main/java/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditOutcome.java\nWould generate enum skeleton: src/main/java/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditOutcome.java\nDry-run found pending generation/update work; no files were written.\n\n\nCommand exited with code 1",
+      "exitCode": 1,
+      "summary": "threeTypeGenerationPlan"
+    },
+    {
+      "sequence": 202,
+      "timestamp": "2026-07-17T08:50:09.379Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --generate --compile --profile java21 --formatter pretty --class com.magrathea.trustengine.kms.encryption.AesKeyUseAuditEvent --class com.magrathea.trustengine.kms.encryption.AesKeyUseAuditEventType --class com.magrathea.trustengine.kms.encryption.AesKeyUseAuditOutcome --report target/javaspec-aes-key-use-audit-generation.json",
+        "timeout": 180
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "threeTypeGenerationAndGeneratedRed"
+    },
+    {
+      "sequence": 203,
+      "timestamp": "2026-07-17T08:50:10.278Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --generate --compile --profile java21 --formatter pretty --class com.magrathea.trustengine.kms.encryption.AesKeyUseAuditEvent --class com.magrathea.trustengine.kms.encryption.AesKeyUseAuditEventType --class com.magrathea.trustengine.kms.encryption.AesKeyUseAuditOutcome --report target/javaspec-aes-key-use-audit-generation.json",
+        "timeout": 180
+      },
+      "result": "Found 3 specification(s) in src/test/java.\nUpdated specification support: target/generated-sources/javaspec/spec/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEventSpecSupport.java\nspec.com.magrathea.trustengine.kms.encryption.AesKeyUseAuditEventSpec describes missing record com.magrathea.trustengine.kms.encryption.AesKeyUseAuditEvent.\nSpec file: src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEventSpec.java\nTarget path: src/main/java/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEvent.java\nGenerated record skeleton: src/main/java/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEvent.java\nspec.com.magrathea.trustengine.kms.encryption.AesKeyUseAuditEventTypeSpec describes missing enum com.magrathea.trustengine.kms.encryption.AesKeyUseAuditEventType.\nSpec file: src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEventTypeSpec.java\nTarget path: src/main/java/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEventType.java\nGenerated enum skeleton: src/main/java/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEventType.java\nspec.com.magrathea.trustengine.kms.encryption.AesKeyUseAuditOutcomeSpec describes missing enum com.magrathea.trustengine.kms.encryption.AesKeyUseAuditOutcome.\nSpec file: src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditOutcomeSpec.java\nTarget path: src/main/java/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditOutcome.java\nGenerated enum skeleton: src/main/java/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditOutcome.java\nPending stubs: 2 (implement and remove the // javaspec:stub marker)\n  src/main/java/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEvent.java:9\n  src/main/java/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEvent.java:14\nCompilation failed:\n  src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEventSpec.java:6:48: error: cannot find symbol   symbol:   class InvalidAesKeyUseAuditEventException   location: package com.magrathea.trustengine.kms.encryption\n  src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEventSpec.java:50:52: error: cannot find symbol   symbol:   variable KEY_USED_FOR_ENCRYPT   location: class com.magrathea.trustengine.kms.encryption.AesKeyUseAuditEventType\n  src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEventSpec.java:51:53: error: cannot find symbol   symbol:   variable SUCCESS   location: class com.magrathea.trustengine.kms.encryption.AesKeyUseAuditOutcome\n  src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEventSpec.java:89:65: error: cannot find symbol   symbol:   variable KEY_USED_FOR_ENCRYPT   location: class com.magrathea.trustengine.kms.encryption.AesKeyUseAuditEventType\n  src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEventSpec.java:90:65: error: cannot find symbol   symbol:   variable KEY_USED_FOR_DECRYPT   location: class com.magrathea.trustengine.kms.encryption.AesKeyUseAuditEventType\n  src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEventSpec.java:91:66: error: cannot find symbol   symbol:   variable SUCCESS   location: class com.magrathea.trustengine.kms.encryption.AesKeyUseAuditOutcome\n  src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEventSpec.java:92:66: error: cannot find symbol   symbol:   variable SUCCESS   location: class com.magrathea.trustengine.kms.encryption.AesKeyUseAuditOutcome\n  src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEventSpec.java:97:48: error: cannot find symbol   symbol:   variable KEY_USED_FOR_ENCRYPT   location: class com.magrathea.trustengine.kms.encryption.AesKeyUseAuditEventType\n  src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEventSpec.java:98:48: error: cannot find symbol   symbol:   variable KEY_USED_FOR_DECRYPT   location: class com.magrathea.trustengine.kms.encryption.AesKeyUseAuditEventType\n  src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEventSpec.java:101:45: error: cannot find symbol   symbol:   variable SUCCESS   location: class com.magrathea.trustengine.kms.encryption.AesKeyUseAuditOutcome\n  src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEventSpec.java:258:18: error: cannot find symbol   symbol:   class InvalidAesKeyUseAuditEventException   location: class spec.com.magrathea.trustengine.kms.encryption.AesKeyUseAuditEventSpec\n\n\nCommand exited with code 1",
+      "exitCode": 1,
+      "summary": "threeTypeGenerationAndGeneratedRed"
+    },
+    {
+      "sequence": 220,
+      "timestamp": "2026-07-17T08:50:20.515Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "sha256sum trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEvent.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEventType.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditOutcome.java"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "generatedPreGreenHashes"
+    },
+    {
+      "sequence": 221,
+      "timestamp": "2026-07-17T08:50:20.515Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "sha256sum trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEvent.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEventType.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditOutcome.java"
+      },
+      "result": "7a6e7792c0db63298d251324e90e88a6c18e126ce1fd5946778798508ff7bddb  trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEvent.java\n2583cd048cb518efe651d58cf323df771ff037a0dc95d7c90dc50b09aa61958c  trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEventType.java\n1ba848f1c6c387af02c3303700c9974fb85b6ff1c47547103baafc4b583ed0fe  trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditOutcome.java\n",
+      "exitCode": 0,
+      "summary": "generatedPreGreenHashes"
+    },
+    {
+      "sequence": 226,
+      "timestamp": "2026-07-17T08:50:41.718Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEvent.java",
+        "edits": [
+          {
+            "oldText": "import com.magrathea.trustengine.kms.policy.PolicyOperation;\nimport java.time.Instant;\n\npublic record AesKeyUseAuditEvent(KeyHandle keyHandle, String callerIdentity, PolicyOperation policyOperation, KmsEncryptionScheme encryptionScheme, Instant timestamp) {\n    public AesKeyUseAuditEventType type() {\n        // javaspec:stub\n        return null;\n    }\n\n    public AesKeyUseAuditOutcome outcome() {\n        // javaspec:stub\n        return null;\n    }\n}\n",
+            "newText": "import com.magrathea.trustengine.kms.policy.PolicyOperation;\n\nimport java.nio.CharBuffer;\nimport java.nio.charset.CharacterCodingException;\nimport java.nio.charset.CodingErrorAction;\nimport java.nio.charset.StandardCharsets;\nimport java.time.Instant;\n\npublic record AesKeyUseAuditEvent(\n        KeyHandle keyHandle,\n        String callerIdentity,\n        PolicyOperation policyOperation,\n        KmsEncryptionScheme encryptionScheme,\n        Instant timestamp) {\n    private static final int MAXIMUM_CALLER_IDENTITY_BYTES = 512;\n\n    public AesKeyUseAuditEvent {\n        if (keyHandle == null\n                || callerIdentity == null\n                || callerIdentity.isBlank()\n                || strictUtf8Length(callerIdentity) > MAXIMUM_CALLER_IDENTITY_BYTES\n                || (policyOperation != PolicyOperation.ENCRYPT\n                        && policyOperation != PolicyOperation.DECRYPT)\n                || encryptionScheme != KmsEncryptionScheme.AES_256_GCM\n                || timestamp == null) {\n            throw new InvalidAesKeyUseAuditEventException();\n        }\n    }\n\n    private static int strictUtf8Length(String callerIdentity) {\n        try {\n            return StandardCharsets.UTF_8.newEncoder()\n                    .onMalformedInput(CodingErrorAction.REPORT)\n                    .onUnmappableCharacter(CodingErrorAction.REPORT)\n                    .encode(CharBuffer.wrap(callerIdentity))\n                    .remaining();\n        } catch (CharacterCodingException malformedIdentity) {\n            throw new InvalidAesKeyUseAuditEventException();\n        }\n    }\n\n    public AesKeyUseAuditEventType type() {\n        return policyOperation == PolicyOperation.ENCRYPT\n                ? AesKeyUseAuditEventType.KEY_USED_FOR_ENCRYPT\n                : AesKeyUseAuditEventType.KEY_USED_FOR_DECRYPT;\n    }\n\n    public AesKeyUseAuditOutcome outcome() {\n        return AesKeyUseAuditOutcome.SUCCESS;\n    }\n}\n"
+          }
+        ]
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "eventGreenEdit"
+    },
+    {
+      "sequence": 227,
+      "timestamp": "2026-07-17T08:50:41.718Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEvent.java",
+        "edits": [
+          {
+            "oldText": "import com.magrathea.trustengine.kms.policy.PolicyOperation;\nimport java.time.Instant;\n\npublic record AesKeyUseAuditEvent(KeyHandle keyHandle, String callerIdentity, PolicyOperation policyOperation, KmsEncryptionScheme encryptionScheme, Instant timestamp) {\n    public AesKeyUseAuditEventType type() {\n        // javaspec:stub\n        return null;\n    }\n\n    public AesKeyUseAuditOutcome outcome() {\n        // javaspec:stub\n        return null;\n    }\n}\n",
+            "newText": "import com.magrathea.trustengine.kms.policy.PolicyOperation;\n\nimport java.nio.CharBuffer;\nimport java.nio.charset.CharacterCodingException;\nimport java.nio.charset.CodingErrorAction;\nimport java.nio.charset.StandardCharsets;\nimport java.time.Instant;\n\npublic record AesKeyUseAuditEvent(\n        KeyHandle keyHandle,\n        String callerIdentity,\n        PolicyOperation policyOperation,\n        KmsEncryptionScheme encryptionScheme,\n        Instant timestamp) {\n    private static final int MAXIMUM_CALLER_IDENTITY_BYTES = 512;\n\n    public AesKeyUseAuditEvent {\n        if (keyHandle == null\n                || callerIdentity == null\n                || callerIdentity.isBlank()\n                || strictUtf8Length(callerIdentity) > MAXIMUM_CALLER_IDENTITY_BYTES\n                || (policyOperation != PolicyOperation.ENCRYPT\n                        && policyOperation != PolicyOperation.DECRYPT)\n                || encryptionScheme != KmsEncryptionScheme.AES_256_GCM\n                || timestamp == null) {\n            throw new InvalidAesKeyUseAuditEventException();\n        }\n    }\n\n    private static int strictUtf8Length(String callerIdentity) {\n        try {\n            return StandardCharsets.UTF_8.newEncoder()\n                    .onMalformedInput(CodingErrorAction.REPORT)\n                    .onUnmappableCharacter(CodingErrorAction.REPORT)\n                    .encode(CharBuffer.wrap(callerIdentity))\n                    .remaining();\n        } catch (CharacterCodingException malformedIdentity) {\n            throw new InvalidAesKeyUseAuditEventException();\n        }\n    }\n\n    public AesKeyUseAuditEventType type() {\n        return policyOperation == PolicyOperation.ENCRYPT\n                ? AesKeyUseAuditEventType.KEY_USED_FOR_ENCRYPT\n                : AesKeyUseAuditEventType.KEY_USED_FOR_DECRYPT;\n    }\n\n    public AesKeyUseAuditOutcome outcome() {\n        return AesKeyUseAuditOutcome.SUCCESS;\n    }\n}\n"
+          }
+        ]
+      },
+      "result": "Successfully replaced 1 block(s) in trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEvent.java.",
+      "exitCode": 0,
+      "summary": "eventGreenEdit"
+    },
+    {
+      "sequence": 232,
+      "timestamp": "2026-07-17T08:50:45.497Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git add -N trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEvent.java && git diff --check && git diff --stat && git diff -- trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEvent.java",
+        "timeout": 30
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "eventIntentToAddAndDiff"
+    },
+    {
+      "sequence": 233,
+      "timestamp": "2026-07-17T08:50:45.511Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git add -N trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEvent.java && git diff --check && git diff --stat && git diff -- trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEvent.java",
+        "timeout": 30
+      },
+      "result": " .../kms/encryption/AesKeyUseAuditEvent.java        |  54 +++++\n .../kms/encryption/AesKeyUseAuditEventSpec.java    | 266 +++++++++++++++++++++\n .../encryption/AesKeyUseAuditEventTypeSpec.java    |   7 +\n .../kms/encryption/AesKeyUseAuditOutcomeSpec.java  |   7 +\n 4 files changed, 334 insertions(+)\ndiff --git a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEvent.java b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEvent.java\nnew file mode 100644\nindex 0000000..5011c29\n--- /dev/null\n+++ b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEvent.java\n@@ -0,0 +1,54 @@\n+package com.magrathea.trustengine.kms.encryption;\n+\n+import com.magrathea.trustengine.kms.key.KeyHandle;\n+import com.magrathea.trustengine.kms.policy.PolicyOperation;\n+\n+import java.nio.CharBuffer;\n+import java.nio.charset.CharacterCodingException;\n+import java.nio.charset.CodingErrorAction;\n+import java.nio.charset.StandardCharsets;\n+import java.time.Instant;\n+\n+public record AesKeyUseAuditEvent(\n+        KeyHandle keyHandle,\n+        String callerIdentity,\n+        PolicyOperation policyOperation,\n+        KmsEncryptionScheme encryptionScheme,\n+        Instant timestamp) {\n+    private static final int MAXIMUM_CALLER_IDENTITY_BYTES = 512;\n+\n+    public AesKeyUseAuditEvent {\n+        if (keyHandle == null\n+                || callerIdentity == null\n+                || callerIdentity.isBlank()\n+                || strictUtf8Length(callerIdentity) > MAXIMUM_CALLER_IDENTITY_BYTES\n+                || (policyOperation != PolicyOperation.ENCRYPT\n+                        && policyOperation != PolicyOperation.DECRYPT)\n+                || encryptionScheme != KmsEncryptionScheme.AES_256_GCM\n+                || timestamp == null) {\n+            throw new InvalidAesKeyUseAuditEventException();\n+        }\n+    }\n+\n+    private static int strictUtf8Length(String callerIdentity) {\n+        try {\n+            return StandardCharsets.UTF_8.newEncoder()\n+                    .onMalformedInput(CodingErrorAction.REPORT)\n+                    .onUnmappableCharacter(CodingErrorAction.REPORT)\n+                    .encode(CharBuffer.wrap(callerIdentity))\n+                    .remaining();\n+        } catch (CharacterCodingException malformedIdentity) {\n+            throw new InvalidAesKeyUseAuditEventException();\n+        }\n+    }\n+\n+    public AesKeyUseAuditEventType type() {\n+        return policyOperation == PolicyOperation.ENCRYPT\n+                ? AesKeyUseAuditEventType.KEY_USED_FOR_ENCRYPT\n+                : AesKeyUseAuditEventType.KEY_USED_FOR_DECRYPT;\n+    }\n+\n+    public AesKeyUseAuditOutcome outcome() {\n+        return AesKeyUseAuditOutcome.SUCCESS;\n+    }\n+}\n",
+      "exitCode": 0,
+      "summary": "eventIntentToAddAndDiff"
+    },
+    {
+      "sequence": 238,
+      "timestamp": "2026-07-17T08:50:53.187Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEventType.java",
+        "edits": [
+          {
+            "oldText": "public enum AesKeyUseAuditEventType { }\n",
+            "newText": "public enum AesKeyUseAuditEventType {\n    KEY_USED_FOR_ENCRYPT,\n    KEY_USED_FOR_DECRYPT\n}\n"
+          }
+        ]
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "eventTypeGreenEdit"
+    },
+    {
+      "sequence": 239,
+      "timestamp": "2026-07-17T08:50:53.187Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEventType.java",
+        "edits": [
+          {
+            "oldText": "public enum AesKeyUseAuditEventType { }\n",
+            "newText": "public enum AesKeyUseAuditEventType {\n    KEY_USED_FOR_ENCRYPT,\n    KEY_USED_FOR_DECRYPT\n}\n"
+          }
+        ]
+      },
+      "result": "Successfully replaced 1 block(s) in trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEventType.java.",
+      "exitCode": 0,
+      "summary": "eventTypeGreenEdit"
+    },
+    {
+      "sequence": 244,
+      "timestamp": "2026-07-17T08:50:58.785Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git add -N trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEventType.java && git diff --check && git diff --stat && git diff -- trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEventType.java",
+        "timeout": 30
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "eventTypeIntentToAddAndDiff"
+    },
+    {
+      "sequence": 245,
+      "timestamp": "2026-07-17T08:50:58.800Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git add -N trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEventType.java && git diff --check && git diff --stat && git diff -- trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEventType.java",
+        "timeout": 30
+      },
+      "result": " .../kms/encryption/AesKeyUseAuditEvent.java        |  54 +++++\n .../kms/encryption/AesKeyUseAuditEventType.java    |   6 +\n .../kms/encryption/AesKeyUseAuditEventSpec.java    | 266 +++++++++++++++++++++\n .../encryption/AesKeyUseAuditEventTypeSpec.java    |   7 +\n .../kms/encryption/AesKeyUseAuditOutcomeSpec.java  |   7 +\n 5 files changed, 340 insertions(+)\ndiff --git a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEventType.java b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEventType.java\nnew file mode 100644\nindex 0000000..931e35c\n--- /dev/null\n+++ b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEventType.java\n@@ -0,0 +1,6 @@\n+package com.magrathea.trustengine.kms.encryption;\n+\n+public enum AesKeyUseAuditEventType {\n+    KEY_USED_FOR_ENCRYPT,\n+    KEY_USED_FOR_DECRYPT\n+}\n",
+      "exitCode": 0,
+      "summary": "eventTypeIntentToAddAndDiff"
+    },
+    {
+      "sequence": 250,
+      "timestamp": "2026-07-17T08:51:02.298Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditOutcome.java",
+        "edits": [
+          {
+            "oldText": "public enum AesKeyUseAuditOutcome { }\n",
+            "newText": "public enum AesKeyUseAuditOutcome {\n    SUCCESS\n}\n"
+          }
+        ]
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "outcomeGreenEdit"
+    },
+    {
+      "sequence": 251,
+      "timestamp": "2026-07-17T08:51:02.298Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditOutcome.java",
+        "edits": [
+          {
+            "oldText": "public enum AesKeyUseAuditOutcome { }\n",
+            "newText": "public enum AesKeyUseAuditOutcome {\n    SUCCESS\n}\n"
+          }
+        ]
+      },
+      "result": "Successfully replaced 1 block(s) in trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditOutcome.java.",
+      "exitCode": 0,
+      "summary": "outcomeGreenEdit"
+    },
+    {
+      "sequence": 256,
+      "timestamp": "2026-07-17T08:51:05.868Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git add -N trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditOutcome.java && git diff --check && git diff --stat && git diff -- trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditOutcome.java",
+        "timeout": 30
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "outcomeIntentToAddAndDiff"
+    },
+    {
+      "sequence": 257,
+      "timestamp": "2026-07-17T08:51:05.873Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git add -N trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditOutcome.java && git diff --check && git diff --stat && git diff -- trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditOutcome.java",
+        "timeout": 30
+      },
+      "result": " .../kms/encryption/AesKeyUseAuditEvent.java        |  54 +++++\n .../kms/encryption/AesKeyUseAuditEventType.java    |   6 +\n .../kms/encryption/AesKeyUseAuditOutcome.java      |   5 +\n .../kms/encryption/AesKeyUseAuditEventSpec.java    | 266 +++++++++++++++++++++\n .../encryption/AesKeyUseAuditEventTypeSpec.java    |   7 +\n .../kms/encryption/AesKeyUseAuditOutcomeSpec.java  |   7 +\n 6 files changed, 345 insertions(+)\ndiff --git a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditOutcome.java b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditOutcome.java\nnew file mode 100644\nindex 0000000..02624c2\n--- /dev/null\n+++ b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditOutcome.java\n@@ -0,0 +1,5 @@\n+package com.magrathea.trustengine.kms.encryption;\n+\n+public enum AesKeyUseAuditOutcome {\n+    SUCCESS\n+}\n",
+      "exitCode": 0,
+      "summary": "outcomeIntentToAddAndDiff"
+    },
+    {
+      "sequence": 262,
+      "timestamp": "2026-07-17T08:51:11.278Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "write",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidAesKeyUseAuditEventException.java",
+        "content": "package com.magrathea.trustengine.kms.encryption;\n\npublic final class InvalidAesKeyUseAuditEventException extends IllegalArgumentException {\n    private static final String CODE = \"INVALID_AES_KEY_USE_AUDIT_EVENT\";\n    private static final String MESSAGE =\n            \"AesKeyUseAuditEvent requires non-null fields, a nonblank caller identity of at \"\n                    + \"most 512 strict UTF-8 bytes, ENCRYPT or DECRYPT, and AES_256_GCM\";\n\n    InvalidAesKeyUseAuditEventException() {\n        super(MESSAGE);\n    }\n\n    public String code() {\n        return CODE;\n    }\n}\n"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "stableExceptionWrite"
+    },
+    {
+      "sequence": 263,
+      "timestamp": "2026-07-17T08:51:11.278Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "write",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidAesKeyUseAuditEventException.java",
+        "content": "package com.magrathea.trustengine.kms.encryption;\n\npublic final class InvalidAesKeyUseAuditEventException extends IllegalArgumentException {\n    private static final String CODE = \"INVALID_AES_KEY_USE_AUDIT_EVENT\";\n    private static final String MESSAGE =\n            \"AesKeyUseAuditEvent requires non-null fields, a nonblank caller identity of at \"\n                    + \"most 512 strict UTF-8 bytes, ENCRYPT or DECRYPT, and AES_256_GCM\";\n\n    InvalidAesKeyUseAuditEventException() {\n        super(MESSAGE);\n    }\n\n    public String code() {\n        return CODE;\n    }\n}\n"
+      },
+      "result": "Successfully wrote 573 bytes to trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidAesKeyUseAuditEventException.java",
+      "exitCode": 0,
+      "summary": "stableExceptionWrite"
+    },
+    {
+      "sequence": 268,
+      "timestamp": "2026-07-17T08:51:15.003Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git add -N trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidAesKeyUseAuditEventException.java && git diff --check && git diff --stat && git diff -- trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidAesKeyUseAuditEventException.java",
+        "timeout": 30
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "exceptionIntentToAddAndDiff"
+    },
+    {
+      "sequence": 269,
+      "timestamp": "2026-07-17T08:51:15.018Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git add -N trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidAesKeyUseAuditEventException.java && git diff --check && git diff --stat && git diff -- trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidAesKeyUseAuditEventException.java",
+        "timeout": 30
+      },
+      "result": " .../kms/encryption/AesKeyUseAuditEvent.java        |  54 +++++\n .../kms/encryption/AesKeyUseAuditEventType.java    |   6 +\n .../kms/encryption/AesKeyUseAuditOutcome.java      |   5 +\n .../InvalidAesKeyUseAuditEventException.java       |  16 ++\n .../kms/encryption/AesKeyUseAuditEventSpec.java    | 266 +++++++++++++++++++++\n .../encryption/AesKeyUseAuditEventTypeSpec.java    |   7 +\n .../kms/encryption/AesKeyUseAuditOutcomeSpec.java  |   7 +\n 7 files changed, 361 insertions(+)\ndiff --git a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidAesKeyUseAuditEventException.java b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidAesKeyUseAuditEventException.java\nnew file mode 100644\nindex 0000000..fc99e35\n--- /dev/null\n+++ b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidAesKeyUseAuditEventException.java\n@@ -0,0 +1,16 @@\n+package com.magrathea.trustengine.kms.encryption;\n+\n+public final class InvalidAesKeyUseAuditEventException extends IllegalArgumentException {\n+    private static final String CODE = \"INVALID_AES_KEY_USE_AUDIT_EVENT\";\n+    private static final String MESSAGE =\n+            \"AesKeyUseAuditEvent requires non-null fields, a nonblank caller identity of at \"\n+                    + \"most 512 strict UTF-8 bytes, ENCRYPT or DECRYPT, and AES_256_GCM\";\n+\n+    InvalidAesKeyUseAuditEventException() {\n+        super(MESSAGE);\n+    }\n+\n+    public String code() {\n+        return CODE;\n+    }\n+}\n",
+      "exitCode": 0,
+      "summary": "exceptionIntentToAddAndDiff"
+    },
+    {
+      "sequence": 274,
+      "timestamp": "2026-07-17T08:51:21.246Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter pretty --profile java21 --class com.magrathea.trustengine.kms.encryption.AesKeyUseAuditEvent --example it_preserves_one_canonical_secret_minimized_aes_terminal_key_use_event --report target/javaspec-aes-key-use-audit-green.json",
+        "timeout": 180
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "selectedGreen"
+    },
+    {
+      "sequence": 275,
+      "timestamp": "2026-07-17T08:51:22.323Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter pretty --profile java21 --class com.magrathea.trustengine.kms.encryption.AesKeyUseAuditEvent --example it_preserves_one_canonical_secret_minimized_aes_terminal_key_use_event --report target/javaspec-aes-key-use-audit-green.json",
+        "timeout": 180
+      },
+      "result": "Found 1 specification(s) in src/test/java.\nspec.com.magrathea.trustengine.kms.encryption.AesKeyUseAuditEventSpec describes record com.magrathea.trustengine.kms.encryption.AesKeyUseAuditEvent; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEvent.java\nCompiled 114 source file(s) to target/javaspec-classes.\nExample results:\n  PASSED spec.com.magrathea.trustengine.kms.encryption.AesKeyUseAuditEventSpec#it_preserves_one_canonical_secret_minimized_aes_terminal_key_use_event (it preserves one canonical secret minimized aes terminal key use event)\nExamples: 1 total, 1 passed, 0 failed, 0 broken, 0 skipped, 0 pending.\n",
+      "exitCode": 0,
+      "summary": "selectedGreen"
+    },
+    {
+      "sequence": 280,
+      "timestamp": "2026-07-17T08:51:28.077Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --dry-run --compile --formatter pretty --profile java21 --class com.magrathea.trustengine.kms.encryption.AesKeyUseAuditEvent --class com.magrathea.trustengine.kms.encryption.AesKeyUseAuditEventType --class com.magrathea.trustengine.kms.encryption.AesKeyUseAuditOutcome --report target/javaspec-aes-key-use-audit-pending-check.json",
+        "timeout": 180
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "zeroPendingDryRunWithSkippedDiagnostics"
+    },
+    {
+      "sequence": 281,
+      "timestamp": "2026-07-17T08:51:28.545Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --dry-run --compile --formatter pretty --profile java21 --class com.magrathea.trustengine.kms.encryption.AesKeyUseAuditEvent --class com.magrathea.trustengine.kms.encryption.AesKeyUseAuditEventType --class com.magrathea.trustengine.kms.encryption.AesKeyUseAuditOutcome --report target/javaspec-aes-key-use-audit-pending-check.json",
+        "timeout": 180
+      },
+      "result": "Found 3 specification(s) in src/test/java.\nspec.com.magrathea.trustengine.kms.encryption.AesKeyUseAuditEventSpec describes record com.magrathea.trustengine.kms.encryption.AesKeyUseAuditEvent; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEvent.java\nspec.com.magrathea.trustengine.kms.encryption.AesKeyUseAuditEventTypeSpec describes enum com.magrathea.trustengine.kms.encryption.AesKeyUseAuditEventType; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEventType.java\nspec.com.magrathea.trustengine.kms.encryption.AesKeyUseAuditOutcomeSpec describes enum com.magrathea.trustengine.kms.encryption.AesKeyUseAuditOutcome; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditOutcome.java\nDry-run found no pending generation/update work.\nExample results:\n  SKIPPED spec.com.magrathea.trustengine.kms.encryption.AesKeyUseAuditEventSpec#it_preserves_one_canonical_secret_minimized_aes_terminal_key_use_event (it preserves one canonical secret minimized aes terminal key use event): Specification class not found: spec.com.magrathea.trustengine.kms.encryption.AesKeyUseAuditEventSpec. The specification source was discovered, but the compiled specification class is not available to the runner classloader. Compile the spec/test sources and add the compiled output and required dependencies to the javaspec classpath.\nExamples: 1 total, 0 passed, 0 failed, 0 broken, 1 skipped, 0 pending.\nExecution diagnostics:\n  - Specification spec.com.magrathea.trustengine.kms.encryption.AesKeyUseAuditEventSpec is not executable (source: src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEventSpec.java): Specification class not found: spec.com.magrathea.trustengine.kms.encryption.AesKeyUseAuditEventSpec. The specification source was discovered, but the compiled specification class is not available to the runner classloader. Compile the spec/test sources and add the compiled output and required dependencies to the javaspec classpath.\n  - Specification spec.com.magrathea.trustengine.kms.encryption.AesKeyUseAuditEventTypeSpec is not executable (source: src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEventTypeSpec.java): Specification class not found: spec.com.magrathea.trustengine.kms.encryption.AesKeyUseAuditEventTypeSpec. The specification source was discovered, but the compiled specification class is not available to the runner classloader. Compile the spec/test sources and add the compiled output and required dependencies to the javaspec classpath.\n  - Specification spec.com.magrathea.trustengine.kms.encryption.AesKeyUseAuditOutcomeSpec is not executable (source: src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditOutcomeSpec.java): Specification class not found: spec.com.magrathea.trustengine.kms.encryption.AesKeyUseAuditOutcomeSpec. The specification source was discovered, but the compiled specification class is not available to the runner classloader. Compile the spec/test sources and add the compiled output and required dependencies to the javaspec classpath.\n  - No explicit classpath entries were provided; javaspec used the current process classloader. Use --classpath or --classpath-file with compiled test/spec output and dependencies (for Maven, include target/test-classes and target/classes).\n",
+      "exitCode": 0,
+      "summary": "zeroPendingDryRunWithSkippedDiagnostics"
+    },
+    {
+      "sequence": 286,
+      "timestamp": "2026-07-17T08:51:32.757Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter progress --profile java21 --report target/javaspec-aes-key-use-audit-full.json",
+        "timeout": 180
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "fullDomainGreen54"
+    },
+    {
+      "sequence": 287,
+      "timestamp": "2026-07-17T08:51:33.448Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter progress --profile java21 --report target/javaspec-aes-key-use-audit-full.json",
+        "timeout": 180
+      },
+      "result": "Found 40 specification(s) in src/test/java.\nspec.com.magrathea.trustengine.kms.encryption.AesKeyUseAuditEventSpec describes record com.magrathea.trustengine.kms.encryption.AesKeyUseAuditEvent; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEvent.java\nspec.com.magrathea.trustengine.kms.encryption.AesKeyUseAuditEventTypeSpec describes enum com.magrathea.trustengine.kms.encryption.AesKeyUseAuditEventType; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEventType.java\nspec.com.magrathea.trustengine.kms.encryption.AesKeyUseAuditOutcomeSpec describes enum com.magrathea.trustengine.kms.encryption.AesKeyUseAuditOutcome; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditOutcome.java\nspec.com.magrathea.trustengine.kms.encryption.KmsEncryptionSchemeSpec describes enum com.magrathea.trustengine.kms.encryption.KmsEncryptionScheme; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/encryption/KmsEncryptionScheme.java\nspec.com.magrathea.trustengine.kms.encryption.MagraeadEnvelopeSpec describes record com.magrathea.trustengine.kms.encryption.MagraeadEnvelope; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/encryption/MagraeadEnvelope.java\nspec.com.magrathea.trustengine.kms.encryption.NonceFixedFieldSpec describes record com.magrathea.trustengine.kms.encryption.NonceFixedField; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/encryption/NonceFixedField.java\nspec.com.magrathea.trustengine.kms.encryption.NonceHighWaterSpec describes record com.magrathea.trustengine.kms.encryption.NonceHighWater; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/encryption/NonceHighWater.java\nspec.com.magrathea.trustengine.kms.key.DestructionOperationIdSpec describes record com.magrathea.trustengine.kms.key.DestructionOperationId; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/DestructionOperationId.java\nspec.com.magrathea.trustengine.kms.key.KeyHandleSpec describes record com.magrathea.trustengine.kms.key.KeyHandle; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KeyHandle.java\nspec.com.magrathea.trustengine.kms.key.KeyLifecycleStateSpec describes enum com.magrathea.trustengine.kms.key.KeyLifecycleState; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KeyLifecycleState.java\nspec.com.magrathea.trustengine.kms.key.KeyMetadataSpec describes record com.magrathea.trustengine.kms.key.KeyMetadata; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java\nspec.com.magrathea.trustengine.kms.key.KeyOriginSpec describes enum com.magrathea.trustengine.kms.key.KeyOrigin; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KeyOrigin.java\nspec.com.magrathea.trustengine.kms.key.KmsKeyAlgorithmSpec describes enum com.magrathea.trustengine.kms.key.KmsKeyAlgorithm; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KmsKeyAlgorithm.java\nspec.com.magrathea.trustengine.kms.key.KmsKeyUsageSpec describes enum com.magrathea.trustengine.kms.key.KmsKeyUsage; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KmsKeyUsage.java\nspec.com.magrathea.trustengine.kms.policy.PolicyDecisionEffectSpec describes enum com.magrathea.trustengine.kms.policy.PolicyDecisionEffect; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyDecisionEffect.java\nspec.com.magrathea.trustengine.kms.policy.PolicyDecisionSpec describes record com.magrathea.trustengine.kms.policy.PolicyDecision; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyDecision.java\nspec.com.magrathea.trustengine.kms.policy.PolicyDenialEventSpec describes record com.magrathea.trustengine.kms.policy.PolicyDenialEvent; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyDenialEvent.java\nspec.com.magrathea.trustengine.kms.policy.PolicyEffectSpec describes enum com.magrathea.trustengine.kms.policy.PolicyEffect; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyEffect.java\nspec.com.magrathea.trustengine.kms.policy.PolicyEvaluationIdSpec describes record com.magrathea.trustengine.kms.policy.PolicyEvaluationId; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyEvaluationId.java\nspec.com.magrathea.trustengine.kms.policy.PolicyEvaluatorSpec describes com.magrathea.trustengine.kms.policy.PolicyEvaluator; class exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyEvaluator.java\nspec.com.magrathea.trustengine.kms.policy.PolicyIdSpec describes record com.magrathea.trustengine.kms.policy.PolicyId; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyId.java\nspec.com.magrathea.trustengine.kms.policy.PolicyOperationSpec describes enum com.magrathea.trustengine.kms.policy.PolicyOperation; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyOperation.java\nspec.com.magrathea.trustengine.kms.policy.PolicyRuleIdSpec describes record com.magrathea.trustengine.kms.policy.PolicyRuleId; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyRuleId.java\nspec.com.magrathea.trustengine.kms.policy.PolicyRuleSpec describes record com.magrathea.trustengine.kms.policy.PolicyRule; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyRule.java\nspec.com.magrathea.trustengine.kms.policy.PolicySnapshotSpec describes record com.magrathea.trustengine.kms.policy.PolicySnapshot; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicySnapshot.java\nspec.com.magrathea.trustengine.kms.policy.PolicyVersionSpec describes record com.magrathea.trustengine.kms.policy.PolicyVersion; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyVersion.java\nspec.com.magrathea.trustengine.kms.signing.Sha256PrehashedDigestSpec describes record com.magrathea.trustengine.kms.signing.Sha256PrehashedDigest; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/Sha256PrehashedDigest.java\nspec.com.magrathea.trustengine.kms.signing.SigningAuditEventIdSpec describes record com.magrathea.trustengine.kms.signing.SigningAuditEventId; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningAuditEventId.java\nspec.com.magrathea.trustengine.kms.signing.SigningAuditEventTypeSpec describes enum com.magrathea.trustengine.kms.signing.SigningAuditEventType; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningAuditEventType.java\nspec.com.magrathea.trustengine.kms.signing.SigningFailureResultSpec describes record com.magrathea.trustengine.kms.signing.SigningFailureResult; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningFailureResult.java\nspec.com.magrathea.trustengine.kms.signing.SigningOperationIdSpec describes record com.magrathea.trustengine.kms.signing.SigningOperationId; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationId.java\nspec.com.magrathea.trustengine.kms.signing.SigningOperationKindSpec describes enum com.magrathea.trustengine.kms.signing.SigningOperationKind; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationKind.java\nspec.com.magrathea.trustengine.kms.signing.SigningOperationStateSpec describes record com.magrathea.trustengine.kms.signing.SigningOperationState; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationState.java\nspec.com.magrathea.trustengine.kms.signing.SigningRequestBindingSpec describes record com.magrathea.trustengine.kms.signing.SigningRequestBinding; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningRequestBinding.java\nspec.com.magrathea.trustengine.kms.signing.SigningRequestFingerprintSpec describes record com.magrathea.trustengine.kms.signing.SigningRequestFingerprint; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningRequestFingerprint.java\nspec.com.magrathea.trustengine.kms.signing.SigningSchemeSpec describes enum com.magrathea.trustengine.kms.signing.SigningScheme; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningScheme.java\nspec.com.magrathea.trustengine.kms.signing.SigningSuccessResultSpec describes record com.magrathea.trustengine.kms.signing.SigningSuccessResult; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningSuccessResult.java\nspec.com.magrathea.trustengine.kms.signing.SigningTerminalOutcomeSpec describes enum com.magrathea.trustengine.kms.signing.SigningTerminalOutcome; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningTerminalOutcome.java\nspec.com.magrathea.trustengine.kms.signing.SigningTerminalResultSpec describes interface com.magrathea.trustengine.kms.signing.SigningTerminalResult; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningTerminalResult.java\nspec.com.magrathea.trustengine.kms.signing.SigningUncertainResultSpec describes record com.magrathea.trustengine.kms.signing.SigningUncertainResult; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningUncertainResult.java\nCompilation up to date (114 source file(s), target/javaspec-classes).\nExamples: 54 total, 54 passed, 0 failed, 0 broken, 0 skipped, 0 pending.\n",
+      "exitCode": 0,
+      "summary": "fullDomainGreen54"
+    },
+    {
+      "sequence": 298,
+      "timestamp": "2026-07-17T08:51:43.431Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "mvn -q -pl trust-engine-kms-domain verify",
+        "timeout": 300
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "installedMavenGreen"
+    },
+    {
+      "sequence": 299,
+      "timestamp": "2026-07-17T08:51:48.206Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "mvn -q -pl trust-engine-kms-domain verify",
+        "timeout": 300
+      },
+      "result": "(no output)",
+      "exitCode": 0,
+      "summary": "installedMavenGreen"
+    },
+    {
+      "sequence": 304,
+      "timestamp": "2026-07-17T08:51:59.202Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git diff --check && git diff --stat && git diff -- trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEvent.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEventType.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditOutcome.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidAesKeyUseAuditEventException.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEventSpec.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEventTypeSpec.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditOutcomeSpec.java && git status --short",
+        "timeout": 30
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "completePatchReview"
+    },
+    {
+      "sequence": 305,
+      "timestamp": "2026-07-17T08:51:59.217Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git diff --check && git diff --stat && git diff -- trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEvent.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEventType.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditOutcome.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidAesKeyUseAuditEventException.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEventSpec.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEventTypeSpec.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditOutcomeSpec.java && git status --short",
+        "timeout": 30
+      },
+      "result": " .../kms/encryption/AesKeyUseAuditEvent.java        |  54 +++++\n .../kms/encryption/AesKeyUseAuditEventType.java    |   6 +\n .../kms/encryption/AesKeyUseAuditOutcome.java      |   5 +\n .../InvalidAesKeyUseAuditEventException.java       |  16 ++\n .../kms/encryption/AesKeyUseAuditEventSpec.java    | 266 +++++++++++++++++++++\n .../encryption/AesKeyUseAuditEventTypeSpec.java    |   7 +\n .../kms/encryption/AesKeyUseAuditOutcomeSpec.java  |   7 +\n 7 files changed, 361 insertions(+)\ndiff --git a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEvent.java b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEvent.java\nnew file mode 100644\nindex 0000000..5011c29\n--- /dev/null\n+++ b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEvent.java\n@@ -0,0 +1,54 @@\n+package com.magrathea.trustengine.kms.encryption;\n+\n+import com.magrathea.trustengine.kms.key.KeyHandle;\n+import com.magrathea.trustengine.kms.policy.PolicyOperation;\n+\n+import java.nio.CharBuffer;\n+import java.nio.charset.CharacterCodingException;\n+import java.nio.charset.CodingErrorAction;\n+import java.nio.charset.StandardCharsets;\n+import java.time.Instant;\n+\n+public record AesKeyUseAuditEvent(\n+        KeyHandle keyHandle,\n+        String callerIdentity,\n+        PolicyOperation policyOperation,\n+        KmsEncryptionScheme encryptionScheme,\n+        Instant timestamp) {\n+    private static final int MAXIMUM_CALLER_IDENTITY_BYTES = 512;\n+\n+    public AesKeyUseAuditEvent {\n+        if (keyHandle == null\n+                || callerIdentity == null\n+                || callerIdentity.isBlank()\n+                || strictUtf8Length(callerIdentity) > MAXIMUM_CALLER_IDENTITY_BYTES\n+                || (policyOperation != PolicyOperation.ENCRYPT\n+                        && policyOperation != PolicyOperation.DECRYPT)\n+                || encryptionScheme != KmsEncryptionScheme.AES_256_GCM\n+                || timestamp == null) {\n+            throw new InvalidAesKeyUseAuditEventException();\n+        }\n+    }\n+\n+    private static int strictUtf8Length(String callerIdentity) {\n+        try {\n+            return StandardCharsets.UTF_8.newEncoder()\n+                    .onMalformedInput(CodingErrorAction.REPORT)\n+                    .onUnmappableCharacter(CodingErrorAction.REPORT)\n+                    .encode(CharBuffer.wrap(callerIdentity))\n+                    .remaining();\n+        } catch (CharacterCodingException malformedIdentity) {\n+            throw new InvalidAesKeyUseAuditEventException();\n+        }\n+    }\n+\n+    public AesKeyUseAuditEventType type() {\n+        return policyOperation == PolicyOperation.ENCRYPT\n+                ? AesKeyUseAuditEventType.KEY_USED_FOR_ENCRYPT\n+                : AesKeyUseAuditEventType.KEY_USED_FOR_DECRYPT;\n+    }\n+\n+    public AesKeyUseAuditOutcome outcome() {\n+        return AesKeyUseAuditOutcome.SUCCESS;\n+    }\n+}\ndiff --git a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEventType.java b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEventType.java\nnew file mode 100644\nindex 0000000..931e35c\n--- /dev/null\n+++ b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEventType.java\n@@ -0,0 +1,6 @@\n+package com.magrathea.trustengine.kms.encryption;\n+\n+public enum AesKeyUseAuditEventType {\n+    KEY_USED_FOR_ENCRYPT,\n+    KEY_USED_FOR_DECRYPT\n+}\ndiff --git a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditOutcome.java b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditOutcome.java\nnew file mode 100644\nindex 0000000..02624c2\n--- /dev/null\n+++ b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditOutcome.java\n@@ -0,0 +1,5 @@\n+package com.magrathea.trustengine.kms.encryption;\n+\n+public enum AesKeyUseAuditOutcome {\n+    SUCCESS\n+}\ndiff --git a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidAesKeyUseAuditEventException.java b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidAesKeyUseAuditEventException.java\nnew file mode 100644\nindex 0000000..fc99e35\n--- /dev/null\n+++ b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidAesKeyUseAuditEventException.java\n@@ -0,0 +1,16 @@\n+package com.magrathea.trustengine.kms.encryption;\n+\n+public final class InvalidAesKeyUseAuditEventException extends IllegalArgumentException {\n+    private static final String CODE = \"INVALID_AES_KEY_USE_AUDIT_EVENT\";\n+    private static final String MESSAGE =\n+            \"AesKeyUseAuditEvent requires non-null fields, a nonblank caller identity of at \"\n+                    + \"most 512 strict UTF-8 bytes, ENCRYPT or DECRYPT, and AES_256_GCM\";\n+\n+    InvalidAesKeyUseAuditEventException() {\n+        super(MESSAGE);\n+    }\n+\n+    public String code() {\n+        return CODE;\n+    }\n+}\ndiff --git a/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEventSpec.java b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEventSpec.java\nnew file mode 100644\nindex 0000000..45072f4\n--- /dev/null\n+++ b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEventSpec.java\n@@ -0,0 +1,266 @@\n+package spec.com.magrathea.trustengine.kms.encryption;\n+\n+import com.magrathea.trustengine.kms.encryption.AesKeyUseAuditEvent;\n+import com.magrathea.trustengine.kms.encryption.AesKeyUseAuditEventType;\n+import com.magrathea.trustengine.kms.encryption.AesKeyUseAuditOutcome;\n+import com.magrathea.trustengine.kms.encryption.InvalidAesKeyUseAuditEventException;\n+import com.magrathea.trustengine.kms.encryption.KmsEncryptionScheme;\n+import com.magrathea.trustengine.kms.key.KeyHandle;\n+import com.magrathea.trustengine.kms.policy.PolicyOperation;\n+\n+import java.lang.reflect.Field;\n+import java.lang.reflect.Method;\n+import java.lang.reflect.Modifier;\n+import java.lang.reflect.RecordComponent;\n+import java.lang.reflect.Type;\n+import java.time.Instant;\n+import java.util.ArrayList;\n+import java.util.Arrays;\n+import java.util.List;\n+import java.util.Set;\n+import java.util.stream.Collectors;\n+\n+public class AesKeyUseAuditEventSpec extends AesKeyUseAuditEventSpecSupport {\n+    private static final String INVALID_EVENT_MESSAGE =\n+            \"AesKeyUseAuditEvent requires non-null fields, a nonblank caller identity of at \"\n+                    + \"most 512 strict UTF-8 bytes, ENCRYPT or DECRYPT, and AES_256_GCM\";\n+\n+    /**\n+     * Accepted ADR 0013; REQ-KMS-ENCRYPTION-007 — features/kms/key-encryption.feature\n+     */\n+    public void it_preserves_one_canonical_secret_minimized_aes_terminal_key_use_event() {\n+        KeyHandle keyHandle = new KeyHandle(\"aes-key-e\\u0301\");\n+        String callerIdentity = \"certificate-service-e\\u0301\";\n+        PolicyOperation policyOperation = PolicyOperation.ENCRYPT;\n+        KmsEncryptionScheme encryptionScheme = KmsEncryptionScheme.AES_256_GCM;\n+        Instant timestamp = Instant.parse(\"2026-07-17T10:15:30.123456789Z\");\n+\n+        shouldBeARecord();\n+        beConstructedWith(\n+                keyHandle,\n+                callerIdentity,\n+                policyOperation,\n+                encryptionScheme,\n+                timestamp);\n+        keyHandle().shouldReturn(keyHandle);\n+        callerIdentity().shouldReturn(callerIdentity);\n+        policyOperation().shouldReturn(policyOperation);\n+        encryptionScheme().shouldReturn(encryptionScheme);\n+        timestamp().shouldReturn(timestamp);\n+        type().shouldReturn(AesKeyUseAuditEventType.KEY_USED_FOR_ENCRYPT);\n+        outcome().shouldReturn(AesKeyUseAuditOutcome.SUCCESS);\n+\n+        AesKeyUseAuditEvent encryptEvent = validEvent(\n+                keyHandle,\n+                callerIdentity,\n+                PolicyOperation.ENCRYPT,\n+                timestamp);\n+        AesKeyUseAuditEvent equivalentEvent = validEvent(\n+                new KeyHandle(\"aes-key-e\\u0301\"),\n+                callerIdentity,\n+                PolicyOperation.ENCRYPT,\n+                Instant.parse(\"2026-07-17T10:15:30.123456789Z\"));\n+        AesKeyUseAuditEvent decryptEvent = validEvent(\n+                keyHandle,\n+                callerIdentity,\n+                PolicyOperation.DECRYPT,\n+                timestamp);\n+\n+        shouldEqual(encryptEvent, equivalentEvent);\n+        shouldEqual(encryptEvent.hashCode(), equivalentEvent.hashCode());\n+        shouldEqual(encryptEvent.equals(decryptEvent), false);\n+        shouldEqual(encryptEvent.equals(validEvent(\n+                new KeyHandle(\"different-key\"),\n+                callerIdentity,\n+                PolicyOperation.ENCRYPT,\n+                timestamp)), false);\n+        shouldEqual(encryptEvent.equals(validEvent(\n+                keyHandle,\n+                \"different-caller\",\n+                PolicyOperation.ENCRYPT,\n+                timestamp)), false);\n+        shouldEqual(encryptEvent.equals(validEvent(\n+                keyHandle,\n+                callerIdentity,\n+                PolicyOperation.ENCRYPT,\n+                timestamp.plusNanos(1))), false);\n+        shouldEqual(encryptEvent.timestamp(), timestamp);\n+        shouldEqual(encryptEvent.timestamp().getNano(), 123456789);\n+        shouldEqual(encryptEvent.type(), AesKeyUseAuditEventType.KEY_USED_FOR_ENCRYPT);\n+        shouldEqual(decryptEvent.type(), AesKeyUseAuditEventType.KEY_USED_FOR_DECRYPT);\n+        shouldEqual(encryptEvent.outcome(), AesKeyUseAuditOutcome.SUCCESS);\n+        shouldEqual(decryptEvent.outcome(), AesKeyUseAuditOutcome.SUCCESS);\n+\n+        shouldEqual(\n+                Set.of(AesKeyUseAuditEventType.values()),\n+                Set.of(\n+                        AesKeyUseAuditEventType.KEY_USED_FOR_ENCRYPT,\n+                        AesKeyUseAuditEventType.KEY_USED_FOR_DECRYPT));\n+        shouldEqual(\n+                Set.of(AesKeyUseAuditOutcome.values()),\n+                Set.of(AesKeyUseAuditOutcome.SUCCESS));\n+        shouldEqual(AesKeyUseAuditEvent.class.getDeclaredClasses().length, 0);\n+        assertExactPublicSecretMinimizedShape();\n+\n+        String maximumCallerIdentity = \"é\".repeat(256);\n+        shouldEqual(validEvent(\n+                keyHandle,\n+                maximumCallerIdentity,\n+                PolicyOperation.ENCRYPT,\n+                timestamp).callerIdentity(), maximumCallerIdentity);\n+        String unnormalizedCallerIdentity = \"e\\u0301\";\n+        shouldEqual(validEvent(\n+                keyHandle,\n+                unnormalizedCallerIdentity,\n+                PolicyOperation.ENCRYPT,\n+                timestamp).callerIdentity(), unnormalizedCallerIdentity);\n+        shouldEqual(\n+                validEvent(keyHandle, \"é\", PolicyOperation.ENCRYPT, timestamp).equals(\n+                        validEvent(\n+                                keyHandle,\n+                                unnormalizedCallerIdentity,\n+                                PolicyOperation.ENCRYPT,\n+                                timestamp)),\n+                false);\n+\n+        assertInvalid(null, callerIdentity, policyOperation, encryptionScheme, timestamp, null);\n+        assertInvalid(keyHandle, null, policyOperation, encryptionScheme, timestamp, null);\n+        assertInvalid(keyHandle, \"\", policyOperation, encryptionScheme, timestamp, null);\n+        assertInvalid(keyHandle, \" \\t\\n\", policyOperation, encryptionScheme, timestamp, \" \\t\\n\");\n+        assertInvalid(\n+                keyHandle,\n+                maximumCallerIdentity + \"a\",\n+                policyOperation,\n+                encryptionScheme,\n+                timestamp,\n+                maximumCallerIdentity + \"a\");\n+        assertInvalid(keyHandle, \"\\uD800\", policyOperation, encryptionScheme, timestamp, \"\\uD800\");\n+        assertInvalid(keyHandle, \"\\uDC00\", policyOperation, encryptionScheme, timestamp, \"\\uDC00\");\n+        assertInvalid(keyHandle, callerIdentity, null, encryptionScheme, timestamp, null);\n+        assertInvalid(\n+                keyHandle,\n+                callerIdentity,\n+                PolicyOperation.SIGN_CONTENT,\n+                encryptionScheme,\n+                timestamp,\n+                null);\n+        assertInvalid(\n+                keyHandle,\n+                callerIdentity,\n+                PolicyOperation.SIGN_PREHASHED,\n+                encryptionScheme,\n+                timestamp,\n+                null);\n+        assertInvalid(keyHandle, callerIdentity, policyOperation, null, timestamp, null);\n+        assertInvalid(keyHandle, callerIdentity, policyOperation, encryptionScheme, null, null);\n+    }\n+\n+    private AesKeyUseAuditEvent validEvent(\n+            KeyHandle keyHandle,\n+            String callerIdentity,\n+            PolicyOperation policyOperation,\n+            Instant timestamp) {\n+        return new AesKeyUseAuditEvent(\n+                keyHandle,\n+                callerIdentity,\n+                policyOperation,\n+                KmsEncryptionScheme.AES_256_GCM,\n+                timestamp);\n+    }\n+\n+    private void assertExactPublicSecretMinimizedShape() {\n+        RecordComponent[] components = AesKeyUseAuditEvent.class.getRecordComponents();\n+        shouldEqual(components.length, 5);\n+        shouldEqual(components[0].getName(), \"keyHandle\");\n+        shouldEqual(components[0].getType(), KeyHandle.class);\n+        shouldEqual(components[1].getName(), \"callerIdentity\");\n+        shouldEqual(components[1].getType(), String.class);\n+        shouldEqual(components[2].getName(), \"policyOperation\");\n+        shouldEqual(components[2].getType(), PolicyOperation.class);\n+        shouldEqual(components[3].getName(), \"encryptionScheme\");\n+        shouldEqual(components[3].getType(), KmsEncryptionScheme.class);\n+        shouldEqual(components[4].getName(), \"timestamp\");\n+        shouldEqual(components[4].getType(), Instant.class);\n+        shouldEqual(AesKeyUseAuditEvent.class.getDeclaredConstructors().length, 1);\n+\n+        Set<String> publicMethodNames = Arrays.stream(\n+                        AesKeyUseAuditEvent.class.getDeclaredMethods())\n+                .filter(method -> Modifier.isPublic(method.getModifiers()))\n+                .map(Method::getName)\n+                .collect(Collectors.toSet());\n+        shouldEqual(\n+                publicMethodNames,\n+                Set.of(\n+                        \"callerIdentity\",\n+                        \"encryptionScheme\",\n+                        \"equals\",\n+                        \"hashCode\",\n+                        \"keyHandle\",\n+                        \"outcome\",\n+                        \"policyOperation\",\n+                        \"timestamp\",\n+                        \"toString\",\n+                        \"type\"));\n+        shouldEqual(AesKeyUseAuditEvent.class.getFields().length, 0);\n+\n+        List<String> prohibitedFragments = List.of(\n+                \"plaintext\", \"ciphertext\", \"envelope\", \"nonce\", \"tag\", \"secretkey\",\n+                \"keymaterial\", \"provider\", \"exception\", \"credential\", \"transport\",\n+                \"policyevaluationid\", \"signingoperationid\", \"operationid\", \"replayid\");\n+        for (RecordComponent component : components) {\n+            assertPermittedApi(\n+                    component.getName(),\n+                    List.of(component.getGenericType()),\n+                    prohibitedFragments);\n+        }\n+        for (Field field : AesKeyUseAuditEvent.class.getDeclaredFields()) {\n+            assertPermittedApi(\n+                    field.getName(),\n+                    List.of(field.getGenericType()),\n+                    prohibitedFragments);\n+        }\n+        for (Method method : AesKeyUseAuditEvent.class.getDeclaredMethods()) {\n+            List<Type> apiTypes = new ArrayList<>();\n+            apiTypes.add(method.getGenericReturnType());\n+            apiTypes.addAll(List.of(method.getGenericParameterTypes()));\n+            assertPermittedApi(method.getName(), apiTypes, prohibitedFragments);\n+        }\n+    }\n+\n+    private void assertPermittedApi(\n+            String name,\n+            List<Type> types,\n+            List<String> prohibitedFragments) {\n+        String apiText = name.toLowerCase();\n+        for (Type type : types) {\n+            apiText += \" \" + type.getTypeName().toLowerCase();\n+        }\n+        for (String prohibitedFragment : prohibitedFragments) {\n+            shouldEqual(apiText.contains(prohibitedFragment), false);\n+        }\n+    }\n+\n+    private void assertInvalid(\n+            KeyHandle keyHandle,\n+            String callerIdentity,\n+            PolicyOperation policyOperation,\n+            KmsEncryptionScheme encryptionScheme,\n+            Instant timestamp,\n+            String rejectedInput) {\n+        try {\n+            new AesKeyUseAuditEvent(\n+                    keyHandle,\n+                    callerIdentity,\n+                    policyOperation,\n+                    encryptionScheme,\n+                    timestamp);\n+            throw new AssertionError(\"Expected an invalid AES key-use audit event to be rejected\");\n+        } catch (InvalidAesKeyUseAuditEventException invalidEvent) {\n+            shouldEqual(invalidEvent.code(), \"INVALID_AES_KEY_USE_AUDIT_EVENT\");\n+            shouldEqual(invalidEvent.getMessage(), INVALID_EVENT_MESSAGE);\n+            if (rejectedInput != null) {\n+                shouldEqual(invalidEvent.getMessage().contains(rejectedInput), false);\n+            }\n+        }\n+    }\n+}\ndiff --git a/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEventTypeSpec.java b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEventTypeSpec.java\nnew file mode 100644\nindex 0000000..8d54454\n--- /dev/null\n+++ b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEventTypeSpec.java\n@@ -0,0 +1,7 @@\n+package spec.com.magrathea.trustengine.kms.encryption;\n+\n+public class AesKeyUseAuditEventTypeSpec extends AesKeyUseAuditEventTypeSpecSupport {\n+    private void describedTypeIsAnEnum() {\n+        shouldBeAnEnum();\n+    }\n+}\ndiff --git a/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditOutcomeSpec.java b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditOutcomeSpec.java\nnew file mode 100644\nindex 0000000..bb3daac\n--- /dev/null\n+++ b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditOutcomeSpec.java\n@@ -0,0 +1,7 @@\n+package spec.com.magrathea.trustengine.kms.encryption;\n+\n+public class AesKeyUseAuditOutcomeSpec extends AesKeyUseAuditOutcomeSpecSupport {\n+    private void describedTypeIsAnEnum() {\n+        shouldBeAnEnum();\n+    }\n+}\n A trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEvent.java\n A trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEventType.java\n A trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditOutcome.java\n A trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidAesKeyUseAuditEventException.java\n A trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEventSpec.java\n A trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEventTypeSpec.java\n A trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditOutcomeSpec.java\n?? .ide/\n",
+      "exitCode": 0,
+      "summary": "completePatchReview"
+    },
+    {
+      "sequence": 310,
+      "timestamp": "2026-07-17T08:52:09.684Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "sha256sum trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEvent.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEventType.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditOutcome.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidAesKeyUseAuditEventException.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEventSpec.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEventTypeSpec.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditOutcomeSpec.java"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "finalSourceHashes"
+    },
+    {
+      "sequence": 311,
+      "timestamp": "2026-07-17T08:52:09.684Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "sha256sum trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEvent.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEventType.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditOutcome.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidAesKeyUseAuditEventException.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEventSpec.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEventTypeSpec.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditOutcomeSpec.java"
+      },
+      "result": "d384d92d5488e2d7d616a849f79b16705ff83e7d1555dd37123a7016075bc874  trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEvent.java\n15bba0f3db11e84ff2e9763b72613d1233d2a4cf799f37516d9de008a13d455b  trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEventType.java\nb12918699f3f46478ebda68dbf2cce7bb0723c2daba7f4e47a190d6f2364064a  trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditOutcome.java\n59e2c17658a3c97b0fc7817b66cf5d5ca5265e4f17c2eae3e3822be7e38cb7aa  trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidAesKeyUseAuditEventException.java\ncee0949495a81b2ecf1b28041510110324a651cb61f0d7b5271a7719260dbb6c  trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEventSpec.java\ne69bb401d603f8e37af5aa58a72f81b8fb6fa0f0b4b05eed20d2c412d99a90f4  trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEventTypeSpec.java\n4633ba25f07bc3488a5c0dc1df3a946df7b43cfce2b260f4fc073464cbac46a4  trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditOutcomeSpec.java\n",
+      "exitCode": 0,
+      "summary": "finalSourceHashes"
+    },
+    {
+      "sequence": 316,
+      "timestamp": "2026-07-17T08:52:17.116Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git add trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEvent.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEventType.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditOutcome.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidAesKeyUseAuditEventException.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEventSpec.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEventTypeSpec.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditOutcomeSpec.java && git diff --cached --check && git diff --cached --stat && git diff --cached --name-status && git status --short",
+        "timeout": 30
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "exactStage"
+    },
+    {
+      "sequence": 317,
+      "timestamp": "2026-07-17T08:52:17.131Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git add trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEvent.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEventType.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditOutcome.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidAesKeyUseAuditEventException.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEventSpec.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEventTypeSpec.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditOutcomeSpec.java && git diff --cached --check && git diff --cached --stat && git diff --cached --name-status && git status --short",
+        "timeout": 30
+      },
+      "result": " .../kms/encryption/AesKeyUseAuditEvent.java        |  54 +++++\n .../kms/encryption/AesKeyUseAuditEventType.java    |   6 +\n .../kms/encryption/AesKeyUseAuditOutcome.java      |   5 +\n .../InvalidAesKeyUseAuditEventException.java       |  16 ++\n .../kms/encryption/AesKeyUseAuditEventSpec.java    | 266 +++++++++++++++++++++\n .../encryption/AesKeyUseAuditEventTypeSpec.java    |   7 +\n .../kms/encryption/AesKeyUseAuditOutcomeSpec.java  |   7 +\n 7 files changed, 361 insertions(+)\nA\ttrust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEvent.java\nA\ttrust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEventType.java\nA\ttrust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditOutcome.java\nA\ttrust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidAesKeyUseAuditEventException.java\nA\ttrust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEventSpec.java\nA\ttrust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEventTypeSpec.java\nA\ttrust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditOutcomeSpec.java\nA  trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEvent.java\nA  trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEventType.java\nA  trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditOutcome.java\nA  trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidAesKeyUseAuditEventException.java\nA  trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEventSpec.java\nA  trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEventTypeSpec.java\nA  trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditOutcomeSpec.java\n?? .ide/\n",
+      "exitCode": 0,
+      "summary": "exactStage"
+    },
+    {
+      "sequence": 322,
+      "timestamp": "2026-07-17T08:52:20.311Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git commit -m \"feat(kms): add canonical AES key-use audit event\"",
+        "timeout": 60
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "implementationCommit"
+    },
+    {
+      "sequence": 323,
+      "timestamp": "2026-07-17T08:52:20.313Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git commit -m \"feat(kms): add canonical AES key-use audit event\"",
+        "timeout": 60
+      },
+      "result": "[master 42a581f] feat(kms): add canonical AES key-use audit event\n 7 files changed, 361 insertions(+)\n create mode 100644 trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEvent.java\n create mode 100644 trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEventType.java\n create mode 100644 trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditOutcome.java\n create mode 100644 trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidAesKeyUseAuditEventException.java\n create mode 100644 trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEventSpec.java\n create mode 100644 trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEventTypeSpec.java\n create mode 100644 trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditOutcomeSpec.java\n",
+      "exitCode": 0,
+      "summary": "implementationCommit"
+    },
+    {
+      "sequence": 328,
+      "timestamp": "2026-07-17T08:52:23.352Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git status --short --branch && git rev-parse HEAD HEAD^{tree} && git show --stat --oneline --summary HEAD",
+        "timeout": 30
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "finalGitState"
+    },
+    {
+      "sequence": 329,
+      "timestamp": "2026-07-17T08:52:23.357Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git status --short --branch && git rev-parse HEAD HEAD^{tree} && git show --stat --oneline --summary HEAD",
+        "timeout": 30
+      },
+      "result": "## master...origin/master [avanti 494]\n?? .ide/\n42a581f84d79fee479375180a9671f9504a22dc6\nb7dc6101240ee1e5e33710648bfa582c0d494d2b\n42a581f feat(kms): add canonical AES key-use audit event\n .../kms/encryption/AesKeyUseAuditEvent.java        |  54 +++++\n .../kms/encryption/AesKeyUseAuditEventType.java    |   6 +\n .../kms/encryption/AesKeyUseAuditOutcome.java      |   5 +\n .../InvalidAesKeyUseAuditEventException.java       |  16 ++\n .../kms/encryption/AesKeyUseAuditEventSpec.java    | 266 +++++++++++++++++++++\n .../encryption/AesKeyUseAuditEventTypeSpec.java    |   7 +\n .../kms/encryption/AesKeyUseAuditOutcomeSpec.java  |   7 +\n 7 files changed, 361 insertions(+)\n create mode 100644 trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEvent.java\n create mode 100644 trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEventType.java\n create mode 100644 trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditOutcome.java\n create mode 100644 trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidAesKeyUseAuditEventException.java\n create mode 100644 trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEventSpec.java\n create mode 100644 trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEventTypeSpec.java\n create mode 100644 trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditOutcomeSpec.java\n",
+      "exitCode": 0,
+      "summary": "finalGitState"
+    }
+  ],
+  "patches": [
+    {
+      "path": "docs/dataset/artifacts/0068-aes-key-use-audit-event/worktree.patch",
+      "sha256": "3d5a4ae9ae856a574d545ea4e975a025a44a8487e69f806b0b107509515dad9e",
+      "byteSize": 18513,
+      "description": "Exact direct-child seven-file patch."
+    }
+  ],
+  "verification": {
+    "commands": [
+      {
+        "command": "sealed launcher fingerprint before authoritative baseline",
+        "exitCode": 0,
+        "summary": "Exact launcher JAR/version/SHA captured."
+      },
+      {
+        "command": "sealed Java 21 full-domain baseline",
+        "exitCode": 0,
+        "summary": "53/53; zero pending."
+      },
+      {
+        "command": "sealed three describe actions, structural RED, three-type generation and generated RED",
+        "exitCode": 1,
+        "summary": "Describe-only spec creation; all production absent; exact record/enums first creation; two stubs and missing exception/constants remained RED."
+      },
+      {
+        "command": "sealed selected GREEN",
+        "exitCode": 0,
+        "summary": "Event behavior 1/1; zero failed, broken, skipped or pending."
+      },
+      {
+        "command": "sealed full domain and installed Maven GREEN",
+        "exitCode": 0,
+        "summary": "JavaSpec 54/54 and Maven verify pass."
+      },
+      {
+        "command": "static trace/commit/schema/privacy validation",
+        "exitCode": 0,
+        "summary": "Chain, pairing, three-subject generation, strict semantics, reflection secrecy, exact seven paths, candidate privacy, duplicate absence, registry warning and partition pass."
+      }
+    ],
+    "outcome": "PASSED",
+    "evidence": [
+      {
+        "path": "docs/dataset/artifacts/0068-aes-key-use-audit-event/trace-validation.json",
+        "sha256": "52417172901f42fb5208002c26480b87c6dd837a4ac36e2f2d11a6fd431a091d",
+        "byteSize": 30753,
+        "mediaType": "application/json",
+        "description": "Seal, chain, exact execution pairing, three-subject generation chronology, privacy, scope, registry, duplicate, and partition checks."
+      },
+      {
+        "path": "docs/dataset/artifacts/0068-aes-key-use-audit-event/verification-evidence.json",
+        "sha256": "a87bcd01cd4c7b734a038fed0852bbb808fb17e773d9e0caaa451e9d3cf8b9d6",
+        "byteSize": 10662,
+        "mediaType": "application/json",
+        "description": "Atomic multi-type event, generated RED/GREEN 54, strict caller/type/secrecy semantics, exact seven-path scope, and partition evidence."
+      },
+      {
+        "path": "docs/dataset/artifacts/0068-aes-key-use-audit-event/worktree.patch",
+        "sha256": "3d5a4ae9ae856a574d545ea4e975a025a44a8487e69f806b0b107509515dad9e",
+        "byteSize": 18513,
+        "mediaType": "text/x-patch",
+        "description": "Exact direct-child seven-file patch."
+      }
+    ]
+  },
+  "termination": {
+    "type": "VERIFIED_SUCCESS",
+    "suspectedOwner": "SPEC_DRIVEN",
+    "summary": "Canonical secret-minimized AES terminal key-use event verified with exact generated provenance, strict caller/type matching, reflection-constrained API, final JavaSpec 54/54, Maven pass, zero pending, exact seven-path scope, and disclosed registry/pending-diagnostic warnings."
+  },
+  "contextMetrics": {
+    "metricCollectionStatus": "PARTIAL",
+    "maximumContextTokens": null,
+    "peakContextTokens": 98302,
+    "totalInputTokens": 134303,
+    "cachedInputTokens": 3088896,
+    "outputTokens": 16790,
+    "uniqueSourceBytesRead": null,
+    "repeatedSourceBytesRead": null,
+    "toolOutputBytesPresentedToModel": null,
+    "compactionCount": 0,
+    "iterationCount": 54
+  },
+  "curation": {
+    "status": "BEHAVIOR_VERIFIED",
+    "reviewers": [
+      "dataset-writer"
+    ],
+    "knownIssues": [
+      "Runtime registry e173ee8606117faa8c98e39f2a851f2206b1505f9e1b60cb68e039bd33ad057d differs from metadata/handoff e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5; valuesAgree=false is preserved.",
+      "The initial wrong-root launcher attempt exited 127 before the successful launcher fingerprint; it is disclosed but omitted from the minimized view as setup noise.",
+      "AesKeyUseAuditEvent, AesKeyUseAuditEventType, AesKeyUseAuditOutcome and their specifications were absent at base. Three JavaSpec describe calls created only the specifications and ignored support.",
+      "One event example owns the externally meaningful behavior. The two private enum-support methods exist only to let JavaSpec generate the inseparable closed type/outcome vocabulary; they are not independent behavior examples.",
+      "After all three specification edits, structural RED still reported the event record missing and the three-subject dry-run reported all production paths missing with no writes.",
+      "Generation call call_YFNuYVaCKLLomMhmgz50EuIe|fc_09ea1e6f8d041a8c016a59ecbce1b48191bc5f7f93a612d20c first created all three production subjects and emitted exact matching Generated record/enum skeleton lines.",
+      "Generation remained RED with two pending event stubs and compilation failures for the absent stable exception and closed enum constants; it is not presented as GREEN.",
+      "The coherent GREEN completed the five-component event, two-value type, one-value outcome, and stable typed exception as one terminal audit-event behavior.",
+      "Caller identity rejects null, blank, malformed UTF-16 and more than 512 strict UTF-8 bytes while preserving exact non-normalized text; only ENCRYPT/DECRYPT and AES_256_GCM are admitted.",
+      "Event type is derived exactly from ENCRYPT/DECRYPT, outcome is fixed SUCCESS, full nanosecond Instant precision and record equality/hash are preserved.",
+      "Reflection verifies exactly five record components, one constructor, the exact public method set, no public fields or nested classes, and no plaintext/ciphertext/envelope/nonce/tag/key-material/provider/exception/credential/transport/policy-evaluation/signing-operation/replay API vocabulary.",
+      "Selected 1/1 and full domain 54/54 passed; installed Maven verify exited 0. The compile dry-run found zero pending generation work but emitted classpath-related skipped diagnostics, so it is used only for pending-work evidence, not GREEN.",
+      "The first Maven attempt used absent ./mvnw and exited 127; installed Maven then passed. The failed wrapper call is setup noise omitted from the minimized view.",
+      "Direct-child scope is exactly seven authorized pure-domain production/specification paths; seal changedFiles is empty because the implementation commit preceded sealing.",
+      "The 33-pair candidate retains all describe/specification edits, structural and generated RED, generated hashes, every production edit, causal intent-to-add/staging/commit transitions, final patch/hashes/scope, and GREEN gates while minimizing broad suite listings and repetitive diff bodies.",
+      "Co-partition with episodes 0063 through 0067 in kms-aes-gcm-vocabulary; future continuations remain in this family.",
+      "Dataset-writer performed static sealed-trace and exact-commit validation but did not perform an independent runtime replay.",
+      "Only the canonical secret-minimized terminal event value is verified; no encryption/decryption execution, event ID/replay, durable append, application, adapter, provider, persistence, RL, preference, evaluation, or scenario completion is claimed."
+    ],
+    "sftEligibility": {
+      "status": "NEEDS_HUMAN_REVIEW",
+      "reason": "Mechanically validated minimized candidate awaits independent curator review; registry mismatch, multi-type generation chronology and zero-pending skipped diagnostics must remain preserved."
+    },
+    "evaluationEligibility": {
+      "status": "NOT_ELIGIBLE",
+      "reason": "No independent evaluation approval or artifact."
+    }
+  },
+  "artifacts": [
+    {
+      "path": "docs/dataset/artifacts/0068-aes-key-use-audit-event/trace-validation.json",
+      "sha256": "52417172901f42fb5208002c26480b87c6dd837a4ac36e2f2d11a6fd431a091d",
+      "byteSize": 30753,
+      "mediaType": "application/json",
+      "description": "Seal, chain, exact execution pairing, three-subject generation chronology, privacy, scope, registry, duplicate, and partition checks."
+    },
+    {
+      "path": "docs/dataset/artifacts/0068-aes-key-use-audit-event/verification-evidence.json",
+      "sha256": "a87bcd01cd4c7b734a038fed0852bbb808fb17e773d9e0caaa451e9d3cf8b9d6",
+      "byteSize": 10662,
+      "mediaType": "application/json",
+      "description": "Atomic multi-type event, generated RED/GREEN 54, strict caller/type/secrecy semantics, exact seven-path scope, and partition evidence."
+    },
+    {
+      "path": "docs/dataset/artifacts/0068-aes-key-use-audit-event/worktree.patch",
+      "sha256": "3d5a4ae9ae856a574d545ea4e975a025a44a8487e69f806b0b107509515dad9e",
+      "byteSize": 18513,
+      "mediaType": "text/x-patch",
+      "description": "Exact direct-child seven-file patch."
+    },
+    {
+      "path": "docs/dataset/artifacts/0068-aes-key-use-audit-event/evidence-summary.md",
+      "sha256": "5147c5b9b9d4022a835dc87a91d05e4eed83e020cb2baedbb6e66bfa6d6ee224",
+      "byteSize": 2838,
+      "mediaType": "text/markdown",
+      "description": "Evidence summary."
+    },
+    {
+      "path": "docs/dataset/artifacts/0068-aes-key-use-audit-event/resume-capsule.md",
+      "sha256": "6dae6f5d9c75f8ba6f3ab39774892decd271eeff31a77bd98944f9b5f9a79548",
+      "byteSize": 1657,
+      "mediaType": "text/markdown",
+      "description": "Resume capsule."
+    }
+  ],
+  "resumeCapsule": {
+    "currentCommit": "42a581f84d79fee479375180a9671f9504a22dc6",
+    "currentTree": "b7dc6101240ee1e5e33710648bfa582c0d494d2b",
+    "requirementIds": [
+      "ADR-0013",
+      "REQ-KMS-ENCRYPTION-007"
+    ],
+    "scenarioIds": [],
+    "currentBehavior": "Canonical immutable secret-minimized AES terminal key-use event with strict exact caller identity, typed operation/scheme/time, matching event type, fixed SUCCESS and stable rejection.",
+    "owningAgent": "spec-driven",
+    "fileHashes": [
+      {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEvent.java",
+        "sha256": "d384d92d5488e2d7d616a849f79b16705ff83e7d1555dd37123a7016075bc874",
+        "byteSize": 2027
+      },
+      {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEventType.java",
+        "sha256": "15bba0f3db11e84ff2e9763b72613d1233d2a4cf799f37516d9de008a13d455b",
+        "byteSize": 142
+      },
+      {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditOutcome.java",
+        "sha256": "b12918699f3f46478ebda68dbf2cce7bb0723c2daba7f4e47a190d6f2364064a",
+        "byteSize": 101
+      },
+      {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidAesKeyUseAuditEventException.java",
+        "sha256": "59e2c17658a3c97b0fc7817b66cf5d5ca5265e4f17c2eae3e3822be7e38cb7aa",
+        "byteSize": 573
+      },
+      {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEventSpec.java",
+        "sha256": "cee0949495a81b2ecf1b28041510110324a651cb61f0d7b5271a7719260dbb6c",
+        "byteSize": 11857
+      },
+      {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEventTypeSpec.java",
+        "sha256": "e69bb401d603f8e37af5aa58a72f81b8fb6fa0f0b4b05eed20d2c412d99a90f4",
+        "byteSize": 219
+      },
+      {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditOutcomeSpec.java",
+        "sha256": "4633ba25f07bc3488a5c0dc1df3a946df7b43cfce2b260f4fc073464cbac46a4",
+        "byteSize": 215
+      }
+    ],
+    "lastVerifiedResult": "53/53 baseline; structural/generated RED; selected 1/1; domain 54/54; installed Maven verify; zero pending; exact seven paths.",
+    "lastFailureOrStop": "Runtime registry mismatch; expected structural/generated RED; zero-pending dry-run emitted skipped classpath diagnostics; absent Maven wrapper before installed-Maven success.",
+    "unresolvedWork": [
+      "Independent curator review.",
+      "Preserve registry mismatch, exact three-subject generation chronology and pending-check diagnostic disposition.",
+      "Keep episodes 0063–0068 and future continuations in kms-aes-gcm-vocabulary.",
+      "No broader implementation or completion claim."
+    ],
+    "allowedFiles": [
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEvent.java",
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEventType.java",
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditOutcome.java",
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidAesKeyUseAuditEventException.java",
+      "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEventSpec.java",
+      "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEventTypeSpec.java",
+      "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditOutcomeSpec.java",
+      "trust-engine-kms-domain/target/** (ignored)",
+      "target/** (ignored)",
+      "docs/dataset/** (dataset-writer only)"
+    ],
+    "javaspecFingerprint": "launcher=1.0.0-RC4-dev-4a140c9; jarSha256=09d4270b13c761d76ac27b876b4d883dace290477b3314ffbded008e97c84ba6",
+    "nextPermittedAction": "Independent read-only curator review of exact raw/candidate hashes, multi-type atomicity, describe/generate chronology, RED/GREEN 54, strict caller/type matching, reflection secrecy, minimization, seven-path scope, registry warning and kms-aes-gcm-vocabulary partition."
+  }
+}

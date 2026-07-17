@@ -1,0 +1,221 @@
+{
+  "schemaVersion": "dataset-verification-evidence-v1",
+  "episodeId": "0068-aes-key-use-audit-event",
+  "status": "PASS_WITH_TOOL_REGISTRY_AND_ZERO_PENDING_DIAGNOSTIC_WARNINGS_CANDIDATE_QUARANTINED_PENDING_INDEPENDENT_REVIEW",
+  "behavior": "AesKeyUseAuditEvent preserves one canonical secret-minimized terminal AES key-use fact with strict caller identity, exact typed operation/scheme/time, derived matching event type, fixed success, stable rejection and record value semantics.",
+  "requirements": [
+    "ADR-0013",
+    "REQ-KMS-ENCRYPTION-007"
+  ],
+  "singleBehaviorAnalysis": {
+    "status": "PASS",
+    "analysis": "The record, two-value event type, one-value outcome and validation error are inseparable parts of one terminal event contract. Only AesKeyUseAuditEventSpec has a public behavior example; enum specs contain private JavaSpec generation support only. No persistence, replay identity, crypto execution, application or adapter behavior was admitted."
+  },
+  "productionCreation": {
+    "mode": "JAVASPEC_RUN_GENERATE",
+    "generationRequired": true,
+    "subjects": [
+      {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEvent.java",
+        "specificationPath": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEventSpec.java",
+        "kind": "record",
+        "generatedPreImageSha256": "7a6e7792c0db63298d251324e90e88a6c18e126ce1fd5946778798508ff7bddb",
+        "outputLine": "Generated record skeleton: src/main/java/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEvent.java"
+      },
+      {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEventType.java",
+        "specificationPath": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEventTypeSpec.java",
+        "kind": "enum",
+        "generatedPreImageSha256": "2583cd048cb518efe651d58cf323df771ff037a0dc95d7c90dc50b09aa61958c",
+        "outputLine": "Generated enum skeleton: src/main/java/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEventType.java"
+      },
+      {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditOutcome.java",
+        "specificationPath": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditOutcomeSpec.java",
+        "kind": "enum",
+        "generatedPreImageSha256": "1ba848f1c6c387af02c3303700c9974fb85b6ff1c47547103baafc4b583ed0fe",
+        "outputLine": "Generated enum skeleton: src/main/java/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditOutcome.java"
+      }
+    ],
+    "describeCreatedInitialSpecifications": true,
+    "productionAbsentThroughSpecificationEditsAndStructuralRed": true,
+    "generationToolCallId": "call_YFNuYVaCKLLomMhmgz50EuIe|fc_09ea1e6f8d041a8c016a59ecbce1b48191bc5f7f93a612d20c",
+    "generationCommand": "cd trust-engine-kms-domain && ../bin/javaspec run --generate --compile --profile java21 --formatter pretty --class com.magrathea.trustengine.kms.encryption.AesKeyUseAuditEvent --class com.magrathea.trustengine.kms.encryption.AesKeyUseAuditEventType --class com.magrathea.trustengine.kms.encryption.AesKeyUseAuditOutcome --report target/javaspec-aes-key-use-audit-generation.json"
+  },
+  "red": {
+    "baseline": "53/53",
+    "structuralClassification": "MISSING_PRODUCTION_MEMBER",
+    "structuralExecution": "Selected event run reported missing record and wrote no production files.",
+    "structuralExitCode": 1,
+    "generationPlan": "All three subjects missing; no files written.",
+    "generatedClassification": "COMPILATION_FAILURE_WITH_TWO_PENDING_STUBS",
+    "generatedExitCode": 1,
+    "generatedFailure": "Missing stable exception and closed event type/outcome constants; neither generated state nor pending stubs are presented as GREEN."
+  },
+  "green": {
+    "selected": "1/1",
+    "fullDomain": "54/54",
+    "module": "MAVEN_VERIFY_EXIT_0",
+    "pending": 0,
+    "pendingCheckDisposition": "Dry-run found zero pending generation/update work but emitted skipped classpath diagnostics; not GREEN evidence.",
+    "hashDisposition": "Ignored reports/logs are not promoted as sealed provenance."
+  },
+  "callerIdentity": {
+    "status": "PASS",
+    "nonNull": true,
+    "nonBlank": true,
+    "maximumStrictUtf8Bytes": 512,
+    "malformedUtf16Rejected": true,
+    "normalization": "NONE_EXACT_TEXT_PRESERVED",
+    "boundary": "256 precomposed U+00E9 code points = 512 UTF-8 bytes accepted; one ASCII byte more rejected."
+  },
+  "typedMatching": {
+    "status": "PASS",
+    "operations": [
+      "ENCRYPT",
+      "DECRYPT"
+    ],
+    "scheme": "AES_256_GCM",
+    "typeMapping": {
+      "ENCRYPT": "KEY_USED_FOR_ENCRYPT",
+      "DECRYPT": "KEY_USED_FOR_DECRYPT"
+    },
+    "outcome": "SUCCESS",
+    "timestampPrecision": "FULL_INSTANT_NANOSECOND",
+    "recordValueSemantics": true
+  },
+  "secrecyReflection": {
+    "status": "PASS",
+    "recordComponents": [
+      "KeyHandle keyHandle",
+      "String callerIdentity",
+      "PolicyOperation policyOperation",
+      "KmsEncryptionScheme encryptionScheme",
+      "Instant timestamp"
+    ],
+    "exactPublicMethods": [
+      "callerIdentity",
+      "encryptionScheme",
+      "equals",
+      "hashCode",
+      "keyHandle",
+      "outcome",
+      "policyOperation",
+      "timestamp",
+      "toString",
+      "type"
+    ],
+    "publicFields": 0,
+    "nestedClasses": 0,
+    "prohibitedApiFragments": [
+      "plaintext",
+      "ciphertext",
+      "envelope",
+      "nonce",
+      "tag",
+      "secretkey",
+      "keymaterial",
+      "provider",
+      "exception",
+      "credential",
+      "transport",
+      "policyevaluationid",
+      "signingoperationid",
+      "operationid",
+      "replayid"
+    ]
+  },
+  "strictRejection": {
+    "status": "PASS",
+    "exception": "InvalidAesKeyUseAuditEventException",
+    "code": "INVALID_AES_KEY_USE_AUDIT_EVENT",
+    "nonEchoing": true
+  },
+  "scope": {
+    "baseCommit": "f30e55de2fc27967741f487111a947f3265adc19",
+    "baseTree": "9776f0602cded7977041870e23a612c84c5f87f8",
+    "finalCommit": "42a581f84d79fee479375180a9671f9504a22dc6",
+    "finalTree": "b7dc6101240ee1e5e33710648bfa582c0d494d2b",
+    "directChild": true,
+    "exactChangedPaths": [
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEvent.java",
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEventType.java",
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditOutcome.java",
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidAesKeyUseAuditEventException.java",
+      "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEventSpec.java",
+      "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEventTypeSpec.java",
+      "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditOutcomeSpec.java"
+    ],
+    "sealChangedFiles": [],
+    "sealChangedFilesDisposition": "Committed before sealing; exact direct-child range used.",
+    "patchSha256": "3d5a4ae9ae856a574d545ea4e975a025a44a8487e69f806b0b107509515dad9e",
+    "patchByteSize": 18513,
+    "fileHashes": [
+      {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEvent.java",
+        "sha256": "d384d92d5488e2d7d616a849f79b16705ff83e7d1555dd37123a7016075bc874",
+        "byteSize": 2027
+      },
+      {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEventType.java",
+        "sha256": "15bba0f3db11e84ff2e9763b72613d1233d2a4cf799f37516d9de008a13d455b",
+        "byteSize": 142
+      },
+      {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditOutcome.java",
+        "sha256": "b12918699f3f46478ebda68dbf2cce7bb0723c2daba7f4e47a190d6f2364064a",
+        "byteSize": 101
+      },
+      {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidAesKeyUseAuditEventException.java",
+        "sha256": "59e2c17658a3c97b0fc7817b66cf5d5ca5265e4f17c2eae3e3822be7e38cb7aa",
+        "byteSize": 573
+      },
+      {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEventSpec.java",
+        "sha256": "cee0949495a81b2ecf1b28041510110324a651cb61f0d7b5271a7719260dbb6c",
+        "byteSize": 11857
+      },
+      {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEventTypeSpec.java",
+        "sha256": "e69bb401d603f8e37af5aa58a72f81b8fb6fa0f0b4b05eed20d2c412d99a90f4",
+        "byteSize": 219
+      },
+      {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditOutcomeSpec.java",
+        "sha256": "4633ba25f07bc3488a5c0dc1df3a946df7b43cfce2b260f4fc073464cbac46a4",
+        "byteSize": 215
+      }
+    ]
+  },
+  "toolRegistryProvenance": {
+    "runtimeCombinedFingerprint": "e173ee8606117faa8c98e39f2a851f2206b1505f9e1b60cb68e039bd33ad057d",
+    "metadataCombinedFingerprint": "e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5",
+    "handoffCombinedFingerprint": "e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5",
+    "valuesAgree": false,
+    "valuesPreservedWithoutNormalization": true,
+    "status": "NON_BLOCKING_PROVENANCE_WARNING_PENDING_INDEPENDENT_REVIEW"
+  },
+  "privacyAndMinimization": {
+    "status": "PASS",
+    "selectedPairs": 33,
+    "messages": 68,
+    "privateRootsNeutralized": true,
+    "harnessTrailersAbsent": true,
+    "broadAndRepetitiveOutputOmitted": true,
+    "completeSemanticEditsFailuresGenerationGitChronologyAndFinalPatchRetained": true
+  },
+  "partitionFamily": "kms-aes-gcm-vocabulary",
+  "coPartitionWith": [
+    "0063-closed-adr0013-aes-vocabulary",
+    "0064-keymetadata-aes-compatibility-eligibility",
+    "0065-nonce-fixed-field-immutable-eight-byte",
+    "0066-nonce-high-water-reservation",
+    "0067-magraead-v1-envelope"
+  ],
+  "futureContinuationsMustRemainInFamily": true,
+  "overclaimAnalysis": {
+    "status": "PASS",
+    "analysis": "No cryptographic execution, event identity/replay, durable append, application, adapter, provider, persistence, RL, preference, evaluation or scenario completion is claimed."
+  }
+}
