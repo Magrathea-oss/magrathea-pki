@@ -45,7 +45,7 @@ Feature: KMS Key Lifecycle Management
     And the KMS response does not contain private key material
     And a KEY_CREATED audit event records the KeyHandle and caller identity "certificate-service"
 
-  @functional-requirement @non-functional-requirement @partial @adr-0013 @REQ-KMS-KEY-LIFECYCLE-002
+  @functional-requirement @non-functional-requirement @implemented-and-validated @adr-0013 @REQ-KMS-KEY-LIFECYCLE-002
   Scenario: Generate an AES-256 secret key through ordered durable admission
     Given caller "data-service" is authenticated and authorized to generate a key
     And PlainFileKeyStoreAdapter is explicitly selected for a development or bootstrap environment
