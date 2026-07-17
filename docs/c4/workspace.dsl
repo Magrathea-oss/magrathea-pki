@@ -12,8 +12,6 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
       properties {
         "Architecture status" "Designed; implementation evidence is partial and deployment is planned"
         "Product families" "Standalone KMS; PKI+KMS"
-        "Executable requirement inventory" "The current 12 feature files contain 105 unique requirement IDs expanding to 278 cases. Inventory counts are not implementation evidence."
-        "Requirement status inventory" "68 @implemented-and-validated IDs / 194 cases; 26 @not-implemented IDs / 73 cases; 11 @placeholder IDs / 11 cases."
       }
 
       serverApi = container "server-api" "Planned headless server delivery variant. Exposes product APIs and delegates to the selected local bounded contexts; it contains no domain rules." "Java 21 / Spring Boot 4 (planned)" {
@@ -37,8 +35,9 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
         properties {
           "Product families" "Standalone KMS; PKI+KMS"
           "Dependency rule" "Must not depend on certificate protocol types"
-          "Executable requirement inventory" "The six KMS feature files contain 56 unique requirement IDs expanding to 167 cases. Inventory counts are not implementation evidence."
-          "Implementation evidence" "Restricted EC P-256 generation, lifecycle, signing, configured audited SIGN_CONTENT policy, durable local audit, exact replay, recovery, locking, and terminal logical destruction have acceptance evidence."
+          "Implementation evidence" "Restricted EC P-256 generation and lifecycle, signing, configured audited SIGN_CONTENT policy, durable local audit, replay, recovery, locking, and asymmetric terminal destruction have acceptance evidence. AES evidence is limited to generation, ordered admission, and typed custody."
+          "Typed custody evidence" "Schema 3 publishes and recovers exact RAW_AES_256 and ASYMMETRIC_PKCS8 material kinds, preserves nonce context and destruction material kind, and validates schema, shape, digest, checksum, and asymmetric private/public correspondence fail closed."
+          "Typed custody boundary" "This is restricted-local plaintext publication and recovery only. AES lifecycle exhaustion, policy admission, encryption, decryption, MAGNONCE allocation, production custody, HSM support, migration, rollback protection, deployment, end-to-end operation, authentication, compliance, and physical erasure remain absent."
           "Configured-policy evidence" "REQ-KMS-KEY-POLICY-001, -002, and -005 validate deterministic allow, deny precedence, no-match denial, strict gate ordering, snapshot failures, and PolicyEvaluationId replay, conflict, and audit-commit failure for audited SIGN_CONTENT."
           "Configured-policy boundaries" "Exact ADR 0011 terminal replay bypasses current policy. The legacy audited entry point remains policy-neutral. ActivePolicySnapshotPort has no production adapter, administration, persistence, provenance, or authentication; audited SIGN_PREHASHED is absent."
           "Admission ordering" "Durable custody and recovery-index PENDING_AUDIT commit -> durable exact matching KEY_CREATED outbox commit -> durable recovery-index ENABLED transition -> release success."
@@ -64,9 +63,11 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
           "Absent capability" "No deployed inbound server/API or authentication adapter, automatic pending-key repair, external or production signing provider, production journal-key custody, external audit delivery, immutable/WORM archive, media sanitization, encrypted software custody, PKCS #11 or HSM integration, or compliance support."
         }
 
-        keyService = component "GenerateKeyUseCase" "Implemented restricted key-generation entry point. It constructs immutable GENERATED metadata in PENDING_AUDIT, requests durable custody, delegates the remaining ordered admission phases, and releases only the resulting ENABLED handle, public key, and metadata after durable completion." "Java 21 application component (implemented restricted slice)" {
+        keyService = component "GenerateKeyUseCase" "Generates restricted EC P-256 or AES-256 keys, commits PENDING_AUDIT custody, delegates audit-backed activation, and returns a sealed non-secret result." "Java 21 application component (implemented restricted slice)" {
           tags "Restricted", "Implemented"
           properties {
+            "Result boundary" "Asymmetric generation returns mandatory DER SubjectPublicKeyInfo; secret generation returns only the opaque handle and metadata. Private and secret material never cross the result boundary."
+            "AES admission" "Lifecycle 002 generates exact 32-byte AES-256 material and an eight-byte initial fixed field, then releases success only after ordered durable custody, KEY_CREATED, and ENABLED commitments."
             "Boundary" "Caller identity is supplied to the use case; no inbound server/API or authentication adapter is claimed."
             "Replay limitation" "No request identity, idempotent retry, or prior-result replay contract is implemented; post-ENABLED/pre-response ambiguity remains."
           }
@@ -221,16 +222,16 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
             "Denial boundary" "PolicyEvaluationId retains ADR 0012 denial identity semantics and is not an AEAD operation identity."
           }
         }
-        restrictedLocalAesCustodyAdapter = component "Restricted-Local AES Custody and Nonce Adapter" "Holds typed AES_256 material and reserves durable local nonces before provider access." "Java 21 outbound adapter (planned)" {
+        restrictedLocalAesCustodyAdapter = component "Restricted-Local AES Custody and Nonce Adapter" "Planned encryption-facing adapter for AES key access and nonce reservation. Typed custody is implemented by PlainFileKeyStoreAdapter." "Java 21 outbound adapter (planned)" {
           tags "Adapter", "Restricted", "Planned"
           properties {
-            "Decision status" "Accepted on 2026-07-17 after explicit user 'yes'; planned and unimplemented, with no validation, deployment, HSM, FIPS, assurance, or compliance claim."
-            "Custody boundary" "Schema 3 distinguishes exact ASYMMETRIC_PKCS8 and RAW_AES_256 kinds and binds typed raw 32-byte AES material."
-            "Custody consent" "Raw AES custody requires a new private-and-secret-material acknowledgement; private-key-only consent is not reused."
-            "Nonce boundary" "A per-key, exact-handle-bound MAGNONCE v1 journal appends chained 96-byte transitions and forces before provider entry."
-            "KeyHandle boundary" "Journal identity uses exact strict UTF-8 bytes without normalization; non-empty remains unresolved."
-            "Failure boundary" "Allocator unavailability and permanent exhaustion remain distinct operation-specific outcomes."
-            "Authority boundary" "One restricted-local authority with cooperating JVM and process locks; distributed allocation and hostile rollback resistance are outside scope."
+            "Component boundary" "Encryption-facing key access and MAGNONCE allocation remain planned. Schema-3 custody and initial nonce-context persistence are implemented elsewhere."
+            "Custody boundary" "PlainFileKeyStoreAdapter publishes and recovers exact ASYMMETRIC_PKCS8 and RAW_AES_256 material kinds with fail-closed typed validation."
+            "Custody consent" "Raw AES custody requires a separate private-and-secret-material acknowledgement; private-key-only consent is not reused."
+            "Nonce boundary" "A future per-key, exact-handle-bound MAGNONCE v1 journal will force chained transitions before provider entry. No allocator is implemented."
+            "KeyHandle boundary" "Planned journal identity uses exact strict UTF-8 bytes without normalization."
+            "Failure boundary" "Planned allocator unavailability and permanent exhaustion remain distinct operation-specific outcomes."
+            "Authority boundary" "Distributed allocation and hostile rollback resistance remain outside the restricted-local design."
           }
         }
         aeadProviderPort = component "AEAD Provider Port" "Defines provider-neutral AES_256_GCM invocation and all-or-nothing authenticated decryption." "Java 21 outbound port (planned)" {
@@ -338,8 +339,11 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
             "Boundary" "No separate repository implementation, deployment, custody reference, or secret-material access is claimed."
           }
         }
-        keyCustodyPort = component "KeyCustodyPort and RecoverableKeyCustodyPort" "Implemented provider-neutral application contracts for generation behind a custody boundary, durable metadata-transition persistence, recovery by opaque handle, and recovery of every latest committed key identity for ordinary listing. They expose opaque handles, complete metadata, and DER SubjectPublicKeyInfo without private material." "Java application outbound ports (implemented restricted slice)" {
+        keyCustodyPort = component "KeyCustodyPort and RecoverableKeyCustodyPort" "Provider-neutral generation, transition, and recovery contracts return opaque handles, metadata, and typed non-secret asymmetric or secret results." "Java application outbound ports (implemented restricted slice)" {
           tags "Contract", "Implemented"
+          properties {
+            "Material boundary" "Asymmetric recovery exposes required DER SubjectPublicKeyInfo; AES recovery exposes no secret or public-key bytes. Custody material remains inside the selected adapter."
+          }
         }
         keyAuditPort = component "KeyAuditPort and KeyAuditQueryPort" "Implemented provider-neutral application contracts for recording KEY_CREATED and querying exact committed-event existence during read-only reconciliation. REQ-KMS-KEY-AUDIT-001 validates one non-secret event whose type, returned opaque handle, trusted caller input, and occurredAt equal to metadata.createdAt are preserved exactly across fresh reopen. Those matching fields are not a stable generation request/event identity or an idempotent result-replay contract, and the supplied caller is not authenticated by this port." "Java application outbound ports (implemented restricted slice)" {
           tags "Contract", "Implemented"
@@ -369,19 +373,22 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
             "Not implemented" "No external API or authentication adapter, PKCS #11 or HSM signing path, production provider, audited signPrehashed, deployed end-to-end validation, or compliance support is claimed."
           }
         }
-        plainFileKeyStoreAdapter = component "PlainFileKeyStoreAdapter" "Implemented restricted development/bootstrap custody adapter. Public construction validates explicit plaintext acknowledgement and the provider-neutral PERMITTED custody constraint before filesystem initialization. It generates EC P-256 keys, retains unencrypted PKCS#8 behind opaque handles, publishes without replacement under strict POSIX boundaries, and maintains a checksummed latest-state lifecycle journal through permanent terminal destruction. It is non-compliant and not production-approved for regulated, public-trust, or qualified-CA private keys." "Java 21 outbound adapter (implemented, restricted plaintext custody)" {
+        plainFileKeyStoreAdapter = component "PlainFileKeyStoreAdapter" "Restricted adapter for EC P-256 and AES-256 generation, typed plaintext publication and recovery, lifecycle journaling, and asymmetric destruction." "Java 21 outbound adapter (implemented, restricted plaintext custody)" {
           tags "Adapter", "Restricted", "Implemented"
           properties {
-            "Configuration" "REQ-KMS-PLAINTEXT-CUSTODY-001/002 fail closed before custody artifacts for missing acknowledgement or PROHIBITED selection; no server assembly or deployed startup endpoint is claimed"
+            "Configuration" "Private-key and private-and-secret-material acknowledgements are separate. Missing consent or PROHIBITED plaintext selection fails before custody artifacts; no server assembly or deployed startup endpoint is claimed."
             "Collision and publication" "REQ-003/004: pending and final paths are created without replacement; a final-handle collision never overwrites the existing key and retries with a fresh handle. Complete pending PKCS#8 is forced, published atomically without replacement, the pending entry is removed, and the custody directory is then forced."
             "Interrupted publication" "REQ-005: failure cleanup deletes only the same created pending-file identity; no partial final key is exposed, and an identifiable remaining pending artifact is ignored rather than treated as usable."
             "POSIX boundary" "REQ-006/007/008: the custody directory requires mode 0700 and pending, final, and recovery-index files require mode 0600, all owned by the configured effective KMS process owner; symbolic links and non-directory/non-regular paths are refused without following links; filesystems unable to enforce POSIX owner/mode semantics are refused without a weaker fallback."
-            "Recovery identity" "The checksummed append-only recovery journal preserves live handle, key-pair identity, SubjectPublicKeyInfo, and original metadata across restart, while a DESTROYED tombstone carries no live public/private payload and permanently reserves its handle."
-            "Lifecycle journal" "The journal accepts legal PENDING_AUDIT, ENABLED, DISABLED, DESTROYING, and DESTROYED transitions. DESTROYING preserves the operation, original caller, request time, prior state, and private-material digest needed for safe continuation. The tombstone preserves handle, operation, original caller, request and completion times, prior and terminal states, provider identity, and assurance scope needed for exact non-secret result reconstruction; restart validates absent material for DESTROYED and keeps it outside live projections."
-            "Custody format" "Unencrypted PKCS#8 plaintext; the recovery journal is local custody and lifecycle recovery metadata, not security audit evidence."
-            "Implemented ADR 0010 destruction mapping" "After durable DESTROYING and in-process drain, the adapter validates a present final path without following links as the expected configured-owner regular file and checks its identity against the committed PKCS#8 digest. It reads through a bounded no-follow descriptor, closes it, wipes the temporary PKCS#8 byte array, deliberately creates no new JCA PrivateKey capability, rechecks file identity, unlinks, and fsyncs the custody directory before returning provider completion. During authorized recovery, an already absent path is trusted only through the matching durable DESTROYING identity and the directory is forced again before completion."
-            "Destruction non-claims" "The typed report explicitly disclaims NIST SP 800-88 clear, purge, destroy, and cryptographic erase; NIST SP 800-57 removal of all physical or electronic traces; FIPS 140-3 validated zeroization; ETSI conformity; forensic irrecoverability; and removal from filesystem journals, remapped or overprovisioned cells, snapshots, replicas, backups, escrow, swap, crash dumps, or process memory. It directs operators to separate media-sanitization and managed-copy disposition policies without claiming those policies or processes exist."
-            "Limitations" "Race-resistant directory-relative deletion, cross-process drain, actual media sanitization, managed-copy discovery and disposition, encrypted custody, HSM custody, and external-provider custody destruction are not implemented."
+            "Typed custody" "Schema 3 publishes and recovers exact RAW_AES_256 .aes256 objects and ASYMMETRIC_PKCS8 .pk8 objects. Schemas 1 and 2 retain their historical implicit asymmetric meaning without migration."
+            "Typed validation" "Schema, record type, material kind, algorithm, SPKI shape, fixed-field length, initial counter, object length, tagged digest, frame checksum, and asymmetric private/public correspondence are validated fail closed."
+            "Initial AES context" "A live AES record binds exact 32-byte raw material, an exact eight-byte fixed field, and initial counter zero. This is initial context persistence, not nonce allocation."
+            "Recovery identity" "Live records preserve opaque handle, typed material context, metadata, and required SPKI. DESTROYING and TOMBSTONE retain material kind without recovering or inferring destroyed AES material as live."
+            "Lifecycle journal" "The journal accepts legal PENDING_AUDIT, ENABLED, DISABLED, DESTROYING, and DESTROYED transitions. DESTROYING preserves the operation, original caller, request time, prior state, and material digest needed for safe continuation. The tombstone preserves the non-secret data needed for exact result reconstruction; restart validates absent material for DESTROYED and keeps it outside live projections."
+            "Custody format" "Unencrypted PKCS#8 or exact raw AES-256 plaintext; the recovery journal is local custody and lifecycle recovery metadata, not security audit evidence."
+            "Implemented ADR 0010 destruction mapping" "For asymmetric material, the adapter validates a present final path and committed PKCS#8 digest without following links, closes its descriptor, wipes temporary bytes, rechecks identity, unlinks, and fsyncs the custody directory. Authorized recovery trusts an absent path only through matching durable DESTROYING identity and forces the directory again."
+            "Destruction non-claims" "The typed report explicitly disclaims NIST SP 800-88 clear, purge, destroy, and cryptographic erase; NIST SP 800-57 removal of all physical or electronic traces; FIPS 140-3 validated zeroization; ETSI conformity; forensic irrecoverability; and removal from filesystem journals, remapped or overprovisioned cells, snapshots, replicas, backups, escrow, swap, crash dumps, or process memory."
+            "Limitations" "Race-resistant directory-relative deletion, cross-process drain, AES lifecycle 008 and destruction, encryption, decryption, MAGNONCE allocation, migration, production or encrypted custody, HSM support, authentication, deployment or end-to-end operation, rollback protection, physical erasure, managed-copy disposition, and compliance remain unimplemented."
           }
         }
         encryptedSoftwareKeyStoreAdapter = component "EncryptedSoftwareKeyStoreAdapter" "Planned portable software custody adapter for encrypted software-held key material; it is distinct from the initial plaintext development/bootstrap adapter." "Outbound adapter (planned)" {
@@ -421,11 +428,14 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
         }
       }
 
-      plainFileKeyStore = container "Plain File Key Store" "Implemented restricted development/bootstrap POSIX custody store with unencrypted PKCS#8 files and a checksummed append-only recovery-index journal. The journal durably records established DESTROYING operations and permanent DESTROYED tombstones with the non-secret binding and assurance data needed for authorized continuation and exact completed-result replay. Restricted destruction unlinks a present final pathname or recognizes established absence, fsyncs this custody directory, and permanently prevents handle reuse or live-key recovery." "Local POSIX filesystem store with implemented latest-state lifecycle journal (restricted; not deployed)" {
+      plainFileKeyStore = container "Plain File Key Store" "Restricted POSIX store for unencrypted PKCS#8 and raw AES-256 objects with checksummed schema-1, schema-2, and schema-3 recovery records." "Local POSIX filesystem store with implemented latest-state lifecycle journal (restricted; not deployed)" {
         tags "ContainerDb", "DataStore", "Restricted", "Implemented"
         properties {
-          "Accepted ADR 0013 extension" "Planned and unimplemented. Would add schema-3 ASYMMETRIC_PKCS8/RAW_AES_256 custody and per-key MAGNONCE v1 journals."
-          "AES scope boundary" "No AES_256 custody implementation, deployment, rollback resistance, HSM assurance, or compliance is claimed."
+          "Typed custody" "Schema 3 distinguishes ASYMMETRIC_PKCS8 and RAW_AES_256, selects .pk8 or .aes256 only after validation, and binds live material to its tagged digest and metadata."
+          "Recovery validation" "Unknown, malformed, mismatched, corrupt, or ambiguous schema-3 records and custody objects fail closed without publication, recovery, listing, read, or cryptographic admission."
+          "Legacy boundary" "Schemas 1 and 2 remain implicit asymmetric PKCS#8 and are neither rewritten nor migrated to schema 3."
+          "Destruction boundary" "Existing restricted asymmetric destruction and replay remain implemented. Schema-3 destruction records retain material kind, but AES lifecycle 008 destruction is not implemented."
+          "AES scope boundary" "Initial fixed-field and counter-zero persistence is implemented. MAGNONCE allocation, encryption, decryption, deployment, rollback resistance, HSM assurance, and compliance remain absent."
         }
       }
 
@@ -550,8 +560,8 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
     aeadPolicyAdmission -> policyDomainModel "evaluates policy for the selected operation" "Planned and unimplemented; accepted ADR 0013"
     aeadPolicyAdmission -> policyDenialAuditPort "retains ADR 0012 denial identity and release gating" "Planned and unimplemented; accepted ADR 0013"
     aeadPolicyAdmission -> policyDenialAuditAdapter "uses configured denial evidence through the policy-denial audit port" "Planned and unimplemented; accepted ADR 0013"
-    encryptionService -> restrictedLocalAesCustodyAdapter "requests typed custody and force-before-provider nonce reservation" "Planned and unimplemented; accepted ADR 0013"
-    restrictedLocalAesCustodyAdapter -> plainFileKeyStore "binds schema-3 custody and MAGNONCE state to exact handle bytes" "Planned and unimplemented; accepted ADR 0013"
+    encryptionService -> restrictedLocalAesCustodyAdapter "requests AES key access and nonce reservation" "Planned and unimplemented; accepted ADR 0013"
+    restrictedLocalAesCustodyAdapter -> plainFileKeyStore "accesses planned exact-handle-bound MAGNONCE state" "Planned and unimplemented; accepted ADR 0013"
     encryptionService -> aeadProviderPort "depends on the provider-neutral AEAD contract" "Planned and unimplemented; accepted ADR 0013"
     encryptionService -> jcaAeadAdapter "invokes restricted-local AEAD through the provider port" "Planned and unimplemented; accepted ADR 0013"
     jcaAeadAdapter -> aeadProviderPort "maps the port to Java 21 AES/GCM/NoPadding" "Planned and unimplemented; accepted ADR 0013"
@@ -616,7 +626,7 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
     cryptoOperationPorts -> encryptedSoftwareKeyStoreAdapter "selects planned encrypted software custody"
     cryptoOperationPorts -> pkcs11Adapter "selects HSM custody when policy requires it"
     cryptoOperationPorts -> tpmAdapter "selects TPM custody when policy requires it"
-    plainFileKeyStoreAdapter -> plainFileKeyStore "stores unencrypted PKCS#8 under opaque handles, persists replayable terminal lifecycle evidence, and durably removes or recognizes absence of the final pathname during restricted destruction" "Restricted local filesystem access"
+    plainFileKeyStoreAdapter -> plainFileKeyStore "stores typed unencrypted PKCS#8 or raw AES-256 material under opaque handles" "Restricted local filesystem access"
     encryptedSoftwareKeyStoreAdapter -> encryptedSoftwareKeyStore "stores and loads encrypted key material" "Local encrypted storage contract (planned)"
     pkcs11Adapter -> hsm "performs HSM-backed key and cryptographic operations; Nitrokey is the initial integration target" "Generic PKCS #11 interface"
     tpmAdapter -> tpm "performs device-bound key and cryptographic operations" "Generic TPM interface"
@@ -719,7 +729,7 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
       autoLayout lr
     }
 
-    component kms "KmsComponents" "C3 KMS view with current signing architecture and planned, unimplemented AES_256/AES_256_GCM boundaries under accepted ADR 0013." {
+    component kms "KmsComponents" "C3 KMS view with restricted typed custody and generation, current signing architecture, and planned AES-GCM operations under ADR 0013." {
       include *
       autoLayout lr
     }
@@ -753,12 +763,12 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
       autoLayout lr
     }
 
-    dynamic kms "KmsRestrictedKeyGenerationRuntime" "Implementation-evidenced restricted plaintext generation and initial custody phase. The flow begins inside GenerateKeyUseCase because no inbound server/API or authentication adapter is evidenced. PENDING_AUDIT is the first durable lifecycle state; later admission phases are shown separately." {
+    dynamic kms "KmsRestrictedKeyGenerationRuntime" "Restricted EC P-256 and AES-256 generation starts in process. Typed plaintext custody reaches PENDING_AUDIT; audit-backed activation is shown separately. No API or authentication adapter is claimed." {
       keyService -> clock "1. Reads the creation instant for GENERATED metadata"
       keyService -> keyLifecycleModel "2. Creates the immutable metadata snapshot in PENDING_AUDIT"
-      keyService -> plainFileKeyStoreAdapter "3. Requests EC P-256 generation through the explicitly selected KeyCustodyPort implementation"
-      plainFileKeyStoreAdapter -> plainFileKeyStore "4. Exclusively writes and forces an owner-only pending PKCS#8 file, then publishes without replacement and forces the custody directory"
-      plainFileKeyStoreAdapter -> plainFileKeyStore "5. Appends and forces the initial checksummed recovery-journal frame as PENDING_AUDIT"
+      keyService -> plainFileKeyStoreAdapter "3. Requests EC P-256 or AES-256 generation through KeyCustodyPort"
+      plainFileKeyStoreAdapter -> plainFileKeyStore "4. Publishes .pk8 or .aes256 without replacement and forces the directory"
+      plainFileKeyStoreAdapter -> plainFileKeyStore "5. Appends and forces the typed PENDING_AUDIT recovery record"
       autoLayout lr
     }
 

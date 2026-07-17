@@ -49,7 +49,7 @@ Status: confirmed/planned terms from Chapter 1, repository policy, C4 model, and
 | Plain File Key Store
 | confirmed design / implemented restricted bootstrap
 | Plaintext PKCS#8 file store accessed only through KMS `PlainFileKeyStoreAdapter` for development/bootstrap. It implements hardened generation/recovery/admission and terminal logical namespace removal with five-window recovery, exact bound replay, and bounded assurance reporting. Temporary deletion-validation bytes are wiped, but the adapter remains unencrypted, non-compliant, not production-approved, and makes no physical-media or backup-sanitization claim.
-| ADRs 0007 and 0010; C4; `REQ-KMS-KEY-LIFECYCLE-001`/`007`; custody `001` through `016`
+| ADRs 0007, 0010, and 0013; C4; `REQ-KMS-KEY-LIFECYCLE-001`/`002`/`007`; custody `001` through `017`
 
 | Plaintext private-key custody constraint
 | implementation-informed
@@ -267,8 +267,8 @@ Status: confirmed/planned terms from Chapter 1, repository policy, C4 model, and
 | `REQ-KMS-KEY-LIFECYCLE-001`/`002`, `features/kms/key-encryption.feature`, KMS source and Cucumber evidence, ADR 0013
 
 | Custody material kind
-| accepted design / implementation-informed only for lifecycle `002`
-| Strict schema-3 custody token distinguishing `ASYMMETRIC_PKCS8` from `RAW_AES_256`. Schemas 1/2 retain historical implicit asymmetric PKCS #8 meaning. Lifecycle `002` implements the restricted-local raw-AES generation/admission happy path with exact 32-byte `.aes256` material, no SPKI, one eight-byte fixed field, and initial counter zero under a new private-and-secret-material acknowledgement. Custody `017`'s complete 18-case publication/recovery validation matrix remains not implemented; no production custody or migration support follows.
+| accepted design / implementation-informed for lifecycle `002` and custody `017`
+| Strict schema-3 custody token distinguishing `ASYMMETRIC_PKCS8` from `RAW_AES_256`. Schemas 1/2 retain historical implicit asymmetric PKCS #8 meaning. Lifecycle `002` implements restricted-local raw-AES generation/admission; custody `017` implements the 18-case typed raw-AES/asymmetric publication/recovery and fail-closed validation matrix. No encryption operation, nonce allocator, production custody, authentication, HSM, migration, rollback protection, deployment/e2e behavior, physical erasure, regulatory conformity, or compliance follows.
 | ADR 0013; lifecycle `002`; custody `017`
 
 | MAGRAEAD v1
