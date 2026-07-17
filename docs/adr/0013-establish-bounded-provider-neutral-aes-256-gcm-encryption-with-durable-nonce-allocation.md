@@ -95,7 +95,14 @@ ASYMMETRIC_PKCS8
 RAW_AES_256
 ```
 
-The remaining existing metadata, digest, and framing fields retain their existing encodings. Schema 3 preserves digest-algorithm token `SHA-256`, the tagged digest of the exact final custody object, and the existing checksum over `frameLength || body`. Each schema-3 body also contains exactly once, in this order:
+The remaining existing metadata, digest, and framing fields retain their existing encodings. Schema 3 uses these lifecycle-scoped digest and checksum rules:
+
+* Whenever a schema-3 `LIVE_OR_METADATA` record is the latest durable state, its kind-selected exact final custody object exists and its exact bytes match its `SHA-256` tagged digest.
+* A schema-3 `DESTROYING` record preserves the preceding tagged digest and material context unchanged, verifies the object when present, and accepts post-unlink absence only with matching durable destruction intent, stable operation identity, and custody history.
+* A schema-3 `TOMBSTONE` is accepted only after the kind-selected final custody object is absent and has empty digest-tag and digest fields.
+* Every complete schema-3 frame verifies its checksum over `frameLength || body`.
+
+Each schema-3 body also contains exactly once, in this order:
 
 ```text
 nonceFixedFieldLength u32
