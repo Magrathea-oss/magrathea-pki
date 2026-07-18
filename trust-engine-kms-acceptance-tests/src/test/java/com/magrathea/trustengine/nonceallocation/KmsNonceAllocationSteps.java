@@ -44,6 +44,7 @@ import com.magrathea.trustengine.application.kms.key.RecoverableKeyCustodyPort;
 import com.magrathea.trustengine.application.kms.key.RecoveredCustodiedKey;
 import com.magrathea.trustengine.application.kms.key.RecoveredSecretCustodyContext;
 import com.magrathea.trustengine.infrastructure.kms.key.FileChannelMagnonceTransitionDurability;
+import com.magrathea.trustengine.infrastructure.kms.key.KmsOsAccountIdentity;
 import com.magrathea.trustengine.infrastructure.kms.key.MagnonceStorageQualification;
 import com.magrathea.trustengine.infrastructure.kms.key.MagnonceTransitionDurability;
 import com.magrathea.trustengine.infrastructure.kms.key.PlainFileKeyStoreAdapter;
@@ -83,6 +84,7 @@ import java.nio.ByteBuffer;
 import java.nio.channels.FileChannel;
 import java.nio.file.FileAlreadyExistsException;
 import java.nio.file.Files;
+import java.nio.file.LinkOption;
 import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
@@ -124,7 +126,7 @@ public final class KmsNonceAllocationSteps {
     private Path directory;
     private MagnonceAuthority authority;
     private RecordingDurability durability;
-    private boolean storageQualified = true;
+    private MagnonceStorageQualification storageQualification;
     private Supplier<UUID> tokenSupplier = UUID::randomUUID;
     private RestrictedLocalMagnonceAuthorityAdapter adapter;
     private int caseNumber;
@@ -151,6 +153,7 @@ public final class KmsNonceAllocationSteps {
     private CountDownLatch providerEntered;
     private CountDownLatch releaseProvider;
     private InProcessKeyUseAdmissionCoordinator operationAdmissionCoordinator;
+    private final List<String> adversarialProbes = new ArrayList<>();
 
     @Given("a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization")
     public void canonicalHandle() throws IOException {
@@ -161,6 +164,7 @@ public final class KmsNonceAllocationSteps {
         root = Files.createTempDirectory("magnonce-v1-").toAbsolutePath().normalize();
         Files.setPosixFilePermissions(root, DIRECTORY_MODE);
         authority = new MagnonceAuthority(HANDLE, CONTEXT.nonceFixedField());
+        bindTestOnlyStorageQualification();
         rebuildAdapter();
     }
 
@@ -451,7 +455,59 @@ public final class KmsNonceAllocationSteps {
         }
     }
 
-    @Then("^(?!a canonical KeyHandle|its sole per-key|the configured root|after completed initialization|every recognized authority|decimalCounter|every successful transition|OPEN permits|the immutable authority file|authorityChecksum|stateChecksum|the complete authority|the authority bytes|the checksum-valid authority|initialization creates|every reservation follows|exactly one active KMS|the selected operating system|the matrix case|KMS performs|the AES encryption provider is invoked |a reservation from OPEN|only a positively classified|every successful rename|an uncertain rename|startup and recovery|every non-exhaustion|only fully valid CLOSED|disablement and destruction|the unsupported legacy|the strict owner-only|UUIDv4 has no|MAGNONCE v1 claims no)(.+)$")
+    @Then("^KMS returns exactly ENCRYPTION_NONCE_ALLOCATION_FAILURE(?: without classifying the collision as stale source| rather than exhaustion)?$")
+    public void exactAllocationFailureOutcome() throws Exception {
+        assertAllocationFailure();
+        assertCaseEvidence();
+    }
+
+    @Then("no unsafe path or entry is followed, trusted, renamed, or modified")
+    public void exactUnsafeEvidencePreservation() {
+        Set<String> required = Set.of(
+                "authority-access-mode",
+                "directory-access-mode",
+                "symlink-entry",
+                "symlink-component",
+                "hard-link",
+                "configured-owner-mismatch",
+                "root-identity-change");
+        Set<String> observed = Set.copyOf(adversarialProbes);
+        assertTrue(observed.containsAll(required));
+        assertTrue(required.containsAll(observed)
+                || observed.equals(java.util.stream.Stream.concat(
+                                required.stream(), java.util.stream.Stream.of("acl-access-grant"))
+                        .collect(java.util.stream.Collectors.toUnmodifiableSet())));
+        assertEquals(beforeName, afterName);
+        assertArrayEquals(beforeBytes, afterBytes);
+    }
+
+    @Then("the device or filesystem is never promoted from POSIX naming alone and no transition is trusted")
+    public void exactQualificationEvidence() {
+        assertEquals(Set.of(
+                        "mismatched-boundary",
+                        "absent-qualification",
+                        "blank-evidence",
+                        "no-built-in-filesystem-allowlist"),
+                Set.copyOf(adversarialProbes));
+        assertEquals(beforeName, afterName);
+        assertArrayEquals(beforeBytes, afterBytes);
+    }
+
+    @Then("no counter or output is released")
+    public void exactNoCounterOrOutputReleased() {
+        assertEquals(0, providerNonces.size());
+        assertEquals(0, releaseCalls);
+    }
+
+    @Then("no counter, output, key-publication response, disablement, or destruction completion is released")
+    public void exactNoStorageBoundaryRelease() {
+        assertEquals(0, providerNonces.size());
+        assertEquals(0, releaseCalls);
+        assertFalse(lifecycleCompleted);
+        assertEquals(null, generated);
+    }
+
+    @Then("^(?!a canonical KeyHandle|its sole per-key|the configured root|after completed initialization|every recognized authority|decimalCounter|every successful transition|OPEN permits|the immutable authority file|authorityChecksum|stateChecksum|the complete authority|the authority bytes|the checksum-valid authority|initialization creates|every reservation follows|exactly one active KMS|the selected operating system|the matrix case|KMS performs|KMS returns exactly ENCRYPTION_NONCE_ALLOCATION_FAILURE|the AES encryption provider is invoked |no unsafe path or entry is followed|the device or filesystem is never promoted|no counter or output is released|no counter, output, key-publication response|a reservation from OPEN|only a positively classified|every successful rename|an uncertain rename|startup and recovery|every non-exhaustion|only fully valid CLOSED|disablement and destruction|the unsupported legacy|the strict owner-only|UUIDv4 has no|MAGNONCE v1 claims no)(.+)$")
     public void substitutedOutcome(String text) throws Exception {
         assertFalse(text.isBlank());
         substitutedOutcomeIndex++;
@@ -517,7 +573,13 @@ public final class KmsNonceAllocationSteps {
                     PosixFilePermissions.fromString("rw-r--r--"));
         }
         if (caseNumber == 29) {
-            storageQualified = false;
+            Path mismatchedRoot = Files.createTempDirectory("magnonce-unqualified-")
+                    .toAbsolutePath().normalize();
+            Files.setPosixFilePermissions(mismatchedRoot, DIRECTORY_MODE);
+            storageQualification = MagnonceStorageQualification.fromVerifiedDeploymentEvidence(
+                    mismatchedRoot,
+                    "TEST-ONLY mismatch probe; not deployment assurance");
+            deleteTree(mismatchedRoot);
             rebuildAdapter();
         }
         if (caseNumber == 35) {
@@ -532,8 +594,16 @@ public final class KmsNonceAllocationSteps {
         switch (caseNumber) {
             case 1 -> generateWithSchemaThreeCustody(false);
             case 2 -> generateWithSchemaThreeCustody(true);
-            case 3, 4, 5, 14, 18, 19, 21, 22, 23, 24, 26, 27, 28, 29, 33, 35 ->
+            case 3, 4, 5, 14, 18, 19, 21, 22, 23, 24, 26, 27, 33, 35 ->
                     invokeEncrypt(false);
+            case 28 -> {
+                invokeEncrypt(false);
+                exerciseUnsafePathAndMetadataVariants();
+            }
+            case 29 -> {
+                invokeEncrypt(false);
+                exerciseQualificationVariants();
+            }
             case 36 -> {
                 durability.mode = FaultMode.RENAME_ERROR;
                 invokeEncrypt(false);
@@ -757,6 +827,7 @@ public final class KmsNonceAllocationSteps {
         root = second;
         directory = root.resolve(MagnonceDirectoryBasename.from(HANDLE).value());
         durability = new RecordingDurability();
+        bindTestOnlyStorageQualification();
         rebuildAdapter();
         createState(State.OPEN, 6L, UUID.randomUUID());
         assertEquals(MagnonceAuthorityPort.AuthorityStatus.OPEN, adapter.recover(HANDLE, CONTEXT));
@@ -1004,6 +1075,187 @@ public final class KmsNonceAllocationSteps {
         forceDirectory(wrong);
     }
 
+    private void exerciseUnsafePathAndMetadataVariants() throws Exception {
+        assertUnsafeFixtureFails("authority-access-mode", fixture ->
+                Files.setPosixFilePermissions(
+                        fixture.authorityPath(),
+                        PosixFilePermissions.fromString("rw-r-----")));
+        assertUnsafeFixtureFails("directory-access-mode", fixture ->
+                Files.setPosixFilePermissions(
+                        fixture.directory(),
+                        PosixFilePermissions.fromString("rwxr-x---")));
+        assertUnsafeFixtureFails("symlink-entry", fixture -> {
+            Path target = fixture.root().resolve("outside-authority-target");
+            Files.move(fixture.authorityPath(), target);
+            Files.createSymbolicLink(fixture.authorityPath(), target);
+        });
+        assertSymlinkComponentFails();
+        assertUnsafeFixtureFails("hard-link", fixture ->
+                Files.createLink(
+                        fixture.root().resolve("external-hard-link"),
+                        fixture.authorityPath()));
+        assertConfiguredOwnerMismatchFails();
+        assertRootIdentityChangeFails();
+        exerciseAclVariantWhereAvailable();
+    }
+
+    private void exerciseQualificationVariants() throws Exception {
+        adversarialProbes.add("mismatched-boundary");
+        assertThrows(NullPointerException.class, () -> new RestrictedLocalMagnonceAuthorityAdapter(
+                root,
+                configuredTestOwner(root),
+                new FileChannelMagnonceTransitionDurability(),
+                null,
+                UUID::randomUUID,
+                1));
+        adversarialProbes.add("absent-qualification");
+        assertThrows(IllegalArgumentException.class, () ->
+                MagnonceStorageQualification.fromVerifiedDeploymentEvidence(root, " "));
+        adversarialProbes.add("blank-evidence");
+        assertThrows(ClassNotFoundException.class, () -> Class.forName(
+                "com.magrathea.trustengine.infrastructure.kms.key."
+                        + "RestrictedLocalMagnonceStorageQualification"));
+        adversarialProbes.add("no-built-in-filesystem-allowlist");
+    }
+
+    private void assertUnsafeFixtureFails(String label, FixtureMutation mutation) throws Exception {
+        AdversarialFixture fixture = createAdversarialFixture();
+        try {
+            mutation.apply(fixture);
+            assertThrows(EncryptionNonceAllocationFailureException.class,
+                    () -> fixture.adapter().reserve(HANDLE, CONTEXT));
+            adversarialProbes.add(label);
+        } finally {
+            deleteTree(fixture.root());
+        }
+    }
+
+    private AdversarialFixture createAdversarialFixture() throws IOException {
+        Path fixtureRoot = Files.createTempDirectory("magnonce-adversarial-")
+                .toAbsolutePath().normalize();
+        Files.setPosixFilePermissions(fixtureRoot, DIRECTORY_MODE);
+        RestrictedLocalMagnonceAuthorityAdapter fixtureAdapter = testOnlyAdapter(
+                fixtureRoot,
+                configuredTestOwner(fixtureRoot),
+                MagnonceStorageQualification.fromVerifiedDeploymentEvidence(
+                        fixtureRoot,
+                        "TEST-ONLY adversarial fixture; not deployment assurance"));
+        Path fixtureDirectory = fixtureAdapter.authorityDirectory(HANDLE);
+        Files.createDirectory(
+                fixtureDirectory, PosixFilePermissions.asFileAttribute(DIRECTORY_MODE));
+        Path fixtureAuthority = fixtureDirectory.resolve(
+                state(State.OPEN, 0L, UUID.randomUUID()).value());
+        Files.write(fixtureAuthority, authority.encode(), StandardOpenOption.CREATE_NEW);
+        Files.setPosixFilePermissions(fixtureAuthority, FILE_MODE);
+        return new AdversarialFixture(
+                fixtureRoot, fixtureDirectory, fixtureAuthority, fixtureAdapter);
+    }
+
+    private void assertSymlinkComponentFails() throws Exception {
+        Path parent = Files.createTempDirectory("magnonce-symlink-component-")
+                .toAbsolutePath().normalize();
+        Path realRoot = parent.resolve("real-root");
+        Path aliasRoot = parent.resolve("root-alias");
+        Files.createDirectory(realRoot, PosixFilePermissions.asFileAttribute(DIRECTORY_MODE));
+        Files.createSymbolicLink(aliasRoot, realRoot);
+        try {
+            RestrictedLocalMagnonceAuthorityAdapter aliasAdapter = testOnlyAdapter(
+                    aliasRoot,
+                    configuredTestOwner(aliasRoot),
+                    MagnonceStorageQualification.fromVerifiedDeploymentEvidence(
+                            aliasRoot,
+                            "TEST-ONLY symlink rejection probe; not deployment assurance"));
+            Path realDirectory = realRoot.resolve(MagnonceDirectoryBasename.from(HANDLE).value());
+            Files.createDirectory(
+                    realDirectory, PosixFilePermissions.asFileAttribute(DIRECTORY_MODE));
+            Path authorityPath = realDirectory.resolve(
+                    state(State.OPEN, 0L, UUID.randomUUID()).value());
+            Files.write(authorityPath, authority.encode(), StandardOpenOption.CREATE_NEW);
+            Files.setPosixFilePermissions(authorityPath, FILE_MODE);
+            assertThrows(EncryptionNonceAllocationFailureException.class,
+                    () -> aliasAdapter.reserve(HANDLE, CONTEXT));
+            adversarialProbes.add("symlink-component");
+        } finally {
+            deleteTree(parent);
+        }
+    }
+
+    private void assertConfiguredOwnerMismatchFails() throws Exception {
+        AdversarialFixture fixture = createAdversarialFixture();
+        try {
+            RestrictedLocalMagnonceAuthorityAdapter wrongOwnerAdapter = testOnlyAdapter(
+                    fixture.root(),
+                    new KmsOsAccountIdentity("configured-owner-that-does-not-match"),
+                    MagnonceStorageQualification.fromVerifiedDeploymentEvidence(
+                            fixture.root(),
+                            "TEST-ONLY owner mismatch probe; not deployment assurance"));
+            assertThrows(EncryptionNonceAllocationFailureException.class,
+                    () -> wrongOwnerAdapter.reserve(HANDLE, CONTEXT));
+            adversarialProbes.add("configured-owner-mismatch");
+        } finally {
+            deleteTree(fixture.root());
+        }
+    }
+
+    private void assertRootIdentityChangeFails() throws Exception {
+        AdversarialFixture fixture = createAdversarialFixture();
+        Path movedRoot = fixture.root().resolveSibling(
+                fixture.root().getFileName() + "-original");
+        try {
+            Files.move(fixture.root(), movedRoot);
+            Files.createDirectory(
+                    fixture.root(), PosixFilePermissions.asFileAttribute(DIRECTORY_MODE));
+            assertThrows(EncryptionNonceAllocationFailureException.class,
+                    () -> fixture.adapter().reserve(HANDLE, CONTEXT));
+            adversarialProbes.add("root-identity-change");
+        } finally {
+            deleteTree(fixture.root());
+            deleteTree(movedRoot);
+        }
+    }
+
+    private void exerciseAclVariantWhereAvailable() throws Exception {
+        AdversarialFixture fixture = createAdversarialFixture();
+        try {
+            Process process;
+            try {
+                process = new ProcessBuilder(
+                        "setfacl", "-m", "u:nobody:r--", fixture.authorityPath().toString())
+                        .redirectErrorStream(true)
+                        .start();
+            } catch (IOException unavailable) {
+                return;
+            }
+            if (process.waitFor(5, TimeUnit.SECONDS) && process.exitValue() == 0) {
+                assertThrows(EncryptionNonceAllocationFailureException.class,
+                        () -> fixture.adapter().reserve(HANDLE, CONTEXT));
+                adversarialProbes.add("acl-access-grant");
+            } else if (process.isAlive()) {
+                process.destroyForcibly();
+            }
+        } finally {
+            deleteTree(fixture.root());
+        }
+    }
+
+    private RestrictedLocalMagnonceAuthorityAdapter testOnlyAdapter(
+            Path fixtureRoot,
+            KmsOsAccountIdentity owner,
+            MagnonceStorageQualification qualification) {
+        return new RestrictedLocalMagnonceAuthorityAdapter(
+                fixtureRoot,
+                owner,
+                new FileChannelMagnonceTransitionDurability(),
+                qualification,
+                UUID::randomUUID,
+                16);
+    }
+
+    private static KmsOsAccountIdentity configuredTestOwner(Path fixtureRoot) throws IOException {
+        return new KmsOsAccountIdentity(
+                Files.getOwner(fixtureRoot, LinkOption.NOFOLLOW_LINKS).getName());
+    }
+
     private MagnonceAuthorityStateBasename state(State state, long counter, UUID token) {
         return new MagnonceAuthorityStateBasename(authority, state, counter, token);
     }
@@ -1174,13 +1426,23 @@ public final class KmsNonceAllocationSteps {
         return Integer.toUnsignedLong(ByteBuffer.wrap(nonce, 8, 4).getInt());
     }
 
-    private void rebuildAdapter() {
+    private void bindTestOnlyStorageQualification() throws IOException {
+        storageQualification = MagnonceStorageQualification.fromVerifiedDeploymentEvidence(
+                root,
+                "TEST-ONLY isolated acceptance store; not deployment assurance");
+    }
+
+    private void rebuildAdapter() throws IOException {
         if (durability == null) {
             durability = new RecordingDurability();
         }
-        MagnonceStorageQualification qualification = store -> storageQualified;
         adapter = new RestrictedLocalMagnonceAuthorityAdapter(
-                root, durability, qualification, () -> tokenSupplier.get(), 4096);
+                root,
+                new KmsOsAccountIdentity(Files.getOwner(root, LinkOption.NOFOLLOW_LINKS).getName()),
+                durability,
+                storageQualification,
+                () -> tokenSupplier.get(),
+                4096);
         if (directory == null) {
             directory = adapter.authorityDirectory(HANDLE);
         }
@@ -1384,6 +1646,18 @@ public final class KmsNonceAllocationSteps {
         public void commitMetadataTransition(KeyHandle keyHandle, KeyMetadata metadata) {
             this.metadata = metadata;
         }
+    }
+
+    private record AdversarialFixture(
+            Path root,
+            Path directory,
+            Path authorityPath,
+            RestrictedLocalMagnonceAuthorityAdapter adapter) {
+    }
+
+    @FunctionalInterface
+    private interface FixtureMutation {
+        void apply(AdversarialFixture fixture) throws Exception;
     }
 
     private static final class RecordingDestructionLifecycle

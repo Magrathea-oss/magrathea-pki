@@ -54,7 +54,6 @@ import java.util.function.Supplier;
 public final class RestrictedLocalMagnonceAuthorityAdapter implements MagnonceAuthorityPort {
     private static final long TERMINAL_COUNTER = 4_294_967_296L;
     private static final int MAX_AUTHORITY_BYTES = 314;
-    private static final int DEFAULT_MAX_STALE_RETRIES = 4096;
     private static final Set<PosixFilePermission> DIRECTORY_PERMISSIONS =
             PosixFilePermissions.fromString("rwx------");
     private static final Set<PosixFilePermission> FILE_PERMISSIONS =
@@ -64,23 +63,16 @@ public final class RestrictedLocalMagnonceAuthorityAdapter implements MagnonceAu
             new ConcurrentHashMap<>();
 
     private final Path root;
+    private final KmsOsAccountIdentity kmsAccountIdentity;
     private final MagnonceTransitionDurability durability;
     private final MagnonceStorageQualification storageQualification;
     private final Supplier<UUID> tokens;
     private final int maxStaleRetries;
     private final Map<Path, Boolean> uncertainAuthorities = new ConcurrentHashMap<>();
 
-    public RestrictedLocalMagnonceAuthorityAdapter(Path root) {
-        this(
-                root,
-                new FileChannelMagnonceTransitionDurability(),
-                new RestrictedLocalMagnonceStorageQualification(),
-                UUID::randomUUID,
-                DEFAULT_MAX_STALE_RETRIES);
-    }
-
     public RestrictedLocalMagnonceAuthorityAdapter(
             Path root,
+            KmsOsAccountIdentity kmsAccountIdentity,
             MagnonceTransitionDurability durability,
             MagnonceStorageQualification storageQualification,
             Supplier<UUID> tokens,
@@ -90,6 +82,8 @@ public final class RestrictedLocalMagnonceAuthorityAdapter implements MagnonceAu
             throw new IllegalArgumentException("MAGNONCE root must already be normalized");
         }
         this.root = supplied;
+        this.kmsAccountIdentity = Objects.requireNonNull(
+                kmsAccountIdentity, "kmsAccountIdentity");
         this.durability = Objects.requireNonNull(durability, "durability");
         this.storageQualification = Objects.requireNonNull(
                 storageQualification, "storageQualification");
@@ -319,12 +313,13 @@ public final class RestrictedLocalMagnonceAuthorityAdapter implements MagnonceAu
     }
 
     private ObservedAuthority observe(BoundAuthority bound, Path directory) throws IOException {
-        validateDirectory(directory);
+        FileIdentity directoryBefore = validateDirectory(directory);
         Path entry = soleEntry(directory);
-        FileIdentity before = validateAuthorityMetadata(entry, directory);
+        FileIdentity before = validateAuthorityMetadata(entry);
         byte[] bytes = readBounded(entry);
-        FileIdentity after = validateAuthorityMetadata(entry, directory);
-        if (!before.equals(after)) {
+        FileIdentity after = validateAuthorityMetadata(entry);
+        FileIdentity directoryAfter = validateDirectory(directory);
+        if (!before.equals(after) || !directoryBefore.equals(directoryAfter)) {
             throw new EncryptionNonceAllocationFailureException();
         }
         MagnonceAuthority parsed = MagnonceAuthority.parse(bytes);
@@ -372,23 +367,27 @@ public final class RestrictedLocalMagnonceAuthorityAdapter implements MagnonceAu
 
     private void validateRoot() throws IOException {
         validateNoSymlinkComponents(root);
-        validateDirectoryMetadata(root, DIRECTORY_PERMISSIONS, null);
+        FileIdentity identity = validateDirectoryMetadata(root, DIRECTORY_PERMISSIONS);
+        BasicFileAttributes basic = Files.readAttributes(
+                root, BasicFileAttributes.class, LinkOption.NOFOLLOW_LINKS);
         FileStore store = Files.getFileStore(root);
-        if (!storageQualification.isQualified(store)) {
+        if (!storageQualification.matches(root, store, basic.fileKey(), identity.device())) {
             throw new EncryptionNonceAllocationFailureException();
         }
     }
 
-    private void validateDirectory(Path directory) throws IOException {
+    private FileIdentity validateDirectory(Path directory) throws IOException {
+        if (!directory.startsWith(root) || !root.equals(directory.getParent())) {
+            throw new EncryptionNonceAllocationFailureException();
+        }
         validateNoSymlinkComponents(directory);
-        PosixFileAttributes rootAttributes = Files.readAttributes(
-                root, PosixFileAttributes.class, LinkOption.NOFOLLOW_LINKS);
-        validateDirectoryMetadata(directory, DIRECTORY_PERMISSIONS, rootAttributes.owner().getName());
+        FileIdentity identity = validateDirectoryMetadata(directory, DIRECTORY_PERMISSIONS);
         requireSameStore(root, directory);
+        return identity;
     }
 
-    private void validateDirectoryMetadata(
-            Path path, Set<PosixFilePermission> permissions, String requiredOwner) throws IOException {
+    private FileIdentity validateDirectoryMetadata(
+            Path path, Set<PosixFilePermission> permissions) throws IOException {
         BasicFileAttributes basic = Files.readAttributes(
                 path, BasicFileAttributes.class, LinkOption.NOFOLLOW_LINKS);
         if (!basic.isDirectory() || basic.isSymbolicLink()) {
@@ -401,24 +400,23 @@ public final class RestrictedLocalMagnonceAuthorityAdapter implements MagnonceAu
         }
         PosixFileAttributes attributes = view.readAttributes();
         if (!attributes.permissions().equals(permissions)
-                || requiredOwner != null && !attributes.owner().getName().equals(requiredOwner)) {
+                || !kmsAccountIdentity.matches(attributes.owner())) {
             throw new EncryptionNonceAllocationFailureException();
         }
-        rejectAccessGrantingAcl(path, attributes.owner().getName());
+        rejectAccessGrantingAcl(path, kmsAccountIdentity.accountName());
+        return fileIdentity(path);
     }
 
-    private FileIdentity validateAuthorityMetadata(Path path, Path directory) throws IOException {
+    private FileIdentity validateAuthorityMetadata(Path path) throws IOException {
         BasicFileAttributes basic = Files.readAttributes(
                 path, BasicFileAttributes.class, LinkOption.NOFOLLOW_LINKS);
         if (!basic.isRegularFile() || basic.isSymbolicLink()) {
             throw new EncryptionNonceAllocationFailureException();
         }
-        PosixFileAttributes directoryAttributes = Files.readAttributes(
-                directory, PosixFileAttributes.class, LinkOption.NOFOLLOW_LINKS);
         PosixFileAttributes attributes = Files.readAttributes(
                 path, PosixFileAttributes.class, LinkOption.NOFOLLOW_LINKS);
         if (!attributes.permissions().equals(FILE_PERMISSIONS)
-                || !attributes.owner().equals(directoryAttributes.owner())) {
+                || !kmsAccountIdentity.matches(attributes.owner())) {
             throw new EncryptionNonceAllocationFailureException();
         }
         Map<String, Object> unix = Files.readAttributes(
@@ -426,7 +424,7 @@ public final class RestrictedLocalMagnonceAuthorityAdapter implements MagnonceAu
         if (((Number) unix.get("nlink")).longValue() != 1L) {
             throw new EncryptionNonceAllocationFailureException();
         }
-        rejectAccessGrantingAcl(path, attributes.owner().getName());
+        rejectAccessGrantingAcl(path, kmsAccountIdentity.accountName());
         requireSameStore(root, path);
         return new FileIdentity(
                 ((Number) unix.get("dev")).longValue(),
@@ -466,15 +464,24 @@ public final class RestrictedLocalMagnonceAuthorityAdapter implements MagnonceAu
     private void requireSameStore(Path left, Path right) throws IOException {
         FileStore leftStore = Files.getFileStore(left);
         FileStore rightStore = Files.getFileStore(right);
+        long rightDevice = fileIdentity(right).device();
         if (!leftStore.equals(rightStore)
-                || !storageQualification.isQualified(rightStore)) {
+                || !storageQualification.matchesStore(rightStore, rightDevice)) {
             throw new EncryptionNonceAllocationFailureException();
         }
     }
 
+    private static FileIdentity fileIdentity(Path path) throws IOException {
+        Map<String, Object> unix = Files.readAttributes(
+                path, "unix:dev,ino,nlink", LinkOption.NOFOLLOW_LINKS);
+        return new FileIdentity(
+                ((Number) unix.get("dev")).longValue(),
+                ((Number) unix.get("ino")).longValue(),
+                ((Number) unix.get("nlink")).longValue());
+    }
+
     private void requireStableIdentity(ObservedAuthority observed) throws IOException {
-        FileIdentity current = validateAuthorityMetadata(
-                observed.path(), observed.path().getParent());
+        FileIdentity current = validateAuthorityMetadata(observed.path());
         if (!current.equals(observed.identity())) {
             throw new EncryptionNonceAllocationFailureException();
         }

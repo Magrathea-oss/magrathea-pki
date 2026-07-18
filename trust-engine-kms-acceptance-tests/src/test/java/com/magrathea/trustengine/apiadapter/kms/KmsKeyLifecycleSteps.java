@@ -28,6 +28,8 @@ import com.magrathea.trustengine.infrastructure.kms.key.FileChannelAuditOutboxDu
 import com.magrathea.trustengine.infrastructure.kms.key.FileChannelCustodyPublicationDurability;
 import com.magrathea.trustengine.infrastructure.kms.key.FileChannelRecoveryIndexDurability;
 import com.magrathea.trustengine.infrastructure.kms.key.FileChannelMagnonceTransitionDurability;
+import com.magrathea.trustengine.infrastructure.kms.key.KmsOsAccountIdentity;
+import com.magrathea.trustengine.infrastructure.kms.key.MagnonceStorageQualification;
 import com.magrathea.trustengine.infrastructure.kms.key.PlainFileKeyStoreAdapter;
 import com.magrathea.trustengine.infrastructure.kms.key.PlainFileKeyStoreConfiguration;
 import com.magrathea.trustengine.infrastructure.kms.key.PlaintextCustodyConfigurationFailure;
@@ -471,8 +473,11 @@ public class KmsKeyLifecycleSteps {
         RestrictedLocalMagnonceAuthorityAdapter testOnlyMagnonce =
                 new RestrictedLocalMagnonceAuthorityAdapter(
                         aesMagnonceDirectory,
+                        new KmsOsAccountIdentity(Files.getOwner(aesMagnonceDirectory).getName()),
                         new FileChannelMagnonceTransitionDurability(),
-                        store -> true,
+                        MagnonceStorageQualification.fromVerifiedDeploymentEvidence(
+                                aesMagnonceDirectory,
+                                "TEST-ONLY isolated AES generation store; not deployment assurance"),
                         UUID::randomUUID,
                         4096);
         aesDurabilityOrder.clear();
