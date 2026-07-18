@@ -1,0 +1,188 @@
+{
+  "schemaVersion": "dataset-verification-evidence-v1",
+  "episodeId": "0075-magnonce-open-reservation-transition",
+  "status": "PASS_WITH_TOOL_REGISTRY_TRANSPORT_SETUP_PROJECT_AGENT_CONTRACT_AND_POST_APPEND_AUDIT_WARNINGS_CANDIDATE_QUARANTINED_PENDING_INDEPENDENT_REVIEW",
+  "behavior": "OPEN MAGNONCE authority state reserves its current counter into an exact nonce and immutable checksum-valid same-authority successor.",
+  "requirements": [
+    "ADR-0013",
+    "REQ-KMS-ENCRYPTION-005"
+  ],
+  "scenarioCases": [
+    "04",
+    "05",
+    "18"
+  ],
+  "singleBehaviorAnalysis": {
+    "status": "PASS",
+    "analysis": "Counter selection, exact nonce derivation, changed UUIDv4 successor token, same-authority successor, ordinary/final successor state, immutable defensive result and prevention of CLOSED success are inseparable facets of one successful reservation transition."
+  },
+  "productionCreation": {
+    "mode": "EXISTING_SUBJECT_NOT_APPLICABLE",
+    "generationRequired": false,
+    "subjectPath": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/MagnonceAuthorityStateBasename.java",
+    "specificationPath": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagnonceAuthorityStateBasenameSpec.java",
+    "bothPresentAtBase": true,
+    "describeRepeated": false,
+    "productionGenerated": false
+  },
+  "baseline": {
+    "authoritative": "FRESH_FULL_JAVASPEC_61_OF_61_AND_SELECTED_1_OF_1",
+    "launcherFingerprintedBeforeBaseline": true,
+    "setupCorrections": [
+      {
+        "classification": "WRONG_DIRECTORY_LAUNCHER",
+        "exitCode": 127
+      },
+      {
+        "classification": "SELECTED_ONLY_AFTER_SUPPORT_CLEAN_MISSING_UNRELATED_GENERATED_SUPPORT",
+        "exitCode": 1
+      }
+    ],
+    "note": "Neither setup failure edited tracked files or serves as RED evidence."
+  },
+  "red": {
+    "classification": "MISSING_PRODUCTION_MEMBER",
+    "exampleExecutionStatus": "NOT_EXECUTED_COMPILATION_RED",
+    "generationStatus": "NOT_APPLIED",
+    "missingBehavior": [
+      "reserve(UUID)",
+      "nested immutable Reservation"
+    ],
+    "pendingStubs": 0,
+    "generationReportSha256": "5222bc82e15246b78c54b245e24f836d91dac160c9339e3d02d416eacfc5c265"
+  },
+  "green": {
+    "selected": "1/1",
+    "completeSubject": "2/2",
+    "fullDomain": "62/62",
+    "module": "MAVEN_VERIFY_62_OF_62",
+    "pending": 0,
+    "reportHashes": {
+      "redGeneration": "5222bc82e15246b78c54b245e24f836d91dac160c9339e3d02d416eacfc5c265",
+      "selected": "31637b4841e6caf208fc19bb71e70b768fd349ed7876459e85dbc7f55b57b354",
+      "selectedGeneration": "0821efa77c269019f17bda3b67b6f6ef51cd05e15ebf8e366316ec7a512e9034",
+      "subject": "6588e514fb6ce55e3b560a2d94a2f69b8bab145b4fc7830fb638b56f6de1bfa5",
+      "subjectGeneration": "5c10dd2c75de5fcb8fef210118cdac1916c5d11988a80560ffbbf7e5c1d45fea",
+      "full": "088c3b7818f3f678bcd6a5fd0b2c083cd60dbf22c1faacee04486172ba493171",
+      "fullGeneration": "37dc82672cd2d4b7884d57604e0e9f30376e869bc563c221e22543b9b3c3c263",
+      "maven": "a97e44f05767dbb1da99d8bc40e817d0fb95cd8d39f56531449e5685668b82d3"
+    }
+  },
+  "reservationContract": {
+    "status": "PASS",
+    "api": [
+      "reserve(UUID)",
+      "Reservation.selectedCounter()",
+      "Reservation.nonce()",
+      "Reservation.successor()"
+    ],
+    "delegation": "new NonceHighWater(nextCounter).reserve(authority.fixedField())",
+    "ordinarySuccessor": "OPEN(n+1)",
+    "terminalSuccessor": "CLOSED(4294967296)",
+    "sameAuthority": true,
+    "successorChecksumValid": true,
+    "successorToken": "different valid RFC4122 UUIDv4",
+    "nonceDefensiveCopy": true,
+    "resultValueEqualityAndHash": true,
+    "closedSuccessfulReservationPrevented": true,
+    "filesystemConcurrencyLifecycleApplicationBehavior": false,
+    "fixedVectors": {
+      "zeroSuccessor": "magnonce-v1-OPEN-0000000001-223e4567-e89b-42d3-a456-426614174001-fc5c6f3654cd2bd8f1e3807c78fca7998177c8ca2b53f31c7bf23964cd3f53a8.authority",
+      "bigEndianSuccessor": "magnonce-v1-OPEN-0016909061-323e4567-e89b-42d3-a456-426614174002-6892c39b4a6d05d4494f4359ac9df304aa918914d4b1acdd767764899cf05b95.authority",
+      "terminalSuccessor": "magnonce-v1-CLOSED-4294967296-423e4567-e89b-42d3-a456-426614174003-24ec9ea8db82b0212521f9be1e8ba01a38047e68e2c7a52f742aa4b30960bdf5.authority"
+    }
+  },
+  "scope": {
+    "baseCommit": "cc3621f022ad77806c0e1bdc8c3dcb2ce527f196",
+    "baseTree": "c79a63dc10da7db3cb71bf097157acb2e7b7c78f",
+    "finalCommit": "a64c51f8bdaec7f0913d854d894da9f130ff5af1",
+    "finalTree": "34f3f84f126039bd2124657f197d29a6efa739ef",
+    "directChild": true,
+    "exactChangedPaths": [
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/MagnonceAuthorityStateBasename.java",
+      "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagnonceAuthorityStateBasenameSpec.java"
+    ],
+    "sealChangedFiles": [],
+    "sealChangedFilesDisposition": "Implementation committed before sealing; exact direct-child range used.",
+    "patchSha256": "87730beb831d4e3339572a32310c77105de2695091c416660e79daf3c4baf7ee",
+    "patchByteSize": 9298,
+    "preEditFileHashes": [
+      {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/MagnonceAuthorityStateBasename.java",
+        "sha256": "65adf4a459b534877388c3f11e0f2796ad161bfbd525f655bc4a6e8437346d88"
+      },
+      {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagnonceAuthorityStateBasenameSpec.java",
+        "sha256": "1bce2f410c03e78fb7c5a5a869602baaadd35b6e8b42fb042da11c18dc453663"
+      }
+    ],
+    "fileHashes": [
+      {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/MagnonceAuthorityStateBasename.java",
+        "sha256": "43f231cb299295063cdfc6d4282d8f1276571a1ad0796ab585b4ce49cd0bc324",
+        "byteSize": 6394
+      },
+      {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagnonceAuthorityStateBasenameSpec.java",
+        "sha256": "0a0e19cc0893173dba35f33166b7be61dbafbccdee2d286261f46bac76d489ee",
+        "byteSize": 13095
+      }
+    ]
+  },
+  "toolRegistryProvenance": {
+    "runtimeCombinedFingerprint": "e173ee8606117faa8c98e39f2a851f2206b1505f9e1b60cb68e039bd33ad057d",
+    "metadataCombinedFingerprint": "e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5",
+    "handoffCombinedFingerprint": "e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5",
+    "valuesAgree": false,
+    "valuesPreservedWithoutNormalization": true,
+    "status": "NON_BLOCKING_PROVENANCE_WARNING_PENDING_INDEPENDENT_REVIEW"
+  },
+  "transportInterruption": {
+    "status": "DISCLOSED_NON_CAUSAL",
+    "assistantSequence": 96,
+    "toolCallStarted": false,
+    "toolObservationPresent": false,
+    "usageTokens": 0,
+    "classification": "PROVIDER_WEBSOCKET_FAILURE"
+  },
+  "privacyAndMinimization": {
+    "status": "PASS",
+    "selectedToolCalls": 18,
+    "messages": 38,
+    "privateRootsNeutralized": true,
+    "harnessTrailersAbsent": true,
+    "sourceParallelGroupsOmittedWhole": true,
+    "collapsedObservations": 3,
+    "completeSemanticEditsRetained": true
+  },
+  "partitionFamily": "kms-aes-gcm-vocabulary",
+  "coPartitionWith": [
+    "0063-closed-adr0013-aes-vocabulary",
+    "0064-keymetadata-aes-compatibility-eligibility",
+    "0065-nonce-fixed-field-immutable-eight-byte",
+    "0066-nonce-high-water-reservation",
+    "0067-magraead-v1-envelope",
+    "0068-aes-key-use-audit-event",
+    "0069-aes-operation-failure-code-vocabulary",
+    "0070-keymetadata-empty-usages-least-capability",
+    "0071-magnonce-authority-canonical-encoding",
+    "0072-magnonce-authority-strict-parsing",
+    "0073-magnonce-directory-basename",
+    "0074-magnonce-authority-state-basename"
+  ],
+  "futureContinuationsMustRemainInFamily": true,
+  "requirementCoverage": {
+    "coverage": "PARTIAL_DOMAIN_EVIDENCE",
+    "scenarioCompletion": "NOT_CLAIMED",
+    "scenarioIds": [
+      "REQ-KMS-ENCRYPTION-005-case-04",
+      "REQ-KMS-ENCRYPTION-005-case-05",
+      "REQ-KMS-ENCRYPTION-005-case-18"
+    ],
+    "note": "Only successful pure-domain OPEN reservation and prevention of CLOSED success; no durable rename/fsync, concurrency, full exhaustion/lifecycle closure, orchestration, provider or acceptance outcome."
+  },
+  "overclaimAnalysis": {
+    "status": "PASS",
+    "analysis": "No filesystem, concurrency, lifecycle-closure, application, adapter, provider, persistence, RL, preference, evaluation or complete-case outcome is claimed."
+  }
+}
