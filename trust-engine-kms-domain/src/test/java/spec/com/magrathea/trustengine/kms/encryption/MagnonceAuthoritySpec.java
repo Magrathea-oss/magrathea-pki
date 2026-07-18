@@ -59,6 +59,89 @@ public class MagnonceAuthoritySpec extends MagnonceAuthoritySpecSupport {
         assertInvalidAuthority(() -> new MagnonceAuthority(exactHandle, null));
     }
 
+    /**
+     * Accepted ADR 0013; REQ-KMS-ENCRYPTION-005 case 24 —
+     * features/kms/key-encryption.feature.
+     */
+    public void it_strictly_parses_only_canonical_magnonce_version_1_authorities() {
+        MagnonceAuthority expected = new MagnonceAuthority(
+                new KeyHandle("key-e\u0301"),
+                new NonceFixedField(new byte[] {0, 1, 2, 3, 4, 5, 6, (byte) 255}));
+        byte[] canonical = expected.encode();
+        byte[] preservedCanonical = canonical.clone();
+
+        MagnonceAuthority parsed = MagnonceAuthority.parse(canonical);
+        shouldEqual(parsed, expected);
+        shouldEqual(Arrays.equals(parsed.encode(), preservedCanonical), true);
+        canonical[0] = 0;
+        shouldEqual(Arrays.equals(parsed.encode(), preservedCanonical), true);
+
+        MagnonceAuthority minimum = new MagnonceAuthority(
+                new KeyHandle("a"), new NonceFixedField(new byte[8]));
+        MagnonceAuthority maximum = new MagnonceAuthority(
+                new KeyHandle("h".repeat(255)), new NonceFixedField(new byte[8]));
+        shouldEqual(MagnonceAuthority.parse(minimum.encode()), minimum);
+        shouldEqual(MagnonceAuthority.parse(maximum.encode()), maximum);
+
+        assertInvalidAuthority(() -> MagnonceAuthority.parse(null));
+        assertInvalidAuthority(() -> MagnonceAuthority.parse(
+                Arrays.copyOf(preservedCanonical, preservedCanonical.length - 1)));
+        assertInvalidAuthority(() -> MagnonceAuthority.parse(
+                Arrays.copyOf(preservedCanonical, preservedCanonical.length + 1)));
+
+        byte[] wrongMagic = preservedCanonical.clone();
+        wrongMagic[0] ^= 1;
+        assertInvalidAuthority(() -> MagnonceAuthority.parse(wrongMagic));
+
+        byte[] wrongVersion = preservedCanonical.clone();
+        wrongVersion[9] = 2;
+        assertInvalidAuthority(() -> MagnonceAuthority.parse(wrongVersion));
+
+        byte[] wrongAuthorityLength = preservedCanonical.clone();
+        wrongAuthorityLength[11]--;
+        assertInvalidAuthority(() -> MagnonceAuthority.parse(wrongAuthorityLength));
+
+        byte[] wrongFlags = preservedCanonical.clone();
+        wrongFlags[15] = 1;
+        assertInvalidAuthority(() -> MagnonceAuthority.parse(wrongFlags));
+
+        byte[] wrongChecksumAlgorithm = preservedCanonical.clone();
+        wrongChecksumAlgorithm[16] = 2;
+        assertInvalidAuthority(() -> MagnonceAuthority.parse(wrongChecksumAlgorithm));
+
+        byte[] emptyHandle = preservedCanonical.clone();
+        emptyHandle[17] = 0;
+        emptyHandle[18] = 0;
+        assertInvalidAuthority(() -> MagnonceAuthority.parse(emptyHandle));
+
+        byte[] oversizedHandle = preservedCanonical.clone();
+        oversizedHandle[17] = 1;
+        oversizedHandle[18] = 0;
+        assertInvalidAuthority(() -> MagnonceAuthority.parse(oversizedHandle));
+
+        byte[] inconsistentHandleLength = preservedCanonical.clone();
+        inconsistentHandleLength[18]--;
+        assertInvalidAuthority(() -> MagnonceAuthority.parse(inconsistentHandleLength));
+
+        byte[] malformedUtf8 = preservedCanonical.clone();
+        int checksumOffset = malformedUtf8.length - 32;
+        malformedUtf8[checksumOffset - 2] = (byte) 0xc3;
+        malformedUtf8[checksumOffset - 1] = 0x28;
+        rewriteChecksum(malformedUtf8);
+        assertInvalidAuthority(() -> MagnonceAuthority.parse(malformedUtf8));
+
+        byte[] wrongChecksum = preservedCanonical.clone();
+        wrongChecksum[wrongChecksum.length - 1] ^= 1;
+        assertInvalidAuthority(() -> MagnonceAuthority.parse(wrongChecksum));
+    }
+
+    private void rewriteChecksum(byte[] authority) {
+        int checksumOffset = authority.length - 32;
+        byte[] expectedChecksum = sha256(
+                CHECKSUM_DOMAIN, Arrays.copyOf(authority, checksumOffset));
+        System.arraycopy(expectedChecksum, 0, authority, checksumOffset, expectedChecksum.length);
+    }
+
     private void assertCanonicalBoundary(
             MagnonceAuthority authority, int expectedHandleLength, int expectedAuthorityLength) {
         byte[] encoded = authority.encode();
