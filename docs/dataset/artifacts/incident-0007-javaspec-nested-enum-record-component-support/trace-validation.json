@@ -1,0 +1,93 @@
+{
+  "schemaVersion": "trace-validation-v1",
+  "traceId": "fe03762d-aa1f-4ec6-9450-ad17b0cba62a",
+  "captureMode": "RAW_EVENT_STREAM",
+  "trajectory": "trajectory://019f5dc5-436e-7600-9301-15f4d2cd4e03/fe03762d-aa1f-4ec6-9450-ad17b0cba62a/events.jsonl",
+  "eventsSha256": "aa179ffdef9858f9bee5bef0c978770598a8d2206571252133aacf4219759d62",
+  "eventsByteSize": 1863375,
+  "metadataSha256": "943c55c5aa2b806cdc2a60dccebdf66fd3f5759c6d1ba2831fa653204475b179",
+  "metadataByteSize": 172631,
+  "sealSha256": "2f59d3bea8eb0f44253ff642a4d9591c9732b12aeb9ebddf49bbea5c54cbfeb2",
+  "sealByteSize": 343030,
+  "patch": null,
+  "patchDisposition": "The seal has patchSha256 null because all three slice paths were untracked. Their bounded bytes and edits remain observable in the sealed tool results; no worktree.patch was emitted.",
+  "eventCount": 436,
+  "complete": true,
+  "exitCode": 0,
+  "finalEventHash": "67f63db5d05966899da3d0c4a4da9d5901dfec23e853f83d9846871ee7645540",
+  "hashChainLinks": "PASS",
+  "toolPairs": {
+    "assistantToolCalls": 76,
+    "executionStarts": 76,
+    "executionEnds": 76,
+    "allIdsMatch": true,
+    "eachCallPrecedesItsStartAndEnd": true,
+    "toolNamesAndArgumentsMatch": true,
+    "orderedIdsMatch": false,
+    "orderedIdsDisposition": "Expected for captured parallel tool groups; every individual structured call/start/end triple is complete and chronological."
+  },
+  "agent": "spec-driven",
+  "promptVersion": "bdd-java-spec-driven-v9",
+  "agentDefinitionSha256": "0e800e102a3b77f655a4a68f6d6183ed920600f861d6379e9c3e9f3a842d4988",
+  "toolRegistryProvenance": {
+    "metadataCombinedFingerprint": "e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5",
+    "runtimeCombinedFingerprint": "e173ee8606117faa8c98e39f2a851f2206b1505f9e1b60cb68e039bd33ad057d",
+    "valuesAgree": false,
+    "disposition": "NON_BLOCKING_PROVENANCE_WARNING_FOR_INCIDENT_ONLY_RECORD"
+  },
+  "initialCommit": "140ef905fd9bd29d42740e31b96f7da701031e7c",
+  "initialTree": "378fd12ba3bbd434bde7966b6013ed6ff32c9fe2",
+  "sealedFinalCommit": "140ef905fd9bd29d42740e31b96f7da701031e7c",
+  "sealedFinalTree": "378fd12ba3bbd434bde7966b6013ed6ff32c9fe2",
+  "sealedChangedFiles": [
+    "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidMagnonceAuthorityStateBasenameException.java",
+    "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/MagnonceAuthorityStateBasename.java",
+    "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagnonceAuthorityStateBasenameSpec.java"
+  ],
+  "sealedFinalWorktree": "The three slice files were untracked at seal time; pre-existing .ide/ was also untracked. No implementation commit was created.",
+  "postSealHygieneValidation": {
+    "validatedAt": "2026-07-18T11:23:14Z",
+    "commit": "140ef905fd9bd29d42740e31b96f7da701031e7c",
+    "tree": "378fd12ba3bbd434bde7966b6013ed6ff32c9fe2",
+    "sliceSourceAndSpecificationPaths": "ABSENT",
+    "nonIdeStatus": "CLEAN",
+    "preExistingIdeStatus": "UNTRACKED",
+    "disposition": "PASS_POST_SEAL_HYGIENE_SEPARATE_FROM_IMMUTABLE_SEALED_FINAL_STATE"
+  },
+  "chronology": {
+    "preBaselineLauncherFingerprint": "PASS",
+    "describeCreatedInitialSpecification": "PASS",
+    "productionAbsentAfterDescribeAndFirstSpecificationEdit": "PASS",
+    "meaningfulStructuralRedBeforeProduction": "PASS",
+    "firstProductionCreationByRunGenerate": "PASS",
+    "freshFailureAfterInitiallyPassingCachedRuns": "PASS",
+    "implementationCommitAbsent": "PASS"
+  },
+  "handoffEvidenceCorrection": {
+    "field": "redEvidence.toolCallId",
+    "handoffValue": "call_Aa6piukQFpdMGmPv3Zv1m4he|fc_02091ba6e7574409016a5b5f4df2148194858825793b34f947",
+    "correctedValue": "call_0wq37WzdmTSTcCUXUgfwtR38|fc_02091ba6e7574409016a5b5fa3ce6881948ffae06eaf3774bc",
+    "reason": "The handoff ID identifies an earlier ambiguous-component dry run. The corrected sealed call is the later no-write dry run that reports the missing record and pending skeleton."
+  },
+  "agentContractValidation": {
+    "command": "python3 <multi-agent-skill>/enforcement/packs/pi-java-multiagent/validators/validate-agent-contracts.py --root <multi-agent-skill> --project-root <workspace>",
+    "status": "FAIL",
+    "findings": [
+      "project AGENTS.md Story BDD versus Spec BDD policy missing",
+      "project AGENTS.md direct JUnit behavior-test prohibition missing",
+      "project AGENTS.md thin-adapter policy missing",
+      "project AGENTS.md anti-fake completion policy missing"
+    ],
+    "disposition": "NON_BLOCKING_PRE_EXISTING_PROJECT_POLICY_COMPATIBILITY_WARNING_FOR_INCIDENT_ONLY_RECORD; no policy file was modified by dataset-writer."
+  },
+  "traceDurationProvenance": {
+    "startedAt": "2026-07-18T10:53:33.238Z",
+    "sealedAt": "2026-07-18T11:17:18.226Z",
+    "durationMilliseconds": 1424988,
+    "largestEventGapMilliseconds": 808438,
+    "largestGapEndsBeforeSequence": 153,
+    "largestGapDisposition": "A sealed provider WebSocket transport failure and retry are explicit at sequences 153-156; no missing action is inferred."
+  },
+  "classification": "INCIDENT_ONLY",
+  "validationStatus": "PASS_WITH_TOOL_REGISTRY_AND_PROJECT_POLICY_WARNINGS"
+}

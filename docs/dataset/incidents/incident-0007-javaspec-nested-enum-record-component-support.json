@@ -1,0 +1,152 @@
+{
+  "schemaVersion": "incident-v1",
+  "incidentId": "incident-0007-javaspec-nested-enum-record-component-support",
+  "provenance": {
+    "captureMode": "RAW_EVENT_STREAM",
+    "workflow": "bdd-java",
+    "agent": "spec-driven",
+    "promptVersion": "bdd-java-spec-driven-v9",
+    "traceId": "fe03762d-aa1f-4ec6-9450-ad17b0cba62a",
+    "sealedTrace": {
+      "events": {
+        "path": "trajectory://019f5dc5-436e-7600-9301-15f4d2cd4e03/fe03762d-aa1f-4ec6-9450-ad17b0cba62a/events.jsonl",
+        "sha256": "aa179ffdef9858f9bee5bef0c978770598a8d2206571252133aacf4219759d62",
+        "byteSize": 1863375
+      },
+      "metadata": {
+        "path": "trajectory://019f5dc5-436e-7600-9301-15f4d2cd4e03/fe03762d-aa1f-4ec6-9450-ad17b0cba62a/metadata.json",
+        "sha256": "943c55c5aa2b806cdc2a60dccebdf66fd3f5759c6d1ba2831fa653204475b179",
+        "byteSize": 172631
+      },
+      "seal": {
+        "path": "trajectory://019f5dc5-436e-7600-9301-15f4d2cd4e03/fe03762d-aa1f-4ec6-9450-ad17b0cba62a/seal.json",
+        "sha256": "2f59d3bea8eb0f44253ff642a4d9591c9732b12aeb9ebddf49bbea5c54cbfeb2",
+        "byteSize": 343030
+      },
+      "patch": null
+    },
+    "toolRegistryProvenance": {
+      "metadataCombinedFingerprint": "e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5",
+      "runtimeCombinedFingerprint": "e173ee8606117faa8c98e39f2a851f2206b1505f9e1b60cb68e039bd33ad057d",
+      "valuesAgree": false,
+      "disposition": "NON_BLOCKING_PROVENANCE_WARNING_FOR_INCIDENT_ONLY_RECORD"
+    },
+    "initialCommit": "140ef905fd9bd29d42740e31b96f7da701031e7c",
+    "initialTree": "378fd12ba3bbd434bde7966b6013ed6ff32c9fe2",
+    "sealedFinalCommit": "140ef905fd9bd29d42740e31b96f7da701031e7c",
+    "sealedFinalTree": "378fd12ba3bbd434bde7966b6013ed6ff32c9fe2",
+    "postSealCurrentCommit": "140ef905fd9bd29d42740e31b96f7da701031e7c",
+    "postSealCurrentTree": "378fd12ba3bbd434bde7966b6013ed6ff32c9fe2",
+    "javaspecFingerprint": "launcher=1.0.0-RC4-dev-4a140c9; selectedJar=<maven-repository>/io/github/jvmspec/javaspec/1.0.0-RC4-dev-4a140c9/javaspec-1.0.0-RC4-dev-4a140c9.jar; jarSha256=09d4270b13c761d76ac27b876b4d883dace290477b3314ffbded008e97c84ba6"
+  },
+  "task": {
+    "behavior": "Create an immutable canonical MAGNONCE authority-state basename bound to an existing MagnonceAuthority, with exact OPEN/CLOSED rendering, counter and UUIDv4 state, checksum binding, strict parsing, and stable non-echoing typed rejection.",
+    "requirementIds": [
+      "ADR-0013",
+      "REQ-KMS-ENCRYPTION-005"
+    ],
+    "scenarioIds": [
+      "REQ-KMS-ENCRYPTION-005-case-01",
+      "REQ-KMS-ENCRYPTION-005-case-18",
+      "REQ-KMS-ENCRYPTION-005-case-19",
+      "REQ-KMS-ENCRYPTION-005-case-22",
+      "REQ-KMS-ENCRYPTION-005-case-23",
+      "REQ-KMS-ENCRYPTION-005-case-34"
+    ]
+  },
+  "termination": {
+    "type": "FRAMEWORK_INCOHERENCE",
+    "suspectedOwner": "JAVASPEC",
+    "summary": "Regenerated MagnonceAuthorityStateBasenameSpecSupport casts nested record component MagnonceAuthorityStateBasename.State to nonexistent package-level com.magrathea.trustengine.kms.encryption.State. Maven and a fresh JavaSpec compile fail despite earlier cached selected, subject, and domain passes."
+  },
+  "evidence": {
+    "baselineOutcome": "PASSED_60_OF_60_ZERO_PENDING",
+    "structuralRedOutcome": "MISSING_SUBJECT_NO_PRODUCTION_WRITTEN",
+    "meaningfulStructuralRedToolCallId": "call_0wq37WzdmTSTcCUXUgfwtR38|fc_02091ba6e7574409016a5b5fa3ce6881948ffae06eaf3774bc",
+    "productionCreationMode": "JAVASPEC_RUN_GENERATE",
+    "generationToolCallId": "call_k8a8n3m4T0YLe8HVKOgFTtaP|fc_02091ba6e7574409016a5b5fbdef5881949cf4e1242488b338",
+    "generationOutputLine": "Generated record skeleton: src/main/java/com/magrathea/trustengine/kms/encryption/MagnonceAuthorityStateBasename.java",
+    "initialSelectedJavaSpecOutcome": "PASSED_1_OF_1_ZERO_PENDING_INVALIDATED",
+    "initialFullSubjectJavaSpecOutcome": "PASSED_1_OF_1_ZERO_PENDING_INVALIDATED",
+    "initialFullDomainJavaSpecOutcome": "PASSED_61_OF_61_ZERO_PENDING_INVALIDATED",
+    "mavenModuleOutcome": "FAILED_ON_REGENERATED_SUPPORT_COMPILATION",
+    "freshJavaSpecOutcome": "FAILED_ON_REGENERATED_SUPPORT_COMPILATION",
+    "generatedSupportSha256": "563e2afb9fd847d3b2b5ec5c33c4df9f5bc14c68a3bb0b0686f13f40c6fc7655",
+    "greenReached": false,
+    "commitCreated": false,
+    "headAndCommittedTreeUnchanged": true,
+    "sealedCandidateFilesRetained": true,
+    "postSealCandidateFilesRemoved": true,
+    "productionWorkaround": false,
+    "generatedSupportEdited": false,
+    "sealedChangedFiles": [
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidMagnonceAuthorityStateBasenameException.java",
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/MagnonceAuthorityStateBasename.java",
+      "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagnonceAuthorityStateBasenameSpec.java"
+    ],
+    "handoffCorrection": "The handoff's redEvidence.toolCallId identifies an earlier ambiguous-component dry run. The incident uses the later sealed no-write missing-subject dry run call_0wq37WzdmTSTcCUXUgfwtR38|fc_02091ba6e7574409016a5b5fa3ce6881948ffae06eaf3774bc."
+  },
+  "admission": {
+    "decision": "ACCEPTED_INCIDENT",
+    "datasetWriterStatus": "INCIDENT_ONLY",
+    "curationStatus": "FRAMEWORK_FAILURE",
+    "trainingEligibility": false,
+    "reason": "The sealed RAW_EVENT_STREAM is valid pure-domain spec-driven JavaSpec framework-stop evidence. Fresh and Maven compilation invalidate the apparent passes, so no behavior-verified numbered episode, SFT candidate, RL record, preference record, or evaluation case may be emitted."
+  },
+  "derivedOutputs": {
+    "numberedBehaviorEpisode": "NOT_EMITTED",
+    "sft": "NOT_EMITTED",
+    "rl": "NOT_EMITTED",
+    "preference": "NOT_EMITTED",
+    "evaluation": "NOT_EMITTED"
+  },
+  "rlEligibility": {
+    "status": "NOT_EMITTED",
+    "reason": "Incident-v1 is not a base V2 verified behavior episode, and no temporally bounded reward/state contract exists."
+  },
+  "contextMetrics": {
+    "metricCollectionStatus": "PARTIAL",
+    "maximumContextTokens": null,
+    "peakContextTokens": 87606,
+    "totalInputTokens": 219225,
+    "cachedInputTokens": 3215360,
+    "outputTokens": 19234,
+    "uniqueSourceBytesRead": null,
+    "repeatedSourceBytesRead": null,
+    "toolOutputBytesPresentedToModel": null,
+    "compactionCount": null,
+    "iterationCount": 66
+  },
+  "validationWarnings": [
+    "Metadata and runtime tool-registry fingerprints differ; both exact values are preserved.",
+    "The installed agent-contract validator reports four pre-existing AGENTS.md compatibility findings; dataset-writer did not modify policy files.",
+    "The sealed final worktree retained three untracked slice files. Post-seal hygiene removed them; the two states are recorded separately without rewriting sealed history.",
+    "A sealed provider WebSocket transport failure caused the largest event gap and an explicit process retry; no omitted action is inferred."
+  ],
+  "artifacts": [
+    {
+      "path": "docs/dataset/artifacts/incident-0007-javaspec-nested-enum-record-component-support/trace-validation.json",
+      "sha256": "e63697948abb42ec9794f9f5c08049af53694daa90f2ff6748ebcb878ceb7879",
+      "mediaType": "application/json",
+      "byteSize": 5211
+    },
+    {
+      "path": "docs/dataset/artifacts/incident-0007-javaspec-nested-enum-record-component-support/framework-evidence.json",
+      "sha256": "f6f16a46f0ccd3c955645f23152eb1cc32876ca86acdc1867b9560af256ac94b",
+      "mediaType": "application/json",
+      "byteSize": 5757
+    },
+    {
+      "path": "docs/dataset/artifacts/incident-0007-javaspec-nested-enum-record-component-support/framework-correction-request.md",
+      "sha256": "9ac67efe5f8cf8bdff40d10a433708e79a603388fd717d93647ec7de13ac8c99",
+      "mediaType": "text/markdown",
+      "byteSize": 3860
+    },
+    {
+      "path": "docs/dataset/artifacts/incident-0007-javaspec-nested-enum-record-component-support/resume-capsule.md",
+      "sha256": "b8f6d25793404cb973e41332b822334355e0d4eb4ab9ea53ca70df43a5191495",
+      "mediaType": "text/markdown",
+      "byteSize": 2604
+    }
+  ]
+}

@@ -1,0 +1,71 @@
+{
+  "schemaVersion": "framework-evidence-v1",
+  "incidentId": "incident-0007-javaspec-nested-enum-record-component-support",
+  "behaviorAttempted": "Create the immutable canonical MAGNONCE authority-state basename required by accepted ADR-0013 and REQ-KMS-ENCRYPTION-005 cases 01, 18, 19, 22, 23, and 34.",
+  "result": "FRAMEWORK_INCOHERENCE",
+  "suspectedOwner": "JAVASPEC",
+  "javaspec": {
+    "version": "1.0.0-RC4-dev-4a140c9",
+    "selectedJar": "<maven-repository>/io/github/jvmspec/javaspec/1.0.0-RC4-dev-4a140c9/javaspec-1.0.0-RC4-dev-4a140c9.jar",
+    "sha256": "09d4270b13c761d76ac27b876b4d883dace290477b3314ffbded008e97c84ba6",
+    "capturedBeforeBaseline": true,
+    "fingerprintToolCallId": "call_aasrHrBTe8fWf1jbsDEW1X1v|fc_02091ba6e7574409016a5b5b5a2f688194bd79e615274e7816",
+    "fingerprintCommand": "cd trust-engine-kms-domain && ../bin/javaspec --launcher-fingerprint"
+  },
+  "newSubjectBoundary": {
+    "describeToolCallId": "call_w3niSvVzakieumQqPLlJdpWp|fc_02091ba6e7574409016a5b5b96fc908194b58fd78620971dbf",
+    "describeCommand": "cd trust-engine-kms-domain && ../bin/javaspec describe com.magrathea.trustengine.kms.encryption.MagnonceAuthorityStateBasename --spec-dir src/test/java",
+    "describeCreatedSpecification": true,
+    "describeOutput": "No production class was generated. Run `javaspec run` to continue the PHPSpec-style workflow.",
+    "productionPathAbsentAfterDescribe": true,
+    "meaningfulStructuralRedToolCallId": "call_0wq37WzdmTSTcCUXUgfwtR38|fc_02091ba6e7574409016a5b5fa3ce6881948ffae06eaf3774bc",
+    "meaningfulStructuralRed": "The no-write dry run reported the missing record, target path, pending record skeleton, and no files written.",
+    "productionCreationMode": "JAVASPEC_RUN_GENERATE",
+    "generationToolCallId": "call_k8a8n3m4T0YLe8HVKOgFTtaP|fc_02091ba6e7574409016a5b5fbdef5881949cf4e1242488b338",
+    "generationCommand": "cd trust-engine-kms-domain && ../bin/javaspec run --generate --compile --profile java21 --class com.magrathea.trustengine.kms.encryption.MagnonceAuthorityStateBasename --example it_preserves_and_strictly_parses_one_canonical_magnonce_authority_state_basename --formatter pretty --report target/javaspec-magnonce-authority-state-basename-generated.json",
+    "generationOutputLine": "Generated record skeleton: src/main/java/com/magrathea/trustengine/kms/encryption/MagnonceAuthorityStateBasename.java",
+    "productionPath": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/MagnonceAuthorityStateBasename.java"
+  },
+  "verification": {
+    "baseline": "60/60 passed, 0 pending",
+    "structuralRed": "Missing MagnonceAuthorityStateBasename; no production files written",
+    "generatedRed": "JavaSpec first created the record skeleton and compilation remained RED",
+    "initialSelectedJavaSpec": "1/1 passed, 0 pending",
+    "initialFullSubjectJavaSpec": "1/1 passed, 0 pending",
+    "initialFullDomainJavaSpec": "61/61 passed, 0 pending",
+    "initialPassingRunsDisposition": "INVALIDATED_AS_GREEN_EVIDENCE_BY_FRESH_GENERATED_SUPPORT_COMPILATION",
+    "productionPendingStubCount": 0,
+    "mavenModule": "FAILED_DURING_GENERATED_SUPPORT_TEST_COMPILATION",
+    "freshJavaSpecCompilation": "FAILED_IN_FRESH_COMPILE_OUTPUT_ON_THE_SAME_GENERATED_SUPPORT_LINE",
+    "greenReached": false
+  },
+  "generatedSupportFailure": {
+    "path": "trust-engine-kms-domain/target/generated-sources/javaspec/spec/com/magrathea/trustengine/kms/encryption/MagnonceAuthorityStateBasenameSpecSupport.java",
+    "sha256": "563e2afb9fd847d3b2b5ec5c33c4df9f5bc14c68a3bb0b0686f13f40c6fc7655",
+    "recordComponentType": "MagnonceAuthorityStateBasename.State",
+    "expectedConstructorCast": "(com.magrathea.trustengine.kms.encryption.MagnonceAuthorityStateBasename.State) null",
+    "actualConstructorCast": "(com.magrathea.trustengine.kms.encryption.State) null",
+    "actualAccessorReturnType": "com.magrathea.trustengine.kms.encryption.MagnonceAuthorityStateBasename.State",
+    "compilerError": "cannot find symbol: class State; location: package com.magrathea.trustengine.kms.encryption",
+    "mavenToolCallId": "call_OCdGw1yuzusfOY27x43OA4Pq|fc_02091ba6e7574409016a5b6023a278819494a6ab0a5cb52ac2",
+    "freshCompileToolCallId": "call_K49v3jgF0AEJ6cIwaDBPaTNA|fc_02091ba6e7574409016a5b6049a34c8194a49d59f4998007e7",
+    "reproducedWithFreshCompileOutput": true
+  },
+  "checkpoint": {
+    "commitCreated": false,
+    "headAndCommittedTreeUnchanged": true,
+    "sealedCandidateFilesRetained": true,
+    "sealedPatchSha256": null,
+    "productionWorkaround": false,
+    "generatedSupportEdited": false,
+    "postSealSliceSourceAndSpecificationFilesRemoved": true,
+    "currentCommit": "140ef905fd9bd29d42740e31b96f7da701031e7c",
+    "currentTree": "378fd12ba3bbd434bde7966b6013ed6ff32c9fe2"
+  },
+  "attemptedFileHashesAtSeal": {
+    "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidMagnonceAuthorityStateBasenameException.java": "b9adeb8ec391725712af7dc5e54b01acebc6b9618e6bbbbaa3388e4c6439e878",
+    "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/MagnonceAuthorityStateBasename.java": "886d8bf0c7ae81c96f14e0edd8ac175780fc3e8115a4d24ce19b435ac6a824c9",
+    "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagnonceAuthorityStateBasenameSpec.java": "76f484b9511c7de6d6b4106703c316e77bb38d4aeac764a9d12c9c3efc75a97b"
+  },
+  "classificationReason": "JavaSpec cached selected, subject, and domain runs passed, but Maven regeneration and a fresh JavaSpec compile both expose an uncompilable constructor cast for the nested enum record component. No module-verified behavior exists, and the domain must not be deformed into a package-level enum workaround."
+}
