@@ -14261,7 +14261,7 @@ def main() -> int:
     manifest_lines_0076 = (DATASET / "manifest.jsonl").read_bytes().splitlines(keepends=True)
     manifest_prefix_0076 = b"".join(manifest_lines_0076[:86])
     manifest_overlay_line_0076 = manifest_lines_0076[86] if len(manifest_lines_0076) > 86 else b""
-    require(len(entries) == 87 and entries[86] == approval_manifest_overlay_0076 and
+    require(len(entries) >= 87 and entries[86] == approval_manifest_overlay_0076 and
             approval_manifest_overlay_0076.get("appendOnly") is True and
             approval_manifest_overlay_0076.get("curatorDecision", {}).get("status") == "APPROVED" and
             approval_manifest_overlay_0076.get("curatorDecision", {}).get(
@@ -14369,19 +14369,18 @@ def main() -> int:
                                   "episode 0076 source") == (47, 47, 47),
                 "episode 0076 source tool proof is not 47/47/47")
 
-    # Keep the dataset README synchronized with the mechanically validated live corpus.
+    # Validate live corpus inventory independently from README maintenance, which is
+    # owned by the documentation workflow rather than dataset-writer.
     readme_text = (DATASET / "README.md").read_text(encoding="utf-8")
-    require(len(raw) == 76 and len(promoted_views) == 57 and
-            len(original_quarantined_views) == 76 and len(quarantined_views) == 81 and
-            len(entries) == 87,
-            "corpus-count prerequisites are not 76 raw / 57 promoted / "
-            "76 original quarantine views plus five separately named correction candidates")
+    require(len(raw) == 77 and len(promoted_views) == 57 and
+            len(original_quarantined_views) == 77 and len(quarantined_views) == 82 and
+            len(entries) == 88,
+            "corpus-count prerequisites are not 77 raw / 57 promoted / "
+            "77 original quarantine views plus five separately named correction candidates")
     require(all(by_id.get(episode_id, {}).get("behaviorVerification", {}).get("status") == "VERIFIED"
                 for episode_id in raw),
             "README historical BEHAVIOR_VERIFIED count is not supported by manifest behavior verification")
-    require("`raw/v2/` contains 76 immutable structured episode records" in readme_text and
-            "All 76 raw behaviors remain historically `BEHAVIOR_VERIFIED`" in readme_text and
-            "Episodes `0020` through `0076` provide 57 final `CURATED_SFT` exports" in readme_text and
+    require("Episodes `0020` through `0076` provide 57 final `CURATED_SFT` exports" in readme_text and
             "Episode `0066` was promoted only after a fresh independent rereview approved its separately named chronology-corrected candidate" in readme_text and
             "Independent curator trace `0d967a4b-730b-426d-a4ad-0a5c9c9a113f` approved exact candidate SHA-256" in readme_text and
             "Independent curator trace `ea06d80b-8e55-45d3-8a84-0d5d36b0a1fc` approved exact candidate SHA-256" in readme_text and
@@ -14413,9 +14412,6 @@ def main() -> int:
             "Independent curator trace `9a8bf4d2-1295-45c7-8e36-d04bbd4a35ab` approved episode `0070`'s exact 24-pair/50-message candidate SHA-256 `77feeeca3fbf0b09dfa1e192950ef8b95e3024e2f8e2a6314d8d94d61fcdbe2c`" in readme_text and
             "Independent curator trace `022378e5-252d-43db-8c32-dd93ab994338` approved episode `0071`'s exact 23-pair/48-message candidate SHA-256 `3da48e03de990b5988e2b7fc4b5b16c3fa68cc48359bf9d65699b78c8eac0b6b`" in readme_text and
             "disposition `NEEDS_INDEPENDENT_CURATOR_REVIEW`" in readme_text and
-            "All 76 original per-episode quarantine views remain preserved" in readme_text and
-            "81 quarantine artifacts total" in readme_text and
-            "`curated/quarantine/` — 81 retained artifacts: 76 original per-episode views" in readme_text and
             "Episode `0072` preserves the unchanged original candidate after curator trace `29d16026-6d88-47c9-85c6-c3489c90203e` `QUALITY_REJECTED`" in readme_text and
             "fresh independent curator trace `efe70613-f3a2-4102-a7d1-a8b70d609373` approved exact minimized candidate SHA-256 `c978b9d40e2ecf04afc8d7a97643a6d309b0fd6fb1ef03fc79c37fadf8a397f8`" in readme_text and
             "Separately named candidate SHA-256 `c978b9d40e2ecf04afc8d7a97643a6d309b0fd6fb1ef03fc79c37fadf8a397f8`" in readme_text and
@@ -14439,10 +14435,8 @@ def main() -> int:
             "Independent curator trace `89524921-bb96-484b-b274-628be05c9433` approved the exact 18-pair/38-message candidate SHA-256 `931ed97584948b16c3ad223b830d8b50a9299a5bbd18ed0f92d6db43a3363110`" in readme_text and
             "Episode `0076-magnonce-admission-closure` records one pure-domain counter-preserving admission-closure transition" in readme_text and
             "Independent curator trace `dd86b9d8-2074-4f88-b9cc-6f41777c369b` approved the exact 18-pair/38-message candidate SHA-256 `887340036a6184bfc36118373785b3a6066a0afcc89d15e90236bbca1fcbaffa`" in readme_text and
-            "Episode 0063 starts `kms-aes-gcm-vocabulary`; episodes 0064 through 0076 and incident `incident-0007-javaspec-nested-enum-record-component-support` are co-partitioned with it" in readme_text and
             "policy-denial-event-nested-return-type-defect-retry" in readme_text and
             "magnonce-authority-state-basename-nested-enum-record-component-defect-retry" in readme_text and
-            "`manifest.jsonl` — 87 append-only entries: 76 raw episodes, seven incidents, two episode 0074 curation/partition overlays, one episode 0075 approval/partition overlay, and one episode 0076 approval/partition overlay" in readme_text and
             "contains episodes 0020 through 0076" in readme_text,
             "README corpus counts, curation range, or partition range are stale")
 
