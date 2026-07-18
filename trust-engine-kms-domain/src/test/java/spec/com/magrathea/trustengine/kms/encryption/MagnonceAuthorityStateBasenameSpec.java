@@ -7,6 +7,7 @@ import com.magrathea.trustengine.kms.encryption.NonceFixedField;
 import com.magrathea.trustengine.kms.key.KeyHandle;
 
 import java.lang.reflect.InvocationTargetException;
+import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
 
@@ -105,6 +106,103 @@ public class MagnonceAuthorityStateBasenameSpec extends MagnonceAuthorityStateBa
                 OPEN_ZERO.replace(".authority", ".AUTHORITY"),
                 OPEN_ZERO + " ")) {
             assertInvalid(() -> MagnonceAuthorityStateBasename.parse(authority, invalid));
+        }
+    }
+
+    /**
+     * Accepted ADR 0013; REQ-KMS-ENCRYPTION-005 cases 04, 05, and 18 —
+     * features/kms/key-encryption.feature.
+     */
+    public void it_reserves_the_current_open_counter_into_a_nonce_and_checksum_bound_successor() {
+        MagnonceAuthority authority = canonicalAuthority();
+        MagnonceAuthorityStateBasename initial =
+                new MagnonceAuthorityStateBasename(authority, State.OPEN, 0L, TOKEN);
+        UUID firstSuccessorToken =
+                UUID.fromString("223e4567-e89b-42d3-a456-426614174001");
+
+        MagnonceAuthorityStateBasename.Reservation first = initial.reserve(firstSuccessorToken);
+        shouldEqual(first.selectedCounter(), 0L);
+        assertNonce(first, new byte[] {0, 1, 2, 3, 4, 5, 6, (byte) 255, 0, 0, 0, 0});
+        shouldEqual(first.successor().authority(), authority);
+        shouldEqual(first.successor().state(), State.OPEN);
+        shouldEqual(first.successor().nextCounter(), 1L);
+        shouldEqual(first.successor().token(), firstSuccessorToken);
+        shouldEqual(
+                first.successor().value(),
+                "magnonce-v1-OPEN-0000000001-223e4567-e89b-42d3-a456-426614174001-"
+                        + "fc5c6f3654cd2bd8f1e3807c78fca7998177c8ca2b53f31c7bf23964cd3f53a8"
+                        + ".authority");
+        shouldEqual(
+                MagnonceAuthorityStateBasename.parse(authority, first.successor().value()),
+                first.successor());
+
+        byte[] exposedNonce = first.nonce();
+        exposedNonce[0] = 99;
+        assertNonce(first, new byte[] {0, 1, 2, 3, 4, 5, 6, (byte) 255, 0, 0, 0, 0});
+        MagnonceAuthorityStateBasename.Reservation equalFirst =
+                initial.reserve(firstSuccessorToken);
+        shouldEqual(first, equalFirst);
+        shouldEqual(first.hashCode(), equalFirst.hashCode());
+
+        UUID bigEndianSuccessorToken =
+                UUID.fromString("323e4567-e89b-42d3-a456-426614174002");
+        MagnonceAuthorityStateBasename.Reservation bigEndian =
+                new MagnonceAuthorityStateBasename(
+                                authority, State.OPEN, 16_909_060L, TOKEN)
+                        .reserve(bigEndianSuccessorToken);
+        shouldEqual(bigEndian.selectedCounter(), 16_909_060L);
+        assertNonce(
+                bigEndian,
+                new byte[] {0, 1, 2, 3, 4, 5, 6, (byte) 255, 1, 2, 3, 4});
+        shouldEqual(
+                bigEndian.successor().value(),
+                "magnonce-v1-OPEN-0016909061-323e4567-e89b-42d3-a456-426614174002-"
+                        + "6892c39b4a6d05d4494f4359ac9df304aa918914d4b1acdd767764899cf05b95"
+                        + ".authority");
+
+        UUID finalSuccessorToken =
+                UUID.fromString("423e4567-e89b-42d3-a456-426614174003");
+        MagnonceAuthorityStateBasename.Reservation last =
+                new MagnonceAuthorityStateBasename(
+                                authority, State.OPEN, 4_294_967_295L, TOKEN)
+                        .reserve(finalSuccessorToken);
+        shouldEqual(last.selectedCounter(), 4_294_967_295L);
+        assertNonce(
+                last,
+                new byte[] {
+                    0, 1, 2, 3, 4, 5, 6, (byte) 255,
+                    (byte) 255, (byte) 255, (byte) 255, (byte) 255
+                });
+        shouldEqual(last.successor().state(), State.CLOSED);
+        shouldEqual(last.successor().nextCounter(), 4_294_967_296L);
+        shouldEqual(
+                last.successor().value(),
+                "magnonce-v1-CLOSED-4294967296-423e4567-e89b-42d3-a456-426614174003-"
+                        + "24ec9ea8db82b0212521f9be1e8ba01a38047e68e2c7a52f742aa4b30960bdf5"
+                        + ".authority");
+
+        assertInvalid(() -> initial.reserve(TOKEN));
+        assertInvalid(() -> initial.reserve(null));
+        assertInvalid(() -> initial.reserve(
+                UUID.fromString("223e4567-e89b-52d3-a456-426614174001")));
+        assertInvalid(() -> initial.reserve(
+                UUID.fromString("223e4567-e89b-42d3-7456-426614174001")));
+        assertReservationPrevented(() -> new MagnonceAuthorityStateBasename(
+                        authority, State.CLOSED, 7L, TOKEN)
+                .reserve(firstSuccessorToken));
+    }
+
+    private void assertNonce(
+            MagnonceAuthorityStateBasename.Reservation reservation, byte[] expectedNonce) {
+        shouldEqual(Arrays.equals(reservation.nonce(), expectedNonce), true);
+    }
+
+    private void assertReservationPrevented(Runnable operation) {
+        try {
+            operation.run();
+            throw new AssertionError("Expected CLOSED authority state to prevent reservation");
+        } catch (IllegalArgumentException | IllegalStateException expected) {
+            shouldEqual(true, true);
         }
     }
 

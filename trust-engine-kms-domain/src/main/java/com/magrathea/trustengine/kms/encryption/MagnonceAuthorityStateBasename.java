@@ -73,6 +73,27 @@ public record MagnonceAuthorityStateBasename(
         }
     }
 
+    public Reservation reserve(UUID successorToken) {
+        if (state != State.OPEN
+                || successorToken == null
+                || successorToken.equals(token)
+                || successorToken.version() != 4
+                || successorToken.variant() != 2) {
+            throw new InvalidMagnonceAuthorityStateBasenameException();
+        }
+
+        NonceHighWater.Reservation nonceReservation =
+                new NonceHighWater(nextCounter).reserve(authority.fixedField());
+        long successorCounter = nonceReservation.nextHighWater().value();
+        State successorState = successorCounter == TERMINAL_COUNTER
+                ? State.CLOSED
+                : State.OPEN;
+        MagnonceAuthorityStateBasename successor = new MagnonceAuthorityStateBasename(
+                authority, successorState, successorCounter, successorToken);
+        return new Reservation(
+                nonceReservation.selectedCounter(), nonceReservation.nonce(), successor);
+    }
+
     private static long maximumCounter(State state) {
         return state == State.OPEN ? TERMINAL_COUNTER - 1 : TERMINAL_COUNTER;
     }
@@ -95,6 +116,49 @@ public record MagnonceAuthorityStateBasename(
             return HexFormat.of().formatHex(digest.digest(dynamicState.array()));
         } catch (NoSuchAlgorithmException unavailableSha256) {
             throw new IllegalStateException("SHA-256 is unavailable", unavailableSha256);
+        }
+    }
+
+    public static final class Reservation {
+        private final long selectedCounter;
+        private final byte[] nonce;
+        private final MagnonceAuthorityStateBasename successor;
+
+        private Reservation(
+                long selectedCounter,
+                byte[] nonce,
+                MagnonceAuthorityStateBasename successor) {
+            this.selectedCounter = selectedCounter;
+            this.nonce = nonce.clone();
+            this.successor = successor;
+        }
+
+        public long selectedCounter() {
+            return selectedCounter;
+        }
+
+        public byte[] nonce() {
+            return nonce.clone();
+        }
+
+        public MagnonceAuthorityStateBasename successor() {
+            return successor;
+        }
+
+        @Override
+        public boolean equals(Object candidate) {
+            return this == candidate
+                    || candidate instanceof Reservation other
+                    && selectedCounter == other.selectedCounter
+                    && Arrays.equals(nonce, other.nonce)
+                    && successor.equals(other.successor);
+        }
+
+        @Override
+        public int hashCode() {
+            int result = Long.hashCode(selectedCounter);
+            result = 31 * result + Arrays.hashCode(nonce);
+            return 31 * result + successor.hashCode();
         }
     }
 
