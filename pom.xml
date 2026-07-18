@@ -26,6 +26,9 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
 
+        <!-- Native access -->
+        <jna.version>5.19.1</jna.version>
+
         <!-- YAML -->
         <snakeyaml-engine.version>3.0.1</snakeyaml-engine.version>
 
@@ -52,6 +55,13 @@
 
     <dependencyManagement>
         <dependencies>
+            <!-- Native access -->
+            <dependency>
+                <groupId>net.java.dev.jna</groupId>
+                <artifactId>jna</artifactId>
+                <version>${jna.version}</version>
+            </dependency>
+
             <!-- YAML -->
             <dependency>
                 <groupId>org.snakeyaml</groupId>

@@ -26,5 +26,9 @@
             <groupId>com.magrathea</groupId>
             <artifactId>trust-engine-kms-domain</artifactId>
         </dependency>
+        <dependency>
+            <groupId>net.java.dev.jna</groupId>
+            <artifactId>jna</artifactId>
+        </dependency>
     </dependencies>
 </project>
