@@ -181,26 +181,22 @@ public final class RestrictedLocalMagnonceAuthorityAdapter implements MagnonceAu
         if (uncertainAuthorities.containsKey(directory)) {
             throw new EncryptionNonceAllocationFailureException();
         }
+        ReentrantLock transitionLock = PROCESS_TRANSITION_LOCKS.computeIfAbsent(
+                directory, ignored -> new ReentrantLock());
         for (int attempt = 0; attempt < maxStaleRetries; attempt++) {
-            ObservedAuthority observed;
-            try {
-                observed = observe(bound, directory);
-            } catch (NoSuchFileException staleObservedSource) {
-                continue;
-            }
-            MagnonceAuthorityStateBasename.Reservation selected =
-                    observed.state().reserve(freshToken());
-            Path target = directory.resolve(selected.successor().value());
-            ReentrantLock transitionLock = PROCESS_TRANSITION_LOCKS.computeIfAbsent(
-                    directory, ignored -> new ReentrantLock());
             transitionLock.lock();
             try {
+                validateRoot();
+                ObservedAuthority observed = observe(bound, directory);
+                MagnonceAuthorityStateBasename.Reservation selected =
+                        observed.state().reserve(freshToken());
+                Path target = directory.resolve(selected.successor().value());
                 try {
                     requireStableIdentity(observed);
                     durability.renameNoReplace(observed.path(), target);
                 } catch (NoSuchFileException staleSource) {
-                    if (Files.exists(target, LinkOption.NOFOLLOW_LINKS)
-                            || Files.exists(observed.path(), LinkOption.NOFOLLOW_LINKS)) {
+                    if (!isPositiveStaleTransition(
+                            bound, directory, observed, StaleTransition.RESERVATION)) {
                         throw new EncryptionNonceAllocationFailureException(staleSource);
                     }
                     continue;
@@ -237,29 +233,25 @@ public final class RestrictedLocalMagnonceAuthorityAdapter implements MagnonceAu
         if (uncertainAuthorities.containsKey(directory)) {
             throw new EncryptionNonceAllocationFailureException();
         }
+        ReentrantLock transitionLock = PROCESS_TRANSITION_LOCKS.computeIfAbsent(
+                directory, ignored -> new ReentrantLock());
         for (int attempt = 0; attempt < maxStaleRetries; attempt++) {
-            ObservedAuthority observed;
-            try {
-                observed = observe(bound, directory);
-            } catch (NoSuchFileException staleObservedSource) {
-                continue;
-            }
-            if (observed.state().state() == State.CLOSED) {
-                durability.forceDirectory(directory);
-                return;
-            }
-            MagnonceAuthorityStateBasename successor = observed.state().close(freshToken());
-            Path target = directory.resolve(successor.value());
-            ReentrantLock transitionLock = PROCESS_TRANSITION_LOCKS.computeIfAbsent(
-                    directory, ignored -> new ReentrantLock());
             transitionLock.lock();
             try {
+                validateRoot();
+                ObservedAuthority observed = observe(bound, directory);
+                if (observed.state().state() == State.CLOSED) {
+                    durability.forceDirectory(directory);
+                    return;
+                }
+                MagnonceAuthorityStateBasename successor = observed.state().close(freshToken());
+                Path target = directory.resolve(successor.value());
                 try {
                     requireStableIdentity(observed);
                     durability.renameNoReplace(observed.path(), target);
                 } catch (NoSuchFileException staleSource) {
-                    if (Files.exists(target, LinkOption.NOFOLLOW_LINKS)
-                            || Files.exists(observed.path(), LinkOption.NOFOLLOW_LINKS)) {
+                    if (!isPositiveStaleTransition(
+                            bound, directory, observed, StaleTransition.CLOSURE)) {
                         throw new EncryptionNonceAllocationFailureException(staleSource);
                     }
                     continue;
@@ -323,7 +315,36 @@ public final class RestrictedLocalMagnonceAuthorityAdapter implements MagnonceAu
         }
         MagnonceAuthorityStateBasename state =
                 MagnonceAuthorityStateBasename.parse(parsed, entry.getFileName().toString());
-        return new ObservedAuthority(entry, state, before);
+        return new ObservedAuthority(entry, state, before, directoryAfter);
+    }
+
+    private boolean isPositiveStaleTransition(
+            BoundAuthority bound,
+            Path directory,
+            ObservedAuthority observed,
+            StaleTransition attemptedTransition) throws IOException {
+        validateRoot();
+        FileIdentity currentDirectoryIdentity = validateDirectory(directory);
+        if (!currentDirectoryIdentity.equals(observed.directoryIdentity())) {
+            return false;
+        }
+        ObservedAuthority current = observe(bound, directory);
+        if (!current.directoryIdentity().equals(observed.directoryIdentity())
+                || current.path().equals(observed.path())) {
+            return false;
+        }
+        try {
+            MagnonceAuthorityStateBasename reservationSuccessor = observed.state()
+                    .reserve(current.state().token())
+                    .successor();
+            if (reservationSuccessor.equals(current.state())) {
+                return true;
+            }
+            return attemptedTransition == StaleTransition.CLOSURE
+                    && observed.state().close(current.state().token()).equals(current.state());
+        } catch (RuntimeException invalidSuccessor) {
+            return false;
+        }
     }
 
     private Path soleEntry(Path directory) throws IOException {
@@ -365,9 +386,8 @@ public final class RestrictedLocalMagnonceAuthorityAdapter implements MagnonceAu
         FileIdentity identity = validateDirectoryMetadata(root, DIRECTORY_PERMISSIONS);
         BasicFileAttributes basic = Files.readAttributes(
                 root, BasicFileAttributes.class, LinkOption.NOFOLLOW_LINKS);
-        FileStore store = Files.getFileStore(root);
         if (!storageQualification.matches(
-                root, store, basic.fileKey(), identity.device(), durability)) {
+                root, basic.fileKey(), identity.device(), durability)) {
             throw new EncryptionNonceAllocationFailureException();
         }
     }
@@ -462,7 +482,7 @@ public final class RestrictedLocalMagnonceAuthorityAdapter implements MagnonceAu
         FileStore rightStore = Files.getFileStore(right);
         long rightDevice = fileIdentity(right).device();
         if (!leftStore.equals(rightStore)
-                || !storageQualification.matchesStore(rightStore, rightDevice)) {
+                || !storageQualification.matchesPath(right, rightDevice, durability)) {
             throw new EncryptionNonceAllocationFailureException();
         }
     }
@@ -546,6 +566,14 @@ public final class RestrictedLocalMagnonceAuthorityAdapter implements MagnonceAu
     }
 
     private record ObservedAuthority(
-            Path path, MagnonceAuthorityStateBasename state, FileIdentity identity) {
+            Path path,
+            MagnonceAuthorityStateBasename state,
+            FileIdentity identity,
+            FileIdentity directoryIdentity) {
+    }
+
+    private enum StaleTransition {
+        RESERVATION,
+        CLOSURE
     }
 }

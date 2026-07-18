@@ -29,7 +29,6 @@ import com.magrathea.trustengine.infrastructure.kms.key.FileChannelCustodyPublic
 import com.magrathea.trustengine.infrastructure.kms.key.FileChannelRecoveryIndexDurability;
 import com.magrathea.trustengine.infrastructure.kms.key.ExternallyGovernedMagnonceDeploymentAttestation;
 import com.magrathea.trustengine.infrastructure.kms.key.ExternallyGovernedMagnonceDeploymentAttestation.DeploymentScope;
-import com.magrathea.trustengine.infrastructure.kms.key.ExternallyGovernedMagnonceDeploymentAttestation.FileStoreIdentity;
 import com.magrathea.trustengine.infrastructure.kms.key.ExternallyGovernedMagnonceDeploymentAttestation.OperatingSystemIdentity;
 import com.magrathea.trustengine.infrastructure.kms.key.KmsOsAccountIdentity;
 import com.magrathea.trustengine.infrastructure.kms.key.LinuxRenameat2MagnonceTransitionDurability;
@@ -58,7 +57,6 @@ import java.lang.reflect.RecordComponent;
 import java.nio.ByteBuffer;
 import java.nio.channels.FileChannel;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.FileStore;
 import java.nio.file.Files;
 import java.nio.file.LinkOption;
 import java.nio.file.Path;
@@ -969,7 +967,6 @@ public class KmsKeyLifecycleSteps {
     private static ExternallyGovernedMagnonceDeploymentAttestation testOnlyAttestation(
             Path exactRoot, LinuxRenameat2MagnonceTransitionDurability boundary)
             throws IOException {
-        FileStore store = Files.getFileStore(exactRoot);
         BasicFileAttributes attributes = Files.readAttributes(
                 exactRoot, BasicFileAttributes.class, LinkOption.NOFOLLOW_LINKS);
         long device = ((Number) Files.getAttribute(
@@ -978,7 +975,6 @@ public class KmsKeyLifecycleSteps {
         return new ExternallyGovernedMagnonceDeploymentAttestation(
                 "TEST-ONLY external governed AES fixture; not deployment assurance",
                 exactRoot,
-                new FileStoreIdentity(store.name(), store.type(), store.toString()),
                 device,
                 attributes.fileKey().toString(),
                 new OperatingSystemIdentity(
@@ -986,8 +982,8 @@ public class KmsKeyLifecycleSteps {
                         System.getProperty("os.version"),
                         System.getProperty("os.arch")),
                 boundary.boundaryIdentity(),
-                store.toString(),
-                store.name() + ":" + store.type(),
+                MagnonceStorageQualification.currentMountIdentity(exactRoot),
+                MagnonceStorageQualification.currentStorageStackIdentity(exactRoot),
                 DeploymentScope.HOST_LOCAL_ONE_PROCESS,
                 true,
                 true,

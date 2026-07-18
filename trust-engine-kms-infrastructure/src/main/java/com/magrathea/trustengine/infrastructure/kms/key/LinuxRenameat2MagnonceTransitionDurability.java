@@ -5,8 +5,10 @@ import com.sun.jna.LastErrorException;
 import com.sun.jna.Native;
 import com.sun.jna.NativeLibrary;
 import com.sun.jna.Platform;
-import java.io.File;
+import com.sun.jna.Pointer;
+import com.sun.jna.Structure;
 import java.io.IOException;
+import java.io.InputStream;
 import java.nio.ByteBuffer;
 import java.nio.CharBuffer;
 import java.nio.charset.CharacterCodingException;
@@ -16,7 +18,12 @@ import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.FileAlreadyExistsException;
 import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
+import java.nio.file.attribute.BasicFileAttributes;
 import java.nio.file.attribute.PosixFilePermission;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.util.HexFormat;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 
@@ -38,8 +45,9 @@ public final class LinuxRenameat2MagnonceTransitionDurability
             new FileChannelMagnonceTransitionDurability();
     private final NativeLibrary libc;
     private final Function renameat2;
+    private final Function dladdr;
     private final Charset nativeCharset;
-    private final String boundaryIdentity;
+    private final NativeProviderIdentity loadedProviderIdentity;
 
     public LinuxRenameat2MagnonceTransitionDurability() {
         if (!Platform.isLinux()) {
@@ -48,9 +56,10 @@ public final class LinuxRenameat2MagnonceTransitionDurability
         try {
             libc = NativeLibrary.getInstance(Platform.C_LIBRARY_NAME);
             renameat2 = libc.getFunction("renameat2");
+            dladdr = libc.getFunction("dladdr");
             nativeCharset = Charset.forName(Native.getDefaultStringEncoding());
-            boundaryIdentity = boundaryIdentity(libc, nativeCharset);
-        } catch (LinkageError | RuntimeException unavailable) {
+            loadedProviderIdentity = resolveExactProviderIdentity();
+        } catch (IOException | LinkageError | RuntimeException unavailable) {
             throw new IllegalStateException("Linux renameat2 boundary is unavailable", unavailable);
         }
     }
@@ -96,7 +105,21 @@ public final class LinuxRenameat2MagnonceTransitionDurability
 
     @Override
     public String boundaryIdentity() {
-        return boundaryIdentity;
+        try {
+            NativeProviderIdentity current = resolveExactProviderIdentity();
+            if (!loadedProviderIdentity.equals(current)) {
+                throw new IllegalStateException("Linux renameat2 provider identity is stale");
+            }
+            String jnaVersion = Native.class.getPackage().getImplementationVersion();
+            if (jnaVersion == null || jnaVersion.isBlank()) {
+                jnaVersion = "unreported";
+            }
+            return "JNA/" + jnaVersion + ":" + current
+                    + ":renameat2(RENAME_NOREPLACE):" + nativeCharset.name();
+        } catch (IOException unresolved) {
+            throw new IllegalStateException(
+                    "Linux renameat2 provider identity cannot be revalidated", unresolved);
+        }
     }
 
     @Override
@@ -148,16 +171,77 @@ public final class LinuxRenameat2MagnonceTransitionDurability
         };
     }
 
-    private static String boundaryIdentity(NativeLibrary library, Charset charset) {
-        File file = library.getFile();
-        String libraryIdentity = file == null
-                ? library.getName()
-                : file.getAbsoluteFile().toPath().normalize().toString();
-        String jnaVersion = Native.class.getPackage().getImplementationVersion();
-        if (jnaVersion == null || jnaVersion.isBlank()) {
-            jnaVersion = "unreported";
+    private NativeProviderIdentity resolveExactProviderIdentity() throws IOException {
+        DlInfo info = new DlInfo();
+        int resolved;
+        try {
+            resolved = dladdr.invokeInt(new Object[] {renameat2, info.getPointer()});
+            info.read();
+        } catch (LinkageError | RuntimeException failure) {
+            throw new IOException("Linux renameat2 provider cannot be resolved", failure);
         }
-        return "JNA/" + jnaVersion + ":" + libraryIdentity
-                + ":renameat2(RENAME_NOREPLACE):" + charset.name();
+        if (resolved == 0 || info.libraryPath == null || info.symbolName == null
+                || info.libraryBase == null || info.symbolAddress == null) {
+            throw new IOException("Linux renameat2 provider cannot be resolved exactly");
+        }
+        String symbolName = info.symbolName.getString(0, nativeCharset.name());
+        if (!"renameat2".equals(symbolName)
+                || Pointer.nativeValue(info.symbolAddress) != Pointer.nativeValue(renameat2)) {
+            throw new IOException("Linux renameat2 symbol identity is indeterminate");
+        }
+        Path canonicalLibrary = Path.of(info.libraryPath.getString(0, nativeCharset.name()))
+                .toRealPath();
+        BasicFileAttributes basic = java.nio.file.Files.readAttributes(
+                canonicalLibrary, BasicFileAttributes.class);
+        Object fileKey = Objects.requireNonNull(basic.fileKey(), "nativeProviderFileKey");
+        Map<String, Object> unix = java.nio.file.Files.readAttributes(
+                canonicalLibrary, "unix:dev,ino");
+        return new NativeProviderIdentity(
+                canonicalLibrary,
+                ((Number) unix.get("dev")).longValue(),
+                ((Number) unix.get("ino")).longValue(),
+                fileKey.toString(),
+                basic.size(),
+                sha256(canonicalLibrary),
+                symbolName,
+                Pointer.nativeValue(info.libraryBase),
+                Pointer.nativeValue(info.symbolAddress));
+    }
+
+    private static String sha256(Path path) throws IOException {
+        try {
+            MessageDigest digest = MessageDigest.getInstance("SHA-256");
+            try (InputStream input = java.nio.file.Files.newInputStream(path)) {
+                byte[] buffer = new byte[16_384];
+                for (int read; (read = input.read(buffer)) >= 0; ) {
+                    if (read > 0) {
+                        digest.update(buffer, 0, read);
+                    }
+                }
+            }
+            return HexFormat.of().formatHex(digest.digest());
+        } catch (NoSuchAlgorithmException unavailable) {
+            throw new IOException("SHA-256 is unavailable", unavailable);
+        }
+    }
+
+    @Structure.FieldOrder({"libraryPath", "libraryBase", "symbolName", "symbolAddress"})
+    public static final class DlInfo extends Structure {
+        public Pointer libraryPath;
+        public Pointer libraryBase;
+        public Pointer symbolName;
+        public Pointer symbolAddress;
+    }
+
+    private record NativeProviderIdentity(
+            Path canonicalLibraryPath,
+            long device,
+            long inode,
+            String fileKey,
+            long size,
+            String sha256,
+            String symbolName,
+            long libraryBaseAddress,
+            long symbolAddress) {
     }
 }

@@ -2,6 +2,7 @@ package com.magrathea.trustengine.infrastructure.kms.key;
 
 import java.nio.file.Path;
 import java.time.Instant;
+import java.util.List;
 import java.util.Objects;
 
 /**
@@ -13,13 +14,12 @@ import java.util.Objects;
 public record ExternallyGovernedMagnonceDeploymentAttestation(
         String governanceReference,
         Path exactNormalizedRoot,
-        FileStoreIdentity exactFileStore,
         long exactDevice,
         String exactRootFileKey,
         OperatingSystemIdentity actualOperatingSystem,
         String actualNativeBoundaryIdentity,
-        String actualMountIdentity,
-        String actualStorageStackIdentity,
+        LinuxMountIdentity actualMountIdentity,
+        StorageStackIdentity actualStorageStackIdentity,
         DeploymentScope deploymentScope,
         boolean renameat2NoReplaceQualified,
         boolean directoryFsyncCrashPersistenceQualified,
@@ -33,14 +33,14 @@ public record ExternallyGovernedMagnonceDeploymentAttestation(
         if (!exactNormalizedRoot.equals(exactNormalizedRoot.normalize())) {
             throw new IllegalArgumentException("Attested MAGNONCE root must already be normalized");
         }
-        exactFileStore = Objects.requireNonNull(exactFileStore, "exactFileStore");
         exactRootFileKey = required(exactRootFileKey, "exactRootFileKey");
         actualOperatingSystem = Objects.requireNonNull(
                 actualOperatingSystem, "actualOperatingSystem");
         actualNativeBoundaryIdentity = required(
                 actualNativeBoundaryIdentity, "actualNativeBoundaryIdentity");
-        actualMountIdentity = required(actualMountIdentity, "actualMountIdentity");
-        actualStorageStackIdentity = required(
+        actualMountIdentity = Objects.requireNonNull(
+                actualMountIdentity, "actualMountIdentity");
+        actualStorageStackIdentity = Objects.requireNonNull(
                 actualStorageStackIdentity, "actualStorageStackIdentity");
         deploymentScope = Objects.requireNonNull(deploymentScope, "deploymentScope");
         attestedAt = Objects.requireNonNull(attestedAt, "attestedAt");
@@ -58,12 +58,42 @@ public record ExternallyGovernedMagnonceDeploymentAttestation(
         return present;
     }
 
-    /** Exact runtime file-store identity stated by the external attestation. */
-    public record FileStoreIdentity(String name, String type, String description) {
-        public FileStoreIdentity {
-            name = required(name, "fileStore.name");
-            type = required(type, "fileStore.type");
-            description = required(description, "fileStore.description");
+    /** Exact decoded Linux mountinfo entry stated by the external attestation. */
+    public record LinuxMountIdentity(
+            int mountId,
+            int parentMountId,
+            String majorMinor,
+            String mountRoot,
+            String mountPoint,
+            String mountOptions,
+            List<String> optionalFields,
+            String fileSystemType,
+            String mountSource,
+            String superOptions) {
+        public LinuxMountIdentity {
+            if (mountId <= 0 || parentMountId < 0) {
+                throw new IllegalArgumentException("mount IDs are invalid");
+            }
+            majorMinor = required(majorMinor, "mount.majorMinor");
+            mountRoot = required(mountRoot, "mount.mountRoot");
+            mountPoint = required(mountPoint, "mount.mountPoint");
+            mountOptions = required(mountOptions, "mount.mountOptions");
+            optionalFields = List.copyOf(Objects.requireNonNull(
+                    optionalFields, "mount.optionalFields"));
+            fileSystemType = required(fileSystemType, "mount.fileSystemType");
+            mountSource = required(mountSource, "mount.mountSource");
+            superOptions = required(superOptions, "mount.superOptions");
+        }
+    }
+
+    /** Exact root and mount facts stated as the governed host-local storage-stack identity. */
+    public record StorageStackIdentity(
+            long rootDevice,
+            String rootFileKey,
+            LinuxMountIdentity exactMount) {
+        public StorageStackIdentity {
+            rootFileKey = required(rootFileKey, "storageStack.rootFileKey");
+            exactMount = Objects.requireNonNull(exactMount, "storageStack.exactMount");
         }
     }
 
