@@ -37,6 +37,7 @@ public final class PolicyEnforcedAesOperationAdmissionUseCase {
     private final RecoverableKeyCustodyPort custody;
     private final ActivePolicySnapshotPort activePolicySnapshot;
     private final PolicyDenialAuditPort policyDenialAudit;
+    private final KeyUseAdmissionPort keyUseAdmission;
     private final AesProviderEntryPort providerEntry;
     private final Clock clock;
     private final PolicyEvaluator policyEvaluator;
@@ -46,6 +47,7 @@ public final class PolicyEnforcedAesOperationAdmissionUseCase {
             RecoverableKeyCustodyPort custody,
             ActivePolicySnapshotPort activePolicySnapshot,
             PolicyDenialAuditPort policyDenialAudit,
+            KeyUseAdmissionPort keyUseAdmission,
             AesProviderEntryPort providerEntry,
             Clock clock) {
         this.authorization = Objects.requireNonNull(authorization, "authorization");
@@ -53,6 +55,7 @@ public final class PolicyEnforcedAesOperationAdmissionUseCase {
         this.activePolicySnapshot =
                 Objects.requireNonNull(activePolicySnapshot, "activePolicySnapshot");
         this.policyDenialAudit = Objects.requireNonNull(policyDenialAudit, "policyDenialAudit");
+        this.keyUseAdmission = Objects.requireNonNull(keyUseAdmission, "keyUseAdmission");
         this.providerEntry = Objects.requireNonNull(providerEntry, "providerEntry");
         this.clock = Objects.requireNonNull(clock, "clock");
         this.policyEvaluator = new PolicyEvaluator();
@@ -110,7 +113,10 @@ public final class PolicyEnforcedAesOperationAdmissionUseCase {
         requireLifecycleEligibility(exactKeyHandle, metadata);
         requireIntrinsicUsage(exactKeyHandle, metadata, policyOperation, intrinsicUsage);
         reconcileOrEvaluate(caller, exactEvaluationId, exactKeyHandle, policyOperation);
-        enterProvider(exactKeyHandle, exactScheme, policyOperation);
+        try (KeyUseAdmissionPort.Admission ignored =
+                keyUseAdmission.admitCryptographicUse(exactKeyHandle)) {
+            enterProvider(exactKeyHandle, exactScheme, policyOperation);
+        }
     }
 
     private void authorize(

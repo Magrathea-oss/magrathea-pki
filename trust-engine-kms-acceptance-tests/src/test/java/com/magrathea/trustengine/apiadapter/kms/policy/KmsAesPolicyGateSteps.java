@@ -11,6 +11,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.magrathea.trustengine.application.kms.key.AesOperationAuthorizationPort;
 import com.magrathea.trustengine.application.kms.key.AesProviderEntryPort;
+import com.magrathea.trustengine.application.kms.key.InProcessKeyUseAdmissionCoordinator;
 import com.magrathea.trustengine.application.kms.key.KeyPolicyDeniedException;
 import com.magrathea.trustengine.application.kms.key.KeyUsageDeniedException;
 import com.magrathea.trustengine.application.kms.key.PolicyDenialAuditPort;
@@ -345,6 +346,7 @@ public class KmsAesPolicyGateSteps {
                             return allowSnapshot;
                         },
                         denialAudit,
+                        new InProcessKeyUseAdmissionCoordinator(),
                         providerEntry,
                         Clock.fixed(FIXED_TIME, ZoneOffset.UTC));
 
@@ -489,6 +491,7 @@ public class KmsAesPolicyGateSteps {
                     return configuredSnapshot;
                 },
                 observedDenialPort,
+                new InProcessKeyUseAdmissionCoordinator(),
                 providerEntry,
                 Clock.fixed(FIXED_TIME, ZoneOffset.UTC));
     }

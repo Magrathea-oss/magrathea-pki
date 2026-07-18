@@ -150,6 +150,7 @@ public final class KmsNonceAllocationSteps {
     private int substitutedOutcomeIndex;
     private CountDownLatch providerEntered;
     private CountDownLatch releaseProvider;
+    private InProcessKeyUseAdmissionCoordinator operationAdmissionCoordinator;
 
     @Given("a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization")
     public void canonicalHandle() throws IOException {
@@ -713,6 +714,7 @@ public final class KmsNonceAllocationSteps {
 
     private void disableWithDrain() throws Exception {
         InProcessKeyUseAdmissionCoordinator coordinator = new InProcessKeyUseAdmissionCoordinator();
+        operationAdmissionCoordinator = coordinator;
         MemoryCustody custody = new MemoryCustody(enabledMetadata(), CONTEXT);
         providerEntered = new CountDownLatch(1);
         releaseProvider = new CountDownLatch(1);
@@ -828,8 +830,15 @@ public final class KmsNonceAllocationSteps {
                 custody,
                 allowingSnapshot(),
                 emptyDenialAudit(),
+                activeAdmissionCoordinator(),
                 provider,
                 CLOCK);
+    }
+
+    private InProcessKeyUseAdmissionCoordinator activeAdmissionCoordinator() {
+        return operationAdmissionCoordinator == null
+                ? new InProcessKeyUseAdmissionCoordinator()
+                : operationAdmissionCoordinator;
     }
 
     private static ActivePolicySnapshotPort allowingSnapshot() {
