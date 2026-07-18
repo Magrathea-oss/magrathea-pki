@@ -487,7 +487,8 @@ public final class KmsNonceAllocationSteps {
                         "mismatched-boundary",
                         "absent-qualification",
                         "blank-evidence",
-                        "no-built-in-filesystem-allowlist"),
+                        "no-built-in-filesystem-allowlist",
+                        "java-atomic-move-no-replace"),
                 Set.copyOf(adversarialProbes));
         assertEquals(beforeName, afterName);
         assertArrayEquals(beforeBytes, afterBytes);
@@ -1125,6 +1126,27 @@ public final class KmsNonceAllocationSteps {
                 "com.magrathea.trustengine.infrastructure.kms.key."
                         + "RestrictedLocalMagnonceStorageQualification"));
         adversarialProbes.add("no-built-in-filesystem-allowlist");
+        assertSelectedJavaBoundaryHasAtomicNoReplace();
+    }
+
+    private void assertSelectedJavaBoundaryHasAtomicNoReplace() throws Exception {
+        Path probeDirectory = Files.createTempDirectory(root, "java-atomic-no-replace-");
+        Path source = probeDirectory.resolve("observed-source");
+        Path target = probeDirectory.resolve("absent-successor-lost-precondition");
+        Files.writeString(source, "SOURCE", StandardOpenOption.CREATE_NEW);
+        Files.writeString(target, "WINNER", StandardOpenOption.CREATE_NEW);
+        try {
+            assertEquals(Files.getFileStore(source), Files.getFileStore(target));
+            assertThrows(FileAlreadyExistsException.class, () -> Files.move(
+                    source, target, StandardCopyOption.ATOMIC_MOVE));
+            assertEquals("SOURCE", Files.readString(source));
+            assertEquals("WINNER", Files.readString(target));
+            adversarialProbes.add("java-atomic-move-no-replace");
+        } finally {
+            Files.deleteIfExists(source);
+            Files.deleteIfExists(target);
+            Files.deleteIfExists(probeDirectory);
+        }
     }
 
     private void assertUnsafeFixtureFails(String label, FixtureMutation mutation) throws Exception {
