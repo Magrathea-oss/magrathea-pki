@@ -1,0 +1,246 @@
+{
+  "schemaVersion": "dataset-curation-quality-rejection-correction-overlay-v1",
+  "episodeId": "0072-magnonce-authority-strict-parsing",
+  "status": "CORRECTED_PENDING_FRESH_INDEPENDENT_REREVIEW",
+  "scope": "APPEND_ONLY_QUALITY_REJECTION_AND_SUCCESS_OUTPUT_MINIMIZATION",
+  "curatorDecision": {
+    "curatorStatus": "QUALITY_REJECTED",
+    "decision": "REJECT_SFT_PROMOTION",
+    "reviewScope": "SFT_TRAINABILITY_AND_OUTPUT_MINIMIZATION",
+    "promotionAuthorized": false,
+    "behaviorVerificationPreserved": true,
+    "traceId": "29d16026-6d88-47c9-85c6-c3489c90203e",
+    "promptVersion": "bdd-java-dataset-curator-v2",
+    "captureMode": "RAW_EVENT_STREAM",
+    "reviewedDatasetCommit": "5f68ca0d27a858e2a3e1ff7df0724a8637ef4ea8",
+    "reviewedDatasetTree": "cdbc8f6976362471699d1c9e65b654dd712def50",
+    "persistedReview": {
+      "path": "docs/dataset/artifacts/final-curation/0072-independent-review.json",
+      "sha256": "b3b821746b30d81c5d9fd73b417553f5fc5626136ff5d425ac16313528e3edc3",
+      "byteSize": 8058,
+      "status": "QUALITY_REJECTED"
+    },
+    "sealedTrace": {
+      "events": {
+        "path": "trajectory://019f5dc5-436e-7600-9301-15f4d2cd4e03/29d16026-6d88-47c9-85c6-c3489c90203e/events.jsonl",
+        "sha256": "6487e36dac23b9d60aae0d9374560884381ec9a4275090609a6a638cf9bbf710",
+        "mediaType": "application/x-ndjson",
+        "byteSize": 2118514
+      },
+      "metadata": {
+        "path": "trajectory://019f5dc5-436e-7600-9301-15f4d2cd4e03/29d16026-6d88-47c9-85c6-c3489c90203e/metadata.json",
+        "sha256": "73e98df1462fbc61f388552d01ceaeca57cedf181c644c29893077104657b0a0",
+        "mediaType": "application/json",
+        "byteSize": 169818
+      },
+      "seal": {
+        "path": "trajectory://019f5dc5-436e-7600-9301-15f4d2cd4e03/29d16026-6d88-47c9-85c6-c3489c90203e/seal.json",
+        "sha256": "72ad2c8f497c872d9eb56925de2039085bc81835f967523427011084205698bf",
+        "mediaType": "application/json",
+        "byteSize": 338025
+      },
+      "eventCount": 253,
+      "finalEventHash": "8cd3d5a4d3c2959598c1ccb3ad331c16a434f11495adc81db9364e959ad28368",
+      "assistantToolCalls": 60,
+      "toolExecutionStarts": 60,
+      "toolExecutionEnds": 60,
+      "complete": true,
+      "exitCode": 0,
+      "changedFiles": []
+    },
+    "blockingFindings": [
+      "The unchanged 81,933-byte reviewed candidate retained two 10,192-byte successful full-domain listings that match on 86 of 87 lines and duplicate 10,119 bytes; only the final 58/58 versus 59/59 count line differs."
+    ]
+  },
+  "immutableSources": {
+    "rawEpisode": {
+      "path": "docs/dataset/raw/v2/0072-magnonce-authority-strict-parsing.json",
+      "sha256": "ad638173c2b961777c496ff713081cb371480beb8cc68539dcf3057ca8aeb8d2",
+      "byteSize": 121527,
+      "unchanged": true
+    },
+    "reviewedQuarantinedSft": {
+      "path": "docs/dataset/curated/quarantine/0072-magnonce-authority-strict-parsing.messages.json",
+      "sha256": "6cb926889f3e2cfdd604e8e65d50cb2e4aca1ec9fabe5be054489edaeabcda06",
+      "byteSize": 81933,
+      "messagesCanonicalSha256": "12b8eb5719d91b12abe8794599763d9d67da8ae372987e00439327c13a8df5c9",
+      "messageCount": 42,
+      "structuredToolPairs": 20,
+      "unchanged": true,
+      "curatorDisposition": "QUALITY_REJECTED_NO_PROMOTION"
+    },
+    "traceValidation": {
+      "path": "docs/dataset/artifacts/0072-magnonce-authority-strict-parsing/trace-validation.json",
+      "sha256": "e08c5ed7cbf8968f173a1f49d7270f5f52e3a866cae08053d4774a9585463037",
+      "byteSize": 25714,
+      "unchanged": true
+    },
+    "verificationEvidence": {
+      "path": "docs/dataset/artifacts/0072-magnonce-authority-strict-parsing/verification-evidence.json",
+      "sha256": "4eef699ddf266c4719b70bd3aaa3383148005ded2da7a5b1d579e68be2b363dd",
+      "byteSize": 9285,
+      "unchanged": true
+    },
+    "implementationPatch": {
+      "path": "docs/dataset/artifacts/0072-magnonce-authority-strict-parsing/worktree.patch",
+      "sha256": "c9570c71b8ec1b29acdc4160da971858b174f576d0b699fd1a94142ecc5f8449",
+      "byteSize": 12426,
+      "unchanged": true
+    },
+    "sourceTrace": {
+      "traceId": "9a03acb4-205b-4461-a68c-d9cee907084a",
+      "eventsSha256": "1da6d93785d747b5662c7da3da9fb550567498075ff8906366dab8f350e4addf",
+      "metadataSha256": "842fb40f8a1c413b54f5505230b33a3b2a62136727047d6d9b36e871e54ada1d",
+      "sealSha256": "6850c2282c4ea42dd57b3e0a1dadd17d61a19d2104fca65de4029b5b7bd21dcb",
+      "eventCount": 256,
+      "finalEventHash": "2efe53036b05382351dc8a5ddb6c8896cd2bd4fb473f663773486ba60ef7a3b1",
+      "toolPairing": "50/50/50",
+      "referencesUnchanged": true
+    }
+  },
+  "correctedDerivedCandidate": {
+    "status": "CORRECTED_PENDING_FRESH_INDEPENDENT_REREVIEW",
+    "path": "docs/dataset/curated/quarantine/0072-magnonce-authority-strict-parsing.minimized-6cb92688.messages.json",
+    "filenameSuffixBinding": "The suffix 6cb92688 is the leading eight hexadecimal characters of the immutable reviewed candidate SHA-256.",
+    "sha256": "c978b9d40e2ecf04afc8d7a97643a6d309b0fd6fb1ef03fc79c37fadf8a397f8",
+    "byteSize": 66184,
+    "messageCount": 42,
+    "structuredToolPairs": 20,
+    "messagesCanonicalSha256": "689a181dd945f5d7388a7d281eaa9f17f496afdcd9565c3644ed081d466967a4",
+    "derivedFromRawEpisodeSha256": "ad638173c2b961777c496ff713081cb371480beb8cc68539dcf3057ca8aeb8d2",
+    "derivedFromReviewedCandidateSha256": "6cb926889f3e2cfdd604e8e65d50cb2e4aca1ec9fabe5be054489edaeabcda06",
+    "collapsedObservations": [
+      {
+        "purpose": "pre-edit full-domain JavaSpec baseline",
+        "toolCallId": "call_3B0opG0GEGFY52U2lN5EHakR|fc_003d5b7e95498344016a5b0e364d44819194d8995da4bd2b8b",
+        "sourceObservationSha256": "1e42bd938f63450bd815e636c36ecc06cb4d3bf9246be198dd6e48aa3f40efdf",
+        "sourceObservationByteSize": 10192,
+        "sourceObservationLineCount": 87,
+        "omittedRepetitiveSuccessfulListingLines": 84,
+        "retainedExactEvidence": [
+          "Found 42 specification(s) in src/test/java.",
+          "Compilation up to date (120 source file(s), target/javaspec-classes).",
+          "Examples: 58 total, 58 passed, 0 failed, 0 broken, 0 skipped, 0 pending."
+        ]
+      },
+      {
+        "purpose": "final full-domain JavaSpec verification",
+        "toolCallId": "call_9BEr4Gbmk3Yb9ItBhs7PWCQ0|fc_003d5b7e95498344016a5b122dbca48191bfbe068ba21767e4",
+        "sourceObservationSha256": "a426499cff5041ea9362aaf4af487ffa28d9315149a5d5ed99cac44e08eb8b30",
+        "sourceObservationByteSize": 10192,
+        "sourceObservationLineCount": 87,
+        "omittedRepetitiveSuccessfulListingLines": 84,
+        "retainedExactEvidence": [
+          "Found 42 specification(s) in src/test/java.",
+          "Compilation up to date (120 source file(s), target/javaspec-classes).",
+          "Examples: 59 total, 59 passed, 0 failed, 0 broken, 0 skipped, 0 pending."
+        ]
+      }
+    ],
+    "causalEvidencePreserved": [
+      "capture and pre-baseline launcher fingerprint",
+      "pre-edit source hashes and both 58/58 JavaSpec/Maven baselines",
+      "complete specification edit and meaningful missing-member compilation RED",
+      "complete smallest production GREEN edit and selected 1/1 GREEN",
+      "complete post-first-GREEN boundary-refinement edit and rerun chronology",
+      "subject 2/2, full-domain 59/59, Maven 59/59, zero-pending final verification",
+      "absent compilation-RED report, tool-registry mismatch, and trace-gap warnings",
+      "exact two-path staging, complete cached patch, commit, final Git scope, partial requirement scope, and partition"
+    ],
+    "validator": "PASS_VALIDATE_SFT_CANDIDATE",
+    "promotionAuthorized": false
+  },
+  "partitionPreservation": {
+    "partitionFamily": "kms-aes-gcm-vocabulary",
+    "requiredCoPartitioning": [
+      "0063-closed-adr0013-aes-vocabulary",
+      "0064-keymetadata-aes-compatibility-eligibility",
+      "0065-nonce-fixed-field-immutable-eight-byte",
+      "0066-nonce-high-water-reservation",
+      "0067-magraead-v1-envelope",
+      "0068-aes-key-use-audit-event",
+      "0069-aes-operation-failure-code-vocabulary",
+      "0070-keymetadata-empty-usages-least-capability",
+      "0071-magnonce-authority-canonical-encoding",
+      "0072-magnonce-authority-strict-parsing"
+    ],
+    "futureContinuationsMustRemainInFamily": true,
+    "preserved": true
+  },
+  "warningsPreserved": {
+    "toolRegistry": {
+      "runtimeCombinedFingerprint": "e173ee8606117faa8c98e39f2a851f2206b1505f9e1b60cb68e039bd33ad057d",
+      "metadataCombinedFingerprint": "e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5",
+      "handoffCombinedFingerprint": "e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5",
+      "valuesAgree": false,
+      "disposition": "NON_BLOCKING_PROVENANCE_WARNING_PENDING_FRESH_INDEPENDENT_REREVIEW"
+    },
+    "traceGap": {
+      "duration": "PT21M01.042S",
+      "largestEventGap": "PT9M59.145S",
+      "largestGapEndsBeforeSequence": 153,
+      "disposition": "DISCLOSED_WITHOUT_INVENTING_MISSING_ACTIONS"
+    },
+    "redReport": "ABSENT_COMPILATION_FAILED_BEFORE_REPORT",
+    "curatorRuntimeReplay": "NOT_EXECUTED_UNDER_READ_ONLY_CONSTRAINT"
+  },
+  "effectiveStatus": {
+    "recordedCurationStatus": "BEHAVIOR_VERIFIED",
+    "effectiveCurationStatus": "BEHAVIOR_VERIFIED",
+    "reviewedDerivedSftViewStatus": "QUALITY_REJECTED_QUARANTINED",
+    "correctedDerivedSftViewStatus": "CORRECTED_PENDING_FRESH_INDEPENDENT_REREVIEW",
+    "correctionStatus": "CORRECTED_PENDING_FRESH_INDEPENDENT_REREVIEW",
+    "sftEligibility": "NEEDS_HUMAN_REVIEW",
+    "promotionBlocked": true,
+    "independentCuratorReviewRequested": true,
+    "curatorRereviewRequired": true,
+    "evaluationEligibility": "NOT_ELIGIBLE",
+    "rlSidecar": "NOT_EMITTED",
+    "preferenceArtifact": "NOT_EMITTED",
+    "evaluationArtifact": "NOT_EMITTED",
+    "promotionArtifact": "NOT_EMITTED",
+    "rlPreferenceEvaluationOutputs": "ABSENT"
+  },
+  "validation": {
+    "status": "PASS_PENDING_FRESH_INDEPENDENT_REREVIEW",
+    "rawEpisodeImmutability": "PASS_SHA256_ad638173c2b961777c496ff713081cb371480beb8cc68539dcf3057ca8aeb8d2",
+    "reviewedCandidateImmutability": "PASS_SHA256_6cb926889f3e2cfdd604e8e65d50cb2e4aca1ec9fabe5be054489edaeabcda06",
+    "curatorNonapprovalPersistence": "PASS_SHA256_b3b821746b30d81c5d9fd73b417553f5fc5626136ff5d425ac16313528e3edc3",
+    "minimizedCandidateValidator": "PASS_SHA256_c978b9d40e2ecf04afc8d7a97643a6d309b0fd6fb1ef03fc79c37fadf8a397f8",
+    "candidateStatus": "QUARANTINED_PROMOTION_BLOCKED",
+    "freshIndependentRereview": "REQUIRED",
+    "agentContractValidator": "PREEXISTING_PROJECT_POLICY_TEXT_FAILURE_OUTSIDE_DATASET_WRITE_SCOPE"
+  },
+  "freshRereviewHandoff": {
+    "required": true,
+    "status": "PENDING_FRESH_INDEPENDENT_REVIEW",
+    "reviewer": "dataset-curator",
+    "artifactPath": "docs/dataset/curated/quarantine/0072-magnonce-authority-strict-parsing.minimized-6cb92688.messages.json",
+    "artifactSha256": "c978b9d40e2ecf04afc8d7a97643a6d309b0fd6fb1ef03fc79c37fadf8a397f8",
+    "artifactByteSize": 66184,
+    "messageCount": 42,
+    "structuredToolPairs": 20,
+    "messagesCanonicalSha256": "689a181dd945f5d7388a7d281eaa9f17f496afdcd9565c3644ed081d466967a4",
+    "rawEpisodeSha256": "ad638173c2b961777c496ff713081cb371480beb8cc68539dcf3057ca8aeb8d2",
+    "reviewedCandidateSha256": "6cb926889f3e2cfdd604e8e65d50cb2e4aca1ec9fabe5be054489edaeabcda06",
+    "qualityRejectionReviewPath": "docs/dataset/artifacts/final-curation/0072-independent-review.json",
+    "qualityRejectionReviewSha256": "b3b821746b30d81c5d9fd73b417553f5fc5626136ff5d425ac16313528e3edc3",
+    "rejectionOverlayPath": "docs/dataset/artifacts/0072-magnonce-authority-strict-parsing/curator-rejection-overlay.json",
+    "partitionFamily": "kms-aes-gcm-vocabulary",
+    "requestedDecision": "FRESH_INDEPENDENT_SFT_REREVIEW",
+    "requiredChecks": [
+      "Bind exact unchanged raw and reviewed-candidate hashes, exact minimized-candidate hash, rejection review, and rejection overlay.",
+      "Confirm only the 84 repetitive successful per-subject listing lines in each identified 10,192-byte observation were collapsed and all retained evidence is source-faithful.",
+      "Confirm complete missing-member compilation RED, specification and production edits, first GREEN, boundary-refinement edit and rerun chronology, subject/domain/Maven final verification, and exact patch/scope remain present.",
+      "Confirm tool-registry valuesAgree=false, PT9M59.145S trace gap, absent RED report, partial case-24 boundary, and no-curator-replay disclosures remain present.",
+      "Confirm kms-aes-gcm-vocabulary co-partitioning with episodes 0063 through 0071 and future continuation grouping remain preserved.",
+      "Confirm promotion remains blocked unless a fresh curator explicitly approves the exact minimized candidate and overlay."
+    ],
+    "prohibitedOutputs": [
+      "PROMOTION",
+      "RL",
+      "PREFERENCE",
+      "EVALUATION"
+    ]
+  }
+}

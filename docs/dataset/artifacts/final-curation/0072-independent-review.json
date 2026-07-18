@@ -1,0 +1,186 @@
+{
+  "schemaVersion": "independent-sft-review-v1",
+  "reviewId": "review0072-success-output-minimization",
+  "episodeId": "0072-magnonce-authority-strict-parsing",
+  "decision": "QUALITY_REJECTED",
+  "reviewer": "dataset-curator",
+  "reviewedAt": "2026-07-18",
+  "curatorProvenance": {
+    "curatorStatus": "QUALITY_REJECTED",
+    "decision": "REJECT_SFT_PROMOTION",
+    "promotionAuthorized": false,
+    "decisionTraceId": "29d16026-6d88-47c9-85c6-c3489c90203e",
+    "reviewedRepositoryHead": "5f68ca0d27a858e2a3e1ff7df0724a8637ef4ea8",
+    "reviewedRepositoryTree": "cdbc8f6976362471699d1c9e65b654dd712def50",
+    "promptVersion": "bdd-java-dataset-curator-v2",
+    "captureMode": "RAW_EVENT_STREAM",
+    "sealedTrace": {
+      "events": {
+        "path": "trajectory://019f5dc5-436e-7600-9301-15f4d2cd4e03/29d16026-6d88-47c9-85c6-c3489c90203e/events.jsonl",
+        "sha256": "6487e36dac23b9d60aae0d9374560884381ec9a4275090609a6a638cf9bbf710",
+        "mediaType": "application/x-ndjson",
+        "byteSize": 2118514
+      },
+      "metadata": {
+        "path": "trajectory://019f5dc5-436e-7600-9301-15f4d2cd4e03/29d16026-6d88-47c9-85c6-c3489c90203e/metadata.json",
+        "sha256": "73e98df1462fbc61f388552d01ceaeca57cedf181c644c29893077104657b0a0",
+        "mediaType": "application/json",
+        "byteSize": 169818
+      },
+      "seal": {
+        "path": "trajectory://019f5dc5-436e-7600-9301-15f4d2cd4e03/29d16026-6d88-47c9-85c6-c3489c90203e/seal.json",
+        "sha256": "72ad2c8f497c872d9eb56925de2039085bc81835f967523427011084205698bf",
+        "mediaType": "application/json",
+        "byteSize": 338025
+      },
+      "eventCount": 253,
+      "finalEventHash": "8cd3d5a4d3c2959598c1ccb3ad331c16a434f11495adc81db9364e959ad28368",
+      "assistantToolCalls": 60,
+      "toolExecutionStarts": 60,
+      "toolExecutionEnds": 60,
+      "complete": true,
+      "exitCode": 0,
+      "changedFiles": []
+    }
+  },
+  "reviewedRepository": {
+    "datasetCommit": "5f68ca0d27a858e2a3e1ff7df0724a8637ef4ea8",
+    "datasetTree": "cdbc8f6976362471699d1c9e65b654dd712def50",
+    "implementationCommit": "5ab27429b225666a2c8c95bf6d52ee79aa51a7c1",
+    "implementationTree": "2f6cc1308981714179fc2fa3d0c14bf8dd1d949c",
+    "implementationBase": "bf37ac66c141861ff8e373ea0781f00c6194146d"
+  },
+  "sourceCaptureMode": "RAW_EVENT_STREAM",
+  "rawCurationStatus": "BEHAVIOR_VERIFIED",
+  "recordedCurationStatus": "BEHAVIOR_VERIFIED",
+  "effectiveCurationStatus": "BEHAVIOR_VERIFIED",
+  "derivedSftStatus": "QUARANTINED",
+  "sftEligibility": "NEEDS_HUMAN_REVIEW",
+  "promotionBlocked": true,
+  "curatorRereviewRequired": true,
+  "independentCuratorReviewRequested": true,
+  "partitionFamily": "kms-aes-gcm-vocabulary",
+  "coPartitionWith": [
+    "0063-closed-adr0013-aes-vocabulary",
+    "0064-keymetadata-aes-compatibility-eligibility",
+    "0065-nonce-fixed-field-immutable-eight-byte",
+    "0066-nonce-high-water-reservation",
+    "0067-magraead-v1-envelope",
+    "0068-aes-key-use-audit-event",
+    "0069-aes-operation-failure-code-vocabulary",
+    "0070-keymetadata-empty-usages-least-capability",
+    "0071-magnonce-authority-canonical-encoding"
+  ],
+  "reviewedArtifacts": [
+    {
+      "id": "raw-v2/0072",
+      "path": "docs/dataset/raw/v2/0072-magnonce-authority-strict-parsing.json",
+      "sha256": "ad638173c2b961777c496ff713081cb371480beb8cc68539dcf3057ca8aeb8d2",
+      "byteSize": 121527,
+      "unchanged": true
+    },
+    {
+      "id": "quarantined-sft/0072",
+      "path": "docs/dataset/curated/quarantine/0072-magnonce-authority-strict-parsing.messages.json",
+      "sha256": "6cb926889f3e2cfdd604e8e65d50cb2e4aca1ec9fabe5be054489edaeabcda06",
+      "byteSize": 81933,
+      "messageCount": 42,
+      "structuredToolPairs": 20,
+      "messagesCanonicalSha256": "12b8eb5719d91b12abe8794599763d9d67da8ae372987e00439327c13a8df5c9",
+      "unchanged": true
+    },
+    {
+      "id": "trace-validation/0072",
+      "path": "docs/dataset/artifacts/0072-magnonce-authority-strict-parsing/trace-validation.json",
+      "sha256": "e08c5ed7cbf8968f173a1f49d7270f5f52e3a866cae08053d4774a9585463037",
+      "byteSize": 25714,
+      "unchanged": true
+    },
+    {
+      "id": "verification-evidence/0072",
+      "path": "docs/dataset/artifacts/0072-magnonce-authority-strict-parsing/verification-evidence.json",
+      "sha256": "4eef699ddf266c4719b70bd3aaa3383148005ded2da7a5b1d579e68be2b363dd",
+      "byteSize": 9285,
+      "unchanged": true
+    },
+    {
+      "id": "worktree-patch/0072",
+      "path": "docs/dataset/artifacts/0072-magnonce-authority-strict-parsing/worktree.patch",
+      "sha256": "c9570c71b8ec1b29acdc4160da971858b174f576d0b699fd1a94142ecc5f8449",
+      "byteSize": 12426,
+      "unchanged": true
+    }
+  ],
+  "sourceSealedTrace": {
+    "traceId": "9a03acb4-205b-4461-a68c-d9cee907084a",
+    "eventsSha256": "1da6d93785d747b5662c7da3da9fb550567498075ff8906366dab8f350e4addf",
+    "metadataSha256": "842fb40f8a1c413b54f5505230b33a3b2a62136727047d6d9b36e871e54ada1d",
+    "sealSha256": "6850c2282c4ea42dd57b3e0a1dadd17d61a19d2104fca65de4029b5b7bd21dcb",
+    "eventCount": 256,
+    "finalEventHash": "2efe53036b05382351dc8a5ddb6c8896cd2bd4fb473f663773486ba60ef7a3b1",
+    "toolPairing": "50/50/50",
+    "hashChainValid": true
+  },
+  "checksPerformed": {
+    "sealAnd256EventHashChain": "PASS",
+    "fiftyAssistantStartEndToolTriples": "PASS",
+    "candidateCallNamesArgumentsOrdering": "PASS",
+    "redGreenChronology": "PASS",
+    "exactTwoFilePatchAndCommitAncestry": "PASS",
+    "semanticAtomicity": "PASS",
+    "malformedParserBoundaryContract": "PASS",
+    "privacyAndPathNeutralization": "PASS",
+    "derivationFidelity": "PASS",
+    "trainabilityAndOutputMinimization": "FAIL"
+  },
+  "blockingFindings": [
+    {
+      "id": "SFT-QUALITY-REPETITIVE-SUCCESS-OUTPUT",
+      "finding": "The 81,933-byte reviewed candidate retains both 58/58 baseline and 59/59 full-domain observations at 10,192 bytes each. They match on 86 of 87 lines, duplicating 10,119 bytes; only the final example-count line differs.",
+      "reason": "This violates mandatory proactive minimization for repetitive successful command output."
+    }
+  ],
+  "nonBlockingFindings": [
+    {
+      "id": "TOOL_REGISTRY_FINGERPRINT_DISAGREEMENT",
+      "runtime": "e173ee8606117faa8c98e39f2a851f2206b1505f9e1b60cb68e039bd33ad057d",
+      "metadataAndHandoff": "e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5",
+      "valuesAgree": false,
+      "disposition": "DISCLOSED_NON_BLOCKING_PROVENANCE_WARNING_PRESERVED"
+    },
+    {
+      "id": "TRACE_GAP",
+      "largestEventGap": "PT9M59.145S",
+      "disposition": "DISCLOSED_WITHOUT_INVENTING_MISSING_ACTIONS"
+    },
+    {
+      "id": "COMPILATION_RED_REPORT_ABSENT",
+      "disposition": "FAITHFULLY_DISCLOSED"
+    },
+    {
+      "id": "POST_FIRST_GREEN_BOUNDARY_REFINEMENT",
+      "disposition": "FAITHFULLY_REPRESENTED"
+    },
+    {
+      "id": "CURATOR_RUNTIME_REPLAY",
+      "disposition": "NOT_EXECUTED_UNDER_READ_ONLY_CONSTRAINT"
+    }
+  ],
+  "requiredCorrection": {
+    "preserveExistingRawAndReviewedCandidateBytes": true,
+    "appendOnlyRejectionOverlayRequired": true,
+    "requestedPath": "docs/dataset/artifacts/0072-magnonce-authority-strict-parsing/curator-rejection-overlay.json",
+    "separatelyNamedHashSuffixedMinimizedCandidateRequired": true,
+    "preserveCompleteRedSemanticEditsRefinementFinalVerificationWarningsScopeAndPartition": true,
+    "freshIndependentRereviewRequired": true,
+    "promotionAuthorized": false
+  },
+  "exclusions": {
+    "promotion": "NOT_AUTHORIZED",
+    "rl": "NOT_EMITTED",
+    "preference": "NOT_EMITTED",
+    "evaluation": "NOT_EMITTED"
+  },
+  "evaluationEligibility": "NOT_ELIGIBLE",
+  "reason": "Independent curator trace 29d16026-6d88-47c9-85c6-c3489c90203e QUALITY_REJECTED the exact reviewed candidate for duplicated successful suite listings. Preserve immutable raw and reviewed candidate bytes, persist the hash-bound rejection, derive a separately named minimized quarantine candidate, and require fresh independent curation before promotion."
+}
