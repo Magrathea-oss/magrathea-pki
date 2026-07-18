@@ -1,0 +1,223 @@
+{
+  "schemaVersion": "dataset-verification-evidence-v1",
+  "episodeId": "0073-magnonce-directory-basename",
+  "status": "PASS_WITH_TOOL_REGISTRY_WARNING_CORRECTED_SETUP_ATTEMPTS_PROACTIVE_MINIMIZATION_AND_CANDIDATE_QUARANTINED_PENDING_INDEPENDENT_REVIEW",
+  "behavior": "MagnonceDirectoryBasename derives an immutable canonical MAGNONCE v1 per-key basename from an existing strict KeyHandle using exact domain-separated SHA-256 framing without normalization or filesystem behavior.",
+  "requirements": [
+    "ADR-0013",
+    "REQ-KMS-ENCRYPTION-005"
+  ],
+  "scenarioCases": [
+    "21"
+  ],
+  "singleBehaviorAnalysis": {
+    "status": "PASS",
+    "analysis": "Exact framing, lowercase rendering, Unicode distinction, inherited KeyHandle boundaries and immutable value semantics are inseparable facets of one canonical basename derivation. Directory lookup, path/root resolution, filesystems, nonce state and orchestration remain excluded."
+  },
+  "productionCreation": {
+    "mode": "JAVASPEC_RUN_GENERATE",
+    "generationRequired": true,
+    "subjectPath": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/MagnonceDirectoryBasename.java",
+    "specificationPath": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagnonceDirectoryBasenameSpec.java",
+    "subjectAndSpecificationAbsentAtBase": true,
+    "describeCreatedSpecificationOnly": true,
+    "productionAbsentThroughFirstSpecificationEdit": true,
+    "generationToolCallId": "call_m0bD7fzG0ZvQHDryt69SnqMR|fc_01a52e9fb701f3c5016a5b2302b0208191aab7bc3559aabc52",
+    "generationCommand": "cd trust-engine-kms-domain && ../bin/javaspec run --generate --compile --profile java21 --formatter pretty --class com.magrathea.trustengine.kms.encryption.MagnonceDirectoryBasename --example it_derives_the_canonical_magnonce_version_1_directory_basename --report target/javaspec-generated-red-magnonce-directory-basename.json",
+    "generationOutputLine": "Generated record skeleton: src/main/java/com/magrathea/trustengine/kms/encryption/MagnonceDirectoryBasename.java"
+  },
+  "baseline": {
+    "authoritative": "59/59",
+    "pending": 0,
+    "profile": "java21",
+    "launcherFingerprintedBeforeBaseline": true,
+    "reportHash": "NOT_CAPTURED_IN_SEALED_FINAL_HASH_COMMAND",
+    "correctedNoExampleAttempts": [
+      {
+        "classification": "WRONG_RELATIVE_LAUNCHER_PATH",
+        "exitCode": 127
+      },
+      {
+        "classification": "WRONG_ROOT_RELATIVE_BASELINE_PATH",
+        "exitCode": 127
+      },
+      {
+        "classification": "DEFAULT_JAVA8_PROFILE_INCOMPATIBLE",
+        "exitCode": 1
+      }
+    ]
+  },
+  "red": {
+    "structural": {
+      "classification": "MISSING_PRODUCTION_MEMBER",
+      "exitCode": 1,
+      "productionWritten": false,
+      "reportStatus": "NOT_EMITTED_AS_DISCLOSED"
+    },
+    "dryRun": {
+      "exitCode": 1,
+      "productionWritten": false,
+      "plannedPath": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/MagnonceDirectoryBasename.java"
+    },
+    "generated": {
+      "classification": "GENERATED_MISSING_MEMBERS",
+      "exitCode": 1,
+      "productionCreationMode": "JAVASPEC_RUN_GENERATE",
+      "generatedSkeleton": "public record MagnonceDirectoryBasename() { }",
+      "missingMembers": [
+        "from(KeyHandle)",
+        "value()"
+      ],
+      "reportStatus": "NOT_EMITTED_AS_DISCLOSED"
+    }
+  },
+  "green": {
+    "selected": "1/1",
+    "completeSubject": "1/1",
+    "fullDomain": "60/60",
+    "module": "MAVEN_VERIFY_EXIT_0",
+    "mavenLogSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "mavenLogDisposition": "Empty because Maven was invoked with -q; no Maven test count claimed.",
+    "pending": 0,
+    "selectedReportSha256": "8d03f1d065a31d8b63dcfcf79aa9962864dd70a6582d298124cc9290ca745583",
+    "subjectReportSha256": "1b0576a1c8ed53e07da4aed2f201ab743f6672c2e751ab05bf97c9a510a13ee0",
+    "fullReportSha256": "96255a4ea80da712c54ce74380a0d43de8f7c34740229c76c6f14649eeeb4c1f"
+  },
+  "directoryBasenameContract": {
+    "status": "PASS",
+    "api": "MagnonceDirectoryBasename.from(KeyHandle)",
+    "resultPattern": "magnonce-[0-9a-f]{64}\\.v1",
+    "digestAlgorithm": "SHA-256",
+    "digestInput": "ASCII MAGNONCE-DIR-V1 || unsigned-u16 big-endian exact KeyHandle UTF-8 byte length || exact UTF-8 bytes",
+    "exactDecomposedComposedDistinction": true,
+    "normalization": false,
+    "keyHandleUtf8ByteBounds": "1..255 inherited from KeyHandle",
+    "lowercaseHex": true,
+    "immutableRecordValueSemantics": true,
+    "slashExcluded": true,
+    "legacyNoncePrefixExcluded": true,
+    "pathRootFilesystemOperations": false,
+    "fixedVectors": {
+      "decomposed": "magnonce-9d39a93261dac3bb33e5329dc1d1462ce144ca2773a811a48759fbe31fef9eec.v1",
+      "composed": "magnonce-c6d5a7f88315ef7aadab2ef271aa8f6cc827101738132e8ad74d1c6357ef9319.v1",
+      "oneByte": "magnonce-11d9f96c7ff039f818ead2a7c49bcb4b5e9a45c85839f295a85cd5fa775ca751.v1",
+      "twoHundredFiftyFiveBytes": "magnonce-da568ba04970ac728f1354bae9b2ea75d46b197762c8029733932d1933879694.v1"
+    }
+  },
+  "scope": {
+    "baseCommit": "7f6d7252e9aa8925bbd03f849932e914d49be9d7",
+    "baseTree": "239059161d326e6eda6d6167ee402c1302f8c3c5",
+    "finalCommit": "8de643220c2cad611c1b889a42e5e56c97b9c51f",
+    "finalTree": "5426d4f41ff07ed76ce2373471ba91f4a5e9ea65",
+    "directChild": true,
+    "exactChangedPaths": [
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/MagnonceDirectoryBasename.java",
+      "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagnonceDirectoryBasenameSpec.java"
+    ],
+    "sealChangedFiles": [],
+    "sealChangedFilesDisposition": "Implementation committed before sealing; exact direct-child range used.",
+    "patchSha256": "e9c8e55eecc1473be3d4b8d2be4b807141c4014125424982fdfa3c3bce46e348",
+    "patchByteSize": 4788,
+    "preEditFileHashes": [
+      {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/MagnonceDirectoryBasename.java",
+        "status": "ABSENT"
+      },
+      {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagnonceDirectoryBasenameSpec.java",
+        "status": "ABSENT"
+      }
+    ],
+    "fileHashes": [
+      {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/MagnonceDirectoryBasename.java",
+        "sha256": "a43001392b0d4d21675695d505c77346b5650def608d4c24144d21efff4f2449",
+        "byteSize": 1835
+      },
+      {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagnonceDirectoryBasenameSpec.java",
+        "sha256": "c13a3e7dd4d94561ea5cbaea78051b42a8f5ed1bd116d314f9ef64d906b09116",
+        "byteSize": 1989
+      }
+    ]
+  },
+  "reports": {
+    "baseline": {
+      "path": "trust-engine-kms-domain/target/javaspec-baseline-magnonce-directory-basename.json",
+      "summary": "59/59",
+      "sha256": "NOT_CAPTURED"
+    },
+    "structuralRed": {
+      "path": "trust-engine-kms-domain/target/javaspec-red-magnonce-directory-basename.json",
+      "status": "NOT_EMITTED_AS_DISCLOSED"
+    },
+    "generatedRed": {
+      "path": "trust-engine-kms-domain/target/javaspec-generated-red-magnonce-directory-basename.json",
+      "status": "NOT_EMITTED_AS_DISCLOSED"
+    },
+    "selectedGreen": {
+      "path": "trust-engine-kms-domain/target/javaspec-green-selected-magnonce-directory-basename.json",
+      "sha256": "8d03f1d065a31d8b63dcfcf79aa9962864dd70a6582d298124cc9290ca745583",
+      "summary": "1/1"
+    },
+    "completeSubject": {
+      "path": "trust-engine-kms-domain/target/javaspec-green-subject-magnonce-directory-basename.json",
+      "sha256": "1b0576a1c8ed53e07da4aed2f201ab743f6672c2e751ab05bf97c9a510a13ee0",
+      "summary": "1/1"
+    },
+    "fullDomain": {
+      "path": "trust-engine-kms-domain/target/javaspec-green-full-domain-magnonce-directory-basename.json",
+      "sha256": "96255a4ea80da712c54ce74380a0d43de8f7c34740229c76c6f14649eeeb4c1f",
+      "summary": "60/60"
+    },
+    "mavenVerify": {
+      "path": "trust-engine-kms-domain/target/maven-verify-magnonce-directory-basename.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "summary": "exit 0; empty quiet log"
+    }
+  },
+  "toolRegistryProvenance": {
+    "runtimeCombinedFingerprint": "e173ee8606117faa8c98e39f2a851f2206b1505f9e1b60cb68e039bd33ad057d",
+    "metadataCombinedFingerprint": "e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5",
+    "handoffCombinedFingerprint": "e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5",
+    "valuesAgree": false,
+    "valuesPreservedWithoutNormalization": true,
+    "status": "NON_BLOCKING_PROVENANCE_WARNING_PENDING_INDEPENDENT_REVIEW"
+  },
+  "privacyAndMinimization": {
+    "status": "PASS",
+    "selectedPairs": 26,
+    "messages": 54,
+    "privateRootsNeutralized": true,
+    "harnessTrailersAbsent": true,
+    "sourceParallelGroups": 0,
+    "collapsedSuccessfulSuiteObservations": 2,
+    "completeSemanticEditsRedGreenAndFinalPatchRetained": true
+  },
+  "partitionFamily": "kms-aes-gcm-vocabulary",
+  "coPartitionWith": [
+    "0063-closed-adr0013-aes-vocabulary",
+    "0064-keymetadata-aes-compatibility-eligibility",
+    "0065-nonce-fixed-field-immutable-eight-byte",
+    "0066-nonce-high-water-reservation",
+    "0067-magraead-v1-envelope",
+    "0068-aes-key-use-audit-event",
+    "0069-aes-operation-failure-code-vocabulary",
+    "0070-keymetadata-empty-usages-least-capability",
+    "0071-magnonce-authority-canonical-encoding",
+    "0072-magnonce-authority-strict-parsing"
+  ],
+  "futureContinuationsMustRemainInFamily": true,
+  "requirementCoverage": {
+    "coverage": "PARTIAL_DOMAIN_EVIDENCE",
+    "scenarioCompletion": "NOT_CLAIMED",
+    "scenarioIds": [
+      "REQ-KMS-ENCRYPTION-005-case-21"
+    ],
+    "note": "Only deterministic pure-domain per-key MAGNONCE directory-basename derivation. Directory discovery, root/path resolution, initialization, publication, reservation, fsync, provider invocation and complete case outcome remain unimplemented and unclaimed."
+  },
+  "overclaimAnalysis": {
+    "status": "PASS",
+    "analysis": "No directory lookup, path/root resolution, filesystem, nonce state, custody, application, adapter, provider, persistence, RL, preference, evaluation or complete case outcome is claimed."
+  }
+}
