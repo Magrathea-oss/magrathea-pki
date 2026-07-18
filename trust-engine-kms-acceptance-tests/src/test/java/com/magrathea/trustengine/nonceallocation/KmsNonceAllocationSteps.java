@@ -35,7 +35,6 @@ import com.magrathea.trustengine.application.kms.key.KeyDestructionTombstone;
 import com.magrathea.trustengine.application.kms.key.KeyMaterialDestructionPort;
 import com.magrathea.trustengine.application.kms.key.KeyMaterialDestructionReceipt;
 import com.magrathea.trustengine.application.kms.key.KeyUseAdmissionClosedException;
-import com.magrathea.trustengine.application.kms.key.KeyUseAdmissionPort;
 import com.magrathea.trustengine.application.kms.key.MagnonceAuthorityPort;
 import com.magrathea.trustengine.application.kms.key.PlaintextPrivateKeyCustodyConstraint;
 import com.magrathea.trustengine.application.kms.key.PolicyDenialAuditPort;
@@ -149,6 +148,8 @@ public final class KmsNonceAllocationSteps {
     private String afterName;
     private RestrictedLocalMagnonceDeclaration declaration;
     private int substitutedOutcomeIndex;
+    private CountDownLatch providerEntered;
+    private CountDownLatch releaseProvider;
 
     @Given("a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization")
     public void canonicalHandle() throws IOException {
@@ -713,35 +714,28 @@ public final class KmsNonceAllocationSteps {
     private void disableWithDrain() throws Exception {
         InProcessKeyUseAdmissionCoordinator coordinator = new InProcessKeyUseAdmissionCoordinator();
         MemoryCustody custody = new MemoryCustody(enabledMetadata(), CONTEXT);
-        CountDownLatch reserved = new CountDownLatch(1);
-        CountDownLatch release = new CountDownLatch(1);
-        AtomicReference<Throwable> threadFailure = new AtomicReference<>();
-        Thread admitted = Thread.ofPlatform().unstarted(() -> {
-            try (KeyUseAdmissionPort.Admission ignored = coordinator.admitCryptographicUse(HANDLE)) {
-                invokeEncrypt(false);
-                reserved.countDown();
-                release.await();
-            } catch (Throwable failure) {
-                threadFailure.set(failure);
-            }
-        });
+        providerEntered = new CountDownLatch(1);
+        releaseProvider = new CountDownLatch(1);
+        Thread admitted = Thread.ofPlatform().unstarted(() -> invokeEncrypt(false));
         admitted.start();
-        assertTrue(reserved.await(5, TimeUnit.SECONDS));
+        assertTrue(providerEntered.await(5, TimeUnit.SECONDS));
         AtomicReference<KeyMetadata> disabled = new AtomicReference<>();
         Thread lifecycle = Thread.ofPlatform().unstarted(() -> disabled.set(
                 new DisableKeyUseCase(custody, custody, coordinator, adapter).disable(HANDLE)));
         lifecycle.start();
         waitForState(State.CLOSED);
-        assertTrue(lifecycle.isAlive());
-        release.countDown();
+        boolean drainingRealProviderWork = lifecycle.isAlive();
+        releaseProvider.countDown();
         admitted.join(5_000L);
         lifecycle.join(5_000L);
+        assertTrue(drainingRealProviderWork,
+                "disablement must drain production-admitted provider work");
         assertFalse(admitted.isAlive());
         assertFalse(lifecycle.isAlive());
         assertEquals(KeyLifecycleState.DISABLED, disabled.get().state());
         assertThrows(KeyUseAdmissionClosedException.class,
                 () -> coordinator.admitCryptographicUse(HANDLE));
-        assertEquals(null, threadFailure.get());
+        assertEquals(null, outcome);
         actualThreads = true;
         lifecycleCompleted = true;
     }
@@ -801,6 +795,17 @@ public final class KmsNonceAllocationSteps {
                 (handle, scheme, nonce) -> {
                     providerNonces.add(nonce.clone());
                     durability.events.add("PROVIDER");
+                    if (providerEntered != null) {
+                        providerEntered.countDown();
+                        try {
+                            if (!releaseProvider.await(5, TimeUnit.SECONDS)) {
+                                throw new AssertionError("provider release timed out");
+                            }
+                        } catch (InterruptedException interrupted) {
+                            Thread.currentThread().interrupt();
+                            throw new AssertionError("provider wait interrupted", interrupted);
+                        }
+                    }
                     if (providerFails) {
                         throw new IllegalStateException("provider failed");
                     }
