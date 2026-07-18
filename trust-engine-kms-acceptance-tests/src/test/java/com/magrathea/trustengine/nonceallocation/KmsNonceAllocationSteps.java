@@ -50,6 +50,7 @@ import com.magrathea.trustengine.infrastructure.kms.key.ExternallyGovernedMagnon
 import com.magrathea.trustengine.infrastructure.kms.key.FileChannelMagnonceTransitionDurability;
 import com.magrathea.trustengine.infrastructure.kms.key.KmsOsAccountIdentity;
 import com.magrathea.trustengine.infrastructure.kms.key.LinuxRenameat2MagnonceTransitionDurability;
+import com.magrathea.trustengine.infrastructure.kms.key.MagnonceInfrastructureAcceptanceProbe;
 import com.magrathea.trustengine.infrastructure.kms.key.MagnonceStorageQualification;
 import com.magrathea.trustengine.infrastructure.kms.key.MagnonceTransitionDurability;
 import com.magrathea.trustengine.infrastructure.kms.key.PlainFileKeyStoreAdapter;
@@ -533,7 +534,39 @@ public final class KmsNonceAllocationSteps {
                         "stale-attestation-time",
                         "no-posix-type-auto-promotion",
                         "unsafe-java-boundary",
-                        "linux-renameat2-noreplace-collision"),
+                        "linux-renameat2-noreplace-collision",
+                        "native-non-linux-unavailable",
+                        "native-library-unavailable-injected",
+                        "native-symbol-unavailable-injected",
+                        "native-dladdr-unavailable-injected",
+                        "native-eexist-mapped",
+                        "native-enoent-mapped",
+                        "native-unknown-errno-fails-closed",
+                        "native-thrown-errno-mapped",
+                        "native-invocation-unavailable-fails-closed",
+                        "native-provider-identity-stale",
+                        "native-provider-identity-unresolved",
+                        "native-path-encoding-rejected",
+                        "native-inexact-path-rejected",
+                        "mount-escaped-fields-decoded",
+                        "mount-component-prefix-enforced",
+                        "mount-longest-component-match",
+                        "mount-equally-specific-tie-rejected",
+                        "mount-malformed-entry-rejected",
+                        "mount-unavailable-rejected",
+                        "attestation-root-mismatch",
+                        "attestation-device-mismatch",
+                        "attestation-file-key-mismatch",
+                        "attestation-os-mismatch",
+                        "attestation-native-mismatch",
+                        "attestation-mount-mismatch",
+                        "attestation-storage-mismatch",
+                        "attestation-scope-absent",
+                        "attestation-rename-qualification-absent",
+                        "attestation-fsync-qualification-absent",
+                        "attestation-not-yet-valid",
+                        "attestation-expired",
+                        "attestation-absent-or-incomplete-input-rejected"),
                 Set.copyOf(adversarialProbes));
         assertEquals(beforeName, afterName);
         assertArrayEquals(beforeBytes, afterBytes);
@@ -1476,6 +1509,14 @@ public final class KmsNonceAllocationSteps {
                 MagnonceStorageQualification.fromExternalGovernedAttestation(
                         posixOnly, nativeBoundary));
         adversarialProbes.add("no-posix-type-auto-promotion");
+
+        adversarialProbes.addAll(
+                MagnonceInfrastructureAcceptanceProbe.exerciseNativeBoundary(root));
+        adversarialProbes.addAll(
+                MagnonceInfrastructureAcceptanceProbe.exerciseMountQualification(root));
+        adversarialProbes.addAll(
+                MagnonceInfrastructureAcceptanceProbe.exerciseAttestationMismatches(
+                        root, complete, nativeBoundary));
 
         FileChannelMagnonceTransitionDurability unsafeJavaBoundary =
                 new FileChannelMagnonceTransitionDurability();
