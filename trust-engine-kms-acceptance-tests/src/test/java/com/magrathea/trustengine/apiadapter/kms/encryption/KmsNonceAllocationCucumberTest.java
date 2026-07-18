@@ -12,7 +12,7 @@ import org.junit.platform.suite.api.Suite;
 @Suite
 @IncludeEngines("cucumber")
 @ConfigurationParameter(key = FEATURES_PROPERTY_NAME, value = "../features/kms/key-encryption.feature")
-@ConfigurationParameter(key = GLUE_PROPERTY_NAME, value = "com.magrathea.trustengine.apiadapter.kms")
+@ConfigurationParameter(key = GLUE_PROPERTY_NAME, value = "com.magrathea.trustengine.nonceallocation")
 @ConfigurationParameter(key = FILTER_TAGS_PROPERTY_NAME, value = "@REQ-KMS-ENCRYPTION-005")
 @ConfigurationParameter(key = PLUGIN_PROPERTY_NAME, value = "pretty, summary")
 public class KmsNonceAllocationCucumberTest {
