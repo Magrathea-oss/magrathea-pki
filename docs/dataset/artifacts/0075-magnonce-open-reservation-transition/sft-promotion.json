@@ -1,0 +1,198 @@
+{
+  "schemaVersion": "dataset-sft-promotion-v1",
+  "approvalId": "approval0075",
+  "episodeId": "0075-magnonce-open-reservation-transition",
+  "status": "CURATED_SFT",
+  "datasetWriterStatus": "ACCEPTED_RAW",
+  "reviewedRepositoryHead": "369331ad4017ed3a70755f9e212877ef0e82a972",
+  "reviewedRepositoryTree": "fc66c6f75cce45fc3150c242f1beba7bdbe5e04a",
+  "rawEpisode": {
+    "path": "docs/dataset/raw/v2/0075-magnonce-open-reservation-transition.json",
+    "sha256": "14017749dd2a9bf71ef74668d0842b157223701ac1aa2a97eb345c57613f823e",
+    "byteSize": 112313,
+    "unchanged": true
+  },
+  "sourceSealedTrace": {
+    "traceId": "d71d8cbd-a7de-4fdd-b9d9-3a64ef8000eb",
+    "eventsSha256": "4b8c10eb6c2feaf9bc82046fe106ef4095df6297ab8ebc07fe179c76b2933660",
+    "metadataSha256": "821bb8d90486b7faa4c573a5c1ad49702a2f39698b02ebda65febbe737305c98",
+    "sealSha256": "8dc887e9cd45f24ddd3d33d94d0e625b29ab83201657004324b61742356e8e5c",
+    "eventCount": 301,
+    "finalEventHash": "a0c3180ba62bce98228e063b269cb466bc33197e9f53b82c7c1afae820f83555",
+    "toolPairing": "54 assistant calls / 53 starts / 53 ends / one unexecuted transport fragment"
+  },
+  "reviewedArtifact": {
+    "path": "docs/dataset/curated/quarantine/0075-magnonce-open-reservation-transition.messages.json",
+    "sha256": "931ed97584948b16c3ad223b830d8b50a9299a5bbd18ed0f92d6db43a3363110",
+    "byteSize": 45921,
+    "messageCount": 38,
+    "structuredToolPairs": 18,
+    "roleCounts": {
+      "system": 1,
+      "user": 1,
+      "assistant": 18,
+      "tool": 18
+    },
+    "messagesCanonicalSha256": "79896ea2079bd738268ca52cd74bc3c4608b11ef52b0ee9e8f3e91d42e778316",
+    "statusAtReview": "QUARANTINED",
+    "dispositionAtReview": "NEEDS_INDEPENDENT_CURATOR_REVIEW",
+    "unchanged": true
+  },
+  "promotedArtifact": {
+    "path": "docs/dataset/curated/sft/0075-magnonce-open-reservation-transition.messages.json",
+    "sha256": "931ed97584948b16c3ad223b830d8b50a9299a5bbd18ed0f92d6db43a3363110",
+    "byteSize": 45921,
+    "messageCount": 38,
+    "structuredToolPairs": 18,
+    "roleCounts": {
+      "system": 1,
+      "user": 1,
+      "assistant": 18,
+      "tool": 18
+    },
+    "messagesCanonicalSha256": "79896ea2079bd738268ca52cd74bc3c4608b11ef52b0ee9e8f3e91d42e778316",
+    "byteIdenticalToReviewedArtifact": true,
+    "statusProvidedByOverlay": true,
+    "workflowSftValidator": "PASS"
+  },
+  "independentCuration": {
+    "approvalId": "approval0075",
+    "reviewer": "dataset-curator",
+    "curatorStatus": "APPROVED",
+    "decision": "CURATED_SFT_STATUS_ONLY_PROMOTION",
+    "promotionEligibility": "CURATED_SFT_STATUS_ONLY_PROMOTION",
+    "decisionTraceId": "89524921-bb96-484b-b274-628be05c9433",
+    "curatorEventsSha256": "39730b706ff56a78cfc39488a860e5e1d629fb52c273ce7d311e7bc9d3a937c5",
+    "curatorMetadataSha256": "ae31824b2817a5f52b7e13e07d6ed2152e0a87142cb4ea513081ba94ff25b53f",
+    "curatorSealSha256": "9c888d308024478ed3e06f529ae612b6ce96af1613f02f00c98736429823c51b",
+    "curatorEventCount": 274,
+    "curatorFinalEventHash": "d5d907d340da14c7d9325147a87f0ec1d764e59a4f530cc85a6b0b26ce100991",
+    "curatorToolPairing": "63/63/63",
+    "reviewPath": "docs/dataset/artifacts/final-curation/0075-independent-review.json",
+    "reviewSha256": "05328671300880c5f3171b35de839fe24bfd8c80f806af6dfa6395a5faa7946c",
+    "reviewByteSize": 13496
+  },
+  "parentEpisodeId": "0074-magnonce-authority-state-basename",
+  "partitionFamily": "kms-aes-gcm-vocabulary",
+  "coPartitionWith": [
+    "incident-0007-javaspec-nested-enum-record-component-support",
+    "0063-closed-adr0013-aes-vocabulary",
+    "0064-keymetadata-aes-compatibility-eligibility",
+    "0065-nonce-fixed-field-immutable-eight-byte",
+    "0066-nonce-high-water-reservation",
+    "0067-magraead-v1-envelope",
+    "0068-aes-key-use-audit-event",
+    "0069-aes-operation-failure-code-vocabulary",
+    "0070-keymetadata-empty-usages-least-capability",
+    "0071-magnonce-authority-canonical-encoding",
+    "0072-magnonce-authority-strict-parsing",
+    "0073-magnonce-directory-basename",
+    "0074-magnonce-authority-state-basename"
+  ],
+  "futureContinuationsMustRemainInFamily": true,
+  "requirementCoverage": {
+    "canonicalRequirementIds": [
+      "ADR-0013",
+      "REQ-KMS-ENCRYPTION-005"
+    ],
+    "coverage": "PARTIAL_DOMAIN_EVIDENCE",
+    "scenarioCompletion": "NOT_CLAIMED",
+    "scenarioIds": [
+      "REQ-KMS-ENCRYPTION-005-case-04",
+      "REQ-KMS-ENCRYPTION-005-case-05",
+      "REQ-KMS-ENCRYPTION-005-case-18"
+    ],
+    "note": "Only successful pure-domain OPEN reservation and prevention of CLOSED success are verified. Durable rename/fsync, concurrency, full exhaustion/lifecycle closure, orchestration, provider work and complete acceptance outcomes remain unimplemented and unclaimed."
+  },
+  "toolRegistryProvenance": {
+    "runtimeCombinedFingerprint": "e173ee8606117faa8c98e39f2a851f2206b1505f9e1b60cb68e039bd33ad057d",
+    "metadataCombinedFingerprint": "e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5",
+    "handoffCombinedFingerprint": "e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5",
+    "valuesAgree": false,
+    "valuesPreservedWithoutNormalization": true,
+    "disposition": "NON_BLOCKING_PROVENANCE_WARNING_PRESERVED_AFTER_INDEPENDENT_REVIEW"
+  },
+  "transportInterruption": {
+    "sourceAssistantSequence": 96,
+    "classification": "PROVIDER_WEBSOCKET_FAILURE_ZERO_USAGE_NO_START_NO_END_NO_OBSERVATION",
+    "rawEvidencePreserved": true,
+    "candidateOmissionApproved": true,
+    "fabricatedObservation": false
+  },
+  "chronologyPreservation": {
+    "subjectExistedAtBase": true,
+    "describeGenerateBoundaryApplicable": false,
+    "authoritativeBaseline": "FULL_DOMAIN_61_OF_61_AND_SELECTED_1_OF_1",
+    "meaningfulRed": "COMPILATION_FAILURE_MISSING_RESERVE_AND_NESTED_RESERVATION",
+    "finalGreen": "SELECTED_1_OF_1_SUBJECT_2_OF_2_FULL_DOMAIN_AND_MAVEN_62_OF_62_ZERO_PENDING",
+    "ordinarySuccessor": "OPEN_N_PLUS_1",
+    "finalSuccessor": "CLOSED_4294967296",
+    "defensiveNonceAndValueResult": true
+  },
+  "rawImmutable": true,
+  "quarantineImmutable": true,
+  "quarantineIndependentReviewDispositionPreserved": true,
+  "sourceTraceReferencesImmutable": true,
+  "promotionBlocked": false,
+  "independentApprovalRequired": false,
+  "independentCuratorReviewRequested": false,
+  "replayValidation": {
+    "status": "NOT_CLAIMED_BY_CURATOR",
+    "reason": "The read-only curator independently validated sealed reports, hashes, chronology and exact hash-bound actions but did not execute a runtime replay.",
+    "repositoryMutated": false
+  },
+  "persistenceSynchronization": {
+    "countsBeforePromotion": {
+      "raw": 75,
+      "promoted": 55,
+      "originalQuarantineViews": 75,
+      "correctionCandidates": 5,
+      "totalQuarantineArtifacts": 80,
+      "manifestEntries": 84
+    },
+    "countsAfterPromotionAndOverlay": {
+      "raw": 75,
+      "promoted": 56,
+      "originalQuarantineViews": 75,
+      "correctionCandidates": 5,
+      "totalQuarantineArtifacts": 80,
+      "manifestEntries": 85
+    },
+    "auditExpectationsSynchronized": true,
+    "reviewedBytesAltered": false,
+    "status": "RESOLVED_DURING_PROMOTION"
+  },
+  "nonBlockingFindings": [
+    {
+      "id": "0075-TOOL-REGISTRY-FINGERPRINT-DISAGREEMENT",
+      "status": "PRESERVED_NON_BLOCKING_AFTER_INDEPENDENT_REVIEW"
+    },
+    {
+      "id": "0075-DISCLOSED-SETUP-FAILURES",
+      "status": "PRESERVED_NON_BLOCKING_AFTER_INDEPENDENT_REVIEW"
+    },
+    {
+      "id": "0075-PROVIDER-TRANSPORT-FRAGMENT",
+      "status": "PRESERVED_NON_CAUSAL_AFTER_INDEPENDENT_REVIEW"
+    },
+    {
+      "id": "0075-PARTIAL-DOMAIN-EVIDENCE-BOUNDARY",
+      "status": "PRESERVED_NON_BLOCKING_AFTER_INDEPENDENT_REVIEW"
+    },
+    {
+      "id": "0075-APPEND-ONLY-QUARANTINE-STATUS",
+      "status": "PRESERVED_APPEND_ONLY_STATUS_MODEL"
+    }
+  ],
+  "externalGovernanceWarning": {
+    "status": "NON_BLOCKING",
+    "finding": "Pre-existing installed AGENTS.md contract findings remain outside this dataset-only status promotion.",
+    "remediationAttempted": false
+  },
+  "evaluationEligibility": "NOT_ELIGIBLE",
+  "outputs": {
+    "rl": "NOT_EMITTED",
+    "preference": "NOT_EMITTED",
+    "evaluation": "NOT_EMITTED"
+  }
+}
