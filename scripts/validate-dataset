@@ -70,8 +70,7 @@ if MANIFEST.is_file():
             entries.append(json.loads(line))
         except json.JSONDecodeError as exc:
             failures.append(f'manifest line {line_no} invalid JSON: {exc}')
-expected_entry_count = len(v2_files) + len(incident_files)
-require(len(entries) == expected_entry_count, f'expected {expected_entry_count} manifest entries, found {len(entries)}')
+expected_primary_entry_count = len(v2_files) + len(incident_files)
 
 def rel(path):
     return path.relative_to(ROOT).as_posix()
@@ -91,23 +90,24 @@ expected_paths = {rel(p) for p in v2_files + incident_files}
 seen = set()
 v2_entries = 0
 incident_entries = 0
+overlay_entries = []
 for entry in entries:
     path = entry.get('path')
-    require(path not in seen, f'duplicate manifest path {path}')
-    seen.add(path)
-    require(entry.get('curationStatus') in CURATION, f'invalid curation status for {path}')
-    for field in ['knownIssues','replayability','behaviorVerification','sftEligibility','evaluationEligibility','sha256','byteSize']:
-        require(field in entry, f'manifest entry {path} missing {field}')
-    if entry.get('entryType') == 'rawV2':
-        require('codeQualityStatus' in entry, f'manifest entry {path} missing codeQualityStatus')
-    if path:
-        p = ROOT / path
-        require(p.is_file(), f'manifest path missing {path}')
-        if p.is_file():
-            require(sha256(p) == entry.get('sha256'), f'sha mismatch {path}')
-            require(p.stat().st_size == entry.get('byteSize'), f'byte size mismatch {path}')
     entry_type = entry.get('entryType')
+    if entry_type in {'rawV2', 'incident'}:
+        require(path not in seen, f'duplicate manifest path {path}')
+        seen.add(path)
+        require(entry.get('curationStatus') in CURATION, f'invalid curation status for {path}')
+        for field in ['knownIssues','replayability','behaviorVerification','sftEligibility','evaluationEligibility','sha256','byteSize']:
+            require(field in entry, f'manifest entry {path} missing {field}')
+        if path:
+            p = ROOT / path
+            require(p.is_file(), f'manifest path missing {path}')
+            if p.is_file():
+                require(sha256(p) == entry.get('sha256'), f'sha mismatch {path}')
+                require(p.stat().st_size == entry.get('byteSize'), f'byte size mismatch {path}')
     if entry_type == 'rawV2':
+        require('codeQualityStatus' in entry, f'manifest entry {path} missing codeQualityStatus')
         v2_entries += 1
         require(path in {rel(p) for p in v2_files}, f'rawV2 manifest path is not under docs/dataset/raw/v2: {path}')
         if path and (ROOT / path).is_file():
@@ -146,8 +146,22 @@ for entry in entries:
             require(entry.get('curationStatus') == incident.get('admission', {}).get('curationStatus'), f'manifest incident curation mismatch {path}')
             for ref in incident.get('artifacts', []):
                 validate_file_reference(ref, path)
+    elif entry_type in {'curationAndPartitionCorrectionOverlay', 'curationAndPartitionApprovalOverlay'}:
+        overlay_entries.append(entry)
+        require(entry.get('appendOnly') is True, f'manifest overlay {entry.get("overlayId")} is not append-only')
+        require(isinstance(entry.get('overlayId'), str) and entry.get('overlayId'), 'manifest overlay missing overlayId')
+        require(entry.get('appliesTo') == [
+            'incident-0007-javaspec-nested-enum-record-component-support',
+            '0074-magnonce-authority-state-basename',
+        ], f'manifest overlay {entry.get("overlayId")} has unexpected scope')
     else:
         require(False, f'unsupported manifest entryType {entry_type} for {path}')
+require(len(entries) == expected_primary_entry_count + len(overlay_entries),
+        f'expected {expected_primary_entry_count} primary entries plus recognized overlays, found {len(entries)} total')
+require([entry.get('entryType') for entry in overlay_entries] == [
+    'curationAndPartitionCorrectionOverlay',
+    'curationAndPartitionApprovalOverlay',
+], 'manifest curation overlays are missing or out of append-only order')
 require(seen == expected_paths, f'manifest paths do not match dataset files; missing={sorted(expected_paths - seen)} extra={sorted(seen - expected_paths)}')
 require(v2_entries == len(v2_files), f'expected {len(v2_files)} rawV2 manifest entries, found {v2_entries}')
 require(incident_entries == len(incident_files), f'expected {len(incident_files)} incident manifest entries, found {incident_entries}')
