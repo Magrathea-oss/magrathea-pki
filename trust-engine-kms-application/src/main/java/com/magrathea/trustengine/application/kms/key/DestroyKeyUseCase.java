@@ -48,6 +48,26 @@ public final class DestroyKeyUseCase {
             KeyDestructionLifecyclePort lifecyclePort,
             KeyMaterialDestructionPort materialPort,
             KeyDestructionAuditPort auditPort,
+            LifecycleAdmittedAesProviderEntryPort providerEntry,
+            RecoverableKeyCustodyPort recoveryPort,
+            MagnonceAuthorityPort nonceAuthority,
+            Clock clock) {
+        this(
+                authorizationPort,
+                lifecyclePort,
+                materialPort,
+                auditPort,
+                requiredAdmissionPort(providerEntry),
+                recoveryPort,
+                nonceAuthority,
+                clock);
+    }
+
+    private DestroyKeyUseCase(
+            KeyDestructionAuthorizationPort authorizationPort,
+            KeyDestructionLifecyclePort lifecyclePort,
+            KeyMaterialDestructionPort materialPort,
+            KeyDestructionAuditPort auditPort,
             KeyUseAdmissionPort admissionPort,
             RecoverableKeyCustodyPort recoveryPort,
             MagnonceAuthorityPort nonceAuthority,
@@ -115,6 +135,14 @@ public final class DestroyKeyUseCase {
         }
         return recovered.secretCustodyContext()
                 .orElseThrow(EncryptionNonceAllocationFailureException::new);
+    }
+
+    private static KeyUseAdmissionPort requiredAdmissionPort(
+            LifecycleAdmittedAesProviderEntryPort providerEntry) {
+        LifecycleAdmittedAesProviderEntryPort boundary =
+                Objects.requireNonNull(providerEntry, "providerEntry");
+        return Objects.requireNonNull(
+                boundary.keyUseAdmissionPort(), "providerEntry.keyUseAdmissionPort");
     }
 
     private static RecoverableKeyCustodyPort recoverableLifecycleOrMaterial(

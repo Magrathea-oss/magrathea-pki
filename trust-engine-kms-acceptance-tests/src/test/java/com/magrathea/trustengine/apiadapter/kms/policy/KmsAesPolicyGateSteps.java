@@ -14,6 +14,7 @@ import com.magrathea.trustengine.application.kms.key.AesProviderEntryPort;
 import com.magrathea.trustengine.application.kms.key.InProcessKeyUseAdmissionCoordinator;
 import com.magrathea.trustengine.application.kms.key.KeyPolicyDeniedException;
 import com.magrathea.trustengine.application.kms.key.KeyUsageDeniedException;
+import com.magrathea.trustengine.application.kms.key.LifecycleAdmittedAesProviderEntry;
 import com.magrathea.trustengine.application.kms.key.PolicyDenialAuditPort;
 import com.magrathea.trustengine.application.kms.key.PolicyEnforcedAesOperationAdmissionUseCase;
 import com.magrathea.trustengine.application.kms.key.RecoverableKeyCustodyPort;
@@ -346,8 +347,8 @@ public class KmsAesPolicyGateSteps {
                             return allowSnapshot;
                         },
                         denialAudit,
-                        new InProcessKeyUseAdmissionCoordinator(),
-                        providerEntry,
+                        new LifecycleAdmittedAesProviderEntry(
+                                new InProcessKeyUseAdmissionCoordinator(), providerEntry),
                         Clock.fixed(FIXED_TIME, ZoneOffset.UTC));
 
         IllegalStateException failure = assertThrows(IllegalStateException.class, () -> {
@@ -491,8 +492,8 @@ public class KmsAesPolicyGateSteps {
                     return configuredSnapshot;
                 },
                 observedDenialPort,
-                new InProcessKeyUseAdmissionCoordinator(),
-                providerEntry,
+                new LifecycleAdmittedAesProviderEntry(
+                        new InProcessKeyUseAdmissionCoordinator(), providerEntry),
                 Clock.fixed(FIXED_TIME, ZoneOffset.UTC));
     }
 

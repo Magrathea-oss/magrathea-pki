@@ -732,12 +732,14 @@ public final class KmsNonceAllocationSteps {
         MemoryCustody custody = new MemoryCustody(enabledMetadata(), CONTEXT);
         providerEntered = new CountDownLatch(1);
         releaseProvider = new CountDownLatch(1);
-        Thread admitted = Thread.ofPlatform().unstarted(this::invokeDecrypt);
+        DurableNonceEncryptionProviderEntry durableProvider = durableProvider(custody, false);
+        Thread admitted = Thread.ofPlatform().unstarted(() -> durableProvider.enterDecrypt(
+                HANDLE, KmsEncryptionScheme.AES_256_GCM));
         admitted.start();
         assertTrue(providerEntered.await(5, TimeUnit.SECONDS));
         AtomicReference<KeyMetadata> disabled = new AtomicReference<>();
         Thread lifecycle = Thread.ofPlatform().unstarted(() -> disabled.set(
-                new DisableKeyUseCase(custody, custody, coordinator, adapter).disable(HANDLE)));
+                new DisableKeyUseCase(custody, custody, durableProvider, adapter).disable(HANDLE)));
         lifecycle.start();
         waitForDurabilityEvent("DIRECTORY_FSYNC");
         boolean drainingRealDecryptWork = lifecycle.isAlive();
@@ -851,7 +853,7 @@ public final class KmsNonceAllocationSteps {
         assertTrue(providerEntered.await(5, TimeUnit.SECONDS));
         AtomicReference<KeyMetadata> disabled = new AtomicReference<>();
         Thread lifecycle = Thread.ofPlatform().unstarted(() -> disabled.set(
-                new DisableKeyUseCase(custody, custody, coordinator, adapter).disable(HANDLE)));
+                new DisableKeyUseCase(custody, custody, durableProvider, adapter).disable(HANDLE)));
         lifecycle.start();
         waitForState(State.CLOSED);
         boolean drainingRealProviderWork = lifecycle.isAlive();
@@ -904,8 +906,8 @@ public final class KmsNonceAllocationSteps {
         assertTrue(providerEntered.await(5, TimeUnit.SECONDS));
 
         DestroyKeyUseCase useCase = new DestroyKeyUseCase(
-                (caller, handle) -> { }, lifecycle, material, audit, coordinator,
-                custody, adapter, CLOCK);
+                (caller, handle) -> { }, lifecycle, material, audit,
+                durableProvider(custody, false), custody, adapter, CLOCK);
         AtomicReference<Throwable> destructionFailure = new AtomicReference<>();
         Thread destruction = Thread.ofPlatform().unstarted(() -> {
             try {
@@ -963,7 +965,6 @@ public final class KmsNonceAllocationSteps {
                 custody,
                 allowingSnapshot(),
                 emptyDenialAudit(),
-                activeAdmissionCoordinator(),
                 provider,
                 CLOCK);
     }
@@ -971,6 +972,7 @@ public final class KmsNonceAllocationSteps {
     private DurableNonceEncryptionProviderEntry durableProvider(
             RecoverableKeyCustodyPort custody, boolean providerFails) {
         return new DurableNonceEncryptionProviderEntry(
+                activeAdmissionCoordinator(),
                 custody,
                 adapter,
                 (handle, scheme, nonce) -> {

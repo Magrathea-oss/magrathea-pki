@@ -21,8 +21,10 @@ import java.util.Objects;
  * and the provider-entry boundary in that order.
  *
  * <p>The distinct encrypt and decrypt methods deliberately stop at provider entry. They accept no
- * plaintext, ciphertext, nonce, AAD, or result identity and perform no cryptography. A caller's
- * {@link PolicyEvaluationId} identifies only configured-denial commitment and replay. Intrinsic
+ * plaintext, ciphertext, nonce, AAD, or result identity and perform no cryptography. The required
+ * provider boundary owns the single authoritative lifecycle lease, avoiding a second coordinator
+ * in policy composition. A caller's {@link PolicyEvaluationId} identifies only configured-denial
+ * commitment and replay. Intrinsic
  * denial occurs before a policy snapshot or denial-replay read. A new configured denial is released
  * only after its {@link PolicyDenialEvent} is durably committed.</p>
  *
@@ -37,8 +39,7 @@ public final class PolicyEnforcedAesOperationAdmissionUseCase {
     private final RecoverableKeyCustodyPort custody;
     private final ActivePolicySnapshotPort activePolicySnapshot;
     private final PolicyDenialAuditPort policyDenialAudit;
-    private final KeyUseAdmissionPort keyUseAdmission;
-    private final AesProviderEntryPort providerEntry;
+    private final LifecycleAdmittedAesProviderEntryPort providerEntry;
     private final Clock clock;
     private final PolicyEvaluator policyEvaluator;
 
@@ -47,15 +48,13 @@ public final class PolicyEnforcedAesOperationAdmissionUseCase {
             RecoverableKeyCustodyPort custody,
             ActivePolicySnapshotPort activePolicySnapshot,
             PolicyDenialAuditPort policyDenialAudit,
-            KeyUseAdmissionPort keyUseAdmission,
-            AesProviderEntryPort providerEntry,
+            LifecycleAdmittedAesProviderEntryPort providerEntry,
             Clock clock) {
         this.authorization = Objects.requireNonNull(authorization, "authorization");
         this.custody = Objects.requireNonNull(custody, "custody");
         this.activePolicySnapshot =
                 Objects.requireNonNull(activePolicySnapshot, "activePolicySnapshot");
         this.policyDenialAudit = Objects.requireNonNull(policyDenialAudit, "policyDenialAudit");
-        this.keyUseAdmission = Objects.requireNonNull(keyUseAdmission, "keyUseAdmission");
         this.providerEntry = Objects.requireNonNull(providerEntry, "providerEntry");
         this.clock = Objects.requireNonNull(clock, "clock");
         this.policyEvaluator = new PolicyEvaluator();
@@ -113,10 +112,7 @@ public final class PolicyEnforcedAesOperationAdmissionUseCase {
         requireLifecycleEligibility(exactKeyHandle, metadata);
         requireIntrinsicUsage(exactKeyHandle, metadata, policyOperation, intrinsicUsage);
         reconcileOrEvaluate(caller, exactEvaluationId, exactKeyHandle, policyOperation);
-        try (KeyUseAdmissionPort.Admission ignored =
-                keyUseAdmission.admitCryptographicUse(exactKeyHandle)) {
-            enterProvider(exactKeyHandle, exactScheme, policyOperation);
-        }
+        enterProvider(exactKeyHandle, exactScheme, policyOperation);
     }
 
     private void authorize(
