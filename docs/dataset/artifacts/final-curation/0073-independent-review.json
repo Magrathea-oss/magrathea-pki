@@ -1,0 +1,217 @@
+{
+  "schemaVersion": "independent-sft-review-v1",
+  "reviewId": "review0073-setup-exit-and-patch-minimization",
+  "episodeId": "0073-magnonce-directory-basename",
+  "decision": "QUALITY_REJECTED",
+  "reviewer": "dataset-curator",
+  "reviewedAt": "2026-07-18",
+  "curatorProvenance": {
+    "curatorStatus": "QUALITY_REJECTED",
+    "decision": "REJECT_SFT_PROMOTION",
+    "promotionAuthorized": false,
+    "decisionTraceId": "6fac788a-0526-41ab-8172-e3b7c79633c0",
+    "reviewedRepositoryHead": "977b78a70983447c6f90f5ab84e7e532e1bd4068",
+    "reviewedRepositoryTree": "2331d48dfb7e94aaf8f55ae03cdbd72bf7253efa",
+    "promptVersion": "bdd-java-dataset-curator-v2",
+    "captureMode": "RAW_EVENT_STREAM",
+    "sealedTrace": {
+      "events": {
+        "path": "trajectory://019f5dc5-436e-7600-9301-15f4d2cd4e03/6fac788a-0526-41ab-8172-e3b7c79633c0/events.jsonl",
+        "sha256": "010e3ba5a8d1107370629930889fdb82eef1dacfb42bfdf468901bb8179828b0",
+        "mediaType": "application/x-ndjson",
+        "byteSize": 2695795
+      },
+      "metadata": {
+        "path": "trajectory://019f5dc5-436e-7600-9301-15f4d2cd4e03/6fac788a-0526-41ab-8172-e3b7c79633c0/metadata.json",
+        "sha256": "59d1f922d5bb7aafc15d3de2564709954e0384f5cdfd79a50cb4198c8d47a5e8",
+        "mediaType": "application/json",
+        "byteSize": 171018
+      },
+      "seal": {
+        "path": "trajectory://019f5dc5-436e-7600-9301-15f4d2cd4e03/6fac788a-0526-41ab-8172-e3b7c79633c0/seal.json",
+        "sha256": "b654d08e2ab650a8c48028be5206d1e058bf34c6f979c489b4657a97152d71d0",
+        "mediaType": "application/json",
+        "byteSize": 340473
+      },
+      "eventCount": 255,
+      "finalEventHash": "873e9cd9b1f020c62762782237eaea7563496f808135d22697a6b11b7be277c8",
+      "assistantToolCalls": 56,
+      "toolExecutionStarts": 56,
+      "toolExecutionEnds": 56,
+      "complete": true,
+      "exitCode": 0,
+      "changedFiles": []
+    }
+  },
+  "reviewedRepository": {
+    "datasetCommit": "977b78a70983447c6f90f5ab84e7e532e1bd4068",
+    "datasetTree": "2331d48dfb7e94aaf8f55ae03cdbd72bf7253efa",
+    "implementationCommit": "8de643220c2cad611c1b889a42e5e56c97b9c51f",
+    "implementationTree": "5426d4f41ff07ed76ce2373471ba91f4a5e9ea65",
+    "implementationBase": "7f6d7252e9aa8925bbd03f849932e914d49be9d7"
+  },
+  "sourceCaptureMode": "RAW_EVENT_STREAM",
+  "rawCurationStatus": "BEHAVIOR_VERIFIED",
+  "recordedCurationStatus": "BEHAVIOR_VERIFIED",
+  "effectiveCurationStatus": "BEHAVIOR_VERIFIED",
+  "derivedSftStatus": "QUARANTINED",
+  "sftEligibility": "NEEDS_HUMAN_REVIEW",
+  "promotionBlocked": true,
+  "curatorRereviewRequired": true,
+  "independentCuratorReviewRequested": true,
+  "partitionFamily": "kms-aes-gcm-vocabulary",
+  "coPartitionWith": [
+    "0063-closed-adr0013-aes-vocabulary",
+    "0064-keymetadata-aes-compatibility-eligibility",
+    "0065-nonce-fixed-field-immutable-eight-byte",
+    "0066-nonce-high-water-reservation",
+    "0067-magraead-v1-envelope",
+    "0068-aes-key-use-audit-event",
+    "0069-aes-operation-failure-code-vocabulary",
+    "0070-keymetadata-empty-usages-least-capability",
+    "0071-magnonce-authority-canonical-encoding",
+    "0072-magnonce-authority-strict-parsing"
+  ],
+  "reviewedArtifacts": [
+    {
+      "id": "raw-v2/0073",
+      "path": "docs/dataset/raw/v2/0073-magnonce-directory-basename.json",
+      "sha256": "fb9891833265598e209b32ffdedad56c4ee3ddb0da97fe6abb20c6bbb2f92e65",
+      "byteSize": 122567,
+      "unchanged": true
+    },
+    {
+      "id": "quarantined-sft/0073",
+      "path": "docs/dataset/curated/quarantine/0073-magnonce-directory-basename.messages.json",
+      "sha256": "f89ec0bc392e99f94db71544663501fc8f9673ea2bf3d0349306c5052d936d4f",
+      "byteSize": 58000,
+      "messageCount": 54,
+      "structuredToolPairs": 26,
+      "messagesCanonicalSha256": "7c0c664e127779749af43ce28d1e88cebfaf37bc672baec23d2b39cbdb65babd",
+      "unchanged": true
+    },
+    {
+      "id": "trace-validation/0073",
+      "path": "docs/dataset/artifacts/0073-magnonce-directory-basename/trace-validation.json",
+      "sha256": "e200004eae68097fb69fc2452c437a8389168a5da45dea802f8ffebeb899227e",
+      "byteSize": 26097,
+      "unchanged": true
+    },
+    {
+      "id": "verification-evidence/0073",
+      "path": "docs/dataset/artifacts/0073-magnonce-directory-basename/verification-evidence.json",
+      "sha256": "6151943e8c8e78028176e6bbf088a15d90339c5b03fcf311290489def3c051d9",
+      "byteSize": 10493,
+      "unchanged": true
+    },
+    {
+      "id": "worktree-patch/0073",
+      "path": "docs/dataset/artifacts/0073-magnonce-directory-basename/worktree.patch",
+      "sha256": "e9c8e55eecc1473be3d4b8d2be4b807141c4014125424982fdfa3c3bce46e348",
+      "byteSize": 4788,
+      "unchanged": true
+    }
+  ],
+  "sourceSealedTrace": {
+    "traceId": "4fa139ec-6df9-4c2a-bbce-4d3bac2fcfc3",
+    "eventsSha256": "fc88349723c0e5eac958c5dd313cb64e0a3298926159ef6d32649e7cb17a733c",
+    "metadataSha256": "f8d54f027f1add993fecfc5ba76ac83cbe6e19a1de3e0e3480df4a8fec1e51a6",
+    "sealSha256": "b702f5b7302837e1b01c6b54c68b39ce84d732680e2d5a347b182c158a81a78b",
+    "eventCount": 328,
+    "finalEventHash": "bf84176165b9856cc8342c2cd83d3c0b900f8a933b7b8497eefea4ece5a5ad62",
+    "toolPairing": "53/53/53",
+    "hashChainValid": true
+  },
+  "checksPerformed": {
+    "sealAnd328EventHashChain": "PASS",
+    "fiftyThreeAssistantStartEndToolTriples": "PASS",
+    "candidateCallNamesArgumentsOrdering": "PASS",
+    "candidateSourceFidelity": "PASS",
+    "generationChronology": "PASS",
+    "redGreenChronology": "PASS",
+    "semanticAtomicity": "PASS",
+    "exactDigestVectorsAndBounds": "PASS",
+    "exactTwoFilePatchAndCommitAncestry": "PASS",
+    "privacyAndPathNeutralization": "PASS",
+    "requirementCoverage": "PASS_PARTIAL_DOMAIN_EVIDENCE_NOT_CASE_COMPLETION",
+    "partitionGrouping": "PASS",
+    "outputMinimizationAndTrainability": "FAIL",
+    "correctedSetupEvidenceAccuracy": "FAIL"
+  },
+  "blockingFindings": [
+    {
+      "id": "0073-SETUP-EXIT-CODE-MISMATCH",
+      "finding": "verification-evidence.json records /baseline/correctedNoExampleAttempts/2/exitCode as 1, but sealed call call_tb04VNzxDNBgUUCdauXjnT2X reports Command exited with code 64.",
+      "sourceObservationSha256": "f4475b678ef452782345e4e9f9508fbf929635fefbc077f15b22e285dd493068"
+    },
+    {
+      "id": "0073-DUPLICATE-FINAL-PATCH-OUTPUT",
+      "finding": "Candidate messages 35 and 45 repeat the complete patch. The earlier 4,981-byte observation is an exact prefix of the 5,233-byte final review, with 97.53% similarity; retaining both violates proactive minimization.",
+      "redundantToolCallId": "call_uIwvQPjzlUcHTdUbmcfV9bkz|fc_01a52e9fb701f3c5016a5b235120648191be5b827704b25d3d",
+      "retainedToolCallId": "call_4GQM4AIHzTlyHiNtnQlBt5Bm|fc_01a52e9fb701f3c5016a5b23857110819185d7b37a51f7760a"
+    }
+  ],
+  "nonBlockingFindings": [
+    {
+      "id": "OTHER_SETUP_PATH_FAILURES",
+      "disposition": "Two exit-127 setup attempts ran no examples and are not behavior evidence."
+    },
+    {
+      "id": "DEFAULT_PROFILE_FAILURE",
+      "disposition": "Retain a concise hash-bound exit-64 summary because it explains the corrected --profile java21 baseline; omit repetitive violation listings."
+    },
+    {
+      "id": "TOOL_REGISTRY_FINGERPRINT_DISAGREEMENT",
+      "runtime": "e173ee8606117faa8c98e39f2a851f2206b1505f9e1b60cb68e039bd33ad057d",
+      "metadataAndHandoff": "e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5",
+      "valuesAgree": false,
+      "disposition": "DISCLOSED_NON_BLOCKING_PROVENANCE_WARNING_PRESERVED"
+    },
+    {
+      "id": "RED_REPORTS",
+      "disposition": "BOTH_ABSENT_AS_DISCLOSED"
+    },
+    {
+      "id": "MAVEN_QUIET_LOG",
+      "disposition": "EXIT_0_EMPTY_LOG_NO_TEST_COUNT_CLAIMED"
+    },
+    {
+      "id": "CURATOR_VECTOR_RECOMPUTATION",
+      "disposition": "FOUR_LENGTHS_AND_BASENAMES_CONFIRMED"
+    },
+    {
+      "id": "CURATOR_RUNTIME_REPLAY",
+      "disposition": "NOT_EXECUTED_UNDER_READ_ONLY_CONSTRAINT"
+    }
+  ],
+  "requiredCorrection": {
+    "preserveExistingRawReviewedCandidateAndEvidenceBytes": true,
+    "appendOnlyRejectionOverlayRequired": true,
+    "requestedPath": "docs/dataset/artifacts/0073-magnonce-directory-basename/curator-rejection-overlay.json",
+    "setupExitCodeCorrectionViaOverlay": 64,
+    "boundedJava8FailureEvidenceRequired": true,
+    "removeRedundantToolPair": "call_uIwvQPjzlUcHTdUbmcfV9bkz|fc_01a52e9fb701f3c5016a5b235120648191be5b827704b25d3d",
+    "retainFinalPatchToolPair": "call_4GQM4AIHzTlyHiNtnQlBt5Bm|fc_01a52e9fb701f3c5016a5b23857110819185d7b37a51f7760a",
+    "separatelyNamedHashSuffixedMinimizedCandidateRequired": true,
+    "freshIndependentRereviewRequired": true,
+    "promotionAuthorized": false
+  },
+  "correctedCandidate": {
+    "path": "docs/dataset/curated/quarantine/0073-magnonce-directory-basename.minimized-f89ec0bc.messages.json",
+    "sha256": "dead59a0cf40d6f5b7f2fbe9f05621365c8f3166e66890c48b9ca8611c55b7cc",
+    "byteSize": 57457,
+    "messageCount": 54,
+    "structuredToolPairs": 26,
+    "messagesCanonicalSha256": "90333d7ff82abf7fa59f0691b73b4c24e9e3fc40171db6e14a4642f4e63e5309",
+    "status": "CORRECTED_PENDING_FRESH_INDEPENDENT_REREVIEW",
+    "promotionAuthorized": false
+  },
+  "exclusions": {
+    "promotion": "NOT_AUTHORIZED",
+    "rl": "NOT_EMITTED",
+    "preference": "NOT_EMITTED",
+    "evaluation": "NOT_EMITTED"
+  },
+  "evaluationEligibility": "NOT_ELIGIBLE",
+  "reason": "Independent curator trace 6fac788a-0526-41ab-8172-e3b7c79633c0 QUALITY_REJECTED the exact reviewed candidate for an incorrect setup exit-code claim and redundant complete patch output. Preserve immutable raw, reviewed candidate and evidence bytes; supersede only the effective exit-code classification through an append-only overlay; use the separately named minimized quarantine candidate; require fresh independent curation before promotion."
+}

@@ -1,0 +1,678 @@
+{
+  "schemaVersion": "sft-view-v1",
+  "sourceEpisodeId": "0073-magnonce-directory-basename",
+  "sourceCaptureMode": "RAW_EVENT_STREAM",
+  "curationStatus": "QUARANTINED",
+  "independentApprovalRequired": true,
+  "quarantine": {
+    "promotionBlocked": true,
+    "disposition": "CORRECTED_PENDING_FRESH_INDEPENDENT_REREVIEW",
+    "reason": "Curator trace 6fac788a-0526-41ab-8172-e3b7c79633c0 QUALITY_REJECTED the unchanged reviewed candidate for an incorrect setup exit-code claim and redundant complete patch output. This separately named minimized derivation remains blocked pending fresh independent curation."
+  },
+  "derivation": {
+    "sourceTraceId": "4fa139ec-6df9-4c2a-bbce-4d3bac2fcfc3",
+    "format": "structured-tool-call-candidate",
+    "selectedToolCalls": 26,
+    "messageCount": 54,
+    "structuredToolPairs": 26,
+    "roleCounts": {
+      "system": 1,
+      "user": 1,
+      "assistant": 26,
+      "tool": 26
+    },
+    "messagesCanonicalSha256": "90333d7ff82abf7fa59f0691b73b4c24e9e3fc40171db6e14a4642f4e63e5309",
+    "outputMinimization": {
+      "policy": "PROACTIVE_CAUSAL_MINIMIZATION_AFTER_QUALITY_REJECTION",
+      "curatorFindings": [
+        "verification-evidence.json records the default-Java-8 setup failure as exitCode 1 while sealed output reports code 64.",
+        "The earlier 4,981-byte complete patch observation is an exact prefix of the retained 5,233-byte final patch observation (97.53% similarity)."
+      ],
+      "boundedFailedSetupObservation": {
+        "purpose": "default-profile Java 8 compatibility failure explaining corrected Java 21 baseline",
+        "toolCallId": "call_tb04VNzxDNBgUUCdauXjnT2X|fc_01a52e9fb701f3c5016a5b228036288191a694249ede732034",
+        "sourceSequence": 116,
+        "sourceObservationSha256": "f4475b678ef452782345e4e9f9508fbf929635fefbc077f15b22e285dd493068",
+        "sourceObservationByteSize": 5324,
+        "sourceObservationLineCount": 33,
+        "sealedExitCode": 64,
+        "omittedRepetitiveLines": 29,
+        "retainedExactSourceLines": [
+          "Found 42 specification(s) in src/test/java.",
+          "Profile compatibility error: record requires Java 17 but target profile is Java 8",
+          "Selected profile: java8 (Java 8)",
+          "Command exited with code 64"
+        ]
+      },
+      "removedRedundantPatchPair": {
+        "toolCallId": "call_uIwvQPjzlUcHTdUbmcfV9bkz|fc_01a52e9fb701f3c5016a5b235120648191be5b827704b25d3d",
+        "sourceSequence": 224,
+        "sourceObservationSha256": "0373723f3970978650cf866c33839706616ecea4bcc46270ffd16df4bd5b0cdc",
+        "sourceObservationByteSize": 4981,
+        "reason": "The complete patch is repeated as the exact prefix of the later final patch review."
+      },
+      "retainedFinalPatchPair": {
+        "toolCallId": "call_4GQM4AIHzTlyHiNtnQlBt5Bm|fc_01a52e9fb701f3c5016a5b23857110819185d7b37a51f7760a",
+        "sourceSequence": 266,
+        "sourceObservationSha256": "58faaf2f88d594f4ab96b297eaeef2e7e32eb016e930aeb90053f0982dcd0662",
+        "sourceObservationByteSize": 5233
+      },
+      "collapsedSuccessfulSuiteObservations": [
+        {
+          "toolCallId": "call_fOCzVqHRrCAaYyKPzyqsARiI|fc_01a52e9fb701f3c5016a5b2285860c8191b8427dd958b32928",
+          "sourceSequence": 122,
+          "sourceObservationSha256": "11bdc51985dc62997b8cbefe79b96f27940d4fbe269a855bf322e2ca0de03ab4",
+          "sourceObservationByteSize": 22493,
+          "sourceObservationLineCount": 147,
+          "omittedRepetitiveSuccessfulListingLines": 144,
+          "retainedExactLines": [
+            "Found 42 specification(s) in src/test/java.",
+            "Compilation up to date (120 source file(s), target/javaspec-classes).",
+            "Examples: 59 total, 59 passed, 0 failed, 0 broken, 0 skipped, 0 pending."
+          ],
+          "omittedCategories": [
+            "84 successful type/source lines",
+            "the Example results header and 59 successful per-example lines"
+          ]
+        },
+        {
+          "toolCallId": "call_K1xy0HA5i8E71YtNjTDoPh1J|fc_01a52e9fb701f3c5016a5b2361dc708191a6c5ca922ac8f54f",
+          "sourceSequence": 242,
+          "sourceObservationSha256": "7c6ec25da2e6de2b79f44155e97f23d62103e358e277d935bf606315cdcc894d",
+          "sourceObservationByteSize": 10465,
+          "sourceObservationLineCount": 89,
+          "omittedRepetitiveSuccessfulListingLines": 84,
+          "retainedExactLines": [
+            "Found 43 specification(s) in src/test/java.",
+            "spec.com.magrathea.trustengine.kms.encryption.MagnonceDirectoryBasenameSpec describes record com.magrathea.trustengine.kms.encryption.MagnonceDirectoryBasename; type exists.",
+            "Source file: src/main/java/com/magrathea/trustengine/kms/encryption/MagnonceDirectoryBasename.java",
+            "Compilation up to date (122 source file(s), target/javaspec-classes).",
+            "Examples: 60 total, 60 passed, 0 failed, 0 broken, 0 skipped, 0 pending."
+          ]
+        }
+      ],
+      "omittedCategories": [
+        "broad requirement/repository discovery",
+        "two non-causal exit-127 setup failures",
+        "the redundant pre-verification complete patch pair",
+        "metadata/truncation probes",
+        "post-commit wiki bookkeeping and handoff-ID lookup"
+      ],
+      "retained": "Capture, executable fingerprint, initial Git, bounded default-Java-8 exit-64 failure, authoritative Java 21 baseline, new-subject absence/describe/generate boundaries, fixed vectors, complete semantic edits, structural/generated RED, selected/subject/full-domain/Maven GREEN, one complete final patch, stage, commit, final hashes and absent-RED-report disposition.",
+      "fidelity": "The exact setup command/call ID and four decisive source lines are retained with the immutable source observation hash; only 29 repetitive setup lines and the earlier duplicate complete patch pair are omitted. All other selected messages remain byte-faithful."
+    },
+    "sanitization": "Private trajectory, Maven repository and workspace roots use explicit neutral placeholders; harness truncation/read-continuation trailers are absent. Real bounded tool arguments, semantic edits, failures, patch and results remain faithful.",
+    "traceDurationDisclosure": {
+      "startedAt": "2026-07-18T06:49:43.609Z",
+      "sealedAt": "2026-07-18T06:58:56.147Z",
+      "durationMilliseconds": 552538,
+      "duration": "PT9M12.538S",
+      "largestEventGapMilliseconds": 59280,
+      "largestEventGap": "PT59.280S",
+      "largestGapEndsBeforeSequence": 216
+    },
+    "derivedFromImmutableRawEpisodeSha256": "fb9891833265598e209b32ffdedad56c4ee3ddb0da97fe6abb20c6bbb2f92e65",
+    "reviewedRejectedCandidate": {
+      "path": "docs/dataset/curated/quarantine/0073-magnonce-directory-basename.messages.json",
+      "sha256": "f89ec0bc392e99f94db71544663501fc8f9673ea2bf3d0349306c5052d936d4f",
+      "byteSize": 58000,
+      "messageCount": 54,
+      "structuredToolPairs": 26,
+      "messagesCanonicalSha256": "7c0c664e127779749af43ce28d1e88cebfaf37bc672baec23d2b39cbdb65babd",
+      "curatorDisposition": "QUALITY_REJECTED",
+      "unchanged": true
+    },
+    "curatorCorrection": {
+      "curatorTraceId": "6fac788a-0526-41ab-8172-e3b7c79633c0",
+      "status": "CORRECTED_PENDING_FRESH_INDEPENDENT_REREVIEW",
+      "blockingFindings": [
+        "0073-SETUP-EXIT-CODE-MISMATCH",
+        "0073-DUPLICATE-FINAL-PATCH-OUTPUT"
+      ],
+      "qualityRejectionReviewPath": "docs/dataset/artifacts/final-curation/0073-independent-review.json",
+      "rejectionOverlayPath": "docs/dataset/artifacts/0073-magnonce-directory-basename/curator-rejection-overlay.json"
+    }
+  },
+  "knownIssues": [
+    "Runtime registry e173ee8606117faa8c98e39f2a851f2206b1505f9e1b60cb68e039bd33ad057d differs from metadata/handoff e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5; valuesAgree=false is preserved.",
+    "MagnonceDirectoryBasename and its JavaSpec were absent at base. JavaSpec describe created the initial specification and explicitly created no production class.",
+    "Production remained absent through the first specification edit and structural no-write RED. Generation tool call call_m0bD7fzG0ZvQHDryt69SnqMR|fc_01a52e9fb701f3c5016a5b2302b0208191aab7bc3559aabc52 first created the production record and emitted the exact matching Generated record skeleton line.",
+    "The source trace contains three corrected setup invocations that ran no examples and changed no files. The two exit-127 path failures remain disclosed outside the minimized messages; the default-profile Java 8 compatibility failure is retained as a bounded exact-command/hash-linked exit-64 observation because it causally explains the corrected Java 21 baseline.",
+    "The authoritative pre-authoring JavaSpec baseline passed 59/59 with zero pending after the exact executable fingerprint. No pre-authoring Maven baseline was captured.",
+    "One generated specification was replaced with exactly one directory-basename derivation example. Structural RED left production absent; run --generate first created the empty record and remained compilation RED because from(KeyHandle) and value() were absent. Both requested RED reports were not emitted.",
+    "The smallest coherent GREEN hashes ASCII MAGNONCE-DIR-V1, unsigned-u16 big-endian exact UTF-8 length, and exact KeyHandle UTF-8 bytes; it renders exactly magnonce- plus 64 lowercase hex characters plus .v1 and exposes no path or filesystem operation.",
+    "The example preserves decomposed/composed Unicode distinction without normalization, verifies inherited 1-byte and 255-byte KeyHandle boundaries, immutable record equality/hash, no slash, and no legacy nonce- prefix.",
+    "Final selected 1/1, complete subject 1/1, full-domain JavaSpec 60/60, zero pending, and Maven module verify exit 0 passed. Maven ran with -q and produced an empty redirected log, so no Maven test count is claimed.",
+    "Direct-child implementation commit changes exactly the two authorized new pure-domain production/specification paths; pre-existing untracked .ide remains excluded.",
+    "The corrected 26-pair candidate preserves capture, executable fingerprint, initial Git, bounded Java 8 exit-64 evidence, authoritative Java 21 baseline, absence/describe/generation boundaries, fixed vectors, complete specification and production edits, structural/generated RED, selected/subject/full-domain/Maven GREEN, one complete final patch, staging, commit, hashes and RED-report disposition.",
+    "The two broad successful JavaSpec suite observations are proactively minimized: the baseline removes repetitive per-subject type/source and passed-example lines, while the final suite removes repetitive old-subject type/source lines; exact first, new-subject where present, compilation and summary lines plus source-observation hashes remain.",
+    "The sealed trace duration is PT9M12.538S; the largest event gap is PT59.280S before sequence 216. No missing action is inferred.",
+    "Dataset-writer verified the seal, canonical chain, all 53 exact tool triples, launcher provenance, new-subject describe/generate chronology, ancestry, exact two-path patch/hashes, reports, privacy, staging and commit, but did not execute an independent runtime replay.",
+    "This is partial pure-domain evidence for case 21 directory-basename derivation only. No directory lookup, root/path resolution, filesystem operation, nonce state, custody, application, adapter, provider, persistence, RL, preference, evaluation artifact, or complete acceptance scenario is claimed.",
+    "Independent curator trace 6fac788a-0526-41ab-8172-e3b7c79633c0 QUALITY_REJECTED unchanged candidate SHA-256 f89ec0bc392e99f94db71544663501fc8f9673ea2bf3d0349306c5052d936d4f because immutable verification evidence misstates the default-Java-8 failure exit code as 1 instead of sealed code 64 and the candidate repeats a complete patch observation at 97.53% similarity. Behavior, provenance, generation, RED/GREEN, vectors, privacy, scope and partition passed.",
+    "This separately named derivative retains bounded exact-command/hash-linked Java 8 failure evidence with exit code 64, omits only its 29 repetitive violation lines, removes redundant complete patch pair call_uIwvQPjzlUcHTdUbmcfV9bkz|fc_01a52e9fb701f3c5016a5b235120648191be5b827704b25d3d, and retains final complete patch pair call_4GQM4AIHzTlyHiNtnQlBt5Bm|fc_01a52e9fb701f3c5016a5b23857110819185d7b37a51f7760a. Promotion remains blocked pending fresh independent curation."
+  ],
+  "partitionFamily": "kms-aes-gcm-vocabulary",
+  "coPartitionWith": [
+    "0063-closed-adr0013-aes-vocabulary",
+    "0064-keymetadata-aes-compatibility-eligibility",
+    "0065-nonce-fixed-field-immutable-eight-byte",
+    "0066-nonce-high-water-reservation",
+    "0067-magraead-v1-envelope",
+    "0068-aes-key-use-audit-event",
+    "0069-aes-operation-failure-code-vocabulary",
+    "0070-keymetadata-empty-usages-least-capability",
+    "0071-magnonce-authority-canonical-encoding",
+    "0072-magnonce-authority-strict-parsing"
+  ],
+  "futureContinuationsMustRemainInFamily": true,
+  "outputs": {
+    "rl": "NOT_EMITTED",
+    "preference": "NOT_EMITTED",
+    "evaluation": "NOT_EMITTED"
+  },
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are a spec-driven Java domain agent. Implement exactly one authorized pure-domain behavior using JavaSpec RED-GREEN-REFACTOR."
+    },
+    {
+      "role": "user",
+      "content": "Delegated agent: spec-driven\n\nTask:\nImplement one pure-domain JavaSpec RED→GREEN slice for ADR0013/REQ-KMS-ENCRYPTION-005 directory binding (case 21): canonical MAGNONCE v1 per-key directory basename from an existing strict KeyHandle. Introduce the smallest immutable value/API that returns exactly `magnonce-` + 64 lowercase hex characters + `.v1`, where digest=SHA-256(ASCII `MAGNONCE-DIR-V1` || unsigned-u16 big-endian exact KeyHandle UTF-8 byte length || exact bytes). Preserve exact decomposed/composed distinction, no normalization, 1..255 inherited bound, no path/root/filesystem behavior, no raw legacy `nonce-<hash>`. Genuine JavaSpec RED before production, selected/full domain/module verify, commit domain/spec only, sealed dataset handoff."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_PILRZrFdEMmWw0j0kCyz0vFh|fc_01a52e9fb701f3c5016a5b2213afcc8191b607ee8ab42ac3b8",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"printf 'MULTI_AGENT_TRACE_ID=%s\\\\nMULTI_AGENT_TRACE_PATH=%s\\\\nMULTI_AGENT_TRACE_METADATA_PATH=%s\\\\n' \\\"${MULTI_AGENT_TRACE_ID-}\\\" \\\"${MULTI_AGENT_TRACE_PATH-}\\\" \\\"${MULTI_AGENT_TRACE_METADATA_PATH-}\\\"\"}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_PILRZrFdEMmWw0j0kCyz0vFh|fc_01a52e9fb701f3c5016a5b2213afcc8191b607ee8ab42ac3b8",
+      "name": "bash",
+      "content": "MULTI_AGENT_TRACE_ID=4fa139ec-6df9-4c2a-bbce-4d3bac2fcfc3\nMULTI_AGENT_TRACE_PATH=<trajectory-root>/4fa139ec-6df9-4c2a-bbce-4d3bac2fcfc3/events.jsonl\nMULTI_AGENT_TRACE_METADATA_PATH=<trajectory-root>/4fa139ec-6df9-4c2a-bbce-4d3bac2fcfc3/metadata.json\n"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_HmoWx3gOZ3P7Yg8hYdbKiCLk|fc_01a52e9fb701f3c5016a5b221dc0688191b907f8236d80d321",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"./bin/javaspec --launcher-fingerprint\",\"timeout\":30}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_HmoWx3gOZ3P7Yg8hYdbKiCLk|fc_01a52e9fb701f3c5016a5b221dc0688191b907f8236d80d321",
+      "name": "bash",
+      "content": "javaspec.launcher.version=1.0.0-RC4-dev-4a140c9\njavaspec.launcher.jar=<maven-repository>/io/github/jvmspec/javaspec/1.0.0-RC4-dev-4a140c9/javaspec-1.0.0-RC4-dev-4a140c9.jar\njavaspec.launcher.sha256=09d4270b13c761d76ac27b876b4d883dace290477b3314ffbded008e97c84ba6\n"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_c4jfJzng1n3cDZn1oRewQi2O|fc_01a52e9fb701f3c5016a5b2224e94c8191af2dea54c936e730",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"git status --short --branch && printf 'HEAD=%s\\\\nTREE=%s\\\\n' \\\"$(git rev-parse HEAD)\\\" \\\"$(git rev-parse HEAD^{tree})\\\"\"}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_c4jfJzng1n3cDZn1oRewQi2O|fc_01a52e9fb701f3c5016a5b2224e94c8191af2dea54c936e730",
+      "name": "bash",
+      "content": "## master...origin/master [avanti 541]\n?? .ide/\nHEAD=7f6d7252e9aa8925bbd03f849932e914d49be9d7\nTREE=239059161d326e6eda6d6167ee402c1302f8c3c5\n"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_tb04VNzxDNBgUUCdauXjnT2X|fc_01a52e9fb701f3c5016a5b228036288191a694249ede732034",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter pretty --report target/javaspec-baseline-magnonce-directory-basename.json\",\"timeout\":120}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_tb04VNzxDNBgUUCdauXjnT2X|fc_01a52e9fb701f3c5016a5b228036288191a694249ede732034",
+      "name": "bash",
+      "content": "Found 42 specification(s) in src/test/java.\nProfile compatibility error: record requires Java 17 but target profile is Java 8\nSelected profile: java8 (Java 8)\n[Derived-view minimization: 29 repetitive spec/type, violation-list, and blank lines omitted from source observation SHA-256 f4475b678ef452782345e4e9f9508fbf929635fefbc077f15b22e285dd493068; source 5,324 bytes/33 lines.]\nCommand exited with code 64"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_fOCzVqHRrCAaYyKPzyqsARiI|fc_01a52e9fb701f3c5016a5b2285860c8191b8427dd958b32928",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter pretty --report target/javaspec-baseline-magnonce-directory-basename.json\",\"timeout\":120}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_fOCzVqHRrCAaYyKPzyqsARiI|fc_01a52e9fb701f3c5016a5b2285860c8191b8427dd958b32928",
+      "name": "bash",
+      "content": "Found 42 specification(s) in src/test/java.\n[Derived-view minimization: 144 repetitive successful type/source/example listing lines omitted (84 type/source lines, one Example results header, 59 passed-example lines); immutable source observation SHA-256 11bdc51985dc62997b8cbefe79b96f27940d4fbe269a855bf322e2ca0de03ab4.]\nCompilation up to date (120 source file(s), target/javaspec-classes).\nExamples: 59 total, 59 passed, 0 failed, 0 broken, 0 skipped, 0 pending.\n"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_kEt4JrSMETDEaDUmVExOkfPt|fc_01a52e9fb701f3c5016a5b229a0c78819197c627eca091d3ad",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"test ! -e trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/MagnonceDirectoryBasename.java && test ! -e trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagnonceDirectoryBasenameSpec.java && printf 'production=ABSENT\\\\nspecification=ABSENT\\\\n'\"}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_kEt4JrSMETDEaDUmVExOkfPt|fc_01a52e9fb701f3c5016a5b229a0c78819197c627eca091d3ad",
+      "name": "bash",
+      "content": "production=ABSENT\nspecification=ABSENT\n"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_ORWDfXOwVesHv7RzrtLFURbq|fc_01a52e9fb701f3c5016a5b229e19d48191a316c8a1a6e4de35",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"cd trust-engine-kms-domain && ../bin/javaspec describe com.magrathea.trustengine.kms.encryption.MagnonceDirectoryBasename\",\"timeout\":30}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_ORWDfXOwVesHv7RzrtLFURbq|fc_01a52e9fb701f3c5016a5b229e19d48191a316c8a1a6e4de35",
+      "name": "bash",
+      "content": "Generated specification support: target/generated-sources/javaspec/spec/com/magrathea/trustengine/kms/encryption/MagnonceDirectoryBasenameSpecSupport.java\nGenerated specification: src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagnonceDirectoryBasenameSpec.java\nSpecification class: spec.com.magrathea.trustengine.kms.encryption.MagnonceDirectoryBasenameSpec\nDescribed class: com.magrathea.trustengine.kms.encryption.MagnonceDirectoryBasename\nNo production class was generated. Run `javaspec run` to continue the PHPSpec-style workflow.\n"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_0IbQ9BeLhc0gh2H1rC4UE0ZC|fc_01a52e9fb701f3c5016a5b22a4f08c8191b63c07dd3e7ee9e8",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"test ! -e trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/MagnonceDirectoryBasename.java && printf 'production-remains-absent\\\\n'\"}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_0IbQ9BeLhc0gh2H1rC4UE0ZC|fc_01a52e9fb701f3c5016a5b22a4f08c8191b63c07dd3e7ee9e8",
+      "name": "bash",
+      "content": "production-remains-absent\n"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_eyX0PpYjkqvmYk1zyGctgMKr|fc_01a52e9fb701f3c5016a5b22b133708191859f04ea35c77f94",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"python3 - <<'PY'\\nimport hashlib\\nfor label, token in [\\n    ('decomposed', 'key-e\\\\u0301'),\\n    ('composed', 'key-\\\\u00e9'),\\n    ('minimum', 'a'),\\n    ('maximum', 'h' * 255),\\n]:\\n    encoded = token.encode('utf-8')\\n    digest = hashlib.sha256(b'MAGNONCE-DIR-V1' + len(encoded).to_bytes(2, 'big') + encoded).hexdigest()\\n    print(f'{label}.bytes={len(encoded)}')\\n    print(f'{label}.basename=magnonce-{digest}.v1')\\nPY\"}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_eyX0PpYjkqvmYk1zyGctgMKr|fc_01a52e9fb701f3c5016a5b22b133708191859f04ea35c77f94",
+      "name": "bash",
+      "content": "decomposed.bytes=7\ndecomposed.basename=magnonce-9d39a93261dac3bb33e5329dc1d1462ce144ca2773a811a48759fbe31fef9eec.v1\ncomposed.bytes=6\ncomposed.basename=magnonce-c6d5a7f88315ef7aadab2ef271aa8f6cc827101738132e8ad74d1c6357ef9319.v1\nminimum.bytes=1\nminimum.basename=magnonce-11d9f96c7ff039f818ead2a7c49bcb4b5e9a45c85839f295a85cd5fa775ca751.v1\nmaximum.bytes=255\nmaximum.basename=magnonce-da568ba04970ac728f1354bae9b2ea75d46b197762c8029733932d1933879694.v1\n"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_ySLDU6f7JRL7muRFnA0FdV5v|fc_01a52e9fb701f3c5016a5b22d6f8848191b7845d478af9bb91",
+          "type": "function",
+          "function": {
+            "name": "edit",
+            "arguments": "{\"path\":\"trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagnonceDirectoryBasenameSpec.java\",\"edits\":[{\"oldText\":\"import com.magrathea.trustengine.kms.encryption.MagnonceDirectoryBasename;\\n\\npublic class MagnonceDirectoryBasenameSpec extends MagnonceDirectoryBasenameSpecSupport {\\n    public void it_is_initializable() {\\n        shouldHaveType(MagnonceDirectoryBasename.class);\\n    }\\n}\",\"newText\":\"import com.magrathea.trustengine.kms.encryption.MagnonceDirectoryBasename;\\nimport com.magrathea.trustengine.kms.key.KeyHandle;\\n\\npublic class MagnonceDirectoryBasenameSpec extends MagnonceDirectoryBasenameSpecSupport {\\n    /**\\n     * Accepted ADR 0013; REQ-KMS-ENCRYPTION-005 case 21 —\\n     * features/kms/key-encryption.feature.\\n     */\\n    public void it_derives_the_canonical_magnonce_version_1_directory_basename() {\\n        shouldBeARecord();\\n\\n        MagnonceDirectoryBasename decomposed = MagnonceDirectoryBasename.from(\\n                new KeyHandle(\\\"key-e\\\\u0301\\\"));\\n        shouldEqual(\\n                decomposed.value(),\\n                \\\"magnonce-9d39a93261dac3bb33e5329dc1d1462ce144ca2773a811a48759fbe31fef9eec.v1\\\");\\n        shouldEqual(decomposed.value().matches(\\\"magnonce-[0-9a-f]{64}\\\\\\\\.v1\\\"), true);\\n        shouldEqual(decomposed.value().contains(\\\"/\\\"), false);\\n        shouldEqual(decomposed.value().startsWith(\\\"nonce-\\\"), false);\\n        shouldEqual(decomposed, MagnonceDirectoryBasename.from(new KeyHandle(\\\"key-e\\\\u0301\\\")));\\n        shouldEqual(\\n                decomposed.hashCode(),\\n                MagnonceDirectoryBasename.from(new KeyHandle(\\\"key-e\\\\u0301\\\")).hashCode());\\n\\n        MagnonceDirectoryBasename composed = MagnonceDirectoryBasename.from(\\n                new KeyHandle(\\\"key-\\\\u00e9\\\"));\\n        shouldEqual(\\n                composed.value(),\\n                \\\"magnonce-c6d5a7f88315ef7aadab2ef271aa8f6cc827101738132e8ad74d1c6357ef9319.v1\\\");\\n        shouldEqual(decomposed.equals(composed), false);\\n\\n        shouldEqual(\\n                MagnonceDirectoryBasename.from(new KeyHandle(\\\"a\\\")).value(),\\n                \\\"magnonce-11d9f96c7ff039f818ead2a7c49bcb4b5e9a45c85839f295a85cd5fa775ca751.v1\\\");\\n        shouldEqual(\\n                MagnonceDirectoryBasename.from(new KeyHandle(\\\"h\\\".repeat(255))).value(),\\n                \\\"magnonce-da568ba04970ac728f1354bae9b2ea75d46b197762c8029733932d1933879694.v1\\\");\\n    }\\n}\"}]}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_ySLDU6f7JRL7muRFnA0FdV5v|fc_01a52e9fb701f3c5016a5b22d6f8848191b7845d478af9bb91",
+      "name": "edit",
+      "content": "Successfully replaced 1 block(s) in trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagnonceDirectoryBasenameSpec.java."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_cQZY4cTytq4Jh2dCw1OehSgP|fc_01a52e9fb701f3c5016a5b22ef7d1481919b67c3c6cf2849bd",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"git status --short -- trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/MagnonceDirectoryBasename.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagnonceDirectoryBasenameSpec.java && wc -l trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagnonceDirectoryBasenameSpec.java\"}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_cQZY4cTytq4Jh2dCw1OehSgP|fc_01a52e9fb701f3c5016a5b22ef7d1481919b67c3c6cf2849bd",
+      "name": "bash",
+      "content": "?? trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagnonceDirectoryBasenameSpec.java\n41 trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagnonceDirectoryBasenameSpec.java\n"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_JC0Pa6a4NWcDDIJ9vH5q62GJ|fc_01a52e9fb701f3c5016a5b22f5c5ac819189cc1063e25f3e57",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter pretty --class com.magrathea.trustengine.kms.encryption.MagnonceDirectoryBasename --example it_derives_the_canonical_magnonce_version_1_directory_basename --report target/javaspec-red-magnonce-directory-basename.json\",\"timeout\":120}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_JC0Pa6a4NWcDDIJ9vH5q62GJ|fc_01a52e9fb701f3c5016a5b22f5c5ac819189cc1063e25f3e57",
+      "name": "bash",
+      "content": "Found 1 specification(s) in src/test/java.\nspec.com.magrathea.trustengine.kms.encryption.MagnonceDirectoryBasenameSpec describes missing record com.magrathea.trustengine.kms.encryption.MagnonceDirectoryBasename.\nSpec file: src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagnonceDirectoryBasenameSpec.java\nTarget path: src/main/java/com/magrathea/trustengine/kms/encryption/MagnonceDirectoryBasename.java\nDo you want me to create record com.magrathea.trustengine.kms.encryption.MagnonceDirectoryBasename for you? [Y/n]\nNo production files were written.\n\n\nCommand exited with code 1"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_w4cj5ruk7riw5XFDJPhVn7Ll|fc_01a52e9fb701f3c5016a5b22fd100c81918e66a6acfb48466c",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"cd trust-engine-kms-domain && ../bin/javaspec run --generate --dry-run --profile java21 --class com.magrathea.trustengine.kms.encryption.MagnonceDirectoryBasename --example it_derives_the_canonical_magnonce_version_1_directory_basename\",\"timeout\":60}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_w4cj5ruk7riw5XFDJPhVn7Ll|fc_01a52e9fb701f3c5016a5b22fd100c81918e66a6acfb48466c",
+      "name": "bash",
+      "content": "Found 1 specification(s) in src/test/java.\nspec.com.magrathea.trustengine.kms.encryption.MagnonceDirectoryBasenameSpec describes missing record com.magrathea.trustengine.kms.encryption.MagnonceDirectoryBasename.\nSpec file: src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagnonceDirectoryBasenameSpec.java\nTarget path: src/main/java/com/magrathea/trustengine/kms/encryption/MagnonceDirectoryBasename.java\nWould generate record skeleton: src/main/java/com/magrathea/trustengine/kms/encryption/MagnonceDirectoryBasename.java\nDry-run found pending generation/update work; no files were written.\n\n\nCommand exited with code 1"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_m0bD7fzG0ZvQHDryt69SnqMR|fc_01a52e9fb701f3c5016a5b2302b0208191aab7bc3559aabc52",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"cd trust-engine-kms-domain && ../bin/javaspec run --generate --compile --profile java21 --formatter pretty --class com.magrathea.trustengine.kms.encryption.MagnonceDirectoryBasename --example it_derives_the_canonical_magnonce_version_1_directory_basename --report target/javaspec-generated-red-magnonce-directory-basename.json\",\"timeout\":120}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_m0bD7fzG0ZvQHDryt69SnqMR|fc_01a52e9fb701f3c5016a5b2302b0208191aab7bc3559aabc52",
+      "name": "bash",
+      "content": "Found 1 specification(s) in src/test/java.\nspec.com.magrathea.trustengine.kms.encryption.MagnonceDirectoryBasenameSpec describes missing record com.magrathea.trustengine.kms.encryption.MagnonceDirectoryBasename.\nSpec file: src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagnonceDirectoryBasenameSpec.java\nTarget path: src/main/java/com/magrathea/trustengine/kms/encryption/MagnonceDirectoryBasename.java\nGenerated record skeleton: src/main/java/com/magrathea/trustengine/kms/encryption/MagnonceDirectoryBasename.java\nCompilation failed:\n  src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagnonceDirectoryBasenameSpec.java:14:73: error: cannot find symbol   symbol:   method from(com.magrathea.trustengine.kms.key.KeyHandle)   location: class com.magrathea.trustengine.kms.encryption.MagnonceDirectoryBasename\n  src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagnonceDirectoryBasenameSpec.java:17:27: error: cannot find symbol   symbol:   method value()   location: variable decomposed of type com.magrathea.trustengine.kms.encryption.MagnonceDirectoryBasename\n  src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagnonceDirectoryBasenameSpec.java:19:31: error: cannot find symbol   symbol:   method value()   location: variable decomposed of type com.magrathea.trustengine.kms.encryption.MagnonceDirectoryBasename\n  src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagnonceDirectoryBasenameSpec.java:20:31: error: cannot find symbol   symbol:   method value()   location: variable decomposed of type com.magrathea.trustengine.kms.encryption.MagnonceDirectoryBasename\n  src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagnonceDirectoryBasenameSpec.java:21:31: error: cannot find symbol   symbol:   method value()   location: variable decomposed of type com.magrathea.trustengine.kms.encryption.MagnonceDirectoryBasename\n  src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagnonceDirectoryBasenameSpec.java:22:58: error: cannot find symbol   symbol:   method from(com.magrathea.trustengine.kms.key.KeyHandle)   location: class com.magrathea.trustengine.kms.encryption.MagnonceDirectoryBasename\n  src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagnonceDirectoryBasenameSpec.java:25:42: error: cannot find symbol   symbol:   method from(com.magrathea.trustengine.kms.key.KeyHandle)   location: class com.magrathea.trustengine.kms.encryption.MagnonceDirectoryBasename\n  src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagnonceDirectoryBasenameSpec.java:27:71: error: cannot find symbol   symbol:   method from(com.magrathea.trustengine.kms.key.KeyHandle)   location: class com.magrathea.trustengine.kms.encryption.MagnonceDirectoryBasename\n  src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagnonceDirectoryBasenameSpec.java:30:25: error: cannot find symbol   symbol:   method value()   location: variable composed of type com.magrathea.trustengine.kms.encryption.MagnonceDirectoryBasename\n  src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagnonceDirectoryBasenameSpec.java:35:42: error: cannot find symbol   symbol:   method from(com.magrathea.trustengine.kms.key.KeyHandle)   location: class com.magrathea.trustengine.kms.encryption.MagnonceDirectoryBasename\n  src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagnonceDirectoryBasenameSpec.java:38:42: error: cannot find symbol   symbol:   method from(com.magrathea.trustengine.kms.key.KeyHandle)   location: class com.magrathea.trustengine.kms.encryption.MagnonceDirectoryBasename\n\n\nCommand exited with code 1"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_xaFbACNhxiaZfjUN9qVC0EJd|fc_01a52e9fb701f3c5016a5b2308151881918bea14bf624ece49",
+          "type": "function",
+          "function": {
+            "name": "read",
+            "arguments": "{\"path\":\"trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/MagnonceDirectoryBasename.java\"}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_xaFbACNhxiaZfjUN9qVC0EJd|fc_01a52e9fb701f3c5016a5b2308151881918bea14bf624ece49",
+      "name": "read",
+      "content": "package com.magrathea.trustengine.kms.encryption;\n\npublic record MagnonceDirectoryBasename() { }\n"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_Z4I6EuLkOiDcmFeJ4ipuSGrE|fc_01a52e9fb701f3c5016a5b230d08508191b771ac894db53a4b",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"git diff --check && git diff --stat && git status --short -- trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/MagnonceDirectoryBasename.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagnonceDirectoryBasenameSpec.java && sha256sum trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/MagnonceDirectoryBasename.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagnonceDirectoryBasenameSpec.java\"}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_Z4I6EuLkOiDcmFeJ4ipuSGrE|fc_01a52e9fb701f3c5016a5b230d08508191b771ac894db53a4b",
+      "name": "bash",
+      "content": "?? trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/MagnonceDirectoryBasename.java\n?? trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagnonceDirectoryBasenameSpec.java\nb9bcbacddb71f2f9d619db6ea3649c9d1ea22c81e155582978b3b025528012c2  trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/MagnonceDirectoryBasename.java\nc13a3e7dd4d94561ea5cbaea78051b42a8f5ed1bd116d314f9ef64d906b09116  trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagnonceDirectoryBasenameSpec.java\n"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_GdYvKpiprFdK3ZLYMqROYQQ0|fc_01a52e9fb701f3c5016a5b233d83788191bdb07688f0bd1568",
+          "type": "function",
+          "function": {
+            "name": "edit",
+            "arguments": "{\"path\":\"trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/MagnonceDirectoryBasename.java\",\"edits\":[{\"oldText\":\"package com.magrathea.trustengine.kms.encryption;\\n\\npublic record MagnonceDirectoryBasename() { }\\n\",\"newText\":\"package com.magrathea.trustengine.kms.encryption;\\n\\nimport com.magrathea.trustengine.kms.key.KeyHandle;\\n\\nimport java.nio.charset.StandardCharsets;\\nimport java.security.MessageDigest;\\nimport java.security.NoSuchAlgorithmException;\\nimport java.util.HexFormat;\\nimport java.util.Objects;\\n\\npublic record MagnonceDirectoryBasename(String value) {\\n    private static final byte[] DIGEST_DOMAIN =\\n            \\\"MAGNONCE-DIR-V1\\\".getBytes(StandardCharsets.US_ASCII);\\n    private static final String PREFIX = \\\"magnonce-\\\";\\n    private static final String SUFFIX = \\\".v1\\\";\\n    private static final String CANONICAL_PATTERN = \\\"magnonce-[0-9a-f]{64}\\\\\\\\.v1\\\";\\n\\n    public MagnonceDirectoryBasename {\\n        Objects.requireNonNull(value, \\\"value must not be null\\\");\\n        if (!value.matches(CANONICAL_PATTERN)) {\\n            throw new IllegalArgumentException(\\\"MAGNONCE directory basename is not canonical\\\");\\n        }\\n    }\\n\\n    public static MagnonceDirectoryBasename from(KeyHandle keyHandle) {\\n        Objects.requireNonNull(keyHandle, \\\"keyHandle must not be null\\\");\\n        byte[] keyHandleBytes = keyHandle.token().getBytes(StandardCharsets.UTF_8);\\n        byte[] digest = digest(keyHandleBytes);\\n        return new MagnonceDirectoryBasename(\\n                PREFIX + HexFormat.of().formatHex(digest) + SUFFIX);\\n    }\\n\\n    private static byte[] digest(byte[] keyHandleBytes) {\\n        try {\\n            MessageDigest digest = MessageDigest.getInstance(\\\"SHA-256\\\");\\n            digest.update(DIGEST_DOMAIN);\\n            digest.update((byte) (keyHandleBytes.length >>> 8));\\n            digest.update((byte) keyHandleBytes.length);\\n            return digest.digest(keyHandleBytes);\\n        } catch (NoSuchAlgorithmException unavailableSha256) {\\n            throw new IllegalStateException(\\\"SHA-256 is unavailable\\\", unavailableSha256);\\n        }\\n    }\\n}\\n\"}]}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_GdYvKpiprFdK3ZLYMqROYQQ0|fc_01a52e9fb701f3c5016a5b233d83788191bdb07688f0bd1568",
+      "name": "edit",
+      "content": "Successfully replaced 1 block(s) in trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/MagnonceDirectoryBasename.java."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_FXnHzIDqj8YdkBfJc0tEalen|fc_01a52e9fb701f3c5016a5b2356dee4819180fae8091710ead7",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter pretty --class com.magrathea.trustengine.kms.encryption.MagnonceDirectoryBasename --example it_derives_the_canonical_magnonce_version_1_directory_basename --report target/javaspec-green-selected-magnonce-directory-basename.json\",\"timeout\":120}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_FXnHzIDqj8YdkBfJc0tEalen|fc_01a52e9fb701f3c5016a5b2356dee4819180fae8091710ead7",
+      "name": "bash",
+      "content": "Found 1 specification(s) in src/test/java.\nspec.com.magrathea.trustengine.kms.encryption.MagnonceDirectoryBasenameSpec describes record com.magrathea.trustengine.kms.encryption.MagnonceDirectoryBasename; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/encryption/MagnonceDirectoryBasename.java\nCompiled 122 source file(s) to target/javaspec-classes.\nExample results:\n  PASSED spec.com.magrathea.trustengine.kms.encryption.MagnonceDirectoryBasenameSpec#it_derives_the_canonical_magnonce_version_1_directory_basename (it derives the canonical magnonce version 1 directory basename)\nExamples: 1 total, 1 passed, 0 failed, 0 broken, 0 skipped, 0 pending.\n"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_JeYFDITLMN5kJ2V5X7A5cN25|fc_01a52e9fb701f3c5016a5b235de3d481919e71ecbb587db249",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter pretty --class com.magrathea.trustengine.kms.encryption.MagnonceDirectoryBasename --report target/javaspec-green-subject-magnonce-directory-basename.json\",\"timeout\":120}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_JeYFDITLMN5kJ2V5X7A5cN25|fc_01a52e9fb701f3c5016a5b235de3d481919e71ecbb587db249",
+      "name": "bash",
+      "content": "Found 1 specification(s) in src/test/java.\nspec.com.magrathea.trustengine.kms.encryption.MagnonceDirectoryBasenameSpec describes record com.magrathea.trustengine.kms.encryption.MagnonceDirectoryBasename; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/encryption/MagnonceDirectoryBasename.java\nCompilation up to date (122 source file(s), target/javaspec-classes).\nExample results:\n  PASSED spec.com.magrathea.trustengine.kms.encryption.MagnonceDirectoryBasenameSpec#it_derives_the_canonical_magnonce_version_1_directory_basename (it derives the canonical magnonce version 1 directory basename)\nExamples: 1 total, 1 passed, 0 failed, 0 broken, 0 skipped, 0 pending.\n"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_K1xy0HA5i8E71YtNjTDoPh1J|fc_01a52e9fb701f3c5016a5b2361dc708191a6c5ca922ac8f54f",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"cd trust-engine-kms-domain && ../bin/javaspec run --compile --profile java21 --formatter progress --report target/javaspec-green-full-domain-magnonce-directory-basename.json\",\"timeout\":120}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_K1xy0HA5i8E71YtNjTDoPh1J|fc_01a52e9fb701f3c5016a5b2361dc708191a6c5ca922ac8f54f",
+      "name": "bash",
+      "content": "Found 43 specification(s) in src/test/java.\n[Derived-view minimization: 84 repetitive successful type/source listing lines omitted; immutable source observation SHA-256 7c6ec25da2e6de2b79f44155e97f23d62103e358e277d935bf606315cdcc894d.]\nspec.com.magrathea.trustengine.kms.encryption.MagnonceDirectoryBasenameSpec describes record com.magrathea.trustengine.kms.encryption.MagnonceDirectoryBasename; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/encryption/MagnonceDirectoryBasename.java\nCompilation up to date (122 source file(s), target/javaspec-classes).\nExamples: 60 total, 60 passed, 0 failed, 0 broken, 0 skipped, 0 pending.\n"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_yfJ5gFc99cmVYoOgMe9HnVJy|fc_01a52e9fb701f3c5016a5b236e25308191bac5ba31f540a816",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"cd trust-engine-kms-domain && mvn -q verify > target/maven-verify-magnonce-directory-basename.log 2>&1; status=$?; printf 'exit=%s\\\\n' \\\"$status\\\"; sha256sum target/maven-verify-magnonce-directory-basename.log; tail -n 20 target/maven-verify-magnonce-directory-basename.log; exit \\\"$status\\\"\",\"timeout\":180}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_yfJ5gFc99cmVYoOgMe9HnVJy|fc_01a52e9fb701f3c5016a5b236e25308191bac5ba31f540a816",
+      "name": "bash",
+      "content": "exit=0\ne3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  target/maven-verify-magnonce-directory-basename.log\n"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_4GQM4AIHzTlyHiNtnQlBt5Bm|fc_01a52e9fb701f3c5016a5b23857110819185d7b37a51f7760a",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"git diff --check && git diff --stat && git diff -- trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/MagnonceDirectoryBasename.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagnonceDirectoryBasenameSpec.java && printf '\\\\nSTATUS\\\\n' && git status --short\",\"timeout\":30}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_4GQM4AIHzTlyHiNtnQlBt5Bm|fc_01a52e9fb701f3c5016a5b23857110819185d7b37a51f7760a",
+      "name": "bash",
+      "content": " .../kms/encryption/MagnonceDirectoryBasename.java  | 44 ++++++++++++++++++++++\n .../encryption/MagnonceDirectoryBasenameSpec.java  | 41 ++++++++++++++++++++\n 2 files changed, 85 insertions(+)\ndiff --git a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/MagnonceDirectoryBasename.java b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/MagnonceDirectoryBasename.java\nnew file mode 100644\nindex 0000000..ff3164a\n--- /dev/null\n+++ b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/MagnonceDirectoryBasename.java\n@@ -0,0 +1,44 @@\n+package com.magrathea.trustengine.kms.encryption;\n+\n+import com.magrathea.trustengine.kms.key.KeyHandle;\n+\n+import java.nio.charset.StandardCharsets;\n+import java.security.MessageDigest;\n+import java.security.NoSuchAlgorithmException;\n+import java.util.HexFormat;\n+import java.util.Objects;\n+\n+public record MagnonceDirectoryBasename(String value) {\n+    private static final byte[] DIGEST_DOMAIN =\n+            \"MAGNONCE-DIR-V1\".getBytes(StandardCharsets.US_ASCII);\n+    private static final String PREFIX = \"magnonce-\";\n+    private static final String SUFFIX = \".v1\";\n+    private static final String CANONICAL_PATTERN = \"magnonce-[0-9a-f]{64}\\\\.v1\";\n+\n+    public MagnonceDirectoryBasename {\n+        Objects.requireNonNull(value, \"value must not be null\");\n+        if (!value.matches(CANONICAL_PATTERN)) {\n+            throw new IllegalArgumentException(\"MAGNONCE directory basename is not canonical\");\n+        }\n+    }\n+\n+    public static MagnonceDirectoryBasename from(KeyHandle keyHandle) {\n+        Objects.requireNonNull(keyHandle, \"keyHandle must not be null\");\n+        byte[] keyHandleBytes = keyHandle.token().getBytes(StandardCharsets.UTF_8);\n+        byte[] digest = digest(keyHandleBytes);\n+        return new MagnonceDirectoryBasename(\n+                PREFIX + HexFormat.of().formatHex(digest) + SUFFIX);\n+    }\n+\n+    private static byte[] digest(byte[] keyHandleBytes) {\n+        try {\n+            MessageDigest digest = MessageDigest.getInstance(\"SHA-256\");\n+            digest.update(DIGEST_DOMAIN);\n+            digest.update((byte) (keyHandleBytes.length >>> 8));\n+            digest.update((byte) keyHandleBytes.length);\n+            return digest.digest(keyHandleBytes);\n+        } catch (NoSuchAlgorithmException unavailableSha256) {\n+            throw new IllegalStateException(\"SHA-256 is unavailable\", unavailableSha256);\n+        }\n+    }\n+}\ndiff --git a/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagnonceDirectoryBasenameSpec.java b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagnonceDirectoryBasenameSpec.java\nnew file mode 100644\nindex 0000000..09d586b\n--- /dev/null\n+++ b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagnonceDirectoryBasenameSpec.java\n@@ -0,0 +1,41 @@\n+package spec.com.magrathea.trustengine.kms.encryption;\n+\n+import com.magrathea.trustengine.kms.encryption.MagnonceDirectoryBasename;\n+import com.magrathea.trustengine.kms.key.KeyHandle;\n+\n+public class MagnonceDirectoryBasenameSpec extends MagnonceDirectoryBasenameSpecSupport {\n+    /**\n+     * Accepted ADR 0013; REQ-KMS-ENCRYPTION-005 case 21 —\n+     * features/kms/key-encryption.feature.\n+     */\n+    public void it_derives_the_canonical_magnonce_version_1_directory_basename() {\n+        shouldBeARecord();\n+\n+        MagnonceDirectoryBasename decomposed = MagnonceDirectoryBasename.from(\n+                new KeyHandle(\"key-e\\u0301\"));\n+        shouldEqual(\n+                decomposed.value(),\n+                \"magnonce-9d39a93261dac3bb33e5329dc1d1462ce144ca2773a811a48759fbe31fef9eec.v1\");\n+        shouldEqual(decomposed.value().matches(\"magnonce-[0-9a-f]{64}\\\\.v1\"), true);\n+        shouldEqual(decomposed.value().contains(\"/\"), false);\n+        shouldEqual(decomposed.value().startsWith(\"nonce-\"), false);\n+        shouldEqual(decomposed, MagnonceDirectoryBasename.from(new KeyHandle(\"key-e\\u0301\")));\n+        shouldEqual(\n+                decomposed.hashCode(),\n+                MagnonceDirectoryBasename.from(new KeyHandle(\"key-e\\u0301\")).hashCode());\n+\n+        MagnonceDirectoryBasename composed = MagnonceDirectoryBasename.from(\n+                new KeyHandle(\"key-\\u00e9\"));\n+        shouldEqual(\n+                composed.value(),\n+                \"magnonce-c6d5a7f88315ef7aadab2ef271aa8f6cc827101738132e8ad74d1c6357ef9319.v1\");\n+        shouldEqual(decomposed.equals(composed), false);\n+\n+        shouldEqual(\n+                MagnonceDirectoryBasename.from(new KeyHandle(\"a\")).value(),\n+                \"magnonce-11d9f96c7ff039f818ead2a7c49bcb4b5e9a45c85839f295a85cd5fa775ca751.v1\");\n+        shouldEqual(\n+                MagnonceDirectoryBasename.from(new KeyHandle(\"h\".repeat(255))).value(),\n+                \"magnonce-da568ba04970ac728f1354bae9b2ea75d46b197762c8029733932d1933879694.v1\");\n+    }\n+}\n\nSTATUS\n A trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/MagnonceDirectoryBasename.java\n A trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagnonceDirectoryBasenameSpec.java\n?? .ide/\n"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_QyL3JgxjjXmWEuypz9TTC4zm|fc_01a52e9fb701f3c5016a5b2392d2248191a21ecb98924bf9e4",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"git add trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/MagnonceDirectoryBasename.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagnonceDirectoryBasenameSpec.java && git diff --cached --check && git diff --cached --stat && git diff --cached --name-only\"}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_QyL3JgxjjXmWEuypz9TTC4zm|fc_01a52e9fb701f3c5016a5b2392d2248191a21ecb98924bf9e4",
+      "name": "bash",
+      "content": " .../kms/encryption/MagnonceDirectoryBasename.java  | 44 ++++++++++++++++++++++\n .../encryption/MagnonceDirectoryBasenameSpec.java  | 41 ++++++++++++++++++++\n 2 files changed, 85 insertions(+)\ntrust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/MagnonceDirectoryBasename.java\ntrust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagnonceDirectoryBasenameSpec.java\n"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_0ilbnztTXJNFyd7NNsHjxw3Q|fc_01a52e9fb701f3c5016a5b239db3688191beef9cf28ec560d9",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"git commit -m \\\"Add canonical MAGNONCE directory basename\\\"\",\"timeout\":120}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_0ilbnztTXJNFyd7NNsHjxw3Q|fc_01a52e9fb701f3c5016a5b239db3688191beef9cf28ec560d9",
+      "name": "bash",
+      "content": "[master 8de6432] Add canonical MAGNONCE directory basename\n 2 files changed, 85 insertions(+)\n create mode 100644 trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/MagnonceDirectoryBasename.java\n create mode 100644 trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagnonceDirectoryBasenameSpec.java\n"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_lMqim6rjPuBwp32ovJOFdPuO|fc_01a52e9fb701f3c5016a5b23a47c4c81918776e5adeac37064",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"printf 'FINAL_COMMIT=%s\\\\nFINAL_TREE=%s\\\\nPARENT=%s\\\\n' \\\"$(git rev-parse HEAD)\\\" \\\"$(git rev-parse HEAD^{tree})\\\" \\\"$(git rev-parse HEAD^)\\\" && git diff-tree --no-commit-id --name-only -r HEAD && printf '\\\\nPOST_EDIT_HASHES\\\\n' && sha256sum trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/MagnonceDirectoryBasename.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagnonceDirectoryBasenameSpec.java && printf '\\\\nSTATUS\\\\n' && git status --short\"}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_lMqim6rjPuBwp32ovJOFdPuO|fc_01a52e9fb701f3c5016a5b23a47c4c81918776e5adeac37064",
+      "name": "bash",
+      "content": "FINAL_COMMIT=8de643220c2cad611c1b889a42e5e56c97b9c51f\nFINAL_TREE=5426d4f41ff07ed76ce2373471ba91f4a5e9ea65\nPARENT=7f6d7252e9aa8925bbd03f849932e914d49be9d7\ntrust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/MagnonceDirectoryBasename.java\ntrust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagnonceDirectoryBasenameSpec.java\n\nPOST_EDIT_HASHES\na43001392b0d4d21675695d505c77346b5650def608d4c24144d21efff4f2449  trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/MagnonceDirectoryBasename.java\nc13a3e7dd4d94561ea5cbaea78051b42a8f5ed1bd116d314f9ef64d906b09116  trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagnonceDirectoryBasenameSpec.java\n\nSTATUS\n?? .ide/\n"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_Vt9EZr0g1CF7NrDFa96pZmxI|fc_01a52e9fb701f3c5016a5b23ac8e508191bcf1ea8ac6035528",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"cd trust-engine-kms-domain && for report in target/javaspec-red-magnonce-directory-basename.json target/javaspec-generated-red-magnonce-directory-basename.json target/javaspec-green-selected-magnonce-directory-basename.json target/javaspec-green-subject-magnonce-directory-basename.json target/javaspec-green-full-domain-magnonce-directory-basename.json; do if test -f \\\"$report\\\"; then sha256sum \\\"$report\\\"; else printf 'ABSENT %s\\\\n' \\\"$report\\\"; fi; done\"}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_Vt9EZr0g1CF7NrDFa96pZmxI|fc_01a52e9fb701f3c5016a5b23ac8e508191bcf1ea8ac6035528",
+      "name": "bash",
+      "content": "ABSENT target/javaspec-red-magnonce-directory-basename.json\nABSENT target/javaspec-generated-red-magnonce-directory-basename.json\n8d03f1d065a31d8b63dcfcf79aa9962864dd70a6582d298124cc9290ca745583  target/javaspec-green-selected-magnonce-directory-basename.json\n1b0576a1c8ed53e07da4aed2f201ab743f6672c2e751ab05bf97c9a510a13ee0  target/javaspec-green-subject-magnonce-directory-basename.json\n96255a4ea80da712c54ce74380a0d43de8f7c34740229c76c6f14649eeeb4c1f  target/javaspec-green-full-domain-magnonce-directory-basename.json\n"
+    }
+  ]
+}
