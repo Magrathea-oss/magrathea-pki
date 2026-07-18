@@ -1,0 +1,290 @@
+{
+  "schemaVersion": "independent-sft-review-v1",
+  "approvalId": "approval0076",
+  "episodeId": "0076-magnonce-admission-closure",
+  "decision": "CURATED_SFT",
+  "reviewer": "dataset-curator",
+  "reviewedAt": "2026-07-18",
+  "readOnly": true,
+  "curatorProvenance": {
+    "approvalId": "approval0076",
+    "curatorStatus": "APPROVED",
+    "decision": "CURATED_SFT_STATUS_ONLY_PROMOTION",
+    "promotionAuthorized": true,
+    "promotionEligibility": "CURATED_SFT_STATUS_ONLY_PROMOTION",
+    "decisionTraceId": "dd86b9d8-2074-4f88-b9cc-6f41777c369b",
+    "reviewedRepositoryHead": "f5e5bc0782c2c3da965159438e3fcd24ce8d84c2",
+    "reviewedRepositoryTree": "42d0e1a574d054fb5834f559c64e0aa23daf471b",
+    "promptVersion": "bdd-java-dataset-curator-v2",
+    "captureMode": "RAW_EVENT_STREAM",
+    "sealedTrace": {
+      "events": {
+        "path": "trajectory://019f5dc5-436e-7600-9301-15f4d2cd4e03/dd86b9d8-2074-4f88-b9cc-6f41777c369b/events.jsonl",
+        "sha256": "cda7ef9e4166dad78dd84df74459c1790f3f0ba371c30646789db06126a4c140",
+        "mediaType": "application/x-ndjson",
+        "byteSize": 2048596
+      },
+      "metadata": {
+        "path": "trajectory://019f5dc5-436e-7600-9301-15f4d2cd4e03/dd86b9d8-2074-4f88-b9cc-6f41777c369b/metadata.json",
+        "sha256": "583cbb53898ccc13c0c5d82c9faf20772475493ab6be631249b51a800013bb64",
+        "mediaType": "application/json",
+        "byteSize": 175887
+      },
+      "seal": {
+        "path": "trajectory://019f5dc5-436e-7600-9301-15f4d2cd4e03/dd86b9d8-2074-4f88-b9cc-6f41777c369b/seal.json",
+        "sha256": "120f0686dfdc434e14534f43420d1c2d2a2bca3b0f9e88a8093ab681f5c7d1e1",
+        "mediaType": "application/json",
+        "byteSize": 350265
+      },
+      "eventCount": 292,
+      "finalEventHash": "7462a7c8fb3e45fa62fdb53c9e0fb47a70a324501906bf30a007d9c4857e8fb7",
+      "assistantToolCalls": 71,
+      "toolExecutionStarts": 71,
+      "toolExecutionEnds": 71,
+      "complete": true,
+      "exitCode": 0,
+      "changedFiles": []
+    }
+  },
+  "sourceCaptureMode": "RAW_EVENT_STREAM",
+  "rawCurationStatus": "BEHAVIOR_VERIFIED",
+  "recordedCurationStatus": "BEHAVIOR_VERIFIED",
+  "effectiveCurationStatus": "CURATED_SFT",
+  "derivedSftStatus": "CURATED_SFT",
+  "sftEligibility": "APPROVED",
+  "promotionBlocked": false,
+  "independentApprovalRequired": false,
+  "independentCuratorReviewRequested": false,
+  "parentEpisodeId": "0075-magnonce-open-reservation-transition",
+  "partitionFamily": "kms-aes-gcm-vocabulary",
+  "coPartitionWith": [
+    "incident-0007-javaspec-nested-enum-record-component-support",
+    "0063-closed-adr0013-aes-vocabulary",
+    "0064-keymetadata-aes-compatibility-eligibility",
+    "0065-nonce-fixed-field-immutable-eight-byte",
+    "0066-nonce-high-water-reservation",
+    "0067-magraead-v1-envelope",
+    "0068-aes-key-use-audit-event",
+    "0069-aes-operation-failure-code-vocabulary",
+    "0070-keymetadata-empty-usages-least-capability",
+    "0071-magnonce-authority-canonical-encoding",
+    "0072-magnonce-authority-strict-parsing",
+    "0073-magnonce-directory-basename",
+    "0074-magnonce-authority-state-basename",
+    "0075-magnonce-open-reservation-transition"
+  ],
+  "futureContinuationsMustRemainInFamily": true,
+  "reviewedRepository": {
+    "datasetEpisodeCommit": "f5e5bc0782c2c3da965159438e3fcd24ce8d84c2",
+    "datasetEpisodeTree": "42d0e1a574d054fb5834f559c64e0aa23daf471b",
+    "implementationCommit": "b44e0b8555f0d152db831f49becdbdffb4e6ef51",
+    "implementationTree": "8cb8a777f9ba31cce7face16547a21f60a8f6773",
+    "implementationBase": "22b1a73f596e516ab5564ad4a3f77d17cf39e74b"
+  },
+  "reviewedArtifacts": [
+    {
+      "id": "episode0076-raw",
+      "path": "docs/dataset/raw/v2/0076-magnonce-admission-closure.json",
+      "sha256": "ed241add33e9dd4e9ed028abf08931ce44eff54c8cd95e128e598e2d675fc64c",
+      "byteSize": 79500,
+      "unchanged": true
+    },
+    {
+      "id": "episode0076-candidate-18-pairs-38-messages",
+      "path": "docs/dataset/curated/quarantine/0076-magnonce-admission-closure.messages.json",
+      "sha256": "887340036a6184bfc36118373785b3a6066a0afcc89d15e90236bbca1fcbaffa",
+      "byteSize": 42996,
+      "messageCount": 38,
+      "structuredToolPairs": 18,
+      "roleCounts": {
+        "system": 1,
+        "user": 1,
+        "assistant": 18,
+        "tool": 18
+      },
+      "messagesCanonicalSha256": "596676486b21c4177b2c21ad38e7ec288a79e0f58fd132480246de05ef0e70eb",
+      "preservedDisposition": "NEEDS_INDEPENDENT_CURATOR_REVIEW",
+      "unchanged": true
+    },
+    {
+      "id": "episode0076-trace-validation",
+      "path": "docs/dataset/artifacts/0076-magnonce-admission-closure/trace-validation.json",
+      "sha256": "d6affbc71c5783752fadceaee9f7155857db84bd0905556cfdc46d3d63c90a14",
+      "byteSize": 25766,
+      "unchanged": true
+    },
+    {
+      "id": "episode0076-verification-evidence",
+      "path": "docs/dataset/artifacts/0076-magnonce-admission-closure/verification-evidence.json",
+      "sha256": "3a4d2dabb0336b04d2de90fdb173b89a3ed334f74df6ab88692bcf12687ce8fe",
+      "byteSize": 8289,
+      "unchanged": true
+    },
+    {
+      "id": "episode0076-implementation-patch",
+      "path": "docs/dataset/artifacts/0076-magnonce-admission-closure/worktree.patch",
+      "sha256": "c00e18fedebe708ad1801a4e35c35d0eb5bf1cf7bdf4df163e8213a0602be0b0",
+      "byteSize": 4034,
+      "unchanged": true
+    }
+  ],
+  "reviewedArtifact": {
+    "path": "docs/dataset/curated/quarantine/0076-magnonce-admission-closure.messages.json",
+    "sha256": "887340036a6184bfc36118373785b3a6066a0afcc89d15e90236bbca1fcbaffa",
+    "byteSize": 42996,
+    "messageCount": 38,
+    "structuredToolPairs": 18,
+    "roleCounts": {
+      "system": 1,
+      "user": 1,
+      "assistant": 18,
+      "tool": 18
+    },
+    "messagesCanonicalSha256": "596676486b21c4177b2c21ad38e7ec288a79e0f58fd132480246de05ef0e70eb",
+    "statusAtReview": "QUARANTINED",
+    "dispositionAtReview": "NEEDS_INDEPENDENT_CURATOR_REVIEW",
+    "reasonAtReview": "Mechanically validated causally minimized derivation remains blocked pending separate read-only curation.",
+    "unchanged": true
+  },
+  "approvedExport": {
+    "path": "docs/dataset/curated/sft/0076-magnonce-admission-closure.messages.json",
+    "sha256": "887340036a6184bfc36118373785b3a6066a0afcc89d15e90236bbca1fcbaffa",
+    "byteSize": 42996,
+    "messageCount": 38,
+    "structuredToolPairs": 18,
+    "roleCounts": {
+      "system": 1,
+      "user": 1,
+      "assistant": 18,
+      "tool": 18
+    },
+    "messagesCanonicalSha256": "596676486b21c4177b2c21ad38e7ec288a79e0f58fd132480246de05ef0e70eb",
+    "byteIdenticalToReviewedArtifact": true,
+    "statusProvidedByOverlay": true
+  },
+  "sourceSealedTrace": {
+    "traceId": "ace49c52-2023-4ead-9ad4-e49623e8215a",
+    "eventsSha256": "f84be576472217edbf8efeadde416ff9df1c1eff61fd26f8ddfee9b5648c904c",
+    "metadataSha256": "dedb8c29b502d2cbacce049de9013f06339ffd582b314c974edf88c6d596c5b3",
+    "sealSha256": "289ec5096aeecf2bba1575e79fb6451732a398dd1935652c4546efaecfeea4ab",
+    "eventCount": 298,
+    "finalEventHash": "26d0c2dc3d94d940dc8691f5389677354115c19728c578002ae36db95c061a6b",
+    "toolPairing": "47/47/47"
+  },
+  "checks": {
+    "immutableHistory": "PASS",
+    "sourceSealAndHashChain": "PASS_298_EVENTS",
+    "sourceToolChronology": "PASS_47_CALLS_47_STARTS_47_ENDS_47_RESULTS",
+    "curatorSealAndHashChain": "PASS_292_EVENTS",
+    "curatorStructuredToolPairing": "PASS_71_OF_71_OF_71",
+    "candidateShape": "PASS_18_PAIRS_38_MESSAGES_ROLES_1_1_18_18",
+    "candidateSourceFaithfulness": "PASS_EXACT_CHRONOLOGICAL_SUBSEQUENCE_WITH_THREE_HASH_BOUND_COLLAPSES",
+    "javaspecFingerprint": "PASS_RC4_SHA256_75e5b015db69b5749515cfbea0cd97adae58784711eaa934159cc9bd6057ab3f",
+    "redGreen": "PASS_BASELINE_2_RED_MISSING_CLOSE_UUID_SELECTED_1_SUBJECT_3_FULL_AND_MAVEN_63",
+    "openClosure": "PASS_SAME_AUTHORITY_CLOSED_N_NO_COUNTER_CONSUMPTION_CHECKSUM_VALID",
+    "closedIdempotence": "PASS_IDENTICAL_INSTANCE_AND_BYTE_IDENTITY",
+    "uuidValidation": "PASS_ONLY_ON_ACTUAL_OPEN_TRANSITION",
+    "implementationScope": "PASS_DIRECT_CHILD_EXACT_TWO_PATHS_AND_EXACT_PATCH",
+    "privacyAndMinimization": "PASS",
+    "trainability": "PASS_COMPLETE_SPECIFICATION_AND_IMPLEMENTATION_EDITS_RETAINED",
+    "requirementCoverage": "PASS_PARTIAL_DOMAIN_EVIDENCE_CASES_30_31_32_34_NO_SCENARIO_COMPLETION",
+    "partition": "PASS_KMS_AES_GCM_VOCABULARY_WITH_INCIDENT_0007_AND_0063_THROUGH_0076",
+    "toolRegistryWarning": "PASS_VALUES_AGREE_FALSE_PRESERVED",
+    "dryRunDisclosure": "PASS_SKIPPED_DRY_RUN_EXCLUDED_FROM_RED",
+    "transportInterruption": "PASS_ZERO_USAGE_NO_TOOL_EXECUTION_OR_OBSERVATION",
+    "curatorRuntimeReplay": "NOT_EXECUTED_OR_CLAIMED",
+    "unauthorizedOutputs": "PASS_NO_RL_PREFERENCE_OR_EVALUATION",
+    "corpusCountSynchronization": "PROMOTION_TARGET_76_RAW_57_PROMOTED_76_ORIGINAL_QUARANTINE_5_CORRECTION_CANDIDATES_81_TOTAL_QUARANTINE_87_MANIFEST_ENTRIES"
+  },
+  "requirementCoverage": {
+    "canonicalRequirementIds": [
+      "ADR-0013",
+      "REQ-KMS-ENCRYPTION-005"
+    ],
+    "coverage": "PARTIAL_DOMAIN_EVIDENCE",
+    "scenarioCompletion": "NOT_CLAIMED",
+    "scenarioIds": [
+      "REQ-KMS-ENCRYPTION-005-case-30",
+      "REQ-KMS-ENCRYPTION-005-case-31",
+      "REQ-KMS-ENCRYPTION-005-case-32",
+      "REQ-KMS-ENCRYPTION-005-case-34"
+    ],
+    "note": "Only pure-domain counter-preserving closure and CLOSED identity idempotence are verified. Exact-source rename/fsync, lifecycle coordination or drain, competition, restart orchestration, provider work and complete acceptance outcomes remain unimplemented and unclaimed."
+  },
+  "toolRegistryProvenance": {
+    "runtimeCombinedFingerprint": "e173ee8606117faa8c98e39f2a851f2206b1505f9e1b60cb68e039bd33ad057d",
+    "metadataCombinedFingerprint": "e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5",
+    "handoffCombinedFingerprint": "e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5",
+    "valuesAgree": false,
+    "valuesPreservedWithoutNormalization": true,
+    "disposition": "NON_BLOCKING_PROVENANCE_WARNING_PRESERVED_AFTER_INDEPENDENT_REVIEW"
+  },
+  "transportInterruption": {
+    "status": "PRESERVED_NON_CAUSAL",
+    "sourceAssistantSequence": 144,
+    "usageTokens": 0,
+    "toolCallStarted": false,
+    "toolObservationPresent": false,
+    "candidateDisposition": "OMITTED_WITHOUT_FABRICATING_AN_OBSERVATION"
+  },
+  "dryRunDisclosure": {
+    "sourceSequence": 174,
+    "exitCode": 0,
+    "result": "ONE_SKIPPED_CHANGED_SPECIFICATION_NOT_COMPILED",
+    "redEvidence": false,
+    "meaningfulRedSequence": 180
+  },
+  "nonBlockingFindings": [
+    {
+      "id": "0076-TOOL-REGISTRY-FINGERPRINT-DISAGREEMENT",
+      "finding": "Runtime combined fingerprint differs from metadata and handoff combined fingerprint; exact values remain preserved without normalization and valuesAgree=false.",
+      "status": "PRESERVED_NON_BLOCKING_AFTER_INDEPENDENT_REVIEW"
+    },
+    {
+      "id": "0076-SKIPPED-DRY-RUN",
+      "finding": "The pre-RED dry-run skipped the changed specification and is disclosed but excluded from RED evidence; the selected compilation failure at sequence 180 is authoritative RED.",
+      "status": "PRESERVED_NON_CAUSAL_AFTER_INDEPENDENT_REVIEW"
+    },
+    {
+      "id": "0076-PROVIDER-TRANSPORT-RESTART",
+      "finding": "The zero-usage WebSocket failure at sequence 144 had no tool execution or observation and was omitted without fabrication from the derived view.",
+      "status": "PRESERVED_NON_CAUSAL_AFTER_INDEPENDENT_REVIEW"
+    },
+    {
+      "id": "0076-PARTIAL-DOMAIN-EVIDENCE-BOUNDARY",
+      "finding": "Approval covers only pure-domain cases 30, 31, 32 and 34; broader scenario completion remains unclaimed.",
+      "status": "PRESERVED_NON_BLOCKING_AFTER_INDEPENDENT_REVIEW"
+    },
+    {
+      "id": "0076-APPEND-ONLY-QUARANTINE-STATUS",
+      "finding": "The immutable quarantine retains QUARANTINED and NEEDS_INDEPENDENT_CURATOR_REVIEW wording; effective approval is supplied only by this review, promotion evidence and manifest overlay.",
+      "status": "PRESERVED_APPEND_ONLY_STATUS_MODEL"
+    },
+    {
+      "id": "0076-STALE-PROJECT-GOVERNANCE-AND-INVENTORY-WARNINGS",
+      "finding": "Recorded agent-contract wording and post-append inventory findings predate this persistence synchronization and are not source-trace defects.",
+      "status": "PRESERVED_HISTORICAL_WARNING"
+    }
+  ],
+  "blockingFindings": [],
+  "persistenceRequest": {
+    "requestedPersistedOverlayStatus": "CURATED_SFT_STATUS_ONLY_PROMOTION",
+    "effectiveCurationStatus": "CURATED_SFT",
+    "candidateSha256": "887340036a6184bfc36118373785b3a6066a0afcc89d15e90236bbca1fcbaffa",
+    "requireByteIdenticalExport": true,
+    "preserveQuarantineBytesWarningsPartialCoverageAndPartition": true,
+    "synchronizeRawCount": 76,
+    "synchronizePromotedCount": 57,
+    "synchronizeOriginalQuarantineViewCount": 76,
+    "synchronizeCorrectionCandidateCount": 5,
+    "synchronizeTotalQuarantineArtifactCount": 81,
+    "synchronizeManifestEntryCount": 87
+  },
+  "exclusions": {
+    "rl": "NOT_EMITTED",
+    "preference": "NOT_EMITTED",
+    "evaluation": "NOT_EMITTED"
+  },
+  "evaluationEligibility": "NOT_ELIGIBLE",
+  "reason": "Independent curator trace dd86b9d8-2074-4f88-b9cc-6f41777c369b approved exact 18-pair/38-message candidate SHA-256 887340036a6184bfc36118373785b3a6066a0afcc89d15e90236bbca1fcbaffa for byte-identical CURATED_SFT status-only promotion. Raw and quarantine bytes, valuesAgree=false registry warning, skipped dry-run and transport disclosures, partial cases 30/31/32/34 boundary, and the non-splittable kms-aes-gcm-vocabulary family containing incident 0007 and episodes 0063 through 0076 remain preserved. No curator runtime replay, RL, preference or evaluation output is claimed or authorized."
+}
