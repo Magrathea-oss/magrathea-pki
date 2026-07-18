@@ -12,7 +12,7 @@ Deployment maps C4 containers to runtime nodes and does not redefine C2 boundari
 * Plain filesystem, encrypted software, generic HSM, and generic TPM custody are reached only through KMS-internal adapters behind provider-neutral contracts.
 * ADR 0011 implements one separate encrypted signing-result journal on owner-only local storage and one local OS process lock for cooperating KMS processes. This restricted-local infrastructure is exercised in-process; it provides no cross-host or distributed ownership guarantee and is not deployed as a product.
 * Signing-result journal encryption and request-binding HMAC keys cross an implemented external key-provider port exercised by test key supply. No production/external provider, HSM custody, injection, rotation, recovery, revocation, or historical-key deployment is selected.
-* Accepted ADR 0013 plans one owner-local MAGNONCE v1 journal and one active nonce authority per AES key. It defines no shared-filesystem, replicated, failover, backup/restore, cross-host, or deployed product topology; cloning or rollback can violate nonce uniqueness.
+* Accepted ADR 0013 plans one bounded immutable owner-only MAGNONCE v1 authority per AES key. Its checksum-bound `OPEN`/`CLOSED` filename state advances by exact-observed-source same-directory atomic rename with a fresh UUIDv4 transition token and containing-directory fsync, and recovery examines O(1) state. Deployment is limited to one active KMS process on one host and a qualified local POSIX filesystem. It defines no shared-filesystem, replicated, failover, backup/restore, cross-host, or deployed product topology; cloning or rollback can violate nonce uniqueness.
 * The initial development/bootstrap profile may use restricted plaintext custody. Encrypted software custody remains the planned portable software production target; applicable regulated/public-trust/qualified profiles require validated hardware/module custody and operational controls.
 * `server-api` and `server-web` require Alpine-based Docker images.
 
@@ -65,9 +65,9 @@ The offline baseline transfers certificate requests into and certificates out of
 | implemented restricted-local format 2 / not deployed product
 | Owner-only local file associated with the KMS process. Each `PolicyEvaluationId` receives one immutable 8576-byte primary/recovery event-and-marker extent under exclusive locking. The validated deployment boundary is local only: no shared-filesystem or cross-host safety, external immutable/WORM archive, privileged hostile-rollback defense, backup, retention, production, certification, or compliance deployment is claimed.
 
-| AES Nonce Journal
+| MAGNONCE v1 Authority
 | accepted design / planned and unimplemented / not deployed
-| One per-key owner-local MAGNONCE v1 file associated with the restricted KMS process and bound to exact custody handle/fixed-field state. JVM and cooperating-process locks cover one local authority only. No shared-filesystem safety, cross-host transfer/failover, replication, backup/restore, snapshot rollback defense, hostile mutation protection, HSM deployment, or product topology is defined.
+| One bounded immutable per-key authority file in an owner-only directory, bound to exact custody handle/fixed-field state. Checksum-bound `OPEN`/`CLOSED` filename state advances through exact-observed-source same-directory atomic rename with a fresh UUIDv4 transition token and containing-directory fsync; startup and recovery inspect one bounded state in O(1). Lifecycle disablement and destruction close the authority before drain. The boundary permits one active KMS process on one host using a qualified local POSIX filesystem. No allocator is implemented, and no shared-filesystem safety, multi-process or cross-host transfer/failover, replication, backup/restore, snapshot rollback defense, hostile mutation protection, HSM deployment, or product topology is defined.
 
 | Signing Result Journal Key Provider
 | implemented port with test-only supply / production deployment needs-review

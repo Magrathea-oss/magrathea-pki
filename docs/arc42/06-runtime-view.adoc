@@ -428,11 +428,11 @@ KMS consumer
 -> planned AEAD application boundary
    -> input bounds
    -> authorization -> lifecycle -> intrinsic ENCRYPT -> configured-policy ENCRYPT
-   -> acquire JVM mutex + exclusive per-key MAGNONCE journal lock
-   -> strict full parse of exact-handle/fixed-field-bound MAGNONCE v1
-   -> re-force the fully valid unchanged journal
-   -> append one exact chained 96-byte transition
-   -> FileChannel.force(true)
+   -> open and revalidate the sole exact-handle/fixed-field-bound MAGNONCE v1 authority
+   -> require checksum-valid OPEN(nextCounter) filename state
+   -> compute its sole valid successor with a fresh UUIDv4 transition token
+   -> atomically rename the exact observed source to the absent same-directory successor
+   -> fsync the containing per-key directory
    -> only after acknowledgement construct fixedField[64] || unsigned counter[32]
    -> provider-neutral AEAD port
       -> future Java 21 AES/GCM/NoPadding mapping
@@ -440,7 +440,7 @@ KMS consumer
 -> release bounded MAGRAEAD v1 envelope
 ----
 
-A complete valid transition surviving failed force acknowledgement is preserved, revalidated, and re-forced unchanged on reopen; its counter remains burned. Zero attempted-record bytes leave the prior high-water valid because provider entry did not occur. Any nonzero partial 96-byte suffix or complete invalid transition makes the allocator permanently unavailable without truncation, repair, sibling continuation, or scan-past. Non-exhaustion lock, I/O, force, or integrity unavailability returns `ENCRYPTION_NONCE_ALLOCATION_FAILURE`; exactly `2^32` transitions returns `ENCRYPTION_NONCE_EXHAUSTED` and blocks only new encryption. The checksum chain is not a MAC and provides no privileged exact-prefix rollback protection. This remains one restricted-local authority, not distributed allocation.
+A successful exact-source rename followed by acknowledged containing-directory fsync burns the selected counter. Source-missing conflict discards the stale selection, reloads the sole bounded authority, and retries; destination collision or any other rename result fails closed. Uncertain rename or fsync acknowledgement withholds provider entry until O(1) recovery revalidates exactly one recognized filename and one immutable authority: the sole valid old state means no advancement, while the sole valid successor means the counter remains burned. Zero, multiple, additional, malformed, checksum-invalid, binding-mismatched, or ambiguous states fail closed without selection, reconstruction, repair, or fallback. Non-exhaustion path, ownership, permission, qualified-filesystem, I/O, rename, fsync, or integrity unavailability returns `ENCRYPTION_NONCE_ALLOCATION_FAILURE`; valid `CLOSED(2^32)` returns `ENCRYPTION_NONCE_EXHAUSTED` and blocks only new encryption. The authority checksum is not a MAC and provides no privileged rollback protection. Lifecycle disablement and destruction close `OPEN(n)` to `CLOSED(n)` through the same exact-source rename and directory-fsync primitive before drain. The design assumes one active KMS process on one host and a qualified owner-only local POSIX filesystem; it provides no multi-process, shared-filesystem, distributed, failover, hostile-writer, clone, snapshot, or rollback guarantee.
 
 The planned decryption interaction is:
 

@@ -194,19 +194,20 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
             "Boundary" "Provides cooperating-process ownership on one host. Cross-host coordination and privileged-hostile resistance are absent."
           }
         }
-        encryptionService = component "Encryption Service" "Planned orchestration for AES_256_GCM encryption, decryption, nonce, envelope, audit, and output release." "Java 21 application component (planned)" {
+        encryptionService = component "Encryption Service" "Coordinates bounded AES_256_GCM encryption, decryption, nonce reservation, envelopes, terminal audit, and output release." "Java 21 application component" {
           tags "Planned"
           properties {
-            "Decision status" "Accepted on 2026-07-17 after explicit user 'yes'; planned and unimplemented, with no REQ-KMS-ENCRYPTION implementation, validation, deployment, HSM, FIPS, assurance, or compliance claim."
+            "Decision lifecycle" "Accepted ADR 0013 design. This property is architecture metadata, not implementation, validation, deployment, assurance, or compliance evidence."
+            "Requirement state" "REQ-KMS-ENCRYPTION-001 through -007, including REQ-KMS-ENCRYPTION-005, remain @not-implemented."
             "Vocabulary" "AES_256 identifies key material; AES_256_GCM identifies the per-operation scheme and is not persisted as the key algorithm."
-            "Admission boundary" "Future encryption and decryption orchestration must preserve the independently implemented REQ-KMS-KEY-POLICY-006 admission order before provider cryptography."
+            "Admission boundary" "Encryption and decryption preserve the REQ-KMS-KEY-POLICY-006 admission order before provider cryptography."
             "Envelope boundary" "MAGRAEAD v1 is a bounded provider-neutral AEAD envelope with canonical internal AAD and no caller AAD."
-            "KeyHandle boundary" "Uses exact strict UTF-8 bytes without normalization. Whether handles must be non-empty remains unresolved."
+            "KeyHandle boundary" "Uses 1..255 exact strict UTF-8 bytes without normalization, case folding, trimming, aliases, substitution, or replacement."
             "Decryption boundary" "Post-admission framing, binding, and authentication failures collapse to DECRYPTION_FAILED; partial plaintext never crosses the release boundary."
             "Nonce failures" "Allocator unavailability returns ENCRYPTION_NONCE_ALLOCATION_FAILURE; permanent exhaustion returns ENCRYPTION_NONCE_EXHAUSTED."
             "Release boundary" "Durable KEY_USED_FOR_ENCRYPT gates envelope release; durable KEY_USED_FOR_DECRYPT gates plaintext release."
             "Audit failures" "Commit failure withholds output and returns ENCRYPTION_AUDIT_COMMIT_FAILURE or DECRYPTION_AUDIT_COMMIT_FAILURE."
-            "Scope boundary" "MAGNONCE allocation, MAGRAEAD production, JCA or provider cryptography, terminal key-use audit, operation idempotency, successful-result replay, provider readiness, authentication, HSM assurance, and compliance remain absent."
+            "Scope boundary" "No nonce allocator, MAGRAEAD production, JCA cryptography, terminal key-use audit, AEAD result replay, provider readiness, authentication, HSM assurance, or compliance support is implemented."
           }
         }
         aeadAuthorizationPort = component "AES Operation Authorization Port" "Authorizes exact ENCRYPT or DECRYPT admission before metadata access; caller identity is trusted input, not authentication." "Java 21 application contract (implemented)" {
@@ -235,26 +236,35 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
             "Implementation boundary" "An instrumented acceptance fixture records entry. No JCA Cipher, cryptographic provider adapter, production wiring, startup readiness, encryption, or decryption is implemented by this port."
           }
         }
-        restrictedLocalAesCustodyAdapter = component "Restricted-Local AES Custody and Nonce Adapter" "Planned encryption-facing adapter for AES key access and nonce reservation. Typed custody is implemented by PlainFileKeyStoreAdapter." "Java 21 outbound adapter (planned)" {
+        restrictedLocalAesCustodyAdapter = component "Restricted-Local AES and MAGNONCE Adapter" "Provides AES key access and bounded per-key MAGNONCE authority initialization, reservation, closure, and recovery." "Java 21 outbound adapter" {
           tags "Adapter", "Restricted", "Planned"
           properties {
-            "Component boundary" "Encryption-facing key access and MAGNONCE allocation remain planned. Schema-3 custody and initial nonce-context persistence are implemented elsewhere."
+            "Requirement state" "REQ-KMS-ENCRYPTION-005 remains @not-implemented. No nonce allocator or MAGNONCE authority operation is implemented."
             "Custody boundary" "PlainFileKeyStoreAdapter publishes and recovers exact ASYMMETRIC_PKCS8 and RAW_AES_256 material kinds with fail-closed typed validation."
             "Custody consent" "Raw AES custody requires a separate private-and-secret-material acknowledgement; private-key-only consent is not reused."
-            "Nonce boundary" "A future per-key, exact-handle-bound MAGNONCE v1 journal will force chained transitions before provider entry. No allocator is implemented."
-            "KeyHandle boundary" "Planned journal identity uses exact strict UTF-8 bytes without normalization."
-            "Failure boundary" "Planned allocator unavailability and permanent exhaustion remain distinct operation-specific outcomes."
-            "Authority boundary" "Distributed allocation and hostile rollback resistance remain outside the restricted-local design."
+            "Authority boundary" "Each key has one exact-handle and fixed-field-bound immutable authority file in one owner-only per-key directory."
+            "Dynamic state" "The checksummed recognized filename carries OPEN or CLOSED, nextCounter, and a fresh UUIDv4 transition token; authority bytes never mutate."
+            "Transition primitive" "Atomically rename the exact observed source to its absent successor in the same directory without replacement. Retry only a qualified stale-source loss."
+            "Durability boundary" "A successful transition is followed by acknowledged containing-directory fsync before provider entry, lifecycle completion, or allocator reuse."
+            "Recovery boundary" "Recovery validates one recognized filename and one immutable authority of at most 314 bytes in O(1) work independent of nextCounter; it reads no history."
+            "Lifecycle integration" "Initialization establishes OPEN(0) before KEY_CREATED and ENABLED. Disablement and destruction transition OPEN(n) to CLOSED(n), consume no counter, and never reopen."
+            "Exhaustion boundary" "The final reservation transitions OPEN(2^32-1) to CLOSED(2^32). Exhaustion blocks ENCRYPT only."
+            "Process boundary" "Exactly one active KMS process on one host owns allocation, closure, startup, and recovery. No cross-process allocator mode exists."
+            "Filesystem boundary" "The root and per-key directory require qualified host-local POSIX rename and directory-fsync semantics, KMS ownership, mode 0700, containment, and no symlink traversal."
+            "Authority file boundary" "The sole authority entry is a no-follow regular KMS-owned mode-0600 file with link count one and stable identity."
+            "UUID boundary" "The fresh UUIDv4 is an ABA transition token only; it is not nonce material, identity, authorization, audit, replay, or uniqueness evidence."
+            "Legacy boundary" "The earlier growing MAGNONCE append-journal design is an explicitly historical rejected attempt. Its paths and bytes fail closed without migration or repair."
+            "Nonclaims" "No NFS, shared filesystem, multiple-process, multiple-host, failover, rollback, restore, hostile-writer, replay, HSM, FIPS, assurance, or compliance guarantee."
           }
         }
-        aeadProviderPort = component "AEAD Provider Port" "Defines provider-neutral AES_256_GCM invocation and all-or-nothing authenticated decryption." "Java 21 outbound port (planned)" {
+        aeadProviderPort = component "AEAD Provider Port" "Defines provider-neutral AES_256_GCM invocation and all-or-nothing authenticated decryption." "Java 21 outbound port" {
           tags "Contract", "Planned"
           properties {
             "Decision status" "Accepted on 2026-07-17 after explicit user 'yes'; planned and unimplemented, with no validation, deployment, HSM, FIPS, assurance, or compliance claim."
             "Protocol boundary" "Accepts the bounded nonce and canonical AAD profile without exposing JCA or PKCS #11 types, mechanisms, exceptions, or native codes."
           }
         }
-        jcaAeadAdapter = component "JCA AEAD Adapter" "Maps the restricted-local provider-neutral AEAD contract to Java AES/GCM/NoPadding." "Java 21 JCA outbound adapter (planned)" {
+        jcaAeadAdapter = component "JCA AEAD Adapter" "Maps the restricted-local provider-neutral AEAD contract to Java AES/GCM/NoPadding." "Java 21 JCA outbound adapter" {
           tags "Adapter", "Restricted", "Planned"
           properties {
             "Decision status" "Accepted on 2026-07-17 after explicit user 'yes'; planned and unimplemented, with no validation, deployment, HSM, FIPS, assurance, or compliance claim."
@@ -262,7 +272,7 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
             "Nonclaim" "No provider integration, deployment, assurance, HSM, rollback-resistance, or compliance claim is made."
           }
         }
-        aeadAuditPort = component "AEAD Audit Port" "Defines durable terminal key-use evidence required before AEAD output release." "Java 21 outbound port (planned)" {
+        aeadAuditPort = component "AEAD Audit Port" "Defines durable terminal key-use evidence required before AEAD output release." "Java 21 outbound port" {
           tags "Contract", "Planned"
           properties {
             "Decision status" "Accepted on 2026-07-17 after explicit user 'yes'; planned and unimplemented, with no validation, deployment, HSM, FIPS, assurance, or compliance claim."
@@ -271,7 +281,7 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
             "Secrecy boundary" "Terminal events exclude plaintext, ciphertext, envelope, nonce, tag, key material, provider details, credentials, and transport identifiers."
           }
         }
-        restrictedLocalAeadAuditAdapter = component "Restricted-Local AEAD Audit Adapter" "Maps terminal AEAD key-use events to the restricted local audit boundary." "Java 21 outbound adapter (planned)" {
+        restrictedLocalAeadAuditAdapter = component "Restricted-Local AEAD Audit Adapter" "Maps terminal AEAD key-use events to the restricted local audit boundary." "Java 21 outbound adapter" {
           tags "Adapter", "Restricted", "Planned"
           properties {
             "Decision status" "Accepted on 2026-07-17 after explicit user 'yes'; planned and unimplemented, with no validation, deployment, HSM, FIPS, assurance, or compliance claim."
@@ -452,6 +462,19 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
         }
       }
 
+      magnonceAuthorityStore = container "MAGNONCE Authority Store" "One immutable authority file per AES key; its checksummed filename carries OPEN or CLOSED nonce high-water state." "Qualified owner-only host-local POSIX filesystem" {
+        tags "ContainerDb", "DataStore", "Restricted", "Planned"
+        properties {
+          "Requirement state" "REQ-KMS-ENCRYPTION-005 remains @not-implemented. No nonce allocator or authority store behavior is implemented."
+          "Authority layout" "Each direct per-key directory contains exactly one immutable authority file bound to the exact KeyHandle and eight-byte fixed field."
+          "State layout" "OPEN or CLOSED, nextCounter, a fresh canonical UUIDv4 transition token, and the state checksum exist only in the recognized filename."
+          "Bounded recovery" "Startup and recovery inspect one filename and one authority of 60..314 bytes, yielding O(1) work independent of the counter value."
+          "Filesystem contract" "One active KMS process on one host uses one qualified KMS-owned local POSIX root; root and per-key directories are mode 0700 and authority files mode 0600."
+          "Durability contract" "Initialization fsyncs the root and per-key directory. Every exact-source same-directory rename is followed by containing-directory fsync."
+          "Nonclaims" "Checksums are not MACs. No shared filesystem, multi-process, multi-host, failover, rollback, restore, hostile mutation, HSM, FIPS, assurance, or compliance guarantee."
+        }
+      }
+
       encryptedSoftwareKeyStore = container "Encrypted Software Key Store" "Planned portable software-backed production target for encrypted-at-rest key material. Its planned status is not a production approval or compliance claim; access is exclusively through EncryptedSoftwareKeyStoreAdapter inside KMS." "Encrypted data store (planned)" {
         tags "ContainerDb", "DataStore", "Planned"
       }
@@ -517,7 +540,7 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
     consumer -> signingService "invokes provider-neutral signContent, verifyContent, or signPrehashed in process; no external delivery API is implemented"
     consumer -> aeadPolicyAdmission "requests ordered AES admission in process; no AES operation result is returned"
     aeadPolicyAdmission -> consumer "returns ALLOW handoff completion or a typed admission failure"
-    consumer -> encryptionService "requests provider-neutral AEAD operations" "Planned and unimplemented; accepted ADR 0013"
+    consumer -> encryptionService "requests provider-neutral AEAD operations" "Provider-neutral application contract"
     complianceOfficer -> auditService "reviews key-operation evidence through a future delivery adapter"
 
     signingService -> policyAllowedSignContent "invokes policy-enforced audited SIGN_CONTENT"
@@ -576,18 +599,24 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
     aeadPolicyAdmission -> activePolicySnapshotPort "reads and pins one snapshot only after a denial-replay miss"
     aeadPolicyAdmission -> policyDomainModel "evaluates configured ENCRYPT or DECRYPT policy"
     aeadPolicyAdmission -> aesProviderEntryPort "calls the typed void handoff only after ALLOW"
-    encryptionService -> keyRepository "loads AES_256 metadata without secret custody" "Planned REQ-KMS-ENCRYPTION composition"
-    encryptionService -> aeadPolicyAdmission "will preserve the implemented ordered admission boundary" "Planned REQ-KMS-ENCRYPTION composition"
-    encryptionService -> restrictedLocalAesCustodyAdapter "requests AES key access and nonce reservation" "Planned and unimplemented; accepted ADR 0013"
-    restrictedLocalAesCustodyAdapter -> plainFileKeyStore "accesses planned exact-handle-bound MAGNONCE state" "Planned and unimplemented; accepted ADR 0013"
-    encryptionService -> aeadProviderPort "depends on the provider-neutral AEAD contract" "Planned and unimplemented; accepted ADR 0013"
-    encryptionService -> jcaAeadAdapter "invokes restricted-local AEAD through the provider port" "Planned and unimplemented; accepted ADR 0013"
-    jcaAeadAdapter -> aeadProviderPort "maps the port to Java 21 AES/GCM/NoPadding" "Planned and unimplemented; accepted ADR 0013"
-    jcaAeadAdapter -> restrictedLocalAesCustodyAdapter "requests restricted-local AES key capability access" "Planned and unimplemented; accepted ADR 0013"
-    encryptionService -> aeadAuditPort "requires durable terminal audit before output release" "Planned and unimplemented; accepted ADR 0013"
-    encryptionService -> restrictedLocalAeadAuditAdapter "commits terminal key-use events through the audit port" "Planned and unimplemented; accepted ADR 0013"
-    restrictedLocalAeadAuditAdapter -> aeadAuditPort "maps frame-v4 key-use events to restricted-local storage" "Planned and unimplemented; accepted ADR 0013"
-    restrictedLocalAeadAuditAdapter -> durableLocalAuditOutbox "appends minimal frame-v4 terminal key-use evidence" "Planned and unimplemented; accepted ADR 0013"
+    encryptionService -> keyRepository "loads AES_256 metadata without secret custody" "Provider-neutral repository contract"
+    encryptionService -> aeadPolicyAdmission "preserves the ordered admission boundary" "Provider-neutral application contract"
+    encryptionService -> restrictedLocalAesCustodyAdapter "requests AES key access and nonce reservation" "MAGNONCE v1 application boundary"
+    restrictedLocalAesCustodyAdapter -> plainFileKeyStore "loads validated RAW_AES_256 custody state" "Restricted local custody access"
+    restrictedLocalAesCustodyAdapter -> magnonceAuthorityStore "initializes, transitions, and recovers per-key authorities" "Qualified owner-only local POSIX access"
+    keyService -> restrictedLocalAesCustodyAdapter "initializes OPEN(0) before KEY_CREATED and ENABLED" "MAGNONCE v1 lifecycle coordination"
+    restrictedLocalAesCustodyAdapter -> keyAdmissionCompletion "reports authority initialization durability before activation" "MAGNONCE v1 lifecycle coordination"
+    disableKey -> restrictedLocalAesCustodyAdapter "closes OPEN authority before AES disablement completes" "MAGNONCE v1 lifecycle coordination"
+    keyDestruction -> restrictedLocalAesCustodyAdapter "closes and fsyncs OPEN authority before AES custody destruction" "MAGNONCE v1 lifecycle coordination"
+    keyDestructionRecovery -> restrictedLocalAesCustodyAdapter "recovers durable CLOSED authority before AES destruction resumes" "MAGNONCE v1 lifecycle coordination"
+    encryptionService -> aeadProviderPort "depends on the provider-neutral AEAD contract" "Provider-neutral AEAD contract"
+    encryptionService -> jcaAeadAdapter "invokes restricted-local AEAD through the provider port" "Java 21 AEAD mapping"
+    jcaAeadAdapter -> aeadProviderPort "maps the port to Java 21 AES/GCM/NoPadding" "Java 21 JCA"
+    jcaAeadAdapter -> restrictedLocalAesCustodyAdapter "requests restricted-local AES key capability access" "Restricted local custody access"
+    encryptionService -> aeadAuditPort "requires durable terminal audit before output release" "Provider-neutral audit contract"
+    encryptionService -> restrictedLocalAeadAuditAdapter "commits terminal key-use events through the audit port" "Restricted local audit mapping"
+    restrictedLocalAeadAuditAdapter -> aeadAuditPort "maps frame-v4 key-use events to restricted-local storage" "Provider-neutral audit contract"
+    restrictedLocalAeadAuditAdapter -> durableLocalAuditOutbox "appends minimal frame-v4 terminal key-use evidence" "Restricted local filesystem access"
     keyService -> keyCustodyPort "depends on the provider-neutral key generation and custody contract"
     plainFileKeyStoreAdapter -> keyCustodyPort "implements restricted generation, one/all recovery, and lifecycle-transition custody contracts"
     keyService -> plainFileKeyStoreAdapter "invokes the explicitly selected implementation through KeyCustodyPort"
@@ -628,7 +657,7 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
     keyDestructionRecovery -> durableLocalAuditOutboxAdapter "uses exact committed-event checks and conditional KEY_DESTROYED append during authorized recovery"
     keyClientAccess -> keyUseAdmissionCoordinator "shares implemented in-process cryptographic-use admission and release with destruction"
     signingService -> keyUseAdmissionCoordinator "has planned integration with the in-process admission lease; the implemented content and prehashed signing paths do not yet acquire it"
-    encryptionService -> keyUseAdmissionCoordinator "coordinates per-handle admission before provider capability access" "Planned and unimplemented; accepted ADR 0013"
+    encryptionService -> keyUseAdmissionCoordinator "coordinates per-handle admission before provider capability access" "Per-handle lifecycle coordination"
     plainFileKeyStoreAdapter -> keyDestructionStatePort "implements restricted lifecycle-journal persistence and lookup for established DESTROYING operations and permanent replayable DESTROYED tombstones"
     plainFileKeyStoreAdapter -> keyDestructionPort "implements present-path unlink or established absent-path recognition followed by custody-directory fsync"
     plainFileKeyStoreAdapter -> destructionAssurance "constructs the bounded restricted-plaintext assurance report carried by its destruction receipt"
@@ -640,7 +669,7 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
     signingService -> jcaContentSignatureAdapters "uses the configured JCA implementations through provider-neutral ports"
     jcaContentSignatureAdapters -> cryptoOperationPorts "implements ContentSigningProviderPort, ContentVerificationProviderPort, and PrehashedSigningProviderPort"
     jcaContentSignatureAdapters -> plainFileKeyStoreAdapter "loads the restricted EC private key for content or prehashed signing, or recovers SubjectPublicKeyInfo for verification"
-    pkcs11Adapter -> aeadProviderPort "reserves a future bounded CKM_AES_GCM mapping" "Planned and unimplemented; accepted ADR 0013"
+    pkcs11Adapter -> aeadProviderPort "reserves a future bounded CKM_AES_GCM mapping" "Generic PKCS #11 interface"
     cryptoOperationPorts -> encryptedSoftwareKeyStoreAdapter "selects planned encrypted software custody"
     cryptoOperationPorts -> pkcs11Adapter "selects HSM custody when policy requires it"
     cryptoOperationPorts -> tpmAdapter "selects TPM custody when policy requires it"
@@ -663,6 +692,10 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
         }
         deploymentNode "Restricted plaintext storage" "Initial development/bootstrap storage for PlainFileKeyStoreAdapter. Non-compliant and not production-approved for regulated, public-trust, or qualified-CA private keys." "Plain filesystem storage (planned, restricted)" {
           containerInstance plainFileKeyStore
+        }
+        deploymentNode "Qualified MAGNONCE local storage" "Host-local authority root for one active KMS process; qualification covers exact-source rename and containing-directory fsync." "Owner-only local POSIX filesystem" {
+          tags "Restricted", "Planned"
+          containerInstance magnonceAuthorityStore
         }
         deploymentNode "Restricted local audit-outbox storage" "Planned placement for implemented key, signing, and policy-denial audit files. It is local-only, non-WORM, and not an external immutable archive." "Owner-only local filesystem (planned deployment)" {
           containerInstance durableLocalAuditOutbox
@@ -689,6 +722,10 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
         }
         deploymentNode "KMS runtime" "Future independently deployable KMS runtime." "Runtime deployment (planned)" {
           containerInstance kms
+          deploymentNode "Qualified MAGNONCE local storage" "Host-local authority root for this KMS process; shared, remote, and unqualified filesystems are rejected." "Owner-only local POSIX filesystem" {
+            tags "Restricted", "Planned"
+            containerInstance magnonceAuthorityStore
+          }
         }
         deploymentNode "X.509 runtime" "Future independently deployable X.509 runtime." "Runtime deployment (planned)" {
           containerInstance x509Ca
@@ -739,6 +776,7 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
       include desktopGui
       include kms
       include plainFileKeyStore
+      include magnonceAuthorityStore
       include encryptedSoftwareKeyStore
       include durableLocalAuditOutbox
       include encryptedSigningResultJournal
@@ -747,7 +785,7 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
       autoLayout lr
     }
 
-    component kms "KmsComponents" "C3 KMS view with restricted typed custody, current signing, implemented AES policy admission, and planned AES-GCM operations." {
+    component kms "KmsComponents" "C3 KMS components for key lifecycle, signing, policy admission, typed custody, and bounded AES-GCM design." {
       include *
       autoLayout lr
     }
@@ -781,24 +819,43 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
       autoLayout lr
     }
 
-    dynamic kms "KmsPlannedAeadEncryptionRuntime" "Full REQ-KMS-ENCRYPTION runtime remains planned. It must preserve implemented policy admission, then force MAGNONCE before cryptography and terminal audit before envelope release." {
+    dynamic kms "KmsAeadEncryptionRuntime" "AES-GCM encryption preserves ordered admission, durably advances the per-key MAGNONCE authority, and gates envelope release on terminal audit." {
       encryptionService -> aeadPolicyAdmission "1. Requires ordered ENCRYPT admission"
       aeadPolicyAdmission -> aesProviderEntryPort "2. Reaches the void handoff without cryptography"
-      encryptionService -> restrictedLocalAesCustodyAdapter "3. Reserves the next exact-handle nonce"
-      restrictedLocalAesCustodyAdapter -> plainFileKeyStore "4. Forces one chained MAGNONCE transition"
-      encryptionService -> jcaAeadAdapter "5. Invokes planned AES_256_GCM cryptography"
-      encryptionService -> restrictedLocalAeadAuditAdapter "6. Requests planned terminal key-use evidence"
-      restrictedLocalAeadAuditAdapter -> durableLocalAuditOutbox "7. Gates planned envelope release on audit"
+      encryptionService -> restrictedLocalAesCustodyAdapter "3. Requests the next per-key nonce"
+      restrictedLocalAesCustodyAdapter -> magnonceAuthorityStore "4. Renames the exact observed OPEN source to its absent successor"
+      restrictedLocalAesCustodyAdapter -> magnonceAuthorityStore "5. Fsyncs the containing directory before nonce release"
+      encryptionService -> jcaAeadAdapter "6. Invokes AES_256_GCM cryptography"
+      encryptionService -> restrictedLocalAeadAuditAdapter "7. Requests terminal key-use evidence"
+      restrictedLocalAeadAuditAdapter -> durableLocalAuditOutbox "8. Gates envelope release on terminal audit"
       autoLayout lr
     }
 
-    dynamic kms "KmsPlannedAeadDecryptionRuntime" "Full REQ-KMS-ENCRYPTION runtime remains planned. It must preserve implemented policy admission; MAGRAEAD validation, AES-GCM, terminal audit, and plaintext release are absent." {
+    dynamic kms "KmsAeadDecryptionRuntime" "AES-GCM decryption preserves ordered admission, authenticates complete MAGRAEAD input before plaintext, and gates release on terminal audit." {
       encryptionService -> aeadPolicyAdmission "1. Requires ordered DECRYPT admission"
       aeadPolicyAdmission -> aesProviderEntryPort "2. Reaches the void handoff without cryptography"
-      encryptionService -> jcaAeadAdapter "3. Supplies planned MAGRAEAD input and canonical AAD"
-      jcaAeadAdapter -> aeadProviderPort "4. Returns plaintext only after planned authentication"
-      encryptionService -> restrictedLocalAeadAuditAdapter "5. Requests planned terminal key-use evidence"
-      restrictedLocalAeadAuditAdapter -> durableLocalAuditOutbox "6. Gates planned plaintext release on audit"
+      encryptionService -> jcaAeadAdapter "3. Supplies MAGRAEAD input and canonical AAD"
+      jcaAeadAdapter -> aeadProviderPort "4. Returns plaintext only after authentication"
+      encryptionService -> restrictedLocalAeadAuditAdapter "5. Requests terminal key-use evidence"
+      restrictedLocalAeadAuditAdapter -> durableLocalAuditOutbox "6. Gates plaintext release on terminal audit"
+      autoLayout lr
+    }
+
+    dynamic kms "KmsMagnonceInitializationRuntime" "AES key publication establishes one bound OPEN authority before KEY_CREATED, ENABLED, or generation response release." {
+      keyService -> restrictedLocalAesCustodyAdapter "1. Requests OPEN(0) initialization for durable schema-3 custody"
+      restrictedLocalAesCustodyAdapter -> magnonceAuthorityStore "2. Creates the owner-only per-key directory without symlink traversal"
+      restrictedLocalAesCustodyAdapter -> magnonceAuthorityStore "3. Writes and forces immutable authority bytes at a fresh-token OPEN(0) name"
+      restrictedLocalAesCustodyAdapter -> magnonceAuthorityStore "4. Fsyncs the MAGNONCE root and containing per-key directory"
+      restrictedLocalAesCustodyAdapter -> keyAdmissionCompletion "5. Reports allocator initialization durable before KEY_CREATED and ENABLED"
+      autoLayout lr
+    }
+
+    dynamic kms "KmsMagnonceLifecycleClosureRuntime" "AES destruction closes new admission, durably transitions OPEN to CLOSED without consuming a counter, then drains admitted work before custody destruction." {
+      keyDestruction -> keyUseAdmissionCoordinator "1. Closes new per-key operation admission"
+      keyDestruction -> restrictedLocalAesCustodyAdapter "2. Requests lifecycle closure from the exact observed OPEN source"
+      restrictedLocalAesCustodyAdapter -> magnonceAuthorityStore "3. Renames OPEN(n) to fresh-token CLOSED(n) without replacement"
+      restrictedLocalAesCustodyAdapter -> magnonceAuthorityStore "4. Fsyncs the containing directory before closure completion"
+      keyDestruction -> keyUseAdmissionCoordinator "5. Drains operations admitted before closure"
       autoLayout lr
     }
 

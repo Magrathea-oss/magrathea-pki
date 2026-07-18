@@ -278,8 +278,8 @@ Status: confirmed/planned terms from Chapter 1, repository policy, C4 model, and
 
 | MAGNONCE v1
 | accepted design / planned and unimplemented
-| Per-key restricted-local nonce journal with an exact handle/fixed-field-bound header and chained 96-byte high-water transitions. A valid unchanged journal is re-forced, then one transition is appended and forced before provider entry. Complete force-uncertain transitions burn their counter; zero attempted bytes preserve prior state; partial tails and invalid complete records fail permanently. Maximum size is 412,316,860,741 bytes at `2^32` reservations. Its SHA-256 chain is not a MAC or hostile-rollback defense.
-| ADR 0013; encryption `005`/`006`
+| Planned bounded immutable per-key authority file in an owner-only directory. Its exact bytes bind the strict-UTF-8 handle and nonce fixed field; checksum-bound canonical filename state is `OPEN(nextCounter)` or `CLOSED(nextCounter)`. Reservation or lifecycle closure atomically renames the exact observed source to its sole valid same-directory successor with a fresh UUIDv4 transition token, then fsyncs the containing directory. Recovery validates one filename and one authority of at most 314 bytes in O(1). The design assumes one active KMS process on one host and a qualified owner-only local POSIX filesystem; checksums are not MACs, and no shared-filesystem, distributed, hostile-writer, clone, snapshot, rollback, replay, or assurance guarantee follows. No allocator is implemented.
+| ADR 0013; `REQ-KMS-ENCRYPTION-005`/`006`, planned and `@not-implemented`
 
 | Key metadata
 | implementation-informed
