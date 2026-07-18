@@ -88,6 +88,9 @@ public record MagnonceAuthorityStateBasename(
     }
 
     public Reservation reserve(UUID successorToken) {
+        if (state == State.CLOSED && nextCounter == TERMINAL_COUNTER) {
+            throw new EncryptionNonceExhaustedException();
+        }
         if (state != State.OPEN
                 || successorToken == null
                 || successorToken.equals(token)

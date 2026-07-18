@@ -193,6 +193,31 @@ public class MagnonceAuthorityStateBasenameSpec extends MagnonceAuthorityStateBa
     }
 
     /**
+     * Accepted ADR 0013; REQ-KMS-ENCRYPTION-005 cases 19 and 33 —
+     * features/kms/key-encryption.feature.
+     */
+    public void it_distinguishes_terminal_exhaustion_from_lifecycle_closed_allocation() {
+        MagnonceAuthority authority = canonicalAuthority();
+        MagnonceAuthorityStateBasename terminal = new MagnonceAuthorityStateBasename(
+                authority, State.CLOSED, 4_294_967_296L, TOKEN);
+
+        assertExhausted(() -> terminal.reserve(null));
+        shouldEqual(terminal.state(), State.CLOSED);
+        shouldEqual(terminal.nextCounter(), 4_294_967_296L);
+        shouldEqual(terminal.value(), CLOSED_TERMINAL);
+
+        MagnonceAuthorityStateBasename lifecycleClosed = new MagnonceAuthorityStateBasename(
+                authority, State.CLOSED, 7L, TOKEN);
+        String exactLifecycleClosedValue = lifecycleClosed.value();
+        UUID unusedSuccessorToken = UUID.fromString("623e4567-e89b-42d3-a456-426614174005");
+
+        assertInvalid(() -> lifecycleClosed.reserve(unusedSuccessorToken));
+        shouldEqual(lifecycleClosed.state(), State.CLOSED);
+        shouldEqual(lifecycleClosed.nextCounter(), 7L);
+        shouldEqual(lifecycleClosed.value(), exactLifecycleClosedValue);
+    }
+
+    /**
      * Accepted ADR 0013; REQ-KMS-ENCRYPTION-005 cases 30, 31, 32, and 34 —
      * features/kms/key-encryption.feature.
      */
@@ -265,6 +290,19 @@ public class MagnonceAuthorityStateBasenameSpec extends MagnonceAuthorityStateBa
         }
     }
 
+    private void assertExhausted(Runnable operation) {
+        try {
+            operation.run();
+            throw new AssertionError("Expected terminal MAGNONCE exhaustion");
+        } catch (RuntimeException exhaustion) {
+            shouldEqual(
+                    exhaustion.getClass().getName(),
+                    "com.magrathea.trustengine.kms.encryption.EncryptionNonceExhaustedException");
+            shouldEqual(readCode(exhaustion), "ENCRYPTION_NONCE_EXHAUSTED");
+            shouldEqual(exhaustion.getMessage(), "No encryption nonce reservations remain");
+        }
+    }
+
     private void assertInvalid(Runnable operation) {
         try {
             operation.run();
@@ -283,12 +321,11 @@ public class MagnonceAuthorityStateBasenameSpec extends MagnonceAuthorityStateBa
         }
     }
 
-    private String readCode(IllegalArgumentException invalidBasename) {
+    private String readCode(RuntimeException failure) {
         try {
-            return (String) invalidBasename.getClass().getMethod("code").invoke(invalidBasename);
-        } catch (NoSuchMethodException | IllegalAccessException | InvocationTargetException failure) {
-            throw new AssertionError(
-                    "Expected a stable typed MAGNONCE authority-state basename failure", failure);
+            return (String) failure.getClass().getMethod("code").invoke(failure);
+        } catch (NoSuchMethodException | IllegalAccessException | InvocationTargetException cause) {
+            throw new AssertionError("Expected a stable typed MAGNONCE failure", cause);
         }
     }
 }
