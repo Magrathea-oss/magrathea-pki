@@ -83,22 +83,37 @@ public final class MagnonceStorageQualification {
 
     /** Reads the exact longest decoded matching Linux mountinfo entry for the supplied path. */
     public static LinuxMountIdentity currentMountIdentity(Path path) throws IOException {
+        List<String> entries = new ArrayList<>();
+        try (BufferedReader lines = Files.newBufferedReader(SELF_MOUNTINFO, StandardCharsets.UTF_8)) {
+            for (String line; (line = lines.readLine()) != null; ) {
+                entries.add(line);
+            }
+        }
+        return selectMountIdentity(path, entries);
+    }
+
+    static LinuxMountIdentity selectMountIdentity(Path path, Iterable<String> entries)
+            throws IOException {
         Path exact = Objects.requireNonNull(path, "path").toAbsolutePath().normalize();
         LinuxMountIdentity selected = null;
         int selectedDepth = -1;
         int selectedLength = -1;
-        try (BufferedReader lines = Files.newBufferedReader(SELF_MOUNTINFO, StandardCharsets.UTF_8)) {
-            for (String line; (line = lines.readLine()) != null; ) {
+        try {
+            for (String line : Objects.requireNonNull(entries, "entries")) {
                 LinuxMountIdentity candidate = parseMountInfo(line);
                 Path mountPoint = Path.of(candidate.mountPoint()).toAbsolutePath().normalize();
-                if (exact.startsWith(mountPoint)) {
-                    int depth = mountPoint.getNameCount();
-                    int length = candidate.mountPoint().length();
-                    if (depth > selectedDepth || (depth == selectedDepth && length > selectedLength)) {
-                        selected = candidate;
-                        selectedDepth = depth;
-                        selectedLength = length;
-                    }
+                if (!exact.startsWith(mountPoint)) {
+                    continue;
+                }
+                int depth = mountPoint.getNameCount();
+                int length = candidate.mountPoint().length();
+                if (depth > selectedDepth || (depth == selectedDepth && length > selectedLength)) {
+                    selected = candidate;
+                    selectedDepth = depth;
+                    selectedLength = length;
+                } else if (depth == selectedDepth && length == selectedLength
+                        && !candidate.equals(selected)) {
+                    throw new IOException("Linux mount identity is ambiguous");
                 }
             }
         } catch (RuntimeException malformed) {

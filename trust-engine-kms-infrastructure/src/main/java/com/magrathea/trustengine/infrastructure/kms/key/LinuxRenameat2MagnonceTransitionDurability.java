@@ -26,6 +26,7 @@ import java.util.HexFormat;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.function.Supplier;
 
 /**
  * Linux libc {@code renameat2(RENAME_NOREPLACE)} transition boundary for MAGNONCE.
@@ -48,6 +49,7 @@ public final class LinuxRenameat2MagnonceTransitionDurability
     private final Function dladdr;
     private final Charset nativeCharset;
     private final NativeProviderIdentity loadedProviderIdentity;
+    private final NativeAccess injectedNativeAccess;
 
     public LinuxRenameat2MagnonceTransitionDurability() {
         if (!Platform.isLinux()) {
@@ -58,6 +60,27 @@ public final class LinuxRenameat2MagnonceTransitionDurability
             renameat2 = libc.getFunction("renameat2");
             dladdr = libc.getFunction("dladdr");
             nativeCharset = Charset.forName(Native.getDefaultStringEncoding());
+            injectedNativeAccess = null;
+            loadedProviderIdentity = resolveExactProviderIdentity();
+        } catch (IOException | LinkageError | RuntimeException unavailable) {
+            throw new IllegalStateException("Linux renameat2 boundary is unavailable", unavailable);
+        }
+    }
+
+    LinuxRenameat2MagnonceTransitionDurability(
+            boolean linux,
+            Supplier<NativeAccess> nativeAccessSupplier,
+            Charset selectedNativeCharset) {
+        if (!linux) {
+            throw new IllegalStateException("Linux renameat2 boundary is unavailable");
+        }
+        try {
+            libc = null;
+            renameat2 = null;
+            dladdr = null;
+            nativeCharset = Objects.requireNonNull(selectedNativeCharset, "selectedNativeCharset");
+            injectedNativeAccess = Objects.requireNonNull(
+                    nativeAccessSupplier, "nativeAccessSupplier").get();
             loadedProviderIdentity = resolveExactProviderIdentity();
         } catch (IOException | LinkageError | RuntimeException unavailable) {
             throw new IllegalStateException("Linux renameat2 boundary is unavailable", unavailable);
@@ -83,18 +106,27 @@ public final class LinuxRenameat2MagnonceTransitionDurability
         byte[] encodedSource = encodeStrictly(source);
         byte[] encodedTarget = encodeStrictly(target);
         int result;
+        int errno;
         try {
-            Native.setLastError(0);
-            result = renameat2.invokeInt(new Object[] {
-                    AT_FDCWD, encodedSource, AT_FDCWD, encodedTarget, RENAME_NOREPLACE
-            });
+            if (injectedNativeAccess != null) {
+                NativeRenameResult attempt =
+                        injectedNativeAccess.renameNoReplace(encodedSource, encodedTarget);
+                result = attempt.result();
+                errno = attempt.errno();
+            } else {
+                Native.setLastError(0);
+                result = renameat2.invokeInt(new Object[] {
+                        AT_FDCWD, encodedSource, AT_FDCWD, encodedTarget, RENAME_NOREPLACE
+                });
+                errno = Native.getLastError();
+            }
         } catch (LastErrorException nativeFailure) {
             throw mappedFailure(source, target, nativeFailure.getErrorCode());
         } catch (LinkageError | RuntimeException unavailable) {
             throw new IOException("MAGNONCE native transition boundary failed", unavailable);
         }
         if (result != 0) {
-            throw mappedFailure(source, target, Native.getLastError());
+            throw mappedFailure(source, target, errno);
         }
     }
 
@@ -172,6 +204,11 @@ public final class LinuxRenameat2MagnonceTransitionDurability
     }
 
     private NativeProviderIdentity resolveExactProviderIdentity() throws IOException {
+        if (injectedNativeAccess != null) {
+            return Objects.requireNonNull(
+                    injectedNativeAccess.resolveExactProviderIdentity(),
+                    "resolvedNativeProviderIdentity");
+        }
         DlInfo info = new DlInfo();
         int resolved;
         try {
@@ -233,7 +270,16 @@ public final class LinuxRenameat2MagnonceTransitionDurability
         public Pointer symbolAddress;
     }
 
-    private record NativeProviderIdentity(
+    interface NativeAccess {
+        NativeRenameResult renameNoReplace(byte[] source, byte[] target);
+
+        NativeProviderIdentity resolveExactProviderIdentity() throws IOException;
+    }
+
+    record NativeRenameResult(int result, int errno) {
+    }
+
+    record NativeProviderIdentity(
             Path canonicalLibraryPath,
             long device,
             long inode,
