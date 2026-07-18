@@ -71,6 +71,44 @@ if MANIFEST.is_file():
         except json.JSONDecodeError as exc:
             failures.append(f'manifest line {line_no} invalid JSON: {exc}')
 expected_primary_entry_count = len(v2_files) + len(incident_files)
+expected_overlay_sequence = [
+    (
+        'curationAndPartitionCorrectionOverlay',
+        '0074-quality-rejection-and-defect-retry-partition-correction-7ada7d02',
+        [
+            'incident-0007-javaspec-nested-enum-record-component-support',
+            '0074-magnonce-authority-state-basename',
+        ],
+    ),
+    (
+        'curationAndPartitionApprovalOverlay',
+        '0074-fresh-independent-rereview-approval-d5c70196',
+        [
+            'incident-0007-javaspec-nested-enum-record-component-support',
+            '0074-magnonce-authority-state-basename',
+        ],
+    ),
+    (
+        'curationAndPartitionApprovalOverlay',
+        '0075-independent-approval-89524921',
+        [
+            'incident-0007-javaspec-nested-enum-record-component-support',
+            '0063-closed-adr0013-aes-vocabulary',
+            '0064-keymetadata-aes-compatibility-eligibility',
+            '0065-nonce-fixed-field-immutable-eight-byte',
+            '0066-nonce-high-water-reservation',
+            '0067-magraead-v1-envelope',
+            '0068-aes-key-use-audit-event',
+            '0069-aes-operation-failure-code-vocabulary',
+            '0070-keymetadata-empty-usages-least-capability',
+            '0071-magnonce-authority-canonical-encoding',
+            '0072-magnonce-authority-strict-parsing',
+            '0073-magnonce-directory-basename',
+            '0074-magnonce-authority-state-basename',
+            '0075-magnonce-open-reservation-transition',
+        ],
+    ),
+]
 
 def rel(path):
     return path.relative_to(ROOT).as_posix()
@@ -150,18 +188,14 @@ for entry in entries:
         overlay_entries.append(entry)
         require(entry.get('appendOnly') is True, f'manifest overlay {entry.get("overlayId")} is not append-only')
         require(isinstance(entry.get('overlayId'), str) and entry.get('overlayId'), 'manifest overlay missing overlayId')
-        require(entry.get('appliesTo') == [
-            'incident-0007-javaspec-nested-enum-record-component-support',
-            '0074-magnonce-authority-state-basename',
-        ], f'manifest overlay {entry.get("overlayId")} has unexpected scope')
     else:
         require(False, f'unsupported manifest entryType {entry_type} for {path}')
 require(len(entries) == expected_primary_entry_count + len(overlay_entries),
         f'expected {expected_primary_entry_count} primary entries plus recognized overlays, found {len(entries)} total')
-require([entry.get('entryType') for entry in overlay_entries] == [
-    'curationAndPartitionCorrectionOverlay',
-    'curationAndPartitionApprovalOverlay',
-], 'manifest curation overlays are missing or out of append-only order')
+require([
+    (entry.get('entryType'), entry.get('overlayId'), entry.get('appliesTo'))
+    for entry in overlay_entries
+] == expected_overlay_sequence, 'manifest curation overlays have unexpected identity, scope, or append-only order')
 require(seen == expected_paths, f'manifest paths do not match dataset files; missing={sorted(expected_paths - seen)} extra={sorted(seen - expected_paths)}')
 require(v2_entries == len(v2_files), f'expected {len(v2_files)} rawV2 manifest entries, found {v2_entries}')
 require(incident_entries == len(incident_files), f'expected {len(incident_files)} incident manifest entries, found {incident_entries}')
