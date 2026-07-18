@@ -1,0 +1,191 @@
+{
+  "schemaVersion": "dataset-verification-evidence-v1",
+  "episodeId": "0071-magnonce-authority-canonical-encoding",
+  "status": "PASS_WITH_TOOL_REGISTRY_WARNING_CANDIDATE_QUARANTINED_PENDING_INDEPENDENT_REVIEW",
+  "behavior": "MagnonceAuthority immutably combines an existing strict KeyHandle and NonceFixedField and emits the exact canonical network-order MAGNONCE v1 authority with a domain-separated SHA-256 checksum.",
+  "requirements": [
+    "ADR-0013",
+    "REQ-KMS-ENCRYPTION-005"
+  ],
+  "scenarioCases": [
+    "01",
+    "04"
+  ],
+  "singleBehaviorAnalysis": {
+    "status": "PASS",
+    "analysis": "Construction, exact wire encoding, checksum binding, exact-handle preservation, defensive byte ownership, length boundaries and null rejection are inseparable facets of one immutable authority value. Directory/filename state, reservation, filesystem and orchestration remain excluded."
+  },
+  "productionCreation": {
+    "mode": "JAVASPEC_RUN_GENERATE",
+    "generationRequired": true,
+    "subjectPath": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/MagnonceAuthority.java",
+    "specificationPath": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagnonceAuthoritySpec.java",
+    "subjectAndSpecificationAbsentAtBase": true,
+    "describeCreatedInitialSpecification": true,
+    "productionAbsentThroughFirstSpecificationEditAndStructuralRed": true,
+    "generationToolCallId": "call_fOnm9SIy92MOrqPbbFgqv9ZA|fc_01b76a6603cd1068016a5b04ecb6f08191a3486d7bce035b40",
+    "generationCommand": "cd trust-engine-kms-domain && ../bin/javaspec run --generate --compile --formatter pretty --profile java21 --class com.magrathea.trustengine.kms.encryption.MagnonceAuthority --example it_creates_the_immutable_canonical_magnonce_version_1_authority --stop-on-failure --report target/javaspec-magnonce-authority-generated-red.json",
+    "generationOutputLine": "Generated record skeleton: src/main/java/com/magrathea/trustengine/kms/encryption/MagnonceAuthority.java",
+    "generatedPreGreenSha256": "9c754f6ec4c93dde0a8a1fc85754057a76a84e3b1cb3fd81838aacd7e14db29f"
+  },
+  "red": {
+    "baseline": "57/57",
+    "structuralClassification": "MISSING_PRODUCTION_TYPE",
+    "structuralExitCode": 1,
+    "structuralExecution": "Dry-run reported the missing record, exact target path and proposed skeleton without writing production.",
+    "generatedClassification": "COMPILATION_FAILURE",
+    "generatedExitCode": 1,
+    "generatedExecution": "JavaSpec first generated the exact record skeleton, then compilation failed on five absent encode()/keyHandle() member references.",
+    "generatedShell": "public record MagnonceAuthority(KeyHandle exactHandle, NonceFixedField fixedField) { }",
+    "reportStatus": "No structural or generated RED JSON report was emitted; exact console evidence is preserved in the sealed trace."
+  },
+  "green": {
+    "selected": "1/1",
+    "completeSubject": "1/1",
+    "fullDomain": "58/58",
+    "module": "MAVEN_REACTOR_VERIFY_58_BUILD_SUCCESS",
+    "pending": 0,
+    "baselineReportSha256": "a93f854a7ff72b02ccc37e65eb77328349a8ce6b0594e1aaed368eb03e6d7d58",
+    "selectedReportSha256": "fe799b27eeeef4ef6bd31d1251945232e8c2c9b5ce59a10183988971387cad00",
+    "subjectReportSha256": "2e24c2908daa52a8844693d9c31808d4438182a68adab7ae765d44fd72c55da3",
+    "fullReportSha256": "dcf0c8d457e26c7fcaecf5ed635ba732671bf0be602f5a07adbab00288d99a03",
+    "mavenLogSha256": "78950657d9c49416f8ed1a7c32b92ce8a090cc3a6ced11dabbc64f7dfda9b02d"
+  },
+  "canonicalAuthorityContract": {
+    "status": "PASS",
+    "magicAscii": "MAGNONCE",
+    "formatVersionUnsigned16": 1,
+    "authorityLengthFormula": "59 + keyHandleUtf8ByteLength",
+    "flagsUnsigned32": 0,
+    "checksumAlgorithmIdUnsigned8": 1,
+    "keyHandleLengthUnsigned16": "1..255 from existing strict KeyHandle",
+    "fixedFieldBytes": 8,
+    "checksumDomainAscii": "MAGNONCE-AUTHORITY-V1",
+    "checksumAlgorithm": "SHA-256",
+    "checksumInput": "domain || every preceding authority byte",
+    "networkByteOrder": true,
+    "totalLengthBytes": "60..314",
+    "exactUtf8PreservedWithoutNormalization": true,
+    "fixedDecomposedUnicodeVectorLength": 66,
+    "fixedVectorMatchesAdr": true,
+    "defensiveFixedFieldOwnership": true,
+    "freshEncodingArray": true,
+    "recordValueSemantics": true,
+    "nullValuesRejected": true,
+    "stableExceptionClass": "com.magrathea.trustengine.kms.encryption.InvalidMagnonceAuthorityException",
+    "stableCode": "INVALID_MAGNONCE_AUTHORITY",
+    "stableMessage": "MAGNONCE authority values are invalid",
+    "nonEchoing": true
+  },
+  "scope": {
+    "baseCommit": "6f2b59910e8f46e5f4f15e2ac98b5792e816965a",
+    "baseTree": "5593a2343dfdf3b8f9a447d894798fabb5266c57",
+    "finalCommit": "870bc194d38d01adaea56c60c864a38efa684c82",
+    "finalTree": "5ed4556a2bed954806d8205b25376a20cfb00ba9",
+    "directChild": true,
+    "exactChangedPaths": [
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidMagnonceAuthorityException.java",
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/MagnonceAuthority.java",
+      "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagnonceAuthoritySpec.java"
+    ],
+    "sealChangedFiles": [],
+    "sealChangedFilesDisposition": "Implementation committed before sealing; exact direct-child range used.",
+    "patchSha256": "fdb9e84355f9ed8ab9d42cd6e5f26e62c9d197e583ed493dda1b59e4111cedd7",
+    "patchByteSize": 9569,
+    "fileHashes": [
+      {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidMagnonceAuthorityException.java",
+        "sha256": "1ff3c68b15509fe8d0576701cbf4429192e3d8f4c0c397d6d0dccfb499df575f",
+        "byteSize": 421
+      },
+      {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/MagnonceAuthority.java",
+        "sha256": "349dcb145ae0c46864c9302d5cf9feecbb82168eab19d39b0076d2a406f11a4a",
+        "byteSize": 2179
+      },
+      {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagnonceAuthoritySpec.java",
+        "sha256": "722fe731d388143d61d6af176e06e0821faf39b85a877be50721eb8f0f5eab2a",
+        "byteSize": 5505
+      }
+    ]
+  },
+  "reports": {
+    "baseline": {
+      "path": "trust-engine-kms-domain/target/javaspec-magnonce-authority-baseline.json",
+      "sha256": "a93f854a7ff72b02ccc37e65eb77328349a8ce6b0594e1aaed368eb03e6d7d58",
+      "summary": "57/57"
+    },
+    "structuralRed": {
+      "path": "trust-engine-kms-domain/target/javaspec-magnonce-authority-structural-red.json",
+      "status": "NOT_EMITTED_AS_DISCLOSED"
+    },
+    "generatedRed": {
+      "path": "trust-engine-kms-domain/target/javaspec-magnonce-authority-generated-red.json",
+      "status": "NOT_EMITTED_AS_DISCLOSED"
+    },
+    "selectedGreen": {
+      "path": "trust-engine-kms-domain/target/javaspec-magnonce-authority-selected-green.json",
+      "sha256": "fe799b27eeeef4ef6bd31d1251945232e8c2c9b5ce59a10183988971387cad00",
+      "summary": "1/1"
+    },
+    "completeSubject": {
+      "path": "trust-engine-kms-domain/target/javaspec-magnonce-authority-full-spec-green.json",
+      "sha256": "2e24c2908daa52a8844693d9c31808d4438182a68adab7ae765d44fd72c55da3",
+      "summary": "1/1"
+    },
+    "fullDomain": {
+      "path": "trust-engine-kms-domain/target/javaspec-magnonce-authority-full-domain-green.json",
+      "sha256": "dcf0c8d457e26c7fcaecf5ed635ba732671bf0be602f5a07adbab00288d99a03",
+      "summary": "58/58"
+    },
+    "mavenVerify": {
+      "path": "trust-engine-kms-domain/target/magnonce-authority-maven-verify.log",
+      "sha256": "78950657d9c49416f8ed1a7c32b92ce8a090cc3a6ced11dabbc64f7dfda9b02d",
+      "summary": "58 tests; JavaSpec 58/58; BUILD SUCCESS"
+    }
+  },
+  "toolRegistryProvenance": {
+    "runtimeCombinedFingerprint": "e173ee8606117faa8c98e39f2a851f2206b1505f9e1b60cb68e039bd33ad057d",
+    "metadataCombinedFingerprint": "e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5",
+    "handoffCombinedFingerprint": "e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5",
+    "valuesAgree": false,
+    "valuesPreservedWithoutNormalization": true,
+    "status": "NON_BLOCKING_PROVENANCE_WARNING_PENDING_INDEPENDENT_REVIEW"
+  },
+  "privacyAndMinimization": {
+    "status": "PASS",
+    "selectedPairs": 23,
+    "messages": 48,
+    "privateRootsNeutralized": true,
+    "harnessTrailersAbsent": true,
+    "broadAndRepetitiveOutputOmitted": true,
+    "completeSemanticEditsGeneratedRedAndFinalPatchRetained": true,
+    "selectedParallelGroups": 0
+  },
+  "partitionFamily": "kms-aes-gcm-vocabulary",
+  "coPartitionWith": [
+    "0063-closed-adr0013-aes-vocabulary",
+    "0064-keymetadata-aes-compatibility-eligibility",
+    "0065-nonce-fixed-field-immutable-eight-byte",
+    "0066-nonce-high-water-reservation",
+    "0067-magraead-v1-envelope",
+    "0068-aes-key-use-audit-event",
+    "0069-aes-operation-failure-code-vocabulary",
+    "0070-keymetadata-empty-usages-least-capability"
+  ],
+  "futureContinuationsMustRemainInFamily": true,
+  "requirementCoverage": {
+    "coverage": "PARTIAL_DOMAIN_EVIDENCE",
+    "scenarioCompletion": "NOT_CLAIMED",
+    "scenarioIds": [
+      "REQ-KMS-ENCRYPTION-005-case-01",
+      "REQ-KMS-ENCRYPTION-005-case-04"
+    ],
+    "note": "The authority byte value is a shared pure-domain prerequisite for cases 01 and 04. Initialization, publication, rename reservation, fsync, provider entry and complete case outcomes remain unimplemented and unclaimed."
+  },
+  "overclaimAnalysis": {
+    "status": "PASS",
+    "analysis": "No directory naming, filename state, UUID, reservation transition, filesystem behavior, parser/malformed-byte handling, initialization orchestration, provider invocation, application, adapter, persistence, RL, preference, evaluation or complete case outcome is claimed."
+  }
+}
