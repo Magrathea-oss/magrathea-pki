@@ -9,8 +9,9 @@ import java.util.Objects;
  *
  * <p>Traceability: REQ-KMS-KEY-LIFECYCLE-007, REQ-KMS-KEY-AUDIT-003,
  * REQ-KMS-PLAINTEXT-CUSTODY-013, REQ-KMS-PLAINTEXT-CUSTODY-015,
- * REQ-KMS-PLAINTEXT-CUSTODY-016, and ADR-0010;
- * {@code features/kms/key-lifecycle.feature}, {@code features/kms/key-audit.feature}, and
+ * REQ-KMS-PLAINTEXT-CUSTODY-016, REQ-KMS-ENCRYPTION-005, and ADR-0010;
+ * {@code features/kms/key-lifecycle.feature}, {@code features/kms/key-audit.feature},
+ * {@code features/kms/key-encryption.feature}, and
  * {@code features/kms/restricted-plaintext-custody.feature}; ARC42 requirements appendix,
  * KMS Key Lifecycle Management, Key Audit, and Restricted Plaintext Custody.</p>
  */
@@ -20,6 +21,8 @@ public final class DestroyKeyUseCase {
     private final KeyMaterialDestructionPort materialPort;
     private final KeyDestructionAuditPort auditPort;
     private final KeyUseAdmissionPort admissionPort;
+    private final RecoverableKeyCustodyPort recoveryPort;
+    private final MagnonceAuthorityPort nonceAuthority;
     private final Clock clock;
 
     public DestroyKeyUseCase(
@@ -29,11 +32,36 @@ public final class DestroyKeyUseCase {
             KeyDestructionAuditPort auditPort,
             KeyUseAdmissionPort admissionPort,
             Clock clock) {
+        this(
+                authorizationPort,
+                lifecyclePort,
+                materialPort,
+                auditPort,
+                admissionPort,
+                null,
+                null,
+                clock);
+    }
+
+    public DestroyKeyUseCase(
+            KeyDestructionAuthorizationPort authorizationPort,
+            KeyDestructionLifecyclePort lifecyclePort,
+            KeyMaterialDestructionPort materialPort,
+            KeyDestructionAuditPort auditPort,
+            KeyUseAdmissionPort admissionPort,
+            RecoverableKeyCustodyPort recoveryPort,
+            MagnonceAuthorityPort nonceAuthority,
+            Clock clock) {
         this.authorizationPort = Objects.requireNonNull(authorizationPort, "authorizationPort");
         this.lifecyclePort = Objects.requireNonNull(lifecyclePort, "lifecyclePort");
         this.materialPort = Objects.requireNonNull(materialPort, "materialPort");
         this.auditPort = Objects.requireNonNull(auditPort, "auditPort");
         this.admissionPort = Objects.requireNonNull(admissionPort, "admissionPort");
+        if ((recoveryPort == null) != (nonceAuthority == null)) {
+            throw new IllegalArgumentException("MAGNONCE recovery and authority ports are paired");
+        }
+        this.recoveryPort = recoveryPort;
+        this.nonceAuthority = nonceAuthority;
         this.clock = Objects.requireNonNull(clock, "clock");
     }
 
@@ -51,13 +79,20 @@ public final class DestroyKeyUseCase {
             throw new KeyAlreadyDestroyedException(command.keyHandle());
         }
 
+        RecoveredSecretCustodyContext nonceContext = nonceAuthority == null
+                ? null
+                : recoverSecretContext(command);
         Instant requestedAt = clock.instant();
-        admissionPort.commitIntentCloseAndDrain(command.keyHandle(), () ->
-                lifecyclePort.appendDestroyingIntent(
-                        command.keyHandle(),
-                        command.operationId(),
-                        command.authenticatedCallerIdentity(),
-                        requestedAt));
+        admissionPort.commitIntentCloseAndDrain(command.keyHandle(), () -> {
+            if (nonceContext != null) {
+                nonceAuthority.close(command.keyHandle(), nonceContext);
+            }
+            lifecyclePort.appendDestroyingIntent(
+                    command.keyHandle(),
+                    command.operationId(),
+                    command.authenticatedCallerIdentity(),
+                    requestedAt);
+        });
 
         KeyMaterialDestructionReceipt receipt =
                 materialPort.destroy(command.keyHandle(), command.operationId());
@@ -71,6 +106,15 @@ public final class DestroyKeyUseCase {
                 receipt);
         auditPort.recordDestructionOnce(auditEvent(tombstone));
         return DestroyKeyResult.fromTombstone(tombstone);
+    }
+
+    private RecoveredSecretCustodyContext recoverSecretContext(DestroyKeyCommand command) {
+        RecoveredCustodiedKey recovered = Objects.requireNonNull(
+                recoveryPort.recoverCommitted(command.keyHandle()), "recoveredKey");
+        if (!command.keyHandle().equals(recovered.keyHandle())) {
+            throw new EncryptionNonceAllocationFailureException();
+        }
+        return recovered.secretCustodyContext().orElse(null);
     }
 
     private DestroyKeyResult replayCompleted(
