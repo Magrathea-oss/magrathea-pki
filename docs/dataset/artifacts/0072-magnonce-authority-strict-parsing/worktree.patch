@@ -1,0 +1,259 @@
+diff --git a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/MagnonceAuthority.java b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/MagnonceAuthority.java
+index 8ae6975..8a7dfdf 100644
+--- a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/MagnonceAuthority.java
++++ b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/MagnonceAuthority.java
+@@ -3,9 +3,13 @@ package com.magrathea.trustengine.kms.encryption;
+ import com.magrathea.trustengine.kms.key.KeyHandle;
+ 
+ import java.nio.ByteBuffer;
++import java.nio.CharBuffer;
++import java.nio.charset.CharacterCodingException;
++import java.nio.charset.CodingErrorAction;
+ import java.nio.charset.StandardCharsets;
+ import java.security.MessageDigest;
+ import java.security.NoSuchAlgorithmException;
++import java.util.Arrays;
+ 
+ public record MagnonceAuthority(KeyHandle keyHandle, NonceFixedField fixedField) {
+     private static final byte[] MAGIC = "MAGNONCE".getBytes(StandardCharsets.US_ASCII);
+@@ -15,6 +19,17 @@ public record MagnonceAuthority(KeyHandle keyHandle, NonceFixedField fixedField)
+     private static final int AUTHORITY_FIXED_LENGTH = 59;
+     private static final int PREFIX_FIXED_LENGTH = 27;
+     private static final int CHECKSUM_ALGORITHM_ID = 1;
++    private static final int CHECKSUM_LENGTH = 32;
++    private static final int MIN_KEY_HANDLE_LENGTH = 1;
++    private static final int MAX_KEY_HANDLE_LENGTH = 255;
++    private static final int MIN_AUTHORITY_LENGTH = AUTHORITY_FIXED_LENGTH + MIN_KEY_HANDLE_LENGTH;
++    private static final int MAX_AUTHORITY_LENGTH = AUTHORITY_FIXED_LENGTH + MAX_KEY_HANDLE_LENGTH;
++    private static final int FORMAT_VERSION_OFFSET = 8;
++    private static final int AUTHORITY_LENGTH_OFFSET = 10;
++    private static final int FLAGS_OFFSET = 12;
++    private static final int CHECKSUM_ALGORITHM_OFFSET = 16;
++    private static final int KEY_HANDLE_LENGTH_OFFSET = 17;
++    private static final int FIXED_FIELD_OFFSET = 19;
+ 
+     public MagnonceAuthority {
+         if (keyHandle == null || fixedField == null) {
+@@ -38,15 +53,125 @@ public record MagnonceAuthority(KeyHandle keyHandle, NonceFixedField fixedField)
+ 
+         return ByteBuffer.allocate(AUTHORITY_FIXED_LENGTH + keyHandleBytes.length)
+                 .put(prefix)
+-                .put(checksum(prefix))
++                .put(checksum(prefix, prefix.length))
+                 .array();
+     }
+ 
+-    private static byte[] checksum(byte[] prefix) {
++    public static MagnonceAuthority parse(byte[] encoded) {
++        if (!hasValidStructure(encoded)) {
++            throw new InvalidMagnonceAuthorityException();
++        }
++
++        byte[] authority = encoded.clone();
++        if (!hasValidStructure(authority)) {
++            throw new InvalidMagnonceAuthorityException();
++        }
++
++        int keyHandleLength = readUnsignedShort(authority, KEY_HANDLE_LENGTH_OFFSET);
++        int checksumOffset = authority.length - CHECKSUM_LENGTH;
++        if (!hasValidChecksum(authority, checksumOffset)) {
++            throw new InvalidMagnonceAuthorityException();
++        }
++
++        try {
++            String token = decodeCanonicalKeyHandle(authority, keyHandleLength);
++            byte[] fixedField = Arrays.copyOfRange(
++                    authority, FIXED_FIELD_OFFSET, PREFIX_FIXED_LENGTH);
++            return new MagnonceAuthority(
++                    new KeyHandle(token),
++                    new NonceFixedField(fixedField));
++        } catch (CharacterCodingException | IllegalArgumentException invalidAuthority) {
++            throw new InvalidMagnonceAuthorityException();
++        }
++    }
++
++    private static boolean hasValidStructure(byte[] authority) {
++        if (authority == null
++                || authority.length < MIN_AUTHORITY_LENGTH
++                || authority.length > MAX_AUTHORITY_LENGTH
++                || !hasMagic(authority)
++                || readUnsignedShort(authority, FORMAT_VERSION_OFFSET) != FORMAT_VERSION
++                || hasNonzeroFlags(authority)
++                || Byte.toUnsignedInt(authority[CHECKSUM_ALGORITHM_OFFSET])
++                        != CHECKSUM_ALGORITHM_ID) {
++            return false;
++        }
++
++        int keyHandleLength = readUnsignedShort(authority, KEY_HANDLE_LENGTH_OFFSET);
++        if (keyHandleLength < MIN_KEY_HANDLE_LENGTH || keyHandleLength > MAX_KEY_HANDLE_LENGTH) {
++            return false;
++        }
++
++        int computedLength;
++        try {
++            computedLength = Math.addExact(AUTHORITY_FIXED_LENGTH, keyHandleLength);
++        } catch (ArithmeticException invalidLength) {
++            return false;
++        }
++        return readUnsignedShort(authority, AUTHORITY_LENGTH_OFFSET) == computedLength
++                && authority.length == computedLength;
++    }
++
++    private static boolean hasMagic(byte[] authority) {
++        for (int index = 0; index < MAGIC.length; index++) {
++            if (authority[index] != MAGIC[index]) {
++                return false;
++            }
++        }
++        return true;
++    }
++
++    private static boolean hasNonzeroFlags(byte[] authority) {
++        for (int index = FLAGS_OFFSET; index < CHECKSUM_ALGORITHM_OFFSET; index++) {
++            if (authority[index] != 0) {
++                return true;
++            }
++        }
++        return false;
++    }
++
++    private static int readUnsignedShort(byte[] bytes, int offset) {
++        return Byte.toUnsignedInt(bytes[offset]) << 8
++                | Byte.toUnsignedInt(bytes[offset + 1]);
++    }
++
++    private static boolean hasValidChecksum(byte[] authority, int checksumOffset) {
++        byte[] expected = checksum(authority, checksumOffset);
++        int difference = 0;
++        for (int index = 0; index < CHECKSUM_LENGTH; index++) {
++            difference |= expected[index] ^ authority[checksumOffset + index];
++        }
++        return difference == 0;
++    }
++
++    private static String decodeCanonicalKeyHandle(byte[] authority, int keyHandleLength)
++            throws CharacterCodingException {
++        String token = StandardCharsets.UTF_8.newDecoder()
++                .onMalformedInput(CodingErrorAction.REPORT)
++                .onUnmappableCharacter(CodingErrorAction.REPORT)
++                .decode(ByteBuffer.wrap(authority, PREFIX_FIXED_LENGTH, keyHandleLength))
++                .toString();
++        ByteBuffer reencoded = StandardCharsets.UTF_8.newEncoder()
++                .onMalformedInput(CodingErrorAction.REPORT)
++                .onUnmappableCharacter(CodingErrorAction.REPORT)
++                .encode(CharBuffer.wrap(token));
++        if (reencoded.remaining() != keyHandleLength) {
++            throw new InvalidMagnonceAuthorityException();
++        }
++        for (int index = 0; index < keyHandleLength; index++) {
++            if (reencoded.get() != authority[PREFIX_FIXED_LENGTH + index]) {
++                throw new InvalidMagnonceAuthorityException();
++            }
++        }
++        return token;
++    }
++
++    private static byte[] checksum(byte[] bytes, int length) {
+         try {
+             MessageDigest digest = MessageDigest.getInstance("SHA-256");
+             digest.update(CHECKSUM_DOMAIN);
+-            return digest.digest(prefix);
++            digest.update(bytes, 0, length);
++            return digest.digest();
+         } catch (NoSuchAlgorithmException unavailableSha256) {
+             throw new IllegalStateException("SHA-256 is unavailable", unavailableSha256);
+         }
+diff --git a/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagnonceAuthoritySpec.java b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagnonceAuthoritySpec.java
+index 2cd4575..824ddb6 100644
+--- a/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagnonceAuthoritySpec.java
++++ b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagnonceAuthoritySpec.java
+@@ -59,6 +59,89 @@ public class MagnonceAuthoritySpec extends MagnonceAuthoritySpecSupport {
+         assertInvalidAuthority(() -> new MagnonceAuthority(exactHandle, null));
+     }
+ 
++    /**
++     * Accepted ADR 0013; REQ-KMS-ENCRYPTION-005 case 24 —
++     * features/kms/key-encryption.feature.
++     */
++    public void it_strictly_parses_only_canonical_magnonce_version_1_authorities() {
++        MagnonceAuthority expected = new MagnonceAuthority(
++                new KeyHandle("key-e\u0301"),
++                new NonceFixedField(new byte[] {0, 1, 2, 3, 4, 5, 6, (byte) 255}));
++        byte[] canonical = expected.encode();
++        byte[] preservedCanonical = canonical.clone();
++
++        MagnonceAuthority parsed = MagnonceAuthority.parse(canonical);
++        shouldEqual(parsed, expected);
++        shouldEqual(Arrays.equals(parsed.encode(), preservedCanonical), true);
++        canonical[0] = 0;
++        shouldEqual(Arrays.equals(parsed.encode(), preservedCanonical), true);
++
++        MagnonceAuthority minimum = new MagnonceAuthority(
++                new KeyHandle("a"), new NonceFixedField(new byte[8]));
++        MagnonceAuthority maximum = new MagnonceAuthority(
++                new KeyHandle("h".repeat(255)), new NonceFixedField(new byte[8]));
++        shouldEqual(MagnonceAuthority.parse(minimum.encode()), minimum);
++        shouldEqual(MagnonceAuthority.parse(maximum.encode()), maximum);
++
++        assertInvalidAuthority(() -> MagnonceAuthority.parse(null));
++        assertInvalidAuthority(() -> MagnonceAuthority.parse(
++                Arrays.copyOf(preservedCanonical, preservedCanonical.length - 1)));
++        assertInvalidAuthority(() -> MagnonceAuthority.parse(
++                Arrays.copyOf(preservedCanonical, preservedCanonical.length + 1)));
++
++        byte[] wrongMagic = preservedCanonical.clone();
++        wrongMagic[0] ^= 1;
++        assertInvalidAuthority(() -> MagnonceAuthority.parse(wrongMagic));
++
++        byte[] wrongVersion = preservedCanonical.clone();
++        wrongVersion[9] = 2;
++        assertInvalidAuthority(() -> MagnonceAuthority.parse(wrongVersion));
++
++        byte[] wrongAuthorityLength = preservedCanonical.clone();
++        wrongAuthorityLength[11]--;
++        assertInvalidAuthority(() -> MagnonceAuthority.parse(wrongAuthorityLength));
++
++        byte[] wrongFlags = preservedCanonical.clone();
++        wrongFlags[15] = 1;
++        assertInvalidAuthority(() -> MagnonceAuthority.parse(wrongFlags));
++
++        byte[] wrongChecksumAlgorithm = preservedCanonical.clone();
++        wrongChecksumAlgorithm[16] = 2;
++        assertInvalidAuthority(() -> MagnonceAuthority.parse(wrongChecksumAlgorithm));
++
++        byte[] emptyHandle = preservedCanonical.clone();
++        emptyHandle[17] = 0;
++        emptyHandle[18] = 0;
++        assertInvalidAuthority(() -> MagnonceAuthority.parse(emptyHandle));
++
++        byte[] oversizedHandle = preservedCanonical.clone();
++        oversizedHandle[17] = 1;
++        oversizedHandle[18] = 0;
++        assertInvalidAuthority(() -> MagnonceAuthority.parse(oversizedHandle));
++
++        byte[] inconsistentHandleLength = preservedCanonical.clone();
++        inconsistentHandleLength[18]--;
++        assertInvalidAuthority(() -> MagnonceAuthority.parse(inconsistentHandleLength));
++
++        byte[] malformedUtf8 = preservedCanonical.clone();
++        int checksumOffset = malformedUtf8.length - 32;
++        malformedUtf8[checksumOffset - 2] = (byte) 0xc3;
++        malformedUtf8[checksumOffset - 1] = 0x28;
++        rewriteChecksum(malformedUtf8);
++        assertInvalidAuthority(() -> MagnonceAuthority.parse(malformedUtf8));
++
++        byte[] wrongChecksum = preservedCanonical.clone();
++        wrongChecksum[wrongChecksum.length - 1] ^= 1;
++        assertInvalidAuthority(() -> MagnonceAuthority.parse(wrongChecksum));
++    }
++
++    private void rewriteChecksum(byte[] authority) {
++        int checksumOffset = authority.length - 32;
++        byte[] expectedChecksum = sha256(
++                CHECKSUM_DOMAIN, Arrays.copyOf(authority, checksumOffset));
++        System.arraycopy(expectedChecksum, 0, authority, checksumOffset, expectedChecksum.length);
++    }
++
+     private void assertCanonicalBoundary(
+             MagnonceAuthority authority, int expectedHandleLength, int expectedAuthorityLength) {
+         byte[] encoded = authority.encode();
