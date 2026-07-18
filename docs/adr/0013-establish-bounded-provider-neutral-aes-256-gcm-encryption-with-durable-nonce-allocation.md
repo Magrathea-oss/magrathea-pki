@@ -4,7 +4,7 @@
 
 Accepted.
 
-Accepted on 2026-07-17. The user explicitly answered “yes” to accepting ADR 0013 and all selections listed in [Human Decisions and Deferred Work](#human-decisions-and-deferred-work). That confirmation establishes this ADR's decision lifecycle status; it does not establish implementation, validation, deployment, HSM, FIPS, assurance, or compliance.
+Accepted on 2026-07-17. The user explicitly answered “yes” to accepting ADR 0013 and all selections listed in [Human Decisions and Deferred Work](#human-decisions-and-deferred-work). Before the first release, the user finalized the bounded single-file rename authority below as MAGNONCE v1 itself; this is not a v2 or a migration decision. These confirmations establish this ADR's decision lifecycle status; they do not establish implementation, validation, deployment, HSM, FIPS, assurance, or compliance.
 
 ## Context
 
@@ -20,7 +20,7 @@ Across the 11 declarations and 77 expanded cases linked to this ADR, three decla
 
 Existing generated-key and restricted-custody contracts assume asymmetric material: a generated result has SubjectPublicKeyInfo (SPKI), and a custody object is PKCS #8 with a corresponding public key in the recovery index. Raw AES key material is neither SPKI nor PKCS #8. Nullable or empty SPKI and silent reinterpretation of an old asymmetric record would make that distinction ambiguous.
 
-AES-GCM security requires nonce uniqueness for every encryption under one key. A random nonce alone does not provide a bounded crash, restart, and cooperating-process uniqueness argument. Persisting a counter after provider invocation permits reuse after a crash. A caller-supplied nonce moves a catastrophic invariant outside the KMS boundary.
+AES-GCM security requires nonce uniqueness for every encryption under one key. A random nonce alone does not provide a bounded crash and restart uniqueness argument. Persisting a counter after provider invocation permits reuse after a crash. A caller-supplied nonce moves a catastrophic invariant outside the KMS boundary.
 
 This decision therefore establishes a restricted-local first slice with exact limits, an exact provider-neutral envelope, durable nonce reservation before provider entry, the admission order inherited from ADR 0012, and terminal audit release boundaries. It deliberately excludes result replay, distributed allocation, hostile rollback resistance, and broader assurance claims.
 
@@ -174,7 +174,7 @@ Every integer retains its envelope width and network-byte-order representation. 
 
 Version 1 accepts no caller AAD. Adding caller AAD requires a later version and a separate canonical binding decision.
 
-### Durable 96-bit nonce allocation and MAGNONCE v1 journal
+### Durable 96-bit nonce allocation and MAGNONCE v1 authority
 
 Every nonce has this exact deterministic shape:
 
@@ -182,116 +182,133 @@ Every nonce has this exact deterministic shape:
 nonce = generated fixedField[64 bits] || unsigned big-endian counter[32 bits]
 ```
 
-The 64-bit `fixedField` is generated with the key, identifies that key's single restricted-local encryption context, and is durably stored in its schema-3 custody record. The unsigned counter starts at zero. There are exactly `2^32` hard reservations per key. `nextCounter == 2^32` is permanent exhaustion: it cannot wrap, reset, or reserve another nonce.
+The 64-bit `fixedField` is generated with the key, identifies that key's single restricted-local encryption context, and is durably stored in its schema-3 custody record. The unsigned counter starts at zero. `NonceHighWater`/`nextCounter` means the first counter not yet reserved; a successful reservation selects the current value and advances it by exactly one. There are exactly `2^32` hard reservations per key. `nextCounter == 2^32` is permanent exhaustion: it cannot wrap, reset, or reserve another nonce.
 
-Each key has one journal with the exact filename:
+#### Deployment and per-key directory
+
+MAGNONCE v1 has exactly one active KMS process, on exactly one host, using a selected host-local POSIX filesystem. It has no cross-process allocator mode. The configured MAGNONCE root and every per-key directory are owned by the KMS operating-system account and have exact POSIX mode `0700`.
+
+For strict canonical `KeyHandle` bytes `H`, let `L` be their unsigned-u16 network-byte-order length. The exact per-key directory basename is:
 
 ```text
-nonce-<lowercase-hex-SHA-256(exact KeyHandle UTF-8 bytes)>.v1
+magnonce-<D>.v1
+
+D = lowercase-hex(
+      SHA-256(ASCII "MAGNONCE-DIR-V1" || L || H)
+    )
 ```
 
-Hashing the handle avoids placing a handle of up to 255 bytes directly in a filename. The header independently binds the exact handle, so filename collision or substitution fails closed. All journal integers are unsigned network byte order.
+`D` is exactly 64 lowercase hexadecimal characters. The directory is the single direct child `<configured MAGNONCE root>/magnonce-<D>.v1`; normalization, aliases, alternate roots, and nested handle-derived paths are forbidden. Its authority file independently binds `H`, so a digest collision, wrong-directory substitution, or custody mismatch fails closed.
 
-The exact MAGNONCE v1 header is:
+#### Immutable authority bytes
+
+A per-key directory contains exactly one bounded immutable authority file. All integers below are unsigned and encoded in network byte order:
 
 ```text
 magic[8]                   = ASCII "MAGNONCE"
 formatVersion u16          = 1
-headerLength u16           = 70 + keyHandleLength
+authorityLength u16        = 59 + keyHandleLength
 flags u32                  = 0
-recordLength u16           = 96
 checksumAlgorithmId u8     = 1  // SHA-256
-hashChainAlgorithmId u8    = 1  // SHA-256
 keyHandleLength u16        = 1..255
-fixedField[8]
-initialHighWater u64       = 0
-keyHandle[keyHandleLength] = exact strict UTF-8 bytes
-headerChecksum[32]
+fixedField[8]              = exact NonceFixedField bytes
+keyHandle[keyHandleLength] = exact strict UTF-8 KeyHandle bytes
+authorityChecksum[32]
 ```
 
-The checksum is domain-separated and covers every preceding header byte exactly as stored:
+The exact checksum is:
 
 ```text
-headerChecksum =
-  SHA-256(ASCII "MAGNONCE-HDR-V1" || all preceding header bytes)
+authorityChecksum =
+  SHA-256(
+    ASCII "MAGNONCE-AUTHORITY-V1"
+    || every authority byte from magic through the final keyHandle byte
+  )
 ```
 
-The maximum header length is exactly `325` bytes. Before the allocator becomes available, the exact handle and fixed field in this complete, checksum-valid header must equal those in the schema-3 custody record. The header's `keyHandleLength` enforces the non-empty `1..255` `KeyHandle` range.
+The file length is therefore exactly `60..314` bytes. The authority file has exact POSIX mode `0600`, is a regular file owned by the KMS operating-system account, has link count exactly one, and is opened without following a symbolic link. Its bytes are written once during initialization, forced before publication, and never mutate during reservation, closure, or recovery. The complete checksum-valid file must bind the exact `KeyHandle` and exact eight-byte `NonceFixedField` from the live schema-3 custody state whose `initialNextCounter` is zero.
 
-Every high-water transition is this exact 96-byte record:
+#### Recognized authority filename and state
+
+Dynamic admission and high-water state exist only in the authority filename. The exact recognized basename grammar is this anchored, case-sensitive regular expression:
 
 ```text
-recordVersion u8         = 1
-recordType u8            = 1  // HIGH_WATER_TRANSITION
-flags u16                = 0
-recordLength u16         = 96
-reserved u16             = 0
-sequence u64
-fromHighWater u64
-toHighWater u64
-previousChecksum[32]
-recordChecksum[32]
+\Amagnonce-v1-(OPEN|CLOSED)-([0-9]{10})-([0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})-([0-9a-f]{64})\.authority\z
 ```
 
-The record checksum is also domain-separated:
+The fields, in order, are:
 
 ```text
-recordChecksum =
-  SHA-256(ASCII "MAGNONCE-REC-V1" || first 64 record bytes)
+state          = exact ASCII OPEN or CLOSED
+decimalCounter = exactly ten ASCII decimal digits, zero-padded on the left
+generation     = canonical lowercase 36-character UUIDv4 text
+stateChecksum  = exactly 64 lowercase hexadecimal SHA-256 digits
 ```
 
-The first 64 record bytes end with `previousChecksum`; `recordChecksum` itself is excluded. For record `i`, the exact chain and transition rules are:
+`decimalCounter` is the canonical unsigned value `0000000000..4294967296`; values with another width, leading sign, whitespace, non-decimal character, or value above `4294967296` are invalid. The UUID text must decode to exactly 16 bytes with version bits `0100` and RFC 4122 variant bits `10`; it is a fresh internal transition/ABA token only. It is not a nonce component, key or lifecycle identity, authorization token, policy or operation identity, idempotency key, audit identity, or evidence of nonce uniqueness.
+
+Let `A` be the validated 32-byte `authorityChecksum`, `S` be `0x00` for `OPEN` or `0x01` for `CLOSED`, `N` be `nextCounter` as unsigned-u64 network-byte-order bytes, and `G` be the 16 decoded UUID bytes. The filename checksum is exactly:
 
 ```text
-sequence         = previous high-water + 1
-fromHighWater    = previous high-water
-toHighWater      = fromHighWater + 1
-previousChecksum = headerChecksum for the first record,
-                   prior recordChecksum otherwise
+stateChecksum = lowercase-hex(
+  SHA-256(ASCII "MAGNONCE-STATE-NAME-V1" || A || S || N || G)
+)
 ```
 
-The valid ranges are:
+The canonical filename rendering and this checksum bind the dynamic state to the immutable exact-handle/fixed-field authority. The UUID is replaced with a fresh UUIDv4 on every successful state transition.
 
-```text
-fromHighWater:    0 .. 2^32 - 1
-toHighWater:      1 .. 2^32
-sequence:         1 .. 2^32
-selected counter: fromHighWater
-```
+The state invariants are exact:
 
-Therefore the exact maximum file size is:
+* `OPEN` permits `nextCounter` only in `0..2^32 - 1`.
+* A reservation from `OPEN(n)` selects counter `n`. Its only valid successor is `OPEN(n + 1)` when `n < 2^32 - 1`, or `CLOSED(2^32)` when `n == 2^32 - 1`.
+* Lifecycle closure from `OPEN(n)` has only successor `CLOSED(n)` and consumes no counter.
+* `CLOSED` permits `nextCounter` in `0..2^32` and has no successor. `CLOSED(2^32)` is permanent nonce exhaustion; `CLOSED(n)` below that value is lifecycle closure, not exhaustion.
 
-```text
-325 + 96 × 2^32 = 412,316,860,741 bytes
-```
+Thus the last valid reservation selects counter `2^32 - 1` and durably produces `CLOSED(2^32)`. Counter exhaustion blocks only new `ENCRYPT`; it does not disable or destroy the key, reset the counter, or block historical `DECRYPT` while lifecycle and policy still permit decryption.
 
-For each encryption, the application and restricted-local allocator perform this order:
+#### Initialization, transition, and recovery
 
-1. Enforce input bounds, authorization, lifecycle eligibility, intrinsic `ENCRYPT`, and configured `ENCRYPT` policy admission.
-2. Acquire the in-process JVM mutex and the exclusive cooperating-process nonce-journal lock.
-3. Under both locks, revalidate lifecycle eligibility and perform a strict full parse. Before using an attacker-controlled length, require the complete header and validate its exact magic, version, computed header length, zero flags, record length, algorithm IDs, handle-length range, canonical handle bytes, fixed-field and custody binding, zero initial high-water, and checksum. Require a file size at least `headerLength`, no larger than `412,316,860,741`, and `(fileSize - headerLength) % 96 == 0`; then validate every complete record in order, including version, type, flags, reserved field, declared length, ranges, transition, sequence, previous checksum, and record checksum.
-4. At the first invalid field or record, reject the entire allocator without exposing an earlier partial inventory, scanning beyond the failure, repairing it, or selecting a counter.
-5. Re-force the fully validated unchanged file before admitting another reservation.
-6. If the recovered high-water is `2^32`, return `ENCRYPTION_NONCE_EXHAUSTED` without provider invocation.
-7. Select `counter = fromHighWater`, append exactly one complete 96-byte transition to `fromHighWater + 1`, and call `FileChannel.force(true)`.
-8. Only after `force(true)` returns successfully, construct the nonce and permit provider invocation.
-9. Release the allocator lock only when the admitted operation's lifecycle and coordination rules permit it.
+MAGNONCE initialization is part of AES key publication. After generation of the exact `NonceFixedField`, the implementation creates the owner-only per-key directory without following symbolic links, creates its initial authority file at a checksum-valid `OPEN(0)` filename with a fresh UUIDv4 and exact mode `0600`, writes and forces the complete immutable bytes, and fsyncs the per-key directory. Creation of the per-key directory also requires fsync of the configured MAGNONCE root. The schema-3 custody state must bind the same exact handle, fixed field, and `initialNextCounter = 0`. All of these conditions must be durable and revalidated before durable `KEY_CREATED`, before `ENABLED`, and before release of the generation response. Existing state, a path-type mismatch, or an incomplete or uncertain initialization fails closed; it is never treated as a new empty allocator.
 
-A failed append or force acknowledgement returns `ENCRYPTION_NONCE_ALLOCATION_FAILURE` and permits no provider call. Recovery classifies the physical bytes exactly:
+After normal encryption admission, one optimistic reservation attempt performs this exact sequence:
 
-* **A complete valid force-uncertain record survives:** the failed invocation still returns `ENCRYPTION_NONCE_ALLOCATION_FAILURE` with no provider entry and no envelope. On reopen, validate and re-force the complete unchanged file. Only after that re-force succeeds is its `toHighWater` recovered; the selected counter remains burned.
-* **Zero bytes of the attempted record survive:** the prior high-water remains valid because provider entry did not occur. The unchanged valid file is still subject to the required re-force before a later reservation.
-* **A nonzero partial 96-byte suffix survives:** the allocator is permanently unavailable. Preserve the suffix; do not truncate, replace, move to a sibling slot, repair, or continue. This nonce-journal rule is intentionally stricter than, and does not alter, ADR 0008's historical handling of a trailing torn custody-index append.
-* **A complete record has a bad checksum or unsupported version, or violates type, flags, reserved-field, length, range, transition, sequence, gap, fork, or checksum-chain rules:** the allocator is permanently unavailable. Preserve the file and do not scan beyond the first invalid record.
-* **A valid record reaches `toHighWater == 2^32`:** the allocator is permanently exhausted, not corrupt.
+1. Open the already selected per-key directory without symbolic-link traversal and revalidate the filesystem boundary, directory identity, custody binding, and current lifecycle eligibility.
+2. Enumerate the directory. There must be exactly one non-dot entry, and it must be one checksum-valid recognized authority filename naming the one checksum-valid immutable authority file. Zero entries, multiple entries, any additional entry, or any malformed, invalid, or unsupported entry fails closed.
+3. If the state is `CLOSED(2^32)`, return `ENCRYPTION_NONCE_EXHAUSTED` without provider entry. Any other `CLOSED` state is non-exhaustion allocator unavailability.
+4. For `OPEN(n)`, select counter `n`, generate a fresh successor UUIDv4, calculate the only valid successor state and checksum, and atomically rename the exact observed source pathname to that absent successor pathname in the same directory without a replace-existing option. This exact-source rename is the optimistic state-transition linearization point. A temporary file renamed over a stable state pathname is never a compare-and-set and is forbidden.
+5. If the source-missing/stale rename loses to another transition, discard the selected counter, reload and fully revalidate the one bounded file and its filename, and retry. Each reload and retry uses constant state and work independent of the counter value; it never reads reservation history. Destination collision, an outcome other than the qualified exact-source race, or any invalid reload fails closed.
+6. After a successful rename, fsync the containing per-key directory. Only successful acknowledgement of that fsync permits construction of `fixedField || u32(n)` and provider entry.
 
-`ENCRYPTION_NONCE_ALLOCATION_FAILURE` is the sole caller-visible code for every non-exhaustion lock, I/O, append, force, parse, binding, size, or integrity unavailability. Detailed journal diagnostics remain internal. `ENCRYPTION_NONCE_EXHAUSTED` remains the distinct exhaustion code.
+A successfully renamed and directory-fsynced transition burns its selected counter. Provider failure, terminal-audit failure, withheld output, response failure, cancellation, or abandonment never rolls it back. No provider entry and no envelope are permitted before directory-fsync acknowledgement.
 
-The JVM mutex prevents overlapping threads from relying on file-lock behavior as a thread mutex. The exclusive process lock prevents cooperating local processes from selecting the same counter. Exactly one nonce-allocation authority may be active for a key and allocator state. This is not a distributed allocation protocol.
+A rename failure other than a positively classified stale-source conflict, an uncertain rename acknowledgement, or an uncertain directory-fsync acknowledgement returns `ENCRYPTION_NONCE_ALLOCATION_FAILURE` for that invocation, with no provider entry and no output. The allocator is not reused until recovery reopens and validates the directory. Recovery examines exactly one recognized filename and exactly one immutable authority file of at most 314 bytes:
 
-The SHA-256 checksums and previous-checksum chain detect ordinary corruption, gaps, and forks. They are not a MAC, do not authenticate a privileged writer, and cannot detect privileged exact-prefix rollback. Copying the key and allocator state into another active authority, restoring an old VM or filesystem snapshot, or performing privileged coordinated rollback can reuse a nonce and violate GCM security. No rollback-resistance claim is made; those threats remain explicitly deferred.
+* If the old checksum-valid source state is the sole state, the attempted reservation did not advance and its counter was not exposed to a provider.
+* If the checksum-valid successor is the sole state, its advanced `nextCounter` is authoritative and the selected counter remains burned even though the failed invocation produced no provider entry or output.
+* Recovery fsyncs the containing directory before admitting another reservation. Failure to acknowledge that fsync remains allocation failure.
+* Zero, multiple, additional, malformed, checksum-invalid, content-invalid, out-of-range, binding-mismatched, or otherwise ambiguous states fail closed. There is no state selection, truncation, reconstruction, repair, or fallback.
 
-Counter exhaustion blocks only new `ENCRYPT`. It does not disable the key, destroy it, reset its counter, or block historical `DECRYPT` while lifecycle and policy still permit decryption.
+`ENCRYPTION_NONCE_ALLOCATION_FAILURE` is the sole caller-visible code for every non-exhaustion path, directory, ownership, permission, link, containment, local-filesystem qualification, I/O, rename, fsync, parse, binding, checksum, ambiguity, unsupported-state, lifecycle-closed, or integrity unavailability at this allocator boundary. Detailed diagnostics remain internal. `ENCRYPTION_NONCE_EXHAUSTED` is returned only for a fully valid `CLOSED(2^32)` state and remains distinct.
+
+#### Lifecycle close and drain
+
+AES disablement and destruction first close new operation admission through the per-key lifecycle coordination established by ADR 0010. Operations already admitted before that boundary remain tracked until they terminate. MAGNONCE closure uses the same optimistic primitive: rename the exact observed `OPEN(n)` source to a fresh-token `CLOSED(n)` successor and fsync the containing directory before treating allocator admission as durably closed.
+
+A reservation and closure can therefore compete only from the same exact observed `OPEN` source. If reservation wins, it burns `n`; closure's stale rename must reload and close the valid successor, unless the successor is already terminal `CLOSED(2^32)`. The already admitted operation may enter the provider only after its reservation's directory fsync, and closure waits for it to terminate. If closure wins, no counter is consumed; a competing reservation's stale rename reloads `CLOSED(n)`, returns allocation failure with no provider entry, and terminates as part of the drain. No operation admitted after the lifecycle closure boundary may attempt a reservation. Disablement or destruction proceeds past the ADR 0010 drain only after a checksum-valid `CLOSED` filename has been recovered and its containing-directory fsync acknowledged.
+
+An uncertain closure transition uses the same one-file recovery. A sole valid old `OPEN(n)` means closure must be retried while new admission remains closed; a sole valid `CLOSED(n)` is authoritative after containing-directory fsync. Ambiguous or invalid state fails closed. Recovery of `CLOSED` never reopens allocation.
+
+#### Filesystem and format boundary
+
+Every startup, reservation, closure, and recovery revalidates that the configured root and per-key directory are contained at the selected normalized root, are real directories owned by the KMS account with exact mode `0700` and no ACL granting another account access, and contain no symbolic-link path component. The authority entry must be the sole non-dot entry, be contained directly in that directory, be a non-symbolic-link regular file owned by the KMS account with exact mode `0600`, no access-granting ACL, and link count one, and preserve stable identity across open and validation. Unsupported ownership, permissions, ACL, file type, link count, containment, entry inventory, or identity change fails closed.
+
+The selected deployment must explicitly qualify and test its actual operating system, Java/native filesystem boundary, mount, and storage stack for atomic same-directory rename of the exact observed source such that only one contender can consume that source, and for crash persistence after fsync of the containing directory. It must reject network, shared, remotely cached, or otherwise unqualified filesystems. POSIX naming alone is insufficient; this ADR makes no portable POSIX or filesystem proof.
+
+The former regular-file basename is exactly `nonce-<lowercase-hex(SHA-256(H))>.v1`, where `H` is the exact KeyHandle UTF-8 byte sequence. That old path under the configured root, any file beginning with legacy MAGNONCE bytes outside the immutable authority layout above, and every other earlier nonce-journal representation are unsupported input. Initialization, startup, and recovery check the handle-derived old path and fail closed if it exists. This pre-first-release definition is MAGNONCE v1 itself. There is no v2, migration, import, fallback, repair, truncation, replay of earlier transitions, or reinterpretation of earlier bytes. Detection fails closed before provider entry.
+
+This contract makes no claim for NFS or another shared filesystem, multi-node or multiple-host operation, multiple active KMS processes, active/standby operation, failover, allocator transfer, or distributed allocation. Its same-source transition relies on one active process and an owner-only directory and makes no claim against a hostile concurrent writer, privileged pathname replacement or file mutation, privileged rollback, snapshot restore, clone, backup/restore, or coordinated state replacement. The checksums detect ordinary corruption; they are not MACs. Copying or restoring key and allocator state can reuse a nonce and violate GCM security.
+
+MAGNONCE provides no AEAD operation idempotency, exact-result replay, response-loss replay, valid-envelope anti-replay, authorization proof, compliance evidence, HSM assurance, or FIPS claim. Those nonclaims are not changed by the UUIDv4 transition token.
 
 ### Admission order and uniform decryption failure
 
@@ -396,13 +413,13 @@ The domain distinguishes stable key material identity from the operation mode an
 
 The envelope is self-describing, bounded, provider-neutral, and authenticated against its exact handle, format, scheme, and ciphertext length. Its fixed v1 contract limits future changes: caller AAD, another scheme, a larger handle, different limits, or new flags require a compatible new version rather than reinterpretation.
 
-Durable high-water advancement before provider entry prevents cooperating local threads and processes from reusing a committed counter across ordinary crashes and restart. It adds a force and serialized lock to every encryption. Failed or abandoned operations consume nonce capacity, and exhaustion is permanent after exactly `2^32` reservations.
+Durable high-water advancement before provider entry prevents concurrent operations in the one active KMS process from reusing a committed counter across ordinary crashes and restart. It adds an exact-source same-directory rename and containing-directory fsync to every encryption. Failed or abandoned operations consume nonce capacity after durable advancement, and exhaustion is permanent after exactly `2^32` reservations.
 
 Uniform post-gate `DECRYPTION_FAILED` and all-or-nothing plaintext release reduce oracle and unauthenticated-plaintext risks, at the cost of less detailed caller diagnostics. Internal operational telemetry must preserve the same secrecy boundary.
 
 Terminal audit durability is part of successful output latency and availability. A response-loss retry can repeat a logical operation because exact terminal result replay and anti-replay are intentionally absent.
 
-The decision remains restricted-local. Its nonce guarantee depends on one active allocator authority and cooperating locks; it does not survive hostile rollback or duplicated active state.
+The decision remains restricted-local. Its nonce guarantee depends on one active KMS process, one host, the qualified local-filesystem semantics, and an owner-only per-key directory; it does not survive hostile mutation, rollback, restore, or duplicated active state.
 
 ## Alternatives Considered
 
@@ -414,11 +431,13 @@ The decision remains restricted-local. Its nonce guarantee depends on one active
 
 **Store raw AES bytes as PKCS #8 or reinterpret existing asymmetric records.** Rejected because raw AES material is not PKCS #8 and silent reinterpretation is unsafe. A versioned material kind preserves legacy asymmetric meaning and fails closed on ambiguity.
 
-**Use a random 96-bit nonce without durable state.** Rejected because it provides no exact bounded uniqueness argument across crashes, restart, and concurrent cooperating processes.
+**Use a random 96-bit nonce without durable state.** Rejected because it provides no exact bounded uniqueness argument across crashes, restart, and concurrent operations.
 
 **Accept caller-supplied nonces.** Rejected because catastrophic uniqueness responsibility would cross the KMS trust boundary and could not be enforced for all callers.
 
-**Persist the counter after provider invocation.** Rejected because a crash after encryption and before the force could reuse the same nonce after restart.
+**Persist the counter after provider invocation.** Rejected because a crash after encryption and before durable state advancement could reuse the same nonce after restart.
+
+**Use the earlier growing MAGNONCE transition journal.** Rejected before first release because per-reservation history makes terminal recovery and storage grow with the counter. MAGNONCE v1 is instead the bounded immutable authority file plus checksummed same-source filename transition defined here; earlier bytes and filenames are unsupported rather than migrated.
 
 **Permit provider defaults or broader GCM parameters.** Rejected because provider-dependent nonce/tag behavior would break the fixed provider-neutral profile.
 
@@ -438,7 +457,7 @@ The user's explicit acceptance on 2026-07-17 confirms all of these selections. T
 - [x] Exact schema-3 typed custody with `ASYMMETRIC_PKCS8` and `RAW_AES_256`, durable eight-byte AES fixed-field binding at initial counter zero, a distinct `.aes256` object suffix, a new private-and-secret-material acknowledgement, and unchanged legacy schema-1/2 asymmetric records.
 - [x] Ordered generation release only after `PENDING_AUDIT → KEY_CREATED → ENABLED` is durable.
 - [x] Exact network-order MAGRAEAD v1 envelope, one-MiB plaintext limit, 1..255-byte handle range, 1,048,877-byte total limit, 96-bit nonce, 128-bit tag, canonical internal AAD, and no caller AAD.
-- [x] `generated fixedField[64] || unsigned counter[32]`, the exact per-key MAGNONCE v1 header and chained 96-byte transitions, strict force/recovery failure classifications, one active authority, and exactly `2^32` hard reservations.
+- [x] `generated fixedField[64] || unsigned counter[32]`, the exact owner-only per-key MAGNONCE v1 directory, bounded immutable authority bytes, checksummed `OPEN`/`CLOSED` filename state, same-source rename and containing-directory-fsync transitions, constant-state recovery, one active KMS process on one host, and exactly `2^32` hard reservations.
 - [x] ADR 0012 gate ordering, uniform post-gate `DECRYPTION_FAILED`, and no partial plaintext.
 - [x] Key-audit frame v4 terminal `KEY_USED_FOR_ENCRYPT` and `KEY_USED_FOR_DECRYPT` events, exact minimal key-use fields, operation-specific audit-commit failures, and output withholding without ADR 0011-grade operation identity, exact result replay, or idempotency.
 - [x] No KMS-level valid-envelope anti-replay in version 1.
@@ -450,8 +469,8 @@ The following are explicitly outside this decision and require separate requirem
 
 * audited AEAD operation identity, intent, exact terminal-result storage, idempotent result lookup, and response-loss replay;
 * KMS-level valid-envelope anti-replay and its message identity, AAD binding, replay-state retention, and lifecycle;
-* distributed nonce allocation, cross-host allocation, multiple active authorities, allocator transfer, and active/standby failover;
-* protection against hostile snapshot restore, privileged state mutation, key/allocator cloning, and coordinated rollback;
+* distributed nonce allocation, shared-filesystem or cross-host allocation, multiple active processes or authorities, allocator transfer, and active/standby failover;
+* protection against hostile writers, privileged pathname or file mutation, snapshot restore, backup/restore, key/allocator cloning, and coordinated rollback;
 * encrypted software custody and its key hierarchy, recovery, migration, and destruction semantics;
 * PKCS #11/HSM implementation, key provisioning/migration, device/session failure semantics, operational assurance, module validation, FIPS claims, regulatory conformity, and compliance evidence;
 * external immutable/WORM audit delivery, anchoring, acknowledgement, retention, legal hold, export, and deletion policy; and
@@ -491,7 +510,7 @@ Requirement update commit `14e1ee6` removed the stale `@needs-review` tags from 
 * [`REQ-KMS-ENCRYPTION-002`](../../features/kms/key-encryption.feature) — authenticated all-or-nothing decryption; `@not-implemented`.
 * [`REQ-KMS-ENCRYPTION-003`](../../features/kms/key-encryption.feature) — intrinsic operation denial before configured policy or provider entry; `@not-implemented`.
 * [`REQ-KMS-ENCRYPTION-004`](../../features/kms/key-encryption.feature) — uniform post-gate `DECRYPTION_FAILED`; `@not-implemented`.
-* [`REQ-KMS-ENCRYPTION-005`](../../features/kms/key-encryption.feature) — durable nonce reservation, concurrency, and fail-closed recovery; `@not-implemented`. Its executable contract must include the exact MAGNONCE v1 framing, force semantics, recovery classifications, and `ENCRYPTION_NONCE_ALLOCATION_FAILURE` established here.
+* [`REQ-KMS-ENCRYPTION-005`](../../features/kms/key-encryption.feature) — durable nonce reservation, concurrency, and fail-closed recovery; `@not-implemented`. Its executable contract must include the exact MAGNONCE v1 directory, immutable authority bytes, checksummed filename state, exact-source rename, containing-directory-fsync semantics, recovery classifications, and `ENCRYPTION_NONCE_ALLOCATION_FAILURE` established here.
 * [`REQ-KMS-ENCRYPTION-006`](../../features/kms/key-encryption.feature) — permanent exhaustion with continued eligible decryption; `@not-implemented`.
 * [`REQ-KMS-ENCRYPTION-007`](../../features/kms/key-encryption.feature) — terminal key-use audit, retry, and replay boundaries; `@not-implemented`. Its executable contract must use key-audit frame v4, the exact required event fields, and `ENCRYPTION_AUDIT_COMMIT_FAILURE` or `DECRYPTION_AUDIT_COMMIT_FAILURE`.
 * [`REQ-KMS-KEY-LIFECYCLE-003`](../../features/kms/key-lifecycle.feature) — RSA import; a separate `@placeholder` with `@needs-adr`, not part of AES-GCM scope.
