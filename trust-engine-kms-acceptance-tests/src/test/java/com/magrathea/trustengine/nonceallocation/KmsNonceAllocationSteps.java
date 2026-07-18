@@ -844,7 +844,9 @@ public final class KmsNonceAllocationSteps {
         assertEquals(KeyLifecycleState.ENABLED, custody.metadata.state());
         providerEntered = new CountDownLatch(1);
         releaseProvider = new CountDownLatch(1);
-        Thread admitted = Thread.ofPlatform().unstarted(() -> invokeEncrypt(false));
+        DurableNonceEncryptionProviderEntry durableProvider = durableProvider(custody, false);
+        Thread admitted = Thread.ofPlatform().unstarted(() -> durableProvider.enterEncrypt(
+                HANDLE, KmsEncryptionScheme.AES_256_GCM));
         admitted.start();
         assertTrue(providerEntered.await(5, TimeUnit.SECONDS));
         AtomicReference<KeyMetadata> disabled = new AtomicReference<>();
@@ -950,7 +952,25 @@ public final class KmsNonceAllocationSteps {
 
     private PolicyEnforcedAesOperationAdmissionUseCase allowingAdmission(boolean providerFails) {
         RecoverableKeyCustodyPort custody = new MemoryCustody(enabledMetadata(), CONTEXT);
-        DurableNonceEncryptionProviderEntry provider = new DurableNonceEncryptionProviderEntry(
+        DurableNonceEncryptionProviderEntry provider = durableProvider(custody, providerFails);
+        return new PolicyEnforcedAesOperationAdmissionUseCase(
+                new AesOperationAuthorizationPort() {
+                    @Override public void authorizeEncrypt(String caller, KeyHandle handle,
+                            KmsEncryptionScheme scheme) { }
+                    @Override public void authorizeDecrypt(String caller, KeyHandle handle,
+                            KmsEncryptionScheme scheme) { }
+                },
+                custody,
+                allowingSnapshot(),
+                emptyDenialAudit(),
+                activeAdmissionCoordinator(),
+                provider,
+                CLOCK);
+    }
+
+    private DurableNonceEncryptionProviderEntry durableProvider(
+            RecoverableKeyCustodyPort custody, boolean providerFails) {
+        return new DurableNonceEncryptionProviderEntry(
                 custody,
                 adapter,
                 (handle, scheme, nonce) -> {
@@ -990,19 +1010,6 @@ public final class KmsNonceAllocationSteps {
                         }
                     }
                 });
-        return new PolicyEnforcedAesOperationAdmissionUseCase(
-                new AesOperationAuthorizationPort() {
-                    @Override public void authorizeEncrypt(String caller, KeyHandle handle,
-                            KmsEncryptionScheme scheme) { }
-                    @Override public void authorizeDecrypt(String caller, KeyHandle handle,
-                            KmsEncryptionScheme scheme) { }
-                },
-                custody,
-                allowingSnapshot(),
-                emptyDenialAudit(),
-                activeAdmissionCoordinator(),
-                provider,
-                CLOCK);
     }
 
     private InProcessKeyUseAdmissionCoordinator activeAdmissionCoordinator() {
