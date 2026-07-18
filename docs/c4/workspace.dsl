@@ -37,9 +37,10 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
           "Dependency rule" "Must not depend on certificate protocol types"
           "Implementation evidence" "Restricted EC P-256 generation and lifecycle, signing, configured audited SIGN_CONTENT policy, durable local audit, replay, recovery, locking, and asymmetric terminal destruction have acceptance evidence. AES evidence is limited to generation, ordered admission, and typed custody."
           "Typed custody evidence" "Schema 3 publishes and recovers exact RAW_AES_256 and ASYMMETRIC_PKCS8 material kinds, preserves nonce context and destruction material kind, and validates schema, shape, digest, checksum, and asymmetric private/public correspondence fail closed."
-          "Typed custody boundary" "This is restricted-local plaintext publication and recovery only. AES lifecycle exhaustion, policy admission, encryption, decryption, MAGNONCE allocation, production custody, HSM support, migration, rollback protection, deployment, end-to-end operation, authentication, compliance, and physical erasure remain absent."
-          "Configured-policy evidence" "REQ-KMS-KEY-POLICY-001, -002, and -005 validate deterministic allow, deny precedence, no-match denial, strict gate ordering, snapshot failures, and PolicyEvaluationId replay, conflict, and audit-commit failure for audited SIGN_CONTENT."
-          "Configured-policy boundaries" "Exact ADR 0011 terminal replay bypasses current policy. The legacy audited entry point remains policy-neutral. ActivePolicySnapshotPort has no production adapter, administration, persistence, provenance, or authentication; audited SIGN_PREHASHED is absent."
+          "Typed custody boundary" "This is restricted-local plaintext publication and recovery only. AES lifecycle exhaustion, encryption, decryption, MAGNONCE allocation, production custody, HSM support, migration, rollback protection, deployment, end-to-end operation, authentication, compliance, and physical erasure remain absent."
+          "Configured-policy evidence" "REQ-KMS-KEY-POLICY-001, -002, -005, and -006 validate deterministic operation-specific policy admission, pinned snapshots, DENY precedence, no-match denial, strict gate ordering, and durable PolicyEvaluationId denial evidence."
+          "AES policy-admission evidence" "REQ-KMS-KEY-POLICY-006 validates authorization, exact-handle custody recovery, ENABLED lifecycle, separate intrinsic ENCRYPT or DECRYPT usage, denial replay lookup, one pinned configured snapshot, and a typed void provider-entry handoff in order."
+          "Configured-policy boundaries" "The AES handoff accepts no plaintext, ciphertext, nonce, AAD, tag, envelope, or result identity and performs no cryptography. PolicyEvaluationId identifies denial commitment and replay only; operation idempotency, successful-result replay, production policy and provider adapters, authentication, HSM support, key-use audit, and compliance remain absent."
           "Admission ordering" "Durable custody and recovery-index PENDING_AUDIT commit -> durable exact matching KEY_CREATED outbox commit -> durable recovery-index ENABLED transition -> release success."
           "Creation-audit evidence" "Evidence for REQ-KMS-KEY-AUDIT-001 establishes exactly one local KEY_CREATED event bound to the returned opaque KeyHandle, trusted caller input certificate-service, and occurredAt equal to KeyMetadata.createdAt. The event schema and raw outbox exclude private, secret, and PKCS#8 material; a fresh adapter reopen returns the exact event and unchanged bytes."
           "Creation-audit validation boundary" "The evidence exercises the real GenerateKeyUseCase, restricted PlainFileKeyStoreAdapter, RestrictedLocalKeyAuditOutboxAdapter, a fixed application Clock, and durability observers that delegate to the real force boundaries before recording order. It validates creation-evidence schema, binding, order, secrecy, and exact reopen; the generation result, lifecycle, custody, and recovery contracts remain owned by their separate requirements."
@@ -193,33 +194,45 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
             "Boundary" "Provides cooperating-process ownership on one host. Cross-host coordination and privileged-hostile resistance are absent."
           }
         }
-        encryptionService = component "Encryption Service" "Orchestrates provider-neutral AES_256 operations with the independently selected AES_256_GCM scheme." "Java 21 application component (planned)" {
+        encryptionService = component "Encryption Service" "Planned orchestration for AES_256_GCM encryption, decryption, nonce, envelope, audit, and output release." "Java 21 application component (planned)" {
           tags "Planned"
           properties {
-            "Decision status" "Accepted on 2026-07-17 after explicit user 'yes'; planned and unimplemented, with no validation, deployment, HSM, FIPS, assurance, or compliance claim."
+            "Decision status" "Accepted on 2026-07-17 after explicit user 'yes'; planned and unimplemented, with no REQ-KMS-ENCRYPTION implementation, validation, deployment, HSM, FIPS, assurance, or compliance claim."
             "Vocabulary" "AES_256 identifies key material; AES_256_GCM identifies the per-operation scheme and is not persisted as the key algorithm."
-            "Admission boundary" "Authorization -> ENABLED lifecycle -> separate intrinsic ENCRYPT or DECRYPT -> separate configured-policy ENCRYPT or DECRYPT -> provider."
+            "Admission boundary" "Future encryption and decryption orchestration must preserve the independently implemented REQ-KMS-KEY-POLICY-006 admission order before provider cryptography."
             "Envelope boundary" "MAGRAEAD v1 is a bounded provider-neutral AEAD envelope with canonical internal AAD and no caller AAD."
             "KeyHandle boundary" "Uses exact strict UTF-8 bytes without normalization. Whether handles must be non-empty remains unresolved."
             "Decryption boundary" "Post-admission framing, binding, and authentication failures collapse to DECRYPTION_FAILED; partial plaintext never crosses the release boundary."
             "Nonce failures" "Allocator unavailability returns ENCRYPTION_NONCE_ALLOCATION_FAILURE; permanent exhaustion returns ENCRYPTION_NONCE_EXHAUSTED."
             "Release boundary" "Durable KEY_USED_FOR_ENCRYPT gates envelope release; durable KEY_USED_FOR_DECRYPT gates plaintext release."
             "Audit failures" "Commit failure withholds output and returns ENCRYPTION_AUDIT_COMMIT_FAILURE or DECRYPTION_AUDIT_COMMIT_FAILURE."
-            "Scope boundary" "Restricted-local only; exact result replay, valid-envelope anti-replay, distributed allocation, rollback resistance, HSM assurance, and compliance are not claimed."
+            "Scope boundary" "MAGNONCE allocation, MAGRAEAD production, JCA or provider cryptography, terminal key-use audit, operation idempotency, successful-result replay, provider readiness, authentication, HSM assurance, and compliance remain absent."
           }
         }
-        aeadAuthorizationPort = component "AEAD Authorization Port" "Supplies authorization before AES lifecycle, usage, policy, or provider access; it does not authenticate callers." "Java 21 application contract (planned)" {
-          tags "Contract", "Planned"
+        aeadAuthorizationPort = component "AES Operation Authorization Port" "Authorizes exact ENCRYPT or DECRYPT admission before metadata access; caller identity is trusted input, not authentication." "Java 21 application contract (implemented)" {
+          tags "Contract", "Implemented"
           properties {
-            "Decision status" "Accepted on 2026-07-17 after explicit user 'yes'; planned and unimplemented, with no validation, deployment, HSM, FIPS, assurance, or compliance claim."
+            "Implementation boundary" "Distinct authorizeEncrypt and authorizeDecrypt methods are implemented and exercised with an acceptance fixture. No production authorization or authentication adapter is wired."
           }
         }
-        aeadPolicyAdmission = component "AEAD Policy Admission" "Applies separate configured ENCRYPT and DECRYPT admission after intrinsic capability checks." "Java 21 application component (planned)" {
-          tags "Planned"
+        aeadPolicyAdmission = component "Policy-Enforced AES Admission" "Orders authorization, intrinsic metadata gates, configured policy, denial evidence, and typed provider-entry handoff." "Java 21 application component (implemented restricted slice)" {
+          tags "Restricted", "Implemented"
           properties {
-            "Decision status" "Accepted on 2026-07-17 after explicit user 'yes'; planned and unimplemented, with no validation, deployment, HSM, FIPS, assurance, or compliance claim."
-            "Capability boundary" "Configured policy may narrow but never add intrinsic ENCRYPT or DECRYPT capability."
-            "Denial boundary" "PolicyEvaluationId retains ADR 0012 denial identity semantics and is not an AEAD operation identity."
+            "Requirement evidence" "REQ-KMS-KEY-POLICY-006 is implemented and validated for eight AES_256_GCM ENCRYPT and DECRYPT admission examples."
+            "Ordered admission" "PolicyEnforcedAesOperationAdmissionUseCase authorizes the exact operation, recovers exact-handle committed metadata, requires ENABLED, checks the separate intrinsic ENCRYPT or DECRYPT usage, reconciles denial identity, reads one pinned configured snapshot, evaluates the matching policy operation, and enters the matching typed provider boundary only on ALLOW."
+            "Intrinsic metadata" "A mismatched recovered KeyHandle fails before denial lookup, snapshot read, or provider entry. Configured ALLOW never adds a missing intrinsic usage, and no generic ENCRYPT_DECRYPT value exists."
+            "Configured policy" "A replay miss reads exactly one immutable snapshot. Matching DENY takes precedence over ALLOW; no matching operation rule denies with an empty denying-rule list."
+            "Durable denial" "The real restricted-local format-2 adapter commits canonical POLICY_DENIED_OPERATION evidence before KEY_POLICY_DENIED. Exact denial replay preserves original fields and bytes; conflicting identity or unavailable commitment fails closed before provider entry."
+            "Provider handoff" "ALLOW calls exactly one operation-specific void AesProviderEntryPort method with KeyHandle and AES_256_GCM. It accepts no plaintext, ciphertext, nonce, AAD, tag, envelope, PolicyEvaluationId, or result and performs no cryptography."
+            "Replay boundary" "PolicyEvaluationId is only configured-denial commitment and replay identity. No AES operation identity, operation idempotency, successful-result persistence, or success replay is implemented."
+            "Explicit nonclaims" "REQ-KMS-ENCRYPTION behavior, MAGNONCE, MAGRAEAD, terminal key-use audit, production policy or provider wiring and readiness, authentication, HSM or PKCS #11 support, deployment, assurance, and compliance remain absent."
+          }
+        }
+        aesProviderEntryPort = component "AES Provider Entry Port" "Void operation-specific handoff proving ordered admission; it defines no AES-GCM inputs, outputs, or provider implementation." "Java 21 application contract (implemented test seam)" {
+          tags "Contract", "Implemented"
+          properties {
+            "Typed methods" "enterEncrypt and enterDecrypt accept only exact KeyHandle and KmsEncryptionScheme and return void. PolicyEvaluationId and operation payloads do not cross this boundary."
+            "Implementation boundary" "An instrumented acceptance fixture records entry. No JCA Cipher, cryptographic provider adapter, production wiring, startup readiness, encryption, or decryption is implemented by this port."
           }
         }
         restrictedLocalAesCustodyAdapter = component "Restricted-Local AES Custody and Nonce Adapter" "Planned encryption-facing adapter for AES key access and nonce reservation. Typed custody is implemented by PlainFileKeyStoreAdapter." "Java 21 outbound adapter (planned)" {
@@ -288,10 +301,10 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
           properties {
             "Implemented domain scope" "Canonical PolicyId, PolicyRuleId, PolicyEvaluationId, PolicyVersion, PolicyOperation, PolicyEffect, PolicyRule, PolicySnapshot, PolicyDecision, and deterministic PolicyEvaluator behavior have JavaSpec evidence."
             "Composition" "Snapshots contain 1 through 64 unique rules and sort them by canonical PolicyRuleId. Matching DENY overrides ALLOW; matching ALLOW otherwise permits; no matching rule returns DENY with no rule IDs."
-            "Application boundary" "The policy-aware application maps deterministic SIGN_CONTENT decisions, snapshot failures, durable denial release, replay, and conflict without exposing provider-specific policy types."
+            "Application boundary" "Policy-aware applications map deterministic SIGN_CONTENT, ENCRYPT, and DECRYPT decisions, snapshot failures, durable denial release, replay, and conflict without provider-specific policy types."
           }
         }
-        activePolicySnapshotPort = component "ActivePolicySnapshotPort" "Supplies one trusted immutable policy snapshot pinned for a new policy-aware audited SIGN_CONTENT admission." "Java 21 outbound port (implemented contract)" {
+        activePolicySnapshotPort = component "ActivePolicySnapshotPort" "Supplies one trusted immutable snapshot pinned for a new policy-aware signing or AES admission." "Java 21 outbound port (implemented contract)" {
           tags "Contract", "Implemented"
           properties {
             "Snapshot binding" "One read supplies one canonical PolicyId and version; an evaluation cannot combine identifiers, rules, or decisions from multiple snapshots."
@@ -310,11 +323,11 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
           tags "Contract", "Implemented"
           properties {
             "Release gate" "Exactly one canonical POLICY_DENIED_OPERATION for PolicyEvaluationId must be durably committed before KEY_POLICY_DENIED is released. Unavailable commit returns POLICY_DENIAL_AUDIT_COMMIT_FAILURE and withholds the denial."
-            "Identity ordering" "The application reconciles PolicyEvaluationId before a new snapshot read, clock read, ADR 0011 admission, or provider entry."
+            "Identity ordering" "The application reconciles PolicyEvaluationId before a new snapshot or clock read and before signing admission or AES provider entry."
             "Identity semantics" "Identical canonical replay is a no-op preserving original timestamp and fields. Same identity with different content returns POLICY_EVALUATION_ID_CONFLICT without replacing the event or reaching the provider."
             "Canonical event" "Bounded fields are PolicyEvaluationId, exact opaque KeyHandle, trusted caller input, policy operation, PolicyId, version, stably ordered denying rule IDs, original timestamp, and DENIED."
             "Secrecy" "The event excludes content, digest, plaintext, ciphertext, signature, key material, credentials, approvals, policy text, provider data, exceptions, stacks, and transport or trace correlation."
-            "Caller boundary" "Caller identity is trusted inbound application input, not authentication proof. PolicyEvaluationId does not replace SigningOperationId or make an allowed provider operation replayable."
+            "Caller boundary" "Caller identity is trusted inbound application input, not authentication proof. PolicyEvaluationId replaces neither SigningOperationId nor an AES operation identity and does not make an allowed provider entry replayable."
           }
         }
         policyDenialAuditAdapter = component "RestrictedLocalPolicyDenialAuditOutboxAdapter" "Restricted-local format-2 policy-denial outbox with immutable primary and recovery event and marker slots." "Java 21 outbound adapter (implemented restricted slice)" {
@@ -450,7 +463,7 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
           "Signing evidence" "The signing-specific outbox allocates immutable primary/recovery slots for KEY_SIGNING_INTENT and one terminal success, failure, or uncertainty event. Exact replay payloads remain outside audit."
           "Policy-denial evidence" "Format-2 immutable 8576-byte PolicyEvaluationId extents implement canonical denial commitment, exact no-op replay, conflict refusal, and fail-closed force, tear, corruption, capacity, filesystem, and strict UTF-8 behavior."
           "Accepted ADR 0013 extension" "Planned and unimplemented. Would preserve frame versions 1-3 and add minimal frame-v4 terminal AES key-use events."
-          "AES scope boundary" "No AEAD audit implementation, deployment, external delivery, WORM, rollback resistance, assurance, or compliance is claimed."
+          "AES scope boundary" "No terminal AEAD key-use audit, deployment, external delivery, WORM, rollback resistance, assurance, or compliance is claimed; implemented AES policy denials use the separate format-2 evidence above."
           "Not an archive" "Local permissions and checksums do not establish immutable external evidence, WORM storage, privileged-tamper resistance, hostile-rollback protection, external delivery, retention, or compliance."
         }
       }
@@ -502,6 +515,8 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
     cvcCa -> kms "maps CVC key and signing semantics through an explicit anti-corruption layer" "Provider-neutral internal contract"
 
     consumer -> signingService "invokes provider-neutral signContent, verifyContent, or signPrehashed in process; no external delivery API is implemented"
+    consumer -> aeadPolicyAdmission "requests ordered AES admission in process; no AES operation result is returned"
+    aeadPolicyAdmission -> consumer "returns ALLOW handoff completion or a typed admission failure"
     consumer -> encryptionService "requests provider-neutral AEAD operations" "Planned and unimplemented; accepted ADR 0013"
     complianceOfficer -> auditService "reviews key-operation evidence through a future delivery adapter"
 
@@ -552,14 +567,17 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
     signingService -> keyLifecycleModel "checks lifecycle usability before SIGN usage and returns typed denial before the corresponding signing-provider invocation"
     signingService -> keyCustodyPort "recovers latest committed key metadata through RecoverableKeyCustodyPort"
     signingService -> plainFileKeyStoreAdapter "uses the selected restricted metadata recovery implementation through RecoverableKeyCustodyPort"
-    encryptionService -> aeadAuthorizationPort "requires authorization before every later admission gate" "Planned and unimplemented; accepted ADR 0013"
-    encryptionService -> keyRepository "loads AES_256 metadata without secret custody" "Planned and unimplemented; accepted ADR 0013"
-    encryptionService -> keyLifecycleModel "applies ENABLED lifecycle and intrinsic ENCRYPT or DECRYPT gates" "Planned and unimplemented; accepted ADR 0013"
-    encryptionService -> aeadPolicyAdmission "delegates separate configured ENCRYPT or DECRYPT admission" "Planned and unimplemented; accepted ADR 0013"
-    aeadPolicyAdmission -> activePolicySnapshotPort "reads one pinned snapshot for a new AEAD operation" "Planned and unimplemented; accepted ADR 0013"
-    aeadPolicyAdmission -> policyDomainModel "evaluates policy for the selected operation" "Planned and unimplemented; accepted ADR 0013"
-    aeadPolicyAdmission -> policyDenialAuditPort "retains ADR 0012 denial identity and release gating" "Planned and unimplemented; accepted ADR 0013"
-    aeadPolicyAdmission -> policyDenialAuditAdapter "uses configured denial evidence through the policy-denial audit port" "Planned and unimplemented; accepted ADR 0013"
+    aeadPolicyAdmission -> aeadAuthorizationPort "authorizes the exact ENCRYPT or DECRYPT request first"
+    aeadPolicyAdmission -> keyCustodyPort "recovers exact-handle committed metadata through the custody port"
+    aeadPolicyAdmission -> keyLifecycleModel "requires ENABLED then the exact intrinsic ENCRYPT or DECRYPT usage"
+    aeadPolicyAdmission -> policyDenialAuditPort "reconciles and commits denial evidence by PolicyEvaluationId"
+    aeadPolicyAdmission -> policyDenialAuditAdapter "uses real restricted-local denial evidence through the audit port"
+    policyDenialAuditAdapter -> aeadPolicyAdmission "reports replay, conflict, durable commit, or audit failure"
+    aeadPolicyAdmission -> activePolicySnapshotPort "reads and pins one snapshot only after a denial-replay miss"
+    aeadPolicyAdmission -> policyDomainModel "evaluates configured ENCRYPT or DECRYPT policy"
+    aeadPolicyAdmission -> aesProviderEntryPort "calls the typed void handoff only after ALLOW"
+    encryptionService -> keyRepository "loads AES_256 metadata without secret custody" "Planned REQ-KMS-ENCRYPTION composition"
+    encryptionService -> aeadPolicyAdmission "will preserve the implemented ordered admission boundary" "Planned REQ-KMS-ENCRYPTION composition"
     encryptionService -> restrictedLocalAesCustodyAdapter "requests AES key access and nonce reservation" "Planned and unimplemented; accepted ADR 0013"
     restrictedLocalAesCustodyAdapter -> plainFileKeyStore "accesses planned exact-handle-bound MAGNONCE state" "Planned and unimplemented; accepted ADR 0013"
     encryptionService -> aeadProviderPort "depends on the provider-neutral AEAD contract" "Planned and unimplemented; accepted ADR 0013"
@@ -729,37 +747,58 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
       autoLayout lr
     }
 
-    component kms "KmsComponents" "C3 KMS view with restricted typed custody and generation, current signing architecture, and planned AES-GCM operations under ADR 0013." {
+    component kms "KmsComponents" "C3 KMS view with restricted typed custody, current signing, implemented AES policy admission, and planned AES-GCM operations." {
       include *
       autoLayout lr
     }
 
-    dynamic kms "KmsPlannedAeadEncryptionRuntime" "Planned, unimplemented runtime under accepted ADR 0013. Exact-handle-bound MAGNONCE v1 is forced before provider entry; distinct allocation and exhaustion failures stop provider use; durable terminal audit gates envelope release." {
-      encryptionService -> aeadAuthorizationPort "1. Authorizes before later admission gates"
-      encryptionService -> keyRepository "2. Reads AES_256 metadata without secret custody"
-      encryptionService -> keyLifecycleModel "3. Applies ENABLED lifecycle and intrinsic ENCRYPT gates"
-      encryptionService -> aeadPolicyAdmission "4. Applies the separate configured ENCRYPT gate"
-      aeadPolicyAdmission -> activePolicySnapshotPort "5. Pins one active snapshot for the operation"
-      aeadPolicyAdmission -> policyDomainModel "6. Evaluates configured ENCRYPT policy"
-      encryptionService -> restrictedLocalAesCustodyAdapter "7. Validates exact handle binding and reserves the next nonce"
-      restrictedLocalAesCustodyAdapter -> plainFileKeyStore "8. Appends one chained 96-byte transition and forces it"
-      encryptionService -> jcaAeadAdapter "9. Invokes AES_256_GCM only after durable reservation"
-      encryptionService -> restrictedLocalAeadAuditAdapter "10. Requests durable KEY_USED_FOR_ENCRYPT commitment"
-      restrictedLocalAeadAuditAdapter -> durableLocalAuditOutbox "11. Commits minimal frame-v4 terminal evidence before envelope release"
+    dynamic kms "KmsAesPolicyAdmissionAllowRuntime" "Implemented REQ-KMS-KEY-POLICY-006 ALLOW path. It stops at an instrumented void provider-entry boundary and implements no AES-GCM operation or result." {
+      consumer -> aeadPolicyAdmission "1. Requests ENCRYPT or DECRYPT admission"
+      aeadPolicyAdmission -> aeadAuthorizationPort "2. Authorizes the exact operation"
+      aeadPolicyAdmission -> keyCustodyPort "3. Recovers exact-handle metadata"
+      aeadPolicyAdmission -> keyLifecycleModel "4. Requires ENABLED then exact intrinsic usage"
+      aeadPolicyAdmission -> policyDenialAuditAdapter "5. Checks denial identity before policy"
+      aeadPolicyAdmission -> activePolicySnapshotPort "6. Reads and pins one configured snapshot"
+      aeadPolicyAdmission -> policyDomainModel "7. Evaluates the matching policy operation"
+      aeadPolicyAdmission -> aesProviderEntryPort "8. Enters the matching typed void boundary"
+      aeadPolicyAdmission -> consumer "9. Completes admission without an AES result"
       autoLayout lr
     }
 
-    dynamic kms "KmsPlannedAeadDecryptionRuntime" "Planned, unimplemented runtime under accepted ADR 0013. Strict exact UTF-8 handle bytes are never normalized and non-empty remains unresolved; uniform failure and durable terminal audit gate plaintext release." {
-      encryptionService -> aeadAuthorizationPort "1. Authorizes before later admission gates"
-      encryptionService -> keyRepository "2. Reads AES_256 metadata without secret custody"
-      encryptionService -> keyLifecycleModel "3. Applies ENABLED lifecycle and intrinsic DECRYPT gates"
-      encryptionService -> aeadPolicyAdmission "4. Applies the separate configured DECRYPT gate"
-      aeadPolicyAdmission -> activePolicySnapshotPort "5. Pins one active snapshot for the operation"
-      aeadPolicyAdmission -> policyDomainModel "6. Evaluates configured DECRYPT policy"
-      encryptionService -> jcaAeadAdapter "7. Supplies validated input and exact canonical AAD"
-      jcaAeadAdapter -> aeadProviderPort "8. Returns plaintext only after final authentication"
-      encryptionService -> restrictedLocalAeadAuditAdapter "9. Requests durable KEY_USED_FOR_DECRYPT commitment"
-      restrictedLocalAeadAuditAdapter -> durableLocalAuditOutbox "10. Commits minimal frame-v4 terminal evidence before plaintext release"
+    dynamic kms "KmsAesPolicyAdmissionDenialRuntime" "Implemented REQ-KMS-KEY-POLICY-006 configured-denial path. Restricted-local event and marker forces gate KEY_POLICY_DENIED; no provider entry occurs." {
+      consumer -> aeadPolicyAdmission "1. Requests ENCRYPT or DECRYPT admission"
+      aeadPolicyAdmission -> aeadAuthorizationPort "2. Authorizes the exact operation"
+      aeadPolicyAdmission -> keyCustodyPort "3. Recovers exact-handle metadata"
+      aeadPolicyAdmission -> keyLifecycleModel "4. Requires ENABLED then exact intrinsic usage"
+      aeadPolicyAdmission -> policyDenialAuditAdapter "5. Finds no committed denial for the identity"
+      aeadPolicyAdmission -> activePolicySnapshotPort "6. Reads and pins one configured snapshot"
+      aeadPolicyAdmission -> policyDomainModel "7. Applies DENY precedence or no-match denial"
+      aeadPolicyAdmission -> policyDenialAuditAdapter "8. Requests canonical denial commitment"
+      policyDenialAuditAdapter -> durableLocalAuditOutbox "9. Forces the canonical event frame"
+      policyDenialAuditAdapter -> durableLocalAuditOutbox "10. Forces the bound selecting marker"
+      policyDenialAuditAdapter -> aeadPolicyAdmission "11. Confirms durable denial evidence"
+      aeadPolicyAdmission -> consumer "12. Releases KEY_POLICY_DENIED; no provider entry"
+      autoLayout lr
+    }
+
+    dynamic kms "KmsPlannedAeadEncryptionRuntime" "Full REQ-KMS-ENCRYPTION runtime remains planned. It must preserve implemented policy admission, then force MAGNONCE before cryptography and terminal audit before envelope release." {
+      encryptionService -> aeadPolicyAdmission "1. Requires ordered ENCRYPT admission"
+      aeadPolicyAdmission -> aesProviderEntryPort "2. Reaches the void handoff without cryptography"
+      encryptionService -> restrictedLocalAesCustodyAdapter "3. Reserves the next exact-handle nonce"
+      restrictedLocalAesCustodyAdapter -> plainFileKeyStore "4. Forces one chained MAGNONCE transition"
+      encryptionService -> jcaAeadAdapter "5. Invokes planned AES_256_GCM cryptography"
+      encryptionService -> restrictedLocalAeadAuditAdapter "6. Requests planned terminal key-use evidence"
+      restrictedLocalAeadAuditAdapter -> durableLocalAuditOutbox "7. Gates planned envelope release on audit"
+      autoLayout lr
+    }
+
+    dynamic kms "KmsPlannedAeadDecryptionRuntime" "Full REQ-KMS-ENCRYPTION runtime remains planned. It must preserve implemented policy admission; MAGRAEAD validation, AES-GCM, terminal audit, and plaintext release are absent." {
+      encryptionService -> aeadPolicyAdmission "1. Requires ordered DECRYPT admission"
+      aeadPolicyAdmission -> aesProviderEntryPort "2. Reaches the void handoff without cryptography"
+      encryptionService -> jcaAeadAdapter "3. Supplies planned MAGRAEAD input and canonical AAD"
+      jcaAeadAdapter -> aeadProviderPort "4. Returns plaintext only after planned authentication"
+      encryptionService -> restrictedLocalAeadAuditAdapter "5. Requests planned terminal key-use evidence"
+      restrictedLocalAeadAuditAdapter -> durableLocalAuditOutbox "6. Gates planned plaintext release on audit"
       autoLayout lr
     }
 

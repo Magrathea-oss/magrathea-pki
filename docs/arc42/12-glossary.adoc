@@ -152,23 +152,23 @@ Status: confirmed/planned terms from Chapter 1, repository policy, C4 model, and
 | ADR 0004, `REQ-X509-DEPLOYMENT-POLICY-009` through `011`
 
 | KMS key algorithm
-| implementation-informed EC vocabulary / planned AES vocabulary
-| Provider-neutral KMS key algorithm identity. `KmsKeyAlgorithm.EC_P256` is verified and the restricted adapter generates an actual EC P-256 key pair. Accepted ADR 0013 defines planned `AES_256` as exact 256-bit key material, separate from operation scheme `AES_256_GCM`; neither value has implemented AES behavior. Key algorithms are not provider mechanisms or production-assurance claims.
+| implementation-informed EC and AES vocabulary
+| Provider-neutral KMS key algorithm identity. The restricted adapter generates actual EC P-256 key pairs and AES-256 secret keys. `AES_256` identifies exact 256-bit key material and remains separate from operation scheme `AES_256_GCM`; policy `006` uses the scheme only to type admission and a void provider-entry handoff. No AES-GCM cryptographic operation or production-assurance claim follows.
 | `trust-engine-kms-domain`, JavaSpec evidence, ADR 0013
 
 | KMS key usage
-| implementation-informed signing vocabulary / planned AES vocabulary
-| Provider-neutral intrinsic capability intent in `KeyMetadata`. `KmsKeyUsage.SIGN` gates original-content signing, verification, and prehashed signing; absence raises typed `KeyUsageDeniedException` before provider invocation. Original-content denial is acceptance-validated; the corresponding prehashed branch exists in orchestration but is not separately acceptance-validated. Accepted ADR 0013 defines separate planned `ENCRYPT` and `DECRYPT` capabilities; no aggregate `ENCRYPT_DECRYPT` exists. Configured policy remains separate and unable to grant a missing usage.
+| implementation-informed signing and AES-admission vocabulary
+| Provider-neutral intrinsic capability intent in `KeyMetadata`. `KmsKeyUsage.SIGN` gates signing operations. Separate `ENCRYPT` and `DECRYPT` usages are implemented as intrinsic gates in policy `006`; no aggregate `ENCRYPT_DECRYPT` exists. Configured policy remains separate and unable to grant a missing usage. AES usage admission reaches only a void instrumented provider-entry boundary and is not encryption/decryption behavior.
 | `KeyMetadata`, `REQ-KMS-SIGNING-003`, JavaSpec and Cucumber evidence, ADRs 0012/0013
 
 | Configured key policy
-| accepted design / implemented restricted-local audited `SIGN_CONTENT` scope
-| Additional provider-neutral restriction evaluated for a new policy-enforced audited `SIGN_CONTENT` operation only after authorization, lifecycle eligibility, and intrinsic metadata usage. It may deny an otherwise permitted operation but can never add or restore a missing key usage. Exact ADR 0011 terminal replay bypasses current policy; the legacy audited-signing entry point remains policy-neutral.
-| ADR 0012; policy `001`, `002`, and `005` implemented and validated; `003`/`004` placeholders
+| accepted design / implemented restricted-local signing and AES-admission scopes
+| Additional provider-neutral restriction evaluated after authorization, lifecycle eligibility, and intrinsic metadata usage. It may deny an otherwise permitted operation but can never add or restore a missing key usage. Policy `001`, `002`, and `005` cover new audited `SIGN_CONTENT`; policy `006` covers only ordered AES admission and void provider-entry handoff. Exact ADR 0011 terminal signing replay bypasses current policy; the legacy audited-signing entry point remains policy-neutral.
+| ADRs 0012/0013; policy `001`, `002`, `005`, and `006` implemented and validated; `003`/`004` placeholders
 
 | Policy operation
-| implementation-informed signing vocabulary / planned AES vocabulary
-| Provider-neutral input/trust-boundary identity used by configured policy. `SIGN_CONTENT` means the caller supplies original bytes and selected `SHA_256_WITH_ECDSA` applies SHA-256 exactly once inside KMS/JCA before ECDSA. `SIGN_PREHASHED` means the caller supplies a 32-byte value asserted to be SHA-256; KMS validates algorithm and shape but cannot prove digest provenance, and a no-digest mechanism prevents double hashing. Accepted ADR 0013 defines independent planned `ENCRYPT` and `DECRYPT` operations; neither has implemented behavior. Provider mechanisms never cross this boundary.
+| implementation-informed signing and AES-admission vocabulary
+| Provider-neutral input/trust-boundary identity used by configured policy. `SIGN_CONTENT` means the caller supplies original bytes and selected `SHA_256_WITH_ECDSA` applies SHA-256 exactly once inside KMS/JCA before ECDSA. `SIGN_PREHASHED` means the caller supplies a 32-byte value asserted to be SHA-256; KMS validates algorithm and shape but cannot prove digest provenance, and a no-digest mechanism prevents double hashing. Independent `ENCRYPT` and `DECRYPT` operations are implemented only for policy `006` admission and durable configured-denial identity; neither claims cryptographic input, result, idempotency, or successful replay. Provider mechanisms never cross this boundary.
 | ADRs 0011 through 0013
 
 | `PolicyEvaluationId`
