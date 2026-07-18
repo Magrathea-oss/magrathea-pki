@@ -1,0 +1,1363 @@
+{
+  "schemaVersion": "2.0",
+  "episodeId": "0074-magnonce-authority-state-basename",
+  "parentEpisodeId": "0073-magnonce-directory-basename",
+  "continuationId": "kms-aes-gcm-vocabulary",
+  "provenance": {
+    "captureMode": "RAW_EVENT_STREAM",
+    "promptVersion": "bdd-java-spec-driven-v9",
+    "toolRegistryVersion": "sealed-runtime-combined-sha256:e173ee8606117faa8c98e39f2a851f2206b1505f9e1b60cb68e039bd33ad057d; metadata-combined-sha256:e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5; handoff-combined-sha256:e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5; valuesAgree:false",
+    "initialCommit": "6c8de66abf05268fcf4fdc0698d5d0fc53d6ebf1",
+    "initialTree": "42904a2cbc1d7855de3fd580a3adc8884a5bebaf",
+    "finalCommit": "0a9c57729449be1fe25ea642e002ff18059df85b",
+    "finalTree": "a71d00f7c7b7b6b1bd314213599d9266c8cec323",
+    "workflow": "bdd-java",
+    "agent": "spec-driven",
+    "effectiveModel": "openai-codex/gpt-5.6-sol",
+    "javaspec": {
+      "version": "1.0.0-RC4",
+      "commit": null,
+      "fingerprint": "launcher=1.0.0-RC4; selectedJar=<maven-repository>/io/github/jvmspec/javaspec/1.0.0-RC4/javaspec-1.0.0-RC4.jar; jarSha256=75e5b015db69b5749515cfbea0cd97adae58784711eaa934159cc9bd6057ab3f"
+    }
+  },
+  "environment": {
+    "os": "Linux x86_64",
+    "javaVersion": "JavaSpec Java 21 target profile",
+    "buildTool": "Installed Maven command; exact Maven version not captured in sealed trace.",
+    "repositoryStatus": "Exact implementation commit; clean tracked tree; pre-existing untracked .ide excluded.",
+    "variables": {}
+  },
+  "task": {
+    "userRequest": "Delegated agent: spec-driven\n\nTask:\nRetry incident-0007 slice as a completely fresh sealed trajectory using fixed JavaSpec RC4 fingerprint `75e5b015db69b5749515cfbea0cd97adae58784711eaa934159cc9bd6057ab3f`. Subject/spec/exception are absent; do not reuse failed files or cached outputs. Implement one pure-domain JavaSpec RED→GREEN slice for ADR0013/REQ-KMS-ENCRYPTION-005 cases 01/18/19/22/23/34: immutable canonical MAGNONCE authority state basename `(OPEN|CLOSED, nextCounter, UUIDv4)` bound to existing `MagnonceAuthority`.\nExact format: `magnonce-v1-(OPEN|CLOSED)-<10 zero-padded decimal digits 0000000000..4294967296>-<canonical lowercase RFC4122 UUIDv4>-<64 lowercase SHA256 hex>.authority`. Checksum SHA-256(ASCII `MAGNONCE-STATE-NAME-V1` || authorityChecksum[32] || state byte 00/01 || unsigned-u64 big-endian nextCounter || decoded UUID[16]). OPEN 0..2^32-1; CLOSED 0..2^32. Strict parse/render roundtrip; reject alternate case/width/sign/spacing/trailing, UUID version/variant, checksum/range with stable non-echoing typed exception. Expose state/counter/token/value immutably. No transitions/reserve/close, directory/filesystem/application. Follow new-subject describe → meaningful RED → run --generate first production creation, fresh compile outputs, selected/subject/full/Maven verify. Explicitly prove generated support uses `MagnonceAuthorityStateBasename.State`, never package-level State. Commit domain/spec only and return sealed dataset handoff.",
+    "requirements": [
+      "ADR-0013",
+      "REQ-KMS-ENCRYPTION-005"
+    ],
+    "requirementIds": [
+      "ADR-0013",
+      "REQ-KMS-ENCRYPTION-005"
+    ],
+    "scenarioIds": [
+      "REQ-KMS-ENCRYPTION-005-case-01",
+      "REQ-KMS-ENCRYPTION-005-case-18",
+      "REQ-KMS-ENCRYPTION-005-case-19",
+      "REQ-KMS-ENCRYPTION-005-case-22",
+      "REQ-KMS-ENCRYPTION-005-case-23",
+      "REQ-KMS-ENCRYPTION-005-case-34"
+    ],
+    "allowedFiles": [
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/MagnonceAuthorityStateBasename.java",
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidMagnonceAuthorityStateBasenameException.java",
+      "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagnonceAuthorityStateBasenameSpec.java",
+      "trust-engine-kms-domain/target/** (ignored)",
+      "target/** (ignored)",
+      "docs/dataset/** (dataset-writer only)"
+    ]
+  },
+  "admission": {
+    "decision": "ACCEPTED",
+    "reason": "Sealed spec-driven RAW_EVENT_STREAM proves one fresh new-subject canonical MAGNONCE authority-state basename behavior with fixed RC4 fingerprint, clean/Maven baseline, exact describe/generate first-creation boundary, meaningful/generated RED, selected/subject 1/1, full 61/61, clean Maven exit 0, fresh nested-State/UUID support proof, exact three-path scope and privacy-safe candidate. Registry and project agent-contract wording warnings remain disclosed; promotion awaits independent curator.",
+    "checks": [
+      {
+        "name": "trainingTarget",
+        "status": "PASS",
+        "evidence": "spec-driven v9 pure-domain ADR0013/REQ-KMS-ENCRYPTION-005 authority-state basename behavior; JavaSpec RED/GREEN; no story-driven input."
+      },
+      {
+        "name": "sealAndToolChronology",
+        "status": "PASS",
+        "evidence": "397-event canonical chain and 74 exact assistant/start/end tool triples; source-parallel groups preserved."
+      },
+      {
+        "name": "toolRegistryProvenance",
+        "status": "WARN",
+        "evidence": "Runtime e173ee8606117faa8c98e39f2a851f2206b1505f9e1b60cb68e039bd33ad057d differs from metadata/handoff e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5; valuesAgree=false."
+      },
+      {
+        "name": "launcherProvenance",
+        "status": "PASS",
+        "evidence": "Exact fixed RC4 selected JAR path, version and SHA captured before cleanup, baseline and authoring."
+      },
+      {
+        "name": "freshNewSubjectBoundary",
+        "status": "PASS",
+        "evidence": "Subject/spec/exception absent at base; clean outputs; describe created spec only; generation first created exact subject with matching Generated record skeleton result."
+      },
+      {
+        "name": "setupAndGeneratorCorrections",
+        "status": "WARN",
+        "evidence": "Absent Maven wrapper, direct-post-clean missing-support baseline invocation, and initial no-write generator naming ambiguity are disclosed; none is RED/GREEN evidence."
+      },
+      {
+        "name": "redGreen",
+        "status": "PASS",
+        "evidence": "Maven pre-authoring baseline exit 0; meaningful missing-subject RED; generated missing-behavior RED; selected/subject 1/1; full 61/61; clean Maven exit 0; final zero pending."
+      },
+      {
+        "name": "freshNestedTypeSupport",
+        "status": "PASS",
+        "evidence": "Selected and clean Maven generated support use MagnonceAuthorityStateBasename.State, never package-level State; clean Maven uses UUID and compiled."
+      },
+      {
+        "name": "singleBehaviorNoWeakening",
+        "status": "PASS",
+        "evidence": "One canonical authority-state basename value behavior; generator/helper corrections preserve the admitted example; no weakening."
+      },
+      {
+        "name": "scopeCommitChronology",
+        "status": "PASS",
+        "evidence": "Direct-child exact authorized three-file commit with complete patch, hashes, stage, commit and final transitions."
+      },
+      {
+        "name": "privacyMinimizationPartition",
+        "status": "PASS",
+        "evidence": "34-call privacy-safe candidate preserves parallel groups, minimizes only broad repetitive output and co-partitions with episodes 0063–0073."
+      },
+      {
+        "name": "agentContractValidation",
+        "status": "WARN",
+        "evidence": "Installed validator reports four project AGENTS.md wording gaps outside dataset-writer scope; trace ownership and exact scope independently pass."
+      },
+      {
+        "name": "independentRuntimeReplay",
+        "status": "WARN",
+        "evidence": "Not performed by dataset-writer; sealed reports and static exact-commit validation only."
+      },
+      {
+        "name": "rlContract",
+        "status": "NOT_APPLICABLE",
+        "evidence": "No RL, preference or evaluation artifact."
+      },
+      {
+        "name": "auditCorrectionsValidation",
+        "status": "WARN",
+        "evidence": "Project helper is pinned to the pre-0074 corpus count; episode-local schema, SFT privacy, seal, chronology, scope and hash validations pass."
+      }
+    ]
+  },
+  "rawObservableEvents": [
+    {
+      "sequence": 0,
+      "timestamp": "2026-07-18T14:10:56.427Z",
+      "eventType": "sealed_provenance",
+      "actor": "trajectory-harness",
+      "toolName": null,
+      "arguments": null,
+      "result": {
+        "traceId": "234da406-cab5-47ef-93fd-dff9152c9b6d",
+        "captureMode": "RAW_EVENT_STREAM",
+        "agent": "spec-driven",
+        "promptVersion": "bdd-java-spec-driven-v9",
+        "runtimeToolRegistryFingerprint": "e173ee8606117faa8c98e39f2a851f2206b1505f9e1b60cb68e039bd33ad057d",
+        "metadataToolRegistryFingerprint": "e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5",
+        "handoffToolRegistryFingerprint": "e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5",
+        "runtimeMetadataAndHandoffAgree": false,
+        "complete": true,
+        "eventCount": 397,
+        "eventsSha256": "943e2f1ff9bb0d11277a72f32c9654511dd4dd98b42723d88679680050dd1136",
+        "metadataSha256": "16e3f06f95d652a58ead9ea2ddd0df64c638238547a8c34ae1b98b92ddcc3517",
+        "sealSha256": "60c589e9df4cf6b5db1d12aacbe4c170594dbabcf0d68fc801580cbbabccfed1",
+        "finalEventHash": "098a484b4104a6d7d7b8727c623acd6f315fa479fff105303f62b41c8656282c",
+        "traceDuration": "PT10M53.862S",
+        "largestEventGap": "PT1M9.503S"
+      },
+      "exitCode": null,
+      "summary": "sealedRawEventStreamWithRegistryWarning"
+    },
+    {
+      "sequence": 19,
+      "timestamp": "2026-07-18T14:00:20.724Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "printf 'TRACE_ID=%s\\nTRACE_PATH=%s\\nTRACE_METADATA_PATH=%s\\n' \"${MULTI_AGENT_TRACE_ID-}\" \"${MULTI_AGENT_TRACE_PATH-}\" \"${MULTI_AGENT_TRACE_METADATA_PATH-}\"",
+        "timeout": 10
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "captureAvailability"
+    },
+    {
+      "sequence": 20,
+      "timestamp": "2026-07-18T14:00:20.725Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "printf 'TRACE_ID=%s\\nTRACE_PATH=%s\\nTRACE_METADATA_PATH=%s\\n' \"${MULTI_AGENT_TRACE_ID-}\" \"${MULTI_AGENT_TRACE_PATH-}\" \"${MULTI_AGENT_TRACE_METADATA_PATH-}\"",
+        "timeout": 10
+      },
+      "result": "TRACE_ID=234da406-cab5-47ef-93fd-dff9152c9b6d\nTRACE_PATH=/home/paperboy/.pi/agent/trajectories/019f5dc5-436e-7600-9301-15f4d2cd4e03/234da406-cab5-47ef-93fd-dff9152c9b6d/events.jsonl\nTRACE_METADATA_PATH=/home/paperboy/.pi/agent/trajectories/019f5dc5-436e-7600-9301-15f4d2cd4e03/234da406-cab5-47ef-93fd-dff9152c9b6d/metadata.json\n",
+      "exitCode": 0,
+      "summary": "captureAvailability"
+    },
+    {
+      "sequence": 31,
+      "timestamp": "2026-07-18T14:00:29.527Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec --launcher-fingerprint",
+        "timeout": 20
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "launcherFingerprint"
+    },
+    {
+      "sequence": 32,
+      "timestamp": "2026-07-18T14:00:29.540Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec --launcher-fingerprint",
+        "timeout": 20
+      },
+      "result": "javaspec.launcher.version=1.0.0-RC4\njavaspec.launcher.jar=/home/paperboy/.m2/repository/io/github/jvmspec/javaspec/1.0.0-RC4/javaspec-1.0.0-RC4.jar\njavaspec.launcher.sha256=75e5b015db69b5749515cfbea0cd97adae58784711eaa934159cc9bd6057ab3f\n",
+      "exitCode": 0,
+      "summary": "launcherFingerprint"
+    },
+    {
+      "sequence": 37,
+      "timestamp": "2026-07-18T14:00:37.367Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git status --short && printf '%s\\n' '--- HEAD ---' && git rev-parse HEAD && git rev-parse HEAD^{tree} && printf '%s\\n' '--- target-name search ---' && find trust-engine-kms-domain -type f \\( -name '*MagnonceAuthorityStateBasename*' -o -name '*InvalidMagnonceAuthorityStateBasename*' \\) -print | sort && printf '%s\\n' '--- ignored compile outputs ---' && find trust-engine-kms-domain -type f \\( -path '*/target/*MagnonceAuthorityStateBasename*' -o -path '*/target/*InvalidMagnonceAuthorityStateBasename*' \\) -print | sort",
+        "timeout": 20
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "initialGitAndFreshAbsence"
+    },
+    {
+      "sequence": 38,
+      "timestamp": "2026-07-18T14:00:37.379Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git status --short && printf '%s\\n' '--- HEAD ---' && git rev-parse HEAD && git rev-parse HEAD^{tree} && printf '%s\\n' '--- target-name search ---' && find trust-engine-kms-domain -type f \\( -name '*MagnonceAuthorityStateBasename*' -o -name '*InvalidMagnonceAuthorityStateBasename*' \\) -print | sort && printf '%s\\n' '--- ignored compile outputs ---' && find trust-engine-kms-domain -type f \\( -path '*/target/*MagnonceAuthorityStateBasename*' -o -path '*/target/*InvalidMagnonceAuthorityStateBasename*' \\) -print | sort",
+        "timeout": 20
+      },
+      "result": "?? .ide/\n--- HEAD ---\n6c8de66abf05268fcf4fdc0698d5d0fc53d6ebf1\n42904a2cbc1d7855de3fd580a3adc8884a5bebaf\n--- target-name search ---\n--- ignored compile outputs ---\n",
+      "exitCode": 0,
+      "summary": "initialGitAndFreshAbsence"
+    },
+    {
+      "sequence": 88,
+      "timestamp": "2026-07-18T14:01:13.935Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "mvn -q -pl trust-engine-kms-domain clean",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "cleanFreshOutputs"
+    },
+    {
+      "sequence": 89,
+      "timestamp": "2026-07-18T14:01:14.716Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "mvn -q -pl trust-engine-kms-domain clean",
+        "timeout": 120
+      },
+      "result": "(no output)",
+      "exitCode": 0,
+      "summary": "cleanFreshOutputs"
+    },
+    {
+      "sequence": 100,
+      "timestamp": "2026-07-18T14:01:30.316Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "mvn -q -pl trust-engine-kms-domain verify",
+        "timeout": 240
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "mavenPreAuthoringBaseline"
+    },
+    {
+      "sequence": 101,
+      "timestamp": "2026-07-18T14:01:35.358Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "mvn -q -pl trust-engine-kms-domain verify",
+        "timeout": 240
+      },
+      "result": "(no output)",
+      "exitCode": 0,
+      "summary": "mavenPreAuthoringBaseline"
+    },
+    {
+      "sequence": 106,
+      "timestamp": "2026-07-18T14:01:44.514Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec describe com.magrathea.trustengine.kms.encryption.MagnonceAuthorityStateBasename",
+        "timeout": 30
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "describeNewSubject"
+    },
+    {
+      "sequence": 107,
+      "timestamp": "2026-07-18T14:01:44.819Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec describe com.magrathea.trustengine.kms.encryption.MagnonceAuthorityStateBasename",
+        "timeout": 30
+      },
+      "result": "Generated specification support: target/generated-sources/javaspec/spec/com/magrathea/trustengine/kms/encryption/MagnonceAuthorityStateBasenameSpecSupport.java\nGenerated specification: src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagnonceAuthorityStateBasenameSpec.java\nSpecification class: spec.com.magrathea.trustengine.kms.encryption.MagnonceAuthorityStateBasenameSpec\nDescribed class: com.magrathea.trustengine.kms.encryption.MagnonceAuthorityStateBasename\nNo production class was generated. Run `javaspec run` to continue the PHPSpec-style workflow.\n",
+      "exitCode": 0,
+      "summary": "describeNewSubject"
+    },
+    {
+      "sequence": 112,
+      "timestamp": "2026-07-18T14:01:51.545Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "read",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagnonceAuthorityStateBasenameSpec.java"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "postDescribeGeneratedArtifactsAndAbsence"
+    },
+    {
+      "sequence": 113,
+      "timestamp": "2026-07-18T14:01:51.545Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "read",
+      "arguments": {
+        "path": "trust-engine-kms-domain/target/generated-sources/javaspec/spec/com/magrathea/trustengine/kms/encryption/MagnonceAuthorityStateBasenameSpecSupport.java"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "postDescribeGeneratedArtifactsAndAbsence"
+    },
+    {
+      "sequence": 114,
+      "timestamp": "2026-07-18T14:01:51.545Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "sha256sum trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagnonceAuthorityStateBasenameSpec.java; for path in trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/MagnonceAuthorityStateBasename.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidMagnonceAuthorityStateBasenameException.java; do if test -e \"$path\"; then sha256sum \"$path\"; else printf 'ABSENT  %s\\n' \"$path\"; fi; done",
+        "timeout": 20
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "postDescribeGeneratedArtifactsAndAbsence"
+    },
+    {
+      "sequence": 115,
+      "timestamp": "2026-07-18T14:01:51.545Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "read",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagnonceAuthorityStateBasenameSpec.java"
+      },
+      "result": "package spec.com.magrathea.trustengine.kms.encryption;\n\nimport com.magrathea.trustengine.kms.encryption.MagnonceAuthorityStateBasename;\n\npublic class MagnonceAuthorityStateBasenameSpec extends MagnonceAuthorityStateBasenameSpecSupport {\n    public void it_is_initializable() {\n        shouldHaveType(MagnonceAuthorityStateBasename.class);\n    }\n}\n",
+      "exitCode": 0,
+      "summary": "postDescribeGeneratedArtifactsAndAbsence"
+    },
+    {
+      "sequence": 116,
+      "timestamp": "2026-07-18T14:01:51.545Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "read",
+      "arguments": {
+        "path": "trust-engine-kms-domain/target/generated-sources/javaspec/spec/com/magrathea/trustengine/kms/encryption/MagnonceAuthorityStateBasenameSpecSupport.java"
+      },
+      "result": "package spec.com.magrathea.trustengine.kms.encryption;\n\nimport com.magrathea.trustengine.kms.encryption.MagnonceAuthorityStateBasename;\n\npublic class MagnonceAuthorityStateBasenameSpecSupport extends io.github.jvmspec.api.ObjectBehavior<MagnonceAuthorityStateBasename> {\n    public MagnonceAuthorityStateBasenameSpecSupport() {\n        super(MagnonceAuthorityStateBasename.class);\n    }\n}\n",
+      "exitCode": 0,
+      "summary": "postDescribeGeneratedArtifactsAndAbsence"
+    },
+    {
+      "sequence": 117,
+      "timestamp": "2026-07-18T14:01:51.548Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "sha256sum trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagnonceAuthorityStateBasenameSpec.java; for path in trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/MagnonceAuthorityStateBasename.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidMagnonceAuthorityStateBasenameException.java; do if test -e \"$path\"; then sha256sum \"$path\"; else printf 'ABSENT  %s\\n' \"$path\"; fi; done",
+        "timeout": 20
+      },
+      "result": "1d4c4c3c4232a06e21d1a1f01b57f18dc75ad5767972e19440ef2325cd6781e3  trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagnonceAuthorityStateBasenameSpec.java\nABSENT  trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/MagnonceAuthorityStateBasename.java\nABSENT  trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidMagnonceAuthorityStateBasenameException.java\n",
+      "exitCode": 0,
+      "summary": "postDescribeGeneratedArtifactsAndAbsence"
+    },
+    {
+      "sequence": 124,
+      "timestamp": "2026-07-18T14:02:47.543Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "python3 - <<'PY'\nimport hashlib, struct, uuid\nA=bytes.fromhex('9e51113e4e31d363861d5837e26c821e2dcc4656633919396651388dbfc58fe8')\nG=uuid.UUID('123e4567-e89b-42d3-a456-426614174000')\nfor state,n in [('OPEN',0),('OPEN',4294967295),('CLOSED',0),('CLOSED',4294967296)]:\n    s=b'\\x00' if state=='OPEN' else b'\\x01'\n    h=hashlib.sha256(b'MAGNONCE-STATE-NAME-V1'+A+s+struct.pack('>Q',n)+G.bytes).hexdigest()\n    print(f'magnonce-v1-{state}-{n:010d}-{str(G)}-{h}.authority')\nPY",
+        "timeout": 10
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "independentFixedVectors"
+    },
+    {
+      "sequence": 125,
+      "timestamp": "2026-07-18T14:02:47.558Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "python3 - <<'PY'\nimport hashlib, struct, uuid\nA=bytes.fromhex('9e51113e4e31d363861d5837e26c821e2dcc4656633919396651388dbfc58fe8')\nG=uuid.UUID('123e4567-e89b-42d3-a456-426614174000')\nfor state,n in [('OPEN',0),('OPEN',4294967295),('CLOSED',0),('CLOSED',4294967296)]:\n    s=b'\\x00' if state=='OPEN' else b'\\x01'\n    h=hashlib.sha256(b'MAGNONCE-STATE-NAME-V1'+A+s+struct.pack('>Q',n)+G.bytes).hexdigest()\n    print(f'magnonce-v1-{state}-{n:010d}-{str(G)}-{h}.authority')\nPY",
+        "timeout": 10
+      },
+      "result": "magnonce-v1-OPEN-0000000000-123e4567-e89b-42d3-a456-426614174000-3483adb596f3262d1a69e7cf0f146fca9612ec0efd47291ec9b30a120396c881.authority\nmagnonce-v1-OPEN-4294967295-123e4567-e89b-42d3-a456-426614174000-3287e968bd729b7a4d9a1c6d5d447a343dc19d9365e982db5359857b00bb244c.authority\nmagnonce-v1-CLOSED-0000000000-123e4567-e89b-42d3-a456-426614174000-f20ed17ecb8185848bb1c2a70fe69a98fb10d33742c04d1f463077033f700726.authority\nmagnonce-v1-CLOSED-4294967296-123e4567-e89b-42d3-a456-426614174000-86cc491bfa867c670892f274816ef74488eb6b82c283812c7cbc71c7202c20a5.authority\n",
+      "exitCode": 0,
+      "summary": "independentFixedVectors"
+    },
+    {
+      "sequence": 139,
+      "timestamp": "2026-07-18T14:04:03.997Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagnonceAuthorityStateBasenameSpec.java",
+        "edits": [
+          {
+            "oldText": "import com.magrathea.trustengine.kms.encryption.MagnonceAuthorityStateBasename;\n\npublic class MagnonceAuthorityStateBasenameSpec extends MagnonceAuthorityStateBasenameSpecSupport {\n    public void it_is_initializable() {\n        shouldHaveType(MagnonceAuthorityStateBasename.class);\n    }\n}",
+            "newText": "import com.magrathea.trustengine.kms.encryption.MagnonceAuthority;\nimport com.magrathea.trustengine.kms.encryption.MagnonceAuthorityStateBasename;\nimport com.magrathea.trustengine.kms.encryption.MagnonceAuthorityStateBasename.State;\nimport com.magrathea.trustengine.kms.encryption.NonceFixedField;\nimport com.magrathea.trustengine.kms.key.KeyHandle;\n\nimport java.lang.reflect.InvocationTargetException;\nimport java.util.List;\nimport java.util.UUID;\n\npublic class MagnonceAuthorityStateBasenameSpec extends MagnonceAuthorityStateBasenameSpecSupport {\n    private static final UUID TOKEN = UUID.fromString(\"123e4567-e89b-42d3-a456-426614174000\");\n    private static final String OPEN_ZERO =\n            \"magnonce-v1-OPEN-0000000000-123e4567-e89b-42d3-a456-426614174000-\"\n                    + \"3483adb596f3262d1a69e7cf0f146fca9612ec0efd47291ec9b30a120396c881.authority\";\n    private static final String OPEN_LAST =\n            \"magnonce-v1-OPEN-4294967295-123e4567-e89b-42d3-a456-426614174000-\"\n                    + \"3287e968bd729b7a4d9a1c6d5d447a343dc19d9365e982db5359857b00bb244c.authority\";\n    private static final String CLOSED_ZERO =\n            \"magnonce-v1-CLOSED-0000000000-123e4567-e89b-42d3-a456-426614174000-\"\n                    + \"f20ed17ecb8185848bb1c2a70fe69a98fb10d33742c04d1f463077033f700726.authority\";\n    private static final String CLOSED_TERMINAL =\n            \"magnonce-v1-CLOSED-4294967296-123e4567-e89b-42d3-a456-426614174000-\"\n                    + \"86cc491bfa867c670892f274816ef74488eb6b82c283812c7cbc71c7202c20a5.authority\";\n\n    /**\n     * Accepted ADR 0013; REQ-KMS-ENCRYPTION-005 cases 01, 18, 19, 22, 23, and 34 —\n     * features/kms/key-encryption.feature.\n     */\n    public void it_represents_only_canonical_checksum_bound_magnonce_authority_state_basenames() {\n        MagnonceAuthority authority = authority();\n\n        shouldBeARecord();\n        beConstructedWith(authority, State.OPEN, 0L, TOKEN);\n\n        MagnonceAuthorityStateBasename initial =\n                new MagnonceAuthorityStateBasename(authority, State.OPEN, 0L, TOKEN);\n        shouldEqual(initial.authority(), authority);\n        shouldEqual(initial.state(), State.OPEN);\n        shouldEqual(initial.nextCounter(), 0L);\n        shouldEqual(initial.token(), TOKEN);\n        shouldEqual(initial.value(), OPEN_ZERO);\n        shouldEqual(MagnonceAuthorityStateBasename.parse(authority, OPEN_ZERO), initial);\n        shouldEqual(\n                MagnonceAuthorityStateBasename.parse(authority, initial.value()).value(),\n                initial.value());\n\n        assertRoundTrip(authority, State.OPEN, 4_294_967_295L, OPEN_LAST);\n        assertRoundTrip(authority, State.CLOSED, 0L, CLOSED_ZERO);\n        assertRoundTrip(authority, State.CLOSED, 4_294_967_296L, CLOSED_TERMINAL);\n\n        shouldEqual(\n                MagnonceAuthorityStateBasename.class.getRecordComponents()[1].getType(),\n                MagnonceAuthorityStateBasename.State.class);\n        assertNoPackageLevelState();\n\n        assertInvalid(() -> new MagnonceAuthorityStateBasename(null, State.OPEN, 0L, TOKEN));\n        assertInvalid(() -> new MagnonceAuthorityStateBasename(authority, null, 0L, TOKEN));\n        assertInvalid(() -> new MagnonceAuthorityStateBasename(authority, State.OPEN, -1L, TOKEN));\n        assertInvalid(() -> new MagnonceAuthorityStateBasename(\n                authority, State.OPEN, 4_294_967_296L, TOKEN));\n        assertInvalid(() -> new MagnonceAuthorityStateBasename(authority, State.CLOSED, -1L, TOKEN));\n        assertInvalid(() -> new MagnonceAuthorityStateBasename(\n                authority, State.CLOSED, 4_294_967_297L, TOKEN));\n        assertInvalid(() -> new MagnonceAuthorityStateBasename(authority, State.OPEN, 0L, null));\n        assertInvalid(() -> new MagnonceAuthorityStateBasename(\n                authority,\n                State.OPEN,\n                0L,\n                UUID.fromString(\"123e4567-e89b-52d3-a456-426614174000\")));\n        assertInvalid(() -> new MagnonceAuthorityStateBasename(\n                authority,\n                State.OPEN,\n                0L,\n                UUID.fromString(\"123e4567-e89b-42d3-7456-426614174000\")));\n\n        MagnonceAuthority otherAuthority = new MagnonceAuthority(\n                new KeyHandle(\"key-e\\u0301\"),\n                new NonceFixedField(new byte[] {0, 1, 2, 3, 4, 5, 6, 7}));\n        assertInvalid(() -> MagnonceAuthorityStateBasename.parse(otherAuthority, OPEN_ZERO));\n        assertInvalid(() -> MagnonceAuthorityStateBasename.parse(null, OPEN_ZERO));\n        assertInvalid(() -> MagnonceAuthorityStateBasename.parse(authority, null));\n\n        for (String invalid : List.of(\n                OPEN_ZERO.replace(\"-OPEN-\", \"-open-\"),\n                OPEN_ZERO.replace(\"-OPEN-\", \"-READY-\"),\n                OPEN_ZERO.replace(\"-0000000000-\", \"-000000000-\"),\n                OPEN_ZERO.replace(\"-0000000000-\", \"-00000000000-\"),\n                OPEN_ZERO.replace(\"-0000000000-\", \"-+000000000-\"),\n                OPEN_ZERO.replace(\"-0000000000-\", \"- 0000000000-\"),\n                OPEN_ZERO.replace(\"-0000000000-\", \"-4294967296-\"),\n                CLOSED_TERMINAL.replace(\"-4294967296-\", \"-4294967297-\"),\n                OPEN_ZERO.replace(\"123e4567\", \"123E4567\"),\n                OPEN_ZERO.replace(\"-42d3-\", \"-52d3-\"),\n                OPEN_ZERO.replace(\"-a456-\", \"-7456-\"),\n                OPEN_ZERO.replace(\"3483adb5\", \"3483ADB5\"),\n                OPEN_ZERO.replace(\"3483adb5\", \"0483adb5\"),\n                OPEN_ZERO.replace(\".authority\", \".AUTHORITY\"),\n                OPEN_ZERO + \" \")) {\n            assertInvalid(() -> MagnonceAuthorityStateBasename.parse(authority, invalid));\n        }\n    }\n\n    private void assertRoundTrip(\n            MagnonceAuthority authority, State state, long nextCounter, String expectedValue) {\n        MagnonceAuthorityStateBasename basename =\n                new MagnonceAuthorityStateBasename(authority, state, nextCounter, TOKEN);\n        shouldEqual(basename.value(), expectedValue);\n        shouldEqual(MagnonceAuthorityStateBasename.parse(authority, expectedValue), basename);\n    }\n\n    private MagnonceAuthority authority() {\n        return new MagnonceAuthority(\n                new KeyHandle(\"key-e\\u0301\"),\n                new NonceFixedField(new byte[] {0, 1, 2, 3, 4, 5, 6, (byte) 255}));\n    }\n\n    private void assertNoPackageLevelState() {\n        try {\n            Class.forName(\"com.magrathea.trustengine.kms.encryption.State\");\n            throw new AssertionError(\"State must remain nested in the authority-state basename\");\n        } catch (ClassNotFoundException expected) {\n            shouldEqual(true, true);\n        }\n    }\n\n    private void assertInvalid(Runnable operation) {\n        try {\n            operation.run();\n            throw new AssertionError(\"Expected an invalid MAGNONCE authority-state basename\");\n        } catch (IllegalArgumentException invalidBasename) {\n            shouldEqual(\n                    invalidBasename.getClass().getName(),\n                    \"com.magrathea.trustengine.kms.encryption.\"\n                            + \"InvalidMagnonceAuthorityStateBasenameException\");\n            shouldEqual(readCode(invalidBasename), \"INVALID_MAGNONCE_AUTHORITY_STATE_BASENAME\");\n            shouldEqual(\n                    invalidBasename.getMessage(),\n                    \"MAGNONCE authority-state basename is invalid\");\n            shouldEqual(invalidBasename.getMessage().contains(\"magnonce-v1\"), false);\n            shouldEqual(invalidBasename.getMessage().contains(\"123e4567\"), false);\n        }\n    }\n\n    private String readCode(IllegalArgumentException invalidBasename) {\n        try {\n            return (String) invalidBasename.getClass().getMethod(\"code\").invoke(invalidBasename);\n        } catch (NoSuchMethodException | IllegalAccessException | InvocationTargetException failure) {\n            throw new AssertionError(\n                    \"Expected a stable typed MAGNONCE authority-state basename failure\", failure);\n        }\n    }\n}"
+          }
+        ]
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "authorityStateSpecificationEdit"
+    },
+    {
+      "sequence": 140,
+      "timestamp": "2026-07-18T14:04:03.998Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagnonceAuthorityStateBasenameSpec.java",
+        "edits": [
+          {
+            "oldText": "import com.magrathea.trustengine.kms.encryption.MagnonceAuthorityStateBasename;\n\npublic class MagnonceAuthorityStateBasenameSpec extends MagnonceAuthorityStateBasenameSpecSupport {\n    public void it_is_initializable() {\n        shouldHaveType(MagnonceAuthorityStateBasename.class);\n    }\n}",
+            "newText": "import com.magrathea.trustengine.kms.encryption.MagnonceAuthority;\nimport com.magrathea.trustengine.kms.encryption.MagnonceAuthorityStateBasename;\nimport com.magrathea.trustengine.kms.encryption.MagnonceAuthorityStateBasename.State;\nimport com.magrathea.trustengine.kms.encryption.NonceFixedField;\nimport com.magrathea.trustengine.kms.key.KeyHandle;\n\nimport java.lang.reflect.InvocationTargetException;\nimport java.util.List;\nimport java.util.UUID;\n\npublic class MagnonceAuthorityStateBasenameSpec extends MagnonceAuthorityStateBasenameSpecSupport {\n    private static final UUID TOKEN = UUID.fromString(\"123e4567-e89b-42d3-a456-426614174000\");\n    private static final String OPEN_ZERO =\n            \"magnonce-v1-OPEN-0000000000-123e4567-e89b-42d3-a456-426614174000-\"\n                    + \"3483adb596f3262d1a69e7cf0f146fca9612ec0efd47291ec9b30a120396c881.authority\";\n    private static final String OPEN_LAST =\n            \"magnonce-v1-OPEN-4294967295-123e4567-e89b-42d3-a456-426614174000-\"\n                    + \"3287e968bd729b7a4d9a1c6d5d447a343dc19d9365e982db5359857b00bb244c.authority\";\n    private static final String CLOSED_ZERO =\n            \"magnonce-v1-CLOSED-0000000000-123e4567-e89b-42d3-a456-426614174000-\"\n                    + \"f20ed17ecb8185848bb1c2a70fe69a98fb10d33742c04d1f463077033f700726.authority\";\n    private static final String CLOSED_TERMINAL =\n            \"magnonce-v1-CLOSED-4294967296-123e4567-e89b-42d3-a456-426614174000-\"\n                    + \"86cc491bfa867c670892f274816ef74488eb6b82c283812c7cbc71c7202c20a5.authority\";\n\n    /**\n     * Accepted ADR 0013; REQ-KMS-ENCRYPTION-005 cases 01, 18, 19, 22, 23, and 34 —\n     * features/kms/key-encryption.feature.\n     */\n    public void it_represents_only_canonical_checksum_bound_magnonce_authority_state_basenames() {\n        MagnonceAuthority authority = authority();\n\n        shouldBeARecord();\n        beConstructedWith(authority, State.OPEN, 0L, TOKEN);\n\n        MagnonceAuthorityStateBasename initial =\n                new MagnonceAuthorityStateBasename(authority, State.OPEN, 0L, TOKEN);\n        shouldEqual(initial.authority(), authority);\n        shouldEqual(initial.state(), State.OPEN);\n        shouldEqual(initial.nextCounter(), 0L);\n        shouldEqual(initial.token(), TOKEN);\n        shouldEqual(initial.value(), OPEN_ZERO);\n        shouldEqual(MagnonceAuthorityStateBasename.parse(authority, OPEN_ZERO), initial);\n        shouldEqual(\n                MagnonceAuthorityStateBasename.parse(authority, initial.value()).value(),\n                initial.value());\n\n        assertRoundTrip(authority, State.OPEN, 4_294_967_295L, OPEN_LAST);\n        assertRoundTrip(authority, State.CLOSED, 0L, CLOSED_ZERO);\n        assertRoundTrip(authority, State.CLOSED, 4_294_967_296L, CLOSED_TERMINAL);\n\n        shouldEqual(\n                MagnonceAuthorityStateBasename.class.getRecordComponents()[1].getType(),\n                MagnonceAuthorityStateBasename.State.class);\n        assertNoPackageLevelState();\n\n        assertInvalid(() -> new MagnonceAuthorityStateBasename(null, State.OPEN, 0L, TOKEN));\n        assertInvalid(() -> new MagnonceAuthorityStateBasename(authority, null, 0L, TOKEN));\n        assertInvalid(() -> new MagnonceAuthorityStateBasename(authority, State.OPEN, -1L, TOKEN));\n        assertInvalid(() -> new MagnonceAuthorityStateBasename(\n                authority, State.OPEN, 4_294_967_296L, TOKEN));\n        assertInvalid(() -> new MagnonceAuthorityStateBasename(authority, State.CLOSED, -1L, TOKEN));\n        assertInvalid(() -> new MagnonceAuthorityStateBasename(\n                authority, State.CLOSED, 4_294_967_297L, TOKEN));\n        assertInvalid(() -> new MagnonceAuthorityStateBasename(authority, State.OPEN, 0L, null));\n        assertInvalid(() -> new MagnonceAuthorityStateBasename(\n                authority,\n                State.OPEN,\n                0L,\n                UUID.fromString(\"123e4567-e89b-52d3-a456-426614174000\")));\n        assertInvalid(() -> new MagnonceAuthorityStateBasename(\n                authority,\n                State.OPEN,\n                0L,\n                UUID.fromString(\"123e4567-e89b-42d3-7456-426614174000\")));\n\n        MagnonceAuthority otherAuthority = new MagnonceAuthority(\n                new KeyHandle(\"key-e\\u0301\"),\n                new NonceFixedField(new byte[] {0, 1, 2, 3, 4, 5, 6, 7}));\n        assertInvalid(() -> MagnonceAuthorityStateBasename.parse(otherAuthority, OPEN_ZERO));\n        assertInvalid(() -> MagnonceAuthorityStateBasename.parse(null, OPEN_ZERO));\n        assertInvalid(() -> MagnonceAuthorityStateBasename.parse(authority, null));\n\n        for (String invalid : List.of(\n                OPEN_ZERO.replace(\"-OPEN-\", \"-open-\"),\n                OPEN_ZERO.replace(\"-OPEN-\", \"-READY-\"),\n                OPEN_ZERO.replace(\"-0000000000-\", \"-000000000-\"),\n                OPEN_ZERO.replace(\"-0000000000-\", \"-00000000000-\"),\n                OPEN_ZERO.replace(\"-0000000000-\", \"-+000000000-\"),\n                OPEN_ZERO.replace(\"-0000000000-\", \"- 0000000000-\"),\n                OPEN_ZERO.replace(\"-0000000000-\", \"-4294967296-\"),\n                CLOSED_TERMINAL.replace(\"-4294967296-\", \"-4294967297-\"),\n                OPEN_ZERO.replace(\"123e4567\", \"123E4567\"),\n                OPEN_ZERO.replace(\"-42d3-\", \"-52d3-\"),\n                OPEN_ZERO.replace(\"-a456-\", \"-7456-\"),\n                OPEN_ZERO.replace(\"3483adb5\", \"3483ADB5\"),\n                OPEN_ZERO.replace(\"3483adb5\", \"0483adb5\"),\n                OPEN_ZERO.replace(\".authority\", \".AUTHORITY\"),\n                OPEN_ZERO + \" \")) {\n            assertInvalid(() -> MagnonceAuthorityStateBasename.parse(authority, invalid));\n        }\n    }\n\n    private void assertRoundTrip(\n            MagnonceAuthority authority, State state, long nextCounter, String expectedValue) {\n        MagnonceAuthorityStateBasename basename =\n                new MagnonceAuthorityStateBasename(authority, state, nextCounter, TOKEN);\n        shouldEqual(basename.value(), expectedValue);\n        shouldEqual(MagnonceAuthorityStateBasename.parse(authority, expectedValue), basename);\n    }\n\n    private MagnonceAuthority authority() {\n        return new MagnonceAuthority(\n                new KeyHandle(\"key-e\\u0301\"),\n                new NonceFixedField(new byte[] {0, 1, 2, 3, 4, 5, 6, (byte) 255}));\n    }\n\n    private void assertNoPackageLevelState() {\n        try {\n            Class.forName(\"com.magrathea.trustengine.kms.encryption.State\");\n            throw new AssertionError(\"State must remain nested in the authority-state basename\");\n        } catch (ClassNotFoundException expected) {\n            shouldEqual(true, true);\n        }\n    }\n\n    private void assertInvalid(Runnable operation) {\n        try {\n            operation.run();\n            throw new AssertionError(\"Expected an invalid MAGNONCE authority-state basename\");\n        } catch (IllegalArgumentException invalidBasename) {\n            shouldEqual(\n                    invalidBasename.getClass().getName(),\n                    \"com.magrathea.trustengine.kms.encryption.\"\n                            + \"InvalidMagnonceAuthorityStateBasenameException\");\n            shouldEqual(readCode(invalidBasename), \"INVALID_MAGNONCE_AUTHORITY_STATE_BASENAME\");\n            shouldEqual(\n                    invalidBasename.getMessage(),\n                    \"MAGNONCE authority-state basename is invalid\");\n            shouldEqual(invalidBasename.getMessage().contains(\"magnonce-v1\"), false);\n            shouldEqual(invalidBasename.getMessage().contains(\"123e4567\"), false);\n        }\n    }\n\n    private String readCode(IllegalArgumentException invalidBasename) {\n        try {\n            return (String) invalidBasename.getClass().getMethod(\"code\").invoke(invalidBasename);\n        } catch (NoSuchMethodException | IllegalAccessException | InvocationTargetException failure) {\n            throw new AssertionError(\n                    \"Expected a stable typed MAGNONCE authority-state basename failure\", failure);\n        }\n    }\n}"
+          }
+        ]
+      },
+      "result": "Successfully replaced 1 block(s) in trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagnonceAuthorityStateBasenameSpec.java.",
+      "exitCode": 0,
+      "summary": "authorityStateSpecificationEdit"
+    },
+    {
+      "sequence": 151,
+      "timestamp": "2026-07-18T14:04:21.968Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --dry-run --compile --compile-output target/javaspec-red-classes --formatter pretty --profile java21 --resolve-pom pom.xml --class com.magrathea.trustengine.kms.encryption.MagnonceAuthorityStateBasename --example it_represents_only_canonical_checksum_bound_magnonce_authority_state_basenames --report target/javaspec-red-report.json --generation-report target/javaspec-red-generation-report.json",
+        "timeout": 180
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "generatorNamingAmbiguityNoWrite"
+    },
+    {
+      "sequence": 152,
+      "timestamp": "2026-07-18T14:04:22.416Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --dry-run --compile --compile-output target/javaspec-red-classes --formatter pretty --profile java21 --resolve-pom pom.xml --class com.magrathea.trustengine.kms.encryption.MagnonceAuthorityStateBasename --example it_represents_only_canonical_checksum_bound_magnonce_authority_state_basenames --report target/javaspec-red-report.json --generation-report target/javaspec-red-generation-report.json",
+        "timeout": 180
+      },
+      "result": "Found 1 specification(s) in src/test/java.\nAMBIGUOUS_RECORD_COMPONENT_NAME: subject com.magrathea.trustengine.kms.encryption.MagnonceAuthorityStateBasename, component index 1, inferred type com.magrathea.trustengine.kms.encryption.MagnonceAuthorityStateBasename.State, available naming evidence [constructor parameter 'state', compatible accessors []], reason: no matching accessor expectation or reliable constructor parameter.\nSpec file: src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagnonceAuthorityStateBasenameSpec.java\nProduction source was not written. Add one unambiguous zero-argument accessor expectation for each constructor value or use a reliably named local/formal parameter.\n\n\nCommand exited with code 1",
+      "exitCode": 1,
+      "summary": "generatorNamingAmbiguityNoWrite"
+    },
+    {
+      "sequence": 163,
+      "timestamp": "2026-07-18T14:04:41.371Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagnonceAuthorityStateBasenameSpec.java",
+        "edits": [
+          {
+            "oldText": "        shouldBeARecord();\n        beConstructedWith(authority, State.OPEN, 0L, TOKEN);\n\n        MagnonceAuthorityStateBasename initial =",
+            "newText": "        shouldBeARecord();\n        beConstructedWith(authority, State.OPEN, 0L, TOKEN);\n        authority().shouldReturn(authority);\n        state().shouldReturn(State.OPEN);\n        nextCounter().shouldReturn(0L);\n        token().shouldReturn(TOKEN);\n        value().shouldReturn(OPEN_ZERO);\n\n        MagnonceAuthorityStateBasename initial ="
+          }
+        ]
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "generatorNamingCorrection"
+    },
+    {
+      "sequence": 164,
+      "timestamp": "2026-07-18T14:04:41.371Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagnonceAuthorityStateBasenameSpec.java",
+        "edits": [
+          {
+            "oldText": "        shouldBeARecord();\n        beConstructedWith(authority, State.OPEN, 0L, TOKEN);\n\n        MagnonceAuthorityStateBasename initial =",
+            "newText": "        shouldBeARecord();\n        beConstructedWith(authority, State.OPEN, 0L, TOKEN);\n        authority().shouldReturn(authority);\n        state().shouldReturn(State.OPEN);\n        nextCounter().shouldReturn(0L);\n        token().shouldReturn(TOKEN);\n        value().shouldReturn(OPEN_ZERO);\n\n        MagnonceAuthorityStateBasename initial ="
+          }
+        ]
+      },
+      "result": "Successfully replaced 1 block(s) in trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagnonceAuthorityStateBasenameSpec.java.",
+      "exitCode": 0,
+      "summary": "generatorNamingCorrection"
+    },
+    {
+      "sequence": 175,
+      "timestamp": "2026-07-18T14:04:56.806Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --dry-run --compile --compile-output target/javaspec-red2-classes --formatter pretty --profile java21 --resolve-pom pom.xml --class com.magrathea.trustengine.kms.encryption.MagnonceAuthorityStateBasename --example it_represents_only_canonical_checksum_bound_magnonce_authority_state_basenames --report target/javaspec-red2-report.json --generation-report target/javaspec-red2-generation-report.json",
+        "timeout": 180
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "meaningfulStructuralMissingSubjectRed"
+    },
+    {
+      "sequence": 176,
+      "timestamp": "2026-07-18T14:04:57.218Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --dry-run --compile --compile-output target/javaspec-red2-classes --formatter pretty --profile java21 --resolve-pom pom.xml --class com.magrathea.trustengine.kms.encryption.MagnonceAuthorityStateBasename --example it_represents_only_canonical_checksum_bound_magnonce_authority_state_basenames --report target/javaspec-red2-report.json --generation-report target/javaspec-red2-generation-report.json",
+        "timeout": 180
+      },
+      "result": "Found 1 specification(s) in src/test/java.\nWould update specification support: target/generated-sources/javaspec/spec/com/magrathea/trustengine/kms/encryption/MagnonceAuthorityStateBasenameSpecSupport.java\nspec.com.magrathea.trustengine.kms.encryption.MagnonceAuthorityStateBasenameSpec describes missing record com.magrathea.trustengine.kms.encryption.MagnonceAuthorityStateBasename.\nSpec file: src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagnonceAuthorityStateBasenameSpec.java\nTarget path: src/main/java/com/magrathea/trustengine/kms/encryption/MagnonceAuthorityStateBasename.java\nWould generate record skeleton: src/main/java/com/magrathea/trustengine/kms/encryption/MagnonceAuthorityStateBasename.java\nDry-run found pending generation/update work; no files were written.\n\n\nCommand exited with code 1",
+      "exitCode": 1,
+      "summary": "meaningfulStructuralMissingSubjectRed"
+    },
+    {
+      "sequence": 181,
+      "timestamp": "2026-07-18T14:05:02.871Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --generate --compile --compile-output target/javaspec-generated-red-classes --formatter pretty --profile java21 --resolve-pom pom.xml --class com.magrathea.trustengine.kms.encryption.MagnonceAuthorityStateBasename --example it_represents_only_canonical_checksum_bound_magnonce_authority_state_basenames --report target/javaspec-generated-red-report.json --generation-report target/javaspec-generated-red-generation-report.json",
+        "timeout": 180
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "javaspecGenerationAndGeneratedRed"
+    },
+    {
+      "sequence": 182,
+      "timestamp": "2026-07-18T14:05:03.823Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --generate --compile --compile-output target/javaspec-generated-red-classes --formatter pretty --profile java21 --resolve-pom pom.xml --class com.magrathea.trustengine.kms.encryption.MagnonceAuthorityStateBasename --example it_represents_only_canonical_checksum_bound_magnonce_authority_state_basenames --report target/javaspec-generated-red-report.json --generation-report target/javaspec-generated-red-generation-report.json",
+        "timeout": 180
+      },
+      "result": "Found 1 specification(s) in src/test/java.\nUpdated specification support: target/generated-sources/javaspec/spec/com/magrathea/trustengine/kms/encryption/MagnonceAuthorityStateBasenameSpecSupport.java\nspec.com.magrathea.trustengine.kms.encryption.MagnonceAuthorityStateBasenameSpec describes missing record com.magrathea.trustengine.kms.encryption.MagnonceAuthorityStateBasename.\nSpec file: src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagnonceAuthorityStateBasenameSpec.java\nTarget path: src/main/java/com/magrathea/trustengine/kms/encryption/MagnonceAuthorityStateBasename.java\nGenerated record skeleton: src/main/java/com/magrathea/trustengine/kms/encryption/MagnonceAuthorityStateBasename.java\nPending stubs: 1 (implement and remove the // javaspec:stub marker)\n  src/main/java/com/magrathea/trustengine/kms/encryption/MagnonceAuthorityStateBasename.java:7\nCompilation failed:\n  src/main/java/com/magrathea/trustengine/kms/encryption/MagnonceAuthorityStateBasename.java:3:79: error: cannot find symbol   symbol:   class State   location: class com.magrathea.trustengine.kms.encryption.MagnonceAuthorityStateBasename\n  src/main/java/com/magrathea/trustengine/kms/encryption/MagnonceAuthorityStateBasename.java:5:75: error: cannot find symbol   symbol:   class State   location: class com.magrathea.trustengine.kms.encryption.MagnonceAuthorityStateBasename\n  src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagnonceAuthorityStateBasenameSpec.java:5:79: error: cannot find symbol   symbol:   class State   location: class com.magrathea.trustengine.kms.encryption.MagnonceAuthorityStateBasename\n  src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagnonceAuthorityStateBasenameSpec.java:112:42: error: cannot find symbol   symbol:   class State   location: class spec.com.magrathea.trustengine.kms.encryption.MagnonceAuthorityStateBasenameSpec\n  target/generated-sources/javaspec/spec/com/magrathea/trustengine/kms/encryption/MagnonceAuthorityStateBasenameSpecSupport.java:16:81: error: cannot find symbol   symbol:   class State   location: class com.magrathea.trustengine.kms.encryption.MagnonceAuthorityStateBasename\n  target/generated-sources/javaspec/spec/com/magrathea/trustengine/kms/encryption/MagnonceAuthorityStateBasenameSpecSupport.java:40:66: error: cannot find symbol   symbol:   class State   location: class com.magrathea.trustengine.kms.encryption.MagnonceAuthorityStateBasename\n  target/generated-sources/javaspec/spec/com/magrathea/trustengine/kms/encryption/MagnonceAuthorityStateBasenameSpecSupport.java:44:69: error: cannot find symbol   symbol:   class State   location: class com.magrathea.trustengine.kms.encryption.MagnonceAuthorityStateBasename\n  target/generated-sources/javaspec/spec/com/magrathea/trustengine/kms/encryption/MagnonceAuthorityStateBasenameSpecSupport.java:9:84: error: cannot find symbol   symbol:   class State   location: class com.magrathea.trustengine.kms.encryption.MagnonceAuthorityStateBasename\n  src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagnonceAuthorityStateBasenameSpec.java:36:38: error: cannot find symbol   symbol:   variable State   location: class spec.com.magrathea.trustengine.kms.encryption.MagnonceAuthorityStateBasenameSpec\n  src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagnonceAuthorityStateBasenameSpec.java:37:20: error: cannot find symbol   symbol:   method shouldReturn(com.magrathea.trustengine.kms.encryption.MagnonceAuthority)   location: class com.magrathea.trustengine.kms.encryption.MagnonceAuthority\n  src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagnonceAuthorityStateBasenameSpec.java:38:30: error: cannot find symbol   symbol:   variable State   location: class spec.com.magrathea.trustengine.kms.encryption.MagnonceAuthorityStateBasenameSpec\n  src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagnonceAuthorityStateBasenameSpec.java:44:63: error: cannot find symbol   symbol:   variable State   location: class spec.com.magrathea.trustengine.kms.encryption.MagnonceAuthorityStateBasenameSpec\n  src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagnonceAuthorityStateBasenameSpec.java:46:38: error: cannot find symbol   symbol:   variable State   location: class spec.com.magrathea.trustengine.kms.encryption.MagnonceAuthorityStateBasenameSpec\n  src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagnonceAuthorityStateBasenameSpec.java:50:51: error: cannot find symbol   symbol:   method parse(com.magrathea.trustengine.kms.encryption.MagnonceAuthority,java.lang.String)   location: class com.magrathea.trustengine.kms.encryption.MagnonceAuthorityStateBasename\n  src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagnonceAuthorityStateBasenameSpec.java:52:47: error: cannot find symbol   symbol:   method parse(com.magrathea.trustengine.kms.encryption.MagnonceAuthority,java.lang.Object)   location: class com.magrathea.trustengine.kms.encryption.MagnonceAuthorityStateBasename\n  src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagnonceAuthorityStateBasenameSpec.java:55:36: error: cannot find symbol   symbol:   variable State   location: class spec.com.magrathea.trustengine.kms.encryption.MagnonceAuthorityStateBasenameSpec\n  src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagnonceAuthorityStateBasenameSpec.java:56:36: error: cannot find symbol   symbol:   variable State   location: class spec.com.magrathea.trustengine.kms.encryption.MagnonceAuthorityStateBasenameSpec\n  src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagnonceAuthorityStateBasenameSpec.java:57:36: error: cannot find symbol   symbol:   variable State   location: class spec.com.magrathea.trustengine.kms.encryption.MagnonceAuthorityStateBasenameSpec\n  src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagnonceAuthorityStateBasenameSpec.java:61:47: error: cannot find symbol   symbol:   class State   location: class com.magrathea.trustengine.kms.encryption.MagnonceAuthorityStateBasename\n  src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagnonceAuthorityStateBasenameSpec.java:64:70: error: cannot find symbol   symbol:   variable State   location: class spec.com.magrathea.trustengine.kms.encryption.MagnonceAuthorityStateBasenameSpec\n  src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagnonceAuthorityStateBasenameSpec.java:66:75: error: cannot find symbol   symbol:   variable State   location: class spec.com.magrathea.trustengine.kms.encryption.MagnonceAuthorityStateBasenameSpec\n  src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagnonceAuthorityStateBasenameSpec.java:68:28: error: cannot find symbol   symbol:   variable State   location: class spec.com.magrathea.trustengine.kms.encryption.MagnonceAuthorityStateBasenameSpec\n  src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagnonceAuthorityStateBasenameSpec.java:69:75: error: cannot find symbol   symbol:   variable State   location: class spec.com.magrathea.trustengine.kms.encryption.MagnonceAuthorityStateBasenameSpec\n  src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagnonceAuthorityStateBasenameSpec.java:71:28: error: cannot find symbol   symbol:   variable State   location: class spec.com.magrathea.trustengine.kms.encryption.MagnonceAuthorityStateBasenameSpec\n  src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagnonceAuthorityStateBasenameSpec.java:72:75: error: cannot find symbol   symbol:   variable State   location: class spec.com.magrathea.trustengine.kms.encryption.MagnonceAuthorityStateBasenameSpec\n  src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagnonceAuthorityStateBasenameSpec.java:75:17: error: cannot find symbol   symbol:   variable State   location: class spec.com.magrathea.trustengine.kms.encryption.MagnonceAuthorityStateBasenameSpec\n  src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagnonceAuthorityStateBasenameSpec.java:80:17: error: cannot find symbol   symbol:   variable State   location: class spec.com.magrathea.trustengine.kms.encryption.MagnonceAuthorityStateBasenameSpec\n  src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagnonceAuthorityStateBasenameSpec.java:87:59: error: cannot find symbol   symbol:   method parse(com.magrathea.trustengine.kms.encryption.MagnonceAuthority,java.lang.String)   location: class com.magrathea.trustengine.kms.encryption.MagnonceAuthorityStateBasename\n  src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagnonceAuthorityStateBasenameSpec.java:88:59: error: cannot find symbol   symbol:   method parse(<nulltype>,java.lang.String)   location: class com.magrathea.trustengine.kms.encryption.MagnonceAuthorityStateBasename\n  src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagnonceAuthorityStateBasenameSpec.java:89:59: error: cannot find symbol   symbol:   method parse(com.magrathea.trustengine.kms.encryption.MagnonceAuthority,<nulltype>)   location: class com.magrathea.trustengine.kms.encryption.MagnonceAuthorityStateBasename\n  src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagnonceAuthorityStateBasenameSpec.java:107:63: error: cannot find symbol   symbol:   method parse(com.magrathea.trustengine.kms.encryption.MagnonceAuthority,java.lang.String)   location: class com.magrathea.trustengine.kms.encryption.MagnonceAuthorityStateBasename\n  src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagnonceAuthorityStateBasenameSpec.java:116:51: error: cannot find symbol   symbol:   method parse(com.magrathea.trustengine.kms.encryption.MagnonceAuthority,java.lang.String)   location: class com.magrathea.trustengine.kms.encryption.MagnonceAuthorityStateBasename\n  src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagnonceAuthorityStateBasenameSpec.java:119:31: error: authority() in spec.com.magrathea.trustengine.kms.encryption.MagnonceAuthorityStateBasenameSpec cannot override authority() in spec.com.magrathea.trustengine.kms.encryption.MagnonceAuthorityStateBasenameSpecSupport   attempting to assign weaker access privileges; was protected\n\n\nCommand exited with code 1",
+      "exitCode": 1,
+      "summary": "javaspecGenerationAndGeneratedRed"
+    },
+    {
+      "sequence": 187,
+      "timestamp": "2026-07-18T14:05:13.836Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "read",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/MagnonceAuthorityStateBasename.java"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "generatedSubjectSupportAndGenerationReport"
+    },
+    {
+      "sequence": 188,
+      "timestamp": "2026-07-18T14:05:13.836Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "read",
+      "arguments": {
+        "path": "trust-engine-kms-domain/target/generated-sources/javaspec/spec/com/magrathea/trustengine/kms/encryption/MagnonceAuthorityStateBasenameSpecSupport.java"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "generatedSubjectSupportAndGenerationReport"
+    },
+    {
+      "sequence": 189,
+      "timestamp": "2026-07-18T14:05:13.836Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "read",
+      "arguments": {
+        "path": "trust-engine-kms-domain/target/javaspec-generated-red-generation-report.json"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "generatedSubjectSupportAndGenerationReport"
+    },
+    {
+      "sequence": 190,
+      "timestamp": "2026-07-18T14:05:13.836Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "read",
+      "arguments": {
+        "path": "trust-engine-kms-domain/target/generated-sources/javaspec/spec/com/magrathea/trustengine/kms/encryption/MagnonceAuthorityStateBasenameSpecSupport.java"
+      },
+      "result": "package spec.com.magrathea.trustengine.kms.encryption;\n\nimport com.magrathea.trustengine.kms.encryption.MagnonceAuthority;\nimport com.magrathea.trustengine.kms.encryption.MagnonceAuthorityStateBasename;\n\npublic class MagnonceAuthorityStateBasenameSpecSupport extends io.github.jvmspec.api.ObjectBehavior<MagnonceAuthorityStateBasename> {\n    public MagnonceAuthorityStateBasenameSpecSupport() {\n        super(MagnonceAuthorityStateBasename.class);\n        beConstructedWith((MagnonceAuthority) null, (MagnonceAuthorityStateBasename.State) null, 0L, (Object) null);\n    }\n\n    protected io.github.jvmspec.matcher.Matchable<MagnonceAuthority> authority() {\n        return match(subject().authority());\n    }\n\n    protected io.github.jvmspec.matcher.Matchable<MagnonceAuthorityStateBasename.State> state() {\n        return match(subject().state());\n    }\n\n    protected io.github.jvmspec.matcher.Matchable<Long> nextCounter() {\n        return match(subject().nextCounter());\n    }\n\n    protected io.github.jvmspec.matcher.Matchable<Object> token() {\n        return match(subject().token());\n    }\n\n    protected io.github.jvmspec.matcher.Matchable<Object> value() {\n        return match(subject().value());\n    }\n\n    protected void shouldHaveAuthority(MagnonceAuthority expected) {\n        authority().shouldReturn(expected);\n    }\n\n    protected void shouldNotHaveAuthority(MagnonceAuthority unexpected) {\n        authority().shouldNotReturn(unexpected);\n    }\n\n    protected void shouldHaveState(MagnonceAuthorityStateBasename.State expected) {\n        state().shouldReturn(expected);\n    }\n\n    protected void shouldNotHaveState(MagnonceAuthorityStateBasename.State unexpected) {\n        state().shouldNotReturn(unexpected);\n    }\n\n    protected void shouldHaveNextCounter(Long expected) {\n        nextCounter().shouldReturn(expected);\n    }\n\n    protected void shouldNotHaveNextCounter(Long unexpected) {\n        nextCounter().shouldNotReturn(unexpected);\n    }\n\n    protected void shouldHaveToken(Object expected) {\n        token().shouldReturn(expected);\n    }\n\n    protected void shouldNotHaveToken(Object unexpected) {\n        token().shouldNotReturn(unexpected);\n    }\n\n    protected void shouldHaveValue(Object expected) {\n        value().shouldReturn(expected);\n    }\n\n    protected void shouldNotHaveValue(Object unexpected) {\n        value().shouldNotReturn(unexpected);\n    }\n\n    @Override\n    public MagnonceAuthorityStateBasenameThrowExpectation shouldThrow(Class<? extends Throwable> expectedType) {\n        return new MagnonceAuthorityStateBasenameThrowExpectation(expectedType);\n    }\n\n    protected class MagnonceAuthorityStateBasenameThrowExpectation extends io.github.jvmspec.api.ObjectBehavior.ThrowExpectation {\n        protected MagnonceAuthorityStateBasenameThrowExpectation(Class<? extends Throwable> expectedType) {\n            super(MagnonceAuthorityStateBasenameSpecSupport.this, expectedType);\n        }\n\n        public void duringAuthority() {\n            during(new io.github.jvmspec.api.ObjectBehavior.ThrowingRunnable() {\n                @Override\n                public void run() throws Throwable {\n                    subject().authority();\n                }\n            });\n        }\n\n        public void duringState() {\n            during(new io.github.jvmspec.api.ObjectBehavior.ThrowingRunnable() {\n                @Override\n                public void run() throws Throwable {\n                    subject().state();\n                }\n            });\n        }\n\n        public void duringNextCounter() {\n            during(new io.github.jvmspec.api.ObjectBehavior.ThrowingRunnable() {\n                @Override\n                public void run() throws Throwable {\n                    subject().nextCounter();\n                }\n            });\n        }\n\n        public void duringToken() {\n            during(new io.github.jvmspec.api.ObjectBehavior.ThrowingRunnable() {\n                @Override\n                public void run() throws Throwable {\n                    subject().token();\n                }\n            });\n        }\n\n        public void duringValue() {\n            during(new io.github.jvmspec.api.ObjectBehavior.ThrowingRunnable() {\n                @Override\n                public void run() throws Throwable {\n                    subject().value();\n                }\n            });\n        }\n    }\n}\n",
+      "exitCode": 0,
+      "summary": "generatedSubjectSupportAndGenerationReport"
+    },
+    {
+      "sequence": 191,
+      "timestamp": "2026-07-18T14:05:13.836Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "read",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/MagnonceAuthorityStateBasename.java"
+      },
+      "result": "package com.magrathea.trustengine.kms.encryption;\n\nimport com.magrathea.trustengine.kms.encryption.MagnonceAuthorityStateBasename.State;\n\npublic record MagnonceAuthorityStateBasename(MagnonceAuthority authority, State state, long nextCounter, Object token) {\n    public Object value() {\n        // javaspec:stub\n        return null;\n    }\n}\n",
+      "exitCode": 0,
+      "summary": "generatedSubjectSupportAndGenerationReport"
+    },
+    {
+      "sequence": 192,
+      "timestamp": "2026-07-18T14:05:13.836Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "read",
+      "arguments": {
+        "path": "trust-engine-kms-domain/target/javaspec-generated-red-generation-report.json"
+      },
+      "result": "{\n  \"schemaVersion\": 1,\n  \"outcome\": \"FAILED\",\n  \"exitCode\": 1,\n  \"proceed\": true,\n  \"actions\": [\n    {\"kind\": \"TYPE_SKELETON\", \"path\": \"com/magrathea/trustengine/kms/encryption/MagnonceAuthorityStateBasename.java\", \"status\": \"APPLIED\"},\n    {\"kind\": \"SPEC_SUPPORT\", \"path\": \"spec/com/magrathea/trustengine/kms/encryption/MagnonceAuthorityStateBasenameSpecSupport.java\", \"status\": \"APPLIED\"}\n  ],\n  \"appliedWrites\": 2,\n  \"pendingGenerationWork\": 0,\n  \"pendingStubs\": [\n    {\"path\": \"com/magrathea/trustengine/kms/encryption/MagnonceAuthorityStateBasename.java\", \"line\": 7}\n  ]\n}\n",
+      "exitCode": 0,
+      "summary": "generatedSubjectSupportAndGenerationReport"
+    },
+    {
+      "sequence": 199,
+      "timestamp": "2026-07-18T14:05:50.134Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagnonceAuthorityStateBasenameSpec.java",
+        "edits": [
+          {
+            "oldText": "        MagnonceAuthority authority = authority();",
+            "newText": "        MagnonceAuthority authority = canonicalAuthority();"
+          },
+          {
+            "oldText": "    private MagnonceAuthority authority() {",
+            "newText": "    private MagnonceAuthority canonicalAuthority() {"
+          }
+        ]
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "postGenerationSpecificationHelperCorrection"
+    },
+    {
+      "sequence": 200,
+      "timestamp": "2026-07-18T14:05:50.135Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagnonceAuthorityStateBasenameSpec.java",
+        "edits": [
+          {
+            "oldText": "        MagnonceAuthority authority = authority();",
+            "newText": "        MagnonceAuthority authority = canonicalAuthority();"
+          },
+          {
+            "oldText": "    private MagnonceAuthority authority() {",
+            "newText": "    private MagnonceAuthority canonicalAuthority() {"
+          }
+        ]
+      },
+      "result": "Successfully replaced 2 block(s) in trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagnonceAuthorityStateBasenameSpec.java.",
+      "exitCode": 0,
+      "summary": "postGenerationSpecificationHelperCorrection"
+    },
+    {
+      "sequence": 211,
+      "timestamp": "2026-07-18T14:06:18.621Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/MagnonceAuthorityStateBasename.java",
+        "edits": [
+          {
+            "oldText": "import com.magrathea.trustengine.kms.encryption.MagnonceAuthorityStateBasename.State;\n\npublic record MagnonceAuthorityStateBasename(MagnonceAuthority authority, State state, long nextCounter, Object token) {\n    public Object value() {\n        // javaspec:stub\n        return null;\n    }\n}",
+            "newText": "import java.nio.ByteBuffer;\nimport java.nio.charset.StandardCharsets;\nimport java.security.MessageDigest;\nimport java.security.NoSuchAlgorithmException;\nimport java.util.Arrays;\nimport java.util.HexFormat;\nimport java.util.Locale;\nimport java.util.UUID;\nimport java.util.regex.Matcher;\nimport java.util.regex.Pattern;\n\npublic record MagnonceAuthorityStateBasename(\n        MagnonceAuthority authority, State state, long nextCounter, UUID token) {\n    private static final byte[] CHECKSUM_DOMAIN =\n            \"MAGNONCE-STATE-NAME-V1\".getBytes(StandardCharsets.US_ASCII);\n    private static final Pattern CANONICAL_VALUE = Pattern.compile(\n            \"magnonce-v1-(OPEN|CLOSED)-([0-9]{10})-\"\n                    + \"([0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-\"\n                    + \"[0-9a-f]{12})-([0-9a-f]{64})\\\\.authority\");\n    private static final long TERMINAL_COUNTER = 4_294_967_296L;\n    private static final int AUTHORITY_CHECKSUM_LENGTH = 32;\n\n    public MagnonceAuthorityStateBasename {\n        if (authority == null\n                || state == null\n                || token == null\n                || token.version() != 4\n                || token.variant() != 2\n                || nextCounter < 0\n                || nextCounter > maximumCounter(state)) {\n            throw new InvalidMagnonceAuthorityStateBasenameException();\n        }\n    }\n\n    public String value() {\n        return String.format(\n                Locale.ROOT,\n                \"magnonce-v1-%s-%010d-%s-%s.authority\",\n                state,\n                nextCounter,\n                token,\n                checksum());\n    }\n\n    public static MagnonceAuthorityStateBasename parse(\n            MagnonceAuthority authority, String value) {\n        if (authority == null || value == null) {\n            throw new InvalidMagnonceAuthorityStateBasenameException();\n        }\n\n        Matcher fields = CANONICAL_VALUE.matcher(value);\n        if (!fields.matches()) {\n            throw new InvalidMagnonceAuthorityStateBasenameException();\n        }\n\n        try {\n            MagnonceAuthorityStateBasename parsed = new MagnonceAuthorityStateBasename(\n                    authority,\n                    State.valueOf(fields.group(1)),\n                    Long.parseLong(fields.group(2)),\n                    UUID.fromString(fields.group(3)));\n            if (!parsed.value().equals(value)) {\n                throw new InvalidMagnonceAuthorityStateBasenameException();\n            }\n            return parsed;\n        } catch (IllegalArgumentException invalidValue) {\n            if (invalidValue instanceof InvalidMagnonceAuthorityStateBasenameException typed) {\n                throw typed;\n            }\n            throw new InvalidMagnonceAuthorityStateBasenameException();\n        }\n    }\n\n    private static long maximumCounter(State state) {\n        return state == State.OPEN ? TERMINAL_COUNTER - 1 : TERMINAL_COUNTER;\n    }\n\n    private String checksum() {\n        byte[] encodedAuthority = authority.encode();\n        byte[] authorityChecksum = Arrays.copyOfRange(\n                encodedAuthority,\n                encodedAuthority.length - AUTHORITY_CHECKSUM_LENGTH,\n                encodedAuthority.length);\n        ByteBuffer dynamicState = ByteBuffer.allocate(1 + Long.BYTES + 2 * Long.BYTES)\n                .put((byte) (state == State.OPEN ? 0 : 1))\n                .putLong(nextCounter)\n                .putLong(token.getMostSignificantBits())\n                .putLong(token.getLeastSignificantBits());\n        try {\n            MessageDigest digest = MessageDigest.getInstance(\"SHA-256\");\n            digest.update(CHECKSUM_DOMAIN);\n            digest.update(authorityChecksum);\n            return HexFormat.of().formatHex(digest.digest(dynamicState.array()));\n        } catch (NoSuchAlgorithmException unavailableSha256) {\n            throw new IllegalStateException(\"SHA-256 is unavailable\", unavailableSha256);\n        }\n    }\n\n    public enum State {\n        OPEN,\n        CLOSED\n    }\n}"
+          }
+        ]
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "authorityStateGreenEdit"
+    },
+    {
+      "sequence": 212,
+      "timestamp": "2026-07-18T14:06:18.621Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "edit",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/MagnonceAuthorityStateBasename.java",
+        "edits": [
+          {
+            "oldText": "import com.magrathea.trustengine.kms.encryption.MagnonceAuthorityStateBasename.State;\n\npublic record MagnonceAuthorityStateBasename(MagnonceAuthority authority, State state, long nextCounter, Object token) {\n    public Object value() {\n        // javaspec:stub\n        return null;\n    }\n}",
+            "newText": "import java.nio.ByteBuffer;\nimport java.nio.charset.StandardCharsets;\nimport java.security.MessageDigest;\nimport java.security.NoSuchAlgorithmException;\nimport java.util.Arrays;\nimport java.util.HexFormat;\nimport java.util.Locale;\nimport java.util.UUID;\nimport java.util.regex.Matcher;\nimport java.util.regex.Pattern;\n\npublic record MagnonceAuthorityStateBasename(\n        MagnonceAuthority authority, State state, long nextCounter, UUID token) {\n    private static final byte[] CHECKSUM_DOMAIN =\n            \"MAGNONCE-STATE-NAME-V1\".getBytes(StandardCharsets.US_ASCII);\n    private static final Pattern CANONICAL_VALUE = Pattern.compile(\n            \"magnonce-v1-(OPEN|CLOSED)-([0-9]{10})-\"\n                    + \"([0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-\"\n                    + \"[0-9a-f]{12})-([0-9a-f]{64})\\\\.authority\");\n    private static final long TERMINAL_COUNTER = 4_294_967_296L;\n    private static final int AUTHORITY_CHECKSUM_LENGTH = 32;\n\n    public MagnonceAuthorityStateBasename {\n        if (authority == null\n                || state == null\n                || token == null\n                || token.version() != 4\n                || token.variant() != 2\n                || nextCounter < 0\n                || nextCounter > maximumCounter(state)) {\n            throw new InvalidMagnonceAuthorityStateBasenameException();\n        }\n    }\n\n    public String value() {\n        return String.format(\n                Locale.ROOT,\n                \"magnonce-v1-%s-%010d-%s-%s.authority\",\n                state,\n                nextCounter,\n                token,\n                checksum());\n    }\n\n    public static MagnonceAuthorityStateBasename parse(\n            MagnonceAuthority authority, String value) {\n        if (authority == null || value == null) {\n            throw new InvalidMagnonceAuthorityStateBasenameException();\n        }\n\n        Matcher fields = CANONICAL_VALUE.matcher(value);\n        if (!fields.matches()) {\n            throw new InvalidMagnonceAuthorityStateBasenameException();\n        }\n\n        try {\n            MagnonceAuthorityStateBasename parsed = new MagnonceAuthorityStateBasename(\n                    authority,\n                    State.valueOf(fields.group(1)),\n                    Long.parseLong(fields.group(2)),\n                    UUID.fromString(fields.group(3)));\n            if (!parsed.value().equals(value)) {\n                throw new InvalidMagnonceAuthorityStateBasenameException();\n            }\n            return parsed;\n        } catch (IllegalArgumentException invalidValue) {\n            if (invalidValue instanceof InvalidMagnonceAuthorityStateBasenameException typed) {\n                throw typed;\n            }\n            throw new InvalidMagnonceAuthorityStateBasenameException();\n        }\n    }\n\n    private static long maximumCounter(State state) {\n        return state == State.OPEN ? TERMINAL_COUNTER - 1 : TERMINAL_COUNTER;\n    }\n\n    private String checksum() {\n        byte[] encodedAuthority = authority.encode();\n        byte[] authorityChecksum = Arrays.copyOfRange(\n                encodedAuthority,\n                encodedAuthority.length - AUTHORITY_CHECKSUM_LENGTH,\n                encodedAuthority.length);\n        ByteBuffer dynamicState = ByteBuffer.allocate(1 + Long.BYTES + 2 * Long.BYTES)\n                .put((byte) (state == State.OPEN ? 0 : 1))\n                .putLong(nextCounter)\n                .putLong(token.getMostSignificantBits())\n                .putLong(token.getLeastSignificantBits());\n        try {\n            MessageDigest digest = MessageDigest.getInstance(\"SHA-256\");\n            digest.update(CHECKSUM_DOMAIN);\n            digest.update(authorityChecksum);\n            return HexFormat.of().formatHex(digest.digest(dynamicState.array()));\n        } catch (NoSuchAlgorithmException unavailableSha256) {\n            throw new IllegalStateException(\"SHA-256 is unavailable\", unavailableSha256);\n        }\n    }\n\n    public enum State {\n        OPEN,\n        CLOSED\n    }\n}"
+          }
+        ]
+      },
+      "result": "Successfully replaced 1 block(s) in trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/MagnonceAuthorityStateBasename.java.",
+      "exitCode": 0,
+      "summary": "authorityStateGreenEdit"
+    },
+    {
+      "sequence": 223,
+      "timestamp": "2026-07-18T14:06:28.469Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "write",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidMagnonceAuthorityStateBasenameException.java",
+        "content": "package com.magrathea.trustengine.kms.encryption;\n\npublic final class InvalidMagnonceAuthorityStateBasenameException extends IllegalArgumentException {\n    private static final String CODE = \"INVALID_MAGNONCE_AUTHORITY_STATE_BASENAME\";\n    private static final String MESSAGE = \"MAGNONCE authority-state basename is invalid\";\n\n    InvalidMagnonceAuthorityStateBasenameException() {\n        super(MESSAGE);\n    }\n\n    public String code() {\n        return CODE;\n    }\n}\n"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "typedExceptionWrite"
+    },
+    {
+      "sequence": 224,
+      "timestamp": "2026-07-18T14:06:28.470Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "write",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidMagnonceAuthorityStateBasenameException.java",
+        "content": "package com.magrathea.trustengine.kms.encryption;\n\npublic final class InvalidMagnonceAuthorityStateBasenameException extends IllegalArgumentException {\n    private static final String CODE = \"INVALID_MAGNONCE_AUTHORITY_STATE_BASENAME\";\n    private static final String MESSAGE = \"MAGNONCE authority-state basename is invalid\";\n\n    InvalidMagnonceAuthorityStateBasenameException() {\n        super(MESSAGE);\n    }\n\n    public String code() {\n        return CODE;\n    }\n}\n"
+      },
+      "result": "Successfully wrote 469 bytes to trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidMagnonceAuthorityStateBasenameException.java",
+      "exitCode": 0,
+      "summary": "typedExceptionWrite"
+    },
+    {
+      "sequence": 235,
+      "timestamp": "2026-07-18T14:06:41.390Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --compile-output target/javaspec-green-selected-classes --formatter pretty --profile java21 --resolve-pom pom.xml --class com.magrathea.trustengine.kms.encryption.MagnonceAuthorityStateBasename --example it_represents_only_canonical_checksum_bound_magnonce_authority_state_basenames --report target/javaspec-green-selected-report.json --generation-report target/javaspec-green-selected-generation-report.json",
+        "timeout": 180
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "selectedGreenOne"
+    },
+    {
+      "sequence": 236,
+      "timestamp": "2026-07-18T14:06:42.765Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --compile-output target/javaspec-green-selected-classes --formatter pretty --profile java21 --resolve-pom pom.xml --class com.magrathea.trustengine.kms.encryption.MagnonceAuthorityStateBasename --example it_represents_only_canonical_checksum_bound_magnonce_authority_state_basenames --report target/javaspec-green-selected-report.json --generation-report target/javaspec-green-selected-generation-report.json",
+        "timeout": 180
+      },
+      "result": "Found 1 specification(s) in src/test/java.\nspec.com.magrathea.trustengine.kms.encryption.MagnonceAuthorityStateBasenameSpec describes record com.magrathea.trustengine.kms.encryption.MagnonceAuthorityStateBasename; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/encryption/MagnonceAuthorityStateBasename.java\nCompiled 125 source file(s) to target/javaspec-green-selected-classes.\nExample results:\n  PASSED spec.com.magrathea.trustengine.kms.encryption.MagnonceAuthorityStateBasenameSpec#it_represents_only_canonical_checksum_bound_magnonce_authority_state_basenames (it represents only canonical checksum bound magnonce authority state basenames)\nExamples: 1 total, 1 passed, 0 failed, 0 broken, 0 skipped, 0 pending.\n",
+      "exitCode": 0,
+      "summary": "selectedGreenOne"
+    },
+    {
+      "sequence": 247,
+      "timestamp": "2026-07-18T14:07:00.386Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "support=trust-engine-kms-domain/target/generated-sources/javaspec/spec/com/magrathea/trustengine/kms/encryption/MagnonceAuthorityStateBasenameSpecSupport.java; rg -n \"MagnonceAuthorityStateBasename\\.State\" \"$support\"; if rg -n \"com\\.magrathea\\.trustengine\\.kms\\.encryption\\.State\" \"$support\"; then printf '%s\\n' 'ERROR: package-level State reference found' >&2; exit 1; else printf '%s\\n' 'Verified: generated support contains no package-level State reference.'; fi; test -f trust-engine-kms-domain/target/javaspec-green-selected-classes/spec/com/magrathea/trustengine/kms/encryption/MagnonceAuthorityStateBasenameSpecSupport.class && printf '%s\\n' 'Verified: generated support compiled from the fresh selected output.'",
+        "timeout": 20
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "freshSelectedNestedTypeSupportProof"
+    },
+    {
+      "sequence": 248,
+      "timestamp": "2026-07-18T14:07:00.388Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "support=trust-engine-kms-domain/target/generated-sources/javaspec/spec/com/magrathea/trustengine/kms/encryption/MagnonceAuthorityStateBasenameSpecSupport.java; rg -n \"MagnonceAuthorityStateBasename\\.State\" \"$support\"; if rg -n \"com\\.magrathea\\.trustengine\\.kms\\.encryption\\.State\" \"$support\"; then printf '%s\\n' 'ERROR: package-level State reference found' >&2; exit 1; else printf '%s\\n' 'Verified: generated support contains no package-level State reference.'; fi; test -f trust-engine-kms-domain/target/javaspec-green-selected-classes/spec/com/magrathea/trustengine/kms/encryption/MagnonceAuthorityStateBasenameSpecSupport.class && printf '%s\\n' 'Verified: generated support compiled from the fresh selected output.'",
+        "timeout": 20
+      },
+      "result": "9:        beConstructedWith((MagnonceAuthority) null, (MagnonceAuthorityStateBasename.State) null, 0L, (Object) null);\n16:    protected io.github.jvmspec.matcher.Matchable<MagnonceAuthorityStateBasename.State> state() {\n40:    protected void shouldHaveState(MagnonceAuthorityStateBasename.State expected) {\n44:    protected void shouldNotHaveState(MagnonceAuthorityStateBasename.State unexpected) {\nVerified: generated support contains no package-level State reference.\nVerified: generated support compiled from the fresh selected output.\n",
+      "exitCode": 0,
+      "summary": "freshSelectedNestedTypeSupportProof"
+    },
+    {
+      "sequence": 253,
+      "timestamp": "2026-07-18T14:07:04.185Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --compile-output target/javaspec-green-subject-classes --formatter pretty --profile java21 --resolve-pom pom.xml --class com.magrathea.trustengine.kms.encryption.MagnonceAuthorityStateBasename --report target/javaspec-green-subject-report.json --generation-report target/javaspec-green-subject-generation-report.json",
+        "timeout": 180
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "completeSubjectGreenOne"
+    },
+    {
+      "sequence": 254,
+      "timestamp": "2026-07-18T14:07:05.653Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --compile-output target/javaspec-green-subject-classes --formatter pretty --profile java21 --resolve-pom pom.xml --class com.magrathea.trustengine.kms.encryption.MagnonceAuthorityStateBasename --report target/javaspec-green-subject-report.json --generation-report target/javaspec-green-subject-generation-report.json",
+        "timeout": 180
+      },
+      "result": "Found 1 specification(s) in src/test/java.\nspec.com.magrathea.trustengine.kms.encryption.MagnonceAuthorityStateBasenameSpec describes record com.magrathea.trustengine.kms.encryption.MagnonceAuthorityStateBasename; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/encryption/MagnonceAuthorityStateBasename.java\nCompiled 125 source file(s) to target/javaspec-green-subject-classes.\nExample results:\n  PASSED spec.com.magrathea.trustengine.kms.encryption.MagnonceAuthorityStateBasenameSpec#it_represents_only_canonical_checksum_bound_magnonce_authority_state_basenames (it represents only canonical checksum bound magnonce authority state basenames)\nExamples: 1 total, 1 passed, 0 failed, 0 broken, 0 skipped, 0 pending.\n",
+      "exitCode": 0,
+      "summary": "completeSubjectGreenOne"
+    },
+    {
+      "sequence": 259,
+      "timestamp": "2026-07-18T14:07:13.232Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --compile-output target/javaspec-green-full-classes --formatter pretty --profile java21 --resolve-pom pom.xml --report target/javaspec-green-full-report.json --generation-report target/javaspec-green-full-generation-report.json",
+        "timeout": 240
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "fullDomainGreenSixtyOne"
+    },
+    {
+      "sequence": 260,
+      "timestamp": "2026-07-18T14:07:14.710Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "cd trust-engine-kms-domain && ../bin/javaspec run --compile --compile-output target/javaspec-green-full-classes --formatter pretty --profile java21 --resolve-pom pom.xml --report target/javaspec-green-full-report.json --generation-report target/javaspec-green-full-generation-report.json",
+        "timeout": 240
+      },
+      "result": "Found 44 specification(s) in src/test/java.\nspec.com.magrathea.trustengine.kms.encryption.AesKeyUseAuditEventSpec describes record com.magrathea.trustengine.kms.encryption.AesKeyUseAuditEvent; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEvent.java\nspec.com.magrathea.trustengine.kms.encryption.AesKeyUseAuditEventTypeSpec describes enum com.magrathea.trustengine.kms.encryption.AesKeyUseAuditEventType; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEventType.java\nspec.com.magrathea.trustengine.kms.encryption.AesKeyUseAuditOutcomeSpec describes enum com.magrathea.trustengine.kms.encryption.AesKeyUseAuditOutcome; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditOutcome.java\nspec.com.magrathea.trustengine.kms.encryption.AesOperationFailureCodeSpec describes enum com.magrathea.trustengine.kms.encryption.AesOperationFailureCode; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/encryption/AesOperationFailureCode.java\nspec.com.magrathea.trustengine.kms.encryption.KmsEncryptionSchemeSpec describes enum com.magrathea.trustengine.kms.encryption.KmsEncryptionScheme; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/encryption/KmsEncryptionScheme.java\nspec.com.magrathea.trustengine.kms.encryption.MagnonceAuthoritySpec describes record com.magrathea.trustengine.kms.encryption.MagnonceAuthority; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/encryption/MagnonceAuthority.java\nspec.com.magrathea.trustengine.kms.encryption.MagnonceAuthorityStateBasenameSpec describes record com.magrathea.trustengine.kms.encryption.MagnonceAuthorityStateBasename; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/encryption/MagnonceAuthorityStateBasename.java\nspec.com.magrathea.trustengine.kms.encryption.MagnonceDirectoryBasenameSpec describes record com.magrathea.trustengine.kms.encryption.MagnonceDirectoryBasename; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/encryption/MagnonceDirectoryBasename.java\nspec.com.magrathea.trustengine.kms.encryption.MagraeadEnvelopeSpec describes record com.magrathea.trustengine.kms.encryption.MagraeadEnvelope; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/encryption/MagraeadEnvelope.java\nspec.com.magrathea.trustengine.kms.encryption.NonceFixedFieldSpec describes record com.magrathea.trustengine.kms.encryption.NonceFixedField; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/encryption/NonceFixedField.java\nspec.com.magrathea.trustengine.kms.encryption.NonceHighWaterSpec describes record com.magrathea.trustengine.kms.encryption.NonceHighWater; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/encryption/NonceHighWater.java\nspec.com.magrathea.trustengine.kms.key.DestructionOperationIdSpec describes record com.magrathea.trustengine.kms.key.DestructionOperationId; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/DestructionOperationId.java\nspec.com.magrathea.trustengine.kms.key.KeyHandleSpec describes record com.magrathea.trustengine.kms.key.KeyHandle; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KeyHandle.java\nspec.com.magrathea.trustengine.kms.key.KeyLifecycleStateSpec describes enum com.magrathea.trustengine.kms.key.KeyLifecycleState; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KeyLifecycleState.java\nspec.com.magrathea.trustengine.kms.key.KeyMetadataSpec describes record com.magrathea.trustengine.kms.key.KeyMetadata; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KeyMetadata.java\nspec.com.magrathea.trustengine.kms.key.KeyOriginSpec describes enum com.magrathea.trustengine.kms.key.KeyOrigin; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KeyOrigin.java\nspec.com.magrathea.trustengine.kms.key.KmsKeyAlgorithmSpec describes enum com.magrathea.trustengine.kms.key.KmsKeyAlgorithm; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KmsKeyAlgorithm.java\nspec.com.magrathea.trustengine.kms.key.KmsKeyUsageSpec describes enum com.magrathea.trustengine.kms.key.KmsKeyUsage; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/key/KmsKeyUsage.java\nspec.com.magrathea.trustengine.kms.policy.PolicyDecisionEffectSpec describes enum com.magrathea.trustengine.kms.policy.PolicyDecisionEffect; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyDecisionEffect.java\nspec.com.magrathea.trustengine.kms.policy.PolicyDecisionSpec describes record com.magrathea.trustengine.kms.policy.PolicyDecision; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyDecision.java\nspec.com.magrathea.trustengine.kms.policy.PolicyDenialEventSpec describes record com.magrathea.trustengine.kms.policy.PolicyDenialEvent; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyDenialEvent.java\nspec.com.magrathea.trustengine.kms.policy.PolicyEffectSpec describes enum com.magrathea.trustengine.kms.policy.PolicyEffect; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyEffect.java\nspec.com.magrathea.trustengine.kms.policy.PolicyEvaluationIdSpec describes record com.magrathea.trustengine.kms.policy.PolicyEvaluationId; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyEvaluationId.java\nspec.com.magrathea.trustengine.kms.policy.PolicyEvaluatorSpec describes com.magrathea.trustengine.kms.policy.PolicyEvaluator; class exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyEvaluator.java\nspec.com.magrathea.trustengine.kms.policy.PolicyIdSpec describes record com.magrathea.trustengine.kms.policy.PolicyId; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyId.java\nspec.com.magrathea.trustengine.kms.policy.PolicyOperationSpec describes enum com.magrathea.trustengine.kms.policy.PolicyOperation; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyOperation.java\nspec.com.magrathea.trustengine.kms.policy.PolicyRuleIdSpec describes record com.magrathea.trustengine.kms.policy.PolicyRuleId; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyRuleId.java\nspec.com.magrathea.trustengine.kms.policy.PolicyRuleSpec describes record com.magrathea.trustengine.kms.policy.PolicyRule; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyRule.java\nspec.com.magrathea.trustengine.kms.policy.PolicySnapshotSpec describes record com.magrathea.trustengine.kms.policy.PolicySnapshot; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicySnapshot.java\nspec.com.magrathea.trustengine.kms.policy.PolicyVersionSpec describes record com.magrathea.trustengine.kms.policy.PolicyVersion; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/policy/PolicyVersion.java\nspec.com.magrathea.trustengine.kms.signing.Sha256PrehashedDigestSpec describes record com.magrathea.trustengine.kms.signing.Sha256PrehashedDigest; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/Sha256PrehashedDigest.java\nspec.com.magrathea.trustengine.kms.signing.SigningAuditEventIdSpec describes record com.magrathea.trustengine.kms.signing.SigningAuditEventId; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningAuditEventId.java\nspec.com.magrathea.trustengine.kms.signing.SigningAuditEventTypeSpec describes enum com.magrathea.trustengine.kms.signing.SigningAuditEventType; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningAuditEventType.java\nspec.com.magrathea.trustengine.kms.signing.SigningFailureResultSpec describes record com.magrathea.trustengine.kms.signing.SigningFailureResult; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningFailureResult.java\nspec.com.magrathea.trustengine.kms.signing.SigningOperationIdSpec describes record com.magrathea.trustengine.kms.signing.SigningOperationId; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationId.java\nspec.com.magrathea.trustengine.kms.signing.SigningOperationKindSpec describes enum com.magrathea.trustengine.kms.signing.SigningOperationKind; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationKind.java\nspec.com.magrathea.trustengine.kms.signing.SigningOperationStateSpec describes record com.magrathea.trustengine.kms.signing.SigningOperationState; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningOperationState.java\nspec.com.magrathea.trustengine.kms.signing.SigningRequestBindingSpec describes record com.magrathea.trustengine.kms.signing.SigningRequestBinding; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningRequestBinding.java\nspec.com.magrathea.trustengine.kms.signing.SigningRequestFingerprintSpec describes record com.magrathea.trustengine.kms.signing.SigningRequestFingerprint; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningRequestFingerprint.java\nspec.com.magrathea.trustengine.kms.signing.SigningSchemeSpec describes enum com.magrathea.trustengine.kms.signing.SigningScheme; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningScheme.java\nspec.com.magrathea.trustengine.kms.signing.SigningSuccessResultSpec describes record com.magrathea.trustengine.kms.signing.SigningSuccessResult; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningSuccessResult.java\nspec.com.magrathea.trustengine.kms.signing.SigningTerminalOutcomeSpec describes enum com.magrathea.trustengine.kms.signing.SigningTerminalOutcome; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningTerminalOutcome.java\nspec.com.magrathea.trustengine.kms.signing.SigningTerminalResultSpec describes interface com.magrathea.trustengine.kms.signing.SigningTerminalResult; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningTerminalResult.java\nspec.com.magrathea.trustengine.kms.signing.SigningUncertainResultSpec describes record com.magrathea.trustengine.kms.signing.SigningUncertainResult; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/signing/SigningUncertainResult.java\nCompiled 125 source file(s) to target/javaspec-green-full-classes.\nExample results:\n  PASSED spec.com.magrathea.trustengine.kms.encryption.AesKeyUseAuditEventSpec#it_preserves_one_canonical_secret_minimized_aes_terminal_key_use_event (it preserves one canonical secret minimized aes terminal key use event)\n  PASSED spec.com.magrathea.trustengine.kms.encryption.AesOperationFailureCodeSpec#it_defines_only_exact_provider_neutral_aes_failure_codes (it defines only exact provider neutral aes failure codes)\n  PASSED spec.com.magrathea.trustengine.kms.encryption.KmsEncryptionSchemeSpec#it_defines_the_closed_provider_neutral_aes_vocabulary_without_aliases (it defines the closed provider neutral aes vocabulary without aliases)\n  PASSED spec.com.magrathea.trustengine.kms.encryption.MagnonceAuthoritySpec#it_creates_the_immutable_canonical_magnonce_version_1_authority (it creates the immutable canonical magnonce version 1 authority)\n  PASSED spec.com.magrathea.trustengine.kms.encryption.MagnonceAuthoritySpec#it_strictly_parses_only_canonical_magnonce_version_1_authorities (it strictly parses only canonical magnonce version 1 authorities)\n  PASSED spec.com.magrathea.trustengine.kms.encryption.MagnonceAuthorityStateBasenameSpec#it_represents_only_canonical_checksum_bound_magnonce_authority_state_basenames (it represents only canonical checksum bound magnonce authority state basenames)\n  PASSED spec.com.magrathea.trustengine.kms.encryption.MagnonceDirectoryBasenameSpec#it_derives_the_canonical_magnonce_version_1_directory_basename (it derives the canonical magnonce version 1 directory basename)\n  PASSED spec.com.magrathea.trustengine.kms.encryption.MagraeadEnvelopeSpec#it_is_the_immutable_strictly_canonical_magraead_version_1_envelope (it is the immutable strictly canonical magraead version 1 envelope)\n  PASSED spec.com.magrathea.trustengine.kms.encryption.NonceFixedFieldSpec#it_preserves_exactly_eight_opaque_bytes_as_an_immutable_value (it preserves exactly eight opaque bytes as an immutable value)\n  PASSED spec.com.magrathea.trustengine.kms.encryption.NonceHighWaterSpec#it_reserves_unsigned_counters_with_exact_nonces_until_permanently_exhausted (it reserves unsigned counters with exact nonces until permanently exhausted)\n  PASSED spec.com.magrathea.trustengine.kms.key.DestructionOperationIdSpec#it_preserves_a_non_null_opaque_token (it preserves a non null opaque token)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyHandleSpec#it_preserves_a_non_null_opaque_token (it preserves a non null opaque token)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyHandleSpec#it_rejects_an_empty_token (it rejects an empty token)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyHandleSpec#it_accepts_only_opaque_tokens_of_at_most_255_utf8_bytes (it accepts only opaque tokens of at most 255 utf8 bytes)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyHandleSpec#it_rejects_malformed_utf16_tokens_before_utf8_byte_counting (it rejects malformed utf16 tokens before utf8 byte counting)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyLifecycleStateSpec#it_preserves_enabled_and_the_key_lifecycle_state_contract (it preserves enabled and the key lifecycle state contract)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyLifecycleStateSpec#it_identifies_pending_audit_with_its_stable_wire_token (it identifies pending audit with its stable wire token)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyLifecycleStateSpec#it_permits_cryptographic_use_only_after_a_key_is_enabled (it permits cryptographic use only after a key is enabled)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyLifecycleStateSpec#it_completes_only_pending_audit_as_audit_backed_activation (it completes only pending audit as audit backed activation)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyLifecycleStateSpec#it_identifies_disabled_with_its_stable_exact_wire_token (it identifies disabled with its stable exact wire token)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyLifecycleStateSpec#it_completes_operator_disable_only_from_enabled (it completes operator disable only from enabled)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyLifecycleStateSpec#it_identifies_the_terminal_destruction_protocol_with_stable_exact_wire_tokens (it identifies the terminal destruction protocol with stable exact wire tokens)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyLifecycleStateSpec#it_begins_terminal_destruction_only_from_enabled_or_disabled (it begins terminal destruction only from enabled or disabled)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyLifecycleStateSpec#it_completes_terminal_destruction_only_after_provider_scoped_destruction (it completes terminal destruction only after provider scoped destruction)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyMetadataSpec#it_preserves_generated_key_metadata_as_an_immutable_snapshot (it preserves generated key metadata as an immutable snapshot)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyMetadataSpec#it_completes_audit_backed_activation_as_a_new_preserved_metadata_snapshot (it completes audit backed activation as a new preserved metadata snapshot)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyMetadataSpec#it_completes_operator_disable_as_a_new_preserved_metadata_snapshot (it completes operator disable as a new preserved metadata snapshot)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyMetadataSpec#it_begins_terminal_destruction_as_a_new_preserved_metadata_snapshot (it begins terminal destruction as a new preserved metadata snapshot)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyMetadataSpec#it_permits_content_signing_only_for_a_usable_key_with_sign_usage (it permits content signing only for a usable key with sign usage)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyMetadataSpec#it_accepts_empty_usages_as_an_immutable_least_capability_state_across_lifecycle_copies (it accepts empty usages as an immutable least capability state across lifecycle copies)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyMetadataSpec#it_enforces_algorithm_compatible_usages_and_independent_intrinsic_eligibility (it enforces algorithm compatible usages and independent intrinsic eligibility)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyMetadataSpec#it_completes_terminal_destruction_as_a_new_preserved_metadata_snapshot (it completes terminal destruction as a new preserved metadata snapshot)\n  PASSED spec.com.magrathea.trustengine.kms.key.KeyOriginSpec#it_defines_generated_as_the_initial_key_origin (it defines generated as the initial key origin)\n  PASSED spec.com.magrathea.trustengine.kms.key.KmsKeyAlgorithmSpec#it_defines_the_provider_neutral_kms_key_algorithm_taxonomy (it defines the provider neutral kms key algorithm taxonomy)\n  PASSED spec.com.magrathea.trustengine.kms.key.KmsKeyUsageSpec#it_defines_the_kms_key_usage_taxonomy (it defines the kms key usage taxonomy)\n  PASSED spec.com.magrathea.trustengine.kms.policy.PolicyDecisionSpec#it_preserves_one_canonical_immutable_allow_or_deny_decision (it preserves one canonical immutable allow or deny decision)\n  PASSED spec.com.magrathea.trustengine.kms.policy.PolicyDenialEventSpec#it_preserves_one_canonical_secret_minimized_policy_denial_event (it preserves one canonical secret minimized policy denial event)\n  PASSED spec.com.magrathea.trustengine.kms.policy.PolicyDenialEventSpec#it_rejects_malformed_utf16_caller_identity_before_strict_utf8_sizing (it rejects malformed utf16 caller identity before strict utf8 sizing)\n  PASSED spec.com.magrathea.trustengine.kms.policy.PolicyEvaluationIdSpec#it_preserves_only_a_caller_supplied_canonical_16_byte_base64url_policy_evaluation_identity (it preserves only a caller supplied canonical 16 byte base64url policy evaluation identity)\n  PASSED spec.com.magrathea.trustengine.kms.policy.PolicyEvaluatorSpec#it_deterministically_composes_exact_operation_rules_with_a_fail_closed_default (it deterministically composes exact operation rules with a fail closed default)\n  PASSED spec.com.magrathea.trustengine.kms.policy.PolicyIdSpec#it_accepts_only_a_canonical_16_byte_base64url_policy_identity_without_normalization (it accepts only a canonical 16 byte base64url policy identity without normalization)\n  PASSED spec.com.magrathea.trustengine.kms.policy.PolicyOperationSpec#it_defines_the_closed_provider_neutral_policy_operation_and_effect_vocabulary (it defines the closed provider neutral policy operation and effect vocabulary)\n  PASSED spec.com.magrathea.trustengine.kms.policy.PolicyRuleIdSpec#it_accepts_only_a_canonical_16_byte_base64url_policy_rule_identity_without_normalization (it accepts only a canonical 16 byte base64url policy rule identity without normalization)\n  PASSED spec.com.magrathea.trustengine.kms.policy.PolicyRuleSpec#it_preserves_one_typed_immutable_policy_rule_and_rejects_incomplete_rules (it preserves one typed immutable policy rule and rejects incomplete rules)\n  PASSED spec.com.magrathea.trustengine.kms.policy.PolicySnapshotSpec#it_preserves_one_bounded_immutable_policy_snapshot_in_canonical_rule_order (it preserves one bounded immutable policy snapshot in canonical rule order)\n  PASSED spec.com.magrathea.trustengine.kms.policy.PolicyVersionSpec#it_is_a_positive_immutable_version_with_one_canonical_unsigned_decimal_wire_form (it is a positive immutable version with one canonical unsigned decimal wire form)\n  PASSED spec.com.magrathea.trustengine.kms.signing.Sha256PrehashedDigestSpec#it_accepts_only_an_exact_sha256_digest_as_an_immutable_value (it accepts only an exact sha256 digest as an immutable value)\n  PASSED spec.com.magrathea.trustengine.kms.signing.SigningAuditEventIdSpec#it_composes_the_exact_operation_and_audit_phase_as_a_stable_event_identity (it composes the exact operation and audit phase as a stable event identity)\n  PASSED spec.com.magrathea.trustengine.kms.signing.SigningAuditEventTypeSpec#it_defines_the_complete_audited_signing_event_vocabulary_and_semantic_mapping (it defines the complete audited signing event vocabulary and semantic mapping)\n  PASSED spec.com.magrathea.trustengine.kms.signing.SigningFailureResultSpec#it_represents_only_a_definite_provider_failure_with_a_stable_code (it represents only a definite provider failure with a stable code)\n  PASSED spec.com.magrathea.trustengine.kms.signing.SigningOperationIdSpec#it_accepts_only_a_canonical_16_byte_base64url_identity_without_normalization (it accepts only a canonical 16 byte base64url identity without normalization)\n  PASSED spec.com.magrathea.trustengine.kms.signing.SigningOperationKindSpec#it_defines_the_complete_operation_kind_comparison_vocabulary_with_exact_stable_wire_tokens (it defines the complete operation kind comparison vocabulary with exact stable wire tokens)\n  PASSED spec.com.magrathea.trustengine.kms.signing.SigningOperationStateSpec#it_releases_an_exact_terminal_result_only_after_the_strict_protocol_is_complete (it releases an exact terminal result only after the strict protocol is complete)\n  PASSED spec.com.magrathea.trustengine.kms.signing.SigningRequestBindingSpec#it_composes_the_exact_complete_logical_audited_sign_content_identity (it composes the exact complete logical audited sign content identity)\n  PASSED spec.com.magrathea.trustengine.kms.signing.SigningRequestBindingSpec#it_classifies_the_exact_symmetric_relation_between_valid_request_bindings (it classifies the exact symmetric relation between valid request bindings)\n  PASSED spec.com.magrathea.trustengine.kms.signing.SigningRequestFingerprintSpec#it_preserves_only_an_exact_32_byte_opaque_commitment_as_an_immutable_value (it preserves only an exact 32 byte opaque commitment as an immutable value)\n  PASSED spec.com.magrathea.trustengine.kms.signing.SigningSchemeSpec#it_identifies_the_initial_audited_signing_scheme_with_an_exact_stable_wire_token (it identifies the initial audited signing scheme with an exact stable wire token)\n  PASSED spec.com.magrathea.trustengine.kms.signing.SigningSuccessResultSpec#it_is_the_exact_immutable_validated_ec_p256_der_success_payload (it is the exact immutable validated ec p256 der success payload)\n  PASSED spec.com.magrathea.trustengine.kms.signing.SigningTerminalOutcomeSpec#it_defines_the_complete_initial_terminal_result_vocabulary_with_exact_stable_wire_tokens (it defines the complete initial terminal result vocabulary with exact stable wire tokens)\n  PASSED spec.com.magrathea.trustengine.kms.signing.SigningTerminalResultSpec#it_closes_terminal_results_to_success_failure_or_outcome_uncertain (it closes terminal results to success failure or outcome uncertain)\n  PASSED spec.com.magrathea.trustengine.kms.signing.SigningUncertainResultSpec#it_is_the_code_only_terminal_uncertainty_value_that_never_authorizes_re_signing (it is the code only terminal uncertainty value that never authorizes re signing)\nExamples: 61 total, 61 passed, 0 failed, 0 broken, 0 skipped, 0 pending.\n",
+      "exitCode": 0,
+      "summary": "fullDomainGreenSixtyOne"
+    },
+    {
+      "sequence": 265,
+      "timestamp": "2026-07-18T14:07:22.431Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "mvn -q -pl trust-engine-kms-domain clean verify",
+        "timeout": 300
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "cleanMavenModuleGreen"
+    },
+    {
+      "sequence": 266,
+      "timestamp": "2026-07-18T14:07:28.403Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "mvn -q -pl trust-engine-kms-domain clean verify",
+        "timeout": 300
+      },
+      "result": "(no output)",
+      "exitCode": 0,
+      "summary": "cleanMavenModuleGreen"
+    },
+    {
+      "sequence": 271,
+      "timestamp": "2026-07-18T14:07:37.799Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "support=trust-engine-kms-domain/target/generated-sources/javaspec/spec/com/magrathea/trustengine/kms/encryption/MagnonceAuthorityStateBasenameSpecSupport.java; rg -n \"MagnonceAuthorityStateBasename\\.State\" \"$support\"; if rg -n \"com\\.magrathea\\.trustengine\\.kms\\.encryption\\.State\" \"$support\"; then printf '%s\\n' 'ERROR: package-level State reference found' >&2; exit 1; else printf '%s\\n' 'Verified after clean Maven regeneration: no package-level State reference.'; fi; test -f trust-engine-kms-domain/target/test-classes/spec/com/magrathea/trustengine/kms/encryption/MagnonceAuthorityStateBasenameSpecSupport.class && printf '%s\\n' 'Verified after clean Maven regeneration: generated support compiled.'; rg -n \"Tests run:|failures=|errors=\" trust-engine-kms-domain/target/surefire-reports 2>/dev/null | tail -20",
+        "timeout": 30
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "cleanMavenNestedTypeAndUuidSupportProof"
+    },
+    {
+      "sequence": 272,
+      "timestamp": "2026-07-18T14:07:37.813Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "support=trust-engine-kms-domain/target/generated-sources/javaspec/spec/com/magrathea/trustengine/kms/encryption/MagnonceAuthorityStateBasenameSpecSupport.java; rg -n \"MagnonceAuthorityStateBasename\\.State\" \"$support\"; if rg -n \"com\\.magrathea\\.trustengine\\.kms\\.encryption\\.State\" \"$support\"; then printf '%s\\n' 'ERROR: package-level State reference found' >&2; exit 1; else printf '%s\\n' 'Verified after clean Maven regeneration: no package-level State reference.'; fi; test -f trust-engine-kms-domain/target/test-classes/spec/com/magrathea/trustengine/kms/encryption/MagnonceAuthorityStateBasenameSpecSupport.class && printf '%s\\n' 'Verified after clean Maven regeneration: generated support compiled.'; rg -n \"Tests run:|failures=|errors=\" trust-engine-kms-domain/target/surefire-reports 2>/dev/null | tail -20",
+        "timeout": 30
+      },
+      "result": "10:        beConstructedWith((MagnonceAuthority) null, (MagnonceAuthorityStateBasename.State) null, 0L, (UUID) null);\n17:    protected io.github.jvmspec.matcher.Matchable<MagnonceAuthorityStateBasename.State> state() {\n41:    protected void shouldHaveState(MagnonceAuthorityStateBasename.State expected) {\n45:    protected void shouldNotHaveState(MagnonceAuthorityStateBasename.State unexpected) {\nVerified after clean Maven regeneration: no package-level State reference.\nVerified after clean Maven regeneration: generated support compiled.\ntrust-engine-kms-domain/target/surefire-reports/spec.com.magrathea.trustengine.kms.encryption.MagnonceDirectoryBasenameSpec.txt:4:Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in spec.com.magrathea.trustengine.kms.encryption.MagnonceDirectoryBasenameSpec\ntrust-engine-kms-domain/target/surefire-reports/spec.com.magrathea.trustengine.kms.key.KmsKeyAlgorithmSpec.txt:4:Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in spec.com.magrathea.trustengine.kms.key.KmsKeyAlgorithmSpec\ntrust-engine-kms-domain/target/surefire-reports/spec.com.magrathea.trustengine.kms.signing.SigningOperationIdSpec.txt:4:Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s -- in spec.com.magrathea.trustengine.kms.signing.SigningOperationIdSpec\ntrust-engine-kms-domain/target/surefire-reports/TEST-spec.com.magrathea.trustengine.kms.encryption.KmsEncryptionSchemeSpec.xml:2:<testsuite xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:noNamespaceSchemaLocation=\"https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd\" version=\"3.0.2\" name=\"spec.com.magrathea.trustengine.kms.encryption.KmsEncryptionSchemeSpec\" time=\"0.001\" tests=\"1\" errors=\"0\" skipped=\"0\" failures=\"0\" flakes=\"0\">\ntrust-engine-kms-domain/target/surefire-reports/TEST-spec.com.magrathea.trustengine.kms.signing.SigningOperationStateSpec.xml:2:<testsuite xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:noNamespaceSchemaLocation=\"https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd\" version=\"3.0.2\" name=\"spec.com.magrathea.trustengine.kms.signing.SigningOperationStateSpec\" time=\"0.001\" tests=\"1\" errors=\"0\" skipped=\"0\" failures=\"0\" flakes=\"0\">\ntrust-engine-kms-domain/target/surefire-reports/spec.com.magrathea.trustengine.kms.policy.PolicyRuleSpec.txt:4:Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s -- in spec.com.magrathea.trustengine.kms.policy.PolicyRuleSpec\ntrust-engine-kms-domain/target/surefire-reports/TEST-spec.com.magrathea.trustengine.kms.encryption.MagnonceAuthoritySpec.xml:2:<testsuite xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:noNamespaceSchemaLocation=\"https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd\" version=\"3.0.2\" name=\"spec.com.magrathea.trustengine.kms.encryption.MagnonceAuthoritySpec\" time=\"0.001\" tests=\"2\" errors=\"0\" skipped=\"0\" failures=\"0\" flakes=\"0\">\ntrust-engine-kms-domain/target/surefire-reports/TEST-spec.com.magrathea.trustengine.kms.encryption.MagnonceAuthorityStateBasenameSpec.xml:2:<testsuite xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:noNamespaceSchemaLocation=\"https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd\" version=\"3.0.2\" name=\"spec.com.magrathea.trustengine.kms.encryption.MagnonceAuthorityStateBasenameSpec\" time=\"0.001\" tests=\"1\" errors=\"0\" skipped=\"0\" failures=\"0\" flakes=\"0\">\ntrust-engine-kms-domain/target/surefire-reports/spec.com.magrathea.trustengine.kms.encryption.KmsEncryptionSchemeSpec.txt:4:Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in spec.com.magrathea.trustengine.kms.encryption.KmsEncryptionSchemeSpec\ntrust-engine-kms-domain/target/surefire-reports/TEST-spec.com.magrathea.trustengine.kms.key.KeyOriginSpec.xml:2:<testsuite xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:noNamespaceSchemaLocation=\"https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd\" version=\"3.0.2\" name=\"spec.com.magrathea.trustengine.kms.key.KeyOriginSpec\" time=\"0.0\" tests=\"1\" errors=\"0\" skipped=\"0\" failures=\"0\" flakes=\"0\">\ntrust-engine-kms-domain/target/surefire-reports/spec.com.magrathea.trustengine.kms.encryption.MagnonceAuthoritySpec.txt:4:Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in spec.com.magrathea.trustengine.kms.encryption.MagnonceAuthoritySpec\ntrust-engine-kms-domain/target/surefire-reports/TEST-spec.com.magrathea.trustengine.kms.policy.PolicyRuleIdSpec.xml:2:<testsuite xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:noNamespaceSchemaLocation=\"https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd\" version=\"3.0.2\" name=\"spec.com.magrathea.trustengine.kms.policy.PolicyRuleIdSpec\" time=\"0.001\" tests=\"1\" errors=\"0\" skipped=\"0\" failures=\"0\" flakes=\"0\">\ntrust-engine-kms-domain/target/surefire-reports/spec.com.magrathea.trustengine.kms.encryption.MagnonceAuthorityStateBasenameSpec.txt:4:Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in spec.com.magrathea.trustengine.kms.encryption.MagnonceAuthorityStateBasenameSpec\ntrust-engine-kms-domain/target/surefire-reports/TEST-spec.com.magrathea.trustengine.kms.signing.SigningFailureResultSpec.xml:2:<testsuite xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:noNamespaceSchemaLocation=\"https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd\" version=\"3.0.2\" name=\"spec.com.magrathea.trustengine.kms.signing.SigningFailureResultSpec\" time=\"0.001\" tests=\"1\" errors=\"0\" skipped=\"0\" failures=\"0\" flakes=\"0\">\ntrust-engine-kms-domain/target/surefire-reports/TEST-spec.com.magrathea.trustengine.kms.policy.PolicyOperationSpec.xml:2:<testsuite xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:noNamespaceSchemaLocation=\"https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd\" version=\"3.0.2\" name=\"spec.com.magrathea.trustengine.kms.policy.PolicyOperationSpec\" time=\"0.0\" tests=\"1\" errors=\"0\" skipped=\"0\" failures=\"0\" flakes=\"0\">\ntrust-engine-kms-domain/target/surefire-reports/TEST-spec.com.magrathea.trustengine.kms.encryption.AesOperationFailureCodeSpec.xml:2:<testsuite xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:noNamespaceSchemaLocation=\"https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd\" version=\"3.0.2\" name=\"spec.com.magrathea.trustengine.kms.encryption.AesOperationFailureCodeSpec\" time=\"0.001\" tests=\"1\" errors=\"0\" skipped=\"0\" failures=\"0\" flakes=\"0\">\ntrust-engine-kms-domain/target/surefire-reports/TEST-spec.com.magrathea.trustengine.kms.encryption.AesKeyUseAuditEventSpec.xml:2:<testsuite xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:noNamespaceSchemaLocation=\"https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd\" version=\"3.0.2\" name=\"spec.com.magrathea.trustengine.kms.encryption.AesKeyUseAuditEventSpec\" time=\"0.01\" tests=\"1\" errors=\"0\" skipped=\"0\" failures=\"0\" flakes=\"0\">\ntrust-engine-kms-domain/target/surefire-reports/spec.com.magrathea.trustengine.kms.policy.PolicyRuleIdSpec.txt:4:Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in spec.com.magrathea.trustengine.kms.policy.PolicyRuleIdSpec\ntrust-engine-kms-domain/target/surefire-reports/spec.com.magrathea.trustengine.kms.policy.PolicyOperationSpec.txt:4:Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s -- in spec.com.magrathea.trustengine.kms.policy.PolicyOperationSpec\ntrust-engine-kms-domain/target/surefire-reports/spec.com.magrathea.trustengine.kms.encryption.AesOperationFailureCodeSpec.txt:4:Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in spec.com.magrathea.trustengine.kms.encryption.AesOperationFailureCodeSpec\n",
+      "exitCode": 0,
+      "summary": "cleanMavenNestedTypeAndUuidSupportProof"
+    },
+    {
+      "sequence": 277,
+      "timestamp": "2026-07-18T14:07:48.875Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "read",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/MagnonceAuthorityStateBasename.java"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "finalSourceReview"
+    },
+    {
+      "sequence": 278,
+      "timestamp": "2026-07-18T14:07:48.875Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "read",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidMagnonceAuthorityStateBasenameException.java"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "finalSourceReview"
+    },
+    {
+      "sequence": 279,
+      "timestamp": "2026-07-18T14:07:48.875Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "read",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagnonceAuthorityStateBasenameSpec.java"
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "finalSourceReview"
+    },
+    {
+      "sequence": 280,
+      "timestamp": "2026-07-18T14:07:48.875Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "read",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/MagnonceAuthorityStateBasename.java"
+      },
+      "result": "package com.magrathea.trustengine.kms.encryption;\n\nimport java.nio.ByteBuffer;\nimport java.nio.charset.StandardCharsets;\nimport java.security.MessageDigest;\nimport java.security.NoSuchAlgorithmException;\nimport java.util.Arrays;\nimport java.util.HexFormat;\nimport java.util.Locale;\nimport java.util.UUID;\nimport java.util.regex.Matcher;\nimport java.util.regex.Pattern;\n\npublic record MagnonceAuthorityStateBasename(\n        MagnonceAuthority authority, State state, long nextCounter, UUID token) {\n    private static final byte[] CHECKSUM_DOMAIN =\n            \"MAGNONCE-STATE-NAME-V1\".getBytes(StandardCharsets.US_ASCII);\n    private static final Pattern CANONICAL_VALUE = Pattern.compile(\n            \"magnonce-v1-(OPEN|CLOSED)-([0-9]{10})-\"\n                    + \"([0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-\"\n                    + \"[0-9a-f]{12})-([0-9a-f]{64})\\\\.authority\");\n    private static final long TERMINAL_COUNTER = 4_294_967_296L;\n    private static final int AUTHORITY_CHECKSUM_LENGTH = 32;\n\n    public MagnonceAuthorityStateBasename {\n        if (authority == null\n                || state == null\n                || token == null\n                || token.version() != 4\n                || token.variant() != 2\n                || nextCounter < 0\n                || nextCounter > maximumCounter(state)) {\n            throw new InvalidMagnonceAuthorityStateBasenameException();\n        }\n    }\n\n    public String value() {\n        return String.format(\n                Locale.ROOT,\n                \"magnonce-v1-%s-%010d-%s-%s.authority\",\n                state,\n                nextCounter,\n                token,\n                checksum());\n    }\n\n    public static MagnonceAuthorityStateBasename parse(\n            MagnonceAuthority authority, String value) {\n        if (authority == null || value == null) {\n            throw new InvalidMagnonceAuthorityStateBasenameException();\n        }\n\n        Matcher fields = CANONICAL_VALUE.matcher(value);\n        if (!fields.matches()) {\n            throw new InvalidMagnonceAuthorityStateBasenameException();\n        }\n\n        try {\n            MagnonceAuthorityStateBasename parsed = new MagnonceAuthorityStateBasename(\n                    authority,\n                    State.valueOf(fields.group(1)),\n                    Long.parseLong(fields.group(2)),\n                    UUID.fromString(fields.group(3)));\n            if (!parsed.value().equals(value)) {\n                throw new InvalidMagnonceAuthorityStateBasenameException();\n            }\n            return parsed;\n        } catch (IllegalArgumentException invalidValue) {\n            if (invalidValue instanceof InvalidMagnonceAuthorityStateBasenameException typed) {\n                throw typed;\n            }\n            throw new InvalidMagnonceAuthorityStateBasenameException();\n        }\n    }\n\n    private static long maximumCounter(State state) {\n        return state == State.OPEN ? TERMINAL_COUNTER - 1 : TERMINAL_COUNTER;\n    }\n\n    private String checksum() {\n        byte[] encodedAuthority = authority.encode();\n        byte[] authorityChecksum = Arrays.copyOfRange(\n                encodedAuthority,\n                encodedAuthority.length - AUTHORITY_CHECKSUM_LENGTH,\n                encodedAuthority.length);\n        ByteBuffer dynamicState = ByteBuffer.allocate(1 + Long.BYTES + 2 * Long.BYTES)\n                .put((byte) (state == State.OPEN ? 0 : 1))\n                .putLong(nextCounter)\n                .putLong(token.getMostSignificantBits())\n                .putLong(token.getLeastSignificantBits());\n        try {\n            MessageDigest digest = MessageDigest.getInstance(\"SHA-256\");\n            digest.update(CHECKSUM_DOMAIN);\n            digest.update(authorityChecksum);\n            return HexFormat.of().formatHex(digest.digest(dynamicState.array()));\n        } catch (NoSuchAlgorithmException unavailableSha256) {\n            throw new IllegalStateException(\"SHA-256 is unavailable\", unavailableSha256);\n        }\n    }\n\n    public enum State {\n        OPEN,\n        CLOSED\n    }\n}\n",
+      "exitCode": 0,
+      "summary": "finalSourceReview"
+    },
+    {
+      "sequence": 281,
+      "timestamp": "2026-07-18T14:07:48.876Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "read",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagnonceAuthorityStateBasenameSpec.java"
+      },
+      "result": "package spec.com.magrathea.trustengine.kms.encryption;\n\nimport com.magrathea.trustengine.kms.encryption.MagnonceAuthority;\nimport com.magrathea.trustengine.kms.encryption.MagnonceAuthorityStateBasename;\nimport com.magrathea.trustengine.kms.encryption.MagnonceAuthorityStateBasename.State;\nimport com.magrathea.trustengine.kms.encryption.NonceFixedField;\nimport com.magrathea.trustengine.kms.key.KeyHandle;\n\nimport java.lang.reflect.InvocationTargetException;\nimport java.util.List;\nimport java.util.UUID;\n\npublic class MagnonceAuthorityStateBasenameSpec extends MagnonceAuthorityStateBasenameSpecSupport {\n    private static final UUID TOKEN = UUID.fromString(\"123e4567-e89b-42d3-a456-426614174000\");\n    private static final String OPEN_ZERO =\n            \"magnonce-v1-OPEN-0000000000-123e4567-e89b-42d3-a456-426614174000-\"\n                    + \"3483adb596f3262d1a69e7cf0f146fca9612ec0efd47291ec9b30a120396c881.authority\";\n    private static final String OPEN_LAST =\n            \"magnonce-v1-OPEN-4294967295-123e4567-e89b-42d3-a456-426614174000-\"\n                    + \"3287e968bd729b7a4d9a1c6d5d447a343dc19d9365e982db5359857b00bb244c.authority\";\n    private static final String CLOSED_ZERO =\n            \"magnonce-v1-CLOSED-0000000000-123e4567-e89b-42d3-a456-426614174000-\"\n                    + \"f20ed17ecb8185848bb1c2a70fe69a98fb10d33742c04d1f463077033f700726.authority\";\n    private static final String CLOSED_TERMINAL =\n            \"magnonce-v1-CLOSED-4294967296-123e4567-e89b-42d3-a456-426614174000-\"\n                    + \"86cc491bfa867c670892f274816ef74488eb6b82c283812c7cbc71c7202c20a5.authority\";\n\n    /**\n     * Accepted ADR 0013; REQ-KMS-ENCRYPTION-005 cases 01, 18, 19, 22, 23, and 34 —\n     * features/kms/key-encryption.feature.\n     */\n    public void it_represents_only_canonical_checksum_bound_magnonce_authority_state_basenames() {\n        MagnonceAuthority authority = canonicalAuthority();\n\n        shouldBeARecord();\n        beConstructedWith(authority, State.OPEN, 0L, TOKEN);\n        authority().shouldReturn(authority);\n        state().shouldReturn(State.OPEN);\n        nextCounter().shouldReturn(0L);\n        token().shouldReturn(TOKEN);\n        value().shouldReturn(OPEN_ZERO);\n\n        MagnonceAuthorityStateBasename initial =\n                new MagnonceAuthorityStateBasename(authority, State.OPEN, 0L, TOKEN);\n        shouldEqual(initial.authority(), authority);\n        shouldEqual(initial.state(), State.OPEN);\n        shouldEqual(initial.nextCounter(), 0L);\n        shouldEqual(initial.token(), TOKEN);\n        shouldEqual(initial.value(), OPEN_ZERO);\n        shouldEqual(MagnonceAuthorityStateBasename.parse(authority, OPEN_ZERO), initial);\n        shouldEqual(\n                MagnonceAuthorityStateBasename.parse(authority, initial.value()).value(),\n                initial.value());\n\n        assertRoundTrip(authority, State.OPEN, 4_294_967_295L, OPEN_LAST);\n        assertRoundTrip(authority, State.CLOSED, 0L, CLOSED_ZERO);\n        assertRoundTrip(authority, State.CLOSED, 4_294_967_296L, CLOSED_TERMINAL);\n\n        shouldEqual(\n                MagnonceAuthorityStateBasename.class.getRecordComponents()[1].getType(),\n                MagnonceAuthorityStateBasename.State.class);\n        assertNoPackageLevelState();\n\n        assertInvalid(() -> new MagnonceAuthorityStateBasename(null, State.OPEN, 0L, TOKEN));\n        assertInvalid(() -> new MagnonceAuthorityStateBasename(authority, null, 0L, TOKEN));\n        assertInvalid(() -> new MagnonceAuthorityStateBasename(authority, State.OPEN, -1L, TOKEN));\n        assertInvalid(() -> new MagnonceAuthorityStateBasename(\n                authority, State.OPEN, 4_294_967_296L, TOKEN));\n        assertInvalid(() -> new MagnonceAuthorityStateBasename(authority, State.CLOSED, -1L, TOKEN));\n        assertInvalid(() -> new MagnonceAuthorityStateBasename(\n                authority, State.CLOSED, 4_294_967_297L, TOKEN));\n        assertInvalid(() -> new MagnonceAuthorityStateBasename(authority, State.OPEN, 0L, null));\n        assertInvalid(() -> new MagnonceAuthorityStateBasename(\n                authority,\n                State.OPEN,\n                0L,\n                UUID.fromString(\"123e4567-e89b-52d3-a456-426614174000\")));\n        assertInvalid(() -> new MagnonceAuthorityStateBasename(\n                authority,\n                State.OPEN,\n                0L,\n                UUID.fromString(\"123e4567-e89b-42d3-7456-426614174000\")));\n\n        MagnonceAuthority otherAuthority = new MagnonceAuthority(\n                new KeyHandle(\"key-e\\u0301\"),\n                new NonceFixedField(new byte[] {0, 1, 2, 3, 4, 5, 6, 7}));\n        assertInvalid(() -> MagnonceAuthorityStateBasename.parse(otherAuthority, OPEN_ZERO));\n        assertInvalid(() -> MagnonceAuthorityStateBasename.parse(null, OPEN_ZERO));\n        assertInvalid(() -> MagnonceAuthorityStateBasename.parse(authority, null));\n\n        for (String invalid : List.of(\n                OPEN_ZERO.replace(\"-OPEN-\", \"-open-\"),\n                OPEN_ZERO.replace(\"-OPEN-\", \"-READY-\"),\n                OPEN_ZERO.replace(\"-0000000000-\", \"-000000000-\"),\n                OPEN_ZERO.replace(\"-0000000000-\", \"-00000000000-\"),\n                OPEN_ZERO.replace(\"-0000000000-\", \"-+000000000-\"),\n                OPEN_ZERO.replace(\"-0000000000-\", \"- 0000000000-\"),\n                OPEN_ZERO.replace(\"-0000000000-\", \"-4294967296-\"),\n                CLOSED_TERMINAL.replace(\"-4294967296-\", \"-4294967297-\"),\n                OPEN_ZERO.replace(\"123e4567\", \"123E4567\"),\n                OPEN_ZERO.replace(\"-42d3-\", \"-52d3-\"),\n                OPEN_ZERO.replace(\"-a456-\", \"-7456-\"),\n                OPEN_ZERO.replace(\"3483adb5\", \"3483ADB5\"),\n                OPEN_ZERO.replace(\"3483adb5\", \"0483adb5\"),\n                OPEN_ZERO.replace(\".authority\", \".AUTHORITY\"),\n                OPEN_ZERO + \" \")) {\n            assertInvalid(() -> MagnonceAuthorityStateBasename.parse(authority, invalid));\n        }\n    }\n\n    private void assertRoundTrip(\n            MagnonceAuthority authority, State state, long nextCounter, String expectedValue) {\n        MagnonceAuthorityStateBasename basename =\n                new MagnonceAuthorityStateBasename(authority, state, nextCounter, TOKEN);\n        shouldEqual(basename.value(), expectedValue);\n        shouldEqual(MagnonceAuthorityStateBasename.parse(authority, expectedValue), basename);\n    }\n\n    private MagnonceAuthority canonicalAuthority() {\n        return new MagnonceAuthority(\n                new KeyHandle(\"key-e\\u0301\"),\n                new NonceFixedField(new byte[] {0, 1, 2, 3, 4, 5, 6, (byte) 255}));\n    }\n\n    private void assertNoPackageLevelState() {\n        try {\n            Class.forName(\"com.magrathea.trustengine.kms.encryption.State\");\n            throw new AssertionError(\"State must remain nested in the authority-state basename\");\n        } catch (ClassNotFoundException expected) {\n            shouldEqual(true, true);\n        }\n    }\n\n    private void assertInvalid(Runnable operation) {\n        try {\n            operation.run();\n            throw new AssertionError(\"Expected an invalid MAGNONCE authority-state basename\");\n        } catch (IllegalArgumentException invalidBasename) {\n            shouldEqual(\n                    invalidBasename.getClass().getName(),\n                    \"com.magrathea.trustengine.kms.encryption.\"\n                            + \"InvalidMagnonceAuthorityStateBasenameException\");\n            shouldEqual(readCode(invalidBasename), \"INVALID_MAGNONCE_AUTHORITY_STATE_BASENAME\");\n            shouldEqual(\n                    invalidBasename.getMessage(),\n                    \"MAGNONCE authority-state basename is invalid\");\n            shouldEqual(invalidBasename.getMessage().contains(\"magnonce-v1\"), false);\n            shouldEqual(invalidBasename.getMessage().contains(\"123e4567\"), false);\n        }\n    }\n\n    private String readCode(IllegalArgumentException invalidBasename) {\n        try {\n            return (String) invalidBasename.getClass().getMethod(\"code\").invoke(invalidBasename);\n        } catch (NoSuchMethodException | IllegalAccessException | InvocationTargetException failure) {\n            throw new AssertionError(\n                    \"Expected a stable typed MAGNONCE authority-state basename failure\", failure);\n        }\n    }\n}\n",
+      "exitCode": 0,
+      "summary": "finalSourceReview"
+    },
+    {
+      "sequence": 282,
+      "timestamp": "2026-07-18T14:07:48.876Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "read",
+      "arguments": {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidMagnonceAuthorityStateBasenameException.java"
+      },
+      "result": "package com.magrathea.trustengine.kms.encryption;\n\npublic final class InvalidMagnonceAuthorityStateBasenameException extends IllegalArgumentException {\n    private static final String CODE = \"INVALID_MAGNONCE_AUTHORITY_STATE_BASENAME\";\n    private static final String MESSAGE = \"MAGNONCE authority-state basename is invalid\";\n\n    InvalidMagnonceAuthorityStateBasenameException() {\n        super(MESSAGE);\n    }\n\n    public String code() {\n        return CODE;\n    }\n}\n",
+      "exitCode": 0,
+      "summary": "finalSourceReview"
+    },
+    {
+      "sequence": 289,
+      "timestamp": "2026-07-18T14:08:01.189Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git add -- trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/MagnonceAuthorityStateBasename.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidMagnonceAuthorityStateBasenameException.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagnonceAuthorityStateBasenameSpec.java",
+        "timeout": 20
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "exactStage"
+    },
+    {
+      "sequence": 290,
+      "timestamp": "2026-07-18T14:08:01.191Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git add -- trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/MagnonceAuthorityStateBasename.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidMagnonceAuthorityStateBasenameException.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagnonceAuthorityStateBasenameSpec.java",
+        "timeout": 20
+      },
+      "result": "(no output)",
+      "exitCode": 0,
+      "summary": "exactStage"
+    },
+    {
+      "sequence": 295,
+      "timestamp": "2026-07-18T14:08:05.839Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git diff --check --cached && git diff --stat --cached && git diff --cached -- trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/MagnonceAuthorityStateBasename.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidMagnonceAuthorityStateBasenameException.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagnonceAuthorityStateBasenameSpec.java && printf '%s\\n' '--- status ---' && git status --short",
+        "timeout": 30
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "completeStagedPatchReview"
+    },
+    {
+      "sequence": 296,
+      "timestamp": "2026-07-18T14:08:05.856Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git diff --check --cached && git diff --stat --cached && git diff --cached -- trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/MagnonceAuthorityStateBasename.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidMagnonceAuthorityStateBasenameException.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagnonceAuthorityStateBasenameSpec.java && printf '%s\\n' '--- status ---' && git status --short",
+        "timeout": 30
+      },
+      "result": " ...lidMagnonceAuthorityStateBasenameException.java |  14 ++\n .../encryption/MagnonceAuthorityStateBasename.java | 105 ++++++++++++++\n .../MagnonceAuthorityStateBasenameSpec.java        | 160 +++++++++++++++++++++\n 3 files changed, 279 insertions(+)\ndiff --git a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidMagnonceAuthorityStateBasenameException.java b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidMagnonceAuthorityStateBasenameException.java\nnew file mode 100644\nindex 0000000..72c4600\n--- /dev/null\n+++ b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidMagnonceAuthorityStateBasenameException.java\n@@ -0,0 +1,14 @@\n+package com.magrathea.trustengine.kms.encryption;\n+\n+public final class InvalidMagnonceAuthorityStateBasenameException extends IllegalArgumentException {\n+    private static final String CODE = \"INVALID_MAGNONCE_AUTHORITY_STATE_BASENAME\";\n+    private static final String MESSAGE = \"MAGNONCE authority-state basename is invalid\";\n+\n+    InvalidMagnonceAuthorityStateBasenameException() {\n+        super(MESSAGE);\n+    }\n+\n+    public String code() {\n+        return CODE;\n+    }\n+}\ndiff --git a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/MagnonceAuthorityStateBasename.java b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/MagnonceAuthorityStateBasename.java\nnew file mode 100644\nindex 0000000..e2d9b1f\n--- /dev/null\n+++ b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/MagnonceAuthorityStateBasename.java\n@@ -0,0 +1,105 @@\n+package com.magrathea.trustengine.kms.encryption;\n+\n+import java.nio.ByteBuffer;\n+import java.nio.charset.StandardCharsets;\n+import java.security.MessageDigest;\n+import java.security.NoSuchAlgorithmException;\n+import java.util.Arrays;\n+import java.util.HexFormat;\n+import java.util.Locale;\n+import java.util.UUID;\n+import java.util.regex.Matcher;\n+import java.util.regex.Pattern;\n+\n+public record MagnonceAuthorityStateBasename(\n+        MagnonceAuthority authority, State state, long nextCounter, UUID token) {\n+    private static final byte[] CHECKSUM_DOMAIN =\n+            \"MAGNONCE-STATE-NAME-V1\".getBytes(StandardCharsets.US_ASCII);\n+    private static final Pattern CANONICAL_VALUE = Pattern.compile(\n+            \"magnonce-v1-(OPEN|CLOSED)-([0-9]{10})-\"\n+                    + \"([0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-\"\n+                    + \"[0-9a-f]{12})-([0-9a-f]{64})\\\\.authority\");\n+    private static final long TERMINAL_COUNTER = 4_294_967_296L;\n+    private static final int AUTHORITY_CHECKSUM_LENGTH = 32;\n+\n+    public MagnonceAuthorityStateBasename {\n+        if (authority == null\n+                || state == null\n+                || token == null\n+                || token.version() != 4\n+                || token.variant() != 2\n+                || nextCounter < 0\n+                || nextCounter > maximumCounter(state)) {\n+            throw new InvalidMagnonceAuthorityStateBasenameException();\n+        }\n+    }\n+\n+    public String value() {\n+        return String.format(\n+                Locale.ROOT,\n+                \"magnonce-v1-%s-%010d-%s-%s.authority\",\n+                state,\n+                nextCounter,\n+                token,\n+                checksum());\n+    }\n+\n+    public static MagnonceAuthorityStateBasename parse(\n+            MagnonceAuthority authority, String value) {\n+        if (authority == null || value == null) {\n+            throw new InvalidMagnonceAuthorityStateBasenameException();\n+        }\n+\n+        Matcher fields = CANONICAL_VALUE.matcher(value);\n+        if (!fields.matches()) {\n+            throw new InvalidMagnonceAuthorityStateBasenameException();\n+        }\n+\n+        try {\n+            MagnonceAuthorityStateBasename parsed = new MagnonceAuthorityStateBasename(\n+                    authority,\n+                    State.valueOf(fields.group(1)),\n+                    Long.parseLong(fields.group(2)),\n+                    UUID.fromString(fields.group(3)));\n+            if (!parsed.value().equals(value)) {\n+                throw new InvalidMagnonceAuthorityStateBasenameException();\n+            }\n+            return parsed;\n+        } catch (IllegalArgumentException invalidValue) {\n+            if (invalidValue instanceof InvalidMagnonceAuthorityStateBasenameException typed) {\n+                throw typed;\n+            }\n+            throw new InvalidMagnonceAuthorityStateBasenameException();\n+        }\n+    }\n+\n+    private static long maximumCounter(State state) {\n+        return state == State.OPEN ? TERMINAL_COUNTER - 1 : TERMINAL_COUNTER;\n+    }\n+\n+    private String checksum() {\n+        byte[] encodedAuthority = authority.encode();\n+        byte[] authorityChecksum = Arrays.copyOfRange(\n+                encodedAuthority,\n+                encodedAuthority.length - AUTHORITY_CHECKSUM_LENGTH,\n+                encodedAuthority.length);\n+        ByteBuffer dynamicState = ByteBuffer.allocate(1 + Long.BYTES + 2 * Long.BYTES)\n+                .put((byte) (state == State.OPEN ? 0 : 1))\n+                .putLong(nextCounter)\n+                .putLong(token.getMostSignificantBits())\n+                .putLong(token.getLeastSignificantBits());\n+        try {\n+            MessageDigest digest = MessageDigest.getInstance(\"SHA-256\");\n+            digest.update(CHECKSUM_DOMAIN);\n+            digest.update(authorityChecksum);\n+            return HexFormat.of().formatHex(digest.digest(dynamicState.array()));\n+        } catch (NoSuchAlgorithmException unavailableSha256) {\n+            throw new IllegalStateException(\"SHA-256 is unavailable\", unavailableSha256);\n+        }\n+    }\n+\n+    public enum State {\n+        OPEN,\n+        CLOSED\n+    }\n+}\ndiff --git a/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagnonceAuthorityStateBasenameSpec.java b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagnonceAuthorityStateBasenameSpec.java\nnew file mode 100644\nindex 0000000..ad628fe\n--- /dev/null\n+++ b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagnonceAuthorityStateBasenameSpec.java\n@@ -0,0 +1,160 @@\n+package spec.com.magrathea.trustengine.kms.encryption;\n+\n+import com.magrathea.trustengine.kms.encryption.MagnonceAuthority;\n+import com.magrathea.trustengine.kms.encryption.MagnonceAuthorityStateBasename;\n+import com.magrathea.trustengine.kms.encryption.MagnonceAuthorityStateBasename.State;\n+import com.magrathea.trustengine.kms.encryption.NonceFixedField;\n+import com.magrathea.trustengine.kms.key.KeyHandle;\n+\n+import java.lang.reflect.InvocationTargetException;\n+import java.util.List;\n+import java.util.UUID;\n+\n+public class MagnonceAuthorityStateBasenameSpec extends MagnonceAuthorityStateBasenameSpecSupport {\n+    private static final UUID TOKEN = UUID.fromString(\"123e4567-e89b-42d3-a456-426614174000\");\n+    private static final String OPEN_ZERO =\n+            \"magnonce-v1-OPEN-0000000000-123e4567-e89b-42d3-a456-426614174000-\"\n+                    + \"3483adb596f3262d1a69e7cf0f146fca9612ec0efd47291ec9b30a120396c881.authority\";\n+    private static final String OPEN_LAST =\n+            \"magnonce-v1-OPEN-4294967295-123e4567-e89b-42d3-a456-426614174000-\"\n+                    + \"3287e968bd729b7a4d9a1c6d5d447a343dc19d9365e982db5359857b00bb244c.authority\";\n+    private static final String CLOSED_ZERO =\n+            \"magnonce-v1-CLOSED-0000000000-123e4567-e89b-42d3-a456-426614174000-\"\n+                    + \"f20ed17ecb8185848bb1c2a70fe69a98fb10d33742c04d1f463077033f700726.authority\";\n+    private static final String CLOSED_TERMINAL =\n+            \"magnonce-v1-CLOSED-4294967296-123e4567-e89b-42d3-a456-426614174000-\"\n+                    + \"86cc491bfa867c670892f274816ef74488eb6b82c283812c7cbc71c7202c20a5.authority\";\n+\n+    /**\n+     * Accepted ADR 0013; REQ-KMS-ENCRYPTION-005 cases 01, 18, 19, 22, 23, and 34 —\n+     * features/kms/key-encryption.feature.\n+     */\n+    public void it_represents_only_canonical_checksum_bound_magnonce_authority_state_basenames() {\n+        MagnonceAuthority authority = canonicalAuthority();\n+\n+        shouldBeARecord();\n+        beConstructedWith(authority, State.OPEN, 0L, TOKEN);\n+        authority().shouldReturn(authority);\n+        state().shouldReturn(State.OPEN);\n+        nextCounter().shouldReturn(0L);\n+        token().shouldReturn(TOKEN);\n+        value().shouldReturn(OPEN_ZERO);\n+\n+        MagnonceAuthorityStateBasename initial =\n+                new MagnonceAuthorityStateBasename(authority, State.OPEN, 0L, TOKEN);\n+        shouldEqual(initial.authority(), authority);\n+        shouldEqual(initial.state(), State.OPEN);\n+        shouldEqual(initial.nextCounter(), 0L);\n+        shouldEqual(initial.token(), TOKEN);\n+        shouldEqual(initial.value(), OPEN_ZERO);\n+        shouldEqual(MagnonceAuthorityStateBasename.parse(authority, OPEN_ZERO), initial);\n+        shouldEqual(\n+                MagnonceAuthorityStateBasename.parse(authority, initial.value()).value(),\n+                initial.value());\n+\n+        assertRoundTrip(authority, State.OPEN, 4_294_967_295L, OPEN_LAST);\n+        assertRoundTrip(authority, State.CLOSED, 0L, CLOSED_ZERO);\n+        assertRoundTrip(authority, State.CLOSED, 4_294_967_296L, CLOSED_TERMINAL);\n+\n+        shouldEqual(\n+                MagnonceAuthorityStateBasename.class.getRecordComponents()[1].getType(),\n+                MagnonceAuthorityStateBasename.State.class);\n+        assertNoPackageLevelState();\n+\n+        assertInvalid(() -> new MagnonceAuthorityStateBasename(null, State.OPEN, 0L, TOKEN));\n+        assertInvalid(() -> new MagnonceAuthorityStateBasename(authority, null, 0L, TOKEN));\n+        assertInvalid(() -> new MagnonceAuthorityStateBasename(authority, State.OPEN, -1L, TOKEN));\n+        assertInvalid(() -> new MagnonceAuthorityStateBasename(\n+                authority, State.OPEN, 4_294_967_296L, TOKEN));\n+        assertInvalid(() -> new MagnonceAuthorityStateBasename(authority, State.CLOSED, -1L, TOKEN));\n+        assertInvalid(() -> new MagnonceAuthorityStateBasename(\n+                authority, State.CLOSED, 4_294_967_297L, TOKEN));\n+        assertInvalid(() -> new MagnonceAuthorityStateBasename(authority, State.OPEN, 0L, null));\n+        assertInvalid(() -> new MagnonceAuthorityStateBasename(\n+                authority,\n+                State.OPEN,\n+                0L,\n+                UUID.fromString(\"123e4567-e89b-52d3-a456-426614174000\")));\n+        assertInvalid(() -> new MagnonceAuthorityStateBasename(\n+                authority,\n+                State.OPEN,\n+                0L,\n+                UUID.fromString(\"123e4567-e89b-42d3-7456-426614174000\")));\n+\n+        MagnonceAuthority otherAuthority = new MagnonceAuthority(\n+                new KeyHandle(\"key-e\\u0301\"),\n+                new NonceFixedField(new byte[] {0, 1, 2, 3, 4, 5, 6, 7}));\n+        assertInvalid(() -> MagnonceAuthorityStateBasename.parse(otherAuthority, OPEN_ZERO));\n+        assertInvalid(() -> MagnonceAuthorityStateBasename.parse(null, OPEN_ZERO));\n+        assertInvalid(() -> MagnonceAuthorityStateBasename.parse(authority, null));\n+\n+        for (String invalid : List.of(\n+                OPEN_ZERO.replace(\"-OPEN-\", \"-open-\"),\n+                OPEN_ZERO.replace(\"-OPEN-\", \"-READY-\"),\n+                OPEN_ZERO.replace(\"-0000000000-\", \"-000000000-\"),\n+                OPEN_ZERO.replace(\"-0000000000-\", \"-00000000000-\"),\n+                OPEN_ZERO.replace(\"-0000000000-\", \"-+000000000-\"),\n+                OPEN_ZERO.replace(\"-0000000000-\", \"- 0000000000-\"),\n+                OPEN_ZERO.replace(\"-0000000000-\", \"-4294967296-\"),\n+                CLOSED_TERMINAL.replace(\"-4294967296-\", \"-4294967297-\"),\n+                OPEN_ZERO.replace(\"123e4567\", \"123E4567\"),\n+                OPEN_ZERO.replace(\"-42d3-\", \"-52d3-\"),\n+                OPEN_ZERO.replace(\"-a456-\", \"-7456-\"),\n+                OPEN_ZERO.replace(\"3483adb5\", \"3483ADB5\"),\n+                OPEN_ZERO.replace(\"3483adb5\", \"0483adb5\"),\n+                OPEN_ZERO.replace(\".authority\", \".AUTHORITY\"),\n+                OPEN_ZERO + \" \")) {\n+            assertInvalid(() -> MagnonceAuthorityStateBasename.parse(authority, invalid));\n+        }\n+    }\n+\n+    private void assertRoundTrip(\n+            MagnonceAuthority authority, State state, long nextCounter, String expectedValue) {\n+        MagnonceAuthorityStateBasename basename =\n+                new MagnonceAuthorityStateBasename(authority, state, nextCounter, TOKEN);\n+        shouldEqual(basename.value(), expectedValue);\n+        shouldEqual(MagnonceAuthorityStateBasename.parse(authority, expectedValue), basename);\n+    }\n+\n+    private MagnonceAuthority canonicalAuthority() {\n+        return new MagnonceAuthority(\n+                new KeyHandle(\"key-e\\u0301\"),\n+                new NonceFixedField(new byte[] {0, 1, 2, 3, 4, 5, 6, (byte) 255}));\n+    }\n+\n+    private void assertNoPackageLevelState() {\n+        try {\n+            Class.forName(\"com.magrathea.trustengine.kms.encryption.State\");\n+            throw new AssertionError(\"State must remain nested in the authority-state basename\");\n+        } catch (ClassNotFoundException expected) {\n+            shouldEqual(true, true);\n+        }\n+    }\n+\n+    private void assertInvalid(Runnable operation) {\n+        try {\n+            operation.run();\n+            throw new AssertionError(\"Expected an invalid MAGNONCE authority-state basename\");\n+        } catch (IllegalArgumentException invalidBasename) {\n+            shouldEqual(\n+                    invalidBasename.getClass().getName(),\n+                    \"com.magrathea.trustengine.kms.encryption.\"\n+                            + \"InvalidMagnonceAuthorityStateBasenameException\");\n+            shouldEqual(readCode(invalidBasename), \"INVALID_MAGNONCE_AUTHORITY_STATE_BASENAME\");\n+            shouldEqual(\n+                    invalidBasename.getMessage(),\n+                    \"MAGNONCE authority-state basename is invalid\");\n+            shouldEqual(invalidBasename.getMessage().contains(\"magnonce-v1\"), false);\n+            shouldEqual(invalidBasename.getMessage().contains(\"123e4567\"), false);\n+        }\n+    }\n+\n+    private String readCode(IllegalArgumentException invalidBasename) {\n+        try {\n+            return (String) invalidBasename.getClass().getMethod(\"code\").invoke(invalidBasename);\n+        } catch (NoSuchMethodException | IllegalAccessException | InvocationTargetException failure) {\n+            throw new AssertionError(\n+                    \"Expected a stable typed MAGNONCE authority-state basename failure\", failure);\n+        }\n+    }\n+}\n--- status ---\nA  trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidMagnonceAuthorityStateBasenameException.java\nA  trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/MagnonceAuthorityStateBasename.java\nA  trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagnonceAuthorityStateBasenameSpec.java\n?? .ide/\n",
+      "exitCode": 0,
+      "summary": "completeStagedPatchReview"
+    },
+    {
+      "sequence": 319,
+      "timestamp": "2026-07-18T14:08:29.754Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git commit -m \"Add canonical MAGNONCE authority state basename\"",
+        "timeout": 120
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "implementationCommit"
+    },
+    {
+      "sequence": 320,
+      "timestamp": "2026-07-18T14:08:29.759Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "git commit -m \"Add canonical MAGNONCE authority state basename\"",
+        "timeout": 120
+      },
+      "result": "[master 0a9c577] Add canonical MAGNONCE authority state basename\n 3 files changed, 279 insertions(+)\n create mode 100644 trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidMagnonceAuthorityStateBasenameException.java\n create mode 100644 trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/MagnonceAuthorityStateBasename.java\n create mode 100644 trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagnonceAuthorityStateBasenameSpec.java\n",
+      "exitCode": 0,
+      "summary": "implementationCommit"
+    },
+    {
+      "sequence": 331,
+      "timestamp": "2026-07-18T14:08:52.352Z",
+      "eventType": "tool_execution_start",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "printf '%s\\n' '--- final commit/tree ---'; git rev-parse HEAD; git rev-parse HEAD^{tree}; printf '%s\\n' '--- committed files ---'; git diff-tree --no-commit-id --name-status -r HEAD; printf '%s\\n' '--- final diff checks ---'; git diff --check HEAD^ HEAD; git diff --stat HEAD^ HEAD; git diff --name-only HEAD^ HEAD; printf '%s\\n' '--- pending stubs in committed files ---'; if rg -n \"javaspec:stub\" trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/MagnonceAuthorityStateBasename.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidMagnonceAuthorityStateBasenameException.java; then exit 1; else printf '0\\n'; fi; printf '%s\\n' '--- worktree status ---'; git status --short",
+        "timeout": 30
+      },
+      "result": null,
+      "exitCode": null,
+      "summary": "finalGitScopeAndStubCheck"
+    },
+    {
+      "sequence": 332,
+      "timestamp": "2026-07-18T14:08:52.372Z",
+      "eventType": "tool_observation",
+      "actor": "spec-driven",
+      "toolName": "bash",
+      "arguments": {
+        "command": "printf '%s\\n' '--- final commit/tree ---'; git rev-parse HEAD; git rev-parse HEAD^{tree}; printf '%s\\n' '--- committed files ---'; git diff-tree --no-commit-id --name-status -r HEAD; printf '%s\\n' '--- final diff checks ---'; git diff --check HEAD^ HEAD; git diff --stat HEAD^ HEAD; git diff --name-only HEAD^ HEAD; printf '%s\\n' '--- pending stubs in committed files ---'; if rg -n \"javaspec:stub\" trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/MagnonceAuthorityStateBasename.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidMagnonceAuthorityStateBasenameException.java; then exit 1; else printf '0\\n'; fi; printf '%s\\n' '--- worktree status ---'; git status --short",
+        "timeout": 30
+      },
+      "result": "--- final commit/tree ---\n0a9c57729449be1fe25ea642e002ff18059df85b\na71d00f7c7b7b6b1bd314213599d9266c8cec323\n--- committed files ---\nA\ttrust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidMagnonceAuthorityStateBasenameException.java\nA\ttrust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/MagnonceAuthorityStateBasename.java\nA\ttrust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagnonceAuthorityStateBasenameSpec.java\n--- final diff checks ---\n ...lidMagnonceAuthorityStateBasenameException.java |  14 ++\n .../encryption/MagnonceAuthorityStateBasename.java | 105 ++++++++++++++\n .../MagnonceAuthorityStateBasenameSpec.java        | 160 +++++++++++++++++++++\n 3 files changed, 279 insertions(+)\ntrust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidMagnonceAuthorityStateBasenameException.java\ntrust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/MagnonceAuthorityStateBasename.java\ntrust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagnonceAuthorityStateBasenameSpec.java\n--- pending stubs in committed files ---\n0\n--- worktree status ---\n?? .ide/\n",
+      "exitCode": 0,
+      "summary": "finalGitScopeAndStubCheck"
+    }
+  ],
+  "patches": [
+    {
+      "path": "docs/dataset/artifacts/0074-magnonce-authority-state-basename/worktree.patch",
+      "sha256": "4f54bcabe0830c2c89c7dacc98fed702a159ae78e42ba6826c05ac9daa80e7a0",
+      "byteSize": 14484,
+      "description": "Exact direct-child three-file implementation patch."
+    }
+  ],
+  "verification": {
+    "commands": [
+      {
+        "command": "sealed fixed RC4 launcher fingerprint and fresh cleanup/baseline",
+        "exitCode": 0,
+        "summary": "Exact JAR/version/SHA; installed Maven clean and pre-authoring verify exit 0."
+      },
+      {
+        "command": "sealed new-subject structural and generated JavaSpec RED",
+        "exitCode": 1,
+        "summary": "No-write missing subject; generation first created pending skeleton and remained missing-behavior compilation RED."
+      },
+      {
+        "command": "sealed selected, subject and full-domain GREEN",
+        "exitCode": 0,
+        "summary": "Selected 1/1; subject 1/1; domain 61/61; zero pending."
+      },
+      {
+        "command": "sealed clean Maven module GREEN and support proof",
+        "exitCode": 0,
+        "summary": "Maven clean verify exit 0; regenerated nested State/UUID support compiled; no package-level State."
+      },
+      {
+        "command": "static trace/report/commit/schema/privacy validation",
+        "exitCode": 0,
+        "summary": "Chain, 74 triples, parallel groups, generation boundary, semantics, reports, exact paths, privacy, duplicate absence, warnings and partition pass."
+      },
+      {
+        "command": "installed workflow-pack agent-contract validation",
+        "exitCode": 1,
+        "summary": "Four project AGENTS.md wording gaps disclosed as non-trace warning outside dataset-writer write scope."
+      },
+      {
+        "command": "project dataset audit-corrections helper",
+        "exitCode": 1,
+        "summary": "Stale pre-0074 corpus-count prerequisite; preserved as non-episode warning."
+      }
+    ],
+    "outcome": "PASSED",
+    "evidence": [
+      {
+        "path": "docs/dataset/artifacts/0074-magnonce-authority-state-basename/trace-validation.json",
+        "sha256": "41b9a2c685ddbaf51c6e3154878601432159698ae4e0b208cdc09b2eff9c0a9b",
+        "mediaType": "application/json",
+        "byteSize": 40577,
+        "description": "Seal, chain, exact tool pairing, generation chronology, privacy, scope, warnings, duplicate and partition checks."
+      },
+      {
+        "path": "docs/dataset/artifacts/0074-magnonce-authority-state-basename/verification-evidence.json",
+        "sha256": "b05589f95dbb6c7a9a2bfba1bc66806e68cbf9f0a76687eb330a711da4c966fb",
+        "mediaType": "application/json",
+        "byteSize": 14293,
+        "description": "Authority-state basename behavior, RED/GREEN, fixed support proof, reports, exact scope and partition evidence."
+      },
+      {
+        "path": "docs/dataset/artifacts/0074-magnonce-authority-state-basename/worktree.patch",
+        "sha256": "4f54bcabe0830c2c89c7dacc98fed702a159ae78e42ba6826c05ac9daa80e7a0",
+        "mediaType": "text/x-patch",
+        "byteSize": 14484,
+        "description": "Exact direct-child three-file implementation patch."
+      }
+    ]
+  },
+  "termination": {
+    "type": "VERIFIED_SUCCESS",
+    "suspectedOwner": "SPEC_DRIVEN",
+    "summary": "Canonical MAGNONCE authority-state basename verified with fixed RC4, fresh describe/generate boundary, meaningful/generated RED, JavaSpec 61 GREEN, clean Maven exit 0, nested-State/UUID support proof, zero pending and exact three-path scope."
+  },
+  "contextMetrics": {
+    "metricCollectionStatus": "PARTIAL",
+    "maximumContextTokens": null,
+    "peakContextTokens": 119326,
+    "totalInputTokens": 146803,
+    "cachedInputTokens": 3646976,
+    "outputTokens": 21941,
+    "uniqueSourceBytesRead": null,
+    "repeatedSourceBytesRead": null,
+    "toolOutputBytesPresentedToModel": null,
+    "compactionCount": 0,
+    "iterationCount": 56
+  },
+  "curation": {
+    "status": "BEHAVIOR_VERIFIED",
+    "reviewers": [
+      "dataset-writer"
+    ],
+    "knownIssues": [
+      "Runtime registry e173ee8606117faa8c98e39f2a851f2206b1505f9e1b60cb68e039bd33ad057d differs from metadata/handoff e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5; valuesAgree=false is preserved.",
+      "The installed agent-contract validator currently fails four project-policy wording checks (Story BDD versus Spec BDD, direct JUnit prohibition, ASCII thin-adapter arrow, and anti-fake claim wording). This project-policy drift is disclosed for curator review; no trace action violated layer ownership or changed policy files.",
+      "The fixed pre-baseline launcher is JavaSpec 1.0.0-RC4 with exact selected JAR SHA-256 75e5b015db69b5749515cfbea0cd97adae58784711eaa934159cc9bd6057ab3f.",
+      "A failed ./mvnw clean attempt and a direct JavaSpec invocation after clean that lacked Maven-generated support are setup failures, ran no admitted example, and are omitted from the minimized candidate. Installed Maven then established a green pre-authoring module baseline.",
+      "MagnonceAuthorityStateBasename, its specification, and its typed exception were absent at base. JavaSpec describe created the initial specification and explicitly created no production class.",
+      "Production remained absent through the first specification edit and corrected no-write structural RED. Generation tool call call_zvPIqBf0UuKcXeuIY8xuXyqK|fc_0344cc937f35170f016a5b880cfaa8819189b0c00c8e949511 first created the production subject and emitted the exact matching Generated record skeleton line.",
+      "The first dry-run reported AMBIGUOUS_RECORD_COMPONENT_NAME and wrote no production. The bounded accessor-expectation correction preserved the same behavior; the next dry-run established meaningful missing-production RED.",
+      "The generated skeleton remained compilation RED on missing nested State, parse/value behavior and one specification helper-name collision. The helper was renamed without weakening the example before the coherent GREEN production change.",
+      "One JavaSpec example coherently specifies immutable authority binding, OPEN/CLOSED counter ranges, canonical rendering and strict parsing, UUIDv4 version/variant checks, checksum binding, stable non-echoing typed rejection, and nested State typing. Transitions, reserve/close, filesystem, directory and application behavior remain excluded.",
+      "Selected and subject JavaSpec passed 1/1; full domain passed 61/61; clean Maven module verify exited 0; final reports show zero pending generation and stubs.",
+      "Fresh selected output and clean Maven regeneration both use MagnonceAuthorityStateBasename.State and no package-level State. Clean Maven support additionally uses UUID for token and compiled successfully.",
+      "Direct-child implementation commit changes exactly three authorized pure-domain production/specification paths; pre-existing untracked .ide remains excluded.",
+      "The 34-call candidate preserves parallel source call grouping, fresh generation chronology, semantic edits, meaningful/generated RED, selected/subject/full/Maven GREEN, clean support proof, complete staged patch, commit and final scope.",
+      "Broad successful full-suite and Maven report listings are proactively minimized while exact source-observation hashes and causally relevant lines remain recorded.",
+      "Dataset-writer verified sealed evidence and exact commit statically but did not perform an independent runtime replay.",
+      "This is partial pure-domain evidence for REQ-KMS-ENCRYPTION-005 cases 01, 18, 19, 22, 23 and 34 only; no complete acceptance scenario, durable transition, filesystem, application, adapter, provider, persistence, RL, preference or evaluation claim exists.",
+      "The project audit-corrections validator remains locked to the pre-episode corpus count (73 raw / 54 promoted / 73 original quarantine views) and exits 1 after episode 0074; schema, candidate privacy, seal, trace, artifact and hash validations pass. Dataset README/script maintenance is outside this task and dataset-writer may not edit README."
+    ],
+    "sftEligibility": {
+      "status": "NEEDS_HUMAN_REVIEW",
+      "reason": "Mechanically validated minimized candidate awaits independent curator review; registry mismatch, setup/generator/helper corrections, fresh nested-type proof, project agent-contract wording drift, partial-case boundary and partition must remain preserved."
+    },
+    "evaluationEligibility": {
+      "status": "NOT_ELIGIBLE",
+      "reason": "No independent evaluation approval or artifact."
+    }
+  },
+  "artifacts": [
+    {
+      "path": "docs/dataset/artifacts/0074-magnonce-authority-state-basename/trace-validation.json",
+      "sha256": "41b9a2c685ddbaf51c6e3154878601432159698ae4e0b208cdc09b2eff9c0a9b",
+      "mediaType": "application/json",
+      "byteSize": 40577,
+      "description": "Seal, chain, exact tool pairing, generation chronology, privacy, scope, warnings, duplicate and partition checks."
+    },
+    {
+      "path": "docs/dataset/artifacts/0074-magnonce-authority-state-basename/verification-evidence.json",
+      "sha256": "b05589f95dbb6c7a9a2bfba1bc66806e68cbf9f0a76687eb330a711da4c966fb",
+      "mediaType": "application/json",
+      "byteSize": 14293,
+      "description": "Authority-state basename behavior, RED/GREEN, fixed support proof, reports, exact scope and partition evidence."
+    },
+    {
+      "path": "docs/dataset/artifacts/0074-magnonce-authority-state-basename/worktree.patch",
+      "sha256": "4f54bcabe0830c2c89c7dacc98fed702a159ae78e42ba6826c05ac9daa80e7a0",
+      "mediaType": "text/x-patch",
+      "byteSize": 14484,
+      "description": "Exact direct-child three-file implementation patch."
+    },
+    {
+      "path": "docs/dataset/artifacts/0074-magnonce-authority-state-basename/evidence-summary.md",
+      "sha256": "82203aff52792865a3349c64047670987388c59645a2561ee12a8d79efcbfc40",
+      "mediaType": "text/markdown",
+      "byteSize": 3030,
+      "description": "Evidence summary."
+    },
+    {
+      "path": "docs/dataset/artifacts/0074-magnonce-authority-state-basename/resume-capsule.md",
+      "sha256": "271a0da43ddf1911beca3b455f18e2b8258e68ab699a4af18fc61d0c49193c07",
+      "mediaType": "text/markdown",
+      "byteSize": 1988,
+      "description": "Resume capsule."
+    }
+  ],
+  "resumeCapsule": {
+    "currentCommit": "0a9c57729449be1fe25ea642e002ff18059df85b",
+    "currentTree": "a71d00f7c7b7b6b1bd314213599d9266c8cec323",
+    "requirementIds": [
+      "ADR-0013",
+      "REQ-KMS-ENCRYPTION-005"
+    ],
+    "scenarioIds": [
+      "REQ-KMS-ENCRYPTION-005-case-01",
+      "REQ-KMS-ENCRYPTION-005-case-18",
+      "REQ-KMS-ENCRYPTION-005-case-19",
+      "REQ-KMS-ENCRYPTION-005-case-22",
+      "REQ-KMS-ENCRYPTION-005-case-23",
+      "REQ-KMS-ENCRYPTION-005-case-34"
+    ],
+    "currentBehavior": "Represent and strictly parse the immutable authority-checksum-bound canonical MAGNONCE OPEN/CLOSED state basename with bounded next counter and UUIDv4 token.",
+    "owningAgent": "spec-driven",
+    "fileHashes": [
+      {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/MagnonceAuthorityStateBasename.java",
+        "sha256": "65adf4a459b534877388c3f11e0f2796ad161bfbd525f655bc4a6e8437346d88",
+        "byteSize": 4053
+      },
+      {
+        "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidMagnonceAuthorityStateBasenameException.java",
+        "sha256": "1d936867637d83dc18a160b96a91ec0cc6fc9fa0b88b8e77d61f41445dd5710c",
+        "byteSize": 469
+      },
+      {
+        "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagnonceAuthorityStateBasenameSpec.java",
+        "sha256": "1bce2f410c03e78fb7c5a5a869602baaadd35b6e8b42fb042da11c18dc453663",
+        "byteSize": 8283
+      }
+    ],
+    "lastVerifiedResult": "Fixed RC4; Maven baseline exit 0; structural/generated RED; selected/subject 1/1; domain 61/61; clean Maven exit 0; zero pending; fresh nested-State/UUID support; exact three paths.",
+    "lastFailureOrStop": "Expected authoring ambiguity and structural/generated RED. Registry mismatch, setup corrections and installed project agent-contract wording drift remain disclosed.",
+    "unresolvedWork": [
+      "Independent curator review.",
+      "Preserve exact fresh fingerprint/cleanup/describe/generate chronology, support proof, warnings and 0063–0074 partition.",
+      "Do not broaden partial case evidence into transitions, filesystem behavior or scenario completion."
+    ],
+    "allowedFiles": [
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/MagnonceAuthorityStateBasename.java",
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidMagnonceAuthorityStateBasenameException.java",
+      "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagnonceAuthorityStateBasenameSpec.java",
+      "trust-engine-kms-domain/target/** (ignored)",
+      "target/** (ignored)",
+      "docs/dataset/** (dataset-writer only)"
+    ],
+    "javaspecFingerprint": "launcher=1.0.0-RC4; jarSha256=75e5b015db69b5749515cfbea0cd97adae58784711eaa934159cc9bd6057ab3f",
+    "nextPermittedAction": "Independent read-only curator review of exact raw/candidate hashes, fixed RC4 provenance, fresh generation chronology, corrections, RED/GREEN 61, nested-State/UUID support, reports, exact scope, privacy, warnings and kms-aes-gcm-vocabulary partition."
+  }
+}
