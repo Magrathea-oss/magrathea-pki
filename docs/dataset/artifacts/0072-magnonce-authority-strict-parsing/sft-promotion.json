@@ -1,0 +1,249 @@
+{
+  "schemaVersion": "dataset-sft-promotion-v1",
+  "approvalId": "approval0072",
+  "episodeId": "0072-magnonce-authority-strict-parsing",
+  "status": "CURATED_SFT",
+  "datasetWriterStatus": "ACCEPTED_RAW",
+  "correctionStatus": "APPROVED_BY_FRESH_INDEPENDENT_REREVIEW",
+  "reviewedRepositoryHead": "9cfdda3a4cae9cdf50f58cb65c618dc6a2522493",
+  "reviewedRepositoryTree": "6ec945b02467bd4bf0a036d0956f670f6f0f6fb0",
+  "rawEpisode": {
+    "path": "docs/dataset/raw/v2/0072-magnonce-authority-strict-parsing.json",
+    "sha256": "ad638173c2b961777c496ff713081cb371480beb8cc68539dcf3057ca8aeb8d2",
+    "byteSize": 121527,
+    "unchanged": true
+  },
+  "sourceSealedTrace": {
+    "traceId": "9a03acb4-205b-4461-a68c-d9cee907084a",
+    "eventsSha256": "1da6d93785d747b5662c7da3da9fb550567498075ff8906366dab8f350e4addf",
+    "metadataSha256": "842fb40f8a1c413b54f5505230b33a3b2a62136727047d6d9b36e871e54ada1d",
+    "sealSha256": "6850c2282c4ea42dd57b3e0a1dadd17d61a19d2104fca65de4029b5b7bd21dcb",
+    "eventCount": 256,
+    "finalEventHash": "2efe53036b05382351dc8a5ddb6c8896cd2bd4fb473f663773486ba60ef7a3b1",
+    "toolPairing": "50/50/50"
+  },
+  "originalReviewedArtifact": {
+    "path": "docs/dataset/curated/quarantine/0072-magnonce-authority-strict-parsing.messages.json",
+    "sha256": "6cb926889f3e2cfdd604e8e65d50cb2e4aca1ec9fabe5be054489edaeabcda06",
+    "byteSize": 81933,
+    "messageCount": 42,
+    "structuredToolPairs": 20,
+    "messagesCanonicalSha256": "12b8eb5719d91b12abe8794599763d9d67da8ae372987e00439327c13a8df5c9",
+    "statusAtReview": "QUARANTINED",
+    "dispositionAtReview": "QUALITY_REJECTED",
+    "unchanged": true
+  },
+  "reviewedArtifact": {
+    "path": "docs/dataset/curated/quarantine/0072-magnonce-authority-strict-parsing.minimized-6cb92688.messages.json",
+    "sha256": "c978b9d40e2ecf04afc8d7a97643a6d309b0fd6fb1ef03fc79c37fadf8a397f8",
+    "byteSize": 66184,
+    "messageCount": 42,
+    "structuredToolPairs": 20,
+    "roleCounts": {
+      "system": 1,
+      "user": 1,
+      "assistant": 20,
+      "tool": 20
+    },
+    "messagesCanonicalSha256": "689a181dd945f5d7388a7d281eaa9f17f496afdcd9565c3644ed081d466967a4",
+    "statusAtReview": "QUARANTINED",
+    "dispositionAtReview": "CORRECTED_PENDING_FRESH_INDEPENDENT_REREVIEW",
+    "reasonAtReview": "The original candidate remains quality-rejected and unchanged; this separately named source-faithful minimization remains blocked pending fresh independent curation.",
+    "unchanged": true
+  },
+  "promotedArtifact": {
+    "path": "docs/dataset/curated/sft/0072-magnonce-authority-strict-parsing.messages.json",
+    "sha256": "c978b9d40e2ecf04afc8d7a97643a6d309b0fd6fb1ef03fc79c37fadf8a397f8",
+    "byteSize": 66184,
+    "messageCount": 42,
+    "structuredToolPairs": 20,
+    "roleCounts": {
+      "system": 1,
+      "user": 1,
+      "assistant": 20,
+      "tool": 20
+    },
+    "messagesCanonicalSha256": "689a181dd945f5d7388a7d281eaa9f17f496afdcd9565c3644ed081d466967a4",
+    "byteIdenticalToReviewedArtifact": true,
+    "statusProvidedByOverlay": true
+  },
+  "independentCuration": {
+    "approvalId": "approval0072",
+    "reviewer": "dataset-curator",
+    "curatorStatus": "APPROVED",
+    "decision": "CURATED_SFT_STATUS_ONLY_PROMOTION",
+    "promotionEligibility": "CURATED_SFT_STATUS_ONLY_PROMOTION",
+    "decisionTraceId": "efe70613-f3a2-4102-a7d1-a8b70d609373",
+    "curatorEventsSha256": "f5c951820b1841f696e86951501b550c49c0c8dd5c54a534fb4d3a279d6a7809",
+    "curatorMetadataSha256": "ff3ab354d4ab56580f9ca24d03e9234ca22b4463d483e24a4816ee6b88a1b195",
+    "curatorSealSha256": "d1dcc0907530c3f30ff5d9e00e6fef7da47f4d4afd6ab5a403f6da115a87fb33",
+    "curatorEventCount": 325,
+    "curatorFinalEventHash": "6c30c655ea3622d9161ae68b952391ac5ad162f9b6b1cbdfddb5959f9e99d3d2",
+    "curatorToolPairing": "59/59/59",
+    "reviewPath": "docs/dataset/artifacts/final-curation/0072-independent-rereview-approval.json",
+    "reviewSha256": "821cb9cd4a2550724be4e3f77eb6084912272033846f9ddf10e4db942f38de44",
+    "reviewByteSize": 15857
+  },
+  "correctionBinding": {
+    "priorCuratorTraceId": "29d16026-6d88-47c9-85c6-c3489c90203e",
+    "priorRejectionReviewPath": "docs/dataset/artifacts/final-curation/0072-independent-review.json",
+    "priorRejectionReviewSha256": "b3b821746b30d81c5d9fd73b417553f5fc5626136ff5d425ac16313528e3edc3",
+    "rejectionOverlayPath": "docs/dataset/artifacts/0072-magnonce-authority-strict-parsing/curator-rejection-overlay.json",
+    "rejectionOverlaySha256": "1b43ee77f7309dc8bd6dd58b140d9c03c3264b0c650ea1b5514770c1f55341e2",
+    "originalArtifactSha256": "6cb926889f3e2cfdd604e8e65d50cb2e4aca1ec9fabe5be054489edaeabcda06",
+    "minimizedArtifactSha256": "c978b9d40e2ecf04afc8d7a97643a6d309b0fd6fb1ef03fc79c37fadf8a397f8",
+    "messagesCanonicalSha256": "689a181dd945f5d7388a7d281eaa9f17f496afdcd9565c3644ed081d466967a4",
+    "collapsedSourceObservations": [
+      {
+        "toolCallId": "call_3B0opG0GEGFY52U2lN5EHakR|fc_003d5b7e95498344016a5b0e364d44819194d8995da4bd2b8b",
+        "sourceObservationSha256": "1e42bd938f63450bd815e636c36ecc06cb4d3bf9246be198dd6e48aa3f40efdf",
+        "omittedRepetitiveSuccessfulListingLines": 84,
+        "retainedSummary": "Examples: 58 total, 58 passed, 0 failed, 0 broken, 0 skipped, 0 pending."
+      },
+      {
+        "toolCallId": "call_9BEr4Gbmk3Yb9ItBhs7PWCQ0|fc_003d5b7e95498344016a5b122dbca48191bfbe068ba21767e4",
+        "sourceObservationSha256": "a426499cff5041ea9362aaf4af487ffa28d9315149a5d5ed99cac44e08eb8b30",
+        "omittedRepetitiveSuccessfulListingLines": 84,
+        "retainedSummary": "Examples: 59 total, 59 passed, 0 failed, 0 broken, 0 skipped, 0 pending."
+      }
+    ],
+    "status": "APPROVED_BY_FRESH_INDEPENDENT_REREVIEW",
+    "historyRewritten": false
+  },
+  "parentEpisodeId": "0071-magnonce-authority-canonical-encoding",
+  "partitionFamily": "kms-aes-gcm-vocabulary",
+  "coPartitionWith": [
+    "0063-closed-adr0013-aes-vocabulary",
+    "0064-keymetadata-aes-compatibility-eligibility",
+    "0065-nonce-fixed-field-immutable-eight-byte",
+    "0066-nonce-high-water-reservation",
+    "0067-magraead-v1-envelope",
+    "0068-aes-key-use-audit-event",
+    "0069-aes-operation-failure-code-vocabulary",
+    "0070-keymetadata-empty-usages-least-capability",
+    "0071-magnonce-authority-canonical-encoding"
+  ],
+  "futureContinuationsMustRemainInFamily": true,
+  "rawImmutable": true,
+  "originalQuarantineImmutable": true,
+  "minimizedQuarantineImmutable": true,
+  "priorRejectionImmutable": true,
+  "rejectionOverlayImmutable": true,
+  "sourceTraceReferencesImmutable": true,
+  "promotionBlocked": false,
+  "independentApprovalRequired": false,
+  "independentCuratorReviewRequested": false,
+  "curatorRereviewRequired": false,
+  "originalQuarantineWording": {
+    "curationStatus": "QUARANTINED",
+    "promotionBlocked": true,
+    "disposition": "NEEDS_INDEPENDENT_CURATOR_REVIEW",
+    "reason": "Mechanically validated minimized derivation remains blocked pending separate read-only curation."
+  },
+  "minimizedQuarantineWording": {
+    "curationStatus": "QUARANTINED",
+    "promotionBlocked": true,
+    "disposition": "CORRECTED_PENDING_FRESH_INDEPENDENT_REREVIEW",
+    "reason": "Curator trace 29d16026-6d88-47c9-85c6-c3489c90203e QUALITY_REJECTED the unchanged reviewed candidate for repetitive successful suite output. This separately named minimized derivation remains blocked pending fresh independent curation."
+  },
+  "requirementCoverage": {
+    "canonicalRequirementIds": [
+      "ADR-0013",
+      "REQ-KMS-ENCRYPTION-005"
+    ],
+    "coverage": "PARTIAL_DOMAIN_EVIDENCE",
+    "scenarioCompletion": "NOT_CLAIMED",
+    "scenarioIds": [
+      "REQ-KMS-ENCRYPTION-005-case-24"
+    ],
+    "note": "Only strict canonical MAGNONCE authority parsing in the pure domain is verified. Directory discovery, initialization, publication, filename state, reservation, fsync, provider invocation and complete case outcome remain unimplemented and unclaimed."
+  },
+  "toolRegistryProvenance": {
+    "runtimeCombinedFingerprint": "e173ee8606117faa8c98e39f2a851f2206b1505f9e1b60cb68e039bd33ad057d",
+    "metadataCombinedFingerprint": "e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5",
+    "handoffCombinedFingerprint": "e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5",
+    "valuesAgree": false,
+    "valuesPreservedWithoutNormalization": true,
+    "disposition": "NON_BLOCKING_PROVENANCE_WARNING_PRESERVED_AFTER_FRESH_INDEPENDENT_REREVIEW"
+  },
+  "traceDurationProvenance": {
+    "duration": "PT21M01.042S",
+    "durationMilliseconds": 1261042,
+    "largestEventGap": "PT9M59.145S",
+    "largestEventGapMilliseconds": 599145,
+    "largestGapEndsBeforeSequence": 153,
+    "disposition": "PRESERVED_WITHOUT_INVENTING_MISSING_ACTIONS_AFTER_FRESH_INDEPENDENT_REREVIEW"
+  },
+  "chronologyPreservation": {
+    "existingSubjectAtBase": true,
+    "describeGenerationNotApplicable": true,
+    "baselineGreen": "JAVASPEC_AND_MAVEN_58_OF_58",
+    "meaningfulRed": "SELECTED_COMPILATION_FAILURE_MISSING_PARSE_MEMBER",
+    "redReportDisposition": "ABSENT_FAILURE_OCCURRED_BEFORE_REPORT_CREATION",
+    "firstGreen": "SELECTED_1_OF_1",
+    "postFirstGreenRefinement": "SPECIFICATION_ONLY_CANONICAL_60_AND_314_BYTE_BOUNDARIES",
+    "finalGreen": "SELECTED_1_OF_1_SUBJECT_2_OF_2_DOMAIN_AND_MAVEN_59_OF_59_ZERO_PENDING"
+  },
+  "replayValidation": {
+    "status": "NOT_CLAIMED_BY_CURATOR",
+    "reason": "The read-only curator independently validated sealed execution, reports and exact hash-bound actions but did not perform a runtime replay.",
+    "repositoryMutated": false
+  },
+  "persistenceSynchronization": {
+    "auditValidatorCountsBeforePromotion": {
+      "raw": 72,
+      "promoted": 52,
+      "originalQuarantineViews": 72,
+      "correctionCandidates": 3,
+      "totalQuarantineArtifacts": 75
+    },
+    "auditValidatorCountsAfterPromotion": {
+      "raw": 72,
+      "promoted": 53,
+      "originalQuarantineViews": 72,
+      "correctionCandidates": 3,
+      "totalQuarantineArtifacts": 75
+    },
+    "readmeCountsSynchronized": true,
+    "reviewedBytesAltered": false,
+    "status": "RESOLVED_DURING_PROMOTION"
+  },
+  "nonBlockingFindings": [
+    {
+      "id": "0072-TOOL-REGISTRY-FINGERPRINT-DISAGREEMENT",
+      "finding": "Runtime combined fingerprint differs from metadata and handoff combined fingerprint; exact values remain preserved without normalization and valuesAgree=false.",
+      "status": "PRESERVED_NON_BLOCKING_AFTER_FRESH_INDEPENDENT_REREVIEW"
+    },
+    {
+      "id": "0072-TRACE-GAP",
+      "finding": "The PT9M59.145S largest source event gap remains disclosed and no missing tool action is invented.",
+      "status": "PRESERVED_NON_BLOCKING_AFTER_FRESH_INDEPENDENT_REREVIEW"
+    },
+    {
+      "id": "0072-ABSENT-COMPILATION-RED-REPORT",
+      "finding": "The compilation RED report was not emitted; exact sealed console evidence remains authoritative and no report is fabricated.",
+      "status": "PRESERVED_NON_BLOCKING_AFTER_FRESH_INDEPENDENT_REREVIEW"
+    },
+    {
+      "id": "0072-POST-FIRST-GREEN-BOUNDARY-REFINEMENT",
+      "finding": "The specification-only canonical 60/314-byte boundary refinement remains in exact chronology after first GREEN and before final reruns.",
+      "status": "PRESERVED_CHRONOLOGICAL_AFTER_FRESH_INDEPENDENT_REREVIEW"
+    },
+    {
+      "id": "0072-APPEND-ONLY-CURATION-HISTORY",
+      "finding": "Raw, original candidate, prior rejection, rejection/minimization overlay and minimized quarantine retain historical statuses; effective approval is supplied only by the fresh review, this promotion overlay and the mutable manifest.",
+      "status": "PRESERVED_APPEND_ONLY_STATUS_MODEL"
+    }
+  ],
+  "externalGovernanceWarning": {
+    "status": "NON_BLOCKING",
+    "finding": "Pre-existing installed AGENTS.md contract findings remain outside this dataset-only status promotion.",
+    "remediationAttempted": false
+  },
+  "evaluationEligibility": "NOT_ELIGIBLE",
+  "outputs": {
+    "rl": "NOT_EMITTED",
+    "preference": "NOT_EMITTED",
+    "evaluation": "NOT_EMITTED"
+  }
+}

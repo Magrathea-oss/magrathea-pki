@@ -1,0 +1,520 @@
+{
+  "schemaVersion": "sft-view-v1",
+  "sourceEpisodeId": "0072-magnonce-authority-strict-parsing",
+  "sourceCaptureMode": "RAW_EVENT_STREAM",
+  "curationStatus": "QUARANTINED",
+  "independentApprovalRequired": true,
+  "quarantine": {
+    "promotionBlocked": true,
+    "disposition": "CORRECTED_PENDING_FRESH_INDEPENDENT_REREVIEW",
+    "reason": "Curator trace 29d16026-6d88-47c9-85c6-c3489c90203e QUALITY_REJECTED the unchanged reviewed candidate for repetitive successful suite output. This separately named minimized derivation remains blocked pending fresh independent curation."
+  },
+  "derivation": {
+    "sourceTraceId": "9a03acb4-205b-4461-a68c-d9cee907084a",
+    "format": "structured-tool-call-candidate",
+    "selectedToolCalls": 20,
+    "messageCount": 42,
+    "structuredToolPairs": 20,
+    "roleCounts": {
+      "system": 1,
+      "user": 1,
+      "assistant": 20,
+      "tool": 20
+    },
+    "messagesCanonicalSha256": "689a181dd945f5d7388a7d281eaa9f17f496afdcd9565c3644ed081d466967a4",
+    "outputMinimization": {
+      "policy": "PROACTIVE_CAUSAL_MINIMIZATION_AFTER_QUALITY_REJECTION",
+      "curatorFinding": "The reviewed 81,933-byte candidate duplicated 10,119 bytes across its 58/58 and 59/59 successful full-domain listings; only the final count line differed.",
+      "collapsedSourceObservations": [
+        {
+          "purpose": "pre-edit full-domain JavaSpec baseline",
+          "toolCallId": "call_3B0opG0GEGFY52U2lN5EHakR|fc_003d5b7e95498344016a5b0e364d44819194d8995da4bd2b8b",
+          "sourceObservationSha256": "1e42bd938f63450bd815e636c36ecc06cb4d3bf9246be198dd6e48aa3f40efdf",
+          "sourceObservationByteSize": 10192,
+          "sourceObservationLineCount": 87,
+          "omittedRepetitiveSuccessfulListingLines": 84,
+          "retainedExactSourceLines": [
+            "Found 42 specification(s) in src/test/java.",
+            "Compilation up to date (120 source file(s), target/javaspec-classes).",
+            "Examples: 58 total, 58 passed, 0 failed, 0 broken, 0 skipped, 0 pending."
+          ]
+        },
+        {
+          "purpose": "final full-domain JavaSpec verification",
+          "toolCallId": "call_9BEr4Gbmk3Yb9ItBhs7PWCQ0|fc_003d5b7e95498344016a5b122dbca48191bfbe068ba21767e4",
+          "sourceObservationSha256": "a426499cff5041ea9362aaf4af487ffa28d9315149a5d5ed99cac44e08eb8b30",
+          "sourceObservationByteSize": 10192,
+          "sourceObservationLineCount": 87,
+          "omittedRepetitiveSuccessfulListingLines": 84,
+          "retainedExactSourceLines": [
+            "Found 42 specification(s) in src/test/java.",
+            "Compilation up to date (120 source file(s), target/javaspec-classes).",
+            "Examples: 59 total, 59 passed, 0 failed, 0 broken, 0 skipped, 0 pending."
+          ]
+        }
+      ],
+      "omittedCategories": [
+        "parallel wiki/requirement/repository/domain discovery",
+        "duplicate diff and status reviews",
+        "parallel full report reads",
+        "post-commit wiki bookkeeping"
+      ],
+      "retained": "Capture, executable fingerprint, pre-edit hashes, concise exact JavaSpec and Maven baselines, complete specification/production/refinement edits, selected compilation RED, both selected GREEN stages, subject/full-domain/Maven GREEN summaries, warnings, report hashes, exact staging, complete staged patch, commit, final scope, and partition.",
+      "fidelity": "Only the 84 per-subject success listing lines in each of two successful full-domain observations are collapsed. Commands, call IDs, chronology, exact first/compilation/summary lines, all other tool observations, complete RED, semantic edits, refinement, and verification remain unchanged."
+    },
+    "sanitization": "Private trajectory, Maven repository and workspace roots use explicit neutral placeholders; harness truncation/read-continuation trailers are absent. Real bounded tool arguments, semantic edits, failures, patch and results remain faithful.",
+    "traceDurationDisclosure": {
+      "startedAt": "2026-07-18T05:23:12.708Z",
+      "sealedAt": "2026-07-18T05:44:13.750Z",
+      "durationMilliseconds": 1261042,
+      "duration": "PT21M01.042S",
+      "largestEventGapMilliseconds": 599145,
+      "largestEventGap": "PT9M59.145S",
+      "largestGapEndsBeforeSequence": 153
+    },
+    "derivedFromImmutableRawEpisodeSha256": "ad638173c2b961777c496ff713081cb371480beb8cc68539dcf3057ca8aeb8d2",
+    "reviewedRejectedCandidate": {
+      "path": "docs/dataset/curated/quarantine/0072-magnonce-authority-strict-parsing.messages.json",
+      "sha256": "6cb926889f3e2cfdd604e8e65d50cb2e4aca1ec9fabe5be054489edaeabcda06",
+      "byteSize": 81933,
+      "messageCount": 42,
+      "structuredToolPairs": 20,
+      "messagesCanonicalSha256": "12b8eb5719d91b12abe8794599763d9d67da8ae372987e00439327c13a8df5c9",
+      "curatorDisposition": "QUALITY_REJECTED",
+      "unchanged": true
+    },
+    "curatorCorrection": {
+      "curatorTraceId": "29d16026-6d88-47c9-85c6-c3489c90203e",
+      "status": "CORRECTED_PENDING_FRESH_INDEPENDENT_REREVIEW",
+      "blockingFinding": "SFT-QUALITY-REPETITIVE-SUCCESS-OUTPUT",
+      "qualityRejectionReviewPath": "docs/dataset/artifacts/final-curation/0072-independent-review.json",
+      "rejectionOverlayPath": "docs/dataset/artifacts/0072-magnonce-authority-strict-parsing/curator-rejection-overlay.json"
+    }
+  },
+  "knownIssues": [
+    "Runtime registry e173ee8606117faa8c98e39f2a851f2206b1505f9e1b60cb68e039bd33ad057d differs from metadata/handoff e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5; valuesAgree=false is preserved.",
+    "MagnonceAuthority and its JavaSpec already existed at the base; new-subject describe/generate first-creation rules are not applicable, and no repeated describe or generation was required or rewarded.",
+    "Authoritative JavaSpec and Maven baselines passed 58/58 with zero pending before the specification edit.",
+    "One specification edit added strict canonical parsing. The meaningful selected RED was a compilation failure solely because MagnonceAuthority.parse(byte[]) was absent; the example did not execute and the requested RED report was not emitted.",
+    "The smallest coherent GREEN validates bounded structure before declared-length-driven extraction, snapshots and revalidates caller bytes, verifies the domain-separated SHA-256 checksum, strictly decodes and byte-round-trips UTF-8 without normalization, and reconstructs through existing strict value types.",
+    "After the first selected GREEN, a specification-only refinement added parser acceptance at the existing 60-byte and 314-byte canonical boundaries; no production changed, and the selected example was rerun before subject/domain/module verification.",
+    "The same example rejects null, truncation, trailing bytes, wrong magic/version/computed authority length/flags/checksum algorithm, empty/oversized/inconsistent handle lengths, checksum-valid malformed UTF-8, and checksum mismatch through the unchanged stable non-echoing domain exception.",
+    "Final selected 1/1, complete MagnonceAuthority specification 2/2, full-domain JavaSpec 59/59, Maven module 59/59, zero pending, and RefactorKit no-diagnostics evidence passed in the sealed trace.",
+    "Direct-child implementation commit changes exactly the two authorized pure-domain production/specification paths; pre-existing untracked .ide remains excluded.",
+    "The 20-pair candidate preserves capture, executable fingerprint, pre-edit hashes, both baselines, complete specification/production/refinement edits, RED, both selected GREEN stages, subject/domain/module gates, report hashes, staging, complete cached patch, commit and final Git scope.",
+    "All six source parallel groups are omitted completely as discovery, report-read, or wiki-bookkeeping output; no selected source-parallel calls are falsely serialized.",
+    "The sealed trace duration is PT21M01.042S; the largest source event gap is PT9M59.145S before event 153. The gap is disclosed and no missing tool action is invented.",
+    "Dataset-writer verified the seal, canonical chain, all 50 exact tool triples, launcher provenance, existing-subject RED/GREEN chronology, ancestry, exact two-path patch/hashes, reports, privacy, staging and commit, but did not execute an independent runtime replay.",
+    "This is partial pure-domain evidence for case 24 parsing only. No filename/directory/UUID/state transition/filesystem/custody/application/provider/persistence, RL, preference, evaluation artifact, or complete acceptance scenario is claimed.",
+    "Independent curator trace 29d16026-6d88-47c9-85c6-c3489c90203e QUALITY_REJECTED unchanged candidate SHA-256 6cb926889f3e2cfdd604e8e65d50cb2e4aca1ec9fabe5be054489edaeabcda06 solely because its successful 58/58 and 59/59 full-domain observations duplicated 10,119 bytes; no behavior, provenance, privacy, scope, or partition defect was found.",
+    "This separately named derivative collapses only 84 repetitive successful type/source listing lines from each identified observation while retaining exact source first/compilation/summary lines, real bounded commands and call IDs, complete RED, semantic edits, post-first-GREEN boundary refinement, final selected/subject/domain/Maven verification, warnings, scope, and kms-aes-gcm-vocabulary partition. Promotion remains blocked pending a fresh independent curator."
+  ],
+  "partitionFamily": "kms-aes-gcm-vocabulary",
+  "coPartitionWith": [
+    "0063-closed-adr0013-aes-vocabulary",
+    "0064-keymetadata-aes-compatibility-eligibility",
+    "0065-nonce-fixed-field-immutable-eight-byte",
+    "0066-nonce-high-water-reservation",
+    "0067-magraead-v1-envelope",
+    "0068-aes-key-use-audit-event",
+    "0069-aes-operation-failure-code-vocabulary",
+    "0070-keymetadata-empty-usages-least-capability",
+    "0071-magnonce-authority-canonical-encoding"
+  ],
+  "futureContinuationsMustRemainInFamily": true,
+  "outputs": {
+    "rl": "NOT_EMITTED",
+    "preference": "NOT_EMITTED",
+    "evaluation": "NOT_EMITTED"
+  },
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are a spec-driven Java domain agent. Implement exactly one authorized pure-domain behavior using JavaSpec RED-GREEN-REFACTOR."
+    },
+    {
+      "role": "user",
+      "content": "Delegated agent: spec-driven\n\nTask:\nImplement next single pure-domain JavaSpec RED→GREEN slice for ADR0013/REQ-KMS-ENCRYPTION-005 case 24: strict MAGNONCE authority parsing. Extend existing commit 870bc194 behavior with `MagnonceAuthority.parse(byte[])` (or equivalently minimal named factory) that accepts only the exact canonical v1 bytes already produced and returns an equal immutable value; defensively owns input. Reject null, truncation/trailing bytes, wrong magic/version/computed authorityLength/flags/checksum algorithm, keyHandleLength outside 1..255 or inconsistent total, malformed/unmappable/non-roundtripping UTF-8, and authority checksum mismatch through the stable non-echoing typed domain exception. Validate checked lengths before allocation/slicing; no normalization. Do not add filename/directory/UUID/state transitions/filesystem/application. Genuine JavaSpec RED before production, selected/full domain/module verification, commit domain/spec only, sealed dataset handoff."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_aOs2W06bBIKm6WfjsnY6iR6M|fc_003d5b7e95498344016a5b0dcbda5c8191a0e7f8b6329f7be6",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"printf 'MULTI_AGENT_TRACE_ID=%s\\\\nMULTI_AGENT_TRACE_PATH=%s\\\\nMULTI_AGENT_TRACE_METADATA_PATH=%s\\\\n' \\\"${MULTI_AGENT_TRACE_ID-}\\\" \\\"${MULTI_AGENT_TRACE_PATH-}\\\" \\\"${MULTI_AGENT_TRACE_METADATA_PATH-}\\\"\"}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_aOs2W06bBIKm6WfjsnY6iR6M|fc_003d5b7e95498344016a5b0dcbda5c8191a0e7f8b6329f7be6",
+      "name": "bash",
+      "content": "MULTI_AGENT_TRACE_ID=9a03acb4-205b-4461-a68c-d9cee907084a\nMULTI_AGENT_TRACE_PATH=<trajectory-root>/9a03acb4-205b-4461-a68c-d9cee907084a/events.jsonl\nMULTI_AGENT_TRACE_METADATA_PATH=<trajectory-root>/9a03acb4-205b-4461-a68c-d9cee907084a/metadata.json\n"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_xDB3M6YB6GiUxc60nKRKWu5l|fc_003d5b7e95498344016a5b0dd243fc8191ab45985a0bcf09f7",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"./bin/javaspec --launcher-fingerprint\"}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_xDB3M6YB6GiUxc60nKRKWu5l|fc_003d5b7e95498344016a5b0dd243fc8191ab45985a0bcf09f7",
+      "name": "bash",
+      "content": "javaspec.launcher.version=1.0.0-RC4-dev-4a140c9\njavaspec.launcher.jar=<maven-repository>/io/github/jvmspec/javaspec/1.0.0-RC4-dev-4a140c9/javaspec-1.0.0-RC4-dev-4a140c9.jar\njavaspec.launcher.sha256=09d4270b13c761d76ac27b876b4d883dace290477b3314ffbded008e97c84ba6\n"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_BFQiKzmM8vMhHPojvgPDuZNj|fc_003d5b7e95498344016a5b0e306f38819180a6c6bc2a6eb23c",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"sha256sum trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/MagnonceAuthority.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagnonceAuthoritySpec.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidMagnonceAuthorityException.java\"}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_BFQiKzmM8vMhHPojvgPDuZNj|fc_003d5b7e95498344016a5b0e306f38819180a6c6bc2a6eb23c",
+      "name": "bash",
+      "content": "349dcb145ae0c46864c9302d5cf9feecbb82168eab19d39b0076d2a406f11a4a  trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/MagnonceAuthority.java\n722fe731d388143d61d6af176e06e0821faf39b85a877be50721eb8f0f5eab2a  trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagnonceAuthoritySpec.java\n1ff3c68b15509fe8d0576701cbf4429192e3d8f4c0c397d6d0dccfb499df575f  trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidMagnonceAuthorityException.java\n"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_3B0opG0GEGFY52U2lN5EHakR|fc_003d5b7e95498344016a5b0e364d44819194d8995da4bd2b8b",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter progress --profile java21 --report target/javaspec-magnonce-parse-baseline.json\",\"timeout\":120}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_3B0opG0GEGFY52U2lN5EHakR|fc_003d5b7e95498344016a5b0e364d44819194d8995da4bd2b8b",
+      "name": "bash",
+      "content": "Found 42 specification(s) in src/test/java.\n[Derived-view minimization: 84 repetitive successful type/source listing lines omitted; immutable source observation SHA-256 1e42bd938f63450bd815e636c36ecc06cb4d3bf9246be198dd6e48aa3f40efdf.]\nCompilation up to date (120 source file(s), target/javaspec-classes).\nExamples: 58 total, 58 passed, 0 failed, 0 broken, 0 skipped, 0 pending.\n"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_SpK6mBLeoaDCj2Q8mZyLm8nL|fc_003d5b7e95498344016a5b0e3ec7b0819190fc841c5c6d8848",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"mvn -pl trust-engine-kms-domain verify > trust-engine-kms-domain/target/maven-magnonce-parse-baseline.log 2>&1; status=$?; tail -n 25 trust-engine-kms-domain/target/maven-magnonce-parse-baseline.log; exit $status\",\"timeout\":120}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_SpK6mBLeoaDCj2Q8mZyLm8nL|fc_003d5b7e95498344016a5b0e3ec7b0819190fc841c5c6d8848",
+      "name": "bash",
+      "content": "[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s -- in spec.com.magrathea.trustengine.kms.signing.SigningTerminalOutcomeSpec\n[INFO] Running spec.com.magrathea.trustengine.kms.signing.SigningTerminalResultSpec\n[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s -- in spec.com.magrathea.trustengine.kms.signing.SigningTerminalResultSpec\n[INFO] Running spec.com.magrathea.trustengine.kms.signing.SigningUncertainResultSpec\n[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s -- in spec.com.magrathea.trustengine.kms.signing.SigningUncertainResultSpec\n[INFO] \n[INFO] Results:\n[INFO] \n[INFO] Tests run: 58, Failures: 0, Errors: 0, Skipped: 0\n[INFO] \n[INFO] \n[INFO] --- jar:3.5.0:jar (default-jar) @ trust-engine-kms-domain ---\n[INFO] \n[INFO] --- javaspec:1.0.0-RC4-dev-4a140c9:run (javaspec-verify) @ trust-engine-kms-domain ---\n[INFO] javaspec: running suite 'default' from <workspace>/trust-engine-kms-domain/src/test/java.\n[INFO] javaspec: formatter progress.\n[INFO] javaspec: found 42 specification(s).\n[INFO] javaspec: examples total=58, passed=58, failed=0, broken=0, skipped=0, pending=0.\n[INFO] javaspec: Examples: 58 total, 58 passed, 0 failed, 0 broken, 0 skipped, 0 pending.\n[INFO] ------------------------------------------------------------------------\n[INFO] BUILD SUCCESS\n[INFO] ------------------------------------------------------------------------\n[INFO] Total time:  3.419 s\n[INFO] Finished at: 2026-07-18T07:25:23+02:00\n[INFO] ------------------------------------------------------------------------\n"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_GelJ0NWSooOaiW7Aklzz9LxS|fc_003d5b7e95498344016a5b0ead9b3c8191823320cd92200026",
+          "type": "function",
+          "function": {
+            "name": "edit",
+            "arguments": "{\"path\":\"trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagnonceAuthoritySpec.java\",\"edits\":[{\"oldText\":\"    private void assertCanonicalBoundary(\\n\",\"newText\":\"    /**\\n     * Accepted ADR 0013; REQ-KMS-ENCRYPTION-005 case 24 —\\n     * features/kms/key-encryption.feature.\\n     */\\n    public void it_strictly_parses_only_canonical_magnonce_version_1_authorities() {\\n        MagnonceAuthority expected = new MagnonceAuthority(\\n                new KeyHandle(\\\"key-e\\\\u0301\\\"),\\n                new NonceFixedField(new byte[] {0, 1, 2, 3, 4, 5, 6, (byte) 255}));\\n        byte[] canonical = expected.encode();\\n        byte[] preservedCanonical = canonical.clone();\\n\\n        MagnonceAuthority parsed = MagnonceAuthority.parse(canonical);\\n        shouldEqual(parsed, expected);\\n        shouldEqual(Arrays.equals(parsed.encode(), preservedCanonical), true);\\n        canonical[0] = 0;\\n        shouldEqual(Arrays.equals(parsed.encode(), preservedCanonical), true);\\n\\n        assertInvalidAuthority(() -> MagnonceAuthority.parse(null));\\n        assertInvalidAuthority(() -> MagnonceAuthority.parse(\\n                Arrays.copyOf(preservedCanonical, preservedCanonical.length - 1)));\\n        assertInvalidAuthority(() -> MagnonceAuthority.parse(\\n                Arrays.copyOf(preservedCanonical, preservedCanonical.length + 1)));\\n\\n        byte[] wrongMagic = preservedCanonical.clone();\\n        wrongMagic[0] ^= 1;\\n        assertInvalidAuthority(() -> MagnonceAuthority.parse(wrongMagic));\\n\\n        byte[] wrongVersion = preservedCanonical.clone();\\n        wrongVersion[9] = 2;\\n        assertInvalidAuthority(() -> MagnonceAuthority.parse(wrongVersion));\\n\\n        byte[] wrongAuthorityLength = preservedCanonical.clone();\\n        wrongAuthorityLength[11]--;\\n        assertInvalidAuthority(() -> MagnonceAuthority.parse(wrongAuthorityLength));\\n\\n        byte[] wrongFlags = preservedCanonical.clone();\\n        wrongFlags[15] = 1;\\n        assertInvalidAuthority(() -> MagnonceAuthority.parse(wrongFlags));\\n\\n        byte[] wrongChecksumAlgorithm = preservedCanonical.clone();\\n        wrongChecksumAlgorithm[16] = 2;\\n        assertInvalidAuthority(() -> MagnonceAuthority.parse(wrongChecksumAlgorithm));\\n\\n        byte[] emptyHandle = preservedCanonical.clone();\\n        emptyHandle[17] = 0;\\n        emptyHandle[18] = 0;\\n        assertInvalidAuthority(() -> MagnonceAuthority.parse(emptyHandle));\\n\\n        byte[] oversizedHandle = preservedCanonical.clone();\\n        oversizedHandle[17] = 1;\\n        oversizedHandle[18] = 0;\\n        assertInvalidAuthority(() -> MagnonceAuthority.parse(oversizedHandle));\\n\\n        byte[] inconsistentHandleLength = preservedCanonical.clone();\\n        inconsistentHandleLength[18]--;\\n        assertInvalidAuthority(() -> MagnonceAuthority.parse(inconsistentHandleLength));\\n\\n        byte[] malformedUtf8 = preservedCanonical.clone();\\n        int checksumOffset = malformedUtf8.length - 32;\\n        malformedUtf8[checksumOffset - 2] = (byte) 0xc3;\\n        malformedUtf8[checksumOffset - 1] = 0x28;\\n        rewriteChecksum(malformedUtf8);\\n        assertInvalidAuthority(() -> MagnonceAuthority.parse(malformedUtf8));\\n\\n        byte[] wrongChecksum = preservedCanonical.clone();\\n        wrongChecksum[wrongChecksum.length - 1] ^= 1;\\n        assertInvalidAuthority(() -> MagnonceAuthority.parse(wrongChecksum));\\n    }\\n\\n    private void rewriteChecksum(byte[] authority) {\\n        int checksumOffset = authority.length - 32;\\n        byte[] expectedChecksum = sha256(\\n                CHECKSUM_DOMAIN, Arrays.copyOf(authority, checksumOffset));\\n        System.arraycopy(expectedChecksum, 0, authority, checksumOffset, expectedChecksum.length);\\n    }\\n\\n    private void assertCanonicalBoundary(\\n\"}]}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_GelJ0NWSooOaiW7Aklzz9LxS|fc_003d5b7e95498344016a5b0ead9b3c8191823320cd92200026",
+      "name": "edit",
+      "content": "Successfully replaced 1 block(s) in trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagnonceAuthoritySpec.java."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_qCIR6XBgCwN31M0pghICo3vo|fc_003d5b7e95498344016a5b0ee4e0bc8191a5f484bded9edfe4",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter pretty --profile java21 --class com.magrathea.trustengine.kms.encryption.MagnonceAuthority --example it_strictly_parses_only_canonical_magnonce_version_1_authorities --stop-on-failure --report target/javaspec-magnonce-parse-red.json\",\"timeout\":120}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_qCIR6XBgCwN31M0pghICo3vo|fc_003d5b7e95498344016a5b0ee4e0bc8191a5f484bded9edfe4",
+      "name": "bash",
+      "content": "Found 1 specification(s) in src/test/java.\nspec.com.magrathea.trustengine.kms.encryption.MagnonceAuthoritySpec describes record com.magrathea.trustengine.kms.encryption.MagnonceAuthority; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/encryption/MagnonceAuthority.java\nCompilation failed:\n  src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagnonceAuthoritySpec.java:73:53: error: cannot find symbol   symbol:   method parse(byte[])   location: class com.magrathea.trustengine.kms.encryption.MagnonceAuthority\n  src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagnonceAuthoritySpec.java:79:55: error: cannot find symbol   symbol:   method parse(<nulltype>)   location: class com.magrathea.trustengine.kms.encryption.MagnonceAuthority\n  src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagnonceAuthoritySpec.java:80:55: error: cannot find symbol   symbol:   method parse(byte[])   location: class com.magrathea.trustengine.kms.encryption.MagnonceAuthority\n  src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagnonceAuthoritySpec.java:82:55: error: cannot find symbol   symbol:   method parse(byte[])   location: class com.magrathea.trustengine.kms.encryption.MagnonceAuthority\n  src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagnonceAuthoritySpec.java:87:55: error: cannot find symbol   symbol:   method parse(byte[])   location: class com.magrathea.trustengine.kms.encryption.MagnonceAuthority\n  src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagnonceAuthoritySpec.java:91:55: error: cannot find symbol   symbol:   method parse(byte[])   location: class com.magrathea.trustengine.kms.encryption.MagnonceAuthority\n  src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagnonceAuthoritySpec.java:95:55: error: cannot find symbol   symbol:   method parse(byte[])   location: class com.magrathea.trustengine.kms.encryption.MagnonceAuthority\n  src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagnonceAuthoritySpec.java:99:55: error: cannot find symbol   symbol:   method parse(byte[])   location: class com.magrathea.trustengine.kms.encryption.MagnonceAuthority\n  src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagnonceAuthoritySpec.java:103:55: error: cannot find symbol   symbol:   method parse(byte[])   location: class com.magrathea.trustengine.kms.encryption.MagnonceAuthority\n  src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagnonceAuthoritySpec.java:108:55: error: cannot find symbol   symbol:   method parse(byte[])   location: class com.magrathea.trustengine.kms.encryption.MagnonceAuthority\n  src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagnonceAuthoritySpec.java:113:55: error: cannot find symbol   symbol:   method parse(byte[])   location: class com.magrathea.trustengine.kms.encryption.MagnonceAuthority\n  src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagnonceAuthoritySpec.java:117:55: error: cannot find symbol   symbol:   method parse(byte[])   location: class com.magrathea.trustengine.kms.encryption.MagnonceAuthority\n  src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagnonceAuthoritySpec.java:124:55: error: cannot find symbol   symbol:   method parse(byte[])   location: class com.magrathea.trustengine.kms.encryption.MagnonceAuthority\n  src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagnonceAuthoritySpec.java:128:55: error: cannot find symbol   symbol:   method parse(byte[])   location: class com.magrathea.trustengine.kms.encryption.MagnonceAuthority\n\n\nCommand exited with code 1"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_4Qr3eWxucmbfzhLZYOkJ5OUK|fc_003d5b7e95498344016a5b0f49f3a081919045431f7d0a527e",
+          "type": "function",
+          "function": {
+            "name": "edit",
+            "arguments": "{\"path\":\"trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/MagnonceAuthority.java\",\"edits\":[{\"oldText\":\"import java.nio.ByteBuffer;\\nimport java.nio.charset.StandardCharsets;\\nimport java.security.MessageDigest;\\nimport java.security.NoSuchAlgorithmException;\\n\",\"newText\":\"import java.nio.ByteBuffer;\\nimport java.nio.CharBuffer;\\nimport java.nio.charset.CharacterCodingException;\\nimport java.nio.charset.CodingErrorAction;\\nimport java.nio.charset.StandardCharsets;\\nimport java.security.MessageDigest;\\nimport java.security.NoSuchAlgorithmException;\\nimport java.util.Arrays;\\n\"},{\"oldText\":\"    private static final int AUTHORITY_FIXED_LENGTH = 59;\\n    private static final int PREFIX_FIXED_LENGTH = 27;\\n    private static final int CHECKSUM_ALGORITHM_ID = 1;\\n\",\"newText\":\"    private static final int AUTHORITY_FIXED_LENGTH = 59;\\n    private static final int PREFIX_FIXED_LENGTH = 27;\\n    private static final int CHECKSUM_ALGORITHM_ID = 1;\\n    private static final int CHECKSUM_LENGTH = 32;\\n    private static final int MIN_KEY_HANDLE_LENGTH = 1;\\n    private static final int MAX_KEY_HANDLE_LENGTH = 255;\\n    private static final int MIN_AUTHORITY_LENGTH = AUTHORITY_FIXED_LENGTH + MIN_KEY_HANDLE_LENGTH;\\n    private static final int MAX_AUTHORITY_LENGTH = AUTHORITY_FIXED_LENGTH + MAX_KEY_HANDLE_LENGTH;\\n    private static final int FORMAT_VERSION_OFFSET = 8;\\n    private static final int AUTHORITY_LENGTH_OFFSET = 10;\\n    private static final int FLAGS_OFFSET = 12;\\n    private static final int CHECKSUM_ALGORITHM_OFFSET = 16;\\n    private static final int KEY_HANDLE_LENGTH_OFFSET = 17;\\n    private static final int FIXED_FIELD_OFFSET = 19;\\n\"},{\"oldText\":\"    public byte[] encode() {\\n        byte[] keyHandleBytes = keyHandle.token().getBytes(StandardCharsets.UTF_8);\\n        byte[] prefix = ByteBuffer.allocate(PREFIX_FIXED_LENGTH + keyHandleBytes.length)\\n                .put(MAGIC)\\n                .putShort((short) FORMAT_VERSION)\\n                .putShort((short) (AUTHORITY_FIXED_LENGTH + keyHandleBytes.length))\\n                .putInt(0)\\n                .put((byte) CHECKSUM_ALGORITHM_ID)\\n                .putShort((short) keyHandleBytes.length)\\n                .put(fixedField.bytes())\\n                .put(keyHandleBytes)\\n                .array();\\n\\n        return ByteBuffer.allocate(AUTHORITY_FIXED_LENGTH + keyHandleBytes.length)\\n                .put(prefix)\\n                .put(checksum(prefix))\\n                .array();\\n    }\\n\\n    private static byte[] checksum(byte[] prefix) {\\n        try {\\n            MessageDigest digest = MessageDigest.getInstance(\\\"SHA-256\\\");\\n            digest.update(CHECKSUM_DOMAIN);\\n            return digest.digest(prefix);\\n        } catch (NoSuchAlgorithmException unavailableSha256) {\\n            throw new IllegalStateException(\\\"SHA-256 is unavailable\\\", unavailableSha256);\\n        }\\n    }\\n\",\"newText\":\"    public byte[] encode() {\\n        byte[] keyHandleBytes = keyHandle.token().getBytes(StandardCharsets.UTF_8);\\n        byte[] prefix = ByteBuffer.allocate(PREFIX_FIXED_LENGTH + keyHandleBytes.length)\\n                .put(MAGIC)\\n                .putShort((short) FORMAT_VERSION)\\n                .putShort((short) (AUTHORITY_FIXED_LENGTH + keyHandleBytes.length))\\n                .putInt(0)\\n                .put((byte) CHECKSUM_ALGORITHM_ID)\\n                .putShort((short) keyHandleBytes.length)\\n                .put(fixedField.bytes())\\n                .put(keyHandleBytes)\\n                .array();\\n\\n        return ByteBuffer.allocate(AUTHORITY_FIXED_LENGTH + keyHandleBytes.length)\\n                .put(prefix)\\n                .put(checksum(prefix, prefix.length))\\n                .array();\\n    }\\n\\n    public static MagnonceAuthority parse(byte[] encoded) {\\n        if (!hasValidStructure(encoded)) {\\n            throw new InvalidMagnonceAuthorityException();\\n        }\\n\\n        byte[] authority = encoded.clone();\\n        if (!hasValidStructure(authority)) {\\n            throw new InvalidMagnonceAuthorityException();\\n        }\\n\\n        int keyHandleLength = readUnsignedShort(authority, KEY_HANDLE_LENGTH_OFFSET);\\n        int checksumOffset = authority.length - CHECKSUM_LENGTH;\\n        if (!hasValidChecksum(authority, checksumOffset)) {\\n            throw new InvalidMagnonceAuthorityException();\\n        }\\n\\n        try {\\n            String token = decodeCanonicalKeyHandle(authority, keyHandleLength);\\n            byte[] fixedField = Arrays.copyOfRange(\\n                    authority, FIXED_FIELD_OFFSET, PREFIX_FIXED_LENGTH);\\n            return new MagnonceAuthority(\\n                    new KeyHandle(token),\\n                    new NonceFixedField(fixedField));\\n        } catch (CharacterCodingException | IllegalArgumentException invalidAuthority) {\\n            throw new InvalidMagnonceAuthorityException();\\n        }\\n    }\\n\\n    private static boolean hasValidStructure(byte[] authority) {\\n        if (authority == null\\n                || authority.length < MIN_AUTHORITY_LENGTH\\n                || authority.length > MAX_AUTHORITY_LENGTH\\n                || !hasMagic(authority)\\n                || readUnsignedShort(authority, FORMAT_VERSION_OFFSET) != FORMAT_VERSION\\n                || hasNonzeroFlags(authority)\\n                || Byte.toUnsignedInt(authority[CHECKSUM_ALGORITHM_OFFSET])\\n                        != CHECKSUM_ALGORITHM_ID) {\\n            return false;\\n        }\\n\\n        int keyHandleLength = readUnsignedShort(authority, KEY_HANDLE_LENGTH_OFFSET);\\n        if (keyHandleLength < MIN_KEY_HANDLE_LENGTH || keyHandleLength > MAX_KEY_HANDLE_LENGTH) {\\n            return false;\\n        }\\n\\n        int computedLength;\\n        try {\\n            computedLength = Math.addExact(AUTHORITY_FIXED_LENGTH, keyHandleLength);\\n        } catch (ArithmeticException invalidLength) {\\n            return false;\\n        }\\n        return readUnsignedShort(authority, AUTHORITY_LENGTH_OFFSET) == computedLength\\n                && authority.length == computedLength;\\n    }\\n\\n    private static boolean hasMagic(byte[] authority) {\\n        for (int index = 0; index < MAGIC.length; index++) {\\n            if (authority[index] != MAGIC[index]) {\\n                return false;\\n            }\\n        }\\n        return true;\\n    }\\n\\n    private static boolean hasNonzeroFlags(byte[] authority) {\\n        for (int index = FLAGS_OFFSET; index < CHECKSUM_ALGORITHM_OFFSET; index++) {\\n            if (authority[index] != 0) {\\n                return true;\\n            }\\n        }\\n        return false;\\n    }\\n\\n    private static int readUnsignedShort(byte[] bytes, int offset) {\\n        return Byte.toUnsignedInt(bytes[offset]) << 8\\n                | Byte.toUnsignedInt(bytes[offset + 1]);\\n    }\\n\\n    private static boolean hasValidChecksum(byte[] authority, int checksumOffset) {\\n        byte[] expected = checksum(authority, checksumOffset);\\n        int difference = 0;\\n        for (int index = 0; index < CHECKSUM_LENGTH; index++) {\\n            difference |= expected[index] ^ authority[checksumOffset + index];\\n        }\\n        return difference == 0;\\n    }\\n\\n    private static String decodeCanonicalKeyHandle(byte[] authority, int keyHandleLength)\\n            throws CharacterCodingException {\\n        String token = StandardCharsets.UTF_8.newDecoder()\\n                .onMalformedInput(CodingErrorAction.REPORT)\\n                .onUnmappableCharacter(CodingErrorAction.REPORT)\\n                .decode(ByteBuffer.wrap(authority, PREFIX_FIXED_LENGTH, keyHandleLength))\\n                .toString();\\n        ByteBuffer reencoded = StandardCharsets.UTF_8.newEncoder()\\n                .onMalformedInput(CodingErrorAction.REPORT)\\n                .onUnmappableCharacter(CodingErrorAction.REPORT)\\n                .encode(CharBuffer.wrap(token));\\n        if (reencoded.remaining() != keyHandleLength) {\\n            throw new InvalidMagnonceAuthorityException();\\n        }\\n        for (int index = 0; index < keyHandleLength; index++) {\\n            if (reencoded.get() != authority[PREFIX_FIXED_LENGTH + index]) {\\n                throw new InvalidMagnonceAuthorityException();\\n            }\\n        }\\n        return token;\\n    }\\n\\n    private static byte[] checksum(byte[] bytes, int length) {\\n        try {\\n            MessageDigest digest = MessageDigest.getInstance(\\\"SHA-256\\\");\\n            digest.update(CHECKSUM_DOMAIN);\\n            digest.update(bytes, 0, length);\\n            return digest.digest();\\n        } catch (NoSuchAlgorithmException unavailableSha256) {\\n            throw new IllegalStateException(\\\"SHA-256 is unavailable\\\", unavailableSha256);\\n        }\\n    }\\n\"}]}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_4Qr3eWxucmbfzhLZYOkJ5OUK|fc_003d5b7e95498344016a5b0f49f3a081919045431f7d0a527e",
+      "name": "edit",
+      "content": "Successfully replaced 3 block(s) in trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/MagnonceAuthority.java."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_7SLutkmdCNfq9QSF2VE7UGZB|fc_003d5b7e95498344016a5b0f758f18819190949d3c06373926",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter pretty --profile java21 --class com.magrathea.trustengine.kms.encryption.MagnonceAuthority --example it_strictly_parses_only_canonical_magnonce_version_1_authorities --stop-on-failure --report target/javaspec-magnonce-parse-green.json\",\"timeout\":120}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_7SLutkmdCNfq9QSF2VE7UGZB|fc_003d5b7e95498344016a5b0f758f18819190949d3c06373926",
+      "name": "bash",
+      "content": "Found 1 specification(s) in src/test/java.\nspec.com.magrathea.trustengine.kms.encryption.MagnonceAuthoritySpec describes record com.magrathea.trustengine.kms.encryption.MagnonceAuthority; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/encryption/MagnonceAuthority.java\nCompiled 120 source file(s) to target/javaspec-classes.\nExample results:\n  PASSED spec.com.magrathea.trustengine.kms.encryption.MagnonceAuthoritySpec#it_strictly_parses_only_canonical_magnonce_version_1_authorities (it strictly parses only canonical magnonce version 1 authorities)\nExamples: 1 total, 1 passed, 0 failed, 0 broken, 0 skipped, 0 pending.\n"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_bB93srpgEVDIkb5NzFSp91IZ|fc_003d5b7e95498344016a5b0fc3d1e4819195902f7ebfac8858",
+          "type": "function",
+          "function": {
+            "name": "edit",
+            "arguments": "{\"path\":\"trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagnonceAuthoritySpec.java\",\"edits\":[{\"oldText\":\"        canonical[0] = 0;\\n        shouldEqual(Arrays.equals(parsed.encode(), preservedCanonical), true);\\n\\n        assertInvalidAuthority(() -> MagnonceAuthority.parse(null));\\n\",\"newText\":\"        canonical[0] = 0;\\n        shouldEqual(Arrays.equals(parsed.encode(), preservedCanonical), true);\\n\\n        MagnonceAuthority minimum = new MagnonceAuthority(\\n                new KeyHandle(\\\"a\\\"), new NonceFixedField(new byte[8]));\\n        MagnonceAuthority maximum = new MagnonceAuthority(\\n                new KeyHandle(\\\"h\\\".repeat(255)), new NonceFixedField(new byte[8]));\\n        shouldEqual(MagnonceAuthority.parse(minimum.encode()), minimum);\\n        shouldEqual(MagnonceAuthority.parse(maximum.encode()), maximum);\\n\\n        assertInvalidAuthority(() -> MagnonceAuthority.parse(null));\\n\"}]}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_bB93srpgEVDIkb5NzFSp91IZ|fc_003d5b7e95498344016a5b0fc3d1e4819195902f7ebfac8858",
+      "name": "edit",
+      "content": "Successfully replaced 1 block(s) in trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagnonceAuthoritySpec.java."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_6IAp6E4AAKiqoXUyExQETRHk|fc_003d5b7e95498344016a5b122505588191b3b7feacbcd287fb",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter pretty --profile java21 --class com.magrathea.trustengine.kms.encryption.MagnonceAuthority --example it_strictly_parses_only_canonical_magnonce_version_1_authorities --stop-on-failure --report target/javaspec-magnonce-parse-green-refined.json\",\"timeout\":120}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_6IAp6E4AAKiqoXUyExQETRHk|fc_003d5b7e95498344016a5b122505588191b3b7feacbcd287fb",
+      "name": "bash",
+      "content": "Found 1 specification(s) in src/test/java.\nspec.com.magrathea.trustengine.kms.encryption.MagnonceAuthoritySpec describes record com.magrathea.trustengine.kms.encryption.MagnonceAuthority; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/encryption/MagnonceAuthority.java\nCompiled 120 source file(s) to target/javaspec-classes.\nExample results:\n  PASSED spec.com.magrathea.trustengine.kms.encryption.MagnonceAuthoritySpec#it_strictly_parses_only_canonical_magnonce_version_1_authorities (it strictly parses only canonical magnonce version 1 authorities)\nExamples: 1 total, 1 passed, 0 failed, 0 broken, 0 skipped, 0 pending.\n"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_WzfMEBYjvn4CuCV89kzAz5uF|fc_003d5b7e95498344016a5b122a90d48191a713ac345cecf224",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter pretty --profile java21 --class com.magrathea.trustengine.kms.encryption.MagnonceAuthority --report target/javaspec-magnonce-authority-full-green.json\",\"timeout\":120}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_WzfMEBYjvn4CuCV89kzAz5uF|fc_003d5b7e95498344016a5b122a90d48191a713ac345cecf224",
+      "name": "bash",
+      "content": "Found 1 specification(s) in src/test/java.\nspec.com.magrathea.trustengine.kms.encryption.MagnonceAuthoritySpec describes record com.magrathea.trustengine.kms.encryption.MagnonceAuthority; type exists.\nSource file: src/main/java/com/magrathea/trustengine/kms/encryption/MagnonceAuthority.java\nCompilation up to date (120 source file(s), target/javaspec-classes).\nExample results:\n  PASSED spec.com.magrathea.trustengine.kms.encryption.MagnonceAuthoritySpec#it_creates_the_immutable_canonical_magnonce_version_1_authority (it creates the immutable canonical magnonce version 1 authority)\n  PASSED spec.com.magrathea.trustengine.kms.encryption.MagnonceAuthoritySpec#it_strictly_parses_only_canonical_magnonce_version_1_authorities (it strictly parses only canonical magnonce version 1 authorities)\nExamples: 2 total, 2 passed, 0 failed, 0 broken, 0 skipped, 0 pending.\n"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_9BEr4Gbmk3Yb9ItBhs7PWCQ0|fc_003d5b7e95498344016a5b122dbca48191bfbe068ba21767e4",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"cd trust-engine-kms-domain && ../bin/javaspec run --compile --formatter progress --profile java21 --report target/javaspec-magnonce-parse-full-domain-green.json\",\"timeout\":120}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_9BEr4Gbmk3Yb9ItBhs7PWCQ0|fc_003d5b7e95498344016a5b122dbca48191bfbe068ba21767e4",
+      "name": "bash",
+      "content": "Found 42 specification(s) in src/test/java.\n[Derived-view minimization: 84 repetitive successful type/source listing lines omitted; immutable source observation SHA-256 a426499cff5041ea9362aaf4af487ffa28d9315149a5d5ed99cac44e08eb8b30.]\nCompilation up to date (120 source file(s), target/javaspec-classes).\nExamples: 59 total, 59 passed, 0 failed, 0 broken, 0 skipped, 0 pending.\n"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_gYX4rqVM841Z2Ny80Q6FIzDj|fc_003d5b7e95498344016a5b123256d481918e5fb537a83a3fe8",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"mvn -pl trust-engine-kms-domain verify > trust-engine-kms-domain/target/maven-magnonce-parse-verify.log 2>&1; status=$?; tail -n 25 trust-engine-kms-domain/target/maven-magnonce-parse-verify.log; exit $status\",\"timeout\":120}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_gYX4rqVM841Z2Ny80Q6FIzDj|fc_003d5b7e95498344016a5b123256d481918e5fb537a83a3fe8",
+      "name": "bash",
+      "content": "[INFO] Running spec.com.magrathea.trustengine.kms.signing.SigningTerminalResultSpec\n[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s -- in spec.com.magrathea.trustengine.kms.signing.SigningTerminalResultSpec\n[INFO] Running spec.com.magrathea.trustengine.kms.signing.SigningUncertainResultSpec\n[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in spec.com.magrathea.trustengine.kms.signing.SigningUncertainResultSpec\n[INFO] \n[INFO] Results:\n[INFO] \n[INFO] Tests run: 59, Failures: 0, Errors: 0, Skipped: 0\n[INFO] \n[INFO] \n[INFO] --- jar:3.5.0:jar (default-jar) @ trust-engine-kms-domain ---\n[INFO] Building jar: <workspace>/trust-engine-kms-domain/target/trust-engine-kms-domain-1.0.0-SNAPSHOT.jar\n[INFO] \n[INFO] --- javaspec:1.0.0-RC4-dev-4a140c9:run (javaspec-verify) @ trust-engine-kms-domain ---\n[INFO] javaspec: running suite 'default' from <workspace>/trust-engine-kms-domain/src/test/java.\n[INFO] javaspec: formatter progress.\n[INFO] javaspec: found 42 specification(s).\n[INFO] javaspec: examples total=59, passed=59, failed=0, broken=0, skipped=0, pending=0.\n[INFO] javaspec: Examples: 59 total, 59 passed, 0 failed, 0 broken, 0 skipped, 0 pending.\n[INFO] ------------------------------------------------------------------------\n[INFO] BUILD SUCCESS\n[INFO] ------------------------------------------------------------------------\n[INFO] Total time:  4.111 s\n[INFO] Finished at: 2026-07-18T07:42:15+02:00\n[INFO] ------------------------------------------------------------------------\n"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_WGHkRirjsJHhhzP6QXD1DxN7|fc_003d5b7e95498344016a5b12501c348191bff3896ebcee3718",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"if [ -e trust-engine-kms-domain/target/javaspec-magnonce-parse-red.json ]; then sha256sum trust-engine-kms-domain/target/javaspec-magnonce-parse-red.json; else printf 'RED_REPORT=ABSENT_COMPILATION_FAILED_BEFORE_REPORT\\\\n'; fi\\nsha256sum trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/MagnonceAuthority.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagnonceAuthoritySpec.java trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidMagnonceAuthorityException.java trust-engine-kms-domain/target/javaspec-magnonce-parse-green-refined.json trust-engine-kms-domain/target/javaspec-magnonce-authority-full-green.json trust-engine-kms-domain/target/javaspec-magnonce-parse-full-domain-green.json trust-engine-kms-domain/target/maven-magnonce-parse-verify.log\"}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_WGHkRirjsJHhhzP6QXD1DxN7|fc_003d5b7e95498344016a5b12501c348191bff3896ebcee3718",
+      "name": "bash",
+      "content": "RED_REPORT=ABSENT_COMPILATION_FAILED_BEFORE_REPORT\n3abf9810f37b04f1f7749a1b483a556d1173f2c2f55de21a10bdf6decb49c6bb  trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/MagnonceAuthority.java\n9662dd91627dcb956f142a8623055391d795c3b160baff235499e3946b1a1fb2  trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagnonceAuthoritySpec.java\n1ff3c68b15509fe8d0576701cbf4429192e3d8f4c0c397d6d0dccfb499df575f  trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidMagnonceAuthorityException.java\n096978cfe15b3c60ad23dcae120668809638c44bda561f5eb159c35559bfbe1e  trust-engine-kms-domain/target/javaspec-magnonce-parse-green-refined.json\n088d6811250bd608b1b3b2d4e85e75374e3885088a044a7f51e32389d59de490  trust-engine-kms-domain/target/javaspec-magnonce-authority-full-green.json\n64aaacdfa6fcb24cae13a0c15355eba80722b44aed35e0ca31aa6b4ee77f961b  trust-engine-kms-domain/target/javaspec-magnonce-parse-full-domain-green.json\n83bf148f88b97c4503ef7a96639939b77a7550868c58c14fc78d48b879e67591  trust-engine-kms-domain/target/maven-magnonce-parse-verify.log\n"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_P1O08s1qQVEr6V9PsYGBcYlp|fc_003d5b7e95498344016a5b125ade3c819187f9d882b48c0f6c",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"git add trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/MagnonceAuthority.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagnonceAuthoritySpec.java && git diff --cached --check && git diff --cached --stat && git status --short\"}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_P1O08s1qQVEr6V9PsYGBcYlp|fc_003d5b7e95498344016a5b125ade3c819187f9d882b48c0f6c",
+      "name": "bash",
+      "content": " .../kms/encryption/MagnonceAuthority.java          | 131 ++++++++++++++++++++-\n .../kms/encryption/MagnonceAuthoritySpec.java      |  83 +++++++++++++\n 2 files changed, 211 insertions(+), 3 deletions(-)\nM  trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/MagnonceAuthority.java\nM  trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagnonceAuthoritySpec.java\n?? .ide/\n"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_5lDOUaTA7sBFlKyHd9QlEbEs|fc_003d5b7e95498344016a5b1262b5a881919a0aa4ab3ba400e6",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"git diff --cached -- trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/MagnonceAuthority.java trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagnonceAuthoritySpec.java\",\"timeout\":120}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_5lDOUaTA7sBFlKyHd9QlEbEs|fc_003d5b7e95498344016a5b1262b5a881919a0aa4ab3ba400e6",
+      "name": "bash",
+      "content": "diff --git a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/MagnonceAuthority.java b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/MagnonceAuthority.java\nindex 8ae6975..8a7dfdf 100644\n--- a/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/MagnonceAuthority.java\n+++ b/trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/MagnonceAuthority.java\n@@ -3,9 +3,13 @@ package com.magrathea.trustengine.kms.encryption;\n import com.magrathea.trustengine.kms.key.KeyHandle;\n \n import java.nio.ByteBuffer;\n+import java.nio.CharBuffer;\n+import java.nio.charset.CharacterCodingException;\n+import java.nio.charset.CodingErrorAction;\n import java.nio.charset.StandardCharsets;\n import java.security.MessageDigest;\n import java.security.NoSuchAlgorithmException;\n+import java.util.Arrays;\n \n public record MagnonceAuthority(KeyHandle keyHandle, NonceFixedField fixedField) {\n     private static final byte[] MAGIC = \"MAGNONCE\".getBytes(StandardCharsets.US_ASCII);\n@@ -15,6 +19,17 @@ public record MagnonceAuthority(KeyHandle keyHandle, NonceFixedField fixedField)\n     private static final int AUTHORITY_FIXED_LENGTH = 59;\n     private static final int PREFIX_FIXED_LENGTH = 27;\n     private static final int CHECKSUM_ALGORITHM_ID = 1;\n+    private static final int CHECKSUM_LENGTH = 32;\n+    private static final int MIN_KEY_HANDLE_LENGTH = 1;\n+    private static final int MAX_KEY_HANDLE_LENGTH = 255;\n+    private static final int MIN_AUTHORITY_LENGTH = AUTHORITY_FIXED_LENGTH + MIN_KEY_HANDLE_LENGTH;\n+    private static final int MAX_AUTHORITY_LENGTH = AUTHORITY_FIXED_LENGTH + MAX_KEY_HANDLE_LENGTH;\n+    private static final int FORMAT_VERSION_OFFSET = 8;\n+    private static final int AUTHORITY_LENGTH_OFFSET = 10;\n+    private static final int FLAGS_OFFSET = 12;\n+    private static final int CHECKSUM_ALGORITHM_OFFSET = 16;\n+    private static final int KEY_HANDLE_LENGTH_OFFSET = 17;\n+    private static final int FIXED_FIELD_OFFSET = 19;\n \n     public MagnonceAuthority {\n         if (keyHandle == null || fixedField == null) {\n@@ -38,15 +53,125 @@ public record MagnonceAuthority(KeyHandle keyHandle, NonceFixedField fixedField)\n \n         return ByteBuffer.allocate(AUTHORITY_FIXED_LENGTH + keyHandleBytes.length)\n                 .put(prefix)\n-                .put(checksum(prefix))\n+                .put(checksum(prefix, prefix.length))\n                 .array();\n     }\n \n-    private static byte[] checksum(byte[] prefix) {\n+    public static MagnonceAuthority parse(byte[] encoded) {\n+        if (!hasValidStructure(encoded)) {\n+            throw new InvalidMagnonceAuthorityException();\n+        }\n+\n+        byte[] authority = encoded.clone();\n+        if (!hasValidStructure(authority)) {\n+            throw new InvalidMagnonceAuthorityException();\n+        }\n+\n+        int keyHandleLength = readUnsignedShort(authority, KEY_HANDLE_LENGTH_OFFSET);\n+        int checksumOffset = authority.length - CHECKSUM_LENGTH;\n+        if (!hasValidChecksum(authority, checksumOffset)) {\n+            throw new InvalidMagnonceAuthorityException();\n+        }\n+\n+        try {\n+            String token = decodeCanonicalKeyHandle(authority, keyHandleLength);\n+            byte[] fixedField = Arrays.copyOfRange(\n+                    authority, FIXED_FIELD_OFFSET, PREFIX_FIXED_LENGTH);\n+            return new MagnonceAuthority(\n+                    new KeyHandle(token),\n+                    new NonceFixedField(fixedField));\n+        } catch (CharacterCodingException | IllegalArgumentException invalidAuthority) {\n+            throw new InvalidMagnonceAuthorityException();\n+        }\n+    }\n+\n+    private static boolean hasValidStructure(byte[] authority) {\n+        if (authority == null\n+                || authority.length < MIN_AUTHORITY_LENGTH\n+                || authority.length > MAX_AUTHORITY_LENGTH\n+                || !hasMagic(authority)\n+                || readUnsignedShort(authority, FORMAT_VERSION_OFFSET) != FORMAT_VERSION\n+                || hasNonzeroFlags(authority)\n+                || Byte.toUnsignedInt(authority[CHECKSUM_ALGORITHM_OFFSET])\n+                        != CHECKSUM_ALGORITHM_ID) {\n+            return false;\n+        }\n+\n+        int keyHandleLength = readUnsignedShort(authority, KEY_HANDLE_LENGTH_OFFSET);\n+        if (keyHandleLength < MIN_KEY_HANDLE_LENGTH || keyHandleLength > MAX_KEY_HANDLE_LENGTH) {\n+            return false;\n+        }\n+\n+        int computedLength;\n+        try {\n+            computedLength = Math.addExact(AUTHORITY_FIXED_LENGTH, keyHandleLength);\n+        } catch (ArithmeticException invalidLength) {\n+            return false;\n+        }\n+        return readUnsignedShort(authority, AUTHORITY_LENGTH_OFFSET) == computedLength\n+                && authority.length == computedLength;\n+    }\n+\n+    private static boolean hasMagic(byte[] authority) {\n+        for (int index = 0; index < MAGIC.length; index++) {\n+            if (authority[index] != MAGIC[index]) {\n+                return false;\n+            }\n+        }\n+        return true;\n+    }\n+\n+    private static boolean hasNonzeroFlags(byte[] authority) {\n+        for (int index = FLAGS_OFFSET; index < CHECKSUM_ALGORITHM_OFFSET; index++) {\n+            if (authority[index] != 0) {\n+                return true;\n+            }\n+        }\n+        return false;\n+    }\n+\n+    private static int readUnsignedShort(byte[] bytes, int offset) {\n+        return Byte.toUnsignedInt(bytes[offset]) << 8\n+                | Byte.toUnsignedInt(bytes[offset + 1]);\n+    }\n+\n+    private static boolean hasValidChecksum(byte[] authority, int checksumOffset) {\n+        byte[] expected = checksum(authority, checksumOffset);\n+        int difference = 0;\n+        for (int index = 0; index < CHECKSUM_LENGTH; index++) {\n+            difference |= expected[index] ^ authority[checksumOffset + index];\n+        }\n+        return difference == 0;\n+    }\n+\n+    private static String decodeCanonicalKeyHandle(byte[] authority, int keyHandleLength)\n+            throws CharacterCodingException {\n+        String token = StandardCharsets.UTF_8.newDecoder()\n+                .onMalformedInput(CodingErrorAction.REPORT)\n+                .onUnmappableCharacter(CodingErrorAction.REPORT)\n+                .decode(ByteBuffer.wrap(authority, PREFIX_FIXED_LENGTH, keyHandleLength))\n+                .toString();\n+        ByteBuffer reencoded = StandardCharsets.UTF_8.newEncoder()\n+                .onMalformedInput(CodingErrorAction.REPORT)\n+                .onUnmappableCharacter(CodingErrorAction.REPORT)\n+                .encode(CharBuffer.wrap(token));\n+        if (reencoded.remaining() != keyHandleLength) {\n+            throw new InvalidMagnonceAuthorityException();\n+        }\n+        for (int index = 0; index < keyHandleLength; index++) {\n+            if (reencoded.get() != authority[PREFIX_FIXED_LENGTH + index]) {\n+                throw new InvalidMagnonceAuthorityException();\n+            }\n+        }\n+        return token;\n+    }\n+\n+    private static byte[] checksum(byte[] bytes, int length) {\n         try {\n             MessageDigest digest = MessageDigest.getInstance(\"SHA-256\");\n             digest.update(CHECKSUM_DOMAIN);\n-            return digest.digest(prefix);\n+            digest.update(bytes, 0, length);\n+            return digest.digest();\n         } catch (NoSuchAlgorithmException unavailableSha256) {\n             throw new IllegalStateException(\"SHA-256 is unavailable\", unavailableSha256);\n         }\ndiff --git a/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagnonceAuthoritySpec.java b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagnonceAuthoritySpec.java\nindex 2cd4575..824ddb6 100644\n--- a/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagnonceAuthoritySpec.java\n+++ b/trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagnonceAuthoritySpec.java\n@@ -59,6 +59,89 @@ public class MagnonceAuthoritySpec extends MagnonceAuthoritySpecSupport {\n         assertInvalidAuthority(() -> new MagnonceAuthority(exactHandle, null));\n     }\n \n+    /**\n+     * Accepted ADR 0013; REQ-KMS-ENCRYPTION-005 case 24 —\n+     * features/kms/key-encryption.feature.\n+     */\n+    public void it_strictly_parses_only_canonical_magnonce_version_1_authorities() {\n+        MagnonceAuthority expected = new MagnonceAuthority(\n+                new KeyHandle(\"key-e\\u0301\"),\n+                new NonceFixedField(new byte[] {0, 1, 2, 3, 4, 5, 6, (byte) 255}));\n+        byte[] canonical = expected.encode();\n+        byte[] preservedCanonical = canonical.clone();\n+\n+        MagnonceAuthority parsed = MagnonceAuthority.parse(canonical);\n+        shouldEqual(parsed, expected);\n+        shouldEqual(Arrays.equals(parsed.encode(), preservedCanonical), true);\n+        canonical[0] = 0;\n+        shouldEqual(Arrays.equals(parsed.encode(), preservedCanonical), true);\n+\n+        MagnonceAuthority minimum = new MagnonceAuthority(\n+                new KeyHandle(\"a\"), new NonceFixedField(new byte[8]));\n+        MagnonceAuthority maximum = new MagnonceAuthority(\n+                new KeyHandle(\"h\".repeat(255)), new NonceFixedField(new byte[8]));\n+        shouldEqual(MagnonceAuthority.parse(minimum.encode()), minimum);\n+        shouldEqual(MagnonceAuthority.parse(maximum.encode()), maximum);\n+\n+        assertInvalidAuthority(() -> MagnonceAuthority.parse(null));\n+        assertInvalidAuthority(() -> MagnonceAuthority.parse(\n+                Arrays.copyOf(preservedCanonical, preservedCanonical.length - 1)));\n+        assertInvalidAuthority(() -> MagnonceAuthority.parse(\n+                Arrays.copyOf(preservedCanonical, preservedCanonical.length + 1)));\n+\n+        byte[] wrongMagic = preservedCanonical.clone();\n+        wrongMagic[0] ^= 1;\n+        assertInvalidAuthority(() -> MagnonceAuthority.parse(wrongMagic));\n+\n+        byte[] wrongVersion = preservedCanonical.clone();\n+        wrongVersion[9] = 2;\n+        assertInvalidAuthority(() -> MagnonceAuthority.parse(wrongVersion));\n+\n+        byte[] wrongAuthorityLength = preservedCanonical.clone();\n+        wrongAuthorityLength[11]--;\n+        assertInvalidAuthority(() -> MagnonceAuthority.parse(wrongAuthorityLength));\n+\n+        byte[] wrongFlags = preservedCanonical.clone();\n+        wrongFlags[15] = 1;\n+        assertInvalidAuthority(() -> MagnonceAuthority.parse(wrongFlags));\n+\n+        byte[] wrongChecksumAlgorithm = preservedCanonical.clone();\n+        wrongChecksumAlgorithm[16] = 2;\n+        assertInvalidAuthority(() -> MagnonceAuthority.parse(wrongChecksumAlgorithm));\n+\n+        byte[] emptyHandle = preservedCanonical.clone();\n+        emptyHandle[17] = 0;\n+        emptyHandle[18] = 0;\n+        assertInvalidAuthority(() -> MagnonceAuthority.parse(emptyHandle));\n+\n+        byte[] oversizedHandle = preservedCanonical.clone();\n+        oversizedHandle[17] = 1;\n+        oversizedHandle[18] = 0;\n+        assertInvalidAuthority(() -> MagnonceAuthority.parse(oversizedHandle));\n+\n+        byte[] inconsistentHandleLength = preservedCanonical.clone();\n+        inconsistentHandleLength[18]--;\n+        assertInvalidAuthority(() -> MagnonceAuthority.parse(inconsistentHandleLength));\n+\n+        byte[] malformedUtf8 = preservedCanonical.clone();\n+        int checksumOffset = malformedUtf8.length - 32;\n+        malformedUtf8[checksumOffset - 2] = (byte) 0xc3;\n+        malformedUtf8[checksumOffset - 1] = 0x28;\n+        rewriteChecksum(malformedUtf8);\n+        assertInvalidAuthority(() -> MagnonceAuthority.parse(malformedUtf8));\n+\n+        byte[] wrongChecksum = preservedCanonical.clone();\n+        wrongChecksum[wrongChecksum.length - 1] ^= 1;\n+        assertInvalidAuthority(() -> MagnonceAuthority.parse(wrongChecksum));\n+    }\n+\n+    private void rewriteChecksum(byte[] authority) {\n+        int checksumOffset = authority.length - 32;\n+        byte[] expectedChecksum = sha256(\n+                CHECKSUM_DOMAIN, Arrays.copyOf(authority, checksumOffset));\n+        System.arraycopy(expectedChecksum, 0, authority, checksumOffset, expectedChecksum.length);\n+    }\n+\n     private void assertCanonicalBoundary(\n             MagnonceAuthority authority, int expectedHandleLength, int expectedAuthorityLength) {\n         byte[] encoded = authority.encode();\n"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_CZSaQjFwLKnnPSeaKFamxowA|fc_003d5b7e95498344016a5b1265bfb08191bbfcbdc3495322a3",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"git commit -m \\\"feat(kms): parse canonical MAGNONCE authority\\\"\",\"timeout\":120}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_CZSaQjFwLKnnPSeaKFamxowA|fc_003d5b7e95498344016a5b1265bfb08191bbfcbdc3495322a3",
+      "name": "bash",
+      "content": "[master 5ab2742] feat(kms): parse canonical MAGNONCE authority\n 2 files changed, 211 insertions(+), 3 deletions(-)\n"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_vtoACYyJtPPSlvSwuhoYlaYJ|fc_003d5b7e95498344016a5b12690e1081918265c2bdd932e0c0",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"git diff HEAD^ HEAD --check && git show --stat --oneline --name-only HEAD && git status --short --branch && git rev-parse HEAD && git rev-parse HEAD^{tree}\"}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_vtoACYyJtPPSlvSwuhoYlaYJ|fc_003d5b7e95498344016a5b12690e1081918265c2bdd932e0c0",
+      "name": "bash",
+      "content": "5ab2742 feat(kms): parse canonical MAGNONCE authority\ntrust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/MagnonceAuthority.java\ntrust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/MagnonceAuthoritySpec.java\n## master...origin/master [avanti 538]\n?? .ide/\n5ab27429b225666a2c8c95bf6d52ee79aa51a7c1\n2f6cc1308981714179fc2fa3d0c14bf8dd1d949c\n"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "call_R0VgKndoeEFZSe2Riz7hCnQD|fc_003d5b7e95498344016a5b128188588191bc053ec7543a5a9e",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"sha256sum trust-engine-kms-domain/target/javaspec-magnonce-parse-baseline.json trust-engine-kms-domain/target/maven-magnonce-parse-baseline.log\"}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_R0VgKndoeEFZSe2Riz7hCnQD|fc_003d5b7e95498344016a5b128188588191bc053ec7543a5a9e",
+      "name": "bash",
+      "content": "505d9df2d6eb90bcbc7a2c292fd12faa64e2916941eabfe8cab62f2b87b7fdf3  trust-engine-kms-domain/target/javaspec-magnonce-parse-baseline.json\nfe6eecf73268fbad20ae5f72d421f7b6a0ba041c91ed64e24f3e28a7768a6142  trust-engine-kms-domain/target/maven-magnonce-parse-baseline.log\n"
+    }
+  ]
+}
