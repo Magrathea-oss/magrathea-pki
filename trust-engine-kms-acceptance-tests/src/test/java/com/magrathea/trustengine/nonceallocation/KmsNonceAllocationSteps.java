@@ -302,6 +302,8 @@ public final class KmsNonceAllocationSteps {
                 deploymentAttestation.actualOperatingSystem());
         assertEquals(durability.boundaryIdentity(),
                 deploymentAttestation.actualNativeBoundaryIdentity());
+        assertFalse(durability.boundaryIdentity().contains("<process>"),
+                "the exact renameat2 provider must be resolved rather than attributed to the process");
         assertEquals(store.toString(), deploymentAttestation.actualMountIdentity());
         assertEquals(store.name() + ":" + store.type(),
                 deploymentAttestation.actualStorageStackIdentity());
@@ -399,6 +401,11 @@ public final class KmsNonceAllocationSteps {
         if (caseNumber == 8) {
             assertTrue(durability.staleInjectionObserved);
             assertEquals(1, providerNonces.size());
+            assertEquals(Set.of(
+                            "missing-parent-not-stale",
+                            "replaced-parent-not-stale",
+                            "same-counter-token-substitution-not-stale"),
+                    Set.copyOf(adversarialProbes));
         }
         if (caseNumber == 9 || caseNumber == 10) {
             assertAllocationFailure();
@@ -648,6 +655,12 @@ public final class KmsNonceAllocationSteps {
             case 8 -> {
                 durability.mode = FaultMode.STALE_SOURCE;
                 invokeEncrypt(false);
+                assertInvalidStaleSourceFailsClosed(
+                        FaultMode.STALE_PARENT_MISSING, "missing-parent-not-stale");
+                assertInvalidStaleSourceFailsClosed(
+                        FaultMode.STALE_PARENT_REPLACED, "replaced-parent-not-stale");
+                assertInvalidStaleSourceFailsClosed(
+                        FaultMode.STALE_SAME_COUNTER, "same-counter-token-substitution-not-stale");
             }
             case 9 -> {
                 UUID current = currentState().token();
@@ -1242,6 +1255,41 @@ public final class KmsNonceAllocationSteps {
         }
     }
 
+    private void assertInvalidStaleSourceFailsClosed(FaultMode mode, String label) throws Exception {
+        Path fixtureRoot = Files.createTempDirectory("magnonce-stale-adversarial-")
+                .toAbsolutePath().normalize();
+        Files.setPosixFilePermissions(fixtureRoot, DIRECTORY_MODE);
+        RecordingDurability fixtureDurability = new RecordingDurability();
+        MagnonceStorageQualification qualification =
+                MagnonceStorageQualification.fromExternalGovernedAttestation(
+                        testOnlyAttestation(fixtureRoot, fixtureDurability), fixtureDurability);
+        RestrictedLocalMagnonceAuthorityAdapter fixtureAdapter =
+                new RestrictedLocalMagnonceAuthorityAdapter(
+                        fixtureRoot,
+                        configuredTestOwner(fixtureRoot),
+                        fixtureDurability,
+                        qualification,
+                        UUID::randomUUID,
+                        4);
+        Path fixtureDirectory = fixtureAdapter.authorityDirectory(HANDLE);
+        Files.createDirectory(
+                fixtureDirectory, PosixFilePermissions.asFileAttribute(DIRECTORY_MODE));
+        Path fixtureAuthority = fixtureDirectory.resolve(
+                state(State.OPEN, 12L, UUID.randomUUID()).value());
+        Files.write(fixtureAuthority, authority.encode(), StandardOpenOption.CREATE_NEW);
+        Files.setPosixFilePermissions(fixtureAuthority, FILE_MODE);
+        fixtureDurability.mode = mode;
+        try {
+            assertThrows(EncryptionNonceAllocationFailureException.class,
+                    () -> fixtureAdapter.reserve(HANDLE, CONTEXT));
+            assertEquals(1, fixtureDurability.renameCount,
+                    "an invalid ENOENT classification must not attempt another transition");
+            adversarialProbes.add(label);
+        } finally {
+            deleteTree(fixtureRoot);
+        }
+    }
+
     private void assertUnsafeFixtureFails(String label, FixtureMutation mutation) throws Exception {
         AdversarialFixture fixture = createAdversarialFixture();
         try {
@@ -1716,6 +1764,9 @@ public final class KmsNonceAllocationSteps {
         NONE,
         ROOT_FSYNC,
         STALE_SOURCE,
+        STALE_PARENT_MISSING,
+        STALE_PARENT_REPLACED,
+        STALE_SAME_COUNTER,
         TARGET_COLLISION,
         FSYNC_AFTER_RENAME,
         RENAME_ERROR
@@ -1751,6 +1802,37 @@ public final class KmsNonceAllocationSteps {
                 renameCount++;
                 directoryForceAfterRename++;
                 staleInjectionObserved = true;
+                throw new NoSuchFileException(source.toString());
+            }
+            if (mode == FaultMode.STALE_PARENT_MISSING) {
+                Path moved = source.getParent().resolveSibling("missing-parent-evidence");
+                Files.move(source.getParent(), moved);
+                renameCount++;
+                throw new NoSuchFileException(source.toString());
+            }
+            if (mode == FaultMode.STALE_PARENT_REPLACED) {
+                Path moved = source.getParent().resolveSibling("replaced-parent-evidence");
+                Files.move(source.getParent(), moved);
+                Files.createDirectory(
+                        source.getParent(), PosixFilePermissions.asFileAttribute(DIRECTORY_MODE));
+                Path movedSource = moved.resolve(source.getFileName());
+                MagnonceAuthority parsed = MagnonceAuthority.parse(Files.readAllBytes(movedSource));
+                MagnonceAuthorityStateBasename observed = MagnonceAuthorityStateBasename.parse(
+                        parsed, movedSource.getFileName().toString());
+                Path successor = source.getParent().resolve(
+                        observed.reserve(UUID.randomUUID()).successor().value());
+                delegate.renameNoReplace(movedSource, successor);
+                renameCount++;
+                throw new NoSuchFileException(source.toString());
+            }
+            if (mode == FaultMode.STALE_SAME_COUNTER) {
+                MagnonceAuthority parsed = MagnonceAuthority.parse(Files.readAllBytes(source));
+                MagnonceAuthorityStateBasename observed = MagnonceAuthorityStateBasename.parse(
+                        parsed, source.getFileName().toString());
+                Path substituted = source.resolveSibling(
+                        state(observed.state(), observed.nextCounter(), UUID.randomUUID()).value());
+                delegate.renameNoReplace(source, substituted);
+                renameCount++;
                 throw new NoSuchFileException(source.toString());
             }
             if (mode == FaultMode.TARGET_COLLISION) {
