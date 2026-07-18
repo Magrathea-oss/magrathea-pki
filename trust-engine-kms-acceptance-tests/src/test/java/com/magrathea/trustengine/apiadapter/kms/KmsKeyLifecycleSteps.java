@@ -27,8 +27,12 @@ import com.magrathea.trustengine.infrastructure.kms.key.CustodyPublicationDurabi
 import com.magrathea.trustengine.infrastructure.kms.key.FileChannelAuditOutboxDurability;
 import com.magrathea.trustengine.infrastructure.kms.key.FileChannelCustodyPublicationDurability;
 import com.magrathea.trustengine.infrastructure.kms.key.FileChannelRecoveryIndexDurability;
-import com.magrathea.trustengine.infrastructure.kms.key.FileChannelMagnonceTransitionDurability;
+import com.magrathea.trustengine.infrastructure.kms.key.ExternallyGovernedMagnonceDeploymentAttestation;
+import com.magrathea.trustengine.infrastructure.kms.key.ExternallyGovernedMagnonceDeploymentAttestation.DeploymentScope;
+import com.magrathea.trustengine.infrastructure.kms.key.ExternallyGovernedMagnonceDeploymentAttestation.FileStoreIdentity;
+import com.magrathea.trustengine.infrastructure.kms.key.ExternallyGovernedMagnonceDeploymentAttestation.OperatingSystemIdentity;
 import com.magrathea.trustengine.infrastructure.kms.key.KmsOsAccountIdentity;
+import com.magrathea.trustengine.infrastructure.kms.key.LinuxRenameat2MagnonceTransitionDurability;
 import com.magrathea.trustengine.infrastructure.kms.key.MagnonceStorageQualification;
 import com.magrathea.trustengine.infrastructure.kms.key.PlainFileKeyStoreAdapter;
 import com.magrathea.trustengine.infrastructure.kms.key.PlainFileKeyStoreConfiguration;
@@ -54,8 +58,11 @@ import java.lang.reflect.RecordComponent;
 import java.nio.ByteBuffer;
 import java.nio.channels.FileChannel;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.FileStore;
 import java.nio.file.Files;
+import java.nio.file.LinkOption;
 import java.nio.file.Path;
+import java.nio.file.attribute.BasicFileAttributes;
 import java.nio.file.attribute.PosixFilePermission;
 import java.security.KeyFactory;
 import java.security.MessageDigest;
@@ -470,14 +477,18 @@ public class KmsKeyLifecycleSteps {
                                 PosixFilePermission.OWNER_READ,
                                 PosixFilePermission.OWNER_WRITE,
                                 PosixFilePermission.OWNER_EXECUTE)));
+        LinuxRenameat2MagnonceTransitionDurability nativeBoundary =
+                new LinuxRenameat2MagnonceTransitionDurability();
+        MagnonceStorageQualification qualification =
+                MagnonceStorageQualification.fromExternalGovernedAttestation(
+                        testOnlyAttestation(aesMagnonceDirectory, nativeBoundary),
+                        nativeBoundary);
         RestrictedLocalMagnonceAuthorityAdapter testOnlyMagnonce =
                 new RestrictedLocalMagnonceAuthorityAdapter(
                         aesMagnonceDirectory,
                         new KmsOsAccountIdentity(Files.getOwner(aesMagnonceDirectory).getName()),
-                        new FileChannelMagnonceTransitionDurability(),
-                        MagnonceStorageQualification.fromVerifiedDeploymentEvidence(
-                                aesMagnonceDirectory,
-                                "TEST-ONLY isolated AES generation store; not deployment assurance"),
+                        nativeBoundary,
+                        qualification,
                         UUID::randomUUID,
                         4096);
         aesDurabilityOrder.clear();
@@ -953,6 +964,35 @@ public class KmsKeyLifecycleSteps {
         public void forceDirectory(Path directory) throws IOException {
             delegate.forceDirectory(directory);
         }
+    }
+
+    private static ExternallyGovernedMagnonceDeploymentAttestation testOnlyAttestation(
+            Path exactRoot, LinuxRenameat2MagnonceTransitionDurability boundary)
+            throws IOException {
+        FileStore store = Files.getFileStore(exactRoot);
+        BasicFileAttributes attributes = Files.readAttributes(
+                exactRoot, BasicFileAttributes.class, LinkOption.NOFOLLOW_LINKS);
+        long device = ((Number) Files.getAttribute(
+                exactRoot, "unix:dev", LinkOption.NOFOLLOW_LINKS)).longValue();
+        Instant now = Instant.now();
+        return new ExternallyGovernedMagnonceDeploymentAttestation(
+                "TEST-ONLY external governed AES fixture; not deployment assurance",
+                exactRoot,
+                new FileStoreIdentity(store.name(), store.type(), store.toString()),
+                device,
+                attributes.fileKey().toString(),
+                new OperatingSystemIdentity(
+                        System.getProperty("os.name"),
+                        System.getProperty("os.version"),
+                        System.getProperty("os.arch")),
+                boundary.boundaryIdentity(),
+                store.toString(),
+                store.name() + ":" + store.type(),
+                DeploymentScope.HOST_LOCAL_ONE_PROCESS,
+                true,
+                true,
+                now.minusSeconds(1),
+                now.plusSeconds(3600));
     }
 
     private static String withoutDisplayQuotes(String value) {

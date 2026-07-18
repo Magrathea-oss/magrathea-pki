@@ -45,8 +45,9 @@ import java.util.function.Supplier;
  * One-process restricted-local MAGNONCE v1 same-source rename authority.
  *
  * <p>The adapter keeps no reservation history and never repairs, rolls back, replaces, or
- * truncates evidence. Java NIO atomic move is admitted only behind an explicit storage
- * qualification and the contract that exactly one KMS process owns the owner-only tree.</p>
+ * truncates evidence. Transitions delegate to a qualified Linux libc
+ * {@code renameat2(RENAME_NOREPLACE)} boundary under the contract that exactly one KMS process
+ * owns the owner-only tree.</p>
  *
  * <p>Traceability: REQ-KMS-ENCRYPTION-005, ADR-0013; {@code
  * features/kms/key-encryption.feature}; ARC42 requirements appendix, A.7.</p>
@@ -190,9 +191,6 @@ public final class RestrictedLocalMagnonceAuthorityAdapter implements MagnonceAu
             MagnonceAuthorityStateBasename.Reservation selected =
                     observed.state().reserve(freshToken());
             Path target = directory.resolve(selected.successor().value());
-            if (Files.exists(target, LinkOption.NOFOLLOW_LINKS)) {
-                throw new EncryptionNonceAllocationFailureException();
-            }
             ReentrantLock transitionLock = PROCESS_TRANSITION_LOCKS.computeIfAbsent(
                     directory, ignored -> new ReentrantLock());
             transitionLock.lock();
@@ -252,9 +250,6 @@ public final class RestrictedLocalMagnonceAuthorityAdapter implements MagnonceAu
             }
             MagnonceAuthorityStateBasename successor = observed.state().close(freshToken());
             Path target = directory.resolve(successor.value());
-            if (Files.exists(target, LinkOption.NOFOLLOW_LINKS)) {
-                throw new EncryptionNonceAllocationFailureException();
-            }
             ReentrantLock transitionLock = PROCESS_TRANSITION_LOCKS.computeIfAbsent(
                     directory, ignored -> new ReentrantLock());
             transitionLock.lock();
@@ -371,7 +366,8 @@ public final class RestrictedLocalMagnonceAuthorityAdapter implements MagnonceAu
         BasicFileAttributes basic = Files.readAttributes(
                 root, BasicFileAttributes.class, LinkOption.NOFOLLOW_LINKS);
         FileStore store = Files.getFileStore(root);
-        if (!storageQualification.matches(root, store, basic.fileKey(), identity.device())) {
+        if (!storageQualification.matches(
+                root, store, basic.fileKey(), identity.device(), durability)) {
             throw new EncryptionNonceAllocationFailureException();
         }
     }
