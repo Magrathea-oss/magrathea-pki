@@ -1,0 +1,292 @@
+{
+  "schemaVersion": "independent-sft-review-v1",
+  "approvalId": "approval0077",
+  "episodeId": "0077-magnonce-terminal-exhaustion-classification",
+  "decision": "CURATED_SFT",
+  "reviewer": "dataset-curator",
+  "reviewedAt": "2026-07-18",
+  "readOnly": true,
+  "curatorProvenance": {
+    "approvalId": "approval0077",
+    "curatorStatus": "APPROVED",
+    "decision": "CURATED_SFT_STATUS_ONLY_PROMOTION",
+    "promotionAuthorized": true,
+    "promotionEligibility": "CURATED_SFT_STATUS_ONLY_PROMOTION",
+    "decisionTraceId": "fa08165b-3751-4848-a758-004233d2e0ce",
+    "reviewedRepositoryHead": "88ef030ded4466443ab06e4792968461de38b3ca",
+    "reviewedRepositoryTree": "a00b38e88cd00c160cda68af7686a7a5c041bb68",
+    "promptVersion": "bdd-java-dataset-curator-v2",
+    "captureMode": "RAW_EVENT_STREAM",
+    "sealedTrace": {
+      "events": {
+        "path": "trajectory://019f5dc5-436e-7600-9301-15f4d2cd4e03/fa08165b-3751-4848-a758-004233d2e0ce/events.jsonl",
+        "sha256": "2db416eac2e961c576ae41a54b260c642626630b314bd095be21b12de00a09e9",
+        "mediaType": "application/x-ndjson",
+        "byteSize": 1542738
+      },
+      "metadata": {
+        "path": "trajectory://019f5dc5-436e-7600-9301-15f4d2cd4e03/fa08165b-3751-4848-a758-004233d2e0ce/metadata.json",
+        "sha256": "44e4567e5da38bb91163c0c0098dd6785ebd1812be5fef6d593e46a8eda0eb19",
+        "mediaType": "application/json",
+        "byteSize": 176736
+      },
+      "seal": {
+        "path": "trajectory://019f5dc5-436e-7600-9301-15f4d2cd4e03/fa08165b-3751-4848-a758-004233d2e0ce/seal.json",
+        "sha256": "ce373cf2f49616afaf96030aa51cc41383d47842bf19172a46c6e40b17ddaafe",
+        "mediaType": "application/json",
+        "byteSize": 351897
+      },
+      "eventCount": 202,
+      "finalEventHash": "8cbab49b0ca7495ea79178b4e02a5b36ca94be3d463df3200539e6c7c859c8c3",
+      "assistantToolCalls": 47,
+      "toolExecutionStarts": 47,
+      "toolExecutionEnds": 47,
+      "complete": true,
+      "exitCode": 0,
+      "changedFiles": []
+    }
+  },
+  "sourceCaptureMode": "RAW_EVENT_STREAM",
+  "rawCurationStatus": "BEHAVIOR_VERIFIED",
+  "recordedCurationStatus": "BEHAVIOR_VERIFIED",
+  "effectiveCurationStatus": "CURATED_SFT",
+  "derivedSftStatus": "CURATED_SFT",
+  "sftEligibility": "APPROVED",
+  "promotionBlocked": false,
+  "independentApprovalRequired": false,
+  "independentCuratorReviewRequested": false,
+  "parentEpisodeId": "0076-magnonce-admission-closure",
+  "partitionFamily": "kms-aes-gcm-vocabulary",
+  "coPartitionWith": [
+    "incident-0007-javaspec-nested-enum-record-component-support",
+    "0063-closed-adr0013-aes-vocabulary",
+    "0064-keymetadata-aes-compatibility-eligibility",
+    "0065-nonce-fixed-field-immutable-eight-byte",
+    "0066-nonce-high-water-reservation",
+    "0067-magraead-v1-envelope",
+    "0068-aes-key-use-audit-event",
+    "0069-aes-operation-failure-code-vocabulary",
+    "0070-keymetadata-empty-usages-least-capability",
+    "0071-magnonce-authority-canonical-encoding",
+    "0072-magnonce-authority-strict-parsing",
+    "0073-magnonce-directory-basename",
+    "0074-magnonce-authority-state-basename",
+    "0075-magnonce-open-reservation-transition",
+    "0076-magnonce-admission-closure"
+  ],
+  "futureContinuationsMustRemainInFamily": true,
+  "reviewedRepository": {
+    "datasetEpisodeCommit": "88ef030ded4466443ab06e4792968461de38b3ca",
+    "datasetEpisodeTree": "a00b38e88cd00c160cda68af7686a7a5c041bb68",
+    "implementationCommit": "acd9dfda8aec71dae9acc5b45eb4559fd3bed085",
+    "implementationTree": "401936873c78ce797ad2604d6147fa5beaf69904",
+    "implementationBase": "130d5fd65015a51d971fb3256864d3f3824da1c8"
+  },
+  "reviewedArtifacts": [
+    {
+      "id": "episode0077-raw",
+      "path": "docs/dataset/raw/v2/0077-magnonce-terminal-exhaustion-classification.json",
+      "sha256": "4655abee68321b4e7896d22985974d6a241b6a8571a013aaba247d75ad349e1d",
+      "byteSize": 83194,
+      "unchanged": true
+    },
+    {
+      "id": "episode0077-candidate-15-pairs-32-messages",
+      "path": "docs/dataset/curated/quarantine/0077-magnonce-terminal-exhaustion-classification.messages.json",
+      "sha256": "2f17f1d31ea88dd00f2afe1f55f3386249d95d1c98bfd759b0f7c2136d728e19",
+      "byteSize": 45653,
+      "messageCount": 32,
+      "structuredToolPairs": 15,
+      "roleCounts": {
+        "system": 1,
+        "user": 1,
+        "assistant": 15,
+        "tool": 15
+      },
+      "messagesCanonicalSha256": "af7fa6dc56e8deb4a183f3fe46faa9560ba1151d8458179c1ac2d4340eff5a8a",
+      "preservedDisposition": "NEEDS_INDEPENDENT_CURATOR_REVIEW",
+      "unchanged": true
+    },
+    {
+      "id": "episode0077-trace-validation",
+      "path": "docs/dataset/artifacts/0077-magnonce-terminal-exhaustion-classification/trace-validation.json",
+      "sha256": "f663368104128a5c63ef2d4bcfd6e3608e1295e5be8ca51d946a0002a9b6fcdb",
+      "byteSize": 24948,
+      "unchanged": true
+    },
+    {
+      "id": "episode0077-verification-evidence",
+      "path": "docs/dataset/artifacts/0077-magnonce-terminal-exhaustion-classification/verification-evidence.json",
+      "sha256": "b9d783cfb557dd03bc1a82f55a0eaeeb13c43e2619b2f0ae8a11cf84be73d7f1",
+      "byteSize": 6970,
+      "unchanged": true
+    },
+    {
+      "id": "episode0077-implementation-patch",
+      "path": "docs/dataset/artifacts/0077-magnonce-terminal-exhaustion-classification/worktree.patch",
+      "sha256": "35c2e5eab45b223e68b6be4001ead18581c2d1b19bdfc2f02c0160b680ce91be",
+      "byteSize": 4751,
+      "unchanged": true
+    }
+  ],
+  "reviewedArtifact": {
+    "path": "docs/dataset/curated/quarantine/0077-magnonce-terminal-exhaustion-classification.messages.json",
+    "sha256": "2f17f1d31ea88dd00f2afe1f55f3386249d95d1c98bfd759b0f7c2136d728e19",
+    "byteSize": 45653,
+    "messageCount": 32,
+    "structuredToolPairs": 15,
+    "roleCounts": {
+      "system": 1,
+      "user": 1,
+      "assistant": 15,
+      "tool": 15
+    },
+    "messagesCanonicalSha256": "af7fa6dc56e8deb4a183f3fe46faa9560ba1151d8458179c1ac2d4340eff5a8a",
+    "statusAtReview": "QUARANTINED",
+    "dispositionAtReview": "NEEDS_INDEPENDENT_CURATOR_REVIEW",
+    "reasonAtReview": "Mechanically validated causally minimized derivation remains blocked pending separate read-only curation.",
+    "unchanged": true
+  },
+  "approvedExport": {
+    "path": "docs/dataset/curated/sft/0077-magnonce-terminal-exhaustion-classification.messages.json",
+    "sha256": "2f17f1d31ea88dd00f2afe1f55f3386249d95d1c98bfd759b0f7c2136d728e19",
+    "byteSize": 45653,
+    "messageCount": 32,
+    "structuredToolPairs": 15,
+    "roleCounts": {
+      "system": 1,
+      "user": 1,
+      "assistant": 15,
+      "tool": 15
+    },
+    "messagesCanonicalSha256": "af7fa6dc56e8deb4a183f3fe46faa9560ba1151d8458179c1ac2d4340eff5a8a",
+    "byteIdenticalToReviewedArtifact": true,
+    "statusProvidedByOverlay": true
+  },
+  "sourceSealedTrace": {
+    "traceId": "468f24d0-c972-452e-80a1-6f165beda5ad",
+    "eventsSha256": "a46e0fea7b5b8fc4d00067512c2b549157c92739965bb0bf6bebc02a73e151de",
+    "metadataSha256": "f33678d75b35f5b716d9eba8602bc6f0298d448d040f02034718c03206fa16c3",
+    "sealSha256": "9b80751c9d39a917f99bc7ca3265be18979376919664e3d5c26496f4ae005784",
+    "eventCount": 215,
+    "finalEventHash": "d4527392afd52b6a28f1cc9c3da1d54f1499bfaa2b69c58d9b251cd1fff417b6",
+    "toolPairing": "42/42/42"
+  },
+  "checks": {
+    "immutableHistory": "PASS",
+    "sourceSealAndHashChain": "PASS_215_EVENTS",
+    "sourceToolChronology": "PASS_42_CALLS_42_STARTS_42_ENDS",
+    "curatorSealAndHashChain": "PASS_202_EVENTS",
+    "curatorStructuredToolPairing": "PASS_47_OF_47_OF_47",
+    "candidateShape": "PASS_15_PAIRS_32_MESSAGES_ROLES_1_1_15_15",
+    "candidateSourceFaithfulness": "PASS_EXACT_CHRONOLOGICAL_SUBSEQUENCE_WITH_SIX_PARALLEL_GROUPS_AND_TWO_HASH_BOUND_COLLAPSES",
+    "javaspecFingerprint": "PASS_RC4_SHA256_75e5b015db69b5749515cfbea0cd97adae58784711eaa934159cc9bd6057ab3f",
+    "redGreen": "PASS_BASELINE_3_BROKEN_WRONG_EXCEPTION_ASSERTION_ONLY_CORRECTION_EXPECTATION_RED_SELECTED_1_SUBJECT_4_FULL_AND_MAVEN_64",
+    "terminalClosedSemantics": "PASS_CLOSED_4294967296_TYPED_EXHAUSTION",
+    "lifecycleClosedSemantics": "PASS_CLOSED_N_LT_4294967296_TYPED_NON_ECHOING_INVALID_STATE_WITHOUT_MUTATION",
+    "tokenValidation": "PASS_TERMINAL_RESERVE_NULL_AND_GUARD_PRECEDES_ALL_TOKEN_VALIDATION",
+    "implementationScope": "PASS_DIRECT_CHILD_EXACT_TWO_PATHS_AND_EXACT_PATCH",
+    "parallelGrouping": "PASS_6_GROUPS_EXACTLY_DISCLOSED_NO_FALSE_SERIALIZATION",
+    "privacyAndMinimization": "PASS",
+    "trainability": "PASS_COMPLETE_SPEC_ASSERTION_CORRECTION_PRODUCTION_PATCH_RED_AND_GREEN_RETAINED",
+    "requirementCoverage": "PASS_PARTIAL_DOMAIN_EVIDENCE_CASES_19_33_NO_SCENARIO_COMPLETION",
+    "partition": "PASS_KMS_AES_GCM_VOCABULARY_WITH_INCIDENT_0007_AND_0063_THROUGH_0077",
+    "toolRegistryWarning": "PASS_VALUES_AGREE_FALSE_PRESERVED",
+    "setupNoiseDisclosure": "PASS_INITIAL_JAVA8_AND_FIRST_SELF_DELETING_MAVEN_LOG",
+    "curatorRuntimeReplay": "NOT_EXECUTED_OR_CLAIMED",
+    "unauthorizedOutputs": "PASS_NO_RL_PREFERENCE_OR_EVALUATION",
+    "corpusCountSynchronization": "PROMOTION_TARGET_77_RAW_58_PROMOTED_77_ORIGINAL_QUARANTINE_5_CORRECTION_CANDIDATES_82_TOTAL_QUARANTINE_89_MANIFEST_ENTRIES"
+  },
+  "requirementCoverage": {
+    "canonicalRequirementIds": [
+      "ADR-0013",
+      "REQ-KMS-ENCRYPTION-005"
+    ],
+    "coverage": "PARTIAL_DOMAIN_EVIDENCE",
+    "scenarioCompletion": "NOT_CLAIMED",
+    "scenarioIds": [
+      "REQ-KMS-ENCRYPTION-005-case-19",
+      "REQ-KMS-ENCRYPTION-005-case-33"
+    ],
+    "note": "Only pure-domain CLOSED allocation classification is verified. Filesystem allocation, lifecycle orchestration, provider/application/adapter behavior, persistence, decryption and complete acceptance outcomes remain unimplemented and unclaimed."
+  },
+  "toolRegistryProvenance": {
+    "runtimeCombinedFingerprint": "e173ee8606117faa8c98e39f2a851f2206b1505f9e1b60cb68e039bd33ad057d",
+    "metadataCombinedFingerprint": "e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5",
+    "handoffCombinedFingerprint": "e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5",
+    "valuesAgree": false,
+    "valuesPreservedWithoutNormalization": true,
+    "disposition": "NON_BLOCKING_PROVENANCE_WARNING_PRESERVED_AFTER_INDEPENDENT_REVIEW"
+  },
+  "redChronology": {
+    "initialBrokenSequence": 109,
+    "initialActual": "InvalidMagnonceAuthorityStateBasenameException escaped narrow IllegalStateException catch",
+    "assertionOnlyCorrectionSequence": 115,
+    "meaningfulExpectationRedSequence": 127,
+    "productionEditSequence": 133,
+    "classification": "BROKEN_THEN_EXPLICIT_EXPECTATION_RED_BEFORE_PRODUCTION"
+  },
+  "nonBlockingFindings": [
+    {
+      "id": "0077-TOOL-REGISTRY-FINGERPRINT-DISAGREEMENT",
+      "finding": "Runtime combined fingerprint differs from metadata and handoff combined fingerprint; exact values remain preserved without normalization and valuesAgree=false.",
+      "status": "PRESERVED_NON_BLOCKING_AFTER_INDEPENDENT_REVIEW"
+    },
+    {
+      "id": "0077-SETUP-NOISE",
+      "finding": "The initial Java 8 profile failure and first self-deleting Maven log are disclosed setup noise and are not RED/GREEN evidence.",
+      "status": "PRESERVED_NON_CAUSAL_AFTER_INDEPENDENT_REVIEW"
+    },
+    {
+      "id": "0077-BROKEN-TO-RED-CORRECTION",
+      "finding": "The initial wrong-exception BROKEN result was followed only by an assertion catch correction and an explicit expectation RED before production changed.",
+      "status": "PRESERVED_CAUSAL_CHRONOLOGY"
+    },
+    {
+      "id": "0077-PARALLEL-GROUPING",
+      "finding": "Six source-parallel assistant groups are exactly disclosed; selected subsets remain in source position without false serialization.",
+      "status": "PRESERVED_CAUSAL_CHRONOLOGY"
+    },
+    {
+      "id": "0077-PARTIAL-DOMAIN-EVIDENCE-BOUNDARY",
+      "finding": "Approval covers only pure-domain cases 19 and 33; broader scenario completion remains unclaimed.",
+      "status": "PRESERVED_NON_BLOCKING_AFTER_INDEPENDENT_REVIEW"
+    },
+    {
+      "id": "0077-APPEND-ONLY-QUARANTINE-STATUS",
+      "finding": "The immutable quarantine retains QUARANTINED and NEEDS_INDEPENDENT_CURATOR_REVIEW wording; effective approval is supplied only by this review, promotion evidence and manifest overlay.",
+      "status": "PRESERVED_APPEND_ONLY_STATUS_MODEL"
+    },
+    {
+      "id": "0077-RAW-PARTITION-OMISSION",
+      "finding": "The raw coPartitionWith list omits incident 0007; transitive grouping through episode 0076 is preserved and this persistence explicitly lists the incident.",
+      "status": "RESOLVED_BY_APPEND_ONLY_EXPLICIT_PARTITION_OVERLAY"
+    },
+    {
+      "id": "0077-STALE-PROJECT-GOVERNANCE-AND-INVENTORY-WARNINGS",
+      "finding": "Recorded agent-contract wording and README inventory findings predate this persistence synchronization and are not source-trace defects.",
+      "status": "PRESERVED_HISTORICAL_WARNING"
+    }
+  ],
+  "blockingFindings": [],
+  "persistenceRequest": {
+    "requestedPersistedOverlayStatus": "CURATED_SFT_STATUS_ONLY_PROMOTION",
+    "effectiveCurationStatus": "CURATED_SFT",
+    "candidateSha256": "2f17f1d31ea88dd00f2afe1f55f3386249d95d1c98bfd759b0f7c2136d728e19",
+    "requireByteIdenticalExport": true,
+    "preserveQuarantineBytesWarningsPartialCoverageAndPartition": true,
+    "synchronizeRawCount": 77,
+    "synchronizePromotedCount": 58,
+    "synchronizeOriginalQuarantineViewCount": 77,
+    "synchronizeCorrectionCandidateCount": 5,
+    "synchronizeTotalQuarantineArtifactCount": 82,
+    "synchronizeManifestEntryCount": 89
+  },
+  "exclusions": {
+    "rl": "NOT_EMITTED",
+    "preference": "NOT_EMITTED",
+    "evaluation": "NOT_EMITTED"
+  },
+  "evaluationEligibility": "NOT_ELIGIBLE",
+  "reason": "Independent curator trace fa08165b-3751-4848-a758-004233d2e0ce approved exact 15-pair/32-message candidate SHA-256 2f17f1d31ea88dd00f2afe1f55f3386249d95d1c98bfd759b0f7c2136d728e19 for byte-identical CURATED_SFT status-only promotion. Raw and quarantine bytes, valuesAgree=false registry warning, setup disclosures, BROKEN-to-explicit-RED chronology, six source-parallel groups, partial cases 19/33 boundary, and the non-splittable kms-aes-gcm-vocabulary family containing incident 0007 and episodes 0063 through 0077 remain preserved. No curator runtime replay, RL, preference or evaluation output is claimed or authorized."
+}

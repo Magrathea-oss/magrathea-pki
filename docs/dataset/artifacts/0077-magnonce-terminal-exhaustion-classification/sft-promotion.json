@@ -1,0 +1,226 @@
+{
+  "schemaVersion": "dataset-sft-promotion-v1",
+  "approvalId": "approval0077",
+  "episodeId": "0077-magnonce-terminal-exhaustion-classification",
+  "status": "CURATED_SFT",
+  "datasetWriterStatus": "ACCEPTED_RAW",
+  "reviewedRepositoryHead": "88ef030ded4466443ab06e4792968461de38b3ca",
+  "reviewedRepositoryTree": "a00b38e88cd00c160cda68af7686a7a5c041bb68",
+  "rawEpisode": {
+    "path": "docs/dataset/raw/v2/0077-magnonce-terminal-exhaustion-classification.json",
+    "sha256": "4655abee68321b4e7896d22985974d6a241b6a8571a013aaba247d75ad349e1d",
+    "byteSize": 83194,
+    "unchanged": true
+  },
+  "sourceSealedTrace": {
+    "traceId": "468f24d0-c972-452e-80a1-6f165beda5ad",
+    "eventsSha256": "a46e0fea7b5b8fc4d00067512c2b549157c92739965bb0bf6bebc02a73e151de",
+    "metadataSha256": "f33678d75b35f5b716d9eba8602bc6f0298d448d040f02034718c03206fa16c3",
+    "sealSha256": "9b80751c9d39a917f99bc7ca3265be18979376919664e3d5c26496f4ae005784",
+    "eventCount": 215,
+    "finalEventHash": "d4527392afd52b6a28f1cc9c3da1d54f1499bfaa2b69c58d9b251cd1fff417b6",
+    "toolPairing": "42/42/42"
+  },
+  "reviewedArtifact": {
+    "path": "docs/dataset/curated/quarantine/0077-magnonce-terminal-exhaustion-classification.messages.json",
+    "sha256": "2f17f1d31ea88dd00f2afe1f55f3386249d95d1c98bfd759b0f7c2136d728e19",
+    "byteSize": 45653,
+    "messageCount": 32,
+    "structuredToolPairs": 15,
+    "roleCounts": {
+      "system": 1,
+      "user": 1,
+      "assistant": 15,
+      "tool": 15
+    },
+    "messagesCanonicalSha256": "af7fa6dc56e8deb4a183f3fe46faa9560ba1151d8458179c1ac2d4340eff5a8a",
+    "statusAtReview": "QUARANTINED",
+    "dispositionAtReview": "NEEDS_INDEPENDENT_CURATOR_REVIEW",
+    "unchanged": true
+  },
+  "promotedArtifact": {
+    "path": "docs/dataset/curated/sft/0077-magnonce-terminal-exhaustion-classification.messages.json",
+    "sha256": "2f17f1d31ea88dd00f2afe1f55f3386249d95d1c98bfd759b0f7c2136d728e19",
+    "byteSize": 45653,
+    "messageCount": 32,
+    "structuredToolPairs": 15,
+    "roleCounts": {
+      "system": 1,
+      "user": 1,
+      "assistant": 15,
+      "tool": 15
+    },
+    "messagesCanonicalSha256": "af7fa6dc56e8deb4a183f3fe46faa9560ba1151d8458179c1ac2d4340eff5a8a",
+    "byteIdenticalToReviewedArtifact": true,
+    "statusProvidedByOverlay": true,
+    "workflowSftValidator": "PASS"
+  },
+  "independentCuration": {
+    "approvalId": "approval0077",
+    "reviewer": "dataset-curator",
+    "curatorStatus": "APPROVED",
+    "decision": "CURATED_SFT_STATUS_ONLY_PROMOTION",
+    "promotionEligibility": "CURATED_SFT_STATUS_ONLY_PROMOTION",
+    "decisionTraceId": "fa08165b-3751-4848-a758-004233d2e0ce",
+    "curatorEventsSha256": "2db416eac2e961c576ae41a54b260c642626630b314bd095be21b12de00a09e9",
+    "curatorMetadataSha256": "44e4567e5da38bb91163c0c0098dd6785ebd1812be5fef6d593e46a8eda0eb19",
+    "curatorSealSha256": "ce373cf2f49616afaf96030aa51cc41383d47842bf19172a46c6e40b17ddaafe",
+    "curatorEventCount": 202,
+    "curatorFinalEventHash": "8cbab49b0ca7495ea79178b4e02a5b36ca94be3d463df3200539e6c7c859c8c3",
+    "curatorToolPairing": "47/47/47",
+    "reviewPath": "docs/dataset/artifacts/final-curation/0077-independent-review.json",
+    "reviewSha256": "2c7f8d95ef3f39c13effe97f37c67ecde0e559b32efff2b39a4febd1f5ae22de",
+    "reviewByteSize": 14409
+  },
+  "parentEpisodeId": "0076-magnonce-admission-closure",
+  "partitionFamily": "kms-aes-gcm-vocabulary",
+  "coPartitionWith": [
+    "incident-0007-javaspec-nested-enum-record-component-support",
+    "0063-closed-adr0013-aes-vocabulary",
+    "0064-keymetadata-aes-compatibility-eligibility",
+    "0065-nonce-fixed-field-immutable-eight-byte",
+    "0066-nonce-high-water-reservation",
+    "0067-magraead-v1-envelope",
+    "0068-aes-key-use-audit-event",
+    "0069-aes-operation-failure-code-vocabulary",
+    "0070-keymetadata-empty-usages-least-capability",
+    "0071-magnonce-authority-canonical-encoding",
+    "0072-magnonce-authority-strict-parsing",
+    "0073-magnonce-directory-basename",
+    "0074-magnonce-authority-state-basename",
+    "0075-magnonce-open-reservation-transition",
+    "0076-magnonce-admission-closure"
+  ],
+  "futureContinuationsMustRemainInFamily": true,
+  "nestedDefectRetryFamily": {
+    "familyId": "magnonce-authority-state-basename-nested-enum-record-component-defect-retry",
+    "members": [
+      "incident-0007-javaspec-nested-enum-record-component-support",
+      "0074-magnonce-authority-state-basename"
+    ],
+    "preserved": true,
+    "splitAcrossPartitionsAllowed": false
+  },
+  "requirementCoverage": {
+    "canonicalRequirementIds": [
+      "ADR-0013",
+      "REQ-KMS-ENCRYPTION-005"
+    ],
+    "coverage": "PARTIAL_DOMAIN_EVIDENCE",
+    "scenarioCompletion": "NOT_CLAIMED",
+    "scenarioIds": [
+      "REQ-KMS-ENCRYPTION-005-case-19",
+      "REQ-KMS-ENCRYPTION-005-case-33"
+    ],
+    "note": "Only pure-domain CLOSED allocation classification is verified. Filesystem allocation, lifecycle orchestration, provider/application/adapter behavior, persistence, decryption and complete acceptance outcomes remain unimplemented and unclaimed."
+  },
+  "toolRegistryProvenance": {
+    "runtimeCombinedFingerprint": "e173ee8606117faa8c98e39f2a851f2206b1505f9e1b60cb68e039bd33ad057d",
+    "metadataCombinedFingerprint": "e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5",
+    "handoffCombinedFingerprint": "e18c268c80292aed3a9b410b6a8298c07dc338d634cc9c36d2884b7ca9e063d5",
+    "valuesAgree": false,
+    "valuesPreservedWithoutNormalization": true,
+    "disposition": "NON_BLOCKING_PROVENANCE_WARNING_PRESERVED_AFTER_INDEPENDENT_REVIEW"
+  },
+  "redChronology": {
+    "initialBrokenSequence": 109,
+    "initialActual": "InvalidMagnonceAuthorityStateBasenameException escaped narrow IllegalStateException catch",
+    "assertionOnlyCorrectionSequence": 115,
+    "meaningfulExpectationRedSequence": 127,
+    "productionEditSequence": 133,
+    "classification": "BROKEN_THEN_EXPLICIT_EXPECTATION_RED_BEFORE_PRODUCTION"
+  },
+  "classificationPreservation": {
+    "terminalClosed": "CLOSED(4294967296) -> typed ENCRYPTION_NONCE_EXHAUSTED before token validation",
+    "lifecycleClosed": "CLOSED(n<4294967296) -> typed non-echoing invalid state without mutation",
+    "successorTokenUsedForTerminal": false,
+    "reservationProduced": false,
+    "openBehaviorPreserved": true,
+    "closureIdempotencePreserved": true
+  },
+  "parallelChronology": {
+    "sourceParallelGroups": 6,
+    "falseSerialization": false,
+    "twoHashBoundCollapsedObservations": true
+  },
+  "rawImmutable": true,
+  "quarantineImmutable": true,
+  "quarantineIndependentReviewDispositionPreserved": true,
+  "sourceTraceReferencesImmutable": true,
+  "promotionBlocked": false,
+  "independentApprovalRequired": false,
+  "independentCuratorReviewRequested": false,
+  "replayValidation": {
+    "status": "NOT_CLAIMED_BY_CURATOR",
+    "reason": "The read-only curator independently validated sealed reports, hashes, chronology and exact hash-bound actions but did not execute a runtime replay.",
+    "repositoryMutated": false
+  },
+  "persistenceSynchronization": {
+    "countsBeforePromotion": {
+      "raw": 77,
+      "promoted": 57,
+      "originalQuarantineViews": 77,
+      "correctionCandidates": 5,
+      "totalQuarantineArtifacts": 82,
+      "manifestEntries": 88
+    },
+    "countsAfterPromotionAndOverlay": {
+      "raw": 77,
+      "promoted": 58,
+      "originalQuarantineViews": 77,
+      "correctionCandidates": 5,
+      "totalQuarantineArtifacts": 82,
+      "manifestEntries": 89
+    },
+    "auditExpectationsSynchronized": true,
+    "rootValidatorExpectationsSynchronized": true,
+    "readmeSynchronized": true,
+    "reviewedBytesAltered": false,
+    "status": "RESOLVED_DURING_PROMOTION"
+  },
+  "nonBlockingFindings": [
+    {
+      "id": "0077-TOOL-REGISTRY-FINGERPRINT-DISAGREEMENT",
+      "status": "PRESERVED_NON_BLOCKING_AFTER_INDEPENDENT_REVIEW"
+    },
+    {
+      "id": "0077-SETUP-NOISE",
+      "status": "PRESERVED_NON_CAUSAL_AFTER_INDEPENDENT_REVIEW"
+    },
+    {
+      "id": "0077-BROKEN-TO-RED-CORRECTION",
+      "status": "PRESERVED_CAUSAL_CHRONOLOGY"
+    },
+    {
+      "id": "0077-PARALLEL-GROUPING",
+      "status": "PRESERVED_CAUSAL_CHRONOLOGY"
+    },
+    {
+      "id": "0077-PARTIAL-DOMAIN-EVIDENCE-BOUNDARY",
+      "status": "PRESERVED_NON_BLOCKING_AFTER_INDEPENDENT_REVIEW"
+    },
+    {
+      "id": "0077-APPEND-ONLY-QUARANTINE-STATUS",
+      "status": "PRESERVED_APPEND_ONLY_STATUS_MODEL"
+    },
+    {
+      "id": "0077-RAW-PARTITION-OMISSION",
+      "status": "RESOLVED_BY_APPEND_ONLY_EXPLICIT_PARTITION_OVERLAY"
+    },
+    {
+      "id": "0077-STALE-PROJECT-GOVERNANCE-AND-INVENTORY-WARNINGS",
+      "status": "PRESERVED_HISTORICAL_WARNING"
+    }
+  ],
+  "externalGovernanceWarning": {
+    "status": "NON_BLOCKING",
+    "finding": "Pre-existing installed AGENTS.md contract findings remain outside this dataset-only status promotion.",
+    "remediationAttempted": false
+  },
+  "evaluationEligibility": "NOT_ELIGIBLE",
+  "outputs": {
+    "rl": "NOT_EMITTED",
+    "preference": "NOT_EMITTED",
+    "evaluation": "NOT_EMITTED"
+  }
+}
