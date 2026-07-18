@@ -192,6 +192,42 @@ public class MagnonceAuthorityStateBasenameSpec extends MagnonceAuthorityStateBa
                 .reserve(firstSuccessorToken));
     }
 
+    /**
+     * Accepted ADR 0013; REQ-KMS-ENCRYPTION-005 cases 30, 31, 32, and 34 —
+     * features/kms/key-encryption.feature.
+     */
+    public void it_closes_admission_without_consuming_a_counter_and_keeps_closed_state_unchanged() {
+        MagnonceAuthority authority = canonicalAuthority();
+        MagnonceAuthorityStateBasename open = new MagnonceAuthorityStateBasename(
+                authority, State.OPEN, 16_909_060L, TOKEN);
+        UUID closureToken = UUID.fromString("523e4567-e89b-42d3-a456-426614174004");
+
+        MagnonceAuthorityStateBasename closed = open.close(closureToken);
+        shouldEqual(closed.authority(), authority);
+        shouldEqual(closed.state(), State.CLOSED);
+        shouldEqual(closed.nextCounter(), 16_909_060L);
+        shouldEqual(closed.token(), closureToken);
+        shouldEqual(
+                closed.value(),
+                "magnonce-v1-CLOSED-0016909060-523e4567-e89b-42d3-a456-426614174004-"
+                        + "d2d91bb6a8f7c9f4a640695b94efe9443144b9b0a3b72016681ad6b9881efb6c"
+                        + ".authority");
+        shouldEqual(MagnonceAuthorityStateBasename.parse(authority, closed.value()), closed);
+
+        String exactClosedValue = closed.value();
+        shouldEqual(closed.close(null) == closed, true);
+        shouldEqual(closed.close(closureToken) == closed, true);
+        shouldEqual(closed.close(TOKEN) == closed, true);
+        shouldEqual(closed.value(), exactClosedValue);
+
+        assertInvalid(() -> open.close(TOKEN));
+        assertInvalid(() -> open.close(null));
+        assertInvalid(() -> open.close(
+                UUID.fromString("523e4567-e89b-52d3-a456-426614174004")));
+        assertInvalid(() -> open.close(
+                UUID.fromString("523e4567-e89b-42d3-7456-426614174004")));
+    }
+
     private void assertNonce(
             MagnonceAuthorityStateBasename.Reservation reservation, byte[] expectedNonce) {
         shouldEqual(Arrays.equals(reservation.nonce(), expectedNonce), true);

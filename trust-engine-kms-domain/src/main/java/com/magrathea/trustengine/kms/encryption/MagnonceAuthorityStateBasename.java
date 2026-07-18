@@ -73,6 +73,20 @@ public record MagnonceAuthorityStateBasename(
         }
     }
 
+    public MagnonceAuthorityStateBasename close(UUID successorToken) {
+        if (state == State.CLOSED) {
+            return this;
+        }
+        if (successorToken == null
+                || successorToken.equals(token)
+                || successorToken.version() != 4
+                || successorToken.variant() != 2) {
+            throw new InvalidMagnonceAuthorityStateBasenameException();
+        }
+        return new MagnonceAuthorityStateBasename(
+                authority, State.CLOSED, nextCounter, successorToken);
+    }
+
     public Reservation reserve(UUID successorToken) {
         if (state != State.OPEN
                 || successorToken == null
