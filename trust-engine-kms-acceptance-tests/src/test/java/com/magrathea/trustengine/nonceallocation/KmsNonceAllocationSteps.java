@@ -35,6 +35,7 @@ import com.magrathea.trustengine.application.kms.key.KeyDestructionTombstone;
 import com.magrathea.trustengine.application.kms.key.KeyMaterialDestructionPort;
 import com.magrathea.trustengine.application.kms.key.KeyMaterialDestructionReceipt;
 import com.magrathea.trustengine.application.kms.key.KeyUseAdmissionClosedException;
+import com.magrathea.trustengine.application.kms.key.LifecycleAdmittedAesProviderEntry;
 import com.magrathea.trustengine.application.kms.key.MagnonceAuthorityPort;
 import com.magrathea.trustengine.application.kms.key.PlaintextPrivateKeyCustodyConstraint;
 import com.magrathea.trustengine.application.kms.key.PolicyDenialAuditPort;
@@ -402,12 +403,17 @@ public final class KmsNonceAllocationSteps {
             assertTrue(durability.staleInjectionObserved);
             assertEquals(1, providerNonces.size());
             assertEquals(Set.of(
+                            "positive-reservation-retry",
                             "missing-parent-not-stale",
                             "replaced-parent-not-stale",
+                            "missing-root-not-stale",
+                            "replaced-root-not-stale",
                             "same-counter-token-substitution-not-stale",
                             "rollback-not-stale",
                             "counter-jump-not-stale",
-                            "ambiguous-successor-not-stale"),
+                            "invalid-successor-not-stale",
+                            "ambiguous-successor-not-stale",
+                            "bounded-stale-retry-exhaustion"),
                     Set.copyOf(adversarialProbes));
         }
         if (caseNumber == 9 || caseNumber == 10) {
@@ -689,16 +695,22 @@ public final class KmsNonceAllocationSteps {
             case 36 -> {
                 durability.mode = FaultMode.RENAME_ERROR;
                 invokeEncrypt(false);
+                exerciseProviderRecoveryFailures();
             }
             case 6 -> invokeConcurrently(2);
             case 7 -> invokeConcurrently(16);
             case 8 -> {
                 durability.mode = FaultMode.STALE_SOURCE;
                 invokeEncrypt(false);
+                adversarialProbes.add("positive-reservation-retry");
                 assertInvalidStaleSourceFailsClosed(
                         FaultMode.STALE_PARENT_MISSING, "missing-parent-not-stale");
                 assertInvalidStaleSourceFailsClosed(
                         FaultMode.STALE_PARENT_REPLACED, "replaced-parent-not-stale");
+                assertInvalidStaleSourceFailsClosed(
+                        FaultMode.STALE_ROOT_MISSING, "missing-root-not-stale");
+                assertInvalidStaleSourceFailsClosed(
+                        FaultMode.STALE_ROOT_REPLACED, "replaced-root-not-stale");
                 assertInvalidStaleSourceFailsClosed(
                         FaultMode.STALE_SAME_COUNTER, "same-counter-token-substitution-not-stale");
                 assertInvalidStaleSourceFailsClosed(
@@ -706,7 +718,10 @@ public final class KmsNonceAllocationSteps {
                 assertInvalidStaleSourceFailsClosed(
                         FaultMode.STALE_COUNTER_JUMP, "counter-jump-not-stale");
                 assertInvalidStaleSourceFailsClosed(
+                        FaultMode.STALE_INVALID_SUCCESSOR, "invalid-successor-not-stale");
+                assertInvalidStaleSourceFailsClosed(
                         FaultMode.STALE_AMBIGUOUS, "ambiguous-successor-not-stale");
+                assertBoundedStaleRetriesExhaust();
             }
             case 9 -> {
                 UUID current = currentState().token();
@@ -881,6 +896,60 @@ public final class KmsNonceAllocationSteps {
         }
     }
 
+    private void exerciseProviderRecoveryFailures() {
+        int providerCallsBefore = providerNonces.size();
+        RecoverableKeyCustodyPort failingCustody = new RecoverableKeyCustodyPort() {
+            @Override
+            public RecoveredCustodiedKey recoverCommitted(KeyHandle keyHandle) {
+                throw new IllegalStateException("injected custody recovery failure");
+            }
+
+            @Override
+            public List<RecoveredCustodiedKey> recoverAllCommitted() {
+                return List.of();
+            }
+        };
+        DurableNonceEncryptionProviderEntry translated = durableProvider(failingCustody, false);
+        EncryptionNonceAllocationFailureException translatedFailure = assertThrows(
+                EncryptionNonceAllocationFailureException.class,
+                () -> translated.enterEncrypt(HANDLE, KmsEncryptionScheme.AES_256_GCM));
+        assertInstanceOf(IllegalStateException.class, translatedFailure.getCause());
+        adversarialProbes.add("custody-recovery-exception-translated");
+
+        KeyHandle substituted = new KeyHandle("magnonce-substituted-handle");
+        RecoverableKeyCustodyPort mismatchedCustody = fixedCustody(new RecoveredCustodiedKey(
+                substituted,
+                new byte[0],
+                enabledMetadata(),
+                Optional.of(CONTEXT)));
+        assertThrows(EncryptionNonceAllocationFailureException.class,
+                () -> durableProvider(mismatchedCustody, false).enterEncrypt(
+                        HANDLE, KmsEncryptionScheme.AES_256_GCM));
+        adversarialProbes.add("recovered-handle-mismatch-rejected");
+
+        RecoverableKeyCustodyPort absentContext = fixedCustody(new RecoveredCustodiedKey(
+                HANDLE, new byte[0], enabledMetadata()));
+        assertThrows(EncryptionNonceAllocationFailureException.class,
+                () -> durableProvider(absentContext, false).enterEncrypt(
+                        HANDLE, KmsEncryptionScheme.AES_256_GCM));
+        adversarialProbes.add("recovered-custody-context-absent-rejected");
+        assertEquals(providerCallsBefore, providerNonces.size());
+    }
+
+    private static RecoverableKeyCustodyPort fixedCustody(RecoveredCustodiedKey recovered) {
+        return new RecoverableKeyCustodyPort() {
+            @Override
+            public RecoveredCustodiedKey recoverCommitted(KeyHandle keyHandle) {
+                return recovered;
+            }
+
+            @Override
+            public List<RecoveredCustodiedKey> recoverAllCommitted() {
+                return List.of(recovered);
+            }
+        };
+    }
+
     private void invokeConcurrently(int count) throws InterruptedException {
         manyThreads = count;
         CountDownLatch ready = new CountDownLatch(count);
@@ -974,6 +1043,61 @@ public final class KmsNonceAllocationSteps {
 
         resetOpenRaceFixture(40L);
         exerciseDisableClosureWins();
+        exerciseInterruptedDrainAndAdmissionDenial();
+    }
+
+    private void exerciseInterruptedDrainAndAdmissionDenial() throws Exception {
+        InProcessKeyUseAdmissionCoordinator interruptedCoordinator =
+                new InProcessKeyUseAdmissionCoordinator();
+        var lease = interruptedCoordinator.admitCryptographicUse(HANDLE);
+        CountDownLatch closeIntentCommitted = new CountDownLatch(1);
+        AtomicReference<Throwable> drainFailure = new AtomicReference<>();
+        Thread drain = Thread.ofPlatform().name("interrupted-magnonce-drain").unstarted(() -> {
+            try {
+                interruptedCoordinator.commitIntentCloseAndDrain(
+                        HANDLE, closeIntentCommitted::countDown);
+            } catch (Throwable failure) {
+                drainFailure.set(failure);
+            }
+        });
+        drain.start();
+        assertTrue(closeIntentCommitted.await(5, TimeUnit.SECONDS));
+        drain.interrupt();
+        drain.join(5_000L);
+        assertFalse(drain.isAlive());
+        assertInstanceOf(IllegalStateException.class, drainFailure.get());
+        assertThrows(KeyUseAdmissionClosedException.class,
+                () -> interruptedCoordinator.admitCryptographicUse(HANDLE));
+        lease.close();
+        lease.close();
+        adversarialProbes.add("interrupted-drain-remains-closed");
+
+        InProcessKeyUseAdmissionCoordinator closedCoordinator =
+                new InProcessKeyUseAdmissionCoordinator();
+        closedCoordinator.commitIntentCloseAndDrain(HANDLE, () -> { });
+        AtomicInteger providerCalls = new AtomicInteger();
+        LifecycleAdmittedAesProviderEntry deniedProvider =
+                new LifecycleAdmittedAesProviderEntry(
+                        closedCoordinator,
+                        new AesProviderEntryPort() {
+                            @Override
+                            public void enterEncrypt(
+                                    KeyHandle handle, KmsEncryptionScheme scheme) {
+                                providerCalls.incrementAndGet();
+                            }
+
+                            @Override
+                            public void enterDecrypt(
+                                    KeyHandle handle, KmsEncryptionScheme scheme) {
+                                providerCalls.incrementAndGet();
+                            }
+                        });
+        assertThrows(KeyUseAdmissionClosedException.class,
+                () -> deniedProvider.enterEncrypt(HANDLE, KmsEncryptionScheme.AES_256_GCM));
+        assertThrows(KeyUseAdmissionClosedException.class,
+                () -> deniedProvider.enterDecrypt(HANDLE, KmsEncryptionScheme.AES_256_GCM));
+        assertEquals(0, providerCalls.get());
+        adversarialProbes.add("later-encrypt-decrypt-admission-denied");
     }
 
     private void exerciseDisableClosureWins() throws Exception {
@@ -1215,15 +1339,23 @@ public final class KmsNonceAllocationSteps {
 
     private void reconcileClosure() {
         MemoryCustody custody = new MemoryCustody(enabledMetadata(), CONTEXT);
-        MagnonceAuthorityPort.AuthorityStatus status =
-                new ReconcileMagnonceLifecycleClosureUseCase(custody, adapter).reconcile(HANDLE);
+        ReconcileMagnonceLifecycleClosureUseCase useCase =
+                new ReconcileMagnonceLifecycleClosureUseCase(custody, adapter);
+        durability.mode = FaultMode.STALE_CLOSURE;
+        MagnonceAuthorityPort.AuthorityStatus status = useCase.reconcile(HANDLE);
         assertEquals(MagnonceAuthorityPort.AuthorityStatus.LIFECYCLE_CLOSED, status);
+        assertEquals(1, durability.renameCount);
+        assertEquals(MagnonceAuthorityPort.AuthorityStatus.LIFECYCLE_CLOSED,
+                useCase.reconcile(HANDLE));
+        adversarialProbes.add("positive-closure-retry");
         lifecycleCompleted = true;
     }
 
     private void recoverRepeatedly() throws Exception {
         beforeBytes = Files.readAllBytes(soleEntry(directory));
         beforeName = soleEntry(directory).getFileName().toString();
+        adapter.close(HANDLE, CONTEXT);
+        adapter.close(HANDLE, CONTEXT);
         assertEquals(MagnonceAuthorityPort.AuthorityStatus.LIFECYCLE_CLOSED,
                 adapter.recover(HANDLE, CONTEXT));
         assertEquals(MagnonceAuthorityPort.AuthorityStatus.LIFECYCLE_CLOSED,
@@ -1582,6 +1714,48 @@ public final class KmsNonceAllocationSteps {
             adversarialProbes.add(label);
         } finally {
             deleteTree(fixtureRoot);
+            deleteTree(fixtureRoot.resolveSibling(
+                    fixtureRoot.getFileName() + "-missing-root-evidence"));
+            deleteTree(fixtureRoot.resolveSibling(
+                    fixtureRoot.getFileName() + "-replaced-root-evidence"));
+        }
+    }
+
+    private void assertBoundedStaleRetriesExhaust() throws Exception {
+        Path fixtureRoot = Files.createTempDirectory("magnonce-stale-exhaustion-")
+                .toAbsolutePath().normalize();
+        Files.setPosixFilePermissions(fixtureRoot, DIRECTORY_MODE);
+        RecordingDurability fixtureDurability = new RecordingDurability();
+        MagnonceStorageQualification qualification =
+                MagnonceStorageQualification.fromExternalGovernedAttestation(
+                        testOnlyAttestation(fixtureRoot, fixtureDurability), fixtureDurability);
+        RestrictedLocalMagnonceAuthorityAdapter fixtureAdapter =
+                new RestrictedLocalMagnonceAuthorityAdapter(
+                        fixtureRoot,
+                        configuredTestOwner(fixtureRoot),
+                        fixtureDurability,
+                        qualification,
+                        UUID::randomUUID,
+                        4);
+        Path fixtureDirectory = fixtureAdapter.authorityDirectory(HANDLE);
+        Files.createDirectory(
+                fixtureDirectory, PosixFilePermissions.asFileAttribute(DIRECTORY_MODE));
+        Path fixtureAuthority = fixtureDirectory.resolve(
+                state(State.OPEN, 12L, UUID.randomUUID()).value());
+        Files.write(fixtureAuthority, authority.encode(), StandardOpenOption.CREATE_NEW);
+        Files.setPosixFilePermissions(fixtureAuthority, FILE_MODE);
+        fixtureDurability.mode = FaultMode.STALE_RETRY_EXHAUSTION;
+        try {
+            assertThrows(EncryptionNonceAllocationFailureException.class,
+                    () -> fixtureAdapter.reserve(HANDLE, CONTEXT));
+            assertEquals(4, fixtureDurability.renameCount);
+            Path sole = soleEntry(fixtureDirectory);
+            MagnonceAuthority parsed = MagnonceAuthority.parse(Files.readAllBytes(sole));
+            assertEquals(16L, MagnonceAuthorityStateBasename.parse(
+                    parsed, sole.getFileName().toString()).nextCounter());
+            adversarialProbes.add("bounded-stale-retry-exhaustion");
+        } finally {
+            deleteTree(fixtureRoot);
         }
     }
 
@@ -1767,7 +1941,7 @@ public final class KmsNonceAllocationSteps {
                 assertEquals(null, generated);
                 assertEquals(0, generationAudit.size());
             }
-            case 3, 9, 10, 11, 12, 21, 22, 23, 24, 25, 26, 27, 28, 29, 33, 35, 36 ->
+            case 3, 9, 10, 11, 12, 21, 22, 23, 24, 25, 26, 27, 28, 29, 33, 35 ->
                     assertAllocationFailure();
             case 4 -> assertEquals(0L, nonceCounters().getFirst());
             case 5 -> {
@@ -1819,6 +1993,10 @@ public final class KmsNonceAllocationSteps {
             case 30 -> {
                 assertTrue(actualThreads);
                 assertTrue(lifecycleCompleted);
+                assertEquals(Set.of(
+                                "interrupted-drain-remains-closed",
+                                "later-encrypt-decrypt-admission-denied"),
+                        Set.copyOf(adversarialProbes));
                 assertEquals(State.CLOSED, currentState().state());
                 assertEquals(List.of("reservation-wins", "closure-wins"),
                         lifecycleRaceEvidence.stream().map(LifecycleRaceEvidence::winner).toList());
@@ -1849,6 +2027,7 @@ public final class KmsNonceAllocationSteps {
             }
             case 32 -> {
                 assertTrue(lifecycleCompleted);
+                assertEquals(Set.of("positive-closure-retry"), Set.copyOf(adversarialProbes));
                 assertEquals(State.CLOSED, currentState().state());
                 assertEquals(41L, currentState().nextCounter());
             }
@@ -1856,6 +2035,14 @@ public final class KmsNonceAllocationSteps {
                 assertArrayEquals(beforeBytes, afterBytes);
                 assertEquals(beforeName, afterName);
                 assertEquals(State.CLOSED, currentState().state());
+            }
+            case 36 -> {
+                assertAllocationFailure();
+                assertEquals(Set.of(
+                                "custody-recovery-exception-translated",
+                                "recovered-handle-mismatch-rejected",
+                                "recovered-custody-context-absent-rejected"),
+                        Set.copyOf(adversarialProbes));
             }
             case 37 -> {
                 assertNotNull(declaration);
@@ -2081,10 +2268,15 @@ public final class KmsNonceAllocationSteps {
         STALE_SOURCE,
         STALE_PARENT_MISSING,
         STALE_PARENT_REPLACED,
+        STALE_ROOT_MISSING,
+        STALE_ROOT_REPLACED,
         STALE_SAME_COUNTER,
         STALE_ROLLBACK,
         STALE_COUNTER_JUMP,
+        STALE_INVALID_SUCCESSOR,
         STALE_AMBIGUOUS,
+        STALE_RETRY_EXHAUSTION,
+        STALE_CLOSURE,
         TARGET_COLLISION,
         FSYNC_AFTER_RENAME,
         RENAME_ERROR
@@ -2144,6 +2336,22 @@ public final class KmsNonceAllocationSteps {
                 renameCount++;
                 throw new NoSuchFileException(source.toString());
             }
+            if (mode == FaultMode.STALE_ROOT_MISSING
+                    || mode == FaultMode.STALE_ROOT_REPLACED) {
+                Path fixtureRoot = source.getParent().getParent();
+                String suffix = mode == FaultMode.STALE_ROOT_MISSING
+                        ? "-missing-root-evidence"
+                        : "-replaced-root-evidence";
+                Path moved = fixtureRoot.resolveSibling(fixtureRoot.getFileName() + suffix);
+                Files.move(fixtureRoot, moved);
+                if (mode == FaultMode.STALE_ROOT_REPLACED) {
+                    Files.createDirectory(
+                            fixtureRoot,
+                            PosixFilePermissions.asFileAttribute(DIRECTORY_MODE));
+                }
+                renameCount++;
+                throw new NoSuchFileException(source.toString());
+            }
             if (mode == FaultMode.STALE_SAME_COUNTER
                     || mode == FaultMode.STALE_ROLLBACK
                     || mode == FaultMode.STALE_COUNTER_JUMP) {
@@ -2161,6 +2369,12 @@ public final class KmsNonceAllocationSteps {
                 renameCount++;
                 throw new NoSuchFileException(source.toString());
             }
+            if (mode == FaultMode.STALE_INVALID_SUCCESSOR) {
+                Path invalid = source.resolveSibling("invalid-successor-evidence");
+                delegate.renameNoReplace(source, invalid);
+                renameCount++;
+                throw new NoSuchFileException(source.toString());
+            }
             if (mode == FaultMode.STALE_AMBIGUOUS) {
                 MagnonceAuthority parsed = MagnonceAuthority.parse(Files.readAllBytes(source));
                 MagnonceAuthorityStateBasename observed = MagnonceAuthorityStateBasename.parse(
@@ -2171,6 +2385,25 @@ public final class KmsNonceAllocationSteps {
                 Path additional = source.resolveSibling("additional-indeterminate-entry");
                 Files.writeString(additional, "evidence", StandardOpenOption.CREATE_NEW);
                 Files.setPosixFilePermissions(additional, FILE_MODE);
+                renameCount++;
+                throw new NoSuchFileException(source.toString());
+            }
+            if (mode == FaultMode.STALE_RETRY_EXHAUSTION) {
+                MagnonceAuthority parsed = MagnonceAuthority.parse(Files.readAllBytes(source));
+                MagnonceAuthorityStateBasename observed = MagnonceAuthorityStateBasename.parse(
+                        parsed, source.getFileName().toString());
+                Path successor = source.resolveSibling(
+                        observed.reserve(UUID.randomUUID()).successor().value());
+                delegate.renameNoReplace(source, successor);
+                renameCount++;
+                throw new NoSuchFileException(source.toString());
+            }
+            if (mode == FaultMode.STALE_CLOSURE) {
+                MagnonceAuthority parsed = MagnonceAuthority.parse(Files.readAllBytes(source));
+                MagnonceAuthorityStateBasename observed = MagnonceAuthorityStateBasename.parse(
+                        parsed, source.getFileName().toString());
+                Path closed = source.resolveSibling(observed.close(UUID.randomUUID()).value());
+                delegate.renameNoReplace(source, closed);
                 renameCount++;
                 throw new NoSuchFileException(source.toString());
             }
