@@ -20,12 +20,11 @@ import java.time.Clock;
 public final class GenerateKeyUseCase {
     private final KeyCustodyPort custodyPort;
     private final CompletePendingKeyAdmissionUseCase completePendingAdmission;
-    private final RecoverableKeyCustodyPort recoveryPort;
-    private final MagnonceAuthorityPort nonceAuthority;
+    private final AesMagnoncePublication aesMagnoncePublication;
     private final Clock clock;
 
     public GenerateKeyUseCase(KeyCustodyPort custodyPort, KeyAuditPort auditPort, Clock clock) {
-        this(custodyPort, auditPort, null, null, clock);
+        this(custodyPort, auditPort, FailClosedAesMagnoncePublication.INSTANCE, clock);
     }
 
     public GenerateKeyUseCase(
@@ -34,17 +33,27 @@ public final class GenerateKeyUseCase {
             RecoverableKeyCustodyPort recoveryPort,
             MagnonceAuthorityPort nonceAuthority,
             Clock clock) {
+        this(
+                custodyPort,
+                auditPort,
+                new ConfiguredAesMagnoncePublication(recoveryPort, nonceAuthority),
+                clock);
+    }
+
+    private GenerateKeyUseCase(
+            KeyCustodyPort custodyPort,
+            KeyAuditPort auditPort,
+            AesMagnoncePublication aesMagnoncePublication,
+            Clock clock) {
         this.custodyPort = java.util.Objects.requireNonNull(custodyPort, "custodyPort");
         this.completePendingAdmission = new CompletePendingKeyAdmissionUseCase(custodyPort, auditPort);
-        if ((recoveryPort == null) != (nonceAuthority == null)) {
-            throw new IllegalArgumentException("AES MAGNONCE recovery and authority ports are paired");
-        }
-        this.recoveryPort = recoveryPort;
-        this.nonceAuthority = nonceAuthority;
+        this.aesMagnoncePublication = java.util.Objects.requireNonNull(
+                aesMagnoncePublication, "aesMagnoncePublication");
         this.clock = java.util.Objects.requireNonNull(clock, "clock");
     }
 
     public GenerateKeyResult generate(GenerateKeyCommand command) {
+        aesMagnoncePublication.requireAvailable(command.algorithm());
         KeyMetadata pendingAudit = new KeyMetadata(
                 command.algorithm(),
                 command.usages(),
@@ -55,8 +64,60 @@ public final class GenerateKeyUseCase {
         CustodiedKey custodiedKey = custodyPort.generateAndStore(pendingAudit);
         RecoveredCustodiedKey pendingKey = new RecoveredCustodiedKey(
                 custodiedKey.keyHandle(), custodiedKey.subjectPublicKeyInfo(), pendingAudit);
-        if (pendingAudit.algorithm() == com.magrathea.trustengine.kms.key.KmsKeyAlgorithm.AES_256
-                && nonceAuthority != null) {
+        aesMagnoncePublication.initializeIfAes(pendingAudit, custodiedKey);
+        return completePendingAdmission.complete(command.authenticatedCallerIdentity(), pendingKey);
+    }
+
+    private interface AesMagnoncePublication {
+        void requireAvailable(com.magrathea.trustengine.kms.key.KmsKeyAlgorithm algorithm);
+
+        void initializeIfAes(KeyMetadata metadata, CustodiedKey custodiedKey);
+    }
+
+    private enum FailClosedAesMagnoncePublication implements AesMagnoncePublication {
+        INSTANCE;
+
+        @Override
+        public void requireAvailable(
+                com.magrathea.trustengine.kms.key.KmsKeyAlgorithm algorithm) {
+            if (algorithm == com.magrathea.trustengine.kms.key.KmsKeyAlgorithm.AES_256) {
+                throw new EncryptionNonceAllocationFailureException();
+            }
+        }
+
+        @Override
+        public void initializeIfAes(KeyMetadata metadata, CustodiedKey custodiedKey) {
+            if (metadata.algorithm()
+                    == com.magrathea.trustengine.kms.key.KmsKeyAlgorithm.AES_256) {
+                throw new EncryptionNonceAllocationFailureException();
+            }
+        }
+    }
+
+    private static final class ConfiguredAesMagnoncePublication
+            implements AesMagnoncePublication {
+        private final RecoverableKeyCustodyPort recoveryPort;
+        private final MagnonceAuthorityPort nonceAuthority;
+
+        private ConfiguredAesMagnoncePublication(
+                RecoverableKeyCustodyPort recoveryPort,
+                MagnonceAuthorityPort nonceAuthority) {
+            this.recoveryPort = java.util.Objects.requireNonNull(recoveryPort, "recoveryPort");
+            this.nonceAuthority = java.util.Objects.requireNonNull(nonceAuthority, "nonceAuthority");
+        }
+
+        @Override
+        public void requireAvailable(
+                com.magrathea.trustengine.kms.key.KmsKeyAlgorithm algorithm) {
+            java.util.Objects.requireNonNull(algorithm, "algorithm");
+        }
+
+        @Override
+        public void initializeIfAes(KeyMetadata metadata, CustodiedKey custodiedKey) {
+            if (metadata.algorithm()
+                    != com.magrathea.trustengine.kms.key.KmsKeyAlgorithm.AES_256) {
+                return;
+            }
             RecoveredCustodiedKey recovered = java.util.Objects.requireNonNull(
                     recoveryPort.recoverCommitted(custodiedKey.keyHandle()), "recoveredKey");
             if (!custodiedKey.keyHandle().equals(recovered.keyHandle())) {
@@ -66,6 +127,5 @@ public final class GenerateKeyUseCase {
                     .orElseThrow(EncryptionNonceAllocationFailureException::new);
             nonceAuthority.initialize(custodiedKey.keyHandle(), context);
         }
-        return completePendingAdmission.complete(command.authenticatedCallerIdentity(), pendingKey);
     }
 }

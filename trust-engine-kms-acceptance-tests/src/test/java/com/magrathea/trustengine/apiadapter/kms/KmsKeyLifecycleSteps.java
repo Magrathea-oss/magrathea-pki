@@ -27,11 +27,13 @@ import com.magrathea.trustengine.infrastructure.kms.key.CustodyPublicationDurabi
 import com.magrathea.trustengine.infrastructure.kms.key.FileChannelAuditOutboxDurability;
 import com.magrathea.trustengine.infrastructure.kms.key.FileChannelCustodyPublicationDurability;
 import com.magrathea.trustengine.infrastructure.kms.key.FileChannelRecoveryIndexDurability;
+import com.magrathea.trustengine.infrastructure.kms.key.FileChannelMagnonceTransitionDurability;
 import com.magrathea.trustengine.infrastructure.kms.key.PlainFileKeyStoreAdapter;
 import com.magrathea.trustengine.infrastructure.kms.key.PlainFileKeyStoreConfiguration;
 import com.magrathea.trustengine.infrastructure.kms.key.PlaintextCustodyConfigurationFailure;
 import com.magrathea.trustengine.infrastructure.kms.key.RecoveryIndexDurability;
 import com.magrathea.trustengine.infrastructure.kms.key.RestrictedLocalKeyAuditOutboxAdapter;
+import com.magrathea.trustengine.infrastructure.kms.key.RestrictedLocalMagnonceAuthorityAdapter;
 import com.magrathea.trustengine.kms.key.KeyLifecycleState;
 import com.magrathea.trustengine.kms.key.KeyMetadata;
 import com.magrathea.trustengine.kms.key.KeyOrigin;
@@ -80,6 +82,8 @@ public class KmsKeyLifecycleSteps {
             System.getProperty("java.io.tmpdir"), "magrathea-restricted-plain-key-custody-" + UUID.randomUUID());
     private final Path auditOutboxDirectory = custodyDirectory.resolveSibling(
             custodyDirectory.getFileName() + "-audit-outbox");
+    private final Path aesMagnonceDirectory = custodyDirectory.resolveSibling(
+            custodyDirectory.getFileName() + "-magnonce-test-only");
     private GenerateKeyUseCase useCase;
     private String caller;
     private boolean restrictedAdapterSelected;
@@ -437,7 +441,7 @@ public class KmsKeyLifecycleSteps {
     }
 
     @And("the new explicit private-and-secret-material acknowledgement is enabled independently of the existing private-key-only acknowledgement")
-    public void enablePrivateAndSecretMaterialAcknowledgement() {
+    public void enablePrivateAndSecretMaterialAcknowledgement() throws IOException {
         privateAndSecretAcknowledgementEnabled = true;
         aesConfiguration = new PlainFileKeyStoreConfiguration(
                 custodyDirectory,
@@ -457,8 +461,23 @@ public class KmsKeyLifecycleSteps {
         aesOutbox = new RestrictedLocalKeyAuditOutboxAdapter(
                 auditOutboxDirectory,
                 new ObservingAuditDurability(aesDurabilityOrder));
+        Files.createDirectory(
+                aesMagnonceDirectory,
+                java.nio.file.attribute.PosixFilePermissions.asFileAttribute(
+                        Set.of(
+                                PosixFilePermission.OWNER_READ,
+                                PosixFilePermission.OWNER_WRITE,
+                                PosixFilePermission.OWNER_EXECUTE)));
+        RestrictedLocalMagnonceAuthorityAdapter testOnlyMagnonce =
+                new RestrictedLocalMagnonceAuthorityAdapter(
+                        aesMagnonceDirectory,
+                        new FileChannelMagnonceTransitionDurability(),
+                        store -> true,
+                        UUID::randomUUID,
+                        4096);
         aesDurabilityOrder.clear();
-        useCase = new GenerateKeyUseCase(custody, aesOutbox, kmsClock);
+        useCase = new GenerateKeyUseCase(
+                custody, aesOutbox, custody, testOnlyMagnonce, kmsClock);
     }
 
     @And("the existing private-key-only acknowledgement alone is insufficient and is not reinterpreted as consent to store raw AES secret material")
@@ -701,6 +720,7 @@ public class KmsKeyLifecycleSteps {
     public void removeRestrictedPlaintextCustodyFixture() throws IOException {
         removeFixture(custodyDirectory);
         removeFixture(auditOutboxDirectory);
+        removeFixture(aesMagnonceDirectory);
     }
 
     private static GeneratedAsymmetricKey asymmetric(GenerateKeyResult generated) {

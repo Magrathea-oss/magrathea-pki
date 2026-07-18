@@ -567,7 +567,7 @@ public final class KmsNonceAllocationSteps {
             case 15 -> invokeEncrypt(true);
             case 16 -> invokeCompletedEncrypt(true, false);
             case 17 -> invokeCompletedEncrypt(false, false);
-            case 20 -> invokeDecrypt();
+            case 20 -> decryptWithDrain();
             case 25 -> invokeWithContext(new RecoveredSecretCustodyContext(
                     new NonceFixedField(HexFormat.of().parseHex("ffffffffffffffff")), 0L));
             case 30 -> disableWithDrain();
@@ -580,6 +580,7 @@ public final class KmsNonceAllocationSteps {
     }
 
     private void generateWithSchemaThreeCustody(boolean failInitialization) throws IOException {
+        assertUnconfiguredAesGenerationFailsClosed();
         Path custodyRoot = Files.createTempDirectory("magnonce-custody-");
         PlainFileKeyStoreConfiguration configuration = new PlainFileKeyStoreConfiguration(
                 custodyRoot,
@@ -655,6 +656,57 @@ public final class KmsNonceAllocationSteps {
         }
     }
 
+    private void decryptWithDrain() throws Exception {
+        InProcessKeyUseAdmissionCoordinator coordinator = new InProcessKeyUseAdmissionCoordinator();
+        operationAdmissionCoordinator = coordinator;
+        MemoryCustody custody = new MemoryCustody(enabledMetadata(), CONTEXT);
+        providerEntered = new CountDownLatch(1);
+        releaseProvider = new CountDownLatch(1);
+        Thread admitted = Thread.ofPlatform().unstarted(this::invokeDecrypt);
+        admitted.start();
+        assertTrue(providerEntered.await(5, TimeUnit.SECONDS));
+        AtomicReference<KeyMetadata> disabled = new AtomicReference<>();
+        Thread lifecycle = Thread.ofPlatform().unstarted(() -> disabled.set(
+                new DisableKeyUseCase(custody, custody, coordinator, adapter).disable(HANDLE)));
+        lifecycle.start();
+        waitForDurabilityEvent("DIRECTORY_FSYNC");
+        boolean drainingRealDecryptWork = lifecycle.isAlive();
+        releaseProvider.countDown();
+        admitted.join(5_000L);
+        lifecycle.join(5_000L);
+        assertTrue(drainingRealDecryptWork,
+                "disablement must drain production-admitted DECRYPT provider work");
+        assertFalse(admitted.isAlive());
+        assertFalse(lifecycle.isAlive());
+        assertEquals(KeyLifecycleState.DISABLED, disabled.get().state());
+        assertEquals(null, outcome);
+    }
+
+    private void assertUnconfiguredAesGenerationFailsClosed() {
+        AtomicInteger custodyCalls = new AtomicInteger();
+        KeyCustodyPort unconfiguredCustody = new KeyCustodyPort() {
+            @Override
+            public CustodiedKey generateAndStore(KeyMetadata metadata) {
+                custodyCalls.incrementAndGet();
+                throw new AssertionError("unconfigured AES reached custody generation");
+            }
+
+            @Override
+            public void commitMetadataTransition(KeyHandle keyHandle, KeyMetadata metadata) {
+                throw new AssertionError("unconfigured AES reached metadata publication");
+            }
+        };
+        GenerateKeyUseCase unconfigured = new GenerateKeyUseCase(
+                unconfiguredCustody, event -> { }, CLOCK);
+        assertThrows(EncryptionNonceAllocationFailureException.class, () -> unconfigured.generate(
+                new GenerateKeyCommand(
+                        "data-service",
+                        KmsKeyAlgorithm.AES_256,
+                        Set.of(KmsKeyUsage.ENCRYPT, KmsKeyUsage.DECRYPT),
+                        "unconfigured-aes")));
+        assertEquals(0, custodyCalls.get());
+    }
+
     private void invokeWithContext(RecoveredSecretCustodyContext context) {
         try {
             adapter.reserve(HANDLE, context);
@@ -716,6 +768,9 @@ public final class KmsNonceAllocationSteps {
         InProcessKeyUseAdmissionCoordinator coordinator = new InProcessKeyUseAdmissionCoordinator();
         operationAdmissionCoordinator = coordinator;
         MemoryCustody custody = new MemoryCustody(enabledMetadata(), CONTEXT);
+        assertThrows(EncryptionNonceAllocationFailureException.class,
+                () -> new DisableKeyUseCase(custody, custody).disable(HANDLE));
+        assertEquals(KeyLifecycleState.ENABLED, custody.metadata.state());
         providerEntered = new CountDownLatch(1);
         releaseProvider = new CountDownLatch(1);
         Thread admitted = Thread.ofPlatform().unstarted(() -> invokeEncrypt(false));
@@ -742,8 +797,9 @@ public final class KmsNonceAllocationSteps {
         lifecycleCompleted = true;
     }
 
-    private void destroyAfterClosure() {
+    private void destroyAfterClosure() throws Exception {
         InProcessKeyUseAdmissionCoordinator coordinator = new InProcessKeyUseAdmissionCoordinator();
+        operationAdmissionCoordinator = coordinator;
         MemoryCustody custody = new MemoryCustody(enabledMetadata(), CONTEXT);
         RecordingDestructionLifecycle lifecycle = new RecordingDestructionLifecycle(custody);
         KeyMaterialDestructionPort material = (handle, operation) -> {
@@ -760,11 +816,43 @@ public final class KmsNonceAllocationSteps {
             @Override public void recordDestructionOnce(KeyAuditEvent event) { }
             @Override public boolean containsCommittedDestruction(KeyAuditEvent event) { return true; }
         };
+        DestroyKeyCommand command = new DestroyKeyCommand(
+                "operator", HANDLE, new DestructionOperationId("destroy-magnonce-0001"));
+        DestroyKeyUseCase unconfigured = new DestroyKeyUseCase(
+                (caller, handle) -> { }, lifecycle, material, audit, coordinator, CLOCK);
+        assertThrows(EncryptionNonceAllocationFailureException.class,
+                () -> unconfigured.destroy(command));
+        assertEquals(KeyLifecycleState.ENABLED, custody.metadata.state());
+
+        providerEntered = new CountDownLatch(1);
+        releaseProvider = new CountDownLatch(1);
+        Thread admitted = Thread.ofPlatform().unstarted(() -> invokeEncrypt(false));
+        admitted.start();
+        assertTrue(providerEntered.await(5, TimeUnit.SECONDS));
+
         DestroyKeyUseCase useCase = new DestroyKeyUseCase(
                 (caller, handle) -> { }, lifecycle, material, audit, coordinator,
                 custody, adapter, CLOCK);
-        useCase.destroy(new DestroyKeyCommand(
-                "operator", HANDLE, new DestructionOperationId("destroy-magnonce-0001")));
+        AtomicReference<Throwable> destructionFailure = new AtomicReference<>();
+        Thread destruction = Thread.ofPlatform().unstarted(() -> {
+            try {
+                useCase.destroy(command);
+            } catch (Throwable failure) {
+                destructionFailure.set(failure);
+            }
+        });
+        destruction.start();
+        waitForState(State.CLOSED);
+        boolean drainingRealProviderWork = destruction.isAlive();
+        releaseProvider.countDown();
+        admitted.join(5_000L);
+        destruction.join(5_000L);
+        assertTrue(drainingRealProviderWork,
+                "destruction must drain production-admitted provider work");
+        assertFalse(admitted.isAlive());
+        assertFalse(destruction.isAlive());
+        assertEquals(null, outcome);
+        assertEquals(null, destructionFailure.get());
         lifecycleCompleted = true;
     }
 
@@ -818,6 +906,17 @@ public final class KmsNonceAllocationSteps {
                     }
                     @Override public void enterDecrypt(KeyHandle handle, KmsEncryptionScheme scheme) {
                         decryptProviderCalls++;
+                        if (providerEntered != null) {
+                            providerEntered.countDown();
+                            try {
+                                if (!releaseProvider.await(5, TimeUnit.SECONDS)) {
+                                    throw new AssertionError("decrypt provider release timed out");
+                                }
+                            } catch (InterruptedException interrupted) {
+                                Thread.currentThread().interrupt();
+                                throw new AssertionError("decrypt provider wait interrupted", interrupted);
+                            }
+                        }
                     }
                 });
         return new PolicyEnforcedAesOperationAdmissionUseCase(
@@ -1087,6 +1186,17 @@ public final class KmsNonceAllocationSteps {
         }
     }
 
+    private void waitForDurabilityEvent(String expected) throws Exception {
+        long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(5);
+        while (System.nanoTime() < deadline) {
+            if (durability.events.contains(expected)) {
+                return;
+            }
+            Thread.sleep(10L);
+        }
+        throw new AssertionError("Timed out waiting for durability event " + expected);
+    }
+
     private void waitForState(State expected) throws Exception {
         long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(5);
         while (System.nanoTime() < deadline) {
@@ -1276,7 +1386,8 @@ public final class KmsNonceAllocationSteps {
         }
     }
 
-    private static final class RecordingDestructionLifecycle implements KeyDestructionLifecyclePort {
+    private static final class RecordingDestructionLifecycle
+            implements KeyDestructionLifecyclePort, RecoverableKeyCustodyPort {
         private final MemoryCustody custody;
         private KeyMetadata prior;
         private KeyDestructionTombstone tombstone;
@@ -1316,6 +1427,16 @@ public final class KmsNonceAllocationSteps {
         @Override public Optional<KeyDestructionRecoveryState> findDestructionRecovery(
                 KeyHandle keyHandle) {
             return Optional.empty();
+        }
+
+        @Override
+        public RecoveredCustodiedKey recoverCommitted(KeyHandle keyHandle) {
+            return custody.recoverCommitted(keyHandle);
+        }
+
+        @Override
+        public List<RecoveredCustodiedKey> recoverAllCommitted() {
+            return custody.recoverAllCommitted();
         }
     }
 }

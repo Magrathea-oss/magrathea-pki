@@ -38,8 +38,8 @@ public final class DestroyKeyUseCase {
                 materialPort,
                 auditPort,
                 admissionPort,
-                null,
-                null,
+                recoverableLifecycleOrMaterial(lifecyclePort, materialPort),
+                new FailClosedMagnonceAuthorityPort(),
                 clock);
     }
 
@@ -57,11 +57,8 @@ public final class DestroyKeyUseCase {
         this.materialPort = Objects.requireNonNull(materialPort, "materialPort");
         this.auditPort = Objects.requireNonNull(auditPort, "auditPort");
         this.admissionPort = Objects.requireNonNull(admissionPort, "admissionPort");
-        if ((recoveryPort == null) != (nonceAuthority == null)) {
-            throw new IllegalArgumentException("MAGNONCE recovery and authority ports are paired");
-        }
-        this.recoveryPort = recoveryPort;
-        this.nonceAuthority = nonceAuthority;
+        this.recoveryPort = Objects.requireNonNull(recoveryPort, "recoveryPort");
+        this.nonceAuthority = Objects.requireNonNull(nonceAuthority, "nonceAuthority");
         this.clock = Objects.requireNonNull(clock, "clock");
     }
 
@@ -79,9 +76,7 @@ public final class DestroyKeyUseCase {
             throw new KeyAlreadyDestroyedException(command.keyHandle());
         }
 
-        RecoveredSecretCustodyContext nonceContext = nonceAuthority == null
-                ? null
-                : recoverSecretContext(command);
+        RecoveredSecretCustodyContext nonceContext = recoverSecretContext(command);
         Instant requestedAt = clock.instant();
         admissionPort.commitIntentCloseAndDrain(command.keyHandle(), () -> {
             if (nonceContext != null) {
@@ -114,7 +109,25 @@ public final class DestroyKeyUseCase {
         if (!command.keyHandle().equals(recovered.keyHandle())) {
             throw new EncryptionNonceAllocationFailureException();
         }
-        return recovered.secretCustodyContext().orElse(null);
+        if (recovered.metadata().algorithm()
+                != com.magrathea.trustengine.kms.key.KmsKeyAlgorithm.AES_256) {
+            return null;
+        }
+        return recovered.secretCustodyContext()
+                .orElseThrow(EncryptionNonceAllocationFailureException::new);
+    }
+
+    private static RecoverableKeyCustodyPort recoverableLifecycleOrMaterial(
+            KeyDestructionLifecyclePort lifecyclePort,
+            KeyMaterialDestructionPort materialPort) {
+        if (lifecyclePort instanceof RecoverableKeyCustodyPort recoverableLifecycle) {
+            return recoverableLifecycle;
+        }
+        if (materialPort instanceof RecoverableKeyCustodyPort recoverableMaterial) {
+            return recoverableMaterial;
+        }
+        throw new IllegalArgumentException(
+                "Key destruction requires recoverable custody for AES fail-closed admission");
     }
 
     private DestroyKeyResult replayCompleted(
