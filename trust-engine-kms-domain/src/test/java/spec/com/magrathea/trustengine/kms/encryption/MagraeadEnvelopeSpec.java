@@ -61,6 +61,37 @@ public class MagraeadEnvelopeSpec extends MagraeadEnvelopeSpecSupport {
         assertInvalidConstruction();
     }
 
+    /**
+     * ADR 0013; REQ-KMS-ENCRYPTION-001 — features/kms/key-encryption.feature.
+     */
+    public void it_constructs_exact_canonical_aad_before_ciphertext_and_tag_exist() {
+        KeyHandle exactHandle = new KeyHandle("e\u0301");
+        byte[] exactHandleBytes = exactHandle.token().getBytes(StandardCharsets.UTF_8);
+        byte[] expectedEmptyAad = canonicalAad(exactHandleBytes, 0);
+
+        byte[] exposedAad = MagraeadEnvelope.canonicalAad(exactHandle, 0);
+        shouldEqual(Arrays.equals(exposedAad, expectedEmptyAad), true);
+        exposedAad[0] = 0;
+        shouldEqual(Arrays.equals(MagraeadEnvelope.canonicalAad(exactHandle, 0), expectedEmptyAad), true);
+
+        KeyHandle maximumHandle = new KeyHandle("h".repeat(255));
+        byte[] maximumHandleBytes = maximumHandle.token().getBytes(StandardCharsets.UTF_8);
+        shouldEqual(Arrays.equals(
+                MagraeadEnvelope.canonicalAad(maximumHandle, MAX_CIPHERTEXT_LENGTH),
+                canonicalAad(maximumHandleBytes, MAX_CIPHERTEXT_LENGTH)), true);
+
+        MagraeadEnvelope existingEnvelope = new MagraeadEnvelope(
+                exactHandle, new byte[12], sequence(11, 31), new byte[16]);
+        shouldEqual(Arrays.equals(
+                existingEnvelope.canonicalAad(),
+                MagraeadEnvelope.canonicalAad(exactHandle, 11)), true);
+
+        assertInvalidEnvelope(() -> MagraeadEnvelope.canonicalAad(null, 0));
+        assertInvalidEnvelope(() -> MagraeadEnvelope.canonicalAad(exactHandle, -1));
+        assertInvalidEnvelope(() -> MagraeadEnvelope.canonicalAad(
+                exactHandle, MAX_CIPHERTEXT_LENGTH + 1));
+    }
+
     private void assertDefensiveByteOwnership() {
         byte[] nonce = sequence(12, 101);
         byte[] ciphertext = sequence(32, 121);
