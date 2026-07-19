@@ -120,7 +120,7 @@ Feature: Bounded Provider-Neutral AES-256-GCM Encryption
       | a declared length whose checked conversion or checked total cannot be represented safely                 |
       | an AEADBadTagException or equivalent provider authentication failure                                     |
 
-  @functional-requirement @non-functional-requirement @not-implemented @adr-0013 @REQ-KMS-ENCRYPTION-005
+  @functional-requirement @non-functional-requirement @implemented-and-validated @adr-0013 @REQ-KMS-ENCRYPTION-005
   Scenario Outline: Advance one bounded MAGNONCE v1 rename authority before provider entry and recover without reuse
     Given a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization
     # Exact directory grammar: magnonce-<D>.v1/
