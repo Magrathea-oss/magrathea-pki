@@ -88,6 +88,39 @@ public final class PolicyEnforcedAesOperationAdmissionUseCase {
                 KmsKeyUsage.DECRYPT);
     }
 
+    /**
+     * Executes one request-scoped encryption operation while retaining the authoritative key-use
+     * lease across committed custody recovery, all admission gates, and the complete operation.
+     */
+    public <T> T executeAdmittedEncrypt(
+            String callerIdentity,
+            PolicyEvaluationId policyEvaluationId,
+            KeyHandle keyHandle,
+            KmsEncryptionScheme encryptionScheme,
+            AdmittedEncryptOperation<T> operation) {
+        String caller = requireCaller(callerIdentity);
+        PolicyEvaluationId exactEvaluationId =
+                Objects.requireNonNull(policyEvaluationId, "policyEvaluationId");
+        KeyHandle exactKeyHandle = Objects.requireNonNull(keyHandle, "keyHandle");
+        KmsEncryptionScheme exactScheme =
+                Objects.requireNonNull(encryptionScheme, "encryptionScheme");
+        AdmittedEncryptOperation<T> exactOperation = Objects.requireNonNull(operation, "operation");
+
+        authorize(caller, exactKeyHandle, exactScheme, PolicyOperation.ENCRYPT);
+        try (KeyUseAdmissionPort.Admission ignored = providerEntry
+                .keyUseAdmissionPort()
+                .admitCryptographicUse(exactKeyHandle)) {
+            RecoveredCustodiedKey recoveredKey = recoverExact(exactKeyHandle);
+            KeyMetadata metadata = recoveredKey.metadata();
+            requireLifecycleEligibility(exactKeyHandle, metadata);
+            requireIntrinsicUsage(
+                    exactKeyHandle, metadata, PolicyOperation.ENCRYPT, KmsKeyUsage.ENCRYPT);
+            reconcileOrEvaluate(
+                    caller, exactEvaluationId, exactKeyHandle, PolicyOperation.ENCRYPT);
+            return exactOperation.execute(exactKeyHandle, exactScheme, recoveredKey);
+        }
+    }
+
     private void admit(
             String callerIdentity,
             PolicyEvaluationId policyEvaluationId,
@@ -103,16 +136,21 @@ public final class PolicyEnforcedAesOperationAdmissionUseCase {
                 Objects.requireNonNull(encryptionScheme, "encryptionScheme");
 
         authorize(caller, exactKeyHandle, exactScheme, policyOperation);
-        RecoveredCustodiedKey recoveredKey = Objects.requireNonNull(
-                custody.recoverCommitted(exactKeyHandle), "recoveredKey");
-        if (!exactKeyHandle.equals(recoveredKey.keyHandle())) {
-            throw new IllegalStateException(RECOVERED_KEY_HANDLE_MISMATCH);
-        }
+        RecoveredCustodiedKey recoveredKey = recoverExact(exactKeyHandle);
         KeyMetadata metadata = recoveredKey.metadata();
         requireLifecycleEligibility(exactKeyHandle, metadata);
         requireIntrinsicUsage(exactKeyHandle, metadata, policyOperation, intrinsicUsage);
         reconcileOrEvaluate(caller, exactEvaluationId, exactKeyHandle, policyOperation);
         enterProvider(exactKeyHandle, exactScheme, policyOperation);
+    }
+
+    private RecoveredCustodiedKey recoverExact(KeyHandle exactKeyHandle) {
+        RecoveredCustodiedKey recoveredKey = Objects.requireNonNull(
+                custody.recoverCommitted(exactKeyHandle), "recoveredKey");
+        if (!exactKeyHandle.equals(recoveredKey.keyHandle())) {
+            throw new IllegalStateException(RECOVERED_KEY_HANDLE_MISMATCH);
+        }
+        return recoveredKey;
     }
 
     private void authorize(
@@ -217,6 +255,14 @@ public final class PolicyEnforcedAesOperationAdmissionUseCase {
             case DECRYPT -> providerEntry.enterDecrypt(keyHandle, encryptionScheme);
             default -> throw new IllegalArgumentException("Unsupported AES policy operation");
         }
+    }
+
+    @FunctionalInterface
+    public interface AdmittedEncryptOperation<T> {
+        T execute(
+                KeyHandle keyHandle,
+                KmsEncryptionScheme encryptionScheme,
+                RecoveredCustodiedKey recoveredKey);
     }
 
     private static String requireCaller(String caller) {

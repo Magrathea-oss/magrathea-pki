@@ -414,6 +414,14 @@ public final class PlainFileKeyStoreAdapter implements
         return recoveryIndex.recoverAllCommitted();
     }
 
+    byte[] loadCommittedRawAes256(KeyHandle keyHandle) {
+        try {
+            return recoveryIndex.loadCommittedRawAes256(keyHandle);
+        } catch (IOException failure) {
+            throw new KeyCustodyFailure("Committed raw AES-256 custody access failed", failure);
+        }
+    }
+
     PrivateKey loadEcPrivateKey(KeyHandle keyHandle) {
         Objects.requireNonNull(keyHandle, "keyHandle");
         Path keyPath = custodyDirectory.resolve(keyHandle.token() + ".pk8");

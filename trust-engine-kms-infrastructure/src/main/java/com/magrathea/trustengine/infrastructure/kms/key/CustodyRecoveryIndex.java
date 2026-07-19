@@ -127,6 +127,27 @@ final class CustodyRecoveryIndex {
         return committed.values().stream().map(JournalRecord::recovered).toList();
     }
 
+    byte[] loadCommittedRawAes256(KeyHandle handle) throws IOException {
+        KeyHandle exactHandle = Objects.requireNonNull(handle, "handle");
+        jvmLock.lock();
+        try {
+            JournalRecord record = committed.get(exactHandle);
+            if (record == null
+                    || !exactHandle.equals(record.recovered().keyHandle())
+                    || record.schemaVersion() != TYPED_MATERIAL_SCHEMA_VERSION
+                    || record.materialKind() != MaterialKind.RAW_AES_256
+                    || record.recovered().metadata().algorithm() != KmsKeyAlgorithm.AES_256
+                    || record.recovered().subjectPublicKeyInfo().length != 0
+                    || record.recovered().secretCustodyContext().isEmpty()) {
+                throw new IOException("Committed raw AES-256 custody identity is unavailable");
+            }
+            return readAndValidateMaterialFile(
+                    exactHandle, record.materialKind(), record.privateKeyDigest());
+        } finally {
+            jvmLock.unlock();
+        }
+    }
+
     boolean isReserved(KeyHandle handle) {
         return committed.containsKey(handle);
     }
