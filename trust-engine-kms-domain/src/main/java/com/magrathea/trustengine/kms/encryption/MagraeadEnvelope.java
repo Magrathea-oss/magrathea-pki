@@ -99,7 +99,12 @@ public record MagraeadEnvelope(KeyHandle keyHandle, byte[] nonce, byte[] ciphert
                 .array();
     }
 
-    public byte[] canonicalAad() {
+    public static byte[] canonicalAad(KeyHandle keyHandle, int ciphertextLength) {
+        if (keyHandle == null
+                || ciphertextLength < 0
+                || ciphertextLength > MAX_CIPHERTEXT_LENGTH) {
+            throw new InvalidMagraeadEnvelopeException();
+        }
         byte[] keyHandleBytes = keyHandle.token().getBytes(StandardCharsets.UTF_8);
         return ByteBuffer.allocate(18 + keyHandleBytes.length)
                 .put(MAGIC)
@@ -108,8 +113,12 @@ public record MagraeadEnvelope(KeyHandle keyHandle, byte[] nonce, byte[] ciphert
                 .putShort((short) 0)
                 .putShort((short) keyHandleBytes.length)
                 .put(keyHandleBytes)
-                .putInt(ciphertext.length)
+                .putInt(ciphertextLength)
                 .array();
+    }
+
+    public byte[] canonicalAad() {
+        return canonicalAad(keyHandle, ciphertext.length);
     }
 
     @Override
