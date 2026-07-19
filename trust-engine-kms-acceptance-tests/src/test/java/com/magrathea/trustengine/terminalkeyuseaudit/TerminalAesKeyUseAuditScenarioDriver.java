@@ -1,56 +1,1061 @@
 package com.magrathea.trustengine.terminalkeyuseaudit;
 
-/** Active RED driver for the canonical REQ-KMS-ENCRYPTION-007 matrix. */
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import com.magrathea.trustengine.application.kms.key.ActivePolicySnapshotPort;
+import com.magrathea.trustengine.application.kms.key.AesGcmDecryptionPort;
+import com.magrathea.trustengine.application.kms.key.AesGcmEncryptionPort;
+import com.magrathea.trustengine.application.kms.key.AesGcmEncryptionResult;
+import com.magrathea.trustengine.application.kms.key.AesOperationAuthorizationPort;
+import com.magrathea.trustengine.application.kms.key.AesProviderEntryPort;
+import com.magrathea.trustengine.application.kms.key.CustodiedKey;
+import com.magrathea.trustengine.application.kms.key.DecryptContentUseCase;
+import com.magrathea.trustengine.application.kms.key.DecryptionAuditCommitFailureException;
+import com.magrathea.trustengine.application.kms.key.EncryptContentUseCase;
+import com.magrathea.trustengine.application.kms.key.EncryptionAuditCommitFailureException;
+import com.magrathea.trustengine.application.kms.key.InProcessKeyUseAdmissionCoordinator;
+import com.magrathea.trustengine.application.kms.key.KeyAuditEvent;
+import com.magrathea.trustengine.application.kms.key.KeyAuditEventType;
+import com.magrathea.trustengine.application.kms.key.KeyDestructionAuditOutcome;
+import com.magrathea.trustengine.application.kms.key.KeyUseAdmissionPort;
+import com.magrathea.trustengine.application.kms.key.LifecycleAdmittedAesProviderEntry;
+import com.magrathea.trustengine.application.kms.key.MagnonceAuthorityPort;
+import com.magrathea.trustengine.application.kms.key.PlaintextPrivateKeyCustodyConstraint;
+import com.magrathea.trustengine.application.kms.key.PolicyEnforcedAesOperationAdmissionUseCase;
+import com.magrathea.trustengine.application.kms.key.RecoverableKeyCustodyPort;
+import com.magrathea.trustengine.application.kms.key.RecoveredCustodiedKey;
+import com.magrathea.trustengine.application.kms.key.RecoveredSecretCustodyContext;
+import com.magrathea.trustengine.infrastructure.kms.key.AuditOutboxDurability;
+import com.magrathea.trustengine.infrastructure.kms.key.ExternallyGovernedMagnonceDeploymentAttestation;
+import com.magrathea.trustengine.infrastructure.kms.key.ExternallyGovernedMagnonceDeploymentAttestation.DeploymentScope;
+import com.magrathea.trustengine.infrastructure.kms.key.ExternallyGovernedMagnonceDeploymentAttestation.OperatingSystemIdentity;
+import com.magrathea.trustengine.infrastructure.kms.key.FileChannelAuditOutboxDurability;
+import com.magrathea.trustengine.infrastructure.kms.key.KmsOsAccountIdentity;
+import com.magrathea.trustengine.infrastructure.kms.key.LinuxRenameat2MagnonceTransitionDurability;
+import com.magrathea.trustengine.infrastructure.kms.key.MagnonceStorageQualification;
+import com.magrathea.trustengine.infrastructure.kms.key.MagnonceTransitionDurability;
+import com.magrathea.trustengine.infrastructure.kms.key.PlainFileKeyStoreAdapter;
+import com.magrathea.trustengine.infrastructure.kms.key.PlainFileKeyStoreConfiguration;
+import com.magrathea.trustengine.infrastructure.kms.key.RestrictedLocalJcaAesGcmDecryptionAdapter;
+import com.magrathea.trustengine.infrastructure.kms.key.RestrictedLocalJcaAesGcmEncryptionAdapter;
+import com.magrathea.trustengine.infrastructure.kms.key.RestrictedLocalKeyAuditOutboxAdapter;
+import com.magrathea.trustengine.infrastructure.kms.key.RestrictedLocalMagnonceAuthorityAdapter;
+import com.magrathea.trustengine.infrastructure.kms.key.RestrictedLocalPolicyDenialAuditOutboxAdapter;
+import com.magrathea.trustengine.kms.encryption.AesKeyUseAuditEvent;
+import com.magrathea.trustengine.kms.encryption.AesKeyUseAuditEventType;
+import com.magrathea.trustengine.kms.encryption.AesKeyUseAuditOutcome;
+import com.magrathea.trustengine.kms.encryption.KmsEncryptionScheme;
+import com.magrathea.trustengine.kms.encryption.MagraeadEnvelope;
+import com.magrathea.trustengine.kms.key.DestructionOperationId;
+import com.magrathea.trustengine.kms.key.KeyHandle;
+import com.magrathea.trustengine.kms.key.KeyLifecycleState;
+import com.magrathea.trustengine.kms.key.KeyMetadata;
+import com.magrathea.trustengine.kms.key.KeyOrigin;
+import com.magrathea.trustengine.kms.key.KmsKeyAlgorithm;
+import com.magrathea.trustengine.kms.key.KmsKeyUsage;
+import com.magrathea.trustengine.kms.policy.PolicyEffect;
+import com.magrathea.trustengine.kms.policy.PolicyEvaluationId;
+import com.magrathea.trustengine.kms.policy.PolicyId;
+import com.magrathea.trustengine.kms.policy.PolicyOperation;
+import com.magrathea.trustengine.kms.policy.PolicyRule;
+import com.magrathea.trustengine.kms.policy.PolicyRuleId;
+import com.magrathea.trustengine.kms.policy.PolicySnapshot;
+import com.magrathea.trustengine.kms.policy.PolicyVersion;
+import java.io.ByteArrayOutputStream;
+import java.io.DataOutputStream;
+import java.io.IOException;
+import java.lang.reflect.RecordComponent;
+import java.nio.ByteBuffer;
+import java.nio.channels.FileChannel;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.LinkOption;
+import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
+import java.nio.file.attribute.BasicFileAttributes;
+import java.nio.file.attribute.PosixFilePermissions;
+import java.security.MessageDigest;
+import java.time.Clock;
+import java.time.Instant;
+import java.time.ZoneOffset;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Base64;
+import java.util.List;
+import java.util.Set;
+import java.util.UUID;
+
+/** Real restricted-local application and infrastructure validation for REQ-KMS-ENCRYPTION-007. */
 final class TerminalAesKeyUseAuditScenarioDriver implements AutoCloseable {
-    private String selectedCase;
+    private static final int CHECKSUM_BYTES = 32;
+    private static final String CALLER = "data-service";
+    private static final KeyHandle HANDLE = new KeyHandle("cmVxMDA3LWFlcy1rZXktaGFuZGxl");
+    private static final byte[] SECRET = sequence(32, 0x21);
+    private static final byte[] FIXED_FIELD = sequence(8, 0x51);
+    private static final byte[] PLAINTEXT =
+            "REQ007-PRIVATE-PLAINTEXT".getBytes(StandardCharsets.US_ASCII);
+    private static final Instant CREATED_AT = Instant.parse("2026-07-19T12:00:00Z");
+    private static final Instant AUDITED_AT = Instant.parse("2026-07-19T12:01:00.123456789Z");
+    private static final PolicySnapshot ALLOW_BOTH = new PolicySnapshot(
+            new PolicyId("cG9saWN5LTAwMDAwMDAwMQ"),
+            new PolicyVersion(1),
+            List.of(
+                    new PolicyRule(
+                            new PolicyRuleId("cnVsZS1hbGxvdy0wMDAwMg"),
+                            PolicyEffect.ALLOW,
+                            PolicyOperation.ENCRYPT),
+                    new PolicyRule(
+                            new PolicyRuleId("cnVsZS1hbGxvdy0wMDAwMw"),
+                            PolicyEffect.ALLOW,
+                            PolicyOperation.DECRYPT)));
+
+    private final List<String> order = new ArrayList<>();
+    private final List<PolicyEvaluationId> evaluationIds = new ArrayList<>();
+    private final List<byte[]> forbiddenCryptographicValues = new ArrayList<>();
+    private CaseKind selectedCase;
+    private Path root;
+    private PlainFileKeyStoreAdapter custody;
+    private RestrictedLocalMagnonceAuthorityAdapter authority;
+    private RecoveredSecretCustodyContext custodyContext;
+    private RestrictedLocalKeyAuditOutboxAdapter audit;
+    private RestrictedLocalPolicyDenialAuditOutboxAdapter policyDenials;
+    private ControlledAuditDurability auditDurability;
+    private EncryptContentUseCase encrypt;
+    private DecryptContentUseCase decrypt;
+    private byte[] validEnvelope;
+    private byte[] firstOutput;
+    private byte[] secondOutput;
+    private byte[] providerOwnedPlaintext;
+    private Throwable initialFailure;
+    private byte[] legacyPrefix;
+    private String authorityNameBefore;
+    private List<FileSnapshot> nonAuditStateBefore;
+    private int authorizationCalls;
+    private int custodyReads;
+    private int policyReads;
+    private int admissions;
+    private int admissionReleases;
+    private int reservations;
+    private int encryptionProviderCalls;
+    private int decryptionProviderCalls;
+    private int durableAuditAcknowledgements;
+    private int releaseCalls;
+    private int releasesAfterInitialFailure;
 
     void prepare(String matrixCase) {
-        selectedCase = matrixCase;
+        selectedCase = CaseKind.from(matrixCase);
     }
 
     void applyTerminalBoundary() {
-        throw new AssertionError(
-                "REQ-KMS-ENCRYPTION-007 has no executable terminal AES key-use audit matrix: "
-                        + selectedCase);
+        assertNotNull(selectedCase);
+        try {
+            initializeComposition();
+            switch (selectedCase) {
+                case SUCCESSFUL_ENCRYPT -> firstOutput = encryptOnce();
+                case SUCCESSFUL_DECRYPT -> firstOutput = decryptOnce();
+                case ENCRYPT_AUDIT_FAILURE -> executeEncryptionAuditFailure();
+                case DECRYPT_AUDIT_FAILURE -> executeDecryptionAuditFailureThenFreshRetry();
+                case ENCRYPT_RESPONSE_LOSS -> executeFreshEncryptionRetry();
+                case DECRYPT_RETRY, DECRYPT_RESUBMISSION -> executeFreshDecryptionRetry();
+            }
+        } catch (Exception failure) {
+            throw new AssertionError("Cannot execute restricted-local REQ-KMS-ENCRYPTION-007 fixture", failure);
+        }
     }
 
     void assertCallerOutcome(String expected) {
-        throw new AssertionError("Caller outcome is not validated: " + expected);
+        assertNotNull(expected);
+        switch (selectedCase) {
+            case SUCCESSFUL_ENCRYPT -> {
+                assertNotNull(firstOutput);
+                MagraeadEnvelope parsed = MagraeadEnvelope.parse(firstOutput);
+                assertEquals(HANDLE, parsed.keyHandle());
+                assertEquals(1, releaseCalls);
+            }
+            case SUCCESSFUL_DECRYPT -> {
+                assertArrayEquals(PLAINTEXT, firstOutput);
+                assertEquals(1, releaseCalls);
+            }
+            case ENCRYPT_AUDIT_FAILURE -> {
+                EncryptionAuditCommitFailureException failure = assertInstanceOf(
+                        EncryptionAuditCommitFailureException.class, initialFailure);
+                assertEquals("ENCRYPTION_AUDIT_COMMIT_FAILURE", failure.code());
+                assertNull(firstOutput);
+                assertEquals(0, releasesAfterInitialFailure);
+            }
+            case DECRYPT_AUDIT_FAILURE -> {
+                DecryptionAuditCommitFailureException failure = assertInstanceOf(
+                        DecryptionAuditCommitFailureException.class, initialFailure);
+                assertEquals("DECRYPTION_AUDIT_COMMIT_FAILURE", failure.code());
+                assertNull(firstOutput);
+                assertEquals(0, releasesAfterInitialFailure);
+                assertAllZero(providerOwnedPlaintext);
+            }
+            case ENCRYPT_RESPONSE_LOSS -> {
+                assertNotNull(firstOutput);
+                assertNotNull(secondOutput);
+                assertFalse(Arrays.equals(firstOutput, secondOutput));
+                assertNotEquals(
+                        MagraeadEnvelope.parse(firstOutput).nonce()[11],
+                        MagraeadEnvelope.parse(secondOutput).nonce()[11]);
+            }
+            case DECRYPT_RETRY, DECRYPT_RESUBMISSION -> {
+                assertArrayEquals(PLAINTEXT, firstOutput);
+                assertArrayEquals(PLAINTEXT, secondOutput);
+            }
+        }
     }
 
     void assertAuditOutcome(String expected) {
-        throw new AssertionError("Audit outcome is not validated: " + expected);
+        assertNotNull(expected);
+        List<DecodedKeyUseFrame> frames = decodedV4Frames();
+        int expectedFrames = switch (selectedCase) {
+            case SUCCESSFUL_ENCRYPT, SUCCESSFUL_DECRYPT, ENCRYPT_AUDIT_FAILURE -> 1;
+            case DECRYPT_AUDIT_FAILURE, ENCRYPT_RESPONSE_LOSS, DECRYPT_RETRY,
+                    DECRYPT_RESUBMISSION -> 2;
+        };
+        assertEquals(expectedFrames, frames.size());
+        assertEquals(releaseCalls, durableAuditAcknowledgements);
+        assertEachReleaseFollowsDurableAudit();
+        if (selectedCase == CaseKind.ENCRYPT_AUDIT_FAILURE) {
+            assertEquals(0, durableAuditAcknowledgements);
+        }
+        if (selectedCase == CaseKind.DECRYPT_AUDIT_FAILURE) {
+            assertEquals(1, durableAuditAcknowledgements);
+            assertEquals(0, releasesAfterInitialFailure);
+        }
     }
 
     void assertRetryOutcome(String expected) {
-        throw new AssertionError("Retry outcome is not validated: " + expected);
+        assertNotNull(expected);
+        switch (selectedCase) {
+            case SUCCESSFUL_ENCRYPT -> {
+                assertEquals(1, reservations);
+                assertEquals(1L, currentNonceCounter());
+            }
+            case SUCCESSFUL_DECRYPT -> {
+                assertEquals(0, reservations);
+                assertEquals(authorityNameBefore, currentAuthorityName());
+                assertNonAuditStateUnchanged();
+            }
+            case ENCRYPT_AUDIT_FAILURE -> {
+                assertEquals(1, reservations);
+                assertEquals(1L, currentNonceCounter());
+                assertEquals(0, releaseCalls);
+            }
+            case DECRYPT_AUDIT_FAILURE -> {
+                assertFreshDecryptWork(2);
+                assertArrayEquals(PLAINTEXT, secondOutput);
+            }
+            case ENCRYPT_RESPONSE_LOSS -> {
+                assertEquals(2, authorizationCalls);
+                assertEquals(2, custodyReads);
+                assertEquals(2, policyReads);
+                assertEquals(2, admissions);
+                assertEquals(2, admissionReleases);
+                assertEquals(2, reservations);
+                assertEquals(2, encryptionProviderCalls);
+                assertEquals(2, durableAuditAcknowledgements);
+                assertEquals(2, releaseCalls);
+                assertEquals(2L, currentNonceCounter());
+            }
+            case DECRYPT_RETRY, DECRYPT_RESUBMISSION -> assertFreshDecryptWork(2);
+        }
     }
 
     void assertFrameCompatibility() {
-        throw new AssertionError("Frame compatibility is not validated");
+        byte[] complete = readOutbox();
+        assertTrue(complete.length > legacyPrefix.length);
+        assertArrayEquals(legacyPrefix, Arrays.copyOf(complete, legacyPrefix.length));
+        ByteBuffer header = ByteBuffer.wrap(complete, 0, 8);
+        assertEquals(0x4d4b414f, header.getInt());
+        assertEquals(1, Short.toUnsignedInt(header.getShort()));
+        assertEquals(8, Short.toUnsignedInt(header.getShort()));
+        assertEquals(List.of(1, 3, 2), frameVersions(legacyPrefix));
+        for (DecodedKeyUseFrame frame : decodedV4Frames()) {
+            assertEquals(4, frame.version());
+        }
+        RestrictedLocalKeyAuditOutboxAdapter reopened =
+                new RestrictedLocalKeyAuditOutboxAdapter(audit.outboxPath().getParent());
+        assertEquals(audit.readCommittedKeyUses(), reopened.readCommittedKeyUses());
     }
 
     void assertEventOperationPairing() {
-        throw new AssertionError("Event and operation pairing is not validated");
+        for (DecodedKeyUseFrame frame : decodedV4Frames()) {
+            if (frame.eventType().equals("KEY_USED_FOR_ENCRYPT")) {
+                assertEquals("ENCRYPT", frame.operation());
+            } else {
+                assertEquals("KEY_USED_FOR_DECRYPT", frame.eventType());
+                assertEquals("DECRYPT", frame.operation());
+            }
+        }
+        for (AesKeyUseAuditEvent event : audit.readCommittedKeyUses()) {
+            assertTrue((event.type() == AesKeyUseAuditEventType.KEY_USED_FOR_ENCRYPT
+                            && event.policyOperation() == PolicyOperation.ENCRYPT)
+                    || (event.type() == AesKeyUseAuditEventType.KEY_USED_FOR_DECRYPT
+                            && event.policyOperation() == PolicyOperation.DECRYPT));
+        }
     }
 
     void assertSeparateTypedEvent() {
-        throw new AssertionError("Typed key-use separation is not validated");
+        assertTrue(AesKeyUseAuditEvent.class.isRecord());
+        assertEquals(
+                List.of(
+                        "keyHandle",
+                        "callerIdentity",
+                        "policyOperation",
+                        "encryptionScheme",
+                        "timestamp"),
+                recordComponentNames(AesKeyUseAuditEvent.class));
+        assertEquals(
+                List.of(
+                        "type",
+                        "keyHandle",
+                        "callerIdentity",
+                        "occurredAt",
+                        "destructionOperationId",
+                        "assuranceScope",
+                        "terminalOutcome"),
+                recordComponentNames(KeyAuditEvent.class));
+        assertFalse(KeyAuditEvent.class.isAssignableFrom(AesKeyUseAuditEvent.class));
     }
 
     void assertMinimalFields() {
-        throw new AssertionError("Minimal v4 fields are not validated");
+        for (DecodedKeyUseFrame frame : decodedV4Frames()) {
+            assertEquals(HANDLE.token(), frame.handle());
+            assertEquals(CALLER, frame.caller());
+            assertEquals("AES_256_GCM", frame.scheme());
+            assertEquals("SUCCESS", frame.outcome());
+            assertEquals(AUDITED_AT, frame.timestamp());
+            assertEquals(6, frame.minimalFieldCount());
+        }
+        for (AesKeyUseAuditEvent event : audit.readCommittedKeyUses()) {
+            assertEquals(HANDLE, event.keyHandle());
+            assertEquals(CALLER, event.callerIdentity());
+            assertEquals(KmsEncryptionScheme.AES_256_GCM, event.encryptionScheme());
+            assertEquals(AesKeyUseAuditOutcome.SUCCESS, event.outcome());
+            assertEquals(AUDITED_AT, event.timestamp());
+        }
     }
 
     void assertForbiddenFieldsAbsent() {
-        throw new AssertionError("Forbidden terminal-audit fields are not validated");
+        List<byte[]> forbidden = new ArrayList<>(forbiddenCryptographicValues);
+        forbidden.add(SECRET);
+        forbidden.add(PLAINTEXT);
+        forbidden.add("PRIVATE_PROVIDER_DETAIL".getBytes(StandardCharsets.US_ASCII));
+        forbidden.add("PRIVATE_EXCEPTION".getBytes(StandardCharsets.US_ASCII));
+        forbidden.add("PRIVATE_CREDENTIAL".getBytes(StandardCharsets.US_ASCII));
+        forbidden.add("PRIVATE_TRANSPORT_IDENTIFIER".getBytes(StandardCharsets.US_ASCII));
+        forbidden.add("PRIVATE_AEAD_OPERATION_IDENTITY".getBytes(StandardCharsets.US_ASCII));
+        forbidden.add("PRIVATE_REPLAY_IDENTITY".getBytes(StandardCharsets.US_ASCII));
+        for (DecodedKeyUseFrame frame : decodedV4Frames()) {
+            for (byte[] candidate : forbidden) {
+                assertFalse(contains(frame.rawFrame(), candidate));
+            }
+        }
+        Set<String> components = Set.copyOf(recordComponentNames(AesKeyUseAuditEvent.class));
+        for (String forbiddenName : List.of(
+                "plaintext", "ciphertext", "envelope", "nonce", "tag", "secretKey",
+                "providerDetail", "exception", "credential", "transportIdentifier",
+                "aeadOperationIdentity", "replayIdentity", "policyEvaluationId")) {
+            assertFalse(components.contains(forbiddenName));
+        }
     }
 
     void assertPolicyEvaluationIdentityBoundary() {
-        throw new AssertionError("PolicyEvaluationId scope is not validated");
+        assertFalse(evaluationIds.isEmpty());
+        for (PolicyEvaluationId evaluationId : evaluationIds) {
+            assertTrue(policyDenials.findCommitted(evaluationId).isEmpty());
+            byte[] identity = evaluationId.token().getBytes(StandardCharsets.US_ASCII);
+            for (DecodedKeyUseFrame frame : decodedV4Frames()) {
+                assertFalse(contains(frame.rawFrame(), identity));
+            }
+        }
+        assertFalse(recordComponentNames(AesKeyUseAuditEvent.class).contains("policyEvaluationId"));
+    }
+
+    private void initializeComposition() throws Exception {
+        root = Files.createTempDirectory("magrathea-terminal-aes-audit-")
+                .toAbsolutePath().normalize();
+        Files.setPosixFilePermissions(root, PosixFilePermissions.fromString("rwx------"));
+        String owner = Files.getOwner(root, LinkOption.NOFOLLOW_LINKS).getName();
+
+        custody = PlainFileKeyStoreAdapter.selectedForAcceptance(
+                new PlainFileKeyStoreConfiguration(
+                        root.resolve("custody"),
+                        true,
+                        true,
+                        PlaintextPrivateKeyCustodyConstraint.PERMITTED,
+                        owner),
+                () -> HANDLE.token());
+        KeyMetadata pending = new KeyMetadata(
+                KmsKeyAlgorithm.AES_256,
+                Set.of(KmsKeyUsage.ENCRYPT, KmsKeyUsage.DECRYPT),
+                "REQ007 terminal AES audit key",
+                KeyLifecycleState.PENDING_AUDIT,
+                KeyOrigin.GENERATED,
+                CREATED_AT);
+        CustodiedKey stored = custody.storeRawSecretForAcceptance(
+                pending, SECRET, FIXED_FIELD, 0L);
+        assertEquals(HANDLE, stored.keyHandle());
+        custody.commitMetadataTransition(HANDLE, pending.completeAuditBackedActivation());
+        RecoveredCustodiedKey recovered = custody.recoverCommitted(HANDLE);
+        custodyContext = recovered.secretCustodyContext().orElseThrow();
+
+        Path nonceRoot = Files.createDirectory(
+                root.resolve("magnonce"),
+                PosixFilePermissions.asFileAttribute(
+                        PosixFilePermissions.fromString("rwx------")));
+        LinuxRenameat2MagnonceTransitionDurability rename =
+                new LinuxRenameat2MagnonceTransitionDurability();
+        MagnonceStorageQualification qualification =
+                MagnonceStorageQualification.fromExternalGovernedAttestation(
+                        attestation(nonceRoot, rename), rename);
+        authority = new RestrictedLocalMagnonceAuthorityAdapter(
+                nonceRoot,
+                new KmsOsAccountIdentity(owner),
+                rename,
+                qualification,
+                UUID::randomUUID,
+                16);
+        authority.initialize(HANDLE, custodyContext);
+        authorityNameBefore = currentAuthorityName();
+
+        initializeVersionedAuditOutbox();
+        policyDenials = new RestrictedLocalPolicyDenialAuditOutboxAdapter(
+                root.resolve("policy-denials"));
+        composeUseCases();
+        validEnvelope = createValidEnvelope();
+        forbiddenCryptographicValues.add(validEnvelope.clone());
+        addEnvelopeParts(validEnvelope);
+        order.clear();
+        nonAuditStateBefore = snapshotNonAuditState();
+        auditDurability.observeOperations = true;
+    }
+
+    private void initializeVersionedAuditOutbox() throws Exception {
+        Path directory = root.resolve("terminal-audit");
+        RestrictedLocalKeyAuditOutboxAdapter bootstrap =
+                new RestrictedLocalKeyAuditOutboxAdapter(directory);
+        bootstrap.record(new KeyAuditEvent(
+                KeyAuditEventType.KEY_CREATED,
+                HANDLE,
+                "legacy-v1-auditor",
+                AUDITED_AT.minusSeconds(30)));
+        bootstrap.recordDestructionOnce(new KeyAuditEvent(
+                KeyAuditEventType.KEY_DESTROYED,
+                HANDLE,
+                "legacy-v3-auditor",
+                AUDITED_AT.minusSeconds(20),
+                new DestructionOperationId("legacy-v3-operation"),
+                "legacy-v3-assurance",
+                KeyDestructionAuditOutcome.SUCCESS));
+        appendLegacyV2Frame(bootstrap.outboxPath());
+        legacyPrefix = Files.readAllBytes(bootstrap.outboxPath());
+        assertEquals(List.of(1, 3, 2), frameVersions(legacyPrefix));
+
+        auditDurability = new ControlledAuditDurability();
+        audit = new RestrictedLocalKeyAuditOutboxAdapter(
+                directory,
+                Clock.fixed(AUDITED_AT, ZoneOffset.UTC),
+                auditDurability);
+    }
+
+    private void composeUseCases() {
+        InProcessKeyUseAdmissionCoordinator coordinator =
+                new InProcessKeyUseAdmissionCoordinator();
+        KeyUseAdmissionPort observedAdmission = new KeyUseAdmissionPort() {
+            @Override
+            public Admission admitCryptographicUse(KeyHandle keyHandle) {
+                admissions++;
+                order.add("admission");
+                Admission admitted = coordinator.admitCryptographicUse(keyHandle);
+                return () -> {
+                    admitted.close();
+                    admissionReleases++;
+                    order.add("admission-release");
+                };
+            }
+
+            @Override
+            public void commitIntentCloseAndDrain(
+                    KeyHandle keyHandle, Runnable durableIntentCommit) {
+                coordinator.commitIntentCloseAndDrain(keyHandle, durableIntentCommit);
+            }
+        };
+        RecoverableKeyCustodyPort observedCustody = new RecoverableKeyCustodyPort() {
+            @Override
+            public RecoveredCustodiedKey recoverCommitted(KeyHandle keyHandle) {
+                custodyReads++;
+                order.add("custody");
+                return custody.recoverCommitted(keyHandle);
+            }
+
+            @Override
+            public List<RecoveredCustodiedKey> recoverAllCommitted() {
+                return custody.recoverAllCommitted();
+            }
+        };
+        AesOperationAuthorizationPort authorization = new AesOperationAuthorizationPort() {
+            @Override
+            public void authorizeEncrypt(
+                    String callerIdentity,
+                    KeyHandle keyHandle,
+                    KmsEncryptionScheme encryptionScheme) {
+                observeAuthorization(callerIdentity, keyHandle, encryptionScheme);
+            }
+
+            @Override
+            public void authorizeDecrypt(
+                    String callerIdentity,
+                    KeyHandle keyHandle,
+                    KmsEncryptionScheme encryptionScheme) {
+                observeAuthorization(callerIdentity, keyHandle, encryptionScheme);
+            }
+        };
+        ActivePolicySnapshotPort policy = () -> {
+            policyReads++;
+            order.add("policy");
+            return ALLOW_BOTH;
+        };
+        AesProviderEntryPort prohibitedLegacyEntry = new AesProviderEntryPort() {
+            @Override
+            public void enterEncrypt(
+                    KeyHandle keyHandle, KmsEncryptionScheme encryptionScheme) {
+                throw new AssertionError("Callback must own complete encryption");
+            }
+
+            @Override
+            public void enterDecrypt(
+                    KeyHandle keyHandle, KmsEncryptionScheme encryptionScheme) {
+                throw new AssertionError("Callback must own complete decryption");
+            }
+        };
+        PolicyEnforcedAesOperationAdmissionUseCase admission =
+                new PolicyEnforcedAesOperationAdmissionUseCase(
+                        authorization,
+                        observedCustody,
+                        policy,
+                        policyDenials,
+                        new LifecycleAdmittedAesProviderEntry(
+                                observedAdmission, prohibitedLegacyEntry),
+                        Clock.fixed(AUDITED_AT, ZoneOffset.UTC));
+
+        MagnonceAuthorityPort observedAuthority = observingAuthority();
+        AesGcmEncryptionPort realEncryption =
+                new RestrictedLocalJcaAesGcmEncryptionAdapter(custody);
+        AesGcmEncryptionPort observedEncryption =
+                (keyHandle, scheme, nonce, aad, plaintext) -> {
+                    encryptionProviderCalls++;
+                    order.add("encrypt-provider");
+                    forbiddenCryptographicValues.add(nonce.clone());
+                    AesGcmEncryptionResult result =
+                            realEncryption.encrypt(keyHandle, scheme, nonce, aad, plaintext);
+                    forbiddenCryptographicValues.add(result.ciphertext());
+                    forbiddenCryptographicValues.add(result.tag());
+                    return result;
+                };
+        AesGcmDecryptionPort realDecryption =
+                new RestrictedLocalJcaAesGcmDecryptionAdapter(custody);
+        AesGcmDecryptionPort observedDecryption =
+                (keyHandle, scheme, nonce, aad, ciphertext, tag) -> {
+                    decryptionProviderCalls++;
+                    order.add("decrypt-provider");
+                    providerOwnedPlaintext = realDecryption.decrypt(
+                            keyHandle, scheme, nonce, aad, ciphertext, tag);
+                    return providerOwnedPlaintext;
+                };
+
+        encrypt = new EncryptContentUseCase(
+                admission,
+                observedAuthority,
+                observedEncryption,
+                audit,
+                keyHandle -> {
+                    releaseCalls++;
+                    order.add("encrypt-release");
+                });
+        decrypt = new DecryptContentUseCase(
+                admission,
+                observedDecryption,
+                audit,
+                keyHandle -> {
+                    releaseCalls++;
+                    order.add("decrypt-release");
+                });
+    }
+
+    private MagnonceAuthorityPort observingAuthority() {
+        return new MagnonceAuthorityPort() {
+            @Override
+            public void initialize(
+                    KeyHandle keyHandle, RecoveredSecretCustodyContext context) {
+                authority.initialize(keyHandle, context);
+            }
+
+            @Override
+            public Reservation reserve(
+                    KeyHandle keyHandle, RecoveredSecretCustodyContext context) {
+                Reservation reservation = authority.reserve(keyHandle, context);
+                reservations++;
+                order.add("nonce-reservation-durable");
+                return reservation;
+            }
+
+            @Override
+            public AuthorityStatus recover(
+                    KeyHandle keyHandle, RecoveredSecretCustodyContext context) {
+                return authority.recover(keyHandle, context);
+            }
+
+            @Override
+            public AuthorityStatus recoverLifecycleClosure(
+                    KeyHandle keyHandle, RecoveredSecretCustodyContext context) {
+                return authority.recoverLifecycleClosure(keyHandle, context);
+            }
+
+            @Override
+            public void close(
+                    KeyHandle keyHandle, RecoveredSecretCustodyContext context) {
+                authority.close(keyHandle, context);
+            }
+        };
+    }
+
+    private byte[] createValidEnvelope() {
+        byte[] nonce = sequence(12, 0x71);
+        byte[] aad = MagraeadEnvelope.canonicalAad(HANDLE, PLAINTEXT.length);
+        AesGcmEncryptionResult encrypted =
+                new RestrictedLocalJcaAesGcmEncryptionAdapter(custody).encrypt(
+                        HANDLE,
+                        KmsEncryptionScheme.AES_256_GCM,
+                        nonce,
+                        aad,
+                        PLAINTEXT);
+        byte[] encoded = new MagraeadEnvelope(
+                        HANDLE, nonce, encrypted.ciphertext(), encrypted.tag())
+                .encode();
+        Arrays.fill(nonce, (byte) 0);
+        Arrays.fill(aad, (byte) 0);
+        return encoded;
+    }
+
+    private byte[] encryptOnce() {
+        PolicyEvaluationId evaluationId = nextEvaluationId();
+        return encrypt.execute(new EncryptContentUseCase.Request(
+                CALLER,
+                evaluationId,
+                HANDLE,
+                KmsEncryptionScheme.AES_256_GCM,
+                PLAINTEXT));
+    }
+
+    private byte[] decryptOnce() {
+        PolicyEvaluationId evaluationId = nextEvaluationId();
+        return decrypt.execute(new DecryptContentUseCase.Request(
+                CALLER,
+                evaluationId,
+                HANDLE,
+                KmsEncryptionScheme.AES_256_GCM,
+                validEnvelope));
+    }
+
+    private void executeEncryptionAuditFailure() {
+        auditDurability.failNextObservedForce = true;
+        initialFailure = assertThrows(
+                EncryptionAuditCommitFailureException.class, this::encryptOnce);
+        releasesAfterInitialFailure = releaseCalls;
+    }
+
+    private void executeDecryptionAuditFailureThenFreshRetry() {
+        auditDurability.failNextObservedForce = true;
+        initialFailure = assertThrows(
+                DecryptionAuditCommitFailureException.class, this::decryptOnce);
+        releasesAfterInitialFailure = releaseCalls;
+        secondOutput = decryptOnce();
+    }
+
+    private void executeFreshEncryptionRetry() {
+        firstOutput = encryptOnce();
+        secondOutput = encryptOnce();
+    }
+
+    private void executeFreshDecryptionRetry() {
+        firstOutput = decryptOnce();
+        secondOutput = decryptOnce();
+    }
+
+    private void observeAuthorization(
+            String callerIdentity,
+            KeyHandle keyHandle,
+            KmsEncryptionScheme encryptionScheme) {
+        assertEquals(CALLER, callerIdentity);
+        assertEquals(HANDLE, keyHandle);
+        assertEquals(KmsEncryptionScheme.AES_256_GCM, encryptionScheme);
+        authorizationCalls++;
+        order.add("authorization");
+    }
+
+    private void assertFreshDecryptWork(int expectedCalls) {
+        assertEquals(expectedCalls, authorizationCalls);
+        assertEquals(expectedCalls, custodyReads);
+        assertEquals(expectedCalls, policyReads);
+        assertEquals(expectedCalls, admissions);
+        assertEquals(expectedCalls, admissionReleases);
+        assertEquals(0, reservations);
+        assertEquals(expectedCalls, decryptionProviderCalls);
+        assertEquals(expectedCalls - (selectedCase == CaseKind.DECRYPT_AUDIT_FAILURE ? 1 : 0),
+                durableAuditAcknowledgements);
+        assertEquals(expectedCalls - (selectedCase == CaseKind.DECRYPT_AUDIT_FAILURE ? 1 : 0),
+                releaseCalls);
+        assertEquals(authorityNameBefore, currentAuthorityName());
+    }
+
+    private void assertEachReleaseFollowsDurableAudit() {
+        int acknowledged = 0;
+        int released = 0;
+        for (String action : order) {
+            if (action.equals("terminal-audit-durable")) {
+                acknowledged++;
+            }
+            if (action.endsWith("-release") && !action.equals("admission-release")) {
+                released++;
+                assertTrue(acknowledged >= released, () -> "Release preceded audit: " + order);
+            }
+        }
+        assertEquals(durableAuditAcknowledgements, acknowledged);
+        assertEquals(releaseCalls, released);
+    }
+
+    private PolicyEvaluationId nextEvaluationId() {
+        byte[] value = new byte[16];
+        ByteBuffer.wrap(value).putLong(0x5245513030370000L).putLong(evaluationIds.size() + 1L);
+        PolicyEvaluationId identity = new PolicyEvaluationId(
+                Base64.getUrlEncoder().withoutPadding().encodeToString(value));
+        evaluationIds.add(identity);
+        return identity;
+    }
+
+    private long currentNonceCounter() {
+        String name = currentAuthorityName();
+        return Long.parseLong(name.split("-")[3]);
+    }
+
+    private String currentAuthorityName() {
+        try (var paths = Files.walk(root.resolve("magnonce"))) {
+            List<Path> files = paths.filter(Files::isRegularFile).toList();
+            assertEquals(1, files.size());
+            return files.getFirst().getFileName().toString();
+        } catch (IOException failure) {
+            throw new AssertionError("Cannot inspect bounded MAGNONCE authority", failure);
+        }
+    }
+
+    private void assertNonAuditStateUnchanged() {
+        List<FileSnapshot> after = snapshotNonAuditState();
+        assertEquals(nonAuditStateBefore.size(), after.size());
+        for (int index = 0; index < nonAuditStateBefore.size(); index++) {
+            FileSnapshot beforeFile = nonAuditStateBefore.get(index);
+            FileSnapshot afterFile = after.get(index);
+            assertEquals(beforeFile.relativePath(), afterFile.relativePath());
+            assertArrayEquals(beforeFile.bytes(), afterFile.bytes());
+            String name = afterFile.relativePath().toString().toLowerCase();
+            assertFalse(name.contains("consumed") || name.contains("replay"));
+        }
+    }
+
+    private List<FileSnapshot> snapshotNonAuditState() {
+        try (var paths = Files.walk(root)) {
+            List<FileSnapshot> snapshots = new ArrayList<>();
+            for (Path path : paths.filter(Files::isRegularFile).sorted().toList()) {
+                if (!path.equals(audit.outboxPath())) {
+                    snapshots.add(new FileSnapshot(root.relativize(path), Files.readAllBytes(path)));
+                }
+            }
+            return List.copyOf(snapshots);
+        } catch (IOException failure) {
+            throw new AssertionError("Cannot inspect non-audit restricted-local state", failure);
+        }
+    }
+
+    private List<DecodedKeyUseFrame> decodedV4Frames() {
+        byte[] outbox = readOutbox();
+        ByteBuffer frames = ByteBuffer.wrap(outbox);
+        frames.position(8);
+        List<DecodedKeyUseFrame> decoded = new ArrayList<>();
+        while (frames.hasRemaining()) {
+            int start = frames.position();
+            int frameLength = frames.getInt();
+            int end = Math.addExact(start + Integer.BYTES, frameLength);
+            int version = Short.toUnsignedInt(frames.getShort());
+            if (version == 4) {
+                String eventType = readBounded(frames);
+                String handle = readBounded(frames);
+                String caller = readBounded(frames);
+                String operation = readBounded(frames);
+                String scheme = readBounded(frames);
+                String outcome = readBounded(frames);
+                Instant timestamp = Instant.ofEpochSecond(frames.getLong(), frames.getInt());
+                assertEquals(end - CHECKSUM_BYTES, frames.position());
+                decoded.add(new DecodedKeyUseFrame(
+                        version,
+                        eventType,
+                        handle,
+                        caller,
+                        operation,
+                        scheme,
+                        outcome,
+                        timestamp,
+                        6,
+                        Arrays.copyOfRange(outbox, start, end)));
+            }
+            frames.position(end);
+        }
+        return List.copyOf(decoded);
+    }
+
+    private byte[] readOutbox() {
+        try {
+            return Files.readAllBytes(audit.outboxPath());
+        } catch (IOException failure) {
+            throw new AssertionError("Cannot read exact key-audit outbox bytes", failure);
+        }
+    }
+
+    private static List<Integer> frameVersions(byte[] outbox) {
+        ByteBuffer frames = ByteBuffer.wrap(outbox);
+        frames.position(8);
+        List<Integer> versions = new ArrayList<>();
+        while (frames.hasRemaining()) {
+            int frameLength = frames.getInt();
+            int body = frames.position();
+            versions.add(Short.toUnsignedInt(frames.getShort()));
+            frames.position(Math.addExact(body, frameLength));
+        }
+        return List.copyOf(versions);
+    }
+
+    private static String readBounded(ByteBuffer input) {
+        int length = Short.toUnsignedInt(input.getShort());
+        byte[] encoded = new byte[length];
+        input.get(encoded);
+        return new String(encoded, StandardCharsets.UTF_8);
+    }
+
+    private static void appendLegacyV2Frame(Path outbox) throws Exception {
+        byte[] body;
+        try (ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+                DataOutputStream output = new DataOutputStream(bytes)) {
+            output.writeShort(2);
+            writeBounded(output, "KEY_DESTROYED");
+            writeBounded(output, HANDLE.token());
+            writeBounded(output, "legacy-v2-auditor");
+            writeBounded(output, "");
+            writeBounded(output, "legacy-v2-operation");
+            writeBounded(output, "legacy-v2-assurance");
+            output.writeLong(AUDITED_AT.minusSeconds(10).getEpochSecond());
+            output.writeInt(AUDITED_AT.minusSeconds(10).getNano());
+            body = bytes.toByteArray();
+        }
+        int frameLength = body.length + CHECKSUM_BYTES;
+        byte[] checksummed = ByteBuffer.allocate(Integer.BYTES + body.length)
+                .putInt(frameLength)
+                .put(body)
+                .array();
+        byte[] checksum = MessageDigest.getInstance("SHA-256").digest(checksummed);
+        byte[] frame = ByteBuffer.allocate(checksummed.length + checksum.length)
+                .put(checksummed)
+                .put(checksum)
+                .array();
+        try (FileChannel channel = FileChannel.open(outbox, StandardOpenOption.APPEND)) {
+            channel.write(ByteBuffer.wrap(frame));
+            channel.force(true);
+        }
+    }
+
+    private static void writeBounded(DataOutputStream output, String value) throws IOException {
+        byte[] encoded = value.getBytes(StandardCharsets.UTF_8);
+        output.writeShort(encoded.length);
+        output.write(encoded);
+    }
+
+    private void addEnvelopeParts(byte[] encoded) {
+        MagraeadEnvelope envelope = MagraeadEnvelope.parse(encoded);
+        forbiddenCryptographicValues.add(envelope.nonce());
+        forbiddenCryptographicValues.add(envelope.ciphertext());
+        forbiddenCryptographicValues.add(envelope.tag());
+    }
+
+    private static List<String> recordComponentNames(Class<?> recordType) {
+        return Arrays.stream(recordType.getRecordComponents())
+                .map(RecordComponent::getName)
+                .toList();
+    }
+
+    private static boolean contains(byte[] container, byte[] candidate) {
+        if (candidate.length == 0 || container.length < candidate.length) {
+            return false;
+        }
+        outer: for (int offset = 0; offset <= container.length - candidate.length; offset++) {
+            for (int index = 0; index < candidate.length; index++) {
+                if (container[offset + index] != candidate[index]) {
+                    continue outer;
+                }
+            }
+            return true;
+        }
+        return false;
+    }
+
+    private static void assertAllZero(byte[] bytes) {
+        assertNotNull(bytes);
+        for (byte value : bytes) {
+            assertEquals(0, value);
+        }
+    }
+
+    private static byte[] sequence(int length, int start) {
+        byte[] value = new byte[length];
+        for (int index = 0; index < length; index++) {
+            value[index] = (byte) (start + index);
+        }
+        return value;
+    }
+
+    private static ExternallyGovernedMagnonceDeploymentAttestation attestation(
+            Path exactRoot, MagnonceTransitionDurability boundary) throws IOException {
+        BasicFileAttributes attributes = Files.readAttributes(
+                exactRoot, BasicFileAttributes.class, LinkOption.NOFOLLOW_LINKS);
+        long device = ((Number) Files.getAttribute(
+                exactRoot, "unix:dev", LinkOption.NOFOLLOW_LINKS)).longValue();
+        Instant now = Instant.now();
+        return new ExternallyGovernedMagnonceDeploymentAttestation(
+                "TEST-ONLY REQ007 restricted-local fixture",
+                exactRoot,
+                device,
+                attributes.fileKey().toString(),
+                new OperatingSystemIdentity(
+                        System.getProperty("os.name"),
+                        System.getProperty("os.version"),
+                        System.getProperty("os.arch")),
+                boundary.boundaryIdentity(),
+                MagnonceStorageQualification.currentMountIdentity(exactRoot),
+                MagnonceStorageQualification.currentStorageStackIdentity(exactRoot),
+                DeploymentScope.HOST_LOCAL_ONE_PROCESS,
+                true,
+                true,
+                now.minusSeconds(1),
+                now.plusSeconds(3600));
     }
 
     @Override
-    public void close() {
+    public void close() throws Exception {
+        if (firstOutput != null) {
+            Arrays.fill(firstOutput, (byte) 0);
+        }
+        if (secondOutput != null) {
+            Arrays.fill(secondOutput, (byte) 0);
+        }
+        if (providerOwnedPlaintext != null) {
+            Arrays.fill(providerOwnedPlaintext, (byte) 0);
+        }
+        for (byte[] value : forbiddenCryptographicValues) {
+            Arrays.fill(value, (byte) 0);
+        }
+        if (root != null && Files.exists(root)) {
+            try (var paths = Files.walk(root)) {
+                for (Path path : paths.sorted((left, right) -> right.compareTo(left)).toList()) {
+                    Files.deleteIfExists(path);
+                }
+            }
+        }
+    }
+
+    private final class ControlledAuditDurability implements AuditOutboxDurability {
+        private final AuditOutboxDurability delegate = new FileChannelAuditOutboxDurability();
+        private boolean observeOperations;
+        private boolean failNextObservedForce;
+
+        @Override
+        public void forceFile(FileChannel channel) throws IOException {
+            if (observeOperations && failNextObservedForce) {
+                failNextObservedForce = false;
+                order.add("terminal-audit-failed");
+                throw new IOException("Injected terminal key-use audit force failure");
+            }
+            delegate.forceFile(channel);
+            if (observeOperations) {
+                durableAuditAcknowledgements++;
+                order.add("terminal-audit-durable");
+            }
+        }
+
+        @Override
+        public void forceDirectory(Path directory) throws IOException {
+            delegate.forceDirectory(directory);
+        }
+    }
+
+    private enum CaseKind {
+        SUCCESSFUL_ENCRYPT("a successful ENCRYPT provider result"),
+        SUCCESSFUL_DECRYPT("a successful DECRYPT with final authentication"),
+        ENCRYPT_AUDIT_FAILURE("KEY_USED_FOR_ENCRYPT cannot be durably committed"),
+        DECRYPT_AUDIT_FAILURE("KEY_USED_FOR_DECRYPT cannot be durably committed"),
+        ENCRYPT_RESPONSE_LOSS("ENCRYPT is retried after response loss"),
+        DECRYPT_RETRY("DECRYPT is retried with the same valid envelope"),
+        DECRYPT_RESUBMISSION("the same valid envelope is submitted again after success");
+
+        private final String featureText;
+
+        CaseKind(String featureText) {
+            this.featureText = featureText;
+        }
+
+        private static CaseKind from(String featureText) {
+            return Arrays.stream(values())
+                    .filter(candidate -> candidate.featureText.equals(featureText))
+                    .findFirst()
+                    .orElseThrow(() -> new AssertionError("Unexpected REQ007 case: " + featureText));
+        }
+    }
+
+    private record FileSnapshot(Path relativePath, byte[] bytes) {
+        private FileSnapshot {
+            bytes = bytes.clone();
+        }
+
+        @Override
+        public byte[] bytes() {
+            return bytes.clone();
+        }
+    }
+
+    private record DecodedKeyUseFrame(
+            int version,
+            String eventType,
+            String handle,
+            String caller,
+            String operation,
+            String scheme,
+            String outcome,
+            Instant timestamp,
+            int minimalFieldCount,
+            byte[] rawFrame) {
+        private DecodedKeyUseFrame {
+            rawFrame = rawFrame.clone();
+        }
+
+        @Override
+        public byte[] rawFrame() {
+            return rawFrame.clone();
+        }
     }
 }
