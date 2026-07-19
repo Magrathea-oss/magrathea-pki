@@ -58,7 +58,7 @@ Feature: Bounded Provider-Neutral AES-256-GCM Encryption
       | UTF-8 bytes hello-world   | 11               |
       | maximum admitted input    | 1048576          |
 
-  @functional-requirement @non-functional-requirement @not-implemented @adr-0013 @REQ-KMS-ENCRYPTION-002
+  @functional-requirement @non-functional-requirement @implemented-and-validated @adr-0013 @REQ-KMS-ENCRYPTION-002
   Scenario: Authenticate a complete valid envelope before releasing any plaintext
     Given caller "data-service" is authorized to use an ENABLED AES_256 key with intrinsic usage DECRYPT
     And configured DECRYPT policy allows the operation under the ADR 0012 admission protocol
