@@ -254,6 +254,7 @@ final class DecryptionFailureScenarioDriver implements AutoCloseable {
             assertNull(failure.failure().getMessage());
             assertNull(failure.failure().getCause());
             assertEquals(0, failure.failure().getSuppressed().length);
+            assertEquals(0, failure.failure().getStackTrace().length);
             assertFalse(failure.failure().code().contains("PROVIDER"));
             assertFalse(failure.failure().code().contains("TAG"));
             assertFalse(failure.failure().code().contains("HANDLE"));

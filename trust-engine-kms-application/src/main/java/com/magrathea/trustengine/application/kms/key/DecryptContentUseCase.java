@@ -16,7 +16,7 @@ import java.util.Objects;
  * durable terminal audit, response-release authorization, and construction of the returned
  * plaintext. Neither MAGNONCE nor any mutable request-global context participates.</p>
  *
- * <p>Traceability: UC-KMS-DECRYPT-CONTENT, REQ-KMS-ENCRYPTION-002; {@code
+ * <p>Traceability: UC-KMS-DECRYPT-CONTENT, REQ-KMS-ENCRYPTION-002/004; {@code
  * features/kms/key-encryption.feature}; ARC42 requirements appendix, A.7.</p>
  */
 public final class DecryptContentUseCase {

@@ -565,7 +565,7 @@ final class CanonicalDecryptionScenarioDriver implements AutoCloseable {
 
     private static void assertSanitizedDecryptionFailure(DecryptionFailedException failure) {
         assertEquals(DecryptionFailedException.CODE, failure.code());
-        assertEquals("Decryption failed", failure.getMessage());
+        assertEquals(null, failure.getMessage());
         assertEquals(null, failure.getCause());
     }
 

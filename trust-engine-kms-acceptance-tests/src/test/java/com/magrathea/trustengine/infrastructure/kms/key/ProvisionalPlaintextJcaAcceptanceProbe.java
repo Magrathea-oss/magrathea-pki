@@ -271,7 +271,7 @@ public final class ProvisionalPlaintextJcaAcceptanceProbe {
 
     private static void assertNormalized(DecryptionFailedException failure) {
         assertEquals(DecryptionFailedException.CODE, failure.code());
-        assertEquals("Decryption failed", failure.getMessage());
+        assertEquals(null, failure.getMessage());
         assertEquals(null, failure.getCause());
     }
 }
