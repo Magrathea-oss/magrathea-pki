@@ -298,6 +298,7 @@ def main() -> int:
         DATASET / "curated/sft/0075-magnonce-open-reservation-transition.messages.json",
         DATASET / "curated/sft/0076-magnonce-admission-closure.messages.json",
         DATASET / "curated/sft/0077-magnonce-terminal-exhaustion-classification.messages.json",
+        DATASET / "curated/sft/0078-magraead-pre-provider-canonical-aad.messages.json",
     ]
     require(promoted_views == expected_promoted, f"expected only episodes 0020 through 0077 as CURATED_SFT, found {[path.name for path in promoted_views]}")
     for path in promoted_views:
@@ -14564,7 +14565,7 @@ def main() -> int:
     manifest_lines_0077 = (DATASET / "manifest.jsonl").read_bytes().splitlines(keepends=True)
     manifest_prefix_0077 = b"".join(manifest_lines_0077[:88])
     manifest_overlay_line_0077 = manifest_lines_0077[88] if len(manifest_lines_0077) > 88 else b""
-    require(len(entries) == 89 and entries[88] == approval_manifest_overlay_0077 and
+    require(len(entries) >= 89 and entries[88] == approval_manifest_overlay_0077 and
             approval_manifest_overlay_0077.get("curatorDecision", {}).get("status") == "APPROVED" and
             approval_manifest_overlay_0077.get("curatorDecision", {}).get("traceId") ==
             "fa08165b-3751-4848-a758-004233d2e0ce" and
@@ -14668,19 +14669,320 @@ def main() -> int:
                                   "episode 0077 source") == (42, 42, 42),
                 "episode 0077 source tool proof is not 42/42/42")
 
+    # Episode 0078: require the exact independently approved candidate, byte-identical
+    # export, sealed curator decision, preserved raw status/warnings, and explicit
+    # incident-0007 plus episodes 0063 through 0078 co-partitioning.
+    episode_id_0078 = "0078-magraead-pre-provider-canonical-aad"
+    raw_path_0078 = DATASET / f"raw/v2/{episode_id_0078}.json"
+    candidate_path_0078 = DATASET / f"curated/quarantine/{episode_id_0078}.messages.json"
+    promoted_path_0078 = DATASET / f"curated/sft/{episode_id_0078}.messages.json"
+    trace_validation_path_0078 = DATASET / f"artifacts/{episode_id_0078}/trace-validation.json"
+    verification_path_0078 = DATASET / f"artifacts/{episode_id_0078}/verification-evidence.json"
+    patch_path_0078 = DATASET / f"artifacts/{episode_id_0078}/worktree.patch"
+    review_path_0078 = DATASET / "artifacts/final-curation/0078-independent-review.json"
+    promotion_path_0078 = DATASET / f"artifacts/{episode_id_0078}/sft-promotion.json"
+    expected_hashes_0078 = {
+        "raw": "1b2eff44e0788ba84f814d2458b7bff40d0dca958ab84312dd21242094107533",
+        "candidate": "13c6bf417d41c1f86a60d0dda3b16f5961879311e0ec1df0cd319bb07e8508d3",
+        "messagesCanonical": "128ef7f7986c02b401f8529a2896ba5729fcee7b89273ebf733833c698100df7",
+        "traceValidation": "ec68c295db770fcb7e0fa646bac086efc7de27ee46cfd2261259515d89e0749e",
+        "verification": "4aa2e17ddda4aa44db41b3970efc8bb5bdd597233e985cc48cfe1e0178779267",
+        "patch": "9fda6a4e100d00242ba5986d4073524036e835c3eb0c06ed0200a3ab651d43d9",
+        "review": "f3424fc668f05111f933639e251c2d8a9bba8d1cd14cd5a2b30cd5045392acb8",
+        "promotion": "3b5408a5596f8e8ea042c8f2361ea2c342d9eaca94ba2646fd8e3c7a8b74a15a",
+        "manifestPrefix": "a964557205aaae649b37463384b3ee29fda47848d317f40d34993952d0054766",
+        "manifestOverlayLine": "db982d6b7e1e712a5faed8c5ca75d3c7b2b557332afe72119aab837a21ab9f3b",
+    }
+    require(digest(raw_path_0078) == expected_hashes_0078["raw"] and
+            raw_path_0078.stat().st_size == 71613 and
+            digest(candidate_path_0078) == expected_hashes_0078["candidate"] and
+            candidate_path_0078.stat().st_size == 37513 and
+            digest(promoted_path_0078) == expected_hashes_0078["candidate"] and
+            promoted_path_0078.read_bytes() == candidate_path_0078.read_bytes() and
+            digest(trace_validation_path_0078) == expected_hashes_0078["traceValidation"] and
+            trace_validation_path_0078.stat().st_size == 23982 and
+            digest(verification_path_0078) == expected_hashes_0078["verification"] and
+            verification_path_0078.stat().st_size == 7216 and
+            digest(patch_path_0078) == expected_hashes_0078["patch"] and
+            patch_path_0078.stat().st_size == 4083 and
+            digest(review_path_0078) == expected_hashes_0078["review"] and
+            review_path_0078.stat().st_size == 13425 and
+            digest(promotion_path_0078) == expected_hashes_0078["promotion"] and
+            promotion_path_0078.stat().st_size == 8271,
+            "episode 0078 raw, candidate, export, evidence, review, or promotion hashes mismatch")
+    candidate_0078 = load(candidate_path_0078)
+    messages_0078 = candidate_0078.get("messages", [])
+    derivation_0078 = candidate_0078.get("derivation", {})
+    canonical_messages_0078 = hashlib.sha256(json.dumps(
+        messages_0078, sort_keys=True, separators=(",", ":"),
+        ensure_ascii=False).encode("utf-8")).hexdigest()
+    expected_candidate_co_partition_0078 = [
+        "0063-closed-adr0013-aes-vocabulary",
+        "0064-keymetadata-aes-compatibility-eligibility",
+        "0065-nonce-fixed-field-immutable-eight-byte",
+        "0066-nonce-high-water-reservation",
+        "0067-magraead-v1-envelope",
+        "0068-aes-key-use-audit-event",
+        "0069-aes-operation-failure-code-vocabulary",
+        "0070-keymetadata-empty-usages-least-capability",
+        "0071-magnonce-authority-canonical-encoding",
+        "0072-magnonce-authority-strict-parsing",
+        "0073-magnonce-directory-basename",
+        "0074-magnonce-authority-state-basename",
+        "0075-magnonce-open-reservation-transition",
+        "0076-magnonce-admission-closure",
+        "0077-magnonce-terminal-exhaustion-classification",
+    ]
+    expected_partition_members_0078 = [incident_id_0007] + expected_candidate_co_partition_0078 + [
+        episode_id_0078]
+    require(canonical_messages_0078 == expected_hashes_0078["messagesCanonical"] and
+            derivation_0078.get("messagesCanonicalSha256") ==
+            expected_hashes_0078["messagesCanonical"] and
+            derivation_0078.get("selectedToolCalls") == 17 and
+            derivation_0078.get("structuredToolPairs") == 17 and
+            derivation_0078.get("messageCount") == 36 and
+            derivation_0078.get("roleCounts") == {
+                "system": 1, "user": 1, "assistant": 17, "tool": 17} and
+            len(messages_0078) == 36 and has_sft_tool_structure(candidate_0078) and
+            candidate_0078.get("curationStatus") == "QUARANTINED" and
+            candidate_0078.get("independentApprovalRequired") is True and
+            candidate_0078.get("quarantine", {}).get("promotionBlocked") is True and
+            candidate_0078.get("quarantine", {}).get("disposition") ==
+            "NEEDS_INDEPENDENT_CURATOR_REVIEW" and
+            candidate_0078.get("partitionFamily") == "kms-aes-gcm-vocabulary" and
+            candidate_0078.get("coPartitionWith") == expected_candidate_co_partition_0078 and
+            candidate_0078.get("outputs") == {
+                "rl": "NOT_EMITTED", "preference": "NOT_EMITTED", "evaluation": "NOT_EMITTED"},
+            "episode 0078 candidate shape, status, outputs, or partition mismatch")
+    raw_0078 = raw.get(episode_id_0078, {})
+    trace_validation_0078 = load(trace_validation_path_0078)
+    verification_0078 = load(verification_path_0078)
+    review_0078 = load(review_path_0078)
+    promotion_0078 = load(promotion_path_0078)
+    entry_0078 = by_id.get(episode_id_0078, {})
+    checks_0078 = trace_validation_0078.get("checks", {})
+    require(raw_0078.get("provenance", {}).get("captureMode") == "RAW_EVENT_STREAM" and
+            raw_0078.get("provenance", {}).get("agent") == "spec-driven" and
+            raw_0078.get("provenance", {}).get("initialCommit") ==
+            "c06edfdc5174ebf5e5c3fb5da1d3b3c9ccfa90dc" and
+            raw_0078.get("provenance", {}).get("finalCommit") ==
+            "5596e03ea6ef4a759e0233f8d1e2078d6eb33154" and
+            raw_0078.get("termination", {}).get("type") == "VERIFIED_SUCCESS" and
+            raw_0078.get("curation", {}).get("status") == "BEHAVIOR_VERIFIED" and
+            raw_0078.get("curation", {}).get("sftEligibility", {}).get("status") ==
+            "NEEDS_HUMAN_REVIEW",
+            "episode 0078 immutable raw provenance, termination, or curation mismatch")
+    require(checks_0078.get("hashChainValid") is True and
+            checks_0078.get("eventCount") == 329 and
+            checks_0078.get("assistantToolCalls") == 53 and
+            checks_0078.get("toolExecutionStarts") == 53 and
+            checks_0078.get("toolExecutionEnds") == 53 and
+            checks_0078.get("parallelAssistantToolCallGroups") == 0 and
+            checks_0078.get("launcherVersion") == "1.0.0-RC4" and
+            checks_0078.get("launcherJarSha256") ==
+            "75e5b015db69b5749515cfbea0cd97adae58784711eaa934159cc9bd6057ab3f" and
+            checks_0078.get("existingSubjectAtBase") is True and
+            checks_0078.get("describeGenerationBoundaryApplicable") is False and
+            checks_0078.get("subjectJava21BaselineOne") is True and
+            checks_0078.get("meaningfulCompilationRedSequence") == 193 and
+            checks_0078.get("redCommitSequence") == 205 and
+            checks_0078.get("productionEditSequence") == 211 and
+            checks_0078.get("redCommitSpecificationOnly") is True and
+            checks_0078.get("greenCommitProductionOnly") is True and
+            checks_0078.get("selectedGreenOne") is True and
+            checks_0078.get("completeSubjectGreenTwo") is True and
+            checks_0078.get("fullDomainGreenSixtyFive") is True and
+            checks_0078.get("mavenVerifyGreen") is True and
+            checks_0078.get("zeroPendingGenerationAndStubs") is True and
+            checks_0078.get("exactTwoPaths") is True and
+            checks_0078.get("runtimeMetadataAndHandoffAgree") is False,
+            "episode 0078 sealed chronology, fingerprint, RED/GREEN, scope, or warning checks mismatch")
+    require(verification_0078.get("behavior", {}).get("api") ==
+            "MagraeadEnvelope.canonicalAad(KeyHandle,int)" and
+            verification_0078.get("behavior", {}).get("range") == "0..1048576" and
+            verification_0078.get("behavior", {}).get("defensiveOwnership") is True and
+            verification_0078.get("behavior", {}).get("instanceDelegation") is True and
+            verification_0078.get("red", {}).get("compilationErrors") == 7 and
+            verification_0078.get("red", {}).get("productionUnchangedAtRed") is True and
+            verification_0078.get("green", {}).get("selected") == "1/1" and
+            verification_0078.get("green", {}).get("completeSubject") == "2/2" and
+            verification_0078.get("green", {}).get("fullDomain") == "65/65" and
+            verification_0078.get("green", {}).get("mavenVerifyExitCode") == 0 and
+            verification_0078.get("scope", {}).get("singleBehavior") is True and
+            len(verification_0078.get("git", {}).get("baseToGreenPaths", [])) == 2,
+            "episode 0078 behavior, RED/GREEN, scope, or coverage mismatch")
+    require(entry_0078.get("sha256") == expected_hashes_0078["raw"] and
+            entry_0078.get("recordedCurationStatus") == "BEHAVIOR_VERIFIED" and
+            entry_0078.get("effectiveCurationStatus") == "BEHAVIOR_VERIFIED" and
+            entry_0078.get("promotionBlocked") is True and
+            entry_0078.get("independentCuratorReviewRequested") is True and
+            entry_0078.get("toolRegistryProvenance", {}).get("valuesAgree") is False and
+            entry_0078.get("coPartitionWith") == expected_candidate_co_partition_0078 and
+            sum(1 for entry in entries if entry.get("episodeId") == episode_id_0078) == 1,
+            "episode 0078 immutable manifest base status, warning, or partition mismatch")
+    require(review_0078.get("approvalId") == "approval0078" and
+            review_0078.get("decision") == "CURATED_SFT" and
+            review_0078.get("rawCurationStatus") == "BEHAVIOR_VERIFIED" and
+            review_0078.get("recordedCurationStatus") == "BEHAVIOR_VERIFIED" and
+            review_0078.get("effectiveCurationStatus") == "CURATED_SFT" and
+            review_0078.get("curatorProvenance", {}).get("curatorStatus") == "APPROVED" and
+            review_0078.get("curatorProvenance", {}).get("decisionTraceId") ==
+            "4e15408f-f2ad-4b7a-88ab-e512596ae364" and
+            review_0078.get("reviewedArtifact", {}).get("sha256") ==
+            expected_hashes_0078["candidate"] and
+            review_0078.get("approvedExport", {}).get("sha256") ==
+            expected_hashes_0078["candidate"] and
+            review_0078.get("approvedExport", {}).get("byteIdenticalToReviewedArtifact") is True and
+            review_0078.get("coPartitionWith") == expected_partition_members_0078[:-1] and
+            review_0078.get("blockingFindings") == [] and
+            review_0078.get("exclusions") == {
+                "rl": "NOT_EMITTED", "preference": "NOT_EMITTED", "evaluation": "NOT_EMITTED"},
+            "episode 0078 independent approval, exact hash, warnings, or partition mismatch")
+    for ref_0078 in review_0078.get("reviewedArtifacts", []):
+        local_ref(ref_0078, "episode 0078 curator reviewed artifact")
+    local_ref(review_0078.get("approvedExport", {}), "episode 0078 approved export")
+    require(promotion_0078.get("status") == "CURATED_SFT" and
+            promotion_0078.get("rawEpisode", {}).get("sha256") == expected_hashes_0078["raw"] and
+            promotion_0078.get("reviewedArtifact", {}).get("sha256") ==
+            expected_hashes_0078["candidate"] and
+            promotion_0078.get("promotedArtifact", {}).get("sha256") ==
+            expected_hashes_0078["candidate"] and
+            promotion_0078.get("promotedArtifact", {}).get(
+                "byteIdenticalToReviewedArtifact") is True and
+            promotion_0078.get("independentCuration", {}).get("decisionTraceId") ==
+            "4e15408f-f2ad-4b7a-88ab-e512596ae364" and
+            promotion_0078.get("independentCuration", {}).get("reviewSha256") ==
+            expected_hashes_0078["review"] and
+            promotion_0078.get("coPartitionWith") == expected_partition_members_0078[:-1] and
+            promotion_0078.get("outputs") == {
+                "rl": "NOT_EMITTED", "preference": "NOT_EMITTED", "evaluation": "NOT_EMITTED"},
+            "episode 0078 promotion, approval binding, export, or partition mismatch")
+    for ref_name_0078 in ("rawEpisode", "reviewedArtifact", "promotedArtifact"):
+        local_ref(promotion_0078.get(ref_name_0078, {}),
+                  f"episode 0078 promotion {ref_name_0078}")
+    approval_manifest_overlay_0078 = next((entry for entry in entries if entry.get("overlayId") ==
+        "0078-independent-approval-4e15408f"), {})
+    manifest_lines_0078 = (DATASET / "manifest.jsonl").read_bytes().splitlines(keepends=True)
+    manifest_prefix_0078 = b"".join(manifest_lines_0078[:90])
+    manifest_overlay_line_0078 = manifest_lines_0078[90] if len(manifest_lines_0078) > 90 else b""
+    require(len(entries) == 91 and entries[90] == approval_manifest_overlay_0078 and
+            approval_manifest_overlay_0078.get("curatorDecision", {}).get("status") == "APPROVED" and
+            approval_manifest_overlay_0078.get("curatorDecision", {}).get("traceId") ==
+            "4e15408f-f2ad-4b7a-88ab-e512596ae364" and
+            approval_manifest_overlay_0078.get("approvalOverlay", {}).get("sha256") ==
+            expected_hashes_0078["review"] and
+            approval_manifest_overlay_0078.get("promotionEvidence", {}).get("sha256") ==
+            expected_hashes_0078["promotion"] and
+            approval_manifest_overlay_0078.get("promotedArtifact", {}).get("sha256") ==
+            expected_hashes_0078["candidate"] and
+            approval_manifest_overlay_0078.get("effectiveStatus", {}).get(
+                "recordedCurationStatus") == "BEHAVIOR_VERIFIED" and
+            approval_manifest_overlay_0078.get("effectiveStatus", {}).get(
+                "effectiveCurationStatus") == "CURATED_SFT" and
+            approval_manifest_overlay_0078.get("partitionPreservation", {}).get("members") ==
+            expected_partition_members_0078 and
+            approval_manifest_overlay_0078.get("partitionPreservation", {}).get(
+                "splitAcrossPartitionsAllowed") is False and
+            approval_manifest_overlay_0078.get("priorManifestPrefix") == {
+                "byteSize": 723802, "lineCount": 90,
+                "sha256": expected_hashes_0078["manifestPrefix"],
+            } and len(manifest_prefix_0078) == 723802 and
+            hashlib.sha256(manifest_prefix_0078).hexdigest() ==
+            expected_hashes_0078["manifestPrefix"] and
+            hashlib.sha256(manifest_overlay_line_0078).hexdigest() ==
+            expected_hashes_0078["manifestOverlayLine"] and
+            approval_manifest_overlay_0078.get("corpusCountsAfterOverlay") == {
+                "raw": 78, "promoted": 59, "originalQuarantineViews": 78,
+                "correctionCandidates": 5, "totalQuarantineArtifacts": 83,
+                "incidents": 7, "manifestEntries": 91,
+            },
+            "episode 0078 latest approval/partition overlay, prefix, line hash, or counts mismatch")
+    require(not (DATASET / f"rl/v1/sidecars/{episode_id_0078}.json").exists() and
+            not (DATASET / f"rl/v1/preferences/{episode_id_0078}.json").exists() and
+            not (DATASET / f"evaluation/{episode_id_0078}.json").exists(),
+            "episode 0078 emitted an unauthorized RL, preference, or evaluation artifact")
+    curator_trace_0078 = review_0078.get("curatorProvenance", {}).get("sealedTrace", {})
+    resolved_curator_0078 = {
+        name: trace_ref(curator_trace_0078.get(name, {}),
+                        "episode 0078 curator", args.sealed_traces)
+        for name in ("events", "metadata", "seal")
+    }
+    if args.sealed_traces and all(resolved_curator_0078.values()):
+        curator_seal_0078 = load(resolved_curator_0078["seal"])
+        curator_metadata_0078 = load(resolved_curator_0078["metadata"])
+        require(curator_seal_0078.get("complete") is True and
+                curator_seal_0078.get("exitCode") == 0 and
+                curator_seal_0078.get("eventCount") == 232 and
+                curator_seal_0078.get("eventsSha256") ==
+                curator_trace_0078.get("events", {}).get("sha256") and
+                curator_seal_0078.get("metadataSha256") ==
+                curator_trace_0078.get("metadata", {}).get("sha256") and
+                curator_seal_0078.get("initialGit", {}).get("head") ==
+                "aa566a5cb7ed34d15b40c5c572736e3281dc99a4" and
+                curator_seal_0078.get("finalGit", {}).get("head") ==
+                "aa566a5cb7ed34d15b40c5c572736e3281dc99a4" and
+                curator_metadata_0078.get("agent") == "dataset-curator" and
+                curator_metadata_0078.get("promptVersion") == "bdd-java-dataset-curator-v2" and
+                curator_metadata_0078.get("captureMode") == "RAW_EVENT_STREAM",
+                "episode 0078 curator sealed trace provenance mismatch")
+        audit_event_chain(resolved_curator_0078["events"], curator_seal_0078,
+                          "episode 0078 curator")
+        require(audit_event_pairs(resolved_curator_0078["events"],
+                                  "episode 0078 curator") == (48, 48, 48),
+                "episode 0078 curator tool proof is not 48/48/48")
+        curator_events_text_0078 = resolved_curator_0078["events"].read_text(
+            encoding="utf-8")
+        for expected_approval_text_0078 in (
+            "approval0078", "CURATED_SFT_STATUS_ONLY_PROMOTION",
+            expected_hashes_0078["raw"], expected_hashes_0078["candidate"],
+            expected_hashes_0078["messagesCanonical"], expected_hashes_0078["traceValidation"],
+            expected_hashes_0078["verification"], expected_hashes_0078["patch"],
+            "PASS_SEVEN_ERROR_COMPILATION_RED_THEN_SELECTED_1_OF_1",
+            "kms-aes-gcm-vocabulary",
+        ):
+            require(expected_approval_text_0078 in curator_events_text_0078,
+                    f"episode 0078 curator trace lacks approval binding {expected_approval_text_0078}")
+    source_trace_0078 = entry_0078.get("sealedTraceArtifacts", {})
+    resolved_source_0078 = {
+        name: trace_ref(source_trace_0078.get(name, {}),
+                        "episode 0078 source", args.sealed_traces)
+        for name in ("events", "metadata", "seal")
+    }
+    if args.sealed_traces and all(resolved_source_0078.values()):
+        source_seal_0078 = load(resolved_source_0078["seal"])
+        source_metadata_0078 = load(resolved_source_0078["metadata"])
+        require(source_seal_0078.get("complete") is True and
+                source_seal_0078.get("exitCode") == 0 and
+                source_seal_0078.get("eventCount") == 329 and
+                source_seal_0078.get("eventsSha256") ==
+                source_trace_0078.get("events", {}).get("sha256") and
+                source_seal_0078.get("metadataSha256") ==
+                source_trace_0078.get("metadata", {}).get("sha256") and
+                source_metadata_0078.get("agent") == "spec-driven" and
+                source_metadata_0078.get("promptVersion") == "bdd-java-spec-driven-v9" and
+                source_metadata_0078.get("captureMode") == "RAW_EVENT_STREAM",
+                "episode 0078 source sealed trace provenance mismatch")
+        audit_event_chain(resolved_source_0078["events"], source_seal_0078,
+                          "episode 0078 source")
+        require(audit_event_pairs(resolved_source_0078["events"],
+                                  "episode 0078 source") == (53, 53, 53),
+                "episode 0078 source tool proof is not 53/53/53")
+
     # Validate live corpus inventory and synchronized README maintenance.
     readme_text = (DATASET / "README.md").read_text(encoding="utf-8")
-    require(len(raw) == 77 and len(promoted_views) == 58 and
-            len(original_quarantined_views) == 77 and len(quarantined_views) == 82 and
-            len(entries) == 89,
-            "corpus-count prerequisites are not 77 raw / 58 promoted / "
-            "77 original quarantine views plus five separately named correction candidates")
+    require(len(raw) == 78 and len(promoted_views) == 59 and
+            len(original_quarantined_views) == 78 and len(quarantined_views) == 83 and
+            len(list((DATASET / "incidents").glob("*.json"))) == 7 and
+            len(entries) == 91,
+            "corpus-count prerequisites are not 78 raw / 59 promoted / "
+            "78 original quarantine views plus five separately named correction candidates / "
+            "seven incidents / 91 manifest entries")
     require(all(by_id.get(episode_id, {}).get("behaviorVerification", {}).get("status") == "VERIFIED"
                 for episode_id in raw),
             "README historical BEHAVIOR_VERIFIED count is not supported by manifest behavior verification")
-    require("`raw/v2/` contains 77 immutable structured episode records" in readme_text and
-            "All 77 raw behaviors remain historically `BEHAVIOR_VERIFIED`" in readme_text and
-            "Episodes `0020` through `0077` provide 58 final `CURATED_SFT` exports" in readme_text and
+    require("`raw/v2/` contains 78 immutable structured episode records" in readme_text and
+            "All 78 raw behaviors remain historically `BEHAVIOR_VERIFIED`" in readme_text and
+            "Episodes `0020` through `0078` provide 59 final `CURATED_SFT` exports" in readme_text and
             "Episode `0066` was promoted only after a fresh independent rereview approved its separately named chronology-corrected candidate" in readme_text and
             "Independent curator trace `0d967a4b-730b-426d-a4ad-0a5c9c9a113f` approved exact candidate SHA-256" in readme_text and
             "Independent curator trace `ea06d80b-8e55-45d3-8a84-0d5d36b0a1fc` approved exact candidate SHA-256" in readme_text and
@@ -14737,12 +15039,14 @@ def main() -> int:
             "Independent curator trace `dd86b9d8-2074-4f88-b9cc-6f41777c369b` approved the exact 18-pair/38-message candidate SHA-256 `887340036a6184bfc36118373785b3a6066a0afcc89d15e90236bbca1fcbaffa`" in readme_text and
             "Episode `0077-magnonce-terminal-exhaustion-classification` records one pure-domain CLOSED allocation classification" in readme_text and
             "Independent curator trace `fa08165b-3751-4848-a758-004233d2e0ce` approved the exact 15-pair/32-message candidate SHA-256 `2f17f1d31ea88dd00f2afe1f55f3386249d95d1c98bfd759b0f7c2136d728e19`" in readme_text and
-            "All 77 original per-episode quarantine views remain preserved" in readme_text and
-            "82 quarantine artifacts total" in readme_text and
-            "Episode 0063 starts `kms-aes-gcm-vocabulary`; episodes 0064 through 0077 and incident `incident-0007-javaspec-nested-enum-record-component-support` are co-partitioned with it" in readme_text and
-            "`manifest.jsonl` — 89 append-only entries: 77 raw episodes" in readme_text and
-            "`curated/quarantine/` — 82 retained artifacts: 77 original per-episode views" in readme_text and
-            "`curated/sft/` — 58 independently approved SFT views; contains episodes 0020 through 0077" in readme_text and
+            "Episode `0078-magraead-pre-provider-canonical-aad` records exact pure-domain pre-provider MAGRAEAD v1 canonical AAD construction" in readme_text and
+            "Independent curator trace `4e15408f-f2ad-4b7a-88ab-e512596ae364` approved the exact 17-pair/36-message candidate SHA-256 `13c6bf417d41c1f86a60d0dda3b16f5961879311e0ec1df0cd319bb07e8508d3`" in readme_text and
+            "All 78 original per-episode quarantine views remain preserved" in readme_text and
+            "83 quarantine artifacts total" in readme_text and
+            "Episode 0063 starts `kms-aes-gcm-vocabulary`; episodes 0064 through 0078 and incident `incident-0007-javaspec-nested-enum-record-component-support` are co-partitioned with it" in readme_text and
+            "`manifest.jsonl` — 91 append-only entries: 78 raw episodes" in readme_text and
+            "`curated/quarantine/` — 83 retained artifacts: 78 original per-episode views" in readme_text and
+            "`curated/sft/` — 59 independently approved SFT views; contains episodes 0020 through 0078" in readme_text and
             "policy-denial-event-nested-return-type-defect-retry" in readme_text and
             "magnonce-authority-state-basename-nested-enum-record-component-defect-retry" in readme_text,
 

@@ -151,6 +151,29 @@ expected_overlay_sequence = [
             '0077-magnonce-terminal-exhaustion-classification',
         ],
     ),
+    (
+        'curationAndPartitionApprovalOverlay',
+        '0078-independent-approval-4e15408f',
+        [
+            'incident-0007-javaspec-nested-enum-record-component-support',
+            '0063-closed-adr0013-aes-vocabulary',
+            '0064-keymetadata-aes-compatibility-eligibility',
+            '0065-nonce-fixed-field-immutable-eight-byte',
+            '0066-nonce-high-water-reservation',
+            '0067-magraead-v1-envelope',
+            '0068-aes-key-use-audit-event',
+            '0069-aes-operation-failure-code-vocabulary',
+            '0070-keymetadata-empty-usages-least-capability',
+            '0071-magnonce-authority-canonical-encoding',
+            '0072-magnonce-authority-strict-parsing',
+            '0073-magnonce-directory-basename',
+            '0074-magnonce-authority-state-basename',
+            '0075-magnonce-open-reservation-transition',
+            '0076-magnonce-admission-closure',
+            '0077-magnonce-terminal-exhaustion-classification',
+            '0078-magraead-pre-provider-canonical-aad',
+        ],
+    ),
 ]
 
 def rel(path):
