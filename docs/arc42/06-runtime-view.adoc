@@ -1,6 +1,6 @@
 = 6. Runtime View
 
-Status: implementation-informed for the in-process Certificate Profile Integrity, lifecycle-envelope, taxonomy, restricted KMS generation/admission, signing and destruction, ADR 0011 audited `SIGN_CONTENT`, ADR 0012 configured-policy admission, and ADR 0013 restricted-local AES-256-GCM encryption/decryption requirements `001` through `006`. The C4 workspace marks these bounded paths as implementation-informed. They are not deployed API/e2e, WORM, hostile-rollback-resistant, distributed, or production-assurance claims.
+Status: implementation-informed for the in-process Certificate Profile Integrity, lifecycle-envelope, taxonomy, restricted KMS generation/admission, signing and destruction, ADR 0011 audited `SIGN_CONTENT`, ADR 0012 configured-policy admission, and all 11 declarations / 97 cases in ADR 0013's restricted-local executable scope. The C4 workspace marks these bounded paths as implementation-informed. They are not deployed API/e2e, WORM, hostile-rollback-resistant, distributed, or production-assurance claims.
 
 == 6.1 Validated Certificate Profile Integrity Runtime
 
@@ -66,7 +66,7 @@ All five requirements `REQ-X509-SUBJECT-PUBLIC-KEY-PROFILE-001` through `005` ar
 
 == 6.5 Validated Restricted KMS Key-Generation Runtime
 
-KMS lifecycle requirements `REQ-KMS-KEY-LIFECYCLE-001`, `002`, and `004` through `007`, restricted custody requirements `001` through `017`, signing requirements `001` through `007`, all audit requirements `001` through `017`, policy requirements `001`, `002`, `005`, and `006`, and encryption `001` through `007` are `@implemented-and-validated`. They comprise 58 declarations / 255 repository-unique source cases. The successful EC generation interaction is:
+KMS lifecycle requirements `REQ-KMS-KEY-LIFECYCLE-001`, `002`, and `004` through `008`, restricted custody requirements `001` through `017`, signing requirements `001` through `007`, all audit requirements `001` through `017`, policy requirements `001`, `002`, `005`, and `006`, and encryption `001` through `007` are `@implemented-and-validated`. They comprise 59 declarations / 256 repository-unique source cases. The successful EC generation interaction is:
 
 [source,text]
 ----
@@ -92,7 +92,7 @@ Cucumber caller/test boundary
 -> ENABLED metadata + DER SubjectPublicKeyInfo; no private key in response
 ----
 
-`REQ-KMS-KEY-LIFECYCLE-002` separately validates restricted-local AES-256 generation through the same ordered `PENDING_AUDIT -> KEY_CREATED -> ENABLED` admission boundary. It generates exactly 32 secret bytes plus one eight-byte fixed field, writes the `.aes256` object and matching schema-3 `RAW_AES_256` lifecycle record under the distinct private-and-secret-material acknowledgement, and returns `GeneratedSecretKey` with the opaque handle and metadata only. It returns no secret bytes, public-key bytes, or SubjectPublicKeyInfo. Custody `017` separately implements and validates the 18-case typed publication/recovery matrix. Neither requirement implements lifecycle `008`, encryption/decryption `001`–`007`, a nonce allocator, production custody, HSM, authentication, migration, rollback protection, physical erasure, regulatory conformity, compliance, or e2e support. Policy `006` separately implements only ordered AES policy admission and a typed void provider-entry handoff.
+`REQ-KMS-KEY-LIFECYCLE-002` separately validates restricted-local AES-256 generation through the same ordered `PENDING_AUDIT -> KEY_CREATED -> ENABLED` admission boundary. It generates exactly 32 secret bytes plus one eight-byte fixed field, writes the `.aes256` object and matching schema-3 `RAW_AES_256` lifecycle record under the distinct private-and-secret-material acknowledgement, and returns `GeneratedSecretKey` with the opaque handle and metadata only. It returns no secret bytes, public-key bytes, or SubjectPublicKeyInfo. Custody `017` separately implements and validates the 18-case typed publication/recovery matrix. Those two requirements alone do not implement encryption/decryption, lifecycle `008`, production custody, HSM, authentication, migration, rollback protection, physical erasure, regulatory conformity, compliance, or e2e support; the separately validated lifecycle and encryption requirements compose them at their own stated boundaries. Policy `006` separately implements only ordered AES policy admission and a typed void provider-entry handoff.
 
 Separately, `REQ-KMS-PLAINTEXT-CUSTODY-001`/`002` pass 2 scenarios/15 steps for startup-configuration validation. Typed `PlainFileKeyStoreConfiguration` must acknowledge unencrypted private keys and carry provider-neutral `PlaintextPrivateKeyCustodyConstraint`; missing acknowledgement or `PROHIBITED` raises typed `PlaintextCustodyConfigurationFailure` before `PlainFileKeyStoreAdapter` creates its filesystem directory or a key, while `PERMITTED` allows acknowledged initialization. Named assurance-profile tokens were rejected as ambiguous. This is not a deployed startup flow or endpoint because no server assembly exists, and it does not determine policy applicability or certification; governed YAML selection and evidence evaluation remain future work.
 
@@ -396,7 +396,7 @@ This capability is local-only. The outbox is not WORM and does not resist a priv
 
 == 6.13 Validated Bounded AES-256-GCM Runtime
 
-Status: accepted design under ADR 0013; implementation-informed for lifecycle `002`, custody `017`, policy `006`, and encryption `001` through `007`. `REQ-KMS-ENCRYPTION-001` through `006` retain their separately bounded encryption, decryption, denial, failure-collapse, nonce, and exhaustion behavior; `007` implements the complete seven-row restricted-local terminal-audit/retry boundary. Lifecycle `008` remains planned.
+Status: accepted design under ADR 0013; implementation-informed for all 11 declarations / 97 cases. `REQ-KMS-ENCRYPTION-001` through `007` retain their separately bounded encryption, decryption, denial, failure-collapse, nonce, exhaustion, and terminal-audit behavior; lifecycle `008` implements the final restricted-local lifecycle composition.
 
 The implemented generation slice creates a sealed `GeneratedSecretKey`, exactly 32 raw secret bytes, and one eight-byte fixed field under a new explicit private-and-secret-material acknowledgement. Custody `017` validates restricted-local schema-3 typed `RAW_AES_256` and `ASYMMETRIC_PKCS8` publication/recovery, exact material-kind/algorithm/SPKI/length/digest correspondence, fixed-field/counter binding, legacy schema-1/2 asymmetric meaning, and fail-closed malformed or unsupported input. Its focused runner passes 18 scenarios / 522 hook-inclusive steps and is included by aggregate naming. This boundary establishes no encryption/decryption operation, nonce allocator availability, production custody, HSM, authentication, migration, rollback protection, deployment/e2e behavior, physical erasure, regulatory conformity, or compliance.
 
@@ -522,7 +522,26 @@ caller retries ENCRYPT after response loss, or repeats valid-envelope DECRYPT
 
 All seven rows pass through the restricted-local composition. The format-1 8-byte header and canonical frames v1 through v3 remain byte-identical. Frame v4 binds the matching event type and `ENCRYPT`/`DECRYPT` operation and has exactly six payload fields: handle, caller, operation, scheme, outcome, and timestamp. It excludes secret and cryptographic payload, provider detail, transport identifier, AEAD/replay identity, and `PolicyEvaluationId`. RED `f53f147`, GREEN `f34d60e`/`e939cd3`, test-only Cucumber singleton-isolation fix `43282ab`, and status `76c5344` trace the slice; 7/7 selected scenarios and 84/84 steps passed, and independent semantic/security and coverage reviews returned `PASS`. The isolation fix resets a pre-existing shared test fixture; it changes no production behavior.
 
-Lifecycle `002`, custody `017`, policy `006`, and encryption `001` through `007` are `@implemented-and-validated` at their separate stated boundaries. Lifecycle `008` is `@not-implemented` without `@needs-review`; it is executable planning input, not behavior evidence. Lifecycle `003` RSA import is a separate `@placeholder @needs-adr`. Every `KeyHandle` is non-null, non-empty, byte-preserving strict UTF-8 without normalization, and exactly 1 through 255 bytes. No API authentication, production/distributed or multi-host operation, hostile-root/rollback defense, WORM/external archive, HSM/FIPS/compliance, exact replay/idempotency, envelope consumption/valid-envelope anti-replay, memory-forensic erasure, or production readiness is claimed.
+The implemented `REQ-KMS-KEY-LIFECYCLE-008` interaction is:
+
+[source,text]
+----
+separate restricted-local AES keys + real historical MAGRAEAD v1 envelopes
+-> DISABLED: reject ENCRYPT and DECRYPT before JCA
+-> DESTROYING: durably close new AES admission and drain earlier admitted work
+   -> verify and unlink the matching exact 32-byte RAW_AES_256 custody object
+   -> fsync its containing directory
+   -> commit secret-free DESTROYED tombstone
+   -> restart preserves permanent KeyHandle reservation
+-> copied historical envelope for DESTROYED key: reject before restarted JCA
+-> canonical terminal MAGNONCE exhaustion: reject only ENCRYPT
+   -> eligible historical DECRYPT traverses real custody/JCA/audit
+   -> no MAGNONCE read or mutation
+----
+
+RED `1fb4310`, GREEN `c10c404`, and status `b98b824` trace this case. The focused scenario passed three repeated runs at 1 scenario / 11 steps each; the related lifecycle suite passed 6 scenarios / 94 steps; the full KMS acceptance run passed 673 tests across 258 scenarios / 4838 steps. Independent semantic/security and coverage reviews returned `PASS`.
+
+All 11 ADR 0013 declarations / 97 cases are `@implemented-and-validated` at their separate stated boundaries. Lifecycle `003` RSA import is a separate `@placeholder @needs-adr`; it is not implemented. Every `KeyHandle` is non-null, non-empty, byte-preserving strict UTF-8 without normalization, and exactly 1 through 255 bytes. No backup, restore, escrow, physical erasure, memory-forensic zeroization, API authentication, production/distributed or multi-host operation, hostile-root/rollback defense, WORM/external archive, HSM/FIPS/compliance, exact replay/idempotency, envelope consumption/valid-envelope anti-replay, or production readiness is claimed.
 
 == 6.14 Other Candidate Runtime Scenarios
 
@@ -543,8 +562,8 @@ Lifecycle `002`, custody `017`, policy `006`, and encryption `001` through `007`
 | KMS Signing Service -> Policy Service -> provider-neutral contract -> `PKCS11Adapter` -> generic HSM, or `TPMAdapter` -> generic TPM. Hardware is never accessed directly by certificate or delivery contexts.
 
 | Encrypt/decrypt bounded data
-| bounded encryption, authenticated decryption, uniform post-gate failure handling, terminal exhaustion, and all seven terminal-audit/retry rows implemented and validated in-process/restricted-local
-| Encryption: admission/lease -> durable MAGNONCE -> descriptor-bound raw-AES custody -> JCA AES-GCM -> exact AAD/MAGRAEAD -> durable canonical frame-v4 `KEY_USED_FOR_ENCRYPT` -> release. Decryption: bounded parse/admission/custody -> complete authentication -> durable `KEY_USED_FOR_DECRYPT` -> release. Definite/force-uncertain terminal-audit failure withholds output; definite outcomes are operation-specific, and encryption retains nonce burn. Response-loss retry and repeated decryption are fresh admission/provider/audit work. Exact replay/idempotency, envelope consumption/anti-replay, production ingress bounds, constant-time controls, and production/distributed/authenticated/HSM deployment remain absent.
+| bounded encryption, authenticated decryption, uniform post-gate failure handling, lifecycle closure/destruction, terminal exhaustion, and all seven terminal-audit/retry rows implemented and validated in-process/restricted-local
+| Encryption/decryption follow their bounded admission, custody, JCA, audit, and release flows. Lifecycle `008` adds both-operation disablement, durable closure/drain, exact raw-AES unlink and directory fsync, permanent secret-free tombstone, copied-envelope refusal before JCA, and encryption-only exhaustion. Exact replay/idempotency, envelope consumption/anti-replay, backup/restore/escrow, physical erasure, memory-forensic zeroization, production ingress bounds, constant-time controls, and production/distributed/authenticated/HSM deployment remain absent.
 
 | Policy-denied operation
 | implemented and validated in-process / restricted-local
@@ -579,13 +598,13 @@ Lifecycle `002`, custody `017`, policy `006`, and encryption `001` through `007`
 | A deployed integrity-to-issuance flow cannot be modeled as implemented until issuance policy and target product assemblies exist.
 
 | actionable / needs-review
-| KMS lifecycle `001`, `002`, and `004` through `007`, restricted custody `001` through `017`, signing `001` through `007`, all audit requirements `001` through `017`, and policy `001`, `002`, `005`, and `006` validate the current restricted behavior, including lifecycle `002` restricted-local AES-256 generation, custody `017` typed publication/recovery validation, ADR 0011 signing replay, policy-denial durability, and policy `006` AES admission plus void handoff. Audited `signPrehashed` remains absent. Production use requires a deployed API/e2e path; concrete authentication/authorization; production journal-key HSM custody, rotation and historical-key recovery; cross-host ownership; provider idempotency/result lookup; broader malformed-signature/input contracts; hostile rollback resistance; external anchoring and immutable/WORM archive delivery acknowledgement; retention/legal hold/export/compliance evidence; PKCS #11/HSM signing; and pending-key disposition.
+| KMS lifecycle `001`, `002`, and `004` through `008`, restricted custody `001` through `017`, signing `001` through `007`, all audit requirements `001` through `017`, and policy `001`, `002`, `005`, and `006` validate the current restricted behavior, including the complete ADR 0013 executable inventory. Audited `signPrehashed` remains absent. Production use requires a deployed API/e2e path; concrete authentication/authorization; production journal-key HSM custody, rotation and historical-key recovery; backup/restore/escrow policy if required; cross-host ownership; provider idempotency/result lookup; broader malformed-signature/input contracts; hostile rollback resistance; external anchoring and immutable/WORM archive delivery acknowledgement; retention/legal hold/export/compliance evidence; PKCS #11/HSM signing; and pending-key disposition.
 
 | actionable / blocked remainder
 | Implement and validate product-delivery requirements `001`–`008` before claiming runtime support. Resolve placeholder requirements `009`–`010` before implementing offline exchange or removable-media automation.
 
 | actionable
-| Preserve implemented lifecycle `002`, custody `017`, policy `006`, and encryption `001` through `007` at their separate restricted-local boundaries. Implement only the remaining ADR 0013 lifecycle `008`, preserving every nonclaim. Keep RSA import separate; do not infer exact replay/idempotency, envelope consumption/valid-envelope anti-replay, distributed safety, production ingress/side-channel controls, or production assurance from the bounded AES evidence.
+| Preserve all 11 implemented ADR 0013 declarations / 97 cases at their separate restricted-local boundaries. Keep RSA import and every production or assurance follow-up separate; do not infer backup/restore/escrow, physical erasure, memory-forensic zeroization, exact replay/idempotency, envelope consumption/valid-envelope anti-replay, distributed safety, production ingress/side-channel controls, or production assurance from the bounded AES evidence.
 
 | actionable / blocked remainder
 | Preserve the implemented policy `001`/`002`/`005` and audit `004` restricted-local boundary, exact ADR 0011 replay bypass, and legacy policy-neutral compatibility. Backend-policy `003` and approval-policy `004` remain placeholders pending separate decisions. Operator authentication, policy administration/persistence/provenance/distribution/signing, audited `SIGN_PREHASHED`, hostile-rollback resistance, and external evidence governance remain unspecified, absent, or deferred.

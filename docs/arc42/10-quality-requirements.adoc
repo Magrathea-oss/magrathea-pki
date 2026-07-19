@@ -86,6 +86,11 @@ IMPORTANT: Audit and signing-result assurance has unresolved high-priority secur
 | implemented and validated for cases `005` and `006`
 | ADR 0013; `REQ-KMS-ENCRYPTION-005`/`006`. Case `005` validates bounded authority transition/recovery. Case `006` validates that only canonical checksum-valid terminal `CLOSED(4294967296)` returns permanent `ENCRYPTION_NONCE_EXHAUSTED` before successor UUID, write, rename, directory fsync, encryption provider, success audit, or release, while lower `CLOSED` and invalid evidence remain `ENCRYPTION_NONCE_ALLOCATION_FAILURE`. Authority, fixed field, key, and lifecycle remain unchanged, and actual eligible historical decryption completes through admission/custody/JCA/audit without MAGNONCE access. The test does not execute `2^32` reservations or store history; checksums are not hostile-root/rollback defense.
 
+| Security / Correctness / Reliability / Recoverability
+| AES lifecycle transitions preserve operation-specific boundaries: `DISABLED` blocks both operations, `DESTROYING` durably closes and drains admission, exact raw material is unlinked and its directory fsynced before a secret-free terminal tombstone, destroyed historical envelopes fail before JCA, and nonce exhaustion blocks only encryption.
+| implemented and validated in-process / restricted-local
+| `REQ-KMS-KEY-LIFECYCLE-008`; RED `1fb4310`, GREEN `c10c404`, status `b98b824`; independent semantic/security and coverage reviews `PASS`. The tombstone permanently reserves the handle after restart, and eligible historical decryption leaves MAGNONCE unchanged. This evidence makes no backup/restore/escrow, physical-erasure, memory-forensic-zeroization, HSM/FIPS/compliance, hostile-rollback, distributed, or production claim.
+
 | Auditability / Confidentiality / Correctness
 | A successful AES operation releases output only after its required frame-v4 terminal event is durable. Commit failure withholds output; authenticated-decrypt audit failure is not `DECRYPTION_FAILED`.
 | complete seven-row terminal-audit/retry matrix implemented and validated restricted-locally
@@ -259,7 +264,7 @@ IMPORTANT: Audit and signing-result assurance has unresolved high-priority secur
 | Testability
 | Full Maven reactor verification succeeds on the Java 21 / Spring Boot 4.1.0 baseline.
 | implementation-informed
-| The authoritative inventory at status-promotion commit `76c5344` contains 290 implemented source cases: X.509 35 plus KMS 255. ADR 0013 contributes lifecycle `002`, custody `017`, policy `006`, and encryption `001` through `007` across 10 declarations / 96 cases; lifecycle `008` remains planned (one declaration / one case). For encryption `007`, RED `f53f147`, GREEN `f34d60e`/`e939cd3`, test-only isolation fix `43282ab`, and status `76c5344` trace the promotion; 7/7 scenarios and 84/84 steps plus independent semantic/security and coverage reviews pass. Valid-envelope anti-replay/envelope consumption, production/distributed or multi-host deployment, authentication, hostile-root/rollback defense, WORM/external archive, HSM/FIPS/compliance, exact replay/idempotency, memory-forensic erasure, and production readiness remain gaps.
+| The authoritative inventory at status-promotion commit `b98b824` contains 291 implemented source cases: X.509 35 plus KMS 256. ADR 0013 contributes 11 declarations / 97 cases, all implemented and validated. Lifecycle `008` records RED `1fb4310`, GREEN `c10c404`, and status `b98b824`; the focused case, independent semantic/security review, and coverage review pass. Backup/restore/escrow, physical erasure, memory-forensic zeroization, valid-envelope anti-replay/envelope consumption, production/distributed or multi-host deployment, authentication, hostile-root/rollback defense, WORM/external archive, HSM/FIPS/compliance, exact replay/idempotency, and production readiness remain gaps.
 
 | Operability
 | Platform dependency versions are managed by Spring Boot rather than explicit Reactor/R2DBC overrides.

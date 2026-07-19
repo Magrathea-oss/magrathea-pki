@@ -253,8 +253,8 @@ Status: confirmed/planned terms from Chapter 1, repository policy, C4 model, and
 
 | KMS key lifecycle state
 | implementation-informed / lifecycle vocabulary
-| Provider-neutral lifecycle vocabulary with stable wire identities `PENDING_AUDIT`, `ENABLED`, `DISABLED`, `DESTROYING`, and `DESTROYED`. Only `ENABLED` permits cryptographic use. Terminal destruction starts only from `ENABLED` or `DISABLED` and completes only from `DESTROYING`; invalid source transitions are rejected.
-| `trust-engine-kms-domain`, KMS JavaSpec 65/65, lifecycle `002`/`006`/`007`, custody `010` through `013`
+| Provider-neutral lifecycle vocabulary with stable wire identities `PENDING_AUDIT`, `ENABLED`, `DISABLED`, `DESTROYING`, and `DESTROYED`. Only `ENABLED` permits cryptographic use. Terminal destruction starts only from `ENABLED` or `DISABLED` and completes only from `DESTROYING`; invalid source transitions are rejected. For AES, lifecycle `008` validates both-operation disablement, durable destruction closure/drain, terminal tombstone recovery, and permanent handle reservation.
+| `trust-engine-kms-domain`, KMS JavaSpec 65/65, lifecycle `002`/`006` through `008`, custody `010` through `013`
 
 | KMS key origin
 | implementation-informed / minimal vocabulary
@@ -308,13 +308,13 @@ Status: confirmed/planned terms from Chapter 1, repository policy, C4 model, and
 
 | `DISABLED`
 | implementation-informed
-| Durable KMS lifecycle state reached only from `ENABLED` through operator disable. Restart preserves the metadata snapshot in this state; ordinary listing, direct metadata read, and cryptographic use are denied. Signing `005` validates typed denial before the provider boundary; successful `ENABLED` signing is separately validated by signing `001`/`002`. No disable audit event is implemented.
-| `DisableKeyUseCase`, `KeyLifecycleState`, `REQ-KMS-KEY-LIFECYCLE-006`
+| Durable KMS lifecycle state reached only from `ENABLED` through operator disable. Restart preserves the metadata snapshot in this state; ordinary listing, direct metadata read, and cryptographic use are denied. Signing `005` validates signing denial; lifecycle `008` validates both AES `ENCRYPT` and `DECRYPT` denial before JCA. No disable audit event is implemented.
+| `DisableKeyUseCase`, `KeyLifecycleState`, `REQ-KMS-KEY-LIFECYCLE-006`/`008`
 
 | Logical cryptographic key destruction
 | confirmed design / restricted capability implementation-informed
-| Terminal KMS non-usability plus completion of a custody provider's declared logical destruction scope. The restricted capability permanently prevents handle reuse or resurrection, durably removes the live pathname, recovers five crash windows, replays an exactly bound result, and reports bounded assurance; it does not claim removal of all physical traces, media sanitization, overwrite effectiveness, or deletion of managed copies.
-| ADR 0010, lifecycle `007`, custody `013` through `016`
+| Terminal KMS non-usability plus completion of a custody provider's declared logical destruction scope. The restricted capability permanently prevents handle reuse or resurrection, durably removes the live pathname, recovers five crash windows, replays an exactly bound result, and reports bounded assurance. Lifecycle `008` additionally validates exact 32-byte raw-AES object unlink and containing-directory fsync before the secret-free terminal tombstone. Neither establishes removal of all physical traces, media sanitization, memory-forensic zeroization, or deletion of backup, escrow, or other managed copies.
+| ADRs 0010/0013, lifecycle `007`/`008`, custody `013` through `016`
 
 | `DESTROYING`
 | implementation-informed
@@ -358,8 +358,8 @@ Status: confirmed/planned terms from Chapter 1, repository policy, C4 model, and
 
 | Destruction assurance report
 | implementation-informed bounded evidence
-| Typed non-secret report of achieved logical KMS destruction, restricted final-PKCS#8 namespace unlink, and custody-directory fsync. It explicitly enumerates NIST SP 800-88, NIST SP 800-57, FIPS 140-3, ETSI, forensic, journal/storage-copy, backup, dump, and process-memory nonclaims and directs operators to separate media-sanitization and managed-copy policies without claiming those processes exist.
-| `DestructionAssuranceReport`, ADR 0010, custody `016`
+| Typed non-secret report of achieved logical KMS destruction, restricted final-object namespace unlink, and custody-directory fsync. It explicitly enumerates NIST SP 800-88, NIST SP 800-57, FIPS 140-3, ETSI, forensic, journal/storage-copy, backup, dump, and process-memory nonclaims and directs operators to separate media-sanitization and managed-copy policies without claiming those processes exist. Lifecycle `008` does not broaden this report when it validates raw-AES unlink.
+| `DestructionAssuranceReport`, ADRs 0010/0013, custody `016`, lifecycle `008`
 
 | Local audit outbox
 | implementation-informed restricted-local formats
@@ -369,7 +369,7 @@ Status: confirmed/planned terms from Chapter 1, repository policy, C4 model, and
 | Latest-state recovery index
 | implementation-informed
 | Restricted plaintext custody's append-only checksummed journal. It rebuilds the latest complete state per handle from generation/transition frames and versioned destruction-intent/tombstone frames. `DESTROYING` and `DESTROYED` are excluded from live recovery; destruction recovery reads their durable progress, and the tombstone permanently retains the handle plus exact non-secret replay data.
-| ADRs 0008/0010, `CustodyRecoveryIndex`, custody `009` through `016`
+| ADRs 0008/0010/0013, `CustodyRecoveryIndex`, custody `009` through `017`, lifecycle `008`
 
 | Three-phase key admission
 | implementation-informed
