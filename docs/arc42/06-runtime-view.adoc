@@ -66,7 +66,7 @@ All five requirements `REQ-X509-SUBJECT-PUBLIC-KEY-PROFILE-001` through `005` ar
 
 == 6.5 Validated Restricted KMS Key-Generation Runtime
 
-KMS lifecycle requirements `REQ-KMS-KEY-LIFECYCLE-001`, `002`, and `004` through `007`, restricted custody requirements `001` through `017`, signing requirements `001` through `007`, all audit requirements `001` through `017`, and policy requirements `001`, `002`, `005`, and `006` are `@implemented-and-validated`. They comprise 51 declarations / 186 repository-unique source cases. Custody `017` passes 18 scenarios / 522 hook-inclusive steps through `RestrictedPlaintextTypedCustodyMaterialCucumberTest`; policy `006` passes 8 / 152 through `KmsAesPolicyGateCucumberTest`. Earlier aggregate figures predate these promotions. The successful EC generation interaction is:
+KMS lifecycle requirements `REQ-KMS-KEY-LIFECYCLE-001`, `002`, and `004` through `007`, restricted custody requirements `001` through `017`, signing requirements `001` through `007`, all audit requirements `001` through `017`, policy requirements `001`, `002`, `005`, and `006`, and encryption `005` are `@implemented-and-validated`. They comprise 52 declarations / 223 repository-unique source cases. Custody `017` passes 18 scenarios / 522 hook-inclusive steps through `RestrictedPlaintextTypedCustodyMaterialCucumberTest`; policy `006` passes 8 / 152 through `KmsAesPolicyGateCucumberTest`. Earlier aggregate figures predate these promotions. The successful EC generation interaction is:
 
 [source,text]
 ----
@@ -420,27 +420,22 @@ trusted caller + PolicyEvaluationId + KeyHandle + ENCRYPT or DECRYPT
 
 The provider-entry call has no cryptographic input or return value and acceptance wiring only instruments it. It proves admission ordering, not JCA `Cipher`, encryption/decryption results, nonce/MAGNONCE, MAGRAEAD/AAD/ciphertext/tag/plaintext, terminal key-use audit, operation idempotency/success replay, production provider wiring/readiness, authentication, HSM support, or compliance.
 
-The planned encryption interaction is:
+The implemented `REQ-KMS-ENCRYPTION-005` MAGNONCE interaction is:
 
 [source,text]
 ----
-KMS consumer
--> planned AEAD application boundary
-   -> input bounds
-   -> authorization -> lifecycle -> intrinsic ENCRYPT -> configured-policy ENCRYPT
-   -> open and revalidate the sole exact-handle/fixed-field-bound MAGNONCE v1 authority
-   -> require checksum-valid OPEN(nextCounter) filename state
-   -> compute its sole valid successor with a fresh UUIDv4 transition token
-   -> atomically rename the exact observed source to the absent same-directory successor
-   -> fsync the containing per-key directory
-   -> only after acknowledgement construct fixedField[64] || unsigned counter[32]
-   -> provider-neutral AEAD port
-      -> future Java 21 AES/GCM/NoPadding mapping
-   -> commit required frame-v4 KEY_USED_FOR_ENCRYPT
--> release bounded MAGRAEAD v1 envelope
+KMS acceptance/application boundary
+-> validate externally governed runtime attestation
+-> bind the exact libc provider and qualified Linux/local POSIX mount identity
+-> open and revalidate the sole exact-handle/fixed-field-bound MAGNONCE v1 authority
+-> require checksum-valid OPEN(nextCounter) filename state
+-> compute the sole valid successor with a fresh UUIDv4 transition token
+-> libc renameat2(RENAME_NOREPLACE) through JNA 5.19.1
+-> fsync the containing per-key directory
+-> return only the reserved fixedField[64] || unsigned counter[32] boundary value
 ----
 
-A successful exact-source rename followed by acknowledged containing-directory fsync burns the selected counter. Source-missing conflict discards the stale selection, reloads the sole bounded authority, and retries; destination collision or any other rename result fails closed. Uncertain rename or fsync acknowledgement withholds provider entry until O(1) recovery revalidates exactly one recognized filename and one immutable authority: the sole valid old state means no advancement, while the sole valid successor means the counter remains burned. Zero, multiple, additional, malformed, checksum-invalid, binding-mismatched, or ambiguous states fail closed without selection, reconstruction, repair, or fallback. Non-exhaustion path, ownership, permission, qualified-filesystem, I/O, rename, fsync, or integrity unavailability returns `ENCRYPTION_NONCE_ALLOCATION_FAILURE`; valid `CLOSED(2^32)` returns `ENCRYPTION_NONCE_EXHAUSTED` and blocks only new encryption. The authority checksum is not a MAC and provides no privileged rollback protection. Lifecycle disablement and destruction close `OPEN(n)` to `CLOSED(n)` through the same exact-source rename and directory-fsync primitive before drain. The design assumes one active KMS process on one host and a qualified owner-only local POSIX filesystem; it provides no multi-process, shared-filesystem, distributed, failover, hostile-writer, clone, snapshot, or rollback guarantee.
+A successful exact-source rename followed by acknowledged containing-directory fsync burns the selected counter. A positively classified stale-source loser discards its selection, reloads constant bounded state, and retries; every other rename outcome fails closed. Uncertain rename or fsync acknowledgement triggers constant-work recovery over exactly one recognized filename and one immutable authority. Lifecycle closure/drain uses the same bounded transition primitive. The implementation assumes one active KMS process on one host and an owner-only qualified Linux/local POSIX filesystem. It provides no JCA AES-GCM `Cipher`, actual encryption/decryption result, MAGRAEAD/AAD/ciphertext/tag/plaintext, terminal key-use audit completion beyond case `005`, result replay, production readiness/deployment, authentication, HSM/FIPS/compliance, hostile-root/rollback protection, multi-process/node operation, or NFS/shared-storage support.
 
 The planned decryption interaction is:
 
@@ -462,7 +457,7 @@ KMS consumer + requested exact KeyHandle + MAGRAEAD v1 envelope
 
 After the normal gates, every attacker-controlled framing, handle-binding, nonce, ciphertext, tag, unsupported-profile, wrong-key, and provider-authentication failure returns only `DECRYPTION_FAILED` and releases no plaintext. Terminal audit failure instead returns `ENCRYPTION_AUDIT_COMMIT_FAILURE` or `DECRYPTION_AUDIT_COMMIT_FAILURE` and withholds output; an authenticated decrypt followed by audit failure is not `DECRYPTION_FAILED`. Every frame-v4 success event must contain exact handle, caller, matching operation, `AES_256_GCM`, `SUCCESS`, and timestamp, and no cryptographic payload or provider detail. A force-uncertain event does not enable output recovery because no AEAD operation identity or exact-result replay exists. Successful retries are fresh operations, and valid-envelope anti-replay is absent.
 
-Lifecycle `002` is `@implemented-and-validated` for restricted-local AES-256 generation and ordered durable admission. Custody `017` is `@implemented-and-validated` for restricted-local schema-3 typed raw-AES/asymmetric publication/recovery and fail-closed validation. Policy `006` is `@implemented-and-validated` only for ordered AES policy admission and void provider-entry handoff. Lifecycle `008` and encryption `001` through `007` are `@not-implemented` without `@needs-review`; they are executable planning input, not behavior evidence. Lifecycle `003` RSA import is a separate `@placeholder @needs-adr`. Every `KeyHandle` is non-null, non-empty, byte-preserving strict UTF-8 without normalization, and exactly 1 through 255 bytes.
+Lifecycle `002` is `@implemented-and-validated` for restricted-local AES-256 generation and ordered durable admission. Custody `017` is `@implemented-and-validated` for restricted-local schema-3 typed raw-AES/asymmetric publication/recovery and fail-closed validation. Policy `006` is `@implemented-and-validated` only for ordered AES policy admission and void provider-entry handoff. Encryption `005` is `@implemented-and-validated` only for bounded MAGNONCE authority allocation/closure behavior. Lifecycle `008` and encryption `001` through `004`, `006`, and `007` are `@not-implemented` without `@needs-review`; they are executable planning input, not behavior evidence. Lifecycle `003` RSA import is a separate `@placeholder @needs-adr`. Every `KeyHandle` is non-null, non-empty, byte-preserving strict UTF-8 without normalization, and exactly 1 through 255 bytes.
 
 == 6.14 Other Candidate Runtime Scenarios
 
@@ -483,8 +478,8 @@ Lifecycle `002` is `@implemented-and-validated` for restricted-local AES-256 gen
 | KMS Signing Service -> Policy Service -> provider-neutral contract -> `PKCS11Adapter` -> generic HSM, or `TPMAdapter` -> generic TPM. Hardware is never accessed directly by certificate or delivery contexts.
 
 | Encrypt/decrypt bounded data
-| policy admission implemented in-process; cryptographic operation planned and unimplemented
-| KMS test boundary -> implemented authorization/lifecycle/separate intrinsic and pinned configured-policy `ENCRYPT` or `DECRYPT` -> real durable denial evidence or void instrumented provider-entry handoff. Future KMS client/API or CLI adapter -> restricted-local typed AES custody and, for encryption, forced durable nonce reservation -> provider-neutral cryptographic AEAD port -> terminal key-use audit -> release MAGRAEAD v1 envelope or complete plaintext. No JCA `Cipher`, cryptographic result, nonce, envelope, audit, replay, HSM implementation, production wiring, or readiness follows from the implemented handoff.
+| policy admission and bounded MAGNONCE reservation implemented in-process; cryptographic operation planned and unimplemented
+| KMS test boundary -> implemented authorization/lifecycle/configured-policy admission or the separate bounded encryption `005` MAGNONCE authority/reservation path. Future client/API -> provider-neutral cryptographic AEAD port -> terminal key-use audit -> release MAGRAEAD v1 envelope or complete plaintext. No JCA AES-GCM `Cipher`, cryptographic result, MAGRAEAD data, terminal audit beyond case `005`, replay, authentication, HSM/FIPS/compliance, production deployment, hostile-root/rollback defense, multi-process/node, or shared-storage support follows.
 
 | Policy-denied operation
 | implemented and validated in-process / restricted-local
@@ -525,7 +520,7 @@ Lifecycle `002` is `@implemented-and-validated` for restricted-local AES-256 gen
 | Implement and validate product-delivery requirements `001`–`008` before claiming runtime support. Resolve placeholder requirements `009`–`010` before implementing offline exchange or removable-media automation.
 
 | actionable
-| Preserve implemented lifecycle `002`, custody `017`, and the narrow policy `006` admission boundary, and implement the remaining ADR 0013 scope only through lifecycle `008` and encryption `001`–`007`, preserving exact schema-3 custody, fixed-field assertion, MAGNONCE force/recovery semantics, frame-v4 audit failures, the global non-null 1-through-255-byte strict UTF-8 `KeyHandle` invariant, and all nonclaims. Keep RSA import separate. Do not infer AEAD behavior from the current planned views.
+| Preserve implemented lifecycle `002`, custody `017`, policy `006`, and the narrow encryption `005` MAGNONCE boundary. Implement the remaining ADR 0013 scope only through lifecycle `008` and encryption `001`–`004`, `006`, and `007`, preserving every nonclaim. Keep RSA import separate; do not infer AEAD cryptography from nonce allocation.
 
 | actionable / blocked remainder
 | Preserve the implemented policy `001`/`002`/`005` and audit `004` restricted-local boundary, exact ADR 0011 replay bypass, and legacy policy-neutral compatibility. Backend-policy `003` and approval-policy `004` remain placeholders pending separate decisions. Operator authentication, policy administration/persistence/provenance/distribution/signing, audited `SIGN_PREHASHED`, hostile-rollback resistance, and external evidence governance remain unspecified, absent, or deferred.

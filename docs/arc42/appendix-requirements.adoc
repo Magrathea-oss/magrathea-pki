@@ -1,8 +1,8 @@
 = Appendix: Requirements
 
-Status: implementation-informed from all current Gherkin under `features/x509`, `features/kms`, `features/platform`, and `features/documentation`, with anti-fake implementation status. The requirement inventory is synchronized to authoritative Gherkin commit `ec98a3e` on 2026-07-18. Reconciliation treats stable `@REQ-*` tags case-insensitively so lowercase X.509/platform identifiers and uppercase KMS identifiers are all included. Lifecycle `002`, plaintext custody `017`, and policy `006` are the implemented-and-validated ADR 0013 declarations; the other 8 declarations / 70 cases remain planned and unimplemented.
+Status: implementation-informed from all current Gherkin under `features/x509`, `features/kms`, `features/platform`, and `features/documentation`, with anti-fake implementation status. The requirement inventory is synchronized to authoritative status-promotion commit `6daf202` on 2026-07-19. Reconciliation treats stable `@REQ-*` tags case-insensitively. Lifecycle `002`, plaintext custody `017`, policy `006`, and only encryption `005` are the implemented-and-validated ADR 0013 declarations; the other 7 declarations / 33 cases remain planned and unimplemented.
 
-The repository contains 111 repository-unique requirement declarations across 12 feature files. They expand to 370 Gherkin cases and classify as 71 `@implemented-and-validated` declarations / 221 cases, 28 `@not-implemented` declarations / 137 cases, and 12 `@placeholder` declarations / 12 cases, each with at least one functional/non-functional classification tag and exactly one effective status. Declaration/case inventory is not execution evidence by itself. KMS source contains 62 declarations / 259 repository-unique cases: 51 declarations / 186 cases implemented, 8 / 70 not implemented, and 3 / 3 placeholders. ADR 0013 totals 11 declarations / 97 cases: lifecycle `002`, custody `017`, and policy `006` are implemented across 3 declarations / 27 cases, and 8 declarations / 70 cases remain not implemented. X.509 JavaSpec remains GREEN at 16/16 and KMS JavaSpec at 57/57. Focused JDK 21 runners pass policy `001` at 1 scenario/21 hook-inclusive steps, policy `002` at 8/112, policy `005` at 7/147, policy `006` at 8/152, audit `004` at 71/889, and custody `017` at 18/522. Coverage is evidence, not a deployed, production, WORM, hostile-rollback-resistant, certification, or compliance claim.
+The repository contains 111 repository-unique requirement declarations across 12 feature files. They expand to 370 Gherkin cases and classify as 72 `@implemented-and-validated` declarations / 258 cases, 27 `@not-implemented` declarations / 100 cases, and 12 `@placeholder` declarations / 12 cases. KMS source contains 62 declarations / 259 cases: 52 / 223 implemented, 7 / 33 not implemented, and 3 / 3 placeholders. ADR 0013 totals 11 declarations / 97 cases: lifecycle `002`, custody `017`, policy `006`, and encryption `005` are implemented across 4 declarations / 64 cases, and 7 declarations / 33 cases remain not implemented. Encryption `005` passes 37/37 scenarios and 1369/1369 steps at implementation HEAD `8e2989b`; full KMS validation passes 478 tests with zero failures. Independent semantic/security review is PASS. Coverage is PASS at 1115/1235 lines (90.3%) and 371/494 branches (75.1%), with no meaningful security gaps; the dataset is unchanged and valid. This evidence is not a deployed, production, hostile-root/rollback-resistant, HSM/FIPS, or compliance claim.
 
 The restricted adapters validate hardened generation/admission, provider-neutral signing/verification, complete single-process terminal logical destruction, ADR 0011 audited `signContent`, and ADR 0012 configured-policy allow/deny/no-match plus durable denial evidence for audited `SIGN_CONTENT`. Policy `002` validates strict earlier-gate precedence and unavailable/invalid snapshots; policy `005` validates `PolicyEvaluationId` exact denial replay, conflict, and commit failure; audit `004` validates format-2 immutable 8576-byte primary/recovery extents across force, tear, corruption, capacity, strict UTF-8, and filesystem boundaries. Exact committed ADR 0011 terminal replay bypasses current policy. `ActivePolicySnapshotPort` is a trusted read boundary only and has no administration, persistence, provenance, or authentication capability. Policy `003` HSM constraints and `004` approval/quorum remain placeholders; audited `SIGN_PREHASHED` remains absent. The local outboxes are not WORM and provide no hostile-rollback, external archival/delivery, retention/export, production, certification, or compliance assurance.
 
@@ -58,8 +58,8 @@ Use cases, orchestration, Cucumber validation, and adapters belong to `story-dri
 
 | KMS
 | foundational upstream / standalone-capable
-| Six feature files under `features/kms`; ADRs 0006 through 0013; 62 declarations / 259 unique source cases: 51 / 186 implemented, 8 / 70 not implemented, and 3 / 3 placeholders; KMS JavaSpec remains 57/57 for implemented domain behavior.
-| `REQ-KMS-KEY-LIFECYCLE-001`, `002`, and `004` through `007`, custody `001` through `017`, signing `001` through `007`, audit `001` through `017`, and policy `001`, `002`, `005`, and `006` are implemented. ADR 0013 lifecycle `008` and encryption `001`–`007` are planned and unimplemented. RSA import lifecycle `003`, backend-policy `003`, and approval-policy `004` are placeholders. ADR 0011/0012 evidence remains restricted-local; ADR 0013 is implementation-informed for lifecycle `002`, custody `017`, and policy `006` admission only, while cryptographic AEAD operation and nonce-allocation markers remain planned.
+| Six feature files under `features/kms`; ADRs 0006 through 0013; 62 declarations / 259 unique source cases: 52 / 223 implemented, 7 / 33 not implemented, and 3 / 3 placeholders; KMS JavaSpec remains 57/57.
+| Lifecycle `001`, `002`, and `004` through `007`, custody `001` through `017`, signing `001` through `007`, audit `001` through `017`, policy `001`, `002`, `005`, and `006`, and encryption `005` are implemented. Lifecycle `008` and encryption `001`–`004`, `006`, and `007` are unimplemented. Encryption `005` is only the bounded MAGNONCE authority; cryptographic AEAD remains planned.
 
 | Plain / encrypted software, HSM, and TPM custody paths
 | KMS integrations
@@ -119,7 +119,7 @@ Use cases, orchestration, Cucumber validation, and adapters belong to `story-dri
 | KMS Encryption and Decryption
 | `features/kms/key-encryption.feature`
 | 7 declarations / 69 cases
-| `001` through `007` are functional/non-functional `@not-implemented` executable plans under ADR 0013; `005` now contributes 37 matrix cases. No AES-GCM encryption/decryption behavior or nonce allocation is implemented or validated.
+| `005` is `@implemented-and-validated` across 37 cases; `001`–`004`, `006`, and `007` remain `@not-implemented` across 32 cases. No AES-GCM encryption/decryption result follows from bounded nonce allocation.
 
 | Provider-Neutral KMS Key Policy Enforcement
 | `features/kms/key-policy.feature`
@@ -355,7 +355,7 @@ end note
 | <<UC-KMS-ENCRYPT,UC-KMS-ENCRYPT>>
 | `features/kms/key-encryption.feature`
 | `REQ-KMS-ENCRYPTION-001` through `007`; 7 declarations / 69 cases
-| All are `@not-implemented` executable plans under accepted ADR 0013; no AES-GCM encryption/decryption or nonce-allocation implementation or validation evidence exists.
+| `005` is implemented and validated for bounded MAGNONCE allocation/closure; `001`–`004`, `006`, and `007` remain not implemented. No AES-GCM encryption/decryption result is implemented.
 
 | <<UC-CUSTODY-CONFIG,UC-CUSTODY-CONFIG>>; <<UC-KMS-ENCRYPT,UC-KMS-ENCRYPT>>
 | `features/kms/key-policy.feature`
@@ -648,7 +648,7 @@ Implementation evidence boundary: no deployment-policy schema, canonicalizer, ID
 
 == A.7 KMS Scenario Catalogue
 
-`REQ-KMS-KEY-LIFECYCLE-001`, `002`, and `004` through `007`, custody `001` through `017`, signing `001` through `007`, audit `001` through `017`, and policy `001`, `002`, `005`, and `006` are `@implemented-and-validated`. AES lifecycle `008` and encryption `001`–`007` are `@not-implemented`; RSA import lifecycle `003`, backend-policy `003`, and approval-policy `004` are `@placeholder`. The six KMS feature files contain 62 declarations / 259 repository-unique cases: 51 / 186 implemented, 8 / 70 not implemented, and 3 / 3 placeholders. KMS JavaSpec remains 57/57. ADR 0013 totals 11 declarations / 97 cases: lifecycle `002`, custody `017`, and policy `006` are implemented across 3 declarations / 27 cases, and 8 declarations / 70 cases remain not implemented. The implemented ADR 0013 boundary is limited to restricted-local AES-256 generation/admission, schema-3 typed raw-AES/asymmetric publication/recovery and fail-closed validation, and ordered AES policy admission with real durable denial evidence plus a void instrumented provider-entry handoff; the planned C4 cryptographic AEAD views provide no JCA `Cipher`, encryption/decryption result, nonce/MAGNONCE, MAGRAEAD/AAD/ciphertext/tag/plaintext behavior, terminal key-use audit, successful replay/idempotency, production provider wiring/readiness, deployment/e2e behavior, HSM, authentication, or compliance evidence. The implemented scope is an in-process development/bootstrap boundary, not a deployed endpoint, regulated-production claim, physical sanitization, managed-copy process, WORM archive, hostile-rollback defense, or compliance support. Cross-host coordination, authentication/API adapters, encrypted/HSM key custody, AES-GCM encryption/decryption, nonce allocation, broader malformed-signature/input behavior, prehashed lifecycle/usage-denial acceptance, PKCS #11/HSM signing, production/external journal-key custody/rotation, provider idempotency, audited `signPrehashed`, coordinated rollback detection, privileged-mutation/key-theft protection, external anchoring or immutable/WORM archive delivery acknowledgement, retention/legal hold/export, and compliance evidence remain absent.
+`REQ-KMS-KEY-LIFECYCLE-001`, `002`, and `004` through `007`, custody `001` through `017`, signing `001` through `007`, audit `001` through `017`, policy `001`, `002`, `005`, and `006`, and encryption `005` are `@implemented-and-validated`. Lifecycle `008` and encryption `001`–`004`, `006`, and `007` are `@not-implemented`; lifecycle `003`, policy `003`, and policy `004` are `@placeholder`. The six KMS feature files contain 62 declarations / 259 cases: 52 / 223 implemented, 7 / 33 not implemented, and 3 / 3 placeholders. ADR 0013 totals 11 declarations / 97 cases: 4 / 64 implemented and 7 / 33 not implemented. Encryption `005` is limited to a one-process, one-host, owner-only qualified Linux/local POSIX MAGNONCE authority using libc `renameat2(RENAME_NOREPLACE)` through JNA 5.19.1, exact native-provider/mount binding, externally governed attestation, constant-work recovery, positive stale retry, and lifecycle closure/drain. It provides no JCA AES-GCM `Cipher`, actual encryption/decryption result, MAGRAEAD/AAD/ciphertext/tag/plaintext, terminal key-use audit beyond case `005`, result replay, production readiness/deployment, authentication, HSM/FIPS/compliance, hostile-root/rollback defense, multi-process/node operation, or NFS/shared-storage support.
 
 [cols="2,2,2",options="header"]
 |===
@@ -668,7 +668,7 @@ Implementation evidence boundary: no deployment-policy schema, canonicalizer, ID
 
 | `features/kms/key-encryption.feature`
 | <<UC-KMS-ENCRYPT,UC-KMS-ENCRYPT>>
-| Seven functional/non-functional `@not-implemented` declarations / 69 cases: `001` exact MAGRAEAD encryption (3), `002` authenticated all-or-nothing decryption (1), `003` intrinsic gate precedence (2), `004` uniform post-gate failure matrix (18), `005` bounded immutable MAGNONCE authority transition/recovery/lifecycle matrix (37), `006` permanent exhaustion with eligible decryption (1), and `007` terminal audit/retry/non-replay boundaries (7).
+| Seven functional/non-functional declarations / 69 cases: `005` bounded immutable MAGNONCE authority transition/recovery/lifecycle matrix is `@implemented-and-validated` (37); `001` exact MAGRAEAD encryption (3), `002` authenticated all-or-nothing decryption (1), `003` intrinsic gate precedence (2), `004` uniform post-gate failure matrix (18), `006` permanent exhaustion with eligible decryption (1), and `007` terminal audit/retry/non-replay boundaries (7) remain `@not-implemented`.
 
 | `features/kms/key-policy.feature`
 | <<UC-CUSTODY-CONFIG,UC-CUSTODY-CONFIG>>; <<UC-KMS-SIGN,UC-KMS-SIGN>>; <<UC-KMS-ENCRYPT,UC-KMS-ENCRYPT>>; <<UC-AUDIT-REVIEW,UC-AUDIT-REVIEW>>
@@ -840,7 +840,7 @@ Provider neutrality is explicit: KMS consumer contracts expose `signContent`, `v
 
 === A.7.4 KMS Encryption and Decryption Requirements
 
-Source: `features/kms/key-encryption.feature`. All seven declarations are functional/non-functional `@not-implemented` executable plans under accepted ADR 0013 and expand to 69 cases. They provide no implementation, validation, deployment, HSM, rollback-resistance, assurance, or compliance evidence.
+Source: `features/kms/key-encryption.feature`. The seven functional/non-functional declarations expand to 69 cases: only `REQ-KMS-ENCRYPTION-005` is `@implemented-and-validated` across 37 cases; `001`–`004`, `006`, and `007` remain `@not-implemented` across 32 cases. Case `005` is bounded local allocation evidence, not encryption/decryption, deployment, HSM/FIPS/compliance, hostile-root/rollback, shared-storage, or production evidence.
 
 [cols="2,1,3",options="header"]
 |===
@@ -863,8 +863,8 @@ Source: `features/kms/key-encryption.feature`. All seven declarations are functi
 | Every post-gate malformed, oversized, unsupported, non-canonical, wrong-handle/key, altered, truncated, trailing, unsafe-length, or provider-authentication condition returns exactly `DECRYPTION_FAILED` with no plaintext. Every `KeyHandle` is non-null, non-empty, and exactly 1 through 255 strict UTF-8 bytes; canonicality requires strict decode and byte-identical UTF-8 re-encode with no normalization.
 
 | `REQ-KMS-ENCRYPTION-005`
-| planned / not implemented / 37 cases
-| Thirty-seven planned cases define initialization, reservation, contention, stale-source retry, uncertainty recovery, permanent exhaustion, lifecycle closure/drain, strict path/inventory/integrity rejection, and explicit nonclaims for one bounded immutable per-key MAGNONCE v1 authority. Dynamic checksum-bound `OPEN`/`CLOSED` filename state advances only by atomically renaming the exact observed source to its sole valid absent same-directory successor with a fresh UUIDv4 transition token, then acknowledging containing-directory fsync before provider entry or lifecycle completion. Recovery examines one recognized filename and one immutable authority in O(1). The boundary assumes one active KMS process on one host and a qualified owner-only local POSIX filesystem. `ENCRYPTION_NONCE_ALLOCATION_FAILURE` remains distinct from valid terminal `ENCRYPTION_NONCE_EXHAUSTED`. No allocator or `REQ-KMS-ENCRYPTION-005` behavior is implemented.
+| implemented and validated / restricted-local / 37 cases
+| Implements only the bounded MAGNONCE authority in a one-process, one-host, owner-only qualified Linux/local POSIX boundary. It uses libc `renameat2(RENAME_NOREPLACE)` through JNA 5.19.1, exact native-provider and mount-identity binding, externally governed attestation, constant-work recovery, positive stale retry, lifecycle closure/drain, and explicit nonclaims. At implementation HEAD `8e2989b` and status promotion `6daf202`, focused validation passes 37/37 scenarios and 1369/1369 steps; full KMS passes 478 tests with zero failures; independent semantic/security review is PASS; coverage is PASS at 1115/1235 lines (90.3%) and 371/494 branches (75.1%) with no meaningful security gaps; the dataset is unchanged and valid.
 
 | `REQ-KMS-ENCRYPTION-006`
 | planned / not implemented / 1 case
@@ -875,7 +875,7 @@ Source: `features/kms/key-encryption.feature`. All seven declarations are functi
 | Required key-audit frame-v4 `KEY_USED_FOR_ENCRYPT`/`KEY_USED_FOR_DECRYPT` before output; each success event must contain exact handle, caller, matching operation, `AES_256_GCM`, `SUCCESS`, and timestamp within the stated exclusions. Commit failure returns `ENCRYPTION_AUDIT_COMMIT_FAILURE` or `DECRYPTION_AUDIT_COMMIT_FAILURE`; authenticated-decrypt audit failure is not `DECRYPTION_FAILED`. Retries are fresh; no operation identity, exact-result replay, idempotency, or valid-envelope anti-replay exists.
 |===
 
-ADR 0013 additionally fixes schema-3 custody and fixed-field binding in lifecycle `002`/custody `017`, and independent policy gates in policy `006`. The SHA-256 nonce-journal chain detects ordinary corruption but is not a MAC and cannot detect privileged exact-prefix rollback. No AES-GCM encryption/decryption or nonce-allocation behavior may be inferred from the planned C4 views, lifecycle `002` generation evidence, or unrelated AES-GCM use in the implemented signing-result journal.
+ADR 0013 additionally fixes schema-3 custody and fixed-field binding in lifecycle `002`/custody `017`, and independent policy gates in policy `006`. MAGNONCE checksums detect ordinary corruption but are not MACs or hostile-root/rollback defense. No AES-GCM encryption/decryption result, MAGRAEAD data handling, terminal audit beyond case `005`, replay, authentication, production deployment, HSM/FIPS/compliance, multi-process/node, or NFS/shared-storage behavior may be inferred from allocation evidence.
 
 === A.7.5 Provider-Neutral KMS Key Policy Requirements
 
@@ -914,7 +914,7 @@ The deterministic domain and application model uses 16-byte `PolicyId`, `PolicyR
 
 === A.7.6 KMS Audit Requirements
 
-Source: `features/kms/key-audit.feature`. All 17 declarations are functional, `@implemented-and-validated`, and expand to 102 cases. ADR 0011 requirements `002` and `006` through `017` comprise 13 declarations / 28 unique cases. Audit `004` contributes 71 cases and its isolated runner passes 71/71 scenarios and 889/889 hook-inclusive steps. Focused runners can repeat implemented source cases in aggregate execution; physical execution totals must not be mistaken for additional requirements. The aggregate-included custody `017` runner adds its 18 source cases to physical aggregate execution without changing the authoritative 186-case implemented KMS source inventory.
+Source: `features/kms/key-audit.feature`. All 17 declarations are functional, `@implemented-and-validated`, and expand to 102 cases. ADR 0011 requirements `002` and `006` through `017` comprise 13 declarations / 28 unique cases. Audit `004` contributes 71 cases and its isolated runner passes 71/71 scenarios and 889/889 hook-inclusive steps. Focused runners can repeat implemented source cases in aggregate execution; physical execution totals must not be mistaken for additional requirements. The authoritative implemented KMS source inventory is 223 cases.
 
 [cols="2,1,3",options="header"]
 |===

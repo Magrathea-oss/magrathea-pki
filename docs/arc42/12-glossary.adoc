@@ -268,7 +268,7 @@ Status: confirmed/planned terms from Chapter 1, repository policy, C4 model, and
 
 | Custody material kind
 | accepted design / implementation-informed for lifecycle `002` and custody `017`
-| Strict schema-3 custody token distinguishing `ASYMMETRIC_PKCS8` from `RAW_AES_256`. Schemas 1/2 retain historical implicit asymmetric PKCS #8 meaning. Lifecycle `002` implements restricted-local raw-AES generation/admission; custody `017` implements the 18-case typed raw-AES/asymmetric publication/recovery and fail-closed validation matrix. No encryption operation, nonce allocator, production custody, authentication, HSM, migration, rollback protection, deployment/e2e behavior, physical erasure, regulatory conformity, or compliance follows.
+| Strict schema-3 custody token distinguishing `ASYMMETRIC_PKCS8` from `RAW_AES_256`. Schemas 1/2 retain historical implicit asymmetric PKCS #8 meaning. Lifecycle `002` implements restricted-local raw-AES generation/admission; custody `017` implements the 18-case typed publication/recovery matrix. Encryption `005` separately implements bounded MAGNONCE allocation only. No cryptographic encryption/decryption result, production custody, authentication, HSM/FIPS/compliance, hostile-root/rollback protection, or deployment follows.
 | ADR 0013; lifecycle `002`; custody `017`
 
 | MAGRAEAD v1
@@ -277,9 +277,9 @@ Status: confirmed/planned terms from Chapter 1, repository policy, C4 model, and
 | ADR 0013; encryption `001`, `002`, `004`
 
 | MAGNONCE v1
-| accepted design / planned and unimplemented
-| Planned bounded immutable per-key authority file in an owner-only directory. Its exact bytes bind the strict-UTF-8 handle and nonce fixed field; checksum-bound canonical filename state is `OPEN(nextCounter)` or `CLOSED(nextCounter)`. Reservation or lifecycle closure atomically renames the exact observed source to its sole valid same-directory successor with a fresh UUIDv4 transition token, then fsyncs the containing directory. Recovery validates one filename and one authority of at most 314 bytes in O(1). The design assumes one active KMS process on one host and a qualified owner-only local POSIX filesystem; checksums are not MACs, and no shared-filesystem, distributed, hostile-writer, clone, snapshot, rollback, replay, or assurance guarantee follows. No allocator is implemented.
-| ADR 0013; `REQ-KMS-ENCRYPTION-005`/`006`, planned and `@not-implemented`
+| accepted design / encryption `005` implemented and validated
+| Bounded immutable per-key authority in an owner-only directory. The implementation uses libc `renameat2(RENAME_NOREPLACE)` through JNA 5.19.1 in a one-process, one-host, qualified Linux/local POSIX boundary, binds exact native-provider and mount identities to externally governed attestation, and validates constant-work recovery, positive stale retry, and lifecycle closure/drain. It supplies no JCA AES-GCM result, replay, authentication, production deployment, HSM/FIPS/compliance, hostile-root/rollback defense, multi-process/node operation, or NFS/shared-storage guarantee.
+| ADR 0013; `REQ-KMS-ENCRYPTION-005` implemented; `006` not implemented
 
 | Key metadata
 | implementation-informed
