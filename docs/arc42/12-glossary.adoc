@@ -153,12 +153,12 @@ Status: confirmed/planned terms from Chapter 1, repository policy, C4 model, and
 
 | KMS key algorithm
 | implementation-informed EC and AES vocabulary
-| Provider-neutral KMS key algorithm identity. The restricted adapter generates actual EC P-256 key pairs and AES-256 secret keys. `AES_256` identifies exact 256-bit key material and remains separate from operation scheme `AES_256_GCM`; encryption `001` implements the scheme only for bounded restricted-local encryption. No production-assurance, decryption, HSM/FIPS, or compliance claim follows.
+| Provider-neutral KMS key algorithm identity. The restricted adapter generates actual EC P-256 key pairs and AES-256 secret keys. `AES_256` identifies exact 256-bit key material and remains separate from operation scheme `AES_256_GCM`; encryption `001`, `002`, and `004` implement bounded restricted-local encryption, authenticated decryption, and uniform caller-visible decryption failure respectively. No production-assurance, HSM/FIPS, or compliance claim follows.
 | `trust-engine-kms-domain`, JavaSpec evidence, ADR 0013
 
 | KMS key usage
 | implementation-informed signing and AES-operation vocabulary
-| Provider-neutral intrinsic capability intent in `KeyMetadata`. `KmsKeyUsage.SIGN` gates signing operations. Separate `ENCRYPT` and `DECRYPT` usages are implemented as intrinsic gates in policy `006`; encryption `003` validates the denial boundary, and encryption `001` composes successful `ENCRYPT` admission into restricted-local AES-GCM encryption. No aggregate `ENCRYPT_DECRYPT` exists, and no decryption implementation follows.
+| Provider-neutral intrinsic capability intent in `KeyMetadata`. `KmsKeyUsage.SIGN` gates signing operations. Separate `ENCRYPT` and `DECRYPT` usages are implemented as intrinsic gates in policy `006`; encryption `003` validates the denial boundary, encryption `001` composes successful `ENCRYPT` admission into restricted-local AES-GCM encryption, and encryption `002`/`004` compose successful `DECRYPT` admission with authenticated decryption and bounded failure mapping. No aggregate `ENCRYPT_DECRYPT` exists.
 | `KeyMetadata`, `REQ-KMS-SIGNING-003`, `REQ-KMS-ENCRYPTION-003`, JavaSpec and Cucumber evidence, ADRs 0012/0013
 
 | Configured key policy
@@ -168,7 +168,7 @@ Status: confirmed/planned terms from Chapter 1, repository policy, C4 model, and
 
 | Policy operation
 | implementation-informed signing and AES-operation vocabulary
-| Provider-neutral input/trust-boundary identity used by configured policy. `SIGN_CONTENT` and `SIGN_PREHASHED` retain their distinct contracts. Independent `ENCRYPT` and `DECRYPT` operations are implemented for policy admission and durable denial identity; encryption `003` validates intrinsic denial, while encryption `001` composes successful `ENCRYPT` admission with bounded restricted-local cryptography. `DECRYPT` has no cryptographic result implementation, and neither operation claims idempotency or exact replay. Provider mechanisms never cross this boundary.
+| Provider-neutral input/trust-boundary identity used by configured policy. `SIGN_CONTENT` and `SIGN_PREHASHED` retain their distinct contracts. Independent `ENCRYPT` and `DECRYPT` operations are implemented for policy admission and durable denial identity; encryption `003` validates intrinsic denial, encryption `001` composes successful `ENCRYPT` admission with bounded restricted-local cryptography, and encryption `002`/`004` compose `DECRYPT` with authenticated plaintext release and bounded uniform failure. Neither operation claims idempotency, exact replay, or valid-envelope anti-replay. Provider mechanisms never cross this boundary.
 | ADRs 0011 through 0013
 
 | `PolicyEvaluationId`
@@ -272,9 +272,14 @@ Status: confirmed/planned terms from Chapter 1, repository policy, C4 model, and
 | ADR 0013; lifecycle `002`; custody `017`; encryption `001`/`002`
 
 | MAGRAEAD v1
-| accepted design / encryption construction and valid-envelope decryption implemented restricted-locally
-| Exact bounded network-order AES-256-GCM envelope with provider-neutral scheme, original strict-UTF-8 handle bytes, 96-bit nonce, ciphertext, and 128-bit tag. Encryption `001` constructs it from exact domain canonical AAD for plaintext `0..1,048,576`; decryption `002` authenticates and releases all plaintext only for a valid canonical envelope with exact embedded/requested handle and AAD binding. Uniform failure collapse/anti-oracle behavior remains unimplemented under `004`. It accepts no caller AAD and provides no valid-envelope anti-replay.
-| ADR 0013; encryption `001`/`002` implemented; `004` not implemented
+| accepted design / encryption, authenticated decryption, and bounded failure handling implemented restricted-locally
+| Exact bounded network-order AES-256-GCM envelope with provider-neutral scheme, original strict-UTF-8 handle bytes, 96-bit nonce, ciphertext, and 128-bit tag. Encryption `001` constructs it from exact domain canonical AAD for plaintext `0..1,048,576`; decryption `002` authenticates and releases all plaintext only for a valid canonical envelope with exact embedded/requested handle and AAD binding; decryption `004` rejects malformed framing before provider entry and maps its 18 post-gate attacker-controlled failure cases to code-only `DECRYPTION_FAILED` without diagnostic or plaintext. It accepts no caller AAD and provides no constant-time, production-ingress-bound, or valid-envelope anti-replay guarantee.
+| ADR 0013; encryption `001`, `002`, and `004` implemented
+
+| `DECRYPTION_FAILED`
+| implementation-informed bounded provider-neutral failure code
+| Sole caller-visible code for the 18 `REQ-KMS-ENCRYPTION-004` attacker-controlled failures after normal authorization, lifecycle, intrinsic `DECRYPT`, and configured `DECRYPT` gates. Its exception has null message and cause, no stack trace, suppression, or diagnostic, and releases no plaintext. It excludes the distinct operational `DECRYPTION_AUDIT_COMMIT_FAILURE` and does not imply constant-time behavior or a complete side-channel guarantee.
+| ADR 0013; `REQ-KMS-ENCRYPTION-004`
 
 | MAGNONCE v1
 | accepted design / encryption `005` implemented and validated
