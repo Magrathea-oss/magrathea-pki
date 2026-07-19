@@ -11,8 +11,9 @@ import java.util.Objects;
 /**
  * Authenticates one complete canonical MAGRAEAD envelope and releases only complete plaintext.
  *
- * <p>The immutable request owns a defensive envelope copy. One authoritative lifecycle lease spans
- * committed custody recovery, ordered DECRYPT admission, strict parsing, provider authentication,
+ * <p>The immutable request owns a defensive copy only for bounded envelope input; oversized input
+ * is represented without copying or retention. One authoritative lifecycle lease spans committed
+ * custody recovery, ordered DECRYPT admission, strict parsing, provider authentication,
  * durable terminal audit, response-release authorization, and construction of the returned
  * plaintext. Neither MAGNONCE nor any mutable request-global context participates.</p>
  *
@@ -38,21 +39,21 @@ public final class DecryptContentUseCase {
 
     public byte[] execute(Request request) {
         Request exactRequest = Objects.requireNonNull(request, "request");
-        byte[] encodedEnvelope = exactRequest.envelope();
-        try {
-            return admission.executeAdmittedDecrypt(
-                    exactRequest.callerIdentity(),
-                    exactRequest.policyEvaluationId(),
-                    exactRequest.keyHandle(),
-                    exactRequest.encryptionScheme(),
-                    (keyHandle, encryptionScheme, recoveredKey) -> decryptAdmitted(
+        return admission.executeAdmittedDecrypt(
+                exactRequest.callerIdentity(),
+                exactRequest.policyEvaluationId(),
+                exactRequest.keyHandle(),
+                exactRequest.encryptionScheme(),
+                (keyHandle, encryptionScheme, recoveredKey) -> {
+                    if (exactRequest.rejectedEnvelope()) {
+                        throw new DecryptionFailedException();
+                    }
+                    return decryptAdmitted(
                             exactRequest.callerIdentity(),
                             keyHandle,
                             encryptionScheme,
-                            encodedEnvelope));
-        } finally {
-            Arrays.fill(encodedEnvelope, (byte) 0);
-        }
+                            exactRequest.capturedEnvelope());
+                });
     }
 
     private byte[] decryptAdmitted(
@@ -118,24 +119,38 @@ public final class DecryptContentUseCase {
         }
     }
 
-    /** Immutable request with exact identities and defensive ownership of the complete envelope. */
+    /** Immutable request with exact identities and bounded defensive envelope capture. */
     public record Request(
             String callerIdentity,
             PolicyEvaluationId policyEvaluationId,
             KeyHandle keyHandle,
             KmsEncryptionScheme encryptionScheme,
             byte[] envelope) {
+        private static final int MAX_ENVELOPE_LENGTH = 1_048_877;
+        private static final byte[] REJECTED_ENVELOPE = new byte[0];
+
         public Request {
             Objects.requireNonNull(callerIdentity, "callerIdentity");
             Objects.requireNonNull(policyEvaluationId, "policyEvaluationId");
             Objects.requireNonNull(keyHandle, "keyHandle");
             Objects.requireNonNull(encryptionScheme, "encryptionScheme");
-            envelope = Objects.requireNonNull(envelope, "envelope").clone();
+            byte[] submittedEnvelope = Objects.requireNonNull(envelope, "envelope");
+            envelope = submittedEnvelope.length > MAX_ENVELOPE_LENGTH
+                    ? REJECTED_ENVELOPE
+                    : submittedEnvelope.clone();
         }
 
         @Override
         public byte[] envelope() {
             return envelope.clone();
+        }
+
+        private boolean rejectedEnvelope() {
+            return envelope == REJECTED_ENVELOPE;
+        }
+
+        private byte[] capturedEnvelope() {
+            return envelope;
         }
     }
 }

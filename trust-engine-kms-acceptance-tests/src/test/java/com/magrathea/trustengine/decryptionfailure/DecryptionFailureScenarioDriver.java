@@ -44,6 +44,7 @@ import com.magrathea.trustengine.kms.policy.PolicySnapshot;
 import com.magrathea.trustengine.kms.policy.PolicyVersion;
 import java.lang.management.ManagementFactory;
 import java.lang.reflect.Field;
+import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
 import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
@@ -73,8 +74,7 @@ final class DecryptionFailureScenarioDriver implements AutoCloseable {
     private static final byte[] NONCE = sequence(12, 0x51);
     private static final byte[] PLAINTEXT = "hello-world".getBytes(StandardCharsets.UTF_8);
     private static final int MAX_ENVELOPE_LENGTH = 1_048_877;
-    private static final com.sun.management.ThreadMXBean THREAD_ALLOCATIONS =
-            threadAllocationBean();
+    private static final ThreadAllocationProbe THREAD_ALLOCATIONS = threadAllocationProbe();
     private static final Instant CREATED_AT = Instant.parse("2026-07-19T16:00:00Z");
     private static final PolicyEvaluationId EVALUATION_ID =
             new PolicyEvaluationId("ZXZhbHVhdGlvbi0wMDAwNg");
@@ -483,20 +483,42 @@ final class DecryptionFailureScenarioDriver implements AutoCloseable {
         return new Attempt(input, ProviderMode.REAL, 1);
     }
 
-    private static com.sun.management.ThreadMXBean threadAllocationBean() {
-        java.lang.management.ThreadMXBean platformBean = ManagementFactory.getThreadMXBean();
-        if (!(platformBean instanceof com.sun.management.ThreadMXBean allocationBean)
-                || !allocationBean.isThreadAllocatedMemorySupported()) {
-            throw new AssertionError("Thread allocation measurement is required");
+    private static ThreadAllocationProbe threadAllocationProbe() {
+        try {
+            Object platformBean = ManagementFactory.getThreadMXBean();
+            Class<?> allocationType = Class.forName("com.sun.management.ThreadMXBean");
+            if (!allocationType.isInstance(platformBean)
+                    || !(boolean) invoke(
+                            allocationType.getMethod("isThreadAllocatedMemorySupported"),
+                            platformBean)) {
+                throw new AssertionError("Thread allocation measurement is required");
+            }
+            Method enabled = allocationType.getMethod("isThreadAllocatedMemoryEnabled");
+            if (!(boolean) invoke(enabled, platformBean)) {
+                invoke(
+                        allocationType.getMethod(
+                                "setThreadAllocatedMemoryEnabled", boolean.class),
+                        platformBean,
+                        true);
+            }
+            return new ThreadAllocationProbe(
+                    platformBean,
+                    allocationType.getMethod("getThreadAllocatedBytes", long.class));
+        } catch (ReflectiveOperationException failure) {
+            throw new AssertionError("Thread allocation measurement is unavailable", failure);
         }
-        if (!allocationBean.isThreadAllocatedMemoryEnabled()) {
-            allocationBean.setThreadAllocatedMemoryEnabled(true);
+    }
+
+    private static Object invoke(Method method, Object target, Object... arguments) {
+        try {
+            return method.invoke(target, arguments);
+        } catch (ReflectiveOperationException failure) {
+            throw new AssertionError("Thread allocation measurement failed", failure);
         }
-        return allocationBean;
     }
 
     private static long allocatedBytes() {
-        return THREAD_ALLOCATIONS.getThreadAllocatedBytes(Thread.currentThread().threadId());
+        return THREAD_ALLOCATIONS.currentThreadAllocatedBytes();
     }
 
     private static int largestRetainedByteArray(Request request) {
@@ -545,6 +567,15 @@ final class DecryptionFailureScenarioDriver implements AutoCloseable {
                     Files.deleteIfExists(path);
                 }
             }
+        }
+    }
+
+    private record ThreadAllocationProbe(Object bean, Method allocatedBytes) {
+        private long currentThreadAllocatedBytes() {
+            return (long) invoke(
+                    allocatedBytes,
+                    bean,
+                    Thread.currentThread().threadId());
         }
     }
 
