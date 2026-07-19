@@ -211,7 +211,7 @@ Feature: Bounded Provider-Neutral AES-256-GCM Encryption
       | 36 uniform allocation failure | any non-exhaustion allocator-boundary failure category described by this matrix is injected after encryption admission | perform ENCRYPT | the sole caller-visible allocator result is exactly ENCRYPTION_NONCE_ALLOCATION_FAILURE without category or diagnostic | zero times unless a prior directory-fsynced reservation had already entered the provider | invalid or uncertain evidence remains fail closed and a prior durable successor remains burned | no allocator failure is exposed as exhaustion and no unauthorized output is released |
       | 37 explicit bounded nonclaims | a caller or operator asks whether UUIDs, checksums, one-file recovery, or successful restricted-local validation establish a deferred guarantee | inspect the supported contract | KMS reports only the bounded one-process owner-only host-local rename-authority guarantee | zero times | no unsupported history, migration, replica, rollback detector, replay record, or assurance evidence is created | no UUID nonce meaning, history, migration, multi-node, NFS, rollback, replay, HSM, FIPS, assurance, or compliance claim is made |
 
-  @functional-requirement @non-functional-requirement @not-implemented @adr-0013 @REQ-KMS-ENCRYPTION-006
+  @functional-requirement @non-functional-requirement @implemented-and-validated @adr-0013 @REQ-KMS-ENCRYPTION-006
   Scenario: Make nonce exhaustion permanent for encryption without disabling decryption
     Given an ENABLED AES_256 key has completed exactly 2^32 hard nonce reservations
     And its durable allocator state has nextCounter equal to 2^32
