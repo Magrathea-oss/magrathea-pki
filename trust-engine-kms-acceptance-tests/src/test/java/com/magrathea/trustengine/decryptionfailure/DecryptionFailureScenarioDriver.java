@@ -42,6 +42,9 @@ import com.magrathea.trustengine.kms.policy.PolicyRule;
 import com.magrathea.trustengine.kms.policy.PolicyRuleId;
 import com.magrathea.trustengine.kms.policy.PolicySnapshot;
 import com.magrathea.trustengine.kms.policy.PolicyVersion;
+import java.lang.management.ManagementFactory;
+import java.lang.reflect.Field;
+import java.lang.reflect.Modifier;
 import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -70,6 +73,8 @@ final class DecryptionFailureScenarioDriver implements AutoCloseable {
     private static final byte[] NONCE = sequence(12, 0x51);
     private static final byte[] PLAINTEXT = "hello-world".getBytes(StandardCharsets.UTF_8);
     private static final int MAX_ENVELOPE_LENGTH = 1_048_877;
+    private static final com.sun.management.ThreadMXBean THREAD_ALLOCATIONS =
+            threadAllocationBean();
     private static final Instant CREATED_AT = Instant.parse("2026-07-19T16:00:00Z");
     private static final PolicyEvaluationId EVALUATION_ID =
             new PolicyEvaluationId("ZXZhbHVhdGlvbi0wMDAwNg");
@@ -202,20 +207,29 @@ final class DecryptionFailureScenarioDriver implements AutoCloseable {
             int authorizationBefore = authorizationCalls.get();
             int custodyBefore = custodyCalls.get();
             int policyBefore = policyCalls.get();
+            byte[] submittedInput = attempt.input();
+            long allocationBefore = allocatedBytes();
+            Request request = new Request(
+                    CALLER,
+                    EVALUATION_ID,
+                    HANDLE,
+                    KmsEncryptionScheme.AES_256_GCM,
+                    submittedInput);
+            long requestCaptureAllocation = allocatedBytes() - allocationBefore;
+            int largestRetainedArray = largestRetainedByteArray(request);
             DecryptionFailedException failure = assertThrows(
                     DecryptionFailedException.class,
-                    () -> useCase.execute(new Request(
-                            CALLER,
-                            EVALUATION_ID,
-                            HANDLE,
-                            KmsEncryptionScheme.AES_256_GCM,
-                            attempt.input())));
+                    () -> useCase.execute(request));
             observed.add(new ObservedFailure(
                     failure,
                     providerCalls.get(),
                     audits.get(),
                     releases.get(),
-                    provisional.get()));
+                    provisional.get(),
+                    submittedInput.length,
+                    requestCaptureAllocation,
+                    largestRetainedArray));
+            Arrays.fill(submittedInput, (byte) 0);
             assertEquals(authorizationBefore + 1, authorizationCalls.get());
             assertEquals(custodyBefore + 1, custodyCalls.get());
             assertEquals(policyBefore + 1, policyCalls.get());
@@ -268,6 +282,20 @@ final class DecryptionFailureScenarioDriver implements AutoCloseable {
             ObservedFailure failure = observed.get(index);
             if (attempt.expectedProviderCalls() == 0) {
                 assertEquals(0, failure.providerCalls());
+            }
+            if (failure.submittedInputLength() > MAX_ENVELOPE_LENGTH) {
+                assertTrue(
+                        failure.requestCaptureAllocation() < failure.submittedInputLength(),
+                        () -> "Oversized request capture allocated "
+                                + failure.requestCaptureAllocation()
+                                + " bytes for "
+                                + failure.submittedInputLength()
+                                + " attacker-controlled bytes");
+                assertTrue(
+                        failure.largestRetainedArray() <= MAX_ENVELOPE_LENGTH,
+                        () -> "Request retained an oversized attacker-derived array of "
+                                + failure.largestRetainedArray()
+                                + " bytes");
             }
         }
     }
@@ -455,6 +483,40 @@ final class DecryptionFailureScenarioDriver implements AutoCloseable {
         return new Attempt(input, ProviderMode.REAL, 1);
     }
 
+    private static com.sun.management.ThreadMXBean threadAllocationBean() {
+        java.lang.management.ThreadMXBean platformBean = ManagementFactory.getThreadMXBean();
+        if (!(platformBean instanceof com.sun.management.ThreadMXBean allocationBean)
+                || !allocationBean.isThreadAllocatedMemorySupported()) {
+            throw new AssertionError("Thread allocation measurement is required");
+        }
+        if (!allocationBean.isThreadAllocatedMemoryEnabled()) {
+            allocationBean.setThreadAllocatedMemoryEnabled(true);
+        }
+        return allocationBean;
+    }
+
+    private static long allocatedBytes() {
+        return THREAD_ALLOCATIONS.getThreadAllocatedBytes(Thread.currentThread().threadId());
+    }
+
+    private static int largestRetainedByteArray(Request request) {
+        int largest = 0;
+        try {
+            for (Field field : request.getClass().getDeclaredFields()) {
+                if (field.getType() == byte[].class && !Modifier.isStatic(field.getModifiers())) {
+                    field.setAccessible(true);
+                    byte[] retained = (byte[]) field.get(request);
+                    if (retained != null) {
+                        largest = Math.max(largest, retained.length);
+                    }
+                }
+            }
+            return largest;
+        } catch (IllegalAccessException failure) {
+            throw new AssertionError("Cannot inspect request-owned byte arrays", failure);
+        }
+    }
+
     private static boolean allZero(byte[] value) {
         for (byte current : value) {
             if (current != 0) {
@@ -507,6 +569,9 @@ final class DecryptionFailureScenarioDriver implements AutoCloseable {
             int providerCalls,
             int audits,
             int releases,
-            byte[] provisional) {
+            byte[] provisional,
+            int submittedInputLength,
+            long requestCaptureAllocation,
+            int largestRetainedArray) {
     }
 }
