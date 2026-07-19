@@ -23,7 +23,7 @@ Feature: Bounded Provider-Neutral AES-256-GCM Encryption
   - Version 1 provides no caller AAD, exact-result replay, encryption or decryption idempotency, or valid-envelope anti-replay
   - These requirements make no distributed-allocation, active-state cloning, hostile-rollback, backup, restore, HSM, external immutable or WORM audit, production-assurance, regulatory, or compliance claim
 
-  @functional-requirement @non-functional-requirement @not-implemented @adr-0013 @REQ-KMS-ENCRYPTION-001
+  @functional-requirement @non-functional-requirement @implemented-and-validated @adr-0013 @REQ-KMS-ENCRYPTION-001
   Scenario Outline: Encrypt bounded plaintext into the exact MAGRAEAD version 1 envelope
     Given caller "data-service" is authorized to use an ENABLED AES_256 key with intrinsic usage ENCRYPT
     And configured ENCRYPT policy allows the operation under the ADR 0012 admission protocol
