@@ -362,8 +362,8 @@ Status: confirmed/planned terms from Chapter 1, repository policy, C4 model, and
 | `DestructionAssuranceReport`, ADR 0010, custody `016`
 
 | Local audit outbox
-| implementation-informed current formats / planned AES frame v4
-| Separate bounded, versioned, framed local storage. The general local outbox implements non-secret `KEY_CREATED` and `KEY_DESTROYED`; accepted ADR 0013 plans frame-v4 `KEY_USED_FOR_ENCRYPT`/`KEY_USED_FOR_DECRYPT` events with exact required minimal success fields and operation-specific audit-commit failures. The restricted signing outbox implements signing intent and terminal evidence; the format-2 policy-denial outbox implements immutable primary/recovery `POLICY_DENIED_OPERATION` extents. Exact signing results belong only in the separate encrypted journal. No AES frame-v4 behavior exists. No local outbox is authenticated privileged-filesystem protection, hostile-rollback resistance, external immutable/WORM evidence, delivery, retention, or compliance proof.
+| implementation-informed restricted-local formats
+| Separate bounded, versioned, framed local storage. The general local outbox implements non-secret `KEY_CREATED`, `KEY_DESTROYED`, and frame-v4 `KEY_USED_FOR_ENCRYPT`/`KEY_USED_FOR_DECRYPT`. The format-1 8-byte header and canonical frames v1-v3 remain byte-identical; v4 binds matching type/operation and exactly handle, caller, operation, scheme, outcome, and timestamp, excluding secrets, provider/transport detail, AEAD/replay identity, and `PolicyEvaluationId`. The restricted signing outbox implements signing intent and terminal evidence; the format-2 policy-denial outbox implements immutable primary/recovery `POLICY_DENIED_OPERATION` extents. Exact signing results belong only in the separate encrypted journal. No local outbox is authenticated privileged-filesystem protection, hostile-rollback resistance, external immutable/WORM evidence, delivery, retention, or compliance proof.
 | ADRs 0009 through 0013, custody `010` through `017`, audit `001` through `017`, encryption `007`
 
 | Latest-state recovery index

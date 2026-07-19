@@ -88,8 +88,8 @@ IMPORTANT: Audit and signing-result assurance has unresolved high-priority secur
 
 | Auditability / Confidentiality / Correctness
 | A successful AES operation releases output only after its required frame-v4 terminal event is durable. Commit failure withholds output; authenticated-decrypt audit failure is not `DECRYPTION_FAILED`.
-| encryption `001` and valid-envelope decryption `002` success release gates implemented restricted-locally; full matrix planned
-| Encryption `001` forces its canonical local encryption-success frame before release. Decryption `002` forces canonical local `KEY_USED_FOR_DECRYPT` frame v4 before valid-envelope plaintext release. ADR 0013 / `REQ-KMS-ENCRYPTION-007` still owns the unimplemented complete encrypt/decrypt event-field, exact-code, retry, and non-replay matrix. No AEAD operation identity, exact-result replay, idempotency, or anti-replay is claimed.
+| complete seven-row terminal-audit/retry matrix implemented and validated restricted-locally
+| `REQ-KMS-ENCRYPTION-007` validates durable canonical frame-v4 `KEY_USED_FOR_ENCRYPT`/`KEY_USED_FOR_DECRYPT` before successful output; exact `ENCRYPTION_AUDIT_COMMIT_FAILURE`/`DECRYPTION_AUDIT_COMMIT_FAILURE` and force-uncertain output withholding; retained encryption nonce burn; byte-preserved format-1 8-byte header and canonical frames v1-v3; exact six-field v4 type/operation with secret, provider, transport, AEAD/replay identity, and `PolicyEvaluationId` excluded; and fresh encryption retry/repeated-decryption work. No exact-result replay, idempotency, envelope consumption, or valid-envelope anti-replay is claimed.
 
 | Security / Correctness
 | Restricted generation returns an opaque handle and DER SubjectPublicKeyInfo without private material while recording `KEY_CREATED` through the audit port.
@@ -259,7 +259,7 @@ IMPORTANT: Audit and signing-result assurance has unresolved high-priority secur
 | Testability
 | Full Maven reactor verification succeeds on the Java 21 / Spring Boot 4.1.0 baseline.
 | implementation-informed
-| The authoritative inventory at status-promotion commit `832c760` contains 283 implemented source cases: X.509 35 plus KMS 248. ADR 0013 contributes lifecycle `002`, custody `017`, policy `006`, and encryption `001` through `006` across 9 declarations / 89 cases; its other 2 declarations / 8 cases remain planned. For encryption `006`, RED `0ffc79b`, GREEN `9d6c911`, and status `832c760` trace the promotion; independent semantic/security and coverage reviews pass. The evidence starts from constructed canonical terminal state rather than an actual `2^32` loop and stores no history. The full audit/retry matrix, valid-envelope anti-replay, production/distributed or multi-host deployment, authentication, hostile-root/rollback defense, WORM/external archive, HSM/FIPS/compliance, exact replay/idempotency, memory-forensic erasure, and production readiness remain gaps.
+| The authoritative inventory at status-promotion commit `76c5344` contains 290 implemented source cases: X.509 35 plus KMS 255. ADR 0013 contributes lifecycle `002`, custody `017`, policy `006`, and encryption `001` through `007` across 10 declarations / 96 cases; lifecycle `008` remains planned (one declaration / one case). For encryption `007`, RED `f53f147`, GREEN `f34d60e`/`e939cd3`, test-only isolation fix `43282ab`, and status `76c5344` trace the promotion; 7/7 scenarios and 84/84 steps plus independent semantic/security and coverage reviews pass. Valid-envelope anti-replay/envelope consumption, production/distributed or multi-host deployment, authentication, hostile-root/rollback defense, WORM/external archive, HSM/FIPS/compliance, exact replay/idempotency, memory-forensic erasure, and production readiness remain gaps.
 
 | Operability
 | Platform dependency versions are managed by Spring Boot rather than explicit Reactor/R2DBC overrides.
