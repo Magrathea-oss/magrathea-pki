@@ -121,6 +121,40 @@ public final class PolicyEnforcedAesOperationAdmissionUseCase {
         }
     }
 
+    /**
+     * Executes one request-scoped decryption operation while retaining the authoritative key-use
+     * lease across committed custody recovery, all ordered admission gates, and the complete
+     * authenticated operation.
+     */
+    public <T> T executeAdmittedDecrypt(
+            String callerIdentity,
+            PolicyEvaluationId policyEvaluationId,
+            KeyHandle keyHandle,
+            KmsEncryptionScheme encryptionScheme,
+            AdmittedDecryptOperation<T> operation) {
+        String caller = requireCaller(callerIdentity);
+        PolicyEvaluationId exactEvaluationId =
+                Objects.requireNonNull(policyEvaluationId, "policyEvaluationId");
+        KeyHandle exactKeyHandle = Objects.requireNonNull(keyHandle, "keyHandle");
+        KmsEncryptionScheme exactScheme =
+                Objects.requireNonNull(encryptionScheme, "encryptionScheme");
+        AdmittedDecryptOperation<T> exactOperation = Objects.requireNonNull(operation, "operation");
+
+        authorize(caller, exactKeyHandle, exactScheme, PolicyOperation.DECRYPT);
+        try (KeyUseAdmissionPort.Admission ignored = providerEntry
+                .keyUseAdmissionPort()
+                .admitCryptographicUse(exactKeyHandle)) {
+            RecoveredCustodiedKey recoveredKey = recoverExact(exactKeyHandle);
+            KeyMetadata metadata = recoveredKey.metadata();
+            requireLifecycleEligibility(exactKeyHandle, metadata);
+            requireIntrinsicUsage(
+                    exactKeyHandle, metadata, PolicyOperation.DECRYPT, KmsKeyUsage.DECRYPT);
+            reconcileOrEvaluate(
+                    caller, exactEvaluationId, exactKeyHandle, PolicyOperation.DECRYPT);
+            return exactOperation.execute(exactKeyHandle, exactScheme, recoveredKey);
+        }
+    }
+
     private void admit(
             String callerIdentity,
             PolicyEvaluationId policyEvaluationId,
@@ -259,6 +293,14 @@ public final class PolicyEnforcedAesOperationAdmissionUseCase {
 
     @FunctionalInterface
     public interface AdmittedEncryptOperation<T> {
+        T execute(
+                KeyHandle keyHandle,
+                KmsEncryptionScheme encryptionScheme,
+                RecoveredCustodiedKey recoveredKey);
+    }
+
+    @FunctionalInterface
+    public interface AdmittedDecryptOperation<T> {
         T execute(
                 KeyHandle keyHandle,
                 KmsEncryptionScheme encryptionScheme,

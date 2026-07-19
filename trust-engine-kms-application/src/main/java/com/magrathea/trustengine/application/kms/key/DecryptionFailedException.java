@@ -1,0 +1,14 @@
+package com.magrathea.trustengine.application.kms.key;
+
+/** Provider-neutral decryption failure without plaintext or diagnostic detail. */
+public final class DecryptionFailedException extends RuntimeException {
+    public static final String CODE = "DECRYPTION_FAILED";
+
+    public DecryptionFailedException() {
+        super("Decryption failed");
+    }
+
+    public String code() {
+        return CODE;
+    }
+}

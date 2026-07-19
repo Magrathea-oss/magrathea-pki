@@ -7,6 +7,7 @@ import com.magrathea.trustengine.application.kms.key.KeyAuditPort;
 import com.magrathea.trustengine.application.kms.key.KeyAuditQueryPort;
 import com.magrathea.trustengine.application.kms.key.KeyDestructionAuditPort;
 import com.magrathea.trustengine.application.kms.key.KeyDestructionAuditOutcome;
+import com.magrathea.trustengine.application.kms.key.DecryptionTerminalAuditPort;
 import com.magrathea.trustengine.application.kms.key.EncryptionTerminalAuditPort;
 import com.magrathea.trustengine.kms.encryption.AesKeyUseAuditEvent;
 import com.magrathea.trustengine.kms.encryption.AesKeyUseAuditEventType;
@@ -62,7 +63,7 @@ import java.util.concurrent.locks.ReentrantLock;
  */
 public final class RestrictedLocalKeyAuditOutboxAdapter
         implements KeyAuditPort, KeyAuditQueryPort, KeyDestructionAuditPort,
-                EncryptionTerminalAuditPort {
+                EncryptionTerminalAuditPort, DecryptionTerminalAuditPort {
     public static final String FILE_NAME = "key-audit-outbox-v1.bin";
     public static final long MAX_OUTBOX_BYTES = 16L * 1024L * 1024L;
     public static final int MAX_FRAME_BYTES = 4 * 1024;
@@ -150,6 +151,17 @@ public final class RestrictedLocalKeyAuditOutboxAdapter
                 keyHandle,
                 callerIdentity,
                 PolicyOperation.ENCRYPT,
+                encryptionScheme,
+                clock.instant()));
+    }
+
+    @Override
+    public void commitSuccessfulDecrypt(
+            String callerIdentity, KeyHandle keyHandle, KmsEncryptionScheme encryptionScheme) {
+        commitKeyUse(new AesKeyUseAuditEvent(
+                keyHandle,
+                callerIdentity,
+                PolicyOperation.DECRYPT,
                 encryptionScheme,
                 clock.instant()));
     }

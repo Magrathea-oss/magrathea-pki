@@ -2,6 +2,7 @@ package com.magrathea.trustengine.canonicaldecryption;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import io.cucumber.java.After;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
@@ -57,5 +58,10 @@ public final class KmsCanonicalDecryptionSteps {
     @Then("KMS returns exactly the original plaintext bytes of {string} with no partial or additional output")
     public void exactPlaintextIsReturned(String plaintext) {
         driver.assertExactPlaintext(plaintext);
+    }
+
+    @After
+    public void cleanUp() throws Exception {
+        driver.close();
     }
 }
