@@ -46,6 +46,7 @@ import com.magrathea.trustengine.kms.key.KmsKeyAlgorithm;
 import com.magrathea.trustengine.kms.key.KmsKeyUsage;
 import io.cucumber.datatable.DataTable;
 import io.cucumber.java.After;
+import io.cucumber.java.Before;
 import io.cucumber.java.en.And;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
@@ -126,6 +127,11 @@ public class KmsKeyLifecycleSteps {
     public KmsKeyLifecycleSteps(RecordingKeyAuditPort auditPort, Clock kmsClock) {
         this.auditPort = auditPort;
         this.kmsClock = kmsClock;
+    }
+
+    @Before
+    public void resetScenarioAuditFixture() {
+        auditPort.reset();
     }
 
     @Given("the KMS contains keys with labels {string}, {string}, and {string}")

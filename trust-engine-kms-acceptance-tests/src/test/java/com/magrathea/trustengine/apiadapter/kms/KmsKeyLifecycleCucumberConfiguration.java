@@ -112,5 +112,9 @@ public class KmsKeyLifecycleCucumberConfiguration {
         List<KeyAuditEvent> events() {
             return List.copyOf(events);
         }
+
+        void reset() {
+            events.clear();
+        }
     }
 }
