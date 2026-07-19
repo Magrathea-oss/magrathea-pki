@@ -66,7 +66,7 @@ All five requirements `REQ-X509-SUBJECT-PUBLIC-KEY-PROFILE-001` through `005` ar
 
 == 6.5 Validated Restricted KMS Key-Generation Runtime
 
-KMS lifecycle requirements `REQ-KMS-KEY-LIFECYCLE-001`, `002`, and `004` through `007`, restricted custody requirements `001` through `017`, signing requirements `001` through `007`, all audit requirements `001` through `017`, policy requirements `001`, `002`, `005`, and `006`, and encryption `001`, `003`, and `005` are `@implemented-and-validated`. They comprise 54 declarations / 228 repository-unique source cases. The successful EC generation interaction is:
+KMS lifecycle requirements `REQ-KMS-KEY-LIFECYCLE-001`, `002`, and `004` through `007`, restricted custody requirements `001` through `017`, signing requirements `001` through `007`, all audit requirements `001` through `017`, policy requirements `001`, `002`, `005`, and `006`, and encryption `001`, `002`, `003`, and `005` are `@implemented-and-validated`. They comprise 55 declarations / 229 repository-unique source cases. The successful EC generation interaction is:
 
 [source,text]
 ----
@@ -394,9 +394,9 @@ The restricted local denial outbox uses format 2: an 8-byte header, 16-MiB maxim
 
 This capability is local-only. The outbox is not WORM and does not resist a privileged actor's coordinated mutation, deletion, replacement, truncation, or rollback. Policy `003` HSM-backend constraints and `004` approval/quorum remain placeholders. Audited `SIGN_PREHASHED`, production policy administration/provenance/authentication, external immutable archive delivery, certification, regulatory conformity, and compliance remain absent.
 
-== 6.13 Validated Bounded AES-256-GCM Encryption Runtime
+== 6.13 Validated Bounded AES-256-GCM Runtime
 
-Status: accepted design under ADR 0013; implementation-informed for lifecycle `002`, custody `017`, policy `006`, and encryption `001`, `003`, and `005`. `REQ-KMS-ENCRYPTION-001` implements the restricted-local encryption runtime; decryption and the remaining failure/exhaustion/audit matrix remain planned.
+Status: accepted design under ADR 0013; implementation-informed for lifecycle `002`, custody `017`, policy `006`, and encryption `001`, `002`, `003`, and `005`. `REQ-KMS-ENCRYPTION-001` implements restricted-local encryption, and `002` implements authenticated all-or-nothing decryption only for a valid canonical envelope; the remaining failure/exhaustion/audit matrix remains planned.
 
 The implemented generation slice creates a sealed `GeneratedSecretKey`, exactly 32 raw secret bytes, and one eight-byte fixed field under a new explicit private-and-secret-material acknowledgement. Custody `017` validates restricted-local schema-3 typed `RAW_AES_256` and `ASYMMETRIC_PKCS8` publication/recovery, exact material-kind/algorithm/SPKI/length/digest correspondence, fixed-field/counter binding, legacy schema-1/2 asymmetric meaning, and fail-closed malformed or unsupported input. Its focused runner passes 18 scenarios / 522 hook-inclusive steps and is included by aggregate naming. This boundary establishes no encryption/decryption operation, nonce allocator availability, production custody, HSM, authentication, migration, rollback protection, deployment/e2e behavior, physical erasure, regulatory conformity, or compliance.
 
@@ -459,27 +459,29 @@ trusted caller + exact KeyHandle + plaintext[0..1,048,576]
 
 Malformed or failed provider results and audit failure release no envelope. Once reserved, a nonce remains burned on every later failure. The evidence is bounded to the qualified one-process/one-host, owner-only Linux/local scope. Domain RED `a066c04`/GREEN `5596e03` and curated dataset episode `0078`, story RED `282a95f`, security REDs `fdbd479`/`d2dc84f`, final `d87af31`, and status `01558cd` trace the slice. Focused validation passes 3/3 scenarios and 48/48 steps; full KMS passes 65 JavaSpec examples plus 556 acceptance tests; semantic/security and coverage review, full Maven/coverage, and dataset validation for 78 episodes, 7 incidents, and 91 manifest entries pass.
 
-The planned decryption interaction is:
+The implemented valid-envelope decryption interaction is:
 
 [source,text]
 ----
-KMS consumer + requested exact KeyHandle + MAGRAEAD v1 envelope
--> planned AEAD application boundary
-   -> authorization -> lifecycle -> intrinsic DECRYPT -> configured-policy DECRYPT
-   -> exact-length envelope parse
-   -> strict UTF-8 decode and exact UTF-8 re-encode byte equality
-      -> no normalization, case folding, trimming, aliases, or substitution
-   -> canonical internal AAD reconstruction from original handle bytes
-   -> provider-neutral AEAD port
-      -> authenticate complete ciphertext and 128-bit tag
-      -> retain all provisional plaintext until final authentication
-   -> commit required frame-v4 KEY_USED_FOR_DECRYPT
--> release complete plaintext
+KMS consumer + requested exact KeyHandle + valid canonical MAGRAEAD v1 envelope
+-> DecryptContentUseCase
+   -> strict parse and require exact embedded/requested KeyHandle equality
+   -> authorization -> hold one lifecycle/admission lease
+   -> recover exact committed descriptor-bound schema-3 RAW_AES_256 custody
+   -> require ENABLED -> intrinsic DECRYPT -> configured-policy DECRYPT
+   -> supply exact encoded canonical AAD to the infrastructure-only JCA adapter
+      -> contain provisional update plaintext internally
+      -> doFinal authenticates the complete ciphertext and 128-bit tag
+   -> append and force canonical local frame-v4 KEY_USED_FOR_DECRYPT
+   -> authorize release while lease remains held
+-> release complete plaintext; release lease
 ----
 
-After the normal gates, every attacker-controlled framing, handle-binding, nonce, ciphertext, tag, unsupported-profile, wrong-key, and provider-authentication failure returns only `DECRYPTION_FAILED` and releases no plaintext. Terminal audit failure instead returns `ENCRYPTION_AUDIT_COMMIT_FAILURE` or `DECRYPTION_AUDIT_COMMIT_FAILURE` and withholds output; an authenticated decrypt followed by audit failure is not `DECRYPTION_FAILED`. Every frame-v4 success event must contain exact handle, caller, matching operation, `AES_256_GCM`, `SUCCESS`, and timestamp, and no cryptographic payload or provider detail. A force-uncertain event does not enable output recovery because no AEAD operation identity or exact-result replay exists. Successful retries are fresh operations, and valid-envelope anti-replay is absent.
+Decryption neither reads nor changes MAGNONCE. RED `6c04509`, GREEN `229ba72`, durable coverage `87046ac`, and status `a29eccf` trace the slice. Independent semantic/security and coverage reviews pass. The full Java 21 reactor passes 65 KMS JavaSpec examples and 595 KMS Surefire tests plus 16 X.509 JavaSpec examples and 35 X.509 Surefire tests with zero failures/errors; focused `REQ-KMS-ENCRYPTION-001`, `003`, and `005` regressions pass. `DecryptContentUseCase` covers 51/51 lines and 8/8 branches; the infrastructure decryption adapter covers 57/59 lines and 23/30 branches.
 
-Lifecycle `002`, custody `017`, policy `006`, and encryption `001`, `003`, and `005` are `@implemented-and-validated` at their separate stated boundaries. Lifecycle `008` and encryption `002`, `004`, `006`, and `007` are `@not-implemented` without `@needs-review`; they are executable planning input, not behavior evidence. Encryption `001` does not promote decryption/all-or-nothing plaintext, uniform attacker-facing decryption collapse, exhaustion composed with real decryption, or the full audit/retry matrix. Lifecycle `003` RSA import is a separate `@placeholder @needs-adr`. Every `KeyHandle` is non-null, non-empty, byte-preserving strict UTF-8 without normalization, and exactly 1 through 255 bytes. No API authentication, production/distributed operation, hostile-root/rollback defense, WORM/external archive, HSM/FIPS/compliance, exact replay/idempotency, or memory-forensic erasure is claimed.
+`REQ-KMS-ENCRYPTION-004` remains planned: no evidence establishes uniform `DECRYPTION_FAILED` collapse or anti-oracle behavior for malformed framing, handle binding, nonce, ciphertext, tag, unsupported profiles, wrong keys, or provider-authentication failures. `REQ-KMS-ENCRYPTION-007` also remains planned as a complete requirement: `002` establishes only forced canonical local `KEY_USED_FOR_DECRYPT` frame-v4 audit before successful valid-envelope plaintext release, not the complete event/error/retry matrix. No AEAD operation identity, exact-result replay, idempotency, or valid-envelope anti-replay is established.
+
+Lifecycle `002`, custody `017`, policy `006`, and encryption `001`, `002`, `003`, and `005` are `@implemented-and-validated` at their separate stated boundaries. Lifecycle `008` and encryption `004`, `006`, and `007` are `@not-implemented` without `@needs-review`; they are executable planning input, not behavior evidence. Lifecycle `003` RSA import is a separate `@placeholder @needs-adr`. Every `KeyHandle` is non-null, non-empty, byte-preserving strict UTF-8 without normalization, and exactly 1 through 255 bytes. No API authentication, production/distributed operation, hostile-root/rollback defense, WORM/external archive, HSM/FIPS/compliance, exact replay/idempotency, or memory-forensic erasure is claimed.
 
 == 6.14 Other Candidate Runtime Scenarios
 
@@ -500,8 +502,8 @@ Lifecycle `002`, custody `017`, policy `006`, and encryption `001`, `003`, and `
 | KMS Signing Service -> Policy Service -> provider-neutral contract -> `PKCS11Adapter` -> generic HSM, or `TPMAdapter` -> generic TPM. Hardware is never accessed directly by certificate or delivery contexts.
 
 | Encrypt/decrypt bounded data
-| bounded encryption implemented and validated in-process/restricted-local; decryption planned and unimplemented
-| KMS test boundary -> implemented admission -> shared lifecycle lease -> durable MAGNONCE -> descriptor-bound raw-AES custody -> infrastructure-only JCA AES-GCM -> exact canonical AAD/MAGRAEAD -> forced local frame-v4 success audit -> envelope release. Encryption `003` and `005` retain separate narrower evidence. Future work owns decryption, uniform failure collapse, exhaustion with decryption, the full audit/retry matrix, exact replay/idempotency, and production/distributed/authenticated/HSM deployment.
+| bounded encryption and valid-envelope authenticated decryption implemented and validated in-process/restricted-local
+| Encryption: KMS test boundary -> admission/lease -> durable MAGNONCE -> descriptor-bound raw-AES custody -> JCA AES-GCM -> exact canonical AAD/MAGRAEAD -> forced frame-v4 success audit -> envelope release. Decryption: valid canonical envelope plus exact requested handle -> admission/lease -> descriptor-bound raw-AES custody -> exact encoded AAD -> complete `doFinal` authentication with provisional plaintext withheld -> forced `KEY_USED_FOR_DECRYPT` frame-v4 audit -> complete plaintext release; MAGNONCE unchanged. Future work owns uniform failure collapse/anti-oracle behavior, exhaustion with real decryption, the full audit/retry matrix, exact replay/idempotency, and production/distributed/authenticated/HSM deployment.
 
 | Policy-denied operation
 | implemented and validated in-process / restricted-local
@@ -542,7 +544,7 @@ Lifecycle `002`, custody `017`, policy `006`, and encryption `001`, `003`, and `
 | Implement and validate product-delivery requirements `001`–`008` before claiming runtime support. Resolve placeholder requirements `009`–`010` before implementing offline exchange or removable-media automation.
 
 | actionable
-| Preserve implemented lifecycle `002`, custody `017`, policy `006`, restricted-local encryption `001`, intrinsic-denial `003`, and MAGNONCE `005` at their separate boundaries. Implement the remaining ADR 0013 scope only through lifecycle `008` and encryption `002`, `004`, `006`, and `007`, preserving every nonclaim. Keep RSA import separate; do not infer decryption, replay, distributed safety, or production assurance from encryption `001`.
+| Preserve implemented lifecycle `002`, custody `017`, policy `006`, restricted-local encryption `001`, valid-envelope decryption `002`, intrinsic-denial `003`, and MAGNONCE `005` at their separate boundaries. Implement the remaining ADR 0013 scope only through lifecycle `008` and encryption `004`, `006`, and `007`, preserving every nonclaim. Keep RSA import separate; do not infer uniform failure collapse, anti-oracle behavior, replay, distributed safety, or production assurance from valid-envelope decryption `002`.
 
 | actionable / blocked remainder
 | Preserve the implemented policy `001`/`002`/`005` and audit `004` restricted-local boundary, exact ADR 0011 replay bypass, and legacy policy-neutral compatibility. Backend-policy `003` and approval-policy `004` remain placeholders pending separate decisions. Operator authentication, policy administration/persistence/provenance/distribution/signing, audited `SIGN_PREHASHED`, hostile-rollback resistance, and external evidence governance remain unspecified, absent, or deferred.

@@ -267,14 +267,14 @@ Status: confirmed/planned terms from Chapter 1, repository policy, C4 model, and
 | `REQ-KMS-KEY-LIFECYCLE-001`/`002`, `features/kms/key-encryption.feature`, KMS source and Cucumber evidence, ADR 0013
 
 | Custody material kind
-| accepted design / implementation-informed for lifecycle `002`, custody `017`, and encryption `001`
-| Strict schema-3 custody token distinguishing `ASYMMETRIC_PKCS8` from `RAW_AES_256`. Schemas 1/2 retain historical implicit asymmetric PKCS #8 meaning. Lifecycle `002` implements restricted-local raw-AES generation/admission; custody `017` implements typed publication/recovery; encryption `001` uses descriptor-bound raw AES only inside custody for restricted-local encryption. No decryption, production custody, authentication, HSM/FIPS/compliance, hostile-root/rollback protection, or deployment follows.
-| ADR 0013; lifecycle `002`; custody `017`
+| accepted design / implementation-informed for lifecycle `002`, custody `017`, and encryption `001`/`002`
+| Strict schema-3 custody token distinguishing `ASYMMETRIC_PKCS8` from `RAW_AES_256`. Schemas 1/2 retain historical implicit asymmetric PKCS #8 meaning. Lifecycle `002` implements restricted-local raw-AES generation/admission; custody `017` implements typed publication/recovery; encryption `001` and valid-envelope decryption `002` use exact descriptor-bound raw AES only inside custody. No production custody, authentication, HSM/FIPS/compliance, hostile-root/rollback protection, or deployment follows.
+| ADR 0013; lifecycle `002`; custody `017`; encryption `001`/`002`
 
 | MAGRAEAD v1
-| accepted design / encryption construction implemented restricted-locally
-| Exact bounded network-order AES-256-GCM envelope with provider-neutral scheme, original strict-UTF-8 handle bytes, 96-bit nonce, ciphertext, and 128-bit tag. Encryption `001` constructs it from exact domain canonical AAD for plaintext `0..1,048,576`; decryption parsing/authentication and uniform failure behavior remain unimplemented under `002`/`004`. It accepts no caller AAD and provides no valid-envelope anti-replay.
-| ADR 0013; encryption `001` implemented; `002`/`004` not implemented
+| accepted design / encryption construction and valid-envelope decryption implemented restricted-locally
+| Exact bounded network-order AES-256-GCM envelope with provider-neutral scheme, original strict-UTF-8 handle bytes, 96-bit nonce, ciphertext, and 128-bit tag. Encryption `001` constructs it from exact domain canonical AAD for plaintext `0..1,048,576`; decryption `002` authenticates and releases all plaintext only for a valid canonical envelope with exact embedded/requested handle and AAD binding. Uniform failure collapse/anti-oracle behavior remains unimplemented under `004`. It accepts no caller AAD and provides no valid-envelope anti-replay.
+| ADR 0013; encryption `001`/`002` implemented; `004` not implemented
 
 | MAGNONCE v1
 | accepted design / encryption `005` implemented and validated

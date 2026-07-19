@@ -35,17 +35,19 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
         properties {
           "Product families" "Standalone KMS; PKI+KMS"
           "Dependency rule" "Must not depend on certificate protocol types"
-          "Implementation evidence" "Restricted EC P-256 generation and lifecycle, signing, configured audited SIGN_CONTENT policy, durable local audit, replay, recovery, locking, and asymmetric terminal destruction have acceptance evidence. AES evidence now includes bounded canonical restricted-local encryption as well as generation, ordered admission, typed custody, and bounded MAGNONCE authority behavior."
-          "Typed custody evidence" "Schema 3 publishes and recovers exact RAW_AES_256 and ASYMMETRIC_PKCS8 material kinds, preserves nonce context and destruction material kind, and validates schema, shape, digest, checksum, and asymmetric private/public correspondence fail closed. Canonical encryption binds descriptor-backed RAW_AES_256 recovery to the exact request handle."
-          "Typed custody boundary" "This is restricted-local plaintext publication and recovery only. MAGNONCE uses a separate restricted-local authority. AES encryption is implemented only through the qualified local composition; lifecycle 008, decryption, production custody, HSM support, migration, rollback protection, deployment, authentication, compliance, and physical erasure remain absent."
+          "Implementation evidence" "Restricted EC P-256 generation and lifecycle, signing, configured audited SIGN_CONTENT policy, durable local audit, replay, recovery, locking, and asymmetric terminal destruction have acceptance evidence. AES evidence includes bounded canonical restricted-local encryption and authenticated decryption, generation, ordered admission, typed custody, and bounded MAGNONCE authority behavior."
+          "Typed custody evidence" "Schema 3 publishes and recovers exact RAW_AES_256 and ASYMMETRIC_PKCS8 material kinds, preserves nonce context and destruction material kind, and validates schema, shape, digest, checksum, and asymmetric private/public correspondence fail closed. Canonical AES operations bind descriptor-backed RAW_AES_256 recovery to the exact requested handle."
+          "Typed custody boundary" "This is restricted-local plaintext publication and recovery only. MAGNONCE uses a separate restricted-local authority. AES encryption and authenticated decryption are implemented only through qualified local compositions; lifecycle 008, production custody, HSM support, migration, rollback protection, deployment, authentication, compliance, and physical erasure remain absent."
           "Canonical encryption evidence" "REQ-KMS-ENCRYPTION-001 validates real AES-256-GCM encryption for plaintext lengths 0 through 1,048,576 after authorization, lifecycle, intrinsic usage, and configured-policy admission. The shared lifecycle lease spans exact custody recovery, durable nonce reservation, provider completion, canonical frame-v4 key-use audit, and response-release authorization."
           "Canonical encryption format" "The infrastructure-only JCA AES/GCM/NoPadding adapter receives exact domain-derived canonical AAD and returns ciphertext plus a detached 16-byte tag. The application encodes the bounded MAGRAEAD v1 envelope only after complete provider success."
           "Canonical encryption failures" "Oversize plaintext is rejected before admission or durable effects. Provider, malformed-result, and audit failures withhold the envelope; every acknowledged or recovery-visible MAGNONCE reservation remains burned."
+          "Canonical decryption evidence" "REQ-KMS-ENCRYPTION-002 validates authenticated all-or-nothing decryption of complete valid MAGRAEAD v1 envelopes. Admission holds one lifecycle lease, recovers exact descriptor-bound RAW_AES_256 custody, and requires exact requested and embedded KeyHandle equality plus canonical AAD."
+          "Canonical decryption release" "The restricted JCA adapter contains provisional plaintext until doFinal authenticates the complete ciphertext and tag. Canonical KEY_USED_FOR_DECRYPT frame v4 is forced and release is authorized before complete plaintext crosses the application boundary. Decrypt neither reserves nor changes MAGNONCE."
           "MAGNONCE evidence" "REQ-KMS-ENCRYPTION-005 validates bounded initialization, reservation, terminal CLOSED state, positive stale retry, constant-work recovery, lifecycle closure, and in-process drain for one KMS process on one qualified owner-only Linux host-local POSIX root."
           "MAGNONCE native boundary" "Transitions use Linux libc renameat2(RENAME_NOREPLACE) through JNA 5.19.1. Runtime checks bind the exact native provider, root, device, Linux mount, storage stack, OS identity, and a fresh externally governed attestation."
-          "MAGNONCE nonclaims" "The authority component alone performs no AES-GCM or envelope work. The composed restricted encryption path adds no lifecycle 008 completion, cross-process or cross-host operation, NFS or shared storage, result replay, authentication, hostile-root or rollback resistance, HSM or FIPS assurance, compliance, or deployment claim."
+          "MAGNONCE nonclaims" "The authority component alone performs no AES-GCM or envelope work, and decryption does not consult or mutate it. The composed restricted AES paths add no lifecycle 008 completion, cross-process or cross-host operation, NFS or shared storage, result replay, caller authentication, hostile-root or rollback resistance, HSM or FIPS assurance, compliance, or deployment claim."
           "Configured-policy evidence" "REQ-KMS-KEY-POLICY-001, -002, -005, and -006 validate deterministic operation-specific policy admission, pinned snapshots, DENY precedence, no-match denial, strict gate ordering, and durable PolicyEvaluationId denial evidence."
-          "AES policy-admission evidence" "REQ-KMS-KEY-POLICY-006 validates authorization, exact-handle custody recovery, ENABLED lifecycle, separate intrinsic ENCRYPT or DECRYPT usage, denial replay lookup, one pinned configured snapshot, and a typed void provider-entry handoff in order. REQ-KMS-ENCRYPTION-001 composes a request-scoped callback after those same gates while retaining the shared lifecycle lease."
+          "AES policy-admission evidence" "REQ-KMS-KEY-POLICY-006 validates authorization, exact-handle custody recovery, ENABLED lifecycle, separate intrinsic ENCRYPT or DECRYPT usage, denial replay lookup, one pinned configured snapshot, and a typed void provider-entry handoff in order. REQ-KMS-ENCRYPTION-001 and -002 compose request-scoped operation callbacks after those gates while retaining the shared lifecycle lease."
           "Configured-policy boundaries" "The standalone void handoff still accepts no operation payload and performs no cryptography. PolicyEvaluationId identifies denial commitment and replay only; operation idempotency, successful-result replay, production policy and authorization adapters, authentication, HSM support, and compliance remain absent."
           "Admission ordering" "Durable custody and recovery-index PENDING_AUDIT commit -> durable exact matching KEY_CREATED outbox commit -> durable recovery-index ENABLED transition -> release success."
           "Creation-audit evidence" "Evidence for REQ-KMS-KEY-AUDIT-001 establishes exactly one local KEY_CREATED event bound to the returned opaque KeyHandle, trusted caller input certificate-service, and occurredAt equal to KeyMetadata.createdAt. The event schema and raw outbox exclude private, secret, and PKCS#8 material; a fresh adapter reopen returns the exact event and unchanged bytes."
@@ -204,7 +206,7 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
           tags "Restricted", "Implemented"
           properties {
             "Decision lifecycle" "Accepted ADR 0013 design. This property is architecture metadata, not deployment, production-readiness, assurance, or compliance evidence."
-            "Requirement state" "REQ-KMS-ENCRYPTION-001, -003, and -005 are @implemented-and-validated. REQ-KMS-ENCRYPTION-002, -004, -006, and -007 remain @not-implemented."
+            "Requirement state" "REQ-KMS-ENCRYPTION-001, -002, -003, and -005 are @implemented-and-validated. REQ-KMS-ENCRYPTION-004, -006, and -007 remain @not-implemented."
             "Implemented slice" "REQ-KMS-ENCRYPTION-001 encrypts 0 through 1,048,576 plaintext bytes with real restricted-local AES-256-GCM. REQ-KMS-ENCRYPTION-005 separately supplies the bounded durable MAGNONCE authority and lifecycle composition."
             "Vocabulary" "AES_256 identifies key material; AES_256_GCM identifies the per-operation scheme and is not persisted as the key algorithm."
             "Admission boundary" "Authorization precedes a shared lifecycle lease, exact schema-3 RAW_AES_256 custody recovery, ENABLED and intrinsic ENCRYPT checks, and one pinned configured-policy decision. The lease remains held through release authorization."
@@ -212,11 +214,24 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
             "Input boundary" "Plaintext length 0 through 1,048,576 is admitted. A 1,048,577-byte input fails before admission, nonce reservation, terminal audit, or provider invocation."
             "KeyHandle boundary" "Uses 1..255 exact strict UTF-8 bytes without normalization, case folding, trimming, aliases, substitution, or replacement."
             "Failure boundary" "Provider failures, wrong result shape, and terminal-audit failure withhold the envelope. Once a nonce successor is acknowledged or recovered, later failure never restores that reservation."
-            "Decryption boundary" "REQ-KMS-ENCRYPTION-002 and -004 remain designed only; no decryption or plaintext-release behavior is claimed."
+            "Decryption boundary" "REQ-KMS-ENCRYPTION-002 is owned by the separate implemented DecryptContentUseCase. REQ-KMS-ENCRYPTION-004 failure collapse and anti-oracle behavior remain unclaimed."
             "Nonce failures" "Allocator unavailability returns ENCRYPTION_NONCE_ALLOCATION_FAILURE; permanent exhaustion behavior remains separately unpromoted under REQ-KMS-ENCRYPTION-006."
             "Release boundary" "Canonical local KEY_USED_FOR_ENCRYPT frame v4 is forced before MAGRAEAD envelope release. REQ-KMS-ENCRYPTION-007 remains not implemented as a complete independent requirement."
             "Lifecycle boundary" "REQ-KMS-KEY-LIFECYCLE-008 remains not implemented."
             "Scope boundary" "No API authentication, production or distributed operation, rollback or hostile-root resistance, WORM or external archive, HSM or FIPS assurance, compliance, exact replay or idempotency, or memory-forensic erasure is claimed."
+          }
+        }
+        decryptionService = component "DecryptContentUseCase" "Authenticates one complete valid MAGRAEAD v1 envelope and gates release of complete plaintext." "Java 21 application component (implemented restricted-local slice)" {
+          tags "Restricted", "Implemented"
+          properties {
+            "Requirement state" "REQ-KMS-ENCRYPTION-002 is @implemented-and-validated. REQ-KMS-ENCRYPTION-004, -006, and -007 and REQ-KMS-KEY-LIFECYCLE-008 remain unimplemented or absent."
+            "Valid-envelope scope" "The evidence is bounded to complete strictly valid MAGRAEAD v1 AES_256_GCM envelopes with plaintext lengths 0 through 1,048,576. It makes no error-collapse or anti-oracle claim."
+            "Admission and custody" "Authorization precedes one authoritative lifecycle lease, exact committed custody recovery, ENABLED and intrinsic DECRYPT checks, and one pinned configured-policy ALLOW. The restricted JCA adapter then loads exact descriptor-bound schema-3 RAW_AES_256 material for the requested KeyHandle."
+            "Envelope binding" "Strict parsing must preserve canonical envelope bytes. The embedded KeyHandle must equal the exact requested KeyHandle, and the provider receives canonical AAD derived from the encoded MAGRAEAD v1 header, handle, and ciphertext length."
+            "Authentication boundary" "The JCA adapter contains every provisional plaintext byte from update and supplies the detached tag to doFinal. No plaintext becomes releasable until doFinal authenticates the complete ciphertext and tag and the assembled plaintext has the exact ciphertext length."
+            "Audit and release" "After provider authentication, the restricted local outbox appends and forces canonical KEY_USED_FOR_DECRYPT frame v4. A plaintext-free release port then authorizes release before the complete plaintext is returned; the lifecycle lease remains held through result construction and release."
+            "MAGNONCE boundary" "Decryption does not reserve, consume, rewrite, or otherwise change MAGNONCE authority state."
+            "Explicit boundaries" "No API authentication, production or distributed operation, cross-host support, WORM or external archive, hostile-root or rollback protection, HSM or FIPS assurance, compliance, or production-readiness claim is made."
           }
         }
         aeadAuthorizationPort = component "AES Operation Authorization Port" "Authorizes exact ENCRYPT or DECRYPT admission before metadata access; caller identity is trusted input, not authentication." "Java 21 application contract (implemented)" {
@@ -233,9 +248,9 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
             "Intrinsic metadata" "A mismatched recovered KeyHandle fails before denial lookup, snapshot read, or provider entry. Configured ALLOW never adds a missing intrinsic usage, and no generic ENCRYPT_DECRYPT value exists."
             "Configured policy" "A replay miss reads exactly one immutable snapshot. Matching DENY takes precedence over ALLOW; no matching operation rule denies with an empty denying-rule list."
             "Durable denial" "The real restricted-local format-2 adapter commits canonical POLICY_DENIED_OPERATION evidence before KEY_POLICY_DENIED. Exact denial replay preserves original fields and bytes; conflicting identity or unavailable commitment fails closed before provider entry."
-            "Provider handoff" "The REQ-KMS-KEY-POLICY-006 ALLOW path calls one operation-specific void handoff with KeyHandle and AES_256_GCM. REQ-KMS-ENCRYPTION-001 instead composes an admitted request callback after the same gates while retaining the authoritative lifecycle lease."
+            "Provider handoff" "The REQ-KMS-KEY-POLICY-006 ALLOW path calls one operation-specific void handoff with KeyHandle and AES_256_GCM. REQ-KMS-ENCRYPTION-001 and -002 instead compose admitted request callbacks after the same gates while retaining the authoritative lifecycle lease."
             "Replay boundary" "PolicyEvaluationId is only configured-denial commitment and replay identity. No AES operation identity, operation idempotency, successful-result persistence, or success replay is implemented."
-            "Explicit nonclaims" "This admission component does not own plaintext, ciphertext, nonce, AAD, tag, envelope encoding, terminal audit, or provider cryptography. REQ-KMS-ENCRYPTION-002, -004, -006, and -007; production wiring; authentication; HSM or PKCS #11 support; deployment; assurance; and compliance remain absent."
+            "Explicit nonclaims" "This admission component does not own plaintext, ciphertext, nonce, AAD, tag, envelope encoding, terminal audit, or provider cryptography. REQ-KMS-ENCRYPTION-004, -006, and -007; production wiring; authentication; HSM or PKCS #11 support; deployment; assurance; and compliance remain absent."
           }
         }
         aesProviderEntryPort = component "AES Provider Entry Port" "Void operation-specific handoff proving ordered admission; it defines no AES-GCM inputs, outputs, or provider implementation." "Java 21 application contract (implemented test seam)" {
@@ -266,7 +281,7 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
             "Authority file boundary" "The sole authority entry is a no-follow regular KMS-owned mode-0600 file with link count one and stable identity."
             "UUID boundary" "The fresh UUIDv4 is an ABA transition token only; it is not nonce material, identity, authorization, audit, replay, or uniqueness evidence."
             "Legacy boundary" "The earlier growing MAGNONCE append-journal design is an explicitly historical rejected attempt. Its paths and bytes fail closed without migration or repair."
-            "Cryptographic boundary" "This custody and MAGNONCE adapter performs no JCA cryptography or envelope encoding. REQ-KMS-ENCRYPTION-001 composes it with the separate JCA adapter and canonical application envelope path. No decryption, result replay, or authentication is claimed."
+            "Cryptographic boundary" "This custody and MAGNONCE adapter performs no JCA cryptography or envelope encoding. REQ-KMS-ENCRYPTION-001 composes it for nonce allocation; REQ-KMS-ENCRYPTION-002 uses separate custody and JCA decryption paths and leaves MAGNONCE unchanged. No result replay or caller authentication is claimed."
             "Platform nonclaims" "No migration, NFS or shared storage, multi-process or multi-node operation, failover, hostile-root or rollback resistance, production deployment, HSM or FIPS assurance, compliance, or memory-forensic erasure is claimed."
           }
         }
@@ -282,16 +297,44 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
           properties {
             "Mapping boundary" "Validates AES_256_GCM, a 12-byte MAGNONCE value, exact domain canonical AAD, descriptor-bound 32-byte RAW_AES_256 custody, equal-length ciphertext, and a detached 16-byte tag. JCA vocabulary and raw key bytes remain inside infrastructure."
             "Failure boundary" "Malformed inputs, custody failures, JCA failures, and wrong combined-result shape collapse to ENCRYPTION_PROVIDER_FAILURE without an operation result."
-            "Nonclaim" "No decryption, production provider integration, HSM, rollback resistance, FIPS assurance, compliance, deployment, or memory-forensic erasure is claimed."
+            "Nonclaim" "No decryption is implemented by this encryption adapter. No production provider integration, HSM, rollback resistance, FIPS assurance, compliance, deployment, or memory-forensic erasure is claimed."
+          }
+        }
+        aeadDecryptionPort = component "AesGcmDecryptionPort" "Accepts one complete admitted AES-GCM envelope and returns plaintext only after provider authentication." "Java 21 outbound port (implemented restricted slice)" {
+          tags "Contract", "Implemented"
+          properties {
+            "Input boundary" "Accepts the exact requested KeyHandle, AES_256_GCM, 12-byte nonce, canonical AAD, bounded ciphertext, and detached 16-byte tag. It exposes no provisional output contract."
+            "Result boundary" "Returns only complete plaintext with length equal to ciphertext after provider authentication. JCA and PKCS #11 vocabulary do not cross the port."
+          }
+        }
+        jcaAeadDecryptionAdapter = component "RestrictedLocalJcaAesGcmDecryptionAdapter" "Authenticates restricted-local AES_256_GCM input with Java AES/GCM/NoPadding." "Java 21 JCA outbound adapter (implemented restricted slice)" {
+          tags "Adapter", "Restricted", "Implemented"
+          properties {
+            "Custody and mapping" "Requires AES_256_GCM, a 12-byte nonce, exact canonical AAD for the requested handle and ciphertext length, a detached 16-byte tag, and exact descriptor-bound 32-byte RAW_AES_256 custody."
+            "Authentication boundary" "Provisional update output remains private. The tag is passed to doFinal, and no plaintext returns until doFinal authenticates the complete input and the assembled result has exact no-padding length."
+            "Explicit boundaries" "This is restricted-local JCA behavior only. No production provider, HSM or PKCS #11 path, rollback or hostile-root protection, FIPS assurance, compliance, deployment, or memory-forensic erasure is claimed."
           }
         }
         aeadAuditPort = component "EncryptionTerminalAuditPort" "Commits successful encryption-use evidence before an envelope becomes releasable." "Java 21 outbound port (implemented restricted slice)" {
           tags "Contract", "Implemented"
           properties {
-            "Implementation boundary" "REQ-KMS-ENCRYPTION-001 uses the real restricted-local key-audit adapter. REQ-KMS-ENCRYPTION-007 remains unpromoted; DECRYPT audit and release behavior remain absent."
+            "Implementation boundary" "REQ-KMS-ENCRYPTION-001 uses this encryption port with the real restricted-local key-audit adapter. REQ-KMS-ENCRYPTION-002 uses the separate DecryptionTerminalAuditPort with that adapter. REQ-KMS-ENCRYPTION-007 remains incomplete."
             "Release gate" "A successful provider result is not releasable until canonical KEY_USED_FOR_ENCRYPT frame v4 has been appended and forced."
             "Failure boundary" "Audit commit failure returns ENCRYPTION_AUDIT_COMMIT_FAILURE, withholds the envelope, and does not roll back the consumed nonce reservation."
             "Secrecy boundary" "The event contains exact handle, caller, ENCRYPT, AES_256_GCM, SUCCESS, and timestamp; it excludes plaintext, ciphertext, envelope, nonce, tag, key material, provider details, credentials, and transport identifiers."
+          }
+        }
+        decryptionAuditPort = component "DecryptionTerminalAuditPort" "Commits successful decryption-use evidence before plaintext release authorization." "Java 21 outbound port (implemented restricted slice)" {
+          tags "Contract", "Implemented"
+          properties {
+            "Release gate" "The implemented path requires canonical KEY_USED_FOR_DECRYPT frame v4 to be appended and forced before complete plaintext release is authorized."
+            "Requirement boundary" "This is evidence within REQ-KMS-ENCRYPTION-002. REQ-KMS-ENCRYPTION-007 remains not implemented as a complete independent requirement."
+          }
+        }
+        decryptionResponseReleasePort = component "DecryptionResponseReleasePort" "Authorizes plaintext release without receiving plaintext or provider state." "Java 21 application contract (implemented test seam)" {
+          tags "Contract", "Implemented"
+          properties {
+            "Boundary" "Receives only the exact KeyHandle after provider authentication and terminal audit force. No production response or delivery adapter is implemented."
           }
         }
         keyUseAuthorizationPort = component "AuditedSigningAuthorizationPort" "Injected authorization contract used before lifecycle, intrinsic usage, policy, or provider entry; it does not authenticate callers." "Java 21 application contract (implemented)" {
@@ -356,7 +399,7 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
             "Local limitation" "Owner-only local files and checksums remain mutable, non-WORM, rollback-vulnerable local evidence. No hostile-rollback resistance, external archive, delivery acknowledgement, retention, legal hold, export, or compliance claim is added."
           }
         }
-        auditService = component "Audit Service" "Restricted local components persist key-lifecycle, signing, policy-denial, and AES encryption-use evidence." "Application/domain boundary" {
+        auditService = component "Audit Service" "Restricted local components persist key-lifecycle, signing, policy-denial, and AES key-use evidence." "Application/domain boundary" {
           tags "Partial"
         }
         keyRepository = component "Key Metadata Repository" "Planned provider-neutral metadata query boundary for cryptographic orchestration; it does not own key custody." "Java 21 outbound port (planned)" {
@@ -375,15 +418,16 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
         keyAuditPort = component "KeyAuditPort and KeyAuditQueryPort" "Implemented provider-neutral application contracts for recording KEY_CREATED and querying exact committed-event existence during read-only reconciliation. REQ-KMS-KEY-AUDIT-001 validates one non-secret event whose type, returned opaque handle, trusted caller input, and occurredAt equal to metadata.createdAt are preserved exactly across fresh reopen. Those matching fields are not a stable generation request/event identity or an idempotent result-replay contract, and the supplied caller is not authenticated by this port." "Java application outbound ports (implemented restricted slice)" {
           tags "Contract", "Implemented"
         }
-        durableLocalAuditOutboxAdapter = component "RestrictedLocalKeyAuditOutboxAdapter" "Appends and forces canonical key-lifecycle and AES encryption-use frames in restricted local storage." "Java 21 outbound adapter (implemented restricted outbox)" {
+        durableLocalAuditOutboxAdapter = component "RestrictedLocalKeyAuditOutboxAdapter" "Appends and forces canonical key-lifecycle and AES key-use frames in restricted local storage." "Java 21 outbound adapter (implemented restricted outbox)" {
           tags "Adapter", "Restricted", "Implemented"
           properties {
             "Identity-first destruction append" "Under the process and file locks, parse committed records, reject a torn tail, resolve DestructionOperationId, and compare complete event content before capacity checks, append positioning, write, or force."
             "Conflict preservation" "Same destruction identity with different content returns AUDIT_EVENT_IDENTITY_CONFLICT with no write or force; the original event and file bytes remain authoritative across adapter reopen."
             "Idempotent destruction replay" "Same destruction identity with identical content returns before capacity checks, append positioning, write, or force."
             "Creation-event evidence" "Exactly one KEY_CREATED frame preserves the returned opaque handle, trusted caller input certificate-service, and metadata creation instant; neither its schema nor raw outbox contains private, secret, or generated PKCS#8 material, and fresh reopen recovers the exact event and unchanged bytes."
-            "Encryption-event evidence" "REQ-KMS-ENCRYPTION-001 appends canonical typed KEY_USED_FOR_ENCRYPT frame v4 with exact handle, caller, ENCRYPT, AES_256_GCM, SUCCESS, and timestamp, then forces the selected no-follow descriptor before envelope release. Existing format-1 header and frame versions 1 through 3 remain unchanged."
-            "Descriptor boundary" "The owner-only file and selected descriptor are identity-checked before and after bounded parse, positioning, write, and force. Malformed, changed, or failed boundaries withhold output without repairing or rolling back the already burned nonce."
+            "Encryption-event evidence" "REQ-KMS-ENCRYPTION-001 appends canonical typed KEY_USED_FOR_ENCRYPT frame v4 with exact handle, caller, ENCRYPT, AES_256_GCM, SUCCESS, and timestamp, then forces the selected no-follow descriptor before envelope release."
+            "Decryption-event evidence" "REQ-KMS-ENCRYPTION-002 appends canonical typed KEY_USED_FOR_DECRYPT frame v4 with exact handle, caller, DECRYPT, AES_256_GCM, SUCCESS, and timestamp, then forces the selected no-follow descriptor before plaintext release authorization. Existing format-1 header and frame versions 1 through 3 remain unchanged."
+            "Descriptor boundary" "The owner-only file and selected descriptor are identity-checked before and after bounded parse, positioning, write, and force. Failed boundaries withhold output; encryption never restores a burned nonce, while decryption does not touch MAGNONCE."
             "Security limitation" "Owner-only POSIX permissions and unauthenticated SHA-256 frame checksums do not make the file immutable, tamper-evident against a privileged actor, rollback-protected, or WORM."
             "Operational limitation" "No external delivery, acknowledgement, archive, retention policy, audit review workflow, hostile-root resistance, or compliance evidence is implemented."
           }
@@ -391,7 +435,7 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
         clock = component "Clock" "Injected time source used by GenerateKeyUseCase to set key metadata createdAt. The validated acceptance runtime uses a fixed Clock." "java.time.Clock (implemented dependency)" {
           tags "Contract", "Implemented"
         }
-        cryptoOperationPorts = component "Provider-Neutral Cryptographic Operation Contracts" "KMS-owned ports for signing, verification, prehashed signing, and restricted AES-GCM encryption." "Java 21 outbound ports" {
+        cryptoOperationPorts = component "Provider-Neutral Cryptographic Operation Contracts" "KMS-owned ports for signing, verification, prehashed signing, and restricted AES-GCM operations." "Java 21 outbound ports" {
           tags "Contract", "Partial"
         }
         jcaContentSignatureAdapters = component "JCA Signature Adapters" "Restricted JCA adapters implement content signing, verification, and no-digest prehashed signing against plaintext local custody." "Java 21 JCA outbound adapters" {
@@ -417,8 +461,8 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
             "Custody format" "Unencrypted PKCS#8 or exact raw AES-256 plaintext; the recovery journal is local custody and lifecycle recovery metadata, not security audit evidence."
             "Implemented ADR 0010 destruction mapping" "For asymmetric material, the adapter validates a present final path and committed PKCS#8 digest without following links, closes its descriptor, wipes temporary bytes, rechecks identity, unlinks, and fsyncs the custody directory. Authorized recovery trusts an absent path only through matching durable DESTROYING identity and forces the directory again."
             "Destruction non-claims" "The typed report explicitly disclaims NIST SP 800-88 clear, purge, destroy, and cryptographic erase; NIST SP 800-57 removal of all physical or electronic traces; FIPS 140-3 validated zeroization; ETSI conformity; forensic irrecoverability; and removal from filesystem journals, remapped or overprovisioned cells, snapshots, replicas, backups, escrow, swap, crash dumps, or process memory."
-            "Encryption access" "REQ-KMS-ENCRYPTION-001 loads exact schema-3 RAW_AES_256 material through a no-follow descriptor whose identity is revalidated around bounded reads. The restricted JCA adapter receives only the exact requested key bytes after complete custody validation."
-            "Limitations" "Race-resistant directory-relative deletion, cross-process drain, AES lifecycle 008 and destruction, decryption, migration, production or encrypted custody, HSM support, authentication, deployment, rollback protection, physical erasure, managed-copy disposition, memory-forensic erasure, and compliance remain unimplemented. MAGNONCE transitions are owned by the separate restricted-local authority adapter."
+            "AES operation access" "REQ-KMS-ENCRYPTION-001 and -002 load exact schema-3 RAW_AES_256 material through a no-follow descriptor whose identity is revalidated around bounded reads. The restricted JCA adapters receive only the exact requested key bytes after complete custody validation."
+            "Limitations" "Race-resistant directory-relative deletion, cross-process drain, AES lifecycle 008 and destruction, migration, production or encrypted custody, HSM support, authentication, deployment, rollback protection, physical erasure, managed-copy disposition, memory-forensic erasure, and compliance remain unimplemented. MAGNONCE transitions are owned by the separate restricted-local authority adapter."
           }
         }
         encryptedSoftwareKeyStoreAdapter = component "EncryptedSoftwareKeyStoreAdapter" "Planned portable software custody adapter for encrypted software-held key material; it is distinct from the initial plaintext development/bootstrap adapter." "Outbound adapter (planned)" {
@@ -465,7 +509,7 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
           "Recovery validation" "Unknown, malformed, mismatched, corrupt, or ambiguous schema-3 records and custody objects fail closed without publication, recovery, listing, read, or cryptographic admission."
           "Legacy boundary" "Schemas 1 and 2 remain implicit asymmetric PKCS#8 and are neither rewritten nor migrated to schema 3."
           "Destruction boundary" "Existing restricted asymmetric destruction and replay remain implemented. Schema-3 destruction records retain material kind, but AES lifecycle 008 destruction is not implemented."
-          "AES scope boundary" "Initial fixed-field and counter-zero persistence, bounded MAGNONCE authority behavior, descriptor-bound RAW_AES_256 loading, and restricted canonical encryption are implemented. AES lifecycle 008, decryption, production deployment, rollback resistance, HSM assurance, and compliance remain absent."
+          "AES scope boundary" "Initial fixed-field and counter-zero persistence, bounded MAGNONCE authority behavior, descriptor-bound RAW_AES_256 loading, restricted canonical encryption, and authenticated decryption are implemented. AES lifecycle 008, production deployment, rollback resistance, HSM assurance, and compliance remain absent."
         }
       }
 
@@ -493,8 +537,8 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
           "Key lifecycle evidence" "Bounded KEY_CREATED evidence and identity-first KEY_DESTROYED behavior are implemented in the restricted local key-audit adapter."
           "Signing evidence" "The signing-specific outbox allocates immutable primary/recovery slots for KEY_SIGNING_INTENT and one terminal success, failure, or uncertainty event. Exact replay payloads remain outside audit."
           "Policy-denial evidence" "Format-2 immutable 8576-byte PolicyEvaluationId extents implement canonical denial commitment, exact no-op replay, conflict refusal, and fail-closed force, tear, corruption, capacity, filesystem, and strict UTF-8 behavior."
-          "ADR 0013 extension" "REQ-KMS-ENCRYPTION-001 implements canonical KEY_USED_FOR_ENCRYPT frame v4 in RestrictedLocalKeyAuditOutboxAdapter while preserving the format-1 header and frame versions 1 through 3. The selected descriptor is identity-checked before and after append and force."
-          "AES scope boundary" "The restricted encryption path forces frame-v4 evidence before envelope release. REQ-KMS-ENCRYPTION-007 remains not implemented as a complete requirement; DECRYPT audit, deployment, external delivery, WORM, rollback resistance, assurance, and compliance remain absent."
+          "ADR 0013 extension" "REQ-KMS-ENCRYPTION-001 and -002 implement canonical KEY_USED_FOR_ENCRYPT and KEY_USED_FOR_DECRYPT frame v4 in RestrictedLocalKeyAuditOutboxAdapter while preserving the format-1 header and frame versions 1 through 3. The selected descriptor is identity-checked before and after append and force."
+          "AES scope boundary" "Restricted encryption forces frame-v4 evidence before envelope release; restricted authenticated decryption forces it before plaintext release authorization. REQ-KMS-ENCRYPTION-007 remains incomplete; deployment, external delivery, WORM, rollback resistance, assurance, and compliance remain absent."
           "Not an archive" "Local permissions and checksums do not establish immutable external evidence, WORM storage, privileged-tamper resistance, hostile-rollback protection, external delivery, retention, or compliance."
         }
       }
@@ -549,6 +593,7 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
     consumer -> aeadPolicyAdmission "requests ordered AES admission in process; no AES operation result is returned"
     aeadPolicyAdmission -> consumer "returns ALLOW handoff completion or a typed admission failure"
     consumer -> encryptionService "requests bounded encryption in process; no delivery API is implemented" "Provider-neutral application contract"
+    consumer -> decryptionService "requests valid-envelope decryption in process; no delivery API exists" "Provider-neutral application contract"
     complianceOfficer -> auditService "reviews key-operation evidence through a future delivery adapter"
 
     signingService -> policyAllowedSignContent "invokes policy-enforced audited SIGN_CONTENT"
@@ -608,6 +653,7 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
     aeadPolicyAdmission -> policyDomainModel "evaluates configured ENCRYPT or DECRYPT policy"
     aeadPolicyAdmission -> aesProviderEntryPort "calls the typed void handoff only after ALLOW"
     encryptionService -> aeadPolicyAdmission "executes ordered ENCRYPT admission while retaining the shared lifecycle lease" "Provider-neutral application contract"
+    decryptionService -> aeadPolicyAdmission "executes ordered DECRYPT admission while retaining the lifecycle lease" "Provider-neutral application contract"
     encryptionService -> restrictedLocalAesCustodyAdapter "reserves one durable bound MAGNONCE value" "MAGNONCE v1 application boundary"
     restrictedLocalAesCustodyAdapter -> plainFileKeyStore "validates RAW_AES_256 custody context" "Restricted local custody access"
     restrictedLocalAesCustodyAdapter -> magnonceAuthorityStore "initializes, transitions, and recovers per-key authorities" "Qualified owner-only local POSIX access"
@@ -623,6 +669,14 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
     encryptionService -> aeadAuditPort "requires durable encryption-use audit before envelope release" "Provider-neutral audit contract"
     encryptionService -> durableLocalAuditOutboxAdapter "commits KEY_USED_FOR_ENCRYPT through the audit port" "Restricted local audit mapping"
     durableLocalAuditOutboxAdapter -> aeadAuditPort "implements canonical frame-v4 encryption-use commitment" "Provider-neutral audit contract"
+    decryptionService -> aeadDecryptionPort "depends on complete authenticated decryption" "Provider-neutral AES-GCM contract"
+    decryptionService -> jcaAeadDecryptionAdapter "supplies matched handle, nonce, canonical AAD, ciphertext, and tag" "Java 21 AES-GCM mapping"
+    jcaAeadDecryptionAdapter -> aeadDecryptionPort "implements authenticated decryption with AES/GCM/NoPadding" "Java 21 JCA"
+    jcaAeadDecryptionAdapter -> plainFileKeyStoreAdapter "loads descriptor-bound RAW_AES_256 custody" "Restricted local custody access"
+    decryptionService -> decryptionAuditPort "requires forced decrypt evidence before release authorization" "Provider-neutral audit contract"
+    decryptionService -> durableLocalAuditOutboxAdapter "commits canonical KEY_USED_FOR_DECRYPT frame v4" "Restricted local audit mapping"
+    durableLocalAuditOutboxAdapter -> decryptionAuditPort "implements canonical frame-v4 decrypt commitment" "Provider-neutral audit contract"
+    decryptionService -> decryptionResponseReleasePort "authorizes complete plaintext release after audit" "Provider-neutral release contract"
     keyService -> keyCustodyPort "depends on the provider-neutral key generation and custody contract"
     plainFileKeyStoreAdapter -> keyCustodyPort "implements restricted generation, one/all recovery, and lifecycle-transition custody contracts"
     keyService -> plainFileKeyStoreAdapter "invokes the explicitly selected implementation through KeyCustodyPort"
@@ -664,6 +718,7 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
     keyClientAccess -> keyUseAdmissionCoordinator "shares implemented in-process cryptographic-use admission and release with destruction"
     signingService -> keyUseAdmissionCoordinator "has planned integration with the in-process admission lease; the implemented content and prehashed signing paths do not yet acquire it"
     encryptionService -> keyUseAdmissionCoordinator "coordinates per-handle admission before provider capability access" "Per-handle lifecycle coordination"
+    decryptionService -> keyUseAdmissionCoordinator "holds the per-handle lease through authenticated release" "Per-handle lifecycle coordination"
     plainFileKeyStoreAdapter -> keyDestructionStatePort "implements restricted lifecycle-journal persistence and lookup for established DESTROYING operations and permanent replayable DESTROYED tombstones"
     plainFileKeyStoreAdapter -> keyDestructionPort "implements present-path unlink or established absent-path recognition followed by custody-directory fsync"
     plainFileKeyStoreAdapter -> destructionAssurance "constructs the bounded restricted-plaintext assurance report carried by its destruction receipt"
@@ -791,7 +846,7 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
       autoLayout lr
     }
 
-    component kms "KmsComponents" "C3 KMS components for lifecycle, signing, policy, custody, MAGNONCE, restricted encryption, and designed decryption." {
+    component kms "KmsComponents" "C3 KMS components for lifecycle, signing, policy, custody, MAGNONCE, and restricted AES operations." {
       include *
       autoLayout lr
     }
@@ -853,11 +908,21 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
       autoLayout lr
     }
 
-    dynamic kms "KmsAeadDecryptionRuntime" "Designed decryption path only. REQ-KMS-ENCRYPTION-002, -004, and -007 remain absent; no authenticated plaintext result is implemented." {
-      encryptionService -> aeadPolicyAdmission "1. Requires ordered DECRYPT admission"
-      aeadPolicyAdmission -> aesProviderEntryPort "2. Reaches the void handoff without cryptography"
-      encryptionService -> aeadProviderPort "3. Reserves a future authenticated-decryption extension"
-      encryptionService -> aeadAuditPort "4. Reserves a future DECRYPT audit extension"
+    dynamic kms "KmsAeadDecryptionRuntime" "REQ-KMS-ENCRYPTION-002 valid canonical MAGRAEAD v1 authenticated all-or-nothing path only. Plaintext stays private through doFinal and forced canonical v4 audit; MAGNONCE is unchanged. REQ-004/006/007 and lifecycle 008 remain absent." {
+      consumer -> decryptionService "1. Supplies a valid canonical envelope and exact requested handle"
+      decryptionService -> aeadPolicyAdmission "2. Starts ordered admission and holds one lifecycle/admission lease"
+      aeadPolicyAdmission -> aeadAuthorizationPort "3. Authorizes exact DECRYPT use"
+      aeadPolicyAdmission -> keyCustodyPort "4. Recovers exact committed key metadata"
+      aeadPolicyAdmission -> keyLifecycleModel "5. Requires ENABLED and intrinsic DECRYPT"
+      aeadPolicyAdmission -> activePolicySnapshotPort "6. Pins one configured-policy snapshot"
+      aeadPolicyAdmission -> policyDomainModel "7. Requires configured DECRYPT ALLOW"
+      decryptionService -> jcaAeadDecryptionAdapter "8. Supplies equal embedded/requested handle and canonical AAD"
+      jcaAeadDecryptionAdapter -> plainFileKeyStoreAdapter "9. Loads descriptor-bound RAW_AES_256 material"
+      jcaAeadDecryptionAdapter -> decryptionService "10. Returns plaintext only after doFinal authenticates all ciphertext and tag"
+      decryptionService -> durableLocalAuditOutboxAdapter "11. Commits canonical KEY_USED_FOR_DECRYPT frame v4"
+      durableLocalAuditOutboxAdapter -> durableLocalAuditOutbox "12. Appends and forces the selected descriptor"
+      decryptionService -> decryptionResponseReleasePort "13. Authorizes complete plaintext release after audit"
+      decryptionService -> consumer "14. Releases exact complete plaintext while holding the lease"
       autoLayout lr
     }
 
