@@ -121,7 +121,7 @@ Feature: KMS Key Lifecycle Management
     And ordinary key listing, metadata read, and every cryptographic operation treat the KeyHandle as unavailable
     And restart preserves the same terminal unavailability and prevents recovery of the KeyHandle as a live key
 
-  @functional-requirement @non-functional-requirement @not-implemented @adr-0013 @REQ-KMS-KEY-LIFECYCLE-008
+  @functional-requirement @non-functional-requirement @implemented-and-validated @adr-0013 @REQ-KMS-KEY-LIFECYCLE-008
   Scenario: Apply lifecycle and exhaustion boundaries to AES keys
     Given restricted-local custody contains separate AES_256 keys in ENABLED, DISABLED, DESTROYING, and nonce-exhausted conditions
     And historical MAGRAEAD version 1 envelopes exist for those keys
