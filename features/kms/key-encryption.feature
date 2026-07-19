@@ -70,7 +70,7 @@ Feature: Bounded Provider-Neutral AES-256-GCM Encryption
     And final GCM tag verification authenticates the complete ciphertext and tag before output becomes releasable
     And KMS returns exactly the original plaintext bytes of "hello-world" with no partial or additional output
 
-  @functional-requirement @non-functional-requirement @not-implemented @adr-0013 @REQ-KMS-ENCRYPTION-003
+  @functional-requirement @non-functional-requirement @implemented-and-validated @adr-0013 @REQ-KMS-ENCRYPTION-003
   Scenario Outline: Stop at a missing intrinsic AES usage before configured policy or provider entry
     Given authorization allows an AES_256_GCM "<operation>" request
     And the AES_256 key is ENABLED with intrinsic usages "<intrinsic-usages>"
