@@ -153,12 +153,12 @@ Status: confirmed/planned terms from Chapter 1, repository policy, C4 model, and
 
 | KMS key algorithm
 | implementation-informed EC and AES vocabulary
-| Provider-neutral KMS key algorithm identity. The restricted adapter generates actual EC P-256 key pairs and AES-256 secret keys. `AES_256` identifies exact 256-bit key material and remains separate from operation scheme `AES_256_GCM`; policy `006` uses the scheme only to type admission and a void provider-entry handoff. No AES-GCM cryptographic operation or production-assurance claim follows.
+| Provider-neutral KMS key algorithm identity. The restricted adapter generates actual EC P-256 key pairs and AES-256 secret keys. `AES_256` identifies exact 256-bit key material and remains separate from operation scheme `AES_256_GCM`; encryption `001` implements the scheme only for bounded restricted-local encryption. No production-assurance, decryption, HSM/FIPS, or compliance claim follows.
 | `trust-engine-kms-domain`, JavaSpec evidence, ADR 0013
 
 | KMS key usage
-| implementation-informed signing and AES-admission vocabulary
-| Provider-neutral intrinsic capability intent in `KeyMetadata`. `KmsKeyUsage.SIGN` gates signing operations. Separate `ENCRYPT` and `DECRYPT` usages are implemented as intrinsic gates in policy `006`; encryption `003` validates that opposite usage cannot grant the requested operation and that missing usage returns typed `KEY_USAGE_DENIED` after authorization and recovered `ENABLED` lifecycle but before configured policy, MAGNONCE, or provider entry. No aggregate `ENCRYPT_DECRYPT` exists. This is admission denial, not AES-GCM cryptography or a provider result.
+| implementation-informed signing and AES-operation vocabulary
+| Provider-neutral intrinsic capability intent in `KeyMetadata`. `KmsKeyUsage.SIGN` gates signing operations. Separate `ENCRYPT` and `DECRYPT` usages are implemented as intrinsic gates in policy `006`; encryption `003` validates the denial boundary, and encryption `001` composes successful `ENCRYPT` admission into restricted-local AES-GCM encryption. No aggregate `ENCRYPT_DECRYPT` exists, and no decryption implementation follows.
 | `KeyMetadata`, `REQ-KMS-SIGNING-003`, `REQ-KMS-ENCRYPTION-003`, JavaSpec and Cucumber evidence, ADRs 0012/0013
 
 | Configured key policy
@@ -167,8 +167,8 @@ Status: confirmed/planned terms from Chapter 1, repository policy, C4 model, and
 | ADRs 0012/0013; policy `001`, `002`, `005`, and `006` implemented and validated; `003`/`004` placeholders
 
 | Policy operation
-| implementation-informed signing and AES-admission vocabulary
-| Provider-neutral input/trust-boundary identity used by configured policy. `SIGN_CONTENT` means the caller supplies original bytes and selected `SHA_256_WITH_ECDSA` applies SHA-256 exactly once inside KMS/JCA before ECDSA. `SIGN_PREHASHED` means the caller supplies a 32-byte value asserted to be SHA-256; KMS validates algorithm and shape but cannot prove digest provenance, and a no-digest mechanism prevents double hashing. Independent `ENCRYPT` and `DECRYPT` operations are implemented for policy `006` admission and durable configured-denial identity; encryption `003` separately validates only their intrinsic usage-denial prefix. Neither claims cryptographic input, result, idempotency, or successful replay. Provider mechanisms never cross this boundary.
+| implementation-informed signing and AES-operation vocabulary
+| Provider-neutral input/trust-boundary identity used by configured policy. `SIGN_CONTENT` and `SIGN_PREHASHED` retain their distinct contracts. Independent `ENCRYPT` and `DECRYPT` operations are implemented for policy admission and durable denial identity; encryption `003` validates intrinsic denial, while encryption `001` composes successful `ENCRYPT` admission with bounded restricted-local cryptography. `DECRYPT` has no cryptographic result implementation, and neither operation claims idempotency or exact replay. Provider mechanisms never cross this boundary.
 | ADRs 0011 through 0013
 
 | `PolicyEvaluationId`
@@ -254,7 +254,7 @@ Status: confirmed/planned terms from Chapter 1, repository policy, C4 model, and
 | KMS key lifecycle state
 | implementation-informed / lifecycle vocabulary
 | Provider-neutral lifecycle vocabulary with stable wire identities `PENDING_AUDIT`, `ENABLED`, `DISABLED`, `DESTROYING`, and `DESTROYED`. Only `ENABLED` permits cryptographic use. Terminal destruction starts only from `ENABLED` or `DISABLED` and completes only from `DESTROYING`; invalid source transitions are rejected.
-| `trust-engine-kms-domain`, KMS JavaSpec 57/57, lifecycle `002`/`006`/`007`, custody `010` through `013`
+| `trust-engine-kms-domain`, KMS JavaSpec 65/65, lifecycle `002`/`006`/`007`, custody `010` through `013`
 
 | KMS key origin
 | implementation-informed / minimal vocabulary
@@ -267,24 +267,24 @@ Status: confirmed/planned terms from Chapter 1, repository policy, C4 model, and
 | `REQ-KMS-KEY-LIFECYCLE-001`/`002`, `features/kms/key-encryption.feature`, KMS source and Cucumber evidence, ADR 0013
 
 | Custody material kind
-| accepted design / implementation-informed for lifecycle `002` and custody `017`
-| Strict schema-3 custody token distinguishing `ASYMMETRIC_PKCS8` from `RAW_AES_256`. Schemas 1/2 retain historical implicit asymmetric PKCS #8 meaning. Lifecycle `002` implements restricted-local raw-AES generation/admission; custody `017` implements the 18-case typed publication/recovery matrix. Encryption `005` separately implements bounded MAGNONCE allocation only. No cryptographic encryption/decryption result, production custody, authentication, HSM/FIPS/compliance, hostile-root/rollback protection, or deployment follows.
+| accepted design / implementation-informed for lifecycle `002`, custody `017`, and encryption `001`
+| Strict schema-3 custody token distinguishing `ASYMMETRIC_PKCS8` from `RAW_AES_256`. Schemas 1/2 retain historical implicit asymmetric PKCS #8 meaning. Lifecycle `002` implements restricted-local raw-AES generation/admission; custody `017` implements typed publication/recovery; encryption `001` uses descriptor-bound raw AES only inside custody for restricted-local encryption. No decryption, production custody, authentication, HSM/FIPS/compliance, hostile-root/rollback protection, or deployment follows.
 | ADR 0013; lifecycle `002`; custody `017`
 
 | MAGRAEAD v1
-| accepted design / planned and unimplemented
-| Exact bounded network-order AES-256-GCM envelope with provider-neutral scheme, original strict-UTF-8 handle bytes, 96-bit nonce, ciphertext, and 128-bit tag. Canonical internal AAD binds its header fields and ciphertext length. Plaintext is at most 1,048,576 bytes and the envelope at most 1,048,877 bytes. It accepts no caller AAD and provides no valid-envelope anti-replay.
-| ADR 0013; encryption `001`, `002`, `004`
+| accepted design / encryption construction implemented restricted-locally
+| Exact bounded network-order AES-256-GCM envelope with provider-neutral scheme, original strict-UTF-8 handle bytes, 96-bit nonce, ciphertext, and 128-bit tag. Encryption `001` constructs it from exact domain canonical AAD for plaintext `0..1,048,576`; decryption parsing/authentication and uniform failure behavior remain unimplemented under `002`/`004`. It accepts no caller AAD and provides no valid-envelope anti-replay.
+| ADR 0013; encryption `001` implemented; `002`/`004` not implemented
 
 | MAGNONCE v1
 | accepted design / encryption `005` implemented and validated
-| Bounded immutable per-key authority in an owner-only directory. The implementation uses libc `renameat2(RENAME_NOREPLACE)` through JNA 5.19.1 in a one-process, one-host, qualified Linux/local POSIX boundary, binds exact native-provider and mount identities to externally governed attestation, and validates constant-work recovery, positive stale retry, and lifecycle closure/drain. It supplies no JCA AES-GCM result, replay, authentication, production deployment, HSM/FIPS/compliance, hostile-root/rollback defense, multi-process/node operation, or NFS/shared-storage guarantee.
+| Bounded immutable per-key authority in an owner-only directory. The implementation uses libc `renameat2(RENAME_NOREPLACE)` through JNA 5.19.1 in a one-process, one-host, qualified Linux/local POSIX boundary, binds exact native-provider and mount identities to externally governed attestation, and validates constant-work recovery, positive stale retry, and lifecycle closure/drain. Encryption `001` composes it with restricted-local AES-GCM; the authority alone supplies no cryptographic result, replay, authentication, production deployment, HSM/FIPS/compliance, hostile-root/rollback defense, multi-process/node operation, or NFS/shared-storage guarantee.
 | ADR 0013; `REQ-KMS-ENCRYPTION-005` implemented; `006` not implemented
 
 | Key metadata
 | implementation-informed
 | Immutable snapshot of algorithm, allowed usages, label, lifecycle state, origin, and creation time. Admission, disable, and terminal-destruction transitions create snapshots that change only lifecycle state and preserve all other fields, including across `ENABLED` or `DISABLED` -> `DESTROYING` -> `DESTROYED`.
-| `KeyMetadata`, KMS JavaSpec 57/57, lifecycle `002` and `005` through `007`, custody `010`/`013`
+| `KeyMetadata`, KMS JavaSpec 65/65, lifecycle `002` and `005` through `007`, custody `010`/`013`
 
 | Ordinary key list
 | implementation-informed

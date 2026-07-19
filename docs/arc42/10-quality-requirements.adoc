@@ -77,9 +77,9 @@ IMPORTANT: Audit and signing-result assurance has unresolved high-priority secur
 | ADR 0012; policy `002`/`005` and audit `004`. Deny precedence/no-match, strict earlier-gate precedence, unavailable/invalid snapshots, exact denial replay, identity conflict, and refused/uncertain commit are validated before provider entry. Format 2 uses immutable 8576-byte primary/recovery event-and-marker extents with validated force, tear, complete-corruption, capacity, strict UTF-8, and filesystem behavior. Administration/persistence/provenance/authentication and a production snapshot adapter remain absent; backend-policy `003` and approval-policy `004` remain placeholders.
 
 | Security / Correctness / Reliability
-| AES encryption uses exact MAGRAEAD v1 framing and strict byte-preserving UTF-8 handle binding; decryption releases no provisional plaintext and maps every post-gate attacker-controlled framing, binding, wrong-key, and authentication failure to exactly `DECRYPTION_FAILED`.
-| accepted design / planned and unimplemented
-| ADR 0013; `REQ-KMS-ENCRYPTION-001`, `002`, and `004`. Every `KeyHandle` is non-null, non-empty, and exactly 1 through 255 strict UTF-8 bytes; canonicality requires strict decode plus byte-identical UTF-8 re-encode with no normalization.
+| AES encryption uses exact MAGRAEAD v1 framing and strict byte-preserving UTF-8 handle binding; planned decryption releases no provisional plaintext and maps every post-gate attacker-controlled failure to exactly `DECRYPTION_FAILED`.
+| encryption implemented and validated restricted-locally; decryption/failure collapse planned
+| ADR 0013; `REQ-KMS-ENCRYPTION-001` implements bounded encryption for plaintext `0..1,048,576`, exact domain canonical AAD, detached tag/MAGRAEAD construction, and pre-release local success audit. Requirements `002` and `004` remain unimplemented. Every `KeyHandle` is non-null, non-empty, and exactly 1 through 255 strict UTF-8 bytes; canonicality requires strict decode plus byte-identical UTF-8 re-encode with no normalization.
 
 | Reliability / Security
 | Every encryption reserves a unique `fixedField[64] \|\| counter[32]` nonce by validating one bounded immutable per-key MAGNONCE v1 authority, atomically renaming the exact observed `OPEN(n)` source to its sole valid same-directory successor with a fresh UUIDv4 transition token, and fsyncing the containing directory before provider entry. Recovery examines one recognized filename and one authority in O(1); exhaustion at valid `CLOSED(2^32)` blocks only encryption, while lifecycle closure uses `CLOSED(n)` before drain.
@@ -87,9 +87,9 @@ IMPORTANT: Audit and signing-result assurance has unresolved high-priority secur
 | ADR 0013; `REQ-KMS-ENCRYPTION-005`/`006`. Case `005` uses libc `renameat2(RENAME_NOREPLACE)` through JNA 5.19.1 in a one-process, one-host, owner-only qualified Linux/local POSIX boundary with exact native-provider/mount binding, governed attestation, constant-work recovery, positive stale retry, and lifecycle closure/drain. `ENCRYPTION_NONCE_ALLOCATION_FAILURE` remains distinct from `ENCRYPTION_NONCE_EXHAUSTED`; checksums are not hostile-root/rollback defense.
 
 | Auditability / Confidentiality / Correctness
-| A successful AES operation releases output only after a frame-v4 terminal event containing exact handle, caller, matching operation, `AES_256_GCM`, `SUCCESS`, and timestamp is durable. Commit failure withholds all output and returns the operation-specific audit failure; authenticated-decrypt audit failure is not `DECRYPTION_FAILED`.
-| accepted design / planned and unimplemented
-| ADR 0013; `REQ-KMS-ENCRYPTION-007`; exact codes `ENCRYPTION_AUDIT_COMMIT_FAILURE` and `DECRYPTION_AUDIT_COMMIT_FAILURE`. No AEAD operation identity, exact-result replay, idempotency, or anti-replay is claimed.
+| A successful AES operation releases output only after its required frame-v4 terminal event is durable. Commit failure withholds output; authenticated-decrypt audit failure is not `DECRYPTION_FAILED`.
+| encryption `001` success/audit-failure boundary implemented restricted-locally; full matrix planned
+| Encryption `001` forces its canonical local encryption-success frame before release and withholds output on audit failure. ADR 0013 / `REQ-KMS-ENCRYPTION-007` still owns the unimplemented full encrypt/decrypt event-field, exact-code, retry, and non-replay matrix. No AEAD operation identity, exact-result replay, idempotency, or anti-replay is claimed.
 
 | Security / Correctness
 | Restricted generation returns an opaque handle and DER SubjectPublicKeyInfo without private material while recording `KEY_CREATED` through the audit port.
@@ -259,7 +259,7 @@ IMPORTANT: Audit and signing-result assurance has unresolved high-priority secur
 | Testability
 | Full Maven reactor verification succeeds on the Java 21 / Spring Boot 4.1.0 baseline.
 | implementation-informed
-| The authoritative inventory at status-promotion commit `3a3d421` contains 260 implemented source cases: X.509 35 plus KMS 225. ADR 0013 contributes lifecycle `002`, custody `017`, policy `006`, and encryption `003` and `005` across 5 declarations / 66 cases; its other 6 declarations / 31 cases remain planned. At implementation HEAD `f9a9846`, encryption `003` passes 2/2 focused scenarios and 30/30 reported steps; independent semantic and coverage validation are PASS; full KMS validation passes 517 tests with zero failures or errors; and full Maven validation passes. This is only ordered intrinsic AES usage-denial evidence. AES-GCM cryptography, envelope/AAD/ciphertext/tag/plaintext handling, actual provider results, production deployment/readiness, authentication, and HSM/FIPS/compliance remain gaps.
+| The authoritative inventory at status-promotion commit `01558cd` contains 263 implemented source cases: X.509 35 plus KMS 228. ADR 0013 contributes lifecycle `002`, custody `017`, policy `006`, and encryption `001`, `003`, and `005` across 6 declarations / 69 cases; its other 5 declarations / 28 cases remain planned. At final implementation `d87af31`, encryption `001` passes 3/3 focused scenarios and 48/48 steps; full KMS passes 65 JavaSpec examples plus 556 acceptance tests; semantic/security and coverage review, full Maven/coverage, and dataset validation for 78 episodes, 7 incidents, and 91 manifest entries pass. Authenticated decryption, uniform failure collapse, exhaustion with real decryption, the full audit/retry matrix, production/distributed deployment, authentication, hostile-root/rollback defense, WORM/external archive, HSM/FIPS/compliance, exact replay/idempotency, and memory-forensic erasure remain gaps.
 
 | Operability
 | Platform dependency versions are managed by Spring Boot rather than explicit Reactor/R2DBC overrides.
