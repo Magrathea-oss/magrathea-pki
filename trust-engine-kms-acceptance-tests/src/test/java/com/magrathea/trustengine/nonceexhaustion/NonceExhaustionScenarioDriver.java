@@ -300,7 +300,6 @@ final class NonceExhaustionScenarioDriver implements AutoCloseable {
         assertTrue(recovered.metadata().permitsDecryption());
         assertArrayEquals(FIXED_FIELD,
                 recovered.secretCustodyContext().orElseThrow().nonceFixedField().bytes());
-        assertEquals(ALLOW_BOTH, ALLOW_BOTH);
     }
 
     void requestLaterEncrypt() {

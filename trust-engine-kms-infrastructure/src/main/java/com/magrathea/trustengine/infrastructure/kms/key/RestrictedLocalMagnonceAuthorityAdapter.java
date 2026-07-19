@@ -188,8 +188,11 @@ public final class RestrictedLocalMagnonceAuthorityAdapter implements MagnonceAu
             try {
                 validateRoot();
                 ObservedAuthority observed = observe(bound, directory);
+                UUID successorToken = observed.state().state() == State.OPEN
+                        ? freshToken()
+                        : null;
                 MagnonceAuthorityStateBasename.Reservation selected =
-                        observed.state().reserve(freshToken());
+                        observed.state().reserve(successorToken);
                 Path target = directory.resolve(selected.successor().value());
                 try {
                     requireStableIdentity(observed);
