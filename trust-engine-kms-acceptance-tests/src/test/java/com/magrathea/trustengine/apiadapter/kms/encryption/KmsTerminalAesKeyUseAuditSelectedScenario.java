@@ -15,5 +15,5 @@ import org.junit.platform.suite.api.Suite;
 @ConfigurationParameter(key = GLUE_PROPERTY_NAME, value = "com.magrathea.trustengine.terminalkeyuseaudit")
 @ConfigurationParameter(key = FILTER_TAGS_PROPERTY_NAME, value = "@REQ-KMS-ENCRYPTION-007")
 @ConfigurationParameter(key = PLUGIN_PROPERTY_NAME, value = "pretty, summary")
-public class KmsTerminalAesKeyUseAuditCucumberTest {
+public class KmsTerminalAesKeyUseAuditSelectedScenario {
 }
