@@ -223,7 +223,7 @@ Feature: Bounded Provider-Neutral AES-256-GCM Encryption
     When the caller submits a historically valid MAGRAEAD envelope for DECRYPT
     Then exhaustion does not block that DECRYPT operation while lifecycle and policy remain eligible
 
-  @functional-requirement @non-functional-requirement @not-implemented @adr-0013 @REQ-KMS-ENCRYPTION-007
+  @functional-requirement @non-functional-requirement @implemented-and-validated @adr-0013 @REQ-KMS-ENCRYPTION-007
   Scenario Outline: Withhold AES operation output until terminal key-use audit is durable
     Given authorization, lifecycle, intrinsic usage, configured policy, nonce allocation when applicable, and provider processing permit "<case>"
     When KMS applies the terminal audit release boundary
