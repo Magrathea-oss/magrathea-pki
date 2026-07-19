@@ -30,7 +30,6 @@ import java.nio.file.FileAlreadyExistsException;
 import java.nio.file.Files;
 import java.nio.file.LinkOption;
 import java.nio.file.NoSuchFileException;
-import java.nio.file.OpenOption;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
 import java.nio.file.attribute.AclEntry;
@@ -45,7 +44,6 @@ import java.time.DateTimeException;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
@@ -99,6 +97,9 @@ public final class RestrictedLocalKeyAuditOutboxAdapter
     private final Clock clock;
     private final ReentrantLock processLock;
     private final UserPrincipal processOwner;
+    private List<ComponentIdentity> admittedPathComponents = List.of();
+    private LinuxNoFollowFileDescriptor.ObjectIdentity admittedDirectoryIdentity;
+    private LinuxNoFollowFileDescriptor.ObjectIdentity admittedOutboxIdentity;
 
     public RestrictedLocalKeyAuditOutboxAdapter(Path directory) {
         this(directory, Clock.systemUTC(), new FileChannelAuditOutboxDurability());
@@ -121,7 +122,14 @@ public final class RestrictedLocalKeyAuditOutboxAdapter
         processLock.lock();
         try {
             ensureRestrictedDirectory();
+            admittedPathComponents = capturePathComponentIdentities(directory);
+            admittedDirectoryIdentity = LinuxNoFollowFileDescriptor
+                    .pathnameIdentity(directory)
+                    .objectIdentity();
             ensureDurableOutbox();
+            admittedOutboxIdentity = LinuxNoFollowFileDescriptor
+                    .pathnameIdentity(outbox)
+                    .objectIdentity();
             validateExistingContent();
         } catch (IOException failure) {
             throw new KeyAuditOutboxFailure("Cannot initialize restricted local key audit outbox", failure);
@@ -218,9 +226,13 @@ public final class RestrictedLocalKeyAuditOutboxAdapter
             if (committedBytes + frame.length > MAX_OUTBOX_BYTES) {
                 throw new IOException("Audit outbox capacity exceeded");
             }
+            verifyCanonicalBoundary();
             channel.position(committedBytes);
+            verifyCanonicalBoundary();
             writeFully(channel, ByteBuffer.wrap(frame));
+            verifyCanonicalBoundary();
             durability.forceFile(channel);
+            verifyCanonicalBoundary();
         } catch (IOException failure) {
             throw new KeyAuditOutboxFailure("Cannot durably append key audit event", failure);
         } finally {
@@ -240,10 +252,13 @@ public final class RestrictedLocalKeyAuditOutboxAdapter
             if (committedBytes + frame.length > MAX_OUTBOX_BYTES) {
                 throw new IOException("Audit outbox capacity exceeded");
             }
+            verifyCanonicalBoundary();
             channel.position(committedBytes);
+            verifyCanonicalBoundary();
             writeFully(channel, ByteBuffer.wrap(frame));
+            verifyCanonicalBoundary();
             durability.forceFile(channel);
-            verifyOutboxBoundary();
+            verifyCanonicalBoundary();
         } catch (IOException failure) {
             throw new KeyAuditOutboxFailure("Cannot durably append AES key-use audit event", failure);
         } finally {
@@ -328,9 +343,13 @@ public final class RestrictedLocalKeyAuditOutboxAdapter
                     var ignored = channel.lock()) {
                 ByteBuffer header = ByteBuffer.allocate(HEADER_BYTES);
                 header.putInt(MAGIC).putShort(FORMAT_VERSION).putShort(HEADER_BYTES).flip();
+                verifyCanonicalBoundary();
                 writeFully(channel, header);
+                verifyCanonicalBoundary();
                 durability.forceFile(channel);
+                verifyCanonicalBoundary();
                 durability.forceDirectory(directory);
+                verifyCanonicalBoundary();
             }
         }
     }
@@ -354,7 +373,7 @@ public final class RestrictedLocalKeyAuditOutboxAdapter
     }
 
     private ParsedOutbox parse(FileChannel channel) throws IOException {
-        verifyOutboxBoundary();
+        verifyCanonicalBoundary();
         long size = channel.size();
         if (size < HEADER_BYTES || size > MAX_OUTBOX_BYTES) {
             throw new IOException("Audit outbox size is outside supported bounds");
@@ -362,11 +381,13 @@ public final class RestrictedLocalKeyAuditOutboxAdapter
         ByteBuffer stored = ByteBuffer.allocate(Math.toIntExact(size));
         channel.position(0L);
         while (stored.hasRemaining()) {
+            verifyCanonicalBoundary();
             int read = channel.read(stored);
             if (read < 0) {
                 break;
             }
         }
+        verifyCanonicalBoundary();
         stored.flip();
         if (stored.getInt() != MAGIC || stored.getShort() != FORMAT_VERSION || stored.getShort() != HEADER_BYTES) {
             throw new IOException("Unsupported audit outbox header");
@@ -594,37 +615,74 @@ public final class RestrictedLocalKeyAuditOutboxAdapter
     }
 
     private FileChannel openOutbox(StandardOpenOption... options) throws IOException {
-        verifyOutboxBoundary();
-        BasicFileAttributes before = readAttributes(outbox);
-        long beforeDevice = unixNumber(outbox, "dev");
-        Set<OpenOption> noFollowOptions = new HashSet<>(Arrays.asList(options));
-        noFollowOptions.add(LinkOption.NOFOLLOW_LINKS);
-        FileChannel channel = FileChannel.open(outbox, noFollowOptions);
-        BasicFileAttributes after = readAttributes(outbox);
-        long afterDevice = unixNumber(outbox, "dev");
-        if (before.fileKey() == null
-                || !before.fileKey().equals(after.fileKey())
-                || beforeDevice != afterDevice) {
+        verifyCanonicalBoundary();
+        FileChannel channel = LinuxNoFollowFileDescriptor.open(outbox, options);
+        try {
+            verifyCanonicalBoundary();
+            return channel;
+        } catch (IOException failure) {
             channel.close();
-            throw new IOException("Audit outbox identity changed across no-follow open");
+            throw failure;
         }
-        return channel;
     }
 
     private void verifyOutboxBoundary() throws IOException {
+        verifyCanonicalBoundary();
+    }
+
+    private void verifyCanonicalBoundary() throws IOException {
         rejectSymbolicLinkComponents(directory);
-        BasicFileAttributes attributes = readAttributes(outbox);
-        var posixAttributes = Files.readAttributes(
-                outbox, java.nio.file.attribute.PosixFileAttributes.class, LinkOption.NOFOLLOW_LINKS);
-        long linkCount = unixNumber(outbox, "nlink");
-        if (!attributes.isRegularFile()
-                || attributes.isSymbolicLink()
-                || linkCount != 1L
-                || !posixAttributes.permissions().equals(FILE_PERMISSIONS)
-                || !posixAttributes.owner().equals(processOwner)) {
-            throw new IOException("Audit outbox is not restricted to one owner-only regular file");
+        if (!directory.equals(directory.toRealPath())) {
+            throw new IOException("Audit outbox directory has a non-canonical alias");
+        }
+        for (ComponentIdentity admitted : admittedPathComponents) {
+            LinuxNoFollowFileDescriptor.ObjectIdentity current = LinuxNoFollowFileDescriptor
+                    .pathnameIdentity(admitted.path())
+                    .objectIdentity();
+            if (!admitted.identity().equals(current)) {
+                throw new IOException("Audit outbox path component identity changed");
+            }
+        }
+
+        LinuxNoFollowFileDescriptor.Identity directoryFacts =
+                LinuxNoFollowFileDescriptor.pathnameIdentity(directory);
+        if (!directoryFacts.directory()
+                || !directoryFacts.permissions().equals(DIRECTORY_PERMISSIONS)
+                || !directoryFacts.owner().equals(processOwner)
+                || (admittedDirectoryIdentity != null
+                        && !admittedDirectoryIdentity.equals(directoryFacts.objectIdentity()))) {
+            throw new IOException("Audit outbox directory is not the admitted owner-only directory");
+        }
+        rejectAccessGrantingAcl(directory);
+
+        LinuxNoFollowFileDescriptor.Identity outboxFacts =
+                LinuxNoFollowFileDescriptor.pathnameIdentity(outbox);
+        if (!outboxFacts.regularFile()
+                || outboxFacts.linkCount() != 1L
+                || !outboxFacts.permissions().equals(FILE_PERMISSIONS)
+                || !outboxFacts.owner().equals(processOwner)
+                || outboxFacts.device() != directoryFacts.device()
+                || (admittedOutboxIdentity != null
+                        && !admittedOutboxIdentity.equals(outboxFacts.objectIdentity()))) {
+            throw new IOException("Audit outbox is not the admitted owner-only regular file");
         }
         rejectAccessGrantingAcl(outbox);
+    }
+
+    private static List<ComponentIdentity> capturePathComponentIdentities(Path path)
+            throws IOException {
+        List<ComponentIdentity> identities = new ArrayList<>();
+        Path current = path.getRoot();
+        identities.add(new ComponentIdentity(
+                current,
+                LinuxNoFollowFileDescriptor.pathnameIdentity(current).objectIdentity()));
+        for (Path component : path) {
+            current = current.resolve(component);
+            identities.add(new ComponentIdentity(
+                    current,
+                    LinuxNoFollowFileDescriptor.pathnameIdentity(current).objectIdentity()));
+        }
+        return List.copyOf(identities);
     }
 
     private void rejectAccessGrantingAcl(Path path) throws IOException {
@@ -752,5 +810,9 @@ public final class RestrictedLocalKeyAuditOutboxAdapter
 
     private record DecodedFrame(
             CommittedKeyAuditRecord keyAuditRecord, AesKeyUseAuditEvent keyUseEvent) {
+    }
+
+    private record ComponentIdentity(
+            Path path, LinuxNoFollowFileDescriptor.ObjectIdentity identity) {
     }
 }

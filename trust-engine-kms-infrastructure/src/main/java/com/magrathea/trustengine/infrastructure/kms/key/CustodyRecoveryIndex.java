@@ -85,6 +85,8 @@ final class CustodyRecoveryIndex {
     private static final byte[] CORRESPONDENCE_CHALLENGE =
             "magrathea-restricted-custody-recovery-v1".getBytes(StandardCharsets.US_ASCII);
     private static final Pattern SAFE_HANDLE = Pattern.compile("[A-Za-z0-9_-]{1,255}");
+    private static final Set<PosixFilePermission> DIRECTORY_PERMISSIONS =
+            PosixFilePermissions.fromString("rwx------");
     private static final Set<PosixFilePermission> FILE_PERMISSIONS =
             PosixFilePermissions.fromString("rw-------");
     private static final Map<Path, ReentrantLock> JVM_LOCKS = new ConcurrentHashMap<>();
@@ -96,6 +98,8 @@ final class CustodyRecoveryIndex {
     private final CustodyPublicationDurability durability;
     private final RecoveryIndexDurability indexDurability;
     private final ReentrantLock jvmLock;
+    private final List<ComponentIdentity> admittedPathComponents;
+    private final LinuxNoFollowFileDescriptor.ObjectIdentity admittedDirectoryIdentity;
     private final Map<KeyHandle, JournalRecord> committed = new LinkedHashMap<>();
     private final Map<KeyHandle, MaterialFileIdentity> admittedMaterialIdentities =
             new LinkedHashMap<>();
@@ -106,13 +110,18 @@ final class CustodyRecoveryIndex {
             boolean rawSecretMaterialAcknowledged,
             CustodyPublicationDurability durability,
             RecoveryIndexDurability indexDurability) throws IOException {
-        this.custodyDirectory = custodyDirectory;
-        this.journal = custodyDirectory.resolve(FILE_NAME);
+        this.custodyDirectory = custodyDirectory.toAbsolutePath().normalize();
+        this.journal = this.custodyDirectory.resolve(FILE_NAME);
         this.expectedOwner = expectedOwner;
         this.rawSecretMaterialAcknowledged = rawSecretMaterialAcknowledged;
         this.durability = durability;
         this.indexDurability = indexDurability;
-        this.jvmLock = JVM_LOCKS.computeIfAbsent(journal.toAbsolutePath().normalize(), ignored -> new ReentrantLock());
+        this.jvmLock = JVM_LOCKS.computeIfAbsent(journal, ignored -> new ReentrantLock());
+        this.admittedPathComponents = capturePathComponentIdentities(this.custodyDirectory);
+        this.admittedDirectoryIdentity = LinuxNoFollowFileDescriptor
+                .pathnameIdentity(this.custodyDirectory)
+                .objectIdentity();
+        verifyCustodyDirectoryBoundary();
         ensureDurableJournal();
         reloadAndValidate();
     }
@@ -196,6 +205,8 @@ final class CustodyRecoveryIndex {
             throw new IOException("Initial custody records cannot bypass the destruction protocol");
         }
         validateKeyIdentity(metadata.algorithm(), privateKey, subjectPublicKeyInfo);
+        MaterialFileIdentity publishedIdentity =
+                materialIdentity(keyPath(handle, MaterialKind.ASYMMETRIC_PKCS8));
         jvmLock.lock();
         try (FileChannel channel = openJournal(StandardOpenOption.READ, StandardOpenOption.WRITE);
                 var ignored = channel.lock()) {
@@ -239,6 +250,7 @@ final class CustodyRecoveryIndex {
                     TYPED_MATERIAL_SCHEMA_VERSION));
             committed.clear();
             committed.putAll(byHandle);
+            admittedMaterialIdentities.put(handle, publishedIdentity);
         } finally {
             jvmLock.unlock();
         }
@@ -274,6 +286,8 @@ final class CustodyRecoveryIndex {
                 new byte[0],
                 nonceFixedField,
                 initialNextCounter);
+        MaterialFileIdentity publishedIdentity =
+                materialIdentity(keyPath(handle, MaterialKind.RAW_AES_256));
         jvmLock.lock();
         try (FileChannel channel = openJournal(StandardOpenOption.READ, StandardOpenOption.WRITE);
                 var ignored = channel.lock()) {
@@ -320,6 +334,7 @@ final class CustodyRecoveryIndex {
                     TYPED_MATERIAL_SCHEMA_VERSION));
             committed.clear();
             committed.putAll(byHandle);
+            admittedMaterialIdentities.put(handle, publishedIdentity);
         } finally {
             jvmLock.unlock();
         }
@@ -1007,40 +1022,22 @@ final class CustodyRecoveryIndex {
     }
 
     private byte[] readMaterialFile(KeyHandle handle, MaterialKind materialKind) throws IOException {
+        verifyCustodyDirectoryBoundary();
         Path keyPath = keyPath(handle, materialKind);
         MaterialFileIdentity admittedIdentity = admittedMaterialIdentities.get(handle);
-        MaterialFileIdentity currentIdentity = materialIdentity(keyPath);
-        if (admittedIdentity != null && !admittedIdentity.equals(currentIdentity)) {
+        MaterialFileIdentity before = materialIdentity(keyPath);
+        if (admittedIdentity != null && !admittedIdentity.equals(before)) {
             throw new IOException("Committed custody material identity differs from admitted recovery identity");
         }
-        BasicFileAttributes directoryBefore = Files.readAttributes(
-                custodyDirectory, BasicFileAttributes.class, LinkOption.NOFOLLOW_LINKS);
-        BasicFileAttributes before = Files.readAttributes(
-                keyPath, BasicFileAttributes.class, LinkOption.NOFOLLOW_LINKS);
-        PosixFileAttributes posix = Files.readAttributes(
-                keyPath, PosixFileAttributes.class, LinkOption.NOFOLLOW_LINKS);
-        long fileDevice = unixNumber(keyPath, "dev");
-        long directoryDevice = unixNumber(custodyDirectory, "dev");
-        long linkCount = unixNumber(keyPath, "nlink");
         long maximumSize = materialKind == MaterialKind.RAW_AES_256 ? 32L : MAX_PRIVATE_KEY_BYTES;
-        if (before.size() < 1 || before.size() > maximumSize) {
+        if (before.identity().size() < 1 || before.identity().size() > maximumSize) {
             throw new IOException("Committed custody material file exceeds its bounded size");
         }
-        if (!before.isRegularFile()
-                || before.isSymbolicLink()
-                || before.fileKey() == null
-                || !posix.owner().equals(expectedOwner)
-                || !posix.permissions().equals(FILE_PERMISSIONS)
-                || linkCount != 1L
-                || fileDevice != directoryDevice) {
-            throw new IOException("Committed custody material violates its bounded owner-only identity");
-        }
-        rejectAccessGrantingAcl(keyPath);
 
         ByteBuffer bounded = ByteBuffer.allocate(Math.toIntExact(maximumSize + 1L));
         try {
-            try (FileChannel descriptor = FileChannel.open(
-                    keyPath, Set.of(StandardOpenOption.READ, LinkOption.NOFOLLOW_LINKS))) {
+            try (FileChannel descriptor = LinuxNoFollowFileDescriptor.open(
+                    keyPath, StandardOpenOption.READ)) {
                 while (bounded.hasRemaining()) {
                     int read = descriptor.read(bounded);
                     if (read < 0) {
@@ -1049,36 +1046,84 @@ final class CustodyRecoveryIndex {
                 }
             }
 
-            BasicFileAttributes after = Files.readAttributes(
-                    keyPath, BasicFileAttributes.class, LinkOption.NOFOLLOW_LINKS);
-            BasicFileAttributes directoryAfter = Files.readAttributes(
-                    custodyDirectory, BasicFileAttributes.class, LinkOption.NOFOLLOW_LINKS);
-            if (!before.fileKey().equals(after.fileKey())
-                    || !Objects.equals(directoryBefore.fileKey(), directoryAfter.fileKey())
-                    || fileDevice != unixNumber(keyPath, "dev")
-                    || directoryDevice != unixNumber(custodyDirectory, "dev")
-                    || linkCount != unixNumber(keyPath, "nlink")
-                    || before.size() != after.size()) {
+            verifyCustodyDirectoryBoundary();
+            MaterialFileIdentity after = materialIdentity(keyPath);
+            if (!before.equals(after)
+                    || (admittedIdentity != null && !admittedIdentity.equals(after))) {
                 throw new IOException("Committed custody material identity changed during descriptor read");
             }
             int bytesRead = bounded.position();
-            if (bytesRead != before.size()
+            if (bytesRead != before.identity().size()
                     || (materialKind == MaterialKind.RAW_AES_256 && bytesRead != 32)) {
                 throw new IOException("RAW_AES_256 custody material must be exactly 32 stable bytes");
             }
+            admittedMaterialIdentities.putIfAbsent(handle, before);
             return Arrays.copyOf(bounded.array(), bytesRead);
         } finally {
             Arrays.fill(bounded.array(), (byte) 0);
         }
     }
 
-    private static MaterialFileIdentity materialIdentity(Path path) throws IOException {
-        BasicFileAttributes basic = Files.readAttributes(
-                path, BasicFileAttributes.class, LinkOption.NOFOLLOW_LINKS);
-        if (basic.fileKey() == null) {
-            throw new IOException("Committed custody material file identity is unavailable");
+    private MaterialFileIdentity materialIdentity(Path path) throws IOException {
+        verifyCustodyDirectoryBoundary();
+        LinuxNoFollowFileDescriptor.Identity identity =
+                LinuxNoFollowFileDescriptor.pathnameIdentity(path);
+        LinuxNoFollowFileDescriptor.Identity directoryIdentity =
+                LinuxNoFollowFileDescriptor.pathnameIdentity(custodyDirectory);
+        if (!identity.regularFile()
+                || identity.linkCount() != 1L
+                || !identity.owner().equals(expectedOwner)
+                || !identity.permissions().equals(FILE_PERMISSIONS)
+                || identity.device() != directoryIdentity.device()) {
+            throw new IOException("Committed custody material violates its bounded owner-only identity");
         }
-        return new MaterialFileIdentity(basic.fileKey(), unixNumber(path, "dev"));
+        rejectAccessGrantingAcl(path);
+        return new MaterialFileIdentity(identity);
+    }
+
+    private void verifyCustodyDirectoryBoundary() throws IOException {
+        if (!custodyDirectory.equals(custodyDirectory.toRealPath())) {
+            throw new IOException("Custody directory has a non-canonical alias");
+        }
+        for (ComponentIdentity admitted : admittedPathComponents) {
+            if (Files.isSymbolicLink(admitted.path())) {
+                throw new IOException("Custody path contains a symbolic-link component");
+            }
+            LinuxNoFollowFileDescriptor.ObjectIdentity current = LinuxNoFollowFileDescriptor
+                    .pathnameIdentity(admitted.path())
+                    .objectIdentity();
+            if (!admitted.identity().equals(current)) {
+                throw new IOException("Custody path component identity changed");
+            }
+        }
+        LinuxNoFollowFileDescriptor.Identity directory =
+                LinuxNoFollowFileDescriptor.pathnameIdentity(custodyDirectory);
+        if (!directory.directory()
+                || !directory.owner().equals(expectedOwner)
+                || !directory.permissions().equals(DIRECTORY_PERMISSIONS)
+                || !admittedDirectoryIdentity.equals(directory.objectIdentity())) {
+            throw new IOException("Custody directory is not the admitted owner-only directory");
+        }
+        rejectAccessGrantingAcl(custodyDirectory);
+    }
+
+    private static List<ComponentIdentity> capturePathComponentIdentities(Path path)
+            throws IOException {
+        List<ComponentIdentity> identities = new ArrayList<>();
+        Path current = path.getRoot();
+        identities.add(new ComponentIdentity(
+                current,
+                LinuxNoFollowFileDescriptor.pathnameIdentity(current).objectIdentity()));
+        for (Path component : path) {
+            current = current.resolve(component);
+            if (Files.isSymbolicLink(current)) {
+                throw new IOException("Custody path contains a symbolic-link component");
+            }
+            identities.add(new ComponentIdentity(
+                    current,
+                    LinuxNoFollowFileDescriptor.pathnameIdentity(current).objectIdentity()));
+        }
+        return List.copyOf(identities);
     }
 
     private void rejectAccessGrantingAcl(Path path) throws IOException {
@@ -1094,14 +1139,6 @@ final class CustodyRecoveryIndex {
                 throw new IOException("Committed custody material has an access-granting ACL");
             }
         }
-    }
-
-    private static long unixNumber(Path path, String name) throws IOException {
-        Object value = Files.getAttribute(path, "unix:" + name, LinkOption.NOFOLLOW_LINKS);
-        if (!(value instanceof Number number)) {
-            throw new IOException("Committed custody " + name + " identity is unavailable");
-        }
-        return number.longValue();
     }
 
     private Path keyPath(KeyHandle handle, MaterialKind materialKind) {
@@ -1697,7 +1734,11 @@ final class CustodyRecoveryIndex {
         }
     }
 
-    private record MaterialFileIdentity(Object fileKey, long device) {
+    private record MaterialFileIdentity(LinuxNoFollowFileDescriptor.Identity identity) {
+    }
+
+    private record ComponentIdentity(
+            Path path, LinuxNoFollowFileDescriptor.ObjectIdentity identity) {
     }
 
     private record JournalSnapshot(List<JournalRecord> records, long committedBytes) {

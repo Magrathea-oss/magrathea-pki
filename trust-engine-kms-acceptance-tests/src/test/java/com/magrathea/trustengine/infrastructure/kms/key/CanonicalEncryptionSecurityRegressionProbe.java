@@ -66,6 +66,10 @@ public final class CanonicalEncryptionSecurityRegressionProbe {
                 rawAesSymlinkMustPreventProvider(root, handle));
         probe(missing, "RAW_AES_256 identity-swap rejection", () ->
                 rawAesIdentitySwapMustPreventProvider(root, handle));
+        probe(missing, "RAW_AES_256 descriptor-open swap rejection", () ->
+                rawAesDescriptorOpenSwapMustPreventProvider(root, handle));
+        probe(missing, "RAW_AES_256 descriptor close evidence", () ->
+                rawAesDescriptorsMustClose(root, handle));
         probe(missing, "RAW_AES_256 permission rejection", () ->
                 rawAesPermissionMustPreventProvider(root, handle));
         probe(missing, "terminal-audit hard-link rejection", () ->
@@ -216,6 +220,55 @@ public final class CanonicalEncryptionSecurityRegressionProbe {
         Arrays.fill(exact, (byte) 0);
         Files.setPosixFilePermissions(material, PosixFilePermissions.fromString("rw-------"));
         assertProviderRejected(fixture.custody(), handle, "a replacement RAW_AES_256 identity");
+    }
+
+    private static void rawAesDescriptorOpenSwapMustPreventProvider(Path root, KeyHandle handle)
+            throws Exception {
+        CustodyFixture fixture = custodyFixture(root.resolve("raw-descriptor-swap"), handle);
+        Path material = fixture.material();
+        byte[] exact = Files.readAllBytes(material);
+        Path admitted = material.resolveSibling("descriptor-admitted.aes256");
+        int descriptorsBefore = LinuxNoFollowFileDescriptor
+                .openNativeDescriptorCountForAcceptance();
+        LinuxNoFollowFileDescriptor.runBeforeOpenOnceForAcceptance(() -> {
+            try {
+                Files.move(material, admitted);
+                Files.write(material, exact);
+                Files.setPosixFilePermissions(
+                        material, PosixFilePermissions.fromString("rw-------"));
+            } catch (IOException failure) {
+                throw new IllegalStateException("Cannot install descriptor-open swap fixture", failure);
+            }
+        });
+        try {
+            assertProviderRejected(
+                    fixture.custody(), handle, "a swap between pathname precheck and descriptor open");
+            assertArrayEquals(exact, Files.readAllBytes(admitted));
+            assertArrayEquals(exact, Files.readAllBytes(material));
+        } finally {
+            Arrays.fill(exact, (byte) 0);
+        }
+        assertEquals(descriptorsBefore,
+                LinuxNoFollowFileDescriptor.openNativeDescriptorCountForAcceptance(),
+                "descriptor-open rejection must close its native descriptor");
+    }
+
+    private static void rawAesDescriptorsMustClose(Path root, KeyHandle handle)
+            throws Exception {
+        CustodyFixture fixture = custodyFixture(root.resolve("raw-descriptor-close"), handle);
+        int descriptorsBefore = LinuxNoFollowFileDescriptor
+                .openNativeDescriptorCountForAcceptance();
+        byte[] plaintext = "descriptor-close".getBytes(StandardCharsets.UTF_8);
+        byte[] aad = MagraeadEnvelope.canonicalAad(handle, plaintext.length);
+        new RestrictedLocalJcaAesGcmEncryptionAdapter(fixture.custody()).encrypt(
+                handle,
+                KmsEncryptionScheme.AES_256_GCM,
+                new byte[12],
+                aad,
+                plaintext);
+        assertEquals(descriptorsBefore,
+                LinuxNoFollowFileDescriptor.openNativeDescriptorCountForAcceptance(),
+                "successful RAW_AES_256 reads must close their native descriptor");
     }
 
     private static void rawAesPermissionMustPreventProvider(Path root, KeyHandle handle)
