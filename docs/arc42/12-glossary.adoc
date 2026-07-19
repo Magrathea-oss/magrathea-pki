@@ -282,9 +282,14 @@ Status: confirmed/planned terms from Chapter 1, repository policy, C4 model, and
 | ADR 0013; `REQ-KMS-ENCRYPTION-004`
 
 | MAGNONCE v1
-| accepted design / encryption `005` implemented and validated
-| Bounded immutable per-key authority in an owner-only directory. The implementation uses libc `renameat2(RENAME_NOREPLACE)` through JNA 5.19.1 in a one-process, one-host, qualified Linux/local POSIX boundary, binds exact native-provider and mount identities to externally governed attestation, and validates constant-work recovery, positive stale retry, and lifecycle closure/drain. Encryption `001` composes it with restricted-local AES-GCM; the authority alone supplies no cryptographic result, replay, authentication, production deployment, HSM/FIPS/compliance, hostile-root/rollback defense, multi-process/node operation, or NFS/shared-storage guarantee.
-| ADR 0013; `REQ-KMS-ENCRYPTION-005` implemented; `006` not implemented
+| accepted design / encryption `005` and `006` implemented and validated
+| Bounded immutable per-key authority in an owner-only directory. Encryption `005` implements transition/recovery/lifecycle behavior in a one-process, one-host, qualified Linux/local POSIX boundary. Encryption `006` validates that only canonical checksum-valid terminal `CLOSED(4294967296)` yields permanent exhaustion before successor UUID/allocation/provider/audit/release effects, while lower lifecycle-closed counters and invalid evidence remain allocation failure; eligible historical decryption does not read or mutate MAGNONCE. The evidence does not execute `2^32` reservations or store history. The authority supplies no replay, authentication, production deployment, HSM/FIPS/compliance, hostile-root/rollback defense, multi-process/node operation, or NFS/shared-storage guarantee.
+| ADR 0013; `REQ-KMS-ENCRYPTION-005`/`006` implemented
+
+| `ENCRYPTION_NONCE_EXHAUSTED`
+| implementation-informed provider-neutral terminal outcome
+| Permanent result for a new `ENCRYPT` only when the exact custody-bound MAGNONCE authority is canonical, checksum-valid `CLOSED(4294967296)`. Classification precedes successor UUID generation, write, rename, directory fsync, encryption-provider entry, success audit, and release; it does not wrap, reset, reopen, change the fixed field, mutate the key/lifecycle, or block otherwise eligible historical same-key decryption. Lower `CLOSED` counters and invalid evidence are `ENCRYPTION_NONCE_ALLOCATION_FAILURE` instead.
+| ADR 0013; `REQ-KMS-ENCRYPTION-006`
 
 | Key metadata
 | implementation-informed
