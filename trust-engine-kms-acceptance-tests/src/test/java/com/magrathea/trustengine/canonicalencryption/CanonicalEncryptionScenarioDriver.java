@@ -15,6 +15,7 @@ import com.magrathea.trustengine.application.kms.key.CustodiedKey;
 import com.magrathea.trustengine.application.kms.key.DurableNonceEncryptionProviderEntry;
 import com.magrathea.trustengine.application.kms.key.EncryptContentUseCase;
 import com.magrathea.trustengine.application.kms.key.EncryptContentUseCase.Request;
+import com.magrathea.trustengine.application.kms.key.EncryptionAuditCommitFailureException;
 import com.magrathea.trustengine.application.kms.key.EncryptionPlaintextBoundaryException;
 import com.magrathea.trustengine.application.kms.key.InProcessKeyUseAdmissionCoordinator;
 import com.magrathea.trustengine.application.kms.key.KeyUseAdmissionPort;
@@ -24,12 +25,12 @@ import com.magrathea.trustengine.application.kms.key.PolicyEnforcedAesOperationA
 import com.magrathea.trustengine.application.kms.key.RecoverableKeyCustodyPort;
 import com.magrathea.trustengine.application.kms.key.RecoveredCustodiedKey;
 import com.magrathea.trustengine.application.kms.key.RecoveredSecretCustodyContext;
+import com.magrathea.trustengine.infrastructure.kms.key.AuditOutboxDurability;
 import com.magrathea.trustengine.infrastructure.kms.key.CanonicalEncryptionSecurityRegressionProbe;
-import com.magrathea.trustengine.infrastructure.kms.key.EncryptionAuditDurability;
 import com.magrathea.trustengine.infrastructure.kms.key.ExternallyGovernedMagnonceDeploymentAttestation;
 import com.magrathea.trustengine.infrastructure.kms.key.ExternallyGovernedMagnonceDeploymentAttestation.DeploymentScope;
 import com.magrathea.trustengine.infrastructure.kms.key.ExternallyGovernedMagnonceDeploymentAttestation.OperatingSystemIdentity;
-import com.magrathea.trustengine.infrastructure.kms.key.FileChannelEncryptionAuditDurability;
+import com.magrathea.trustengine.infrastructure.kms.key.FileChannelAuditOutboxDurability;
 import com.magrathea.trustengine.infrastructure.kms.key.KmsOsAccountIdentity;
 import com.magrathea.trustengine.infrastructure.kms.key.LinuxRenameat2MagnonceTransitionDurability;
 import com.magrathea.trustengine.infrastructure.kms.key.MagnonceStorageQualification;
@@ -37,7 +38,7 @@ import com.magrathea.trustengine.infrastructure.kms.key.MagnonceTransitionDurabi
 import com.magrathea.trustengine.infrastructure.kms.key.PlainFileKeyStoreAdapter;
 import com.magrathea.trustengine.infrastructure.kms.key.PlainFileKeyStoreConfiguration;
 import com.magrathea.trustengine.infrastructure.kms.key.RestrictedLocalEncryptionAcceptanceProbe;
-import com.magrathea.trustengine.infrastructure.kms.key.RestrictedLocalEncryptionAuditOutboxAdapter;
+import com.magrathea.trustengine.infrastructure.kms.key.RestrictedLocalKeyAuditOutboxAdapter;
 import com.magrathea.trustengine.infrastructure.kms.key.RestrictedLocalJcaAesGcmEncryptionAdapter;
 import com.magrathea.trustengine.infrastructure.kms.key.RestrictedLocalMagnonceAuthorityAdapter;
 import com.magrathea.trustengine.infrastructure.kms.key.RestrictedLocalPolicyDenialAuditOutboxAdapter;
@@ -101,8 +102,11 @@ final class CanonicalEncryptionScenarioDriver implements AutoCloseable {
     private Path root;
     private PlainFileKeyStoreAdapter custody;
     private RestrictedLocalMagnonceAuthorityAdapter realAuthority;
-    private RestrictedLocalEncryptionAuditOutboxAdapter realAudit;
+    private RestrictedLocalKeyAuditOutboxAdapter realAudit;
     private ObservingAdmission admission;
+    private PolicyEnforcedAesOperationAdmissionUseCase orderedAdmission;
+    private com.magrathea.trustengine.application.kms.key.MagnonceAuthorityPort observedAuthority;
+    private AesGcmEncryptionPort observedEncryption;
     private EncryptContentUseCase useCase;
     private byte[] plaintext;
     private byte[] encoded;
@@ -236,9 +240,9 @@ final class CanonicalEncryptionScenarioDriver implements AutoCloseable {
     void assertNoSecretReturned() {
         assertFalse(contains(encoded, SECRET));
         assertEquals(AesKeyUseAuditEventType.KEY_USED_FOR_ENCRYPT,
-                realAudit.committedEvents().getFirst().type());
+                realAudit.readCommittedKeyUses().getFirst().type());
         assertEquals(AesKeyUseAuditOutcome.SUCCESS,
-                realAudit.committedEvents().getFirst().outcome());
+                realAudit.readCommittedKeyUses().getFirst().outcome());
     }
 
     void assertOversizedRejectedWithoutEffects() {
@@ -246,7 +250,7 @@ final class CanonicalEncryptionScenarioDriver implements AutoCloseable {
         int beforeCustody = custodyReads;
         int beforeReservations = reservationCalls;
         int beforeProvider = providerCalls;
-        int beforeAudit = realAudit.committedEvents().size();
+        int beforeAudit = realAudit.readCommittedKeyUses().size();
         int beforeRelease = responseReleases;
         List<String> beforeOrder = List.copyOf(order);
 
@@ -263,13 +267,9 @@ final class CanonicalEncryptionScenarioDriver implements AutoCloseable {
         assertEquals(beforeCustody, custodyReads);
         assertEquals(beforeReservations, reservationCalls);
         assertEquals(beforeProvider, providerCalls);
-        assertEquals(beforeAudit, realAudit.committedEvents().size());
+        assertEquals(beforeAudit, realAudit.readCommittedKeyUses().size());
         assertEquals(beforeRelease, responseReleases);
         assertEquals(beforeOrder, order);
-        if (plaintext.length == 0) {
-            CanonicalEncryptionSecurityRegressionProbe.verifyRedBoundaries(
-                    root, custody, realAudit, HANDLE);
-        }
     }
 
     void assertDurableOrderAndLease() {
@@ -286,6 +286,57 @@ final class CanonicalEncryptionScenarioDriver implements AutoCloseable {
         assertFalse(admission.active);
         assertEquals(1, reservationCalls);
         assertEquals(1, responseReleases);
+    }
+
+    void assertCorrectedSecurityBoundaries() throws Exception {
+        if (plaintext.length != 0) {
+            return;
+        }
+        CanonicalEncryptionSecurityRegressionProbe.verifyCorrectedBoundaries(
+                root, custody, realAudit, HANDLE);
+
+        int providerBefore = providerCalls;
+        int reservationBefore = reservationCalls;
+        int releaseBefore = responseReleases;
+        FailingAuditDurability failureBoundary = new FailingAuditDurability();
+        Path failedAuditDirectory = root.resolve("force-failed-terminal-audit");
+        RestrictedLocalKeyAuditOutboxAdapter forceFailedAudit =
+                new RestrictedLocalKeyAuditOutboxAdapter(
+                        failedAuditDirectory,
+                        Clock.fixed(AUDITED_AT.plusSeconds(1), ZoneOffset.UTC),
+                        failureBoundary);
+        failureBoundary.failNextForce = true;
+        EncryptContentUseCase forceFailedUseCase = new EncryptContentUseCase(
+                orderedAdmission,
+                observedAuthority,
+                observedEncryption,
+                forceFailedAudit,
+                keyHandle -> responseReleases++);
+        assertThrows(
+                EncryptionAuditCommitFailureException.class,
+                () -> forceFailedUseCase.execute(new Request(
+                        CALLER,
+                        EVALUATION_ID,
+                        HANDLE,
+                        KmsEncryptionScheme.AES_256_GCM,
+                        "burned-nonce".getBytes(StandardCharsets.UTF_8))));
+        assertEquals(providerBefore + 1, providerCalls);
+        assertEquals(reservationBefore + 1, reservationCalls);
+        assertEquals(releaseBefore, responseReleases);
+        RestrictedLocalKeyAuditOutboxAdapter reopenedUnacknowledged =
+                new RestrictedLocalKeyAuditOutboxAdapter(failedAuditDirectory);
+        assertEquals(1, reopenedUnacknowledged.readCommittedKeyUses().size());
+        assertFalse(admission.active);
+        try (var paths = Files.walk(root.resolve("magnonce"))) {
+            List<String> authorities = paths
+                    .filter(Files::isRegularFile)
+                    .map(path -> path.getFileName().toString())
+                    .filter(name -> name.endsWith(".authority"))
+                    .toList();
+            assertEquals(1, authorities.size());
+            assertTrue(authorities.getFirst().contains("-OPEN-0000000002-"),
+                    () -> "burned successor was not preserved: " + authorities);
+        }
     }
 
     private void initializeRealComposition() throws Exception {
@@ -339,7 +390,7 @@ final class CanonicalEncryptionScenarioDriver implements AutoCloseable {
         realAuthority.initialize(HANDLE, context);
 
         ObservingAuditDurability auditDurability = new ObservingAuditDurability();
-        realAudit = new RestrictedLocalEncryptionAuditOutboxAdapter(
+        realAudit = new RestrictedLocalKeyAuditOutboxAdapter(
                 root.resolve("terminal-audit"),
                 Clock.fixed(AUDITED_AT, ZoneOffset.UTC),
                 auditDurability);
@@ -412,8 +463,7 @@ final class CanonicalEncryptionScenarioDriver implements AutoCloseable {
                         realAuthority,
                         legacyEncryptionEntry,
                         legacyDecryptionEntry);
-        PolicyEnforcedAesOperationAdmissionUseCase orderedAdmission =
-                new PolicyEnforcedAesOperationAdmissionUseCase(
+        orderedAdmission = new PolicyEnforcedAesOperationAdmissionUseCase(
                         authorization,
                         observedCustody,
                         activePolicy,
@@ -423,7 +473,7 @@ final class CanonicalEncryptionScenarioDriver implements AutoCloseable {
 
         AesGcmEncryptionPort realEncryption =
                 new RestrictedLocalJcaAesGcmEncryptionAdapter(custody);
-        AesGcmEncryptionPort observedEncryption = (keyHandle, scheme, nonce, aad, input) -> {
+        observedEncryption = (keyHandle, scheme, nonce, aad, input) -> {
             assertTrue(admission.active);
             providerCalls++;
             providerNonce = nonce.clone();
@@ -432,8 +482,7 @@ final class CanonicalEncryptionScenarioDriver implements AutoCloseable {
             order.add("provider-complete");
             return result;
         };
-        com.magrathea.trustengine.application.kms.key.MagnonceAuthorityPort observedAuthority =
-                new com.magrathea.trustengine.application.kms.key.MagnonceAuthorityPort() {
+        observedAuthority = new com.magrathea.trustengine.application.kms.key.MagnonceAuthorityPort() {
                     @Override
                     public void initialize(
                             KeyHandle keyHandle, RecoveredSecretCustodyContext custodyContext) {
@@ -476,7 +525,7 @@ final class CanonicalEncryptionScenarioDriver implements AutoCloseable {
                 },
                 keyHandle -> {
                     assertTrue(admission.active);
-                    assertEquals(1, realAudit.committedEvents().size());
+                    assertEquals(1, realAudit.readCommittedKeyUses().size());
                     responseReleases++;
                     order.add("response-release");
                 });
@@ -634,9 +683,28 @@ final class CanonicalEncryptionScenarioDriver implements AutoCloseable {
         }
     }
 
-    private final class ObservingAuditDurability implements EncryptionAuditDurability {
-        private final EncryptionAuditDurability delegate =
-                new FileChannelEncryptionAuditDurability();
+    private static final class FailingAuditDurability implements AuditOutboxDurability {
+        private final AuditOutboxDurability delegate = new FileChannelAuditOutboxDurability();
+        private boolean failNextForce;
+
+        @Override
+        public void forceFile(FileChannel channel) throws IOException {
+            if (failNextForce) {
+                failNextForce = false;
+                throw new IOException("Injected canonical v4 force acknowledgement failure");
+            }
+            delegate.forceFile(channel);
+        }
+
+        @Override
+        public void forceDirectory(Path directory) throws IOException {
+            delegate.forceDirectory(directory);
+        }
+    }
+
+    private final class ObservingAuditDurability implements AuditOutboxDurability {
+        private final AuditOutboxDurability delegate =
+                new FileChannelAuditOutboxDurability();
         private boolean observeOperation;
 
         @Override

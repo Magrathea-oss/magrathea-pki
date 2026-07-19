@@ -22,6 +22,8 @@ import java.nio.file.Files;
 import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
+import java.nio.file.attribute.AclEntry;
+import java.nio.file.attribute.AclFileAttributeView;
 import java.nio.file.attribute.FileAttribute;
 import java.nio.file.attribute.BasicFileAttributes;
 import java.nio.file.attribute.PosixFileAttributes;
@@ -416,6 +418,9 @@ public final class PlainFileKeyStoreAdapter implements
 
     byte[] loadCommittedRawAes256(KeyHandle keyHandle) {
         try {
+            verifyCustodyDirectoryBoundary();
+            verifyRestrictedPosixAttributes(custodyDirectory, DIRECTORY_PERMISSIONS);
+            rejectAccessGrantingAcl(custodyDirectory);
             return recoveryIndex.loadCommittedRawAes256(keyHandle);
         } catch (IOException failure) {
             throw new KeyCustodyFailure("Committed raw AES-256 custody access failed", failure);
@@ -654,9 +659,10 @@ public final class PlainFileKeyStoreAdapter implements
     }
 
     private void verifyCustodyDirectoryBoundary() throws IOException {
+        rejectSymbolicLinkComponents(custodyDirectory);
         BasicFileAttributes attributes = readAttributesWithoutFollowing(custodyDirectory);
-        if (!attributes.isDirectory() || attributes.isSymbolicLink()) {
-            throw new IOException("Custody path is not a non-symbolic-link directory");
+        if (!attributes.isDirectory() || attributes.isSymbolicLink() || attributes.fileKey() == null) {
+            throw new IOException("Custody path is not a stable non-symbolic-link directory");
         }
     }
 
@@ -680,6 +686,7 @@ public final class PlainFileKeyStoreAdapter implements
 
     private void prepareRestrictedDirectory() {
         try {
+            rejectSymbolicLinkComponents(custodyDirectory.getParent());
             BasicFileAttributes existing =
                     readAttributesIfPresentWithoutFollowing(custodyDirectory);
             if (existing != null) {
@@ -692,8 +699,39 @@ public final class PlainFileKeyStoreAdapter implements
             }
             Files.setPosixFilePermissions(custodyDirectory, DIRECTORY_PERMISSIONS);
             verifyRestrictedPosixAttributes(custodyDirectory, DIRECTORY_PERMISSIONS);
+            rejectAccessGrantingAcl(custodyDirectory);
         } catch (IOException failure) {
             throw new KeyCustodyFailure("Cannot prepare restricted plaintext custody directory", failure);
+        }
+    }
+
+    private void rejectAccessGrantingAcl(Path path) throws IOException {
+        AclFileAttributeView acl = Files.getFileAttributeView(
+                path, AclFileAttributeView.class, LinkOption.NOFOLLOW_LINKS);
+        if (acl == null) {
+            return;
+        }
+        for (AclEntry entry : acl.getAcl()) {
+            if (!entry.principal().equals(expectedFilesystemOwner)
+                    && !entry.permissions().isEmpty()
+                    && entry.type() == java.nio.file.attribute.AclEntryType.ALLOW) {
+                throw new IOException("Custody path has an access-granting ACL: " + path);
+            }
+        }
+    }
+
+    private static void rejectSymbolicLinkComponents(Path path) throws IOException {
+        if (path == null) {
+            return;
+        }
+        Path absolute = path.toAbsolutePath().normalize();
+        Path current = absolute.getRoot();
+        for (Path component : absolute) {
+            current = current.resolve(component);
+            BasicFileAttributes attributes = readAttributesIfPresentWithoutFollowing(current);
+            if (attributes != null && attributes.isSymbolicLink()) {
+                throw new IOException("Custody path contains a symbolic-link component: " + current);
+            }
         }
     }
 
@@ -731,6 +769,7 @@ public final class PlainFileKeyStoreAdapter implements
 
     private void validateExistingCustodyBoundary() {
         try {
+            rejectSymbolicLinkComponents(custodyDirectory.getParent());
             if (readAttributesIfPresentWithoutFollowing(custodyDirectory) != null) {
                 verifyCustodyDirectoryBoundary();
             }

@@ -100,9 +100,10 @@ public final class KmsCanonicalEncryptionSteps {
     }
 
     @Then("a plaintext input of 1,048,577 bytes is rejected before nonce reservation, terminal audit, or provider invocation")
-    public void oversizedPlaintextHasNoDownstreamEffects() {
+    public void oversizedPlaintextHasNoDownstreamEffects() throws Exception {
         driver.assertOversizedRejectedWithoutEffects();
         driver.assertDurableOrderAndLease();
+        driver.assertCorrectedSecurityBoundaries();
     }
 
     @After

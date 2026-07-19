@@ -31,6 +31,8 @@ import java.nio.file.NoSuchFileException;
 import java.nio.file.OpenOption;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
+import java.nio.file.attribute.AclEntry;
+import java.nio.file.attribute.AclFileAttributeView;
 import java.nio.file.attribute.BasicFileAttributes;
 import java.nio.file.attribute.PosixFileAttributes;
 import java.nio.file.attribute.PosixFilePermission;
@@ -95,6 +97,8 @@ final class CustodyRecoveryIndex {
     private final RecoveryIndexDurability indexDurability;
     private final ReentrantLock jvmLock;
     private final Map<KeyHandle, JournalRecord> committed = new LinkedHashMap<>();
+    private final Map<KeyHandle, MaterialFileIdentity> admittedMaterialIdentities =
+            new LinkedHashMap<>();
 
     CustodyRecoveryIndex(
             Path custodyDirectory,
@@ -953,11 +957,17 @@ final class CustodyRecoveryIndex {
                 if (readAttributesIfPresent(materialPath) != null) {
                     throw new IOException("Destroyed handle still has addressable custody material");
                 }
+                admittedMaterialIdentities.remove(handle);
                 continue;
             }
             if (state == KeyLifecycleState.DESTROYING
                     && readAttributesIfPresent(materialPath) == null) {
                 continue;
+            }
+            MaterialFileIdentity identity = materialIdentity(materialPath);
+            MaterialFileIdentity admitted = admittedMaterialIdentities.get(handle);
+            if (admitted != null && !admitted.equals(identity)) {
+                throw new IOException("Committed custody material identity differs from admitted recovery identity");
             }
             byte[] material = readAndValidateMaterialFile(
                     handle, record.materialKind(), record.privateKeyDigest());
@@ -971,7 +981,14 @@ final class CustodyRecoveryIndex {
                         record.initialNextCounter());
             } catch (GeneralSecurityException failure) {
                 throw new IOException("Custody recovery key identity validation failed", failure);
+            } finally {
+                Arrays.fill(material, (byte) 0);
             }
+            MaterialFileIdentity validatedIdentity = materialIdentity(materialPath);
+            if (!identity.equals(validatedIdentity)) {
+                throw new IOException("Committed custody material identity changed during validation");
+            }
+            admittedMaterialIdentities.putIfAbsent(handle, identity);
         }
     }
 
@@ -979,6 +996,7 @@ final class CustodyRecoveryIndex {
             KeyHandle handle, MaterialKind materialKind, byte[] expectedDigest) throws IOException {
         byte[] material = readMaterialFile(handle, materialKind);
         if (!MessageDigest.isEqual(expectedDigest, sha256(material))) {
+            Arrays.fill(material, (byte) 0);
             throw new IOException("Committed custody material tagged digest mismatch");
         }
         return material;
@@ -990,25 +1008,100 @@ final class CustodyRecoveryIndex {
 
     private byte[] readMaterialFile(KeyHandle handle, MaterialKind materialKind) throws IOException {
         Path keyPath = keyPath(handle, materialKind);
-        BasicFileAttributes basic = Files.readAttributes(
-                keyPath, BasicFileAttributes.class, LinkOption.NOFOLLOW_LINKS);
-        if (!basic.isRegularFile() || basic.isSymbolicLink()) {
-            throw new IOException("Committed custody key path is symbolic or non-regular");
+        MaterialFileIdentity admittedIdentity = admittedMaterialIdentities.get(handle);
+        MaterialFileIdentity currentIdentity = materialIdentity(keyPath);
+        if (admittedIdentity != null && !admittedIdentity.equals(currentIdentity)) {
+            throw new IOException("Committed custody material identity differs from admitted recovery identity");
         }
+        BasicFileAttributes directoryBefore = Files.readAttributes(
+                custodyDirectory, BasicFileAttributes.class, LinkOption.NOFOLLOW_LINKS);
+        BasicFileAttributes before = Files.readAttributes(
+                keyPath, BasicFileAttributes.class, LinkOption.NOFOLLOW_LINKS);
         PosixFileAttributes posix = Files.readAttributes(
                 keyPath, PosixFileAttributes.class, LinkOption.NOFOLLOW_LINKS);
-        if (!posix.owner().equals(expectedOwner) || !posix.permissions().equals(FILE_PERMISSIONS)) {
-            throw new IOException("Committed custody key path violates owner-only boundary");
-        }
+        long fileDevice = unixNumber(keyPath, "dev");
+        long directoryDevice = unixNumber(custodyDirectory, "dev");
+        long linkCount = unixNumber(keyPath, "nlink");
         long maximumSize = materialKind == MaterialKind.RAW_AES_256 ? 32L : MAX_PRIVATE_KEY_BYTES;
-        if (basic.size() < 1 || basic.size() > maximumSize) {
+        if (before.size() < 1 || before.size() > maximumSize) {
             throw new IOException("Committed custody material file exceeds its bounded size");
         }
-        byte[] material = Files.readAllBytes(keyPath);
-        if (materialKind == MaterialKind.RAW_AES_256 && material.length != 32) {
-            throw new IOException("RAW_AES_256 custody material must be exactly 32 bytes");
+        if (!before.isRegularFile()
+                || before.isSymbolicLink()
+                || before.fileKey() == null
+                || !posix.owner().equals(expectedOwner)
+                || !posix.permissions().equals(FILE_PERMISSIONS)
+                || linkCount != 1L
+                || fileDevice != directoryDevice) {
+            throw new IOException("Committed custody material violates its bounded owner-only identity");
         }
-        return material;
+        rejectAccessGrantingAcl(keyPath);
+
+        ByteBuffer bounded = ByteBuffer.allocate(Math.toIntExact(maximumSize + 1L));
+        try {
+            try (FileChannel descriptor = FileChannel.open(
+                    keyPath, Set.of(StandardOpenOption.READ, LinkOption.NOFOLLOW_LINKS))) {
+                while (bounded.hasRemaining()) {
+                    int read = descriptor.read(bounded);
+                    if (read < 0) {
+                        break;
+                    }
+                }
+            }
+
+            BasicFileAttributes after = Files.readAttributes(
+                    keyPath, BasicFileAttributes.class, LinkOption.NOFOLLOW_LINKS);
+            BasicFileAttributes directoryAfter = Files.readAttributes(
+                    custodyDirectory, BasicFileAttributes.class, LinkOption.NOFOLLOW_LINKS);
+            if (!before.fileKey().equals(after.fileKey())
+                    || !Objects.equals(directoryBefore.fileKey(), directoryAfter.fileKey())
+                    || fileDevice != unixNumber(keyPath, "dev")
+                    || directoryDevice != unixNumber(custodyDirectory, "dev")
+                    || linkCount != unixNumber(keyPath, "nlink")
+                    || before.size() != after.size()) {
+                throw new IOException("Committed custody material identity changed during descriptor read");
+            }
+            int bytesRead = bounded.position();
+            if (bytesRead != before.size()
+                    || (materialKind == MaterialKind.RAW_AES_256 && bytesRead != 32)) {
+                throw new IOException("RAW_AES_256 custody material must be exactly 32 stable bytes");
+            }
+            return Arrays.copyOf(bounded.array(), bytesRead);
+        } finally {
+            Arrays.fill(bounded.array(), (byte) 0);
+        }
+    }
+
+    private static MaterialFileIdentity materialIdentity(Path path) throws IOException {
+        BasicFileAttributes basic = Files.readAttributes(
+                path, BasicFileAttributes.class, LinkOption.NOFOLLOW_LINKS);
+        if (basic.fileKey() == null) {
+            throw new IOException("Committed custody material file identity is unavailable");
+        }
+        return new MaterialFileIdentity(basic.fileKey(), unixNumber(path, "dev"));
+    }
+
+    private void rejectAccessGrantingAcl(Path path) throws IOException {
+        AclFileAttributeView acl = Files.getFileAttributeView(
+                path, AclFileAttributeView.class, LinkOption.NOFOLLOW_LINKS);
+        if (acl == null) {
+            return;
+        }
+        for (AclEntry entry : acl.getAcl()) {
+            if (!entry.principal().equals(expectedOwner)
+                    && !entry.permissions().isEmpty()
+                    && entry.type() == java.nio.file.attribute.AclEntryType.ALLOW) {
+                throw new IOException("Committed custody material has an access-granting ACL");
+            }
+        }
+    }
+
+    private static long unixNumber(Path path, String name) throws IOException {
+        Object value = Files.getAttribute(path, "unix:" + name, LinkOption.NOFOLLOW_LINKS);
+        if (!(value instanceof Number number)) {
+            throw new IOException("Committed custody " + name + " identity is unavailable");
+        }
+        return number.longValue();
     }
 
     private Path keyPath(KeyHandle handle, MaterialKind materialKind) {
@@ -1602,6 +1695,9 @@ final class CustodyRecoveryIndex {
                     tombstone.priorState(),
                     tombstone);
         }
+    }
+
+    private record MaterialFileIdentity(Object fileKey, long device) {
     }
 
     private record JournalSnapshot(List<JournalRecord> records, long committedBytes) {

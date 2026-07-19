@@ -7,8 +7,14 @@ import com.magrathea.trustengine.application.kms.key.KeyAuditPort;
 import com.magrathea.trustengine.application.kms.key.KeyAuditQueryPort;
 import com.magrathea.trustengine.application.kms.key.KeyDestructionAuditPort;
 import com.magrathea.trustengine.application.kms.key.KeyDestructionAuditOutcome;
+import com.magrathea.trustengine.application.kms.key.EncryptionTerminalAuditPort;
+import com.magrathea.trustengine.kms.encryption.AesKeyUseAuditEvent;
+import com.magrathea.trustengine.kms.encryption.AesKeyUseAuditEventType;
+import com.magrathea.trustengine.kms.encryption.AesKeyUseAuditOutcome;
+import com.magrathea.trustengine.kms.encryption.KmsEncryptionScheme;
 import com.magrathea.trustengine.kms.key.DestructionOperationId;
 import com.magrathea.trustengine.kms.key.KeyHandle;
+import com.magrathea.trustengine.kms.policy.PolicyOperation;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.DataInputStream;
@@ -27,11 +33,14 @@ import java.nio.file.NoSuchFileException;
 import java.nio.file.OpenOption;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
+import java.nio.file.attribute.AclEntry;
+import java.nio.file.attribute.AclFileAttributeView;
 import java.nio.file.attribute.BasicFileAttributes;
 import java.nio.file.attribute.PosixFilePermission;
 import java.nio.file.attribute.PosixFilePermissions;
 import java.nio.file.attribute.UserPrincipal;
 import java.security.MessageDigest;
+import java.time.Clock;
 import java.time.DateTimeException;
 import java.time.Instant;
 import java.util.ArrayList;
@@ -54,7 +63,8 @@ import java.util.concurrent.locks.ReentrantLock;
  * {@code features/kms/key-audit.feature}; ARC42 requirements appendix, A.7.</p>
  */
 public final class RestrictedLocalKeyAuditOutboxAdapter
-        implements KeyAuditPort, KeyAuditQueryPort, KeyDestructionAuditPort {
+        implements KeyAuditPort, KeyAuditQueryPort, KeyDestructionAuditPort,
+                EncryptionTerminalAuditPort {
     public static final String FILE_NAME = "key-audit-outbox-v1.bin";
     public static final long MAX_OUTBOX_BYTES = 16L * 1024L * 1024L;
     public static final int MAX_FRAME_BYTES = 4 * 1024;
@@ -71,8 +81,12 @@ public final class RestrictedLocalKeyAuditOutboxAdapter
     private static final short LEGACY_FRAME_VERSION = 1;
     private static final short DESTRUCTION_FRAME_VERSION = 2;
     private static final short FRAME_VERSION = 3;
+    private static final short KEY_USE_FRAME_VERSION = 4;
     private static final int CHECKSUM_BYTES = 32;
     private static final int MAX_EVENT_TYPE_BYTES = 32;
+    private static final int MAX_OPERATION_BYTES = 16;
+    private static final int MAX_SCHEME_BYTES = 32;
+    private static final int MAX_KEY_USE_OUTCOME_BYTES = 16;
     private static final Set<PosixFilePermission> DIRECTORY_PERMISSIONS =
             PosixFilePermissions.fromString("rwx------");
     private static final Set<PosixFilePermission> FILE_PERMISSIONS =
@@ -82,17 +96,25 @@ public final class RestrictedLocalKeyAuditOutboxAdapter
     private final Path directory;
     private final Path outbox;
     private final AuditOutboxDurability durability;
+    private final Clock clock;
     private final ReentrantLock processLock;
     private final UserPrincipal processOwner;
 
     public RestrictedLocalKeyAuditOutboxAdapter(Path directory) {
-        this(directory, new FileChannelAuditOutboxDurability());
+        this(directory, Clock.systemUTC(), new FileChannelAuditOutboxDurability());
     }
 
     /** Creates an adapter with an observing durability boundary for acceptance validation. */
     public RestrictedLocalKeyAuditOutboxAdapter(Path directory, AuditOutboxDurability durability) {
+        this(directory, Clock.systemUTC(), durability);
+    }
+
+    /** Creates a canonical outbox with acceptance-controlled time and durability boundaries. */
+    public RestrictedLocalKeyAuditOutboxAdapter(
+            Path directory, Clock clock, AuditOutboxDurability durability) {
         this.directory = Objects.requireNonNull(directory, "directory").toAbsolutePath().normalize();
         this.outbox = this.directory.resolve(FILE_NAME);
+        this.clock = Objects.requireNonNull(clock, "clock");
         this.durability = Objects.requireNonNull(durability, "durability");
         this.processLock = PROCESS_LOCKS.computeIfAbsent(outbox, ignored -> new ReentrantLock());
         this.processOwner = resolveProcessOwner();
@@ -111,6 +133,41 @@ public final class RestrictedLocalKeyAuditOutboxAdapter
     @Override
     public void record(KeyAuditEvent event) {
         append(event, false);
+    }
+
+    @Override
+    public void commitSuccessfulEncrypt(
+            String callerIdentity, KeyHandle keyHandle, KmsEncryptionScheme encryptionScheme) {
+        commitKeyUse(new AesKeyUseAuditEvent(
+                keyHandle,
+                callerIdentity,
+                PolicyOperation.ENCRYPT,
+                encryptionScheme,
+                clock.instant()));
+    }
+
+    /** Durably appends one canonical typed AES key-use event as frame version 4. */
+    public void commitKeyUse(AesKeyUseAuditEvent event) {
+        byte[] frame;
+        try {
+            frame = encodeKeyUseFrame(Objects.requireNonNull(event, "event"));
+        } catch (IOException failure) {
+            throw new KeyAuditOutboxFailure("Cannot encode bounded AES key-use audit event", failure);
+        }
+        appendEncoded(frame);
+    }
+
+    /** Returns exact typed AES key-use events recovered from complete checksum-valid v4 frames. */
+    public List<AesKeyUseAuditEvent> readCommittedKeyUses() {
+        processLock.lock();
+        try (FileChannel channel = openOutbox(StandardOpenOption.READ, StandardOpenOption.WRITE);
+                var ignored = channel.lock()) {
+            return List.copyOf(parse(channel).keyUseEvents());
+        } catch (IOException failure) {
+            throw new KeyAuditOutboxFailure("Cannot read committed AES key-use audit events", failure);
+        } finally {
+            processLock.unlock();
+        }
     }
 
     @Override
@@ -171,6 +228,29 @@ public final class RestrictedLocalKeyAuditOutboxAdapter
         }
     }
 
+    private void appendEncoded(byte[] frame) {
+        processLock.lock();
+        try (FileChannel channel = openOutbox(StandardOpenOption.READ, StandardOpenOption.WRITE);
+                var ignored = channel.lock()) {
+            ParsedOutbox parsed = parse(channel);
+            long committedBytes = parsed.committedBytes();
+            if (committedBytes != channel.size()) {
+                throw new IOException("Audit outbox has an unrepaired trailing torn append");
+            }
+            if (committedBytes + frame.length > MAX_OUTBOX_BYTES) {
+                throw new IOException("Audit outbox capacity exceeded");
+            }
+            channel.position(committedBytes);
+            writeFully(channel, ByteBuffer.wrap(frame));
+            durability.forceFile(channel);
+            verifyOutboxBoundary();
+        } catch (IOException failure) {
+            throw new KeyAuditOutboxFailure("Cannot durably append AES key-use audit event", failure);
+        } finally {
+            processLock.unlock();
+        }
+    }
+
     @Override
     public boolean containsCommitted(KeyAuditEvent expectedEvent) {
         Objects.requireNonNull(expectedEvent, "expectedEvent");
@@ -205,6 +285,7 @@ public final class RestrictedLocalKeyAuditOutboxAdapter
     }
 
     private void ensureRestrictedDirectory() throws IOException {
+        rejectSymbolicLinkComponents(directory.getParent());
         BasicFileAttributes existing = readAttributesIfPresent(directory);
         if (existing == null) {
             boolean created = false;
@@ -219,17 +300,18 @@ public final class RestrictedLocalKeyAuditOutboxAdapter
                 durability.forceDirectory(parent);
             }
         }
+        rejectSymbolicLinkComponents(directory);
         BasicFileAttributes attributes = readAttributes(directory);
         if (!attributes.isDirectory() || attributes.isSymbolicLink()) {
             throw new IOException("Audit outbox directory is symbolic or non-directory");
         }
-        Files.setPosixFilePermissions(directory, DIRECTORY_PERMISSIONS);
         var posixAttributes = Files.readAttributes(
                 directory, java.nio.file.attribute.PosixFileAttributes.class, LinkOption.NOFOLLOW_LINKS);
         if (!posixAttributes.permissions().equals(DIRECTORY_PERMISSIONS)
                 || !posixAttributes.owner().equals(processOwner)) {
             throw new IOException("Audit outbox directory is not restricted to the KMS process owner");
         }
+        rejectAccessGrantingAcl(directory);
     }
 
     private void ensureDurableOutbox() throws IOException {
@@ -291,6 +373,7 @@ public final class RestrictedLocalKeyAuditOutboxAdapter
         }
 
         List<CommittedKeyAuditRecord> records = new ArrayList<>();
+        List<AesKeyUseAuditEvent> keyUseEvents = new ArrayList<>();
         long committedBytes = HEADER_BYTES;
         while (stored.hasRemaining()) {
             if (stored.remaining() < Integer.BYTES) {
@@ -307,10 +390,15 @@ public final class RestrictedLocalKeyAuditOutboxAdapter
             stored.reset();
             byte[] frame = new byte[Integer.BYTES + frameLength];
             stored.get(frame);
-            records.add(decodeFrame(frame));
+            DecodedFrame decoded = decodeFrame(frame);
+            if (decoded.keyAuditRecord() != null) {
+                records.add(decoded.keyAuditRecord());
+            } else {
+                keyUseEvents.add(decoded.keyUseEvent());
+            }
             committedBytes = stored.position();
         }
-        return new ParsedOutbox(records, committedBytes);
+        return new ParsedOutbox(records, keyUseEvents, committedBytes);
     }
 
     private static byte[] encodeFrame(KeyAuditEvent event) throws IOException {
@@ -358,7 +446,41 @@ public final class RestrictedLocalKeyAuditOutboxAdapter
         return frame.array();
     }
 
-    private static CommittedKeyAuditRecord decodeFrame(byte[] frame) throws IOException {
+    private static byte[] encodeKeyUseFrame(AesKeyUseAuditEvent event) throws IOException {
+        byte[] eventType = utf8(event.type().name(), MAX_EVENT_TYPE_BYTES, "event type");
+        byte[] handle = utf8(event.keyHandle().token(), MAX_HANDLE_BYTES, "key handle");
+        byte[] caller = utf8(event.callerIdentity(), MAX_CALLER_IDENTITY_BYTES, "caller identity");
+        byte[] operation = utf8(event.policyOperation().name(), MAX_OPERATION_BYTES, "operation");
+        byte[] scheme = utf8(event.encryptionScheme().name(), MAX_SCHEME_BYTES, "scheme");
+        byte[] outcome = utf8(event.outcome().name(), MAX_KEY_USE_OUTCOME_BYTES, "outcome");
+
+        ByteArrayOutputStream bodyBytes = new ByteArrayOutputStream();
+        try (DataOutputStream body = new DataOutputStream(bodyBytes)) {
+            body.writeShort(KEY_USE_FRAME_VERSION);
+            writeBounded(body, eventType);
+            writeBounded(body, handle);
+            writeBounded(body, caller);
+            writeBounded(body, operation);
+            writeBounded(body, scheme);
+            writeBounded(body, outcome);
+            body.writeLong(event.timestamp().getEpochSecond());
+            body.writeInt(event.timestamp().getNano());
+        }
+        byte[] body = bodyBytes.toByteArray();
+        int frameLength = body.length + CHECKSUM_BYTES;
+        if (Integer.BYTES + frameLength > MAX_FRAME_BYTES) {
+            throw new IOException("AES key-use audit frame exceeds bound");
+        }
+        ByteBuffer checksummed = ByteBuffer.allocate(Integer.BYTES + body.length);
+        checksummed.putInt(frameLength).put(body);
+        byte[] checksum = sha256(checksummed.array());
+        return ByteBuffer.allocate(Integer.BYTES + frameLength)
+                .put(checksummed.array())
+                .put(checksum)
+                .array();
+    }
+
+    private static DecodedFrame decodeFrame(byte[] frame) throws IOException {
         int checksumOffset = frame.length - CHECKSUM_BYTES;
         byte[] expectedChecksum = sha256(Arrays.copyOf(frame, checksumOffset));
         byte[] actualChecksum = Arrays.copyOfRange(frame, checksumOffset, frame.length);
@@ -368,6 +490,9 @@ public final class RestrictedLocalKeyAuditOutboxAdapter
         try (DataInputStream input = new DataInputStream(
                 new ByteArrayInputStream(frame, Integer.BYTES, checksumOffset - Integer.BYTES))) {
             short frameVersion = input.readShort();
+            if (frameVersion == KEY_USE_FRAME_VERSION) {
+                return new DecodedFrame(null, decodeKeyUsePayload(input));
+            }
             if (frameVersion != LEGACY_FRAME_VERSION
                     && frameVersion != DESTRUCTION_FRAME_VERSION
                     && frameVersion != FRAME_VERSION) {
@@ -408,7 +533,7 @@ public final class RestrictedLocalKeyAuditOutboxAdapter
                                 || !terminalOutcome.isEmpty())) {
                     throw new IllegalArgumentException("Non-destruction event carries destruction fields");
                 }
-                return new CommittedKeyAuditRecord(
+                return new DecodedFrame(new CommittedKeyAuditRecord(
                         type,
                         new KeyHandle(handle),
                         caller,
@@ -417,7 +542,7 @@ public final class RestrictedLocalKeyAuditOutboxAdapter
                         assuranceScope.isEmpty() ? null : assuranceScope,
                         terminalOutcome.isEmpty()
                                 ? null
-                                : KeyDestructionAuditOutcome.valueOf(terminalOutcome));
+                                : KeyDestructionAuditOutcome.valueOf(terminalOutcome)), null);
             } catch (IllegalArgumentException | DateTimeException failure) {
                 throw new IOException("Audit frame contains unsupported event data", failure);
             }
@@ -426,23 +551,121 @@ public final class RestrictedLocalKeyAuditOutboxAdapter
         }
     }
 
+    private static AesKeyUseAuditEvent decodeKeyUsePayload(DataInputStream input)
+            throws IOException {
+        String eventType = readBounded(input, MAX_EVENT_TYPE_BYTES, "event type");
+        String handle = readBounded(input, MAX_HANDLE_BYTES, "key handle");
+        String caller = readBounded(input, MAX_CALLER_IDENTITY_BYTES, "caller identity");
+        String operation = readBounded(input, MAX_OPERATION_BYTES, "operation");
+        String scheme = readBounded(input, MAX_SCHEME_BYTES, "scheme");
+        String outcome = readBounded(input, MAX_KEY_USE_OUTCOME_BYTES, "outcome");
+        long epochSecond = input.readLong();
+        int nano = input.readInt();
+        if (input.available() != 0) {
+            throw new IOException("AES key-use audit frame contains unexpected trailing payload");
+        }
+        try {
+            AesKeyUseAuditEventType type = AesKeyUseAuditEventType.valueOf(eventType);
+            PolicyOperation typedOperation = PolicyOperation.valueOf(operation);
+            KmsEncryptionScheme typedScheme = KmsEncryptionScheme.valueOf(scheme);
+            AesKeyUseAuditOutcome typedOutcome = AesKeyUseAuditOutcome.valueOf(outcome);
+            boolean consistent = typedOutcome == AesKeyUseAuditOutcome.SUCCESS
+                    && typedScheme == KmsEncryptionScheme.AES_256_GCM
+                    && ((type == AesKeyUseAuditEventType.KEY_USED_FOR_ENCRYPT
+                                    && typedOperation == PolicyOperation.ENCRYPT)
+                            || (type == AesKeyUseAuditEventType.KEY_USED_FOR_DECRYPT
+                                    && typedOperation == PolicyOperation.DECRYPT));
+            if (!consistent) {
+                throw new IllegalArgumentException("AES key-use audit fields are inconsistent");
+            }
+            AesKeyUseAuditEvent event = new AesKeyUseAuditEvent(
+                    new KeyHandle(handle),
+                    caller,
+                    typedOperation,
+                    typedScheme,
+                    Instant.ofEpochSecond(epochSecond, nano));
+            if (event.type() != type || event.outcome() != typedOutcome) {
+                throw new IllegalArgumentException("AES key-use audit event is inconsistent");
+            }
+            return event;
+        } catch (IllegalArgumentException | DateTimeException failure) {
+            throw new IOException("AES key-use audit frame contains unsupported data", failure);
+        }
+    }
+
     private FileChannel openOutbox(StandardOpenOption... options) throws IOException {
+        verifyOutboxBoundary();
+        BasicFileAttributes before = readAttributes(outbox);
+        long beforeDevice = unixNumber(outbox, "dev");
         Set<OpenOption> noFollowOptions = new HashSet<>(Arrays.asList(options));
         noFollowOptions.add(LinkOption.NOFOLLOW_LINKS);
-        return FileChannel.open(outbox, noFollowOptions);
+        FileChannel channel = FileChannel.open(outbox, noFollowOptions);
+        BasicFileAttributes after = readAttributes(outbox);
+        long afterDevice = unixNumber(outbox, "dev");
+        if (before.fileKey() == null
+                || !before.fileKey().equals(after.fileKey())
+                || beforeDevice != afterDevice) {
+            channel.close();
+            throw new IOException("Audit outbox identity changed across no-follow open");
+        }
+        return channel;
     }
 
     private void verifyOutboxBoundary() throws IOException {
+        rejectSymbolicLinkComponents(directory);
         BasicFileAttributes attributes = readAttributes(outbox);
-        if (!attributes.isRegularFile() || attributes.isSymbolicLink()) {
-            throw new IOException("Audit outbox is symbolic or non-regular");
-        }
         var posixAttributes = Files.readAttributes(
                 outbox, java.nio.file.attribute.PosixFileAttributes.class, LinkOption.NOFOLLOW_LINKS);
-        if (!posixAttributes.permissions().equals(FILE_PERMISSIONS)
+        long linkCount = unixNumber(outbox, "nlink");
+        if (!attributes.isRegularFile()
+                || attributes.isSymbolicLink()
+                || linkCount != 1L
+                || !posixAttributes.permissions().equals(FILE_PERMISSIONS)
                 || !posixAttributes.owner().equals(processOwner)) {
-            throw new IOException("Audit outbox is not restricted to the KMS process owner");
+            throw new IOException("Audit outbox is not restricted to one owner-only regular file");
         }
+        rejectAccessGrantingAcl(outbox);
+    }
+
+    private void rejectAccessGrantingAcl(Path path) throws IOException {
+        AclFileAttributeView acl = Files.getFileAttributeView(
+                path, AclFileAttributeView.class, LinkOption.NOFOLLOW_LINKS);
+        if (acl == null) {
+            return;
+        }
+        for (AclEntry entry : acl.getAcl()) {
+            if (!entry.principal().equals(processOwner)
+                    && !entry.permissions().isEmpty()
+                    && entry.type() == java.nio.file.attribute.AclEntryType.ALLOW) {
+                throw new IOException("Audit outbox boundary has an access-granting ACL");
+            }
+        }
+    }
+
+    private static void rejectSymbolicLinkComponents(Path path) throws IOException {
+        if (path == null) {
+            return;
+        }
+        Path absolute = path.toAbsolutePath().normalize();
+        Path current = absolute.getRoot();
+        for (Path component : absolute) {
+            current = current.resolve(component);
+            BasicFileAttributes attributes = readAttributesIfPresent(current);
+            if (attributes == null) {
+                continue;
+            }
+            if (attributes.isSymbolicLink()) {
+                throw new IOException("Audit outbox path contains a symbolic-link component");
+            }
+        }
+    }
+
+    private static long unixNumber(Path path, String name) throws IOException {
+        Object value = Files.getAttribute(path, "unix:" + name, LinkOption.NOFOLLOW_LINKS);
+        if (!(value instanceof Number number)) {
+            throw new IOException("Audit outbox " + name + " identity is unavailable");
+        }
+        return number.longValue();
     }
 
     private UserPrincipal resolveProcessOwner() {
@@ -521,6 +744,13 @@ public final class RestrictedLocalKeyAuditOutboxAdapter
         }
     }
 
-    private record ParsedOutbox(List<CommittedKeyAuditRecord> records, long committedBytes) {
+    private record ParsedOutbox(
+            List<CommittedKeyAuditRecord> records,
+            List<AesKeyUseAuditEvent> keyUseEvents,
+            long committedBytes) {
+    }
+
+    private record DecodedFrame(
+            CommittedKeyAuditRecord keyAuditRecord, AesKeyUseAuditEvent keyUseEvent) {
     }
 }
