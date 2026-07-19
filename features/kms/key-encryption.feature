@@ -87,7 +87,7 @@ Feature: Bounded Provider-Neutral AES-256-GCM Encryption
       | ENCRYPT   | DECRYPT          |
       | DECRYPT   | ENCRYPT          |
 
-  @functional-requirement @non-functional-requirement @not-implemented @adr-0013 @REQ-KMS-ENCRYPTION-004
+  @functional-requirement @non-functional-requirement @implemented-and-validated @adr-0013 @REQ-KMS-ENCRYPTION-004
   Scenario Outline: Collapse post-admission framing and authentication failures to one decryption outcome
     Given authorization, ENABLED lifecycle, intrinsic DECRYPT usage, and configured DECRYPT policy allow the requested AES_256 key
     And the submitted input has "<failure-condition>"
