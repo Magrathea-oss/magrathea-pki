@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.magrathea.trustengine.application.kms.key.ActivePolicySnapshotPort;
@@ -14,7 +15,12 @@ import com.magrathea.trustengine.application.kms.key.AesProviderEntryPort;
 import com.magrathea.trustengine.application.kms.key.CustodiedKey;
 import com.magrathea.trustengine.application.kms.key.DecryptContentUseCase;
 import com.magrathea.trustengine.application.kms.key.DecryptContentUseCase.Request;
+import com.magrathea.trustengine.application.kms.key.DecryptionAuditCommitFailureException;
+import com.magrathea.trustengine.application.kms.key.DecryptionFailedException;
+import com.magrathea.trustengine.application.kms.key.DecryptionResponseReleasePort;
+import com.magrathea.trustengine.application.kms.key.DecryptionTerminalAuditPort;
 import com.magrathea.trustengine.application.kms.key.InProcessKeyUseAdmissionCoordinator;
+import com.magrathea.trustengine.application.kms.key.KeyUseAdmissionClosedException;
 import com.magrathea.trustengine.application.kms.key.KeyUseAdmissionPort;
 import com.magrathea.trustengine.application.kms.key.LifecycleAdmittedAesProviderEntry;
 import com.magrathea.trustengine.application.kms.key.PolicyEnforcedAesOperationAdmissionUseCase;
@@ -65,11 +71,22 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Set;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
 
 /** Real restricted-local validation driver; Cucumber glue only delegates to it. */
 final class CanonicalDecryptionScenarioDriver implements AutoCloseable {
     private static final String CALLER = "data-service";
     private static final KeyHandle HANDLE = new KeyHandle("a2V5LWhhbmRsZS0wMDAwMQ");
+    private static final KeyHandle OTHER_HANDLE =
+            new KeyHandle("b3RoZXIta2V5LWhhbmRsZTAwMQ");
     private static final byte[] SECRET = sequence(32, 0x21);
     private static final byte[] FIXED_FIELD = sequence(8, 0x51);
     private static final byte[] NONCE = sequence(12, 0x61);
@@ -95,6 +112,7 @@ final class CanonicalDecryptionScenarioDriver implements AutoCloseable {
     private PlainFileKeyStoreAdapter custody;
     private RestrictedLocalKeyAuditOutboxAdapter audit;
     private ObservingAdmission admission;
+    private PolicyEnforcedAesOperationAdmissionUseCase orderedAdmission;
     private DecryptContentUseCase useCase;
     private Request request;
     private MagraeadEnvelope envelope;
@@ -204,6 +222,390 @@ final class CanonicalDecryptionScenarioDriver implements AutoCloseable {
         assertMagnonceUnchanged();
         assertFalse(admission.active);
         Arrays.fill(fresh, (byte) 0);
+        assertCoverageEvidence();
+    }
+
+    private void assertCoverageEvidence() {
+        try {
+            assertRealBoundaryEnvelope(new byte[0], sequence(12, 0x11), "empty");
+            assertRealBoundaryEnvelope(sequence(1_048_576, 0x31), sequence(12, 0x41), "maximum");
+            assertProviderApplicationFailures();
+            assertTerminalFailureSemantics();
+            assertLifecycleClosureDrainsDecrypt();
+            assertMagnonceUnchanged();
+        } catch (Exception failure) {
+            throw new AssertionError("REQ-KMS-ENCRYPTION-002 coverage probe failed", failure);
+        }
+    }
+
+    private void assertRealBoundaryEnvelope(
+            byte[] plaintext, byte[] nonce, String probeName) throws Exception {
+        byte[] aad = MagraeadEnvelope.canonicalAad(HANDLE, plaintext.length);
+        AesGcmEncryptionResult encrypted = new RestrictedLocalJcaAesGcmEncryptionAdapter(custody)
+                .encrypt(
+                        HANDLE,
+                        KmsEncryptionScheme.AES_256_GCM,
+                        nonce,
+                        aad,
+                        plaintext);
+        MagraeadEnvelope boundaryEnvelope = new MagraeadEnvelope(
+                HANDLE, nonce, encrypted.ciphertext(), encrypted.tag());
+        Path auditDirectory = root.resolve(probeName + "-boundary-audit");
+        RestrictedLocalKeyAuditOutboxAdapter boundaryAudit =
+                new RestrictedLocalKeyAuditOutboxAdapter(
+                        auditDirectory,
+                        Clock.fixed(AUDITED_AT.plusSeconds(10), ZoneOffset.UTC),
+                        new FileChannelAuditOutboxDurability());
+        List<String> boundaryOrder = new ArrayList<>();
+        AtomicInteger releases = new AtomicInteger();
+        AesGcmDecryptionPort realProvider =
+                new RestrictedLocalJcaAesGcmDecryptionAdapter(custody);
+        DecryptContentUseCase boundaryUseCase = new DecryptContentUseCase(
+                orderedAdmission,
+                (keyHandle, scheme, exactNonce, canonicalAad, ciphertext, tag) -> {
+                    byte[] authenticated = realProvider.decrypt(
+                            keyHandle, scheme, exactNonce, canonicalAad, ciphertext, tag);
+                    boundaryOrder.add("provider-final-authenticated");
+                    return authenticated;
+                },
+                (callerIdentity, keyHandle, scheme) -> {
+                    boundaryAudit.commitSuccessfulDecrypt(callerIdentity, keyHandle, scheme);
+                    boundaryOrder.add("terminal-v4-audit-durable");
+                },
+                keyHandle -> {
+                    assertEquals(1, boundaryAudit.readCommittedKeyUses().size());
+                    releases.incrementAndGet();
+                    boundaryOrder.add("response-release");
+                });
+
+        byte[] output = boundaryUseCase.execute(new Request(
+                CALLER,
+                EVALUATION_ID,
+                HANDLE,
+                KmsEncryptionScheme.AES_256_GCM,
+                boundaryEnvelope.encode()));
+        boundaryOrder.add("caller-received-complete-plaintext");
+
+        assertArrayEquals(plaintext, output);
+        assertEquals(1, releases.get());
+        assertEquals(
+                List.of(
+                        "provider-final-authenticated",
+                        "terminal-v4-audit-durable",
+                        "response-release",
+                        "caller-received-complete-plaintext"),
+                boundaryOrder);
+        assertEquals(
+                boundaryAudit.readCommittedKeyUses(),
+                new RestrictedLocalKeyAuditOutboxAdapter(auditDirectory)
+                        .readCommittedKeyUses());
+        assertV4DecryptEvent(auditDirectory, AUDITED_AT.plusSeconds(10));
+        assertFalse(admission.active);
+        assertMagnonceUnchanged();
+        Arrays.fill(plaintext, (byte) 0);
+        Arrays.fill(nonce, (byte) 0);
+        Arrays.fill(aad, (byte) 0);
+        Arrays.fill(output, (byte) 0);
+    }
+
+    private void assertProviderApplicationFailures() {
+        MagraeadEnvelope faultEnvelope = syntheticEnvelope(3, 0x21);
+        assertEnvelopeFailuresBeforeProvider(faultEnvelope);
+        List<ProviderFailureMode> modes = List.of(
+                ProviderFailureMode.NULL_RESULT,
+                ProviderFailureMode.WRONG_LENGTH,
+                ProviderFailureMode.TYPED_FAILURE,
+                ProviderFailureMode.RUNTIME_FAILURE);
+        for (ProviderFailureMode mode : modes) {
+            ApplicationProbeFixture fixture = new ApplicationProbeFixture();
+            AtomicInteger audits = new AtomicInteger();
+            AtomicInteger releases = new AtomicInteger();
+            AtomicReference<byte[]> providerOwned = new AtomicReference<>();
+            AesGcmDecryptionPort provider = (keyHandle, scheme, nonce, aad, ciphertext, tag) -> {
+                return switch (mode) {
+                    case NULL_RESULT -> null;
+                    case WRONG_LENGTH -> {
+                        byte[] malformed = new byte[ciphertext.length + 1];
+                        Arrays.fill(malformed, (byte) 0x5a);
+                        providerOwned.set(malformed);
+                        yield malformed;
+                    }
+                    case TYPED_FAILURE -> throw new DecryptionFailedException();
+                    case RUNTIME_FAILURE ->
+                            throw new IllegalStateException("PRIVATE_PROVIDER_DIAGNOSTIC");
+                };
+            };
+            DecryptContentUseCase faultUseCase = fixture.useCase(
+                    provider,
+                    (callerIdentity, keyHandle, scheme) -> audits.incrementAndGet(),
+                    keyHandle -> releases.incrementAndGet());
+
+            DecryptionFailedException failure = assertThrows(
+                    DecryptionFailedException.class,
+                    () -> faultUseCase.execute(faultRequest(faultEnvelope)));
+            assertSanitizedDecryptionFailure(failure);
+            assertEquals(0, audits.get(), () -> "Unexpected audit for " + mode);
+            assertEquals(0, releases.get(), () -> "Unexpected release for " + mode);
+            assertEquals(1, fixture.leaseAdmissions.get());
+            assertEquals(1, fixture.leaseReleases.get());
+            assertFalse(fixture.active.get());
+            if (providerOwned.get() != null) {
+                assertAllZero(providerOwned.get());
+            }
+        }
+        assertMagnonceUnchanged();
+    }
+
+    private void assertEnvelopeFailuresBeforeProvider(MagraeadEnvelope faultEnvelope) {
+        byte[] malformed = faultEnvelope.encode();
+        malformed[0] ^= 0x01;
+        byte[] wrongHandle = new MagraeadEnvelope(
+                        OTHER_HANDLE,
+                        faultEnvelope.nonce(),
+                        faultEnvelope.ciphertext(),
+                        faultEnvelope.tag())
+                .encode();
+        for (byte[] submitted : List.of(malformed, wrongHandle)) {
+            ApplicationProbeFixture fixture = new ApplicationProbeFixture();
+            AtomicInteger providerCalls = new AtomicInteger();
+            AtomicInteger audits = new AtomicInteger();
+            AtomicInteger releases = new AtomicInteger();
+            DecryptContentUseCase parsingUseCase = fixture.useCase(
+                    (keyHandle, scheme, nonce, aad, ciphertext, tag) -> {
+                        providerCalls.incrementAndGet();
+                        return new byte[ciphertext.length];
+                    },
+                    (callerIdentity, keyHandle, scheme) -> audits.incrementAndGet(),
+                    keyHandle -> releases.incrementAndGet());
+
+            DecryptionFailedException failure = assertThrows(
+                    DecryptionFailedException.class,
+                    () -> parsingUseCase.execute(new Request(
+                            CALLER,
+                            EVALUATION_ID,
+                            HANDLE,
+                            KmsEncryptionScheme.AES_256_GCM,
+                            submitted)));
+            assertSanitizedDecryptionFailure(failure);
+            assertEquals(0, providerCalls.get());
+            assertEquals(0, audits.get());
+            assertEquals(0, releases.get());
+            assertReleased(fixture);
+            Arrays.fill(submitted, (byte) 0);
+        }
+    }
+
+    private void assertTerminalFailureSemantics() throws Exception {
+        MagraeadEnvelope faultEnvelope = syntheticEnvelope(3, 0x51);
+        assertTerminalCommitFailure(faultEnvelope);
+        assertTerminalForceUncertainty(faultEnvelope);
+        assertResponseReleaseFailure(faultEnvelope);
+        assertMagnonceUnchanged();
+    }
+
+    private void assertTerminalCommitFailure(MagraeadEnvelope faultEnvelope) {
+        ApplicationProbeFixture fixture = new ApplicationProbeFixture();
+        AtomicReference<byte[]> providerOwned = new AtomicReference<>();
+        AtomicInteger releases = new AtomicInteger();
+        DecryptContentUseCase commitFailed = fixture.useCase(
+                exactLengthProvider(providerOwned),
+                (callerIdentity, keyHandle, scheme) -> {
+                    throw new IllegalStateException("PRIVATE_AUDIT_COMMIT_DIAGNOSTIC");
+                },
+                keyHandle -> releases.incrementAndGet());
+
+        DecryptionAuditCommitFailureException failure = assertThrows(
+                DecryptionAuditCommitFailureException.class,
+                () -> commitFailed.execute(faultRequest(faultEnvelope)));
+        assertSanitizedAuditFailure(failure);
+        assertEquals(0, releases.get());
+        assertAllZero(providerOwned.get());
+        assertReleased(fixture);
+    }
+
+    private void assertTerminalForceUncertainty(MagraeadEnvelope faultEnvelope)
+            throws Exception {
+        Path auditDirectory = root.resolve("force-uncertain-decrypt-audit");
+        FailAfterForceAuditDurability durability = new FailAfterForceAuditDurability();
+        RestrictedLocalKeyAuditOutboxAdapter forceUncertainAudit =
+                new RestrictedLocalKeyAuditOutboxAdapter(
+                        auditDirectory,
+                        Clock.fixed(AUDITED_AT.plusSeconds(20), ZoneOffset.UTC),
+                        durability);
+        durability.failAfterNextForce = true;
+        ApplicationProbeFixture fixture = new ApplicationProbeFixture();
+        AtomicReference<byte[]> providerOwned = new AtomicReference<>();
+        AtomicInteger releases = new AtomicInteger();
+        DecryptContentUseCase forceUncertain = fixture.useCase(
+                exactLengthProvider(providerOwned),
+                forceUncertainAudit,
+                keyHandle -> releases.incrementAndGet());
+
+        DecryptionAuditCommitFailureException failure = assertThrows(
+                DecryptionAuditCommitFailureException.class,
+                () -> forceUncertain.execute(faultRequest(faultEnvelope)));
+        assertSanitizedAuditFailure(failure);
+        assertEquals(0, releases.get());
+        assertAllZero(providerOwned.get());
+        assertReleased(fixture);
+        assertV4DecryptEvent(auditDirectory, AUDITED_AT.plusSeconds(20));
+    }
+
+    private void assertResponseReleaseFailure(MagraeadEnvelope faultEnvelope) throws Exception {
+        Path auditDirectory = root.resolve("response-failed-decrypt-audit");
+        RestrictedLocalKeyAuditOutboxAdapter durableAudit =
+                new RestrictedLocalKeyAuditOutboxAdapter(
+                        auditDirectory,
+                        Clock.fixed(AUDITED_AT.plusSeconds(30), ZoneOffset.UTC),
+                        new FileChannelAuditOutboxDurability());
+        ApplicationProbeFixture fixture = new ApplicationProbeFixture();
+        AtomicReference<byte[]> providerOwned = new AtomicReference<>();
+        AtomicInteger releaseAttempts = new AtomicInteger();
+        DecryptContentUseCase responseFailed = fixture.useCase(
+                exactLengthProvider(providerOwned),
+                durableAudit,
+                keyHandle -> {
+                    releaseAttempts.incrementAndGet();
+                    throw new IllegalStateException("PRIVATE_RESPONSE_RELEASE_DIAGNOSTIC");
+                });
+
+        DecryptionFailedException failure = assertThrows(
+                DecryptionFailedException.class,
+                () -> responseFailed.execute(faultRequest(faultEnvelope)));
+        assertSanitizedDecryptionFailure(failure);
+        assertEquals(1, releaseAttempts.get());
+        assertAllZero(providerOwned.get());
+        assertReleased(fixture);
+        assertV4DecryptEvent(auditDirectory, AUDITED_AT.plusSeconds(30));
+    }
+
+    private void assertLifecycleClosureDrainsDecrypt() throws Exception {
+        MagraeadEnvelope lifecycleEnvelope = syntheticEnvelope(3, 0x71);
+        ApplicationProbeFixture fixture = new ApplicationProbeFixture();
+        CountDownLatch providerEntered = new CountDownLatch(1);
+        CountDownLatch providerMayFinish = new CountDownLatch(1);
+        CountDownLatch closureIntentCommitted = new CountDownLatch(1);
+        AtomicInteger providerCalls = new AtomicInteger();
+        AtomicInteger audits = new AtomicInteger();
+        AtomicInteger releases = new AtomicInteger();
+        DecryptContentUseCase drainingUseCase = fixture.useCase(
+                (keyHandle, scheme, nonce, aad, ciphertext, tag) -> {
+                    providerCalls.incrementAndGet();
+                    providerEntered.countDown();
+                    try {
+                        if (!providerMayFinish.await(5, TimeUnit.SECONDS)) {
+                            throw new AssertionError("Timed out waiting to finish admitted decrypt");
+                        }
+                    } catch (InterruptedException interrupted) {
+                        Thread.currentThread().interrupt();
+                        throw new AssertionError("Admitted decrypt provider was interrupted", interrupted);
+                    }
+                    return sequence(ciphertext.length, 0x13);
+                },
+                (callerIdentity, keyHandle, scheme) -> audits.incrementAndGet(),
+                keyHandle -> releases.incrementAndGet());
+        ExecutorService workers = Executors.newFixedThreadPool(2);
+        try {
+            Future<byte[]> decrypt = workers.submit(
+                    () -> drainingUseCase.execute(faultRequest(lifecycleEnvelope)));
+            assertTrue(providerEntered.await(5, TimeUnit.SECONDS));
+            Future<?> closure = workers.submit(() -> fixture.coordinator
+                    .commitIntentCloseAndDrain(HANDLE, closureIntentCommitted::countDown));
+            assertTrue(closureIntentCommitted.await(5, TimeUnit.SECONDS));
+            assertThrows(TimeoutException.class, () -> closure.get(100, TimeUnit.MILLISECONDS));
+
+            providerMayFinish.countDown();
+            byte[] completed = decrypt.get(5, TimeUnit.SECONDS);
+            closure.get(5, TimeUnit.SECONDS);
+            assertArrayEquals(sequence(3, 0x13), completed);
+            assertEquals(1, audits.get());
+            assertEquals(1, releases.get());
+            assertReleased(fixture);
+            Arrays.fill(completed, (byte) 0);
+
+            int custodyCallsBeforeDeniedAdmission = fixture.custodyCalls.get();
+            KeyUseAdmissionClosedException denied = assertThrows(
+                    KeyUseAdmissionClosedException.class,
+                    () -> drainingUseCase.execute(faultRequest(lifecycleEnvelope)));
+            assertEquals(HANDLE, denied.keyHandle());
+            assertEquals(custodyCallsBeforeDeniedAdmission, fixture.custodyCalls.get());
+            assertEquals(1, providerCalls.get());
+        } finally {
+            providerMayFinish.countDown();
+            workers.shutdownNow();
+            assertTrue(workers.awaitTermination(5, TimeUnit.SECONDS));
+        }
+        assertMagnonceUnchanged();
+    }
+
+    private AesGcmDecryptionPort exactLengthProvider(AtomicReference<byte[]> providerOwned) {
+        return (keyHandle, scheme, nonce, aad, ciphertext, tag) -> {
+            byte[] plaintext = sequence(ciphertext.length, 0x22);
+            providerOwned.set(plaintext);
+            return plaintext;
+        };
+    }
+
+    private static Request faultRequest(MagraeadEnvelope envelope) {
+        return new Request(
+                CALLER,
+                EVALUATION_ID,
+                HANDLE,
+                KmsEncryptionScheme.AES_256_GCM,
+                envelope.encode());
+    }
+
+    private static MagraeadEnvelope syntheticEnvelope(int ciphertextLength, int start) {
+        return new MagraeadEnvelope(
+                HANDLE,
+                sequence(12, start),
+                sequence(ciphertextLength, start + 16),
+                sequence(16, start + 32));
+    }
+
+    private static void assertSanitizedDecryptionFailure(DecryptionFailedException failure) {
+        assertEquals(DecryptionFailedException.CODE, failure.code());
+        assertEquals("Decryption failed", failure.getMessage());
+        assertEquals(null, failure.getCause());
+    }
+
+    private static void assertSanitizedAuditFailure(
+            DecryptionAuditCommitFailureException failure) {
+        assertEquals(DecryptionAuditCommitFailureException.CODE, failure.code());
+        assertEquals("Decryption audit commitment failed", failure.getMessage());
+        assertEquals(null, failure.getCause());
+    }
+
+    private static void assertReleased(ApplicationProbeFixture fixture) {
+        assertEquals(1, fixture.leaseAdmissions.get());
+        assertEquals(1, fixture.leaseReleases.get());
+        assertFalse(fixture.active.get());
+    }
+
+    private static void assertAllZero(byte[] value) {
+        assertNotNull(value);
+        for (byte current : value) {
+            assertEquals(0, current);
+        }
+    }
+
+    private void assertV4DecryptEvent(Path auditDirectory, Instant timestamp)
+            throws IOException {
+        AesKeyUseAuditEvent expected = new AesKeyUseAuditEvent(
+                HANDLE,
+                CALLER,
+                PolicyOperation.DECRYPT,
+                KmsEncryptionScheme.AES_256_GCM,
+                timestamp);
+        RestrictedLocalKeyAuditOutboxAdapter reopened =
+                new RestrictedLocalKeyAuditOutboxAdapter(auditDirectory);
+        assertEquals(List.of(expected), reopened.readCommittedKeyUses());
+        ByteBuffer bytes = ByteBuffer.wrap(Files.readAllBytes(reopened.outboxPath()));
+        bytes.position(8);
+        int frameLength = bytes.getInt();
+        assertTrue(frameLength > 0);
+        assertEquals(4, Short.toUnsignedInt(bytes.getShort()));
+        assertFalse(bytes.hasRemaining() && bytes.remaining() < frameLength - Short.BYTES);
     }
 
     private void initializeRealFixture() throws Exception {
@@ -319,8 +721,7 @@ final class CanonicalDecryptionScenarioDriver implements AutoCloseable {
                 throw new AssertionError("Callback operation must own complete decryption");
             }
         };
-        PolicyEnforcedAesOperationAdmissionUseCase orderedAdmission =
-                new PolicyEnforcedAesOperationAdmissionUseCase(
+        orderedAdmission = new PolicyEnforcedAesOperationAdmissionUseCase(
                         authorization,
                         observedCustody,
                         activePolicy,
@@ -436,6 +837,133 @@ final class CanonicalDecryptionScenarioDriver implements AutoCloseable {
                     Files.deleteIfExists(path);
                 }
             }
+        }
+    }
+
+    private enum ProviderFailureMode {
+        NULL_RESULT,
+        WRONG_LENGTH,
+        TYPED_FAILURE,
+        RUNTIME_FAILURE
+    }
+
+    private final class ApplicationProbeFixture {
+        private final InProcessKeyUseAdmissionCoordinator coordinator =
+                new InProcessKeyUseAdmissionCoordinator();
+        private final AtomicBoolean active = new AtomicBoolean();
+        private final AtomicInteger custodyCalls = new AtomicInteger();
+        private final AtomicInteger leaseAdmissions = new AtomicInteger();
+        private final AtomicInteger leaseReleases = new AtomicInteger();
+        private final PolicyEnforcedAesOperationAdmissionUseCase probeAdmission;
+
+        private ApplicationProbeFixture() {
+            KeyMetadata metadata = new KeyMetadata(
+                    KmsKeyAlgorithm.AES_256,
+                    Set.of(KmsKeyUsage.DECRYPT),
+                    "canonical-decryption-probe",
+                    KeyLifecycleState.ENABLED,
+                    KeyOrigin.GENERATED,
+                    CREATED_AT);
+            RecoverableKeyCustodyPort probeCustody = new RecoverableKeyCustodyPort() {
+                @Override
+                public RecoveredCustodiedKey recoverCommitted(KeyHandle keyHandle) {
+                    custodyCalls.incrementAndGet();
+                    return new RecoveredCustodiedKey(keyHandle, new byte[0], metadata);
+                }
+
+                @Override
+                public List<RecoveredCustodiedKey> recoverAllCommitted() {
+                    return List.of();
+                }
+            };
+            AesOperationAuthorizationPort probeAuthorization = new AesOperationAuthorizationPort() {
+                @Override
+                public void authorizeEncrypt(
+                        String callerIdentity,
+                        KeyHandle keyHandle,
+                        KmsEncryptionScheme encryptionScheme) {
+                    throw new AssertionError("Encryption is outside the decryption probe");
+                }
+
+                @Override
+                public void authorizeDecrypt(
+                        String callerIdentity,
+                        KeyHandle keyHandle,
+                        KmsEncryptionScheme encryptionScheme) {
+                    assertEquals(CALLER, callerIdentity);
+                    assertEquals(HANDLE, keyHandle);
+                    assertEquals(KmsEncryptionScheme.AES_256_GCM, encryptionScheme);
+                }
+            };
+            KeyUseAdmissionPort observedAdmission = new KeyUseAdmissionPort() {
+                @Override
+                public Admission admitCryptographicUse(KeyHandle keyHandle) {
+                    Admission lease = coordinator.admitCryptographicUse(keyHandle);
+                    leaseAdmissions.incrementAndGet();
+                    active.set(true);
+                    return () -> {
+                        active.set(false);
+                        lease.close();
+                        leaseReleases.incrementAndGet();
+                    };
+                }
+
+                @Override
+                public void commitIntentCloseAndDrain(
+                        KeyHandle keyHandle, Runnable durableIntentCommit) {
+                    coordinator.commitIntentCloseAndDrain(keyHandle, durableIntentCommit);
+                }
+            };
+            AesProviderEntryPort prohibitedLegacyEntry = new AesProviderEntryPort() {
+                @Override
+                public void enterEncrypt(
+                        KeyHandle keyHandle, KmsEncryptionScheme encryptionScheme) {
+                    throw new AssertionError("Legacy provider entry is prohibited");
+                }
+
+                @Override
+                public void enterDecrypt(
+                        KeyHandle keyHandle, KmsEncryptionScheme encryptionScheme) {
+                    throw new AssertionError("Callback must own decryption");
+                }
+            };
+            probeAdmission = new PolicyEnforcedAesOperationAdmissionUseCase(
+                    probeAuthorization,
+                    probeCustody,
+                    () -> ALLOW_DECRYPT,
+                    new RestrictedLocalPolicyDenialAuditOutboxAdapter(
+                            root.resolve("probe-policy-denials-" + System.identityHashCode(this))),
+                    new LifecycleAdmittedAesProviderEntry(
+                            observedAdmission, prohibitedLegacyEntry),
+                    Clock.fixed(AUDITED_AT, ZoneOffset.UTC));
+        }
+
+        private DecryptContentUseCase useCase(
+                AesGcmDecryptionPort provider,
+                DecryptionTerminalAuditPort terminalAudit,
+                DecryptionResponseReleasePort responseRelease) {
+            return new DecryptContentUseCase(
+                    probeAdmission, provider, terminalAudit, responseRelease);
+        }
+    }
+
+    private static final class FailAfterForceAuditDurability
+            implements AuditOutboxDurability {
+        private final AuditOutboxDurability delegate = new FileChannelAuditOutboxDurability();
+        private boolean failAfterNextForce;
+
+        @Override
+        public void forceFile(FileChannel channel) throws IOException {
+            delegate.forceFile(channel);
+            if (failAfterNextForce) {
+                failAfterNextForce = false;
+                throw new IOException("Injected post-force acknowledgement failure");
+            }
+        }
+
+        @Override
+        public void forceDirectory(Path directory) throws IOException {
+            delegate.forceDirectory(directory);
         }
     }
 
