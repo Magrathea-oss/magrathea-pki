@@ -31,6 +31,7 @@ final class LinuxNoFollowFileDescriptor {
     private static final int O_CLOEXEC = 0x80000;
     private static final AtomicInteger OPEN_NATIVE_DESCRIPTORS = new AtomicInteger();
     private static final ThreadLocal<Runnable> BEFORE_OPEN_ONCE = new ThreadLocal<>();
+    private static final ThreadLocal<Boolean> INVALIDATE_BEFORE_CLOSE_ONCE = new ThreadLocal<>();
 
     private LinuxNoFollowFileDescriptor() {
     }
@@ -96,6 +97,7 @@ final class LinuxNoFollowFileDescriptor {
             throw failure;
         } finally {
             try {
+                invalidateBeforeCloseForAcceptance(descriptor);
                 closeNative(descriptor);
             } catch (IOException closeFailure) {
                 if (failure != null) {
@@ -127,6 +129,13 @@ final class LinuxNoFollowFileDescriptor {
 
     static int openNativeDescriptorCountForAcceptance() {
         return OPEN_NATIVE_DESCRIPTORS.get();
+    }
+
+    static void invalidateBeforeCloseOnceForAcceptance() {
+        if (INVALIDATE_BEFORE_CLOSE_ONCE.get() != null) {
+            throw new IllegalStateException("A descriptor-close acceptance hook is already installed");
+        }
+        INVALIDATE_BEFORE_CLOSE_ONCE.set(Boolean.TRUE);
     }
 
     private static Set<OpenOption> javaOptions(StandardOpenOption[] requested) throws IOException {
@@ -173,6 +182,22 @@ final class LinuxNoFollowFileDescriptor {
             return terminated;
         } catch (CharacterCodingException failure) {
             throw new IOException("Native descriptor path encoding is invalid", failure);
+        }
+    }
+
+    private static void invalidateBeforeCloseForAcceptance(int descriptor) throws IOException {
+        if (INVALIDATE_BEFORE_CLOSE_ONCE.get() == null) {
+            return;
+        }
+        INVALIDATE_BEFORE_CLOSE_ONCE.remove();
+        try {
+            Native.setLastError(0);
+            if (NativeBoundary.CLOSE.invokeInt(new Object[] {descriptor}) != 0) {
+                throw new IOException("Cannot install descriptor-close acceptance fault with errno "
+                        + Native.getLastError());
+            }
+        } catch (LinkageError | RuntimeException failure) {
+            throw new IOException("Cannot install descriptor-close acceptance fault", failure);
         }
     }
 

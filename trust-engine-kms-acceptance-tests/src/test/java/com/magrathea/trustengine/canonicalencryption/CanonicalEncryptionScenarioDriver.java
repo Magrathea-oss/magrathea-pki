@@ -9,6 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.magrathea.trustengine.application.kms.key.ActivePolicySnapshotPort;
 import com.magrathea.trustengine.application.kms.key.AesGcmEncryptionPort;
+import com.magrathea.trustengine.application.kms.key.AesGcmEncryptionResult;
 import com.magrathea.trustengine.application.kms.key.AesOperationAuthorizationPort;
 import com.magrathea.trustengine.application.kms.key.AesProviderEntryPort;
 import com.magrathea.trustengine.application.kms.key.CustodiedKey;
@@ -17,8 +18,10 @@ import com.magrathea.trustengine.application.kms.key.EncryptContentUseCase;
 import com.magrathea.trustengine.application.kms.key.EncryptContentUseCase.Request;
 import com.magrathea.trustengine.application.kms.key.EncryptionAuditCommitFailureException;
 import com.magrathea.trustengine.application.kms.key.EncryptionPlaintextBoundaryException;
+import com.magrathea.trustengine.application.kms.key.EncryptionProviderFailureException;
 import com.magrathea.trustengine.application.kms.key.InProcessKeyUseAdmissionCoordinator;
 import com.magrathea.trustengine.application.kms.key.KeyUseAdmissionPort;
+import com.magrathea.trustengine.application.kms.key.MagnonceAuthorityPort;
 import com.magrathea.trustengine.application.kms.key.NonceAwareEncryptionProviderEntryPort;
 import com.magrathea.trustengine.application.kms.key.PlaintextPrivateKeyCustodyConstraint;
 import com.magrathea.trustengine.application.kms.key.PolicyEnforcedAesOperationAdmissionUseCase;
@@ -327,6 +330,118 @@ final class CanonicalEncryptionScenarioDriver implements AutoCloseable {
                 new RestrictedLocalKeyAuditOutboxAdapter(failedAuditDirectory);
         assertEquals(1, reopenedUnacknowledged.readCommittedKeyUses().size());
         assertFalse(admission.active);
+        assertSoleAuthorityCounter(2);
+        assertMalformedProviderResultsWithheld();
+    }
+
+    private void assertMalformedProviderResultsWithheld() throws Exception {
+        byte[] faultPlaintext = "provider-shape".getBytes(StandardCharsets.UTF_8);
+        int reservationsBefore = reservationCalls;
+        int providersBefore = providerCalls;
+        int auditsBefore = realAudit.readCommittedKeyUses().size();
+        int releasesBefore = responseReleases;
+        int[] malformedProviderCalls = {0};
+
+        EncryptionProviderFailureException malformedNonce = assertThrows(
+                EncryptionProviderFailureException.class,
+                () -> faultUseCase(
+                        authorityReturningNonceLength(11),
+                        (keyHandle, scheme, nonce, aad, input) -> {
+                            throw new AssertionError("Malformed nonce must prevent provider entry");
+                        }).execute(faultRequest(faultPlaintext)));
+        assertEquals(EncryptionProviderFailureException.CODE, malformedNonce.code());
+
+        EncryptionProviderFailureException malformedCiphertext = assertThrows(
+                EncryptionProviderFailureException.class,
+                () -> faultUseCase(
+                        observedAuthority,
+                        (keyHandle, scheme, nonce, aad, input) -> {
+                            malformedProviderCalls[0]++;
+                            return new AesGcmEncryptionResult(
+                                    new byte[input.length + 1], new byte[16]);
+                        }).execute(faultRequest(faultPlaintext)));
+        assertEquals(EncryptionProviderFailureException.CODE, malformedCiphertext.code());
+
+        EncryptionProviderFailureException malformedTag = assertThrows(
+                EncryptionProviderFailureException.class,
+                () -> faultUseCase(
+                        observedAuthority,
+                        (keyHandle, scheme, nonce, aad, input) -> {
+                            malformedProviderCalls[0]++;
+                            return new AesGcmEncryptionResult(
+                                    new byte[input.length], new byte[15]);
+                        }).execute(faultRequest(faultPlaintext)));
+        assertEquals(EncryptionProviderFailureException.CODE, malformedTag.code());
+
+        assertEquals(2, malformedProviderCalls[0]);
+        assertEquals(reservationsBefore + 3, reservationCalls);
+        assertEquals(providersBefore, providerCalls);
+        assertEquals(auditsBefore, realAudit.readCommittedKeyUses().size());
+        assertEquals(releasesBefore, responseReleases);
+        assertFalse(admission.active);
+        assertSoleAuthorityCounter(5);
+        Arrays.fill(faultPlaintext, (byte) 0);
+    }
+
+    private EncryptContentUseCase faultUseCase(
+            MagnonceAuthorityPort authority, AesGcmEncryptionPort provider) {
+        return new EncryptContentUseCase(
+                orderedAdmission,
+                authority,
+                provider,
+                (callerIdentity, keyHandle, scheme) -> {
+                    throw new AssertionError("Malformed provider output must prevent terminal audit");
+                },
+                keyHandle -> {
+                    throw new AssertionError("Malformed provider output must prevent release");
+                });
+    }
+
+    private static Request faultRequest(byte[] plaintext) {
+        return new Request(
+                CALLER,
+                EVALUATION_ID,
+                HANDLE,
+                KmsEncryptionScheme.AES_256_GCM,
+                plaintext);
+    }
+
+    private MagnonceAuthorityPort authorityReturningNonceLength(int nonceLength) {
+        return new MagnonceAuthorityPort() {
+            @Override
+            public void initialize(
+                    KeyHandle keyHandle, RecoveredSecretCustodyContext custodyContext) {
+                observedAuthority.initialize(keyHandle, custodyContext);
+            }
+
+            @Override
+            public Reservation reserve(
+                    KeyHandle keyHandle, RecoveredSecretCustodyContext custodyContext) {
+                Reservation durable = observedAuthority.reserve(keyHandle, custodyContext);
+                return new Reservation(
+                        durable.selectedCounter(), Arrays.copyOf(durable.nonce(), nonceLength));
+            }
+
+            @Override
+            public AuthorityStatus recover(
+                    KeyHandle keyHandle, RecoveredSecretCustodyContext custodyContext) {
+                return observedAuthority.recover(keyHandle, custodyContext);
+            }
+
+            @Override
+            public AuthorityStatus recoverLifecycleClosure(
+                    KeyHandle keyHandle, RecoveredSecretCustodyContext custodyContext) {
+                return observedAuthority.recoverLifecycleClosure(keyHandle, custodyContext);
+            }
+
+            @Override
+            public void close(KeyHandle keyHandle, RecoveredSecretCustodyContext custodyContext) {
+                observedAuthority.close(keyHandle, custodyContext);
+            }
+        };
+    }
+
+    private void assertSoleAuthorityCounter(long counter) throws IOException {
         try (var paths = Files.walk(root.resolve("magnonce"))) {
             List<String> authorities = paths
                     .filter(Files::isRegularFile)
@@ -334,7 +449,8 @@ final class CanonicalEncryptionScenarioDriver implements AutoCloseable {
                     .filter(name -> name.endsWith(".authority"))
                     .toList();
             assertEquals(1, authorities.size());
-            assertTrue(authorities.getFirst().contains("-OPEN-0000000002-"),
+            String expectedCounter = "-OPEN-%010d-".formatted(counter);
+            assertTrue(authorities.getFirst().contains(expectedCounter),
                     () -> "burned successor was not preserved: " + authorities);
         }
     }

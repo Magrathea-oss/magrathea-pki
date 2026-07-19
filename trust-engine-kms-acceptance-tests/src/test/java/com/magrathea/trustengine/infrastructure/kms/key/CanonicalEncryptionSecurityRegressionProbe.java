@@ -28,6 +28,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.LinkOption;
 import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
 import java.nio.file.attribute.PosixFilePermissions;
 import java.security.MessageDigest;
 import java.time.Instant;
@@ -68,6 +69,10 @@ public final class CanonicalEncryptionSecurityRegressionProbe {
                 rawAesIdentitySwapMustPreventProvider(root, handle));
         probe(missing, "RAW_AES_256 descriptor-open swap rejection", () ->
                 rawAesDescriptorOpenSwapMustPreventProvider(root, handle));
+        probe(missing, "native descriptor-open errno preservation", () ->
+                nativeDescriptorOpenFailureMustPreserveErrno(root, handle));
+        probe(missing, "native descriptor-close errno and cleanup", () ->
+                nativeDescriptorCloseFailureMustFailClosed(root, handle));
         probe(missing, "RAW_AES_256 descriptor close evidence", () ->
                 rawAesDescriptorsMustClose(root, handle));
         probe(missing, "RAW_AES_256 permission rejection", () ->
@@ -251,6 +256,57 @@ public final class CanonicalEncryptionSecurityRegressionProbe {
         assertEquals(descriptorsBefore,
                 LinuxNoFollowFileDescriptor.openNativeDescriptorCountForAcceptance(),
                 "descriptor-open rejection must close its native descriptor");
+    }
+
+    private static void nativeDescriptorOpenFailureMustPreserveErrno(
+            Path root, KeyHandle handle) throws Exception {
+        CustodyFixture fixture = custodyFixture(root.resolve("raw-native-open-failure"), handle);
+        Path material = fixture.material();
+        Path admitted = material.resolveSibling("native-open-admitted.aes256");
+        byte[] exact = Files.readAllBytes(material);
+        int descriptorsBefore = LinuxNoFollowFileDescriptor
+                .openNativeDescriptorCountForAcceptance();
+        LinuxNoFollowFileDescriptor.runBeforeOpenOnceForAcceptance(() -> {
+            try {
+                Files.move(material, admitted);
+            } catch (IOException failure) {
+                throw new IllegalStateException("Cannot install native-open failure fixture", failure);
+            }
+        });
+
+        IOException failure = assertThrows(
+                IOException.class,
+                () -> LinuxNoFollowFileDescriptor.open(material, StandardOpenOption.READ));
+        assertEquals("Linux no-follow descriptor open failed with errno 2", failure.getMessage());
+        assertEquals(descriptorsBefore,
+                LinuxNoFollowFileDescriptor.openNativeDescriptorCountForAcceptance(),
+                "a failed native open must create no tracked descriptor effect");
+        assertFalse(Files.exists(material, LinkOption.NOFOLLOW_LINKS));
+        assertArrayEquals(exact, Files.readAllBytes(admitted));
+        Files.move(admitted, material);
+        assertArrayEquals(exact, Files.readAllBytes(material));
+        Arrays.fill(exact, (byte) 0);
+    }
+
+    private static void nativeDescriptorCloseFailureMustFailClosed(
+            Path root, KeyHandle handle) throws Exception {
+        CustodyFixture fixture = custodyFixture(root.resolve("raw-native-close-failure"), handle);
+        byte[] exact = Files.readAllBytes(fixture.material());
+        int descriptorsBefore = LinuxNoFollowFileDescriptor
+                .openNativeDescriptorCountForAcceptance();
+        LinuxNoFollowFileDescriptor.invalidateBeforeCloseOnceForAcceptance();
+
+        IOException failure = assertThrows(
+                IOException.class,
+                () -> LinuxNoFollowFileDescriptor.open(
+                        fixture.material(), StandardOpenOption.READ));
+        assertEquals("Linux descriptor close failed with errno 9", failure.getMessage());
+        assertEquals(0, failure.getSuppressed().length);
+        assertEquals(descriptorsBefore,
+                LinuxNoFollowFileDescriptor.openNativeDescriptorCountForAcceptance(),
+                "a failed close acknowledgement must still retire the tracked descriptor");
+        assertArrayEquals(exact, Files.readAllBytes(fixture.material()));
+        Arrays.fill(exact, (byte) 0);
     }
 
     private static void rawAesDescriptorsMustClose(Path root, KeyHandle handle)
