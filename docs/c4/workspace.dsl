@@ -201,7 +201,7 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
           tags "Partial"
           properties {
             "Decision lifecycle" "Accepted ADR 0013 design. This property is architecture metadata, not deployment, production-readiness, assurance, or compliance evidence."
-            "Requirement state" "Only REQ-KMS-ENCRYPTION-005 is @implemented-and-validated. REQ-KMS-ENCRYPTION-001 through -004, -006, and -007 remain @not-implemented."
+            "Requirement state" "REQ-KMS-ENCRYPTION-003 and -005 are @implemented-and-validated. REQ-KMS-ENCRYPTION-001, -002, -004, -006, and -007 remain @not-implemented."
             "Implemented slice" "REQ-KMS-ENCRYPTION-005 supplies bounded MAGNONCE control flow only: initialization, reservation before a void provider seam, constant-work recovery, positive stale retry, and lifecycle closure and drain."
             "Vocabulary" "AES_256 identifies key material; AES_256_GCM identifies the per-operation scheme and is not persisted as the key algorithm."
             "Admission boundary" "Encryption and decryption preserve the REQ-KMS-KEY-POLICY-006 admission order before provider cryptography."
@@ -231,7 +231,7 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
             "Durable denial" "The real restricted-local format-2 adapter commits canonical POLICY_DENIED_OPERATION evidence before KEY_POLICY_DENIED. Exact denial replay preserves original fields and bytes; conflicting identity or unavailable commitment fails closed before provider entry."
             "Provider handoff" "ALLOW calls exactly one operation-specific void AesProviderEntryPort method with KeyHandle and AES_256_GCM. It accepts no plaintext, ciphertext, nonce, AAD, tag, envelope, PolicyEvaluationId, or result and performs no cryptography."
             "Replay boundary" "PolicyEvaluationId is only configured-denial commitment and replay identity. No AES operation identity, operation idempotency, successful-result persistence, or success replay is implemented."
-            "Explicit nonclaims" "REQ-KMS-ENCRYPTION-001 through -004, -006, and -007; MAGRAEAD; cryptographic AES results; terminal audit beyond case 005; production wiring; authentication; HSM or PKCS #11 support; deployment; assurance; and compliance remain absent."
+            "Explicit nonclaims" "REQ-KMS-ENCRYPTION-001, -002, -004, -006, and -007; MAGRAEAD; cryptographic AES results; terminal audit beyond case 005; production wiring; authentication; HSM or PKCS #11 support; deployment; assurance; and compliance remain absent."
           }
         }
         aesProviderEntryPort = component "AES Provider Entry Port" "Void operation-specific handoff proving ordered admission; it defines no AES-GCM inputs, outputs, or provider implementation." "Java 21 application contract (implemented test seam)" {
