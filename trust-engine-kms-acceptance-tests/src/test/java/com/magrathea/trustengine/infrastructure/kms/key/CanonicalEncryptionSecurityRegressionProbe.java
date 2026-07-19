@@ -76,6 +76,15 @@ public final class CanonicalEncryptionSecurityRegressionProbe {
                 auditModeMustFail(root.resolve("audit-mode"), handle));
         probe(missing, "terminal-audit ACL rejection", () ->
                 auditAclMustFail(root.resolve("audit-acl"), handle));
+        probe(missing, "terminal-audit directory mode rejection at commit", () ->
+                auditDirectoryModeMustFailAtCommit(root.resolve("audit-directory-mode"), handle));
+        probe(missing, "terminal-audit directory ACL rejection at commit", () ->
+                auditDirectoryAclMustFailAtCommit(root.resolve("audit-directory-acl"), handle));
+        probe(missing, "terminal-audit admitted inode replacement rejection", () ->
+                auditInodeReplacementMustFail(root.resolve("audit-inode-replacement"), handle));
+        probe(missing, "terminal-audit parent identity replacement rejection", () ->
+                auditParentIdentityReplacementMustFail(
+                        root.resolve("audit-parent-replacement"), handle));
         probe(missing, "custody ancestor-symlink rejection", () ->
                 custodyAncestorSymlinkMustFail(root, handle));
         assertTrue(missing.isEmpty(), () -> "Uncorrected independent-review regressions: " + missing);
@@ -282,6 +291,77 @@ public final class CanonicalEncryptionSecurityRegressionProbe {
         assertThrows(RuntimeException.class,
                 () -> outbox.commitSuccessfulEncrypt(
                         "data-service", handle, KmsEncryptionScheme.AES_256_GCM));
+    }
+
+    private static void auditDirectoryModeMustFailAtCommit(Path directory, KeyHandle handle)
+            throws IOException {
+        RestrictedLocalKeyAuditOutboxAdapter outbox =
+                new RestrictedLocalKeyAuditOutboxAdapter(directory);
+        byte[] admitted = Files.readAllBytes(outbox.outboxPath());
+        Files.setPosixFilePermissions(directory, PosixFilePermissions.fromString("rwxrwxrwx"));
+        assertThrows(RuntimeException.class,
+                () -> outbox.commitSuccessfulEncrypt(
+                        "data-service", handle, KmsEncryptionScheme.AES_256_GCM));
+        assertArrayEquals(admitted, Files.readAllBytes(outbox.outboxPath()));
+    }
+
+    private static void auditDirectoryAclMustFailAtCommit(Path directory, KeyHandle handle)
+            throws Exception {
+        RestrictedLocalKeyAuditOutboxAdapter outbox =
+                new RestrictedLocalKeyAuditOutboxAdapter(directory);
+        byte[] admitted = Files.readAllBytes(outbox.outboxPath());
+        Process process = new ProcessBuilder(
+                        "setfacl", "-m", "u:nobody:rwx", directory.toString())
+                .redirectErrorStream(true)
+                .start();
+        int exit = process.waitFor();
+        String output = new String(process.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
+        assertEquals(0, exit, output);
+        assertThrows(RuntimeException.class,
+                () -> outbox.commitSuccessfulEncrypt(
+                        "data-service", handle, KmsEncryptionScheme.AES_256_GCM));
+        assertArrayEquals(admitted, Files.readAllBytes(outbox.outboxPath()));
+    }
+
+    private static void auditInodeReplacementMustFail(Path directory, KeyHandle handle)
+            throws IOException {
+        RestrictedLocalKeyAuditOutboxAdapter outbox =
+                new RestrictedLocalKeyAuditOutboxAdapter(directory);
+        byte[] admitted = Files.readAllBytes(outbox.outboxPath());
+        Files.move(outbox.outboxPath(), directory.resolve("admitted-outbox.bin"));
+        Files.write(outbox.outboxPath(), admitted);
+        Files.setPosixFilePermissions(
+                outbox.outboxPath(), PosixFilePermissions.fromString("rw-------"));
+        assertThrows(RuntimeException.class,
+                () -> outbox.commitSuccessfulEncrypt(
+                        "data-service", handle, KmsEncryptionScheme.AES_256_GCM));
+        assertArrayEquals(admitted, Files.readAllBytes(outbox.outboxPath()));
+        assertArrayEquals(admitted, Files.readAllBytes(directory.resolve("admitted-outbox.bin")));
+    }
+
+    private static void auditParentIdentityReplacementMustFail(Path parent, KeyHandle handle)
+            throws IOException {
+        Files.createDirectory(parent,
+                PosixFilePermissions.asFileAttribute(PosixFilePermissions.fromString("rwx------")));
+        Path directory = parent.resolve("terminal");
+        RestrictedLocalKeyAuditOutboxAdapter outbox =
+                new RestrictedLocalKeyAuditOutboxAdapter(directory);
+        byte[] admitted = Files.readAllBytes(outbox.outboxPath());
+        Path displaced = parent.resolveSibling(parent.getFileName() + "-admitted");
+        Files.move(parent, displaced);
+        Files.createDirectory(parent,
+                PosixFilePermissions.asFileAttribute(PosixFilePermissions.fromString("rwx------")));
+        Files.createDirectory(directory,
+                PosixFilePermissions.asFileAttribute(PosixFilePermissions.fromString("rwx------")));
+        Files.write(outbox.outboxPath(), admitted);
+        Files.setPosixFilePermissions(
+                outbox.outboxPath(), PosixFilePermissions.fromString("rw-------"));
+        assertThrows(RuntimeException.class,
+                () -> outbox.commitSuccessfulEncrypt(
+                        "data-service", handle, KmsEncryptionScheme.AES_256_GCM));
+        assertArrayEquals(admitted, Files.readAllBytes(outbox.outboxPath()));
+        assertArrayEquals(admitted, Files.readAllBytes(
+                displaced.resolve("terminal").resolve(RestrictedLocalKeyAuditOutboxAdapter.FILE_NAME)));
     }
 
     private static void custodyAncestorSymlinkMustFail(Path root, KeyHandle handle)
