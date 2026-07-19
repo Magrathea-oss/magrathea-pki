@@ -24,6 +24,7 @@ import com.magrathea.trustengine.application.kms.key.PolicyEnforcedAesOperationA
 import com.magrathea.trustengine.application.kms.key.RecoverableKeyCustodyPort;
 import com.magrathea.trustengine.application.kms.key.RecoveredCustodiedKey;
 import com.magrathea.trustengine.application.kms.key.RecoveredSecretCustodyContext;
+import com.magrathea.trustengine.infrastructure.kms.key.CanonicalEncryptionSecurityRegressionProbe;
 import com.magrathea.trustengine.infrastructure.kms.key.EncryptionAuditDurability;
 import com.magrathea.trustengine.infrastructure.kms.key.ExternallyGovernedMagnonceDeploymentAttestation;
 import com.magrathea.trustengine.infrastructure.kms.key.ExternallyGovernedMagnonceDeploymentAttestation.DeploymentScope;
@@ -265,6 +266,10 @@ final class CanonicalEncryptionScenarioDriver implements AutoCloseable {
         assertEquals(beforeAudit, realAudit.committedEvents().size());
         assertEquals(beforeRelease, responseReleases);
         assertEquals(beforeOrder, order);
+        if (plaintext.length == 0) {
+            CanonicalEncryptionSecurityRegressionProbe.verifyRedBoundaries(
+                    root, custody, realAudit, HANDLE);
+        }
     }
 
     void assertDurableOrderAndLease() {
