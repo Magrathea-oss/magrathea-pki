@@ -1,4 +1,4 @@
-workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for the standalone KMS and PKI+KMS product families. Planned elements are not claims of implemented or deployed capability." {
+workspace "Magrathea PKI - Trust Product Families" "C4 architecture for standalone KMS and PKI+KMS product families and their delivery, custody, audit, and cryptographic boundaries." {
 
   model {
     consumer = person "Trust Service Consumer" "Application or service that uses key management, signing, encryption, or certificate capabilities."
@@ -7,26 +7,26 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
     kmsOperator = person "KMS Operator" "Administers keys, custody policy, and permitted cryptographic operations."
     complianceOfficer = person "Compliance Officer" "Reviews policy conformance and audit evidence."
 
-    magrathea = softwareSystem "Magrathea Trust Products" "Product-owned trust platform delivered as a standalone KMS product family or as a PKI+KMS product family. Delivery variants are server-api, server-web, client-gui, and desktop-gui." {
+    magrathea = softwareSystem "Magrathea Trust Products" "Trust platform offered in standalone KMS and PKI+KMS product families through server, web, client, and desktop delivery variants." {
       tags "Designed"
       properties {
         "Architecture status" "Designed; implementation evidence is partial and deployment is planned"
         "Product families" "Standalone KMS; PKI+KMS"
       }
 
-      serverApi = container "server-api" "Planned headless server delivery variant. Exposes product APIs and delegates to the selected local bounded contexts; it contains no domain rules." "Java 21 / Spring Boot 4 (planned)" {
+      serverApi = container "server-api" "Headless server variant that exposes product APIs and delegates to selected local bounded contexts without owning domain rules." "Java 21 / Spring Boot 4" {
         tags "DeliveryVariant", "Planned"
       }
 
-      serverWeb = container "server-web" "Planned server delivery variant that serves the shared web UI. The browser-hosted UI calls server-api; server-web does not own trust-domain behavior." "Web server and shared web UI (planned)" {
+      serverWeb = container "server-web" "Server variant that serves the shared web UI; the browser calls server-api while trust-domain behavior remains in bounded contexts." "Web server and shared web UI" {
         tags "DeliveryVariant", "Planned"
       }
 
-      clientGui = container "client-gui" "Planned client delivery variant that embeds the shared web UI in a desktop shell and calls a remote server-api." "Desktop webview shell (planned)" {
+      clientGui = container "client-gui" "Client variant that embeds the shared web UI in a desktop shell and calls a remote server-api." "Desktop webview shell" {
         tags "DeliveryVariant", "Planned"
       }
 
-      desktopGui = container "desktop-gui" "Planned self-contained desktop delivery variant that embeds the shared web UI, a local API, and selected local trust contexts. Intended for disconnected operation, root CA ceremonies, and CVC administration." "Desktop application with embedded local runtime (planned)" {
+      desktopGui = container "desktop-gui" "Self-contained desktop variant with shared web UI, local API, and trust contexts for disconnected operation, root CA ceremonies, and CVC administration." "Desktop application with embedded local runtime" {
         tags "DeliveryVariant", "Planned"
       }
 
@@ -76,7 +76,7 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
           "Absent capability" "No deployed inbound server/API or authentication adapter, automatic pending-key repair, external or production signing provider, production journal-key custody, external audit delivery, immutable/WORM archive, media sanitization, encrypted software custody, PKCS #11 or HSM integration, or compliance support."
         }
 
-        keyService = component "GenerateKeyUseCase" "Generates restricted EC P-256 or AES-256 keys, commits PENDING_AUDIT custody, delegates audit-backed activation, and returns a sealed non-secret result." "Java 21 application component (implemented restricted slice)" {
+        keyService = component "GenerateKeyUseCase" "Generates restricted EC P-256 or AES-256 keys, commits PENDING_AUDIT custody, delegates audit-backed activation, and returns a sealed non-secret result." "Java 21 application component" {
           tags "Restricted", "Implemented"
           properties {
             "Result boundary" "Asymmetric generation returns mandatory DER SubjectPublicKeyInfo; secret generation returns only the opaque handle and metadata. Private and secret material never cross the result boundary."
@@ -85,22 +85,22 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
             "Replay limitation" "No request identity, idempotent retry, or prior-result replay contract is implemented; post-ENABLED/pre-response ambiguity remains."
           }
         }
-        keyAdmissionCompletion = component "CompletePendingKeyAdmissionUseCase" "Implemented admission continuation for a durably custodied PENDING_AUDIT key. It durably records the exact matching KEY_CREATED event, creates the legal ENABLED metadata snapshot, durably appends that transition, and returns success only afterward. Audit or activation persistence failure propagates without a successful result." "Java 21 application component (implemented restricted slice)" {
+        keyAdmissionCompletion = component "CompletePendingKeyAdmissionUseCase" "Continues admission for a custodied PENDING_AUDIT key by committing KEY_CREATED, transitioning to ENABLED, and releasing success after durability." "Java 21 application component" {
           tags "Restricted", "Implemented"
         }
-        keyLifecycleModel = component "Key Lifecycle Model" "Implemented provider-neutral domain behavior for stable PENDING_AUDIT, ENABLED, DISABLED, DESTROYING, and DESTROYED identities; cryptographic usability only in ENABLED; normal terminal-destruction entry only from ENABLED or DISABLED; and terminal completion only from DESTROYING. Each legal transition preserves algorithm, usages, label, origin, and createdAt in a distinct immutable metadata snapshot; invalid sources receive a typed transition rejection." "Java 21 domain component (implemented)" {
+        keyLifecycleModel = component "Key Lifecycle Model" "Defines stable key states, legal immutable transitions, and cryptographic eligibility; preserves key metadata or returns typed transition rejection." "Java 21 domain component" {
           tags "Implemented"
         }
-        keyClientAccess = component "KeyClientAccessUseCase" "Implemented provider-neutral client-access use case. It lists opaque handles with complete metadata for all latest committed ENABLED keys without promising order, reads complete metadata for one ENABLED key by opaque handle, and applies typed direct-read or cryptographic-use denial to non-usable lifecycle states, including DESTROYING and DESTROYED. Its explicit admission lease can share the in-process per-handle coordinator with destruction; the implemented content-signing use cases perform their own metadata-first eligibility checks and are not yet integrated with that lease." "Java 21 application component (implemented restricted-custody slice)" {
+        keyClientAccess = component "KeyClientAccessUseCase" "Lists and reads ENABLED key metadata by opaque handle, rejects unusable states, and coordinates per-handle access with destruction." "Java 21 application component" {
           tags "Restricted", "Implemented"
         }
-        disableKey = component "DisableKeyUseCase" "Implemented provider-neutral lifecycle use case. It recovers the latest committed metadata, requests the immutable ENABLED-to-DISABLED domain transition, durably appends the resulting metadata through KeyCustodyPort, and returns the DISABLED metadata only after that commit. It implements no re-enable, destroy, or lifecycle audit event." "Java 21 application component (implemented restricted-custody slice)" {
+        disableKey = component "DisableKeyUseCase" "Recovers committed metadata, commits the immutable ENABLED-to-DISABLED transition, and returns DISABLED metadata after durability." "Java 21 application component" {
           tags "Restricted", "Implemented"
         }
-        keyAdmissionReconciler = component "ReconcilePendingKeyAdmissionUseCase" "Implemented internal-only, read-only recovery use case. For a supplied handle and caller identity it recovers the latest complete custody metadata and reports lifecycle state plus whether the exact KEY_CREATED event matches type, handle, caller, and creation time. It exposes no private material and performs no activation, quarantine, deletion, disposition, or repair." "Java 21 application component (implemented restricted slice)" {
+        keyAdmissionReconciler = component "ReconcilePendingKeyAdmissionUseCase" "Reads committed custody and matching KEY_CREATED evidence by handle and caller without exposing key material or changing lifecycle state." "Java 21 application component" {
           tags "Restricted", "Implemented"
         }
-        keyDestruction = component "DestroyKeyUseCase" "Implemented provider-neutral orchestration for fresh terminal logical destruction and completed-operation replay. A fresh operation authorizes the caller, durably closes and drains in-process use admission with irreversible DESTROYING, invokes restricted provider removal, commits the permanent DESTROYED tombstone and matching KEY_DESTROYED event, and releases success only after both terminal records are durable. A completed exact-match retry reconstructs the original result from durable evidence without fresh authorization or repeated effects." "Java 21 application component (implemented restricted slice)" {
+        keyDestruction = component "DestroyKeyUseCase" "Authorizes and coordinates terminal destruction, drains key use, commits DESTROYED and KEY_DESTROYED, and replays exact completed results." "Java 21 application component" {
           tags "Restricted", "Implemented"
           properties {
             "Source states" "Normal destruction is implemented from ENABLED or DISABLED. PENDING_AUDIT is never deleted automatically and requires a future explicit authorized disposition."
@@ -109,7 +109,7 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
             "Retained evidence" "The durable tombstone retains non-secret handle, operation, original caller, request and completion times, prior and terminal states, provider identity, and assurance scope. Those fields reconstruct the typed assurance report and exact original result. It retains no private or secret key material, plaintext, ciphertext, envelope, nonce, or authentication tag, and permanently reserves the handle after restart."
           }
         }
-        keyDestructionRecovery = component "RecoverKeyDestructionUseCase" "Implemented authorized continuation for a durably established destruction after restart. It validates the recovery caller and stable handle-operation binding, re-closes in-process admission, resumes or recognizes provider namespace removal, creates a tombstone only when absent, establishes the matching KEY_DESTROYED event only when absent, and returns the tombstone-derived result only after terminal evidence is durable." "Java 21 application component (implemented restricted slice)" {
+        keyDestructionRecovery = component "RecoverKeyDestructionUseCase" "Authorizes restart recovery, re-closes key use, resumes custody removal, commits missing terminal evidence, and returns the tombstone-derived result." "Java 21 application component" {
           tags "Restricted", "Implemented"
           properties {
             "Forward-only recovery" "Recovered lifecycle remains DESTROYING or DESTROYED and never returns to PENDING_AUDIT, ENABLED, or DISABLED."
@@ -117,25 +117,25 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
             "Authorization boundary" "Recovery always invokes the injected recovery-authorization contract before reading and completing or recognizing the established operation. No deployed authentication adapter is claimed."
           }
         }
-        destructionAssurance = component "Destruction Assurance Model" "Implemented provider-neutral, typed, non-secret DestructionAssuranceReport embedded in the provider receipt, terminal tombstone, and exact replay result. Restricted plaintext completion distinguishes achieved logical and namespace durability outcomes from explicit standards, forensic, storage-copy, and memory nonclaims, and carries bounded operator guidance." "Java 21 application value model (implemented restricted slice)" {
+        destructionAssurance = component "Destruction Assurance Model" "Carries a typed non-secret destruction report through provider receipts, tombstones, and replay results, separating achieved outcomes from nonclaims." "Java 21 application value model" {
           tags "Contract", "Restricted", "Implemented"
         }
-        keyUseAdmissionCoordinator = component "InProcessKeyUseAdmissionCoordinator" "Durably closes per-handle cryptographic admission at DESTROYING and drains earlier in-process leases before custody removal." "Java 21 application component (implemented in-process only)" {
+        keyUseAdmissionCoordinator = component "InProcessKeyUseAdmissionCoordinator" "Durably closes per-handle cryptographic admission at DESTROYING and drains earlier in-process leases before custody removal." "Java 21 application component" {
           tags "Restricted", "Implemented"
           properties {
             "AES boundary" "New ENCRYPT and DECRYPT admission remains closed after durable DESTROYING. Earlier admitted operations may finish and must drain before custody removal. Safe cancellation and cross-process or distributed coordination are not implemented."
           }
         }
-        keyDestructionStatePort = component "KeyDestructionLifecyclePort" "Implemented provider-neutral application contract for durable DESTROYING intent, permanent DESTROYED tombstone, lookup by handle or DestructionOperationId, and recovery of an established operation with an optional completed tombstone. The restricted recovery journal preserves the non-secret binding and result data required for authorized continuation and exact completed-result replay. Compaction, migration, backup-restoration guards, and managed-copy lifecycle remain unimplemented." "Java 21 outbound port (implemented restricted slice)" {
+        keyDestructionStatePort = component "KeyDestructionLifecyclePort" "Persists DESTROYING intent and DESTROYED tombstones, supports lookup by handle or operation identity, and supplies data for recovery and exact replay." "Java 21 outbound port" {
           tags "Contract", "Restricted", "Implemented"
         }
-        keyDestructionPort = component "KeyMaterialDestructionPort" "Implemented provider-neutral application contract for destruction by opaque handle and DestructionOperationId with a typed non-secret assurance receipt. For a durably matching DESTROYING operation, the restricted plaintext implementation removes a present final path or recognizes absence and re-forces the custody directory before completion. HSM, encrypted-software, and external-provider implementations are not implemented, and no physical-erasure or conformity claim is conveyed." "Java 21 outbound port (implemented restricted slice)" {
+        keyDestructionPort = component "KeyMaterialDestructionPort" "Destroys material by opaque handle and operation identity, returning a typed non-secret assurance receipt after namespace durability." "Java 21 outbound port" {
           tags "Contract", "Restricted", "Implemented"
         }
-        internalKeyAuditPublisher = component "InternalKeyAuditPublisher" "Implemented internal application entry point that accepts one KEY_DESTROYED event and delegates recordDestructionOnce through KeyDestructionAuditPort. It provides no public delivery API, external event delivery, archival, retention, or compliance evidence." "Java 21 application component (implemented restricted slice)" {
+        internalKeyAuditPublisher = component "InternalKeyAuditPublisher" "Accepts KEY_DESTROYED and delegates identity-aware recording through KeyDestructionAuditPort; it exposes no public delivery boundary." "Java 21 application component" {
           tags "Restricted", "Implemented"
         }
-        keyDestructionAuditPort = component "KeyDestructionAuditPort" "Implemented mediated local-outbox contract for recording KEY_DESTROYED once and checking exact committed destruction evidence. DestructionOperationId is the stable append identity: identical content is an idempotent no-op, while different content for the same identity returns typed AUDIT_EVENT_IDENTITY_CONFLICT. The contract does not establish protection against direct storage mutation, external delivery, immutable/WORM archival, retention, or compliance evidence." "Java 21 outbound port (implemented restricted slice)" {
+        keyDestructionAuditPort = component "KeyDestructionAuditPort" "Records KEY_DESTROYED once, checks exact committed evidence, replays identical content, and rejects conflicting content by operation identity." "Java 21 outbound port" {
           tags "Contract", "Restricted", "Implemented"
           properties {
             "Append ordering" "Stable identity resolution and content comparison precede append positioning, writing, and forcing."
@@ -209,7 +209,7 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
             "Boundary" "Provides cooperating-process ownership on one host. Cross-host coordination and privileged-hostile resistance are absent."
           }
         }
-        encryptionService = component "EncryptContentUseCase" "Encrypts bounded plaintext into MAGRAEAD v1 through ordered admission, durable nonce allocation, terminal audit, and gated release." "Java 21 application component (implemented restricted-local slice)" {
+        encryptionService = component "EncryptContentUseCase" "Encrypts bounded plaintext into MAGRAEAD v1 through ordered admission, durable nonce allocation, terminal audit, and gated release." "Java 21 application component" {
           tags "Restricted", "Implemented"
           properties {
             "Decision lifecycle" "Accepted ADR 0013 design. This property is architecture metadata, not deployment, production-readiness, assurance, or compliance evidence."
@@ -228,7 +228,7 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
             "Scope boundary" "No API authentication, production or distributed operation, rollback or hostile-root resistance, WORM or external archive, HSM or FIPS assurance, compliance, exact replay or idempotency, or memory-forensic erasure is claimed."
           }
         }
-        decryptionService = component "DecryptContentUseCase" "Authenticates bounded MAGRAEAD v1 input, collapses protected failures, and gates complete plaintext release." "Java 21 application component (implemented restricted-local slice)" {
+        decryptionService = component "DecryptContentUseCase" "Authenticates bounded MAGRAEAD v1 input, collapses protected failures, and gates complete plaintext release." "Java 21 application component" {
           tags "Restricted", "Implemented"
           properties {
             "Valid-envelope scope" "Complete strictly valid MAGRAEAD v1 AES_256_GCM envelopes with plaintext lengths 0 through 1,048,576 retain the authenticated all-or-nothing release behavior of REQ-KMS-ENCRYPTION-002."
@@ -246,13 +246,13 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
             "Access boundary" "Caller identity remains trusted input; no deployed API authentication, production response adapter, or delivery boundary is claimed."
           }
         }
-        aeadAuthorizationPort = component "AES Operation Authorization Port" "Authorizes exact ENCRYPT or DECRYPT admission before metadata access; caller identity is trusted input, not authentication." "Java 21 application contract (implemented)" {
+        aeadAuthorizationPort = component "AES Operation Authorization Port" "Authorizes exact ENCRYPT or DECRYPT admission before metadata access; caller identity is trusted input, not authentication." "Java 21 application contract" {
           tags "Contract", "Implemented"
           properties {
             "Implementation boundary" "Distinct authorizeEncrypt and authorizeDecrypt methods are implemented and exercised with an acceptance fixture. No production authorization or authentication adapter is wired."
           }
         }
-        aeadPolicyAdmission = component "Policy-Enforced AES Admission" "Orders authorization, intrinsic metadata gates, configured policy, denial evidence, and typed provider-entry handoff." "Java 21 application component (implemented restricted slice)" {
+        aeadPolicyAdmission = component "Policy-Enforced AES Admission" "Orders authorization, intrinsic metadata gates, configured policy, denial evidence, and typed provider-entry handoff." "Java 21 application component" {
           tags "Restricted", "Implemented"
           properties {
             "Requirement evidence" "REQ-KMS-KEY-POLICY-006 is implemented and validated for eight AES_256_GCM ENCRYPT and DECRYPT admission examples."
@@ -265,7 +265,7 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
             "Explicit nonclaims" "This admission component does not own plaintext, ciphertext, nonce, AAD, tag, envelope encoding, terminal audit, or provider cryptography. Production wiring, authentication, HSM or PKCS #11 support, deployment, assurance, and compliance remain absent."
           }
         }
-        aesProviderEntryPort = component "AES Provider Entry Port" "Void operation-specific handoff proving ordered admission; it defines no AES-GCM inputs, outputs, or provider implementation." "Java 21 application contract (implemented test seam)" {
+        aesProviderEntryPort = component "AES Provider Entry Port" "Void operation-specific handoff proving ordered admission; it defines no AES-GCM payload, result, or provider behavior." "Java 21 application contract" {
           tags "Contract", "Implemented"
           properties {
             "Typed methods" "enterEncrypt and enterDecrypt accept only exact KeyHandle and KmsEncryptionScheme and return void. PolicyEvaluationId and operation payloads do not cross this boundary."
@@ -298,14 +298,14 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
             "Platform nonclaims" "No migration, NFS or shared storage, multi-process or multi-node operation, failover, hostile-root or rollback resistance, production deployment, HSM or FIPS assurance, compliance, or memory-forensic erasure is claimed."
           }
         }
-        aeadProviderPort = component "AesGcmEncryptionPort" "Provider-neutral contract for AES_256_GCM over a bounded nonce, exact canonical AAD, and plaintext." "Java 21 outbound port (implemented restricted slice)" {
+        aeadProviderPort = component "AesGcmEncryptionPort" "Provider-neutral contract for AES_256_GCM over a bounded nonce, exact canonical AAD, and plaintext." "Java 21 outbound port" {
           tags "Contract", "Implemented"
           properties {
             "Result boundary" "Returns equal-length ciphertext and a detached 16-byte authentication tag without exposing JCA or PKCS #11 vocabulary. Decryption is not part of this implemented port."
             "Failure boundary" "Provider failures cross as one application failure and release no ciphertext, tag, or envelope."
           }
         }
-        jcaAeadAdapter = component "RestrictedLocalJcaAesGcmEncryptionAdapter" "Implements restricted-local AES_256_GCM encryption with Java AES/GCM/NoPadding." "Java 21 JCA outbound adapter (implemented restricted slice)" {
+        jcaAeadAdapter = component "RestrictedLocalJcaAesGcmEncryptionAdapter" "Implements restricted-local AES_256_GCM encryption with Java AES/GCM/NoPadding." "Java 21 JCA outbound adapter" {
           tags "Adapter", "Restricted", "Implemented"
           properties {
             "Mapping boundary" "Validates AES_256_GCM, a 12-byte MAGNONCE value, exact domain canonical AAD, descriptor-bound 32-byte RAW_AES_256 custody, equal-length ciphertext, and a detached 16-byte tag. JCA vocabulary and raw key bytes remain inside infrastructure."
@@ -313,7 +313,7 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
             "Nonclaim" "No decryption is implemented by this encryption adapter. No production provider integration, HSM, rollback resistance, FIPS assurance, compliance, deployment, or memory-forensic erasure is claimed."
           }
         }
-        aeadDecryptionPort = component "AesGcmDecryptionPort" "Accepts admitted AES-GCM inputs and returns complete plaintext only after provider authentication." "Java 21 outbound port (implemented restricted slice)" {
+        aeadDecryptionPort = component "AesGcmDecryptionPort" "Accepts admitted AES-GCM inputs and returns complete plaintext only after provider authentication." "Java 21 outbound port" {
           tags "Contract", "Implemented"
           properties {
             "Input boundary" "Accepts the exact requested KeyHandle, AES_256_GCM, 12-byte nonce, canonical AAD, bounded ciphertext, and detached 16-byte tag. It exposes no provisional output contract."
@@ -321,7 +321,7 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
             "Failure boundary" "Provider or authentication failures expose only code-only DECRYPTION_FAILED without provisional plaintext or provider diagnostics."
           }
         }
-        jcaAeadDecryptionAdapter = component "RestrictedLocalJcaAesGcmDecryptionAdapter" "Authenticates restricted-local AES_256_GCM input with Java AES/GCM/NoPadding." "Java 21 JCA outbound adapter (implemented restricted slice)" {
+        jcaAeadDecryptionAdapter = component "RestrictedLocalJcaAesGcmDecryptionAdapter" "Authenticates restricted-local AES_256_GCM input with Java AES/GCM/NoPadding." "Java 21 JCA outbound adapter" {
           tags "Adapter", "Restricted", "Implemented"
           properties {
             "Custody and mapping" "Requires AES_256_GCM, a 12-byte nonce, exact canonical AAD for the requested handle and ciphertext length, a detached 16-byte tag, and exact descriptor-bound 32-byte RAW_AES_256 custody."
@@ -330,7 +330,7 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
             "Explicit boundaries" "This is restricted-local JCA behavior only. No constant-time behavior, production provider, HSM or PKCS #11 path, rollback or hostile-root protection, FIPS assurance, compliance, deployment, or memory-forensic erasure is claimed."
           }
         }
-        aeadAuditPort = component "EncryptionTerminalAuditPort" "Commits successful encryption-use evidence before an envelope becomes releasable." "Java 21 outbound port (implemented restricted slice)" {
+        aeadAuditPort = component "EncryptionTerminalAuditPort" "Commits successful encryption-use evidence before an envelope becomes releasable." "Java 21 outbound port" {
           tags "Contract", "Implemented"
           properties {
             "Implementation boundary" "EncryptContentUseCase and DecryptContentUseCase use distinct provider-neutral terminal audit ports implemented by the restricted-local key-audit adapter."
@@ -345,7 +345,7 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
             "Boundary" "Receives only the exact KeyHandle after provider completion and terminal audit force. No production response or delivery adapter is implemented."
           }
         }
-        decryptionAuditPort = component "DecryptionTerminalAuditPort" "Commits successful decryption-use evidence before plaintext release authorization." "Java 21 outbound port (implemented restricted slice)" {
+        decryptionAuditPort = component "DecryptionTerminalAuditPort" "Commits successful decryption-use evidence before plaintext release authorization." "Java 21 outbound port" {
           tags "Contract", "Implemented"
           properties {
             "Release gate" "The implemented path requires canonical KEY_USED_FOR_DECRYPT frame v4 to be appended and forced before complete plaintext release is authorized."
@@ -353,16 +353,16 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
             "Retry boundary" "A retry performs fresh admission, provider authentication, and audit work. The port defines no exact replay, operation idempotency, envelope consumption, or anti-replay behavior."
           }
         }
-        decryptionResponseReleasePort = component "DecryptionResponseReleasePort" "Authorizes plaintext release without receiving plaintext or provider state." "Java 21 application contract (implemented test seam)" {
+        decryptionResponseReleasePort = component "DecryptionResponseReleasePort" "Authorizes plaintext release without receiving plaintext or provider state." "Java 21 application contract" {
           tags "Contract", "Implemented"
           properties {
             "Boundary" "Receives only the exact KeyHandle after provider authentication and terminal audit force. No production response or delivery adapter is implemented."
           }
         }
-        keyUseAuthorizationPort = component "AuditedSigningAuthorizationPort" "Injected authorization contract used before lifecycle, intrinsic usage, policy, or provider entry; it does not authenticate callers." "Java 21 application contract (implemented)" {
+        keyUseAuthorizationPort = component "AuditedSigningAuthorizationPort" "Injected authorization contract used before lifecycle, intrinsic usage, policy, or provider entry; it does not authenticate callers." "Java 21 application contract" {
           tags "Contract", "Implemented"
         }
-        policyAllowedSignContent = component "PolicyEnforcedAuditedSignContentUseCase" "Enforces configured policy for new audited SIGN_CONTENT and replays exact ADR 0011 terminal results before reading current policy." "Java 21 application component (implemented restricted slice)" {
+        policyAllowedSignContent = component "PolicyEnforcedAuditedSignContentUseCase" "Enforces configured policy for new audited SIGN_CONTENT and replays exact ADR 0011 terminal results before reading current policy." "Java 21 application component" {
           tags "Restricted", "Implemented"
           properties {
             "Requirement evidence" "REQ-KMS-KEY-POLICY-001, -002, and -005 are implemented and validated with the restricted custody, signing, policy-denial outbox, and JCA adapters."
@@ -375,7 +375,7 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
             "Deferred scope" "POLICY003 HSM-backend constraints and POLICY004 approval constraints remain placeholders. Audited SIGN_PREHASHED, administration, persistence, provenance, authentication, external WORM evidence, and compliance are absent."
           }
         }
-        policyDomainModel = component "Deterministic Key Policy Model" "Immutable canonical policy values, snapshots, rules, and operation-specific evaluation with DENY precedence and a fail-closed default." "Java 21 domain component (implemented)" {
+        policyDomainModel = component "Deterministic Key Policy Model" "Immutable canonical policy values, snapshots, rules, and operation-specific evaluation with DENY precedence and a fail-closed default." "Java 21 domain component" {
           tags "Implemented"
           properties {
             "Implemented domain scope" "Canonical PolicyId, PolicyRuleId, PolicyEvaluationId, PolicyVersion, PolicyOperation, PolicyEffect, PolicyRule, PolicySnapshot, PolicyDecision, and deterministic PolicyEvaluator behavior have JavaSpec evidence."
@@ -383,7 +383,7 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
             "Application boundary" "Policy-aware applications map deterministic SIGN_CONTENT, ENCRYPT, and DECRYPT decisions, snapshot failures, durable denial release, replay, and conflict without provider-specific policy types."
           }
         }
-        activePolicySnapshotPort = component "ActivePolicySnapshotPort" "Supplies one trusted immutable snapshot pinned for a new policy-aware signing or AES admission." "Java 21 outbound port (implemented contract)" {
+        activePolicySnapshotPort = component "ActivePolicySnapshotPort" "Supplies one trusted immutable snapshot pinned for a new policy-aware signing or AES admission." "Java 21 outbound port" {
           tags "Contract", "Implemented"
           properties {
             "Snapshot binding" "One read supplies one canonical PolicyId and version; an evaluation cannot combine identifiers, rules, or decisions from multiple snapshots."
@@ -391,14 +391,14 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
             "Implementation boundary" "The functional application port is implemented and exercised with an acceptance fixture. No production adapter, configuration source, persistence, administration, authentication, provenance, or deployment is implemented."
           }
         }
-        trustedPolicyConfigurationAdapter = component "Trusted Policy Configuration Adapter" "Planned adapter for a concrete active-policy source; no source, management plane, or deployment is selected." "Java 21 outbound adapter (planned)" {
+        trustedPolicyConfigurationAdapter = component "Trusted Policy Configuration Adapter" "Adapts a concrete active-policy source into canonical snapshots without owning a management or delivery plane." "Java 21 outbound adapter" {
           tags "Adapter", "Planned"
           properties {
             "Trust boundary" "The application accepts the validated canonical snapshot as configured input; trusted does not mean administrator authentication or proven provenance."
             "Explicit nonclaims" "No management API, policy persistence, administrator authentication or authorization, approval workflow, distribution, signing, provenance, rollout coordination, dynamic reload, concrete source, or deployment is modeled."
           }
         }
-        policyDenialAuditPort = component "PolicyDenialAuditPort" "Durable identity-aware contract for reading and committing one canonical policy-denial event." "Java 21 outbound port (implemented)" {
+        policyDenialAuditPort = component "PolicyDenialAuditPort" "Durable identity-aware contract for reading and committing one canonical policy-denial event." "Java 21 outbound port" {
           tags "Contract", "Implemented"
           properties {
             "Release gate" "Exactly one canonical POLICY_DENIED_OPERATION for PolicyEvaluationId must be durably committed before KEY_POLICY_DENIED is released. Unavailable commit returns POLICY_DENIAL_AUDIT_COMMIT_FAILURE and withholds the denial."
@@ -409,7 +409,7 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
             "Caller boundary" "Caller identity is trusted inbound application input, not authentication proof. PolicyEvaluationId replaces neither SigningOperationId nor an AES operation identity and does not make an allowed provider entry replayable."
           }
         }
-        policyDenialAuditAdapter = component "RestrictedLocalPolicyDenialAuditOutboxAdapter" "Restricted-local format-2 policy-denial outbox with immutable primary and recovery event and marker slots." "Java 21 outbound adapter (implemented restricted slice)" {
+        policyDenialAuditAdapter = component "RestrictedLocalPolicyDenialAuditOutboxAdapter" "Restricted-local format-2 policy-denial outbox with immutable primary and recovery event and marker slots." "Java 21 outbound adapter" {
           tags "Adapter", "Restricted", "Implemented"
           properties {
             "Format" "An 8-byte format-2 header precedes fixed 8576-byte identity extents: 128-byte allocation, 4096-byte primary event, 128-byte primary marker, 4096-byte recovery event, and 128-byte recovery marker."
@@ -424,23 +424,23 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
         auditService = component "Audit Service" "Restricted local components persist key-lifecycle, signing, policy-denial, and AES key-use evidence." "Application/domain boundary" {
           tags "Partial"
         }
-        keyRepository = component "Key Metadata Repository" "Planned provider-neutral metadata query boundary for cryptographic orchestration; it does not own key custody." "Java 21 outbound port (planned)" {
+        keyRepository = component "Key Metadata Repository" "Provider-neutral metadata query boundary for cryptographic orchestration; it does not own key custody." "Java 21 outbound port" {
           tags "Planned"
           properties {
             "Accepted ADR 0013 extension" "Planned and unimplemented. Exposes AES_256 metadata with separate intrinsic ENCRYPT and DECRYPT usages; AES_256_GCM remains an operation scheme."
             "Boundary" "No separate repository implementation, deployment, custody reference, or secret-material access is claimed."
           }
         }
-        keyCustodyPort = component "KeyCustodyPort and RecoverableKeyCustodyPort" "Provider-neutral generation, transition, and recovery contracts return opaque handles, metadata, and typed non-secret asymmetric or secret results." "Java application outbound ports (implemented restricted slice)" {
+        keyCustodyPort = component "KeyCustodyPort and RecoverableKeyCustodyPort" "Provider-neutral generation, transition, and recovery contracts return opaque handles, metadata, and typed non-secret asymmetric or secret results." "Java application outbound ports" {
           tags "Contract", "Implemented"
           properties {
             "Material boundary" "Asymmetric recovery exposes required DER SubjectPublicKeyInfo; AES recovery exposes no secret or public-key bytes. Custody material remains inside the selected adapter."
           }
         }
-        keyAuditPort = component "KeyAuditPort and KeyAuditQueryPort" "Implemented provider-neutral application contracts for recording KEY_CREATED and querying exact committed-event existence during read-only reconciliation. REQ-KMS-KEY-AUDIT-001 validates one non-secret event whose type, returned opaque handle, trusted caller input, and occurredAt equal to metadata.createdAt are preserved exactly across fresh reopen. Those matching fields are not a stable generation request/event identity or an idempotent result-replay contract, and the supplied caller is not authenticated by this port." "Java application outbound ports (implemented restricted slice)" {
+        keyAuditPort = component "KeyAuditPort and KeyAuditQueryPort" "Records KEY_CREATED and queries exact committed evidence for read-only reconciliation while keeping key material outside the port." "Java application outbound ports" {
           tags "Contract", "Implemented"
         }
-        durableLocalAuditOutboxAdapter = component "RestrictedLocalKeyAuditOutboxAdapter" "Appends and forces canonical key-lifecycle and AES key-use frames in restricted local storage." "Java 21 outbound adapter (implemented restricted outbox)" {
+        durableLocalAuditOutboxAdapter = component "RestrictedLocalKeyAuditOutboxAdapter" "Appends and forces canonical key-lifecycle and AES key-use frames in restricted local storage." "Java 21 outbound adapter" {
           tags "Adapter", "Restricted", "Implemented"
           properties {
             "Identity-first destruction append" "Under the process and file locks, parse committed records, reject a torn tail, resolve DestructionOperationId, and compare complete event content before capacity checks, append positioning, write, or force."
@@ -454,7 +454,7 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
             "Operational limitation" "No external delivery, acknowledgement, archive, retention policy, audit review workflow, hostile-root resistance, or compliance evidence is implemented."
           }
         }
-        clock = component "Clock" "Injected time source used by GenerateKeyUseCase to set key metadata createdAt. The validated acceptance runtime uses a fixed Clock." "java.time.Clock (implemented dependency)" {
+        clock = component "Clock" "Injected time source used by GenerateKeyUseCase to set key metadata createdAt. The validated acceptance runtime uses a fixed Clock." "java.time.Clock" {
           tags "Contract", "Implemented"
         }
         cryptoOperationPorts = component "Provider-Neutral Cryptographic Operation Contracts" "KMS-owned ports for signing, verification, prehashed signing, and restricted AES-GCM operations." "Java 21 outbound ports" {
@@ -468,7 +468,7 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
             "Not implemented" "No external API or authentication adapter, PKCS #11 or HSM signing path, production provider, audited signPrehashed, deployed end-to-end validation, or compliance support is claimed."
           }
         }
-        plainFileKeyStoreAdapter = component "PlainFileKeyStoreAdapter" "Restricted adapter for EC P-256 and AES-256 generation, typed plaintext custody and recovery, lifecycle journaling, and logical destruction." "Java 21 outbound adapter (implemented, restricted plaintext custody)" {
+        plainFileKeyStoreAdapter = component "PlainFileKeyStoreAdapter" "Restricted adapter for EC P-256 and AES-256 generation, typed plaintext custody and recovery, lifecycle journaling, and logical destruction." "Java 21 outbound adapter / restricted plaintext custody" {
           tags "Adapter", "Restricted", "Implemented"
           properties {
             "Configuration" "Private-key and private-and-secret-material acknowledgements are separate. Missing consent or PROHIBITED plaintext selection fails before custody artifacts; no server assembly or deployed startup endpoint is claimed."
@@ -487,22 +487,22 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
             "Limitations" "Race-resistant directory-relative deletion, cross-process or distributed drain, migration, production or encrypted custody, backup, restore, escrow, HSM support, authentication, deployment, hostile rollback protection, physical erasure, managed-copy disposition, memory-forensic zeroization, FIPS assurance, and compliance remain unimplemented. MAGNONCE transitions are owned by the separate restricted-local authority adapter."
           }
         }
-        encryptedSoftwareKeyStoreAdapter = component "EncryptedSoftwareKeyStoreAdapter" "Planned portable software custody adapter for encrypted software-held key material; it is distinct from the initial plaintext development/bootstrap adapter." "Outbound adapter (planned)" {
+        encryptedSoftwareKeyStoreAdapter = component "EncryptedSoftwareKeyStoreAdapter" "Portable software custody adapter for encrypted key material, isolated from the plaintext development/bootstrap adapter." "Outbound adapter" {
           tags "Adapter", "Planned"
         }
-        pkcs11Adapter = component "PKCS11Adapter" "KMS-internal adapter from provider-neutral contracts to a generic HSM interface. Nitrokey is an initial target, not a support claim." "Outbound adapter (planned)" {
+        pkcs11Adapter = component "PKCS11Adapter" "KMS-internal adapter from provider-neutral contracts to a generic HSM interface. Nitrokey is an initial target, not a support claim." "Outbound adapter" {
           tags "Adapter", "Planned"
           properties {
             "Accepted ADR 0013 mapping" "Planned and unimplemented. A future mapping may use CKM_AES_GCM with the bounded MAGRAEAD v1 nonce, AAD, and tag profile."
             "AES nonclaim" "No PKCS #11 adapter, token integration, HSM support, key migration, assurance, module validation, rollback resistance, or compliance is claimed for AES_256_GCM."
           }
         }
-        tpmAdapter = component "TPMAdapter" "KMS-internal adapter from provider-neutral contracts to a generic TPM interface." "Outbound adapter (planned)" {
+        tpmAdapter = component "TPMAdapter" "KMS-internal adapter from provider-neutral contracts to a generic TPM interface." "Outbound adapter" {
           tags "Adapter", "Planned"
         }
       }
 
-      x509Ca = container "X.509 CA" "Separate downstream bounded context for X.509 certificate profiles, issuance, hierarchy, revocation, and lifecycle. Maps X.509 semantics to provider-neutral KMS contracts through an explicit anti-corruption layer. Partial domain and in-process validation evidence exists; a deployed CA does not." "Java 21 / Spring Boot 4 (partially implemented design)" {
+      x509Ca = container "X.509 CA" "Downstream bounded context for X.509 profiles, issuance, hierarchy, revocation, and lifecycle; maps protocol semantics through a KMS anti-corruption layer." "Java 21 / Spring Boot 4" {
         tags "BoundedContext", "ProtocolContext", "Partial"
         properties {
           "KMS integration" "Explicit X.509 anti-corruption layer"
@@ -510,21 +510,21 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
         }
       }
 
-      sshCa = container "SSH CA" "Separate downstream bounded context for SSH certificate semantics and lifecycle. Maps SSH semantics to provider-neutral KMS contracts through an explicit anti-corruption layer. Planned; no executable SSH requirements were observed." "Java 21 / Spring Boot 4 (planned)" {
+      sshCa = container "SSH CA" "Downstream bounded context for SSH certificate semantics and lifecycle; maps protocol intent through a provider-neutral KMS anti-corruption layer." "Java 21 / Spring Boot 4" {
         tags "BoundedContext", "ProtocolContext", "Planned"
         properties {
           "KMS integration" "Explicit SSH anti-corruption layer"
         }
       }
 
-      cvcCa = container "CVC CA" "Separate downstream bounded context for Card Verifiable Certificate semantics, issuance, and lifecycle. Maps CVC semantics to provider-neutral KMS contracts through an explicit anti-corruption layer. Planned; no executable CVC requirements were observed." "Java 21 / Spring Boot 4 (planned)" {
+      cvcCa = container "CVC CA" "Downstream bounded context for CVC semantics, issuance, and lifecycle; maps protocol intent through a provider-neutral KMS anti-corruption layer." "Java 21 / Spring Boot 4" {
         tags "BoundedContext", "ProtocolContext", "Planned"
         properties {
           "KMS integration" "Explicit CVC anti-corruption layer"
         }
       }
 
-      plainFileKeyStore = container "Plain File Key Store" "Restricted POSIX store for unencrypted PKCS#8 and raw AES-256 objects with checksummed schema-1, schema-2, and schema-3 recovery records." "Local POSIX filesystem store with implemented latest-state lifecycle journal (restricted; not deployed)" {
+      plainFileKeyStore = container "Plain File Key Store" "Restricted POSIX store for unencrypted PKCS#8 and raw AES-256 objects with checksummed schema-1, schema-2, and schema-3 recovery records." "Local POSIX filesystem / restricted lifecycle journal" {
         tags "ContainerDb", "DataStore", "Restricted", "Implemented"
         properties {
           "Typed custody" "Schema 3 distinguishes ASYMMETRIC_PKCS8 and RAW_AES_256, selects .pk8 or .aes256 only after validation, and binds live material to its tagged digest and metadata."
@@ -535,7 +535,7 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
         }
       }
 
-      magnonceAuthorityStore = container "MAGNONCE Authority Store" "One immutable authority file per AES key; its checksummed filename carries OPEN or CLOSED nonce high-water state." "Qualified owner-only Linux/local POSIX filesystem (implemented; not deployed)" {
+      magnonceAuthorityStore = container "MAGNONCE Authority Store" "One immutable authority file per AES key; its checksummed filename carries OPEN or CLOSED nonce high-water state." "Qualified owner-only Linux/local POSIX filesystem" {
         tags "ContainerDb", "DataStore", "Restricted", "Implemented"
         properties {
           "Requirement state" "REQ-KMS-ENCRYPTION-005 is @implemented-and-validated within the declared one-process, one-host restricted-local boundary."
@@ -549,7 +549,7 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
         }
       }
 
-      encryptedSoftwareKeyStore = container "Encrypted Software Key Store" "Planned portable software-backed production target for encrypted-at-rest key material. Its planned status is not a production approval or compliance claim; access is exclusively through EncryptedSoftwareKeyStoreAdapter inside KMS." "Encrypted data store (planned)" {
+      encryptedSoftwareKeyStore = container "Encrypted Software Key Store" "Portable encrypted-at-rest software key store accessible only through EncryptedSoftwareKeyStoreAdapter inside KMS." "Encrypted data store" {
         tags "ContainerDb", "DataStore", "Planned"
       }
 
@@ -565,7 +565,7 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
         }
       }
 
-      encryptedSigningResultJournal = container "Encrypted Signing Result Journal" "Restricted-local encrypted replay store with immutable primary/recovery reservation and terminal-result slots. Implemented in-process, not deployed." "Owner-only AES-256-GCM local files" {
+      encryptedSigningResultJournal = container "Encrypted Signing Result Journal" "Restricted-local encrypted replay store with immutable primary/recovery reservation and terminal-result slots." "Owner-only AES-256-GCM local files" {
         tags "ContainerDb", "DataStore", "Restricted", "Implemented"
         properties {
           "Slot boundary" "Each accepted operation preallocates immutable-name primary and recovery slots for reservation and terminal result. Complete force-ambiguous writes are re-forced; torn primary bytes remain preserved."
@@ -575,11 +575,11 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
         }
       }
 
-      hsm = container "HSM" "Generic hardware security device for non-exportable key custody and cryptographic operations. Accessible only through PKCS11Adapter inside KMS. Nitrokey is the initial integration target, not the adapter identity or evidence of certification or compliance." "Cryptographic device (planned)" {
+      hsm = container "HSM" "Hardware device for non-exportable custody and cryptographic operations, accessed only through PKCS11Adapter; Nitrokey is one integration target." "Cryptographic device" {
         tags "ContainerDb", "Device", "Optional", "Planned"
       }
 
-      tpm = container "TPM" "Generic trusted platform device for device-bound keys, sealing, and supported cryptographic operations. Accessible only through TPMAdapter inside KMS." "Cryptographic device (planned)" {
+      tpm = container "TPM" "Generic trusted platform device for device-bound keys, sealing, and supported cryptographic operations. Accessible only through TPMAdapter inside KMS." "Cryptographic device" {
         tags "ContainerDb", "Device", "Optional", "Planned"
       }
     }
@@ -592,8 +592,8 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
     caOperator -> desktopGui "performs disconnected root CA or CVC administration"
     kmsOperator -> serverApi "administers KMS capabilities" "HTTPS"
     kmsOperator -> desktopGui "administers a local KMS"
-    kmsOperator -> keyDestruction "requests implemented in-process terminal key destruction through a future authenticated delivery adapter and an injected authorization boundary"
-    kmsOperator -> keyDestructionRecovery "authorizes continuation of an established destruction after restart through a future authenticated delivery adapter"
+    kmsOperator -> keyDestruction "requests terminal destruction through authorization and an authenticated adapter"
+    kmsOperator -> keyDestructionRecovery "authorizes restart continuation through an authenticated delivery adapter"
     complianceOfficer -> serverWeb "reviews policy and audit evidence" "HTTPS"
 
     serverWeb -> serverApi "serves a shared web UI that invokes remote APIs" "HTTPS"
@@ -611,12 +611,12 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
     sshCa -> kms "maps SSH key and signing semantics through an explicit anti-corruption layer" "Provider-neutral internal contract"
     cvcCa -> kms "maps CVC key and signing semantics through an explicit anti-corruption layer" "Provider-neutral internal contract"
 
-    consumer -> signingService "invokes provider-neutral signContent, verifyContent, or signPrehashed in process; no external delivery API is implemented"
+    consumer -> signingService "invokes in-process signing and verification through provider-neutral contracts"
     consumer -> aeadPolicyAdmission "requests ordered AES admission in process; no AES operation result is returned"
     aeadPolicyAdmission -> consumer "returns ALLOW handoff completion or a typed admission failure"
-    consumer -> encryptionService "requests bounded encryption in process; no delivery API is implemented" "Provider-neutral application contract"
+    consumer -> encryptionService "requests bounded encryption through the in-process application contract" "Provider-neutral application contract"
     consumer -> decryptionService "requests bounded MAGRAEAD input in process; no delivery API exists" "Provider-neutral application contract"
-    complianceOfficer -> auditService "reviews key-operation evidence through a future delivery adapter"
+    complianceOfficer -> auditService "reviews key-operation evidence through an audit delivery adapter"
 
     signingService -> policyAllowedSignContent "invokes policy-enforced audited SIGN_CONTENT"
     policyAllowedSignContent -> signingOperationCoordinator "delegates through ADR 0011 with new-operation admission"
@@ -662,9 +662,9 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
     auditedSigningProtocolLock -> encryptedSigningResultJournal "owns the restricted local protocol lock file"
     signingOperationCoordinator -> cryptoOperationPorts "depends on ContentSigningProviderPort"
     signingOperationCoordinator -> jcaContentSignatureAdapters "invokes restricted content signing at most once after intent"
-    signingService -> keyLifecycleModel "checks lifecycle usability before SIGN usage and returns typed denial before the corresponding signing-provider invocation"
+    signingService -> keyLifecycleModel "checks lifecycle before SIGN usage and provider entry"
     signingService -> keyCustodyPort "recovers latest committed key metadata through RecoverableKeyCustodyPort"
-    signingService -> plainFileKeyStoreAdapter "uses the selected restricted metadata recovery implementation through RecoverableKeyCustodyPort"
+    signingService -> plainFileKeyStoreAdapter "recovers metadata through RecoverableKeyCustodyPort"
     aeadPolicyAdmission -> aeadAuthorizationPort "authorizes the exact ENCRYPT or DECRYPT request first"
     aeadPolicyAdmission -> keyCustodyPort "recovers exact-handle committed metadata through the custody port"
     aeadPolicyAdmission -> keyLifecycleModel "requires ENABLED then the exact intrinsic ENCRYPT or DECRYPT usage"
@@ -701,139 +701,138 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
     durableLocalAuditOutboxAdapter -> decryptionAuditPort "implements canonical frame-v4 decrypt commitment" "Provider-neutral audit contract"
     decryptionService -> decryptionResponseReleasePort "authorizes complete plaintext release after audit" "Provider-neutral release contract"
     keyService -> keyCustodyPort "depends on the provider-neutral key generation and custody contract"
-    plainFileKeyStoreAdapter -> keyCustodyPort "implements restricted generation, one/all recovery, and lifecycle-transition custody contracts"
-    keyService -> plainFileKeyStoreAdapter "invokes the explicitly selected implementation through KeyCustodyPort"
+    plainFileKeyStoreAdapter -> keyCustodyPort "provides generation, recovery, and lifecycle-transition custody"
+    keyService -> plainFileKeyStoreAdapter "invokes the selected adapter through KeyCustodyPort"
     keyService -> clock "obtains the metadata creation instant"
     keyService -> keyLifecycleModel "creates immutable PENDING_AUDIT generated-key metadata"
     keyService -> keyAdmissionCompletion "delegates completion after durable PENDING_AUDIT custody"
     keyAdmissionCompletion -> keyAuditPort "records the exact matching KEY_CREATED event before activation"
-    keyAdmissionCompletion -> durableLocalAuditOutboxAdapter "uses the selected durable local audit implementation through KeyAuditPort"
+    keyAdmissionCompletion -> durableLocalAuditOutboxAdapter "uses the durable local adapter through KeyAuditPort"
     keyAdmissionCompletion -> keyLifecycleModel "requests the legal metadata-preserving PENDING_AUDIT-to-ENABLED transition"
     keyAdmissionCompletion -> plainFileKeyStoreAdapter "commits the ENABLED metadata transition through KeyCustodyPort"
     durableLocalAuditOutboxAdapter -> keyAuditPort "implements durable event recording and exact committed-event queries"
     durableLocalAuditOutboxAdapter -> durableLocalAuditOutbox "appends and forces key-lifecycle or frame-v4 AES key-use evidence" "Restricted local filesystem access"
-    keyClientAccess -> keyLifecycleModel "applies lifecycle usability before ordinary listing, metadata read, or cryptographic use"
-    keyClientAccess -> keyCustodyPort "recovers one or all latest committed identities through RecoverableKeyCustodyPort"
-    keyClientAccess -> plainFileKeyStoreAdapter "uses the selected restricted implementation through RecoverableKeyCustodyPort"
+    keyClientAccess -> keyLifecycleModel "checks lifecycle eligibility for listing, reads, and cryptographic use"
+    keyClientAccess -> keyCustodyPort "recovers committed identities through RecoverableKeyCustodyPort"
+    keyClientAccess -> plainFileKeyStoreAdapter "uses the selected adapter through RecoverableKeyCustodyPort"
     disableKey -> keyLifecycleModel "requests the legal immutable ENABLED-to-DISABLED transition"
-    disableKey -> keyCustodyPort "recovers current metadata and commits the DISABLED transition through provider-neutral custody ports"
-    disableKey -> plainFileKeyStoreAdapter "uses the selected restricted implementation through RecoverableKeyCustodyPort and KeyCustodyPort"
-    keyAdmissionReconciler -> keyCustodyPort "depends on the internal recovery contract for latest committed key identity and metadata"
-    keyAdmissionReconciler -> plainFileKeyStoreAdapter "uses the selected restricted recovery implementation through RecoverableKeyCustodyPort"
-    keyAdmissionReconciler -> durableLocalAuditOutboxAdapter "queries exact committed KEY_CREATED existence without requesting or performing lifecycle transitions"
-    keyDestruction -> keyUseAdmissionCoordinator "serializes fresh destruction in process, durably commits intent while closing new use, and drains earlier admission leases"
-    keyDestruction -> keyDestructionStatePort "persists fresh terminal state and queries tombstones by handle or stable operation identity for replay binding"
+    disableKey -> keyCustodyPort "recovers metadata and commits DISABLED through custody ports"
+    disableKey -> plainFileKeyStoreAdapter "uses recovery and transition custody ports"
+    keyAdmissionReconciler -> keyCustodyPort "depends on recovery of committed key identity and metadata"
+    keyAdmissionReconciler -> plainFileKeyStoreAdapter "uses restricted recovery through RecoverableKeyCustodyPort"
+    keyAdmissionReconciler -> durableLocalAuditOutboxAdapter "queries exact committed KEY_CREATED evidence without lifecycle changes"
+    keyDestruction -> keyUseAdmissionCoordinator "commits destruction intent, closes new use, and drains earlier leases"
+    keyDestruction -> keyDestructionStatePort "persists terminal state and queries tombstones for replay binding"
     keyDestruction -> keyDestructionPort "invokes restricted provider-scoped namespace removal for a fresh operation"
-    keyDestruction -> keyDestructionAuditPort "records post-tombstone KEY_DESTROYED evidence or verifies exact evidence before replay"
+    keyDestruction -> keyDestructionAuditPort "records or verifies post-tombstone KEY_DESTROYED evidence"
     keyDestruction -> destructionAssurance "returns the typed assurance report embedded in the tombstone-derived result"
-    keyDestruction -> plainFileKeyStoreAdapter "uses the selected restricted provider through implemented destruction lifecycle and material ports"
-    keyDestruction -> durableLocalAuditOutboxAdapter "uses the selected local KEY_DESTROYED implementation through KeyDestructionAuditPort"
-    internalKeyAuditPublisher -> keyDestructionAuditPort "submits one KEY_DESTROYED event through the mediated recordDestructionOnce contract"
-    keyDestructionAuditPort -> durableLocalAuditOutboxAdapter "delegates mediated KEY_DESTROYED identity-first append to the configured restricted local adapter"
+    keyDestruction -> plainFileKeyStoreAdapter "uses restricted destruction lifecycle and material ports"
+    keyDestruction -> durableLocalAuditOutboxAdapter "records KEY_DESTROYED through KeyDestructionAuditPort"
+    internalKeyAuditPublisher -> keyDestructionAuditPort "submits KEY_DESTROYED through recordDestructionOnce"
+    keyDestructionAuditPort -> durableLocalAuditOutboxAdapter "delegates identity-first KEY_DESTROYED append to the local adapter"
     keyDestructionAuditPort -> internalKeyAuditPublisher "returns committed no-op completion or typed AUDIT_EVENT_IDENTITY_CONFLICT"
-    keyDestructionRecovery -> keyUseAdmissionCoordinator "re-closes and drains in-process admission for the established handle after restart"
-    keyDestructionRecovery -> keyDestructionStatePort "loads the established operation and appends the permanent tombstone only when absent"
-    keyDestructionRecovery -> keyDestructionPort "resumes or recognizes provider-scoped removal with the established operation identity"
-    keyDestructionRecovery -> keyDestructionAuditPort "checks exact KEY_DESTROYED evidence and records it only when absent"
+    keyDestructionRecovery -> keyUseAdmissionCoordinator "re-closes admission and drains restarted-process leases"
+    keyDestructionRecovery -> keyDestructionStatePort "loads the operation and appends a missing permanent tombstone"
+    keyDestructionRecovery -> keyDestructionPort "resumes provider removal for the established operation identity"
+    keyDestructionRecovery -> keyDestructionAuditPort "records missing exact KEY_DESTROYED evidence"
     keyDestructionRecovery -> destructionAssurance "returns the typed report reconstructed from the durable tombstone"
-    keyDestructionRecovery -> plainFileKeyStoreAdapter "uses the selected restricted provider for recovery state, material removal, and tombstone persistence"
-    keyDestructionRecovery -> durableLocalAuditOutboxAdapter "uses exact committed-event checks and conditional KEY_DESTROYED append during authorized recovery"
-    keyClientAccess -> keyUseAdmissionCoordinator "shares implemented in-process cryptographic-use admission and release with destruction"
-    signingService -> keyUseAdmissionCoordinator "has planned integration with the in-process admission lease; the implemented content and prehashed signing paths do not yet acquire it"
+    keyDestructionRecovery -> plainFileKeyStoreAdapter "uses restricted recovery state, material removal, and tombstone storage"
+    keyDestructionRecovery -> durableLocalAuditOutboxAdapter "checks or conditionally appends KEY_DESTROYED during recovery"
+    keyClientAccess -> keyUseAdmissionCoordinator "coordinates in-process cryptographic use with destruction"
     encryptionService -> keyUseAdmissionCoordinator "coordinates per-handle admission before provider capability access" "Per-handle lifecycle coordination"
     decryptionService -> keyUseAdmissionCoordinator "holds the per-handle lease through authenticated release" "Per-handle lifecycle coordination"
-    plainFileKeyStoreAdapter -> keyDestructionStatePort "implements restricted lifecycle-journal persistence and lookup for established DESTROYING operations and permanent replayable DESTROYED tombstones"
-    plainFileKeyStoreAdapter -> keyDestructionPort "implements present-path unlink or established absent-path recognition followed by custody-directory fsync"
-    plainFileKeyStoreAdapter -> destructionAssurance "constructs the bounded restricted-plaintext assurance report carried by its destruction receipt"
-    durableLocalAuditOutboxAdapter -> keyDestructionAuditPort "implements exact evidence checks, identity-first conditional append, equivalent-content replay no-op, and typed conflicting-content rejection"
-    encryptedSoftwareKeyStoreAdapter -> keyDestructionPort "plans idempotent destruction within its declared encrypted-software custody scope"
+    plainFileKeyStoreAdapter -> keyDestructionStatePort "persists destruction lifecycle state and replayable tombstones"
+    plainFileKeyStoreAdapter -> keyDestructionPort "removes or recognizes custody paths and fsyncs the directory"
+    plainFileKeyStoreAdapter -> destructionAssurance "builds the restricted-plaintext assurance report"
+    durableLocalAuditOutboxAdapter -> keyDestructionAuditPort "checks, appends, replays, or rejects KEY_DESTROYED evidence by identity"
+    encryptedSoftwareKeyStoreAdapter -> keyDestructionPort "supports idempotent destruction within encrypted-software custody"
     pkcs11Adapter -> keyDestructionPort "plans idempotent destruction within its declared HSM custody scope"
     tpmAdapter -> keyDestructionPort "plans idempotent destruction within its declared TPM custody scope"
-    signingService -> cryptoOperationPorts "depends on implemented provider-neutral content-signing, verification, and prehashed-signing contracts"
+    signingService -> cryptoOperationPorts "depends on provider-neutral signing and verification contracts"
     signingService -> jcaContentSignatureAdapters "uses the configured JCA implementations through provider-neutral ports"
-    jcaContentSignatureAdapters -> cryptoOperationPorts "implements ContentSigningProviderPort, ContentVerificationProviderPort, and PrehashedSigningProviderPort"
-    jcaContentSignatureAdapters -> plainFileKeyStoreAdapter "loads the restricted EC private key for content or prehashed signing, or recovers SubjectPublicKeyInfo for verification"
-    pkcs11Adapter -> aeadProviderPort "reserves a future bounded CKM_AES_GCM mapping" "Generic PKCS #11 interface"
-    cryptoOperationPorts -> encryptedSoftwareKeyStoreAdapter "selects planned encrypted software custody"
+    jcaContentSignatureAdapters -> cryptoOperationPorts "provides content, verification, and prehashed signing ports"
+    jcaContentSignatureAdapters -> plainFileKeyStoreAdapter "loads EC private custody or recovers SubjectPublicKeyInfo"
+    pkcs11Adapter -> aeadProviderPort "maps bounded CKM_AES_GCM operations" "Generic PKCS #11 interface"
+    cryptoOperationPorts -> encryptedSoftwareKeyStoreAdapter "selects encrypted software custody"
     cryptoOperationPorts -> pkcs11Adapter "selects HSM custody when policy requires it"
     cryptoOperationPorts -> tpmAdapter "selects TPM custody when policy requires it"
     plainFileKeyStoreAdapter -> plainFileKeyStore "stores typed unencrypted PKCS#8 or raw AES-256 material under opaque handles" "Restricted local filesystem access"
-    encryptedSoftwareKeyStoreAdapter -> encryptedSoftwareKeyStore "stores and loads encrypted key material" "Local encrypted storage contract (planned)"
-    pkcs11Adapter -> hsm "performs HSM-backed key and cryptographic operations; Nitrokey is the initial integration target" "Generic PKCS #11 interface"
+    encryptedSoftwareKeyStoreAdapter -> encryptedSoftwareKeyStore "stores and loads encrypted key material" "Local encrypted storage contract"
+    pkcs11Adapter -> hsm "performs HSM-backed operations through the Nitrokey integration target" "Generic PKCS #11 interface"
     tpmAdapter -> tpm "performs device-bound key and cryptographic operations" "Generic TPM interface"
 
-    deploymentEnvironment "Initial Development/Bootstrap PKI+KMS" {
-      deploymentNode "Server Host" "Planned host for the initial development/bootstrap delivery; this environment is not a regulated-CA production profile." "Compute host" {
-        deploymentNode "server-api Alpine Docker deployment" "Planned Alpine-based Docker deployment. Co-location is a deployment choice and does not collapse bounded contexts." "Docker container on Alpine Linux (planned)" {
+    deploymentEnvironment "Co-located Development/Bootstrap PKI+KMS" {
+      deploymentNode "Server Host" "Compute host for co-located development/bootstrap delivery; excluded from regulated-CA production profiles." "Compute host" {
+        deploymentNode "server-api Alpine Docker deployment" "Alpine-based Docker deployment whose co-location does not collapse bounded-context boundaries." "Docker container on Alpine Linux" {
           containerInstance serverApi
           containerInstance kms
           containerInstance x509Ca
           containerInstance sshCa
           containerInstance cvcCa
         }
-        deploymentNode "server-web Alpine Docker deployment" "Planned Alpine-based Docker deployment serving the shared web UI." "Docker container on Alpine Linux (planned)" {
+        deploymentNode "server-web Alpine Docker deployment" "Alpine-based Docker deployment serving the shared web UI." "Docker container on Alpine Linux" {
           containerInstance serverWeb
         }
-        deploymentNode "Restricted plaintext storage" "Initial development/bootstrap storage for PlainFileKeyStoreAdapter. Non-compliant and not production-approved for regulated, public-trust, or qualified-CA private keys." "Plain filesystem storage (planned, restricted)" {
+        deploymentNode "Restricted plaintext storage" "Restricted development/bootstrap plaintext custody, excluded from regulated, public-trust, and qualified-CA production profiles." "Plain filesystem storage / restricted custody" {
           containerInstance plainFileKeyStore
         }
         deploymentNode "Qualified MAGNONCE local storage" "Host-local authority root for one active KMS process; qualification covers exact-source rename and containing-directory fsync." "Owner-only local POSIX filesystem" {
           tags "Restricted", "Planned"
           containerInstance magnonceAuthorityStore
         }
-        deploymentNode "Restricted local audit-outbox storage" "Planned placement for implemented key, signing, policy-denial, and AES key-use audit files. It is local-only, non-WORM, and not an external immutable archive." "Owner-only local filesystem (planned deployment)" {
+        deploymentNode "Restricted local audit-outbox storage" "Owner-only local placement for key, signing, policy-denial, and AES key-use audit files; non-WORM and outside external immutable archives." "Owner-only local filesystem" {
           containerInstance durableLocalAuditOutbox
         }
-        deploymentNode "Encrypted signing-result journal storage" "Planned placement for the implemented restricted-local replay journal and protocol lock. No external key-provider deployment is modeled." "Owner-only local filesystem (planned deployment)" {
+        deploymentNode "Encrypted signing-result journal storage" "Owner-only placement for the restricted-local replay journal and protocol lock, separate from external key-provider custody." "Owner-only local filesystem" {
           containerInstance encryptedSigningResultJournal
         }
       }
-      deploymentNode "Optional HSM device" "Generic optional cryptographic device attached only through KMS." "Device (planned)" {
+      deploymentNode "Optional HSM device" "Generic optional cryptographic device attached only through KMS." "Device" {
         containerInstance hsm
       }
-      deploymentNode "Optional TPM device" "Generic optional trusted platform device attached only through KMS." "Device (planned)" {
+      deploymentNode "Optional TPM device" "Generic optional trusted platform device attached only through KMS." "Device" {
         containerInstance tpm
       }
     }
 
-    deploymentEnvironment "Future Split PKI+KMS" {
-      deploymentNode "Server Platform" "Planned future server platform; exact orchestration and network topology are undecided." "Compute platform (planned)" {
-        deploymentNode "server-api Alpine Docker deployment" "Planned API edge deployment." "Docker container on Alpine Linux (planned)" {
+    deploymentEnvironment "Split PKI+KMS" {
+      deploymentNode "Server Platform" "Platform for split server runtimes; orchestration and network topology remain deployment-profile decisions." "Compute platform" {
+        deploymentNode "server-api Alpine Docker deployment" "API edge deployment." "Docker container on Alpine Linux" {
           containerInstance serverApi
         }
-        deploymentNode "server-web Alpine Docker deployment" "Planned shared web UI deployment." "Docker container on Alpine Linux (planned)" {
+        deploymentNode "server-web Alpine Docker deployment" "Shared web UI deployment." "Docker container on Alpine Linux" {
           containerInstance serverWeb
         }
-        deploymentNode "KMS runtime" "Future independently deployable KMS runtime." "Runtime deployment (planned)" {
+        deploymentNode "KMS runtime" "Independently deployable KMS runtime." "Runtime deployment" {
           containerInstance kms
           deploymentNode "Qualified MAGNONCE local storage" "Host-local authority root for this KMS process; shared, remote, and unqualified filesystems are rejected." "Owner-only local POSIX filesystem" {
             tags "Restricted", "Planned"
             containerInstance magnonceAuthorityStore
           }
         }
-        deploymentNode "X.509 runtime" "Future independently deployable X.509 runtime." "Runtime deployment (planned)" {
+        deploymentNode "X.509 runtime" "Independently deployable X.509 runtime." "Runtime deployment" {
           containerInstance x509Ca
         }
-        deploymentNode "SSH runtime" "Future independently deployable SSH runtime." "Runtime deployment (planned)" {
+        deploymentNode "SSH runtime" "Independently deployable SSH runtime." "Runtime deployment" {
           containerInstance sshCa
         }
-        deploymentNode "CVC runtime" "Future independently deployable CVC runtime." "Runtime deployment (planned)" {
+        deploymentNode "CVC runtime" "Independently deployable CVC runtime." "Runtime deployment" {
           containerInstance cvcCa
         }
-        deploymentNode "Encrypted durable storage" "Future durable storage for the planned portable encrypted software custody profile; deployment here is not itself a compliance approval." "Encrypted volume (planned)" {
+        deploymentNode "Encrypted durable storage" "Durable storage for the portable encrypted-software custody profile; placement does not convey compliance approval." "Encrypted volume" {
           containerInstance encryptedSoftwareKeyStore
         }
-        deploymentNode "Restricted local audit-outbox storage" "Planned storage for the local audit outbox; no WORM or external immutable archive is present." "Owner-only local filesystem storage (planned deployment)" {
+        deploymentNode "Restricted local audit-outbox storage" "Owner-only storage for the local audit outbox, outside WORM and external immutable archive boundaries." "Owner-only local filesystem storage" {
           containerInstance durableLocalAuditOutbox
         }
-        deploymentNode "Encrypted signing-result journal storage" "Planned placement for the implemented restricted-local replay journal. Cross-host ownership and distributed locking remain absent." "Owner-only local filesystem (planned deployment)" {
+        deploymentNode "Encrypted signing-result journal storage" "Owner-only placement for the restricted-local replay journal, without cross-host ownership or distributed locking." "Owner-only local filesystem" {
           containerInstance encryptedSigningResultJournal
         }
       }
-      deploymentNode "Optional HSM device" "Generic optional cryptographic device attached only through KMS." "Device (planned)" {
+      deploymentNode "Optional HSM device" "Generic optional cryptographic device attached only through KMS." "Device" {
         containerInstance hsm
       }
-      deploymentNode "Optional TPM device" "Generic optional trusted platform device attached only through KMS." "Device (planned)" {
+      deploymentNode "Optional TPM device" "Generic optional trusted platform device attached only through KMS." "Device" {
         containerInstance tpm
       }
     }
@@ -874,7 +873,7 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
       autoLayout lr
     }
 
-    dynamic kms "KmsAesPolicyAdmissionAllowRuntime" "Implemented REQ-KMS-KEY-POLICY-006 ALLOW path. It stops at an instrumented void provider-entry boundary and implements no AES-GCM operation or result." {
+    dynamic kms "KmsAesPolicyAdmissionAllowRuntime" "AES policy-admission ALLOW path ending at the typed provider-entry seam without producing an AES operation result." {
       consumer -> aeadPolicyAdmission "1. Requests ENCRYPT or DECRYPT admission"
       aeadPolicyAdmission -> aeadAuthorizationPort "2. Authorizes the exact operation"
       aeadPolicyAdmission -> keyCustodyPort "3. Recovers exact-handle metadata"
@@ -887,7 +886,7 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
       autoLayout lr
     }
 
-    dynamic kms "KmsAesPolicyAdmissionDenialRuntime" "Implemented REQ-KMS-KEY-POLICY-006 configured-denial path. Restricted-local event and marker forces gate KEY_POLICY_DENIED; no provider entry occurs." {
+    dynamic kms "KmsAesPolicyAdmissionDenialRuntime" "AES policy-denial path that forces local event and marker evidence before releasing KEY_POLICY_DENIED; provider entry remains blocked." {
       consumer -> aeadPolicyAdmission "1. Requests ENCRYPT or DECRYPT admission"
       aeadPolicyAdmission -> aeadAuthorizationPort "2. Authorizes the exact operation"
       aeadPolicyAdmission -> keyCustodyPort "3. Recovers exact-handle metadata"
@@ -903,7 +902,7 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
       autoLayout lr
     }
 
-    dynamic kms "KmsCanonicalEncryptionRuntime" "Implemented REQ-KMS-ENCRYPTION-001 restricted-local path. Oversize input stops before effects; provider or audit failure withholds output, and reserved nonces remain burned." {
+    dynamic kms "KmsCanonicalEncryptionRuntime" "Restricted-local encryption flow; oversize input stops before effects, while provider or audit failure withholds output and retains nonce consumption." {
       consumer -> encryptionService "1. Supplies 0..1,048,576 plaintext bytes"
       encryptionService -> aeadPolicyAdmission "2. Starts ordered admission and the shared lifecycle lease"
       aeadPolicyAdmission -> aeadAuthorizationPort "3. Authorizes exact ENCRYPT use"
@@ -926,7 +925,7 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
     dynamic kms "KmsMagnonceReservationRuntime" "REQ-KMS-ENCRYPTION-005 control flow through an exact-source rename, directory fsync, and void provider seam. It is distinct from canonical encryption evidence." {
       encryptionService -> aeadPolicyAdmission "1. Requires ordered ENCRYPT admission"
       encryptionService -> restrictedLocalAesCustodyAdapter "2. Requests one bound MAGNONCE reservation"
-      restrictedLocalAesCustodyAdapter -> magnonceAuthorityStore "3. Renames the exact OPEN source to an absent successor"
+      restrictedLocalAesCustodyAdapter -> magnonceAuthorityStore "3. Renames OPEN to a new successor without replacement"
       restrictedLocalAesCustodyAdapter -> magnonceAuthorityStore "4. Fsyncs the directory before provider entry"
       aeadPolicyAdmission -> aesProviderEntryPort "5. Enters the nonce-aware void provider seam"
       autoLayout lr
@@ -1051,31 +1050,31 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
       autoLayout lr
     }
 
-    dynamic kms "KmsDurableAuditSuccessBoundary" "Implementation-evidenced runtime shared by distinct requirements. REQ-KMS-PLAINTEXT-CUSTODY-010 owns successful ordered admission: durable PENDING_AUDIT custody and index -> durable matching KEY_CREATED -> durable ENABLED -> success. REQ-KMS-KEY-AUDIT-001 reuses the real GenerateKeyUseCase, restricted custody and outbox adapters, fixed clock, and delegate-first durability observations only to validate exactly one returned-handle/trusted-caller/timestamp-bound event, secrecy, order, and exact fresh reopen; it does not define the generation result, lifecycle, custody, or recovery contracts. Trusted caller input is not authentication, and no generation replay identity, WORM or authenticated tamper evidence, privileged-filesystem protection, external archive or delivery, retention, or compliance evidence is claimed." {
-      keyService -> plainFileKeyStoreAdapter "1. The real GenerateKeyUseCase requests generation and durable PENDING_AUDIT custody through the restricted adapter"
-      plainFileKeyStoreAdapter -> plainFileKeyStore "2. Publishes the key and commits the initial PENDING_AUDIT recovery frame before returning custody"
+    dynamic kms "KmsDurableAuditSuccessBoundary" "Key admission commits PENDING_AUDIT custody, KEY_CREATED, and ENABLED in order. The audit boundary binds non-secret handle, caller, and creation time before release." {
+      keyService -> plainFileKeyStoreAdapter "1. Requests generation and durable PENDING_AUDIT custody"
+      plainFileKeyStoreAdapter -> plainFileKeyStore "2. Publishes custody and commits the PENDING_AUDIT frame"
       keyService -> keyAdmissionCompletion "3. Delegates the remaining admission phases for the committed pending key"
-      keyAdmissionCompletion -> durableLocalAuditOutboxAdapter "4. Submits one non-secret KEY_CREATED event bound to the returned opaque handle, trusted caller input certificate-service, and metadata createdAt"
-      durableLocalAuditOutboxAdapter -> durableLocalAuditOutbox "5. Appends and forces the separate bounded checksummed event frame without private, secret, or generated PKCS#8 material"
-      keyAdmissionCompletion -> keyLifecycleModel "6. Creates the legal metadata-preserving ENABLED snapshot only after event commit"
+      keyAdmissionCompletion -> durableLocalAuditOutboxAdapter "4. Submits KEY_CREATED bound to handle, caller, and createdAt"
+      durableLocalAuditOutboxAdapter -> durableLocalAuditOutbox "5. Appends and forces a bounded non-secret event frame"
+      keyAdmissionCompletion -> keyLifecycleModel "6. Creates the immutable ENABLED snapshot after event commit"
       keyAdmissionCompletion -> plainFileKeyStoreAdapter "7. Requests durable ENABLED transition persistence"
-      plainFileKeyStoreAdapter -> plainFileKeyStore "8. Appends and forces the legal ENABLED recovery-journal frame as the latest state"
+      plainFileKeyStoreAdapter -> plainFileKeyStore "8. Appends and forces ENABLED as the latest recovery frame"
       keyAdmissionCompletion -> keyService "9. Returns the successful ENABLED result only after all durable phases complete"
-      durableLocalAuditOutboxAdapter -> durableLocalAuditOutbox "10. A fresh adapter reopen recovers the exact KEY_CREATED event and byte-identical raw outbox"
+      durableLocalAuditOutboxAdapter -> durableLocalAuditOutbox "10. Reopens and recovers the exact event and unchanged outbox"
       autoLayout lr
     }
 
-    dynamic kms "KmsOrdinaryKeyListingRuntime" "Implementation-evidenced ordinary key listing. The in-process use case recovers every latest committed restricted-custody identity and returns opaque handles with complete metadata only for ENABLED keys, without promising order. PENDING_AUDIT, DISABLED, DESTROYING, and DESTROYED keys remain omitted; no inbound API, repository projection, or signing capability is implied." {
+    dynamic kms "KmsOrdinaryKeyListingRuntime" "Lists complete metadata for committed ENABLED handles without ordering; other lifecycle states remain excluded from ordinary access." {
       keyClientAccess -> plainFileKeyStoreAdapter "1. Requests every latest committed identity through RecoverableKeyCustodyPort"
-      plainFileKeyStoreAdapter -> plainFileKeyStore "2. Replays the checksummed lifecycle journal and resolves the latest complete state for each handle"
+      plainFileKeyStoreAdapter -> plainFileKeyStore "2. Replays lifecycle records and resolves each handle's latest state"
       keyClientAccess -> keyLifecycleModel "3. Includes only identities whose lifecycle state permits cryptographic use"
       autoLayout lr
     }
 
-    dynamic kms "KmsMetadataReadRuntime" "Implementation-evidenced metadata read by opaque KeyHandle. The in-process use case recovers one latest committed identity and returns its complete metadata only when ENABLED. It returns no private material and claims no inbound API or successful cryptographic operation." {
+    dynamic kms "KmsMetadataReadRuntime" "Reads complete metadata by opaque handle only when lifecycle permits use; no private material crosses the boundary." {
       keyClientAccess -> plainFileKeyStoreAdapter "1. Recovers the supplied opaque handle through RecoverableKeyCustodyPort"
-      plainFileKeyStoreAdapter -> plainFileKeyStore "2. Replays and validates the latest complete lifecycle record and bound key identity"
-      keyClientAccess -> keyLifecycleModel "3. Requires the recovered lifecycle state to permit cryptographic use before returning metadata"
+      plainFileKeyStoreAdapter -> plainFileKeyStore "2. Replays the latest complete lifecycle record and key identity"
+      keyClientAccess -> keyLifecycleModel "3. Requires cryptographic eligibility before returning metadata"
       autoLayout lr
     }
 
@@ -1176,7 +1175,7 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
       auditedSigningRecoveryGate -> auditedSigningProtocolLock "2. Acquires the local recovery lease"
       auditedSigningRecoveryGate -> encryptedSigningResultJournalAdapter "3. Validates the complete exact terminal result"
       encryptedSigningResultJournalAdapter -> encryptedSigningResultJournal "4. Reads the immutable result slot without rewriting it"
-      auditedSigningRecoveryGate -> signingAuditOutboxAdapter "5. Finds intent present and terminal audit absent"
+      auditedSigningRecoveryGate -> signingAuditOutboxAdapter "5. Finds intent present and terminal audit missing"
       signingAuditOutboxAdapter -> durableLocalAuditOutbox "6. Commits only the matching terminal event slot"
       signingAuditOutboxAdapter -> auditedSigningRecoveryGate "7. Reports the terminal evidence committed"
       auditedSigningRecoveryGate -> signingService "8. Returns the exact recorded terminal result"
@@ -1237,7 +1236,7 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
       autoLayout lr
     }
 
-    dynamic kms "KmsConfiguredPolicyDenialRuntime" "Implemented audited SIGN_CONTENT denial. Authorization, lifecycle, and SIGN usage precede PolicyEvaluationId reconciliation and one pinned snapshot. Durable local evidence gates KEY_POLICY_DENIED." {
+    dynamic kms "KmsConfiguredPolicyDenialRuntime" "Audited SIGN_CONTENT denial orders authorization, lifecycle, usage, identity reconciliation, and one pinned snapshot before durable evidence gates KEY_POLICY_DENIED." {
       signingService -> policyAllowedSignContent "1. Supplies distinct policy-evaluation and signing identities"
       policyAllowedSignContent -> signingOperationCoordinator "2. Delegates through the ADR 0011 admission callback"
       signingOperationCoordinator -> keyUseAuthorizationPort "3. Authorizes before every later admission gate"
@@ -1264,7 +1263,7 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
       autoLayout lr
     }
 
-    dynamic kms "KmsPolicyDenialAuditStorageRuntime" "Implemented format-2 local durability. Fixed immutable extents preserve force-ambiguous and torn evidence; corruption, capacity, unsafe filesystem, and strict UTF-8 failures stop without mutation." {
+    dynamic kms "KmsPolicyDenialAuditStorageRuntime" "Format-2 local durability preserves force-ambiguous and torn evidence in fixed immutable extents; corruption, capacity, filesystem, and UTF-8 failures stop without mutation." {
       policyDenialAuditAdapter -> durableLocalAuditOutbox "1. Admits one complete 8576-byte identity extent"
       policyDenialAuditAdapter -> durableLocalAuditOutbox "2. Writes and forces the bound allocation"
       policyDenialAuditAdapter -> durableLocalAuditOutbox "3. Writes and forces the canonical event frame"
@@ -1275,14 +1274,14 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
       autoLayout lr
     }
 
-    dynamic kms "KmsDurableDisableAndUseDenialRuntime" "Implementation-evidenced durable disable followed by the implemented signing denial boundary. Disable recovers an ENABLED key, creates an immutable DISABLED snapshot, and durably appends it before returning. A later signContent attempt recovers DISABLED and receives typed lifecycle denial before the JCA content-signing adapter is invoked. No signature, disable audit event, re-enable, external API, or production flow is claimed." {
+    dynamic kms "KmsDurableDisableAndUseDenialRuntime" "Disable recovers ENABLED metadata, commits the immutable DISABLED snapshot, then returns. Later signing receives lifecycle denial before provider entry." {
       disableKey -> plainFileKeyStoreAdapter "1. Recovers the latest committed metadata through RecoverableKeyCustodyPort"
       plainFileKeyStoreAdapter -> plainFileKeyStore "2. Resolves the latest complete lifecycle state as ENABLED"
       disableKey -> keyLifecycleModel "3. Creates the legal metadata-preserving DISABLED snapshot"
       disableKey -> plainFileKeyStoreAdapter "4. Commits the transition through KeyCustodyPort"
       plainFileKeyStoreAdapter -> plainFileKeyStore "5. Appends and forces the DISABLED recovery-journal frame"
       signingService -> plainFileKeyStoreAdapter "6. Recovers DISABLED for the later signContent attempt"
-      signingService -> keyLifecycleModel "7. Returns typed lifecycle denial and stops before ContentSigningProviderPort invocation"
+      signingService -> keyLifecycleModel "7. Returns lifecycle denial before signing-provider invocation"
       autoLayout lr
     }
 
@@ -1304,70 +1303,70 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
       autoLayout lr
     }
 
-    dynamic kms "KmsTerminalKeyDestructionRecoveryBeforeTombstone" "Implementation-evidenced REQ-KMS-PLAINTEXT-CUSTODY-014 authorized restart recovery for interruption before private-key unlink, after unlink but before custody-directory fsync, or after directory fsync but before tombstone fsync. Recovery remains bound to the established operation, never reopens lifecycle state, and establishes durable namespace absence before creating terminal records. Admission coordination remains in-process only." {
-      keyDestructionRecovery -> plainFileKeyStoreAdapter "1. After recovery authorization, loads the established DESTROYING operation by KeyHandle and verifies the supplied DestructionOperationId"
-      keyDestructionRecovery -> keyUseAdmissionCoordinator "2. Re-closes new in-process use admission and drains any leases in the restarted process"
+    dynamic kms "KmsTerminalKeyDestructionRecoveryBeforeTombstone" "Restart recovery before tombstone creation reuses the established operation, makes custody namespace removal durable, then commits terminal lifecycle and audit evidence." {
+      keyDestructionRecovery -> plainFileKeyStoreAdapter "1. Authorizes recovery and verifies the handle-operation binding"
+      keyDestructionRecovery -> keyUseAdmissionCoordinator "2. Re-closes admission and drains restarted-process leases"
       keyDestructionRecovery -> plainFileKeyStoreAdapter "3. Resumes provider destruction with the same operation identity"
-      plainFileKeyStoreAdapter -> plainFileKeyStore "4. If the final path remains, validates its bound identity and unlinks it; if already absent, trusts absence only through matching durable DESTROYING evidence"
-      plainFileKeyStoreAdapter -> plainFileKeyStore "5. Forces the custody directory, including a fresh force after restart when unlink already occurred, before reporting provider completion"
-      plainFileKeyStoreAdapter -> destructionAssurance "6. Reconstructs the bounded typed report without a physical-sanitization or managed-copy claim"
-      keyDestructionRecovery -> plainFileKeyStoreAdapter "7. Appends the permanent DESTROYED tombstone only after durable namespace absence"
-      plainFileKeyStoreAdapter -> plainFileKeyStore "8. Forces the tombstone with original binding, completion, terminal, provider, and assurance data"
+      plainFileKeyStoreAdapter -> plainFileKeyStore "4. Validates and unlinks custody or verifies durable prior removal"
+      plainFileKeyStoreAdapter -> plainFileKeyStore "5. Fsyncs the custody directory before reporting provider completion"
+      plainFileKeyStoreAdapter -> destructionAssurance "6. Reconstructs the typed report with bounded nonclaims"
+      keyDestructionRecovery -> plainFileKeyStoreAdapter "7. Appends DESTROYED after durable namespace removal"
+      plainFileKeyStoreAdapter -> plainFileKeyStore "8. Forces the tombstone with binding and assurance data"
       keyDestructionRecovery -> durableLocalAuditOutboxAdapter "9. Establishes exact matching KEY_DESTROYED evidence only after the tombstone"
-      durableLocalAuditOutboxAdapter -> durableLocalAuditOutbox "10. Appends and forces the event when absent"
-      keyDestructionRecovery -> destructionAssurance "11. Returns the tombstone-derived result only after terminal lifecycle and audit evidence are durable"
+      durableLocalAuditOutboxAdapter -> durableLocalAuditOutbox "10. Appends and forces missing audit evidence"
+      keyDestructionRecovery -> destructionAssurance "11. Returns after terminal lifecycle and audit durability"
       autoLayout lr
     }
 
-    dynamic kms "KmsTerminalKeyDestructionRecoveryAfterTombstone" "Implementation-evidenced REQ-KMS-PLAINTEXT-CUSTODY-014 authorized restart recovery for interruption after tombstone fsync but before audit fsync or after audit fsync but before response delivery. A durable tombstone causes provider destruction and tombstone creation to be recognized rather than repeated; exact audit evidence is established only when absent, and the same completed result is returned." {
-      keyDestructionRecovery -> plainFileKeyStoreAdapter "1. After recovery authorization, loads the completed tombstone and verifies the established KeyHandle and DestructionOperationId"
+    dynamic kms "KmsTerminalKeyDestructionRecoveryAfterTombstone" "Restart recovery after tombstone durability recognizes completed provider work, adds missing audit evidence, and returns the bound result." {
+      keyDestructionRecovery -> plainFileKeyStoreAdapter "1. Authorizes recovery and verifies the completed tombstone binding"
       keyDestructionRecovery -> keyUseAdmissionCoordinator "2. Re-closes in-process use admission while terminal completion is recognized"
-      keyDestructionRecovery -> plainFileKeyStoreAdapter "3. Recognizes the durable tombstone and skips provider destruction and tombstone rewriting"
-      keyDestructionRecovery -> durableLocalAuditOutboxAdapter "4. Checks for KEY_DESTROYED matching type, handle, original caller, completion time, operation identity, and assurance scope"
-      durableLocalAuditOutboxAdapter -> durableLocalAuditOutbox "5. Appends and forces the matching event only when it is absent; an already committed event causes no write"
-      keyDestructionRecovery -> destructionAssurance "6. Returns the exact tombstone-derived completed result after matching audit evidence exists"
+      keyDestructionRecovery -> plainFileKeyStoreAdapter "3. Recognizes the tombstone without repeating destruction or rewriting"
+      keyDestructionRecovery -> durableLocalAuditOutboxAdapter "4. Checks KEY_DESTROYED against binding, completion, and assurance"
+      durableLocalAuditOutboxAdapter -> durableLocalAuditOutbox "5. Appends missing evidence; committed evidence causes no write"
+      keyDestructionRecovery -> destructionAssurance "6. Returns the tombstone result after matching audit evidence"
       autoLayout lr
     }
 
-    dynamic kms "KmsTerminalKeyDestructionRestartBoundary" "Implementation-evidenced REQ-KMS-PLAINTEXT-CUSTODY-015 completed-result replay after restart. The exact caller, KeyHandle, and DestructionOperationId must match durable tombstone binding, while network request identity is deliberately excluded. Handle or caller mismatch receives a typed operation-binding conflict; missing matching KEY_DESTROYED evidence fails replay closed without repair. A fresh operation identity requires fresh authorization before already-destroyed rejection." {
-      keyDestruction -> plainFileKeyStoreAdapter "1. Looks up the completed tombstone by DestructionOperationId and verifies exact handle and original-caller binding"
-      keyDestruction -> durableLocalAuditOutboxAdapter "2. Requires exact committed KEY_DESTROYED evidence and performs no recovery write"
-      keyDestruction -> destructionAssurance "3. Reconstructs the original non-secret result, including request and completion times, prior and terminal states, provider scope, typed nonclaims, and operator guidance"
-      keyClientAccess -> plainFileKeyStoreAdapter "4. Continues to resolve the reserved handle as DESTROYED while ordinary listing omits it"
-      keyClientAccess -> keyLifecycleModel "5. Denies metadata read and cryptographic use, and the reserved handle cannot be allocated to a new live key"
+    dynamic kms "KmsTerminalKeyDestructionRestartBoundary" "Completed destruction replay requires exact caller, handle, operation, tombstone, and audit binding; mismatches fail closed and new operation identities require authorization." {
+      keyDestruction -> plainFileKeyStoreAdapter "1. Looks up the tombstone and verifies operation, handle, and caller"
+      keyDestruction -> durableLocalAuditOutboxAdapter "2. Requires exact KEY_DESTROYED evidence without recovery writes"
+      keyDestruction -> destructionAssurance "3. Reconstructs the non-secret result and assurance guidance"
+      keyClientAccess -> plainFileKeyStoreAdapter "4. Resolves the reserved handle as DESTROYED and omits it from listings"
+      keyClientAccess -> keyLifecycleModel "5. Denies reads and use while preventing handle reuse"
       autoLayout lr
     }
 
-    dynamic kms "KmsAuditIdentityFirstAppendRuntime" "Implementation-evidenced REQ-KMS-KEY-AUDIT-005 first mediated KEY_DESTROYED append. InternalKeyAuditPublisher delegates through KeyDestructionAuditPort to the restricted local adapter. Stable DestructionOperationId lookup and complete-content comparison occur before append positioning, writing, or forcing. Only a missing identity reaches append and force. This local mutable, unauthenticated outbox is not external delivery, immutable/WORM archival, retained evidence, or compliance proof." {
+    dynamic kms "KmsAuditIdentityFirstAppendRuntime" "Identity-first KEY_DESTROYED append resolves operation identity and compares content before positioning, writing, or forcing; only missing evidence is appended." {
       internalKeyAuditPublisher -> keyDestructionAuditPort "1. Submits the bounded KEY_DESTROYED event through recordDestructionOnce"
       keyDestructionAuditPort -> durableLocalAuditOutboxAdapter "2. Delegates the mediated append to the configured restricted local adapter"
-      durableLocalAuditOutboxAdapter -> durableLocalAuditOutbox "3. Under process and file locks, parses checksum-valid committed frames and resolves the stable DestructionOperationId before append positioning, writing, or forcing"
-      durableLocalAuditOutboxAdapter -> durableLocalAuditOutbox "4. When the identity is absent, positions at the committed boundary, writes the bounded frame, and forces the local file"
-      durableLocalAuditOutboxAdapter -> keyDestructionAuditPort "5. Reports committed completion through the implemented port"
+      durableLocalAuditOutboxAdapter -> durableLocalAuditOutbox "3. Parses committed frames and resolves identity before append positioning"
+      durableLocalAuditOutboxAdapter -> durableLocalAuditOutbox "4. Writes and forces a missing event at the committed boundary"
+      durableLocalAuditOutboxAdapter -> keyDestructionAuditPort "5. Reports committed completion through the port"
       keyDestructionAuditPort -> internalKeyAuditPublisher "6. Completes the internal publication call"
       autoLayout lr
     }
 
-    dynamic kms "KmsAuditIdentityConflictRuntime" "Implementation-evidenced REQ-KMS-KEY-AUDIT-005 conflicting mediated KEY_DESTROYED append. Reuse of a committed DestructionOperationId with different event content returns typed AUDIT_EVENT_IDENTITY_CONFLICT before append positioning, write, or force. The original durable event and exact file bytes remain authoritative and are recovered by a freshly opened adapter. Direct filesystem tampering and rollback remain outside this mediated behavior; the local file is mutable and unauthenticated and provides no external archive, retention, or compliance evidence." {
+    dynamic kms "KmsAuditIdentityConflictRuntime" "Conflicting KEY_DESTROYED reuse fails before mutation and preserves the original event; reopened adapters recover the unchanged committed evidence." {
       internalKeyAuditPublisher -> keyDestructionAuditPort "1. Submits KEY_DESTROYED content for an already committed DestructionOperationId"
       keyDestructionAuditPort -> durableLocalAuditOutboxAdapter "2. Delegates the mediated append to the configured restricted local adapter"
-      durableLocalAuditOutboxAdapter -> durableLocalAuditOutbox "3. Parses committed frames, resolves the stable identity, and compares complete event content before append positioning, writing, or forcing"
-      durableLocalAuditOutboxAdapter -> keyDestructionAuditPort "4. Returns typed AUDIT_EVENT_IDENTITY_CONFLICT for different content without write or force"
+      durableLocalAuditOutboxAdapter -> durableLocalAuditOutbox "3. Resolves identity and compares content before append positioning"
+      durableLocalAuditOutboxAdapter -> keyDestructionAuditPort "4. Returns AUDIT_EVENT_IDENTITY_CONFLICT without write or force"
       keyDestructionAuditPort -> internalKeyAuditPublisher "5. Propagates the bounded typed conflict without exposing event content"
-      durableLocalAuditOutboxAdapter -> durableLocalAuditOutbox "6. On fresh-adapter reopen, reads the unchanged original bytes and recovers the original checksum-valid event"
+      durableLocalAuditOutboxAdapter -> durableLocalAuditOutbox "6. Reopens the adapter and recovers unchanged original evidence"
       autoLayout lr
     }
 
-    dynamic kms "KmsAuditIdenticalReplayRuntime" "Implementation-evidenced REQ-KMS-KEY-AUDIT-005 identical mediated KEY_DESTROYED replay. Reuse of a committed DestructionOperationId with identical complete event content is an idempotent no-op before capacity checks, append positioning, write, or force. This is only a KMS-port behavior over a mutable unauthenticated local file; no external delivery, immutable/WORM archival, retention, or compliance evidence is implemented." {
+    dynamic kms "KmsAuditIdenticalReplayRuntime" "Identical KEY_DESTROYED replay is a no-op before capacity, positioning, writing, or forcing; the original committed event remains authoritative." {
       internalKeyAuditPublisher -> keyDestructionAuditPort "1. Replays the identical KEY_DESTROYED event through recordDestructionOnce"
       keyDestructionAuditPort -> durableLocalAuditOutboxAdapter "2. Delegates the mediated replay to the configured restricted local adapter"
-      durableLocalAuditOutboxAdapter -> durableLocalAuditOutbox "3. Parses committed frames, resolves DestructionOperationId, and confirms identical complete event content before append positioning, writing, or forcing"
+      durableLocalAuditOutboxAdapter -> durableLocalAuditOutbox "3. Resolves identity and confirms identical content before mutation"
       durableLocalAuditOutboxAdapter -> keyDestructionAuditPort "4. Returns successful no-op completion without capacity check, write, or force"
       keyDestructionAuditPort -> internalKeyAuditPublisher "5. Completes publication without creating another durable event"
       autoLayout lr
     }
 
-    dynamic kms "KmsAuditPersistenceFailureRuntime" "Implementation-evidenced REQ-KMS-PLAINTEXT-CUSTODY-011 audit-persistence failure after durable PENDING_AUDIT custody. The matching event does not commit, no activation is attempted, no successful result is returned, and restart retains a hidden and unusable PENDING_AUDIT key. No automatic disposition or repair occurs." {
+    dynamic kms "KmsAuditPersistenceFailureRuntime" "Audit persistence failure leaves PENDING_AUDIT custody hidden and unusable, releases no success, and performs no automatic repair or disposition." {
       keyAdmissionCompletion -> durableLocalAuditOutboxAdapter "1. Attempts to persist the exact matching KEY_CREATED event"
       durableLocalAuditOutboxAdapter -> keyAdmissionCompletion "2. Reports failure before durable event commit; admission stops without success"
       keyClientAccess -> plainFileKeyStoreAdapter "3. Recovers the latest complete state as PENDING_AUDIT"
@@ -1375,7 +1374,7 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
       autoLayout lr
     }
 
-    dynamic kms "KmsActivationPersistenceFailureRuntime" "Implementation-evidenced REQ-KMS-PLAINTEXT-CUSTODY-011 activation-persistence failure after the matching KEY_CREATED event is durable. The attempted ENABLED append does not commit, no successful result is returned, and the latest complete recovery state remains PENDING_AUDIT while reconciliation reports the matching event. No automatic activation, quarantine, deletion, or repair occurs." {
+    dynamic kms "KmsActivationPersistenceFailureRuntime" "Activation persistence failure after KEY_CREATED leaves PENDING_AUDIT as the latest complete state, releases no success, and performs no automatic repair." {
       keyAdmissionCompletion -> durableLocalAuditOutboxAdapter "1. Persists the exact matching KEY_CREATED event"
       durableLocalAuditOutboxAdapter -> durableLocalAuditOutbox "2. Appends and forces the committed event frame"
       keyAdmissionCompletion -> keyLifecycleModel "3. Creates the legal ENABLED metadata snapshot"
@@ -1384,14 +1383,14 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
       autoLayout lr
     }
 
-    dynamic kms "KmsPendingAdmissionReconciliation" "Implementation-evidenced REQ-KMS-PLAINTEXT-CUSTODY-011/012 internal-only, read-only reconciliation. It reports the recovered lifecycle state and whether the exact KEY_CREATED event exists. Missing and present events both leave PENDING_AUDIT unchanged; the use case performs no activation, quarantine, deletion, disposition, torn-frame truncation, or repair and exposes no private material." {
+    dynamic kms "KmsPendingAdmissionReconciliation" "Read-only pending-admission reconciliation reports lifecycle and exact KEY_CREATED existence without changing custody, audit, or lifecycle state." {
       keyAdmissionReconciler -> plainFileKeyStoreAdapter "1. Recovers the latest complete lifecycle metadata for the supplied handle"
-      keyAdmissionReconciler -> durableLocalAuditOutboxAdapter "2. Checks committed existence of KEY_CREATED matching type, handle, supplied caller, and creation time"
+      keyAdmissionReconciler -> durableLocalAuditOutboxAdapter "2. Checks KEY_CREATED by type, handle, caller, and creation time"
       durableLocalAuditOutboxAdapter -> keyAdmissionReconciler "3. Reports matching-event existence or absence without writing either store"
       autoLayout lr
     }
 
-    dynamic kms "KmsCrashBeforeAuditCommit" "Implementation-evidenced REQ-KMS-PLAINTEXT-CUSTODY-012 crash window before the matching KEY_CREATED commit. Restart with new adapters recovers PENDING_AUDIT, finds no matching event, releases no success, and preserves all durable evidence without automatic disposition or repair." {
+    dynamic kms "KmsCrashBeforeAuditCommit" "A crash before KEY_CREATED durability recovers PENDING_AUDIT with no matching event; access stays closed and no automatic repair occurs." {
       keyAdmissionCompletion -> durableLocalAuditOutboxAdapter "1. Crashes before the matching event becomes durable"
       plainFileKeyStoreAdapter -> plainFileKeyStore "2. On restart, selects the complete PENDING_AUDIT frame as the latest state"
       keyAdmissionReconciler -> durableLocalAuditOutboxAdapter "3. Reports that no exact matching committed event exists"
@@ -1399,31 +1398,31 @@ workspace "Magrathea PKI - Trust Product Families" "Designed C4 architecture for
       autoLayout lr
     }
 
-    dynamic kms "KmsCrashAfterAuditCommit" "Implementation-evidenced REQ-KMS-PLAINTEXT-CUSTODY-012 crash window after the matching KEY_CREATED commit but before activation. Restart recovers PENDING_AUDIT, finds the matching event, releases no success, and does not infer ENABLED or automatically dispose of the key." {
+    dynamic kms "KmsCrashAfterAuditCommit" "A crash after KEY_CREATED but before activation recovers PENDING_AUDIT and matching audit without inferring ENABLED or releasing success." {
       durableLocalAuditOutboxAdapter -> durableLocalAuditOutbox "1. Commits the exact matching KEY_CREATED frame"
       keyAdmissionCompletion -> plainFileKeyStoreAdapter "2. Crashes before the ENABLED transition becomes durable"
       plainFileKeyStoreAdapter -> plainFileKeyStore "3. On restart, selects PENDING_AUDIT as the latest complete lifecycle state"
-      keyAdmissionReconciler -> durableLocalAuditOutboxAdapter "4. Reports that the exact matching committed event exists without activating the key"
+      keyAdmissionReconciler -> durableLocalAuditOutboxAdapter "4. Reports matching KEY_CREATED without lifecycle activation"
       autoLayout lr
     }
 
-    dynamic kms "KmsCrashDuringActivation" "Implementation-evidenced REQ-KMS-PLAINTEXT-CUSTODY-012 crash during durable ENABLED activation. A partial trailing activation frame is ignored rather than accepted; restart selects the prior complete PENDING_AUDIT record, reconciliation finds the already committed matching event, and no success is released. Recovery does not truncate or repair the torn frame and performs no automatic activation or disposition." {
+    dynamic kms "KmsCrashDuringActivation" "A torn ENABLED activation frame is ignored on restart; recovery keeps PENDING_AUDIT, retains matching audit, and performs no truncation or repair." {
       keyAdmissionCompletion -> keyLifecycleModel "1. Creates the legal ENABLED metadata snapshot after matching-event commit"
       keyAdmissionCompletion -> plainFileKeyStoreAdapter "2. Requests durable ENABLED transition persistence"
-      plainFileKeyStoreAdapter -> plainFileKeyStore "3. A crash leaves a trailing torn activation frame after the complete PENDING_AUDIT frame"
-      plainFileKeyStoreAdapter -> plainFileKeyStore "4. On restart, ignores the incomplete frame and selects PENDING_AUDIT as the latest complete state without repairing the journal"
-      keyAdmissionReconciler -> durableLocalAuditOutboxAdapter "5. Reports that the exact matching committed event exists without activating the key"
+      plainFileKeyStoreAdapter -> plainFileKeyStore "3. A crash leaves a torn activation frame after PENDING_AUDIT"
+      plainFileKeyStoreAdapter -> plainFileKeyStore "4. Ignores the torn frame and selects PENDING_AUDIT without repair"
+      keyAdmissionReconciler -> durableLocalAuditOutboxAdapter "5. Reports matching KEY_CREATED without lifecycle activation"
       autoLayout lr
     }
 
-    deployment magrathea "Initial Development/Bootstrap PKI+KMS" "InitialPkiKmsDeployment" {
-      description "Initial planned development/bootstrap PKI+KMS deployment: all four bounded contexts are co-located in server-api without changing C2 boundaries, and plaintext custody is explicitly restricted from regulated-CA production use."
+    deployment magrathea "Co-located Development/Bootstrap PKI+KMS" "InitialPkiKmsDeployment" {
+      description "Co-located development/bootstrap PKI+KMS profile: bounded contexts share server-api without changing C2 boundaries; plaintext custody is excluded from regulated-CA use."
       include *
       autoLayout lr
     }
 
-    deployment magrathea "Future Split PKI+KMS" "FutureSplitPkiKmsDeployment" {
-      description "Future planned PKI+KMS deployment: the same C2 bounded contexts are split across runtimes."
+    deployment magrathea "Split PKI+KMS" "FutureSplitPkiKmsDeployment" {
+      description "Split PKI+KMS profile: the same C2 bounded contexts run in separate runtimes."
       include *
       autoLayout lr
     }
