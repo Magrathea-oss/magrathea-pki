@@ -15,19 +15,19 @@ workspace "Magrathea PKI - Trust Product Families" "C4 architecture for standalo
       }
 
       serverApi = container "server-api" "Headless server variant that exposes product APIs and delegates to selected local bounded contexts without owning domain rules." "Java 21 / Spring Boot 4" {
-        tags "DeliveryVariant", "Planned"
+        tags "DeliveryVariant", "Docker", "Planned"
       }
 
       serverWeb = container "server-web" "Server variant that serves the shared web UI; the browser calls server-api while trust-domain behavior remains in bounded contexts." "Web server and shared web UI" {
-        tags "DeliveryVariant", "Planned"
+        tags "DeliveryVariant", "Docker", "Planned"
       }
 
       clientGui = container "client-gui" "Client variant that embeds the shared web UI in a desktop shell and calls a remote server-api." "Desktop webview shell" {
-        tags "DeliveryVariant", "Planned"
+        tags "DeliveryVariant", "Desktop", "Planned"
       }
 
       desktopGui = container "desktop-gui" "Self-contained desktop variant with shared web UI, local API, and trust contexts for disconnected operation, root CA ceremonies, and CVC administration." "Desktop application with embedded local runtime" {
-        tags "DeliveryVariant", "Planned"
+        tags "DeliveryVariant", "Desktop", "Planned"
       }
 
       kms = container "KMS" "Foundational upstream bounded context for provider-neutral key lifecycle, cryptographic operations, audit, policy, and custody selection." "Java 21 libraries; no server runtime" {
@@ -522,6 +522,13 @@ workspace "Magrathea PKI - Trust Product Families" "C4 architecture for standalo
         properties {
           "KMS integration" "Explicit CVC anti-corruption layer"
         }
+      }
+
+      group "Standalone KMS" "Standalone KMS product family" {
+        kms
+      }
+      group "PKI+KMS" "PKI+KMS product family containing KMS plus protocol contexts" {
+        kms, x509Ca, sshCa, cvcCa
       }
 
       plainFileKeyStore = container "Plain File Key Store" "Restricted POSIX store for unencrypted PKCS#8 and raw AES-256 objects with checksummed schema-1, schema-2, and schema-3 recovery records." "Local POSIX filesystem / restricted lifecycle journal" {
