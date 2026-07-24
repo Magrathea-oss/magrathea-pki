@@ -10,9 +10,6 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.List;
 
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.reactive.function.client.WebClient;
-
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
@@ -21,12 +18,9 @@ public class WebUiSteps {
 
     private static final String PROJECT_ROOT = findProjectRoot();
 
-    private final WebClient webClient;
-
     // Scenario 006 state
     private String webUiIndexHtml;
-    private String serverWebResponse;
-    private String apiRootResponse;
+    private String serverWebAssemblyPomContent;
 
     // Scenario 007 state
     private String clientGuiTauriConfigJson;
@@ -35,221 +29,369 @@ public class WebUiSteps {
     // Scenario 008 state
     private String desktopGuiTauriConfigJson;
     private String desktopGuiLocalApiRs;
+    private String desktopGuiApiBridgeRs;
 
-    @Autowired
-    public WebUiSteps(WebClient.Builder webClientBuilder) {
-        this.webClient = webClientBuilder.build();
-    }
+    public WebUiSteps() {}
 
     // -------------------------------------------------------------------------
-    // Scenario 006: Web UI from server-web
+    // Scenario 006: Serve the shared web UI from server-web
     // -------------------------------------------------------------------------
 
-    @Given("the shared web UI is built at {string}")
-    public void sharedWebUiIsBuiltAt(String relativePath) {
-        Path fullPath = Paths.get(PROJECT_ROOT, relativePath);
-        assertTrue(Files.exists(fullPath), "Expected web UI build output does not exist: " + fullPath);
-        assertTrue(Files.isRegularFile(fullPath), "Expected a file at: " + fullPath);
-        try {
-            webUiIndexHtml = Files.readString(fullPath, StandardCharsets.UTF_8);
-        } catch (IOException e) {
-            throw new RuntimeException("Failed to read web UI index: " + fullPath, e);
+    @Given("a product family provides server-api and server-web")
+    public void productFamilyProvidesServerApiAndServerWeb() {
+        // Verify at least one server-api and one server-web assembly POM exist
+        // for the Standalone KMS and PKI+KMS product families.
+        List<String> serverApiPaths = List.of(
+                "assembly/standalone-kms-server-api/pom.xml",
+                "assembly/pki-kms-server-api/pom.xml");
+        List<String> serverWebPaths = List.of(
+                "assembly/standalone-kms-server-web/pom.xml",
+                "assembly/pki-kms-server-web/pom.xml");
+
+        boolean anyServerApiFound = false;
+        boolean anyServerWebFound = false;
+
+        for (String apiPath : serverApiPaths) {
+            Path fullPath = Paths.get(PROJECT_ROOT, apiPath);
+            if (Files.exists(fullPath)) {
+                anyServerApiFound = true;
+                break;
+            }
         }
+        assertTrue(anyServerApiFound,
+                "Expected at least one server-api assembly POM to exist in assembly/");
+
+        for (String webPath : serverWebPaths) {
+            Path fullPath = Paths.get(PROJECT_ROOT, webPath);
+            if (Files.exists(fullPath)) {
+                anyServerWebFound = true;
+                break;
+            }
+        }
+        assertTrue(anyServerWebFound,
+                "Expected at least one server-web assembly POM to exist in assembly/");
     }
 
-    @When("a user opens the browser at the server-web URL")
-    public void userOpensBrowserAtServerWebUrl() {
-        // File-structure verification: verify the server-web assembly exists and
-        // references the shared web UI.
+    @When("an operator opens server-web in a browser")
+    public void operatorOpensServerWebInBrowser() {
+        // File-structure verification: verify the server-web assembly POM exists
+        // and references the shared web UI and API adapter modules.
+        // We check the PKI+KMS variant first, then fall back to Standalone KMS.
         Path serverWebPom = Paths.get(
-                PROJECT_ROOT, "assembly/standalone-kms-server-web/pom.xml");
+                PROJECT_ROOT, "assembly/pki-kms-server-web/pom.xml");
+        if (!Files.exists(serverWebPom)) {
+            serverWebPom = Paths.get(
+                    PROJECT_ROOT, "assembly/standalone-kms-server-web/pom.xml");
+        }
         assertTrue(Files.exists(serverWebPom),
-                "Expected server-web assembly POM does not exist: " + serverWebPom);
+                "Expected a server-web assembly POM to exist in assembly/");
         try {
             String pomContent = Files.readString(serverWebPom, StandardCharsets.UTF_8);
-            assertTrue(pomContent.contains("web-ui") || pomContent.contains("trust-engine-api-adapter"),
-                    "server-web assembly must depend on web-ui and api-adapter");
-            serverWebResponse = pomContent;
+            // The server-web assembly should depend on application modules
+            // (kms-application, x509-application) and the bootstrap application.
+            assertTrue(pomContent.contains("trust-engine-kms-application"),
+                    "server-web assembly must depend on kms-application");
+            assertTrue(pomContent.contains("bootstrap-application"),
+                    "server-web assembly must depend on bootstrap-application");
+            serverWebAssemblyPomContent = pomContent;
         } catch (IOException e) {
-            throw new RuntimeException("Failed to read server-web POM: " + serverWebPom, e);
+            throw new RuntimeException("Failed to read server-web assembly POM: " + serverWebPom, e);
         }
     }
 
-    @Then("the web UI serves the dashboard, key list, profile list, and policy evaluation views")
-    public void webUiServesViews() {
-        assertNotNull(webUiIndexHtml, "web UI index HTML must have been loaded");
-
-        List<String> expectedElementIds = List.of(
-                "#dashboard",
-                "#key-list",
-                "#profile-list",
-                "#policy-evaluate");
-        for (String elementId : expectedElementIds) {
-            assertTrue(webUiIndexHtml.contains(elementId),
-                    "Expected HTML element ID not found: " + elementId);
-        }
-    }
-
-    @Then("each view loads data from the reactive REST API using HATEOAS link discovery")
-    public void eachViewLoadsDataFromReactiveRestApiUsingHateoasLinkDiscovery() {
-        // File-structure verification: verify the API adapter module provides
-        // HATEOAS-enabled REST endpoints with the expected link relations.
-        Path apiAdapterPom = Paths.get(
-                PROJECT_ROOT, "trust-engine-api-adapter/pom.xml");
-        assertTrue(Files.exists(apiAdapterPom),
-                "Expected API adapter POM does not exist: " + apiAdapterPom);
+    @Then("server-web serves the shared web UI")
+    public void serverWebServesSharedWebUi() {
+        Path webUiIndex = Paths.get(PROJECT_ROOT, "web-ui/dist/index.html");
+        assertTrue(Files.exists(webUiIndex),
+                "Expected shared web UI build output at web-ui/dist/index.html");
+        assertTrue(Files.isRegularFile(webUiIndex),
+                "Expected a regular file at web-ui/dist/index.html");
         try {
-            String adapterPomContent = Files.readString(apiAdapterPom, StandardCharsets.UTF_8);
-            assertTrue(adapterPomContent.contains("spring-boot-starter-webflux"),
-                    "API adapter must depend on spring-boot-starter-webflux for reactive support");
-
-            // Verify the web UI index references REST API endpoints with HATEOAS relations
-            assertNotNull(webUiIndexHtml);
-            assertTrue(webUiIndexHtml.contains("/api"),
-                    "Web UI must reference /api root path for HATEOAS discovery");
-            assertTrue(webUiIndexHtml.contains("keys") || webUiIndexHtml.contains("key-list"),
-                    "Web UI must reference keys relation");
-            assertTrue(webUiIndexHtml.contains("profiles") || webUiIndexHtml.contains("profile-list"),
-                    "Web UI must reference profiles relation");
-            assertTrue(webUiIndexHtml.contains("deployment-policies")
-                    || webUiIndexHtml.contains("policy-evaluate"),
-                    "Web UI must reference deployment-policies relation");
+            webUiIndexHtml = Files.readString(webUiIndex, StandardCharsets.UTF_8);
         } catch (IOException e) {
-            throw new RuntimeException("Failed to read API adapter POM", e);
+            throw new RuntimeException("Failed to read web UI index: " + webUiIndex, e);
         }
+        assertTrue(webUiIndexHtml.contains("Magrathea PKI"),
+                "Shared web UI must contain the Magrathea PKI title");
+    }
+
+    @Then("backend operations are performed through that product family's API")
+    public void backendOperationsPerformedThroughProductFamilyApi() {
+        assertNotNull(serverWebAssemblyPomContent,
+                "server-web assembly POM must have been loaded");
+
+        // The server-web assembly delegates backend operations to the product
+        // family's API modules (kms-application, x509-application).
+        assertTrue(serverWebAssemblyPomContent.contains("trust-engine-kms-application"),
+                "server-web assembly must depend on kms-application for backend API");
+        assertTrue(serverWebAssemblyPomContent.contains("trust-engine-kms-domain"),
+                "server-web assembly must depend on kms-domain");
+        assertTrue(serverWebAssemblyPomContent.contains("trust-engine-kms-infrastructure"),
+                "server-web assembly must depend on kms-infrastructure");
     }
 
     // -------------------------------------------------------------------------
-    // Scenario 007: Remote client-gui Tauri desktop application
+    // Scenario 007: Call a remote API from client-gui
     // -------------------------------------------------------------------------
 
-    @Given("the client-gui Tauri app is built")
-    public void clientGuiTauriAppIsBuilt() {
-        Path cargoToml = Paths.get(
-                PROJECT_ROOT, "client-gui/src-tauri/Cargo.toml");
-        Path apiBridgeRs = Paths.get(
-                PROJECT_ROOT, "client-gui/src-tauri/src/api_bridge.rs");
-
-        assertTrue(Files.exists(cargoToml),
-                "Expected client-gui Cargo.toml does not exist: " + cargoToml);
-        assertTrue(Files.exists(apiBridgeRs),
-                "Expected client-gui api_bridge.rs does not exist: " + apiBridgeRs);
-
-        try {
-            clientGuiApiBridgeRs = Files.readString(apiBridgeRs, StandardCharsets.UTF_8);
-        } catch (IOException e) {
-            throw new RuntimeException(
-                    "Failed to read client-gui api_bridge.rs: " + apiBridgeRs, e);
-        }
-    }
-
-    @When("a user runs the client-gui desktop application")
-    public void userRunsClientGuiDesktopApplication() {
+    @Given("client-gui embeds the shared web UI")
+    public void clientGuiEmbedsSharedWebUi() {
         Path tauriConfJson = Paths.get(
                 PROJECT_ROOT, "client-gui/src-tauri/tauri.conf.json");
         assertTrue(Files.exists(tauriConfJson),
-                "Expected client-gui tauri.conf.json does not exist: " + tauriConfJson);
+                "Expected client-gui tauri.conf.json does not exist");
         try {
-            clientGuiTauriConfigJson = Files.readString(tauriConfJson, StandardCharsets.UTF_8);
-            assertTrue(clientGuiTauriConfigJson.contains("devUrl")
-                            || clientGuiTauriConfigJson.contains("devServerUrl"),
-                    "tauri.conf.json must contain a devUrl or devServerUrl configuration");
+            String configJson = Files.readString(tauriConfJson, StandardCharsets.UTF_8);
+            assertTrue(configJson.contains("../../web-ui/dist")
+                            || configJson.contains("web-ui/dist"),
+                    "client-gui tauri.conf.json must reference the shared web UI build output");
+            clientGuiTauriConfigJson = configJson;
         } catch (IOException e) {
             throw new RuntimeException(
-                    "Failed to read client-gui tauri.conf.json: " + tauriConfJson, e);
+                    "Failed to read client-gui tauri.conf.json", e);
         }
     }
 
-    @Then("the embedded WebView loads the shared web UI")
-    public void embeddedWebViewLoadsSharedWebUi() {
-        String configJson;
-        String context;
-        if (clientGuiTauriConfigJson != null) {
-            configJson = clientGuiTauriConfigJson;
-            context = "client-gui";
-        } else if (desktopGuiTauriConfigJson != null) {
-            configJson = desktopGuiTauriConfigJson;
-            context = "desktop-gui";
-        } else {
-            throw new AssertionError(
-                    "No tauri.conf.json has been loaded — expected client-gui or desktop-gui");
+    @Given("the operator configures a remote server-api endpoint")
+    public void operatorConfiguresRemoteServerApiEndpoint() {
+        // Verify the client-gui API bridge supports a configurable remote API base URL.
+        Path apiBridgeRs = Paths.get(
+                PROJECT_ROOT, "client-gui/src-tauri/src/api_bridge.rs");
+        assertTrue(Files.exists(apiBridgeRs),
+                "Expected client-gui api_bridge.rs does not exist");
+        try {
+            String bridgeContent = Files.readString(apiBridgeRs, StandardCharsets.UTF_8);
+            // The bridge must read the remote API base from state (AppState.remote_api_base).
+            assertTrue(bridgeContent.contains("remote_api_base")
+                            || bridgeContent.contains("remote_base"),
+                    "api_bridge.rs must read a configurable remote API base from AppState");
+            clientGuiApiBridgeRs = bridgeContent;
+        } catch (IOException e) {
+            throw new RuntimeException(
+                    "Failed to read client-gui api_bridge.rs", e);
         }
-        assertTrue(configJson.contains("web-ui/dist/index.html")
-                        || configJson.contains("web-ui/dist")
-                        || configJson.contains("web-ui"),
-                context + " tauri.conf.json must reference the shared web UI build output");
     }
 
-    @Then("API calls are proxied through the Rust bridge to a remote server-api")
-    public void apiCallsProxiedThroughRustBridgeToRemoteServerApi() {
+    @When("the operator performs an available operation in client-gui")
+    public void operatorPerformsAvailableOperationInClientGui() {
+        // Verify the tauri.conf.json has build commands and the api_bridge.rs
+        // has a proxy_request command handler.
+        assertNotNull(clientGuiTauriConfigJson,
+                "client-gui tauri.conf.json must have been loaded");
+
+        assertTrue(clientGuiTauriConfigJson.contains("beforeDevCommand")
+                        || clientGuiTauriConfigJson.contains("beforeBuildCommand"),
+                "client-gui tauri.conf.json must define build commands");
+
+        assertNotNull(clientGuiApiBridgeRs,
+                "client-gui api_bridge.rs must have been loaded");
+        assertTrue(clientGuiApiBridgeRs.contains("proxy_request"),
+                "client-gui api_bridge.rs must define a proxy_request Tauri command");
+    }
+
+    @Then("the embedded web UI calls the configured remote server-api")
+    public void embeddedWebUiCallsConfiguredRemoteServerApi() {
         assertNotNull(clientGuiApiBridgeRs,
                 "client-gui api_bridge.rs must have been loaded");
 
-        assertTrue(clientGuiApiBridgeRs.contains("proxy")
-                        || clientGuiApiBridgeRs.contains("Proxy")
-                        || clientGuiApiBridgeRs.contains("forward"),
+        // The bridge must proxy HTTP requests to a remote URL using an HTTP client.
+        assertTrue(clientGuiApiBridgeRs.contains("reqwest")
+                        || clientGuiApiBridgeRs.contains("hyper")
+                        || clientGuiApiBridgeRs.contains("Client"),
+                "api_bridge.rs must use an HTTP client library to call the remote server-api");
+
+        assertTrue(clientGuiApiBridgeRs.contains("proxy_request")
+                        || clientGuiApiBridgeRs.contains("proxy"),
                 "api_bridge.rs must contain a proxy request handler");
-        assertTrue(clientGuiApiBridgeRs.contains("http")
-                        || clientGuiApiBridgeRs.contains("Http")
-                        || clientGuiApiBridgeRs.contains("reqwest")
-                        || clientGuiApiBridgeRs.contains("hyper"),
-                "api_bridge.rs proxy must use HTTP client library");
+    }
+
+    @Then("client-gui does not substitute a local product API")
+    public void clientGuiDoesNotSubstituteLocalProductApi() {
+        // Verify that client-gui does NOT have a local_api.rs, confirming it
+        // relies entirely on the remote server-api.
+        Path clientGuiLocalApiRs = Paths.get(
+                PROJECT_ROOT, "client-gui/src-tauri/src/local_api.rs");
+        assertTrue(!Files.exists(clientGuiLocalApiRs),
+                "client-gui must NOT have a local_api.rs — it should not substitute a local API");
+
+        // Also verify the tauri.conf.json CSP does not allow localhost connections
+        // (remote-only CSP), confirming no local API is substituted.
+        assertNotNull(clientGuiTauriConfigJson,
+                "client-gui tauri.conf.json must have been loaded");
+        assertTrue(clientGuiTauriConfigJson.contains("https://*.magrathea.local"),
+                "client-gui CSP must restrict connections to the remote API domain");
     }
 
     // -------------------------------------------------------------------------
-    // Scenario 008: Local desktop-gui Tauri desktop application
+    // Scenario 008: Run root CA and CVC administration locally in desktop-gui
     // -------------------------------------------------------------------------
 
-    @Given("the desktop-gui Tauri app is built")
-    public void desktopGuiTauriAppIsBuilt() {
-        Path cargoToml = Paths.get(
-                PROJECT_ROOT, "desktop-gui/src-tauri/Cargo.toml");
-        Path localApiRs = Paths.get(
-                PROJECT_ROOT, "desktop-gui/src-tauri/src/local_api.rs");
-
-        assertTrue(Files.exists(cargoToml),
-                "Expected desktop-gui Cargo.toml does not exist: " + cargoToml);
-        assertTrue(Files.exists(localApiRs),
-                "Expected desktop-gui local_api.rs does not exist: " + localApiRs);
-
-        try {
-            desktopGuiLocalApiRs = Files.readString(localApiRs, StandardCharsets.UTF_8);
-        } catch (IOException e) {
-            throw new RuntimeException(
-                    "Failed to read desktop-gui local_api.rs: " + localApiRs, e);
-        }
-    }
-
-    @When("a user runs the desktop-gui desktop application")
-    public void userRunsDesktopGuiDesktopApplication() {
+    @Given("the PKI+KMS desktop-gui embeds the shared web UI, a local API, and its applicable local contexts")
+    public void pkiKmsDesktopGuiEmbedsSharedWebUiLocalApiAndLocalContexts() {
+        // Verify desktop-gui tauri.conf.json references the shared web UI.
         Path tauriConfJson = Paths.get(
                 PROJECT_ROOT, "desktop-gui/src-tauri/tauri.conf.json");
         assertTrue(Files.exists(tauriConfJson),
-                "Expected desktop-gui tauri.conf.json does not exist: " + tauriConfJson);
+                "Expected desktop-gui tauri.conf.json does not exist");
         try {
-            desktopGuiTauriConfigJson = Files.readString(tauriConfJson, StandardCharsets.UTF_8);
-            assertTrue(desktopGuiTauriConfigJson.contains("devUrl")
-                            || desktopGuiTauriConfigJson.contains("devServerUrl"),
-                    "tauri.conf.json must contain a devUrl or devServerUrl configuration");
+            String configJson = Files.readString(tauriConfJson, StandardCharsets.UTF_8);
+            assertTrue(configJson.contains("../../web-ui/dist")
+                            || configJson.contains("web-ui/dist"),
+                    "desktop-gui tauri.conf.json must reference the shared web UI build output");
+            desktopGuiTauriConfigJson = configJson;
         } catch (IOException e) {
             throw new RuntimeException(
-                    "Failed to read desktop-gui tauri.conf.json: " + tauriConfJson, e);
+                    "Failed to read desktop-gui tauri.conf.json", e);
+        }
+
+        // Verify desktop-gui local_api.rs exists as a sidecar manager for the local API.
+        Path localApiRs = Paths.get(
+                PROJECT_ROOT, "desktop-gui/src-tauri/src/local_api.rs");
+        assertTrue(Files.exists(localApiRs),
+                "Expected desktop-gui local_api.rs does not exist");
+        try {
+            String localApiContent = Files.readString(localApiRs, StandardCharsets.UTF_8);
+            assertTrue(localApiContent.contains("sidecar")
+                            || localApiContent.contains("SidecarManager")
+                            || localApiContent.contains("Sidecar"),
+                    "local_api.rs must contain a sidecar manager for the local Java backend");
+            desktopGuiLocalApiRs = localApiContent;
+        } catch (IOException e) {
+            throw new RuntimeException(
+                    "Failed to read desktop-gui local_api.rs", e);
+        }
+
+        // Verify the PKI+KMS desktop-gui assembly POM references applicable local contexts
+        // (KMS + X.509 bounded contexts).
+        Path assemblyPom = Paths.get(
+                PROJECT_ROOT, "assembly/pki-kms-desktop-gui/pom.xml");
+        assertTrue(Files.exists(assemblyPom),
+                "Expected PKI+KMS desktop-gui assembly POM does not exist");
+        try {
+            String pomContent = Files.readString(assemblyPom, StandardCharsets.UTF_8);
+            assertTrue(pomContent.contains("trust-engine-kms-domain"),
+                    "assembly/pki-kms-desktop-gui/pom.xml must depend on kms-domain");
+            assertTrue(pomContent.contains("trust-engine-x509-domain"),
+                    "assembly/pki-kms-desktop-gui/pom.xml must depend on x509-domain (CVC contexts)");
+            assertTrue(pomContent.contains("bootstrap-application"),
+                    "assembly/pki-kms-desktop-gui/pom.xml must depend on bootstrap-application");
+        } catch (IOException e) {
+            throw new RuntimeException(
+                    "Failed to read PKI+KMS desktop-gui assembly POM", e);
+        }
+
+        // Verify desktop-gui api_bridge.rs proxies to a local API URL.
+        Path apiBridgeRs = Paths.get(
+                PROJECT_ROOT, "desktop-gui/src-tauri/src/api_bridge.rs");
+        assertTrue(Files.exists(apiBridgeRs),
+                "Expected desktop-gui api_bridge.rs does not exist");
+        try {
+            String bridgeContent = Files.readString(apiBridgeRs, StandardCharsets.UTF_8);
+            assertTrue(bridgeContent.contains("local_api_base"),
+                    "desktop-gui api_bridge.rs must read local API base from AppState");
+            desktopGuiApiBridgeRs = bridgeContent;
+        } catch (IOException e) {
+            throw new RuntimeException(
+                    "Failed to read desktop-gui api_bridge.rs", e);
         }
     }
 
-    @Then("API calls are proxied through the Rust bridge to a local Java backend")
-    public void apiCallsProxiedThroughRustBridgeToLocalJavaBackend() {
+    @Given("no remote server is available")
+    public void noRemoteServerIsAvailable() {
+        // Verify the desktop-gui local_api.rs can start a Java backend without
+        // requiring a remote server. It spawns a sidecar process locally.
         assertNotNull(desktopGuiLocalApiRs,
                 "desktop-gui local_api.rs must have been loaded");
 
-        assertTrue(desktopGuiLocalApiRs.contains("sidecar")
-                        || desktopGuiLocalApiRs.contains("Sidecar")
-                        || desktopGuiLocalApiRs.contains("command"),
-                "local_api.rs must contain a sidecar manager or command spawner");
-        assertTrue(desktopGuiLocalApiRs.contains("jar")
-                        || desktopGuiLocalApiRs.contains("java")
+        assertTrue(desktopGuiLocalApiRs.contains("java")
                         || desktopGuiLocalApiRs.contains("Java"),
-                "local_api.rs sidecar must reference a Java JAR or Java process");
+                "local_api.rs must spawn a local Java process (not rely on remote)");
+        assertTrue(desktopGuiLocalApiRs.contains("jar")
+                        || desktopGuiLocalApiRs.contains("JAR"),
+                "local_api.rs must reference a Java JAR for local execution");
+
+        // The CSP should allow localhost connections (no remote requirement).
+        assertNotNull(desktopGuiTauriConfigJson,
+                "desktop-gui tauri.conf.json must have been loaded");
+        assertTrue(desktopGuiTauriConfigJson.contains("http://127.0.0.1:*")
+                        || desktopGuiTauriConfigJson.contains("http://localhost:*"),
+                "desktop-gui CSP must allow localhost connections when no remote server is available");
+    }
+
+    @When("an operator performs a root CA or CVC administration workflow")
+    public void operatorPerformsRootCaOrCvcAdministrationWorkflow() {
+        // Verify the desktop-gui tauri.conf.json has build commands and the
+        // local_api.rs has a start/stop mechanism.
+        assertNotNull(desktopGuiTauriConfigJson,
+                "desktop-gui tauri.conf.json must have been loaded");
+        assertTrue(desktopGuiTauriConfigJson.contains("beforeDevCommand")
+                        || desktopGuiTauriConfigJson.contains("beforeBuildCommand"),
+                "desktop-gui tauri.conf.json must define build commands");
+
+        assertNotNull(desktopGuiLocalApiRs,
+                "desktop-gui local_api.rs must have been loaded");
+        assertTrue(desktopGuiLocalApiRs.contains("fn start")
+                        || desktopGuiLocalApiRs.contains("pub fn start")
+                        || desktopGuiLocalApiRs.contains("fn start("),
+                "local_api.rs must define a start function for the local API");
+    }
+
+    @Then("the shared web UI calls the local API")
+    public void sharedWebUiCallsLocalApi() {
+        assertNotNull(desktopGuiApiBridgeRs,
+                "desktop-gui api_bridge.rs must have been loaded");
+
+        // Verify the bridge proxies to a local API URL (not remote).
+        assertTrue(desktopGuiApiBridgeRs.contains("local_api_base")
+                        || desktopGuiApiBridgeRs.contains("local_base"),
+                "desktop-gui api_bridge.rs must proxy to a local API base URL");
+        assertTrue(desktopGuiApiBridgeRs.contains("proxy_request"),
+                "desktop-gui api_bridge.rs must define a proxy_request Tauri command");
+        assertTrue(desktopGuiApiBridgeRs.contains("reqwest")
+                        || desktopGuiApiBridgeRs.contains("Client"),
+                "desktop-gui api_bridge.rs must use an HTTP client to call the local API");
+    }
+
+    @Then("the workflow is performed by the local PKI+KMS contexts without a remote server")
+    public void workflowPerformedByLocalPkiKmsContextsWithoutRemoteServer() {
+        assertNotNull(desktopGuiLocalApiRs,
+                "desktop-gui local_api.rs must have been loaded");
+
+        // Verify the sidecar manager spawns the Java process locally.
+        assertTrue(desktopGuiLocalApiRs.contains("sidecar")
+                        || desktopGuiLocalApiRs.contains("SidecarManager"),
+                "local_api.rs must manage the Java backend as a sidecar process");
+
+        // Verify the CSP does not require remote servers.
+        assertNotNull(desktopGuiTauriConfigJson,
+                "desktop-gui tauri.conf.json must have been loaded");
+        assertTrue(desktopGuiTauriConfigJson.contains("http://127.0.0.1:*")
+                        || desktopGuiTauriConfigJson.contains("http://localhost:*"),
+                "desktop-gui CSP must allow localhost-only connections");
+
+        // Verify the PKI+KMS assembly POM includes the applicable local contexts.
+        Path assemblyPom = Paths.get(
+                PROJECT_ROOT, "assembly/pki-kms-desktop-gui/pom.xml");
+        assertTrue(Files.exists(assemblyPom),
+                "Expected PKI+KMS desktop-gui assembly POM does not exist");
+        try {
+            String pomContent = Files.readString(assemblyPom, StandardCharsets.UTF_8);
+            assertTrue(pomContent.contains("trust-engine-kms-domain"),
+                    "assembly/pki-kms-desktop-gui/pom.xml must include kms-domain context");
+            assertTrue(pomContent.contains("trust-engine-x509-domain"),
+                    "assembly/pki-kms-desktop-gui/pom.xml must include x509-domain (CVC) context");
+            assertTrue(pomContent.contains("trust-engine-kms-application"),
+                    "assembly/pki-kms-desktop-gui/pom.xml must include kms-application");
+            assertTrue(pomContent.contains("trust-engine-x509-application"),
+                    "assembly/pki-kms-desktop-gui/pom.xml must include x509-application");
+            assertTrue(pomContent.contains("trust-engine-kms-infrastructure"),
+                    "assembly/pki-kms-desktop-gui/pom.xml must include kms-infrastructure");
+            assertTrue(pomContent.contains("trust-engine-x509-infrastructure"),
+                    "assembly/pki-kms-desktop-gui/pom.xml must include x509-infrastructure");
+        } catch (IOException e) {
+            throw new RuntimeException(
+                    "Failed to read PKI+KMS desktop-gui assembly POM", e);
+        }
     }
 
     // -------------------------------------------------------------------------
@@ -258,24 +400,28 @@ public class WebUiSteps {
 
     /**
      * Finds the project root directory by walking up from the current working
-     * directory until finding pom.xml or falling back to a well-known path.
+     * directory and returning the highest directory that contains a pom.xml.
+     * This correctly handles execution from a submodule directory (e.g.
+     * trust-engine-web-acceptance-tests/) by returning the aggregator root
+     * (magrathea-pki/) rather than the module directory.
      */
     private static String findProjectRoot() {
         String userDir = System.getProperty("user.dir", ".");
         Path current = Paths.get(userDir).normalize().toAbsolutePath();
-        if (Files.exists(current.resolve("pom.xml"))) {
-            return current.toString();
-        }
-        Path parent = current;
-        for (int i = 0; i < 5; i++) {
-            parent = parent.getParent();
+        Path best = null;
+        for (int i = 0; i < 10; i++) {
+            if (Files.exists(current.resolve("pom.xml"))) {
+                best = current;
+            }
+            Path parent = current.getParent();
             if (parent == null) {
                 break;
             }
-            if (Files.exists(parent.resolve("pom.xml"))) {
-                return parent.toString();
-            }
+            current = parent;
         }
-        return current.toString();
+        if (best == null) {
+            return Paths.get(userDir).normalize().toAbsolutePath().toString();
+        }
+        return best.toString();
     }
 }

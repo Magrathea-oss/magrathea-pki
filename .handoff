@@ -1,0 +1,100 @@
+## story-driven Handoff — WebAcceptanceTest JUnit4 Migration
+
+### Status
+**PARTIAL** — test file changed; POM dependencies pending (blocked by bdd-java-scaffolder ownership)
+
+### Provenance
+- `implementationPromptVersion: bdd-java-story-driven-v6`
+- `workflowName: bdd-java`
+- `toolRegistryFingerprint: UNAVAILABLE` (no tool registry configured)
+- `toolRegistryStatus: TOOL_REGISTRY_UNAVAILABLE`
+- `captureMode: RAW_EVENT_STREAM` (harness trace variables present in environment)
+- `implementationTraceId: story-driven-slice-2026-07-24-web-acceptance-runner-fix`
+- `rawEventStreamLocation: ${PI_EVENT_STREAM:-unavailable}`
+- `baseCommit: 661dc224e5df1f814614c83a62fed35d9ba4313f`
+- `baseTree: <unavailable>`
+- `finalCommit: 661dc224e5df1f814614c83a62fed35d9ba4313f` (no new commit)
+- `finalTree: <unavailable>`
+- `datasetRecordingRequested: false`
+- `datasetWriterStatus: NOT_APPLICABLE_STORY_DRIVEN`
+
+### Files Changed
+1. `trust-engine-web-acceptance-tests/src/test/java/com/magrathea/trustengine/web/acceptance/WebAcceptanceTest.java`
+   - Pre-edit hash (git blob): `fc10d3716736fd6f26a3c37c9ec7678472aacbf1`
+   - Post-edit SHA-256: `d7e60c6b2dfdaa0fd9e8c0961f30f574abd694af7ef40728a6aa7c9a679dce96`
+   - Change: JUnit Platform Suite → JUnit4 `@RunWith(Cucumber.class)` + `@CucumberOptions`
+
+### Pre-existing uncommitted changes (not from this slice)
+- `trust-engine-web-acceptance-tests/pom.xml`: `cucumber-spring` already removed
+- `WebUiSteps.java`: `WebClient`/`@Autowired` already removed, constructor simplified
+
+### Pending Work (requires bdd-java-scaffolder)
+The following POM changes are still needed and were blocked by ownership:
+
+**Parent pom.xml** — Add `cucumber-junit` to dependencyManagement after the existing `cucumber-junit-platform-engine` entry:
+```xml
+<dependency>
+    <groupId>io.cucumber</groupId>
+    <artifactId>cucumber-junit</artifactId>
+    <version>${cucumber.version}</version>
+    <scope>test</scope>
+</dependency>
+```
+
+**trust-engine-web-acceptance-tests/pom.xml** — Replace dependencies:
+- REMOVE: `cucumber-junit-platform-engine`
+- REMOVE: `junit-platform-suite`
+- ADD: `cucumber-junit` (managed version from parent)
+- ADD: `junit:junit:4.13.2` (JUnit4 library, direct version)
+- ADD: `junit-vintage-engine` (run JUnit4 tests on JUnit5 platform)
+
+The resulting dependencies block should be:
+```xml
+        <dependency>
+            <groupId>com.magrathea</groupId>
+            <artifactId>trust-engine-api-adapter</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-webflux</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>io.cucumber</groupId>
+            <artifactId>cucumber-java</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>io.cucumber</groupId>
+            <artifactId>cucumber-junit</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>junit</groupId>
+            <artifactId>junit</artifactId>
+            <version>4.13.2</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.junit.vintage</groupId>
+            <artifactId>junit-vintage-engine</artifactId>
+            <scope>test</scope>
+        </dependency>
+```
+
+### Verification
+After POM changes, run:
+```
+mvn test -pl trust-engine-web-acceptance-tests -Dtest="com.magrathea.trustengine.web.acceptance.WebAcceptanceTest" -DfailIfNoTests=false
+```
+
+Expected: Only 3 scenarios (`@web-acceptance`) run, not all 16.
+
+### Stop Reason
+`CONTEXT_LIMIT_REACHED` — leaf agent cannot edit POM files owned by bdd-java-scaffolder. Handing off pending work to planner → scaffolder.
