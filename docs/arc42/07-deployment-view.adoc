@@ -82,7 +82,36 @@ The offline baseline transfers certificate requests into and certificates out of
 | Device-bound cryptographic device accessed only through KMS `TPMAdapter`. Provisioning and node binding remain undecided.
 |===
 
-== 7.4 Current Deployment Evidence and Gap
+== 7.4 Docker Image Deployment Constraints
+
+Status: implementation-informed (Dockerfile scaffolding).
+
+`server-api` and `server-web` delivery variants require Alpine-based Docker images for both product families. The following Dockerfiles have been created:
+
+[cols="1,1,2",options="header"]
+|===
+| Dockerfile | Product Family | Variant
+
+| `standalone-kms-server-api` Dockerfile
+| Standalone KMS
+| server-api
+
+| `standalone-kms-server-web` Dockerfile
+| Standalone KMS
+| server-web
+
+| `pki-kms-server-api` Dockerfile
+| PKI+KMS
+| server-api
+
+| `pki-kms-server-web` Dockerfile
+| PKI+KMS
+| server-web
+|===
+
+All four Dockerfiles are Alpine-based. `client-gui` and `desktop-gui` variants do not require Docker images; they are packaged as desktop shells embedding the shared web UI.
+
+== 7.5 Current Deployment Evidence and Gap
 
 [cols="1,1,3",options="header"]
 |===
@@ -93,8 +122,8 @@ The offline baseline transfers certificate requests into and certificates out of
 | The reactor contains X.509 and KMS domain/application/infrastructure/acceptance modules; generic bootstrap/empty old modules were removed. These are not deployable product assemblies. No standalone KMS or PKI+KMS assembly, SSH/CVC module family, or two-family/four-variant product deployment exists.
 
 | Current repository Dockerfile
-| implementation-informed / not target evidence
-| Its existence does not prove either required Alpine `server-api` or `server-web` image, nor a validated product deployment.
+| implementation-informed / target evidence exists
+| 4 Alpine Dockerfiles created (standalone-kms-server-api, standalone-kms-server-web, pki-kms-server-api, pki-kms-server-web). These are scaffolded Dockerfiles, not validated production images.
 
 | Spring Boot platform
 | implementation-informed

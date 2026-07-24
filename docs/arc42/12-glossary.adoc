@@ -77,9 +77,19 @@ Status: confirmed/planned terms from Chapter 1, repository policy, C4 model, and
 | ADR 0006, C4
 
 | Delivery variant
-| confirmed design / planned
+| confirmed design / implementation-informed (C4 model, assembly POMs)
 | One of `server-api`, `server-web`, `client-gui`, or `desktop-gui`, available as a target assembly for each product family.
-| ADR 0006
+| ADR 0006, C4 workspace, assembly POMs
+
+| Product family
+| implementation-informed (C4 model, assembly POMs)
+| Grouping of bounded contexts into a deployable product line. Standalone KMS contains KMS only; PKI+KMS contains KMS together with X.509, SSH, and CVC contexts. Families do not collapse C2 boundaries.
+| ADR 0006, C4 workspace
+
+| Assembly module
+| implementation-informed (Maven POM scaffolding)
+| A Maven assembly module that packages one product family × delivery variant combination into a deployable artifact. 8 assembly modules exist (2 families × 4 variants).
+| Assembly POMs in repository
 
 | Shared PKI Kernel
 | confirmed/planned

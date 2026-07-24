@@ -51,6 +51,7 @@
         <module>trust-engine-x509-application</module>
         <module>trust-engine-x509-infrastructure</module>
         <module>trust-engine-x509-acceptance-tests</module>
+        <module>trust-engine-api-adapter</module>
         <module>bootstrap-application</module>
         <module>assembly/standalone-kms-server-api</module>
         <module>assembly/standalone-kms-server-web</module>
@@ -161,6 +162,13 @@
             <dependency>
                 <groupId>com.magrathea</groupId>
                 <artifactId>bootstrap-application</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+
+            <!-- API adapter -->
+            <dependency>
+                <groupId>com.magrathea</groupId>
+                <artifactId>trust-engine-api-adapter</artifactId>
                 <version>${project.version}</version>
             </dependency>
         </dependencies>

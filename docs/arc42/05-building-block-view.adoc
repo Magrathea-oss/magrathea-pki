@@ -187,7 +187,28 @@ Status: implementation-informed for KMS lifecycle requirements `001`, `002`, and
 
 Restricted generation/list/read, custody, signing/verification, terminal destruction, all audit requirements, policy `001`, `002`, `005`, and `006`, encryption `001` through `007`, and lifecycle `008` are implemented. KMS source contains 59 implemented declarations / 256 unique cases, no not-implemented declarations, and 3 / 3 placeholders. For lifecycle `008`, RED `1fb4310`, GREEN `c10c404`, and status `b98b824` trace the final ADR 0013 executable slice; independent semantic/security and coverage reviews pass. Plaintext custody remains a local development/bootstrap capability. Policy `003`/`004` and RSA import lifecycle `003` remain placeholders, not implemented behavior. Audited `signPrehashed`, backup/restore/escrow, cross-host ownership, exact replay/idempotency, envelope consumption/valid-envelope anti-replay, production ingress bounds, constant-time behavior, production/external key custody, cross-process admission, physical erasure, memory-forensic zeroization, PKCS #11/HSM cryptography, deployed API/authentication/e2e, hostile rollback resistance, external immutable/WORM archive, compliance evidence, production readiness, and assemblies remain absent.
 
-== 5.5 Current Scaffold Mapping
+== 5.5 Product Family Groups
+
+Status: implementation-informed (C4 model, Maven assembly scaffolding).
+
+Two product families are defined in ADR 0006 and modeled in the C4 workspace. They group the bounded contexts into deployable assemblies without collapsing C2 boundaries.
+
+[cols="1,1,3",options="header"]
+|===
+| Product Family | Status | Composition
+
+| Standalone KMS
+| implementation-informed (C4 groups, assembly POMs)
+| Contains only the KMS bounded context. No X.509, SSH, or CVC contexts are included. Available as `server-api`, `server-web`, `client-gui`, and `desktop-gui` delivery variants.
+
+| PKI+KMS
+| implementation-informed (C4 groups, assembly POMs)
+| Contains KMS together with X.509, SSH, and CVC bounded contexts. All four contexts remain separate C2 containers even when co-located in the same runtime. Available as `server-api`, `server-web`, `client-gui`, and `desktop-gui` delivery variants.
+|===
+
+Product family groups are modeled in `docs/c4/workspace.dsl` using Structurizr group elements. The Maven scaffold contains assembly module descriptors for all 8 combinations (2 families × 4 variants). No production assembly, deployed API, or GUI frontend exists.
+
+== 5.6 Current Scaffold Mapping
 
 Status: implementation-informed.
 
@@ -201,5 +222,8 @@ The current Maven scaffold contains:
 * `trust-engine-x509-application`;
 * `trust-engine-x509-infrastructure`;
 * `trust-engine-x509-acceptance-tests`.
+* 8 assembly module POMs (2 families × 4 variants);
+* 4 Alpine Dockerfiles (standalone-kms-server-api, standalone-kms-server-web, pki-kms-server-api, pki-kms-server-web);
+* `client-gui` and `desktop-gui` assembly modules for each family.
 
 The X.509 layer sources and tests were moved byte-identically into context-specific modules; the generic bootstrap and empty old layer/adapter modules were removed. KMS now has domain, application, infrastructure, and acceptance-test modules for the completed restricted-local ADR 0013 executable scope, including AES lifecycle closure/drain, exact raw-custody unlink and directory fsync, terminal tombstone recovery, pre-provider destroyed-envelope refusal, and encryption-only nonce exhaustion with eligible decryption. The standalone policy `006` provider-entry boundary remains a void test seam; the separate encryption/decryption paths perform infrastructure-only JCA cryptography and have no production provider wiring. This mapping reflects context boundaries but must not be confused with C2 or product completion. No standalone KMS or PKI+KMS assembly, delivery variant, SSH/CVC module family, production API, GUI, external production key provider, or deployable end-to-end product exists.

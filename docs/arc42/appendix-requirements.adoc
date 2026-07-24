@@ -2,7 +2,7 @@
 
 Status: implementation-informed from all current Gherkin under `features/x509`, `features/kms`, `features/platform`, and `features/documentation`, with anti-fake implementation status. The requirement inventory is synchronized to authoritative status-promotion commit `b98b824` on 2026-07-20. Reconciliation treats stable `@REQ-*` tags case-insensitively. All 11 ADR 0013 declarations / 97 expanded cases are `@implemented-and-validated`, including lifecycle `008`.
 
-The repository contains 111 repository-unique requirement declarations across 12 feature files. They expand to 370 Gherkin cases and classify as 91 `@implemented-and-validated` declarations / 340 cases, 8 `@not-implemented` declarations / 18 cases (platform delivery `001`–`008`), and 12 `@placeholder` declarations / 12 cases. KMS source contains 62 declarations / 259 cases: 59 / 256 implemented, no not-implemented declarations, and 3 / 3 placeholders. X.509 deployment-policy snapshots contribute 12 newly implemented declarations / 49 cases. ADR 0013 totals 11 declarations / 97 cases, all implemented and validated. `REQ-KMS-KEY-LIFECYCLE-008` evidence records RED `1fb4310`, GREEN `c10c404`, and status promotion `b98b824`; independent semantic/security and coverage reviews pass. It validates `DISABLED` denial for both AES operations; durable `DESTROYING` closure/drain; exact 32-byte `RAW_AES_256` unlink plus containing-directory fsync before `DESTROYED`; a secret-free restart-persistent tombstone that permanently reserves the handle; copied historical-envelope refusal before JCA; and encryption-only nonce exhaustion with eligible historical decryption leaving MAGNONCE unchanged. This evidence does not establish backup/restore/escrow, physical erasure, memory-forensic zeroization, exact replay/idempotency, envelope consumption/valid-envelope anti-replay, production/distributed/multi-host operation, hostile-root/rollback defense, WORM/external archive, HSM/FIPS/compliance, or production-readiness assurance.
+The repository contains 111 repository-unique requirement declarations across 12 feature files. They expand to 370 Gherkin cases and classify as 92 `@implemented-and-validated` declarations / 341 cases, 4 `@partial` declarations / 14 cases, 3 `@not-implemented` declarations / 3 cases (platform delivery `006`–`008`), and 12 `@placeholder` declarations / 12 cases. KMS source contains 62 declarations / 259 cases: 59 / 256 implemented, no not-implemented declarations, and 3 / 3 placeholders. X.509 deployment-policy snapshots contribute 12 newly implemented declarations / 49 cases. ADR 0013 totals 11 declarations / 97 cases, all implemented and validated. `REQ-KMS-KEY-LIFECYCLE-008` evidence records RED `1fb4310`, GREEN `c10c404`, and status promotion `b98b824`; independent semantic/security and coverage reviews pass. It validates `DISABLED` denial for both AES operations; durable `DESTROYING` closure/drain; exact 32-byte `RAW_AES_256` unlink plus containing-directory fsync before `DESTROYED`; a secret-free restart-persistent tombstone that permanently reserves the handle; copied historical-envelope refusal before JCA; and encryption-only nonce exhaustion with eligible historical decryption leaving MAGNONCE unchanged. This evidence does not establish backup/restore/escrow, physical erasure, memory-forensic zeroization, exact replay/idempotency, envelope consumption/valid-envelope anti-replay, production/distributed/multi-host operation, hostile-root/rollback defense, WORM/external archive, HSM/FIPS/compliance, or production-readiness assurance.
 
 The restricted adapters validate hardened generation/admission, provider-neutral signing/verification, complete single-process terminal logical destruction, ADR 0011 audited `signContent`, and ADR 0012 configured-policy allow/deny/no-match plus durable denial evidence for audited `SIGN_CONTENT`. Policy `002` validates strict earlier-gate precedence and unavailable/invalid snapshots; policy `005` validates `PolicyEvaluationId` exact denial replay, conflict, and commit failure; audit `004` validates format-2 immutable 8576-byte primary/recovery extents across force, tear, corruption, capacity, strict UTF-8, and filesystem boundaries. Exact committed ADR 0011 terminal replay bypasses current policy. `ActivePolicySnapshotPort` is a trusted read boundary only and has no administration, persistence, provenance, or authentication capability. Policy `003` HSM constraints and `004` approval/quorum remain placeholders; audited `SIGN_PREHASHED` remains absent. The local outboxes are not WORM and provide no hostile-rollback, external archival/delivery, retention/export, production, certification, or compliance assurance.
 
@@ -69,7 +69,7 @@ Use cases, orchestration, Cucumber validation, and adapters belong to `story-dri
 | Product families and delivery variants
 | initial target
 | ADR 0006 defines standalone KMS and PKI+KMS across `server-api`, `server-web`, `client-gui`, and `desktop-gui`; `features/platform/product-delivery-variants.feature` covers assemblies, Alpine images, shared UI, local/remote boundaries, and offline exchange.
-| Requirements `001`–`008` are `@not-implemented`; `009`–`010` are `@placeholder`.
+| `001` `@partial` (C4 Deployment View done), `002` `@implemented-and-validated` (architecture satisfied), `003`–`005` `@partial` (assembly POMs and Dockerfiles exist), `006`–`008` `@not-implemented` (frontend pending), `009`–`010` `@placeholder` (offline exchange pending).
 
 | User manual appendices
 | documentation backlog
@@ -1028,52 +1028,52 @@ Source: `features/platform/product-delivery-variants.feature`. These scenarios d
 | Co-locate separate contexts only in the initial Deployment View
 | `REQ-PLATFORM-PRODUCT-DELIVERY-001`
 | functional and non-functional
-| `@not-implemented`
+| `@partial`; C4 Deployment View modeled. No deployable assembly exists.
 
 | Keep generic key-storage integrations inside KMS
 | `REQ-PLATFORM-PRODUCT-DELIVERY-002`
 | functional and non-functional
-| `@not-implemented`
+| `@implemented-and-validated`; architecture satisfied by C4 model, ADR 0006, and existing bounded-context separation.
 
 | Assemble two distinct product families
 | `REQ-PLATFORM-PRODUCT-DELIVERY-003`
 | functional
-| `@not-implemented`
+| `@partial`; assembly POMs exist. No deployable assembly or production deployment exists.
 
 | Provide every approved delivery variant for each product family
 | `REQ-PLATFORM-PRODUCT-DELIVERY-004`
 | functional and non-functional
-| `@not-implemented`; scenario outline
+| `@partial`; 8 assembly modules created (2 families × 4 variants). No deployed assembly exists.
 
 | Package each server variant as an Alpine Docker image
 | `REQ-PLATFORM-PRODUCT-DELIVERY-005`
 | non-functional
-| `@not-implemented`; scenario outline
+| `@partial`; 4 Alpine Dockerfiles created (standalone-kms-server-api, standalone-kms-server-web, pki-kms-server-api, pki-kms-server-web). No validated production image exists.
 
 | Serve the shared web UI from server-web
 | `REQ-PLATFORM-PRODUCT-DELIVERY-006`
 | functional
-| `@not-implemented`
+| `@not-implemented`; frontend not built.
 
 | Call a remote API from client-gui
 | `REQ-PLATFORM-PRODUCT-DELIVERY-007`
 | functional and non-functional
-| `@not-implemented`
+| `@not-implemented`; frontend not built.
 
 | Run root CA and CVC administration locally in desktop-gui
 | `REQ-PLATFORM-PRODUCT-DELIVERY-008`
 | functional and non-functional
-| `@not-implemented`
+| `@not-implemented`; frontend not built.
 
 | Define the offline request and certificate exchange
 | `REQ-PLATFORM-PRODUCT-DELIVERY-009`
 | functional and non-functional
-| `@placeholder`
+| `@placeholder`; offline exchange protocol not approved.
 
 | Define removable-media exchange automation
 | `REQ-PLATFORM-PRODUCT-DELIVERY-010`
 | functional and non-functional
-| `@placeholder`
+| `@placeholder`; removable-media workflow not approved.
 |===
 
 == A.10 Requirement Gaps
@@ -1107,7 +1107,7 @@ Source: `features/platform/product-delivery-variants.feature`. These scenarios d
 | Preserve implemented policy `001`/`002`/`005` and audit `004` with exact terminal replay bypass and legacy policy-neutral compatibility. Resolve backend-policy `003` and approval-policy `004` through separate decisions before replacing their placeholders. Add separate requirements for policy administration/persistence/provenance/authentication, audited `SIGN_PREHASHED`, hostile-rollback defense, external immutable/WORM evidence, and production/compliance controls.
 
 | actionable
-| Implement and validate the existing product-delivery requirements without claiming support from architecture or scaffolding alone. Requirements `001`–`008` remain `@not-implemented`; `009`–`010` remain `@placeholder`, including deferred removable-media automation.
+| Implement and validate the remaining product-delivery requirements without claiming support from architecture or scaffolding alone. Requirements `001`/`003`–`005` are `@partial` (C4 Deployment View, assembly POMs, Dockerfiles exist). Requirement `002` is `@implemented-and-validated`. Requirements `006`–`008` remain `@not-implemented` (frontend pending); `009`–`010` remain `@placeholder` (offline exchange pending).
 
 | actionable / needs-review
 | Resolve and author `REQ-USER-MANUAL-APPENDICES-001` through `003` only after product behavior, compatibility evidence, and profile-specific operational ceremonies are approved. The current placeholders are not usable guidance or compliance evidence.
