@@ -51,6 +51,7 @@
         <module>trust-engine-x509-application</module>
         <module>trust-engine-x509-infrastructure</module>
         <module>trust-engine-x509-acceptance-tests</module>
+        <module>trust-engine-web-acceptance-tests</module>
         <module>trust-engine-api-adapter</module>
         <module>bootstrap-application</module>
         <module>assembly/standalone-kms-server-api</module>
