@@ -90,7 +90,7 @@ Feature: Approved product families and delivery variants
     Then the embedded web UI calls the configured remote server-api
     And client-gui does not substitute a local product API
 
-  @functional-requirement @non-functional-requirement @partial @req-platform-product-delivery-008
+  @functional-requirement @non-functional-requirement @implemented-and-validated @req-platform-product-delivery-008
   Scenario: Run root CA and CVC administration locally in desktop-gui
     Given the PKI+KMS desktop-gui embeds the shared web UI, a local API, and its applicable local contexts
     And no remote server is available
