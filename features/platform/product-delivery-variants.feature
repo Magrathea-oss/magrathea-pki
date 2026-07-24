@@ -16,7 +16,7 @@ Feature: Approved product families and delivery variants
   - Browser, remote client, and self-contained desktop delivery reuse one shared web UI
   - Offline automation is not a supported capability until its exchange and security protocol is approved
 
-  @functional-requirement @non-functional-requirement @not-implemented @req-platform-product-delivery-001
+  @functional-requirement @non-functional-requirement @partial @req-platform-product-delivery-001
   Scenario: Co-locate separate contexts only in the initial Deployment View
     Given the C2 model defines KMS, X.509, SSH, and CVC as separate bounded contexts
     When the initial PKI+KMS deployment is assembled
@@ -24,7 +24,7 @@ Feature: Approved product families and delivery variants
     And the assembly does not merge their C2 ownership, language, or dependency direction
     And a later service split changes deployment topology without redefining those C2 boundaries
 
-  @functional-requirement @non-functional-requirement @not-implemented @req-platform-product-delivery-002
+  @functional-requirement @non-functional-requirement @implemented-and-validated @req-platform-product-delivery-002
   Scenario: Keep assurance-specific key-storage integrations inside KMS
     Given KMS owns the provider-neutral key-storage boundary
     When the planned key-storage paths are assembled
@@ -37,14 +37,14 @@ Feature: Approved product families and delivery variants
     And TPMAdapter remains an internal KMS component connected to a generic TPM ContainerDb
     And no certificate context or delivery variant accesses a custody adapter or either ContainerDb without going through KMS
 
-  @functional-requirement @not-implemented @req-platform-product-delivery-003
+  @functional-requirement @partial @req-platform-product-delivery-003
   Scenario: Assemble two distinct product families
     Given the approved product line contains the Standalone KMS and PKI+KMS families
     When their application contents are inspected
     Then Standalone KMS contains KMS without X.509, SSH, or CVC
     And PKI+KMS contains KMS together with the separate X.509, SSH, and CVC contexts
 
-  @functional-requirement @non-functional-requirement @not-implemented @req-platform-product-delivery-004
+  @functional-requirement @non-functional-requirement @partial @req-platform-product-delivery-004
   Scenario Outline: Provide every approved delivery variant for each product family
     Given the approved product family is "<family>"
     When its "<variant>" assembly is selected
@@ -62,7 +62,7 @@ Feature: Approved product families and delivery variants
       | PKI+KMS        | client-gui  |
       | PKI+KMS        | desktop-gui |
 
-  @non-functional-requirement @not-implemented @req-platform-product-delivery-005
+  @non-functional-requirement @partial @req-platform-product-delivery-005
   Scenario Outline: Package each server variant as an Alpine Docker image
     Given the "<family>" product family has an assembled "<variant>" application
     When its server image is built

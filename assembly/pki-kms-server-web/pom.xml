@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.magrathea</groupId>
+        <artifactId>trust-engine</artifactId>
+        <version>1.0.0-SNAPSHOT</version>
+        <relativePath>../../pom.xml</relativePath>
+    </parent>
+
+    <artifactId>pki-kms-server-web</artifactId>
+    <packaging>pom</packaging>
+
+    <name>Magrathea PKI — PKI+KMS Server Web Assembly</name>
+    <description>PKI+KMS product family, server-web delivery variant. Assembles KMS + X.509 bounded contexts into a server deployment that serves the shared web UI. Alpine Docker image. @placeholder — no production behavior implemented.</description>
+
+    <dependencies>
+        <!-- KMS bounded context -->
+        <dependency>
+            <groupId>com.magrathea</groupId>
+            <artifactId>trust-engine-kms-domain</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.magrathea</groupId>
+            <artifactId>trust-engine-kms-application</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.magrathea</groupId>
+            <artifactId>trust-engine-kms-infrastructure</artifactId>
+        </dependency>
+
+        <!-- X.509 bounded context -->
+        <dependency>
+            <groupId>com.magrathea</groupId>
+            <artifactId>trust-engine-x509-domain</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.magrathea</groupId>
+            <artifactId>trust-engine-x509-application</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.magrathea</groupId>
+            <artifactId>trust-engine-x509-infrastructure</artifactId>
+        </dependency>
+
+        <!-- Bootstrap application (composition root) -->
+        <dependency>
+            <groupId>com.magrathea</groupId>
+            <artifactId>bootstrap-application</artifactId>
+        </dependency>
+    </dependencies>
+</project>

@@ -51,6 +51,15 @@
         <module>trust-engine-x509-application</module>
         <module>trust-engine-x509-infrastructure</module>
         <module>trust-engine-x509-acceptance-tests</module>
+        <module>bootstrap-application</module>
+        <module>assembly/standalone-kms-server-api</module>
+        <module>assembly/standalone-kms-server-web</module>
+        <module>assembly/standalone-kms-client-gui</module>
+        <module>assembly/standalone-kms-desktop-gui</module>
+        <module>assembly/pki-kms-server-api</module>
+        <module>assembly/pki-kms-server-web</module>
+        <module>assembly/pki-kms-client-gui</module>
+        <module>assembly/pki-kms-desktop-gui</module>
     </modules>
 
     <dependencyManagement>
@@ -145,6 +154,13 @@
             <dependency>
                 <groupId>com.magrathea</groupId>
                 <artifactId>trust-engine-x509-acceptance-tests</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+
+            <!-- Bootstrap application -->
+            <dependency>
+                <groupId>com.magrathea</groupId>
+                <artifactId>bootstrap-application</artifactId>
                 <version>${project.version}</version>
             </dependency>
         </dependencies>

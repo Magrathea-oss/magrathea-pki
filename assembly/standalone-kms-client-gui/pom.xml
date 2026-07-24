@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.magrathea</groupId>
+        <artifactId>trust-engine</artifactId>
+        <version>1.0.0-SNAPSHOT</version>
+        <relativePath>../../pom.xml</relativePath>
+    </parent>
+
+    <artifactId>standalone-kms-client-gui</artifactId>
+    <packaging>pom</packaging>
+
+    <name>Magrathea PKI — Standalone KMS Client GUI Assembly</name>
+    <description>Standalone KMS product family, client-gui delivery variant. Assembles KMS bounded contexts into a remote-client GUI that embeds the shared web UI and calls a remote server-api. @placeholder — no production behavior implemented.</description>
+
+    <dependencies>
+        <!-- KMS bounded context -->
+        <dependency>
+            <groupId>com.magrathea</groupId>
+            <artifactId>trust-engine-kms-domain</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.magrathea</groupId>
+            <artifactId>trust-engine-kms-application</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.magrathea</groupId>
+            <artifactId>trust-engine-kms-infrastructure</artifactId>
+        </dependency>
+
+        <!-- Bootstrap application (composition root) -->
+        <dependency>
+            <groupId>com.magrathea</groupId>
+            <artifactId>bootstrap-application</artifactId>
+        </dependency>
+    </dependencies>
+</project>

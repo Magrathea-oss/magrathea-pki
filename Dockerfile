@@ -3,22 +3,24 @@ FROM maven:3.9-eclipse-temurin-21-alpine AS builder
 
 WORKDIR /build
 
-# Copy pom.xml files and source
+# Copy pom.xml files
 COPY pom.xml .
-COPY trust-engine-domain/pom.xml ./trust-engine-domain/
-COPY trust-engine-application/pom.xml ./trust-engine-application/
-COPY trust-engine-infrastructure/pom.xml ./trust-engine-infrastructure/
-COPY trust-engine-api-adapter/pom.xml ./trust-engine-api-adapter/
-COPY trust-engine-cli-adapter/pom.xml ./trust-engine-cli-adapter/
 COPY bootstrap-application/pom.xml ./bootstrap-application/
+COPY trust-engine-kms-domain/pom.xml ./trust-engine-kms-domain/
+COPY trust-engine-kms-application/pom.xml ./trust-engine-kms-application/
+COPY trust-engine-kms-infrastructure/pom.xml ./trust-engine-kms-infrastructure/
+COPY trust-engine-x509-domain/pom.xml ./trust-engine-x509-domain/
+COPY trust-engine-x509-application/pom.xml ./trust-engine-x509-application/
+COPY trust-engine-x509-infrastructure/pom.xml ./trust-engine-x509-infrastructure/
 
 # Copy source directories
-COPY trust-engine-domain/src ./trust-engine-domain/src/
-COPY trust-engine-application/src ./trust-engine-application/src/
-COPY trust-engine-infrastructure/src ./trust-engine-infrastructure/src/
-COPY trust-engine-api-adapter/src ./trust-engine-api-adapter/src/
-COPY trust-engine-cli-adapter/src ./trust-engine-cli-adapter/src/
 COPY bootstrap-application/src ./bootstrap-application/src/
+COPY trust-engine-kms-domain/src ./trust-engine-kms-domain/src/
+COPY trust-engine-kms-application/src ./trust-engine-kms-application/src/
+COPY trust-engine-kms-infrastructure/src ./trust-engine-kms-infrastructure/src/
+COPY trust-engine-x509-domain/src ./trust-engine-x509-domain/src/
+COPY trust-engine-x509-application/src ./trust-engine-x509-application/src/
+COPY trust-engine-x509-infrastructure/src ./trust-engine-x509-infrastructure/src/
 
 # Build and package (skip tests for image build)
 RUN mvn package -DskipTests --no-transfer-progress
