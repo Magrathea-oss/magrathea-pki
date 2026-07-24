@@ -11,7 +11,7 @@ public enum KeyLifecycleState {
 
     private final String wireToken;
 
-    private KeyLifecycleState(String wireToken) {
+    KeyLifecycleState(String wireToken) {
         this.wireToken = wireToken;
     }
 

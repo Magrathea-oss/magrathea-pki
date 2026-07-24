@@ -9,7 +9,7 @@ public enum KmsKeyUsage {
 
     private final String wireToken;
 
-    private KmsKeyUsage(String wireToken) {
+    KmsKeyUsage(String wireToken) {
         this.wireToken = wireToken;
     }
 

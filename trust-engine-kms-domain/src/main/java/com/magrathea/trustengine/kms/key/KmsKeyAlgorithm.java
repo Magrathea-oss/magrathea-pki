@@ -8,7 +8,7 @@ public enum KmsKeyAlgorithm {
 
     private final String wireToken;
 
-    private KmsKeyAlgorithm(String wireToken) {
+    KmsKeyAlgorithm(String wireToken) {
         this.wireToken = wireToken;
     }
 

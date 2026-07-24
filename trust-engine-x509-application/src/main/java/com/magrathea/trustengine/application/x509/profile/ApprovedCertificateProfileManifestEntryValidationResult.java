@@ -15,7 +15,7 @@ public record ApprovedCertificateProfileManifestEntryValidationResult(
     public ApprovedCertificateProfileManifestEntryValidationResult {
         Objects.requireNonNull(status, "status must not be null");
         Objects.requireNonNull(verification, "verification must not be null");
-        if ((status == Status.VERIFIED) != verification.isPresent()) {
+        if (status == Status.VERIFIED != verification.isPresent()) {
             throw new IllegalArgumentException("verification must be present only for VERIFIED status");
         }
     }

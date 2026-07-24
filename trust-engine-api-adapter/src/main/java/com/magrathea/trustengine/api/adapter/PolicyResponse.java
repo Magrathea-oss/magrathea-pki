@@ -1,7 +1,6 @@
 package com.magrathea.trustengine.api.adapter;
 
 import com.magrathea.trustengine.application.x509.deployment.policy.EvaluateDeploymentPolicyResult;
-import com.magrathea.trustengine.x509.deployment.policy.DeploymentPolicySnapshot;
 import com.magrathea.trustengine.x509.deployment.policy.EvaluationResult;
 import java.util.List;
 import java.util.Optional;

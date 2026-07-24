@@ -7,7 +7,7 @@ public enum KeyOrigin {
 
     private final String wireToken;
 
-    private KeyOrigin(String wireToken) {
+    KeyOrigin(String wireToken) {
         this.wireToken = wireToken;
     }
 

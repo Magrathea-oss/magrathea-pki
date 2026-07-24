@@ -2,7 +2,6 @@ package com.magrathea.trustengine.api.adapter;
 
 import com.magrathea.trustengine.kms.key.KeyHandle;
 import com.magrathea.trustengine.kms.key.KeyMetadata;
-import com.magrathea.trustengine.kms.key.KmsKeyAlgorithm;
 import com.magrathea.trustengine.kms.key.KmsKeyUsage;
 import java.time.Instant;
 import java.util.List;

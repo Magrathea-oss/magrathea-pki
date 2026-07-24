@@ -8,7 +8,7 @@ public enum SigningOperationKind {
 
     private final String wireToken;
 
-    private SigningOperationKind(String wireToken) {
+    SigningOperationKind(String wireToken) {
         this.wireToken = wireToken;
     }
 

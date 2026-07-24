@@ -1,7 +1,6 @@
 package com.magrathea.trustengine.application.x509.deployment.policy;
 
 import com.magrathea.trustengine.x509.deployment.policy.DeploymentPolicySnapshot;
-import java.util.Optional;
 
 /**
  * Admits a deployment-policy YAML candidate and produces an immutable
