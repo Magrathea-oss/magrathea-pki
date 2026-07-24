@@ -1,0 +1,15 @@
+{
+  "name": "@magrathea/client-gui",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Magrathea PKI Trust Engine — Remote Client GUI (Tauri v2). Embeds the shared web UI in a WebView and proxies API calls to a remote server-api.",
+  "scripts": {
+    "build:webui": "cd ../web-ui && npm run build",
+    "dev:tauri": "npx tauri dev --project-dir src-tauri",
+    "build:tauri": "npx tauri build --project-dir src-tauri",
+    "tauri": "npx tauri"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.0.0"
+  }
+}

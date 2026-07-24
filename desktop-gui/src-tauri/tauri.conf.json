@@ -1,0 +1,48 @@
+{
+  "$schema": "https://raw.githubusercontent.com/tauri-apps/tauri/dev/crates/tauri-config-schema/schema.json",
+  "productName": "Magrathea PKI Desktop",
+  "version": "0.1.0",
+  "identifier": "com.magrathea.pki.desktop-gui",
+  "build": {
+    "beforeDevCommand": "cd ../../web-ui && npm run build",
+    "beforeBuildCommand": "cd ../../web-ui && npm run build",
+    "devUrl": "http://localhost:5173",
+    "frontendDist": "../../web-ui/dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "title": "Magrathea PKI Desktop",
+        "width": 1200,
+        "height": 800,
+        "resizable": true,
+        "fullscreen": false
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self' http://127.0.0.1:*"
+    }
+  },
+  "plugins": {
+    "http": {
+      "scope": [
+        {
+          "method": "GET",
+          "url": "http://127.0.0.1:*/**"
+        },
+        {
+          "method": "POST",
+          "url": "http://127.0.0.1:*/**"
+        },
+        {
+          "method": "PUT",
+          "url": "http://127.0.0.1:*/**"
+        },
+        {
+          "method": "DELETE",
+          "url": "http://127.0.0.1:*/**"
+        }
+      ]
+    }
+  }
+}

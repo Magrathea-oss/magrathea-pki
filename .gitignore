@@ -4,3 +4,8 @@ target/
 .DS_Store
 *.iml
 .idea/
+
+# Tauri build artifacts
+src-tauri/target/
+client-gui/src-tauri/target/
+desktop-gui/src-tauri/target/

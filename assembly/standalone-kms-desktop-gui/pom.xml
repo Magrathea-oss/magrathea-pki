@@ -15,7 +15,7 @@
     <packaging>pom</packaging>
 
     <name>Magrathea PKI — Standalone KMS Desktop GUI Assembly</name>
-    <description>Standalone KMS product family, desktop-gui delivery variant. Assembles KMS bounded contexts into a self-contained desktop GUI deployment that embeds the shared web UI, a local API, and applicable local contexts. @placeholder — no production behavior implemented.</description>
+    <description>Standalone KMS product family, desktop-gui delivery variant. Assembles KMS bounded contexts into a self-contained desktop GUI delivered as a Tauri app (desktop-gui/) that embeds the shared web UI, a local API, and applicable local contexts. @placeholder — Tauri app exists; local API is simulated.</description>
 
     <dependencies>
         <!-- KMS bounded context -->

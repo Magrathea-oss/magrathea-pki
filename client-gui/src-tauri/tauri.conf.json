@@ -1,0 +1,48 @@
+{
+  "$schema": "https://raw.githubusercontent.com/tauri-apps/tauri/dev/crates/tauri-config-schema/schema.json",
+  "productName": "Magrathea PKI Client",
+  "version": "0.1.0",
+  "identifier": "com.magrathea.pki.client-gui",
+  "build": {
+    "beforeDevCommand": "cd ../../web-ui && npm run build",
+    "beforeBuildCommand": "cd ../../web-ui && npm run build",
+    "devUrl": "http://localhost:5173",
+    "frontendDist": "../../web-ui/dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "title": "Magrathea PKI Client",
+        "width": 1200,
+        "height": 800,
+        "resizable": true,
+        "fullscreen": false
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self' https://*.magrathea.local"
+    }
+  },
+  "plugins": {
+    "http": {
+      "scope": [
+        {
+          "method": "GET",
+          "url": "https://**"
+        },
+        {
+          "method": "POST",
+          "url": "https://**"
+        },
+        {
+          "method": "PUT",
+          "url": "https://**"
+        },
+        {
+          "method": "DELETE",
+          "url": "https://**"
+        }
+      ]
+    }
+  }
+}
