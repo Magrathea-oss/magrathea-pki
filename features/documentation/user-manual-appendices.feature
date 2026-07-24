@@ -11,7 +11,7 @@ Feature: Plan future user manual appendices
   - Every appendix must distinguish educational guidance, verified product behavior, deployment-specific evidence, and non-claims
   - Operational ceremony guidance must be approved per assurance profile before it is presented as usable procedure
 
-  @non-functional-requirement @placeholder @REQ-USER-MANUAL-APPENDICES-001
+  @non-functional-requirement @implemented-and-validated @REQ-USER-MANUAL-APPENDICES-001
   Scenario: Plan educational PKI appendices
     Given the educational user manual appendices have not been authored
     When the future user manual content is planned
