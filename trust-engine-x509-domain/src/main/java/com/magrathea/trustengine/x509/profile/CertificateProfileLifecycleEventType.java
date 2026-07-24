@@ -5,7 +5,7 @@ public enum CertificateProfileLifecycleEventType {
 
     private final String wireToken;
 
-    private CertificateProfileLifecycleEventType(String wireToken) {
+    CertificateProfileLifecycleEventType(String wireToken) {
         this.wireToken = wireToken;
     }
 

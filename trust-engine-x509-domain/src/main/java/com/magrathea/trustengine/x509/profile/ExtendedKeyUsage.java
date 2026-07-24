@@ -13,7 +13,7 @@ public enum ExtendedKeyUsage {
 
     private final String wireToken;
 
-    private ExtendedKeyUsage(String wireToken) {
+    ExtendedKeyUsage(String wireToken) {
         this.wireToken = wireToken;
     }
 

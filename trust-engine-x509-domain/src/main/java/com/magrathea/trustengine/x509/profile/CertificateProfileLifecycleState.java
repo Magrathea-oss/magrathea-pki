@@ -11,7 +11,7 @@ public enum CertificateProfileLifecycleState {
 
     private final String wireToken;
 
-    private CertificateProfileLifecycleState(String wireToken) {
+    CertificateProfileLifecycleState(String wireToken) {
         this.wireToken = wireToken;
     }
 

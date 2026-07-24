@@ -8,7 +8,7 @@ public enum SubjectPublicKeyProfile {
 
     private final String wireToken;
 
-    private SubjectPublicKeyProfile(String wireToken) {
+    SubjectPublicKeyProfile(String wireToken) {
         this.wireToken = wireToken;
     }
 

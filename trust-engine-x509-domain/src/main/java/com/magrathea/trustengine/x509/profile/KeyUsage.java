@@ -15,7 +15,7 @@ public enum KeyUsage {
 
     private final String wireToken;
 
-    private KeyUsage(String wireToken) {
+    KeyUsage(String wireToken) {
         this.wireToken = wireToken;
     }
 
