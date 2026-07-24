@@ -99,8 +99,8 @@ Status: confirmed design with implementation evidence for Certificate Profile In
 | No production manifest YAML parser, filesystem/Git `CertificateProfileContentLoaderPort` adapter, audit persistence/delivery adapter, HTTP/CLI endpoint, issuance-policy engine, or deployed e2e wiring exists. Cucumber provides already-loaded typed entries, fixture bytes, and spy ports.
 
 | Deployment-policy admission and evaluator
-| confirmed design / not implemented
-| Strictly admit immutable policy snapshots, resolve exact taxonomy tokens and compiled validator IDs, evaluate at an explicit instant against immutable evidence, fail closed, and bind audit evidence under ADR 0004.
+| implementation-informed
+| Strictly admit immutable policy snapshots, resolve exact taxonomy tokens and compiled validator IDs, evaluate at an explicit instant against immutable evidence, fail closed, and bind audit evidence under ADR 0004. The domain model (DeploymentPolicySchemaVersion, DeploymentPolicyId, ValidatorCatalogVersion, ValidatorId, ValidatorCatalog, PolicyRule, DeploymentPolicySnapshot aggregate root, PolicyEvaluator domain service, DeploymentPolicySnapshotDiff diff service, DeploymentPolicySnapshotRepository interface) is implemented with 69 JavaSpec tests passing. Application ports (DeploymentPolicyYamlAdmissionPort, DeploymentPolicyEvaluationPort, DeploymentPolicyRepositoryPort) and EvaluateDeploymentPolicyUseCase orchestrate admission, evaluation, and storage. Infrastructure adapters (SnakeYamlDeploymentPolicyAdmissionAdapter, InMemoryDeploymentPolicySnapshotRepository, PolicyEvaluatorAdapter) implement strict SnakeYAML Engine 3.0.1 parsing (64KB, depth 16, events 1024), in-memory storage, and evaluator delegation. Acceptance tests validate 49 Cucumber scenarios across 12 requirements. See ADR 0004 and features/x509/deployment-policy-snapshots.feature.
 
 | Profile lifecycle registration envelope
 | implementation-informed / validated in-process

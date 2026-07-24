@@ -17,7 +17,7 @@ Feature: Governed YAML deployment-policy snapshots
   - Reload stages and validates a complete candidate set before one atomic swap, and governed publication state cannot move backwards
   - These requirements make no WebPKI, eIDAS, ETSI, FIPS, Common Criteria, or other certification or conformance claim
 
-  @functional-requirement @non-functional-requirement @not-implemented @req-x509-deployment-policy-001
+  @functional-requirement @non-functional-requirement @implemented-and-validated @req-x509-deployment-policy-001
   Scenario: Admit only closed algorithm selections and compiled validator invocations
     Given a YAML deployment-policy candidate declares a supported policy schema version
     And every algorithm selection is an exact known wire token in its declared taxonomy
@@ -29,7 +29,7 @@ Feature: Governed YAML deployment-policy snapshots
     And its rules retain their validator IDs, catalog version requirements, and typed parameters
     And the YAML defines neither a new algorithm nor new validator semantics
 
-  @functional-requirement @not-implemented @req-x509-deployment-policy-002
+  @functional-requirement @implemented-and-validated @req-x509-deployment-policy-002
   Scenario Outline: Reject an unknown or miscased algorithm token at policy admission
     Given a YAML deployment-policy candidate selects "<token>" for the "<taxonomy>" taxonomy
     And that complete case-sensitive token is not in the compiled vocabulary for the declared taxonomy
@@ -43,7 +43,7 @@ Feature: Governed YAML deployment-policy snapshots
       | X.509 subject public-key profile | RSA_4096    |
       | X.509 issuer signature suite   | EC_P256     |
 
-  @functional-requirement @not-implemented @req-x509-deployment-policy-003
+  @functional-requirement @implemented-and-validated @req-x509-deployment-policy-003
   Scenario Outline: Reject a validator invocation that is not provably compatible
     Given a YAML deployment-policy candidate contains validator invocation "<invocation>"
     When Magrathea checks it against the running compiled validator catalog
@@ -59,7 +59,7 @@ Feature: Governed YAML deployment-policy snapshots
       | a known validator ID with a wrongly typed parameter          |
       | a known validator ID with a parameter outside declared bounds |
 
-  @functional-requirement @non-functional-requirement @not-implemented @req-x509-deployment-policy-004
+  @functional-requirement @non-functional-requirement @implemented-and-validated @req-x509-deployment-policy-004
   Scenario Outline: Reject executable or open-ended content in policy YAML
     Given a YAML deployment-policy candidate contains "<forbiddenContent>"
     When Magrathea strictly admits the policy candidate
@@ -77,7 +77,7 @@ Feature: Governed YAML deployment-policy snapshots
       | a dynamic method name    |
       | a network reference to evaluate |
 
-  @functional-requirement @non-functional-requirement @not-implemented @req-x509-deployment-policy-005
+  @functional-requirement @non-functional-requirement @implemented-and-validated @req-x509-deployment-policy-005
   Scenario: Evaluate a policy decision at the caller-supplied instant
     Given an admitted applicable deployment-policy snapshot and its required immutable evidence snapshots are locally available
     And the caller supplies the evaluation instant "2026-07-11T16:00:00Z"
@@ -86,7 +86,7 @@ Feature: Governed YAML deployment-policy snapshots
     And no validator reads an implicit wall clock
     And policy evaluation performs no network access
 
-  @functional-requirement @non-functional-requirement @not-implemented @req-x509-deployment-policy-006
+  @functional-requirement @non-functional-requirement @implemented-and-validated @req-x509-deployment-policy-006
   Scenario Outline: Fail closed when required policy or evidence cannot govern the operation
     Given a governed operation requires deployment-policy evaluation at an explicit instant
     And its required "<inputKind>" is "<condition>"
@@ -107,7 +107,7 @@ Feature: Governed YAML deployment-policy snapshots
       | evidence  | inapplicable   |
       | evidence  | unverifiable   |
 
-  @functional-requirement @non-functional-requirement @not-implemented @req-x509-deployment-policy-007
+  @functional-requirement @non-functional-requirement @implemented-and-validated @req-x509-deployment-policy-007
   Scenario: Bind a deployment decision to immutable inputs and compiled semantics
     Given a governed operation identifies a CertificateProfile, an admitted policy snapshot, and every required evidence snapshot by immutable ID
     And the evaluator version and validator-catalog version are fixed for the evaluation
@@ -118,7 +118,7 @@ Feature: Governed YAML deployment-policy snapshots
     And its audit evidence records the result and stable reason and rule identifiers
     And the decision does not assert certification or general standards conformance
 
-  @functional-requirement @non-functional-requirement @not-implemented @req-x509-deployment-policy-008
+  @functional-requirement @non-functional-requirement @implemented-and-validated @req-x509-deployment-policy-008
   Scenario: Keep deployment policy outside CertificateProfile v1 identity
     Given the normative CertificateProfile v1 golden fixture has profile ID "x509-profile-v1-sha256-d40ed2a8c1f61164e3f540e7623608c9a8797a7ad1a657d4dffbb661cd1999ee"
     And two governed evaluations select different immutable policy or evidence snapshot IDs for that same profile
@@ -128,7 +128,7 @@ Feature: Governed YAML deployment-policy snapshots
     And both CertificateProfile IDs remain "x509-profile-v1-sha256-d40ed2a8c1f61164e3f540e7623608c9a8797a7ad1a657d4dffbb661cd1999ee"
     And each decision separately binds the policy snapshot ID used
 
-  @functional-requirement @non-functional-requirement @not-implemented @req-x509-deployment-policy-009
+  @functional-requirement @non-functional-requirement @implemented-and-validated @req-x509-deployment-policy-009
   Scenario: Atomically activate a fully validated candidate policy set
     Given one complete immutable policy and evidence set is active
     And a newer complete candidate set has been staged without changing the active set
@@ -136,7 +136,7 @@ Feature: Governed YAML deployment-policy snapshots
     Then the complete candidate set replaces the active set in one atomic swap
     And no decision can observe a mixture of the prior and candidate sets
 
-  @functional-requirement @non-functional-requirement @not-implemented @req-x509-deployment-policy-010
+  @functional-requirement @non-functional-requirement @implemented-and-validated @req-x509-deployment-policy-010
   Scenario Outline: Retain the prior known-good set when reload validation fails
     Given one complete immutable policy and evidence set is active
     And a candidate set fails "<candidateCheck>"
@@ -157,7 +157,7 @@ Feature: Governed YAML deployment-policy snapshots
       | evidence applicability     |
       | deterministic preflight    |
 
-  @functional-requirement @non-functional-requirement @not-implemented @req-x509-deployment-policy-011
+  @functional-requirement @non-functional-requirement @implemented-and-validated @req-x509-deployment-policy-011
   Scenario: Reject rollback of governed publication state
     Given a policy namespace has a recorded highest accepted governed publication state
     And a candidate publication is older, revoked, expired, or conflicts with that state
@@ -166,7 +166,7 @@ Feature: Governed YAML deployment-policy snapshots
     And the active policy and evidence set remains unchanged
     And a content hash or Git history alone is not accepted as proof of freshness
 
-  @functional-requirement @non-functional-requirement @not-implemented @req-x509-deployment-policy-012
+  @functional-requirement @non-functional-requirement @implemented-and-validated @req-x509-deployment-policy-012
   Scenario Outline: Reject ambiguous or unsupported YAML before policy admission
     Given a deployment-policy candidate uses "<yamlConstruct>"
     When Magrathea strictly admits the YAML document

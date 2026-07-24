@@ -13,7 +13,7 @@ Status: implementation-informed and needs-review.
 
 | Partial X.509 feature coverage
 | risk
-| X.509 has validated profile-integrity requirements `001`–`014`, lifecycle-envelope requirement `001`, and all five taxonomy requirements (35 Cucumber scenarios/178 steps overall). Deployment-policy `001`–`012` remain not implemented and `013`–`016` remain unresolved placeholders. Profile management beyond envelope creation, issuance, revocation, and validation scenarios remain missing.
+| X.509 has validated profile-integrity requirements `001`–`014`, lifecycle-envelope requirement `001`, all five taxonomy requirements (35 Cucumber scenarios/178 steps overall), and deployment-policy `001`–`012` (49 Cucumber scenarios). Deployment-policy `013`–`016` remain unresolved placeholders. Profile management beyond envelope creation, issuance, revocation, and validation scenarios remain missing.
 | Preserve each validated boundary; require human decisions for deployment-policy placeholders, and retain anti-fake status for incomplete areas.
 | bdd-java-planner / spec-driven / story-driven / product and security owners
 
@@ -59,10 +59,10 @@ Status: implementation-informed and needs-review.
 | Keep ADR 0007 restrictions explicit. Preserve fail-closed startup, exact digest-length binding, no-rehash semantics, and pre-provider denial paths. Define governed provider selection and production controls before assembly use. Do not infer assurance from P-256, JCA success, filesystem permissions, a no-digest provider mechanism, or coverage.
 | security architect / product owner / story-driven / operations
 
-| Deployment-policy trust and runtime model not implemented
-| high-impact risk / confirmed design
-| ADR 0004 requires strict admission, canonical identity, signatures/trust anchors, immutable evidence, deterministic explicit-time evaluation, fail-closed decisions, rollback state, and atomic reload. None exists; `REQ-X509-DEPLOYMENT-POLICY-001`–`012` are `@not-implemented`, and `013`–`016` leave critical governance choices unresolved.
-| Resolve placeholders before implementation, threat-model publication/evaluator supply chains, and deliver requirement slices without treating Git or content hashes as trust/freshness proofs.
+| Deployment-policy trust and runtime model partially implemented
+| high-impact risk / implementation-informed core, unresolved production deployment
+| ADR 0004 requires strict admission, canonical identity, signatures/trust anchors, immutable evidence, deterministic explicit-time evaluation, fail-closed decisions, rollback state, and atomic reload. The domain model, application ports/use case, infrastructure adapters, and 49 Cucumber acceptance scenarios validate `001`–`012` at commit `65259de`. Production deployment (signed manifests, trusted distribution, rollback state, evidence schemas) remains `@placeholder` under `013`–`016`.
+| Resolve placeholders before production deployment, threat-model publication/evaluator supply chains, and deliver requirement slices without treating Git or content hashes as trust/freshness proofs.
 | security architect / operations / compliance officer / product owner
 
 | JavaSpec/tooling model mismatch

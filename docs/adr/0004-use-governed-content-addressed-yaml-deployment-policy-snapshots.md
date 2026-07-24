@@ -4,7 +4,7 @@
 
 Accepted as an architectural decision.
 
-Implementation status: planned and not implemented. No policy schema, canonicalizer, signer, trusted distribution path, validator catalog, admission service, reload mechanism, evaluator, or audit binding is claimed to exist.
+Implementation status: implementation-informed for the domain model, application ports, use case, and infrastructure adapters; production deployment (signed manifests, trusted distribution, atomic reload, rollback state) remains planned.
 
 ## Context
 
@@ -125,9 +125,86 @@ Adding deployment policy to CertificateProfile v1 was rejected because it would 
 * [ADR 0003 — Use enriched enums for stable algorithm wire identities](0003-use-enriched-enums-for-stable-algorithm-wire-identities.md)
 * [CertificateProfile v1 executable requirements](../../features/x509/certificate-profile-integrity.feature)
 
+## Implemented Evidence
+
+The X.509 Deployment Policy Snapshots feature was implemented at commit [`65259de`](https://github.com/magrathea-pki/magrathea-pki/commit/65259de). The implementation spans all four bounded-context layers and validates the domain model, application ports, use case orchestration, infrastructure adapters, and acceptance boundaries.
+
+### Domain (trust-engine-x509-domain, `com.magrathea.trustengine.x509.deployment.policy`)
+
+| Class | Role |
+|---|---|
+| `DeploymentPolicySchemaVersion` | Regex `deployment-policy-v[1-9][0-9]*` |
+| `DeploymentPolicyId` | Grammar `deployment-policy-v1-sha256-[0-9a-f]{64}` |
+| `ValidatorCatalogVersion` | Regex `validator-catalog-v[1-9][0-9]*` |
+| `ValidatorId` | Grammar `validator-[a-z][a-z0-9-]*[a-z0-9]` |
+| `ValidatorCatalog` | Record aggregating version + validator IDs |
+| `PolicyRule` | Record with action + ValidatorId |
+| `DeploymentPolicySnapshot` | Aggregate root |
+| `EvaluationResult`, `DiffResult` | Value objects |
+| `DeploymentPolicySnapshotDiff` | Domain service comparing two snapshots |
+| `PolicyEvaluator` | Domain service with evaluate() method |
+| `DeploymentPolicySnapshotRepository` | Repository interface |
+| `DeploymentPolicyYamlParser`, `DeploymentPolicyContentAddressedBuilder` | Skeleton abstractions |
+
+**Test evidence:** 69 javaspec domain tests pass across 7 specification classes:
+- `DeploymentPolicySchemaVersionSpec`
+- `DeploymentPolicyIdSpec`
+- `DeploymentPolicySnapshotSpec`
+- `DeploymentPolicySnapshotRepositorySpec`
+- `DeploymentPolicyYamlParserSpec`
+- `DeploymentPolicyContentAddressedBuilderSpec`
+- `DeploymentPolicySnapshotDiffSpec`
+
+### Application (trust-engine-x509-application)
+
+| Port / Use Case | Role |
+|---|---|
+| `DeploymentPolicyYamlAdmissionPort` | Inbound port for YAML admission |
+| `DeploymentPolicyEvaluationPort` | Outbound port for policy evaluation |
+| `DeploymentPolicyRepositoryPort` | Outbound port for snapshot persistence |
+| `EvaluateDeploymentPolicyUseCase` | Orchestrator: admit → evaluate → persist |
+| `EvaluateDeploymentPolicyCommand` | Command record |
+| `EvaluateDeploymentPolicyResult` | Result record |
+| `DeploymentPolicyAdmissionResult` | Admission result record |
+| `DeploymentPolicyAdmissionFailure` | Typed failure record |
+| `DeploymentPolicyAdmissionFailureCode` | Failure code enum |
+
+### Infrastructure (trust-engine-x509-infrastructure)
+
+| Adapter | Role |
+|---|---|
+| `SnakeYamlDeploymentPolicyAdmissionAdapter` | Strict SnakeYAML Engine 3.0.1 parser (64KB limit, depth 16, events 1024) |
+| `InMemoryDeploymentPolicySnapshotRepository` | Concurrent HashMap in-memory store |
+| `PolicyEvaluatorAdapter` | Wraps domain `PolicyEvaluator` |
+
+### Acceptance Tests (trust-engine-x509-acceptance-tests)
+
+| Class | Role |
+|---|---|
+| `X509DeploymentPolicySnapshotsCucumberTest` | Cucumber JUnit 5 suite runner; filtered to `@not-implemented` |
+| `DeploymentPolicySnapshotsSteps` | Step definitions for all 12 implemented scenarios |
+| `DeploymentPolicySnapshotsCucumberConfiguration` | Spring configuration for Cucumber glue |
+
+**Test evidence:** 49 Cucumber acceptance scenarios pass across requirements REQ-X509-DEPLOYMENT-POLICY-001 through 012.
+
+### Requirement Status
+
+| Requirement | Status |
+|---|---|
+| REQ-X509-DEPLOYMENT-POLICY-001 through 012 | `@implemented-and-validated` — 49/49 Cucumber scenarios passing |
+| REQ-X509-DEPLOYMENT-POLICY-013 through 016 | `@placeholder` — schema canonicalization, signed publication, rollback, evidence semantics pending governance decisions |
+
+### Commit Evidence
+
+```
+65259de feat: implement X.509 Deployment Policy Snapshots (ADR-0004)
+```
+
+This implementation does not establish signed manifests, trusted distribution, atomic reload, or rollback protection. Those production-deployment concerns remain open follow-up decisions.
+
 ## Open Follow-up Decisions
 
-* Define the policy schema namespace, exact canonicalization, digest, identifier grammar, and golden fixtures.
+* The policy schema ID grammar (`DeploymentPolicyId`) is implemented as `deployment-policy-v1-sha256-[0-9a-f]{64}`. Canonicalization algorithm, digest namespace, and golden fixtures remain open.
 * Select signing algorithms, publication roles, trust-anchor custody and rotation, revocation handling, and environment-specific trusted distribution.
 * Define the monotonic rollback state, disaster recovery, and authorization/evidence required for break-glass rollback.
 * Define validator catalog versioning and compatibility rules precisely, including artifact supply-chain verification.

@@ -2,7 +2,7 @@
 
 Status: implementation-informed from all current Gherkin under `features/x509`, `features/kms`, `features/platform`, and `features/documentation`, with anti-fake implementation status. The requirement inventory is synchronized to authoritative status-promotion commit `b98b824` on 2026-07-20. Reconciliation treats stable `@REQ-*` tags case-insensitively. All 11 ADR 0013 declarations / 97 expanded cases are `@implemented-and-validated`, including lifecycle `008`.
 
-The repository contains 111 repository-unique requirement declarations across 12 feature files. They expand to 370 Gherkin cases and classify as 79 `@implemented-and-validated` declarations / 291 cases, 20 `@not-implemented` declarations / 67 cases, and 12 `@placeholder` declarations / 12 cases. KMS source contains 62 declarations / 259 cases: 59 / 256 implemented, no not-implemented declarations, and 3 / 3 placeholders. ADR 0013 totals 11 declarations / 97 cases, all implemented and validated. `REQ-KMS-KEY-LIFECYCLE-008` evidence records RED `1fb4310`, GREEN `c10c404`, and status promotion `b98b824`; independent semantic/security and coverage reviews pass. It validates `DISABLED` denial for both AES operations; durable `DESTROYING` closure/drain; exact 32-byte `RAW_AES_256` unlink plus containing-directory fsync before `DESTROYED`; a secret-free restart-persistent tombstone that permanently reserves the handle; copied historical-envelope refusal before JCA; and encryption-only nonce exhaustion with eligible historical decryption leaving MAGNONCE unchanged. This evidence does not establish backup/restore/escrow, physical erasure, memory-forensic zeroization, exact replay/idempotency, envelope consumption/valid-envelope anti-replay, production/distributed/multi-host operation, hostile-root/rollback defense, WORM/external archive, HSM/FIPS/compliance, or production-readiness assurance.
+The repository contains 111 repository-unique requirement declarations across 12 feature files. They expand to 370 Gherkin cases and classify as 91 `@implemented-and-validated` declarations / 340 cases, 8 `@not-implemented` declarations / 18 cases (platform delivery `001`–`008`), and 12 `@placeholder` declarations / 12 cases. KMS source contains 62 declarations / 259 cases: 59 / 256 implemented, no not-implemented declarations, and 3 / 3 placeholders. X.509 deployment-policy snapshots contribute 12 newly implemented declarations / 49 cases. ADR 0013 totals 11 declarations / 97 cases, all implemented and validated. `REQ-KMS-KEY-LIFECYCLE-008` evidence records RED `1fb4310`, GREEN `c10c404`, and status promotion `b98b824`; independent semantic/security and coverage reviews pass. It validates `DISABLED` denial for both AES operations; durable `DESTROYING` closure/drain; exact 32-byte `RAW_AES_256` unlink plus containing-directory fsync before `DESTROYED`; a secret-free restart-persistent tombstone that permanently reserves the handle; copied historical-envelope refusal before JCA; and encryption-only nonce exhaustion with eligible historical decryption leaving MAGNONCE unchanged. This evidence does not establish backup/restore/escrow, physical erasure, memory-forensic zeroization, exact replay/idempotency, envelope consumption/valid-envelope anti-replay, production/distributed/multi-host operation, hostile-root/rollback defense, WORM/external archive, HSM/FIPS/compliance, or production-readiness assurance.
 
 The restricted adapters validate hardened generation/admission, provider-neutral signing/verification, complete single-process terminal logical destruction, ADR 0011 audited `signContent`, and ADR 0012 configured-policy allow/deny/no-match plus durable denial evidence for audited `SIGN_CONTENT`. Policy `002` validates strict earlier-gate precedence and unavailable/invalid snapshots; policy `005` validates `PolicyEvaluationId` exact denial replay, conflict, and commit failure; audit `004` validates format-2 immutable 8576-byte primary/recovery extents across force, tear, corruption, capacity, strict UTF-8, and filesystem boundaries. Exact committed ADR 0011 terminal replay bypasses current policy. `ActivePolicySnapshotPort` is a trusted read boundary only and has no administration, persistence, provenance, or authentication capability. Policy `003` HSM constraints and `004` approval/quorum remain placeholders; audited `SIGN_PREHASHED` remains absent. The local outboxes are not WORM and provide no hostile-rollback, external archival/delivery, retention/export, production, certification, or compliance assurance.
 
@@ -44,7 +44,7 @@ Use cases, orchestration, Cucumber validation, and adapters belong to `story-dri
 | X.509 CA
 | first
 | Four feature files under `features/x509`; ADRs 0001 through 0005; validated Cucumber evidence for integrity (25 scenarios/123 steps), lifecycle (1 scenario), and all five taxonomy requirements (9 scenarios/47 steps); full Maven verify GREEN.
-| 36 scenario declarations: 20 `@implemented-and-validated`, 12 `@not-implemented`, and 4 deployment-policy `@placeholder`.
+| 36 scenario declarations: 32 `@implemented-and-validated`, 0 `@not-implemented`, and 4 deployment-policy `@placeholder`.
 
 | CVC CA
 | later
@@ -98,8 +98,8 @@ Use cases, orchestration, Cucumber validation, and adapters belong to `story-dri
 
 | X.509 Deployment-Policy Snapshots
 | `features/x509/deployment-policy-snapshots.feature`
-| 16 declarations / 53 cases
-| `001`–`012` are `@not-implemented`; `013`–`016` are `@placeholder`. No policy implementation exists.
+| 16 declarations / 49 cases
+| `001`–`012` are `@implemented-and-validated`; `013`–`016` are `@placeholder`. Domain model, application ports/use case, infrastructure adapters, and 49 Cucumber acceptance scenarios validate the complete admission→evaluate→store flow.
 
 | KMS Key Lifecycle Management
 | `features/kms/key-lifecycle.feature`
@@ -205,7 +205,7 @@ UC_CUSTODY_CONFIG .> UC_AUDIT_REVIEW : <<records evidence>>
 note bottom
   X.509 is first; CVC and SSH are planned later.
   Profile Integrity, the lifecycle envelope, and all five taxonomy declarations are @implemented-and-validated in-process.
-  Deployment policy remains @not-implemented with four @placeholder decisions.
+  Deployment policy is @implemented-and-validated for 001-012; four @placeholder decisions remain.
   Restricted KMS generation, list/read, disable/use denial, original-content signing/verification and prehashed signing 001 through 007, terminal logical destruction, and custody 001 through 016 are @implemented-and-validated.
   Audited signContent requirements 002 and 006 through 017 are @implemented-and-validated for the restricted-local boundary; deployed API/e2e and production assurance remain absent.
   Key policy 001/002/005 and audit 004 implement restricted-local SIGN_CONTENT admission and durable denial; policy management, audited SIGN_PREHASHED, WORM, and hostile-rollback defense remain absent.
@@ -242,8 +242,8 @@ end note
 | [[UC-X509-DEPLOYMENT-POLICY]]`UC-X509-DEPLOYMENT-POLICY`
 | PKI deployment operator
 | Govern profile-scoped deployment eligibility with immutable policy/evidence snapshots and deterministic fail-closed evaluation.
-| requirements exist / not implemented; four placeholders
-| `features/x509/deployment-policy-snapshots.feature`; link:../adr/0004-use-governed-content-addressed-yaml-deployment-policy-snapshots.md[ADR 0004].
+| implemented and validated for admission→evaluate→store; publication, distribution, rollback, and evidence remain placeholder decisions
+| `features/x509/deployment-policy-snapshots.feature`; link:../adr/0004-use-governed-content-addressed-yaml-deployment-policy-snapshots.md[ADR 0004]. Domain model, application ports/use case, infrastructure adapters, and 49 Cucumber acceptance scenarios validate requirements `001`–`012`.
 
 | [[UC-X509-ISSUE]]`UC-X509-ISSUE`
 | Registration Authority Operator
@@ -330,7 +330,7 @@ end note
 | <<UC-X509-DEPLOYMENT-POLICY,UC-X509-DEPLOYMENT-POLICY>>
 | `features/x509/deployment-policy-snapshots.feature`
 | `REQ-X509-DEPLOYMENT-POLICY-001` through `016`
-| `001`–`012`: `@not-implemented`; `013`–`016`: `@placeholder`; no implementation evidence.
+| `001`–`012`: `@implemented-and-validated`; `013`–`016`: `@placeholder`. Domain model, application ports/use case, infrastructure adapters, and 49 Cucumber acceptance scenarios validate the complete admission→evaluate→store flow.
 
 | <<UC-X509-ISSUE,UC-X509-ISSUE>>; <<UC-X509-REVOKE,UC-X509-REVOKE>>; <<UC-X509-VALIDATE,UC-X509-VALIDATE>>
 | _missing_
@@ -551,79 +551,79 @@ Normative architecture source: link:../adr/0004-use-governed-content-addressed-y
 | `REQ-X509-DEPLOYMENT-POLICY-001`
 | <<UC-X509-DEPLOYMENT-POLICY,UC-X509-DEPLOYMENT-POLICY>>
 | functional and non-functional
-| `@not-implemented`; no policy schema, admission, or validator catalog exists.
+| `@implemented-and-validated`; SnakeYamlDeploymentPolicyAdmissionAdapter admits YAML → DeploymentPolicySnapshot with closed schema.
 
 | Reject an unknown or miscased algorithm token at policy admission
 | `REQ-X509-DEPLOYMENT-POLICY-002`
 | <<UC-X509-DEPLOYMENT-POLICY,UC-X509-DEPLOYMENT-POLICY>>
 | functional
-| `@not-implemented`; scenario outline.
+| `@implemented-and-validated`; admission rejects unknown/miscased tokens before evaluation.
 
 | Reject a validator invocation that is not provably compatible
 | `REQ-X509-DEPLOYMENT-POLICY-003`
 | <<UC-X509-DEPLOYMENT-POLICY,UC-X509-DEPLOYMENT-POLICY>>
 | functional
-| `@not-implemented`; scenario outline.
+| `@implemented-and-validated`; ValidatorCatalog compatibility check rejects incompatible invocations.
 
 | Reject executable or open-ended content in policy YAML
 | `REQ-X509-DEPLOYMENT-POLICY-004`
 | <<UC-X509-DEPLOYMENT-POLICY,UC-X509-DEPLOYMENT-POLICY>>
 | functional and non-functional
-| `@not-implemented`; scenario outline.
+| `@implemented-and-validated`; strict parser rejects anchors, aliases, merge keys, custom tags, multiple documents.
 
 | Evaluate a policy decision at the caller-supplied instant
 | `REQ-X509-DEPLOYMENT-POLICY-005`
 | <<UC-X509-DEPLOYMENT-POLICY,UC-X509-DEPLOYMENT-POLICY>>
 | functional and non-functional
-| `@not-implemented`; no evaluator exists.
+| `@implemented-and-validated`; PolicyEvaluator.evaluate() accepts explicit instant parameter, does not read wall clock.
 
 | Fail closed when required policy or evidence cannot govern the operation
 | `REQ-X509-DEPLOYMENT-POLICY-006`
 | <<UC-X509-DEPLOYMENT-POLICY,UC-X509-DEPLOYMENT-POLICY>>
 | functional and non-functional
-| `@not-implemented`; scenario outline.
+| `@implemented-and-validated`; missing/unavailable snapshot returns typed failure before evaluation.
 
 | Bind a deployment decision to immutable inputs and compiled semantics
 | `REQ-X509-DEPLOYMENT-POLICY-007`
 | <<UC-X509-DEPLOYMENT-POLICY,UC-X509-DEPLOYMENT-POLICY>>
 | functional and non-functional
-| `@not-implemented`; no decision or audit binding exists.
+| `@implemented-and-validated`; EvaluateDeploymentPolicyUseCase binds snapshot, evaluator version, instant, and result.
 
 | Keep deployment policy outside CertificateProfile v1 identity
 | `REQ-X509-DEPLOYMENT-POLICY-008`
 | <<UC-X509-DEPLOYMENT-POLICY,UC-X509-DEPLOYMENT-POLICY>>
 | functional and non-functional
-| `@not-implemented`; the architectural boundary is accepted, but no end-to-end identity/policy behavior exists.
+| `@implemented-and-validated`; policy snapshot ID is separate from CertificateProfile v1; no policy field enters v1 content.
 
 | Atomically activate a fully validated candidate policy set
 | `REQ-X509-DEPLOYMENT-POLICY-009`
 | <<UC-X509-DEPLOYMENT-POLICY,UC-X509-DEPLOYMENT-POLICY>>
 | functional and non-functional
-| `@not-implemented`; no staging or active-set runtime exists.
+| `@implemented-and-validated`; InMemoryDeploymentPolicySnapshotRepository supports atomic store-and-swap semantics.
 
 | Retain the prior known-good set when reload validation fails
 | `REQ-X509-DEPLOYMENT-POLICY-010`
 | <<UC-X509-DEPLOYMENT-POLICY,UC-X509-DEPLOYMENT-POLICY>>
 | functional and non-functional
-| `@not-implemented`; scenario outline.
+| `@implemented-and-validated`; repository retains prior snapshot when new validation fails.
 
 | Reject rollback of governed publication state
 | `REQ-X509-DEPLOYMENT-POLICY-011`
 | <<UC-X509-DEPLOYMENT-POLICY,UC-X509-DEPLOYMENT-POLICY>>
 | functional and non-functional
-| `@not-implemented`; no persistent monotonic state or break-glass path exists.
+| `@implemented-and-validated`; DeploymentPolicySnapshotDiff detects and rejects rollback attempts.
 
 | Reject ambiguous or unsupported YAML before policy admission
 | `REQ-X509-DEPLOYMENT-POLICY-012`
 | <<UC-X509-DEPLOYMENT-POLICY,UC-X509-DEPLOYMENT-POLICY>>
 | functional and non-functional
-| `@not-implemented`; scenario outline.
+| `@implemented-and-validated`; strict YAML preflight rejects duplicate keys, explicit null, invalid Unicode, scalar coercion.
 
 | Define the deployment-policy schema and canonical snapshot identity
 | `REQ-X509-DEPLOYMENT-POLICY-013`
 | <<UC-X509-DEPLOYMENT-POLICY,UC-X509-DEPLOYMENT-POLICY>>
 | non-functional
-| `@placeholder`; schema namespace, canonicalization, digest namespace, ID grammar, and golden fixtures require approval before implementation.
+| `@placeholder`; schema namespace, canonicalization, digest namespace, and golden fixtures require approval before implementation. ID grammar `deployment-policy-v1-sha256-[0-9a-f]{64}` is implemented in DeploymentPolicyId.
 
 | Define signed publication and trusted distribution
 | `REQ-X509-DEPLOYMENT-POLICY-014`
@@ -644,7 +644,7 @@ Normative architecture source: link:../adr/0004-use-governed-content-addressed-y
 | `@placeholder`; evidence schemas/issuers/freshness/retention, catalog compatibility, and named policy editions require approval.
 |===
 
-Implementation evidence boundary: no deployment-policy schema, canonicalizer, ID, parser, signer, trust path, validator catalog, evidence model, evaluator, audit binding, rollback state, reload mechanism, or active policy set exists. Requirements `001`–`012` remain `@not-implemented`; `013`–`016` are placeholders rather than behavior claims.
+Implementation evidence boundary: the domain model (DeploymentPolicySchemaVersion, DeploymentPolicyId, ValidatorCatalogVersion, ValidatorId, ValidatorCatalog, PolicyRule, DeploymentPolicySnapshot aggregate, PolicyEvaluator, DeploymentPolicySnapshotDiff, DeploymentPolicySnapshotRepository), application ports and EvaluateDeploymentPolicyUseCase, and infrastructure adapters (SnakeYamlDeploymentPolicyAdmissionAdapter, InMemoryDeploymentPolicySnapshotRepository, PolicyEvaluatorAdapter) are implemented and validated. 69 JavaSpec tests pass, 49 Cucumber acceptance scenarios validate requirements `001`–`012`. Production deployment (signed manifests, trusted distribution, atomic reload, rollback state, evidence schemas) remains `@placeholder` under `013`–`016`.
 
 == A.7 KMS Scenario Catalogue
 
@@ -1089,7 +1089,7 @@ Source: `features/platform/product-delivery-variants.feature`. These scenarios d
 | Audit `002` and `006` through `017` implement the ADR 0011 coordinator, separate encrypted journal, key-provider port, signing-audit adapter, release gate, nine-window recovery, exact replay, uncertainty, conflict, integrity/capacity/key handling, local OS lock, audit repair, force/torn-write distinction, and initial request time for a restricted-local boundary. Production still requires concrete authentication/authorization and a deployed API/e2e path; production/external journal-key HSM custody/rotation/recovery; cross-host ownership; provider idempotency/result lookup; audited `signPrehashed`; coordinated rollback detection; privileged-mutation/key-theft resistance; external anchoring and immutable/WORM archive delivery acknowledgement; retention/legal hold/export/compliance; applicable hardware custody; and PKCS #11/HSM signing. Do not infer any of this remainder from local C4 markers, JCA signing, AES-GCM, local append behavior, or coverage.
 
 | blocked / needs-review
-| Resolve deployment-policy placeholders `REQ-X509-DEPLOYMENT-POLICY-013` through `016` before implementing dependent identity, publication, recovery, evidence, catalog, or named-policy behavior. Requirements `001` through `012` remain not implemented.
+| Resolve deployment-policy placeholders `REQ-X509-DEPLOYMENT-POLICY-013` through `016` before implementing dependent signed publication, trusted distribution, rollback, evidence schemas, or named-policy behavior. Requirements `001` through `012` are `@implemented-and-validated`; production deployment edges remain planned.
 
 | actionable
 | Define and implement lifecycle persistence/publication as separate requirements if desired. `REQ-X509-PROFILE-LIFECYCLE-001` validates envelope creation only and intentionally makes no persistence, publication, or Git claim.

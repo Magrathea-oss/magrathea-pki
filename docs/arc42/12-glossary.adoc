@@ -122,24 +122,24 @@ Status: confirmed/planned terms from Chapter 1, repository policy, C4 model, and
 | ADR 0003
 
 | Deployment-policy snapshot
-| confirmed design / not implemented
-| Strictly admitted immutable content-addressed declarative YAML selecting known taxonomy tokens and compatible compiled validators for a profile-, scope-, edition-, and time-specific deployment decision. It remains outside CertificateProfile v1 identity.
-| ADR 0004, `deployment-policy-snapshots.feature`
+| implementation-informed
+| Strictly admitted immutable content-addressed declarative YAML selecting known taxonomy tokens and compatible compiled validators for a profile-, scope-, edition-, and time-specific deployment decision. It remains outside CertificateProfile v1 identity. The aggregate root `DeploymentPolicySnapshot` is implemented in `trust-engine-x509-domain` with `PolicyRule`, `ValidatorCatalog`, `DeploymentPolicyId`, `PolicyEvaluator`, and `DeploymentPolicySnapshotDiff`.
+| ADR 0004, `deployment-policy-snapshots.feature`, `trust-engine-x509-domain`
 
 | Validator catalog
-| confirmed design / not implemented
-| Closed versioned collection of compiled Java validators, each with a stable rule ID, deterministic semantics, typed bounded parameters, and explicit policy-schema compatibility.
-| ADR 0004
+| implementation-informed
+| Closed versioned collection of compiled Java validators, each with a stable rule ID, deterministic semantics, typed bounded parameters, and explicit policy-schema compatibility. The `ValidatorCatalog` record with `ValidatorCatalogVersion` and `ValidatorId` is implemented in `trust-engine-x509-domain`.
+| ADR 0004, `trust-engine-x509-domain`
 
 | Evidence snapshot
-| confirmed design / not implemented
-| Immutable identified evidence about a concrete provider, module, configuration, standards edition, or deployment state, evaluated for applicability and freshness at an explicit instant.
-| ADR 0004
+| confirmed design / planned
+| Immutable identified evidence about a concrete provider, module, configuration, standards edition, or deployment state, evaluated for applicability and freshness at an explicit instant. Not yet implemented; evidence schemas and freshness rules remain `@placeholder` under `REQ-X509-DEPLOYMENT-POLICY-016`.
+| ADR 0004, `REQ-X509-DEPLOYMENT-POLICY-016`
 
 | Evaluation instant
-| confirmed design / not implemented
-| Caller-supplied time used deterministically for all effective intervals, transition horizons, and evidence-freshness checks; evaluators must not read an implicit wall clock.
-| ADR 0004, `REQ-X509-DEPLOYMENT-POLICY-005`
+| implementation-informed
+| Caller-supplied time used deterministically for all effective intervals, transition horizons, and evidence-freshness checks; evaluators must not read an implicit wall clock. The `EvaluationResult` value object and `PolicyEvaluator.evaluate()` accept an explicit instant parameter.
+| ADR 0004, `REQ-X509-DEPLOYMENT-POLICY-005`, `trust-engine-x509-domain`
 
 | Profile lifecycle event envelope
 | implementation-informed / validated in-process
@@ -147,9 +147,44 @@ Status: confirmed/planned terms from Chapter 1, repository policy, C4 model, and
 | ADR 0002, `REQ-X509-PROFILE-LIFECYCLE-001`, Cucumber evidence
 
 | Governed publication state
-| confirmed design / not implemented
-| Signed manifest and monotonic namespace state used to authorize activation and reject stale, revoked, expired, or conflicting policy publication; a content hash or Git history alone is not freshness proof.
-| ADR 0004, `REQ-X509-DEPLOYMENT-POLICY-009` through `011`
+| confirmed design / planned
+| Signed manifest and monotonic namespace state used to authorize activation and reject stale, revoked, expired, or conflicting policy publication; a content hash or Git history alone is not freshness proof. Not yet implemented; signed publication and trusted distribution remain `@placeholder` under `REQ-X509-DEPLOYMENT-POLICY-014`.
+| ADR 0004, `REQ-X509-DEPLOYMENT-POLICY-014`
+
+| DeploymentPolicyId
+| implementation-informed
+| Canonical identity grammar `deployment-policy-v1-sha256-[0-9a-f]{64}` for a content-addressed deployment-policy snapshot. Implemented as a domain value object in `trust-engine-x509-domain`.
+| `trust-engine-x509-domain`, ADR 0004
+
+| PolicyRule
+| implementation-informed
+| Domain record combining an action (ALLOW or DENY) with a ValidatorId. Implemented as part of the `DeploymentPolicySnapshot` aggregate in `trust-engine-x509-domain`.
+| `trust-engine-x509-domain`, ADR 0004
+
+| SnakeYamlDeploymentPolicyAdmissionAdapter
+| implementation-informed
+| Infrastructure adapter using SnakeYAML Engine 3.0.1 for strict deployment-policy YAML admission with bounded event preflight (64KB, depth 16, events 1024). Implements `DeploymentPolicyYamlAdmissionPort` and follows the bounded two-pass pattern established by ADR 0005.
+| `trust-engine-x509-infrastructure`, ADR 0004, ADR 0005
+
+| DeploymentPolicySchemaVersion
+| implementation-informed
+| Schema version regex `deployment-policy-v[1-9][0-9]*` for deployment-policy YAML snapshots. Implemented as a domain value object.
+| `trust-engine-x509-domain`, ADR 0004
+
+| ValidatorCatalogVersion
+| implementation-informed
+| Catalog version regex `validator-catalog-v[1-9][0-9]*` for versioned validator catalogs. Implemented as a domain value object.
+| `trust-engine-x509-domain`, ADR 0004
+
+| ValidatorId
+| implementation-informed
+| Validator identifier grammar `validator-[a-z][a-z0-9-]*[a-z0-9]` for stable compiled Java validator rules. Implemented as a domain value object.
+| `trust-engine-x509-domain`, ADR 0004
+
+| EvaluateDeploymentPolicyUseCase
+| implementation-informed
+| Application use case orchestrating YAML admission, policy evaluation, and snapshot storage. Accepts `EvaluateDeploymentPolicyCommand` and returns `EvaluateDeploymentPolicyResult`. Implemented in `trust-engine-x509-application`.
+| `trust-engine-x509-application`, ADR 0004
 
 | KMS key algorithm
 | implementation-informed EC and AES vocabulary
@@ -434,7 +469,7 @@ Status: confirmed/planned terms from Chapter 1, repository policy, C4 model, and
 | Creation audit now binds the exact trusted caller input `certificate-service`, but no authentication adapter, principal-proof model, authorization source, or general external subject model is specified.
 
 | Policy snapshot identity
-| Canonicalization, digest namespace, identifier grammar, and golden fixtures remain unresolved under `REQ-X509-DEPLOYMENT-POLICY-013`.
+| Canonicalization, digest namespace, and golden fixtures remain unresolved under `REQ-X509-DEPLOYMENT-POLICY-013`. The identifier grammar `deployment-policy-v1-sha256-[0-9a-f]{64}` is implemented in `DeploymentPolicyId`.
 
 | Break-glass rollback
 | Authorization, authentication, monotonic-state recovery, and audit evidence remain unresolved under `REQ-X509-DEPLOYMENT-POLICY-015`.

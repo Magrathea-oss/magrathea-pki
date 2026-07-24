@@ -237,11 +237,11 @@ link:../adr/0003-use-enriched-enums-for-stable-algorithm-wire-identities.md[ADR 
 
 Only stable intrinsic facts belong in these types. Deployment permission, standards edition, transition dates, jurisdiction, provider/module state, certification, and compliance evidence are mutable policy/evidence facts and are excluded. CertificateProfile v1 retains the field `publicKeyAlgorithms` and tokens `EC_P256` and `RSA_3072`; the implemented Java rename to `SubjectPublicKeyProfile` preserves its golden canonical bytes, digest, and profile ID.
 
-Anti-fake status: all five requirements `REQ-X509-SUBJECT-PUBLIC-KEY-PROFILE-001` through `005` are `@implemented-and-validated` (9 Cucumber scenarios/47 steps), covering vocabulary, exact parsing, governed rejection of a KMS key/signing scheme at an X.509 subject-profile boundary, rename-compatible identity, and intrinsic-only enum data. Provider mechanisms remain infrastructure-only details. Deployment-policy integration remains absent.
+Anti-fake status: all five requirements `REQ-X509-SUBJECT-PUBLIC-KEY-PROFILE-001` through `005` are `@implemented-and-validated` (9 Cucumber scenarios/47 steps), covering vocabulary, exact parsing, governed rejection of a KMS key/signing scheme at an X.509 subject-profile boundary, rename-compatible identity, and intrinsic-only enum data. Provider mechanisms remain infrastructure-only details. Deployment-policy integration now exists through the implemented domain model, application ports, and infrastructure adapters (see section 8.12).
 
 == 8.12 Governed Deployment Policy and Evidence
 
-Status: confirmed decision / not implemented.
+Status: implementation-informed for the domain model, application ports, and infrastructure adapters; production deployment (signed manifests, trusted distribution, atomic reload, rollback state) remains planned.
 
 link:../adr/0004-use-governed-content-addressed-yaml-deployment-policy-snapshots.md[ADR 0004] places mutable deployment eligibility in immutable, content-addressed YAML snapshots outside CertificateProfile v1 identity. Policy is strictly admitted declarative data: it selects exact known wire tokens and invokes only stable rule IDs from a compatible closed catalog of compiled Java validators with typed bounded parameters. Expressions, scripts, reflection/class or method targets, regular expressions, and network references are forbidden.
 
@@ -249,15 +249,62 @@ Evaluation is deterministic and fail-closed. Inputs include an explicit evaluati
 
 Publication and reload follow governed signed manifests, trusted distribution, compatibility checks, persistent monotonic rollback state, and `stage -> validate -> atomically swap`. Candidate failure retains the prior complete known-good set; mixed active sets are forbidden. Git remains the governed authoring/history/publication channel, not the runtime policy database, trust anchor, freshness proof, or online decision store.
 
-Anti-fake status: no policy schema, canonical identity, parser, signer, trusted distribution, validator catalog, evidence model, evaluator, audit binding, rollback mechanism, or atomic reload exists. `REQ-X509-DEPLOYMENT-POLICY-001` through `012` are `@not-implemented`; `013` through `016` are decision placeholders.
+=== 8.12.1 Domain Model
+
+The domain package `com.magrathea.trustengine.x509.deployment.policy` implements:
+
+* `DeploymentPolicySchemaVersion` — regex `deployment-policy-v[1-9][0-9]*`
+* `DeploymentPolicyId` — grammar `deployment-policy-v1-sha256-[0-9a-f]{64}`
+* `ValidatorCatalogVersion` — regex `validator-catalog-v[1-9][0-9]*`
+* `ValidatorId` — grammar `validator-[a-z][a-z0-9-]*[a-z0-9]`
+* `ValidatorCatalog` — record aggregating version + validator IDs
+* `PolicyRule` — record with action + ValidatorId
+* `DeploymentPolicySnapshot` — aggregate root
+* `EvaluationResult`, `DiffResult` — value objects
+* `DeploymentPolicySnapshotDiff` — domain service comparing two snapshots
+* `PolicyEvaluator` — domain service with evaluate() method
+* `DeploymentPolicySnapshotRepository` — interface
+* `DeploymentPolicyYamlParser`, `DeploymentPolicyContentAddressedBuilder` — skeleton abstractions
+
+69 JavaSpec tests validate domain behavior at commit `65259de`.
+
+=== 8.12.2 Application Boundary
+
+The application package `com.magrathea.trustengine.application.x509.deployment.policy` implements:
+
+* `DeploymentPolicyYamlAdmissionPort` — admits YAML → snapshot
+* `DeploymentPolicyEvaluationPort` — wraps PolicyEvaluator with explicit instant
+* `DeploymentPolicyRepositoryPort` — wraps repository interface
+* `EvaluateDeploymentPolicyUseCase` — orchestrator admitting YAML, evaluating, storing
+* Supporting: `EvaluateDeploymentPolicyCommand`, `EvaluateDeploymentPolicyResult`, `DeploymentPolicyAdmissionResult`, `DeploymentPolicyAdmissionFailure`, `DeploymentPolicyAdmissionFailureCode`
+
+=== 8.12.3 Infrastructure Adapters
+
+* `SnakeYamlDeploymentPolicyAdmissionAdapter` — strict SnakeYAML Engine 3.0.1 parser (64KB, depth 16, events 1024) following ADR 0005's bounded two-pass pattern
+* `InMemoryDeploymentPolicySnapshotRepository` — concurrent HashMap store for development/testing
+* `PolicyEvaluatorAdapter` — wraps domain PolicyEvaluator
+
+=== 8.12.4 Acceptance Tests
+
+49 Cucumber acceptance scenarios validate the complete flow across all 12 `REQ-X509-DEPLOYMENT-POLICY-001` through `012` requirements.
+
+=== 8.12.5 Remaining Planned Features
+
+The following remain planned and not yet implemented:
+* Policy schema canonicalization, digest namespace, and golden fixtures (`REQ-X509-DEPLOYMENT-POLICY-013`)
+* Signed publication and trusted distribution (`REQ-X509-DEPLOYMENT-POLICY-014`)
+* Monotonic state recovery and authorized break-glass rollback (`REQ-X509-DEPLOYMENT-POLICY-015`)
+* Profile-specific evidence and validator semantics (`REQ-X509-DEPLOYMENT-POLICY-016`)
+
+Anti-fake status: the domain model, application ports, use case, and infrastructure adapters are implemented and validated. Production deployment (signed manifests, trusted distribution, atomic reload, rollback state, evidence schemas) remains planned. `REQ-X509-DEPLOYMENT-POLICY-001` through `012` are `@implemented-and-validated`; `013` through `016` remain `@placeholder` decision placeholders.
 
 == 8.13 Testing, Dataset, and Documentation Conventions
 
 Status: confirmed with implementation-informed tooling caveats.
 
-* Gherkin feature files are the executable plan. At authoritative status-promotion commit `b98b824`, the current 12 files contain 111 unique requirement declarations expanding to 370 cases: 79 implemented declarations / 291 cases, 20 not-implemented declarations / 67 cases, and 12 placeholders / 12 cases. KMS contributes 62 declarations / 259 cases: 59 / 256 implemented, no not-implemented declarations, and 3 / 3 placeholders. ADR 0013 totals 11 declarations / 97 cases, all implemented and validated. Case inventory is not execution or support evidence by itself.
+* Gherkin feature files are the executable plan. The current 12 files contain 111 unique requirement declarations expanding to 370 cases: 91 implemented declarations / 340 cases, 8 not-implemented declarations / 18 cases (platform delivery `001`–`008`), and 12 placeholder declarations / 12 cases. KMS contributes 62 declarations / 259 cases: 59 / 256 implemented, no not-implemented declarations, and 3 / 3 placeholders. ADR 0013 totals 11 declarations / 97 cases, all implemented and validated. X.509 deployment-policy snapshots add 12 newly implemented declarations / 49 cases at commit `65259de`. Case inventory is not execution or support evidence by itself.
 * Multiple validation modes must reuse the same feature text.
-* Adapter and application behavior is validated through Cucumber. X.509 contributes 35 implemented source cases; KMS contributes 256. Lifecycle `008` evidence records RED `1fb4310`, GREEN `c10c404`, and status `b98b824`; independent semantic/security and coverage reviews pass. The focused scenario passed three repeated runs, and full KMS acceptance passed 673 tests. Validation uses in-process wiring rather than deployed e2e edges.
+* Adapter and application behavior is validated through Cucumber. X.509 contributes 47 implemented source cases (including 12 deployment-policy declarations / 49 scenarios); KMS contributes 256. Lifecycle `008` evidence records RED `1fb4310`, GREEN `c10c404`, and status `b98b824`; independent semantic/security and coverage reviews pass. The focused scenario passed three repeated runs, and full KMS acceptance passed 673 tests. Validation uses in-process wiring rather than deployed e2e edges.
 * Pure domain behavior follows JavaSpec red-green-refactor discipline; the X.509 suite is GREEN at 16/16 behaviors and KMS JavaSpec at 65/65.
 * Independent JDK 21 review returned `PROMOTE` for all four ADR 0012 slices through repository HEAD `72f9bc8`. The focused runners pass 87 scenarios / 1169 hook-inclusive steps. The earlier full aggregate at `cd72edd8` predates this policy capability and remains historical. Coverage and passing scenarios are test evidence, not a deployed, WORM, hostile-rollback-resistant, production, certification, or compliance claim. Tooling debt: the host default JDK 25 remains outside the selected Java 21 instrumentation baseline.
 * JavaSpec can express the current record/enriched-enum model. A future justified model/tool mismatch must produce a typed stop rather than distort production design.

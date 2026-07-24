@@ -23,8 +23,8 @@ ADR bodies are owned by adr-writer and are not generated in this chapter. This c
 | All five taxonomy requirements validate stable subject-profile wire identities, exact parsing, governed cross-taxonomy rejection, rename-compatible identity, and intrinsic-only enum data (9 Cucumber scenarios/47 steps). KMS signing `001` through `007` validate provider-neutral original-content and explicitly SHA-256-bound prehashed contracts while JCA `SHA256withECDSA`/`NONEwithECDSA` names remain infrastructure-only. Prehashed input is exactly 32 bytes, is not rehashed, and retains DER output; deployment-policy enforcement remains absent.
 
 | link:../adr/0004-use-governed-content-addressed-yaml-deployment-policy-snapshots.md[ADR 0004 — Use governed content-addressed YAML deployment-policy snapshots]
-| Accepted / not implemented
-| Strict immutable YAML snapshots select known taxonomy tokens and closed compiled validators. Explicit-time, immutable-evidence evaluation is deterministic and fail-closed; signed publication, trusted distribution, rollback protection, atomic reload, and audit binding are required outside CertificateProfile v1 identity. Follow-up identity, trust, recovery, evidence, and catalog decisions remain open.
+| Accepted / implementation-informed
+| Strict immutable YAML snapshots select known taxonomy tokens and closed compiled validators. The domain model, application ports/use case, and infrastructure adapters are implemented and validated at commit `65259de`. 69 JavaSpec tests validate domain behavior; 49 Cucumber acceptance scenarios validate `REQ-X509-DEPLOYMENT-POLICY-001` through `012`. Production deployment (signed manifests, trusted distribution, rollback protection, atomic reload, audit binding) remains planned under `REQ-X509-DEPLOYMENT-POLICY-013` through `016`. See `features/x509/deployment-policy-snapshots.feature`.
 
 | link:../adr/0005-use-bounded-two-pass-snakeyaml-admission-for-certificate-profiles.md[ADR 0005 — Use bounded two-pass SnakeYAML admission for CertificateProfile v1]
 | Accepted / implementation-informed
