@@ -20,7 +20,7 @@
       }
     ],
     "security": {
-      "csp": "default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self' http://127.0.0.1:*"
+      "csp": "default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self' http://127.0.0.1:* http://localhost:*"
     }
   },
   "plugins": {
@@ -41,6 +41,22 @@
         {
           "method": "DELETE",
           "url": "http://127.0.0.1:*/**"
+        },
+        {
+          "method": "GET",
+          "url": "http://localhost:*/**"
+        },
+        {
+          "method": "POST",
+          "url": "http://localhost:*/**"
+        },
+        {
+          "method": "PUT",
+          "url": "http://localhost:*/**"
+        },
+        {
+          "method": "DELETE",
+          "url": "http://localhost:*/**"
         }
       ]
     }

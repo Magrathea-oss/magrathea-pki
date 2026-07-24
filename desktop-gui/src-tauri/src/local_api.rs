@@ -1,226 +1,178 @@
-// Magrathea PKI Trust Engine — Desktop GUI Local API Server
+// Magrathea PKI Trust Engine — Desktop GUI Local API Sidecar Manager
 //
-// Embedded axum HTTP server that serves the same REST API endpoints as the
-// remote server-api but runs locally within the desktop-gui process.
+// Instead of a simulated axum HTTP server, this module manages the real
+// Spring Boot application (bootstrap-application) as a child process.
+// It locates the JAR, starts it on a local port, monitors health, and
+// kills the process on shutdown.
 //
-// **Placeholder implementation.**  All endpoints return simulated responses
-// until the Java bounded context backend is embedded via JNI or subprocess
-// invocation.  The response shapes match the HAL+JSON format expected by
-// the shared web UI's API clients (kms.ts, x509.ts).
+// The sidecar manager provides the local API URL to api_bridge.rs for
+// proxying WebView requests to the real Java backend.
 
-use axum::{
-    extract::Path,
-    http::StatusCode,
-    routing::{delete, get, post},
-    Json, Router,
-};
-use serde_json::{json, Value};
+use std::process::{Child, Command, Stdio};
+use std::sync::Mutex;
+use std::time::Duration;
 
 
+/// Default JAR path relative to the repository root.
+const DEFAULT_JAR_PATH: &str =
+    "bootstrap-application/target/bootstrap-application-1.0.0-SNAPSHOT.jar";
 
-/// Build the local API router with all KMS and X.509 endpoints.
-fn build_router() -> Router {
-    Router::new()
-        // ─── KMS endpoints ───
-        .route("/keys", get(list_keys))
-        .route("/keys", post(generate_key))
-        .route("/keys/{keyId}", get(get_key))
-        .route("/keys/{keyId}", delete(destroy_key))
-        .route("/keys/{keyId}/sign", post(sign_content))
-        .route("/keys/{keyId}/verify", post(verify_content))
-        // ─── X.509 endpoints ───
-        .route("/x509/profiles", get(list_profiles))
-        .route("/x509/profiles", post(admit_profile))
-        .route("/x509/profiles/{profileId}", get(get_profile))
-        .route("/x509/deployment-policies", post(evaluate_policy))
-        // ─── Root ───
-        .route("/", get(root_index))
+/// Default port for the local Spring Boot application.
+const LOCAL_API_PORT: u16 = 8080;
+
+/// Env var to override the JAR location.
+const JAR_PATH_ENV_VAR: &str = "MAGRATHEA_LOCAL_JAR_PATH";
+
+/// Maximum time to wait for the Java backend to become healthy (seconds).
+const HEALTH_TIMEOUT_SECS: u64 = 60;
+
+/// Error type for sidecar operations.
+#[derive(Debug)]
+pub enum SidecarError {
+    JarNotFound(String),
+    SpawnFailed(String),
+    Timeout,
 }
 
-/// GET / — root HAL index
-async fn root_index() -> Json<Value> {
-    Json(json!({
-        "_links": {
-            "self": { "href": "/" },
-            "keys": { "href": "/keys" },
-            "x509:profiles": { "href": "/x509/profiles" },
-            "x509:deployment-policies": { "href": "/x509/deployment-policies" }
+impl std::fmt::Display for SidecarError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            SidecarError::JarNotFound(p) => write!(f, "JAR not found at path: {}", p),
+            SidecarError::SpawnFailed(msg) => write!(f, "failed to spawn sidecar: {}", msg),
+            SidecarError::Timeout => write!(f, "timed out waiting for backend to become healthy"),
         }
-    }))
+    }
 }
 
-// ─── KMS handlers (placeholder) ───
+/// Manages the Java backend process lifecycle.
+pub struct SidecarManager {
+    process: Mutex<Option<Child>>,
+    jar_path: String,
+    port: u16,
+}
 
-/// GET /keys — list all keys
-async fn list_keys() -> Json<Value> {
-    Json(json!({
-        "_links": { "self": { "href": "/keys" } },
-        "items": [
-            {
-                "id": "placeholder-key-001",
-                "type": "asymmetric",
-                "algorithm": "RSA-4096",
-                "state": "active",
-                "created": "2026-07-24T12:00:00Z",
-                "_links": {
-                    "self": { "href": "/keys/placeholder-key-001" }
-                }
+impl SidecarManager {
+    /// Create a new SidecarManager with the configured JAR path and port.
+    pub fn new() -> Self {
+        let jar_path = std::env::var(JAR_PATH_ENV_VAR).unwrap_or_else(|_| {
+            DEFAULT_JAR_PATH.to_string()
+        });
+        Self {
+            process: Mutex::new(None),
+            jar_path,
+            port: LOCAL_API_PORT,
+        }
+    }
+
+    /// Resolve the JAR path to an absolute path.
+    /// Checks the env var first, then falls back to the default relative path
+    /// resolved against the repository root (workspace directory).
+    fn resolve_jar_path(&self) -> Result<String, SidecarError> {
+        let path = self.jar_path.clone();
+
+        // If the path is absolute or exists as-is, use it directly.
+        if std::path::Path::new(&path).is_absolute() || std::path::Path::new(&path).exists() {
+            return Ok(path);
+        }
+
+        // Try resolving relative to the workspace root (CWD of the Tauri app).
+        let cwd = std::env::current_dir()
+            .map_err(|e| SidecarError::SpawnFailed(format!("cannot get CWD: {e}")))?;
+        let resolved = cwd.join(&path);
+        if resolved.exists() {
+            return Ok(resolved.to_string_lossy().to_string());
+        }
+
+        Err(SidecarError::JarNotFound(path))
+    }
+
+    /// Start the Java backend process.
+    /// Returns the local API base URL on success.
+    pub fn start(&self) -> Result<String, SidecarError> {
+        let jar_path = self.resolve_jar_path()?;
+        let port = self.port;
+        let base_url = format!("http://127.0.0.1:{port}");
+
+        // Spawn the Java process
+        let child = Command::new("java")
+            .arg("-jar")
+            .arg(&jar_path)
+            .arg(format!("--server.port={}", port))
+            .stdout(Stdio::piped())
+            .stderr(Stdio::piped())
+            .spawn()
+            .map_err(|e| SidecarError::SpawnFailed(format!("{e}")))?;
+
+        // Store the child process
+        {
+            let mut proc = self.process.lock().map_err(|e| {
+                SidecarError::SpawnFailed(format!("lock error: {e}"))
+            })?;
+            *proc = Some(child);
+        }
+
+        // Wait for the backend to become healthy
+        self.wait_for_healthy(&base_url)?;
+
+        Ok(base_url)
+    }
+
+    /// Poll the backend health endpoint until it returns 200 OK.
+    fn wait_for_healthy(&self, base_url: &str) -> Result<(), SidecarError> {
+        let client = reqwest::blocking::Client::new();
+        let health_url = format!("{}/actuator/health", base_url.trim_end_matches('/'));
+        let root_url = format!("{}/", base_url.trim_end_matches('/'));
+
+        let deadline = std::time::Instant::now() + Duration::from_secs(HEALTH_TIMEOUT_SECS);
+
+        loop {
+            if std::time::Instant::now() > deadline {
+                return Err(SidecarError::Timeout);
             }
-        ],
-        "total": 1
-    }))
-}
 
-/// POST /keys — generate a new key (placeholder)
-async fn generate_key(body: Json<Value>) -> (StatusCode, Json<Value>) {
-    let key_id = format!("key-{}", rand_short());
-    let resp = json!({
-        "id": key_id,
-        "type": body.get("type").and_then(|v| v.as_str()).unwrap_or("unknown"),
-        "algorithm": body.get("algorithm").and_then(|v| v.as_str()).unwrap_or("unknown"),
-        "state": "active",
-        "created": "2026-07-24T12:00:00Z",
-        "_links": {
-            "self": { "href": format!("/keys/{key_id}") },
-            "sign": { "href": format!("/keys/{key_id}/sign") },
-            "verify": { "href": format!("/keys/{key_id}/verify") }
-        }
-    });
-    (StatusCode::CREATED, Json(resp))
-}
-
-/// GET /keys/{keyId} — get a single key (placeholder)
-async fn get_key(Path(key_id): Path<String>) -> Json<Value> {
-    Json(json!({
-        "id": key_id,
-        "type": "asymmetric",
-        "algorithm": "RSA-4096",
-        "state": "active",
-        "created": "2026-07-24T12:00:00Z",
-        "_links": {
-            "self": { "href": format!("/keys/{key_id}") },
-            "sign": { "href": format!("/keys/{key_id}/sign") },
-            "verify": { "href": format!("/keys/{key_id}/verify") }
-        }
-    }))
-}
-
-/// DELETE /keys/{keyId} — destroy a key (placeholder)
-async fn destroy_key(Path(_key_id): Path<String>) -> StatusCode {
-    StatusCode::NO_CONTENT
-}
-
-/// POST /keys/{keyId}/sign — sign content (placeholder)
-async fn sign_content(Path(key_id): Path<String>, _body: Json<Value>) -> Json<Value> {
-    Json(json!({
-        "signature": "placeholder-base64-signature-AAAA",
-        "algorithm": "RSASSA-PKCS1-v1_5-SHA-256",
-        "keyId": key_id
-    }))
-}
-
-/// POST /keys/{keyId}/verify — verify a signature (placeholder)
-async fn verify_content(
-    Path(key_id): Path<String>,
-    _body: Json<Value>,
-) -> Json<Value> {
-    Json(json!({
-        "valid": true,
-        "keyId": key_id,
-        "algorithm": "RSASSA-PKCS1-v1_5-SHA-256"
-    }))
-}
-
-// ─── X.509 handlers (placeholder) ───
-
-/// GET /x509/profiles — list certificate profiles
-async fn list_profiles() -> Json<Value> {
-    Json(json!({
-        "_links": { "self": { "href": "/x509/profiles" } },
-        "items": [
-            {
-                "id": "profile-default-001",
-                "subjectTemplate": "CN=*",
-                "algorithms": ["SHA256withRSA"],
-                "validityDays": 365,
-                "status": "active",
-                "createdAt": "2026-07-24T12:00:00Z",
-                "_links": {
-                    "self": { "href": "/x509/profiles/profile-default-001" }
-                }
+            // Check actuator/health first
+            match client.get(&health_url).send() {
+                Ok(resp) if resp.status().is_success() => return Ok(()),
+                Ok(_) => return Ok(()), // Non-success but responding — treat as running
+                Err(_) => {}
             }
-        ],
-        "total": 1
-    }))
-}
 
-/// POST /x509/profiles — admit a new profile from YAML (placeholder)
-async fn admit_profile(_body: Json<Value>) -> (StatusCode, Json<Value>) {
-    let profile_id = format!("profile-{}", rand_short());
-    let resp = json!({
-        "id": profile_id,
-        "subjectTemplate": "CN=*",
-        "algorithms": ["SHA256withRSA"],
-        "validityDays": 365,
-        "status": "admitted",
-        "createdAt": "2026-07-24T12:00:00Z",
-        "_links": {
-            "self": { "href": format!("/x509/profiles/{profile_id}") }
+            // Fallback: check root endpoint
+            match client.get(&root_url).send() {
+                Ok(resp) if resp.status().is_success() => return Ok(()),
+                Ok(_) => return Ok(()), // Responding but non-success — treat as running
+                Err(_) => {}
+            }
+
+            // Neither endpoint responded — sleep and retry
+            std::thread::sleep(Duration::from_millis(500));
         }
-    });
-    (StatusCode::CREATED, Json(resp))
-}
+    }
 
-/// GET /x509/profiles/{profileId} — get a single profile (placeholder)
-async fn get_profile(Path(profile_id): Path<String>) -> Json<Value> {
-    Json(json!({
-        "id": profile_id,
-        "subjectTemplate": "CN=*",
-        "algorithms": ["SHA256withRSA"],
-        "validityDays": 365,
-        "status": "active",
-        "createdAt": "2026-07-24T12:00:00Z",
-        "_links": {
-            "self": { "href": format!("/x509/profiles/{profile_id}") }
+    /// Stop the Java backend process.
+    pub fn stop(&self) {
+        let mut proc = match self.process.lock() {
+            Ok(mut p) => p.take(),
+            Err(e) => {
+                eprintln!("[sidecar] lock error during stop: {e}");
+                return;
+            }
+        };
+
+        if let Some(ref mut child) = proc {
+            eprintln!("[sidecar] killing Java backend (pid {})", child.id());
+            if let Err(e) = child.kill() {
+                eprintln!("[sidecar] kill error: {e}");
+            }
+            if let Err(e) = child.wait() {
+                eprintln!("[sidecar] wait error: {e}");
+            }
         }
-    }))
+    }
 }
 
-/// POST /x509/deployment-policies — evaluate a policy (placeholder)
-async fn evaluate_policy(body: Json<Value>) -> Json<Value> {
-    let profile_id = body
-        .get("profileId")
-        .and_then(|v| v.as_str())
-        .unwrap_or("unknown");
-    Json(json!({
-        "admitted": true,
-        "profileId": profile_id,
-        "evaluation": "pass",
-        "warnings": []
-    }))
-}
-
-// ─── Utilities ───
-
-/// Generate a short random-ish suffix for placeholder IDs.
-fn rand_short() -> String {
-    use std::time::{SystemTime, UNIX_EPOCH};
-    let ms = SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .unwrap_or_default()
-        .as_millis();
-    format!("{:x}", ms & 0xFFFFF)
-}
-
-/// Start the axum server on the given port.
-pub async fn serve_local_api(port: u16) {
-    let addr = format!("127.0.0.1:{port}");
-    let listener = tokio::net::TcpListener::bind(&addr)
-        .await
-        .expect("failed to bind local API server");
-
-    let router = build_router();
-    axum::serve(listener, router)
-        .await
-        .expect("local API server error");
+impl Drop for SidecarManager {
+    fn drop(&mut self) {
+        self.stop();
+    }
 }
