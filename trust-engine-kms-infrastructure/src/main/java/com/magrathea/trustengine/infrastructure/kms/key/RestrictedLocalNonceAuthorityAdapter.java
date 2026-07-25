@@ -1,8 +1,8 @@
 package com.magrathea.trustengine.infrastructure.kms.key;
 
-import com.magrathea.trustengine.application.kms.key.EncryptionNonceAllocationFailureException;
-import com.magrathea.trustengine.application.kms.key.NonceAuthorityPort;
-import com.magrathea.trustengine.application.kms.key.RecoveredSecretCustodyContext;
+import com.magrathea.trustengine.application.kms.encryption.EncryptionNonceAllocationFailureException;
+import com.magrathea.trustengine.application.kms.encryption.NonceAuthorityPort;
+import com.magrathea.trustengine.application.kms.custody.RecoveredSecretCustodyContext;
 import com.magrathea.trustengine.kms.encryption.EncryptionNonceExhaustedException;
 import com.magrathea.trustengine.kms.encryption.NonceAuthority;
 import com.magrathea.trustengine.infrastructure.kms.encryption.NonceCodec;

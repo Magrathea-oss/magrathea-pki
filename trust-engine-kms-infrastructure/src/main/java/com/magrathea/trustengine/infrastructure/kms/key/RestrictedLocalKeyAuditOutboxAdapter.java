@@ -1,14 +1,14 @@
 package com.magrathea.trustengine.infrastructure.kms.key;
 
-import com.magrathea.trustengine.application.kms.key.AuditEventIdentityConflictException;
-import com.magrathea.trustengine.application.kms.key.KeyAuditEvent;
-import com.magrathea.trustengine.application.kms.key.KeyAuditEventType;
-import com.magrathea.trustengine.application.kms.key.KeyAuditPort;
-import com.magrathea.trustengine.application.kms.key.KeyAuditQueryPort;
-import com.magrathea.trustengine.application.kms.key.KeyDestructionAuditPort;
-import com.magrathea.trustengine.application.kms.key.KeyDestructionAuditOutcome;
-import com.magrathea.trustengine.application.kms.key.DecryptionTerminalAuditPort;
-import com.magrathea.trustengine.application.kms.key.EncryptionTerminalAuditPort;
+import com.magrathea.trustengine.application.kms.audit.AuditEventIdentityConflictException;
+import com.magrathea.trustengine.application.kms.audit.KeyAuditEvent;
+import com.magrathea.trustengine.application.kms.audit.KeyAuditEventType;
+import com.magrathea.trustengine.application.kms.audit.KeyAuditPort;
+import com.magrathea.trustengine.application.kms.audit.KeyAuditQueryPort;
+import com.magrathea.trustengine.application.kms.audit.KeyDestructionAuditPort;
+import com.magrathea.trustengine.application.kms.destruction.KeyDestructionAuditOutcome;
+import com.magrathea.trustengine.application.kms.encryption.DecryptionTerminalAuditPort;
+import com.magrathea.trustengine.application.kms.encryption.EncryptionTerminalAuditPort;
 import com.magrathea.trustengine.kms.encryption.AesKeyUseAuditEvent;
 import com.magrathea.trustengine.kms.encryption.AesKeyUseAuditEventType;
 import com.magrathea.trustengine.kms.encryption.AesKeyUseAuditOutcome;

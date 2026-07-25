@@ -1,7 +1,7 @@
 package com.magrathea.trustengine.infrastructure.kms.key;
 
-import com.magrathea.trustengine.application.kms.key.KeyAuditEventType;
-import com.magrathea.trustengine.application.kms.key.KeyDestructionAuditOutcome;
+import com.magrathea.trustengine.application.kms.audit.KeyAuditEventType;
+import com.magrathea.trustengine.application.kms.destruction.KeyDestructionAuditOutcome;
 import com.magrathea.trustengine.kms.key.DestructionOperationId;
 import com.magrathea.trustengine.kms.key.KeyHandle;
 import java.time.Instant;

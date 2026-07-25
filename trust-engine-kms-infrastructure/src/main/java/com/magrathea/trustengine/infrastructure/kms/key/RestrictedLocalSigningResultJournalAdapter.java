@@ -1,15 +1,15 @@
 package com.magrathea.trustengine.infrastructure.kms.key;
 
-import com.magrathea.trustengine.application.kms.key.CommittedAuditedSigningOperation;
-import com.magrathea.trustengine.application.kms.key.CommittedSigningOperation;
-import com.magrathea.trustengine.application.kms.key.CommittedSigningReservation;
-import com.magrathea.trustengine.application.kms.key.SigningJournalCapacityExhaustedException;
-import com.magrathea.trustengine.application.kms.key.SigningJournalIntegrityException;
-import com.magrathea.trustengine.application.kms.key.SigningOperationIdConflictException;
-import com.magrathea.trustengine.application.kms.key.SigningResultJournal;
-import com.magrathea.trustengine.application.kms.key.SigningResultJournalKeyProvider;
-import com.magrathea.trustengine.application.kms.key.SigningResultJournalKeys;
-import com.magrathea.trustengine.application.kms.key.SigningResultReplayUnavailableException;
+import com.magrathea.trustengine.application.kms.signing.CommittedAuditedSigningOperation;
+import com.magrathea.trustengine.application.kms.signing.CommittedSigningOperation;
+import com.magrathea.trustengine.application.kms.signing.CommittedSigningReservation;
+import com.magrathea.trustengine.application.kms.signing.SigningJournalCapacityExhaustedException;
+import com.magrathea.trustengine.application.kms.signing.SigningJournalIntegrityException;
+import com.magrathea.trustengine.application.kms.signing.SigningOperationIdConflictException;
+import com.magrathea.trustengine.application.kms.signing.SigningResultJournal;
+import com.magrathea.trustengine.application.kms.signing.SigningResultJournalKeyProvider;
+import com.magrathea.trustengine.application.kms.signing.SigningResultJournalKeys;
+import com.magrathea.trustengine.application.kms.signing.SigningResultReplayUnavailableException;
 import com.magrathea.trustengine.kms.key.KeyHandle;
 import com.magrathea.trustengine.kms.signing.SigningFailureCode;
 import com.magrathea.trustengine.kms.signing.SigningFailureResult;

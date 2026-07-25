@@ -1,6 +1,6 @@
 package com.magrathea.trustengine.infrastructure.kms.key;
 
-import com.magrathea.trustengine.application.kms.key.PlaintextPrivateKeyCustodyConstraint;
+import com.magrathea.trustengine.application.kms.custody.PlaintextPrivateKeyCustodyConstraint;
 
 /** Typed startup refusal caused by unsafe restricted plaintext custody configuration or policy. */
 public final class PlaintextCustodyConfigurationFailure extends RuntimeException {

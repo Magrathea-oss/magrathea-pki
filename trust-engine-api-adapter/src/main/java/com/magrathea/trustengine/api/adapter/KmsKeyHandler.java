@@ -1,18 +1,18 @@
 package com.magrathea.trustengine.api.adapter;
 
-import com.magrathea.trustengine.application.kms.key.ContentSigningAlgorithm;
-import com.magrathea.trustengine.application.kms.key.ContentVerificationResult;
-import com.magrathea.trustengine.application.kms.key.DestroyKeyCommand;
-import com.magrathea.trustengine.application.kms.key.DestroyKeyUseCase;
-import com.magrathea.trustengine.application.kms.key.GenerateKeyCommand;
-import com.magrathea.trustengine.application.kms.key.GenerateKeyResult;
-import com.magrathea.trustengine.application.kms.key.GenerateKeyUseCase;
-import com.magrathea.trustengine.application.kms.key.KeyNotUsableException;
-import com.magrathea.trustengine.application.kms.key.KeyUsageDeniedException;
-import com.magrathea.trustengine.application.kms.key.RecoverableKeyCustodyPort;
-import com.magrathea.trustengine.application.kms.key.RecoveredCustodiedKey;
-import com.magrathea.trustengine.application.kms.key.SignContentUseCase;
-import com.magrathea.trustengine.application.kms.key.VerifyContentUseCase;
+import com.magrathea.trustengine.application.kms.signing.ContentSigningAlgorithm;
+import com.magrathea.trustengine.application.kms.signing.ContentVerificationResult;
+import com.magrathea.trustengine.application.kms.destruction.DestroyKeyCommand;
+import com.magrathea.trustengine.application.kms.destruction.DestroyKeyUseCase;
+import com.magrathea.trustengine.application.kms.lifecycle.GenerateKeyCommand;
+import com.magrathea.trustengine.application.kms.lifecycle.GenerateKeyResult;
+import com.magrathea.trustengine.application.kms.lifecycle.GenerateKeyUseCase;
+import com.magrathea.trustengine.application.kms.lifecycle.KeyNotUsableException;
+import com.magrathea.trustengine.application.kms.lifecycle.KeyUsageDeniedException;
+import com.magrathea.trustengine.application.kms.custody.RecoverableKeyCustodyPort;
+import com.magrathea.trustengine.application.kms.custody.RecoveredCustodiedKey;
+import com.magrathea.trustengine.application.kms.signing.SignContentUseCase;
+import com.magrathea.trustengine.application.kms.signing.VerifyContentUseCase;
 import com.magrathea.trustengine.kms.key.DestructionOperationId;
 import com.magrathea.trustengine.kms.key.KeyHandle;
 import com.magrathea.trustengine.kms.key.KmsKeyAlgorithm;
@@ -156,7 +156,7 @@ public final class KmsKeyHandler {
         } catch (IllegalArgumentException e) {
             return Mono.error(new ResponseStatusException(
                     HttpStatus.NOT_FOUND, "Key not found: " + keyId, e));
-        } catch (com.magrathea.trustengine.application.kms.key.KeyAlreadyDestroyedException e) {
+        } catch (com.magrathea.trustengine.application.kms.lifecycle.KeyAlreadyDestroyedException e) {
             return Mono.error(new ResponseStatusException(
                     HttpStatus.CONFLICT, e.getMessage(), e));
         } catch (Exception e) {

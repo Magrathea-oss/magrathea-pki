@@ -1,8 +1,8 @@
 package com.magrathea.trustengine.infrastructure.kms.key;
 
-import com.magrathea.trustengine.application.kms.key.AesGcmEncryptionPort;
-import com.magrathea.trustengine.application.kms.key.AesGcmEncryptionResult;
-import com.magrathea.trustengine.application.kms.key.EncryptionProviderFailureException;
+import com.magrathea.trustengine.application.kms.encryption.AesGcmEncryptionPort;
+import com.magrathea.trustengine.application.kms.encryption.AesGcmEncryptionResult;
+import com.magrathea.trustengine.application.kms.encryption.EncryptionProviderFailureException;
 import com.magrathea.trustengine.kms.encryption.KmsEncryptionScheme;
 import com.magrathea.trustengine.kms.encryption.AuditEnvelope;
 import com.magrathea.trustengine.kms.key.KeyHandle;

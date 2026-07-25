@@ -1,8 +1,8 @@
 package com.magrathea.trustengine.infrastructure.kms.key;
 
-import com.magrathea.trustengine.application.kms.key.PolicyDenialAuditCommitFailureException;
-import com.magrathea.trustengine.application.kms.key.PolicyDenialAuditPort;
-import com.magrathea.trustengine.application.kms.key.PolicyEvaluationIdConflictException;
+import com.magrathea.trustengine.application.kms.audit.PolicyDenialAuditCommitFailureException;
+import com.magrathea.trustengine.application.kms.audit.PolicyDenialAuditPort;
+import com.magrathea.trustengine.application.kms.audit.PolicyEvaluationIdConflictException;
 import com.magrathea.trustengine.kms.key.KeyHandle;
 import com.magrathea.trustengine.kms.policy.PolicyAuditEventType;
 import com.magrathea.trustengine.kms.policy.PolicyDenialEvent;

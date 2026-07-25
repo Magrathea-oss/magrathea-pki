@@ -1,8 +1,8 @@
 package com.magrathea.trustengine.infrastructure.kms.key;
 
-import com.magrathea.trustengine.application.kms.key.ContentSigningAlgorithm;
-import com.magrathea.trustengine.application.kms.key.ContentSigningProviderPort;
-import com.magrathea.trustengine.application.kms.key.SigningProviderFailureException;
+import com.magrathea.trustengine.application.kms.signing.ContentSigningAlgorithm;
+import com.magrathea.trustengine.application.kms.signing.ContentSigningProviderPort;
+import com.magrathea.trustengine.application.kms.signing.SigningProviderFailureException;
 import com.magrathea.trustengine.kms.key.KeyHandle;
 import java.security.GeneralSecurityException;
 import java.security.Signature;

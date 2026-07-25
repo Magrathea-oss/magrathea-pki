@@ -1,7 +1,7 @@
 package com.magrathea.trustengine.infrastructure.kms.key;
 
-import com.magrathea.trustengine.application.kms.key.AuditedSigningProtocolLock;
-import com.magrathea.trustengine.application.kms.key.SigningJournalLockUnavailableException;
+import com.magrathea.trustengine.application.kms.signing.AuditedSigningProtocolLock;
+import com.magrathea.trustengine.application.kms.signing.SigningJournalLockUnavailableException;
 import java.io.IOException;
 import java.nio.channels.FileChannel;
 import java.nio.channels.FileLock;

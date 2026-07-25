@@ -1,9 +1,9 @@
 package com.magrathea.trustengine.infrastructure.kms.key;
 
-import com.magrathea.trustengine.application.kms.key.SigningJournalIntegrityException;
-import com.magrathea.trustengine.application.kms.key.SigningResultJournalKeyProvider;
-import com.magrathea.trustengine.application.kms.key.SigningResultJournalKeys;
-import com.magrathea.trustengine.application.kms.key.SigningResultReplayUnavailableException;
+import com.magrathea.trustengine.application.kms.signing.SigningJournalIntegrityException;
+import com.magrathea.trustengine.application.kms.signing.SigningResultJournalKeyProvider;
+import com.magrathea.trustengine.application.kms.signing.SigningResultJournalKeys;
+import com.magrathea.trustengine.application.kms.signing.SigningResultReplayUnavailableException;
 import com.magrathea.trustengine.kms.signing.SigningOperationId;
 import java.io.ByteArrayOutputStream;
 import java.io.DataOutputStream;

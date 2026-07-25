@@ -1,12 +1,12 @@
 package com.magrathea.trustengine.infrastructure.kms.key;
 
-import com.magrathea.trustengine.application.kms.key.SigningAuditCommitFailureException;
-import com.magrathea.trustengine.application.kms.key.SigningAuditEvent;
-import com.magrathea.trustengine.application.kms.key.SigningAuditPort;
-import com.magrathea.trustengine.application.kms.key.SigningFailureAuditEvent;
-import com.magrathea.trustengine.application.kms.key.SigningIntentAuditEvent;
-import com.magrathea.trustengine.application.kms.key.SigningSuccessAuditEvent;
-import com.magrathea.trustengine.application.kms.key.SigningUncertainAuditEvent;
+import com.magrathea.trustengine.application.kms.signing.SigningAuditCommitFailureException;
+import com.magrathea.trustengine.application.kms.audit.SigningAuditEvent;
+import com.magrathea.trustengine.application.kms.audit.SigningAuditPort;
+import com.magrathea.trustengine.application.kms.audit.SigningFailureAuditEvent;
+import com.magrathea.trustengine.application.kms.audit.SigningIntentAuditEvent;
+import com.magrathea.trustengine.application.kms.audit.SigningSuccessAuditEvent;
+import com.magrathea.trustengine.application.kms.audit.SigningUncertainAuditEvent;
 import com.magrathea.trustengine.kms.key.KeyHandle;
 import com.magrathea.trustengine.kms.signing.SigningAuditEventId;
 import com.magrathea.trustengine.kms.signing.SigningAuditEventPhase;

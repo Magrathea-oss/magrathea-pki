@@ -1,10 +1,10 @@
 package com.magrathea.trustengine.infrastructure.kms.key;
 
-import com.magrathea.trustengine.application.kms.key.KeyDestructionRecoveryState;
-import com.magrathea.trustengine.application.kms.key.KeyDestructionTombstone;
-import com.magrathea.trustengine.application.kms.key.KeyMaterialDestructionReceipt;
-import com.magrathea.trustengine.application.kms.key.RecoveredCustodiedKey;
-import com.magrathea.trustengine.application.kms.key.RecoveredSecretCustodyContext;
+import com.magrathea.trustengine.application.kms.destruction.KeyDestructionRecoveryState;
+import com.magrathea.trustengine.application.kms.destruction.KeyDestructionTombstone;
+import com.magrathea.trustengine.application.kms.destruction.KeyMaterialDestructionReceipt;
+import com.magrathea.trustengine.application.kms.custody.RecoveredCustodiedKey;
+import com.magrathea.trustengine.application.kms.custody.RecoveredSecretCustodyContext;
 import com.magrathea.trustengine.kms.key.DestructionOperationId;
 import com.magrathea.trustengine.kms.key.KeyHandle;
 import com.magrathea.trustengine.kms.key.KeyLifecycleState;
