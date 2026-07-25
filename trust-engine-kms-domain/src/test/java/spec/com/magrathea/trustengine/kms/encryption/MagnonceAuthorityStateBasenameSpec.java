@@ -1,6 +1,6 @@
 package spec.com.magrathea.trustengine.kms.encryption;
 
-import com.magrathea.trustengine.kms.encryption.MagnonceAuthority;
+import com.magrathea.trustengine.kms.encryption.NonceAuthority;
 import com.magrathea.trustengine.kms.encryption.MagnonceAuthorityStateBasename;
 import com.magrathea.trustengine.kms.encryption.MagnonceAuthorityStateBasename.State;
 import com.magrathea.trustengine.kms.encryption.NonceFixedField;
@@ -15,23 +15,23 @@ public class MagnonceAuthorityStateBasenameSpec extends MagnonceAuthorityStateBa
     private static final UUID TOKEN = UUID.fromString("123e4567-e89b-42d3-a456-426614174000");
     private static final String OPEN_ZERO =
             "magnonce-v1-OPEN-0000000000-123e4567-e89b-42d3-a456-426614174000-"
-                    + "3483adb596f3262d1a69e7cf0f146fca9612ec0efd47291ec9b30a120396c881.authority";
+                    + "2475116d69cfe0b8587b8c39e4171e0aaf5803d9810f11a8ce651f3c83d5aefb.authority";
     private static final String OPEN_LAST =
             "magnonce-v1-OPEN-4294967295-123e4567-e89b-42d3-a456-426614174000-"
-                    + "3287e968bd729b7a4d9a1c6d5d447a343dc19d9365e982db5359857b00bb244c.authority";
+                    + "88daec4b45197689dfb765e2921461eec3a6db6d4b1ac7405e2983229a88e6a8.authority";
     private static final String CLOSED_ZERO =
             "magnonce-v1-CLOSED-0000000000-123e4567-e89b-42d3-a456-426614174000-"
-                    + "f20ed17ecb8185848bb1c2a70fe69a98fb10d33742c04d1f463077033f700726.authority";
+                    + "651d3727199df4bded2860d1779eb9eee5c821d93adde0a70c3e513b5e38a338.authority";
     private static final String CLOSED_TERMINAL =
             "magnonce-v1-CLOSED-4294967296-123e4567-e89b-42d3-a456-426614174000-"
-                    + "86cc491bfa867c670892f274816ef74488eb6b82c283812c7cbc71c7202c20a5.authority";
+                    + "e04a8837ce75cbbad026be2c040cfea1de22274af28c92b5ceb229e97d5ed626.authority";
 
     /**
      * Accepted ADR 0013; REQ-KMS-ENCRYPTION-005 cases 01, 18, 19, 22, 23, and 34 —
      * features/kms/key-encryption.feature.
      */
-    public void it_represents_only_canonical_checksum_bound_magnonce_authority_state_basenames() {
-        MagnonceAuthority authority = canonicalAuthority();
+    public void it_represents_only_canonical_checksum_bound_nonce_authority_state_basenames() {
+        NonceAuthority authority = canonicalAuthority();
 
         shouldBeARecord();
         beConstructedWith(authority, State.OPEN, 0L, TOKEN);
@@ -82,7 +82,7 @@ public class MagnonceAuthorityStateBasenameSpec extends MagnonceAuthorityStateBa
                 0L,
                 UUID.fromString("123e4567-e89b-42d3-7456-426614174000")));
 
-        MagnonceAuthority otherAuthority = new MagnonceAuthority(
+        NonceAuthority otherAuthority = new NonceAuthority(
                 new KeyHandle("key-e\u0301"),
                 new NonceFixedField(new byte[] {0, 1, 2, 3, 4, 5, 6, 7}));
         assertInvalid(() -> MagnonceAuthorityStateBasename.parse(otherAuthority, OPEN_ZERO));
@@ -101,8 +101,8 @@ public class MagnonceAuthorityStateBasenameSpec extends MagnonceAuthorityStateBa
                 OPEN_ZERO.replace("123e4567", "123E4567"),
                 OPEN_ZERO.replace("-42d3-", "-52d3-"),
                 OPEN_ZERO.replace("-a456-", "-7456-"),
-                OPEN_ZERO.replace("3483adb5", "3483ADB5"),
-                OPEN_ZERO.replace("3483adb5", "0483adb5"),
+                OPEN_ZERO.replace("2475116d", "2475116D"),
+                OPEN_ZERO.replace("2475116d", "1475116d"),
                 OPEN_ZERO.replace(".authority", ".AUTHORITY"),
                 OPEN_ZERO + " ")) {
             assertInvalid(() -> MagnonceAuthorityStateBasename.parse(authority, invalid));
@@ -114,7 +114,7 @@ public class MagnonceAuthorityStateBasenameSpec extends MagnonceAuthorityStateBa
      * features/kms/key-encryption.feature.
      */
     public void it_reserves_the_current_open_counter_into_a_nonce_and_checksum_bound_successor() {
-        MagnonceAuthority authority = canonicalAuthority();
+        NonceAuthority authority = canonicalAuthority();
         MagnonceAuthorityStateBasename initial =
                 new MagnonceAuthorityStateBasename(authority, State.OPEN, 0L, TOKEN);
         UUID firstSuccessorToken =
@@ -130,7 +130,7 @@ public class MagnonceAuthorityStateBasenameSpec extends MagnonceAuthorityStateBa
         shouldEqual(
                 first.successor().value(),
                 "magnonce-v1-OPEN-0000000001-223e4567-e89b-42d3-a456-426614174001-"
-                        + "fc5c6f3654cd2bd8f1e3807c78fca7998177c8ca2b53f31c7bf23964cd3f53a8"
+                        + "728c468a46610ce523f69223bbdee238786cdedaf0a790c0c3af122bc15d28ca"
                         + ".authority");
         shouldEqual(
                 MagnonceAuthorityStateBasename.parse(authority, first.successor().value()),
@@ -157,7 +157,7 @@ public class MagnonceAuthorityStateBasenameSpec extends MagnonceAuthorityStateBa
         shouldEqual(
                 bigEndian.successor().value(),
                 "magnonce-v1-OPEN-0016909061-323e4567-e89b-42d3-a456-426614174002-"
-                        + "6892c39b4a6d05d4494f4359ac9df304aa918914d4b1acdd767764899cf05b95"
+                        + "8f4a4c678ae731dc4e32ccee2df81dadd5ef18457034c3d03066f5c32a99d0b9"
                         + ".authority");
 
         UUID finalSuccessorToken =
@@ -178,7 +178,7 @@ public class MagnonceAuthorityStateBasenameSpec extends MagnonceAuthorityStateBa
         shouldEqual(
                 last.successor().value(),
                 "magnonce-v1-CLOSED-4294967296-423e4567-e89b-42d3-a456-426614174003-"
-                        + "24ec9ea8db82b0212521f9be1e8ba01a38047e68e2c7a52f742aa4b30960bdf5"
+                        + "b3f977b949fb438057448d231587c286bee5576cbd97d9c421173debc81340bf"
                         + ".authority");
 
         assertInvalid(() -> initial.reserve(TOKEN));
@@ -197,7 +197,7 @@ public class MagnonceAuthorityStateBasenameSpec extends MagnonceAuthorityStateBa
      * features/kms/key-encryption.feature.
      */
     public void it_distinguishes_terminal_exhaustion_from_lifecycle_closed_allocation() {
-        MagnonceAuthority authority = canonicalAuthority();
+        NonceAuthority authority = canonicalAuthority();
         MagnonceAuthorityStateBasename terminal = new MagnonceAuthorityStateBasename(
                 authority, State.CLOSED, 4_294_967_296L, TOKEN);
 
@@ -222,7 +222,7 @@ public class MagnonceAuthorityStateBasenameSpec extends MagnonceAuthorityStateBa
      * features/kms/key-encryption.feature.
      */
     public void it_closes_admission_without_consuming_a_counter_and_keeps_closed_state_unchanged() {
-        MagnonceAuthority authority = canonicalAuthority();
+        NonceAuthority authority = canonicalAuthority();
         MagnonceAuthorityStateBasename open = new MagnonceAuthorityStateBasename(
                 authority, State.OPEN, 16_909_060L, TOKEN);
         UUID closureToken = UUID.fromString("523e4567-e89b-42d3-a456-426614174004");
@@ -235,7 +235,7 @@ public class MagnonceAuthorityStateBasenameSpec extends MagnonceAuthorityStateBa
         shouldEqual(
                 closed.value(),
                 "magnonce-v1-CLOSED-0016909060-523e4567-e89b-42d3-a456-426614174004-"
-                        + "d2d91bb6a8f7c9f4a640695b94efe9443144b9b0a3b72016681ad6b9881efb6c"
+                        + "6b0cb3e67cbc4f1d5204462c56d373d5037511d4b0e172795e4c3843a31c22bf"
                         + ".authority");
         shouldEqual(MagnonceAuthorityStateBasename.parse(authority, closed.value()), closed);
 
@@ -268,15 +268,15 @@ public class MagnonceAuthorityStateBasenameSpec extends MagnonceAuthorityStateBa
     }
 
     private void assertRoundTrip(
-            MagnonceAuthority authority, State state, long nextCounter, String expectedValue) {
+            NonceAuthority authority, State state, long nextCounter, String expectedValue) {
         MagnonceAuthorityStateBasename basename =
                 new MagnonceAuthorityStateBasename(authority, state, nextCounter, TOKEN);
         shouldEqual(basename.value(), expectedValue);
         shouldEqual(MagnonceAuthorityStateBasename.parse(authority, expectedValue), basename);
     }
 
-    private MagnonceAuthority canonicalAuthority() {
-        return new MagnonceAuthority(
+    private NonceAuthority canonicalAuthority() {
+        return new NonceAuthority(
                 new KeyHandle("key-e\u0301"),
                 new NonceFixedField(new byte[] {0, 1, 2, 3, 4, 5, 6, (byte) 255}));
     }
@@ -293,7 +293,7 @@ public class MagnonceAuthorityStateBasenameSpec extends MagnonceAuthorityStateBa
     private void assertExhausted(Runnable operation) {
         try {
             operation.run();
-            throw new AssertionError("Expected terminal MAGNONCE exhaustion");
+            throw new AssertionError("Expected terminal nonce exhaustion");
         } catch (RuntimeException exhaustion) {
             shouldEqual(
                     exhaustion.getClass().getName(),
@@ -306,7 +306,7 @@ public class MagnonceAuthorityStateBasenameSpec extends MagnonceAuthorityStateBa
     private void assertInvalid(Runnable operation) {
         try {
             operation.run();
-            throw new AssertionError("Expected an invalid MAGNONCE authority-state basename");
+            throw new AssertionError("Expected an invalid nonce authority-state basename");
         } catch (IllegalArgumentException invalidBasename) {
             shouldEqual(
                     invalidBasename.getClass().getName(),
@@ -325,7 +325,7 @@ public class MagnonceAuthorityStateBasenameSpec extends MagnonceAuthorityStateBa
         try {
             return (String) failure.getClass().getMethod("code").invoke(failure);
         } catch (NoSuchMethodException | IllegalAccessException | InvocationTargetException cause) {
-            throw new AssertionError("Expected a stable typed MAGNONCE failure", cause);
+            throw new AssertionError("Expected a stable typed failure", cause);
         }
     }
 }

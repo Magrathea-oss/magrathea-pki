@@ -2,6 +2,9 @@ package com.magrathea.trustengine.kms.signing;
 
 import com.magrathea.trustengine.kms.key.KeyHandle;
 
+import java.nio.CharBuffer;
+import java.nio.charset.CharacterCodingException;
+import java.nio.charset.CodingErrorAction;
 import java.nio.charset.StandardCharsets;
 
 public record SigningRequestBinding(
@@ -17,11 +20,23 @@ public record SigningRequestBinding(
         if (operationId == null
                 || callerIdentity == null
                 || callerIdentity.isBlank()
-                || callerIdentity.getBytes(StandardCharsets.UTF_8).length > MAX_CALLER_IDENTITY_BYTES
+                || utf8Length(callerIdentity) > MAX_CALLER_IDENTITY_BYTES
                 || keyHandle == null
                 || operationKind == null
                 || signingScheme == null
                 || fingerprint == null) {
+            throw new InvalidSigningRequestBindingException();
+        }
+    }
+
+    private static int utf8Length(String value) {
+        try {
+            return StandardCharsets.UTF_8.newEncoder()
+                    .onMalformedInput(CodingErrorAction.REPORT)
+                    .onUnmappableCharacter(CodingErrorAction.REPORT)
+                    .encode(CharBuffer.wrap(value))
+                    .remaining();
+        } catch (CharacterCodingException malformedValue) {
             throw new InvalidSigningRequestBindingException();
         }
     }

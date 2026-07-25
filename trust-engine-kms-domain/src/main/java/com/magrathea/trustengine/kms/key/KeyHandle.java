@@ -14,12 +14,12 @@ public record KeyHandle(String token) {
         if (token.isEmpty()) {
             throw new InvalidKeyHandleException();
         }
-        if (strictUtf8Length(token) > MAX_TOKEN_UTF8_BYTES) {
+        if (utf8Length(token) > MAX_TOKEN_UTF8_BYTES) {
             throw new InvalidKeyHandleException();
         }
     }
 
-    private static int strictUtf8Length(String token) {
+    private static int utf8Length(String token) {
         try {
             return StandardCharsets.UTF_8.newEncoder()
                     .onMalformedInput(CodingErrorAction.REPORT)

@@ -12,7 +12,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 public record MagnonceAuthorityStateBasename(
-        MagnonceAuthority authority, State state, long nextCounter, UUID token) {
+        NonceAuthority authority, State state, long nextCounter, UUID token) {
     private static final byte[] CHECKSUM_DOMAIN =
             "MAGNONCE-STATE-NAME-V1".getBytes(StandardCharsets.US_ASCII);
     private static final Pattern CANONICAL_VALUE = Pattern.compile(
@@ -20,7 +20,6 @@ public record MagnonceAuthorityStateBasename(
                     + "([0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-"
                     + "[0-9a-f]{12})-([0-9a-f]{64})\\.authority");
     private static final long TERMINAL_COUNTER = 4_294_967_296L;
-    private static final int AUTHORITY_CHECKSUM_LENGTH = 32;
 
     public MagnonceAuthorityStateBasename {
         if (authority == null
@@ -45,7 +44,7 @@ public record MagnonceAuthorityStateBasename(
     }
 
     public static MagnonceAuthorityStateBasename parse(
-            MagnonceAuthority authority, String value) {
+            NonceAuthority authority, String value) {
         if (authority == null || value == null) {
             throw new InvalidMagnonceAuthorityStateBasenameException();
         }
@@ -116,11 +115,12 @@ public record MagnonceAuthorityStateBasename(
     }
 
     private String checksum() {
-        byte[] encodedAuthority = authority.encode();
-        byte[] authorityChecksum = Arrays.copyOfRange(
-                encodedAuthority,
-                encodedAuthority.length - AUTHORITY_CHECKSUM_LENGTH,
-                encodedAuthority.length);
+        byte[] keyHandleBytes = authority.keyHandle().token().getBytes(StandardCharsets.UTF_8);
+        byte[] fixedFieldBytes = authority.fixedField().bytes();
+        ByteBuffer authorityContent = ByteBuffer.allocate(
+                keyHandleBytes.length + fixedFieldBytes.length)
+                .put(keyHandleBytes)
+                .put(fixedFieldBytes);
         ByteBuffer dynamicState = ByteBuffer.allocate(1 + Long.BYTES + 2 * Long.BYTES)
                 .put((byte) (state == State.OPEN ? 0 : 1))
                 .putLong(nextCounter)
@@ -129,7 +129,7 @@ public record MagnonceAuthorityStateBasename(
         try {
             MessageDigest digest = MessageDigest.getInstance("SHA-256");
             digest.update(CHECKSUM_DOMAIN);
-            digest.update(authorityChecksum);
+            digest.update(authorityContent.array());
             return HexFormat.of().formatHex(digest.digest(dynamicState.array()));
         } catch (NoSuchAlgorithmException unavailableSha256) {
             throw new IllegalStateException("SHA-256 is unavailable", unavailableSha256);
