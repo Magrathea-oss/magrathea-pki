@@ -1,24 +1,23 @@
 package com.magrathea.trustengine.infrastructure.x509.profile;
 
-import com.magrathea.trustengine.application.x509.profile.CertificateProfileAdmissionFailure;
-import com.magrathea.trustengine.application.x509.profile.CertificateProfileAdmissionFailureCode;
-import com.magrathea.trustengine.application.x509.profile.CertificateProfileAdmissionResult;
-import com.magrathea.trustengine.application.x509.profile.CertificateProfileYamlAdmissionPort;
+import com.magrathea.trustengine.application.x509.profile.CertificateProfileRepositoryPort;
 import com.magrathea.trustengine.x509.profile.BasicConstraints;
 import com.magrathea.trustengine.x509.profile.CertificateProfile;
-import com.magrathea.trustengine.x509.profile.CertificateProfileIdentity;
+import com.magrathea.trustengine.x509.profile.CertificateProfileId;
 import com.magrathea.trustengine.x509.profile.ExtendedKeyUsage;
 import com.magrathea.trustengine.x509.profile.KeyUsage;
 import com.magrathea.trustengine.x509.profile.SubjectPublicKeyProfile;
 import com.magrathea.trustengine.x509.profile.SubjectTemplate;
 import com.magrathea.trustengine.x509.profile.ValidityDays;
 import java.io.ByteArrayInputStream;
+import java.io.InputStream;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import org.snakeyaml.engine.v2.api.LoadSettings;
@@ -36,12 +35,16 @@ import org.snakeyaml.engine.v2.nodes.Tag;
 import org.snakeyaml.engine.v2.schema.JsonSchema;
 
 /**
- * SnakeYAML Engine 3.0.1 outbound adapter for bounded CertificateProfile YAML admission.
+ * SnakeYAML Engine 3.0.1 YAML-backed repository for {@link CertificateProfile} loading.
  *
- * <p>The event and composition passes receive fresh streams over the same retained byte array,
- * as required by ADR 0005.
+ * <p>Loads certificate profiles from YAML resources on construction and serves them
+ * via the {@link CertificateProfileRepositoryPort} interface. Each YAML resource is
+ * strictly validated — rejected resources are skipped with logged warnings.
+ *
+ * <p>Implements the repository pattern: loads profiles from YAML files and provides
+ * read-only access by ID or full listing.
  */
-public final class SnakeYamlCertificateProfileAdmissionAdapter implements CertificateProfileYamlAdmissionPort {
+public final class SnakeYamlCertificateProfileAdmissionAdapter implements CertificateProfileRepositoryPort {
     private static final int MAX_INPUT_BYTES = 64 * 1024;
     private static final int MAX_CODE_POINTS = 64 * 1024;
     private static final int MAX_DEPTH = 16;
@@ -70,31 +73,89 @@ public final class SnakeYamlCertificateProfileAdmissionAdapter implements Certif
             .setCodePointLimit(MAX_CODE_POINTS)
             .build();
 
-    @Override
-    public CertificateProfileAdmissionResult admit(byte[] retainedYamlBytes) {
-        if (retainedYamlBytes.length > MAX_INPUT_BYTES) {
-            return rejected(CertificateProfileAdmissionFailureCode.RESOURCE_LIMIT_EXCEEDED, "input");
-        }
+    private final Map<CertificateProfileId, CertificateProfile> profiles = new ConcurrentHashMap<>();
 
-        try {
-            preflight(retainedYamlBytes);
-            Node root = new Compose(settings)
-                    .composeInputStream(new ByteArrayInputStream(retainedYamlBytes))
-                    .orElseThrow(() -> new AdmissionRejected(
-                            CertificateProfileAdmissionFailureCode.INVALID_YAML, "document"));
-            inspectComposedNode(root, 1, new NodeCounter());
-            rejectUnknownTopLevelFields(root);
-            rejectExplicitNulls(root);
-            rejectDuplicateSetMembers(root);
-            rejectUnknownEnumTokens(root);
-            CertificateProfile certificateProfile = mapCertificateProfile(root);
-            CertificateProfileIdentity identity = certificateProfile.identity();
-            return CertificateProfileAdmissionResult.admitted(certificateProfile, identity);
-        } catch (AdmissionRejected rejection) {
-            return rejected(rejection.code, rejection.fieldName);
-        } catch (RuntimeException parserFailure) {
-            return rejected(CertificateProfileAdmissionFailureCode.INVALID_YAML, "document");
+    /**
+     * Constructs a repository that loads certificate profiles from the given classpath
+     * YAML resources. Each resource is strictly validated; invalid resources are skipped.
+     *
+     * @param yamlResourcePaths classpath paths to YAML profile definition files
+     */
+    public SnakeYamlCertificateProfileAdmissionAdapter(String... yamlResourcePaths) {
+        for (String path : yamlResourcePaths) {
+            try {
+                byte[] yamlBytes = loadResource(path);
+                CertificateProfile profile = parseYaml(yamlBytes);
+                CertificateProfileId profileId = profile.identity().certificateProfileId();
+                profiles.put(profileId, profile);
+            } catch (RuntimeException e) {
+                // Log and skip invalid YAML resources
+                System.Logger logger = System.getLogger(getClass().getName());
+                logger.log(System.Logger.Level.WARNING,
+                        "Skipping invalid YAML resource: " + path + " — " + e.getMessage());
+            }
         }
+    }
+
+    /**
+     * Constructs a repository with no pre-loaded profiles. Profiles can be loaded
+     * programmatically or via subclass extension.
+     */
+    public SnakeYamlCertificateProfileAdmissionAdapter() {
+        // No pre-loaded profiles; intended for testing or dynamic loading
+    }
+
+    @Override
+    public Optional<CertificateProfile> findById(CertificateProfileId profileId) {
+        return Optional.ofNullable(profiles.get(profileId));
+    }
+
+    @Override
+    public List<CertificateProfile> findAll() {
+        return List.copyOf(profiles.values());
+    }
+
+    /**
+     * Adds a profile directly from parsed YAML bytes. Used for programmatic loading.
+     *
+     * @param yamlBytes the YAML bytes to parse and store
+     * @return the parsed certificate profile
+     * @throws IllegalArgumentException if YAML parsing fails
+     */
+    public CertificateProfile addFromYaml(byte[] yamlBytes) {
+        CertificateProfile profile = parseYaml(yamlBytes);
+        CertificateProfileId profileId = profile.identity().certificateProfileId();
+        profiles.put(profileId, profile);
+        return profile;
+    }
+
+    private byte[] loadResource(String path) {
+        InputStream resource = getClass().getClassLoader().getResourceAsStream(path);
+        if (resource == null) {
+            throw new IllegalArgumentException("YAML resource not found: " + path);
+        }
+        try {
+            byte[] bytes = resource.readAllBytes();
+            if (bytes.length > MAX_INPUT_BYTES) {
+                throw new IllegalArgumentException("Resource exceeds max input size: " + path);
+            }
+            return bytes;
+        } catch (java.io.IOException e) {
+            throw new RuntimeException("Failed to read YAML resource: " + path, e);
+        }
+    }
+
+    private CertificateProfile parseYaml(byte[] retainedYamlBytes) {
+        preflight(retainedYamlBytes);
+        Node root = new Compose(settings)
+                .composeInputStream(new ByteArrayInputStream(retainedYamlBytes))
+                .orElseThrow(() -> new ParseException("Invalid YAML document"));
+        inspectComposedNode(root, 1, new NodeCounter());
+        rejectUnknownTopLevelFields(root);
+        rejectExplicitNulls(root);
+        rejectDuplicateSetMembers(root);
+        rejectUnknownEnumTokens(root);
+        return mapCertificateProfile(root);
     }
 
     private void preflight(byte[] retainedYamlBytes) {
@@ -103,21 +164,21 @@ public final class SnakeYamlCertificateProfileAdmissionAdapter implements Certif
         int depth = 0;
         for (Event event : new Parse(settings).parseInputStream(new ByteArrayInputStream(retainedYamlBytes))) {
             if (++eventCount > MAX_EVENTS) {
-                throw new AdmissionRejected(CertificateProfileAdmissionFailureCode.RESOURCE_LIMIT_EXCEEDED, "events");
+                throw new ParseException("Resource limit exceeded: events");
             }
             if (event instanceof NodeEvent nodeEvent && nodeEvent.getAnchor().isPresent()) {
-                throw new AdmissionRejected(CertificateProfileAdmissionFailureCode.INVALID_YAML, "anchor");
+                throw new ParseException("Anchor not allowed");
             }
             if (event instanceof ScalarEvent scalar
                     && scalar.getValue().codePointCount(0, scalar.getValue().length()) > MAX_SCALAR_CODE_POINTS) {
-                throw new AdmissionRejected(CertificateProfileAdmissionFailureCode.RESOURCE_LIMIT_EXCEEDED, "scalar");
+                throw new ParseException("Resource limit exceeded: scalar");
             }
             switch (event.getEventId()) {
-                case Alias -> throw new AdmissionRejected(CertificateProfileAdmissionFailureCode.INVALID_YAML, "alias");
+                case Alias -> throw new ParseException("Alias not allowed");
                 case DocumentStart -> documentCount++;
                 case MappingStart, SequenceStart -> {
                     if (++depth > MAX_DEPTH) {
-                        throw new AdmissionRejected(CertificateProfileAdmissionFailureCode.RESOURCE_LIMIT_EXCEEDED, "depth");
+                        throw new ParseException("Resource limit exceeded: depth");
                     }
                 }
                 case MappingEnd, SequenceEnd -> depth--;
@@ -126,35 +187,34 @@ public final class SnakeYamlCertificateProfileAdmissionAdapter implements Certif
             }
         }
         if (documentCount != 1) {
-            throw new AdmissionRejected(CertificateProfileAdmissionFailureCode.INVALID_YAML, "document-count");
+            throw new ParseException("Single document required");
         }
     }
 
     private void inspectComposedNode(Node node, int depth, NodeCounter counter) {
         if (depth > MAX_DEPTH || ++counter.value > MAX_NODES) {
-            throw new AdmissionRejected(CertificateProfileAdmissionFailureCode.RESOURCE_LIMIT_EXCEEDED, "structure");
+            throw new ParseException("Resource limit exceeded: structure");
         }
         if (node instanceof ScalarNode scalar) {
             if (scalar.getValue().codePointCount(0, scalar.getValue().length()) > MAX_SCALAR_CODE_POINTS) {
-                throw new AdmissionRejected(CertificateProfileAdmissionFailureCode.RESOURCE_LIMIT_EXCEEDED, "scalar");
+                throw new ParseException("Resource limit exceeded: scalar");
             }
         } else if (node instanceof SequenceNode sequence) {
             if (sequence.getValue().size() > MAX_SEQUENCE_MEMBERS) {
-                throw new AdmissionRejected(CertificateProfileAdmissionFailureCode.RESOURCE_LIMIT_EXCEEDED, "sequence");
+                throw new ParseException("Resource limit exceeded: sequence");
             }
             sequence.getValue().forEach(child -> inspectComposedNode(child, depth + 1, counter));
         } else if (node instanceof MappingNode mapping) {
             if (mapping.getValue().size() > MAX_MAPPING_PAIRS) {
-                throw new AdmissionRejected(CertificateProfileAdmissionFailureCode.RESOURCE_LIMIT_EXCEEDED, "mapping");
+                throw new ParseException("Resource limit exceeded: mapping");
             }
             Set<String> keys = new HashSet<>();
             for (NodeTuple pair : mapping.getValue()) {
                 if (!(pair.getKeyNode() instanceof ScalarNode key)) {
-                    throw new AdmissionRejected(CertificateProfileAdmissionFailureCode.INVALID_YAML, "mapping-key");
+                    throw new ParseException("Mapping key must be scalar");
                 }
                 if (!keys.add(key.getValue())) {
-                    throw new AdmissionRejected(
-                            CertificateProfileAdmissionFailureCode.DUPLICATE_MAPPING_KEY, "mapping-key");
+                    throw new ParseException("Duplicate mapping key");
                 }
                 inspectComposedNode(key, depth + 1, counter);
                 inspectComposedNode(pair.getValueNode(), depth + 1, counter);
@@ -164,14 +224,14 @@ public final class SnakeYamlCertificateProfileAdmissionAdapter implements Certif
 
     private void rejectUnknownTopLevelFields(Node root) {
         if (!(root instanceof MappingNode mapping)) {
-            throw new AdmissionRejected(CertificateProfileAdmissionFailureCode.INVALID_YAML, "document");
+            throw new ParseException("Document must be a mapping");
         }
         for (NodeTuple pair : mapping.getValue()) {
             if (!(pair.getKeyNode() instanceof ScalarNode key)) {
-                throw new AdmissionRejected(CertificateProfileAdmissionFailureCode.INVALID_YAML, "field-name");
+                throw new ParseException("Field name must be scalar");
             }
             if (!V1_FIELDS.contains(key.getValue())) {
-                throw new AdmissionRejected(CertificateProfileAdmissionFailureCode.UNKNOWN_FIELD, key.getValue());
+                throw new ParseException("Unknown field: " + key.getValue());
             }
         }
     }
@@ -187,12 +247,11 @@ public final class SnakeYamlCertificateProfileAdmissionAdapter implements Certif
             Set<String> identities = new HashSet<>();
             for (Node member : members.getValue()) {
                 if (!(member instanceof ScalarNode scalar)) {
-                    throw new AdmissionRejected(CertificateProfileAdmissionFailureCode.INVALID_YAML, fieldName);
+                    throw new ParseException("Invalid YAML: " + fieldName);
                 }
                 if (!identities.add(scalar.getValue())) {
-                    throw new AdmissionRejected(
-                            CertificateProfileAdmissionFailureCode.DUPLICATE_SET_MEMBER,
-                            fieldName + "[" + scalar.getValue() + "]");
+                    throw new ParseException(
+                            "Duplicate set member: " + fieldName + "[" + scalar.getValue() + "]");
                 }
             }
         }
@@ -207,16 +266,15 @@ public final class SnakeYamlCertificateProfileAdmissionAdapter implements Certif
                 continue;
             }
             if (!(pair.getValueNode() instanceof SequenceNode members)) {
-                throw new AdmissionRejected(CertificateProfileAdmissionFailureCode.INVALID_YAML, fieldName);
+                throw new ParseException("Invalid YAML: " + fieldName);
             }
             for (Node member : members.getValue()) {
                 if (!(member instanceof ScalarNode scalar) || !Tag.STR.equals(member.getTag())) {
-                    throw new AdmissionRejected(CertificateProfileAdmissionFailureCode.INVALID_YAML, fieldName);
+                    throw new ParseException("Invalid YAML: " + fieldName);
                 }
                 if (!knownToken.test(scalar.getValue())) {
-                    throw new AdmissionRejected(
-                            CertificateProfileAdmissionFailureCode.UNKNOWN_ENUM_TOKEN,
-                            fieldName + "[" + scalar.getValue() + "]");
+                    throw new ParseException(
+                            "Unknown enum token: " + fieldName + "[" + scalar.getValue() + "]");
                 }
             }
         }
@@ -265,7 +323,7 @@ public final class SnakeYamlCertificateProfileAdmissionAdapter implements Certif
     private ScalarNode requiredScalar(Map<String, Node> fields, String fieldName, Tag requiredTag) {
         Node value = fields.get(fieldName);
         if (!(value instanceof ScalarNode scalar) || !requiredTag.equals(value.getTag())) {
-            throw new AdmissionRejected(CertificateProfileAdmissionFailureCode.INVALID_YAML, fieldName);
+            throw new ParseException("Invalid YAML: " + fieldName);
         }
         return scalar;
     }
@@ -276,7 +334,7 @@ public final class SnakeYamlCertificateProfileAdmissionAdapter implements Certif
             Function<String, Optional<T>> finder) {
         Node value = fields.get(fieldName);
         if (!(value instanceof SequenceNode sequence) || !Tag.SEQ.equals(value.getTag())) {
-            throw new AdmissionRejected(CertificateProfileAdmissionFailureCode.INVALID_YAML, fieldName);
+            throw new ParseException("Invalid YAML: " + fieldName);
         }
         return sequence.getValue().stream()
                 .map(member -> mapEnumMember(fieldName, member, finder))
@@ -288,11 +346,10 @@ public final class SnakeYamlCertificateProfileAdmissionAdapter implements Certif
             Node member,
             Function<String, Optional<T>> finder) {
         if (!(member instanceof ScalarNode scalar) || !Tag.STR.equals(member.getTag())) {
-            throw new AdmissionRejected(CertificateProfileAdmissionFailureCode.INVALID_YAML, fieldName);
+            throw new ParseException("Invalid YAML: " + fieldName);
         }
-        return finder.apply(scalar.getValue()).orElseThrow(() -> new AdmissionRejected(
-                CertificateProfileAdmissionFailureCode.UNKNOWN_ENUM_TOKEN,
-                fieldName + "[" + scalar.getValue() + "]"));
+        return finder.apply(scalar.getValue()).orElseThrow(() -> new ParseException(
+                "Unknown enum token: " + fieldName + "[" + scalar.getValue() + "]"));
     }
 
     private BasicConstraints mapBasicConstraints(Node value) {
@@ -300,14 +357,12 @@ public final class SnakeYamlCertificateProfileAdmissionAdapter implements Certif
             return new BasicConstraints(false);
         }
         if (!(value instanceof MappingNode constraints) || !Tag.MAP.equals(value.getTag())) {
-            throw new AdmissionRejected(CertificateProfileAdmissionFailureCode.INVALID_YAML, "basicConstraints");
+            throw new ParseException("Invalid YAML: basicConstraints");
         }
         Map<String, Node> fields = fieldsOf(constraints);
         for (String fieldName : fields.keySet()) {
             if (!fieldName.equals("ca")) {
-                throw new AdmissionRejected(
-                        CertificateProfileAdmissionFailureCode.UNKNOWN_FIELD,
-                        "basicConstraints." + fieldName);
+                throw new ParseException("Unknown field: basicConstraints." + fieldName);
             }
         }
         if (!fields.containsKey("ca")) {
@@ -323,7 +378,7 @@ public final class SnakeYamlCertificateProfileAdmissionAdapter implements Certif
             String fieldName = ((ScalarNode) pair.getKeyNode()).getValue();
             if ((fieldName.equals("subjectTemplate") || fieldName.equals("extendedKeyUsages"))
                     && Tag.NULL.equals(pair.getValueNode().getTag())) {
-                throw new AdmissionRejected(CertificateProfileAdmissionFailureCode.EXPLICIT_NULL, fieldName);
+                throw new ParseException("Explicit null: " + fieldName);
             }
             if (fieldName.equals("basicConstraints") && pair.getValueNode() instanceof MappingNode constraints) {
                 rejectExplicitNullCertificateAuthority(constraints);
@@ -336,28 +391,18 @@ public final class SnakeYamlCertificateProfileAdmissionAdapter implements Certif
             if (pair.getKeyNode() instanceof ScalarNode key
                     && key.getValue().equals("ca")
                     && Tag.NULL.equals(pair.getValueNode().getTag())) {
-                throw new AdmissionRejected(
-                        CertificateProfileAdmissionFailureCode.EXPLICIT_NULL, "basicConstraints.ca");
+                throw new ParseException("Explicit null: basicConstraints.ca");
             }
         }
-    }
-
-    private CertificateProfileAdmissionResult rejected(
-            CertificateProfileAdmissionFailureCode code, String fieldName) {
-        return CertificateProfileAdmissionResult.rejected(new CertificateProfileAdmissionFailure(code, fieldName));
     }
 
     private static final class NodeCounter {
         private int value;
     }
 
-    private static final class AdmissionRejected extends RuntimeException {
-        private final CertificateProfileAdmissionFailureCode code;
-        private final String fieldName;
-
-        private AdmissionRejected(CertificateProfileAdmissionFailureCode code, String fieldName) {
-            this.code = code;
-            this.fieldName = fieldName;
+    private static final class ParseException extends RuntimeException {
+        private ParseException(String message) {
+            super(message);
         }
     }
 }

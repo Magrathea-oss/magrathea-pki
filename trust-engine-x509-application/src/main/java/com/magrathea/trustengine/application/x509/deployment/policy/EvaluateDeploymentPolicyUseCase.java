@@ -1,6 +1,7 @@
 package com.magrathea.trustengine.application.x509.deployment.policy;
 
 import com.magrathea.trustengine.x509.deployment.policy.DeploymentPolicySnapshot;
+import com.magrathea.trustengine.x509.deployment.policy.DeploymentPolicySnapshotRepository;
 import com.magrathea.trustengine.x509.deployment.policy.EvaluationResult;
 import java.util.Objects;
 
@@ -8,7 +9,7 @@ import java.util.Objects;
  * Orchestrates deployment-policy YAML admission and evaluation at an explicit instant.
  *
  * <p>Admits the YAML candidate via the admission port, then evaluates the admitted snapshot
- * via the evaluation port, and stores the snapshot via the repository port.
+ * via the evaluation port, and stores the snapshot via the domain repository.
  *
  * <p>Traceability: UC-X509-DEPLOYMENT-POLICY; feature
  * {@code features/x509/deployment-policy-snapshots.feature}; ARC42 requirements appendix,
@@ -17,15 +18,15 @@ import java.util.Objects;
 public final class EvaluateDeploymentPolicyUseCase {
     private final DeploymentPolicyYamlAdmissionPort admissionPort;
     private final DeploymentPolicyEvaluationPort evaluationPort;
-    private final DeploymentPolicyRepositoryPort repositoryPort;
+    private final DeploymentPolicySnapshotRepository repository;
 
     public EvaluateDeploymentPolicyUseCase(
             DeploymentPolicyYamlAdmissionPort admissionPort,
             DeploymentPolicyEvaluationPort evaluationPort,
-            DeploymentPolicyRepositoryPort repositoryPort) {
+            DeploymentPolicySnapshotRepository repository) {
         this.admissionPort = Objects.requireNonNull(admissionPort, "admissionPort must not be null");
         this.evaluationPort = Objects.requireNonNull(evaluationPort, "evaluationPort must not be null");
-        this.repositoryPort = Objects.requireNonNull(repositoryPort, "repositoryPort must not be null");
+        this.repository = Objects.requireNonNull(repository, "repository must not be null");
     }
 
     /**
@@ -54,7 +55,7 @@ public final class EvaluateDeploymentPolicyUseCase {
                 command.evaluationInstant());
 
         // Store the snapshot
-        repositoryPort.store(snapshot);
+        repository.store(snapshot);
 
         return EvaluateDeploymentPolicyResult.evaluated(snapshot, evaluationResult);
     }
