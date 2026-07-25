@@ -6,7 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import com.magrathea.trustengine.infrastructure.kms.key.RestrictedPlaintextCustodyDeclaration.NonClaim;
+import com.magrathea.trustengine.infrastructure.kms.custody.RestrictedPlaintextCustodyDeclaration.NonClaim;
 import com.magrathea.trustengine.kms.key.KeyLifecycleState;
 import com.magrathea.trustengine.kms.key.KmsKeyAlgorithm;
 import io.cucumber.java.After;

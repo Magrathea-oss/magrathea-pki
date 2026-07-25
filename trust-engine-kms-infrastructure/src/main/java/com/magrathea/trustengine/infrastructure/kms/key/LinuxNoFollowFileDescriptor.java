@@ -24,7 +24,7 @@ import java.util.Set;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /** Linux owner-process descriptor binding through {@code open(O_NOFOLLOW|O_CLOEXEC)} and procfs. */
-final class LinuxNoFollowFileDescriptor {
+public final class LinuxNoFollowFileDescriptor {
     private static final int O_RDONLY = 0;
     private static final int O_RDWR = 2;
     private static final int O_NOFOLLOW = 0x20000;
@@ -36,7 +36,7 @@ final class LinuxNoFollowFileDescriptor {
     private LinuxNoFollowFileDescriptor() {
     }
 
-    static FileChannel open(Path suppliedPath, StandardOpenOption... requestedOptions)
+    public static FileChannel open(Path suppliedPath, StandardOpenOption... requestedOptions)
             throws IOException {
         if (!Platform.isLinux()) {
             throw new IOException("Linux no-follow descriptor binding is unavailable");
@@ -116,7 +116,7 @@ final class LinuxNoFollowFileDescriptor {
         }
     }
 
-    static Identity pathnameIdentity(Path path) throws IOException {
+    public static Identity pathnameIdentity(Path path) throws IOException {
         return Identity.read(exactAbsolutePath(path), false);
     }
 
@@ -214,7 +214,7 @@ final class LinuxNoFollowFileDescriptor {
         }
     }
 
-    record Identity(
+    public record Identity(
             String fileKey,
             long device,
             long inode,
@@ -226,13 +226,13 @@ final class LinuxNoFollowFileDescriptor {
             long size,
             boolean regularFile,
             boolean directory) {
-        Identity {
+        public Identity {
             fileKey = Objects.requireNonNull(fileKey, "fileKey");
             owner = Objects.requireNonNull(owner, "owner");
             permissions = Set.copyOf(permissions);
         }
 
-        ObjectIdentity objectIdentity() {
+        public ObjectIdentity objectIdentity() {
             return new ObjectIdentity(fileKey, device, inode);
         }
 
@@ -273,7 +273,7 @@ final class LinuxNoFollowFileDescriptor {
         }
     }
 
-    record ObjectIdentity(String fileKey, long device, long inode) {
+    public record ObjectIdentity(String fileKey, long device, long inode) {
     }
 
     private static final class NativeBoundary {

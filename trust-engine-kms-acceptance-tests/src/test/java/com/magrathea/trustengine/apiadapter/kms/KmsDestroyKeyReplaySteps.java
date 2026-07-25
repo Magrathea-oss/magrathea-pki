@@ -8,27 +8,27 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import com.magrathea.trustengine.application.kms.key.DestructionCallerBindingConflictException;
-import com.magrathea.trustengine.application.kms.key.DestructionOperationBindingConflictException;
-import com.magrathea.trustengine.application.kms.key.DestructionReplayUnavailableException;
-import com.magrathea.trustengine.application.kms.key.DestroyKeyCommand;
-import com.magrathea.trustengine.application.kms.key.DestroyKeyResult;
-import com.magrathea.trustengine.application.kms.key.DestroyKeyUseCase;
-import com.magrathea.trustengine.application.kms.key.GenerateKeyCommand;
-import com.magrathea.trustengine.application.kms.key.GenerateKeyResult;
-import com.magrathea.trustengine.application.kms.key.GenerateKeyUseCase;
-import com.magrathea.trustengine.application.kms.key.InProcessKeyUseAdmissionCoordinator;
-import com.magrathea.trustengine.application.kms.key.KeyAlreadyDestroyedException;
-import com.magrathea.trustengine.application.kms.key.KeyAuditEvent;
-import com.magrathea.trustengine.application.kms.key.KeyDestructionAuditPort;
-import com.magrathea.trustengine.application.kms.key.KeyDestructionTombstone;
-import com.magrathea.trustengine.application.kms.key.PlaintextPrivateKeyCustodyConstraint;
-import com.magrathea.trustengine.infrastructure.kms.key.CommittedKeyAuditRecord;
-import com.magrathea.trustengine.infrastructure.kms.key.FileChannelRecoveryIndexDurability;
-import com.magrathea.trustengine.infrastructure.kms.key.KeyCustodyFailure;
-import com.magrathea.trustengine.infrastructure.kms.key.PlainFileKeyStoreAdapter;
-import com.magrathea.trustengine.infrastructure.kms.key.PlainFileKeyStoreConfiguration;
-import com.magrathea.trustengine.infrastructure.kms.key.RestrictedLocalKeyAuditOutboxAdapter;
+import com.magrathea.trustengine.application.kms.destruction.DestructionCallerBindingConflictException;
+import com.magrathea.trustengine.application.kms.destruction.DestructionOperationBindingConflictException;
+import com.magrathea.trustengine.application.kms.destruction.DestructionReplayUnavailableException;
+import com.magrathea.trustengine.application.kms.destruction.DestroyKeyCommand;
+import com.magrathea.trustengine.application.kms.destruction.DestroyKeyResult;
+import com.magrathea.trustengine.application.kms.destruction.DestroyKeyUseCase;
+import com.magrathea.trustengine.application.kms.lifecycle.GenerateKeyCommand;
+import com.magrathea.trustengine.application.kms.lifecycle.GenerateKeyResult;
+import com.magrathea.trustengine.application.kms.lifecycle.GenerateKeyUseCase;
+import com.magrathea.trustengine.application.kms.audit.InProcessKeyUseAdmissionCoordinator;
+import com.magrathea.trustengine.application.kms.lifecycle.KeyAlreadyDestroyedException;
+import com.magrathea.trustengine.application.kms.audit.KeyAuditEvent;
+import com.magrathea.trustengine.application.kms.audit.KeyDestructionAuditPort;
+import com.magrathea.trustengine.application.kms.destruction.KeyDestructionTombstone;
+import com.magrathea.trustengine.application.kms.custody.PlaintextPrivateKeyCustodyConstraint;
+import com.magrathea.trustengine.infrastructure.kms.audit.CommittedKeyAuditRecord;
+import com.magrathea.trustengine.infrastructure.kms.custody.FileChannelRecoveryIndexDurability;
+import com.magrathea.trustengine.infrastructure.kms.custody.KeyCustodyFailure;
+import com.magrathea.trustengine.infrastructure.kms.lifecycle.PlainFileKeyStoreAdapter;
+import com.magrathea.trustengine.infrastructure.kms.lifecycle.PlainFileKeyStoreConfiguration;
+import com.magrathea.trustengine.infrastructure.kms.audit.RestrictedLocalKeyAuditOutboxAdapter;
 import com.magrathea.trustengine.kms.key.DestructionOperationId;
 import com.magrathea.trustengine.kms.key.KeyHandle;
 import com.magrathea.trustengine.kms.key.KeyLifecycleState;
@@ -115,7 +115,7 @@ public class KmsDestroyKeyReplaySteps {
         custody = PlainFileKeyStoreAdapter.selectedForAcceptance(
                 configuration,
                 generatedHandles::remove,
-                new com.magrathea.trustengine.infrastructure.kms.key.FileChannelCustodyPublicationDurability(),
+                new com.magrathea.trustengine.infrastructure.kms.custody.FileChannelCustodyPublicationDurability(),
                 (channel, completeFrame) -> {
                     recoveryDurability.appendAndForce(channel, completeFrame);
                     recoveryIndexForces.incrementAndGet();

@@ -1,7 +1,7 @@
 package com.magrathea.trustengine.apiadapter.kms;
 
-import com.magrathea.trustengine.application.kms.key.KeyAuditEvent;
-import com.magrathea.trustengine.application.kms.key.KeyAuditPort;
+import com.magrathea.trustengine.application.kms.audit.KeyAuditEvent;
+import com.magrathea.trustengine.application.kms.audit.KeyAuditPort;
 import io.cucumber.spring.CucumberContextConfiguration;
 import java.time.Clock;
 import java.time.Instant;

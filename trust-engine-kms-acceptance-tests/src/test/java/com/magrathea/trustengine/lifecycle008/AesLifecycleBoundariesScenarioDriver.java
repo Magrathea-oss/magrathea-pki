@@ -8,54 +8,54 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import com.magrathea.trustengine.application.kms.key.ActivePolicySnapshotPort;
-import com.magrathea.trustengine.application.kms.key.AesGcmDecryptionPort;
-import com.magrathea.trustengine.application.kms.key.AesGcmEncryptionPort;
-import com.magrathea.trustengine.application.kms.key.AesGcmEncryptionResult;
-import com.magrathea.trustengine.application.kms.key.AesOperationAuthorizationPort;
-import com.magrathea.trustengine.application.kms.key.AesProviderEntryPort;
-import com.magrathea.trustengine.application.kms.key.CustodiedKey;
-import com.magrathea.trustengine.application.kms.key.DecryptContentUseCase;
-import com.magrathea.trustengine.application.kms.key.DestructionAssuranceReport;
-import com.magrathea.trustengine.application.kms.key.DestroyKeyCommand;
-import com.magrathea.trustengine.application.kms.key.DestroyKeyResult;
-import com.magrathea.trustengine.application.kms.key.DestroyKeyUseCase;
-import com.magrathea.trustengine.application.kms.key.DisableKeyUseCase;
-import com.magrathea.trustengine.application.kms.key.EncryptContentUseCase;
-import com.magrathea.trustengine.application.kms.key.InProcessKeyUseAdmissionCoordinator;
-import com.magrathea.trustengine.application.kms.key.KeyAuditEvent;
-import com.magrathea.trustengine.application.kms.key.KeyAuditEventType;
-import com.magrathea.trustengine.application.kms.key.KeyDestructionAuditOutcome;
-import com.magrathea.trustengine.application.kms.key.KeyDestructionLifecyclePort;
-import com.magrathea.trustengine.application.kms.key.KeyDestructionRecoveryState;
-import com.magrathea.trustengine.application.kms.key.KeyDestructionTombstone;
-import com.magrathea.trustengine.application.kms.key.KeyMaterialDestructionReceipt;
-import com.magrathea.trustengine.application.kms.key.KeyNotUsableException;
-import com.magrathea.trustengine.application.kms.key.KeyUseAdmissionClosedException;
-import com.magrathea.trustengine.application.kms.key.LifecycleAdmittedAesProviderEntry;
-import com.magrathea.trustengine.application.kms.key.LifecycleAdmittedAesProviderEntryPort;
-import com.magrathea.trustengine.application.kms.key.PlaintextPrivateKeyCustodyConstraint;
-import com.magrathea.trustengine.application.kms.key.PolicyEnforcedAesOperationAdmissionUseCase;
-import com.magrathea.trustengine.application.kms.key.RecoveredCustodiedKey;
-import com.magrathea.trustengine.infrastructure.kms.key.CustodyPublicationDurability;
-import com.magrathea.trustengine.infrastructure.kms.key.ExternallyGovernedNonceDeploymentAttestation;
-import com.magrathea.trustengine.infrastructure.kms.key.ExternallyGovernedNonceDeploymentAttestation.DeploymentScope;
-import com.magrathea.trustengine.infrastructure.kms.key.ExternallyGovernedNonceDeploymentAttestation.OperatingSystemIdentity;
-import com.magrathea.trustengine.infrastructure.kms.key.FileChannelCustodyPublicationDurability;
-import com.magrathea.trustengine.infrastructure.kms.key.FileChannelRecoveryIndexDurability;
-import com.magrathea.trustengine.infrastructure.kms.key.KmsOsAccountIdentity;
-import com.magrathea.trustengine.infrastructure.kms.key.LinuxRenameat2NonceTransitionDurability;
-import com.magrathea.trustengine.infrastructure.kms.key.NonceStorageQualification;
-import com.magrathea.trustengine.infrastructure.kms.key.NonceTransitionDurability;
-import com.magrathea.trustengine.infrastructure.kms.key.PlainFileKeyStoreAdapter;
-import com.magrathea.trustengine.infrastructure.kms.key.PlainFileKeyStoreConfiguration;
-import com.magrathea.trustengine.infrastructure.kms.key.RecoveryIndexDurability;
-import com.magrathea.trustengine.infrastructure.kms.key.RestrictedLocalJcaAesGcmDecryptionAdapter;
-import com.magrathea.trustengine.infrastructure.kms.key.RestrictedLocalJcaAesGcmEncryptionAdapter;
-import com.magrathea.trustengine.infrastructure.kms.key.RestrictedLocalKeyAuditOutboxAdapter;
-import com.magrathea.trustengine.infrastructure.kms.key.RestrictedLocalNonceAuthorityAdapter;
-import com.magrathea.trustengine.infrastructure.kms.key.RestrictedLocalPolicyDenialAuditOutboxAdapter;
-import com.magrathea.trustengine.infrastructure.kms.key.RestrictedPlaintextCustodyDeclaration;
+import com.magrathea.trustengine.application.kms.encryption.ActivePolicySnapshotPort;
+import com.magrathea.trustengine.application.kms.encryption.AesGcmDecryptionPort;
+import com.magrathea.trustengine.application.kms.encryption.AesGcmEncryptionPort;
+import com.magrathea.trustengine.application.kms.encryption.AesGcmEncryptionResult;
+import com.magrathea.trustengine.application.kms.encryption.AesOperationAuthorizationPort;
+import com.magrathea.trustengine.application.kms.encryption.AesProviderEntryPort;
+import com.magrathea.trustengine.application.kms.custody.CustodiedKey;
+import com.magrathea.trustengine.application.kms.encryption.DecryptContentUseCase;
+import com.magrathea.trustengine.application.kms.destruction.DestructionAssuranceReport;
+import com.magrathea.trustengine.application.kms.destruction.DestroyKeyCommand;
+import com.magrathea.trustengine.application.kms.destruction.DestroyKeyResult;
+import com.magrathea.trustengine.application.kms.destruction.DestroyKeyUseCase;
+import com.magrathea.trustengine.application.kms.lifecycle.DisableKeyUseCase;
+import com.magrathea.trustengine.application.kms.encryption.EncryptContentUseCase;
+import com.magrathea.trustengine.application.kms.audit.InProcessKeyUseAdmissionCoordinator;
+import com.magrathea.trustengine.application.kms.audit.KeyAuditEvent;
+import com.magrathea.trustengine.application.kms.audit.KeyAuditEventType;
+import com.magrathea.trustengine.application.kms.destruction.KeyDestructionAuditOutcome;
+import com.magrathea.trustengine.application.kms.destruction.KeyDestructionLifecyclePort;
+import com.magrathea.trustengine.application.kms.destruction.KeyDestructionRecoveryState;
+import com.magrathea.trustengine.application.kms.destruction.KeyDestructionTombstone;
+import com.magrathea.trustengine.application.kms.destruction.KeyMaterialDestructionReceipt;
+import com.magrathea.trustengine.application.kms.lifecycle.KeyNotUsableException;
+import com.magrathea.trustengine.application.kms.lifecycle.KeyUseAdmissionClosedException;
+import com.magrathea.trustengine.application.kms.encryption.LifecycleAdmittedAesProviderEntry;
+import com.magrathea.trustengine.application.kms.encryption.LifecycleAdmittedAesProviderEntryPort;
+import com.magrathea.trustengine.application.kms.custody.PlaintextPrivateKeyCustodyConstraint;
+import com.magrathea.trustengine.application.kms.encryption.PolicyEnforcedAesOperationAdmissionUseCase;
+import com.magrathea.trustengine.application.kms.custody.RecoveredCustodiedKey;
+import com.magrathea.trustengine.infrastructure.kms.custody.CustodyPublicationDurability;
+import com.magrathea.trustengine.infrastructure.kms.nonce.ExternallyGovernedNonceDeploymentAttestation;
+import com.magrathea.trustengine.infrastructure.kms.nonce.ExternallyGovernedNonceDeploymentAttestation.DeploymentScope;
+import com.magrathea.trustengine.infrastructure.kms.nonce.ExternallyGovernedNonceDeploymentAttestation.OperatingSystemIdentity;
+import com.magrathea.trustengine.infrastructure.kms.custody.FileChannelCustodyPublicationDurability;
+import com.magrathea.trustengine.infrastructure.kms.custody.FileChannelRecoveryIndexDurability;
+import com.magrathea.trustengine.infrastructure.kms.nonce.KmsOsAccountIdentity;
+import com.magrathea.trustengine.infrastructure.kms.nonce.LinuxRenameat2NonceTransitionDurability;
+import com.magrathea.trustengine.infrastructure.kms.nonce.NonceStorageQualification;
+import com.magrathea.trustengine.infrastructure.kms.nonce.NonceTransitionDurability;
+import com.magrathea.trustengine.infrastructure.kms.lifecycle.PlainFileKeyStoreAdapter;
+import com.magrathea.trustengine.infrastructure.kms.lifecycle.PlainFileKeyStoreConfiguration;
+import com.magrathea.trustengine.infrastructure.kms.custody.RecoveryIndexDurability;
+import com.magrathea.trustengine.infrastructure.kms.encryption.RestrictedLocalJcaAesGcmDecryptionAdapter;
+import com.magrathea.trustengine.infrastructure.kms.encryption.RestrictedLocalJcaAesGcmEncryptionAdapter;
+import com.magrathea.trustengine.infrastructure.kms.audit.RestrictedLocalKeyAuditOutboxAdapter;
+import com.magrathea.trustengine.infrastructure.kms.nonce.RestrictedLocalNonceAuthorityAdapter;
+import com.magrathea.trustengine.infrastructure.kms.audit.RestrictedLocalPolicyDenialAuditOutboxAdapter;
+import com.magrathea.trustengine.infrastructure.kms.custody.RestrictedPlaintextCustodyDeclaration;
 import com.magrathea.trustengine.kms.encryption.AesKeyUseAuditEventType;
 import com.magrathea.trustengine.kms.encryption.EncryptionNonceExhaustedException;
 import com.magrathea.trustengine.kms.encryption.KmsEncryptionScheme;
@@ -259,7 +259,7 @@ final class AesLifecycleBoundariesScenarioDriver implements AutoCloseable {
         audit = new RestrictedLocalKeyAuditOutboxAdapter(
                 root.resolve("audit"),
                 Clock.fixed(DESTROYED_AT, ZoneOffset.UTC),
-                new com.magrathea.trustengine.infrastructure.kms.key.FileChannelAuditOutboxDurability());
+                new com.magrathea.trustengine.infrastructure.kms.audit.FileChannelAuditOutboxDurability());
         policyDenials = new RestrictedLocalPolicyDenialAuditOutboxAdapter(
                 root.resolve("policy-denials"));
 
@@ -279,7 +279,7 @@ final class AesLifecycleBoundariesScenarioDriver implements AutoCloseable {
         assertEquals(KeyLifecycleState.ENABLED, custody.recoverCommitted(DESTROYING).metadata().state());
         assertEquals(KeyLifecycleState.ENABLED, custody.recoverCommitted(EXHAUSTED).metadata().state());
         assertEquals(
-                com.magrathea.trustengine.application.kms.key.NonceAuthorityPort.AuthorityStatus.EXHAUSTED,
+                com.magrathea.trustengine.application.kms.encryption.NonceAuthorityPort.AuthorityStatus.EXHAUSTED,
                 nonceAuthority.recover(
                         EXHAUSTED,
                         custody.recoverCommitted(EXHAUSTED).secretCustodyContext().orElseThrow()));
@@ -845,7 +845,7 @@ final class AesLifecycleBoundariesScenarioDriver implements AutoCloseable {
                 String callerIdentity,
                 Instant requestedAt) {
             assertEquals(
-                    com.magrathea.trustengine.application.kms.key.NonceAuthorityPort.AuthorityStatus
+                    com.magrathea.trustengine.application.kms.encryption.NonceAuthorityPort.AuthorityStatus
                             .LIFECYCLE_CLOSED,
                     nonceAuthority.recover(
                             keyHandle,

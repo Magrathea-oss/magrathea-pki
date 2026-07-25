@@ -1,11 +1,11 @@
 package com.magrathea.trustengine.req004;
 
-import com.magrathea.trustengine.application.kms.key.CommitPolicyDenialUseCase;
-import com.magrathea.trustengine.application.kms.key.PolicyDenialAuditCommitFailureException;
-import com.magrathea.trustengine.application.kms.key.PolicyEvaluationIdConflictException;
-import com.magrathea.trustengine.infrastructure.kms.key.FileChannelPolicyDenialOutboxDurability;
-import com.magrathea.trustengine.infrastructure.kms.key.PolicyDenialOutboxDurability;
-import com.magrathea.trustengine.infrastructure.kms.key.RestrictedLocalPolicyDenialAuditOutboxAdapter;
+import com.magrathea.trustengine.application.kms.signing.CommitPolicyDenialUseCase;
+import com.magrathea.trustengine.application.kms.audit.PolicyDenialAuditCommitFailureException;
+import com.magrathea.trustengine.application.kms.audit.PolicyEvaluationIdConflictException;
+import com.magrathea.trustengine.infrastructure.kms.audit.FileChannelPolicyDenialOutboxDurability;
+import com.magrathea.trustengine.infrastructure.kms.audit.PolicyDenialOutboxDurability;
+import com.magrathea.trustengine.infrastructure.kms.audit.RestrictedLocalPolicyDenialAuditOutboxAdapter;
 import com.magrathea.trustengine.kms.key.KeyHandle;
 import com.magrathea.trustengine.kms.policy.InvalidPolicyDenialEventException;
 import com.magrathea.trustengine.kms.policy.PolicyAuditEventType;

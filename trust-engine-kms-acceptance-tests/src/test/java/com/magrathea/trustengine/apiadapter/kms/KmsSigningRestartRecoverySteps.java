@@ -10,35 +10,35 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
-import com.magrathea.trustengine.application.kms.key.AuditedSignContentUseCase;
-import com.magrathea.trustengine.application.kms.key.AuditedSigningCheckpoint;
-import com.magrathea.trustengine.application.kms.key.ContentSigningAlgorithm;
-import com.magrathea.trustengine.application.kms.key.ContentSigningProviderPort;
-import com.magrathea.trustengine.application.kms.key.GenerateKeyCommand;
-import com.magrathea.trustengine.application.kms.key.GenerateKeyUseCase;
-import com.magrathea.trustengine.application.kms.key.PlaintextPrivateKeyCustodyConstraint;
-import com.magrathea.trustengine.application.kms.key.RecoverAuditedSigningUseCase;
-import com.magrathea.trustengine.application.kms.key.SigningAuditEvent;
-import com.magrathea.trustengine.application.kms.key.SigningFailureAuditEvent;
-import com.magrathea.trustengine.application.kms.key.SigningIntentAuditEvent;
-import com.magrathea.trustengine.application.kms.key.SigningOutcomeUncertainException;
-import com.magrathea.trustengine.application.kms.key.SigningProviderFailureException;
-import com.magrathea.trustengine.application.kms.key.SigningResultJournalKeyProvider;
-import com.magrathea.trustengine.application.kms.key.SigningResultJournalKeys;
-import com.magrathea.trustengine.application.kms.key.SigningSuccessAuditEvent;
-import com.magrathea.trustengine.application.kms.key.SigningUncertainAuditEvent;
+import com.magrathea.trustengine.application.kms.signing.AuditedSignContentUseCase;
+import com.magrathea.trustengine.application.kms.signing.AuditedSigningCheckpoint;
+import com.magrathea.trustengine.application.kms.signing.ContentSigningAlgorithm;
+import com.magrathea.trustengine.application.kms.signing.ContentSigningProviderPort;
+import com.magrathea.trustengine.application.kms.lifecycle.GenerateKeyCommand;
+import com.magrathea.trustengine.application.kms.lifecycle.GenerateKeyUseCase;
+import com.magrathea.trustengine.application.kms.custody.PlaintextPrivateKeyCustodyConstraint;
+import com.magrathea.trustengine.application.kms.signing.RecoverAuditedSigningUseCase;
+import com.magrathea.trustengine.application.kms.audit.SigningAuditEvent;
+import com.magrathea.trustengine.application.kms.audit.SigningFailureAuditEvent;
+import com.magrathea.trustengine.application.kms.audit.SigningIntentAuditEvent;
+import com.magrathea.trustengine.application.kms.signing.SigningOutcomeUncertainException;
+import com.magrathea.trustengine.application.kms.signing.SigningProviderFailureException;
+import com.magrathea.trustengine.application.kms.signing.SigningResultJournalKeyProvider;
+import com.magrathea.trustengine.application.kms.signing.SigningResultJournalKeys;
+import com.magrathea.trustengine.application.kms.audit.SigningSuccessAuditEvent;
+import com.magrathea.trustengine.application.kms.audit.SigningUncertainAuditEvent;
 import com.magrathea.trustengine.apiadapter.kms.KmsKeyLifecycleCucumberConfiguration.AuditedSigningScenarioContext;
-import com.magrathea.trustengine.infrastructure.kms.key.FileChannelCustodyPublicationDurability;
-import com.magrathea.trustengine.infrastructure.kms.key.FileChannelRecoveryIndexDurability;
-import com.magrathea.trustengine.infrastructure.kms.key.FileChannelSigningResultJournalDurability;
-import com.magrathea.trustengine.infrastructure.kms.key.JcaContentSigningAdapter;
-import com.magrathea.trustengine.infrastructure.kms.key.PlainFileKeyStoreAdapter;
-import com.magrathea.trustengine.infrastructure.kms.key.PlainFileKeyStoreConfiguration;
-import com.magrathea.trustengine.infrastructure.kms.key.RestrictedLocalAuditedSigningProtocolLockAdapter;
-import com.magrathea.trustengine.infrastructure.kms.key.RestrictedLocalKeyAuditOutboxAdapter;
-import com.magrathea.trustengine.infrastructure.kms.key.RestrictedLocalSigningAuditOutboxAdapter;
-import com.magrathea.trustengine.infrastructure.kms.key.RestrictedLocalSigningResultJournalAdapter;
-import com.magrathea.trustengine.infrastructure.kms.key.SigningResultJournalDurability;
+import com.magrathea.trustengine.infrastructure.kms.custody.FileChannelCustodyPublicationDurability;
+import com.magrathea.trustengine.infrastructure.kms.custody.FileChannelRecoveryIndexDurability;
+import com.magrathea.trustengine.infrastructure.kms.signing.FileChannelSigningResultJournalDurability;
+import com.magrathea.trustengine.infrastructure.kms.signing.JcaContentSigningAdapter;
+import com.magrathea.trustengine.infrastructure.kms.lifecycle.PlainFileKeyStoreAdapter;
+import com.magrathea.trustengine.infrastructure.kms.lifecycle.PlainFileKeyStoreConfiguration;
+import com.magrathea.trustengine.infrastructure.kms.signing.RestrictedLocalAuditedSigningProtocolLockAdapter;
+import com.magrathea.trustengine.infrastructure.kms.audit.RestrictedLocalKeyAuditOutboxAdapter;
+import com.magrathea.trustengine.infrastructure.kms.audit.RestrictedLocalSigningAuditOutboxAdapter;
+import com.magrathea.trustengine.infrastructure.kms.signing.RestrictedLocalSigningResultJournalAdapter;
+import com.magrathea.trustengine.infrastructure.kms.signing.SigningResultJournalDurability;
 import com.magrathea.trustengine.kms.key.KeyHandle;
 import com.magrathea.trustengine.kms.key.KmsKeyAlgorithm;
 import com.magrathea.trustengine.kms.key.KmsKeyUsage;
@@ -366,7 +366,7 @@ public class KmsSigningRestartRecoverySteps {
             RestrictedLocalSigningResultJournalAdapter selectedJournal,
             RestrictedLocalSigningAuditOutboxAdapter selectedOutbox,
             ContentSigningProviderPort provider,
-            com.magrathea.trustengine.application.kms.key.AuditedSigningCheckpointPort checkpoint) {
+            com.magrathea.trustengine.application.kms.signing.AuditedSigningCheckpointPort checkpoint) {
         return new AuditedSignContentUseCase(
                 this::authorize,
                 custody,
