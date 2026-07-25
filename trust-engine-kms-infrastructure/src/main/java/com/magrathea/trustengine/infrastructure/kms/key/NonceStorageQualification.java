@@ -1,9 +1,9 @@
 package com.magrathea.trustengine.infrastructure.kms.key;
 
-import com.magrathea.trustengine.infrastructure.kms.key.ExternallyGovernedMagnonceDeploymentAttestation.DeploymentScope;
-import com.magrathea.trustengine.infrastructure.kms.key.ExternallyGovernedMagnonceDeploymentAttestation.LinuxMountIdentity;
-import com.magrathea.trustengine.infrastructure.kms.key.ExternallyGovernedMagnonceDeploymentAttestation.OperatingSystemIdentity;
-import com.magrathea.trustengine.infrastructure.kms.key.ExternallyGovernedMagnonceDeploymentAttestation.StorageStackIdentity;
+import com.magrathea.trustengine.infrastructure.kms.key.ExternallyGovernedNonceDeploymentAttestation.DeploymentScope;
+import com.magrathea.trustengine.infrastructure.kms.key.ExternallyGovernedNonceDeploymentAttestation.LinuxMountIdentity;
+import com.magrathea.trustengine.infrastructure.kms.key.ExternallyGovernedNonceDeploymentAttestation.OperatingSystemIdentity;
+import com.magrathea.trustengine.infrastructure.kms.key.ExternallyGovernedNonceDeploymentAttestation.StorageStackIdentity;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -18,19 +18,19 @@ import java.util.Map;
 import java.util.Objects;
 
 /** Runtime binding of one external governed MAGNONCE deployment attestation. */
-public final class MagnonceStorageQualification {
+public final class NonceStorageQualification {
     private static final Path SELF_MOUNTINFO = Path.of("/proc/self/mountinfo");
 
     private final Path qualifiedRoot;
     private final Object qualifiedRootFileKey;
     private final long qualifiedDevice;
-    private final ExternallyGovernedMagnonceDeploymentAttestation attestation;
+    private final ExternallyGovernedNonceDeploymentAttestation attestation;
 
-    private MagnonceStorageQualification(
+    private NonceStorageQualification(
             Path qualifiedRoot,
             Object qualifiedRootFileKey,
             long qualifiedDevice,
-            ExternallyGovernedMagnonceDeploymentAttestation attestation) {
+            ExternallyGovernedNonceDeploymentAttestation attestation) {
         this.qualifiedRoot = qualifiedRoot;
         this.qualifiedRootFileKey = qualifiedRootFileKey;
         this.qualifiedDevice = qualifiedDevice;
@@ -42,12 +42,12 @@ public final class MagnonceStorageQualification {
      * identity. This validates exact binding and freshness; the external claim, not this code,
      * qualifies rename and crash-persistence semantics.
      */
-    public static MagnonceStorageQualification fromExternalGovernedAttestation(
-            ExternallyGovernedMagnonceDeploymentAttestation suppliedAttestation,
-            MagnonceTransitionDurability selectedBoundary) throws IOException {
-        ExternallyGovernedMagnonceDeploymentAttestation attestation = Objects.requireNonNull(
+    public static NonceStorageQualification fromExternalGovernedAttestation(
+            ExternallyGovernedNonceDeploymentAttestation suppliedAttestation,
+            NonceTransitionDurability selectedBoundary) throws IOException {
+        ExternallyGovernedNonceDeploymentAttestation attestation = Objects.requireNonNull(
                 suppliedAttestation, "suppliedAttestation");
-        MagnonceTransitionDurability boundary = Objects.requireNonNull(
+        NonceTransitionDurability boundary = Objects.requireNonNull(
                 selectedBoundary, "selectedBoundary");
         RootSnapshot current = currentRootSnapshot(attestation.exactNormalizedRoot());
         Instant now = Instant.now();
@@ -73,7 +73,7 @@ public final class MagnonceStorageQualification {
             throw new IllegalArgumentException(
                     "External governed MAGNONCE deployment attestation does not match");
         }
-        return new MagnonceStorageQualification(
+        return new NonceStorageQualification(
                 attestation.exactNormalizedRoot(), current.fileKey(), current.device(), attestation);
     }
 
@@ -141,7 +141,7 @@ public final class MagnonceStorageQualification {
             Path actualRoot,
             Object rootFileKey,
             long device,
-            MagnonceTransitionDurability selectedBoundary) {
+            NonceTransitionDurability selectedBoundary) {
         try {
             Instant now = Instant.now();
             RootSnapshot current = currentRootSnapshot(actualRoot);
@@ -167,7 +167,7 @@ public final class MagnonceStorageQualification {
     boolean matchesPath(
             Path actualPath,
             long device,
-            MagnonceTransitionDurability selectedBoundary) {
+            NonceTransitionDurability selectedBoundary) {
         try {
             Instant now = Instant.now();
             LinuxMountIdentity mount = currentMountIdentity(actualPath);

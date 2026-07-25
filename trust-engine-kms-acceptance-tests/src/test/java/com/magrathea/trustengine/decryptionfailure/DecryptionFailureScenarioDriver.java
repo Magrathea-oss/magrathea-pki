@@ -27,7 +27,7 @@ import com.magrathea.trustengine.infrastructure.kms.key.RestrictedLocalJcaAesGcm
 import com.magrathea.trustengine.infrastructure.kms.key.RestrictedLocalJcaAesGcmEncryptionAdapter;
 import com.magrathea.trustengine.infrastructure.kms.key.RestrictedLocalPolicyDenialAuditOutboxAdapter;
 import com.magrathea.trustengine.kms.encryption.KmsEncryptionScheme;
-import com.magrathea.trustengine.kms.encryption.MagraeadEnvelope;
+import com.magrathea.trustengine.kms.encryption.AuditEnvelope;
 import com.magrathea.trustengine.kms.key.KeyHandle;
 import com.magrathea.trustengine.kms.key.KeyLifecycleState;
 import com.magrathea.trustengine.kms.key.KeyMetadata;
@@ -96,7 +96,7 @@ final class DecryptionFailureScenarioDriver implements AutoCloseable {
     private Path root;
     private PlainFileKeyStoreAdapter custody;
     private PolicyEnforcedAesOperationAdmissionUseCase admission;
-    private MagraeadEnvelope validEnvelope;
+    private AuditEnvelope validEnvelope;
     private boolean admissionAllowed;
     private boolean attempted;
 
@@ -130,7 +130,7 @@ final class DecryptionFailureScenarioDriver implements AutoCloseable {
             case "nonzero or unknown flags" ->
                     attempts.add(parserAttempt(replaced(valid, 11, (byte) 1)));
             case "an embedded KeyHandle different from the requested exact opaque KeyHandle" ->
-                    attempts.add(parserAttempt(new MagraeadEnvelope(
+                    attempts.add(parserAttempt(new AuditEnvelope(
                             OTHER_HANDLE,
                             validEnvelope.nonce(),
                             validEnvelope.ciphertext(),
@@ -343,7 +343,7 @@ final class DecryptionFailureScenarioDriver implements AutoCloseable {
         assertEquals(HANDLE, stored.keyHandle());
         custody.commitMetadataTransition(HANDLE, pending.completeAuditBackedActivation());
 
-        byte[] aad = MagraeadEnvelope.canonicalAad(HANDLE, PLAINTEXT.length);
+        byte[] aad = AuditEnvelope.canonicalAad(HANDLE, PLAINTEXT.length);
         AesGcmEncryptionResult encrypted = new RestrictedLocalJcaAesGcmEncryptionAdapter(custody)
                 .encrypt(
                         HANDLE,
@@ -351,7 +351,7 @@ final class DecryptionFailureScenarioDriver implements AutoCloseable {
                         NONCE,
                         aad,
                         PLAINTEXT);
-        validEnvelope = new MagraeadEnvelope(
+        validEnvelope = new AuditEnvelope(
                 HANDLE, NONCE, encrypted.ciphertext(), encrypted.tag());
         Arrays.fill(aad, (byte) 0);
 
@@ -411,7 +411,7 @@ final class DecryptionFailureScenarioDriver implements AutoCloseable {
                 Clock.fixed(CREATED_AT.plusSeconds(1), ZoneOffset.UTC));
     }
 
-    private static MagraeadEnvelope encryptWith(
+    private static AuditEnvelope encryptWith(
             byte[] secret, KeyHandle handle, byte[] nonce, byte[] plaintext) {
         try {
             javax.crypto.Cipher cipher = javax.crypto.Cipher.getInstance("AES/GCM/NoPadding");
@@ -419,9 +419,9 @@ final class DecryptionFailureScenarioDriver implements AutoCloseable {
                     javax.crypto.Cipher.ENCRYPT_MODE,
                     new javax.crypto.spec.SecretKeySpec(secret, "AES"),
                     new javax.crypto.spec.GCMParameterSpec(128, nonce));
-            cipher.updateAAD(MagraeadEnvelope.canonicalAad(handle, plaintext.length));
+            cipher.updateAAD(AuditEnvelope.canonicalAad(handle, plaintext.length));
             byte[] combined = cipher.doFinal(plaintext);
-            return new MagraeadEnvelope(
+            return new AuditEnvelope(
                     handle,
                     nonce,
                     Arrays.copyOf(combined, plaintext.length),
@@ -475,7 +475,7 @@ final class DecryptionFailureScenarioDriver implements AutoCloseable {
         return new Attempt(input, ProviderMode.REAL, 0);
     }
 
-    private static Attempt providerAttempt(MagraeadEnvelope input) {
+    private static Attempt providerAttempt(AuditEnvelope input) {
         return new Attempt(input.encode(), ProviderMode.REAL, 1);
     }
 

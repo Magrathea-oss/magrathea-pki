@@ -27,18 +27,18 @@ import com.magrathea.trustengine.infrastructure.kms.key.CustodyPublicationDurabi
 import com.magrathea.trustengine.infrastructure.kms.key.FileChannelAuditOutboxDurability;
 import com.magrathea.trustengine.infrastructure.kms.key.FileChannelCustodyPublicationDurability;
 import com.magrathea.trustengine.infrastructure.kms.key.FileChannelRecoveryIndexDurability;
-import com.magrathea.trustengine.infrastructure.kms.key.ExternallyGovernedMagnonceDeploymentAttestation;
-import com.magrathea.trustengine.infrastructure.kms.key.ExternallyGovernedMagnonceDeploymentAttestation.DeploymentScope;
-import com.magrathea.trustengine.infrastructure.kms.key.ExternallyGovernedMagnonceDeploymentAttestation.OperatingSystemIdentity;
+import com.magrathea.trustengine.infrastructure.kms.key.ExternallyGovernedNonceDeploymentAttestation;
+import com.magrathea.trustengine.infrastructure.kms.key.ExternallyGovernedNonceDeploymentAttestation.DeploymentScope;
+import com.magrathea.trustengine.infrastructure.kms.key.ExternallyGovernedNonceDeploymentAttestation.OperatingSystemIdentity;
 import com.magrathea.trustengine.infrastructure.kms.key.KmsOsAccountIdentity;
-import com.magrathea.trustengine.infrastructure.kms.key.LinuxRenameat2MagnonceTransitionDurability;
-import com.magrathea.trustengine.infrastructure.kms.key.MagnonceStorageQualification;
+import com.magrathea.trustengine.infrastructure.kms.key.LinuxRenameat2NonceTransitionDurability;
+import com.magrathea.trustengine.infrastructure.kms.key.NonceStorageQualification;
 import com.magrathea.trustengine.infrastructure.kms.key.PlainFileKeyStoreAdapter;
 import com.magrathea.trustengine.infrastructure.kms.key.PlainFileKeyStoreConfiguration;
 import com.magrathea.trustengine.infrastructure.kms.key.PlaintextCustodyConfigurationFailure;
 import com.magrathea.trustengine.infrastructure.kms.key.RecoveryIndexDurability;
 import com.magrathea.trustengine.infrastructure.kms.key.RestrictedLocalKeyAuditOutboxAdapter;
-import com.magrathea.trustengine.infrastructure.kms.key.RestrictedLocalMagnonceAuthorityAdapter;
+import com.magrathea.trustengine.infrastructure.kms.key.RestrictedLocalNonceAuthorityAdapter;
 import com.magrathea.trustengine.kms.key.KeyLifecycleState;
 import com.magrathea.trustengine.kms.key.KeyMetadata;
 import com.magrathea.trustengine.kms.key.KeyOrigin;
@@ -481,14 +481,14 @@ public class KmsKeyLifecycleSteps {
                                 PosixFilePermission.OWNER_READ,
                                 PosixFilePermission.OWNER_WRITE,
                                 PosixFilePermission.OWNER_EXECUTE)));
-        LinuxRenameat2MagnonceTransitionDurability nativeBoundary =
-                new LinuxRenameat2MagnonceTransitionDurability();
-        MagnonceStorageQualification qualification =
-                MagnonceStorageQualification.fromExternalGovernedAttestation(
+        LinuxRenameat2NonceTransitionDurability nativeBoundary =
+                new LinuxRenameat2NonceTransitionDurability();
+        NonceStorageQualification qualification =
+                NonceStorageQualification.fromExternalGovernedAttestation(
                         testOnlyAttestation(aesMagnonceDirectory, nativeBoundary),
                         nativeBoundary);
-        RestrictedLocalMagnonceAuthorityAdapter testOnlyMagnonce =
-                new RestrictedLocalMagnonceAuthorityAdapter(
+        RestrictedLocalNonceAuthorityAdapter testOnlyMagnonce =
+                new RestrictedLocalNonceAuthorityAdapter(
                         aesMagnonceDirectory,
                         new KmsOsAccountIdentity(Files.getOwner(aesMagnonceDirectory).getName()),
                         nativeBoundary,
@@ -970,15 +970,15 @@ public class KmsKeyLifecycleSteps {
         }
     }
 
-    private static ExternallyGovernedMagnonceDeploymentAttestation testOnlyAttestation(
-            Path exactRoot, LinuxRenameat2MagnonceTransitionDurability boundary)
+    private static ExternallyGovernedNonceDeploymentAttestation testOnlyAttestation(
+            Path exactRoot, LinuxRenameat2NonceTransitionDurability boundary)
             throws IOException {
         BasicFileAttributes attributes = Files.readAttributes(
                 exactRoot, BasicFileAttributes.class, LinkOption.NOFOLLOW_LINKS);
         long device = ((Number) Files.getAttribute(
                 exactRoot, "unix:dev", LinkOption.NOFOLLOW_LINKS)).longValue();
         Instant now = Instant.now();
-        return new ExternallyGovernedMagnonceDeploymentAttestation(
+        return new ExternallyGovernedNonceDeploymentAttestation(
                 "TEST-ONLY external governed AES fixture; not deployment assurance",
                 exactRoot,
                 device,
@@ -988,8 +988,8 @@ public class KmsKeyLifecycleSteps {
                         System.getProperty("os.version"),
                         System.getProperty("os.arch")),
                 boundary.boundaryIdentity(),
-                MagnonceStorageQualification.currentMountIdentity(exactRoot),
-                MagnonceStorageQualification.currentStorageStackIdentity(exactRoot),
+                NonceStorageQualification.currentMountIdentity(exactRoot),
+                NonceStorageQualification.currentStorageStackIdentity(exactRoot),
                 DeploymentScope.HOST_LOCAL_ONE_PROCESS,
                 true,
                 true,

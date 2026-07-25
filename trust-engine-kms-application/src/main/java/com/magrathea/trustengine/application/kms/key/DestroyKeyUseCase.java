@@ -22,7 +22,7 @@ public final class DestroyKeyUseCase {
     private final KeyDestructionAuditPort auditPort;
     private final KeyUseAdmissionPort admissionPort;
     private final RecoverableKeyCustodyPort recoveryPort;
-    private final MagnonceAuthorityPort nonceAuthority;
+    private final NonceAuthorityPort nonceAuthority;
     private final Clock clock;
 
     public DestroyKeyUseCase(
@@ -39,7 +39,7 @@ public final class DestroyKeyUseCase {
                 auditPort,
                 admissionPort,
                 recoverableLifecycleOrMaterial(lifecyclePort, materialPort),
-                new FailClosedMagnonceAuthorityPort(),
+                new FailClosedNonceAuthorityPort(),
                 clock);
     }
 
@@ -50,7 +50,7 @@ public final class DestroyKeyUseCase {
             KeyDestructionAuditPort auditPort,
             LifecycleAdmittedAesProviderEntryPort providerEntry,
             RecoverableKeyCustodyPort recoveryPort,
-            MagnonceAuthorityPort nonceAuthority,
+            NonceAuthorityPort nonceAuthority,
             Clock clock) {
         this(
                 authorizationPort,
@@ -70,7 +70,7 @@ public final class DestroyKeyUseCase {
             KeyDestructionAuditPort auditPort,
             KeyUseAdmissionPort admissionPort,
             RecoverableKeyCustodyPort recoveryPort,
-            MagnonceAuthorityPort nonceAuthority,
+            NonceAuthorityPort nonceAuthority,
             Clock clock) {
         this.authorizationPort = Objects.requireNonNull(authorizationPort, "authorizationPort");
         this.lifecyclePort = Objects.requireNonNull(lifecyclePort, "lifecyclePort");

@@ -36,28 +36,28 @@ import com.magrathea.trustengine.application.kms.key.KeyMaterialDestructionPort;
 import com.magrathea.trustengine.application.kms.key.KeyMaterialDestructionReceipt;
 import com.magrathea.trustengine.application.kms.key.KeyUseAdmissionClosedException;
 import com.magrathea.trustengine.application.kms.key.LifecycleAdmittedAesProviderEntry;
-import com.magrathea.trustengine.application.kms.key.MagnonceAuthorityPort;
+import com.magrathea.trustengine.application.kms.key.NonceAuthorityPort;
 import com.magrathea.trustengine.application.kms.key.PlaintextPrivateKeyCustodyConstraint;
 import com.magrathea.trustengine.application.kms.key.PolicyDenialAuditPort;
 import com.magrathea.trustengine.application.kms.key.PolicyEnforcedAesOperationAdmissionUseCase;
-import com.magrathea.trustengine.application.kms.key.ReconcileMagnonceLifecycleClosureUseCase;
+import com.magrathea.trustengine.application.kms.key.ReconcileNonceLifecycleClosureUseCase;
 import com.magrathea.trustengine.application.kms.key.RecoverableKeyCustodyPort;
 import com.magrathea.trustengine.application.kms.key.RecoveredCustodiedKey;
 import com.magrathea.trustengine.application.kms.key.RecoveredSecretCustodyContext;
-import com.magrathea.trustengine.infrastructure.kms.key.ExternallyGovernedMagnonceDeploymentAttestation;
-import com.magrathea.trustengine.infrastructure.kms.key.ExternallyGovernedMagnonceDeploymentAttestation.DeploymentScope;
-import com.magrathea.trustengine.infrastructure.kms.key.ExternallyGovernedMagnonceDeploymentAttestation.LinuxMountIdentity;
-import com.magrathea.trustengine.infrastructure.kms.key.ExternallyGovernedMagnonceDeploymentAttestation.OperatingSystemIdentity;
-import com.magrathea.trustengine.infrastructure.kms.key.FileChannelMagnonceTransitionDurability;
+import com.magrathea.trustengine.infrastructure.kms.key.ExternallyGovernedNonceDeploymentAttestation;
+import com.magrathea.trustengine.infrastructure.kms.key.ExternallyGovernedNonceDeploymentAttestation.DeploymentScope;
+import com.magrathea.trustengine.infrastructure.kms.key.ExternallyGovernedNonceDeploymentAttestation.LinuxMountIdentity;
+import com.magrathea.trustengine.infrastructure.kms.key.ExternallyGovernedNonceDeploymentAttestation.OperatingSystemIdentity;
+import com.magrathea.trustengine.infrastructure.kms.key.FileChannelNonceTransitionDurability;
 import com.magrathea.trustengine.infrastructure.kms.key.KmsOsAccountIdentity;
-import com.magrathea.trustengine.infrastructure.kms.key.LinuxRenameat2MagnonceTransitionDurability;
+import com.magrathea.trustengine.infrastructure.kms.key.LinuxRenameat2NonceTransitionDurability;
 import com.magrathea.trustengine.infrastructure.kms.key.MagnonceInfrastructureAcceptanceProbe;
-import com.magrathea.trustengine.infrastructure.kms.key.MagnonceStorageQualification;
-import com.magrathea.trustengine.infrastructure.kms.key.MagnonceTransitionDurability;
+import com.magrathea.trustengine.infrastructure.kms.key.NonceStorageQualification;
+import com.magrathea.trustengine.infrastructure.kms.key.NonceTransitionDurability;
 import com.magrathea.trustengine.infrastructure.kms.key.PlainFileKeyStoreAdapter;
 import com.magrathea.trustengine.infrastructure.kms.key.PlainFileKeyStoreConfiguration;
-import com.magrathea.trustengine.infrastructure.kms.key.RestrictedLocalMagnonceAuthorityAdapter;
-import com.magrathea.trustengine.infrastructure.kms.key.RestrictedLocalMagnonceDeclaration;
+import com.magrathea.trustengine.infrastructure.kms.key.RestrictedLocalNonceAuthorityAdapter;
+import com.magrathea.trustengine.infrastructure.kms.key.RestrictedLocalNonceDeclaration;
 import com.magrathea.trustengine.kms.encryption.EncryptionNonceExhaustedException;
 import com.magrathea.trustengine.kms.encryption.KmsEncryptionScheme;
 import com.magrathea.trustengine.kms.encryption.MagnonceAuthority;
@@ -134,10 +134,10 @@ public final class KmsNonceAllocationSteps {
     private Path directory;
     private MagnonceAuthority authority;
     private RecordingDurability durability;
-    private MagnonceStorageQualification storageQualification;
-    private ExternallyGovernedMagnonceDeploymentAttestation deploymentAttestation;
+    private NonceStorageQualification storageQualification;
+    private ExternallyGovernedNonceDeploymentAttestation deploymentAttestation;
     private Supplier<UUID> tokenSupplier = UUID::randomUUID;
-    private RestrictedLocalMagnonceAuthorityAdapter adapter;
+    private RestrictedLocalNonceAuthorityAdapter adapter;
     private int caseNumber;
     private String precondition;
     private String action;
@@ -157,7 +157,7 @@ public final class KmsNonceAllocationSteps {
     private String beforeName;
     private byte[] afterBytes;
     private String afterName;
-    private RestrictedLocalMagnonceDeclaration declaration;
+    private RestrictedLocalNonceDeclaration declaration;
     private int substitutedOutcomeIndex;
     private CountDownLatch providerEntered;
     private CountDownLatch releaseProvider;
@@ -304,9 +304,9 @@ public final class KmsNonceAllocationSteps {
                 deploymentAttestation.actualNativeBoundaryIdentity());
         assertFalse(durability.boundaryIdentity().contains("<process>"),
                 "the exact renameat2 provider must be resolved rather than attributed to the process");
-        assertEquals(MagnonceStorageQualification.currentMountIdentity(root),
+        assertEquals(NonceStorageQualification.currentMountIdentity(root),
                 deploymentAttestation.actualMountIdentity());
-        assertEquals(MagnonceStorageQualification.currentStorageStackIdentity(root),
+        assertEquals(NonceStorageQualification.currentStorageStackIdentity(root),
                 deploymentAttestation.actualStorageStackIdentity());
         assertEquals(DeploymentScope.HOST_LOCAL_ONE_PROCESS,
                 deploymentAttestation.deploymentScope());
@@ -488,7 +488,7 @@ public final class KmsNonceAllocationSteps {
     public void uuidHasNoExternalMeaning() throws IOException {
         if (caseNumber == 37) {
             assertTrue(declaration.nonClaims().contains(
-                    RestrictedLocalMagnonceDeclaration.NonClaim.UUID_NONCE_MEANING));
+                    RestrictedLocalNonceDeclaration.NonClaim.UUID_NONCE_MEANING));
             assertEquals(1, countEntries(directory));
         }
     }
@@ -496,7 +496,7 @@ public final class KmsNonceAllocationSteps {
     @Then("MAGNONCE v1 claims no migration, multi-process, multi-node, cross-host, NFS, shared-filesystem, active-standby, failover, distributed-allocation, hostile-writer, privileged-mutation, rollback, snapshot, clone, backup, restore, exact-result-replay, response-loss-replay, valid-envelope-anti-replay, HSM, FIPS, assurance, or compliance guarantee")
     public void exactNonclaims() {
         if (caseNumber == 37) {
-            assertEquals(Set.copyOf(Arrays.asList(RestrictedLocalMagnonceDeclaration.NonClaim.values())),
+            assertEquals(Set.copyOf(Arrays.asList(RestrictedLocalNonceDeclaration.NonClaim.values())),
                     declaration.nonClaims());
         }
     }
@@ -665,7 +665,7 @@ public final class KmsNonceAllocationSteps {
                     .toAbsolutePath().normalize();
             Files.setPosixFilePermissions(mismatchedRoot, DIRECTORY_MODE);
             deploymentAttestation = testOnlyAttestation(mismatchedRoot, durability);
-            storageQualification = MagnonceStorageQualification.fromExternalGovernedAttestation(
+            storageQualification = NonceStorageQualification.fromExternalGovernedAttestation(
                     deploymentAttestation, durability);
             deleteTree(mismatchedRoot);
             rebuildAdapter();
@@ -753,7 +753,7 @@ public final class KmsNonceAllocationSteps {
             case 31 -> destroyAfterClosure();
             case 32 -> reconcileClosure();
             case 34 -> recoverRepeatedly();
-            case 37 -> declaration = RestrictedLocalMagnonceDeclaration.exact();
+            case 37 -> declaration = RestrictedLocalNonceDeclaration.exact();
             default -> throw new AssertionError("Unhandled action case " + caseNumber);
         }
     }
@@ -985,9 +985,9 @@ public final class KmsNonceAllocationSteps {
     }
 
     private void recoverOldAndSuccessorFixtures() throws Exception {
-        assertEquals(MagnonceAuthorityPort.AuthorityStatus.OPEN, adapter.recover(HANDLE, CONTEXT));
+        assertEquals(NonceAuthorityPort.AuthorityStatus.OPEN, adapter.recover(HANDLE, CONTEXT));
         Path oldRoot = root;
-        Path second = Files.createTempDirectory("magnonce-successor-").toAbsolutePath().normalize();
+        Path second = Files.createTempDirectory("nonce-successor-").toAbsolutePath().normalize();
         Files.setPosixFilePermissions(second, DIRECTORY_MODE);
         root = second;
         directory = root.resolve(MagnonceDirectoryBasename.from(HANDLE).value());
@@ -995,7 +995,7 @@ public final class KmsNonceAllocationSteps {
         bindTestOnlyStorageQualification();
         rebuildAdapter();
         createState(State.OPEN, 6L, UUID.randomUUID());
-        assertEquals(MagnonceAuthorityPort.AuthorityStatus.OPEN, adapter.recover(HANDLE, CONTEXT));
+        assertEquals(NonceAuthorityPort.AuthorityStatus.OPEN, adapter.recover(HANDLE, CONTEXT));
         recoveryPairAccepted = true;
         deleteTree(oldRoot);
     }
@@ -1339,13 +1339,13 @@ public final class KmsNonceAllocationSteps {
 
     private void reconcileClosure() {
         MemoryCustody custody = new MemoryCustody(enabledMetadata(), CONTEXT);
-        ReconcileMagnonceLifecycleClosureUseCase useCase =
-                new ReconcileMagnonceLifecycleClosureUseCase(custody, adapter);
+        ReconcileNonceLifecycleClosureUseCase useCase =
+                new ReconcileNonceLifecycleClosureUseCase(custody, adapter);
         durability.mode = FaultMode.STALE_CLOSURE;
-        MagnonceAuthorityPort.AuthorityStatus status = useCase.reconcile(HANDLE);
-        assertEquals(MagnonceAuthorityPort.AuthorityStatus.LIFECYCLE_CLOSED, status);
+        NonceAuthorityPort.AuthorityStatus status = useCase.reconcile(HANDLE);
+        assertEquals(NonceAuthorityPort.AuthorityStatus.LIFECYCLE_CLOSED, status);
         assertEquals(1, durability.renameCount);
-        assertEquals(MagnonceAuthorityPort.AuthorityStatus.LIFECYCLE_CLOSED,
+        assertEquals(NonceAuthorityPort.AuthorityStatus.LIFECYCLE_CLOSED,
                 useCase.reconcile(HANDLE));
         adversarialProbes.add("positive-closure-retry");
         lifecycleCompleted = true;
@@ -1356,9 +1356,9 @@ public final class KmsNonceAllocationSteps {
         beforeName = soleEntry(directory).getFileName().toString();
         adapter.close(HANDLE, CONTEXT);
         adapter.close(HANDLE, CONTEXT);
-        assertEquals(MagnonceAuthorityPort.AuthorityStatus.LIFECYCLE_CLOSED,
+        assertEquals(NonceAuthorityPort.AuthorityStatus.LIFECYCLE_CLOSED,
                 adapter.recover(HANDLE, CONTEXT));
-        assertEquals(MagnonceAuthorityPort.AuthorityStatus.LIFECYCLE_CLOSED,
+        assertEquals(NonceAuthorityPort.AuthorityStatus.LIFECYCLE_CLOSED,
                 adapter.recover(HANDLE, CONTEXT));
     }
 
@@ -1523,23 +1523,23 @@ public final class KmsNonceAllocationSteps {
     }
 
     private void exerciseQualificationVariants() throws Exception {
-        assertThrows(NullPointerException.class, () -> new RestrictedLocalMagnonceAuthorityAdapter(
+        assertThrows(NullPointerException.class, () -> new RestrictedLocalNonceAuthorityAdapter(
                 root,
                 configuredTestOwner(root),
-                new LinuxRenameat2MagnonceTransitionDurability(),
+                new LinuxRenameat2NonceTransitionDurability(),
                 null,
                 UUID::randomUUID,
                 1));
         adversarialProbes.add("absent-qualification");
 
-        LinuxRenameat2MagnonceTransitionDurability nativeBoundary =
-                new LinuxRenameat2MagnonceTransitionDurability();
+        LinuxRenameat2NonceTransitionDurability nativeBoundary =
+                new LinuxRenameat2NonceTransitionDurability();
         assertThrows(NullPointerException.class, () ->
-                MagnonceStorageQualification.fromExternalGovernedAttestation(
+                NonceStorageQualification.fromExternalGovernedAttestation(
                         null, nativeBoundary));
         adversarialProbes.add("absent-attestation");
 
-        ExternallyGovernedMagnonceDeploymentAttestation complete =
+        ExternallyGovernedNonceDeploymentAttestation complete =
                 testOnlyAttestation(root, nativeBoundary);
         assertThrows(IllegalArgumentException.class, () -> copyAttestation(
                 complete,
@@ -1551,7 +1551,7 @@ public final class KmsNonceAllocationSteps {
                 complete.validUntil()));
         adversarialProbes.add("incomplete-attestation");
 
-        ExternallyGovernedMagnonceDeploymentAttestation mismatched = copyAttestation(
+        ExternallyGovernedNonceDeploymentAttestation mismatched = copyAttestation(
                 complete,
                 complete.governanceReference(),
                 complete.actualNativeBoundaryIdentity() + ":MISMATCH",
@@ -1560,7 +1560,7 @@ public final class KmsNonceAllocationSteps {
                 complete.attestedAt(),
                 complete.validUntil());
         assertThrows(IllegalArgumentException.class, () ->
-                MagnonceStorageQualification.fromExternalGovernedAttestation(
+                NonceStorageQualification.fromExternalGovernedAttestation(
                         mismatched, nativeBoundary));
         adversarialProbes.add("exact-boundary-mismatch");
 
@@ -1579,8 +1579,8 @@ public final class KmsNonceAllocationSteps {
                 actualMount.fileSystemType(),
                 actualMount.mountSource(),
                 actualMount.superOptions());
-        ExternallyGovernedMagnonceDeploymentAttestation staleMountClaim =
-                new ExternallyGovernedMagnonceDeploymentAttestation(
+        ExternallyGovernedNonceDeploymentAttestation staleMountClaim =
+                new ExternallyGovernedNonceDeploymentAttestation(
                         complete.governanceReference(),
                         complete.exactNormalizedRoot(),
                         complete.exactDevice(),
@@ -1595,16 +1595,16 @@ public final class KmsNonceAllocationSteps {
                         complete.attestedAt(),
                         complete.validUntil());
         assertThrows(IllegalArgumentException.class, () ->
-                MagnonceStorageQualification.fromExternalGovernedAttestation(
+                NonceStorageQualification.fromExternalGovernedAttestation(
                         staleMountClaim, nativeBoundary));
         adversarialProbes.add("stale-mount-storage");
 
         MutableIdentityDurability mutableBoundary = new MutableIdentityDurability();
-        MagnonceStorageQualification mutableQualification =
-                MagnonceStorageQualification.fromExternalGovernedAttestation(
+        NonceStorageQualification mutableQualification =
+                NonceStorageQualification.fromExternalGovernedAttestation(
                         testOnlyAttestation(root, mutableBoundary), mutableBoundary);
-        RestrictedLocalMagnonceAuthorityAdapter staleNativeAdapter =
-                new RestrictedLocalMagnonceAuthorityAdapter(
+        RestrictedLocalNonceAuthorityAdapter staleNativeAdapter =
+                new RestrictedLocalNonceAuthorityAdapter(
                         root,
                         configuredTestOwner(root),
                         mutableBoundary,
@@ -1616,7 +1616,7 @@ public final class KmsNonceAllocationSteps {
                 () -> staleNativeAdapter.reserve(HANDLE, CONTEXT));
         adversarialProbes.add("stale-native-provider");
 
-        ExternallyGovernedMagnonceDeploymentAttestation staleTime = copyAttestation(
+        ExternallyGovernedNonceDeploymentAttestation staleTime = copyAttestation(
                 complete,
                 complete.governanceReference(),
                 complete.actualNativeBoundaryIdentity(),
@@ -1625,11 +1625,11 @@ public final class KmsNonceAllocationSteps {
                 Instant.EPOCH,
                 Instant.EPOCH.plusSeconds(1));
         assertThrows(IllegalArgumentException.class, () ->
-                MagnonceStorageQualification.fromExternalGovernedAttestation(
+                NonceStorageQualification.fromExternalGovernedAttestation(
                         staleTime, nativeBoundary));
         adversarialProbes.add("stale-attestation-time");
 
-        ExternallyGovernedMagnonceDeploymentAttestation posixOnly = copyAttestation(
+        ExternallyGovernedNonceDeploymentAttestation posixOnly = copyAttestation(
                 complete,
                 complete.governanceReference(),
                 complete.actualNativeBoundaryIdentity(),
@@ -1638,7 +1638,7 @@ public final class KmsNonceAllocationSteps {
                 complete.attestedAt(),
                 complete.validUntil());
         assertThrows(IllegalArgumentException.class, () ->
-                MagnonceStorageQualification.fromExternalGovernedAttestation(
+                NonceStorageQualification.fromExternalGovernedAttestation(
                         posixOnly, nativeBoundary));
         adversarialProbes.add("no-posix-type-auto-promotion");
 
@@ -1650,10 +1650,10 @@ public final class KmsNonceAllocationSteps {
                 MagnonceInfrastructureAcceptanceProbe.exerciseAttestationMismatches(
                         root, complete, nativeBoundary));
 
-        FileChannelMagnonceTransitionDurability unsafeJavaBoundary =
-                new FileChannelMagnonceTransitionDurability();
+        FileChannelNonceTransitionDurability unsafeJavaBoundary =
+                new FileChannelNonceTransitionDurability();
         assertThrows(IllegalArgumentException.class, () ->
-                MagnonceStorageQualification.fromExternalGovernedAttestation(
+                NonceStorageQualification.fromExternalGovernedAttestation(
                         testOnlyAttestation(root, unsafeJavaBoundary), unsafeJavaBoundary));
         adversarialProbes.add("unsafe-java-boundary");
 
@@ -1661,7 +1661,7 @@ public final class KmsNonceAllocationSteps {
     }
 
     private void assertNativeNoReplaceCollision(
-            LinuxRenameat2MagnonceTransitionDurability nativeBoundary) throws Exception {
+            LinuxRenameat2NonceTransitionDurability nativeBoundary) throws Exception {
         Path probeDirectory = Files.createTempDirectory(root, "renameat2-no-replace-");
         Path source = probeDirectory.resolve("observed-source");
         Path target = probeDirectory.resolve("existing-successor");
@@ -1685,11 +1685,11 @@ public final class KmsNonceAllocationSteps {
                 .toAbsolutePath().normalize();
         Files.setPosixFilePermissions(fixtureRoot, DIRECTORY_MODE);
         RecordingDurability fixtureDurability = new RecordingDurability();
-        MagnonceStorageQualification qualification =
-                MagnonceStorageQualification.fromExternalGovernedAttestation(
+        NonceStorageQualification qualification =
+                NonceStorageQualification.fromExternalGovernedAttestation(
                         testOnlyAttestation(fixtureRoot, fixtureDurability), fixtureDurability);
-        RestrictedLocalMagnonceAuthorityAdapter fixtureAdapter =
-                new RestrictedLocalMagnonceAuthorityAdapter(
+        RestrictedLocalNonceAuthorityAdapter fixtureAdapter =
+                new RestrictedLocalNonceAuthorityAdapter(
                         fixtureRoot,
                         configuredTestOwner(fixtureRoot),
                         fixtureDurability,
@@ -1726,11 +1726,11 @@ public final class KmsNonceAllocationSteps {
                 .toAbsolutePath().normalize();
         Files.setPosixFilePermissions(fixtureRoot, DIRECTORY_MODE);
         RecordingDurability fixtureDurability = new RecordingDurability();
-        MagnonceStorageQualification qualification =
-                MagnonceStorageQualification.fromExternalGovernedAttestation(
+        NonceStorageQualification qualification =
+                NonceStorageQualification.fromExternalGovernedAttestation(
                         testOnlyAttestation(fixtureRoot, fixtureDurability), fixtureDurability);
-        RestrictedLocalMagnonceAuthorityAdapter fixtureAdapter =
-                new RestrictedLocalMagnonceAuthorityAdapter(
+        RestrictedLocalNonceAuthorityAdapter fixtureAdapter =
+                new RestrictedLocalNonceAuthorityAdapter(
                         fixtureRoot,
                         configuredTestOwner(fixtureRoot),
                         fixtureDurability,
@@ -1775,7 +1775,7 @@ public final class KmsNonceAllocationSteps {
         Path fixtureRoot = Files.createTempDirectory("magnonce-adversarial-")
                 .toAbsolutePath().normalize();
         Files.setPosixFilePermissions(fixtureRoot, DIRECTORY_MODE);
-        RestrictedLocalMagnonceAuthorityAdapter fixtureAdapter = testOnlyAdapter(
+        RestrictedLocalNonceAuthorityAdapter fixtureAdapter = testOnlyAdapter(
                 fixtureRoot, configuredTestOwner(fixtureRoot));
         Path fixtureDirectory = fixtureAdapter.authorityDirectory(HANDLE);
         Files.createDirectory(
@@ -1796,7 +1796,7 @@ public final class KmsNonceAllocationSteps {
         Files.createDirectory(realRoot, PosixFilePermissions.asFileAttribute(DIRECTORY_MODE));
         Files.createSymbolicLink(aliasRoot, realRoot);
         try {
-            RestrictedLocalMagnonceAuthorityAdapter aliasAdapter = testOnlyAdapter(
+            RestrictedLocalNonceAuthorityAdapter aliasAdapter = testOnlyAdapter(
                     aliasRoot, configuredTestOwner(aliasRoot));
             Path realDirectory = realRoot.resolve(MagnonceDirectoryBasename.from(HANDLE).value());
             Files.createDirectory(
@@ -1816,7 +1816,7 @@ public final class KmsNonceAllocationSteps {
     private void assertConfiguredOwnerMismatchFails() throws Exception {
         AdversarialFixture fixture = createAdversarialFixture();
         try {
-            RestrictedLocalMagnonceAuthorityAdapter wrongOwnerAdapter = testOnlyAdapter(
+            RestrictedLocalNonceAuthorityAdapter wrongOwnerAdapter = testOnlyAdapter(
                     fixture.root(),
                     new KmsOsAccountIdentity("configured-owner-that-does-not-match"));
             assertThrows(EncryptionNonceAllocationFailureException.class,
@@ -1868,14 +1868,14 @@ public final class KmsNonceAllocationSteps {
         }
     }
 
-    private RestrictedLocalMagnonceAuthorityAdapter testOnlyAdapter(
+    private RestrictedLocalNonceAuthorityAdapter testOnlyAdapter(
             Path fixtureRoot, KmsOsAccountIdentity owner) throws IOException {
-        LinuxRenameat2MagnonceTransitionDurability nativeBoundary =
-                new LinuxRenameat2MagnonceTransitionDurability();
-        MagnonceStorageQualification qualification =
-                MagnonceStorageQualification.fromExternalGovernedAttestation(
+        LinuxRenameat2NonceTransitionDurability nativeBoundary =
+                new LinuxRenameat2NonceTransitionDurability();
+        NonceStorageQualification qualification =
+                NonceStorageQualification.fromExternalGovernedAttestation(
                         testOnlyAttestation(fixtureRoot, nativeBoundary), nativeBoundary);
-        return new RestrictedLocalMagnonceAuthorityAdapter(
+        return new RestrictedLocalNonceAuthorityAdapter(
                 fixtureRoot,
                 owner,
                 nativeBoundary,
@@ -2046,7 +2046,7 @@ public final class KmsNonceAllocationSteps {
             }
             case 37 -> {
                 assertNotNull(declaration);
-                assertEquals(RestrictedLocalMagnonceDeclaration.BOUNDED_GUARANTEE,
+                assertEquals(RestrictedLocalNonceDeclaration.BOUNDED_GUARANTEE,
                         declaration.supportedGuarantee());
                 assertArrayEquals(beforeBytes, afterBytes);
                 assertEquals(beforeName, afterName);
@@ -2096,26 +2096,26 @@ public final class KmsNonceAllocationSteps {
 
     private void bindTestOnlyStorageQualification() throws IOException {
         deploymentAttestation = testOnlyAttestation(root, durability);
-        storageQualification = MagnonceStorageQualification.fromExternalGovernedAttestation(
+        storageQualification = NonceStorageQualification.fromExternalGovernedAttestation(
                 deploymentAttestation, durability);
     }
 
-    private static ExternallyGovernedMagnonceDeploymentAttestation testOnlyAttestation(
-            Path exactRoot, MagnonceTransitionDurability boundary) throws IOException {
+    private static ExternallyGovernedNonceDeploymentAttestation testOnlyAttestation(
+            Path exactRoot, NonceTransitionDurability boundary) throws IOException {
         BasicFileAttributes attributes = Files.readAttributes(
                 exactRoot, BasicFileAttributes.class, LinkOption.NOFOLLOW_LINKS);
         long device = ((Number) Files.getAttribute(
                 exactRoot, "unix:dev", LinkOption.NOFOLLOW_LINKS)).longValue();
         Instant now = Instant.now();
-        return new ExternallyGovernedMagnonceDeploymentAttestation(
+        return new ExternallyGovernedNonceDeploymentAttestation(
                 "TEST-ONLY external governed fixture; not deployment assurance",
                 exactRoot,
                 device,
                 attributes.fileKey().toString(),
                 testOnlyOperatingSystemIdentity(),
                 boundary.boundaryIdentity(),
-                MagnonceStorageQualification.currentMountIdentity(exactRoot),
-                MagnonceStorageQualification.currentStorageStackIdentity(exactRoot),
+                NonceStorageQualification.currentMountIdentity(exactRoot),
+                NonceStorageQualification.currentStorageStackIdentity(exactRoot),
                 DeploymentScope.HOST_LOCAL_ONE_PROCESS,
                 true,
                 true,
@@ -2130,15 +2130,15 @@ public final class KmsNonceAllocationSteps {
                 System.getProperty("os.arch"));
     }
 
-    private static ExternallyGovernedMagnonceDeploymentAttestation copyAttestation(
-            ExternallyGovernedMagnonceDeploymentAttestation source,
+    private static ExternallyGovernedNonceDeploymentAttestation copyAttestation(
+            ExternallyGovernedNonceDeploymentAttestation source,
             String governanceReference,
             String nativeBoundaryIdentity,
             boolean renameQualified,
             boolean fsyncQualified,
             Instant attestedAt,
             Instant validUntil) {
-        return new ExternallyGovernedMagnonceDeploymentAttestation(
+        return new ExternallyGovernedNonceDeploymentAttestation(
                 governanceReference,
                 source.exactNormalizedRoot(),
                 source.exactDevice(),
@@ -2158,7 +2158,7 @@ public final class KmsNonceAllocationSteps {
         if (durability == null) {
             durability = new RecordingDurability();
         }
-        adapter = new RestrictedLocalMagnonceAuthorityAdapter(
+        adapter = new RestrictedLocalNonceAuthorityAdapter(
                 root,
                 new KmsOsAccountIdentity(Files.getOwner(root, LinkOption.NOFOLLOW_LINKS).getName()),
                 durability,
@@ -2282,9 +2282,9 @@ public final class KmsNonceAllocationSteps {
         RENAME_ERROR
     }
 
-    private final class RecordingDurability implements MagnonceTransitionDurability {
-        private final LinuxRenameat2MagnonceTransitionDurability delegate =
-                new LinuxRenameat2MagnonceTransitionDurability();
+    private final class RecordingDurability implements NonceTransitionDurability {
+        private final LinuxRenameat2NonceTransitionDurability delegate =
+                new LinuxRenameat2NonceTransitionDurability();
         private final List<String> events = Collections.synchronizedList(new ArrayList<>());
         private FaultMode mode = FaultMode.NONE;
         private int renameCount;
@@ -2458,9 +2458,9 @@ public final class KmsNonceAllocationSteps {
         }
     }
 
-    private static final class MutableIdentityDurability implements MagnonceTransitionDurability {
-        private final LinuxRenameat2MagnonceTransitionDurability delegate =
-                new LinuxRenameat2MagnonceTransitionDurability();
+    private static final class MutableIdentityDurability implements NonceTransitionDurability {
+        private final LinuxRenameat2NonceTransitionDurability delegate =
+                new LinuxRenameat2NonceTransitionDurability();
         private boolean stale;
 
         @Override
@@ -2525,7 +2525,7 @@ public final class KmsNonceAllocationSteps {
             Path root,
             Path directory,
             Path authorityPath,
-            RestrictedLocalMagnonceAuthorityAdapter adapter) {
+            RestrictedLocalNonceAuthorityAdapter adapter) {
     }
 
     private record LifecycleRaceEvidence(

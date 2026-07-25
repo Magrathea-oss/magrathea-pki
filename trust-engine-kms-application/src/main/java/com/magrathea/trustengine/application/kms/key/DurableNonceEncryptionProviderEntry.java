@@ -19,14 +19,14 @@ public final class DurableNonceEncryptionProviderEntry
         implements LifecycleAdmittedAesProviderEntryPort {
     private final KeyUseAdmissionPort admissionPort;
     private final RecoverableKeyCustodyPort custody;
-    private final MagnonceAuthorityPort authority;
+    private final NonceAuthorityPort authority;
     private final NonceAwareEncryptionProviderEntryPort encryptionProvider;
     private final AesProviderEntryPort decryptionProvider;
 
     public DurableNonceEncryptionProviderEntry(
             KeyUseAdmissionPort admissionPort,
             RecoverableKeyCustodyPort custody,
-            MagnonceAuthorityPort authority,
+            NonceAuthorityPort authority,
             NonceAwareEncryptionProviderEntryPort encryptionProvider,
             AesProviderEntryPort decryptionProvider) {
         this.admissionPort = Objects.requireNonNull(admissionPort, "admissionPort");
@@ -50,7 +50,7 @@ public final class DurableNonceEncryptionProviderEntry
             RecoveredCustodiedKey recovered = recoverExact(exactHandle);
             RecoveredSecretCustodyContext context = recovered.secretCustodyContext()
                     .orElseThrow(EncryptionNonceAllocationFailureException::new);
-            MagnonceAuthorityPort.Reservation reservation = authority.reserve(exactHandle, context);
+            NonceAuthorityPort.Reservation reservation = authority.reserve(exactHandle, context);
             encryptionProvider.enterEncrypt(exactHandle, exactScheme, reservation.nonce());
         }
     }

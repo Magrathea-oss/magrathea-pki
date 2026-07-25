@@ -16,8 +16,8 @@ import java.util.Set;
  * <p>Java {@code Files.move(..., ATOMIC_MOVE)} is deliberately unavailable for MAGNONCE because
  * its provider may replace an existing target.</p>
  */
-public final class FileChannelMagnonceTransitionDurability
-        implements MagnonceTransitionDurability {
+public final class FileChannelNonceTransitionDurability
+        implements NonceTransitionDurability {
     @Override
     public void writeAndForce(
             Path path, byte[] bytes, Set<PosixFilePermission> permissions) throws IOException {

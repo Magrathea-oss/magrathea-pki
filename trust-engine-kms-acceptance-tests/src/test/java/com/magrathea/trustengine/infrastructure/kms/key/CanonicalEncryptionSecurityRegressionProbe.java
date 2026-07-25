@@ -14,7 +14,7 @@ import com.magrathea.trustengine.kms.encryption.AesKeyUseAuditEvent;
 import com.magrathea.trustengine.kms.encryption.AesKeyUseAuditEventType;
 import com.magrathea.trustengine.kms.encryption.AesKeyUseAuditOutcome;
 import com.magrathea.trustengine.kms.encryption.KmsEncryptionScheme;
-import com.magrathea.trustengine.kms.encryption.MagraeadEnvelope;
+import com.magrathea.trustengine.kms.encryption.AuditEnvelope;
 import com.magrathea.trustengine.kms.key.KeyHandle;
 import com.magrathea.trustengine.kms.key.KeyLifecycleState;
 import com.magrathea.trustengine.kms.key.KeyMetadata;
@@ -315,7 +315,7 @@ public final class CanonicalEncryptionSecurityRegressionProbe {
         int descriptorsBefore = LinuxNoFollowFileDescriptor
                 .openNativeDescriptorCountForAcceptance();
         byte[] plaintext = "descriptor-close".getBytes(StandardCharsets.UTF_8);
-        byte[] aad = MagraeadEnvelope.canonicalAad(handle, plaintext.length);
+        byte[] aad = AuditEnvelope.canonicalAad(handle, plaintext.length);
         new RestrictedLocalJcaAesGcmEncryptionAdapter(fixture.custody()).encrypt(
                 handle,
                 KmsEncryptionScheme.AES_256_GCM,
@@ -338,7 +338,7 @@ public final class CanonicalEncryptionSecurityRegressionProbe {
     private static void assertProviderRejected(
             PlainFileKeyStoreAdapter custody, KeyHandle handle, String role) {
         byte[] plaintext = "custody-probe".getBytes(StandardCharsets.UTF_8);
-        byte[] aad = MagraeadEnvelope.canonicalAad(handle, plaintext.length);
+        byte[] aad = AuditEnvelope.canonicalAad(handle, plaintext.length);
         assertThrows(
                 EncryptionProviderFailureException.class,
                 () -> new RestrictedLocalJcaAesGcmEncryptionAdapter(custody).encrypt(

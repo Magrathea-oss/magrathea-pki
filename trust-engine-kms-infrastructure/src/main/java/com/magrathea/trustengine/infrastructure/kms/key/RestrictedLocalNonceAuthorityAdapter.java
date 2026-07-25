@@ -1,14 +1,14 @@
 package com.magrathea.trustengine.infrastructure.kms.key;
 
 import com.magrathea.trustengine.application.kms.key.EncryptionNonceAllocationFailureException;
-import com.magrathea.trustengine.application.kms.key.MagnonceAuthorityPort;
+import com.magrathea.trustengine.application.kms.key.NonceAuthorityPort;
 import com.magrathea.trustengine.application.kms.key.RecoveredSecretCustodyContext;
 import com.magrathea.trustengine.kms.encryption.EncryptionNonceExhaustedException;
 import com.magrathea.trustengine.kms.encryption.NonceAuthority;
 import com.magrathea.trustengine.infrastructure.kms.encryption.NonceCodec;
-import com.magrathea.trustengine.kms.encryption.MagnonceAuthorityStateBasename;
-import com.magrathea.trustengine.kms.encryption.MagnonceAuthorityStateBasename.State;
-import com.magrathea.trustengine.kms.encryption.MagnonceDirectoryBasename;
+import com.magrathea.trustengine.kms.encryption.NonceAuthorityStateBasename;
+import com.magrathea.trustengine.kms.encryption.NonceAuthorityStateBasename.State;
+import com.magrathea.trustengine.kms.encryption.NonceDirectoryBasename;
 import com.magrathea.trustengine.kms.key.KeyHandle;
 import java.io.IOException;
 import java.nio.ByteBuffer;
@@ -53,7 +53,7 @@ import java.util.function.Supplier;
  * <p>Traceability: REQ-KMS-ENCRYPTION-005, ADR-0013; {@code
  * features/kms/key-encryption.feature}; ARC42 requirements appendix, A.7.</p>
  */
-public final class RestrictedLocalMagnonceAuthorityAdapter implements MagnonceAuthorityPort {
+public final class RestrictedLocalNonceAuthorityAdapter implements NonceAuthorityPort {
     private static final long TERMINAL_COUNTER = 4_294_967_296L;
     private static final int MAX_AUTHORITY_BYTES = 314;
     private static final Set<PosixFilePermission> DIRECTORY_PERMISSIONS =
@@ -66,17 +66,17 @@ public final class RestrictedLocalMagnonceAuthorityAdapter implements MagnonceAu
 
     private final Path root;
     private final KmsOsAccountIdentity kmsAccountIdentity;
-    private final MagnonceTransitionDurability durability;
-    private final MagnonceStorageQualification storageQualification;
+    private final NonceTransitionDurability durability;
+    private final NonceStorageQualification storageQualification;
     private final Supplier<UUID> tokens;
     private final int maxStaleRetries;
     private final Map<Path, Boolean> uncertainAuthorities = new ConcurrentHashMap<>();
 
-    public RestrictedLocalMagnonceAuthorityAdapter(
+    public RestrictedLocalNonceAuthorityAdapter(
             Path root,
             KmsOsAccountIdentity kmsAccountIdentity,
-            MagnonceTransitionDurability durability,
-            MagnonceStorageQualification storageQualification,
+            NonceTransitionDurability durability,
+            NonceStorageQualification storageQualification,
             Supplier<UUID> tokens,
             int maxStaleRetries) {
         Path supplied = Objects.requireNonNull(root, "root").toAbsolutePath();
@@ -111,7 +111,7 @@ public final class RestrictedLocalMagnonceAuthorityAdapter implements MagnonceAu
             validateDirectory(directory);
             durability.forceDirectory(root);
 
-            MagnonceAuthorityStateBasename initial = new MagnonceAuthorityStateBasename(
+            NonceAuthorityStateBasename initial = new NonceAuthorityStateBasename(
                     bound.authority(), State.OPEN, 0L, freshToken());
             Path authorityPath = directory.resolve(initial.value());
             durability.writeAndForce(authorityPath, NonceCodec.encode(bound.authority()), FILE_PERMISSIONS);
@@ -192,7 +192,7 @@ public final class RestrictedLocalMagnonceAuthorityAdapter implements MagnonceAu
                 UUID successorToken = observed.state().state() == State.OPEN
                         ? freshToken()
                         : null;
-                MagnonceAuthorityStateBasename.Reservation selected =
+                NonceAuthorityStateBasename.Reservation selected =
                         observed.state().reserve(successorToken);
                 Path target = directory.resolve(selected.successor().value());
                 try {
@@ -248,7 +248,7 @@ public final class RestrictedLocalMagnonceAuthorityAdapter implements MagnonceAu
                     durability.forceDirectory(directory);
                     return;
                 }
-                MagnonceAuthorityStateBasename successor = observed.state().close(freshToken());
+                NonceAuthorityStateBasename successor = observed.state().close(freshToken());
                 Path target = directory.resolve(successor.value());
                 try {
                     requireStableIdentity(observed);
@@ -317,8 +317,8 @@ public final class RestrictedLocalMagnonceAuthorityAdapter implements MagnonceAu
         if (!parsed.equals(bound.authority())) {
             throw new EncryptionNonceAllocationFailureException();
         }
-        MagnonceAuthorityStateBasename state =
-                MagnonceAuthorityStateBasename.parse(parsed, entry.getFileName().toString());
+        NonceAuthorityStateBasename state =
+                NonceAuthorityStateBasename.parse(parsed, entry.getFileName().toString());
         return new ObservedAuthority(entry, state, before, directoryAfter);
     }
 
@@ -338,7 +338,7 @@ public final class RestrictedLocalMagnonceAuthorityAdapter implements MagnonceAu
             return false;
         }
         try {
-            MagnonceAuthorityStateBasename reservationSuccessor = observed.state()
+            NonceAuthorityStateBasename reservationSuccessor = observed.state()
                     .reserve(current.state().token())
                     .successor();
             if (reservationSuccessor.equals(current.state())) {
@@ -514,7 +514,7 @@ public final class RestrictedLocalMagnonceAuthorityAdapter implements MagnonceAu
     }
 
     private Path directory(KeyHandle keyHandle) {
-        return root.resolve(MagnonceDirectoryBasename.from(keyHandle).value());
+        return root.resolve(NonceDirectoryBasename.from(keyHandle).value());
     }
 
     private UUID freshToken() {
@@ -525,7 +525,7 @@ public final class RestrictedLocalMagnonceAuthorityAdapter implements MagnonceAu
         return token;
     }
 
-    private static AuthorityStatus classify(MagnonceAuthorityStateBasename state) {
+    private static AuthorityStatus classify(NonceAuthorityStateBasename state) {
         if (state.state() == State.OPEN) {
             return AuthorityStatus.OPEN;
         }
@@ -571,7 +571,7 @@ public final class RestrictedLocalMagnonceAuthorityAdapter implements MagnonceAu
 
     private record ObservedAuthority(
             Path path,
-            MagnonceAuthorityStateBasename state,
+            NonceAuthorityStateBasename state,
             FileIdentity identity,
             FileIdentity directoryIdentity) {
     }

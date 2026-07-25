@@ -26,7 +26,7 @@ public final class DisableKeyUseCase {
             RecoverableKeyCustodyPort recoveryPort,
             KeyCustodyPort custodyPort,
             LifecycleAdmittedAesProviderEntryPort providerEntry,
-            MagnonceAuthorityPort nonceAuthority) {
+            NonceAuthorityPort nonceAuthority) {
         this(
                 recoveryPort,
                 custodyPort,
@@ -73,11 +73,11 @@ public final class DisableKeyUseCase {
 
     private static final class ConfiguredAesMagnonceClosure implements AesMagnonceClosure {
         private final KeyUseAdmissionPort admissionPort;
-        private final MagnonceAuthorityPort nonceAuthority;
+        private final NonceAuthorityPort nonceAuthority;
 
         private ConfiguredAesMagnonceClosure(
                 LifecycleAdmittedAesProviderEntryPort providerEntry,
-                MagnonceAuthorityPort nonceAuthority) {
+                NonceAuthorityPort nonceAuthority) {
             LifecycleAdmittedAesProviderEntryPort boundary = java.util.Objects.requireNonNull(
                     providerEntry, "providerEntry");
             this.admissionPort = java.util.Objects.requireNonNull(

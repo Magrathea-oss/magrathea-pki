@@ -18,26 +18,26 @@ import com.magrathea.trustengine.application.kms.key.EncryptContentUseCase;
 import com.magrathea.trustengine.application.kms.key.InProcessKeyUseAdmissionCoordinator;
 import com.magrathea.trustengine.application.kms.key.KeyUseAdmissionPort;
 import com.magrathea.trustengine.application.kms.key.LifecycleAdmittedAesProviderEntry;
-import com.magrathea.trustengine.application.kms.key.MagnonceAuthorityPort;
+import com.magrathea.trustengine.application.kms.key.NonceAuthorityPort;
 import com.magrathea.trustengine.application.kms.key.PlaintextPrivateKeyCustodyConstraint;
 import com.magrathea.trustengine.application.kms.key.PolicyEnforcedAesOperationAdmissionUseCase;
 import com.magrathea.trustengine.application.kms.key.RecoverableKeyCustodyPort;
 import com.magrathea.trustengine.application.kms.key.RecoveredCustodiedKey;
 import com.magrathea.trustengine.application.kms.key.RecoveredSecretCustodyContext;
-import com.magrathea.trustengine.infrastructure.kms.key.ExternallyGovernedMagnonceDeploymentAttestation;
-import com.magrathea.trustengine.infrastructure.kms.key.ExternallyGovernedMagnonceDeploymentAttestation.DeploymentScope;
-import com.magrathea.trustengine.infrastructure.kms.key.ExternallyGovernedMagnonceDeploymentAttestation.OperatingSystemIdentity;
+import com.magrathea.trustengine.infrastructure.kms.key.ExternallyGovernedNonceDeploymentAttestation;
+import com.magrathea.trustengine.infrastructure.kms.key.ExternallyGovernedNonceDeploymentAttestation.DeploymentScope;
+import com.magrathea.trustengine.infrastructure.kms.key.ExternallyGovernedNonceDeploymentAttestation.OperatingSystemIdentity;
 import com.magrathea.trustengine.infrastructure.kms.key.FileChannelAuditOutboxDurability;
 import com.magrathea.trustengine.infrastructure.kms.key.KmsOsAccountIdentity;
-import com.magrathea.trustengine.infrastructure.kms.key.LinuxRenameat2MagnonceTransitionDurability;
-import com.magrathea.trustengine.infrastructure.kms.key.MagnonceStorageQualification;
-import com.magrathea.trustengine.infrastructure.kms.key.MagnonceTransitionDurability;
+import com.magrathea.trustengine.infrastructure.kms.key.LinuxRenameat2NonceTransitionDurability;
+import com.magrathea.trustengine.infrastructure.kms.key.NonceStorageQualification;
+import com.magrathea.trustengine.infrastructure.kms.key.NonceTransitionDurability;
 import com.magrathea.trustengine.infrastructure.kms.key.PlainFileKeyStoreAdapter;
 import com.magrathea.trustengine.infrastructure.kms.key.PlainFileKeyStoreConfiguration;
 import com.magrathea.trustengine.infrastructure.kms.key.RestrictedLocalJcaAesGcmDecryptionAdapter;
 import com.magrathea.trustengine.infrastructure.kms.key.RestrictedLocalJcaAesGcmEncryptionAdapter;
 import com.magrathea.trustengine.infrastructure.kms.key.RestrictedLocalKeyAuditOutboxAdapter;
-import com.magrathea.trustengine.infrastructure.kms.key.RestrictedLocalMagnonceAuthorityAdapter;
+import com.magrathea.trustengine.infrastructure.kms.key.RestrictedLocalNonceAuthorityAdapter;
 import com.magrathea.trustengine.infrastructure.kms.key.RestrictedLocalPolicyDenialAuditOutboxAdapter;
 import com.magrathea.trustengine.kms.encryption.AesKeyUseAuditEventType;
 import com.magrathea.trustengine.kms.encryption.EncryptionNonceExhaustedException;
@@ -46,7 +46,7 @@ import com.magrathea.trustengine.kms.encryption.MagnonceAuthority;
 import com.magrathea.trustengine.kms.encryption.MagnonceAuthorityStateBasename;
 import com.magrathea.trustengine.kms.encryption.MagnonceAuthorityStateBasename.State;
 import com.magrathea.trustengine.kms.encryption.MagnonceDirectoryBasename;
-import com.magrathea.trustengine.kms.encryption.MagraeadEnvelope;
+import com.magrathea.trustengine.kms.encryption.AuditEnvelope;
 import com.magrathea.trustengine.kms.key.KeyHandle;
 import com.magrathea.trustengine.kms.key.KeyLifecycleState;
 import com.magrathea.trustengine.kms.key.KeyMetadata;
@@ -132,9 +132,9 @@ final class NonceExhaustionScenarioDriver implements AutoCloseable {
     private Path custodyRoot;
     private Path authorityPath;
     private PlainFileKeyStoreAdapter custody;
-    private RestrictedLocalMagnonceAuthorityAdapter realAuthority;
+    private RestrictedLocalNonceAuthorityAdapter realAuthority;
     private ObservingMagnonceDurability durability;
-    private MagnonceAuthorityPort observedAuthority;
+    private NonceAuthorityPort observedAuthority;
     private ObservingAdmission admission;
     private EncryptContentUseCase encryptContent;
     private DecryptContentUseCase decryptContent;
@@ -191,16 +191,16 @@ final class NonceExhaustionScenarioDriver implements AutoCloseable {
                 UUID.fromString("12345678-1234-4234-9234-123456789abc"));
         authorityPath = authorityDirectory.resolve(terminal.value());
 
-        LinuxRenameat2MagnonceTransitionDurability nativeDurability =
-                new LinuxRenameat2MagnonceTransitionDurability();
+        LinuxRenameat2NonceTransitionDurability nativeDurability =
+                new LinuxRenameat2NonceTransitionDurability();
         durability = new ObservingMagnonceDurability(nativeDurability);
         durability.writeAndForce(authorityPath, immutableAuthority.encode(), FILE_MODE);
         durability.forceDirectory(authorityDirectory);
         durability.forceDirectory(nonceRoot);
-        MagnonceStorageQualification qualification =
-                MagnonceStorageQualification.fromExternalGovernedAttestation(
+        NonceStorageQualification qualification =
+                NonceStorageQualification.fromExternalGovernedAttestation(
                         attestation(nonceRoot, durability), durability);
-        realAuthority = new RestrictedLocalMagnonceAuthorityAdapter(
+        realAuthority = new RestrictedLocalNonceAuthorityAdapter(
                 nonceRoot,
                 new KmsOsAccountIdentity(owner),
                 durability,
@@ -405,7 +405,7 @@ final class NonceExhaustionScenarioDriver implements AutoCloseable {
 
     private byte[] createHistoricalEnvelope() {
         byte[] nonce = ByteBuffer.allocate(12).put(FIXED_FIELD).putInt(0).array();
-        byte[] aad = MagraeadEnvelope.canonicalAad(HANDLE, HISTORICAL_PLAINTEXT.length);
+        byte[] aad = AuditEnvelope.canonicalAad(HANDLE, HISTORICAL_PLAINTEXT.length);
         AesGcmEncryptionResult encrypted = new RestrictedLocalJcaAesGcmEncryptionAdapter(custody)
                 .encrypt(
                         HANDLE,
@@ -413,15 +413,15 @@ final class NonceExhaustionScenarioDriver implements AutoCloseable {
                         nonce,
                         aad,
                         HISTORICAL_PLAINTEXT);
-        byte[] encoded = new MagraeadEnvelope(
+        byte[] encoded = new AuditEnvelope(
                 HANDLE, nonce, encrypted.ciphertext(), encrypted.tag()).encode();
         Arrays.fill(nonce, (byte) 0);
         Arrays.fill(aad, (byte) 0);
         return encoded;
     }
 
-    private MagnonceAuthorityPort observe(RestrictedLocalMagnonceAuthorityAdapter delegate) {
-        return new MagnonceAuthorityPort() {
+    private NonceAuthorityPort observe(RestrictedLocalNonceAuthorityAdapter delegate) {
+        return new NonceAuthorityPort() {
             @Override
             public void initialize(
                     KeyHandle keyHandle, RecoveredSecretCustodyContext custodyContext) {
@@ -563,14 +563,14 @@ final class NonceExhaustionScenarioDriver implements AutoCloseable {
         }
     }
 
-    private static ExternallyGovernedMagnonceDeploymentAttestation attestation(
-            Path exactRoot, MagnonceTransitionDurability boundary) throws IOException {
+    private static ExternallyGovernedNonceDeploymentAttestation attestation(
+            Path exactRoot, NonceTransitionDurability boundary) throws IOException {
         BasicFileAttributes attributes = Files.readAttributes(
                 exactRoot, BasicFileAttributes.class, LinkOption.NOFOLLOW_LINKS);
         long device = ((Number) Files.getAttribute(
                 exactRoot, "unix:dev", LinkOption.NOFOLLOW_LINKS)).longValue();
         Instant now = Instant.now();
-        return new ExternallyGovernedMagnonceDeploymentAttestation(
+        return new ExternallyGovernedNonceDeploymentAttestation(
                 "TEST-ONLY nonce exhaustion restricted-local fixture",
                 exactRoot,
                 device,
@@ -580,8 +580,8 @@ final class NonceExhaustionScenarioDriver implements AutoCloseable {
                         System.getProperty("os.version"),
                         System.getProperty("os.arch")),
                 boundary.boundaryIdentity(),
-                MagnonceStorageQualification.currentMountIdentity(exactRoot),
-                MagnonceStorageQualification.currentStorageStackIdentity(exactRoot),
+                NonceStorageQualification.currentMountIdentity(exactRoot),
+                NonceStorageQualification.currentStorageStackIdentity(exactRoot),
                 DeploymentScope.HOST_LOCAL_ONE_PROCESS,
                 true,
                 true,
@@ -638,14 +638,14 @@ final class NonceExhaustionScenarioDriver implements AutoCloseable {
         }
     }
 
-    private static final class ObservingMagnonceDurability implements MagnonceTransitionDurability {
-        private final MagnonceTransitionDurability delegate;
+    private static final class ObservingMagnonceDurability implements NonceTransitionDurability {
+        private final NonceTransitionDurability delegate;
         private boolean observe;
         private int writeCalls;
         private int renameCalls;
         private int forceCalls;
 
-        private ObservingMagnonceDurability(MagnonceTransitionDurability delegate) {
+        private ObservingMagnonceDurability(NonceTransitionDurability delegate) {
             this.delegate = delegate;
         }
 

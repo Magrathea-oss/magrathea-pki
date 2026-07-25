@@ -3,20 +3,20 @@ package com.magrathea.trustengine.infrastructure.kms.key;
 import java.util.Set;
 
 /** Explicitly bounded assurance declaration for MAGNONCE v1. */
-public record RestrictedLocalMagnonceDeclaration(
+public record RestrictedLocalNonceDeclaration(
         String supportedGuarantee, Set<NonClaim> nonClaims) {
     public static final String BOUNDED_GUARANTEE =
             "ONE_PROCESS_OWNER_ONLY_HOST_LOCAL_RENAME_AUTHORITY";
 
-    public RestrictedLocalMagnonceDeclaration {
+    public RestrictedLocalNonceDeclaration {
         if (!BOUNDED_GUARANTEE.equals(supportedGuarantee)) {
             throw new IllegalArgumentException("Unsupported MAGNONCE guarantee");
         }
         nonClaims = Set.copyOf(nonClaims);
     }
 
-    public static RestrictedLocalMagnonceDeclaration exact() {
-        return new RestrictedLocalMagnonceDeclaration(
+    public static RestrictedLocalNonceDeclaration exact() {
+        return new RestrictedLocalNonceDeclaration(
                 BOUNDED_GUARANTEE, Set.of(NonClaim.values()));
     }
 

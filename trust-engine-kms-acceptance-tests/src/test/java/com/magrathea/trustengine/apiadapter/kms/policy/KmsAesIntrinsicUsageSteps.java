@@ -10,7 +10,7 @@ import com.magrathea.trustengine.application.kms.key.AesProviderEntryPort;
 import com.magrathea.trustengine.application.kms.key.DurableNonceEncryptionProviderEntry;
 import com.magrathea.trustengine.application.kms.key.InProcessKeyUseAdmissionCoordinator;
 import com.magrathea.trustengine.application.kms.key.KeyUsageDeniedException;
-import com.magrathea.trustengine.application.kms.key.MagnonceAuthorityPort;
+import com.magrathea.trustengine.application.kms.key.NonceAuthorityPort;
 import com.magrathea.trustengine.application.kms.key.PolicyDenialAuditPort;
 import com.magrathea.trustengine.application.kms.key.PolicyEnforcedAesOperationAdmissionUseCase;
 import com.magrathea.trustengine.application.kms.key.RecoverableKeyCustodyPort;
@@ -248,8 +248,8 @@ public class KmsAesIntrinsicUsageSteps {
         };
     }
 
-    private MagnonceAuthorityPort authority() {
-        return new MagnonceAuthorityPort() {
+    private NonceAuthorityPort authority() {
+        return new NonceAuthorityPort() {
             @Override
             public void initialize(
                     KeyHandle keyHandle, RecoveredSecretCustodyContext custodyContext) {

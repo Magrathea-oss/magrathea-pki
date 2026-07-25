@@ -35,15 +35,15 @@ import java.util.function.Supplier;
  * unavailable. External governed deployment attestation remains mandatory; successful loading
  * is not qualification evidence.</p>
  */
-public final class LinuxRenameat2MagnonceTransitionDurability
-        implements MagnonceTransitionDurability {
+public final class LinuxRenameat2NonceTransitionDurability
+        implements NonceTransitionDurability {
     private static final int AT_FDCWD = -100;
     private static final int RENAME_NOREPLACE = 1;
     private static final int ENOENT = 2;
     private static final int EEXIST = 17;
 
-    private final FileChannelMagnonceTransitionDurability fileDurability =
-            new FileChannelMagnonceTransitionDurability();
+    private final FileChannelNonceTransitionDurability fileDurability =
+            new FileChannelNonceTransitionDurability();
     private final NativeLibrary libc;
     private final Function renameat2;
     private final Function dladdr;
@@ -51,7 +51,7 @@ public final class LinuxRenameat2MagnonceTransitionDurability
     private final NativeProviderIdentity loadedProviderIdentity;
     private final NativeAccess injectedNativeAccess;
 
-    public LinuxRenameat2MagnonceTransitionDurability() {
+    public LinuxRenameat2NonceTransitionDurability() {
         if (!Platform.isLinux()) {
             throw new IllegalStateException("Linux renameat2 boundary is unavailable");
         }
@@ -67,7 +67,7 @@ public final class LinuxRenameat2MagnonceTransitionDurability
         }
     }
 
-    LinuxRenameat2MagnonceTransitionDurability(
+    LinuxRenameat2NonceTransitionDurability(
             boolean linux,
             Supplier<NativeAccess> nativeAccessSupplier,
             Charset selectedNativeCharset) {

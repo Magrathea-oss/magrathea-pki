@@ -31,7 +31,7 @@ public final class GenerateKeyUseCase {
             KeyCustodyPort custodyPort,
             KeyAuditPort auditPort,
             RecoverableKeyCustodyPort recoveryPort,
-            MagnonceAuthorityPort nonceAuthority,
+            NonceAuthorityPort nonceAuthority,
             Clock clock) {
         this(
                 custodyPort,
@@ -97,11 +97,11 @@ public final class GenerateKeyUseCase {
     private static final class ConfiguredAesMagnoncePublication
             implements AesMagnoncePublication {
         private final RecoverableKeyCustodyPort recoveryPort;
-        private final MagnonceAuthorityPort nonceAuthority;
+        private final NonceAuthorityPort nonceAuthority;
 
         private ConfiguredAesMagnoncePublication(
                 RecoverableKeyCustodyPort recoveryPort,
-                MagnonceAuthorityPort nonceAuthority) {
+                NonceAuthorityPort nonceAuthority) {
             this.recoveryPort = java.util.Objects.requireNonNull(recoveryPort, "recoveryPort");
             this.nonceAuthority = java.util.Objects.requireNonNull(nonceAuthority, "nonceAuthority");
         }

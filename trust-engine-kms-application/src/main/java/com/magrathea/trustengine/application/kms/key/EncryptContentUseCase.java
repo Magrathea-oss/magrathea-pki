@@ -1,7 +1,7 @@
 package com.magrathea.trustengine.application.kms.key;
 
 import com.magrathea.trustengine.kms.encryption.KmsEncryptionScheme;
-import com.magrathea.trustengine.kms.encryption.MagraeadEnvelope;
+import com.magrathea.trustengine.kms.encryption.AuditEnvelope;
 import com.magrathea.trustengine.kms.key.KeyHandle;
 import com.magrathea.trustengine.kms.policy.PolicyEvaluationId;
 import java.util.Arrays;
@@ -24,14 +24,14 @@ public final class EncryptContentUseCase {
     private static final int TAG_BYTES = 16;
 
     private final PolicyEnforcedAesOperationAdmissionUseCase admission;
-    private final MagnonceAuthorityPort nonceAuthority;
+    private final NonceAuthorityPort nonceAuthority;
     private final AesGcmEncryptionPort encryption;
     private final EncryptionTerminalAuditPort terminalAudit;
     private final EncryptionResponseReleasePort responseRelease;
 
     public EncryptContentUseCase(
             PolicyEnforcedAesOperationAdmissionUseCase admission,
-            MagnonceAuthorityPort nonceAuthority,
+            NonceAuthorityPort nonceAuthority,
             AesGcmEncryptionPort encryption,
             EncryptionTerminalAuditPort terminalAudit,
             EncryptionResponseReleasePort responseRelease) {
@@ -73,13 +73,13 @@ public final class EncryptContentUseCase {
             byte[] plaintext) {
         RecoveredSecretCustodyContext custodyContext = recoveredKey.secretCustodyContext()
                 .orElseThrow(EncryptionProviderFailureException::new);
-        MagnonceAuthorityPort.Reservation reservation =
+        NonceAuthorityPort.Reservation reservation =
                 nonceAuthority.reserve(keyHandle, custodyContext);
         byte[] nonce = reservation.nonce();
         if (nonce.length != NONCE_BYTES) {
             throw new EncryptionProviderFailureException();
         }
-        byte[] aad = MagraeadEnvelope.canonicalAad(keyHandle, plaintext.length);
+        byte[] aad = AuditEnvelope.canonicalAad(keyHandle, plaintext.length);
         try {
             AesGcmEncryptionResult encrypted = Objects.requireNonNull(
                     encryption.encrypt(keyHandle, encryptionScheme, nonce, aad, plaintext),
@@ -89,7 +89,7 @@ public final class EncryptContentUseCase {
             if (ciphertext.length != plaintext.length || tag.length != TAG_BYTES) {
                 throw new EncryptionProviderFailureException();
             }
-            MagraeadEnvelope envelope = new MagraeadEnvelope(keyHandle, nonce, ciphertext, tag);
+            AuditEnvelope envelope = new AuditEnvelope(keyHandle, nonce, ciphertext, tag);
             try {
                 terminalAudit.commitSuccessfulEncrypt(callerIdentity, keyHandle, encryptionScheme);
             } catch (RuntimeException failure) {

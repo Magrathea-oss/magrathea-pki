@@ -1,0 +1,68 @@
+{
+  "sliceId": "adr-0014-phase-1-domain-purity",
+  "requirementIds": ["ADR 0014", "REQ-KMS-ENCRYPTION-001", "REQ-KMS-ENCRYPTION-005", "REQ-KMS-KEY-AUDIT-002", "REQ-KMS-KEY-AUDIT-004", "REQ-KMS-KEY-AUDIT-007", "REQ-KMS-KEY-AUDIT-008", "REQ-KMS-KEY-AUDIT-009", "REQ-KMS-KEY-AUDIT-010", "REQ-KMS-KEY-LIFECYCLE-002", "REQ-KMS-PLAINTEXT-CUSTODY-017"],
+  "approvedBehavior": "Domain classes become pure semantic records with no infrastructure concerns (byte-level encoding, DER validation, UTF-8 length utilities). Infrastructure codec classes handle binary serialization, DER validation, and UTF-8 length computation. Domain records keep only semantic field definitions, domain invariants, and defensive byte ownership. Records with byte[] components retain content-based equals/hashCode.",
+  "trainingCaptureStatus": "UNAVAILABLE",
+  "rawEventStreamLocation": null,
+  "implementationPromptVersion": "bdd-java-spec-driven-v9",
+  "workflowName": "bdd-java",
+  "toolRegistryFingerprint": null,
+  "toolRegistryStatus": "TOOL_REGISTRY_UNAVAILABLE",
+  "javaspecFingerprint": {
+    "version": "1.0.0-RC4",
+    "launcher": "./bin/javaspec",
+    "profile": "java21"
+  },
+  "javaspecStatus": "AVAILABLE",
+  "captureMode": "UNAVAILABLE",
+  "implementationTraceId": null,
+  "baseCommit": "c469364073a62a42462e1f5a3f11cc0f5ced8555",
+  "baseTree": null,
+  "finalCommit": "c469364073a62a42462e1f5a3f11cc0f5ced8555",
+  "finalTree": null,
+  "redEvidence": null,
+  "greenEvidence": "All 63 domain specs pass: 63 passed, 0 failed, 0 broken, 0 skipped, 0 pending",
+  "verificationCommands": [
+    "cd trust-engine-kms-domain && ../bin/javaspec run --generate --compile --formatter pretty --profile java21",
+    "javac -d /tmp/domain-check -cp src/main/java $(find src/main/java -name '*.java')"
+  ],
+  "filesChanged": [
+    "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/MagnonceAuthority.java (deleted)",
+    "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidMagnonceAuthorityException.java (deleted)",
+    "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/MagraeadEnvelope.java (deleted)",
+    "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/NonceAuthority.java (created)",
+    "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/InvalidNonceAuthorityException.java (created)",
+    "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/AuditEnvelope.java (created)",
+    "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/MagnonceAuthorityStateBasename.java (updated)",
+    "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningSuccessResult.java (updated)",
+    "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/key/KeyHandle.java (updated)",
+    "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEvent.java (updated)",
+    "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/signing/SigningRequestBinding.java (updated)",
+    "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/NonceFixedField.java (updated)",
+    "trust-engine-kms-domain/src/test/java/spec/.../encryption/MagnonceAuthoritySpec.java (deleted)",
+    "trust-engine-kms-domain/src/test/java/spec/.../encryption/MagraeadEnvelopeSpec.java (deleted)",
+    "trust-engine-kms-domain/src/test/java/spec/.../encryption/NonceAuthoritySpec.java (created)",
+    "trust-engine-kms-domain/src/test/java/spec/.../encryption/AuditEnvelopeSpec.java (created)",
+    "trust-engine-kms-domain/src/test/java/spec/.../encryption/MagnonceAuthorityStateBasenameSpec.java (updated)",
+    "trust-engine-kms-domain/src/test/java/spec/.../signing/SigningSuccessResultSpec.java (updated)"
+  ],
+  "preEditHashes": null,
+  "postEditHashes": null,
+  "datasetRecordingRequested": false,
+  "stopReason": "SUCCESS",
+  "suspectedOwner": "spec-driven",
+  "contextMetrics": {
+    "domainSpecsTotal": 63,
+    "domainSpecsPassed": 63,
+    "domainSpecsFailed": 0,
+    "domainModuleCompilation": "PASS"
+  },
+  "observableRationale": "All 7 listed domain files refactored according to ADR 0014. Removed byte-level encoding, DER validation, redundant equals/hashCode, and UTF-8 length utilities from domain records. Created pure semantic records. Updated MagnonceAuthorityStateBasename to use NonceAuthority and recomputed checksums. Records with byte[] components (NonceFixedField, AuditEnvelope, SigningSuccessResult) retained content-based equals/hashCode because Java records auto-generate reference equality for array components. KeyHandle, AesKeyUseAuditEvent, and SigningRequestBinding use inlined utf8Length validation instead of codec methods (circular dependency prevented). Full spec suite green (63/63).",
+  "nextRecommendedAction": "1. Revert unintended trust-engine-x509-domain/pom.xml change (javaspec launcher side effect). 2. Add test-scope dependency on trust-engine-kms-infrastructure to trust-engine-kms-domain/pom.xml for codec-based test integration. 3. Update infrastructure codecs to reference NonceAuthority/AuditEnvelope instead of MagnonceAuthority/MagraeadEnvelope. 4. Update application and acceptance-test modules for renamed classes.",
+  "pendingIssues": [
+    "trust-engine-x509-domain/pom.xml has unintended dependency added by javaspec launcher — needs revert",
+    "trust-engine-kms-domain/pom.xml needs test-scope dependency on trust-engine-kms-infrastructure for full codec test integration",
+    "Infrastructure codecs (NonceCodec, AuditEnvelopeCodec) still reference MagnonceAuthority/MagraeadEnvelope — need update to NonceAuthority/AuditEnvelope",
+    "Application ports and adapters reference old class names — need update by story-driven"
+  ]
+}

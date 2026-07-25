@@ -5,9 +5,9 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import com.magrathea.trustengine.infrastructure.kms.key.ExternallyGovernedMagnonceDeploymentAttestation.LinuxMountIdentity;
-import com.magrathea.trustengine.infrastructure.kms.key.ExternallyGovernedMagnonceDeploymentAttestation.OperatingSystemIdentity;
-import com.magrathea.trustengine.infrastructure.kms.key.ExternallyGovernedMagnonceDeploymentAttestation.StorageStackIdentity;
+import com.magrathea.trustengine.infrastructure.kms.key.ExternallyGovernedNonceDeploymentAttestation.LinuxMountIdentity;
+import com.magrathea.trustengine.infrastructure.kms.key.ExternallyGovernedNonceDeploymentAttestation.OperatingSystemIdentity;
+import com.magrathea.trustengine.infrastructure.kms.key.ExternallyGovernedNonceDeploymentAttestation.StorageStackIdentity;
 import com.sun.jna.LastErrorException;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -29,7 +29,7 @@ public final class MagnonceInfrastructureAcceptanceProbe {
 
     public static List<String> exerciseNativeBoundary(Path root) throws Exception {
         List<String> evidence = new ArrayList<>();
-        LinuxRenameat2MagnonceTransitionDurability.NativeProviderIdentity identity =
+        LinuxRenameat2NonceTransitionDurability.NativeProviderIdentity identity =
                 identity(root, 0x1000L, 0x1010L);
 
         assertThrows(IllegalStateException.class, () -> boundary(
@@ -53,21 +53,21 @@ public final class MagnonceInfrastructureAcceptanceProbe {
         evidence.add("native-dladdr-unavailable-injected");
 
         ScriptedNativeAccess eexist = new ScriptedNativeAccess(identity);
-        eexist.result = new LinuxRenameat2MagnonceTransitionDurability.NativeRenameResult(-1, 17);
+        eexist.result = new LinuxRenameat2NonceTransitionDurability.NativeRenameResult(-1, 17);
         assertThrows(FileAlreadyExistsException.class, () -> boundary(
                 true, () -> eexist, StandardCharsets.UTF_8).renameNoReplace(
                         root.resolve("source"), root.resolve("target")));
         evidence.add("native-eexist-mapped");
 
         ScriptedNativeAccess enoent = new ScriptedNativeAccess(identity);
-        enoent.result = new LinuxRenameat2MagnonceTransitionDurability.NativeRenameResult(-1, 2);
+        enoent.result = new LinuxRenameat2NonceTransitionDurability.NativeRenameResult(-1, 2);
         assertThrows(NoSuchFileException.class, () -> boundary(
                 true, () -> enoent, StandardCharsets.UTF_8).renameNoReplace(
                         root.resolve("source"), root.resolve("target")));
         evidence.add("native-enoent-mapped");
 
         ScriptedNativeAccess unknown = new ScriptedNativeAccess(identity);
-        unknown.result = new LinuxRenameat2MagnonceTransitionDurability.NativeRenameResult(-1, 5);
+        unknown.result = new LinuxRenameat2NonceTransitionDurability.NativeRenameResult(-1, 5);
         IOException unknownFailure = assertThrows(IOException.class, () -> boundary(
                 true, () -> unknown, StandardCharsets.UTF_8).renameNoReplace(
                         root.resolve("source"), root.resolve("target")));
@@ -101,13 +101,13 @@ public final class MagnonceInfrastructureAcceptanceProbe {
                 true, () -> unresolved, StandardCharsets.UTF_8).boundaryIdentity());
         evidence.add("native-provider-identity-unresolved");
 
-        LinuxRenameat2MagnonceTransitionDurability asciiBoundary = boundary(
+        LinuxRenameat2NonceTransitionDurability asciiBoundary = boundary(
                 true, () -> new ScriptedNativeAccess(identity), StandardCharsets.US_ASCII);
         assertThrows(IOException.class, () -> asciiBoundary.renameNoReplace(
                 root.resolve("source-\u20ac"), root.resolve("target-\u20ac")));
         evidence.add("native-path-encoding-rejected");
 
-        LinuxRenameat2MagnonceTransitionDurability exactPathBoundary = boundary(
+        LinuxRenameat2NonceTransitionDurability exactPathBoundary = boundary(
                 true, () -> new ScriptedNativeAccess(identity), StandardCharsets.UTF_8);
         assertThrows(IOException.class, () -> exactPathBoundary.renameNoReplace(
                 Path.of("relative-source"), Path.of("relative-target")));
@@ -120,7 +120,7 @@ public final class MagnonceInfrastructureAcceptanceProbe {
     public static List<String> exerciseMountQualification(Path root) throws Exception {
         List<String> evidence = new ArrayList<>();
         Path escapedMount = root.resolve("mount point");
-        LinuxMountIdentity escaped = MagnonceStorageQualification.selectMountIdentity(
+        LinuxMountIdentity escaped = NonceStorageQualification.selectMountIdentity(
                 escapedMount.resolve("child"),
                 List.of("41 20 0:1 /root\\040with\\011tab "
                         + escapedMount.toString().replace(" ", "\\040")
@@ -133,7 +133,7 @@ public final class MagnonceInfrastructureAcceptanceProbe {
         assertEquals("rw\\flag", escaped.superOptions());
         evidence.add("mount-escaped-fields-decoded");
 
-        LinuxMountIdentity componentAware = MagnonceStorageQualification.selectMountIdentity(
+        LinuxMountIdentity componentAware = NonceStorageQualification.selectMountIdentity(
                 Path.of("/mnt/database/key"),
                 List.of(
                         "1 0 0:1 / / rw - rootfs rootfs rw",
@@ -141,7 +141,7 @@ public final class MagnonceInfrastructureAcceptanceProbe {
         assertEquals("/", componentAware.mountPoint());
         evidence.add("mount-component-prefix-enforced");
 
-        LinuxMountIdentity longest = MagnonceStorageQualification.selectMountIdentity(
+        LinuxMountIdentity longest = NonceStorageQualification.selectMountIdentity(
                 Path.of("/mnt/data/nested/key"),
                 List.of(
                         "1 0 0:1 / / rw - rootfs rootfs rw",
@@ -151,7 +151,7 @@ public final class MagnonceInfrastructureAcceptanceProbe {
         assertEquals(4, longest.mountId());
         evidence.add("mount-longest-component-match");
 
-        assertThrows(IOException.class, () -> MagnonceStorageQualification.selectMountIdentity(
+        assertThrows(IOException.class, () -> NonceStorageQualification.selectMountIdentity(
                 Path.of("/mnt/data/key"),
                 List.of(
                         "3 1 0:3 / /mnt/data rw - ext4 /dev/a rw",
@@ -169,11 +169,11 @@ public final class MagnonceInfrastructureAcceptanceProbe {
                 "1  0 0:1 / / rw - ext4 /dev/root rw");
         for (String line : malformed) {
             assertThrows(IOException.class, () ->
-                    MagnonceStorageQualification.selectMountIdentity(Path.of("/"), List.of(line)));
+                    NonceStorageQualification.selectMountIdentity(Path.of("/"), List.of(line)));
         }
         evidence.add("mount-malformed-entry-rejected");
 
-        assertThrows(IOException.class, () -> MagnonceStorageQualification.selectMountIdentity(
+        assertThrows(IOException.class, () -> NonceStorageQualification.selectMountIdentity(
                 Path.of("/required/path"),
                 List.of("2 1 0:2 / /elsewhere rw - ext4 /dev/elsewhere rw")));
         evidence.add("mount-unavailable-rejected");
@@ -182,15 +182,15 @@ public final class MagnonceInfrastructureAcceptanceProbe {
 
     public static List<String> exerciseAttestationMismatches(
             Path root,
-            ExternallyGovernedMagnonceDeploymentAttestation complete,
-            MagnonceTransitionDurability boundary) throws Exception {
+            ExternallyGovernedNonceDeploymentAttestation complete,
+            NonceTransitionDurability boundary) throws Exception {
         List<String> evidence = new ArrayList<>();
         BasicFileAttributes rootAttributes = Files.readAttributes(
                 root, BasicFileAttributes.class, LinkOption.NOFOLLOW_LINKS);
         long rootDevice = ((Number) Files.getAttribute(
                 root, "unix:dev", LinkOption.NOFOLLOW_LINKS)).longValue();
-        MagnonceStorageQualification qualification =
-                MagnonceStorageQualification.fromExternalGovernedAttestation(complete, boundary);
+        NonceStorageQualification qualification =
+                NonceStorageQualification.fromExternalGovernedAttestation(complete, boundary);
 
         Path otherRoot = Files.createTempDirectory(root.getParent(), "attested-other-root-")
                 .toAbsolutePath().normalize();
@@ -245,13 +245,13 @@ public final class MagnonceInfrastructureAcceptanceProbe {
         assertRejected(withTime(complete, Instant.EPOCH, Instant.EPOCH.plusSeconds(1)), boundary);
         evidence.add("attestation-expired");
 
-        assertThrows(NullPointerException.class, () -> new ExternallyGovernedMagnonceDeploymentAttestation(
+        assertThrows(NullPointerException.class, () -> new ExternallyGovernedNonceDeploymentAttestation(
                 null, complete.exactNormalizedRoot(), complete.exactDevice(),
                 complete.exactRootFileKey(), complete.actualOperatingSystem(),
                 complete.actualNativeBoundaryIdentity(), complete.actualMountIdentity(),
                 complete.actualStorageStackIdentity(), complete.deploymentScope(), true, true,
                 complete.attestedAt(), complete.validUntil()));
-        assertThrows(IllegalArgumentException.class, () -> new ExternallyGovernedMagnonceDeploymentAttestation(
+        assertThrows(IllegalArgumentException.class, () -> new ExternallyGovernedNonceDeploymentAttestation(
                 " ", complete.exactNormalizedRoot(), complete.exactDevice(),
                 complete.exactRootFileKey(), complete.actualOperatingSystem(),
                 complete.actualNativeBoundaryIdentity(), complete.actualMountIdentity(),
@@ -263,14 +263,14 @@ public final class MagnonceInfrastructureAcceptanceProbe {
         return evidence;
     }
 
-    private static LinuxRenameat2MagnonceTransitionDurability boundary(
+    private static LinuxRenameat2NonceTransitionDurability boundary(
             boolean linux,
-            Supplier<LinuxRenameat2MagnonceTransitionDurability.NativeAccess> supplier,
+            Supplier<LinuxRenameat2NonceTransitionDurability.NativeAccess> supplier,
             java.nio.charset.Charset charset) {
-        return new LinuxRenameat2MagnonceTransitionDurability(linux, supplier, charset);
+        return new LinuxRenameat2NonceTransitionDurability(linux, supplier, charset);
     }
 
-    private static Supplier<LinuxRenameat2MagnonceTransitionDurability.NativeAccess> unavailable(
+    private static Supplier<LinuxRenameat2NonceTransitionDurability.NativeAccess> unavailable(
             Throwable failure) {
         return () -> {
             if (failure instanceof LinkageError linkage) {
@@ -283,23 +283,23 @@ public final class MagnonceInfrastructureAcceptanceProbe {
         };
     }
 
-    private static LinuxRenameat2MagnonceTransitionDurability.NativeProviderIdentity identity(
+    private static LinuxRenameat2NonceTransitionDurability.NativeProviderIdentity identity(
             Path root, long base, long symbol) {
-        return new LinuxRenameat2MagnonceTransitionDurability.NativeProviderIdentity(
+        return new LinuxRenameat2NonceTransitionDurability.NativeProviderIdentity(
                 root.resolve("libc-fixture.so"), 1L, 2L, "fixture-key", 3L,
                 "0".repeat(64), "renameat2", base, symbol);
     }
 
     private static void assertRejected(
-            ExternallyGovernedMagnonceDeploymentAttestation attestation,
-            MagnonceTransitionDurability boundary) {
+            ExternallyGovernedNonceDeploymentAttestation attestation,
+            NonceTransitionDurability boundary) {
         assertThrows(IllegalArgumentException.class, () ->
-                MagnonceStorageQualification.fromExternalGovernedAttestation(
+                NonceStorageQualification.fromExternalGovernedAttestation(
                         attestation, boundary));
     }
 
-    private static ExternallyGovernedMagnonceDeploymentAttestation withDevice(
-            ExternallyGovernedMagnonceDeploymentAttestation source, long device) {
+    private static ExternallyGovernedNonceDeploymentAttestation withDevice(
+            ExternallyGovernedNonceDeploymentAttestation source, long device) {
         return copy(source, source.exactNormalizedRoot(), device, source.exactRootFileKey(),
                 source.actualOperatingSystem(), source.actualNativeBoundaryIdentity(),
                 source.actualMountIdentity(), source.actualStorageStackIdentity(),
@@ -308,8 +308,8 @@ public final class MagnonceInfrastructureAcceptanceProbe {
                 source.validUntil());
     }
 
-    private static ExternallyGovernedMagnonceDeploymentAttestation withFileKey(
-            ExternallyGovernedMagnonceDeploymentAttestation source, String fileKey) {
+    private static ExternallyGovernedNonceDeploymentAttestation withFileKey(
+            ExternallyGovernedNonceDeploymentAttestation source, String fileKey) {
         return copy(source, source.exactNormalizedRoot(), source.exactDevice(), fileKey,
                 source.actualOperatingSystem(), source.actualNativeBoundaryIdentity(),
                 source.actualMountIdentity(), source.actualStorageStackIdentity(),
@@ -318,8 +318,8 @@ public final class MagnonceInfrastructureAcceptanceProbe {
                 source.validUntil());
     }
 
-    private static ExternallyGovernedMagnonceDeploymentAttestation withOperatingSystem(
-            ExternallyGovernedMagnonceDeploymentAttestation source,
+    private static ExternallyGovernedNonceDeploymentAttestation withOperatingSystem(
+            ExternallyGovernedNonceDeploymentAttestation source,
             OperatingSystemIdentity operatingSystem) {
         return copy(source, source.exactNormalizedRoot(), source.exactDevice(),
                 source.exactRootFileKey(), operatingSystem, source.actualNativeBoundaryIdentity(),
@@ -329,8 +329,8 @@ public final class MagnonceInfrastructureAcceptanceProbe {
                 source.validUntil());
     }
 
-    private static ExternallyGovernedMagnonceDeploymentAttestation withNativeIdentity(
-            ExternallyGovernedMagnonceDeploymentAttestation source, String identity) {
+    private static ExternallyGovernedNonceDeploymentAttestation withNativeIdentity(
+            ExternallyGovernedNonceDeploymentAttestation source, String identity) {
         return copy(source, source.exactNormalizedRoot(), source.exactDevice(),
                 source.exactRootFileKey(), source.actualOperatingSystem(), identity,
                 source.actualMountIdentity(), source.actualStorageStackIdentity(),
@@ -339,8 +339,8 @@ public final class MagnonceInfrastructureAcceptanceProbe {
                 source.validUntil());
     }
 
-    private static ExternallyGovernedMagnonceDeploymentAttestation withMount(
-            ExternallyGovernedMagnonceDeploymentAttestation source, LinuxMountIdentity mount) {
+    private static ExternallyGovernedNonceDeploymentAttestation withMount(
+            ExternallyGovernedNonceDeploymentAttestation source, LinuxMountIdentity mount) {
         return copy(source, source.exactNormalizedRoot(), source.exactDevice(),
                 source.exactRootFileKey(), source.actualOperatingSystem(),
                 source.actualNativeBoundaryIdentity(), mount, source.actualStorageStackIdentity(),
@@ -349,8 +349,8 @@ public final class MagnonceInfrastructureAcceptanceProbe {
                 source.validUntil());
     }
 
-    private static ExternallyGovernedMagnonceDeploymentAttestation withStorage(
-            ExternallyGovernedMagnonceDeploymentAttestation source, StorageStackIdentity storage) {
+    private static ExternallyGovernedNonceDeploymentAttestation withStorage(
+            ExternallyGovernedNonceDeploymentAttestation source, StorageStackIdentity storage) {
         return copy(source, source.exactNormalizedRoot(), source.exactDevice(),
                 source.exactRootFileKey(), source.actualOperatingSystem(),
                 source.actualNativeBoundaryIdentity(), source.actualMountIdentity(), storage,
@@ -359,9 +359,9 @@ public final class MagnonceInfrastructureAcceptanceProbe {
                 source.validUntil());
     }
 
-    private static ExternallyGovernedMagnonceDeploymentAttestation withScope(
-            ExternallyGovernedMagnonceDeploymentAttestation source,
-            ExternallyGovernedMagnonceDeploymentAttestation.DeploymentScope scope) {
+    private static ExternallyGovernedNonceDeploymentAttestation withScope(
+            ExternallyGovernedNonceDeploymentAttestation source,
+            ExternallyGovernedNonceDeploymentAttestation.DeploymentScope scope) {
         return copy(source, source.exactNormalizedRoot(), source.exactDevice(),
                 source.exactRootFileKey(), source.actualOperatingSystem(),
                 source.actualNativeBoundaryIdentity(), source.actualMountIdentity(),
@@ -371,8 +371,8 @@ public final class MagnonceInfrastructureAcceptanceProbe {
                 source.validUntil());
     }
 
-    private static ExternallyGovernedMagnonceDeploymentAttestation withRenameQualification(
-            ExternallyGovernedMagnonceDeploymentAttestation source, boolean qualified) {
+    private static ExternallyGovernedNonceDeploymentAttestation withRenameQualification(
+            ExternallyGovernedNonceDeploymentAttestation source, boolean qualified) {
         return copy(source, source.exactNormalizedRoot(), source.exactDevice(),
                 source.exactRootFileKey(), source.actualOperatingSystem(),
                 source.actualNativeBoundaryIdentity(), source.actualMountIdentity(),
@@ -381,8 +381,8 @@ public final class MagnonceInfrastructureAcceptanceProbe {
                 source.validUntil());
     }
 
-    private static ExternallyGovernedMagnonceDeploymentAttestation withFsyncQualification(
-            ExternallyGovernedMagnonceDeploymentAttestation source, boolean qualified) {
+    private static ExternallyGovernedNonceDeploymentAttestation withFsyncQualification(
+            ExternallyGovernedNonceDeploymentAttestation source, boolean qualified) {
         return copy(source, source.exactNormalizedRoot(), source.exactDevice(),
                 source.exactRootFileKey(), source.actualOperatingSystem(),
                 source.actualNativeBoundaryIdentity(), source.actualMountIdentity(),
@@ -391,8 +391,8 @@ public final class MagnonceInfrastructureAcceptanceProbe {
                 source.validUntil());
     }
 
-    private static ExternallyGovernedMagnonceDeploymentAttestation withTime(
-            ExternallyGovernedMagnonceDeploymentAttestation source,
+    private static ExternallyGovernedNonceDeploymentAttestation withTime(
+            ExternallyGovernedNonceDeploymentAttestation source,
             Instant attestedAt,
             Instant validUntil) {
         return copy(source, source.exactNormalizedRoot(), source.exactDevice(),
@@ -403,8 +403,8 @@ public final class MagnonceInfrastructureAcceptanceProbe {
                 source.directoryFsyncCrashPersistenceQualified(), attestedAt, validUntil);
     }
 
-    private static ExternallyGovernedMagnonceDeploymentAttestation copy(
-            ExternallyGovernedMagnonceDeploymentAttestation source,
+    private static ExternallyGovernedNonceDeploymentAttestation copy(
+            ExternallyGovernedNonceDeploymentAttestation source,
             Path root,
             long device,
             String fileKey,
@@ -412,30 +412,30 @@ public final class MagnonceInfrastructureAcceptanceProbe {
             String nativeIdentity,
             LinuxMountIdentity mount,
             StorageStackIdentity storage,
-            ExternallyGovernedMagnonceDeploymentAttestation.DeploymentScope scope,
+            ExternallyGovernedNonceDeploymentAttestation.DeploymentScope scope,
             boolean renameQualified,
             boolean fsyncQualified,
             Instant attestedAt,
             Instant validUntil) {
-        return new ExternallyGovernedMagnonceDeploymentAttestation(
+        return new ExternallyGovernedNonceDeploymentAttestation(
                 source.governanceReference(), root, device, fileKey, operatingSystem,
                 nativeIdentity, mount, storage, scope, renameQualified, fsyncQualified,
                 attestedAt, validUntil);
     }
 
     private static final class ScriptedNativeAccess
-            implements LinuxRenameat2MagnonceTransitionDurability.NativeAccess {
-        private final LinuxRenameat2MagnonceTransitionDurability.NativeProviderIdentity identity;
+            implements LinuxRenameat2NonceTransitionDurability.NativeAccess {
+        private final LinuxRenameat2NonceTransitionDurability.NativeProviderIdentity identity;
         private final IOException initialResolutionFailure;
-        private LinuxRenameat2MagnonceTransitionDurability.NativeProviderIdentity nextIdentity;
+        private LinuxRenameat2NonceTransitionDurability.NativeProviderIdentity nextIdentity;
         private IOException nextResolutionFailure;
-        private LinuxRenameat2MagnonceTransitionDurability.NativeRenameResult result =
-                new LinuxRenameat2MagnonceTransitionDurability.NativeRenameResult(0, 0);
+        private LinuxRenameat2NonceTransitionDurability.NativeRenameResult result =
+                new LinuxRenameat2NonceTransitionDurability.NativeRenameResult(0, 0);
         private RuntimeException failure;
         private int resolutions;
 
         private ScriptedNativeAccess(
-                LinuxRenameat2MagnonceTransitionDurability.NativeProviderIdentity identity) {
+                LinuxRenameat2NonceTransitionDurability.NativeProviderIdentity identity) {
             this.identity = identity;
             this.initialResolutionFailure = null;
         }
@@ -446,7 +446,7 @@ public final class MagnonceInfrastructureAcceptanceProbe {
         }
 
         @Override
-        public LinuxRenameat2MagnonceTransitionDurability.NativeRenameResult renameNoReplace(
+        public LinuxRenameat2NonceTransitionDurability.NativeRenameResult renameNoReplace(
                 byte[] source, byte[] target) {
             if (failure != null) {
                 throw failure;
@@ -457,7 +457,7 @@ public final class MagnonceInfrastructureAcceptanceProbe {
         }
 
         @Override
-        public LinuxRenameat2MagnonceTransitionDurability.NativeProviderIdentity
+        public LinuxRenameat2NonceTransitionDurability.NativeProviderIdentity
                 resolveExactProviderIdentity() throws IOException {
             if (resolutions++ == 0) {
                 if (initialResolutionFailure != null) {

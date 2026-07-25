@@ -11,7 +11,7 @@ import java.util.Objects;
  * <p>This record carries governed qualification claims; constructing it does not prove native
  * rename or crash-persistence semantics.</p>
  */
-public record ExternallyGovernedMagnonceDeploymentAttestation(
+public record ExternallyGovernedNonceDeploymentAttestation(
         String governanceReference,
         Path exactNormalizedRoot,
         long exactDevice,
@@ -26,7 +26,7 @@ public record ExternallyGovernedMagnonceDeploymentAttestation(
         Instant attestedAt,
         Instant validUntil) {
 
-    public ExternallyGovernedMagnonceDeploymentAttestation {
+    public ExternallyGovernedNonceDeploymentAttestation {
         governanceReference = required(governanceReference, "governanceReference");
         exactNormalizedRoot = Objects.requireNonNull(exactNormalizedRoot, "exactNormalizedRoot")
                 .toAbsolutePath();

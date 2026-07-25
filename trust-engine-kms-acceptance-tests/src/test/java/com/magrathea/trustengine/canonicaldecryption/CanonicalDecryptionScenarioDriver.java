@@ -40,7 +40,7 @@ import com.magrathea.trustengine.kms.encryption.AesKeyUseAuditEvent;
 import com.magrathea.trustengine.kms.encryption.AesKeyUseAuditEventType;
 import com.magrathea.trustengine.kms.encryption.AesKeyUseAuditOutcome;
 import com.magrathea.trustengine.kms.encryption.KmsEncryptionScheme;
-import com.magrathea.trustengine.kms.encryption.MagraeadEnvelope;
+import com.magrathea.trustengine.kms.encryption.AuditEnvelope;
 import com.magrathea.trustengine.kms.key.KeyHandle;
 import com.magrathea.trustengine.kms.key.KeyLifecycleState;
 import com.magrathea.trustengine.kms.key.KeyMetadata;
@@ -115,7 +115,7 @@ final class CanonicalDecryptionScenarioDriver implements AutoCloseable {
     private PolicyEnforcedAesOperationAdmissionUseCase orderedAdmission;
     private DecryptContentUseCase useCase;
     private Request request;
-    private MagraeadEnvelope envelope;
+    private AuditEnvelope envelope;
     private byte[] expectedPlaintext;
     private byte[] result;
     private byte[] providerAad;
@@ -240,7 +240,7 @@ final class CanonicalDecryptionScenarioDriver implements AutoCloseable {
 
     private void assertRealBoundaryEnvelope(
             byte[] plaintext, byte[] nonce, String probeName) throws Exception {
-        byte[] aad = MagraeadEnvelope.canonicalAad(HANDLE, plaintext.length);
+        byte[] aad = AuditEnvelope.canonicalAad(HANDLE, plaintext.length);
         AesGcmEncryptionResult encrypted = new RestrictedLocalJcaAesGcmEncryptionAdapter(custody)
                 .encrypt(
                         HANDLE,
@@ -248,7 +248,7 @@ final class CanonicalDecryptionScenarioDriver implements AutoCloseable {
                         nonce,
                         aad,
                         plaintext);
-        MagraeadEnvelope boundaryEnvelope = new MagraeadEnvelope(
+        AuditEnvelope boundaryEnvelope = new AuditEnvelope(
                 HANDLE, nonce, encrypted.ciphertext(), encrypted.tag());
         Path auditDirectory = root.resolve(probeName + "-boundary-audit");
         RestrictedLocalKeyAuditOutboxAdapter boundaryAudit =
@@ -309,7 +309,7 @@ final class CanonicalDecryptionScenarioDriver implements AutoCloseable {
     }
 
     private void assertProviderApplicationFailures() {
-        MagraeadEnvelope faultEnvelope = syntheticEnvelope(3, 0x21);
+        AuditEnvelope faultEnvelope = syntheticEnvelope(3, 0x21);
         assertEnvelopeFailuresBeforeProvider(faultEnvelope);
         List<ProviderFailureMode> modes = List.of(
                 ProviderFailureMode.NULL_RESULT,
@@ -356,10 +356,10 @@ final class CanonicalDecryptionScenarioDriver implements AutoCloseable {
         assertMagnonceUnchanged();
     }
 
-    private void assertEnvelopeFailuresBeforeProvider(MagraeadEnvelope faultEnvelope) {
+    private void assertEnvelopeFailuresBeforeProvider(AuditEnvelope faultEnvelope) {
         byte[] malformed = faultEnvelope.encode();
         malformed[0] ^= 0x01;
-        byte[] wrongHandle = new MagraeadEnvelope(
+        byte[] wrongHandle = new AuditEnvelope(
                         OTHER_HANDLE,
                         faultEnvelope.nonce(),
                         faultEnvelope.ciphertext(),
@@ -396,14 +396,14 @@ final class CanonicalDecryptionScenarioDriver implements AutoCloseable {
     }
 
     private void assertTerminalFailureSemantics() throws Exception {
-        MagraeadEnvelope faultEnvelope = syntheticEnvelope(3, 0x51);
+        AuditEnvelope faultEnvelope = syntheticEnvelope(3, 0x51);
         assertTerminalCommitFailure(faultEnvelope);
         assertTerminalForceUncertainty(faultEnvelope);
         assertResponseReleaseFailure(faultEnvelope);
         assertMagnonceUnchanged();
     }
 
-    private void assertTerminalCommitFailure(MagraeadEnvelope faultEnvelope) {
+    private void assertTerminalCommitFailure(AuditEnvelope faultEnvelope) {
         ApplicationProbeFixture fixture = new ApplicationProbeFixture();
         AtomicReference<byte[]> providerOwned = new AtomicReference<>();
         AtomicInteger releases = new AtomicInteger();
@@ -423,7 +423,7 @@ final class CanonicalDecryptionScenarioDriver implements AutoCloseable {
         assertReleased(fixture);
     }
 
-    private void assertTerminalForceUncertainty(MagraeadEnvelope faultEnvelope)
+    private void assertTerminalForceUncertainty(AuditEnvelope faultEnvelope)
             throws Exception {
         Path auditDirectory = root.resolve("force-uncertain-decrypt-audit");
         FailAfterForceAuditDurability durability = new FailAfterForceAuditDurability();
@@ -451,7 +451,7 @@ final class CanonicalDecryptionScenarioDriver implements AutoCloseable {
         assertV4DecryptEvent(auditDirectory, AUDITED_AT.plusSeconds(20));
     }
 
-    private void assertResponseReleaseFailure(MagraeadEnvelope faultEnvelope) throws Exception {
+    private void assertResponseReleaseFailure(AuditEnvelope faultEnvelope) throws Exception {
         Path auditDirectory = root.resolve("response-failed-decrypt-audit");
         RestrictedLocalKeyAuditOutboxAdapter durableAudit =
                 new RestrictedLocalKeyAuditOutboxAdapter(
@@ -480,7 +480,7 @@ final class CanonicalDecryptionScenarioDriver implements AutoCloseable {
     }
 
     private void assertLifecycleClosureDrainsDecrypt() throws Exception {
-        MagraeadEnvelope lifecycleEnvelope = syntheticEnvelope(3, 0x71);
+        AuditEnvelope lifecycleEnvelope = syntheticEnvelope(3, 0x71);
         ApplicationProbeFixture fixture = new ApplicationProbeFixture();
         CountDownLatch providerEntered = new CountDownLatch(1);
         CountDownLatch providerMayFinish = new CountDownLatch(1);
@@ -546,7 +546,7 @@ final class CanonicalDecryptionScenarioDriver implements AutoCloseable {
         };
     }
 
-    private static Request faultRequest(MagraeadEnvelope envelope) {
+    private static Request faultRequest(AuditEnvelope envelope) {
         return new Request(
                 CALLER,
                 EVALUATION_ID,
@@ -555,8 +555,8 @@ final class CanonicalDecryptionScenarioDriver implements AutoCloseable {
                 envelope.encode());
     }
 
-    private static MagraeadEnvelope syntheticEnvelope(int ciphertextLength, int start) {
-        return new MagraeadEnvelope(
+    private static AuditEnvelope syntheticEnvelope(int ciphertextLength, int start) {
+        return new AuditEnvelope(
                 HANDLE,
                 sequence(12, start),
                 sequence(ciphertextLength, start + 16),
@@ -634,7 +634,7 @@ final class CanonicalDecryptionScenarioDriver implements AutoCloseable {
         assertEquals(HANDLE, stored.keyHandle());
         custody.commitMetadataTransition(HANDLE, pending.completeAuditBackedActivation());
 
-        byte[] aad = MagraeadEnvelope.canonicalAad(HANDLE, expectedPlaintext.length);
+        byte[] aad = AuditEnvelope.canonicalAad(HANDLE, expectedPlaintext.length);
         AesGcmEncryptionResult encrypted = new RestrictedLocalJcaAesGcmEncryptionAdapter(custody)
                 .encrypt(
                         HANDLE,
@@ -642,7 +642,7 @@ final class CanonicalDecryptionScenarioDriver implements AutoCloseable {
                         NONCE,
                         aad,
                         expectedPlaintext);
-        envelope = new MagraeadEnvelope(
+        envelope = new AuditEnvelope(
                 HANDLE, NONCE, encrypted.ciphertext(), encrypted.tag());
         assertArrayEquals(aad, envelope.canonicalAad());
         Arrays.fill(aad, (byte) 0);

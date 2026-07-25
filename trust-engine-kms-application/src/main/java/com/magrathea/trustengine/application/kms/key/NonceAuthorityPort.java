@@ -2,8 +2,8 @@ package com.magrathea.trustengine.application.kms.key;
 
 import com.magrathea.trustengine.kms.key.KeyHandle;
 
-/** Provider-neutral boundary for one restricted-local immutable MAGNONCE rename authority. */
-public interface MagnonceAuthorityPort {
+/** Provider-neutral boundary for one restricted-local immutable nonce rename authority. */
+public interface NonceAuthorityPort {
     void initialize(KeyHandle keyHandle, RecoveredSecretCustodyContext custodyContext);
 
     Reservation reserve(KeyHandle keyHandle, RecoveredSecretCustodyContext custodyContext);

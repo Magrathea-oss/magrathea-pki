@@ -4,22 +4,22 @@ import com.magrathea.trustengine.kms.key.KeyHandle;
 import java.util.Objects;
 
 /**
- * Reconciles an already closed lifecycle boundary without ever reopening MAGNONCE admission.
+ * Reconciles an already closed lifecycle boundary without ever reopening nonce admission.
  *
  * <p>Traceability: UC-KMS-NONCE-LIFECYCLE-RECOVERY, REQ-KMS-ENCRYPTION-005; {@code
  * features/kms/key-encryption.feature}; ARC42 requirements appendix, A.7.</p>
  */
-public final class ReconcileMagnonceLifecycleClosureUseCase {
+public final class ReconcileNonceLifecycleClosureUseCase {
     private final RecoverableKeyCustodyPort custody;
-    private final MagnonceAuthorityPort authority;
+    private final NonceAuthorityPort authority;
 
-    public ReconcileMagnonceLifecycleClosureUseCase(
-            RecoverableKeyCustodyPort custody, MagnonceAuthorityPort authority) {
+    public ReconcileNonceLifecycleClosureUseCase(
+            RecoverableKeyCustodyPort custody, NonceAuthorityPort authority) {
         this.custody = Objects.requireNonNull(custody, "custody");
         this.authority = Objects.requireNonNull(authority, "authority");
     }
 
-    public MagnonceAuthorityPort.AuthorityStatus reconcile(KeyHandle keyHandle) {
+    public NonceAuthorityPort.AuthorityStatus reconcile(KeyHandle keyHandle) {
         KeyHandle exactHandle = Objects.requireNonNull(keyHandle, "keyHandle");
         RecoveredCustodiedKey recovered = Objects.requireNonNull(
                 custody.recoverCommitted(exactHandle), "recoveredKey");

@@ -2,8 +2,8 @@ package com.magrathea.trustengine.application.kms.key;
 
 import com.magrathea.trustengine.kms.key.KeyHandle;
 
-/** Explicit MAGNONCE collaborator for compositions that do not support AES key lifecycle work. */
-public final class FailClosedMagnonceAuthorityPort implements MagnonceAuthorityPort {
+/** Explicit nonce collaborator for compositions that do not support AES key lifecycle work. */
+public final class FailClosedNonceAuthorityPort implements NonceAuthorityPort {
     @Override
     public void initialize(KeyHandle keyHandle, RecoveredSecretCustodyContext custodyContext) {
         throw new EncryptionNonceAllocationFailureException();

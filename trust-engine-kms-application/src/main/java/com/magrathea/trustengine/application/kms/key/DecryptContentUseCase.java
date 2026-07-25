@@ -1,8 +1,8 @@
 package com.magrathea.trustengine.application.kms.key;
 
-import com.magrathea.trustengine.kms.encryption.InvalidMagraeadEnvelopeException;
+import com.magrathea.trustengine.kms.encryption.InvalidAuditEnvelopeException;
 import com.magrathea.trustengine.kms.encryption.KmsEncryptionScheme;
-import com.magrathea.trustengine.kms.encryption.MagraeadEnvelope;
+import com.magrathea.trustengine.kms.encryption.AuditEnvelope;
 import com.magrathea.trustengine.kms.key.KeyHandle;
 import com.magrathea.trustengine.kms.policy.PolicyEvaluationId;
 import java.util.Arrays;
@@ -61,7 +61,7 @@ public final class DecryptContentUseCase {
             KeyHandle requestedKeyHandle,
             KmsEncryptionScheme encryptionScheme,
             byte[] encodedEnvelope) {
-        MagraeadEnvelope envelope = parseExact(encodedEnvelope, requestedKeyHandle);
+        AuditEnvelope envelope = parseExact(encodedEnvelope, requestedKeyHandle);
         byte[] nonce = envelope.nonce();
         byte[] aad = envelope.canonicalAad();
         byte[] ciphertext = envelope.ciphertext();
@@ -107,14 +107,14 @@ public final class DecryptContentUseCase {
         }
     }
 
-    private static MagraeadEnvelope parseExact(byte[] encodedEnvelope, KeyHandle requestedKeyHandle) {
+    private static AuditEnvelope parseExact(byte[] encodedEnvelope, KeyHandle requestedKeyHandle) {
         try {
-            MagraeadEnvelope parsed = MagraeadEnvelope.parse(encodedEnvelope);
+            AuditEnvelope parsed = AuditEnvelope.parse(encodedEnvelope);
             if (!requestedKeyHandle.equals(parsed.keyHandle())) {
                 throw new DecryptionFailedException();
             }
             return parsed;
-        } catch (InvalidMagraeadEnvelopeException failure) {
+        } catch (InvalidAuditEnvelopeException failure) {
             throw new DecryptionFailedException();
         }
     }

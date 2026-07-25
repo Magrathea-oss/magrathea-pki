@@ -87,8 +87,8 @@ public class AuditEnvelopeSpec extends AuditEnvelopeSpecSupport {
             throw new AssertionError("Expected an invalid audit envelope to be rejected");
         } catch (IllegalArgumentException invalidEnvelope) {
             shouldEqual(invalidEnvelope.getClass().getName(),
-                    "com.magrathea.trustengine.kms.encryption.InvalidMagraeadEnvelopeException");
-            shouldEqual(invalidEnvelope.getMessage(), "MAGRAEAD envelope is invalid");
+                    "com.magrathea.trustengine.kms.encryption.InvalidAuditEnvelopeException");
+            shouldEqual(invalidEnvelope.getMessage(), "Audit envelope is invalid");
         }
     }
 

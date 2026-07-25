@@ -10,7 +10,7 @@ import static org.mockito.Mockito.when;
 
 import com.magrathea.trustengine.application.kms.key.DecryptionFailedException;
 import com.magrathea.trustengine.kms.encryption.KmsEncryptionScheme;
-import com.magrathea.trustengine.kms.encryption.MagraeadEnvelope;
+import com.magrathea.trustengine.kms.encryption.AuditEnvelope;
 import com.magrathea.trustengine.kms.key.KeyHandle;
 import java.security.GeneralSecurityException;
 import java.util.ArrayList;
@@ -27,7 +27,7 @@ public final class ProvisionalPlaintextJcaAcceptanceProbe {
     public static void verifyContainedUntilFinalAuthentication(
             PlainFileKeyStoreAdapter custody,
             KeyHandle keyHandle,
-            MagraeadEnvelope envelope,
+            AuditEnvelope envelope,
             byte[] expectedPlaintext) {
         List<String> events = new ArrayList<>();
         try {
@@ -73,7 +73,7 @@ public final class ProvisionalPlaintextJcaAcceptanceProbe {
     private static void verifyProviderOutputShapes(
             PlainFileKeyStoreAdapter custody,
             KeyHandle keyHandle,
-            MagraeadEnvelope envelope,
+            AuditEnvelope envelope,
             byte[] expectedPlaintext) throws GeneralSecurityException {
         int split = Math.min(4, expectedPlaintext.length);
         verifyOutputShape(
@@ -112,7 +112,7 @@ public final class ProvisionalPlaintextJcaAcceptanceProbe {
     private static void verifyOutputShape(
             PlainFileKeyStoreAdapter custody,
             KeyHandle keyHandle,
-            MagraeadEnvelope envelope,
+            AuditEnvelope envelope,
             byte[] provisional,
             byte[] finalOutput,
             boolean successful) throws GeneralSecurityException {
@@ -155,7 +155,7 @@ public final class ProvisionalPlaintextJcaAcceptanceProbe {
     private static void verifyRuntimeProviderFailuresAreNormalized(
             PlainFileKeyStoreAdapter custody,
             KeyHandle keyHandle,
-            MagraeadEnvelope envelope) throws GeneralSecurityException {
+            AuditEnvelope envelope) throws GeneralSecurityException {
         Cipher runtimeFailure = mock(Cipher.class);
         when(runtimeFailure.update(any(byte[].class), anyInt(), anyInt()))
                 .thenThrow(new IllegalStateException("PRIVATE_PROVIDER_RUNTIME_DETAIL"));
@@ -208,7 +208,7 @@ public final class ProvisionalPlaintextJcaAcceptanceProbe {
     private static void verifyAuthenticationFailureWithProvisionalOutput(
             PlainFileKeyStoreAdapter custody,
             KeyHandle keyHandle,
-            MagraeadEnvelope envelope,
+            AuditEnvelope envelope,
             byte[] expectedPlaintext) throws GeneralSecurityException {
         List<String> events = new ArrayList<>();
         byte[] provisional = expectedPlaintext.clone();
@@ -247,7 +247,7 @@ public final class ProvisionalPlaintextJcaAcceptanceProbe {
     private static void verifyJcaFactoryFailureIsNormalized(
             PlainFileKeyStoreAdapter custody,
             KeyHandle keyHandle,
-            MagraeadEnvelope envelope) {
+            AuditEnvelope envelope) {
         RestrictedLocalJcaAesGcmDecryptionAdapter adapter =
                 new RestrictedLocalJcaAesGcmDecryptionAdapter(
                         custody,
