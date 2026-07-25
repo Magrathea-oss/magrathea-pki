@@ -8,25 +8,25 @@ import java.security.NoSuchAlgorithmException;
 import java.util.HexFormat;
 import java.util.Objects;
 
-public record MagnonceDirectoryBasename(String value) {
+public record NonceDirectoryBasename(String value) {
     private static final byte[] DIGEST_DOMAIN =
             "MAGNONCE-DIR-V1".getBytes(StandardCharsets.US_ASCII);
     private static final String PREFIX = "magnonce-";
     private static final String SUFFIX = ".v1";
     private static final String CANONICAL_PATTERN = "magnonce-[0-9a-f]{64}\\.v1";
 
-    public MagnonceDirectoryBasename {
+    public NonceDirectoryBasename {
         Objects.requireNonNull(value, "value must not be null");
         if (!value.matches(CANONICAL_PATTERN)) {
             throw new IllegalArgumentException("MAGNONCE directory basename is not canonical");
         }
     }
 
-    public static MagnonceDirectoryBasename from(KeyHandle keyHandle) {
+    public static NonceDirectoryBasename from(KeyHandle keyHandle) {
         Objects.requireNonNull(keyHandle, "keyHandle must not be null");
         byte[] keyHandleBytes = keyHandle.token().getBytes(StandardCharsets.UTF_8);
         byte[] digest = digest(keyHandleBytes);
-        return new MagnonceDirectoryBasename(
+        return new NonceDirectoryBasename(
                 PREFIX + HexFormat.of().formatHex(digest) + SUFFIX);
     }
 

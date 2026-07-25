@@ -11,7 +11,7 @@ import java.util.UUID;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-public record MagnonceAuthorityStateBasename(
+public record NonceAuthorityStateBasename(
         NonceAuthority authority, State state, long nextCounter, UUID token) {
     private static final byte[] CHECKSUM_DOMAIN =
             "MAGNONCE-STATE-NAME-V1".getBytes(StandardCharsets.US_ASCII);
@@ -21,7 +21,7 @@ public record MagnonceAuthorityStateBasename(
                     + "[0-9a-f]{12})-([0-9a-f]{64})\\.authority");
     private static final long TERMINAL_COUNTER = 4_294_967_296L;
 
-    public MagnonceAuthorityStateBasename {
+    public NonceAuthorityStateBasename {
         if (authority == null
                 || state == null
                 || token == null
@@ -29,7 +29,7 @@ public record MagnonceAuthorityStateBasename(
                 || token.variant() != 2
                 || nextCounter < 0
                 || nextCounter > maximumCounter(state)) {
-            throw new InvalidMagnonceAuthorityStateBasenameException();
+            throw new InvalidNonceAuthorityStateBasenameException();
         }
     }
 
@@ -43,36 +43,36 @@ public record MagnonceAuthorityStateBasename(
                 checksum());
     }
 
-    public static MagnonceAuthorityStateBasename parse(
+    public static NonceAuthorityStateBasename parse(
             NonceAuthority authority, String value) {
         if (authority == null || value == null) {
-            throw new InvalidMagnonceAuthorityStateBasenameException();
+            throw new InvalidNonceAuthorityStateBasenameException();
         }
 
         Matcher fields = CANONICAL_VALUE.matcher(value);
         if (!fields.matches()) {
-            throw new InvalidMagnonceAuthorityStateBasenameException();
+            throw new InvalidNonceAuthorityStateBasenameException();
         }
 
         try {
-            MagnonceAuthorityStateBasename parsed = new MagnonceAuthorityStateBasename(
+            NonceAuthorityStateBasename parsed = new NonceAuthorityStateBasename(
                     authority,
                     State.valueOf(fields.group(1)),
                     Long.parseLong(fields.group(2)),
                     UUID.fromString(fields.group(3)));
             if (!parsed.value().equals(value)) {
-                throw new InvalidMagnonceAuthorityStateBasenameException();
+                throw new InvalidNonceAuthorityStateBasenameException();
             }
             return parsed;
         } catch (IllegalArgumentException invalidValue) {
-            if (invalidValue instanceof InvalidMagnonceAuthorityStateBasenameException typed) {
+            if (invalidValue instanceof InvalidNonceAuthorityStateBasenameException typed) {
                 throw typed;
             }
-            throw new InvalidMagnonceAuthorityStateBasenameException();
+            throw new InvalidNonceAuthorityStateBasenameException();
         }
     }
 
-    public MagnonceAuthorityStateBasename close(UUID successorToken) {
+    public NonceAuthorityStateBasename close(UUID successorToken) {
         if (state == State.CLOSED) {
             return this;
         }
@@ -80,9 +80,9 @@ public record MagnonceAuthorityStateBasename(
                 || successorToken.equals(token)
                 || successorToken.version() != 4
                 || successorToken.variant() != 2) {
-            throw new InvalidMagnonceAuthorityStateBasenameException();
+            throw new InvalidNonceAuthorityStateBasenameException();
         }
-        return new MagnonceAuthorityStateBasename(
+        return new NonceAuthorityStateBasename(
                 authority, State.CLOSED, nextCounter, successorToken);
     }
 
@@ -95,7 +95,7 @@ public record MagnonceAuthorityStateBasename(
                 || successorToken.equals(token)
                 || successorToken.version() != 4
                 || successorToken.variant() != 2) {
-            throw new InvalidMagnonceAuthorityStateBasenameException();
+            throw new InvalidNonceAuthorityStateBasenameException();
         }
 
         NonceHighWater.Reservation nonceReservation =
@@ -104,7 +104,7 @@ public record MagnonceAuthorityStateBasename(
         State successorState = successorCounter == TERMINAL_COUNTER
                 ? State.CLOSED
                 : State.OPEN;
-        MagnonceAuthorityStateBasename successor = new MagnonceAuthorityStateBasename(
+        NonceAuthorityStateBasename successor = new NonceAuthorityStateBasename(
                 authority, successorState, successorCounter, successorToken);
         return new Reservation(
                 nonceReservation.selectedCounter(), nonceReservation.nonce(), successor);
@@ -136,30 +136,18 @@ public record MagnonceAuthorityStateBasename(
         }
     }
 
-    public static final class Reservation {
-        private final long selectedCounter;
-        private final byte[] nonce;
-        private final MagnonceAuthorityStateBasename successor;
+    public record Reservation(
+            long selectedCounter,
+            byte[] nonce,
+            NonceAuthorityStateBasename successor) {
 
-        private Reservation(
-                long selectedCounter,
-                byte[] nonce,
-                MagnonceAuthorityStateBasename successor) {
-            this.selectedCounter = selectedCounter;
-            this.nonce = nonce.clone();
-            this.successor = successor;
+        public Reservation {
+            nonce = nonce.clone();
         }
 
-        public long selectedCounter() {
-            return selectedCounter;
-        }
-
+        @Override
         public byte[] nonce() {
             return nonce.clone();
-        }
-
-        public MagnonceAuthorityStateBasename successor() {
-            return successor;
         }
 
         @Override

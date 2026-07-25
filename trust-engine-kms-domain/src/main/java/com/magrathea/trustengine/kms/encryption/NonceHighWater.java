@@ -29,28 +29,16 @@ public record NonceHighWater(long value) {
         return new Reservation(value, new NonceHighWater(value + 1), nonce);
     }
 
-    public static final class Reservation {
-        private final long selectedCounter;
-        private final NonceHighWater nextHighWater;
-        private final byte[] nonce;
+    public record Reservation(
+            long selectedCounter,
+            NonceHighWater nextHighWater,
+            byte[] nonce) {
 
-        private Reservation(
-                long selectedCounter,
-                NonceHighWater nextHighWater,
-                byte[] nonce) {
-            this.selectedCounter = selectedCounter;
-            this.nextHighWater = nextHighWater;
-            this.nonce = nonce.clone();
+        public Reservation {
+            nonce = nonce.clone();
         }
 
-        public long selectedCounter() {
-            return selectedCounter;
-        }
-
-        public NonceHighWater nextHighWater() {
-            return nextHighWater;
-        }
-
+        @Override
         public byte[] nonce() {
             return nonce.clone();
         }
