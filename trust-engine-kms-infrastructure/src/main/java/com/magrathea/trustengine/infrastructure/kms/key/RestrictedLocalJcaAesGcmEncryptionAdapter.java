@@ -4,7 +4,8 @@ import com.magrathea.trustengine.application.kms.key.AesGcmEncryptionPort;
 import com.magrathea.trustengine.application.kms.key.AesGcmEncryptionResult;
 import com.magrathea.trustengine.application.kms.key.EncryptionProviderFailureException;
 import com.magrathea.trustengine.kms.encryption.KmsEncryptionScheme;
-import com.magrathea.trustengine.kms.encryption.MagraeadEnvelope;
+import com.magrathea.trustengine.kms.encryption.AuditEnvelope;
+import com.magrathea.trustengine.infrastructure.kms.encryption.AuditEnvelopeCodec;
 import com.magrathea.trustengine.kms.key.KeyHandle;
 import java.security.GeneralSecurityException;
 import java.util.Arrays;
@@ -50,7 +51,7 @@ public final class RestrictedLocalJcaAesGcmEncryptionAdapter implements AesGcmEn
                     || nonceCopy.length != NONCE_BYTES
                     || !Arrays.equals(
                             aadCopy,
-                            MagraeadEnvelope.canonicalAad(exactHandle, plaintextCopy.length))) {
+                            AuditEnvelopeCodec.encodeCanonicalAad(exactHandle, plaintextCopy.length))) {
                 throw new EncryptionProviderFailureException();
             }
             rawKey = custody.loadCommittedRawAes256(exactHandle);

@@ -4,7 +4,8 @@ import com.magrathea.trustengine.application.kms.key.EncryptionNonceAllocationFa
 import com.magrathea.trustengine.application.kms.key.MagnonceAuthorityPort;
 import com.magrathea.trustengine.application.kms.key.RecoveredSecretCustodyContext;
 import com.magrathea.trustengine.kms.encryption.EncryptionNonceExhaustedException;
-import com.magrathea.trustengine.kms.encryption.MagnonceAuthority;
+import com.magrathea.trustengine.kms.encryption.NonceAuthority;
+import com.magrathea.trustengine.infrastructure.kms.encryption.NonceCodec;
 import com.magrathea.trustengine.kms.encryption.MagnonceAuthorityStateBasename;
 import com.magrathea.trustengine.kms.encryption.MagnonceAuthorityStateBasename.State;
 import com.magrathea.trustengine.kms.encryption.MagnonceDirectoryBasename;
@@ -113,7 +114,7 @@ public final class RestrictedLocalMagnonceAuthorityAdapter implements MagnonceAu
             MagnonceAuthorityStateBasename initial = new MagnonceAuthorityStateBasename(
                     bound.authority(), State.OPEN, 0L, freshToken());
             Path authorityPath = directory.resolve(initial.value());
-            durability.writeAndForce(authorityPath, bound.authority().encode(), FILE_PERMISSIONS);
+            durability.writeAndForce(authorityPath, NonceCodec.encode(bound.authority()), FILE_PERMISSIONS);
             ObservedAuthority observed = observe(bound, directory);
             if (!observed.path().equals(authorityPath)
                     || !observed.state().equals(initial)) {
@@ -292,7 +293,7 @@ public final class RestrictedLocalMagnonceAuthorityAdapter implements MagnonceAu
             if (context.initialNextCounter() != 0L) {
                 throw new EncryptionNonceAllocationFailureException();
             }
-            MagnonceAuthority authority = new MagnonceAuthority(
+            NonceAuthority authority = new NonceAuthority(
                     exactHandle, context.nonceFixedField());
             return new BoundAuthority(exactHandle, authority);
         } catch (EncryptionNonceAllocationFailureException failure) {
@@ -312,7 +313,7 @@ public final class RestrictedLocalMagnonceAuthorityAdapter implements MagnonceAu
         if (!before.equals(after) || !directoryBefore.equals(directoryAfter)) {
             throw new EncryptionNonceAllocationFailureException();
         }
-        MagnonceAuthority parsed = MagnonceAuthority.parse(bytes);
+        NonceAuthority parsed = NonceCodec.parse(ByteBuffer.wrap(bytes));
         if (!parsed.equals(bound.authority())) {
             throw new EncryptionNonceAllocationFailureException();
         }
@@ -562,7 +563,7 @@ public final class RestrictedLocalMagnonceAuthorityAdapter implements MagnonceAu
         T run() throws IOException;
     }
 
-    private record BoundAuthority(KeyHandle keyHandle, MagnonceAuthority authority) {
+    private record BoundAuthority(KeyHandle keyHandle, NonceAuthority authority) {
     }
 
     private record FileIdentity(long device, long inode, long links) {

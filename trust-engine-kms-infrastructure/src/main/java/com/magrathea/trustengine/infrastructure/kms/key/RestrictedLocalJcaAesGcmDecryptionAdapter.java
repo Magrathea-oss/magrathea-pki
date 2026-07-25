@@ -3,7 +3,8 @@ package com.magrathea.trustengine.infrastructure.kms.key;
 import com.magrathea.trustengine.application.kms.key.AesGcmDecryptionPort;
 import com.magrathea.trustengine.application.kms.key.DecryptionFailedException;
 import com.magrathea.trustengine.kms.encryption.KmsEncryptionScheme;
-import com.magrathea.trustengine.kms.encryption.MagraeadEnvelope;
+import com.magrathea.trustengine.kms.encryption.AuditEnvelope;
+import com.magrathea.trustengine.infrastructure.kms.encryption.AuditEnvelopeCodec;
 import com.magrathea.trustengine.kms.key.KeyHandle;
 import java.security.GeneralSecurityException;
 import java.util.Arrays;
@@ -64,7 +65,7 @@ public final class RestrictedLocalJcaAesGcmDecryptionAdapter implements AesGcmDe
                     || tagCopy.length != TAG_BYTES
                     || !Arrays.equals(
                             aadCopy,
-                            MagraeadEnvelope.canonicalAad(
+                            AuditEnvelopeCodec.encodeCanonicalAad(
                                     exactHandle, ciphertextCopy.length))) {
                 throw new DecryptionFailedException();
             }

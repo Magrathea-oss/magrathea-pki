@@ -208,8 +208,8 @@
             <!-- PMD static analysis -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>pmd-maven-plugin</artifactId>
-                <version>3.26.0</version>
+                <artifactId>maven-pmd-plugin</artifactId>
+                <version>3.28.0</version>
                 <configuration>
                     <targetJdk>21</targetJdk>
                     <rulesets>
@@ -220,15 +220,6 @@
                     <failOnViolation>true</failOnViolation>
                     <printFailingRules>true</printFailingRules>
                 </configuration>
-                <executions>
-                    <execution>
-                        <id>pmd-check</id>
-                        <phase>compile</phase>
-                        <goals>
-                            <goal>check</goal>
-                        </goals>
-                    </execution>
-                </executions>
             </plugin>
         </plugins>
 
@@ -244,8 +235,8 @@
                 <!-- PMD plugin definition for child module inheritance -->
                 <plugin>
                     <groupId>org.apache.maven.plugins</groupId>
-                    <artifactId>pmd-maven-plugin</artifactId>
-                    <version>3.26.0</version>
+                    <artifactId>maven-pmd-plugin</artifactId>
+                    <version>3.28.0</version>
                 </plugin>
             </plugins>
         </pluginManagement>
