@@ -32,7 +32,7 @@ public record CertificateProfile(
             ValidityDays validityDays,
             List<KeyUsage> keyUsages) {
         this(subjectTemplate, publicKeyAlgorithms, validityDays, keyUsages, List.of(),
-                new BasicConstraints(false));
+                new BasicConstraints(false, 0));
     }
 
     public CertificateProfile(
@@ -42,13 +42,15 @@ public record CertificateProfile(
             List<KeyUsage> keyUsages,
             List<ExtendedKeyUsage> extendedKeyUsages) {
         this(subjectTemplate, publicKeyAlgorithms, validityDays, keyUsages, extendedKeyUsages,
-                new BasicConstraints(false));
+                new BasicConstraints(false, 0));
     }
 
     public byte[] canonicalJson() {
         StringBuilder json = new StringBuilder(256);
         json.append("{\"basicConstraints\":{\"ca\":")
                 .append(basicConstraints.ca())
+                .append(",\"pathLength\":")
+                .append(basicConstraints.pathLength())
                 .append("},\"extendedKeyUsages\":");
         appendJsonArray(json, extendedKeyUsages, ExtendedKeyUsage::wireToken);
         json.append(",\"keyUsages\":");

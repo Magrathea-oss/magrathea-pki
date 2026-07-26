@@ -108,7 +108,7 @@ public class CertificateProfileSpec extends CertificateProfileSpecSupport {
                 List.of(KeyUsage.keyEncipherment, KeyUsage.digitalSignature),
                 List.of(ExtendedKeyUsage.serverAuth),
                 new BasicConstraints(false));
-        String expectedBaseline = "{\"basicConstraints\":{\"ca\":false},"
+        String expectedBaseline = "{\"basicConstraints\":{\"ca\":false,\"pathLength\":0},"
                 + "\"extendedKeyUsages\":[\"serverAuth\"],"
                 + "\"keyUsages\":[\"digitalSignature\",\"keyEncipherment\"],"
                 + "\"publicKeyAlgorithms\":[\"EC_P256\",\"RSA_3072\"],"
@@ -125,7 +125,7 @@ public class CertificateProfileSpec extends CertificateProfileSpecSupport {
                 List.of(SubjectPublicKeyProfile.EC_P256),
                 new ValidityDays(1),
                 List.of(KeyUsage.digitalSignature));
-        String expectedEscaped = "{\"basicConstraints\":{\"ca\":false},"
+        String expectedEscaped = "{\"basicConstraints\":{\"ca\":false,\"pathLength\":0},"
                 + "\"extendedKeyUsages\":[],\"keyUsages\":[\"digitalSignature\"],"
                 + "\"publicKeyAlgorithms\":[\"EC_P256\"],"
                 + "\"subjectTemplate\":\"CN=\\\"Café\\\\Root"
