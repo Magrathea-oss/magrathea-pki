@@ -35,7 +35,7 @@
         <!-- Testing -->
         <cucumber.version>7.34.4</cucumber.version>
         <javaspec.version>1.0.0-RC4</javaspec.version>
-        <jacoco.version>0.8.12</jacoco.version>
+        <jacoco.version>0.8.13</jacoco.version>
 
         <!-- Security audit -->
         <dependency-check.version>12.2.2</dependency-check.version>
@@ -236,7 +236,7 @@
             <plugin>
                 <groupId>org.jacoco</groupId>
                 <artifactId>jacoco-maven-plugin</artifactId>
-                <version>0.8.12</version>
+                <version>0.8.13</version>
                 <executions>
                     <execution>
                         <id>jacoco-prepare</id>
@@ -275,7 +275,7 @@
                 <plugin>
                     <groupId>org.jacoco</groupId>
                     <artifactId>jacoco-maven-plugin</artifactId>
-                    <version>0.8.12</version>
+                    <version>0.8.13</version>
                 </plugin>
             </plugins>
         </pluginManagement>

@@ -20,7 +20,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.test.context.ContextConfiguration;
 
 @CucumberContextConfiguration
-@ContextConfiguration(classes = CucumberSpringContextConfiguration.TestConfiguration.class)
+@ContextConfiguration(classes = {CucumberSpringContextConfiguration.TestConfiguration.class, com.magrathea.trustengine.apiadapter.x509.deployment.policy.DeploymentPolicySnapshotsCucumberConfiguration.TestConfiguration.class})
 public class CucumberSpringContextConfiguration {
     @Configuration
     static class TestConfiguration {
