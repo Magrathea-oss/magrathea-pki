@@ -9,3 +9,4 @@ target/
 src-tauri/target/
 client-gui/src-tauri/target/
 desktop-gui/src-tauri/target/
+.ide/
