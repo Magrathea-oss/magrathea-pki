@@ -301,14 +301,14 @@ public final class PlainFileKeyStoreAdapter implements
      */
     public static RestrictedPlaintextCustodyDeclaration custodyDeclaration() {
         return new RestrictedPlaintextCustodyDeclaration(
-                CustodyRecoveryIndex.TYPED_MATERIAL_SCHEMA_VERSION,
+                RecoveryIndexSerializer.TYPED_MATERIAL_SCHEMA_VERSION,
                 Map.of(
-                        (int) CustodyRecoveryIndex.LIVE_OR_METADATA_RECORD, "LIVE_OR_METADATA",
-                        (int) CustodyRecoveryIndex.DESTROYING_RECORD, "DESTROYING",
-                        (int) CustodyRecoveryIndex.TOMBSTONE_RECORD, "TOMBSTONE"),
+                        (int) RecoveryIndexSerializer.LIVE_OR_METADATA_RECORD, "LIVE_OR_METADATA",
+                        (int) RecoveryIndexSerializer.DESTROYING_RECORD, "DESTROYING",
+                        (int) RecoveryIndexSerializer.TOMBSTONE_RECORD, "TOMBSTONE"),
                 Map.of(
-                        CustodyRecoveryIndex.ASYMMETRIC_PKCS8_TOKEN, ".pk8",
-                        CustodyRecoveryIndex.RAW_AES_256_TOKEN, ".aes256"),
+                        RecoveryIndexSerializer.ASYMMETRIC_PKCS8_TOKEN, ".pk8",
+                        RecoveryIndexSerializer.RAW_AES_256_TOKEN, ".aes256"),
                 Map.of(1, "ASYMMETRIC_PKCS8", 2, "ASYMMETRIC_PKCS8"),
                 Set.of(RestrictedPlaintextCustodyDeclaration.NonClaim.values()));
     }
