@@ -499,14 +499,22 @@ public class IssuanceService {
     }
 
     private static byte[] encodeBasicConstraintsDer(CertificateProfile profile) throws IOException {
-        // Build the SEQUENCE content first, then wrap with tag and length
+        BasicConstraints basicConstraints = profile.basicConstraints();
+        if (!basicConstraints.ca()) {
+            // CA:FALSE — encode empty SEQUENCE (default CA:FALSE, no pathLength)
+            ByteArrayOutputStream result = new ByteArrayOutputStream(2);
+            result.write(0x30); // SEQUENCE
+            writeLength(result, 0);
+            return result.toByteArray();
+        }
+        // CA:TRUE — encode CA:TRUE BOOLEAN and pathLength INTEGER
         ByteArrayOutputStream bc = new ByteArrayOutputStream(16);
         // CA: TRUE
         bc.write(0x01); // BOOLEAN tag
         bc.write(1);    // length 1
         bc.write(0xFF); // TRUE
         // pathLength INTEGER
-        int pathLength = profile.basicConstraints().pathLength();
+        int pathLength = basicConstraints.pathLength();
         bc.write(0x02); // INTEGER tag
         if (pathLength <= 0) {
             bc.write(1);

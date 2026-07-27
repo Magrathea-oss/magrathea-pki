@@ -1053,8 +1053,11 @@ public class CertificateIssuanceSteps {
             java.io.ByteArrayOutputStream out, CertificateProfile profile) throws java.io.IOException {
         java.io.ByteArrayOutputStream extList = new java.io.ByteArrayOutputStream(256);
 
-        // BasicConstraints extension
-        writeBasicConstraintsExtension(extList, profile);
+        // BasicConstraints extension — skip entirely when CA:FALSE
+        // so that CertificateFactory.getBasicConstraints() returns -1
+        if (profile.basicConstraints().ca()) {
+            writeBasicConstraintsExtension(extList, profile);
+        }
 
         // KeyUsage extension
         if (!profile.keyUsages().isEmpty()) {
@@ -1194,6 +1197,11 @@ public class CertificateIssuanceSteps {
     }
 
     private static byte[] encodeBasicConstraintsDer(CertificateProfile profile) throws java.io.IOException {
+        boolean ca = profile.basicConstraints().ca();
+        if (!ca) {
+            // RFC 5280: CA:FALSE default, empty SEQUENCE (no pathLength)
+            return new byte[]{0x30, 0x00};
+        }
         java.io.ByteArrayOutputStream bc = new java.io.ByteArrayOutputStream(16);
         bc.write(0x01);
         bc.write(1);
