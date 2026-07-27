@@ -396,6 +396,21 @@ public class CertificateIssuanceSteps {
                 "Path length must match expected value");
     }
 
+    @Then("the issued certificate has basicConstraints with CA:TRUE and pathLength {int}")
+    public void issuedCertificateHasBasicConstraintsCaTrueWithPathLength(int expectedPathLength)
+            throws Exception {
+        CertificateFactory cf = CertificateFactory.getInstance("X.509");
+        X509Certificate cert = (X509Certificate) cf.generateCertificate(
+                new java.io.ByteArrayInputStream(issuedCertificate.certificateDer()));
+
+        boolean isCa = cert.getBasicConstraints() >= 0;
+        assertTrue(isCa, "Certificate must have CA:TRUE basic constraint");
+
+        int actualPathLength = cert.getBasicConstraints();
+        assertEquals(expectedPathLength, actualPathLength,
+                "Path length must match expected value");
+    }
+
     @Then("the issued certificate has basicConstraints with CA:FALSE")
     public void issuedCertificateHasBasicConstraintsCaFalse() throws Exception {
         CertificateFactory cf = CertificateFactory.getInstance("X.509");
