@@ -1,6 +1,11 @@
 package com.magrathea.trustengine.infrastructure.x509.profile;
 
+import com.magrathea.trustengine.application.x509.profile.CertificateProfileAdmissionFailure;
+import com.magrathea.trustengine.application.x509.profile.CertificateProfileAdmissionFailureCode;
+import com.magrathea.trustengine.application.x509.profile.CertificateProfileAdmissionResult;
 import com.magrathea.trustengine.application.x509.profile.CertificateProfileRepositoryPort;
+import com.magrathea.trustengine.application.x509.profile.CertificateProfileYamlAdmissionPort;
+import com.magrathea.trustengine.x509.profile.CertificateProfileIdentity;
 import com.magrathea.trustengine.x509.profile.BasicConstraints;
 import com.magrathea.trustengine.x509.profile.CertificateProfile;
 import com.magrathea.trustengine.x509.profile.CertificateProfileId;
@@ -44,7 +49,7 @@ import org.snakeyaml.engine.v2.schema.JsonSchema;
  * <p>Implements the repository pattern: loads profiles from YAML files and provides
  * read-only access by ID or full listing.
  */
-public final class SnakeYamlCertificateProfileAdmissionAdapter implements CertificateProfileRepositoryPort {
+public final class SnakeYamlCertificateProfileAdmissionAdapter implements CertificateProfileRepositoryPort, CertificateProfileYamlAdmissionPort {
     private static final int MAX_INPUT_BYTES = 64 * 1024;
     private static final int MAX_CODE_POINTS = 64 * 1024;
     private static final int MAX_DEPTH = 16;
@@ -122,11 +127,55 @@ public final class SnakeYamlCertificateProfileAdmissionAdapter implements Certif
      * @return the parsed certificate profile
      * @throws IllegalArgumentException if YAML parsing fails
      */
+    @Override
+    public CertificateProfileAdmissionResult admit(byte[] yamlBytes) {
+        try {
+            CertificateProfile profile = parseYaml(yamlBytes);
+            CertificateProfileIdentity identity = profile.identity();
+            return CertificateProfileAdmissionResult.admitted(profile, identity);
+        } catch (RuntimeException e) {
+            String message = e.getMessage();
+            CertificateProfileAdmissionFailureCode code = mapFailureCode(message);
+            String fieldName = extractFieldName(message);
+            return CertificateProfileAdmissionResult.rejected(
+                    new CertificateProfileAdmissionFailure(code, fieldName));
+        }
+    }
+
     public CertificateProfile addFromYaml(byte[] yamlBytes) {
         CertificateProfile profile = parseYaml(yamlBytes);
         CertificateProfileId profileId = profile.identity().certificateProfileId();
         profiles.put(profileId, profile);
         return profile;
+    }
+
+    private static CertificateProfileAdmissionFailureCode mapFailureCode(String message) {
+        if (message == null) return CertificateProfileAdmissionFailureCode.INVALID_YAML;
+        if (message.contains("Unknown field")) return CertificateProfileAdmissionFailureCode.UNKNOWN_FIELD;
+        if (message.contains("Explicit null")) return CertificateProfileAdmissionFailureCode.EXPLICIT_NULL;
+        if (message.contains("Duplicate mapping key")) return CertificateProfileAdmissionFailureCode.DUPLICATE_MAPPING_KEY;
+        if (message.contains("Duplicate set member")) return CertificateProfileAdmissionFailureCode.DUPLICATE_SET_MEMBER;
+        if (message.contains("Unknown enum token")) return CertificateProfileAdmissionFailureCode.UNKNOWN_ENUM_TOKEN;
+        if (message.contains("Anchor") || message.contains("Alias")) return CertificateProfileAdmissionFailureCode.INVALID_YAML;
+        if (message.contains("Resource limit")) return CertificateProfileAdmissionFailureCode.RESOURCE_LIMIT_EXCEEDED;
+        return CertificateProfileAdmissionFailureCode.INVALID_YAML;
+    }
+
+    private static String extractFieldName(String message) {
+        if (message == null) return "";
+        // Extract field name from messages like "Unknown field: subjectTemplate"
+        int colonIdx = message.indexOf(": ");
+        if (colonIdx > 0 && message.contains("Unknown field")) {
+            return message.substring(colonIdx + 2).trim();
+        }
+        if (message.contains("Explicit null")) {
+            int idx = message.indexOf(": ");
+            return idx > 0 ? message.substring(idx + 2).trim() : "";
+        }
+        if (message.contains("Duplicate set member")) {
+            return ""; // field name is embedded in the message but we return empty for simplicity
+        }
+        return "";
     }
 
     private byte[] loadResource(String path) {

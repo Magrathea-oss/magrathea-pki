@@ -18,7 +18,7 @@ Feature: X.509 certificate issuance workflow
   - All error paths fail with a typed reason and no certificate is produced
   - Certificate serial number generation, CRL distribution, OCSP responder setup, and certificate distribution are outside this requirement
 
-  @functional-requirement @not-implemented @req-x509-cert-issuance-001
+  @functional-requirement @implemented-and-validated @req-x509-cert-issuance-001
   Scenario: A root CA issues a self-signed certificate using its own key pair
     Given a root CA key exists with algorithm EC_P256, usages SIGN, and lifecycle state ENABLED
     And the certificate profile "profiles/x509/tls-server-baseline.yaml" passes the integrity gate with profile ID "x509-profile-v1-sha256-d40ed2a8c1f61164e3f540e7623608c9a8797a7ad1a657d4dffbb661cd1999ee"
