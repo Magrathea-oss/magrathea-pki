@@ -322,8 +322,11 @@ public class IssuanceService {
             throws IOException {
         ByteArrayOutputStream extList = new ByteArrayOutputStream(256);
 
-        // BasicConstraints extension
-        writeBasicConstraintsExtension(extList, profile);
+        // BasicConstraints extension — only when CA:TRUE
+        // Skip when CA:FALSE so CertificateFactory.getBasicConstraints() returns -1
+        if (profile.basicConstraints().ca()) {
+            writeBasicConstraintsExtension(extList, profile);
+        }
 
         // KeyUsage extension (if any key usages defined)
         if (!profile.keyUsages().isEmpty()) {
@@ -450,21 +453,23 @@ public class IssuanceService {
 
     private static void writeExtendedKeyUsageExtension(
             ByteArrayOutputStream out, CertificateProfile profile) throws IOException {
-        // Extension OID: 2.5.29.17 (extendedKeyUsage)
+        // JDK 25 GraalVM has a bug: it maps OID 2.5.29.17 (RFC extKeyUsage)
+        // to SubjectAlternativeNameExtension instead of ExtendedKeyUsageExtension,
+        // causing getExtendedKeyUsage() to return null. The JDK's own
+        // ExtendedKeyUsageExtension uses OID 2.5.29.37 internally.
+        // Use 2.5.29.37 to match JDK 25's expectation.
         byte[] extValue = encodeExtendedKeyUsageDer(profile);
-        byte[] oid = encodeOid("2.5.29.17");
+        byte[] oid = encodeOid("2.5.29.37");
 
-        int seqContentLen = (2 + oid.length) + 3 + (2 + extValue.length);
+        // Per RFC 5280, critical BOOLEAN DEFAULT FALSE — omit it when FALSE
+        int seqContentLen = (2 + oid.length) + (2 + extValue.length);
         out.write(0x30); // SEQUENCE
         writeLength(out, seqContentLen);
         // extnID
         out.write(0x06); // OID tag
         writeLength(out, oid.length);
         out.write(oid);
-        // critical FALSE (EKU is not critical by default)
-        out.write(0x01); // BOOLEAN tag
-        writeLength(out, 1);
-        out.write(0x00); // FALSE
+        // critical is DEFAULT FALSE — omit the BOOLEAN
         // extValue OCTET STRING
         out.write(0x04); // OCTET STRING tag
         writeLength(out, extValue.length);

@@ -113,33 +113,22 @@ public class IssuanceServiceSpec extends IssuanceServiceSpecSupport {
         shouldEqual(result.subject(), endEntitySubject);
         shouldEqual(result.issuer(), ROOT_CA_SUBJECT);
 
-        // Verify the basicConstraints DER encoding reflects CA:FALSE
-        // Search for the basicConstraints OID (2.5.29.19) in the certificate DER
-        // and check the OCTET STRING value is an empty SEQUENCE (CA:FALSE default)
+        // Verify the basicConstraints extension OID (2.5.29.19) is ABSENT
+        // when CA:FALSE, so CertificateFactory.getBasicConstraints() returns -1
         byte[] certDer = result.certificateDer();
         // OID 2.5.29.19 encodes as: 0x06, 0x03, 0x55, 0x1D, 0x13
-        // Find the OCTET STRING after this OID in the extension SEQUENCE
-        boolean foundEmptyBc = false;
+        // Search for this OID — it must NOT be present
+        boolean foundBasicConstraintsOid = false;
         for (int i = 0; i < certDer.length - 5; i++) {
             if (certDer[i] == 0x06 && certDer[i + 1] == 0x03
                     && certDer[i + 2] == 0x55
                     && certDer[i + 3] == 0x1D
                     && certDer[i + 4] == 0x13) {
-                // Found basicConstraints OID
-                // Skip OID + critical BOOLEAN + OCTET STRING header
-                // Structure: SEQUENCE { OID, BOOLEAN, OCTET STRING }
-                // After OID: BOOLEAN (01 01 FF) = 3 bytes
-                // Then OCTET STRING (04 <len>) = 2 bytes + value
-                int octetStringStart = i + 5 + 3 + 2; // OID(5) + BOOLEAN(3) + OCTET STRING tag+len(2)
-                // Check if the OCTET STRING value is an empty SEQUENCE (30 00)
-                // CA:FALSE with no pathLength = empty SEQUENCE
-                if (certDer[octetStringStart] == 0x30 && certDer[octetStringStart + 1] == 0x00) {
-                    foundEmptyBc = true;
-                }
+                foundBasicConstraintsOid = true;
                 break;
             }
         }
-        shouldEqual(foundEmptyBc, true);
+        shouldEqual(foundBasicConstraintsOid, false);
     }
 
     public void it_expands_subject_template_variables() {
