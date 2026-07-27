@@ -6,7 +6,9 @@ import com.magrathea.trustengine.x509.certificate.issuance.IssuanceRequest;
 import com.magrathea.trustengine.x509.certificate.issuance.IssuanceService;
 import com.magrathea.trustengine.x509.certificate.issuance.IssuedCertificate;
 import com.magrathea.trustengine.x509.certificate.issuance.SigningService;
+import com.magrathea.trustengine.x509.profile.BasicConstraints;
 import com.magrathea.trustengine.x509.profile.CertificateProfile;
+import com.magrathea.trustengine.x509.profile.CertificateProfileId;
 import java.util.Objects;
 
 /**
@@ -33,10 +35,61 @@ public final class JcaCertificateIssuanceAdapter implements CertificateIssuanceP
     public IssuedCertificate issue(IssuanceRequest request) {
         Objects.requireNonNull(request, "request must not be null");
 
-        CertificateProfile profile = profileRepository.findById(request.profileId())
-                .orElseThrow(() -> new IllegalArgumentException(
-                        "Certificate profile not found: " + request.profileId().value()));
+        CertificateProfile profile = resolveProfile(request.profileId());
 
         return IssuanceService.selfIssueRoot(request, profile, signingService);
+    }
+
+    @Override
+    public IssuedCertificate issueIntermediate(
+            IssuanceRequest request,
+            BasicConstraints caConstraints,
+            String caSubject) {
+        Objects.requireNonNull(request, "request must not be null");
+        Objects.requireNonNull(caConstraints, "caConstraints must not be null");
+        Objects.requireNonNull(caSubject, "caSubject must not be null");
+
+        CertificateProfile profile = resolveProfile(request.profileId());
+
+        // Validate pathLength constraint
+        int requestedPathLength = profile.basicConstraints().pathLength();
+        int caPathLength = caConstraints.pathLength();
+        IssuanceService.validatePathLength(requestedPathLength, caPathLength)
+                .ifPresent(error -> {
+                    throw new IllegalArgumentException(
+                            error.toString() + ": requested " + requestedPathLength
+                                    + " exceeds CA pathLength " + caPathLength);
+                });
+
+        return IssuanceService.issueIntermediate(
+                request, profile, caConstraints, caSubject, signingService);
+    }
+
+    @Override
+    public IssuedCertificate issueEndEntity(
+            IssuanceRequest request,
+            BasicConstraints caConstraints,
+            String caSubject) {
+        Objects.requireNonNull(request, "request must not be null");
+        Objects.requireNonNull(caConstraints, "caConstraints must not be null");
+        Objects.requireNonNull(caSubject, "caSubject must not be null");
+
+        CertificateProfile profile = resolveProfile(request.profileId());
+
+        // CA must have CA:TRUE to issue end-entity certificates
+        if (!caConstraints.ca()) {
+            throw new IllegalArgumentException(
+                    "Issuing CA must have CA:TRUE basic constraint");
+        }
+
+        return IssuanceService.issueEndEntity(
+                request, profile, caConstraints, caSubject, signingService);
+    }
+
+    private CertificateProfile resolveProfile(CertificateProfileId profileId) {
+        Objects.requireNonNull(profileId, "profileId must not be null");
+        return profileRepository.findById(profileId)
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "Certificate profile not found: " + profileId.value()));
     }
 }
