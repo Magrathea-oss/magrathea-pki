@@ -22,5 +22,9 @@
             <groupId>com.magrathea</groupId>
             <artifactId>trust-engine-x509-domain</artifactId>
         </dependency>
+        <dependency>
+            <groupId>com.magrathea</groupId>
+            <artifactId>trust-engine-kms-application</artifactId>
+        </dependency>
     </dependencies>
 </project>

@@ -88,9 +88,11 @@ public class IssuanceService {
     private static void writeAlgorithmIdentifier(ByteArrayOutputStream out, String algorithm)
             throws IOException {
         // SHA-256-with-ECDSA OID: 1.2.840.10045.4.3.2
-        out.write(0x30); // SEQUENCE
         byte[] oid = encodeOid("1.2.840.10045.4.3.2");
-        writeLength(out, oid.length + 2);
+        int oidEncodedLength = 2 + oid.length;
+        int nullEncodedLength = 2;
+        out.write(0x30); // SEQUENCE
+        writeLength(out, oidEncodedLength + nullEncodedLength);
         out.write(0x06); // OID tag
         writeLength(out, oid.length);
         out.write(oid);
@@ -99,16 +101,62 @@ public class IssuanceService {
     }
 
     private static void writeDnString(ByteArrayOutputStream out, String dn) throws IOException {
-        byte[] dnBytes = dn.getBytes(java.nio.charset.StandardCharsets.UTF_8);
+        // Parse DN components (e.g., 'CN=Magrathea Root CA 2026,O=Magrathea PKI')
+        String[] parts = dn.split(",");
+        ByteArrayOutputStream rdnSet = new ByteArrayOutputStream(256);
+        for (String part : parts) {
+            String trimmed = part.trim();
+            int eqIdx = trimmed.indexOf('=');
+            if (eqIdx <= 0) {
+                // Fall back to simplified encoding
+                byte[] dnBytes = dn.getBytes(java.nio.charset.StandardCharsets.UTF_8);
+                out.write(0x30); // SEQUENCE (RDNSequence)
+                writeLength(out, dnBytes.length + 4);
+                out.write(0x30); // SET (RDN)
+                writeLength(out, dnBytes.length + 2);
+                out.write(0x0C); // UTF8String tag
+                writeLength(out, dnBytes.length);
+                out.write(dnBytes);
+                return;
+            }
+            String attrType = trimmed.substring(0, eqIdx);
+            String attrValue = trimmed.substring(eqIdx + 1);
+            byte[] valueBytes = attrValue.getBytes(java.nio.charset.StandardCharsets.UTF_8);
+
+            // AttributeTypeAndValue: SEQUENCE { OID, UTF8String }
+            String attrOid = switch (attrType) {
+                case "CN" -> "2.5.4.3";
+                case "O" -> "2.5.4.11";
+                case "OU" -> "2.5.4.11";
+                case "L" -> "2.5.4.7";
+                case "ST" -> "2.5.4.8";
+                case "C" -> "2.5.4.6";
+                default -> throw new IllegalArgumentException("Unknown attribute: " + attrType);
+            };
+            byte[] oidBytes = encodeOid(attrOid);
+
+            // Encode SEQUENCE { OID, UTF8String }
+            ByteArrayOutputStream ava = new ByteArrayOutputStream(64);
+            ava.write(0x30); // SEQUENCE
+            int avaLen = (2 + oidBytes.length) + (2 + valueBytes.length);
+            writeLength(ava, avaLen);
+            ava.write(0x06); // OID tag
+            writeLength(ava, oidBytes.length);
+            ava.write(oidBytes);
+            ava.write(0x0C); // UTF8String tag
+            writeLength(ava, valueBytes.length);
+            ava.write(valueBytes);
+
+            byte[] avaBytes = ava.toByteArray();
+            // SET (RDN) contains one or more AVAs
+            rdnSet.write(0x31); // SET tag (constructive)
+            writeLength(rdnSet, avaBytes.length);
+            rdnSet.write(avaBytes);
+        }
+        byte[] rdnBytes = rdnSet.toByteArray();
         out.write(0x30); // SEQUENCE (RDNSequence)
-        writeLength(out, dnBytes.length + 4);
-        out.write(0x30); // SET (RDN)
-        writeLength(out, dnBytes.length + 2);
-        // AttributeTypeAndValue: commonName OID 2.5.4.3 or organization OID 2.5.4.11
-        // Simplified: just UTF8String with the full DN
-        out.write(0x0C); // UTF8String tag
-        writeLength(out, dnBytes.length);
-        out.write(dnBytes);
+        writeLength(out, rdnBytes.length);
+        out.write(rdnBytes);
     }
 
     private static void writeValidity(ByteArrayOutputStream out, Instant notBefore, Instant notAfter)
@@ -116,7 +164,7 @@ public class IssuanceService {
         out.write(0x30); // SEQUENCE
         byte[] before = encodeTime(notBefore);
         byte[] after = encodeTime(notAfter);
-        writeLength(out, before.length + after.length + 2);
+        writeLength(out, before.length + after.length);
         out.write(before);
         out.write(after);
     }
@@ -136,17 +184,24 @@ public class IssuanceService {
 
     private static void writeExtensions(ByteArrayOutputStream out, CertificateProfile profile)
             throws IOException {
-        ByteArrayOutputStream extSeq = new ByteArrayOutputStream(256);
+        ByteArrayOutputStream extList = new ByteArrayOutputStream(256);
 
         // BasicConstraints extension
-        writeBasicConstraintsExtension(extSeq, profile);
+        writeBasicConstraintsExtension(extList, profile);
 
-        byte[] extBytes = extSeq.toByteArray();
+        byte[] extListBytes = extList.toByteArray();
+
+        // Wrap in CertificateExtensions SEQUENCE (SEQUENCE of Extension)
+        ByteArrayOutputStream certExt = new ByteArrayOutputStream(256);
+        certExt.write(0x30); // SEQUENCE
+        writeLength(certExt, extListBytes.length);
+        certExt.write(extListBytes);
+        byte[] certExtBytes = certExt.toByteArray();
 
         // Wrap in [3] EXPLICIT
         out.write(0xA3); // context tag 3
-        writeLength(out, extBytes.length);
-        out.write(extBytes);
+        writeLength(out, certExtBytes.length);
+        out.write(certExtBytes);
     }
 
     private static void writeBasicConstraintsExtension(
@@ -155,12 +210,16 @@ public class IssuanceService {
         // Extension: SEQUENCE { OCTET STRING (DER-encoded BasicConstraints) }
 
         byte[] extValue = encodeBasicConstraintsDer(profile);
-
-        // Extension SEQUENCE
-        out.write(0x30); // SEQUENCE
-        writeLength(out, extValue.length + 2 + 2 + 2 + 2);
-        // extnID
         byte[] oid = encodeOid("2.5.29.19");
+
+        // Extension SEQUENCE content:
+        //   OID: tag(1) + length(1) + oid.length
+        //   BOOLEAN: tag(1) + length(1) + value(1) = 3
+        //   OCTET STRING: tag(1) + length(1) + extValue.length
+        int seqContentLen = (2 + oid.length) + 3 + (2 + extValue.length);
+        out.write(0x30); // SEQUENCE
+        writeLength(out, seqContentLen);
+        // extnID
         out.write(0x06); // OID tag
         writeLength(out, oid.length);
         out.write(oid);
@@ -174,38 +233,34 @@ public class IssuanceService {
         out.write(extValue);
     }
 
-    private static byte[] encodeBasicConstraintsDer(CertificateProfile profile) {
-        try {
-            ByteArrayOutputStream bc = new ByteArrayOutputStream(16);
-            bc.write(0x30); // SEQUENCE
-            // CA: TRUE
-            bc.write(0x01); // BOOLEAN tag
-            bc.write(1);    // length 1
-            bc.write(0xFF); // TRUE
-            // pathLength INTEGER
-            int pathLength = profile.basicConstraints().pathLength();
-            bc.write(0x02); // INTEGER tag
-            if (pathLength <= 0) {
-                bc.write(1);
-                bc.write(0x00); // zero
-            } else if (pathLength <= 127) {
-                bc.write(1);
-                bc.write(pathLength);
-            } else {
-                bc.write(2);
-                bc.write(pathLength >>> 8);
-                bc.write(pathLength & 0xFF);
-            }
-            byte[] content = bc.toByteArray();
-            // Prepend length
-            ByteArrayOutputStream result = new ByteArrayOutputStream(16);
-            result.write(0x30); // SEQUENCE
-            writeLength(result, content.length);
-            result.write(content);
-            return result.toByteArray();
-        } catch (IOException e) {
-            throw new RuntimeException("Failed to encode BasicConstraints", e);
+    private static byte[] encodeBasicConstraintsDer(CertificateProfile profile) throws IOException {
+        // Build the SEQUENCE content first, then wrap with tag and length
+        ByteArrayOutputStream bc = new ByteArrayOutputStream(16);
+        // CA: TRUE
+        bc.write(0x01); // BOOLEAN tag
+        bc.write(1);    // length 1
+        bc.write(0xFF); // TRUE
+        // pathLength INTEGER
+        int pathLength = profile.basicConstraints().pathLength();
+        bc.write(0x02); // INTEGER tag
+        if (pathLength <= 0) {
+            bc.write(1);
+            bc.write(0x00); // zero
+        } else if (pathLength <= 127) {
+            bc.write(1);
+            bc.write(pathLength);
+        } else {
+            bc.write(2);
+            bc.write(pathLength >>> 8);
+            bc.write(pathLength & 0xFF);
         }
+        byte[] content = bc.toByteArray();
+        // Wrap in SEQUENCE { content }
+        ByteArrayOutputStream result = new ByteArrayOutputStream(16);
+        result.write(0x30); // SEQUENCE
+        writeLength(result, content.length);
+        result.write(content);
+        return result.toByteArray();
     }
 
     private static byte[] buildCertificateDer(byte[] tbsCertDer, byte[] signature) {
