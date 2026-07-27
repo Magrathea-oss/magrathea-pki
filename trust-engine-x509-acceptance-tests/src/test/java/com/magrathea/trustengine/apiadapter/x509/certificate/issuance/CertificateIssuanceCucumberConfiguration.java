@@ -5,6 +5,7 @@ import com.magrathea.trustengine.application.x509.certificate.issuance.Certifica
 import com.magrathea.trustengine.application.x509.profile.CertificateProfileRepositoryPort;
 import com.magrathea.trustengine.infrastructure.x509.certificate.issuance.JcaCertificateIssuanceAdapter;
 import com.magrathea.trustengine.kms.key.KeyHandle;
+import com.magrathea.trustengine.x509.certificate.issuance.IssuanceService;
 import com.magrathea.trustengine.x509.certificate.issuance.SigningService;
 import com.magrathea.trustengine.x509.profile.BasicConstraints;
 import com.magrathea.trustengine.x509.profile.CertificateProfile;
@@ -103,6 +104,11 @@ public class CertificateIssuanceCucumberConfiguration {
                 CertificateProfileRepositoryPort profileRepository,
                 SigningService signingService) {
             return new JcaCertificateIssuanceAdapter(profileRepository, signingService);
+        }
+
+        @Bean
+        IssuanceService issuanceService() {
+            return new IssuanceService();
         }
 
         @Bean
