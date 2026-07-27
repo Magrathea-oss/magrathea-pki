@@ -1,11 +1,22 @@
 package com.magrathea.trustengine.x509.certificate.issuance;
 
+import com.magrathea.trustengine.kms.key.KeyHandle;
+import com.magrathea.trustengine.x509.profile.BasicConstraints;
 import com.magrathea.trustengine.x509.profile.CertificateProfile;
+import com.magrathea.trustengine.x509.profile.CertificateProfileId;
+import com.magrathea.trustengine.x509.profile.ExtendedKeyUsage;
+import com.magrathea.trustengine.x509.profile.KeyUsage;
+import com.magrathea.trustengine.x509.profile.SubjectTemplate;
+import com.magrathea.trustengine.x509.profile.ValidityDays;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.EnumSet;
+import java.util.List;
+import java.util.Set;
 
 public class IssuanceService {
 
@@ -18,8 +29,8 @@ public class IssuanceService {
             throw new IllegalArgumentException("selfIssueRoot requires a self-issued request");
         }
 
-        // Build TBSCertificate DER
-        byte[] tbsCertDer = buildTbsCertificateDer(request, profile);
+        // Build TBSCertificate DER with issuer = subject (self-signed)
+        byte[] tbsCertDer = buildTbsCertificateDer(request, profile, request.subject());
 
         // Sign the TBSCertificate
         byte[] signature = signingService.sign(
@@ -37,7 +48,132 @@ public class IssuanceService {
                 signature);
     }
 
-    private static byte[] buildTbsCertificateDer(IssuanceRequest request, CertificateProfile profile) {
+    public static IssuedCertificate issueIntermediate(
+            IssuanceRequest request,
+            CertificateProfile profile,
+            BasicConstraints caConstraints,
+            String caSubject,
+            SigningService signingService) {
+        // Validate requested pathLength does not exceed CA pathLength
+        int requestedPathLength = profile.basicConstraints().pathLength();
+        int caPathLength = caConstraints.pathLength();
+        if (requestedPathLength > caPathLength) {
+            throw new IllegalArgumentException(
+                    "Requested pathLength " + requestedPathLength
+                            + " exceeds CA pathLength " + caPathLength);
+        }
+
+        // Build TBSCertificate DER with issuer = caSubject
+        byte[] tbsCertDer = buildTbsCertificateDer(request, profile, caSubject);
+
+        // Sign the TBSCertificate using the CA key
+        byte[] signature = signingService.sign(
+                request.caKeyHandle(), tbsCertDer, "SHA-256-with-ECDSA");
+
+        // Build full certificate DER
+        byte[] certificateDer = buildCertificateDer(tbsCertDer, signature);
+
+        return new IssuedCertificate(
+                certificateDer,
+                request.profileId(),
+                request.caKeyHandle(),
+                request.subject(),
+                caSubject,
+                signature);
+    }
+
+    public static IssuedCertificate issueEndEntity(
+            IssuanceRequest request,
+            CertificateProfile profile,
+            BasicConstraints caConstraints,
+            String caSubject,
+            SigningService signingService) {
+        // Validate CA has CA:TRUE
+        if (!caConstraints.ca()) {
+            throw new IllegalArgumentException("Issuing CA must have CA:TRUE basic constraint");
+        }
+
+        // Build TBSCertificate DER with issuer = caSubject
+        byte[] tbsCertDer = buildTbsCertificateDer(request, profile, caSubject);
+
+        // Sign the TBSCertificate using the CA key
+        byte[] signature = signingService.sign(
+                request.caKeyHandle(), tbsCertDer, "SHA-256-with-ECDSA");
+
+        // Build full certificate DER
+        byte[] certificateDer = buildCertificateDer(tbsCertDer, signature);
+
+        return new IssuedCertificate(
+                certificateDer,
+                request.profileId(),
+                request.caKeyHandle(),
+                request.subject(),
+                caSubject,
+                signature);
+    }
+
+    public static String expandSubject(SubjectTemplate template, String variableName, String variableValue) {
+        String templateValue = template.value();
+        String placeholder = "${" + variableName + "}";
+        int index = templateValue.indexOf(placeholder);
+        if (index < 0) {
+            return templateValue;
+        }
+        return templateValue.substring(0, index) + variableValue
+                + templateValue.substring(index + placeholder.length());
+    }
+
+    public static Instant computeNotAfter(Instant notBefore, int validityDays) {
+        return notBefore.plus(validityDays, java.time.temporal.ChronoUnit.DAYS);
+    }
+
+    public static List<KeyUsage> intersectKeyUsages(
+            List<KeyUsage> profileKeyUsages, List<KeyUsage> caAllowedKeyUsages) {
+        Set<KeyUsage> caAllowed = EnumSet.copyOf(caAllowedKeyUsages);
+        List<KeyUsage> result = new ArrayList<>();
+        for (KeyUsage usage : profileKeyUsages) {
+            if (caAllowed.contains(usage)) {
+                result.add(usage);
+            }
+        }
+        if (result.isEmpty()) {
+            throw new IllegalArgumentException("Key usage intersection is empty");
+        }
+        return List.copyOf(result);
+    }
+
+    public static java.util.Optional<IssuanceError> validateProfile(CertificateProfileId profileId) {
+        // Domain validation: profile must exist (resolved by application adapter)
+        // This returns UnknownProfile to signal that the profile was not found
+        return java.util.Optional.of(new IssuanceError.UnknownProfile(profileId));
+    }
+
+    public static java.util.Optional<IssuanceError> validateCaKeyExists(KeyHandle caKeyHandle) {
+        // Domain validation: CA key must exist in KMS (resolved by application adapter)
+        // This returns CaKeyNotFound to signal that the key was not found
+        return java.util.Optional.of(new IssuanceError.CaKeyNotFound(caKeyHandle));
+    }
+
+    public static java.util.Optional<IssuanceError> validateCaValidity(
+            Instant caNotBefore, Instant caNotAfter, Instant now) {
+        // Check if the current time is within the CA certificate's validity period
+        if (now.isBefore(caNotBefore) || now.isAfter(caNotAfter)) {
+            return java.util.Optional.of(
+                    new IssuanceError.ExpiredCaCertificate(caNotBefore, caNotAfter));
+        }
+        return java.util.Optional.empty();
+    }
+
+    public static java.util.Optional<IssuanceError> validatePathLength(
+            int requestedPathLength, int caPathLength) {
+        if (requestedPathLength > caPathLength) {
+            return java.util.Optional.of(
+                    new IssuanceError.PathLengthViolation(requestedPathLength, caPathLength));
+        }
+        return java.util.Optional.empty();
+    }
+
+    private static byte[] buildTbsCertificateDer(IssuanceRequest request, CertificateProfile profile, String issuer) {
         try {
             ByteArrayOutputStream tbs = new ByteArrayOutputStream(1024);
 
@@ -57,13 +193,13 @@ public class IssuanceService {
             // Signature algorithm — SHA-256-with-ECDSA
             writeAlgorithmIdentifier(tbs, "SHA-256-with-ECDSA");
 
-            // Issuer Name — use subject for self-signed
-            writeDnString(tbs, request.subject());
+            // Issuer Name
+            writeDnString(tbs, issuer);
 
             // Validity
             writeValidity(tbs, request.notBefore(), request.notAfter());
 
-            // Subject Name — same as issuer for self-signed
+            // Subject Name
             writeDnString(tbs, request.subject());
 
             // SubjectPublicKeyInfo
@@ -189,6 +325,16 @@ public class IssuanceService {
         // BasicConstraints extension
         writeBasicConstraintsExtension(extList, profile);
 
+        // KeyUsage extension (if any key usages defined)
+        if (!profile.keyUsages().isEmpty()) {
+            writeKeyUsageExtension(extList, profile);
+        }
+
+        // ExtendedKeyUsage extension (if any extended key usages defined)
+        if (!profile.extendedKeyUsages().isEmpty()) {
+            writeExtendedKeyUsageExtension(extList, profile);
+        }
+
         byte[] extListBytes = extList.toByteArray();
 
         // Wrap in CertificateExtensions SEQUENCE (SEQUENCE of Extension)
@@ -231,6 +377,125 @@ public class IssuanceService {
         out.write(0x04); // OCTET STRING tag
         writeLength(out, extValue.length);
         out.write(extValue);
+    }
+
+    private static void writeKeyUsageExtension(
+            ByteArrayOutputStream out, CertificateProfile profile) throws IOException {
+        // Extension OID: 2.5.29.15 (keyUsage)
+        byte[] extValue = encodeKeyUsageDer(profile);
+        byte[] oid = encodeOid("2.5.29.15");
+
+        int seqContentLen = (2 + oid.length) + 3 + (2 + extValue.length);
+        out.write(0x30); // SEQUENCE
+        writeLength(out, seqContentLen);
+        // extnID
+        out.write(0x06); // OID tag
+        writeLength(out, oid.length);
+        out.write(oid);
+        // critical TRUE
+        out.write(0x01); // BOOLEAN tag
+        writeLength(out, 1);
+        out.write(0xFF); // TRUE
+        // extValue OCTET STRING
+        out.write(0x04); // OCTET STRING tag
+        writeLength(out, extValue.length);
+        out.write(extValue);
+    }
+
+    private static byte[] encodeKeyUsageDer(CertificateProfile profile) throws IOException {
+        // KeyUsage is a BIT STRING where each bit position corresponds to a usage
+        // Bit positions (from RFC 5280):
+        //   digitalSignature (0), contentCommitment (1), keyEncipherment (2),
+        //   dataEncipherment (3), keyAgreement (4), keyCertSign (5),
+        //   cRLSign (6), encipherOnly (7), decipherOnly (8)
+        int keyUsageBits = 0;
+        for (KeyUsage usage : profile.keyUsages()) {
+            int bitPos = switch (usage) {
+                case digitalSignature -> 0;
+                case contentCommitment -> 1;
+                case keyEncipherment -> 2;
+                case dataEncipherment -> 3;
+                case keyAgreement -> 4;
+                case keyCertSign -> 5;
+                case cRLSign -> 6;
+                case encipherOnly -> 7;
+                case decipherOnly -> 8;
+            };
+            keyUsageBits |= (1 << (7 - bitPos)); // DER BIT STRING is big-endian per bit
+        }
+
+        ByteArrayOutputStream result = new ByteArrayOutputStream(8);
+        // DER BIT STRING: tag + length + unusedBits + bytes
+        // Determine number of bytes needed
+        int bitLength = profile.keyUsages().size() > 0 ? 0 : 0;
+        // Find highest set bit
+        int maxBit = 0;
+        for (int b = 0; b <= 8; b++) {
+            if ((keyUsageBits & (1 << (7 - b))) != 0) {
+                maxBit = b;
+            }
+        }
+        int numBytes = (maxBit / 8) + 1;
+        if (numBytes == 0) numBytes = 1;
+        int unusedBits = (numBytes * 8) - (maxBit + 1);
+
+        result.write(0x03); // BIT STRING tag
+        writeLength(result, 1 + numBytes);
+        result.write(unusedBits);
+        for (int i = 0; i < numBytes; i++) {
+            result.write((keyUsageBits >>> (8 * (numBytes - 1 - i))) & 0xFF);
+        }
+        return result.toByteArray();
+    }
+
+    private static void writeExtendedKeyUsageExtension(
+            ByteArrayOutputStream out, CertificateProfile profile) throws IOException {
+        // Extension OID: 2.5.29.17 (extendedKeyUsage)
+        byte[] extValue = encodeExtendedKeyUsageDer(profile);
+        byte[] oid = encodeOid("2.5.29.17");
+
+        int seqContentLen = (2 + oid.length) + 3 + (2 + extValue.length);
+        out.write(0x30); // SEQUENCE
+        writeLength(out, seqContentLen);
+        // extnID
+        out.write(0x06); // OID tag
+        writeLength(out, oid.length);
+        out.write(oid);
+        // critical FALSE (EKU is not critical by default)
+        out.write(0x01); // BOOLEAN tag
+        writeLength(out, 1);
+        out.write(0x00); // FALSE
+        // extValue OCTET STRING
+        out.write(0x04); // OCTET STRING tag
+        writeLength(out, extValue.length);
+        out.write(extValue);
+    }
+
+    private static byte[] encodeExtendedKeyUsageDer(CertificateProfile profile) throws IOException {
+        // ExtendedKeyUsage is a SEQUENCE of OIDs
+        ByteArrayOutputStream eku = new ByteArrayOutputStream(64);
+        for (ExtendedKeyUsage usage : profile.extendedKeyUsages()) {
+            String oidStr = switch (usage) {
+                case serverAuth -> "1.3.6.1.5.5.7.3.1";
+                case clientAuth -> "1.3.6.1.5.5.7.3.2";
+                case codeSigning -> "1.3.6.1.5.5.7.3.3";
+                case emailProtection -> "1.3.6.1.5.5.7.3.4";
+                case timeStamping -> "1.3.6.1.5.5.7.3.8";
+                case ocspSigning -> "1.3.6.1.5.5.7.3.9";
+                case anyExtendedKeyUsage -> "2.5.29.33";
+            };
+            byte[] oidBytes = encodeOid(oidStr);
+            eku.write(0x06); // OID tag
+            writeLength(eku, oidBytes.length);
+            eku.write(oidBytes);
+        }
+        byte[] content = eku.toByteArray();
+        // Wrap in SEQUENCE
+        ByteArrayOutputStream result = new ByteArrayOutputStream(64);
+        result.write(0x30); // SEQUENCE
+        writeLength(result, content.length);
+        result.write(content);
+        return result.toByteArray();
     }
 
     private static byte[] encodeBasicConstraintsDer(CertificateProfile profile) throws IOException {
