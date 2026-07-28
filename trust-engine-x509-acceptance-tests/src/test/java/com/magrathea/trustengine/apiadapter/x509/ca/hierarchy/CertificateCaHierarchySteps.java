@@ -208,7 +208,10 @@ public class CertificateCaHierarchySteps {
                 ROOT_CA_KEY,
                 subject,
                 subject,
-                new byte[]{0x30, 0x45});
+                new byte[]{0x30, 0x45},
+                new BasicConstraints(true, 2),
+                Instant.parse("2026-01-01T00:00:00Z"),
+                Instant.parse("2036-01-01T00:00:00Z"));
         CaEntry entry = new CaEntry(identity, rootCert, List.of());
         repository.store(entry);
         currentRootIdentity = identity;
@@ -301,7 +304,10 @@ public class CertificateCaHierarchySteps {
                 ROOT_CA_KEY,
                 subject,
                 subject,
-                new byte[]{0x30, 0x45});
+                new byte[]{0x30, 0x45},
+                new BasicConstraints(true, 2),
+                Instant.parse("2026-01-01T00:00:00Z"),
+                Instant.parse("2036-01-01T00:00:00Z"));
         CaEntry entry = new CaEntry(identity, rootCert, List.of());
         repository.store(entry);
         currentRootIdentity = identity;
@@ -317,7 +323,10 @@ public class CertificateCaHierarchySteps {
                 INTERMEDIATE_CA_KEY,
                 subject,
                 currentRootIdentity.subject(),
-                new byte[]{0x30, 0x45});
+                new byte[]{0x30, 0x45},
+                new BasicConstraints(true, 1),
+                Instant.parse("2026-01-01T00:00:00Z"),
+                Instant.parse("2036-01-01T00:00:00Z"));
         CaEntry entry = new CaEntry(identity, cert, List.of());
         repository.store(entry);
     }
@@ -331,7 +340,10 @@ public class CertificateCaHierarchySteps {
                 INTERMEDIATE_CA_KEY,
                 subject,
                 currentRootIdentity.subject(),
-                new byte[]{0x30, 0x45});
+                new byte[]{0x30, 0x45},
+                new BasicConstraints(true, 1),
+                Instant.parse("2026-01-01T00:00:00Z"),
+                Instant.parse("2036-01-01T00:00:00Z"));
         CaEntry entry = new CaEntry(identity, cert, List.of());
         repository.store(entry);
     }
@@ -435,7 +447,10 @@ public class CertificateCaHierarchySteps {
                 INTERMEDIATE_CA_KEY,
                 subject,
                 currentRootIdentity.subject(),
-                new byte[]{0x30, 0x45});
+                new byte[]{0x30, 0x45},
+                new BasicConstraints(true, 1),
+                Instant.parse("2026-01-01T00:00:00Z"),
+                Instant.parse("2036-01-01T00:00:00Z"));
         CaEntry entry = new CaEntry(identity, cert, List.of());
         repository.store(entry);
     }
@@ -514,7 +529,10 @@ public class CertificateCaHierarchySteps {
                 ROOT_CA_KEY,
                 subject,
                 subject,
-                new byte[]{0x30, 0x45});
+                new byte[]{0x30, 0x45},
+                new BasicConstraints(true, 2),
+                Instant.parse("2026-01-01T00:00:00Z"),
+                Instant.parse("2036-01-01T00:00:00Z"));
         CaEntry entry = new CaEntry(identity, cert, List.of());
         repository.store(entry);
         currentRootIdentity = identity;
@@ -529,7 +547,10 @@ public class CertificateCaHierarchySteps {
                 PARTNER_ROOT_CA_KEY,
                 subject,
                 subject,
-                new byte[]{0x30, 0x45});
+                new byte[]{0x30, 0x45},
+                new BasicConstraints(true, 2),
+                Instant.parse("2026-01-01T00:00:00Z"),
+                Instant.parse("2036-01-01T00:00:00Z"));
         CaEntry entry = new CaEntry(identity, cert, List.of());
         repository.store(entry);
     }

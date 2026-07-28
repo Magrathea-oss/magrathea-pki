@@ -22,6 +22,7 @@ import com.magrathea.trustengine.x509.profile.SubjectTemplate;
 import com.magrathea.trustengine.x509.profile.ValidityDays;
 
 import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Optional;
 
@@ -83,13 +84,18 @@ public class CaHierarchyServiceSpec extends CaHierarchyServiceSpecSupport {
         CaIdentity rootIdentity = new CaIdentity(ROOT_CA_SUBJECT, CaType.ROOT);
 
         java.util.Map<CaIdentity, CaEntry> store = new java.util.HashMap<>();
+        Instant now = Instant.now();
+        BasicConstraints caConstraint = new BasicConstraints(true, 2);
         IssuedCertificate rootCert = new IssuedCertificate(
                 new byte[]{0x30, 0x00},
                 PROFILE_ID,
                 CA_KEY_HANDLE,
                 ROOT_CA_SUBJECT,
                 ROOT_CA_SUBJECT,
-                new byte[]{0x30, 0x45});
+                new byte[]{0x30, 0x45},
+                caConstraint,
+                now.minus(1, ChronoUnit.DAYS),
+                now.plus(3650, ChronoUnit.DAYS));
         store.put(rootIdentity, new CaEntry(rootIdentity, rootCert, List.of()));
 
         CaHierarchyRepository repository = new CaHierarchyRepository() {
@@ -128,6 +134,8 @@ public class CaHierarchyServiceSpec extends CaHierarchyServiceSpecSupport {
     // ---- listHierarchy ----
 
     public void it_lists_ca_hierarchy_with_root_and_intermediate_cas() {
+        Instant now = Instant.now();
+        BasicConstraints caConstraint = new BasicConstraints(true, 2);
         CaEntry root = new CaEntry(
                 new CaIdentity(ROOT_CA_SUBJECT, CaType.ROOT),
                 new IssuedCertificate(
@@ -136,7 +144,10 @@ public class CaHierarchyServiceSpec extends CaHierarchyServiceSpecSupport {
                         CA_KEY_HANDLE,
                         ROOT_CA_SUBJECT,
                         ROOT_CA_SUBJECT,
-                        new byte[]{0x30, 0x45}),
+                        new byte[]{0x30, 0x45},
+                        caConstraint,
+                        now.minus(1, ChronoUnit.DAYS),
+                        now.plus(3650, ChronoUnit.DAYS)),
                 List.of());
         CaEntry intermediate = new CaEntry(
                 new CaIdentity("CN=Magrathea Intermediate CA 2026,O=Magrathea PKI", CaType.INTERMEDIATE),
@@ -146,7 +157,10 @@ public class CaHierarchyServiceSpec extends CaHierarchyServiceSpecSupport {
                         new KeyHandle("intermediate-ca-key-001"),
                         "CN=Magrathea Intermediate CA 2026,O=Magrathea PKI",
                         ROOT_CA_SUBJECT,
-                        new byte[]{0x30, 0x45}),
+                        new byte[]{0x30, 0x45},
+                        caConstraint,
+                        now.minus(1, ChronoUnit.DAYS),
+                        now.plus(3650, ChronoUnit.DAYS)),
                 List.of());
 
         CaHierarchyRepository repository = new CaHierarchyRepository() {
@@ -174,6 +188,8 @@ public class CaHierarchyServiceSpec extends CaHierarchyServiceSpecSupport {
     public void it_finds_ca_by_subject_dn() {
         String subject = "CN=Magrathea Intermediate CA 2026,O=Magrathea PKI";
         CaIdentity searchIdentity = new CaIdentity(subject, CaType.INTERMEDIATE);
+        Instant now = Instant.now();
+        BasicConstraints caConstraint = new BasicConstraints(true, 1);
         CaEntry expectedEntry = new CaEntry(
                 searchIdentity,
                 new IssuedCertificate(
@@ -182,7 +198,10 @@ public class CaHierarchyServiceSpec extends CaHierarchyServiceSpecSupport {
                         new KeyHandle("intermediate-ca-key-001"),
                         subject,
                         ROOT_CA_SUBJECT,
-                        new byte[]{0x30, 0x45}),
+                        new byte[]{0x30, 0x45},
+                        caConstraint,
+                        now.minus(1, ChronoUnit.DAYS),
+                        now.plus(1825, ChronoUnit.DAYS)),
                 List.of());
 
         CaHierarchyRepository repository = new CaHierarchyRepository() {
@@ -222,6 +241,8 @@ public class CaHierarchyServiceSpec extends CaHierarchyServiceSpecSupport {
                 List.of(),
                 new BasicConstraints(true, 0));
 
+        Instant now = Instant.now();
+        BasicConstraints caConstraint = new BasicConstraints(true, 0);
         CaHierarchyRepository repository = new CaHierarchyRepository() {
             public void store(CaEntry entry) { }
             public Optional<CaEntry> findByIdentity(CaIdentity identity) {
@@ -231,7 +252,10 @@ public class CaHierarchyServiceSpec extends CaHierarchyServiceSpecSupport {
                         CA_KEY_HANDLE,
                         identity.subject(),
                         identity.subject(),
-                        new byte[]{0x30, 0x45});
+                        new byte[]{0x30, 0x45},
+                        caConstraint,
+                        now.minus(1, java.time.temporal.ChronoUnit.DAYS),
+                        now.plus(3650, java.time.temporal.ChronoUnit.DAYS));
                 return Optional.of(new CaEntry(identity, cert, List.of()));
             }
             public List<CaEntry> findAll() { return List.of(); }
@@ -249,13 +273,18 @@ public class CaHierarchyServiceSpec extends CaHierarchyServiceSpecSupport {
     public void it_renews_ca_certificate_with_same_key() {
         String subject = "CN=Magrathea Root CA 2026,O=Magrathea PKI";
         CaIdentity identity = new CaIdentity(subject, CaType.ROOT);
+        Instant now = Instant.now();
+        BasicConstraints caConstraint = new BasicConstraints(true, 2);
         IssuedCertificate currentCert = new IssuedCertificate(
                 new byte[]{0x30, 0x00},
                 PROFILE_ID,
                 CA_KEY_HANDLE,
                 subject,
                 subject,
-                new byte[]{0x30, 0x45});
+                new byte[]{0x30, 0x45},
+                caConstraint,
+                now.minus(1, ChronoUnit.DAYS),
+                now.plus(3650, ChronoUnit.DAYS));
         Instant newNotBefore = Instant.parse("2026-07-28T00:00:00Z");
         Instant newNotAfter = Instant.parse("2036-07-28T00:00:00Z");
         CaCertificateRenewalRequest request = new CaCertificateRenewalRequest(
@@ -288,7 +317,7 @@ public class CaHierarchyServiceSpec extends CaHierarchyServiceSpecSupport {
 
     public void it_rejects_creating_intermediate_ca_when_parent_is_not_ca() {
         CaIdentity rootIdentity = new CaIdentity(
-                "CN=NonCA Entity,O=Test", CaType.INTERMEDIATE);
+                "CN=NonCA Entity,O=Test", CaType.ROOT);
         String intermediateSubject = "CN=Intermediate CA,O=Test";
         CaIdentity intermediateIdentity = new CaIdentity(intermediateSubject, CaType.INTERMEDIATE);
         KeyHandle intermediateKeyHandle = new KeyHandle("intermediate-key-001");
@@ -301,6 +330,8 @@ public class CaHierarchyServiceSpec extends CaHierarchyServiceSpecSupport {
                 List.of(),
                 new BasicConstraints(true, 1));
 
+        Instant now = Instant.now();
+        BasicConstraints nonCaConstraint = new BasicConstraints(false, 0);
         CaHierarchyRepository repository = new CaHierarchyRepository() {
             public void store(CaEntry entry) { }
             public Optional<CaEntry> findByIdentity(CaIdentity identity) {
@@ -310,7 +341,10 @@ public class CaHierarchyServiceSpec extends CaHierarchyServiceSpecSupport {
                         CA_KEY_HANDLE,
                         identity.subject(),
                         identity.subject(),
-                        new byte[]{0x30, 0x45});
+                        new byte[]{0x30, 0x45},
+                        nonCaConstraint,
+                        now.minus(1, ChronoUnit.DAYS),
+                        now.plus(3650, ChronoUnit.DAYS));
                 return Optional.of(new CaEntry(identity, cert, List.of()));
             }
             public List<CaEntry> findAll() { return List.of(); }
@@ -326,5 +360,111 @@ public class CaHierarchyServiceSpec extends CaHierarchyServiceSpecSupport {
         shouldEqual(error instanceof CaHierarchyError.ParentIsNotCa, true);
         CaHierarchyError.ParentIsNotCa parentError = (CaHierarchyError.ParentIsNotCa) error;
         shouldEqual(parentError.parentIdentity(), rootIdentity);
+    }
+
+    public void it_rejects_creating_intermediate_ca_when_parent_certificate_is_not_ca() {
+        CaIdentity rootIdentity = new CaIdentity(ROOT_CA_SUBJECT, CaType.ROOT);
+        String intermediateSubject = "CN=Intermediate CA,O=Test";
+        CaIdentity intermediateIdentity = new CaIdentity(intermediateSubject, CaType.INTERMEDIATE);
+        KeyHandle intermediateKeyHandle = new KeyHandle("intermediate-key-001");
+
+        CertificateProfile profile = new CertificateProfile(
+                new SubjectTemplate(intermediateSubject),
+                List.of(SubjectPublicKeyProfile.EC_P256),
+                new ValidityDays(1825),
+                List.of(KeyUsage.keyCertSign, KeyUsage.cRLSign),
+                List.of(),
+                new BasicConstraints(true, 1));
+
+        // Parent certificate with CA:FALSE basic constraint
+        Instant now = Instant.now();
+        BasicConstraints nonCaConstraint = new BasicConstraints(false, 0);
+        IssuedCertificate parentCert = new IssuedCertificate(
+                new byte[]{0x30, 0x00},
+                PROFILE_ID,
+                CA_KEY_HANDLE,
+                ROOT_CA_SUBJECT,
+                ROOT_CA_SUBJECT,
+                new byte[]{0x30, 0x45},
+                nonCaConstraint,
+                now.minus(1, ChronoUnit.DAYS),
+                now.plus(3650, ChronoUnit.DAYS));
+
+        java.util.Map<CaIdentity, CaEntry> store = new java.util.HashMap<>();
+        store.put(rootIdentity, new CaEntry(rootIdentity, parentCert, List.of()));
+
+        CaHierarchyRepository repository = new CaHierarchyRepository() {
+            public void store(CaEntry entry) { store.put(entry.identity(), entry); }
+            public Optional<CaEntry> findByIdentity(CaIdentity identity) {
+                CaEntry found = store.get(identity);
+                return found != null ? Optional.of(found) : Optional.empty();
+            }
+            public List<CaEntry> findAll() { return List.copyOf(store.values()); }
+            public List<CaEntry> findRootCAs() { return List.of(); }
+            public List<CaEntry> findIntermediateCAs() { return List.of(); }
+            public CaHierarchy getHierarchy() { return null; }
+        };
+
+        CaHierarchyError error = CaHierarchyService.createIntermediateCa(
+                intermediateIdentity, profile, intermediateKeyHandle,
+                PROFILE_ID, rootIdentity, SIGNING_SERVICE, repository);
+
+        shouldEqual(error instanceof CaHierarchyError.ParentIsNotCa, true);
+        CaHierarchyError.ParentIsNotCa parentError = (CaHierarchyError.ParentIsNotCa) error;
+        shouldEqual(parentError.parentIdentity(), rootIdentity);
+    }
+
+    public void it_rejects_creating_intermediate_ca_when_parent_certificate_is_expired() {
+        CaIdentity rootIdentity = new CaIdentity(ROOT_CA_SUBJECT, CaType.ROOT);
+        String intermediateSubject = "CN=Intermediate CA,O=Test";
+        CaIdentity intermediateIdentity = new CaIdentity(intermediateSubject, CaType.INTERMEDIATE);
+        KeyHandle intermediateKeyHandle = new KeyHandle("intermediate-key-001");
+
+        CertificateProfile profile = new CertificateProfile(
+                new SubjectTemplate(intermediateSubject),
+                List.of(SubjectPublicKeyProfile.EC_P256),
+                new ValidityDays(1825),
+                List.of(KeyUsage.keyCertSign, KeyUsage.cRLSign),
+                List.of(),
+                new BasicConstraints(true, 1));
+
+        // Parent certificate with CA:TRUE but expired (notAfter in the past)
+        Instant now = Instant.now();
+        BasicConstraints caConstraint = new BasicConstraints(true, 2);
+        Instant expiredNotAfter = now.minus(1, ChronoUnit.DAYS);
+        IssuedCertificate parentCert = new IssuedCertificate(
+                new byte[]{0x30, 0x00},
+                PROFILE_ID,
+                CA_KEY_HANDLE,
+                ROOT_CA_SUBJECT,
+                ROOT_CA_SUBJECT,
+                new byte[]{0x30, 0x45},
+                caConstraint,
+                expiredNotAfter.minus(3650, ChronoUnit.DAYS),
+                expiredNotAfter);
+
+        java.util.Map<CaIdentity, CaEntry> store = new java.util.HashMap<>();
+        store.put(rootIdentity, new CaEntry(rootIdentity, parentCert, List.of()));
+
+        CaHierarchyRepository repository = new CaHierarchyRepository() {
+            public void store(CaEntry entry) { store.put(entry.identity(), entry); }
+            public Optional<CaEntry> findByIdentity(CaIdentity identity) {
+                CaEntry found = store.get(identity);
+                return found != null ? Optional.of(found) : Optional.empty();
+            }
+            public List<CaEntry> findAll() { return List.copyOf(store.values()); }
+            public List<CaEntry> findRootCAs() { return List.of(); }
+            public List<CaEntry> findIntermediateCAs() { return List.of(); }
+            public CaHierarchy getHierarchy() { return null; }
+        };
+
+        CaHierarchyError error = CaHierarchyService.createIntermediateCa(
+                intermediateIdentity, profile, intermediateKeyHandle,
+                PROFILE_ID, rootIdentity, SIGNING_SERVICE, repository);
+
+        shouldEqual(error instanceof CaHierarchyError.ParentCertificateExpired, true);
+        CaHierarchyError.ParentCertificateExpired expiredError =
+                (CaHierarchyError.ParentCertificateExpired) error;
+        shouldEqual(expiredError.parentIdentity(), rootIdentity);
     }
 }

@@ -700,7 +700,10 @@ public class CertificateIssuanceSteps {
                 caKeyHandle,
                 expandedSubject,
                 expandedSubject,
-                signatureBytes);
+                signatureBytes,
+                new BasicConstraints(false, 0),
+                computedNotBefore,
+                computedNotAfter);
 
         // The certificate signature field must match the KMS signature bytes
         this.certificateSignature = signatureBytes;

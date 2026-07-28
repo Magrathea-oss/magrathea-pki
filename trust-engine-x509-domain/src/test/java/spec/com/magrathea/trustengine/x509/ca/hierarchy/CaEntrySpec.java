@@ -4,9 +4,11 @@ import com.magrathea.trustengine.x509.ca.hierarchy.CaEntry;
 import com.magrathea.trustengine.x509.ca.hierarchy.CaIdentity;
 import com.magrathea.trustengine.x509.ca.hierarchy.CaType;
 import com.magrathea.trustengine.x509.certificate.issuance.IssuedCertificate;
+import com.magrathea.trustengine.x509.profile.BasicConstraints;
 import com.magrathea.trustengine.x509.profile.CertificateProfileId;
 import com.magrathea.trustengine.kms.key.KeyHandle;
 
+import java.time.Instant;
 import java.util.List;
 
 public class CaEntrySpec extends CaEntrySpecSupport {
@@ -14,13 +16,18 @@ public class CaEntrySpec extends CaEntrySpecSupport {
     public void it_creates_a_ca_entry_with_identity_and_certificate() {
         CaIdentity identity = new CaIdentity(
                 "CN=Magrathea Root CA 2026,O=Magrathea PKI", CaType.ROOT);
+        BasicConstraints caConstraint = new BasicConstraints(true, 0);
+        Instant now = Instant.now();
         IssuedCertificate certificate = new IssuedCertificate(
                 new byte[]{0x30, 0x00},
                 new CertificateProfileId("x509-profile-v1-sha256-0000000000000000000000000000000000000000000000000000000000000000"),
                 new KeyHandle("root-ca-key-001"),
                 "CN=Magrathea Root CA 2026,O=Magrathea PKI",
                 "CN=Magrathea Root CA 2026,O=Magrathea PKI",
-                new byte[]{0x30, 0x45});
+                new byte[]{0x30, 0x45},
+                caConstraint,
+                now.minus(1, java.time.temporal.ChronoUnit.DAYS),
+                now.plus(3650, java.time.temporal.ChronoUnit.DAYS));
         List<CaEntry> children = List.of();
 
         CaEntry entry = new CaEntry(identity, certificate, children);
@@ -31,12 +38,17 @@ public class CaEntrySpec extends CaEntrySpecSupport {
     }
 
     public void it_rejects_null_identity() {
+        BasicConstraints caConstraint = new BasicConstraints(true, 0);
+        Instant now = Instant.now();
         IssuedCertificate certificate = new IssuedCertificate(
                 new byte[]{0x30, 0x00},
                 new CertificateProfileId("x509-profile-v1-sha256-0000000000000000000000000000000000000000000000000000000000000000"),
                 new KeyHandle("ca-key-001"),
                 "CN=Test,O=Test", "CN=Test,O=Test",
-                new byte[]{0x30, 0x45});
+                new byte[]{0x30, 0x45},
+                caConstraint,
+                now.minus(1, java.time.temporal.ChronoUnit.DAYS),
+                now.plus(3650, java.time.temporal.ChronoUnit.DAYS));
         List<CaEntry> noChildren = List.of();
 
         beConstructedWith((CaIdentity) null, certificate, noChildren);
@@ -55,12 +67,17 @@ public class CaEntrySpec extends CaEntrySpecSupport {
     public void it_rejects_null_children_list() {
         CaIdentity identity = new CaIdentity(
                 "CN=Test,O=Test", CaType.ROOT);
+        BasicConstraints caConstraint = new BasicConstraints(true, 0);
+        Instant now = Instant.now();
         IssuedCertificate certificate = new IssuedCertificate(
                 new byte[]{0x30, 0x00},
                 new CertificateProfileId("x509-profile-v1-sha256-0000000000000000000000000000000000000000000000000000000000000000"),
                 new KeyHandle("ca-key-001"),
                 "CN=Test,O=Test", "CN=Test,O=Test",
-                new byte[]{0x30, 0x45});
+                new byte[]{0x30, 0x45},
+                caConstraint,
+                now.minus(1, java.time.temporal.ChronoUnit.DAYS),
+                now.plus(3650, java.time.temporal.ChronoUnit.DAYS));
         List<CaEntry> nullChildren = null;
 
         beConstructedWith(identity, certificate, nullChildren);

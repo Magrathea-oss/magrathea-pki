@@ -61,23 +61,19 @@ public class CaHierarchyService {
             return new CaHierarchyError.ParentIsNotCa(parentIdentity);
         }
 
-        // Validate the parent CA has basicConstraints CA:TRUE
-        if (parentIdentity.type() != CaType.ROOT && parentIdentity.type() != CaType.INTERMEDIATE) {
+        // Validate the parent certificate has basicConstraints CA:TRUE
+        IssuedCertificate parentCert = parentEntry.get().certificate();
+        if (!parentCert.basicConstraints().ca()) {
             return new CaHierarchyError.ParentIsNotCa(parentIdentity);
         }
 
-        // In a real implementation, we would check the parent certificate's basicConstraints
-        // For domain purity, we validate the parent type is ROOT
-        if (parentIdentity.type() != CaType.ROOT) {
-            return new CaHierarchyError.ParentIsNotCa(parentIdentity);
+        // Validate parent certificate validity against current time
+        Instant now = Instant.now();
+        if (now.isBefore(parentCert.notBefore()) || now.isAfter(parentCert.notAfter())) {
+            return new CaHierarchyError.ParentCertificateExpired(parentIdentity);
         }
-
-        // Validate parent certificate validity (simplified: check parent entry exists)
-        // In production, this would check notBefore/notAfter against current time
-        // For domain modeling, we check the parent entry has a certificate
 
         // Create issuance request for intermediate CA
-        Instant now = Instant.now();
         int validityDays = profile.validityDays().value();
         Instant notAfter = IssuanceService.computeNotAfter(now, validityDays);
         byte[] publicKey = new byte[]{0x04, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,

@@ -45,7 +45,10 @@ public class IssuanceService {
                 request.caKeyHandle(),
                 request.subject(),
                 request.subject(),
-                signature);
+                signature,
+                profile.basicConstraints(),
+                request.notBefore(),
+                request.notAfter());
     }
 
     public static IssuedCertificate issueIntermediate(
@@ -79,7 +82,10 @@ public class IssuanceService {
                 request.caKeyHandle(),
                 request.subject(),
                 caSubject,
-                signature);
+                signature,
+                profile.basicConstraints(),
+                request.notBefore(),
+                request.notAfter());
     }
 
     public static IssuedCertificate issueEndEntity(
@@ -109,7 +115,10 @@ public class IssuanceService {
                 request.caKeyHandle(),
                 request.subject(),
                 caSubject,
-                signature);
+                signature,
+                profile.basicConstraints(),
+                request.notBefore(),
+                request.notAfter());
     }
 
     public static String expandSubject(SubjectTemplate template, String variableName, String variableValue) {
