@@ -17,7 +17,7 @@ Feature: X.509 PKCS#10 CSR parsing and validation
   - Subject must match profile constraints (e.g., allowed OUs, naming patterns) or the CSR is rejected
   - All error paths fail with a typed reason and no certificate template is produced
 
-  @functional-requirement @not-implemented @req-x509-csr-handling-001
+  @functional-requirement @implemented-and-validated @req-x509-csr-handling-001
   Scenario: Parse a valid PKCS#10 CSR and extract subject, public key, attributes
     Given a PEM-encoded PKCS#10 CSR for subject "CN=server.magrathea-pki.test,O=Magrathea PKI"
     And the CSR contains a DER-encoded SubjectPublicKeyInfo with algorithm EC_P256
@@ -28,7 +28,7 @@ Feature: X.509 PKCS#10 CSR parsing and validation
     And the parsed CSR public key is encoded as DER SubjectPublicKeyInfo
     And the parsed CSR attributes include the CertificationRequestPractices extension
 
-  @functional-requirement @not-implemented @req-x509-csr-handling-002
+  @functional-requirement @implemented-and-validated @req-x509-csr-handling-002
   Scenario: Validate CSR signature against the embedded public key
     Given a valid PKCS#10 CSR for subject "CN=client.magrathea-pki.test,O=Magrathea PKI"
     And the CSR signature algorithm is SHA-256-with-ECDSA
@@ -37,7 +37,7 @@ Feature: X.509 PKCS#10 CSR parsing and validation
     Then the CSR signature is VALID
     And the signature verifies against the public key embedded in the CSR
 
-  @functional-requirement @not-implemented @req-x509-csr-handling-003
+  @functional-requirement @implemented-and-validated @req-x509-csr-handling-003
   Scenario: Reject CSR with invalid signature
     Given a PKCS#10 CSR for subject "CN=bad-signature.example.com,O=Magrathea PKI"
     And the CSR signature has been tampered with after signing
@@ -45,7 +45,7 @@ Feature: X.509 PKCS#10 CSR parsing and validation
     Then the CSR signature validation fails with INVALID
     And the error reason indicates a signature mismatch
 
-  @functional-requirement @not-implemented @req-x509-csr-handling-004
+  @functional-requirement @implemented-and-validated @req-x509-csr-handling-004
   Scenario: Reject CSR with unsupported algorithm
     Given a PKCS#10 CSR for subject "CN=unsupported.example.com,O=Magrathea PKI"
     And the CSR signature algorithm is RSA_SHA256 which is not in the allowed algorithm list
@@ -53,7 +53,7 @@ Feature: X.509 PKCS#10 CSR parsing and validation
     Then the CSR parsing fails with a typed reason "UNSUPPORTED_ALGORITHM"
     And no CSR data is returned
 
-  @functional-requirement @not-implemented @req-x509-csr-handling-005
+  @functional-requirement @implemented-and-validated @req-x509-csr-handling-005
   Scenario: Reject CSR with missing required attributes
     Given a PKCS#10 CSR that has no subject field
     And the CSR contains a valid signature
@@ -67,7 +67,7 @@ Feature: X.509 PKCS#10 CSR parsing and validation
     Then the CSR parsing fails with a typed reason "MISSING_REQUIRED_ATTRIBUTE"
     And the error identifies the missing attribute as "publicKey"
 
-  @functional-requirement @not-implemented @req-x509-csr-handling-006
+  @functional-requirement @implemented-and-validated @req-x509-csr-handling-006
   Scenario: Extract requested extensions from CSR attributes
     Given a valid PKCS#10 CSR for subject "CN=mail.magrathea-pki.test,O=Magrathea PKI"
     And the CSR attributes include the extensions:
@@ -80,7 +80,7 @@ Feature: X.509 PKCS#10 CSR parsing and validation
     And the SubjectAlternativeName extension is not critical
     And the ExtendedKeyUsage extension is critical
 
-  @functional-requirement @not-implemented @req-x509-csr-handling-007
+  @functional-requirement @implemented-and-validated @req-x509-csr-handling-007
   Scenario: Form certificate template from CSR and profile
     Given a valid PKCS#10 CSR for subject "CN=webserver.magrathea-pki.test,O=Magrathea PKI"
     And the CSR attributes include SubjectAlternativeName extension DNS "webserver.magrathea-pki.test"
@@ -94,7 +94,7 @@ Feature: X.509 PKCS#10 CSR parsing and validation
     And the certificate template extendedKeyUsage includes "serverAuth" from the profile
     And the certificate template SubjectAlternativeName includes DNS "webserver.magrathea-pki.test" from the CSR
 
-  @functional-requirement @not-implemented @req-x509-csr-handling-008
+  @functional-requirement @implemented-and-validated @req-x509-csr-handling-008
   Scenario: Reject CSR when subject does not match profile constraints
     Given a valid PKCS#10 CSR for subject "CN=untrusted.example.net,O=External Corp"
     And the certificate profile "profiles/x509/tls-server-baseline.yaml" restricts subjects to the domain "magrathea-pki.test"
