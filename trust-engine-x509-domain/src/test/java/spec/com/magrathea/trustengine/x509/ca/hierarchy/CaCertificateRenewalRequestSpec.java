@@ -1,0 +1,89 @@
+package spec.com.magrathea.trustengine.x509.ca.hierarchy;
+
+import com.magrathea.trustengine.x509.ca.hierarchy.CaCertificateRenewalRequest;
+import com.magrathea.trustengine.x509.ca.hierarchy.CaIdentity;
+import com.magrathea.trustengine.x509.ca.hierarchy.CaType;
+import com.magrathea.trustengine.x509.certificate.issuance.IssuedCertificate;
+import com.magrathea.trustengine.x509.profile.CertificateProfileId;
+import com.magrathea.trustengine.kms.key.KeyHandle;
+
+import java.time.Instant;
+
+public class CaCertificateRenewalRequestSpec extends CaCertificateRenewalRequestSpecSupport {
+
+    public void it_creates_a_renewal_request() {
+        CaIdentity identity = new CaIdentity(
+                "CN=Magrathea Root CA 2026,O=Magrathea PKI", CaType.ROOT);
+        IssuedCertificate currentCert = new IssuedCertificate(
+                new byte[]{0x30, 0x00},
+                new CertificateProfileId("x509-profile-v1-sha256-0000000000000000000000000000000000000000000000000000000000000000"),
+                new KeyHandle("root-ca-key-001"),
+                "CN=Magrathea Root CA 2026,O=Magrathea PKI",
+                "CN=Magrathea Root CA 2026,O=Magrathea PKI",
+                new byte[]{0x30, 0x45});
+        Instant newNotBefore = Instant.parse("2026-07-28T00:00:00Z");
+        Instant newNotAfter = Instant.parse("2036-07-28T00:00:00Z");
+
+        CaCertificateRenewalRequest request = new CaCertificateRenewalRequest(
+                identity, currentCert, newNotBefore, newNotAfter);
+
+        shouldEqual(request.identity(), identity);
+        shouldEqual(request.currentCertificate(), currentCert);
+        shouldEqual(request.newNotBefore(), newNotBefore);
+        shouldEqual(request.newNotAfter(), newNotAfter);
+    }
+
+    public void it_rejects_null_identity() {
+        IssuedCertificate cert = new IssuedCertificate(
+                new byte[]{0x30, 0x00},
+                new CertificateProfileId("x509-profile-v1-sha256-0000000000000000000000000000000000000000000000000000000000000000"),
+                new KeyHandle("ca-key-001"),
+                "CN=Test,O=Test", "CN=Test,O=Test",
+                new byte[]{0x30, 0x45});
+        Instant now = Instant.parse("2026-07-28T00:00:00Z");
+        Instant later = Instant.parse("2036-07-28T00:00:00Z");
+
+        beConstructedWith((CaIdentity) null, cert, now, later);
+        shouldThrow(IllegalArgumentException.class).duringInstantiation();
+    }
+
+    public void it_rejects_null_current_certificate() {
+        CaIdentity identity = new CaIdentity(
+                "CN=Test,O=Test", CaType.ROOT);
+        Instant now = Instant.parse("2026-07-28T00:00:00Z");
+        Instant later = Instant.parse("2036-07-28T00:00:00Z");
+
+        beConstructedWith(identity, (IssuedCertificate) null, now, later);
+        shouldThrow(IllegalArgumentException.class).duringInstantiation();
+    }
+
+    public void it_rejects_null_new_not_before() {
+        CaIdentity identity = new CaIdentity(
+                "CN=Test,O=Test", CaType.ROOT);
+        IssuedCertificate cert = new IssuedCertificate(
+                new byte[]{0x30, 0x00},
+                new CertificateProfileId("x509-profile-v1-sha256-0000000000000000000000000000000000000000000000000000000000000000"),
+                new KeyHandle("ca-key-001"),
+                "CN=Test,O=Test", "CN=Test,O=Test",
+                new byte[]{0x30, 0x45});
+        Instant later = Instant.parse("2036-07-28T00:00:00Z");
+
+        beConstructedWith(identity, cert, (Instant) null, later);
+        shouldThrow(IllegalArgumentException.class).duringInstantiation();
+    }
+
+    public void it_rejects_null_new_not_after() {
+        CaIdentity identity = new CaIdentity(
+                "CN=Test,O=Test", CaType.ROOT);
+        IssuedCertificate cert = new IssuedCertificate(
+                new byte[]{0x30, 0x00},
+                new CertificateProfileId("x509-profile-v1-sha256-0000000000000000000000000000000000000000000000000000000000000000"),
+                new KeyHandle("ca-key-001"),
+                "CN=Test,O=Test", "CN=Test,O=Test",
+                new byte[]{0x30, 0x45});
+        Instant now = Instant.parse("2026-07-28T00:00:00Z");
+
+        beConstructedWith(identity, cert, now, (Instant) null);
+        shouldThrow(IllegalArgumentException.class).duringInstantiation();
+    }
+}
