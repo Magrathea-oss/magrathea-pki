@@ -461,10 +461,23 @@ public class CertificateCaHierarchySteps {
 
     @Given("the root CA certificate has basicConstraints CA:FALSE")
     public void rootCaCertificateHasBasicConstraintsCaFalse() {
-        // The domain service rejects this because it validates parent type == ROOT
-        // In the domain, createIntermediateCa checks parentIdentity.type() != CaType.ROOT
-        // and returns ParentIsNotCa. We simulate by checking the parent identity type.
         assertNotNull(currentRootIdentity);
+        // Replace the stored root CA certificate with one having CA:FALSE
+        // so the domain service returns ParentIsNotCa.
+        IssuedCertificate parentCert = rootCaEntry.certificate();
+        IssuedCertificate updatedCert = new IssuedCertificate(
+                parentCert.certificateDer(),
+                parentCert.profileId(),
+                parentCert.caKeyHandle(),
+                parentCert.subject(),
+                parentCert.issuer(),
+                parentCert.signature(),
+                new BasicConstraints(false, 0),
+                parentCert.notBefore(),
+                parentCert.notAfter());
+        CaEntry updatedEntry = new CaEntry(currentRootIdentity, updatedCert, List.of());
+        repository.store(updatedEntry);
+        rootCaEntry = updatedEntry;
     }
 
     @Given("a KMS key exists for the intended intermediate CA")
@@ -509,11 +522,23 @@ public class CertificateCaHierarchySteps {
 
     @Given("the root CA certificate is expired \\(validity period has passed)")
     public void rootCaCertificateIsExpired() {
-        // The domain service does not check expiry in the current implementation.
-        // For this test, we verify that the parent exists and has ROOT type,
-        // but the domain would need ParentCertificateExpired check.
-        // This scenario is marked @not-implemented so we validate the domain behavior.
         assertNotNull(currentRootIdentity);
+        // Replace the stored root CA certificate with expired dates
+        // so the domain service returns ParentCertificateExpired.
+        IssuedCertificate parentCert = rootCaEntry.certificate();
+        IssuedCertificate expiredCert = new IssuedCertificate(
+                parentCert.certificateDer(),
+                parentCert.profileId(),
+                parentCert.caKeyHandle(),
+                parentCert.subject(),
+                parentCert.issuer(),
+                parentCert.signature(),
+                parentCert.basicConstraints(),
+                Instant.parse("2020-01-01T00:00:00Z"),
+                Instant.parse("2021-01-01T00:00:00Z"));
+        CaEntry updatedEntry = new CaEntry(currentRootIdentity, expiredCert, List.of());
+        repository.store(updatedEntry);
+        rootCaEntry = updatedEntry;
     }
 
     // -------------------------------------------------------------------------
