@@ -29,7 +29,11 @@ public record KeyMetadata(
     }
 
     public boolean permitsContentSigning() {
-        return algorithm == KmsKeyAlgorithm.EC_P256
+        return (algorithm == KmsKeyAlgorithm.EC_P256
+                || algorithm == KmsKeyAlgorithm.EC_P384
+                || algorithm == KmsKeyAlgorithm.EC_P521
+                || algorithm == KmsKeyAlgorithm.RSA_2048
+                || algorithm == KmsKeyAlgorithm.RSA_4096)
                 && usages.contains(KmsKeyUsage.SIGN)
                 && state.permitsCryptographicUse();
     }
@@ -49,7 +53,9 @@ public record KeyMetadata(
     private static boolean algorithmAccepts(
             KmsKeyAlgorithm candidateAlgorithm, Set<KmsKeyUsage> candidateUsages) {
         return switch (candidateAlgorithm) {
-            case EC_P256 -> candidateUsages.stream()
+            case RSA_2048, RSA_4096 -> candidateUsages.stream()
+                    .allMatch(usage -> usage == KmsKeyUsage.SIGN || usage == KmsKeyUsage.VERIFY_SIGNATURE);
+            case EC_P256, EC_P384, EC_P521 -> candidateUsages.stream()
                     .allMatch(usage -> usage == KmsKeyUsage.SIGN);
             case AES_256 -> candidateUsages.stream()
                     .allMatch(usage -> usage == KmsKeyUsage.ENCRYPT || usage == KmsKeyUsage.DECRYPT);

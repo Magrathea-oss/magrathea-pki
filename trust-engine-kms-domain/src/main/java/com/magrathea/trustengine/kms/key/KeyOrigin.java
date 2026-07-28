@@ -3,7 +3,8 @@ package com.magrathea.trustengine.kms.key;
 import java.util.Optional;
 
 public enum KeyOrigin {
-    GENERATED("GENERATED");
+    GENERATED("GENERATED"),
+    IMPORTED("IMPORTED");
 
     private final String wireToken;
 

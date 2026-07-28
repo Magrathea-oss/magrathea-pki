@@ -17,18 +17,30 @@ public class KmsEncryptionSchemeSpec extends KmsEncryptionSchemeSpecSupport {
         shouldBeAnEnum();
 
         shouldEqual(Set.of(KmsKeyAlgorithm.values()),
-                Set.of(KmsKeyAlgorithm.EC_P256, KmsKeyAlgorithm.AES_256));
+                Set.of(KmsKeyAlgorithm.RSA_2048, KmsKeyAlgorithm.RSA_4096,
+                        KmsKeyAlgorithm.EC_P256, KmsKeyAlgorithm.EC_P384, KmsKeyAlgorithm.EC_P521,
+                        KmsKeyAlgorithm.AES_256));
+        shouldEqual(KmsKeyAlgorithm.RSA_2048.wireToken(), "RSA_2048");
+        shouldEqual(KmsKeyAlgorithm.RSA_4096.wireToken(), "RSA_4096");
         shouldEqual(KmsKeyAlgorithm.EC_P256.wireToken(), "EC_P256");
+        shouldEqual(KmsKeyAlgorithm.EC_P384.wireToken(), "EC_P384");
+        shouldEqual(KmsKeyAlgorithm.EC_P521.wireToken(), "EC_P521");
         shouldEqual(KmsKeyAlgorithm.AES_256.wireToken(), "AES_256");
+        shouldEqual(KmsKeyAlgorithm.findByWireToken("RSA_2048"), Optional.of(KmsKeyAlgorithm.RSA_2048));
+        shouldEqual(KmsKeyAlgorithm.findByWireToken("RSA_4096"), Optional.of(KmsKeyAlgorithm.RSA_4096));
         shouldEqual(KmsKeyAlgorithm.findByWireToken("EC_P256"), Optional.of(KmsKeyAlgorithm.EC_P256));
+        shouldEqual(KmsKeyAlgorithm.findByWireToken("EC_P384"), Optional.of(KmsKeyAlgorithm.EC_P384));
+        shouldEqual(KmsKeyAlgorithm.findByWireToken("EC_P521"), Optional.of(KmsKeyAlgorithm.EC_P521));
         shouldEqual(KmsKeyAlgorithm.findByWireToken("AES_256"), Optional.of(KmsKeyAlgorithm.AES_256));
 
         shouldEqual(Set.of(KmsKeyUsage.values()),
-                Set.of(KmsKeyUsage.SIGN, KmsKeyUsage.ENCRYPT, KmsKeyUsage.DECRYPT));
+                Set.of(KmsKeyUsage.SIGN, KmsKeyUsage.VERIFY_SIGNATURE, KmsKeyUsage.ENCRYPT, KmsKeyUsage.DECRYPT));
         shouldEqual(KmsKeyUsage.SIGN.wireToken(), "SIGN");
+        shouldEqual(KmsKeyUsage.VERIFY_SIGNATURE.wireToken(), "VERIFY_SIGNATURE");
         shouldEqual(KmsKeyUsage.ENCRYPT.wireToken(), "ENCRYPT");
         shouldEqual(KmsKeyUsage.DECRYPT.wireToken(), "DECRYPT");
         shouldEqual(KmsKeyUsage.findByWireToken("SIGN"), Optional.of(KmsKeyUsage.SIGN));
+        shouldEqual(KmsKeyUsage.findByWireToken("VERIFY_SIGNATURE"), Optional.of(KmsKeyUsage.VERIFY_SIGNATURE));
         shouldEqual(KmsKeyUsage.findByWireToken("ENCRYPT"), Optional.of(KmsKeyUsage.ENCRYPT));
         shouldEqual(KmsKeyUsage.findByWireToken("DECRYPT"), Optional.of(KmsKeyUsage.DECRYPT));
 

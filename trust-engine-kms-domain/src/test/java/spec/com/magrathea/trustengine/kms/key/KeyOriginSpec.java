@@ -17,24 +17,28 @@ public class KeyOriginSpec extends KeyOriginSpecSupport {
         Set<String> vocabulary = Arrays.stream(KeyOrigin.values())
                 .map(KeyOrigin::name)
                 .collect(Collectors.toUnmodifiableSet());
-        shouldEqual(vocabulary, Set.of("GENERATED"));
+        shouldEqual(vocabulary, Set.of("GENERATED", "IMPORTED"));
 
         KeyOrigin generated = Enum.valueOf(KeyOrigin.class, "GENERATED");
+        KeyOrigin imported = Enum.valueOf(KeyOrigin.class, "IMPORTED");
         Field wireToken = KeyOrigin.class.getDeclaredField("wireToken");
         shouldEqual(wireToken.getType(), String.class);
         shouldEqual(wireToken.getModifiers(), Modifier.PRIVATE | Modifier.FINAL);
         wireToken.setAccessible(true);
         shouldEqual(wireToken.get(generated), "GENERATED");
+        shouldEqual(wireToken.get(imported), "IMPORTED");
 
         Method accessor = KeyOrigin.class.getDeclaredMethod("wireToken");
         shouldEqual(accessor.getReturnType(), String.class);
         shouldEqual(accessor.getModifiers(), Modifier.PUBLIC);
         shouldEqual(accessor.invoke(generated), "GENERATED");
+        shouldEqual(accessor.invoke(imported), "IMPORTED");
 
         Method finder = KeyOrigin.class.getDeclaredMethod("findByWireToken", String.class);
         shouldEqual(finder.getReturnType(), Optional.class);
         shouldEqual(finder.getModifiers(), Modifier.PUBLIC | Modifier.STATIC);
         shouldEqual(finder.invoke(null, "GENERATED"), Optional.of(generated));
+        shouldEqual(finder.invoke(null, "IMPORTED"), Optional.of(imported));
         shouldEqual(finder.invoke(null, "generated"), Optional.empty());
         shouldEqual(finder.invoke(null, " GENERATED"), Optional.empty());
         shouldEqual(finder.invoke(null, "GENERATED "), Optional.empty());

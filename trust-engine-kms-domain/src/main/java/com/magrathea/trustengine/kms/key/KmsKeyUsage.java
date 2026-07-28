@@ -4,6 +4,7 @@ import java.util.Optional;
 
 public enum KmsKeyUsage {
     SIGN("SIGN"),
+    VERIFY_SIGNATURE("VERIFY_SIGNATURE"),
     ENCRYPT("ENCRYPT"),
     DECRYPT("DECRYPT");
 
