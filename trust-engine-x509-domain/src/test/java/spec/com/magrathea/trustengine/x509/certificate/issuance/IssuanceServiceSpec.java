@@ -212,4 +212,182 @@ public class IssuanceServiceSpec extends IssuanceServiceSpecSupport {
         shouldEqual(violation.requested(), requested);
         shouldEqual(violation.max(), caPathLength);
     }
+
+    public void it_accepts_valid_ca_validity() {
+        // CA certificate is within its validity period
+        Instant caNotBefore = Instant.parse("2025-01-01T00:00:00Z");
+        Instant caNotAfter = Instant.parse("2030-01-01T00:00:00Z");
+        Instant now = Instant.parse("2026-07-24T12:00:00Z");
+        java.util.Optional<IssuanceError> error = IssuanceService.validateCaValidity(caNotBefore, caNotAfter, now);
+        shouldEqual(error.isEmpty(), true);
+    }
+
+    public void it_accepts_valid_path_length() {
+        // Requested pathLength is within CA's pathLength
+        int requested = 0;
+        int caPathLength = 1;
+        java.util.Optional<IssuanceError> error = IssuanceService.validatePathLength(requested, caPathLength);
+        shouldEqual(error.isEmpty(), true);
+    }
+
+    public void it_rejects_self_issued_root_when_not_self_issued() {
+        // Given a non-self-issued request
+        CertificateProfile profile = new CertificateProfile(
+                new SubjectTemplate("CN=Test CA,O=Test"),
+                List.of(SubjectPublicKeyProfile.EC_P256),
+                new ValidityDays(365),
+                List.of(KeyUsage.keyCertSign),
+                List.of(),
+                new BasicConstraints(true, 0));
+        IssuanceRequest request = new IssuanceRequest(
+                PROFILE_ID, CA_KEY_HANDLE, "CN=Test CA,O=Test",
+                Instant.parse("2026-01-01T00:00:00Z"),
+                Instant.parse("2027-01-01T00:00:00Z"),
+                new byte[]{0x04, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+                        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+                        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+                        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+                        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+                        0x00, 0x00, 0x00, 0x00, 0x00},
+                false);
+        SigningService signingService = (keyHandle, tbsCertDer, algorithm) -> new byte[]{0x01, 0x02, 0x03};
+
+        // When issuing as root, it throws because request is not self-issued
+        try {
+            IssuanceService.selfIssueRoot(request, profile, signingService);
+            throw new AssertionError("Expected IllegalArgumentException for non-self-issued request");
+        } catch (IllegalArgumentException expected) {
+            shouldEqual(expected.getMessage(), "selfIssueRoot requires a self-issued request");
+        }
+    }
+
+    public void it_rejects_issue_intermediate_with_path_length_violation() {
+        // Given intermediate profile requests pathLength 2 but CA has pathLength 0
+        CertificateProfile profile = new CertificateProfile(
+                new SubjectTemplate("CN=Bad Intermediate CA,O=Test"),
+                List.of(SubjectPublicKeyProfile.EC_P256),
+                new ValidityDays(365),
+                List.of(KeyUsage.keyCertSign),
+                List.of(),
+                new BasicConstraints(true, 2));
+        BasicConstraints caConstraints = new BasicConstraints(true, 0);
+        IssuanceRequest request = new IssuanceRequest(
+                PROFILE_ID, CA_KEY_HANDLE, "CN=Bad Intermediate CA,O=Test",
+                Instant.parse("2026-01-01T00:00:00Z"),
+                Instant.parse("2027-01-01T00:00:00Z"),
+                new byte[]{0x04, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+                        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+                        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+                        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+                        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+                        0x00, 0x00, 0x00, 0x00, 0x00},
+                false);
+        SigningService signingService = (keyHandle, tbsCertDer, algorithm) -> new byte[]{0x01, 0x02, 0x03};
+
+        // When issuing intermediate with pathLength exceeding CA's, it throws
+        try {
+            IssuanceService.issueIntermediate(request, profile, caConstraints, ROOT_CA_SUBJECT, signingService);
+            throw new AssertionError("Expected IllegalArgumentException for pathLength violation");
+        } catch (IllegalArgumentException expected) {
+            shouldContain(expected.getMessage(), "pathLength");
+        }
+    }
+
+    public void it_rejects_issue_end_entity_with_ca_false_constraint() {
+        // Given a CA with CA:FALSE basic constraint
+        BasicConstraints caConstraints = new BasicConstraints(false, 0);
+        CertificateProfile profile = new CertificateProfile(
+                new SubjectTemplate("CN=test.example.com,O=Test"),
+                List.of(SubjectPublicKeyProfile.EC_P256),
+                new ValidityDays(397),
+                List.of(KeyUsage.digitalSignature),
+                List.of(ExtendedKeyUsage.serverAuth),
+                new BasicConstraints(false, 0));
+        IssuanceRequest request = new IssuanceRequest(
+                PROFILE_ID, CA_KEY_HANDLE, "CN=test.example.com,O=Test",
+                Instant.parse("2026-01-01T00:00:00Z"),
+                Instant.parse("2027-02-01T00:00:00Z"),
+                new byte[]{0x04, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+                        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+                        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+                        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+                        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+                        0x00, 0x00, 0x00, 0x00, 0x00},
+                false);
+        SigningService signingService = (keyHandle, tbsCertDer, algorithm) -> new byte[]{0x01, 0x02, 0x03};
+
+        // When issuing end-entity with CA:FALSE, it throws
+        try {
+            IssuanceService.issueEndEntity(request, profile, caConstraints, ROOT_CA_SUBJECT, signingService);
+            throw new AssertionError("Expected IllegalArgumentException for CA:FALSE constraint");
+        } catch (IllegalArgumentException expected) {
+            shouldEqual(expected.getMessage(), "Issuing CA must have CA:TRUE basic constraint");
+        }
+    }
+
+    public void it_expands_subject_without_placeholder() {
+        // Given a subject template with no placeholder
+        SubjectTemplate template = new SubjectTemplate("CN=Fixed Subject,O=Test");
+        String expanded = IssuanceService.expandSubject(template, "commonName", "irrelevant");
+        shouldEqual(expanded, "CN=Fixed Subject,O=Test");
+    }
+
+    public void it_self_issues_root_with_all_key_usages() {
+        // Given a root CA profile with all KeyUsage values
+        CertificateProfile profile = new CertificateProfile(
+                new SubjectTemplate("CN=All Usage CA,O=Test"),
+                List.of(SubjectPublicKeyProfile.EC_P256),
+                new ValidityDays(365),
+                List.of(KeyUsage.digitalSignature, KeyUsage.contentCommitment,
+                        KeyUsage.keyEncipherment, KeyUsage.dataEncipherment,
+                        KeyUsage.keyAgreement, KeyUsage.keyCertSign,
+                        KeyUsage.cRLSign, KeyUsage.encipherOnly,
+                        KeyUsage.decipherOnly),
+                List.of(),
+                new BasicConstraints(true, 0));
+        IssuanceRequest request = new IssuanceRequest(
+                PROFILE_ID, CA_KEY_HANDLE, "CN=All Usage CA,O=Test",
+                Instant.parse("2026-01-01T00:00:00Z"),
+                Instant.parse("2027-01-01T00:00:00Z"),
+                new byte[]{0x04, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+                        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+                        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+                        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+                        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+                        0x00, 0x00, 0x00, 0x00, 0x00},
+                true);
+        SigningService signingService = (keyHandle, tbsCertDer, algorithm) -> new byte[]{0x01, 0x02, 0x03};
+
+        IssuedCertificate result = IssuanceService.selfIssueRoot(request, profile, signingService);
+        shouldEqual(result.subject(), "CN=All Usage CA,O=Test");
+    }
+
+    public void it_self_issues_root_with_all_extended_key_usages() {
+        // Given a root CA profile with all ExtendedKeyUsage values
+        CertificateProfile profile = new CertificateProfile(
+                new SubjectTemplate("CN=EKU Test CA,O=Test"),
+                List.of(SubjectPublicKeyProfile.EC_P256),
+                new ValidityDays(365),
+                List.of(KeyUsage.digitalSignature),
+                List.of(ExtendedKeyUsage.serverAuth, ExtendedKeyUsage.clientAuth,
+                        ExtendedKeyUsage.codeSigning, ExtendedKeyUsage.emailProtection,
+                        ExtendedKeyUsage.timeStamping, ExtendedKeyUsage.ocspSigning,
+                        ExtendedKeyUsage.anyExtendedKeyUsage),
+                new BasicConstraints(true, 0));
+        IssuanceRequest request = new IssuanceRequest(
+                PROFILE_ID, CA_KEY_HANDLE, "CN=EKU Test CA,O=Test",
+                Instant.parse("2026-01-01T00:00:00Z"),
+                Instant.parse("2027-01-01T00:00:00Z"),
+                new byte[]{0x04, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+                        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+                        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+                        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+                        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+                        0x00, 0x00, 0x00, 0x00, 0x00},
+                true);
+        SigningService signingService = (keyHandle, tbsCertDer, algorithm) -> new byte[]{0x01, 0x02, 0x03};
+
+        IssuedCertificate result = IssuanceService.selfIssueRoot(request, profile, signingService);
+        shouldEqual(result.subject(), "CN=EKU Test CA,O=Test");
+    }
 }

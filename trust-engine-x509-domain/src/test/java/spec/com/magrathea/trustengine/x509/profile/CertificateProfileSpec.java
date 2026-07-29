@@ -145,6 +145,31 @@ public class CertificateProfileSpec extends CertificateProfileSpecSupport {
     }
 
     @SuppressWarnings({"rawtypes", "unchecked"})
+    public void it_rejects_duplicate_extended_key_usages() {
+        SubjectTemplate subject = new SubjectTemplate("CN=test,O=Test");
+        List<SubjectPublicKeyProfile> publicKeys = List.of(SubjectPublicKeyProfile.EC_P256);
+        ValidityDays validity = new ValidityDays(365);
+        List<KeyUsage> keyUsages = List.of(KeyUsage.digitalSignature);
+
+        // Duplicate extendedKeyUsages should be rejected
+        shouldEqual(rejects(() -> new CertificateProfile(
+                subject, publicKeys, validity, keyUsages,
+                List.of(ExtendedKeyUsage.serverAuth, ExtendedKeyUsage.serverAuth),
+                new BasicConstraints(false, 0))), true);
+    }
+
+    public void it_rejects_null_extended_key_usages_list() {
+        SubjectTemplate subject = new SubjectTemplate("CN=test,O=Test");
+        List<SubjectPublicKeyProfile> publicKeys = List.of(SubjectPublicKeyProfile.EC_P256);
+        ValidityDays validity = new ValidityDays(365);
+        List<KeyUsage> keyUsages = List.of(KeyUsage.digitalSignature);
+
+        // Null extendedKeyUsages should be rejected
+        shouldEqual(rejects(() -> new CertificateProfile(
+                subject, publicKeys, validity, keyUsages, null,
+                new BasicConstraints(false, 0))), true);
+    }
+
     private static boolean isImmutable(List<?> values) {
         try {
             ((List) values).add(values.isEmpty() ? null : values.getFirst());

@@ -176,4 +176,26 @@ public class CertificateDistributionServiceSpec extends CertificateDistributionS
         DistributionError error = ((DownloadResult.Failure) result).error();
         shouldHaveType(error, DistributionError.CaCertificateNotFound.class);
     }
+
+    public void it_returns_certificate_not_found_for_chain_request() {
+        CertificateRepository repository = new CertificateRepository() {
+            @Override
+            public Optional<byte[]> findBySerial(String serialNumber) {
+                return Optional.empty();
+            }
+
+            @Override
+            public Optional<List<byte[]>> findIssuerChain(String serialNumber) {
+                return Optional.of(List.of(CA_CERT_DER));
+            }
+        };
+        CertificateDistributionService service = new CertificateDistributionService(repository);
+
+        CertificateChainRequest request = new CertificateChainRequest("SERIAL-MISSING", ChainFormat.PEM_BUNDLE);
+        DownloadResult result = service.downloadCertificateChain(request);
+
+        shouldHaveType(result, DownloadResult.Failure.class);
+        DistributionError error = ((DownloadResult.Failure) result).error();
+        shouldHaveType(error, DistributionError.CertificateNotFound.class);
+    }
 }

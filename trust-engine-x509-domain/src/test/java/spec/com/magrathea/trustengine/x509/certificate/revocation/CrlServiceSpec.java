@@ -148,6 +148,49 @@ public class CrlServiceSpec extends CrlServiceSpecSupport {
         shouldEqual(crl.nextUpdate(), now.plus(30, ChronoUnit.DAYS));
     }
 
+    public void it_generates_crl_with_real_now() {
+        // Given revocation records exist
+        RevocationRecord rec = new RevocationRecord(
+                "SER-009", Instant.now().minus(1, ChronoUnit.DAYS), RevocationReason.KEY_COMPROMISE);
+        RevocationRepository repo = new InMemoryRevocationRepository();
+        repo.store(rec);
+        CrlService service = new CrlService(repo);
+
+        // When generating CRL using real-time generateCrl (not generateCrlAt)
+        CrlOrError result = service.generateCrl(ROOT_CA_ISSUER, data -> new byte[]{0x01, 0x02, 0x03});
+
+        // Then the CRL has entries and reasonable timestamps
+        shouldEqual(result instanceof CrlOrError.Success, true);
+        CrlOrError.Success success = (CrlOrError.Success) result;
+        shouldEqual(success.crl().entries().size(), 1);
+        shouldEqual(success.crl().issuer(), ROOT_CA_ISSUER);
+        // thisUpdate and nextUpdate should be close to now
+        shouldEqual(success.crl().nextUpdate(), success.crl().thisUpdate().plus(30, ChronoUnit.DAYS));
+    }
+
+    public void it_uses_crl_or_error_failure() {
+        // Given a RevocationError, we can construct a Failure result
+        RevocationError error = new RevocationError.CrlScopeViolation("expected", "actual");
+        CrlOrError.Failure failure = new CrlOrError.Failure(error);
+
+        shouldEqual(failure.error(), error);
+        shouldEqual(failure instanceof CrlOrError, true);
+    }
+
+    public void it_generates_crl_with_no_records() {
+        // Given a CA with no revocation records
+        Instant now = Instant.parse("2026-07-27T12:00:00Z");
+        RevocationRepository repo = new InMemoryRevocationRepository();
+        CrlService service = new CrlService(repo);
+        CrlOrError result = service.generateCrlAt(ROOT_CA_ISSUER, data -> new byte[]{0x01, 0x02, 0x03}, now);
+
+        // Then the CRL contains no entries
+        shouldEqual(result instanceof CrlOrError.Success, true);
+        CrlOrError.Success success = (CrlOrError.Success) result;
+        shouldEqual(success.crl().entries().size(), 0);
+        shouldEqual(success.crl().issuer(), ROOT_CA_ISSUER);
+    }
+
     public void it_signs_crl_payload() {
         // Given a CRL payload is ready for distribution
         Instant now = Instant.parse("2026-07-27T12:00:00Z");
