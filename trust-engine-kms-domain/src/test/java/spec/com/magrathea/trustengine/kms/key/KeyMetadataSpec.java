@@ -194,6 +194,45 @@ public class KeyMetadataSpec extends KeyMetadataSpecSupport {
         shouldEqual(enabledAes.permitsDecryption(), false);
     }
 
+    public void it_accepts_verify_signature_usage_for_ec_algorithms() {
+        String label = "ec-verify-key";
+        KeyOrigin origin = KeyOrigin.GENERATED;
+        Instant createdAt = Instant.parse("2026-07-14T10:00:00Z");
+
+        // EC P-256 with VERIFY_SIGNATURE alone should be accepted
+        KeyMetadata verifyOnlyEcP256 = new KeyMetadata(
+                KmsKeyAlgorithm.EC_P256, Set.of(KmsKeyUsage.VERIFY_SIGNATURE),
+                label, KeyLifecycleState.ENABLED, origin, createdAt);
+        shouldEqual(verifyOnlyEcP256.algorithm(), KmsKeyAlgorithm.EC_P256);
+        shouldEqual(verifyOnlyEcP256.usages(), Set.of(KmsKeyUsage.VERIFY_SIGNATURE));
+
+        // EC P-256 with both SIGN and VERIFY_SIGNATURE should be accepted
+        KeyMetadata signAndVerifyEcP256 = new KeyMetadata(
+                KmsKeyAlgorithm.EC_P256, Set.of(KmsKeyUsage.SIGN, KmsKeyUsage.VERIFY_SIGNATURE),
+                label, KeyLifecycleState.ENABLED, origin, createdAt);
+        shouldEqual(signAndVerifyEcP256.algorithm(), KmsKeyAlgorithm.EC_P256);
+        shouldEqual(signAndVerifyEcP256.usages(), Set.of(KmsKeyUsage.SIGN, KmsKeyUsage.VERIFY_SIGNATURE));
+
+        // EC P-384 with VERIFY_SIGNATURE should be accepted
+        KeyMetadata verifyOnlyEcP384 = new KeyMetadata(
+                KmsKeyAlgorithm.EC_P384, Set.of(KmsKeyUsage.VERIFY_SIGNATURE),
+                label, KeyLifecycleState.ENABLED, origin, createdAt);
+        shouldEqual(verifyOnlyEcP384.algorithm(), KmsKeyAlgorithm.EC_P384);
+        shouldEqual(verifyOnlyEcP384.usages(), Set.of(KmsKeyUsage.VERIFY_SIGNATURE));
+
+        // EC P-521 with VERIFY_SIGNATURE should be accepted
+        KeyMetadata verifyOnlyEcP521 = new KeyMetadata(
+                KmsKeyAlgorithm.EC_P521, Set.of(KmsKeyUsage.VERIFY_SIGNATURE),
+                label, KeyLifecycleState.ENABLED, origin, createdAt);
+        shouldEqual(verifyOnlyEcP521.algorithm(), KmsKeyAlgorithm.EC_P521);
+        shouldEqual(verifyOnlyEcP521.usages(), Set.of(KmsKeyUsage.VERIFY_SIGNATURE));
+
+        // EC with VERIFY_SIGNATURE alone does not permit content signing
+        shouldEqual(verifyOnlyEcP256.permitsContentSigning(), false);
+        // EC with both SIGN and VERIFY_SIGNATURE permits content signing
+        shouldEqual(signAndVerifyEcP256.permitsContentSigning(), true);
+    }
+
     public void it_enforces_algorithm_compatible_usages_and_independent_intrinsic_eligibility() {
         String label = "data-encryption-key";
         KeyOrigin origin = KeyOrigin.GENERATED;

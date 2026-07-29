@@ -56,7 +56,7 @@ public record KeyMetadata(
             case RSA_2048, RSA_4096 -> candidateUsages.stream()
                     .allMatch(usage -> usage == KmsKeyUsage.SIGN || usage == KmsKeyUsage.VERIFY_SIGNATURE);
             case EC_P256, EC_P384, EC_P521 -> candidateUsages.stream()
-                    .allMatch(usage -> usage == KmsKeyUsage.SIGN);
+                    .allMatch(usage -> usage == KmsKeyUsage.SIGN || usage == KmsKeyUsage.VERIFY_SIGNATURE);
             case AES_256 -> candidateUsages.stream()
                     .allMatch(usage -> usage == KmsKeyUsage.ENCRYPT || usage == KmsKeyUsage.DECRYPT);
         };

@@ -163,6 +163,45 @@ public class KeyImportServiceSpec extends KeyImportServiceSpecSupport {
         shouldEqual(audit.timestamp() != null, true);
     }
 
+    public void it_passes_through_parser_failure_error_type() {
+        KeyImportRepository repo = new KeyImportRepository() {
+            @Override
+            public KeyHandle store(KeyMetadata m, byte[] km) {
+                return new KeyHandle("should-not-reach");
+            }
+
+            @Override
+            public Optional<KeyMetadata> findByHandle(KeyHandle handle) {
+                return Optional.empty();
+            }
+        };
+
+        KeyImportParserPort parser = new KeyImportParserPort() {
+            @Override
+            public KeyImportParseResult parse(byte[] keyMaterial) {
+                // Return a MalformedKeyStructure failure, not UnsupportedKeyAlgorithm
+                return new KeyImportParseResult.Failure(
+                        new KeyImportError.MalformedKeyStructure("Corrupted ASN.1 structure"));
+            }
+        };
+
+        KeyImportService service = new KeyImportService(parser, repo);
+        KeyImportRequest request = new KeyImportRequest(
+                "valid-length-but-malformed-key-material".getBytes(), "test-key",
+                Set.of(KmsKeyUsage.SIGN));
+
+        KeyImportResult result = service.importKey(request, "certificate-service");
+
+        shouldEqual(result instanceof KeyImportResult.Failure, true);
+        KeyImportResult.Failure failure = (KeyImportResult.Failure) result;
+        // The error must be MalformedKeyStructure (passed through from parser),
+        // NOT UnsupportedKeyAlgorithm (which would mean the error type was lost)
+        shouldEqual(failure.error() instanceof KeyImportError.MalformedKeyStructure, true);
+        shouldEqual(
+                ((KeyImportError.MalformedKeyStructure) failure.error()).detail(),
+                "Corrupted ASN.1 structure");
+    }
+
     public void it_delegates_algorithm_detection_to_parser_port() {
         KeyImportRepository repo = new KeyImportRepository() {
             private KeyMetadata stored;

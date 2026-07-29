@@ -7,7 +7,6 @@ import com.magrathea.trustengine.kms.key.KeyOrigin;
 import com.magrathea.trustengine.kms.key.KmsKeyAlgorithm;
 
 import java.time.Instant;
-import java.util.UUID;
 
 public final class KeyImportService {
     private final KeyImportRepository repository;
@@ -39,39 +38,35 @@ public final class KeyImportService {
         }
 
         // Detect algorithm from key material
-        KmsKeyAlgorithm algorithm = detectAlgorithm(request.keyMaterial());
-        if (algorithm == null) {
-            return new KeyImportResult.Failure(
-                    new KeyImportError.UnsupportedKeyAlgorithm("Unknown algorithm"));
+        KeyImportParseResult parseResult = parser.parse(request.keyMaterial());
+        switch (parseResult) {
+            case KeyImportParseResult.Success s -> {
+                KmsKeyAlgorithm algorithm = s.algorithm();
+
+                // Create metadata with ENABLED state and IMPORTED origin
+                KeyMetadata metadata = new KeyMetadata(
+                        algorithm,
+                        request.usages(),
+                        request.label(),
+                        KeyLifecycleState.ENABLED,
+                        KeyOrigin.IMPORTED,
+                        Instant.now());
+
+                // Store in repository
+                KeyHandle keyHandle = repository.store(metadata, request.keyMaterial());
+
+                return new KeyImportResult.Success(keyHandle, metadata);
+            }
+            case KeyImportParseResult.Failure f -> {
+                return new KeyImportResult.Failure(f.error());
+            }
         }
-
-        // Create metadata with ENABLED state and IMPORTED origin
-        KeyMetadata metadata = new KeyMetadata(
-                algorithm,
-                request.usages(),
-                request.label(),
-                KeyLifecycleState.ENABLED,
-                KeyOrigin.IMPORTED,
-                Instant.now());
-
-        // Store in repository
-        KeyHandle keyHandle = repository.store(metadata, request.keyMaterial());
-
-        return new KeyImportResult.Success(keyHandle, metadata);
     }
 
     private boolean isValidStructure(byte[] keyMaterial) {
         // Pure domain validation: non-null, non-empty, at least 8 bytes for PKCS#8 header
         return keyMaterial != null
                 && keyMaterial.length >= 8;
-    }
-
-    private KmsKeyAlgorithm detectAlgorithm(byte[] keyMaterial) {
-        KeyImportParseResult parseResult = parser.parse(keyMaterial);
-        if (parseResult instanceof KeyImportParseResult.Success success) {
-            return success.algorithm();
-        }
-        return null;
     }
 
     public KeyImportAuditEvent recordAuditEvent(
