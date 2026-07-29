@@ -40,6 +40,7 @@ import com.magrathea.trustengine.infrastructure.kms.lifecycle.PlainFileKeyStoreC
 import com.magrathea.trustengine.infrastructure.kms.signing.RestrictedLocalAuditedSigningProtocolLockAdapter;
 import com.magrathea.trustengine.infrastructure.kms.audit.RestrictedLocalKeyAuditOutboxAdapter;
 import com.magrathea.trustengine.infrastructure.kms.audit.RestrictedLocalSigningAuditOutboxAdapter;
+import com.magrathea.trustengine.infrastructure.kms.signing.JournalFrameCipher;
 import com.magrathea.trustengine.infrastructure.kms.signing.RestrictedLocalSigningResultJournalAdapter;
 import com.magrathea.trustengine.infrastructure.kms.signing.SigningResultJournalDurability;
 import com.magrathea.trustengine.kms.key.KeyHandle;
@@ -213,7 +214,7 @@ public class KmsSigningResultJournalSteps {
         assertTrue(Files.isRegularFile(journal.journalPath(), LinkOption.NOFOLLOW_LINKS));
         assertFalse(Files.isSymbolicLink(journalDirectory));
         assertFalse(Files.isSymbolicLink(journal.journalPath()));
-        assertEquals(12, RestrictedLocalSigningResultJournalAdapter.GCM_NONCE_BYTES);
+        assertEquals(12, JournalFrameCipher.GCM_NONCE_BYTES);
         assertTrue(RestrictedLocalSigningResultJournalAdapter.MAX_FRAME_BYTES > 0);
         assertTrue(RestrictedLocalSigningResultJournalAdapter.MAX_JOURNAL_BYTES
                 > RestrictedLocalSigningResultJournalAdapter.MAX_FRAME_BYTES);

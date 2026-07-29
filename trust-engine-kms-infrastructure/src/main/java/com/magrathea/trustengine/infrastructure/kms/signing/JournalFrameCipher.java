@@ -38,8 +38,8 @@ import javax.crypto.spec.SecretKeySpec;
  * Handles AES-256-GCM authenticated encryption of frames, payload encoding/decoding,
  * nonce management, commitment computation, and request-binding HMAC.
  */
-final class JournalFrameCipher {
-    static final int GCM_NONCE_BYTES = 12;
+public final class JournalFrameCipher {
+    public static final int GCM_NONCE_BYTES = 12;
     static final int GCM_TAG_BITS = 128;
     static final int REQUEST_BINDING_BYTES = 32;
     static final int REQUEST_FINGERPRINT_BYTES = 32;

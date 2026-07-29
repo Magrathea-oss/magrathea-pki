@@ -18,7 +18,7 @@ Feature: KMS key import — asymmetric private keys in PKCS#8 encoding
   - Successful key import records a KEY_IMPORTED audit event with the caller identity and KeyHandle
   - All error paths fail with a typed reason and no key is imported
 
-  @functional-requirement @not-implemented @req-kms-key-import-001
+  @functional-requirement @implemented-and-validated @req-kms-key-import-001
   Scenario: Import an RSA-2048 private key as a PEM-encoded PKCS#8
     Given a PEM-encoded PKCS#8 RSA-2048 private key exists with label "rsa-2048-key"
     And the PEM has a BEGIN PRIVATE KEY header and END PRIVATE KEY footer
@@ -33,7 +33,7 @@ Feature: KMS key import — asymmetric private keys in PKCS#8 encoding
     And the key metadata includes a createdAt timestamp
     And a KEY_IMPORTED audit event records the KeyHandle and caller identity "certificate-service"
 
-  @functional-requirement @not-implemented @req-kms-key-import-002
+  @functional-requirement @implemented-and-validated @req-kms-key-import-002
   Scenario: Import an RSA-4096 private key as a DER-encoded PKCS#8
     Given a DER-encoded PKCS#8 RSA-4096 private key exists with label "rsa-4096-key"
     And the DER encoding is valid PKCS#8 PrivateKeyInfo
@@ -48,7 +48,7 @@ Feature: KMS key import — asymmetric private keys in PKCS#8 encoding
     And the key metadata includes a createdAt timestamp
     And a KEY_IMPORTED audit event records the KeyHandle and caller identity "code-signing-service"
 
-  @functional-requirement @not-implemented @req-kms-key-import-003
+  @functional-requirement @implemented-and-validated @req-kms-key-import-003
   Scenario: Import an EC P-256 private key as a PEM-encoded PKCS#8
     Given a PEM-encoded PKCS#8 EC P-256 private key exists with label "ec-p256-key"
     And the PEM has a BEGIN PRIVATE KEY header and END PRIVATE KEY footer
@@ -63,7 +63,7 @@ Feature: KMS key import — asymmetric private keys in PKCS#8 encoding
     And the key metadata includes a createdAt timestamp
     And a KEY_IMPORTED audit event records the KeyHandle and caller identity "tls-service"
 
-  @functional-requirement @not-implemented @req-kms-key-import-004
+  @functional-requirement @implemented-and-validated @req-kms-key-import-004
   Scenario: Reject import with unsupported key algorithm
     Given a PEM-encoded PKCS#8 private key exists with algorithm DSA_2048
     When the caller "certificate-service" requests import of the DSA_2048 key
@@ -71,7 +71,7 @@ Feature: KMS key import — asymmetric private keys in PKCS#8 encoding
     And no key is imported
     And no audit event is recorded for the import attempt
 
-  @functional-requirement @not-implemented @req-kms-key-import-005
+  @functional-requirement @implemented-and-validated @req-kms-key-import-005
   Scenario: Reject import with malformed PEM/DER structure
     Given a PEM-encoded PKCS#8 private key with a corrupted base64 body
     When the caller "certificate-service" requests import of the key
@@ -83,7 +83,7 @@ Feature: KMS key import — asymmetric private keys in PKCS#8 encoding
     Then the import fails with a typed reason "MALFORMED_KEY_STRUCTURE"
     And no key is imported
 
-  @functional-requirement @not-implemented @req-kms-key-import-006
+  @functional-requirement @implemented-and-validated @req-kms-key-import-006
   Scenario: Imported key is available with ENABLED lifecycle state and correct usages
     Given an RSA-2048 private key has been imported with label "rsa-2048-key" and usages SIGN and VERIFY_SIGNATURE
     When the caller "certificate-service" requests the key by its KeyHandle

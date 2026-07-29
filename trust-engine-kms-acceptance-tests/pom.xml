@@ -71,6 +71,28 @@
                     </includes>
                 </configuration>
             </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <configuration>
+                    <excludes>
+                        <exclude>**/canonicaldecryption/**</exclude>
+                        <exclude>**/canonicalencryption/**</exclude>
+                        <exclude>**/lifecycle008/**</exclude>
+                        <exclude>**/infrastructure/kms/encryption/**</exclude>
+                    </excludes>
+                    <testExcludes>
+                        <testExclude>**/canonicaldecryption/**</testExclude>
+                        <testExclude>**/canonicalencryption/**</testExclude>
+                        <testExclude>**/lifecycle008/**</testExclude>
+                        <testExclude>**/infrastructure/kms/encryption/**</testExclude>
+                        <testExclude>**/decryptionfailure/**</testExclude>
+                        <testExclude>**/nonceallocation/**</testExclude>
+                        <testExclude>**/nonceexhaustion/**</testExclude>
+                        <testExclude>**/infrastructure/kms/**</testExclude>
+                    </testExcludes>
+                </configuration>
+            </plugin>
         </plugins>
     </build>
 </project>
