@@ -8,6 +8,8 @@ import com.magrathea.trustengine.kms.key.KmsKeyAlgorithm;
 import com.magrathea.trustengine.kms.key.KmsKeyUsage;
 import com.magrathea.trustengine.kms.key.importing.KeyImportAuditEvent;
 import com.magrathea.trustengine.kms.key.importing.KeyImportError;
+import com.magrathea.trustengine.kms.key.importing.KeyImportParseResult;
+import com.magrathea.trustengine.kms.key.importing.KeyImportParserPort;
 import com.magrathea.trustengine.kms.key.importing.KeyImportRepository;
 import com.magrathea.trustengine.kms.key.importing.KeyImportRequest;
 import com.magrathea.trustengine.kms.key.importing.KeyImportResult;
@@ -31,7 +33,15 @@ public class KeyImportServiceSpec extends KeyImportServiceSpecSupport {
             }
         };
 
-        KeyImportService service = new KeyImportService(repo);
+        KeyImportParserPort parser = new KeyImportParserPort() {
+            @Override
+            public KeyImportParseResult parse(byte[] keyMaterial) {
+                return new KeyImportParseResult.Failure(
+                        new KeyImportError.UnsupportedKeyAlgorithm("no-op"));
+            }
+        };
+
+        KeyImportService service = new KeyImportService(parser, repo);
         KeyImportRequest request = new KeyImportRequest(
                 new byte[] { 0x00 }, "rsa-2048-key",
                 Set.of(KmsKeyUsage.SIGN, KmsKeyUsage.VERIFY_SIGNATURE));
@@ -59,7 +69,15 @@ public class KeyImportServiceSpec extends KeyImportServiceSpecSupport {
             }
         };
 
-        KeyImportService service = new KeyImportService(repo);
+        KeyImportParserPort parser = new KeyImportParserPort() {
+            @Override
+            public KeyImportParseResult parse(byte[] keyMaterial) {
+                return new KeyImportParseResult.Failure(
+                        new KeyImportError.UnsupportedKeyAlgorithm("no-op"));
+            }
+        };
+
+        KeyImportService service = new KeyImportService(parser, repo);
 
         try {
             service.importKey(null, "certificate-service");
@@ -82,7 +100,15 @@ public class KeyImportServiceSpec extends KeyImportServiceSpecSupport {
             }
         };
 
-        KeyImportService service = new KeyImportService(repo);
+        KeyImportParserPort parser = new KeyImportParserPort() {
+            @Override
+            public KeyImportParseResult parse(byte[] keyMaterial) {
+                return new KeyImportParseResult.Failure(
+                        new KeyImportError.UnsupportedKeyAlgorithm("no-op"));
+            }
+        };
+
+        KeyImportService service = new KeyImportService(parser, repo);
         KeyImportRequest request = new KeyImportRequest(
                 "valid-key-material-here".getBytes(), "rsa-2048-key",
                 Set.of(KmsKeyUsage.SIGN, KmsKeyUsage.VERIFY_SIGNATURE));
@@ -118,7 +144,15 @@ public class KeyImportServiceSpec extends KeyImportServiceSpecSupport {
             }
         };
 
-        KeyImportService service = new KeyImportService(repo);
+        KeyImportParserPort parser = new KeyImportParserPort() {
+            @Override
+            public KeyImportParseResult parse(byte[] keyMaterial) {
+                return new KeyImportParseResult.Failure(
+                        new KeyImportError.UnsupportedKeyAlgorithm("no-op"));
+            }
+        };
+
+        KeyImportService service = new KeyImportService(parser, repo);
 
         KeyImportAuditEvent audit = service.recordAuditEvent(
                 new KeyHandle("imported-key-001"),
@@ -127,5 +161,40 @@ public class KeyImportServiceSpec extends KeyImportServiceSpecSupport {
         shouldEqual(audit.keyHandle().token(), "imported-key-001");
         shouldEqual(audit.callerIdentity(), "certificate-service");
         shouldEqual(audit.timestamp() != null, true);
+    }
+
+    public void it_delegates_algorithm_detection_to_parser_port() {
+        KeyImportRepository repo = new KeyImportRepository() {
+            private KeyMetadata stored;
+
+            @Override
+            public KeyHandle store(KeyMetadata m, byte[] km) {
+                stored = m;
+                return new KeyHandle("parsed-key-001");
+            }
+
+            @Override
+            public Optional<KeyMetadata> findByHandle(KeyHandle handle) {
+                return Optional.ofNullable(stored);
+            }
+        };
+
+        KeyImportParserPort parser = new KeyImportParserPort() {
+            @Override
+            public KeyImportParseResult parse(byte[] keyMaterial) {
+                return new KeyImportParseResult.Success(KmsKeyAlgorithm.RSA_2048);
+            }
+        };
+
+        KeyImportService service = new KeyImportService(parser, repo);
+        KeyImportRequest request = new KeyImportRequest(
+                "pkcs8-key-material-here".getBytes(), "rsa-key",
+                Set.of(KmsKeyUsage.SIGN, KmsKeyUsage.VERIFY_SIGNATURE));
+
+        KeyImportResult result = service.importKey(request, "certificate-service");
+
+        shouldEqual(result instanceof KeyImportResult.Success, true);
+        KeyImportResult.Success success = (KeyImportResult.Success) result;
+        shouldEqual(success.keyMetadata().algorithm(), KmsKeyAlgorithm.RSA_2048);
     }
 }

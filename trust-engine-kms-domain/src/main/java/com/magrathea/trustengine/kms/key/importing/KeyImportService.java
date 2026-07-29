@@ -11,11 +11,16 @@ import java.util.UUID;
 
 public final class KeyImportService {
     private final KeyImportRepository repository;
+    private final KeyImportParserPort parser;
 
-    public KeyImportService(KeyImportRepository repository) {
+    public KeyImportService(KeyImportParserPort parser, KeyImportRepository repository) {
+        if (parser == null) {
+            throw new IllegalArgumentException("parser must not be null");
+        }
         if (repository == null) {
             throw new IllegalArgumentException("repository must not be null");
         }
+        this.parser = parser;
         this.repository = repository;
     }
 
@@ -62,10 +67,10 @@ public final class KeyImportService {
     }
 
     private KmsKeyAlgorithm detectAlgorithm(byte[] keyMaterial) {
-        // Domain-level algorithm detection placeholder.
-        // Actual PKCS#8 OID parsing is delegated to infrastructure via the parser port.
-        // For now, return null to indicate "not detected" — the caller must provide
-        // the algorithm via a parser or the request itself.
+        KeyImportParseResult parseResult = parser.parse(keyMaterial);
+        if (parseResult instanceof KeyImportParseResult.Success success) {
+            return success.algorithm();
+        }
         return null;
     }
 
