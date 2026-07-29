@@ -38,6 +38,20 @@ Adapters must not contain:
 - Multipart state machines
 - Cross-bounded-context translation outside explicit ACL/adapter modules
 
+## Serialized Output Delegation Rule
+
+Any production of serialized output (DER, BER, JSON, XML, HTML, CSV, YAML, or any text/binary wire format) MUST be delegated to a specialized infrastructure adapter. Hand-coded byte manipulation, string concatenation for structured formats, or manual tag writing is FORBIDDEN in domain and application layers.
+
+Each manual serialization site MUST be:
+- Identified with a comment `// @TODO: replace with proper FORMAT parser/encoder`
+- Replaced by an adapter implementing a port interface from the application layer
+- The adapter uses a standard library (BouncyCastle for DER/BER, Jackson for JSON, SnakeYaml for YAML, a template engine for HTML, etc.)
+- The adapter is flagged as a candidate for future replacement when a project-specific parser/encoder is built
+
+Violations found during code review generate a `SERIALIZATION_DELEGATION_VIOLATION` typed stop and block promotion until resolved.
+
+This rule applies regardless of layer. Domain services that produce DER bytes (e.g., IssuanceService), application use cases that build JSON with StringBuilder, or infrastructure adapters that hand-code any wire format all violate this rule.
+
 ## spec-driven Domain Implementation
 
 - `spec-driven` implements pure domain behavior one Java behavior slice at a time using **javaspec** red-green-refactor discipline:
