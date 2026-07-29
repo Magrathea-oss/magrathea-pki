@@ -1,4 +1,4 @@
-package com.magrathea.trustengine.infrastructure.x509.certificate.revocation;
+package com.magrathea.trustengine.infrastructure.x509.certificate.revocation.inmemory;
 
 import com.magrathea.trustengine.x509.certificate.revocation.RevocationRecord;
 import com.magrathea.trustengine.x509.certificate.revocation.RevocationRepository;

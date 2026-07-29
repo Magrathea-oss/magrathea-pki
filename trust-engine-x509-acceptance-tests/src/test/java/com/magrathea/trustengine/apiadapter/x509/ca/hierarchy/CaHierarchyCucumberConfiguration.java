@@ -8,7 +8,7 @@ import com.magrathea.trustengine.application.x509.ca.hierarchy.CrossCertifyUseCa
 import com.magrathea.trustengine.application.x509.ca.hierarchy.FindCaUseCase;
 import com.magrathea.trustengine.application.x509.ca.hierarchy.ListHierarchyUseCase;
 import com.magrathea.trustengine.application.x509.ca.hierarchy.RenewCaCertificateUseCase;
-import com.magrathea.trustengine.infrastructure.x509.ca.hierarchy.InMemoryCaHierarchyRepository;
+import com.magrathea.trustengine.infrastructure.x509.ca.hierarchy.inmemory.InMemoryCaHierarchyRepository;
 import com.magrathea.trustengine.x509.ca.hierarchy.CaHierarchyRepository;
 import com.magrathea.trustengine.x509.certificate.issuance.SigningService;
 import com.magrathea.trustengine.kms.key.KeyHandle;

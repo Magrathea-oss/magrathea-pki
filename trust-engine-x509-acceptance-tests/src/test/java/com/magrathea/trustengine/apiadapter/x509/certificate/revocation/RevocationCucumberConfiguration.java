@@ -4,7 +4,7 @@ import com.magrathea.trustengine.application.x509.certificate.revocation.CheckCe
 import com.magrathea.trustengine.application.x509.certificate.revocation.CrlGenerationPort;
 import com.magrathea.trustengine.application.x509.certificate.revocation.GenerateCrlUseCase;
 import com.magrathea.trustengine.application.x509.certificate.revocation.OcspResponsePort;
-import com.magrathea.trustengine.infrastructure.x509.certificate.revocation.InMemoryRevocationRepository;
+import com.magrathea.trustengine.infrastructure.x509.certificate.revocation.inmemory.InMemoryRevocationRepository;
 import com.magrathea.trustengine.infrastructure.x509.certificate.revocation.JcaCrlSigningAdapter;
 import com.magrathea.trustengine.infrastructure.x509.certificate.revocation.JcaOcspSigningAdapter;
 import com.magrathea.trustengine.x509.certificate.revocation.CertificateStatus;

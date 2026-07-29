@@ -3,7 +3,7 @@ package com.magrathea.trustengine.apiadapter.x509.deployment.policy;
 import com.magrathea.trustengine.application.x509.deployment.policy.DeploymentPolicyEvaluationPort;
 import com.magrathea.trustengine.application.x509.deployment.policy.DeploymentPolicyYamlAdmissionPort;
 import com.magrathea.trustengine.application.x509.deployment.policy.EvaluateDeploymentPolicyUseCase;
-import com.magrathea.trustengine.infrastructure.x509.deployment.policy.InMemoryDeploymentPolicySnapshotRepository;
+import com.magrathea.trustengine.infrastructure.x509.deployment.policy.inmemory.InMemoryDeploymentPolicySnapshotRepository;
 import com.magrathea.trustengine.infrastructure.x509.deployment.policy.PolicyEvaluatorAdapter;
 import com.magrathea.trustengine.infrastructure.x509.deployment.policy.SnakeYamlDeploymentPolicyAdmissionAdapter;
 import com.magrathea.trustengine.x509.deployment.policy.DeploymentPolicySnapshotRepository;

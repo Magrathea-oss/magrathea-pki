@@ -18,7 +18,7 @@ Feature: X.509 CA hierarchy management
   - CA certificate renewal re-signs the CA certificate with the same key before expiry
   - All error paths fail with a typed reason and no CA is created or modified
 
-  @functional-requirement @not-implemented @req-x509-ca-hierarchy-001
+  @functional-requirement @implemented-and-validated @req-x509-ca-hierarchy-001
   Scenario: Create a root CA with self-signed certificate and key pair
     Given a root CA key exists with algorithm EC_P256, usages SIGN, and lifecycle state ENABLED
     And the root CA template uses subject "CN=Magrathea Root CA 2026,O=Magrathea PKI"
@@ -30,7 +30,7 @@ Feature: X.509 CA hierarchy management
     And the root CA certificate validity period is 3650 days
     And the root CA certificate is signed with the root CA's KMS-managed key using SHA-256-with-ECDSA
 
-  @functional-requirement @not-implemented @req-x509-ca-hierarchy-002
+  @functional-requirement @implemented-and-validated @req-x509-ca-hierarchy-002
   Scenario: Create an intermediate CA under a root CA
     Given a root CA exists with certificate subject "CN=Magrathea Root CA 2026,O=Magrathea PKI"
     And the root CA certificate has basicConstraints CA:TRUE and pathLength 2
@@ -44,7 +44,7 @@ Feature: X.509 CA hierarchy management
     And the path length 1 does not exceed the root CA's pathLength 2
     And the intermediate CA certificate validity period is 1825 days
 
-  @functional-requirement @not-implemented @req-x509-ca-hierarchy-003
+  @functional-requirement @implemented-and-validated @req-x509-ca-hierarchy-003
   Scenario: List CA hierarchy showing root and intermediates
     Given a root CA exists with subject "CN=Magrathea Root CA 2026,O=Magrathea PKI"
     And an intermediate CA exists under the root CA with subject "CN=Magrathea Intermediate CA 2026,O=Magrathea PKI"
@@ -56,7 +56,7 @@ Feature: X.509 CA hierarchy management
     And the third entry is the intermediate CA "CN=Magrathea Code Signing CA 2026,O=Magrathea PKI"
     And each entry includes the CA certificate subject, CA type, and validity period
 
-  @functional-requirement @not-implemented @req-x509-ca-hierarchy-004
+  @functional-requirement @implemented-and-validated @req-x509-ca-hierarchy-004
   Scenario: Get CA by subject DN
     Given a root CA exists with subject "CN=Magrathea Root CA 2026,O=Magrathea PKI"
     And an intermediate CA exists with subject "CN=Magrathea Intermediate CA 2026,O=Magrathea PKI"
@@ -69,7 +69,7 @@ Feature: X.509 CA hierarchy management
     Then the returned CA has subject "CN=Magrathea Root CA 2026,O=Magrathea PKI"
     And the returned CA type is "root"
 
-  @functional-requirement @not-implemented @req-x509-ca-hierarchy-005
+  @functional-requirement @implemented-and-validated @req-x509-ca-hierarchy-005
   Scenario: Reject creating intermediate CA under a non-CA certificate
     Given a root CA exists with certificate subject "CN=Magrathea Root CA 2026,O=Magrathea PKI"
     And the root CA certificate has basicConstraints CA:FALSE
@@ -78,7 +78,7 @@ Feature: X.509 CA hierarchy management
     Then the operation fails with a typed reason "PARENT_IS_NOT_CA"
     And no intermediate CA is created
 
-  @functional-requirement @not-implemented @req-x509-ca-hierarchy-006
+  @functional-requirement @implemented-and-validated @req-x509-ca-hierarchy-006
   Scenario: Reject creating intermediate CA when root CA certificate is expired
     Given a root CA exists with certificate subject "CN=Magrathea Root CA 2026,O=Magrathea PKI"
     And the root CA certificate is expired (validity period has passed)
@@ -88,7 +88,7 @@ Feature: X.509 CA hierarchy management
     Then the operation fails with a typed reason "PARENT_CERTIFICATE_EXPIRED"
     And no intermediate CA is created
 
-  @functional-requirement @not-implemented @req-x509-ca-hierarchy-007
+  @functional-requirement @implemented-and-validated @req-x509-ca-hierarchy-007
   Scenario: Cross-certificate between two root CAs (mesh trust)
     Given a first root CA exists with subject "CN=Magrathea Root CA 2026,O=Magrathea PKI"
     And a second root CA exists with subject "CN=Partner Root CA 2026,O=Partner PKI"
@@ -101,7 +101,7 @@ Feature: X.509 CA hierarchy management
     And each cross-certificate is signed with the issuing CA's KMS-managed key
     And each cross-certificate verifies against the issuing CA's public key
 
-  @functional-requirement @not-implemented @req-x509-ca-hierarchy-008
+  @functional-requirement @implemented-and-validated @req-x509-ca-hierarchy-008
   Scenario: CA certificate renewal (re-sign with same key before expiry)
     Given a root CA exists with subject "CN=Magrathea Root CA 2026,O=Magrathea PKI"
     And the root CA certificate has 30 days remaining before expiry

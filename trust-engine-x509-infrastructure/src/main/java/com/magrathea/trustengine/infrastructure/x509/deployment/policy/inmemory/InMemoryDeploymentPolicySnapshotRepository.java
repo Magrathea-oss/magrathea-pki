@@ -1,4 +1,4 @@
-package com.magrathea.trustengine.infrastructure.x509.deployment.policy;
+package com.magrathea.trustengine.infrastructure.x509.deployment.policy.inmemory;
 
 import com.magrathea.trustengine.x509.deployment.policy.DeploymentPolicyId;
 import com.magrathea.trustengine.x509.deployment.policy.DeploymentPolicySnapshot;

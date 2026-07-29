@@ -1,4 +1,4 @@
-package com.magrathea.trustengine.infrastructure.kms.key.importing;
+package com.magrathea.trustengine.infrastructure.kms.key.importing.inmemory;
 
 import com.magrathea.trustengine.kms.key.KeyHandle;
 import com.magrathea.trustengine.kms.key.KeyMetadata;

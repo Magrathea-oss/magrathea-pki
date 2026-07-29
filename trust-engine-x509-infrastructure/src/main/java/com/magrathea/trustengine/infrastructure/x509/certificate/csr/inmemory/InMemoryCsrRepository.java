@@ -1,4 +1,4 @@
-package com.magrathea.trustengine.infrastructure.x509.certificate.csr;
+package com.magrathea.trustengine.infrastructure.x509.certificate.csr.inmemory;
 
 import com.magrathea.trustengine.x509.certificate.csr.CertificateSigningRequest;
 import com.magrathea.trustengine.x509.certificate.csr.CsrRepository;

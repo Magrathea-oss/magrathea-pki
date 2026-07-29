@@ -4,7 +4,7 @@ import com.magrathea.trustengine.application.x509.certificate.csr.CertificateTem
 import com.magrathea.trustengine.application.x509.certificate.csr.CsrParsingPort;
 import com.magrathea.trustengine.application.x509.certificate.csr.CsrValidationPort;
 import com.magrathea.trustengine.application.x509.certificate.csr.FormTemplateUseCase;
-import com.magrathea.trustengine.infrastructure.x509.certificate.csr.InMemoryCsrRepository;
+import com.magrathea.trustengine.infrastructure.x509.certificate.csr.inmemory.InMemoryCsrRepository;
 import com.magrathea.trustengine.infrastructure.x509.certificate.csr.JcaCsrParserAdapter;
 import com.magrathea.trustengine.infrastructure.x509.certificate.csr.JcaCsrValidatorAdapter;
 import com.magrathea.trustengine.x509.certificate.csr.CertificateTemplateService;

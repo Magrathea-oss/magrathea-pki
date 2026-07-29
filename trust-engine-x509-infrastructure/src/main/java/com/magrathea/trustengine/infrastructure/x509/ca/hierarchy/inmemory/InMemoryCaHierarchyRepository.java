@@ -1,4 +1,4 @@
-package com.magrathea.trustengine.infrastructure.x509.ca.hierarchy;
+package com.magrathea.trustengine.infrastructure.x509.ca.hierarchy.inmemory;
 
 import com.magrathea.trustengine.x509.ca.hierarchy.CaEntry;
 import com.magrathea.trustengine.x509.ca.hierarchy.CaHierarchy;

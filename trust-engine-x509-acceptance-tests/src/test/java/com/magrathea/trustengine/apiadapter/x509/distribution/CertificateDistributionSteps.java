@@ -12,7 +12,7 @@ import com.magrathea.trustengine.application.x509.distribution.DownloadCertifica
 import com.magrathea.trustengine.application.x509.distribution.DownloadCertificateResult;
 import com.magrathea.trustengine.application.x509.distribution.DownloadChainCommand;
 import com.magrathea.trustengine.application.x509.distribution.DownloadChainResult;
-import com.magrathea.trustengine.infrastructure.x509.distribution.InMemoryCertificateRepository;
+import com.magrathea.trustengine.infrastructure.x509.distribution.inmemory.InMemoryCertificateRepository;
 import com.magrathea.trustengine.x509.distribution.CertificateEncoding;
 import com.magrathea.trustengine.x509.distribution.ChainFormat;
 import com.magrathea.trustengine.x509.distribution.DistributionError;

@@ -4,7 +4,7 @@ import com.magrathea.trustengine.application.kms.audit.KeyAuditEvent;
 import com.magrathea.trustengine.application.kms.audit.KeyAuditPort;
 import com.magrathea.trustengine.application.kms.key.importing.ImportKeyUseCase;
 import com.magrathea.trustengine.application.kms.key.importing.KeyImportPort;
-import com.magrathea.trustengine.infrastructure.kms.key.importing.InMemoryKeyImportRepository;
+import com.magrathea.trustengine.infrastructure.kms.key.importing.inmemory.InMemoryKeyImportRepository;
 import com.magrathea.trustengine.infrastructure.kms.key.importing.JcaKeyImportAdapter;
 import com.magrathea.trustengine.kms.key.importing.KeyImportParserPort;
 import com.magrathea.trustengine.kms.key.importing.KeyImportRepository;

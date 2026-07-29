@@ -23,7 +23,7 @@ import com.magrathea.trustengine.x509.certificate.revocation.CrlService.SigningF
 import com.magrathea.trustengine.x509.certificate.revocation.OcspRequest;
 import com.magrathea.trustengine.x509.certificate.revocation.OcspResponse;
 import com.magrathea.trustengine.x509.certificate.revocation.OcspService;
-import com.magrathea.trustengine.infrastructure.x509.certificate.revocation.InMemoryRevocationRepository;
+import com.magrathea.trustengine.infrastructure.x509.certificate.revocation.inmemory.InMemoryRevocationRepository;
 import com.magrathea.trustengine.x509.certificate.revocation.RevocationReason;
 import com.magrathea.trustengine.x509.certificate.revocation.RevocationRecord;
 import com.magrathea.trustengine.x509.certificate.revocation.RevocationRepository;

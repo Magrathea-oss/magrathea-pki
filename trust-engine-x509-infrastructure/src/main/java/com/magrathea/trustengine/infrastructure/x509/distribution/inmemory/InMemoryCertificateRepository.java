@@ -1,4 +1,4 @@
-package com.magrathea.trustengine.infrastructure.x509.distribution;
+package com.magrathea.trustengine.infrastructure.x509.distribution.inmemory;
 
 import com.magrathea.trustengine.x509.distribution.CertificateRepository;
 import java.util.ArrayList;

@@ -3,7 +3,7 @@ package com.magrathea.trustengine.apiadapter.x509.distribution;
 import com.magrathea.trustengine.application.x509.distribution.CertificateDistributionPort;
 import com.magrathea.trustengine.application.x509.distribution.DownloadCertificateUseCase;
 import com.magrathea.trustengine.application.x509.distribution.DownloadChainUseCase;
-import com.magrathea.trustengine.infrastructure.x509.distribution.InMemoryCertificateRepository;
+import com.magrathea.trustengine.infrastructure.x509.distribution.inmemory.InMemoryCertificateRepository;
 import com.magrathea.trustengine.x509.distribution.CertificateDistributionService;
 import io.cucumber.spring.CucumberContextConfiguration;
 import org.springframework.context.annotation.Bean;

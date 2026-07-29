@@ -26,7 +26,7 @@ import com.magrathea.trustengine.kms.key.KeyLifecycleState;
 import com.magrathea.trustengine.x509.ca.hierarchy.CaEntry;
 import com.magrathea.trustengine.x509.ca.hierarchy.CaHierarchy;
 import com.magrathea.trustengine.x509.ca.hierarchy.CaHierarchyError;
-import com.magrathea.trustengine.infrastructure.x509.ca.hierarchy.InMemoryCaHierarchyRepository;
+import com.magrathea.trustengine.infrastructure.x509.ca.hierarchy.inmemory.InMemoryCaHierarchyRepository;
 import com.magrathea.trustengine.x509.ca.hierarchy.CaHierarchyRepository;
 import com.magrathea.trustengine.x509.ca.hierarchy.CaIdentity;
 import com.magrathea.trustengine.x509.ca.hierarchy.CaType;
