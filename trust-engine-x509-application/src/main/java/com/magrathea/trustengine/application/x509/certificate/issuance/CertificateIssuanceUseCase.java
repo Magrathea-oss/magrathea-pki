@@ -12,7 +12,8 @@ import java.util.Objects;
 
 /**
  * Use case that orchestrates certificate issuance by resolving the certificate
- * profile and delegating signing to the domain {@link IssuanceService}.
+ * profile, delegating signing to the domain {@link IssuanceService}, and encoding
+ * the result into DER via {@link CertificateDerEncoder}.
  *
  * <p>Traceability: UC-X509-CERT-ISSUANCE; feature
  * {@code features/x509/certificate-issuance.feature}; ARC42 requirements appendix,
@@ -21,25 +22,30 @@ import java.util.Objects;
 public final class CertificateIssuanceUseCase implements CertificateIssuancePort {
     private final CertificateProfileRepositoryPort profileRepository;
     private final SigningService signingService;
+    private final CertificateDerEncoder derEncoder;
 
     public CertificateIssuanceUseCase(
             CertificateProfileRepositoryPort profileRepository,
-            SigningService signingService) {
+            SigningService signingService,
+            CertificateDerEncoder derEncoder) {
         this.profileRepository = Objects.requireNonNull(profileRepository, "profileRepository must not be null");
         this.signingService = Objects.requireNonNull(signingService, "signingService must not be null");
+        this.derEncoder = Objects.requireNonNull(derEncoder, "derEncoder must not be null");
     }
 
     @Override
-    public IssuedCertificate issue(IssuanceRequest request) {
+    public IssuedCertificateWithDer issue(IssuanceRequest request) {
         Objects.requireNonNull(request, "request must not be null");
 
         CertificateProfile profile = resolveProfile(request.profileId());
 
-        return IssuanceService.selfIssueRoot(request, profile, signingService);
+        IssuedCertificate certificate = IssuanceService.selfIssueRoot(request, profile, signingService);
+        byte[] certificateDer = derEncoder.encode(request, profile, certificate);
+        return new IssuedCertificateWithDer(certificate, certificateDer);
     }
 
     @Override
-    public IssuedCertificate issueIntermediate(
+    public IssuedCertificateWithDer issueIntermediate(
             IssuanceRequest request,
             BasicConstraints caConstraints,
             String caSubject) {
@@ -59,12 +65,14 @@ public final class CertificateIssuanceUseCase implements CertificateIssuancePort
                                     + " exceeds CA pathLength " + caPathLength);
                 });
 
-        return IssuanceService.issueIntermediate(
+        IssuedCertificate certificate = IssuanceService.issueIntermediate(
                 request, profile, caConstraints, caSubject, signingService);
+        byte[] certificateDer = derEncoder.encode(request, profile, certificate);
+        return new IssuedCertificateWithDer(certificate, certificateDer);
     }
 
     @Override
-    public IssuedCertificate issueEndEntity(
+    public IssuedCertificateWithDer issueEndEntity(
             IssuanceRequest request,
             BasicConstraints caConstraints,
             String caSubject) {
@@ -80,8 +88,10 @@ public final class CertificateIssuanceUseCase implements CertificateIssuancePort
                     "Issuing CA must have CA:TRUE basic constraint");
         }
 
-        return IssuanceService.issueEndEntity(
+        IssuedCertificate certificate = IssuanceService.issueEndEntity(
                 request, profile, caConstraints, caSubject, signingService);
+        byte[] certificateDer = derEncoder.encode(request, profile, certificate);
+        return new IssuedCertificateWithDer(certificate, certificateDer);
     }
 
     private CertificateProfile resolveProfile(CertificateProfileId profileId) {

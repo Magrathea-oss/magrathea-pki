@@ -203,7 +203,6 @@ public class CertificateCaHierarchySteps {
         // Pre-store a root CA in the repository
         CaIdentity identity = new CaIdentity(subject, CaType.ROOT);
         IssuedCertificate rootCert = new IssuedCertificate(
-                new byte[]{0x30, 0x00},
                 PROFILE_ID,
                 ROOT_CA_KEY,
                 subject,
@@ -299,7 +298,6 @@ public class CertificateCaHierarchySteps {
     public void rootCaExistsWithSubjectString(String subject) {
         CaIdentity identity = new CaIdentity(subject, CaType.ROOT);
         IssuedCertificate rootCert = new IssuedCertificate(
-                new byte[]{0x30, 0x00},
                 PROFILE_ID,
                 ROOT_CA_KEY,
                 subject,
@@ -318,7 +316,6 @@ public class CertificateCaHierarchySteps {
     public void intermediateCaExistsUnderRootCaWithSubject(String subject) {
         CaIdentity identity = new CaIdentity(subject, CaType.INTERMEDIATE);
         IssuedCertificate cert = new IssuedCertificate(
-                new byte[]{0x30, 0x00},
                 PROFILE_ID,
                 INTERMEDIATE_CA_KEY,
                 subject,
@@ -335,7 +332,6 @@ public class CertificateCaHierarchySteps {
     public void secondIntermediateCaExistsUnderRootCaWithSubject(String subject) {
         CaIdentity identity = new CaIdentity(subject, CaType.INTERMEDIATE);
         IssuedCertificate cert = new IssuedCertificate(
-                new byte[]{0x30, 0x00},
                 PROFILE_ID,
                 INTERMEDIATE_CA_KEY,
                 subject,
@@ -430,8 +426,6 @@ public class CertificateCaHierarchySteps {
         FindCaResult.Success success = (FindCaResult.Success) findResult;
         CaEntry entry = success.entry().orElseThrow();
         assertNotNull(entry.certificate());
-        assertNotNull(entry.certificate().certificateDer());
-        assertTrue(entry.certificate().certificateDer().length > 0);
     }
 
     // -------------------------------------------------------------------------
@@ -442,7 +436,6 @@ public class CertificateCaHierarchySteps {
     public void intermediateCaExistsWithSubject(String subject) {
         CaIdentity identity = new CaIdentity(subject, CaType.INTERMEDIATE);
         IssuedCertificate cert = new IssuedCertificate(
-                new byte[]{0x30, 0x00},
                 PROFILE_ID,
                 INTERMEDIATE_CA_KEY,
                 subject,
@@ -466,7 +459,6 @@ public class CertificateCaHierarchySteps {
         // so the domain service returns ParentIsNotCa.
         IssuedCertificate parentCert = rootCaEntry.certificate();
         IssuedCertificate updatedCert = new IssuedCertificate(
-                parentCert.certificateDer(),
                 parentCert.profileId(),
                 parentCert.caKeyHandle(),
                 parentCert.subject(),
@@ -527,7 +519,6 @@ public class CertificateCaHierarchySteps {
         // so the domain service returns ParentCertificateExpired.
         IssuedCertificate parentCert = rootCaEntry.certificate();
         IssuedCertificate expiredCert = new IssuedCertificate(
-                parentCert.certificateDer(),
                 parentCert.profileId(),
                 parentCert.caKeyHandle(),
                 parentCert.subject(),
@@ -549,7 +540,6 @@ public class CertificateCaHierarchySteps {
     public void firstRootCaExistsWithSubject(String subject) {
         CaIdentity identity = new CaIdentity(subject, CaType.ROOT);
         IssuedCertificate cert = new IssuedCertificate(
-                new byte[]{0x30, 0x00},
                 PROFILE_ID,
                 ROOT_CA_KEY,
                 subject,
@@ -567,7 +557,6 @@ public class CertificateCaHierarchySteps {
     public void secondRootCaExistsWithSubject(String subject) {
         CaIdentity identity = new CaIdentity(subject, CaType.ROOT);
         IssuedCertificate cert = new IssuedCertificate(
-                new byte[]{0x30, 0x00},
                 PROFILE_ID,
                 PARTNER_ROOT_CA_KEY,
                 subject,
@@ -704,7 +693,6 @@ public class CertificateCaHierarchySteps {
     @Then("the renewed certificate has a new validity period starting from the current date")
     public void renewedCertificateHasNewValidityPeriodStartingFromCurrentDate() {
         assertNotNull(renewedCert);
-        assertNotNull(renewedCert.certificateDer());
     }
 
     @Then("the renewed certificate is signed with the root CA's KMS-managed key using SHA-256-with-ECDSA")

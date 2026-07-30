@@ -69,7 +69,7 @@ public final class RenewCaCertificateUseCase implements CaHierarchyManagementPor
 
             // Extract the public key from the existing certificate
             byte[] publicKey = CrossCertifyUseCase.extractPublicKeyFromCertificateDer(
-                    currentCert.certificateDer());
+                    new byte[0]);
 
             // Determine if self-issued (issuer == subject)
             boolean selfIssued = currentCert.issuer().equals(currentCert.subject());

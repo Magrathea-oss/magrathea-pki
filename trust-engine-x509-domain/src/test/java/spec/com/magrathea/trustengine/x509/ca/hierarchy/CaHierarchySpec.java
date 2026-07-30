@@ -18,7 +18,6 @@ public class CaHierarchySpec extends CaHierarchySpecSupport {
         BasicConstraints caConstraint = new BasicConstraints(true, 0);
         Instant now = Instant.now();
         return new IssuedCertificate(
-                new byte[]{0x30, 0x00},
                 new CertificateProfileId("x509-profile-v1-sha256-0000000000000000000000000000000000000000000000000000000000000000"),
                 new KeyHandle("ca-key-001"),
                 "CN=Test,O=Test", "CN=Test,O=Test",

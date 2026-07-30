@@ -7,7 +7,6 @@ import com.magrathea.trustengine.x509.profile.CertificateProfileId;
 import java.time.Instant;
 
 public record IssuedCertificate(
-        byte[] certificateDer,
         CertificateProfileId profileId,
         KeyHandle caKeyHandle,
         String subject,

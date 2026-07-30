@@ -8,6 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.magrathea.trustengine.application.x509.certificate.issuance.CertificateIssuancePort;
+import com.magrathea.trustengine.application.x509.certificate.issuance.IssuedCertificateWithDer;
 import com.magrathea.trustengine.kms.key.KeyHandle;
 import com.magrathea.trustengine.x509.certificate.issuance.IssuanceError;
 import com.magrathea.trustengine.x509.certificate.issuance.IssuanceRequest;
@@ -84,7 +85,7 @@ public class CertificateIssuanceSteps {
     // Scenario 006 — KMS signing fields
     private byte[] tbsCertDerForSigning;
     private byte[] kmsSignature;
-    private IssuedCertificate signedCertificate;
+    private IssuedCertificateWithDer signedCertificate;
     private String profilePath;
     private String profileId;
     private String subject;
@@ -102,7 +103,7 @@ public class CertificateIssuanceSteps {
     private KeyHandle activeCaKeyHandle;
     private String activeIssuerSubject;
     private IssuanceRequest issuanceRequest;
-    private IssuedCertificate issuedCertificate;
+    private IssuedCertificateWithDer issuedCertificate;
     private CertificateProfileId invalidProfileId;
     private Optional<IssuanceError> issuanceError;
 
@@ -373,12 +374,12 @@ public class CertificateIssuanceSteps {
 
     @Then("the issued certificate has subject {string}")
     public void issuedCertificateHasSubject(String expectedSubject) {
-        assertEquals(expectedSubject, issuedCertificate.subject());
+        assertEquals(expectedSubject, issuedCertificate.certificate().subject());
     }
 
     @Then("the issuer is identical to the subject")
     public void issuerIsIdenticalToSubject() {
-        assertEquals(issuedCertificate.subject(), issuedCertificate.issuer());
+        assertEquals(issuedCertificate.certificate().subject(), issuedCertificate.certificate().issuer());
     }
 
     @Then("the certificate contains basicConstraints with CA:TRUE and pathLength {int}")
@@ -693,9 +694,8 @@ public class CertificateIssuanceSteps {
         assertNotNull(tbsCertDer, "TBSCertificate DER must be available");
         byte[] fullCertDer = buildCertificateDerForTest(tbsCertDer, signatureBytes);
 
-        // Create the IssuedCertificate record
-        this.signedCertificate = new IssuedCertificate(
-                fullCertDer,
+        // Create the IssuedCertificateWithDer wrapper
+        IssuedCertificate certRecord = new IssuedCertificate(
                 TLS_SERVER_PROFILE_ID,
                 caKeyHandle,
                 expandedSubject,
@@ -704,6 +704,7 @@ public class CertificateIssuanceSteps {
                 new BasicConstraints(false, 0),
                 computedNotBefore,
                 computedNotAfter);
+        this.signedCertificate = new IssuedCertificateWithDer(certRecord, fullCertDer);
 
         // The certificate signature field must match the KMS signature bytes
         this.certificateSignature = signatureBytes;

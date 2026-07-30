@@ -12,15 +12,20 @@ import java.time.Instant;
 import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 import java.util.Objects;
-import org.bouncycastle.asn1.ASN1BitString;
+import org.bouncycastle.asn1.ASN1Boolean;
+import org.bouncycastle.asn1.ASN1Encodable;
 import org.bouncycastle.asn1.ASN1EncodableVector;
 import org.bouncycastle.asn1.ASN1Integer;
 import org.bouncycastle.asn1.ASN1ObjectIdentifier;
+import org.bouncycastle.asn1.ASN1Primitive;
 import org.bouncycastle.asn1.ASN1Sequence;
 import org.bouncycastle.asn1.DERBitString;
-import org.bouncycastle.asn1.DERSequence;
-import org.bouncycastle.asn1.DERUTF8String;
 import org.bouncycastle.asn1.DEROctetString;
+import org.bouncycastle.asn1.DERSequence;
+import org.bouncycastle.asn1.DERSet;
+import org.bouncycastle.asn1.DERTaggedObject;
+import org.bouncycastle.asn1.DERUTF8String;
+import org.bouncycastle.asn1.DERUTCTime;
 import org.bouncycastle.asn1.DLSequence;
 
 /**
@@ -32,9 +37,6 @@ import org.bouncycastle.asn1.DLSequence;
  * REQ-X509-CERT-ISSUANCE-001.
  */
 public final class BouncyCastleCertificateDerEncoder implements CertificateDerEncoder {
-
-    private static final byte[] SHA256_WITH_ECDSA_OID =
-            new ASN1ObjectIdentifier("1.2.840.10045.4.3.2").getEncoded();
 
     @Override
     public byte[] encode(IssuanceRequest request, CertificateProfile profile, IssuedCertificate certificate) {
@@ -57,9 +59,7 @@ public final class BouncyCastleCertificateDerEncoder implements CertificateDerEn
         ASN1EncodableVector tbs = new ASN1EncodableVector();
 
         // Version [0] EXPLICIT INTEGER (v3 = 2)
-        ASN1EncodableVector versionWrapper = new ASN1EncodableVector();
-        versionWrapper.add(new ASN1Integer(2));
-        tbs.add(new DLSequence(versionWrapper));
+        tbs.add(new DERTaggedObject(true, 0, new ASN1Integer(2)));
 
         // Serial number — use placeholder
         tbs.add(new ASN1Integer(1L << 56)); // matches original 8-byte serial {0x01, 0x00, ...}
@@ -77,7 +77,7 @@ public final class BouncyCastleCertificateDerEncoder implements CertificateDerEn
         tbs.add(buildDnName(certificate.subject()));
 
         // SubjectPublicKeyInfo — pass through raw SPKI bytes
-        tbs.add(ASN1Sequence.fromByteArray(request.subjectPublicKey()));
+        tbs.add(ASN1Primitive.fromByteArray(request.subjectPublicKey()));
 
         // Extensions [3] EXPLICIT
         if (hasExtensions(profile)) {
@@ -92,7 +92,7 @@ public final class BouncyCastleCertificateDerEncoder implements CertificateDerEn
         ASN1EncodableVector cert = new ASN1EncodableVector();
 
         // TBSCertificate
-        cert.add(ASN1Sequence.fromByteArray(tbsCertDer));
+        cert.add(ASN1Primitive.fromByteArray(tbsCertDer));
 
         // AlgorithmIdentifier
         cert.add(buildAlgorithmIdentifier());
@@ -107,7 +107,7 @@ public final class BouncyCastleCertificateDerEncoder implements CertificateDerEn
         ASN1EncodableVector alg = new ASN1EncodableVector();
         alg.add(new ASN1ObjectIdentifier("1.2.840.10045.4.3.2"));
         // NULL parameters
-        alg.add(ASN1Sequence.fromByteArray(new byte[]{0x05, 0x00}));
+        alg.add(ASN1Primitive.fromByteArray(new byte[]{0x05, 0x00}));
         return new DLSequence(alg);
     }
 
@@ -123,7 +123,7 @@ public final class BouncyCastleCertificateDerEncoder implements CertificateDerEn
                 ASN1EncodableVector ava = new ASN1EncodableVector();
                 ava.add(new ASN1ObjectIdentifier("2.5.4.3")); // CN
                 ava.add(new DERUTF8String(dn));
-                rdnSet.add(new DLSequence(ava));
+                rdnSet.add(new DERSet(new DLSequence(ava)));
                 continue;
             }
             String attrType = trimmed.substring(0, eqIdx);
@@ -143,7 +143,7 @@ public final class BouncyCastleCertificateDerEncoder implements CertificateDerEn
             ava.add(new ASN1ObjectIdentifier(attrOid));
             ava.add(new DERUTF8String(attrValue));
 
-            rdnSet.add(new DLSequence(ava));
+            rdnSet.add(new DERSet(new DLSequence(ava)));
         }
 
         return new DLSequence(rdnSet);
@@ -156,16 +156,11 @@ public final class BouncyCastleCertificateDerEncoder implements CertificateDerEn
         return new DLSequence(val);
     }
 
-    private byte[] buildUtcTime(Instant instant) {
+    private ASN1Encodable buildUtcTime(Instant instant) {
         String utcTime = DateTimeFormatter.ofPattern("yyMMddHHmmss'Z'")
                 .withZone(ZoneOffset.UTC)
                 .format(instant);
-        byte[] timeBytes = utcTime.getBytes(java.nio.charset.StandardCharsets.US_ASCII);
-        byte[] result = new byte[2 + timeBytes.length];
-        result[0] = 0x17; // UTCTime tag
-        result[1] = (byte) timeBytes.length;
-        System.arraycopy(timeBytes, 0, result, 2, timeBytes.length);
-        return result;
+        return new DERUTCTime(utcTime);
     }
 
     private boolean hasExtensions(CertificateProfile profile) {
@@ -174,7 +169,7 @@ public final class BouncyCastleCertificateDerEncoder implements CertificateDerEn
                 || !profile.extendedKeyUsages().isEmpty();
     }
 
-    private byte[] buildExtensions(CertificateProfile profile) throws IOException {
+    private ASN1Encodable buildExtensions(CertificateProfile profile) throws IOException {
         ASN1EncodableVector extList = new ASN1EncodableVector();
 
         // BasicConstraints extension — only when CA:TRUE
@@ -193,36 +188,13 @@ public final class BouncyCastleCertificateDerEncoder implements CertificateDerEn
         }
 
         // Wrap in SEQUENCE and then [3] EXPLICIT
-        byte[] extSeq = new DERSequence(extList).getEncoded();
-        byte[] wrapped = new byte[extSeq.length + 2 + 2];
-        wrapped[0] = (byte) 0xA3; // context tag 3
-        // Length encoding
-        int len = extSeq.length;
-        if (len < 128) {
-            wrapped[1] = (byte) len;
-            System.arraycopy(extSeq, 0, wrapped, 2, len);
-            byte[] result = new byte[len + 2];
-            result[0] = wrapped[0];
-            result[1] = wrapped[1];
-            System.arraycopy(extSeq, 0, result, 2, len);
-            return result;
-        } else {
-            wrapped[1] = (byte) 0x81;
-            wrapped[2] = (byte) len;
-            System.arraycopy(extSeq, 0, wrapped, 3, len);
-            byte[] result = new byte[len + 3];
-            result[0] = wrapped[0];
-            result[1] = wrapped[1];
-            result[2] = wrapped[2];
-            System.arraycopy(extSeq, 0, result, 3, len);
-            return result;
-        }
+        return new DERTaggedObject(true, 3, new DERSequence(extList));
     }
 
-    private byte[] buildBasicConstraintsExtension(CertificateProfile profile) throws IOException {
+    private ASN1Encodable buildBasicConstraintsExtension(CertificateProfile profile) throws IOException {
         BasicConstraints bc = profile.basicConstraints();
         ASN1EncodableVector bcContent = new ASN1EncodableVector();
-        bcContent.add(ASN1BitString.fromByteArray(new byte[]{bc.ca() ? (byte) 0xFF : 0x00}));
+        bcContent.add(bc.ca() ? ASN1Boolean.TRUE : ASN1Boolean.FALSE);
 
         ASN1Integer pathLength = new ASN1Integer(bc.pathLength());
         bcContent.add(pathLength);
@@ -233,13 +205,13 @@ public final class BouncyCastleCertificateDerEncoder implements CertificateDerEn
         ASN1EncodableVector ext = new ASN1EncodableVector();
         ext.add(new ASN1ObjectIdentifier("2.5.29.19"));
         // critical TRUE
-        ext.add(org.bouncycastle.asn1.ASN1Boolean.TRUE);
+        ext.add(ASN1Boolean.TRUE);
         ext.add(new DEROctetString(extValue));
 
-        return new DLSequence(ext).getEncoded();
+        return new DLSequence(ext);
     }
 
-    private byte[] buildKeyUsageExtension(CertificateProfile profile) throws IOException {
+    private ASN1Encodable buildKeyUsageExtension(CertificateProfile profile) throws IOException {
         // Build BIT STRING from key usages
         int keyUsageBits = 0;
         for (KeyUsage usage : profile.keyUsages()) {
@@ -279,13 +251,13 @@ public final class BouncyCastleCertificateDerEncoder implements CertificateDerEn
         ASN1EncodableVector ext = new ASN1EncodableVector();
         ext.add(new ASN1ObjectIdentifier("2.5.29.15"));
         // critical TRUE
-        ext.add(org.bouncycastle.asn1.ASN1Boolean.TRUE);
+        ext.add(ASN1Boolean.TRUE);
         ext.add(new DEROctetString(extValue));
 
-        return new DLSequence(ext).getEncoded();
+        return new DLSequence(ext);
     }
 
-    private byte[] buildExtendedKeyUsageExtension(CertificateProfile profile) throws IOException {
+    private ASN1Encodable buildExtendedKeyUsageExtension(CertificateProfile profile) throws IOException {
         ASN1EncodableVector ekuList = new ASN1EncodableVector();
         for (ExtendedKeyUsage usage : profile.extendedKeyUsages()) {
             String oidStr = switch (usage) {
@@ -306,6 +278,6 @@ public final class BouncyCastleCertificateDerEncoder implements CertificateDerEn
         ext.add(new ASN1ObjectIdentifier("2.5.29.37"));
         ext.add(new DEROctetString(extValue));
 
-        return new DLSequence(ext).getEncoded();
+        return new DLSequence(ext);
     }
 }

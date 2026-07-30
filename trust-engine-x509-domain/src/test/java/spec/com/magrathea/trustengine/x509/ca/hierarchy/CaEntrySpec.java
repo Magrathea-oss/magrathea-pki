@@ -19,7 +19,6 @@ public class CaEntrySpec extends CaEntrySpecSupport {
         BasicConstraints caConstraint = new BasicConstraints(true, 0);
         Instant now = Instant.now();
         IssuedCertificate certificate = new IssuedCertificate(
-                new byte[]{0x30, 0x00},
                 new CertificateProfileId("x509-profile-v1-sha256-0000000000000000000000000000000000000000000000000000000000000000"),
                 new KeyHandle("root-ca-key-001"),
                 "CN=Magrathea Root CA 2026,O=Magrathea PKI",
@@ -41,7 +40,6 @@ public class CaEntrySpec extends CaEntrySpecSupport {
         BasicConstraints caConstraint = new BasicConstraints(true, 0);
         Instant now = Instant.now();
         IssuedCertificate certificate = new IssuedCertificate(
-                new byte[]{0x30, 0x00},
                 new CertificateProfileId("x509-profile-v1-sha256-0000000000000000000000000000000000000000000000000000000000000000"),
                 new KeyHandle("ca-key-001"),
                 "CN=Test,O=Test", "CN=Test,O=Test",
@@ -70,7 +68,6 @@ public class CaEntrySpec extends CaEntrySpecSupport {
         BasicConstraints caConstraint = new BasicConstraints(true, 0);
         Instant now = Instant.now();
         IssuedCertificate certificate = new IssuedCertificate(
-                new byte[]{0x30, 0x00},
                 new CertificateProfileId("x509-profile-v1-sha256-0000000000000000000000000000000000000000000000000000000000000000"),
                 new KeyHandle("ca-key-001"),
                 "CN=Test,O=Test", "CN=Test,O=Test",

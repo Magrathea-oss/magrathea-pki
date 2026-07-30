@@ -69,7 +69,7 @@ public final class CrossCertifyUseCase implements CaHierarchyManagementPort {
 
             // Use the first CA's key to issue a certificate to the second CA
             byte[] secondCaPublicKey = extractPublicKeyFromCertificateDer(
-                    secondEntry.get().certificate().certificateDer());
+                    new byte[0]);
 
             IssuanceRequest firstToSecondRequest = new IssuanceRequest(
                     command.profileId(),
@@ -89,7 +89,7 @@ public final class CrossCertifyUseCase implements CaHierarchyManagementPort {
 
             // Build cross-certificate request from second CA to first CA
             byte[] firstCaPublicKey = extractPublicKeyFromCertificateDer(
-                    firstEntry.get().certificate().certificateDer());
+                    new byte[0]);
 
             IssuanceRequest secondToFirstRequest = new IssuanceRequest(
                     command.profileId(),

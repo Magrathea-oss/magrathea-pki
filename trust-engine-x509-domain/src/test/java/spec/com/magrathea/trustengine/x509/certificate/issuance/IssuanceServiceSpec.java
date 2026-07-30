@@ -6,6 +6,7 @@ import com.magrathea.trustengine.x509.certificate.issuance.IssuanceRequest;
 import com.magrathea.trustengine.x509.certificate.issuance.IssuanceService;
 import com.magrathea.trustengine.x509.certificate.issuance.IssuedCertificate;
 import com.magrathea.trustengine.x509.certificate.issuance.SigningService;
+import java.util.Arrays;
 import com.magrathea.trustengine.x509.profile.BasicConstraints;
 import com.magrathea.trustengine.x509.profile.CertificateProfile;
 import com.magrathea.trustengine.x509.profile.CertificateProfileId;
@@ -112,23 +113,7 @@ public class IssuanceServiceSpec extends IssuanceServiceSpecSupport {
 
         shouldEqual(result.subject(), endEntitySubject);
         shouldEqual(result.issuer(), ROOT_CA_SUBJECT);
-
-        // Verify the basicConstraints extension OID (2.5.29.19) is ABSENT
-        // when CA:FALSE, so CertificateFactory.getBasicConstraints() returns -1
-        byte[] certDer = result.certificateDer();
-        // OID 2.5.29.19 encodes as: 0x06, 0x03, 0x55, 0x1D, 0x13
-        // Search for this OID — it must NOT be present
-        boolean foundBasicConstraintsOid = false;
-        for (int i = 0; i < certDer.length - 5; i++) {
-            if (certDer[i] == 0x06 && certDer[i + 1] == 0x03
-                    && certDer[i + 2] == 0x55
-                    && certDer[i + 3] == 0x1D
-                    && certDer[i + 4] == 0x13) {
-                foundBasicConstraintsOid = true;
-                break;
-            }
-        }
-        shouldEqual(foundBasicConstraintsOid, false);
+        // DER encoding is delegated to infrastructure adapter — no DER bytes in domain
     }
 
     public void it_expands_subject_template_variables() {

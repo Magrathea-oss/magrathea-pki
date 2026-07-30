@@ -87,7 +87,6 @@ public class CaHierarchyServiceSpec extends CaHierarchyServiceSpecSupport {
         Instant now = Instant.now();
         BasicConstraints caConstraint = new BasicConstraints(true, 2);
         IssuedCertificate rootCert = new IssuedCertificate(
-                new byte[]{0x30, 0x00},
                 PROFILE_ID,
                 CA_KEY_HANDLE,
                 ROOT_CA_SUBJECT,
@@ -139,7 +138,6 @@ public class CaHierarchyServiceSpec extends CaHierarchyServiceSpecSupport {
         CaEntry root = new CaEntry(
                 new CaIdentity(ROOT_CA_SUBJECT, CaType.ROOT),
                 new IssuedCertificate(
-                        new byte[]{0x30, 0x00},
                         PROFILE_ID,
                         CA_KEY_HANDLE,
                         ROOT_CA_SUBJECT,
@@ -152,7 +150,6 @@ public class CaHierarchyServiceSpec extends CaHierarchyServiceSpecSupport {
         CaEntry intermediate = new CaEntry(
                 new CaIdentity("CN=Magrathea Intermediate CA 2026,O=Magrathea PKI", CaType.INTERMEDIATE),
                 new IssuedCertificate(
-                        new byte[]{0x30, 0x00},
                         PROFILE_ID,
                         new KeyHandle("intermediate-ca-key-001"),
                         "CN=Magrathea Intermediate CA 2026,O=Magrathea PKI",
@@ -193,7 +190,6 @@ public class CaHierarchyServiceSpec extends CaHierarchyServiceSpecSupport {
         CaEntry expectedEntry = new CaEntry(
                 searchIdentity,
                 new IssuedCertificate(
-                        new byte[]{0x30, 0x00},
                         PROFILE_ID,
                         new KeyHandle("intermediate-ca-key-001"),
                         subject,
@@ -247,7 +243,6 @@ public class CaHierarchyServiceSpec extends CaHierarchyServiceSpecSupport {
             public void store(CaEntry entry) { }
             public Optional<CaEntry> findByIdentity(CaIdentity identity) {
                 IssuedCertificate cert = new IssuedCertificate(
-                        new byte[]{0x30, 0x00},
                         PROFILE_ID,
                         CA_KEY_HANDLE,
                         identity.subject(),
@@ -276,7 +271,6 @@ public class CaHierarchyServiceSpec extends CaHierarchyServiceSpecSupport {
         Instant now = Instant.now();
         BasicConstraints caConstraint = new BasicConstraints(true, 2);
         IssuedCertificate currentCert = new IssuedCertificate(
-                new byte[]{0x30, 0x00},
                 PROFILE_ID,
                 CA_KEY_HANDLE,
                 subject,
@@ -336,7 +330,6 @@ public class CaHierarchyServiceSpec extends CaHierarchyServiceSpecSupport {
             public void store(CaEntry entry) { }
             public Optional<CaEntry> findByIdentity(CaIdentity identity) {
                 IssuedCertificate cert = new IssuedCertificate(
-                        new byte[]{0x30, 0x00},
                         PROFILE_ID,
                         CA_KEY_HANDLE,
                         identity.subject(),
@@ -380,7 +373,6 @@ public class CaHierarchyServiceSpec extends CaHierarchyServiceSpecSupport {
         Instant now = Instant.now();
         BasicConstraints nonCaConstraint = new BasicConstraints(false, 0);
         IssuedCertificate parentCert = new IssuedCertificate(
-                new byte[]{0x30, 0x00},
                 PROFILE_ID,
                 CA_KEY_HANDLE,
                 ROOT_CA_SUBJECT,
@@ -433,7 +425,6 @@ public class CaHierarchyServiceSpec extends CaHierarchyServiceSpecSupport {
         BasicConstraints caConstraint = new BasicConstraints(true, 2);
         Instant expiredNotAfter = now.minus(1, ChronoUnit.DAYS);
         IssuedCertificate parentCert = new IssuedCertificate(
-                new byte[]{0x30, 0x00},
                 PROFILE_ID,
                 CA_KEY_HANDLE,
                 ROOT_CA_SUBJECT,
