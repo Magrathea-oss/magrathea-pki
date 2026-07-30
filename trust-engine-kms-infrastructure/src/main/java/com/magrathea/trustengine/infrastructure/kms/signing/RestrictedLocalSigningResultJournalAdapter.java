@@ -1,5 +1,8 @@
 package com.magrathea.trustengine.infrastructure.kms.signing;
 import com.magrathea.trustengine.application.kms.signing.*;
+import com.magrathea.trustengine.infrastructure.kms.signing.durability.FileChannelSigningResultJournalDurability;
+import com.magrathea.trustengine.infrastructure.kms.signing.durability.SigningResultJournalFailure;
+import com.magrathea.trustengine.infrastructure.kms.signing.journal.JournalOperations;
 import com.magrathea.trustengine.kms.signing.*;
 import java.io.IOException;
 import java.nio.file.Path;
