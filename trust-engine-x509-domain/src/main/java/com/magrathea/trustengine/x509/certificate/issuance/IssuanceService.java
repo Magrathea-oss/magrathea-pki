@@ -436,7 +436,7 @@ public class IssuanceService {
         }
         int numBytes = (maxBit / 8) + 1;
         if (numBytes == 0) numBytes = 1;
-        int unusedBits = (numBytes * 8) - (maxBit + 1);
+        int unusedBits = 0;
 
         result.write(0x03); // BIT STRING tag
         writeLength(result, 1 + numBytes);
