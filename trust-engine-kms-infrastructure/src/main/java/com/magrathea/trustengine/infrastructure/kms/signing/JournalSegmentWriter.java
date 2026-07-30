@@ -13,12 +13,12 @@ import java.security.GeneralSecurityException;
 final class JournalSegmentWriter {
     private final RestrictedSigningResultSegments segments;
     private final RestrictedSigningReservationSegments reservationSegments;
-    private final JournalFrameCipher cipher;
+    private final FrameCipher cipher;
 
     JournalSegmentWriter(
             RestrictedSigningResultSegments segments,
             RestrictedSigningReservationSegments reservationSegments,
-            JournalFrameCipher cipher) {
+            FrameCipher cipher) {
         this.segments = segments;
         this.reservationSegments = reservationSegments;
         this.cipher = cipher;

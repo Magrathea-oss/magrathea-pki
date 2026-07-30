@@ -196,7 +196,7 @@ final class JournalIntegrityVerifier {
                 }
                 int frameLength = stored.getInt();
                 if (frameLength <= 0
-                        || frameLength > JournalFrameCipher.MAX_FRAME_BYTES - Integer.BYTES
+                        || frameLength > FrameConstants.MAX_FRAME_BYTES - Integer.BYTES
                         || stored.remaining() < frameLength) {
                     throw new IOException("Invalid frame length");
                 }
@@ -204,13 +204,13 @@ final class JournalIntegrityVerifier {
                 int aadLength = stored.getInt();
                 if (aadLength <= 0
                         || aadLength > frameLength - Integer.BYTES
-                                - JournalFrameCipher.GCM_NONCE_BYTES - 16
+                                - FrameConstants.GCM_NONCE_BYTES - 16
                         || stored.remaining() < aadLength) {
                     throw new IOException("Invalid AAD length");
                 }
                 byte[] aad = new byte[aadLength];
                 stored.get(aad);
-                JournalFrameCipher cipher = null; // placeholder, not needed for scan
+                // JournalFrameCipher not needed for scan
                 // parse AAD minimally for key identifier and operation ID
                 // We use a simplified parse here
                 stored.position(frameLimit);

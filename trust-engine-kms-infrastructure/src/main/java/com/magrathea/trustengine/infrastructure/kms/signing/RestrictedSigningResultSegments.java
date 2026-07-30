@@ -452,7 +452,7 @@ final class RestrictedSigningResultSegments {
         }
     }
 
-    enum Status {
+    public enum Status {
         EMPTY,
         TORN,
         COMMITTED

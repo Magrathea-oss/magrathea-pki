@@ -4,13 +4,11 @@ import java.io.IOException;
 
 /**
  * Capacity tracking for the signing-result journal.
- * <p>
- * Manages maximum record counts, frame sizes, and total journal byte limits.
  */
 final class JournalCapacityManager {
     static final long MAX_JOURNAL_BYTES = 16L * 1024L * 1024L;
     static final int MAX_RECORDS = 10_000;
-    static final int MAX_FRAME_BYTES = JournalFrameCipher.MAX_FRAME_BYTES;
+    static final int MAX_FRAME_BYTES = FrameConstants.MAX_FRAME_BYTES;
 
     private final long maximumJournalBytes;
     private long allocatedCapacity;
