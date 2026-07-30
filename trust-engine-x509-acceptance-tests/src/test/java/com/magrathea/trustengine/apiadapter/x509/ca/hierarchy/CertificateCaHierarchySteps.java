@@ -208,6 +208,7 @@ public class CertificateCaHierarchySteps {
                 subject,
                 subject,
                 new byte[]{0x30, 0x45},
+                new byte[]{0x30, 0x45},
                 new BasicConstraints(true, 2),
                 Instant.parse("2026-01-01T00:00:00Z"),
                 Instant.parse("2036-01-01T00:00:00Z"));
@@ -303,6 +304,7 @@ public class CertificateCaHierarchySteps {
                 subject,
                 subject,
                 new byte[]{0x30, 0x45},
+                new byte[]{0x30, 0x45},
                 new BasicConstraints(true, 2),
                 Instant.parse("2026-01-01T00:00:00Z"),
                 Instant.parse("2036-01-01T00:00:00Z"));
@@ -321,6 +323,7 @@ public class CertificateCaHierarchySteps {
                 subject,
                 currentRootIdentity.subject(),
                 new byte[]{0x30, 0x45},
+                new byte[]{0x30, 0x45},
                 new BasicConstraints(true, 1),
                 Instant.parse("2026-01-01T00:00:00Z"),
                 Instant.parse("2036-01-01T00:00:00Z"));
@@ -336,6 +339,7 @@ public class CertificateCaHierarchySteps {
                 INTERMEDIATE_CA_KEY,
                 subject,
                 currentRootIdentity.subject(),
+                new byte[]{0x30, 0x45},
                 new byte[]{0x30, 0x45},
                 new BasicConstraints(true, 1),
                 Instant.parse("2026-01-01T00:00:00Z"),
@@ -441,6 +445,7 @@ public class CertificateCaHierarchySteps {
                 subject,
                 currentRootIdentity.subject(),
                 new byte[]{0x30, 0x45},
+                new byte[]{0x30, 0x45},
                 new BasicConstraints(true, 1),
                 Instant.parse("2026-01-01T00:00:00Z"),
                 Instant.parse("2036-01-01T00:00:00Z"));
@@ -463,6 +468,7 @@ public class CertificateCaHierarchySteps {
                 parentCert.caKeyHandle(),
                 parentCert.subject(),
                 parentCert.issuer(),
+                parentCert.tbsCertDer(),
                 parentCert.signature(),
                 new BasicConstraints(false, 0),
                 parentCert.notBefore(),
@@ -523,6 +529,7 @@ public class CertificateCaHierarchySteps {
                 parentCert.caKeyHandle(),
                 parentCert.subject(),
                 parentCert.issuer(),
+                parentCert.tbsCertDer(),
                 parentCert.signature(),
                 parentCert.basicConstraints(),
                 Instant.parse("2020-01-01T00:00:00Z"),
@@ -545,6 +552,7 @@ public class CertificateCaHierarchySteps {
                 subject,
                 subject,
                 new byte[]{0x30, 0x45},
+                new byte[]{0x30, 0x45},
                 new BasicConstraints(true, 2),
                 Instant.parse("2026-01-01T00:00:00Z"),
                 Instant.parse("2036-01-01T00:00:00Z"));
@@ -561,6 +569,7 @@ public class CertificateCaHierarchySteps {
                 PARTNER_ROOT_CA_KEY,
                 subject,
                 subject,
+                new byte[]{0x30, 0x45},
                 new byte[]{0x30, 0x45},
                 new BasicConstraints(true, 2),
                 Instant.parse("2026-01-01T00:00:00Z"),

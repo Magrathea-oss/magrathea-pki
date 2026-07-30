@@ -3,30 +3,10 @@ package com.magrathea.trustengine.infrastructure.x509.certificate.issuance;
 import com.magrathea.trustengine.application.x509.certificate.issuance.CertificateDerEncoder;
 import com.magrathea.trustengine.x509.certificate.issuance.IssuanceRequest;
 import com.magrathea.trustengine.x509.certificate.issuance.IssuedCertificate;
-import com.magrathea.trustengine.x509.profile.BasicConstraints;
 import com.magrathea.trustengine.x509.profile.CertificateProfile;
-import com.magrathea.trustengine.x509.profile.ExtendedKeyUsage;
-import com.magrathea.trustengine.x509.profile.KeyUsage;
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
-import java.time.Instant;
-import java.time.ZoneOffset;
-import java.time.format.DateTimeFormatter;
 import java.util.Objects;
-import org.bouncycastle.asn1.ASN1Boolean;
-import org.bouncycastle.asn1.ASN1Encodable;
-import org.bouncycastle.asn1.ASN1EncodableVector;
-import org.bouncycastle.asn1.ASN1Integer;
-import org.bouncycastle.asn1.ASN1ObjectIdentifier;
-import org.bouncycastle.asn1.ASN1Primitive;
-import org.bouncycastle.asn1.ASN1Sequence;
-import org.bouncycastle.asn1.DERBitString;
-import org.bouncycastle.asn1.DEROctetString;
-import org.bouncycastle.asn1.DERSequence;
-import org.bouncycastle.asn1.DERSet;
-import org.bouncycastle.asn1.DERTaggedObject;
-import org.bouncycastle.asn1.DERUTF8String;
-import org.bouncycastle.asn1.DERUTCTime;
-import org.bouncycastle.asn1.DLSequence;
 
 /**
  * Infrastructure adapter that encodes an {@link IssuedCertificate} into DER
@@ -45,239 +25,112 @@ public final class BouncyCastleCertificateDerEncoder implements CertificateDerEn
         Objects.requireNonNull(certificate, "certificate must not be null");
 
         try {
-            byte[] tbsCertDer = buildTbsCertificateDer(request, profile, certificate);
-            byte[] fullCertDer = buildCertificateDer(tbsCertDer, certificate.signature());
+            // Use the tbsCertDer that was already produced and signed by IssuanceService
+            byte[] fullCertDer = buildCertificateDer(certificate.tbsCertDer(), certificate.signature());
             return fullCertDer;
         } catch (IOException e) {
             throw new RuntimeException("Failed to encode certificate DER", e);
         }
     }
 
-    private byte[] buildTbsCertificateDer(
-            IssuanceRequest request, CertificateProfile profile, IssuedCertificate certificate)
-            throws IOException {
-        ASN1EncodableVector tbs = new ASN1EncodableVector();
-
-        // Version [0] EXPLICIT INTEGER (v3 = 2)
-        tbs.add(new DERTaggedObject(true, 0, new ASN1Integer(2)));
-
-        // Serial number — use placeholder
-        tbs.add(new ASN1Integer(1L << 56)); // matches original 8-byte serial {0x01, 0x00, ...}
-
-        // Signature algorithm — SHA-256-with-ECDSA
-        tbs.add(buildAlgorithmIdentifier());
-
-        // Issuer name
-        tbs.add(buildDnName(certificate.issuer()));
-
-        // Validity
-        tbs.add(buildValidity(certificate.notBefore(), certificate.notAfter()));
-
-        // Subject name
-        tbs.add(buildDnName(certificate.subject()));
-
-        // SubjectPublicKeyInfo — pass through raw SPKI bytes
-        tbs.add(ASN1Primitive.fromByteArray(request.subjectPublicKey()));
-
-        // Extensions [3] EXPLICIT
-        if (hasExtensions(profile)) {
-            tbs.add(buildExtensions(profile));
-        }
-
-        byte[] encoded = new DERSequence(tbs).getEncoded();
-        return encoded;
-    }
-
     private byte[] buildCertificateDer(byte[] tbsCertDer, byte[] signature) throws IOException {
-        ASN1EncodableVector cert = new ASN1EncodableVector();
+        // @TODO: replace with proper ASN.1 parser/encoder
+        byte[] algId = encodeAlgorithmIdentifier();
+        byte[] sigEncoded = encodeSignatureBitString(signature);
 
-        // TBSCertificate
-        cert.add(ASN1Primitive.fromByteArray(tbsCertDer));
-
-        // AlgorithmIdentifier
-        cert.add(buildAlgorithmIdentifier());
-
-        // Signature BIT STRING
-        cert.add(new DERBitString(signature));
-
-        return new DERSequence(cert).getEncoded();
+        int totalLen = tbsCertDer.length + algId.length + sigEncoded.length;
+        ByteArrayOutputStream cert = new ByteArrayOutputStream(1024);
+        cert.write(0x30); // SEQUENCE tag
+        writeLength(cert, totalLen);
+        cert.write(tbsCertDer);
+        cert.write(algId);
+        cert.write(sigEncoded);
+        return cert.toByteArray();
     }
 
-    private ASN1Sequence buildAlgorithmIdentifier() throws IOException {
-        ASN1EncodableVector alg = new ASN1EncodableVector();
-        alg.add(new ASN1ObjectIdentifier("1.2.840.10045.4.3.2"));
-        // NULL parameters
-        alg.add(ASN1Primitive.fromByteArray(new byte[]{0x05, 0x00}));
-        return new DLSequence(alg);
+    private byte[] encodeAlgorithmIdentifier() throws IOException {
+        ByteArrayOutputStream alg = new ByteArrayOutputStream(32);
+        // SHA-256-with-ECDSA OID: 1.2.840.10045.4.3.2
+        byte[] oid = encodeOid("1.2.840.10045.4.3.2");
+        int oidEncodedLength = 2 + oid.length;
+        int nullEncodedLength = 2;
+        alg.write(0x30); // SEQUENCE
+        writeLength(alg, oidEncodedLength + nullEncodedLength);
+        alg.write(0x06); // OID tag
+        writeLength(alg, oid.length);
+        alg.write(oid);
+        alg.write(0x05); // NULL (parameters)
+        writeLength(alg, 0);
+        return alg.toByteArray();
     }
 
-    private ASN1Sequence buildDnName(String dn) throws IOException {
-        ASN1EncodableVector rdnSet = new ASN1EncodableVector();
+    private byte[] encodeSignatureBitString(byte[] signature) throws IOException {
+        ByteArrayOutputStream sig = new ByteArrayOutputStream(signature.length + 8);
+        sig.write(0x03); // BIT STRING tag
+        int totalLen = 1 + signature.length;
+        writeLength(sig, totalLen);
+        sig.write(0x00); // unused bits = 0
+        sig.write(signature);
+        return sig.toByteArray();
+    }
 
-        String[] parts = dn.split(",");
-        for (String part : parts) {
-            String trimmed = part.trim();
-            int eqIdx = trimmed.indexOf('=');
-            if (eqIdx <= 0) {
-                // Fall back — encode entire DN as single UTF8String
-                ASN1EncodableVector ava = new ASN1EncodableVector();
-                ava.add(new ASN1ObjectIdentifier("2.5.4.3")); // CN
-                ava.add(new DERUTF8String(dn));
-                rdnSet.add(new DERSet(new DLSequence(ava)));
-                continue;
+    private byte[] encodeOid(String oid) {
+        String[] parts = oid.split("\\.");
+        if (parts.length < 2) {
+            throw new IllegalArgumentException("Invalid OID: " + oid);
+        }
+        int first = Integer.parseInt(parts[0]);
+        int second = Integer.parseInt(parts[1]);
+        int firstEncoded = 40 * first + second;
+        ByteArrayOutputStream oidBytes = new ByteArrayOutputStream(16);
+        if (firstEncoded <= 127) {
+            oidBytes.write(firstEncoded);
+        } else {
+            writeBase128(oidBytes, firstEncoded);
+        }
+        for (int i = 2; i < parts.length; i++) {
+            writeBase128(oidBytes, Integer.parseInt(parts[i]));
+        }
+        return oidBytes.toByteArray();
+    }
+
+    private void writeBase128(ByteArrayOutputStream out, int value) {
+        if (value < 0x80) {
+            out.write(value);
+        } else {
+            int temp = value;
+            int count = 0;
+            while (temp >= 0x80) {
+                temp >>>= 7;
+                count++;
             }
-            String attrType = trimmed.substring(0, eqIdx);
-            String attrValue = trimmed.substring(eqIdx + 1);
-
-            String attrOid = switch (attrType) {
-                case "CN" -> "2.5.4.3";
-                case "O" -> "2.5.4.10";
-                case "OU" -> "2.5.4.11";
-                case "L" -> "2.5.4.7";
-                case "ST" -> "2.5.4.8";
-                case "C" -> "2.5.4.6";
-                default -> throw new IllegalArgumentException("Unknown attribute: " + attrType);
-            };
-
-            ASN1EncodableVector ava = new ASN1EncodableVector();
-            ava.add(new ASN1ObjectIdentifier(attrOid));
-            ava.add(new DERUTF8String(attrValue));
-
-            rdnSet.add(new DERSet(new DLSequence(ava)));
-        }
-
-        return new DLSequence(rdnSet);
-    }
-
-    private ASN1Sequence buildValidity(Instant notBefore, Instant notAfter) throws IOException {
-        ASN1EncodableVector val = new ASN1EncodableVector();
-        val.add(buildUtcTime(notBefore));
-        val.add(buildUtcTime(notAfter));
-        return new DLSequence(val);
-    }
-
-    private ASN1Encodable buildUtcTime(Instant instant) {
-        String utcTime = DateTimeFormatter.ofPattern("yyMMddHHmmss'Z'")
-                .withZone(ZoneOffset.UTC)
-                .format(instant);
-        return new DERUTCTime(utcTime);
-    }
-
-    private boolean hasExtensions(CertificateProfile profile) {
-        return profile.basicConstraints().ca()
-                || !profile.keyUsages().isEmpty()
-                || !profile.extendedKeyUsages().isEmpty();
-    }
-
-    private ASN1Encodable buildExtensions(CertificateProfile profile) throws IOException {
-        ASN1EncodableVector extList = new ASN1EncodableVector();
-
-        // BasicConstraints extension — only when CA:TRUE
-        if (profile.basicConstraints().ca()) {
-            extList.add(buildBasicConstraintsExtension(profile));
-        }
-
-        // KeyUsage extension
-        if (!profile.keyUsages().isEmpty()) {
-            extList.add(buildKeyUsageExtension(profile));
-        }
-
-        // ExtendedKeyUsage extension
-        if (!profile.extendedKeyUsages().isEmpty()) {
-            extList.add(buildExtendedKeyUsageExtension(profile));
-        }
-
-        // Wrap in SEQUENCE and then [3] EXPLICIT
-        return new DERTaggedObject(true, 3, new DERSequence(extList));
-    }
-
-    private ASN1Encodable buildBasicConstraintsExtension(CertificateProfile profile) throws IOException {
-        BasicConstraints bc = profile.basicConstraints();
-        ASN1EncodableVector bcContent = new ASN1EncodableVector();
-        bcContent.add(bc.ca() ? ASN1Boolean.TRUE : ASN1Boolean.FALSE);
-
-        ASN1Integer pathLength = new ASN1Integer(bc.pathLength());
-        bcContent.add(pathLength);
-
-        byte[] extValue = new DLSequence(bcContent).getEncoded();
-
-        // Extension: SEQUENCE { OID, BOOLEAN TRUE, OCTET STRING }
-        ASN1EncodableVector ext = new ASN1EncodableVector();
-        ext.add(new ASN1ObjectIdentifier("2.5.29.19"));
-        // critical TRUE
-        ext.add(ASN1Boolean.TRUE);
-        ext.add(new DEROctetString(extValue));
-
-        return new DLSequence(ext);
-    }
-
-    private ASN1Encodable buildKeyUsageExtension(CertificateProfile profile) throws IOException {
-        // Build BIT STRING from key usages
-        int keyUsageBits = 0;
-        for (KeyUsage usage : profile.keyUsages()) {
-            int bitPos = switch (usage) {
-                case digitalSignature -> 0;
-                case contentCommitment -> 1;
-                case keyEncipherment -> 2;
-                case dataEncipherment -> 3;
-                case keyAgreement -> 4;
-                case keyCertSign -> 5;
-                case cRLSign -> 6;
-                case encipherOnly -> 7;
-                case decipherOnly -> 8;
-            };
-            keyUsageBits |= (1 << (7 - bitPos));
-        }
-
-        // Determine byte count and unused bits
-        int maxBit = 0;
-        for (int b = 0; b <= 8; b++) {
-            if ((keyUsageBits & (1 << (7 - b))) != 0) {
-                maxBit = b;
+            temp = value;
+            for (int i = count; i > 0; i--) {
+                int byteVal = (temp >>> (i * 7)) & 0x7F;
+                out.write(byteVal | 0x80);
             }
+            out.write(temp & 0x7F);
         }
-        int numBytes = (maxBit / 8) + 1;
-        if (numBytes == 0) numBytes = 1;
-        int unusedBits = (numBytes * 8) - (maxBit + 1);
-
-        byte[] keyUsageBytes = new byte[numBytes];
-        for (int i = 0; i < numBytes; i++) {
-            keyUsageBytes[i] = (byte) ((keyUsageBits >>> (8 * (numBytes - 1 - i))) & 0xFF);
-        }
-
-        byte[] extValue = new DERBitString(keyUsageBytes).getEncoded();
-
-        // Extension: SEQUENCE { OID, BOOLEAN TRUE, OCTET STRING }
-        ASN1EncodableVector ext = new ASN1EncodableVector();
-        ext.add(new ASN1ObjectIdentifier("2.5.29.15"));
-        // critical TRUE
-        ext.add(ASN1Boolean.TRUE);
-        ext.add(new DEROctetString(extValue));
-
-        return new DLSequence(ext);
     }
 
-    private ASN1Encodable buildExtendedKeyUsageExtension(CertificateProfile profile) throws IOException {
-        ASN1EncodableVector ekuList = new ASN1EncodableVector();
-        for (ExtendedKeyUsage usage : profile.extendedKeyUsages()) {
-            String oidStr = switch (usage) {
-                case serverAuth -> "1.3.6.1.5.5.7.3.1";
-                case clientAuth -> "1.3.6.1.5.5.7.3.2";
-                case codeSigning -> "1.3.6.1.5.5.7.3.3";
-                case emailProtection -> "1.3.6.1.5.5.7.3.4";
-                case timeStamping -> "1.3.6.1.5.5.7.3.8";
-                case ocspSigning -> "1.3.6.1.5.5.7.3.9";
-                case anyExtendedKeyUsage -> "2.5.29.33";
-            };
-            ekuList.add(new ASN1ObjectIdentifier(oidStr));
+    private void writeLength(ByteArrayOutputStream out, int length) throws IOException {
+        if (length < 0) {
+            throw new IllegalArgumentException("Length must be non-negative: " + length);
         }
-        byte[] extValue = new DERSequence(ekuList).getEncoded();
-
-        // Extension: SEQUENCE { OID, OCTET STRING } — non-critical (DEFAULT FALSE)
-        ASN1EncodableVector ext = new ASN1EncodableVector();
-        ext.add(new ASN1ObjectIdentifier("2.5.29.37"));
-        ext.add(new DEROctetString(extValue));
-
-        return new DLSequence(ext);
+        if (length < 128) {
+            out.write(length);
+        } else if (length < 256) {
+            out.write(0x81);
+            out.write(length);
+        } else if (length < 65536) {
+            out.write(0x82);
+            out.write(length >>> 8);
+            out.write(length & 0xFF);
+        } else {
+            out.write(0x83);
+            out.write(length >>> 16);
+            out.write((length >>> 8) & 0xFF);
+            out.write(length & 0xFF);
+        }
     }
 }

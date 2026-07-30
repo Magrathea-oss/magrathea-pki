@@ -1,8 +1,6 @@
 package com.magrathea.trustengine.infrastructure.x509.certificate.issuance;
 
-import com.magrathea.trustengine.application.x509.certificate.issuance.CertificateDerEncoder;
 import com.magrathea.trustengine.application.x509.certificate.issuance.CertificateIssuancePort;
-import com.magrathea.trustengine.application.x509.certificate.issuance.IssuedCertificateWithDer;
 import com.magrathea.trustengine.application.x509.profile.CertificateProfileRepositoryPort;
 import com.magrathea.trustengine.x509.certificate.issuance.IssuanceRequest;
 import com.magrathea.trustengine.x509.certificate.issuance.IssuanceService;
@@ -15,8 +13,8 @@ import java.util.Objects;
 
 /**
  * Infrastructure adapter that implements certificate issuance by delegating to the
- * domain {@link IssuanceService} for certificate building, {@link SigningService}
- * for cryptographic signing, and {@link CertificateDerEncoder} for DER encoding.
+ * domain {@link IssuanceService} for certificate building and {@link SigningService}
+ * for cryptographic signing.
  *
  * <p>Traceability: UC-X509-CERT-ISSUANCE; feature
  * {@code features/x509/certificate-issuance.feature}; ARC42 requirements appendix,
@@ -25,30 +23,25 @@ import java.util.Objects;
 public final class JcaCertificateIssuanceAdapter implements CertificateIssuancePort {
     private final CertificateProfileRepositoryPort profileRepository;
     private final SigningService signingService;
-    private final CertificateDerEncoder derEncoder;
 
     public JcaCertificateIssuanceAdapter(
             CertificateProfileRepositoryPort profileRepository,
-            SigningService signingService,
-            CertificateDerEncoder derEncoder) {
+            SigningService signingService) {
         this.profileRepository = Objects.requireNonNull(profileRepository, "profileRepository must not be null");
         this.signingService = Objects.requireNonNull(signingService, "signingService must not be null");
-        this.derEncoder = Objects.requireNonNull(derEncoder, "derEncoder must not be null");
     }
 
     @Override
-    public IssuedCertificateWithDer issue(IssuanceRequest request) {
+    public IssuedCertificate issue(IssuanceRequest request) {
         Objects.requireNonNull(request, "request must not be null");
 
         CertificateProfile profile = resolveProfile(request.profileId());
 
-        IssuedCertificate certificate = IssuanceService.selfIssueRoot(request, profile, signingService);
-        byte[] certificateDer = derEncoder.encode(request, profile, certificate);
-        return new IssuedCertificateWithDer(certificate, certificateDer);
+        return IssuanceService.selfIssueRoot(request, profile, signingService);
     }
 
     @Override
-    public IssuedCertificateWithDer issueIntermediate(
+    public IssuedCertificate issueIntermediate(
             IssuanceRequest request,
             BasicConstraints caConstraints,
             String caSubject) {
@@ -68,14 +61,12 @@ public final class JcaCertificateIssuanceAdapter implements CertificateIssuanceP
                                     + " exceeds CA pathLength " + caPathLength);
                 });
 
-        IssuedCertificate certificate = IssuanceService.issueIntermediate(
+        return IssuanceService.issueIntermediate(
                 request, profile, caConstraints, caSubject, signingService);
-        byte[] certificateDer = derEncoder.encode(request, profile, certificate);
-        return new IssuedCertificateWithDer(certificate, certificateDer);
     }
 
     @Override
-    public IssuedCertificateWithDer issueEndEntity(
+    public IssuedCertificate issueEndEntity(
             IssuanceRequest request,
             BasicConstraints caConstraints,
             String caSubject) {
@@ -91,10 +82,8 @@ public final class JcaCertificateIssuanceAdapter implements CertificateIssuanceP
                     "Issuing CA must have CA:TRUE basic constraint");
         }
 
-        IssuedCertificate certificate = IssuanceService.issueEndEntity(
+        return IssuanceService.issueEndEntity(
                 request, profile, caConstraints, caSubject, signingService);
-        byte[] certificateDer = derEncoder.encode(request, profile, certificate);
-        return new IssuedCertificateWithDer(certificate, certificateDer);
     }
 
     private CertificateProfile resolveProfile(CertificateProfileId profileId) {

@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.magrathea.trustengine.application.x509.certificate.issuance.CertificateDerEncoder;
 import com.magrathea.trustengine.application.x509.certificate.issuance.CertificateIssuancePort;
 import com.magrathea.trustengine.application.x509.certificate.issuance.IssuedCertificateWithDer;
 import com.magrathea.trustengine.kms.key.KeyHandle;
@@ -38,6 +39,7 @@ import java.util.Optional;
 import java.util.Set;
 import com.magrathea.trustengine.x509.certificate.issuance.IssuanceService;
 import com.magrathea.trustengine.x509.certificate.issuance.SigningService;
+import com.magrathea.trustengine.x509.profile.CertificateProfile;
 import org.springframework.beans.factory.annotation.Autowired;
 
 public class CertificateIssuanceSteps {
@@ -103,7 +105,8 @@ public class CertificateIssuanceSteps {
     private KeyHandle activeCaKeyHandle;
     private String activeIssuerSubject;
     private IssuanceRequest issuanceRequest;
-    private IssuedCertificateWithDer issuedCertificate;
+    private IssuedCertificate issuedCertificate;
+    private byte[] certificateDerBytes;
     private CertificateProfileId invalidProfileId;
     private Optional<IssuanceError> issuanceError;
 
@@ -122,6 +125,7 @@ public class CertificateIssuanceSteps {
     private byte[] certificateSignature;
     private byte[] tbsCertDer;
     private KeyHandle caKeyHandle;
+    private CertificateDerEncoder derEncoder;
 
     @Autowired
     public CertificateIssuanceSteps(
@@ -130,13 +134,20 @@ public class CertificateIssuanceSteps {
             CertificateIssuanceCucumberConfiguration.TestEcKey testEcKey,
             KeyPair intermediateCaKeyPair,
             KeyPair endEntityKeyPair,
-            CertificateIssuanceCucumberConfiguration.TestProfileRepository profileRepository) {
+            CertificateIssuanceCucumberConfiguration.TestProfileRepository profileRepository,
+            CertificateDerEncoder derEncoder) {
         this.issuancePort = issuancePort;
         this.signingService = signingService;
         this.testEcKey = testEcKey;
         this.intermediateCaKeyPair = intermediateCaKeyPair;
         this.endEntityKeyPair = endEntityKeyPair;
         this.profileRepository = profileRepository;
+        this.derEncoder = derEncoder;
+        System.out.println("[DEBUG] CertificateIssuanceSteps created");
+        System.out.println("[DEBUG] issuancePort class: " + issuancePort.getClass().getName());
+        System.out.println("[DEBUG] signingService class: " + signingService.getClass().getName());
+        System.out.println("[DEBUG] derEncoder class: " + derEncoder.getClass().getName());
+        System.out.println("[DEBUG] testEcKey.keyPair().hashCode(): " + System.identityHashCode(testEcKey.keyPair()));
     }
 
     // ─── Shared Given steps ───────────────────────────────────────
@@ -254,6 +265,10 @@ public class CertificateIssuanceSteps {
             throw new RuntimeException("Failed to encode public key", e);
         }
 
+        System.out.println("[DEBUG] SPKI hash: " + java.util.Arrays.hashCode(spkiDer));
+        System.out.println("[DEBUG] Public key class: " + publicKey.getClass().getName());
+        System.out.println("[DEBUG] Public key hash: " + System.identityHashCode(publicKey));
+
         // Register the TLS server profile in the repository
         CertificateProfile profile = new CertificateProfile(
                 new SubjectTemplate(CertificateIssuanceCucumberConfiguration.ROOT_CA_SUBJECT),
@@ -275,9 +290,15 @@ public class CertificateIssuanceSteps {
 
         this.issuedCertificate = issuancePort.issue(issuanceRequest);
         assertNotNull(issuedCertificate, "IssuedCertificate must not be null");
-        assertNotNull(issuedCertificate.certificateDer(), "Certificate DER must not be null");
-        assertTrue(issuedCertificate.certificateDer().length > 0,
+        System.out.println("[DEBUG] tbsCertDer hash: " + java.util.Arrays.hashCode(issuedCertificate.tbsCertDer()));
+        System.out.println("[DEBUG] signature hash: " + java.util.Arrays.hashCode(issuedCertificate.signature()));
+        // Encode DER separately — reuse profile from above
+        this.certificateDerBytes = derEncoder.encode(issuanceRequest, profile, issuedCertificate);
+        assertNotNull(certificateDerBytes, "Certificate DER must not be null");
+        assertTrue(certificateDerBytes.length > 0,
                 "Certificate DER must not be empty");
+        System.out.println("[DEBUG] certDer length: " + certificateDerBytes.length);
+        System.out.println("[DEBUG] certDer hash: " + java.util.Arrays.hashCode(certificateDerBytes));
     }
 
     @When("the RA operator requests issuance of an intermediate CA certificate")
@@ -326,8 +347,10 @@ public class CertificateIssuanceSteps {
         this.issuedCertificate = issuancePort.issueIntermediate(
                 issuanceRequest, rootCaConstraints, rootCaSubject);
         assertNotNull(issuedCertificate, "IssuedCertificate must not be null");
-        assertNotNull(issuedCertificate.certificateDer(), "Certificate DER must not be null");
-        assertTrue(issuedCertificate.certificateDer().length > 0,
+        // Encode DER separately — reuse profile from above
+        this.certificateDerBytes = derEncoder.encode(issuanceRequest, profile, issuedCertificate);
+        assertNotNull(certificateDerBytes, "Certificate DER must not be null");
+        assertTrue(certificateDerBytes.length > 0,
                 "Certificate DER must not be empty");
     }
 
@@ -365,8 +388,10 @@ public class CertificateIssuanceSteps {
         this.issuedCertificate = issuancePort.issueEndEntity(
                 issuanceRequest, intermediateCaConstraints, intermediateCaSubject);
         assertNotNull(issuedCertificate, "IssuedCertificate must not be null");
-        assertNotNull(issuedCertificate.certificateDer(), "Certificate DER must not be null");
-        assertTrue(issuedCertificate.certificateDer().length > 0,
+        // Encode DER separately — reuse profile from above
+        this.certificateDerBytes = derEncoder.encode(issuanceRequest, profile, issuedCertificate);
+        assertNotNull(certificateDerBytes, "Certificate DER must not be null");
+        assertTrue(certificateDerBytes.length > 0,
                 "Certificate DER must not be empty");
     }
 
@@ -374,12 +399,12 @@ public class CertificateIssuanceSteps {
 
     @Then("the issued certificate has subject {string}")
     public void issuedCertificateHasSubject(String expectedSubject) {
-        assertEquals(expectedSubject, issuedCertificate.certificate().subject());
+        assertEquals(expectedSubject, issuedCertificate.subject());
     }
 
     @Then("the issuer is identical to the subject")
     public void issuerIsIdenticalToSubject() {
-        assertEquals(issuedCertificate.certificate().subject(), issuedCertificate.certificate().issuer());
+        assertEquals(issuedCertificate.subject(), issuedCertificate.issuer());
     }
 
     @Then("the certificate contains basicConstraints with CA:TRUE and pathLength {int}")
@@ -387,7 +412,7 @@ public class CertificateIssuanceSteps {
             throws Exception {
         CertificateFactory cf = CertificateFactory.getInstance("X.509");
         X509Certificate cert = (X509Certificate) cf.generateCertificate(
-                new java.io.ByteArrayInputStream(issuedCertificate.certificateDer()));
+                new java.io.ByteArrayInputStream(certificateDerBytes));
 
         boolean isCa = cert.getBasicConstraints() >= 0;
         assertTrue(isCa, "Certificate must have CA:TRUE basic constraint");
@@ -402,7 +427,7 @@ public class CertificateIssuanceSteps {
             throws Exception {
         CertificateFactory cf = CertificateFactory.getInstance("X.509");
         X509Certificate cert = (X509Certificate) cf.generateCertificate(
-                new java.io.ByteArrayInputStream(issuedCertificate.certificateDer()));
+                new java.io.ByteArrayInputStream(certificateDerBytes));
 
         boolean isCa = cert.getBasicConstraints() >= 0;
         assertTrue(isCa, "Certificate must have CA:TRUE basic constraint");
@@ -416,7 +441,7 @@ public class CertificateIssuanceSteps {
     public void issuedCertificateHasBasicConstraintsCaFalse() throws Exception {
         CertificateFactory cf = CertificateFactory.getInstance("X.509");
         X509Certificate cert = (X509Certificate) cf.generateCertificate(
-                new java.io.ByteArrayInputStream(issuedCertificate.certificateDer()));
+                new java.io.ByteArrayInputStream(certificateDerBytes));
 
         assertEquals(-1, cert.getBasicConstraints(),
                 "Certificate must have CA:FALSE basic constraint");
@@ -426,7 +451,7 @@ public class CertificateIssuanceSteps {
     public void certificateHasKeyUsages(String firstUsage, String secondUsage) throws Exception {
         CertificateFactory cf = CertificateFactory.getInstance("X.509");
         X509Certificate cert = (X509Certificate) cf.generateCertificate(
-                new java.io.ByteArrayInputStream(issuedCertificate.certificateDer()));
+                new java.io.ByteArrayInputStream(certificateDerBytes));
 
         boolean[] keyUsage = cert.getKeyUsage();
         assertNotNull(keyUsage, "KeyUsage extension must be present");
@@ -453,7 +478,7 @@ public class CertificateIssuanceSteps {
     public void certificateHasExtendedKeyUsages(String eku) throws Exception {
         CertificateFactory cf = CertificateFactory.getInstance("X.509");
         X509Certificate cert = (X509Certificate) cf.generateCertificate(
-                new java.io.ByteArrayInputStream(issuedCertificate.certificateDer()));
+                new java.io.ByteArrayInputStream(certificateDerBytes));
 
         List<String> actualEkuList = cert.getExtendedKeyUsage();
         assertNotNull(actualEkuList, "ExtendedKeyUsage extension must be present");
@@ -476,7 +501,7 @@ public class CertificateIssuanceSteps {
     public void certificateIsSignedWithRootCaKey(int shaSize) throws Exception {
         CertificateFactory cf = CertificateFactory.getInstance("X.509");
         X509Certificate cert = (X509Certificate) cf.generateCertificate(
-                new java.io.ByteArrayInputStream(issuedCertificate.certificateDer()));
+                new java.io.ByteArrayInputStream(certificateDerBytes));
 
         String sigAlgName = cert.getSigAlgName();
         assertEquals("SHA256withECDSA", sigAlgName, "Signature algorithm must match");
@@ -490,7 +515,7 @@ public class CertificateIssuanceSteps {
     public void certificateIsSignedWithIntermediateCaKey(int shaSize) throws Exception {
         CertificateFactory cf = CertificateFactory.getInstance("X.509");
         X509Certificate cert = (X509Certificate) cf.generateCertificate(
-                new java.io.ByteArrayInputStream(issuedCertificate.certificateDer()));
+                new java.io.ByteArrayInputStream(certificateDerBytes));
 
         String sigAlgName = cert.getSigAlgName();
         assertEquals("SHA256withECDSA", sigAlgName, "Signature algorithm must match");
@@ -502,9 +527,34 @@ public class CertificateIssuanceSteps {
 
     @Then("the certificate signature verifies against the root CA's public key")
     public void certificateSignatureVerifiesAgainstRootCaPublicKey() throws Exception {
+        System.out.println("[DEBUG] verifyRootCa: certDerBytes present=" + (certificateDerBytes != null) + " length=" + (certificateDerBytes != null ? certificateDerBytes.length : 0));
+        System.out.println("[DEBUG] verifyRootCa: publicKey hash=" + System.identityHashCode(testEcKey.keyPair().getPublic()));
+        System.out.println("[DEBUG] verifyRootCa: publicKey class=" + testEcKey.keyPair().getPublic().getClass().getName());
         CertificateFactory cf = CertificateFactory.getInstance("X.509");
         X509Certificate cert = (X509Certificate) cf.generateCertificate(
-                new java.io.ByteArrayInputStream(issuedCertificate.certificateDer()));
+                new java.io.ByteArrayInputStream(certificateDerBytes));
+        System.out.println("[DEBUG] verifyRootCa: parsed cert subject=" + cert.getSubjectX500Principal());
+        System.out.println("[DEBUG] verifyRootCa: parsed cert issuer=" + cert.getIssuerX500Principal());
+        System.out.println("[DEBUG] verifyRootCa: parsed cert sigAlg=" + cert.getSigAlgName());
+        byte[] tbs = cert.getTBSCertificate();
+        byte[] sig = cert.getSignature();
+        System.out.println("[DEBUG] verifyRootCa: tbs length=" + tbs.length + " sig length=" + sig.length);
+        System.out.println("[DEBUG] verifyRootCa: tbs hash=" + java.util.Arrays.hashCode(tbs));
+        System.out.println("[DEBUG] verifyRootCa: sig hash=" + java.util.Arrays.hashCode(sig));
+        System.out.println("[DEBUG] verifyRootCa: issued tbs hash=" + java.util.Arrays.hashCode(issuedCertificate.tbsCertDer()));
+        System.out.println("[DEBUG] verifyRootCa: issued sig hash=" + java.util.Arrays.hashCode(issuedCertificate.signature()));
+        System.out.println("[DEBUG] verifyRootCa: tbs match=" + java.util.Arrays.equals(issuedCertificate.tbsCertDer(), tbs));
+        if (!java.util.Arrays.equals(issuedCertificate.tbsCertDer(), tbs)) {
+            int minLen = Math.min(issuedCertificate.tbsCertDer().length, tbs.length);
+            for (int i = 0; i < minLen; i++) {
+                if (issuedCertificate.tbsCertDer()[i] != tbs[i]) {
+                    System.out.println("[DEBUG] DIFF at byte " + i + ": orig=0x" + Integer.toHexString(issuedCertificate.tbsCertDer()[i] & 0xFF) + " java=0x" + Integer.toHexString(tbs[i] & 0xFF));
+                }
+            }
+            if (issuedCertificate.tbsCertDer().length != tbs.length) {
+                System.out.println("[DEBUG] LEN diff: orig=" + issuedCertificate.tbsCertDer().length + " java=" + tbs.length);
+            }
+        }
 
         PublicKey publicKey = testEcKey.keyPair().getPublic();
         cert.verify(publicKey);
@@ -514,9 +564,12 @@ public class CertificateIssuanceSteps {
 
     @Then("the certificate signature verifies against the intermediate CA's public key")
     public void certificateSignatureVerifiesAgainstIntermediateCaPublicKey() throws Exception {
+        System.out.println("[DEBUG] verifyIntCa: certDerBytes present=" + (certificateDerBytes != null));
         CertificateFactory cf = CertificateFactory.getInstance("X.509");
         X509Certificate cert = (X509Certificate) cf.generateCertificate(
-                new java.io.ByteArrayInputStream(issuedCertificate.certificateDer()));
+                new java.io.ByteArrayInputStream(certificateDerBytes));
+        System.out.println("[DEBUG] verifyIntCa: parsed cert subject=" + cert.getSubjectX500Principal());
+        System.out.println("[DEBUG] verifyIntCa: parsed cert issuer=" + cert.getIssuerX500Principal());
 
         PublicKey publicKey = intermediateCaKeyPair.getPublic();
         cert.verify(publicKey);
@@ -700,6 +753,7 @@ public class CertificateIssuanceSteps {
                 caKeyHandle,
                 expandedSubject,
                 expandedSubject,
+                tbsCertDer,
                 signatureBytes,
                 new BasicConstraints(false, 0),
                 computedNotBefore,

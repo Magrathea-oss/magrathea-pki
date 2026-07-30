@@ -11,12 +11,16 @@ public record IssuedCertificate(
         KeyHandle caKeyHandle,
         String subject,
         String issuer,
+        byte[] tbsCertDer,
         byte[] signature,
         BasicConstraints basicConstraints,
         Instant notBefore,
         Instant notAfter) {
 
     public IssuedCertificate {
+        if (tbsCertDer == null) {
+            throw new IllegalArgumentException("tbsCertDer must not be null");
+        }
         if (basicConstraints == null) {
             throw new IllegalArgumentException("basicConstraints must not be null");
         }
