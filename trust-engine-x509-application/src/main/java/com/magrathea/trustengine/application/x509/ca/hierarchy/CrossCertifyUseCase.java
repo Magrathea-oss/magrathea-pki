@@ -6,6 +6,7 @@ import com.magrathea.trustengine.x509.certificate.issuance.IssuanceRequest;
 import com.magrathea.trustengine.x509.certificate.issuance.IssuanceService;
 import com.magrathea.trustengine.x509.certificate.issuance.IssuedCertificate;
 import com.magrathea.trustengine.x509.certificate.issuance.SigningService;
+import com.magrathea.trustengine.x509.certificate.issuance.ValidityComputer;
 import java.time.Instant;
 import java.util.Objects;
 
@@ -65,7 +66,7 @@ public final class CrossCertifyUseCase implements CaHierarchyManagementPort {
             // Build cross-certificate request from first CA to second CA
             Instant now = Instant.now();
             int validityDays = command.profile().validityDays().value();
-            Instant notAfter = IssuanceService.computeNotAfter(now, validityDays);
+            Instant notAfter = ValidityComputer.computeNotAfter(now, validityDays);
 
             // Use the first CA's key to issue a certificate to the second CA
             byte[] secondCaPublicKey = extractPublicKeyFromCertificateDer(

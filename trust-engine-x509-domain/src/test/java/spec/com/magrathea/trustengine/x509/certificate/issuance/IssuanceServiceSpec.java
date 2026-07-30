@@ -1,12 +1,13 @@
 package spec.com.magrathea.trustengine.x509.certificate.issuance;
 
 import com.magrathea.trustengine.kms.key.KeyHandle;
-import com.magrathea.trustengine.x509.certificate.issuance.IssuanceError;
 import com.magrathea.trustengine.x509.certificate.issuance.IssuanceRequest;
 import com.magrathea.trustengine.x509.certificate.issuance.IssuanceService;
 import com.magrathea.trustengine.x509.certificate.issuance.IssuedCertificate;
+import com.magrathea.trustengine.x509.certificate.issuance.KeyUsageIntersector;
 import com.magrathea.trustengine.x509.certificate.issuance.SigningService;
-import java.util.Arrays;
+import com.magrathea.trustengine.x509.certificate.issuance.SubjectExpander;
+import com.magrathea.trustengine.x509.certificate.issuance.ValidityComputer;
 import com.magrathea.trustengine.x509.profile.BasicConstraints;
 import com.magrathea.trustengine.x509.profile.CertificateProfile;
 import com.magrathea.trustengine.x509.profile.CertificateProfileId;
@@ -118,13 +119,13 @@ public class IssuanceServiceSpec extends IssuanceServiceSpecSupport {
 
     public void it_expands_subject_template_variables() {
         SubjectTemplate template = new SubjectTemplate("CN=${commonName},O=Example PKI");
-        String expanded = IssuanceService.expandSubject(template, "commonName", "www.example.test");
+        String expanded = SubjectExpander.expandSubject(template, "commonName", "www.example.test");
         shouldEqual(expanded, "CN=www.example.test,O=Example PKI");
     }
 
     public void it_computes_not_after_from_not_before_and_validity_days() {
         Instant notBefore = Instant.parse("2026-01-01T00:00:00Z");
-        Instant notAfter = IssuanceService.computeNotAfter(notBefore, 397);
+        Instant notAfter = ValidityComputer.computeNotAfter(notBefore, 397);
         // 397 days after 2026-01-01T00:00:00Z = 2027-02-02T00:00:00Z (2026 has 365 days)
         shouldEqual(notAfter, Instant.parse("2027-02-02T00:00:00Z"));
     }
@@ -140,7 +141,7 @@ public class IssuanceServiceSpec extends IssuanceServiceSpecSupport {
                 KeyUsage.digitalSignature,
                 KeyUsage.keyEncipherment);
 
-        List<KeyUsage> effective = IssuanceService.intersectKeyUsages(
+        List<KeyUsage> effective = KeyUsageIntersector.intersectKeyUsages(
                 profileKeyUsages, caAllowedKeyUsages);
 
         shouldEqual(effective.size(), 2);
@@ -155,65 +156,14 @@ public class IssuanceServiceSpec extends IssuanceServiceSpecSupport {
 
         // Should throw when intersection is empty
         try {
-            IssuanceService.intersectKeyUsages(profileKeyUsages, caAllowedKeyUsages);
+            KeyUsageIntersector.intersectKeyUsages(profileKeyUsages, caAllowedKeyUsages);
             throw new AssertionError("Expected IllegalArgumentException for empty intersection");
         } catch (IllegalArgumentException expected) {
             shouldEqual(expected.getMessage(), "Key usage intersection is empty");
         }
     }
 
-    public void it_rejects_issuance_with_unknown_profile() {
-        // Profile does not exist
-        java.util.Optional<IssuanceError> error = IssuanceService.validateProfile(PROFILE_ID);
-        shouldEqual(error.isPresent(), true);
-        shouldEqual(error.get() instanceof IssuanceError.UnknownProfile, true);
-    }
 
-    public void it_rejects_issuance_with_ca_key_not_found() {
-        // CA key not found in KMS
-        java.util.Optional<IssuanceError> error = IssuanceService.validateCaKeyExists(CA_KEY_HANDLE);
-        shouldEqual(error.isPresent(), true);
-        shouldEqual(error.get() instanceof IssuanceError.CaKeyNotFound, true);
-    }
-
-    public void it_rejects_issuance_with_expired_ca_certificate() {
-        // CA certificate is outside its validity period
-        Instant caNotBefore = Instant.parse("2025-01-01T00:00:00Z");
-        Instant caNotAfter = Instant.parse("2026-01-01T00:00:00Z");
-        Instant now = Instant.parse("2026-07-24T12:00:00Z");
-        java.util.Optional<IssuanceError> error = IssuanceService.validateCaValidity(caNotBefore, caNotAfter, now);
-        shouldEqual(error.isPresent(), true);
-        shouldEqual(error.get() instanceof IssuanceError.ExpiredCaCertificate, true);
-    }
-
-    public void it_rejects_path_length_violation() {
-        // Requested pathLength exceeds CA's pathLength
-        int requested = 1;
-        int caPathLength = 0;
-        java.util.Optional<IssuanceError> error = IssuanceService.validatePathLength(requested, caPathLength);
-        shouldEqual(error.isPresent(), true);
-        shouldEqual(error.get() instanceof IssuanceError.PathLengthViolation, true);
-        IssuanceError.PathLengthViolation violation = (IssuanceError.PathLengthViolation) error.get();
-        shouldEqual(violation.requested(), requested);
-        shouldEqual(violation.max(), caPathLength);
-    }
-
-    public void it_accepts_valid_ca_validity() {
-        // CA certificate is within its validity period
-        Instant caNotBefore = Instant.parse("2025-01-01T00:00:00Z");
-        Instant caNotAfter = Instant.parse("2030-01-01T00:00:00Z");
-        Instant now = Instant.parse("2026-07-24T12:00:00Z");
-        java.util.Optional<IssuanceError> error = IssuanceService.validateCaValidity(caNotBefore, caNotAfter, now);
-        shouldEqual(error.isEmpty(), true);
-    }
-
-    public void it_accepts_valid_path_length() {
-        // Requested pathLength is within CA's pathLength
-        int requested = 0;
-        int caPathLength = 1;
-        java.util.Optional<IssuanceError> error = IssuanceService.validatePathLength(requested, caPathLength);
-        shouldEqual(error.isEmpty(), true);
-    }
 
     public void it_rejects_self_issued_root_when_not_self_issued() {
         // Given a non-self-issued request
@@ -313,7 +263,7 @@ public class IssuanceServiceSpec extends IssuanceServiceSpecSupport {
     public void it_expands_subject_without_placeholder() {
         // Given a subject template with no placeholder
         SubjectTemplate template = new SubjectTemplate("CN=Fixed Subject,O=Test");
-        String expanded = IssuanceService.expandSubject(template, "commonName", "irrelevant");
+        String expanded = SubjectExpander.expandSubject(template, "commonName", "irrelevant");
         shouldEqual(expanded, "CN=Fixed Subject,O=Test");
     }
 

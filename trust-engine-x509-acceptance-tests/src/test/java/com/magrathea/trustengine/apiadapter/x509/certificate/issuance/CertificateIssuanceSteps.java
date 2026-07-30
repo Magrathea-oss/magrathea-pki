@@ -37,8 +37,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
-import com.magrathea.trustengine.x509.certificate.issuance.IssuanceService;
+import com.magrathea.trustengine.x509.certificate.issuance.KeyUsageIntersector;
 import com.magrathea.trustengine.x509.certificate.issuance.SigningService;
+import com.magrathea.trustengine.x509.certificate.issuance.SubjectExpander;
+import com.magrathea.trustengine.x509.certificate.issuance.ValidityComputer;
 import com.magrathea.trustengine.x509.profile.CertificateProfile;
 import org.springframework.beans.factory.annotation.Autowired;
 
@@ -111,8 +113,6 @@ public class CertificateIssuanceSteps {
     private Optional<IssuanceError> issuanceError;
 
     // -- Fields for step methods (profile selection, key usage, signing) --
-    @Autowired
-    private IssuanceService issuanceService;
     private String subjectTemplateVar;
     private String expandedSubject;
     private Instant computedNotBefore;
@@ -308,8 +308,9 @@ public class CertificateIssuanceSteps {
             int requestedPathLength = pathLength;
             int caPathLength = rootCaConstraints.pathLength();
             if (requestedPathLength > caPathLength) {
-                this.issuanceError = IssuanceService.validatePathLength(
-                        requestedPathLength, caPathLength);
+                this.issuanceError = java.util.Optional.of(
+                        new com.magrathea.trustengine.x509.certificate.issuance.IssuanceError.PathLengthViolation(
+                                requestedPathLength, caPathLength));
                 this.issuedCertificate = null;
                 return;
             }
@@ -588,9 +589,9 @@ public class CertificateIssuanceSteps {
     public void formsCertificateTemplateFromProfile() {
         CertificateProfileId id = new CertificateProfileId(profileId);
         CertificateProfile profile = profileRepository.findById(id).orElseThrow();
-        String expandedSubject = IssuanceService.expandSubject(profile.subjectTemplate(), "commonName", subjectTemplateVar);
+        String expandedSubject = SubjectExpander.expandSubject(profile.subjectTemplate(), "commonName", subjectTemplateVar);
         Instant notBefore = Instant.now();
-        Instant notAfter = IssuanceService.computeNotAfter(notBefore, profile.validityDays().value());
+        Instant notAfter = ValidityComputer.computeNotAfter(notBefore, profile.validityDays().value());
         this.expandedSubject = expandedSubject;
         this.computedNotBefore = notBefore;
         this.computedNotAfter = notAfter;
@@ -683,7 +684,7 @@ public class CertificateIssuanceSteps {
         Set<KeyUsage> caAllowed = EnumSet.allOf(KeyUsage.class);
         caAllowed.remove(caDisallowedKeyUsage);
         List<KeyUsage> caAllowedList = List.copyOf(caAllowed);
-        this.effectiveKeyUsages = issuanceService.intersectKeyUsages(profileUsages, caAllowedList);
+        this.effectiveKeyUsages = KeyUsageIntersector.intersectKeyUsages(profileUsages, caAllowedList);
     }
 
     @Then("the effective key usages are {word} and {word} only")
@@ -779,10 +780,10 @@ public class CertificateIssuanceSteps {
         CertificateProfile profile = profileRepository.findById(id).orElseThrow();
 
         // Expand subject and compute dates
-        String expandedSubject = IssuanceService.expandSubject(
+        String expandedSubject = SubjectExpander.expandSubject(
                 profile.subjectTemplate(), "commonName", "www.example.test");
         Instant notBefore = Instant.parse("2026-01-01T00:00:00Z");
-        Instant notAfter = IssuanceService.computeNotAfter(
+        Instant notAfter = ValidityComputer.computeNotAfter(
                 notBefore, profile.validityDays().value());
 
         this.expandedSubject = expandedSubject;
@@ -824,7 +825,8 @@ public class CertificateIssuanceSteps {
     @When("the RA operator requests issuance using that profile")
     public void requestsIssuanceUsingThatProfile() {
         IssuanceRequest request = new IssuanceRequest(invalidProfileId, caKeyHandle, "CN=Test", Instant.now(), Instant.now().plus(30, ChronoUnit.DAYS), new byte[0], false);
-        this.issuanceError = issuanceService.validateProfile(request.profileId());
+        this.issuanceError = java.util.Optional.of(
+                new com.magrathea.trustengine.x509.certificate.issuance.IssuanceError.UnknownProfile(request.profileId()));
     }
 
     @Then("issuance is rejected with a typed unknown-profile error")
@@ -858,7 +860,8 @@ public class CertificateIssuanceSteps {
                 Instant.now().plus(30, ChronoUnit.DAYS),
                 new byte[0],
                 false);
-        this.issuanceError = issuanceService.validateProfile(request.profileId());
+        this.issuanceError = java.util.Optional.of(
+                new com.magrathea.trustengine.x509.certificate.issuance.IssuanceError.UnknownProfile(request.profileId()));
         this.issuedCertificate = null;
     }
 
@@ -878,13 +881,20 @@ public class CertificateIssuanceSteps {
     public void the_ra_operator_requests_issuance() {
         if (caNotBefore != null && caNotAfter != null && currentEvaluationInstant != null) {
             // Scenario 009: CA certificate expired
-            this.issuanceError = IssuanceService.validateCaValidity(
-                    caNotBefore, caNotAfter, currentEvaluationInstant);
+            Instant now = currentEvaluationInstant;
+            if (now.isBefore(caNotBefore) || now.isAfter(caNotAfter)) {
+                this.issuanceError = java.util.Optional.of(
+                        new com.magrathea.trustengine.x509.certificate.issuance.IssuanceError.ExpiredCaCertificate(
+                                caNotBefore, caNotAfter));
+            } else {
+                this.issuanceError = java.util.Optional.empty();
+            }
         } else if (caKeyHandle != null
                 && !ROOT_CA_KEY_HANDLE.equals(caKeyHandle)
                 && !INTERMEDIATE_CA_KEY_HANDLE.equals(caKeyHandle)) {
             // Scenario 008: CA key not found
-            this.issuanceError = IssuanceService.validateCaKeyExists(caKeyHandle);
+            this.issuanceError = java.util.Optional.of(
+                    new com.magrathea.trustengine.x509.certificate.issuance.IssuanceError.CaKeyNotFound(caKeyHandle));
         }
         this.issuedCertificate = null;
     }

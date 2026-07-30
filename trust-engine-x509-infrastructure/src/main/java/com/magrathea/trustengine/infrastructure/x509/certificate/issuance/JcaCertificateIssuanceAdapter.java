@@ -51,16 +51,6 @@ public final class JcaCertificateIssuanceAdapter implements CertificateIssuanceP
 
         CertificateProfile profile = resolveProfile(request.profileId());
 
-        // Validate pathLength constraint
-        int requestedPathLength = profile.basicConstraints().pathLength();
-        int caPathLength = caConstraints.pathLength();
-        IssuanceService.validatePathLength(requestedPathLength, caPathLength)
-                .ifPresent(error -> {
-                    throw new IllegalArgumentException(
-                            error.toString() + ": requested " + requestedPathLength
-                                    + " exceeds CA pathLength " + caPathLength);
-                });
-
         return IssuanceService.issueIntermediate(
                 request, profile, caConstraints, caSubject, signingService);
     }

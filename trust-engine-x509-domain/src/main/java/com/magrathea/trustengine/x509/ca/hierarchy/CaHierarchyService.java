@@ -5,6 +5,7 @@ import com.magrathea.trustengine.x509.certificate.issuance.IssuanceRequest;
 import com.magrathea.trustengine.x509.certificate.issuance.IssuedCertificate;
 import com.magrathea.trustengine.x509.certificate.issuance.IssuanceService;
 import com.magrathea.trustengine.x509.certificate.issuance.SigningService;
+import com.magrathea.trustengine.x509.certificate.issuance.ValidityComputer;
 import com.magrathea.trustengine.x509.profile.CertificateProfile;
 import com.magrathea.trustengine.x509.profile.CertificateProfileId;
 
@@ -29,7 +30,7 @@ public class CaHierarchyService {
         // Create a self-issued issuance request
         Instant now = Instant.now();
         int validityDays = profile.validityDays().value();
-        Instant notAfter = IssuanceService.computeNotAfter(now, validityDays);
+        Instant notAfter = ValidityComputer.computeNotAfter(now, validityDays);
         byte[] publicKey = new byte[]{0x04, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
                 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
                 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
@@ -75,7 +76,7 @@ public class CaHierarchyService {
 
         // Create issuance request for intermediate CA
         int validityDays = profile.validityDays().value();
-        Instant notAfter = IssuanceService.computeNotAfter(now, validityDays);
+        Instant notAfter = ValidityComputer.computeNotAfter(now, validityDays);
         byte[] publicKey = new byte[]{0x04, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
                 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
                 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
