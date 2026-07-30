@@ -21,6 +21,7 @@ public class CaHierarchySpec extends CaHierarchySpecSupport {
                 new CertificateProfileId("x509-profile-v1-sha256-0000000000000000000000000000000000000000000000000000000000000000"),
                 new KeyHandle("ca-key-001"),
                 "CN=Test,O=Test", "CN=Test,O=Test",
+                new byte[]{0x30, 0x00},
                 new byte[]{0x30, 0x45},
                 caConstraint,
                 now.minus(1, java.time.temporal.ChronoUnit.DAYS),
