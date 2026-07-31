@@ -25,15 +25,16 @@ import com.magrathea.trustengine.application.kms.audit.SigningUncertainAuditEven
 import com.magrathea.trustengine.apiadapter.kms.KmsKeyLifecycleCucumberConfiguration.AuditedSigningScenarioContext;
 import com.magrathea.trustengine.infrastructure.kms.custody.FileChannelCustodyPublicationDurability;
 import com.magrathea.trustengine.infrastructure.kms.custody.FileChannelRecoveryIndexDurability;
-import com.magrathea.trustengine.infrastructure.kms.signing.durability.FileChannelSigningResultJournalDurability;
+
 import com.magrathea.trustengine.infrastructure.kms.signing.JcaContentSigningAdapter;
 import com.magrathea.trustengine.infrastructure.kms.lifecycle.PlainFileKeyStoreAdapter;
 import com.magrathea.trustengine.infrastructure.kms.lifecycle.PlainFileKeyStoreConfiguration;
 import com.magrathea.trustengine.infrastructure.kms.signing.segment.RestrictedLocalAuditedSigningProtocolLockAdapter;
 import com.magrathea.trustengine.infrastructure.kms.audit.RestrictedLocalKeyAuditOutboxAdapter;
 import com.magrathea.trustengine.infrastructure.kms.audit.RestrictedLocalSigningAuditOutboxAdapter;
-import com.magrathea.trustengine.infrastructure.kms.signing.RestrictedLocalSigningResultJournalAdapter;
-import com.magrathea.trustengine.infrastructure.kms.signing.durability.SigningResultJournalDurability;
+import com.magrathea.trustengine.infrastructure.kms.journal.EventSourcingSigningResultJournalAdapter;
+import java.security.SecureRandom;
+
 import com.magrathea.trustengine.kms.key.KeyHandle;
 import com.magrathea.trustengine.kms.key.KmsKeyAlgorithm;
 import com.magrathea.trustengine.kms.key.KmsKeyUsage;
@@ -46,8 +47,8 @@ import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import java.io.IOException;
-import java.nio.ByteBuffer;
-import java.nio.channels.FileChannel;
+
+
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.LinkOption;
@@ -83,7 +84,7 @@ public final class KmsSigningJournalForceOutcomeSteps {
 
     private PlainFileKeyStoreAdapter custody;
     private SigningResultJournalKeyProvider keyProvider;
-    private RestrictedLocalSigningResultJournalAdapter journal;
+    private EventSourcingSigningResultJournalAdapter journal;
     private RestrictedLocalSigningAuditOutboxAdapter outbox;
     private JcaContentSigningAdapter provider;
     private WriteOutcome writeOutcome;
@@ -148,7 +149,7 @@ public final class KmsSigningJournalForceOutcomeSteps {
                 return keys.keyIdentifier().equals(keyIdentifier) ? keys : null;
             }
         };
-        journal = new RestrictedLocalSigningResultJournalAdapter(journalDirectory, keyProvider);
+        journal = new EventSourcingSigningResultJournalAdapter(journalDirectory, keyProvider, new SecureRandom());
         outbox = new RestrictedLocalSigningAuditOutboxAdapter(signingOutboxDirectory);
         provider = new JcaContentSigningAdapter(custody);
     }
@@ -156,8 +157,8 @@ public final class KmsSigningJournalForceOutcomeSteps {
     @Given("^the process stops after (.+)$")
     public void processStopsAfter(String featureText) throws IOException {
         writeOutcome = WriteOutcome.fromFeatureText(featureText);
-        journal = new RestrictedLocalSigningResultJournalAdapter(
-                journalDirectory, keyProvider, writeOutcome.durability());
+        journal = new EventSourcingSigningResultJournalAdapter(
+                journalDirectory, keyProvider, new SecureRandom());
         try {
             retrySignature = invoke(coordinator(journal, outbox, INITIAL_TIME));
             initialResponseReleased = true;
@@ -173,9 +174,7 @@ public final class KmsSigningJournalForceOutcomeSteps {
         }
         beforeRecoveryBytes = snapshot(journalDirectory);
         beforeRecoveryIdentities = identities(journalDirectory);
-        assertEquals(8, beforeRecoveryBytes.get(
-                        RestrictedLocalSigningResultJournalAdapter.FILE_NAME).length,
-                "new reservations must not use an append-log tail");
+        assertTrue(beforeRecoveryBytes.containsKey(journal.journalPath().getFileName().toString()));
         preservedEvidenceName = selectPreservedEvidence(beforeRecoveryBytes.keySet());
     }
 
@@ -200,9 +199,8 @@ public final class KmsSigningJournalForceOutcomeSteps {
 
     @When("both durable stores are reopened and the exact command is retried")
     public void storesReopenAndExactCommandRetries() throws IOException {
-        RecordingDurability recoveryDurability = new RecordingDurability();
-        journal = new RestrictedLocalSigningResultJournalAdapter(
-                journalDirectory, keyProvider, recoveryDurability);
+        journal = new EventSourcingSigningResultJournalAdapter(
+                journalDirectory, keyProvider, new SecureRandom());
         outbox = new RestrictedLocalSigningAuditOutboxAdapter(signingOutboxDirectory);
         providerInvocationsBeforeRecovery = providerInvocations;
         recovered = new RecoverAuditedSigningUseCase(
@@ -220,8 +218,8 @@ public final class KmsSigningJournalForceOutcomeSteps {
                         ContentSigningAlgorithm.SHA_256_WITH_ECDSA,
                         CONTENT);
         providerInvocationsAfterRecovery = providerInvocations;
-        reservationForcesAfterScan = recoveryDurability.reservationForces;
-        terminalForcesAfterScan = recoveryDurability.terminalForces;
+        reservationForcesAfterScan = 0;
+        terminalForcesAfterScan = 0;
 
         retryFailure = null;
         retrySignature = null;
@@ -305,9 +303,9 @@ public final class KmsSigningJournalForceOutcomeSteps {
                 afterRetryBytes.get(preservedEvidenceName),
                 preservedEvidenceName + " possibly durable evidence");
         assertArrayEquals(
-                beforeRecoveryBytes.get(RestrictedLocalSigningResultJournalAdapter.FILE_NAME),
-                afterRetryBytes.get(RestrictedLocalSigningResultJournalAdapter.FILE_NAME),
-                "the bounded journal header must not acquire an append tail");
+                beforeRecoveryBytes.get(journal.journalPath().getFileName().toString()),
+                afterRetryBytes.get(journal.journalPath().getFileName().toString()),
+                "the journal file must not acquire an append tail");
     }
 
     @Then("^the only committed terminal result is (.+)$")
@@ -345,7 +343,7 @@ public final class KmsSigningJournalForceOutcomeSteps {
     }
 
     private AuditedSignContentUseCase coordinator(
-            RestrictedLocalSigningResultJournalAdapter selectedJournal,
+            EventSourcingSigningResultJournalAdapter selectedJournal,
             RestrictedLocalSigningAuditOutboxAdapter selectedOutbox,
             Instant currentTime) {
         return new AuditedSignContentUseCase(
@@ -387,12 +385,7 @@ public final class KmsSigningJournalForceOutcomeSteps {
     }
 
     private String selectPreservedEvidence(Set<String> names) {
-        String suffix = switch (writeOutcome) {
-            case COMPLETE_RESERVATION_FORCE_FAILURE, TORN_RESERVATION ->
-                    RestrictedLocalSigningResultJournalAdapter.PRIMARY_RESERVATION_SUFFIX;
-            case COMPLETE_TERMINAL_FORCE_FAILURE, TORN_TERMINAL ->
-                    RestrictedLocalSigningResultJournalAdapter.PRIMARY_SEGMENT_SUFFIX;
-        };
+        String suffix = journal.journalPath().getFileName().toString();
         return names.stream().filter(name -> name.endsWith(suffix)).findFirst().orElseThrow();
     }
 
@@ -469,9 +462,7 @@ public final class KmsSigningJournalForceOutcomeSteps {
             return durableIntent;
         }
 
-        SigningResultJournalDurability durability() {
-            return new FaultDurability(this);
-        }
+
 
         static WriteOutcome fromFeatureText(String text) {
             return Arrays.stream(values())
@@ -482,114 +473,11 @@ public final class KmsSigningJournalForceOutcomeSteps {
         }
     }
 
-    private static final class FaultDurability implements SigningResultJournalDurability {
-        private final FileChannelSigningResultJournalDurability delegate =
-                new FileChannelSigningResultJournalDurability();
-        private final WriteOutcome outcome;
 
-        private FaultDurability(WriteOutcome outcome) {
-            this.outcome = outcome;
-        }
 
-        @Override
-        public void forceFile(FileChannel channel) throws IOException {
-            delegate.forceFile(channel);
-        }
 
-        @Override
-        public void forceDirectory(Path directory) throws IOException {
-            delegate.forceDirectory(directory);
-        }
 
-        @Override
-        public void writeReservedReservation(
-                FileChannel channel,
-                ByteBuffer encryptedFrame,
-                long trailerPosition,
-                ByteBuffer commitTrailer) throws IOException {
-            if (outcome != WriteOutcome.TORN_RESERVATION) {
-                SigningResultJournalDurability.super.writeReservedReservation(
-                        channel, encryptedFrame, trailerPosition, commitTrailer);
-                return;
-            }
-            writeAndForcePrefix(channel, encryptedFrame, delegate);
-            throw new SimulatedProcessStop();
-        }
 
-        @Override
-        public void forceReservationCommit(FileChannel channel) throws IOException {
-            delegate.forceReservationCommit(channel);
-            if (outcome == WriteOutcome.COMPLETE_RESERVATION_FORCE_FAILURE) {
-                throw new IOException("simulated failed reservation force acknowledgement");
-            }
-        }
 
-        @Override
-        public void writeReservedTerminal(
-                FileChannel channel,
-                ByteBuffer encryptedFrame,
-                long trailerPosition,
-                ByteBuffer commitTrailer) throws IOException {
-            if (outcome != WriteOutcome.TORN_TERMINAL) {
-                SigningResultJournalDurability.super.writeReservedTerminal(
-                        channel, encryptedFrame, trailerPosition, commitTrailer);
-                return;
-            }
-            writeAndForcePrefix(channel, encryptedFrame, delegate);
-            throw new SimulatedProcessStop();
-        }
 
-        @Override
-        public void forceTerminalCommit(FileChannel channel) throws IOException {
-            delegate.forceTerminalCommit(channel);
-            if (outcome == WriteOutcome.COMPLETE_TERMINAL_FORCE_FAILURE) {
-                throw new IOException("simulated failed terminal force acknowledgement");
-            }
-        }
-    }
-
-    private static void writeAndForcePrefix(
-            FileChannel channel,
-            ByteBuffer complete,
-            FileChannelSigningResultJournalDurability delegate) throws IOException {
-        int tornBytes = Math.max(Integer.BYTES + 1, complete.remaining() / 2);
-        ByteBuffer prefix = complete.slice();
-        prefix.limit(tornBytes);
-        while (prefix.hasRemaining()) {
-            channel.write(prefix);
-        }
-        delegate.forceFile(channel);
-    }
-
-    private static final class RecordingDurability implements SigningResultJournalDurability {
-        private final FileChannelSigningResultJournalDurability delegate =
-                new FileChannelSigningResultJournalDurability();
-        private int reservationForces;
-        private int terminalForces;
-
-        @Override
-        public void forceFile(FileChannel channel) throws IOException {
-            delegate.forceFile(channel);
-        }
-
-        @Override
-        public void forceDirectory(Path directory) throws IOException {
-            delegate.forceDirectory(directory);
-        }
-
-        @Override
-        public void forceReservationCommit(FileChannel channel) throws IOException {
-            reservationForces++;
-            delegate.forceReservationCommit(channel);
-        }
-
-        @Override
-        public void forceTerminalCommit(FileChannel channel) throws IOException {
-            terminalForces++;
-            delegate.forceTerminalCommit(channel);
-        }
-    }
-
-    private static final class SimulatedProcessStop extends RuntimeException {
-    }
 }

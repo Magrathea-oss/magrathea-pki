@@ -26,7 +26,8 @@ import com.magrathea.trustengine.infrastructure.kms.lifecycle.PlainFileKeyStoreC
 import com.magrathea.trustengine.infrastructure.kms.signing.segment.RestrictedLocalAuditedSigningProtocolLockAdapter;
 import com.magrathea.trustengine.infrastructure.kms.audit.RestrictedLocalKeyAuditOutboxAdapter;
 import com.magrathea.trustengine.infrastructure.kms.audit.RestrictedLocalSigningAuditOutboxAdapter;
-import com.magrathea.trustengine.infrastructure.kms.signing.RestrictedLocalSigningResultJournalAdapter;
+import com.magrathea.trustengine.infrastructure.kms.journal.EventSourcingSigningResultJournalAdapter;
+import java.security.SecureRandom;
 import com.magrathea.trustengine.kms.key.KeyHandle;
 import com.magrathea.trustengine.kms.key.KmsKeyAlgorithm;
 import com.magrathea.trustengine.kms.key.KmsKeyUsage;
@@ -71,7 +72,7 @@ public class KmsSigningResponseLossSteps {
 
     private PlainFileKeyStoreAdapter custody;
     private SigningResultJournalKeyProvider keyProvider;
-    private RestrictedLocalSigningResultJournalAdapter journal;
+    private EventSourcingSigningResultJournalAdapter journal;
     private RestrictedLocalSigningAuditOutboxAdapter outbox;
     private SigningJournalEvent.SigningCommitted committedOperation;
     private List<SigningAuditEvent> committedEvents;
@@ -129,7 +130,7 @@ public class KmsSigningResponseLossSteps {
         Files.setPosixFilePermissions(requestBindingKeyPath, PosixFilePermissions.fromString("rw-------"));
         keyProvider = new ExternalReplayKeyProvider(
                 "response-loss-key-v1", encryptionKeyPath, requestBindingKeyPath);
-        journal = new RestrictedLocalSigningResultJournalAdapter(journalDirectory, keyProvider);
+        journal = new EventSourcingSigningResultJournalAdapter(journalDirectory, keyProvider, new SecureRandom());
         outbox = new RestrictedLocalSigningAuditOutboxAdapter(signingOutboxDirectory);
 
         JcaContentSigningAdapter provider = new JcaContentSigningAdapter(custody);
@@ -178,7 +179,7 @@ public class KmsSigningResponseLossSteps {
         if (journal == null) {
             return;
         }
-        journal = new RestrictedLocalSigningResultJournalAdapter(journalDirectory, keyProvider);
+        journal = new EventSourcingSigningResultJournalAdapter(journalDirectory, keyProvider, new SecureRandom());
         outbox = new RestrictedLocalSigningAuditOutboxAdapter(signingOutboxDirectory);
         replayedResponse = useCase(
                         journal,
@@ -230,8 +231,8 @@ public class KmsSigningResponseLossSteps {
 
     @Then("reopening both stores preserves the same exact replay result")
     public void anotherReopenPreservesExactReplay() throws IOException {
-        RestrictedLocalSigningResultJournalAdapter reopenedJournal =
-                new RestrictedLocalSigningResultJournalAdapter(journalDirectory, keyProvider);
+        EventSourcingSigningResultJournalAdapter reopenedJournal =
+                new EventSourcingSigningResultJournalAdapter(journalDirectory, keyProvider, new SecureRandom());
         RestrictedLocalSigningAuditOutboxAdapter reopenedOutbox =
                 new RestrictedLocalSigningAuditOutboxAdapter(signingOutboxDirectory);
         int authorizationsBefore = retryAuthorizations;
@@ -261,7 +262,7 @@ public class KmsSigningResponseLossSteps {
     }
 
     private AuditedSignContentUseCase useCase(
-            RestrictedLocalSigningResultJournalAdapter resultJournal,
+            EventSourcingSigningResultJournalAdapter resultJournal,
             RestrictedLocalSigningAuditOutboxAdapter auditOutbox,
             com.magrathea.trustengine.application.kms.signing.ContentSigningProviderPort provider,
             boolean retry) {

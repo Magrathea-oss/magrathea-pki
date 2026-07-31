@@ -13,7 +13,8 @@ import com.magrathea.trustengine.infrastructure.kms.lifecycle.PlainFileKeyStoreA
 import com.magrathea.trustengine.infrastructure.kms.lifecycle.PlainFileKeyStoreConfiguration;
 import com.magrathea.trustengine.infrastructure.kms.signing.segment.RestrictedLocalAuditedSigningProtocolLockAdapter;
 import com.magrathea.trustengine.infrastructure.kms.audit.RestrictedLocalSigningAuditOutboxAdapter;
-import com.magrathea.trustengine.infrastructure.kms.signing.RestrictedLocalSigningResultJournalAdapter;
+import com.magrathea.trustengine.infrastructure.kms.journal.EventSourcingSigningResultJournalAdapter;
+import java.security.SecureRandom;
 import com.magrathea.trustengine.kms.key.KeyHandle;
 import com.magrathea.trustengine.kms.signing.SigningOperationId;
 import java.io.IOException;
@@ -62,8 +63,8 @@ public final class SigningProcessB {
                 () -> "unused-process-b-key-handle",
                 new FileChannelCustodyPublicationDurability(),
                 new FileChannelRecoveryIndexDurability());
-        RestrictedLocalSigningResultJournalAdapter journal =
-                new RestrictedLocalSigningResultJournalAdapter(journalDirectory, keyProvider);
+        EventSourcingSigningResultJournalAdapter journal =
+                new EventSourcingSigningResultJournalAdapter(journalDirectory, keyProvider, new SecureRandom());
         RestrictedLocalSigningAuditOutboxAdapter audit =
                 new RestrictedLocalSigningAuditOutboxAdapter(signingOutboxDirectory);
         JcaContentSigningAdapter jcaProvider = new JcaContentSigningAdapter(custody);

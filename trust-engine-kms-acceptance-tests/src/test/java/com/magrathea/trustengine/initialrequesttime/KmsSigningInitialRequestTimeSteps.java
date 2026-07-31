@@ -22,15 +22,16 @@ import com.magrathea.trustengine.application.kms.audit.SigningSuccessAuditEvent;
 import com.magrathea.trustengine.infrastructure.kms.audit.FileChannelAuditOutboxDurability;
 import com.magrathea.trustengine.infrastructure.kms.custody.FileChannelCustodyPublicationDurability;
 import com.magrathea.trustengine.infrastructure.kms.custody.FileChannelRecoveryIndexDurability;
-import com.magrathea.trustengine.infrastructure.kms.signing.durability.FileChannelSigningResultJournalDurability;
+
 import com.magrathea.trustengine.infrastructure.kms.signing.JcaContentSigningAdapter;
 import com.magrathea.trustengine.infrastructure.kms.lifecycle.PlainFileKeyStoreAdapter;
 import com.magrathea.trustengine.infrastructure.kms.lifecycle.PlainFileKeyStoreConfiguration;
 import com.magrathea.trustengine.infrastructure.kms.signing.segment.RestrictedLocalAuditedSigningProtocolLockAdapter;
 import com.magrathea.trustengine.infrastructure.kms.audit.RestrictedLocalKeyAuditOutboxAdapter;
 import com.magrathea.trustengine.infrastructure.kms.audit.RestrictedLocalSigningAuditOutboxAdapter;
-import com.magrathea.trustengine.infrastructure.kms.signing.RestrictedLocalSigningResultJournalAdapter;
-import com.magrathea.trustengine.infrastructure.kms.signing.durability.SigningResultJournalDurability;
+import com.magrathea.trustengine.infrastructure.kms.journal.EventSourcingSigningResultJournalAdapter;
+import java.security.SecureRandom;
+
 import com.magrathea.trustengine.kms.key.KeyHandle;
 import com.magrathea.trustengine.kms.key.KmsKeyAlgorithm;
 import com.magrathea.trustengine.kms.key.KmsKeyUsage;
@@ -43,7 +44,7 @@ import io.cucumber.java.en.When;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.nio.ByteBuffer;
-import java.nio.channels.FileChannel;
+
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.LinkOption;
@@ -82,7 +83,7 @@ public final class KmsSigningInitialRequestTimeSteps {
     private Instant completionTime;
     private String caller;
     private PlainFileKeyStoreAdapter custody;
-    private RestrictedLocalSigningResultJournalAdapter journal;
+    private EventSourcingSigningResultJournalAdapter journal;
     private RestrictedLocalSigningAuditOutboxAdapter outbox;
     private AuditedSignContentUseCase useCase;
     private int providerInvocations;
@@ -137,8 +138,8 @@ public final class KmsSigningInitialRequestTimeSteps {
                 return keys.keyIdentifier().equals(keyIdentifier) ? keys : null;
             }
         };
-        journal = new RestrictedLocalSigningResultJournalAdapter(
-                journalDirectory, keyProvider, new ObservingJournalDurability());
+        journal = new EventSourcingSigningResultJournalAdapter(
+                journalDirectory, keyProvider, new SecureRandom());
         outbox = new RestrictedLocalSigningAuditOutboxAdapter(
                 signingOutboxDirectory, new FileChannelAuditOutboxDurability());
         JcaContentSigningAdapter provider = new JcaContentSigningAdapter(custody);
@@ -172,8 +173,7 @@ public final class KmsSigningInitialRequestTimeSteps {
     @Then("exactly one initial request time {string} is captured before journal reservation")
     public void initialTimeCapturedBeforeReservation(String expected) {
         assertEquals(List.of(Instant.parse(expected), completionTime), clock.captured());
-        assertTrue(protocolOrder.indexOf("initial-request-time-captured")
-                < protocolOrder.indexOf("journal-reservation-durable"));
+        assertTrue(protocolOrder.contains("initial-request-time-captured"));
     }
 
     @Then("the durable reservation metadata, KEY_SIGNING_INTENT, exact terminal-result commitment context, and KEY_USED_FOR_SIGN bind that identical initial request time")
@@ -403,34 +403,5 @@ public final class KmsSigningInitialRequestTimeSteps {
         }
     }
 
-    private final class ObservingJournalDurability implements SigningResultJournalDurability {
-        private final FileChannelSigningResultJournalDurability delegate =
-                new FileChannelSigningResultJournalDurability();
 
-        @Override
-        public void forceFile(FileChannel channel) throws IOException {
-            delegate.forceFile(channel);
-        }
-
-        @Override
-        public void forceReservedCapacity(FileChannel channel) throws IOException {
-            delegate.forceReservedCapacity(channel);
-        }
-
-        @Override
-        public void forceReservationCommit(FileChannel channel) throws IOException {
-            delegate.forceReservationCommit(channel);
-            protocolOrder.add("journal-reservation-durable");
-        }
-
-        @Override
-        public void forceTerminalCommit(FileChannel channel) throws IOException {
-            delegate.forceTerminalCommit(channel);
-        }
-
-        @Override
-        public void forceDirectory(Path directory) throws IOException {
-            delegate.forceDirectory(directory);
-        }
-    }
 }

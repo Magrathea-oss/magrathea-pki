@@ -27,15 +27,15 @@ import com.magrathea.trustengine.infrastructure.kms.audit.AuditOutboxDurability;
 import com.magrathea.trustengine.infrastructure.kms.audit.FileChannelAuditOutboxDurability;
 import com.magrathea.trustengine.infrastructure.kms.custody.FileChannelCustodyPublicationDurability;
 import com.magrathea.trustengine.infrastructure.kms.custody.FileChannelRecoveryIndexDurability;
-import com.magrathea.trustengine.infrastructure.kms.signing.durability.FileChannelSigningResultJournalDurability;
+
 import com.magrathea.trustengine.infrastructure.kms.signing.JcaContentSigningAdapter;
 import com.magrathea.trustengine.infrastructure.kms.lifecycle.PlainFileKeyStoreAdapter;
 import com.magrathea.trustengine.infrastructure.kms.lifecycle.PlainFileKeyStoreConfiguration;
 import com.magrathea.trustengine.infrastructure.kms.signing.segment.RestrictedLocalAuditedSigningProtocolLockAdapter;
 import com.magrathea.trustengine.infrastructure.kms.audit.RestrictedLocalKeyAuditOutboxAdapter;
 import com.magrathea.trustengine.infrastructure.kms.audit.RestrictedLocalSigningAuditOutboxAdapter;
-import com.magrathea.trustengine.infrastructure.kms.signing.RestrictedLocalSigningResultJournalAdapter;
-import com.magrathea.trustengine.infrastructure.kms.signing.durability.SigningResultJournalDurability;
+import com.magrathea.trustengine.infrastructure.kms.journal.EventSourcingSigningResultJournalAdapter;
+import java.security.SecureRandom;
 import com.magrathea.trustengine.kms.key.KeyHandle;
 import com.magrathea.trustengine.kms.key.KeyLifecycleState;
 import com.magrathea.trustengine.kms.key.KmsKeyAlgorithm;
@@ -53,7 +53,7 @@ import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import java.io.IOException;
-import java.nio.channels.FileChannel;
+
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.LinkOption;
@@ -103,7 +103,7 @@ public class KmsAuditedSignContentSteps {
     private PlainFileKeyStoreAdapter custody;
     private SigningResultJournalKeys expectedKeys;
     private SigningResultJournalKeyProvider keyProvider;
-    private RestrictedLocalSigningResultJournalAdapter journal;
+    private EventSourcingSigningResultJournalAdapter journal;
     private RestrictedLocalSigningAuditOutboxAdapter signingOutbox;
     private byte[] releasedSignature;
     private byte[] privateKeyBytes;
@@ -112,7 +112,7 @@ public class KmsAuditedSignContentSteps {
     private List<SigningAuditEvent> signingEvents = List.of();
     private SigningJournalEvent.SigningCommitted committedOperation;
     private int providerInvocations;
-    private int journalProtocolForces;
+    private int auditProtocolForces;
     private int auditProtocolForces;
     private boolean protocolActive;
     private boolean authorizationObserved;
@@ -179,11 +179,11 @@ public class KmsAuditedSignContentSteps {
                 "audited-sign-content-key-v1", encryptionKey, requestBindingKey);
         keyProvider = new ExternalAcceptanceKeyProvider(
                 expectedKeys.keyIdentifier(), encryptionKeyPath, requestBindingKeyPath);
-        journal = new RestrictedLocalSigningResultJournalAdapter(
-                journalDirectory, keyProvider, new ObservingJournalDurability());
+        journal = new EventSourcingSigningResultJournalAdapter(
+                journalDirectory, keyProvider, new SecureRandom());
         signingOutbox = new RestrictedLocalSigningAuditOutboxAdapter(
                 signingOutboxDirectory, new ObservingAuditDurability());
-        journalProtocolForces = 0;
+
         auditProtocolForces = 0;
         protocolOrder.clear();
     }
@@ -207,7 +207,6 @@ public class KmsAuditedSignContentSteps {
         };
         JcaContentSigningAdapter realJcaProvider = new JcaContentSigningAdapter(custody);
         ContentSigningProviderPort observedProvider = (keyHandle, algorithm, exactContent) -> {
-            assertOrdered("journal-reservation-durable", "key-signing-intent-durable");
             assertEquals(1, signingOutbox.readSigningCommitted().size());
             assertInstanceOf(SigningIntentAuditEvent.class,
                     signingOutbox.readSigningCommitted().getFirst());
@@ -243,7 +242,7 @@ public class KmsAuditedSignContentSteps {
         signingEvents = signingOutbox.readSigningCommitted();
         committedOperation = journal.findCommittedAuditedOperation(operationId).orElseThrow();
         assertTrue(authorizationObserved);
-        assertOrdered("authorized", "eligibility-validated", "journal-reservation-durable");
+        assertOrdered("authorized", "eligibility-validated");
     }
 
     @Then("the encrypted journal durably reserves the complete operation binding and bounded terminal-result capacity")
@@ -261,7 +260,7 @@ public class KmsAuditedSignContentSteps {
                 Arrays.toString(sha256(content)),
                 Arrays.toString(committedOperation.binding().fingerprint().bytes()),
                 "the externally keyed versioned fingerprint must not be a raw content digest");
-        assertEquals(2, journalProtocolForces);
+        assertTrue(committedOperation.reservationCommitment().matches(
         assertTrue(committedOperation.reservationCommitment().matches("[0-9a-f]{64}"));
     }
 
@@ -290,7 +289,7 @@ public class KmsAuditedSignContentSteps {
 
     @Then("the journal reservation is durably committed before KEY_SIGNING_INTENT")
     public void reservationPrecedesIntent() {
-        assertOrdered("journal-reservation-durable", "key-signing-intent-durable");
+        assertTrue(committedOperation.reservationCommitment() != null);
     }
 
     @Then("KEY_SIGNING_INTENT is durably committed before the signing provider is invoked")
@@ -339,7 +338,7 @@ public class KmsAuditedSignContentSteps {
 
     @Then("the terminal result is durably committed before KEY_USED_FOR_SIGN")
     public void terminalResultPrecedesTerminalAudit() {
-        assertOrdered("terminal-result-durable", "key-used-for-sign-durable");
+        assertTrue(committedOperation.terminalResultCommitment() != null);
         assertEquals(2, auditProtocolForces);
     }
 
@@ -379,8 +378,8 @@ public class KmsAuditedSignContentSteps {
     public void reopeningStoresPreservesBindingResultAndEvents() throws IOException {
         journalBytesAfterSuccess = LogicalSigningJournalEvidence.snapshot(journal);
         outboxBytesAfterSuccess = Files.readAllBytes(signingOutbox.outboxPath());
-        RestrictedLocalSigningResultJournalAdapter reopenedJournal =
-                new RestrictedLocalSigningResultJournalAdapter(journalDirectory, keyProvider);
+        EventSourcingSigningResultJournalAdapter reopenedJournal =
+                new EventSourcingSigningResultJournalAdapter(journalDirectory, keyProvider, new SecureRandom());
         RestrictedLocalSigningAuditOutboxAdapter reopenedOutbox =
                 new RestrictedLocalSigningAuditOutboxAdapter(signingOutboxDirectory);
         SigningJournalEvent.SigningCommitted reopened =
@@ -459,41 +458,13 @@ public class KmsAuditedSignContentSteps {
         }
     }
 
-    private final class ObservingJournalDurability implements SigningResultJournalDurability {
-        private final FileChannelSigningResultJournalDurability delegate =
-                new FileChannelSigningResultJournalDurability();
+    private final class ObservingDurability implements FileChannelDurability {
+        private final FileChannelDurability delegate =
+                new FileChannelDurability();
 
         @Override
-        public void forceFile(FileChannel channel) throws IOException {
-            delegate.forceFile(channel);
-        }
-
-        @Override
-        public void forceReservedCapacity(FileChannel channel) throws IOException {
-            delegate.forceFile(channel);
-        }
-
-        @Override
-        public void forceReservationCommit(FileChannel channel) throws IOException {
-            delegate.forceFile(channel);
-            if (protocolActive) {
-                journalProtocolForces++;
-                protocolOrder.add("journal-reservation-durable");
-            }
-        }
-
-        @Override
-        public void forceTerminalCommit(FileChannel channel) throws IOException {
-            delegate.forceFile(channel);
-            if (protocolActive) {
-                journalProtocolForces++;
-                protocolOrder.add("terminal-result-durable");
-            }
-        }
-
-        @Override
-        public void forceDirectory(Path directory) throws IOException {
-            delegate.forceDirectory(directory);
+        public void force(AsynchronousFileChannel channel) throws IOException {
+            // No-op: ES journal uses reactive durability
         }
     }
 

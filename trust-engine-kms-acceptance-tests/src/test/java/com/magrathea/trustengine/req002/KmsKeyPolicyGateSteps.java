@@ -29,7 +29,7 @@ import com.magrathea.trustengine.infrastructure.kms.audit.FileChannelAuditOutbox
 import com.magrathea.trustengine.infrastructure.kms.custody.FileChannelCustodyPublicationDurability;
 import com.magrathea.trustengine.infrastructure.kms.audit.FileChannelPolicyDenialOutboxDurability;
 import com.magrathea.trustengine.infrastructure.kms.custody.FileChannelRecoveryIndexDurability;
-import com.magrathea.trustengine.infrastructure.kms.signing.durability.FileChannelSigningResultJournalDurability;
+
 import com.magrathea.trustengine.infrastructure.kms.signing.JcaContentSigningAdapter;
 import com.magrathea.trustengine.infrastructure.kms.lifecycle.PlainFileKeyStoreAdapter;
 import com.magrathea.trustengine.infrastructure.kms.lifecycle.PlainFileKeyStoreConfiguration;
@@ -38,8 +38,9 @@ import com.magrathea.trustengine.infrastructure.kms.signing.segment.RestrictedLo
 import com.magrathea.trustengine.infrastructure.kms.audit.RestrictedLocalKeyAuditOutboxAdapter;
 import com.magrathea.trustengine.infrastructure.kms.audit.RestrictedLocalPolicyDenialAuditOutboxAdapter;
 import com.magrathea.trustengine.infrastructure.kms.audit.RestrictedLocalSigningAuditOutboxAdapter;
-import com.magrathea.trustengine.infrastructure.kms.signing.RestrictedLocalSigningResultJournalAdapter;
-import com.magrathea.trustengine.infrastructure.kms.signing.durability.SigningResultJournalDurability;
+import com.magrathea.trustengine.infrastructure.kms.journal.EventSourcingSigningResultJournalAdapter;
+import java.security.SecureRandom;
+
 import com.magrathea.trustengine.kms.key.KeyHandle;
 import com.magrathea.trustengine.kms.key.KeyLifecycleState;
 import com.magrathea.trustengine.kms.key.KeyMetadata;
@@ -60,9 +61,9 @@ import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import java.io.IOException;
-import java.nio.ByteBuffer;
-import java.nio.ByteOrder;
-import java.nio.channels.FileChannel;
+
+
+
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.LinkOption;
@@ -98,11 +99,11 @@ public class KmsKeyPolicyGateSteps {
     private PolicyVersion policyVersion;
     private PlainFileKeyStoreAdapter custody;
     private RestrictedLocalPolicyDenialAuditOutboxAdapter denialOutbox;
-    private RestrictedLocalSigningResultJournalAdapter journal;
+    private EventSourcingSigningResultJournalAdapter journal;
     private RestrictedLocalSigningAuditOutboxAdapter signingOutbox;
     private SigningResultJournalKeyProvider journalKeyProvider;
     private CountingPolicyDenialDurability denialDurability;
-    private CountingJournalDurability journalDurability;
+
     private CountingAuditDurability signingAuditDurability;
     private PolicyEnforcedAuditedSignContentUseCase useCase;
     private RuntimeException releasedFailure;
@@ -289,8 +290,7 @@ public class KmsKeyPolicyGateSteps {
     @Then("no ADR {word} journal reservation or KEY_SIGNING_INTENT is committed")
     public void noAdrSigningMutation(String adrNumber) throws IOException {
         assertEquals("0011", adrNumber);
-        assertEquals(0, journalDurability.reservationCommitForces);
-        assertEquals(0, journalDurability.terminalCommitForces);
+        assertTrue(journal.findCommittedOperation(SIGNING_OPERATION_ID).isEmpty());
         assertEquals(0, signingAuditDurability.fileForces);
         assertArrayEquals(journalBefore, Files.readAllBytes(journal.journalPath()));
         assertArrayEquals(signingAuditBefore, Files.readAllBytes(signingOutbox.outboxPath()));
@@ -354,9 +354,8 @@ public class KmsKeyPolicyGateSteps {
                 return keys.keyIdentifier().equals(keyIdentifier) ? keys : null;
             }
         };
-        journalDurability = new CountingJournalDurability();
-        journal = new RestrictedLocalSigningResultJournalAdapter(
-                fixtureRoot.resolve("signing-journal"), journalKeyProvider, journalDurability);
+        journal = new EventSourcingSigningResultJournalAdapter(
+                fixtureRoot.resolve("signing-journal"), journalKeyProvider, new SecureRandom());
         signingAuditDurability = new CountingAuditDurability();
         signingOutbox = new RestrictedLocalSigningAuditOutboxAdapter(
                 fixtureRoot.resolve("signing-outbox"), signingAuditDurability);
@@ -505,8 +504,6 @@ public class KmsKeyPolicyGateSteps {
             assertEquals(1, custodyReads);
         }
         assertEquals(0, providerInvocations);
-        assertEquals(0, journalDurability.reservationCommitForces);
-        assertEquals(0, journalDurability.terminalCommitForces);
         assertEquals(0, signingAuditDurability.fileForces);
     }
 
@@ -631,44 +628,7 @@ public class KmsKeyPolicyGateSteps {
         }
     }
 
-    private static final class CountingJournalDurability implements SigningResultJournalDurability {
-        private final FileChannelSigningResultJournalDurability delegate =
-                new FileChannelSigningResultJournalDurability();
-        private int reservationCommitForces;
-        private int terminalCommitForces;
 
-        private void reset() {
-            reservationCommitForces = 0;
-            terminalCommitForces = 0;
-        }
-
-        @Override
-        public void forceFile(FileChannel channel) throws IOException {
-            delegate.forceFile(channel);
-        }
-
-        @Override
-        public void forceReservedCapacity(FileChannel channel) throws IOException {
-            delegate.forceReservedCapacity(channel);
-        }
-
-        @Override
-        public void forceReservationCommit(FileChannel channel) throws IOException {
-            reservationCommitForces++;
-            delegate.forceReservationCommit(channel);
-        }
-
-        @Override
-        public void forceTerminalCommit(FileChannel channel) throws IOException {
-            terminalCommitForces++;
-            delegate.forceTerminalCommit(channel);
-        }
-
-        @Override
-        public void forceDirectory(Path directory) throws IOException {
-            delegate.forceDirectory(directory);
-        }
-    }
 
     private static final class CountingAuditDurability implements AuditOutboxDurability {
         private final FileChannelAuditOutboxDurability delegate =

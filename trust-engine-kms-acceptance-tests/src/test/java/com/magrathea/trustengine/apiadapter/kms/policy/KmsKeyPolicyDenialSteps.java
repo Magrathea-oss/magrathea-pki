@@ -22,7 +22,7 @@ import com.magrathea.trustengine.infrastructure.kms.audit.FileChannelAuditOutbox
 import com.magrathea.trustengine.infrastructure.kms.custody.FileChannelCustodyPublicationDurability;
 import com.magrathea.trustengine.infrastructure.kms.audit.FileChannelPolicyDenialOutboxDurability;
 import com.magrathea.trustengine.infrastructure.kms.custody.FileChannelRecoveryIndexDurability;
-import com.magrathea.trustengine.infrastructure.kms.signing.durability.FileChannelSigningResultJournalDurability;
+
 import com.magrathea.trustengine.infrastructure.kms.signing.JcaContentSigningAdapter;
 import com.magrathea.trustengine.infrastructure.kms.lifecycle.PlainFileKeyStoreAdapter;
 import com.magrathea.trustengine.infrastructure.kms.lifecycle.PlainFileKeyStoreConfiguration;
@@ -31,8 +31,9 @@ import com.magrathea.trustengine.infrastructure.kms.signing.segment.RestrictedLo
 import com.magrathea.trustengine.infrastructure.kms.audit.RestrictedLocalKeyAuditOutboxAdapter;
 import com.magrathea.trustengine.infrastructure.kms.audit.RestrictedLocalPolicyDenialAuditOutboxAdapter;
 import com.magrathea.trustengine.infrastructure.kms.audit.RestrictedLocalSigningAuditOutboxAdapter;
-import com.magrathea.trustengine.infrastructure.kms.signing.RestrictedLocalSigningResultJournalAdapter;
-import com.magrathea.trustengine.infrastructure.kms.signing.durability.SigningResultJournalDurability;
+import com.magrathea.trustengine.infrastructure.kms.journal.EventSourcingSigningResultJournalAdapter;
+import java.security.SecureRandom;
+
 import com.magrathea.trustengine.kms.key.KeyHandle;
 import com.magrathea.trustengine.kms.key.KmsKeyAlgorithm;
 import com.magrathea.trustengine.kms.key.KmsKeyUsage;
@@ -51,8 +52,8 @@ import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import java.io.IOException;
-import java.nio.ByteBuffer;
-import java.nio.channels.FileChannel;
+
+
 import java.nio.file.Files;
 import java.nio.file.LinkOption;
 import java.nio.file.Path;
@@ -95,9 +96,9 @@ public class KmsKeyPolicyDenialSteps {
     private PlainFileKeyStoreAdapter custody;
     private DenialDurability denialDurability;
     private RestrictedLocalPolicyDenialAuditOutboxAdapter denialOutbox;
-    private RestrictedLocalSigningResultJournalAdapter journal;
+    private EventSourcingSigningResultJournalAdapter journal;
     private RestrictedLocalSigningAuditOutboxAdapter signingOutbox;
-    private CountingJournalDurability journalDurability;
+
     private CountingAuditDurability signingAuditDurability;
     private CountingClock clock;
     private byte[] denialBytesBefore;
@@ -208,9 +209,9 @@ public class KmsKeyPolicyDenialSteps {
                 return keys.keyIdentifier().equals(keyIdentifier) ? keys : null;
             }
         };
-        journalDurability = new CountingJournalDurability();
-        journal = new RestrictedLocalSigningResultJournalAdapter(
-                fixtureRoot.resolve("signing-journal"), keyProvider, journalDurability);
+
+        journal = new EventSourcingSigningResultJournalAdapter(
+                fixtureRoot.resolve("signing-journal"), keyProvider, new SecureRandom());
         signingAuditDurability = new CountingAuditDurability();
         signingOutbox = new RestrictedLocalSigningAuditOutboxAdapter(
                 fixtureRoot.resolve("signing-outbox"), signingAuditDurability);
@@ -247,7 +248,7 @@ public class KmsKeyPolicyDenialSteps {
 
         journalBytesBefore = Files.readAllBytes(journal.journalPath());
         signingAuditBytesBefore = Files.readAllBytes(signingOutbox.outboxPath());
-        journalDurability.reset();
+
         signingAuditDurability.reset();
         protocolOrder.clear();
         denialDurability.protocolOrder = protocolOrder;
@@ -368,8 +369,7 @@ public class KmsKeyPolicyDenialSteps {
     @Then("no ADR {word} signing-journal reservation, KEY_SIGNING_INTENT, or terminal signing result is created")
     public void noSigningStoreMutation(String adrNumber) throws IOException {
         assertEquals("0011", adrNumber);
-        assertEquals(0, journalDurability.reservationCommitForces);
-        assertEquals(0, journalDurability.terminalCommitForces);
+        assertTrue(journal.findCommittedOperation(SIGNING_OPERATION_ID).isEmpty());
         assertEquals(0, signingAuditDurability.fileForces);
         assertArrayEquals(journalBytesBefore, Files.readAllBytes(journal.journalPath()));
         assertArrayEquals(signingAuditBytesBefore, Files.readAllBytes(signingOutbox.outboxPath()));
@@ -559,44 +559,7 @@ public class KmsKeyPolicyDenialSteps {
         }
     }
 
-    private static final class CountingJournalDurability implements SigningResultJournalDurability {
-        private final FileChannelSigningResultJournalDurability delegate =
-                new FileChannelSigningResultJournalDurability();
-        private int reservationCommitForces;
-        private int terminalCommitForces;
 
-        private void reset() {
-            reservationCommitForces = 0;
-            terminalCommitForces = 0;
-        }
-
-        @Override
-        public void forceFile(FileChannel channel) throws IOException {
-            delegate.forceFile(channel);
-        }
-
-        @Override
-        public void forceReservedCapacity(FileChannel channel) throws IOException {
-            delegate.forceReservedCapacity(channel);
-        }
-
-        @Override
-        public void forceReservationCommit(FileChannel channel) throws IOException {
-            reservationCommitForces++;
-            delegate.forceReservationCommit(channel);
-        }
-
-        @Override
-        public void forceTerminalCommit(FileChannel channel) throws IOException {
-            terminalCommitForces++;
-            delegate.forceTerminalCommit(channel);
-        }
-
-        @Override
-        public void forceDirectory(Path directory) throws IOException {
-            delegate.forceDirectory(directory);
-        }
-    }
 
     private static final class CountingAuditDurability implements AuditOutboxDurability {
         private final FileChannelAuditOutboxDurability delegate =

@@ -3,7 +3,7 @@ package com.magrathea.trustengine.apiadapter.kms;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import com.magrathea.trustengine.infrastructure.kms.signing.RestrictedLocalSigningResultJournalAdapter;
+import com.magrathea.trustengine.infrastructure.kms.journal.EventSourcingSigningResultJournalAdapter;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -16,7 +16,7 @@ final class LogicalSigningJournalEvidence {
     private LogicalSigningJournalEvidence() {
     }
 
-    static Map<String, byte[]> snapshot(RestrictedLocalSigningResultJournalAdapter journal)
+    static Map<String, byte[]> snapshot(EventSourcingSigningResultJournalAdapter journal)
             throws IOException {
         Map<String, byte[]> snapshot = new LinkedHashMap<>();
         for (Path path : journal.logicalJournalPaths()) {
@@ -25,7 +25,7 @@ final class LogicalSigningJournalEvidence {
         return Map.copyOf(snapshot);
     }
 
-    static byte[] allBytes(RestrictedLocalSigningResultJournalAdapter journal)
+    static byte[] allBytes(EventSourcingSigningResultJournalAdapter journal)
             throws IOException {
         ByteArrayOutputStream bytes = new ByteArrayOutputStream();
         for (Map.Entry<String, byte[]> entry : snapshot(journal).entrySet()) {
@@ -38,7 +38,7 @@ final class LogicalSigningJournalEvidence {
 
     static void assertUnchanged(
             Map<String, byte[]> expected,
-            RestrictedLocalSigningResultJournalAdapter actual) throws IOException {
+            EventSourcingSigningResultJournalAdapter actual) throws IOException {
         Map<String, byte[]> actualSnapshot = snapshot(actual);
         assertEquals(expected.keySet(), actualSnapshot.keySet());
         expected.forEach((name, bytes) -> assertArrayEquals(bytes, actualSnapshot.get(name), name));
