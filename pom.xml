@@ -49,6 +49,8 @@
         <module>trust-engine-kms-domain</module>
         <module>trust-engine-kms-application</module>
         <module>trust-engine-kms-infrastructure</module>
+        <module>trust-engine-kms-repository</module>
+        <module>trust-engine-kms-journal-es</module>
         <module>trust-engine-kms-acceptance-tests</module>
         <module>trust-engine-x509-domain</module>
         <module>trust-engine-x509-application</module>
@@ -74,6 +76,13 @@
                 <groupId>net.java.dev.jna</groupId>
                 <artifactId>jna</artifactId>
                 <version>${jna.version}</version>
+            </dependency>
+
+            <!-- Reactor -->
+            <dependency>
+                <groupId>io.projectreactor</groupId>
+                <artifactId>reactor-core</artifactId>
+                <version>3.7.3</version>
             </dependency>
 
             <!-- YAML -->
@@ -145,6 +154,16 @@
             <dependency>
                 <groupId>com.magrathea</groupId>
                 <artifactId>trust-engine-kms-infrastructure</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.magrathea</groupId>
+                <artifactId>trust-engine-kms-repository</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.magrathea</groupId>
+                <artifactId>trust-engine-kms-journal-es</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
