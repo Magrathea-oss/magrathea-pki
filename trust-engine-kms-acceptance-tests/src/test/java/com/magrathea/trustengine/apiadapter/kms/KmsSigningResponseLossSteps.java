@@ -7,7 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
 import com.magrathea.trustengine.application.kms.signing.AuditedSignContentUseCase;
-import com.magrathea.trustengine.application.kms.signing.CommittedAuditedSigningOperation;
+import com.magrathea.trustengine.kms.signing.journal.SigningJournalEvent;
 import com.magrathea.trustengine.application.kms.signing.ContentSigningAlgorithm;
 import com.magrathea.trustengine.application.kms.lifecycle.GenerateKeyCommand;
 import com.magrathea.trustengine.application.kms.lifecycle.GenerateKeyUseCase;
@@ -73,7 +73,7 @@ public class KmsSigningResponseLossSteps {
     private SigningResultJournalKeyProvider keyProvider;
     private RestrictedLocalSigningResultJournalAdapter journal;
     private RestrictedLocalSigningAuditOutboxAdapter outbox;
-    private CommittedAuditedSigningOperation committedOperation;
+    private SigningJournalEvent.SigningCommitted committedOperation;
     private List<SigningAuditEvent> committedEvents;
     private byte[] lostResponse;
     private Map<String, byte[]> recordedJournalBytes = Map.of();

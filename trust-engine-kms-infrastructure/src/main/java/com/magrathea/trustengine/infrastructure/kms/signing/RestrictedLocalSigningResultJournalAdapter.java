@@ -1,5 +1,6 @@
 package com.magrathea.trustengine.infrastructure.kms.signing;
 import com.magrathea.trustengine.application.kms.signing.*;
+import com.magrathea.trustengine.kms.signing.journal.SigningJournalEvent;
 import com.magrathea.trustengine.infrastructure.kms.signing.durability.FileChannelSigningResultJournalDurability;
 import com.magrathea.trustengine.infrastructure.kms.signing.durability.SigningResultJournalFailure;
 import com.magrathea.trustengine.infrastructure.kms.signing.journal.JournalOperations;
@@ -38,11 +39,11 @@ public final class RestrictedLocalSigningResultJournalAdapter implements Signing
 	public String reserveAudited(SigningRequestBinding b, Instant irt) { return ops.appendReservation(b, irt); }
 	public void commit(SigningRequestBinding b, SigningTerminalResult r) { ops.appendTerminal(b, r, null, null, null); }
 	public String commitAudited(SigningRequestBinding b, SigningTerminalResult r, String ic, Instant irt, Instant ct) { return ops.appendTerminal(b, r, ic, irt, ct); }
-	public Optional<CommittedSigningReservation> findCommittedReservation(SigningRequestBinding b) { return ops.findCommittedReservation(b); }
+	public Optional<SigningJournalEvent.SigningSlotReserved> findCommittedReservation(SigningRequestBinding b) { return ops.findCommittedReservation(b); }
 	public Optional<String> retainedKeyIdentifier(SigningOperationId oid) { return ops.retainedKeyIdentifier(oid); }
 	public Optional<Instant> retainedInitialRequestTime(SigningOperationId oid) { return ops.retainedInitialRequestTime(oid); }
-	public Optional<CommittedSigningOperation> findCommittedOperation(SigningOperationId oid) { return ops.findCommittedOperation(oid); }
-	public Optional<CommittedAuditedSigningOperation> findCommittedAuditedOperation(SigningOperationId oid) { return ops.findCommittedAuditedOperation(oid); }
+	public Optional<SigningJournalEvent.SigningCommitted> findCommittedOperation(SigningOperationId oid) { return ops.findCommittedOperation(oid); }
+	public Optional<SigningJournalEvent.SigningCommitted> findCommittedAuditedOperation(SigningOperationId oid) { return ops.findCommittedAuditedOperation(oid); }
 	public SigningTerminalResult committedResult(SigningRequestBinding b) { return ops.committedResult(b); }
 	public Path journalPath() { return ops.journalPath(); }
 	public long maximumJournalBytes() { return ops.maximumJournalBytes(); }

@@ -3,6 +3,7 @@ package com.magrathea.trustengine.application.kms.signing;
 import com.magrathea.trustengine.kms.signing.SigningOperationId;
 import com.magrathea.trustengine.kms.signing.SigningRequestBinding;
 import com.magrathea.trustengine.kms.signing.SigningTerminalResult;
+import com.magrathea.trustengine.kms.signing.journal.SigningJournalEvent;
 import java.time.Instant;
 import java.util.Optional;
 /**
@@ -35,7 +36,7 @@ public interface SigningResultJournal {
             Instant completionTime);
 
     /** Finds and authenticates an exact durable reservation without changing the journal. */
-    Optional<CommittedSigningReservation> findCommittedReservation(SigningRequestBinding binding);
+    Optional<SigningJournalEvent.SigningSlotReserved> findCommittedReservation(SigningRequestBinding binding);
 
     /**
      * Finds the exact versioned key identifier retained for an occupied operation identity.
@@ -52,10 +53,10 @@ public interface SigningResultJournal {
     Optional<Instant> retainedInitialRequestTime(SigningOperationId operationId);
 
     /** Finds a complete authenticated binding and terminal result without changing the journal. */
-    Optional<CommittedSigningOperation> findCommittedOperation(SigningOperationId operationId);
+    Optional<SigningJournalEvent.SigningCommitted> findCommittedOperation(SigningOperationId operationId);
 
     /** Finds a complete successful-protocol record with all three cross-store commitments. */
-    Optional<CommittedAuditedSigningOperation> findCommittedAuditedOperation(
+    Optional<SigningJournalEvent.SigningCommitted> findCommittedAuditedOperation(
             SigningOperationId operationId);
 
     SigningTerminalResult committedResult(SigningRequestBinding binding);

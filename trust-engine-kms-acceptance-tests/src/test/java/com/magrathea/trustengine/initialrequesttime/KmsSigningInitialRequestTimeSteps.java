@@ -8,8 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.magrathea.trustengine.application.kms.signing.AuditedSignContentUseCase;
-import com.magrathea.trustengine.application.kms.signing.CommittedAuditedSigningOperation;
-import com.magrathea.trustengine.application.kms.signing.CommittedSigningReservation;
+import com.magrathea.trustengine.kms.signing.journal.SigningJournalEvent;
 import com.magrathea.trustengine.application.kms.signing.ContentSigningAlgorithm;
 import com.magrathea.trustengine.application.kms.lifecycle.GenerateKeyCommand;
 import com.magrathea.trustengine.application.kms.lifecycle.GenerateKeyUseCase;
@@ -88,8 +87,8 @@ public final class KmsSigningInitialRequestTimeSteps {
     private AuditedSignContentUseCase useCase;
     private int providerInvocations;
     private byte[] signature;
-    private CommittedSigningReservation reservation;
-    private CommittedAuditedSigningOperation operation;
+    private SigningJournalEvent.SigningSlotReserved reservation;
+    private SigningJournalEvent.SigningCommitted operation;
     private List<SigningAuditEvent> events;
     private Map<String, byte[]> recordedJournalBytes;
     private byte[] recordedOutboxBytes;
@@ -247,7 +246,7 @@ public final class KmsSigningInitialRequestTimeSteps {
     @Then("the exact result is replayed with the original initial and completion times unchanged")
     public void replayPreservesExactResultAndTimes() {
         assertArrayEquals(signature, replayedSignature);
-        CommittedAuditedSigningOperation replayed =
+        SigningJournalEvent.SigningCommitted replayed =
                 journal.findCommittedAuditedOperation(OPERATION_ID).orElseThrow();
         assertEquals(initialRequestTime, replayed.initialRequestTime());
         assertEquals(completionTime, replayed.completionTime());
@@ -286,7 +285,7 @@ public final class KmsSigningInitialRequestTimeSteps {
     }
 
     private com.magrathea.trustengine.kms.signing.SigningRequestBinding operationBinding() {
-        CommittedAuditedSigningOperation existing = journal == null
+        SigningJournalEvent.SigningCommitted existing = journal == null
                 ? null
                 : journal.findCommittedAuditedOperation(OPERATION_ID).orElse(null);
         if (existing != null) {

@@ -11,8 +11,7 @@ import static org.junit.jupiter.api.Assertions.fail;
 
 import com.magrathea.trustengine.application.kms.signing.AuditedSignContentUseCase;
 import com.magrathea.trustengine.application.kms.signing.AuditedSigningProtocolLock;
-import com.magrathea.trustengine.application.kms.signing.CommittedAuditedSigningOperation;
-import com.magrathea.trustengine.application.kms.signing.CommittedSigningOperation;
+import com.magrathea.trustengine.kms.signing.journal.SigningJournalEvent;
 import com.magrathea.trustengine.application.kms.signing.ContentSigningAlgorithm;
 import com.magrathea.trustengine.application.kms.signing.ContentSigningProviderPort;
 import com.magrathea.trustengine.application.kms.lifecycle.GenerateKeyCommand;
@@ -488,7 +487,7 @@ public class KmsSigningResultJournalSteps {
                 originalContent);
         assertEquals(1, providerInvocations);
 
-        CommittedAuditedSigningOperation initialCommitted = journal
+        SigningJournalEvent.SigningCommitted initialCommitted = journal
                 .findCommittedAuditedOperation(new SigningOperationId(operationId))
                 .orElseThrow();
         binding = initialCommitted.binding();
@@ -1014,14 +1013,14 @@ public class KmsSigningResultJournalSteps {
     public void reopeningBothStoresYieldsOriginalBindingAndResult() throws IOException {
         RestrictedLocalSigningResultJournalAdapter reopenedJournal =
                 new RestrictedLocalSigningResultJournalAdapter(journalDirectory, keyProvider);
-        CommittedSigningOperation reopened = reopenedJournal
+        SigningJournalEvent.SigningCommitted reopened = reopenedJournal
                 .findCommittedOperation(binding.operationId())
                 .orElseThrow(() -> new AssertionError("Committed signing operation is missing"));
         assertEquals(binding, reopened.binding());
         assertEquals(exactResult, reopened.terminalResult());
         assertEquals(exactResult, reopenedJournal.committedResult(binding));
 
-        CommittedAuditedSigningOperation reopenedAudited = reopenedJournal
+        SigningJournalEvent.SigningCommitted reopenedAudited = reopenedJournal
                 .findCommittedAuditedOperation(binding.operationId())
                 .orElseThrow(() -> new AssertionError("Audited signing operation is missing"));
         assertEquals(binding, reopenedAudited.binding());

@@ -17,6 +17,7 @@ import com.magrathea.trustengine.kms.signing.SigningSuccessResult;
 import com.magrathea.trustengine.kms.signing.SigningTerminalOutcome;
 import com.magrathea.trustengine.kms.signing.SigningTerminalResult;
 import com.magrathea.trustengine.kms.signing.SigningUncertainResult;
+import com.magrathea.trustengine.kms.signing.journal.SigningJournalEvent;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.List;
@@ -114,7 +115,7 @@ public final class RecoverAuditedSigningUseCase {
                         exactContent,
                         retainedKeyIdentifier);
 
-        CommittedSigningReservation reservation =
+        SigningJournalEvent.SigningSlotReserved reservation =
                 journal.findCommittedReservation(binding).orElse(null);
         List<SigningAuditEvent> events = audit.readSigningCommitted();
         List<SigningAuditEvent> operationEvents = events.stream()
@@ -129,7 +130,7 @@ public final class RecoverAuditedSigningUseCase {
         }
 
         SigningIntentAuditEvent intent = findIntent(binding, reservation, operationEvents);
-        CommittedAuditedSigningOperation terminal =
+        SigningJournalEvent.SigningCommitted terminal =
                 journal.findCommittedAuditedOperation(operationId).orElse(null);
         if (intent == null) {
             if (terminal != null || !operationEvents.isEmpty()) {
@@ -183,7 +184,7 @@ public final class RecoverAuditedSigningUseCase {
 
     private SigningIntentAuditEvent findIntent(
             SigningRequestBinding binding,
-            CommittedSigningReservation reservation,
+            SigningJournalEvent.SigningSlotReserved reservation,
             List<SigningAuditEvent> operationEvents) {
         SigningAuditEventId intentId = new SigningAuditEventId(
                 binding.operationId(), SigningAuditEventPhase.INTENT);
@@ -208,9 +209,9 @@ public final class RecoverAuditedSigningUseCase {
     }
 
     private static void requireExactTerminalBinding(
-            CommittedAuditedSigningOperation terminal,
+            SigningJournalEvent.SigningCommitted terminal,
             SigningRequestBinding binding,
-            CommittedSigningReservation reservation,
+            SigningJournalEvent.SigningSlotReserved reservation,
             String intentCommitment) {
         SigningRequestBindingRelation relation = terminal.binding().relationTo(binding);
         if (relation == SigningRequestBindingRelation.OPERATION_ID_CONFLICT) {
@@ -227,7 +228,7 @@ public final class RecoverAuditedSigningUseCase {
     private void appendMissingTerminalAudit(
             SigningRequestBinding binding,
             SigningTerminalResult result,
-            CommittedAuditedSigningOperation terminal) {
+            SigningJournalEvent.SigningCommitted terminal) {
         SigningAuditEventId eventId = terminalEventId(binding.operationId());
         String resultCommitment = terminal.terminalResultCommitment();
         if (result instanceof SigningSuccessResult) {
@@ -275,7 +276,7 @@ public final class RecoverAuditedSigningUseCase {
             List<SigningAuditEvent> terminalEvents,
             SigningRequestBinding binding,
             SigningTerminalResult result,
-            CommittedAuditedSigningOperation terminal) {
+            SigningJournalEvent.SigningCommitted terminal) {
         if (terminalEvents.size() != 1) {
             throw new SigningJournalIntegrityException();
         }

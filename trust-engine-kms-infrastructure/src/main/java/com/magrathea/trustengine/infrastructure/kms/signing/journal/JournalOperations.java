@@ -1,5 +1,6 @@
 package com.magrathea.trustengine.infrastructure.kms.signing.journal;
 import com.magrathea.trustengine.application.kms.signing.*;
+import com.magrathea.trustengine.kms.signing.journal.SigningJournalEvent;
 import com.magrathea.trustengine.infrastructure.kms.signing.durability.FileChannelSigningResultJournalDurability;
 import com.magrathea.trustengine.infrastructure.kms.signing.durability.SigningResultJournalFailure;
 import com.magrathea.trustengine.kms.signing.*;
@@ -42,11 +43,11 @@ public final class JournalOperations {
 	}
 	public String appendReservation(SigningRequestBinding b, Instant irt) { return withLock(ch -> reserve.appendReservation(b, irt, ch)); }
 	public String appendTerminal(SigningRequestBinding b, SigningTerminalResult r, String ic, Instant irt, Instant ct) { return withLock(ch -> commit.appendTerminal(b, r, ic, irt, ct, ch)); }
-	public Optional<CommittedSigningReservation> findCommittedReservation(SigningRequestBinding b) { return withLock(ch -> query.findCommittedReservation(b, ch)); }
+	public Optional<SigningJournalEvent.SigningSlotReserved> findCommittedReservation(SigningRequestBinding b) { return withLock(ch -> query.findCommittedReservation(b, ch)); }
 	public Optional<String> retainedKeyIdentifier(SigningOperationId oid) { return withLock(ch -> query.retainedKeyIdentifier(oid, ch)); }
 	public Optional<Instant> retainedInitialRequestTime(SigningOperationId oid) { return withLock(ch -> query.retainedInitialRequestTime(oid, ch)); }
-	public Optional<CommittedSigningOperation> findCommittedOperation(SigningOperationId oid) { return withLock(ch -> query.findCommittedOperation(oid, ch)); }
-	public Optional<CommittedAuditedSigningOperation> findCommittedAuditedOperation(SigningOperationId oid) { return withLock(ch -> query.findCommittedAuditedOperation(oid, ch)); }
+	public Optional<SigningJournalEvent.SigningCommitted> findCommittedOperation(SigningOperationId oid) { return withLock(ch -> query.findCommittedOperation(oid, ch)); }
+	public Optional<SigningJournalEvent.SigningCommitted> findCommittedAuditedOperation(SigningOperationId oid) { return withLock(ch -> query.findCommittedAuditedOperation(oid, ch)); }
 	public SigningTerminalResult committedResult(SigningRequestBinding b) { return withLock(ch -> query.committedResult(b, ch)); }
 	public Path journalPath() { return misc.journalPath(journal); }
 	public long maximumJournalBytes() { return misc.maximumJournalBytes(); }

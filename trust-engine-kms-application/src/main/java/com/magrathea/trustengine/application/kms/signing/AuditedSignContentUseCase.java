@@ -16,6 +16,7 @@ import com.magrathea.trustengine.kms.signing.SigningScheme;
 import com.magrathea.trustengine.kms.signing.SigningSuccessResult;
 import com.magrathea.trustengine.kms.signing.SigningTerminalOutcome;
 import com.magrathea.trustengine.kms.signing.SigningUncertainResult;
+import com.magrathea.trustengine.kms.signing.journal.SigningJournalEvent;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.List;
@@ -199,7 +200,7 @@ public final class AuditedSignContentUseCase {
 
         newOperationAdmission.run();
         checkpointPort.reached(AuditedSigningCheckpoint.BEFORE_RESERVATION_COMMIT);
-        CommittedSigningReservation existingReservation =
+        SigningJournalEvent.SigningSlotReserved existingReservation =
                 journal.findCommittedReservation(binding).orElse(null);
         Instant retainedInitialRequestTime = existingReservation == null
                 ? journal.retainedInitialRequestTime(operationId).orElse(null)
@@ -294,7 +295,7 @@ public final class AuditedSignContentUseCase {
     }
 
     private byte[] replayCommittedTerminalResult(SigningRequestBinding requestedBinding) {
-        CommittedAuditedSigningOperation committed = journal
+        SigningJournalEvent.SigningCommitted committed = journal
                 .findCommittedAuditedOperation(requestedBinding.operationId())
                 .orElse(null);
         if (committed == null) {
@@ -327,7 +328,7 @@ public final class AuditedSignContentUseCase {
     }
 
     private void requireMatchingIntent(
-            CommittedAuditedSigningOperation committed,
+            SigningJournalEvent.SigningCommitted committed,
             SigningRequestBinding requestedBinding,
             List<SigningAuditEvent> events) {
         SigningAuditEventId intentId = new SigningAuditEventId(
@@ -350,7 +351,7 @@ public final class AuditedSignContentUseCase {
     }
 
     private static void requireMatchingSuccess(
-            CommittedAuditedSigningOperation committed,
+            SigningJournalEvent.SigningCommitted committed,
             SigningRequestBinding requestedBinding,
             List<SigningAuditEvent> events) {
         SigningAuditEventId terminalId = new SigningAuditEventId(
@@ -373,7 +374,7 @@ public final class AuditedSignContentUseCase {
     }
 
     private static void requireMatchingFailure(
-            CommittedAuditedSigningOperation committed,
+            SigningJournalEvent.SigningCommitted committed,
             SigningRequestBinding requestedBinding,
             SigningFailureResult failure,
             List<SigningAuditEvent> events) {
@@ -397,7 +398,7 @@ public final class AuditedSignContentUseCase {
     }
 
     private static void requireMatchingUncertain(
-            CommittedAuditedSigningOperation committed,
+            SigningJournalEvent.SigningCommitted committed,
             SigningRequestBinding requestedBinding,
             List<SigningAuditEvent> events) {
         SigningAuditEventId terminalId = new SigningAuditEventId(

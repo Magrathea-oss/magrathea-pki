@@ -10,7 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.magrathea.trustengine.application.kms.signing.AuditedSignContentUseCase;
 import com.magrathea.trustengine.application.kms.signing.AuditedSigningCheckpoint;
-import com.magrathea.trustengine.application.kms.signing.CommittedAuditedSigningOperation;
+import com.magrathea.trustengine.kms.signing.journal.SigningJournalEvent;
 import com.magrathea.trustengine.application.kms.signing.ContentSigningAlgorithm;
 import com.magrathea.trustengine.application.kms.lifecycle.GenerateKeyCommand;
 import com.magrathea.trustengine.application.kms.lifecycle.GenerateKeyResult;
@@ -386,7 +386,7 @@ public final class KmsSigningProcessLockSteps {
 
     @Then("process A's exact DER-encoded ECDSA-Sig-Value is durably committed in the encrypted journal")
     public void exactDerSignatureIsCommitted() throws Exception {
-        CommittedAuditedSigningOperation operation =
+        SigningJournalEvent.SigningCommitted operation =
                 journal.findCommittedAuditedOperation(operationA).orElseThrow();
         byte[] exactStored = assertInstanceOf(SigningSuccessResult.class, operation.terminalResult())
                 .derSignature();
@@ -431,7 +431,7 @@ public final class KmsSigningProcessLockSteps {
     public void reopenedJournalContainsOnlyProcessA() {
         RestrictedLocalSigningResultJournalAdapter reopened =
                 new RestrictedLocalSigningResultJournalAdapter(journalDirectory, keyProvider);
-        CommittedAuditedSigningOperation processA =
+        SigningJournalEvent.SigningCommitted processA =
                 reopened.findCommittedAuditedOperation(operationA).orElseThrow();
         assertEquals(operationA, processA.binding().operationId());
         assertTrue(processA.reservationCommitment().matches("[0-9a-f]{64}"));

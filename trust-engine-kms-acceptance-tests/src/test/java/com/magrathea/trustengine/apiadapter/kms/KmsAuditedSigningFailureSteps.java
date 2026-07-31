@@ -9,7 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.magrathea.trustengine.application.kms.signing.AuditedSignContentUseCase;
-import com.magrathea.trustengine.application.kms.signing.CommittedAuditedSigningOperation;
+import com.magrathea.trustengine.kms.signing.journal.SigningJournalEvent;
 import com.magrathea.trustengine.application.kms.signing.ContentSigningAlgorithm;
 import com.magrathea.trustengine.application.kms.signing.ContentSigningProviderPort;
 import com.magrathea.trustengine.application.kms.lifecycle.GenerateKeyCommand;
@@ -92,7 +92,7 @@ public class KmsAuditedSigningFailureSteps {
     private SigningResultJournalKeyProvider keyProvider;
     private RestrictedLocalSigningResultJournalAdapter journal;
     private RestrictedLocalSigningAuditOutboxAdapter signingOutbox;
-    private CommittedAuditedSigningOperation committedOperation;
+    private SigningJournalEvent.SigningCommitted committedOperation;
     private List<SigningAuditEvent> events = List.of();
     private SigningProviderFailureException releasedFailure;
     private byte[] privateKeyBytes;

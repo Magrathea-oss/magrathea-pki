@@ -8,7 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.magrathea.trustengine.application.kms.signing.AuditedSignContentUseCase;
-import com.magrathea.trustengine.application.kms.signing.CommittedAuditedSigningOperation;
+import com.magrathea.trustengine.kms.signing.journal.SigningJournalEvent;
 import com.magrathea.trustengine.application.kms.signing.ContentSigningAlgorithm;
 import com.magrathea.trustengine.application.kms.signing.ContentSigningProviderPort;
 import com.magrathea.trustengine.application.kms.lifecycle.GenerateKeyCommand;
@@ -110,7 +110,7 @@ public class KmsAuditedSignContentSteps {
     private Map<String, byte[]> journalBytesAfterSuccess = Map.of();
     private byte[] outboxBytesAfterSuccess;
     private List<SigningAuditEvent> signingEvents = List.of();
-    private CommittedAuditedSigningOperation committedOperation;
+    private SigningJournalEvent.SigningCommitted committedOperation;
     private int providerInvocations;
     private int journalProtocolForces;
     private int auditProtocolForces;
@@ -383,7 +383,7 @@ public class KmsAuditedSignContentSteps {
                 new RestrictedLocalSigningResultJournalAdapter(journalDirectory, keyProvider);
         RestrictedLocalSigningAuditOutboxAdapter reopenedOutbox =
                 new RestrictedLocalSigningAuditOutboxAdapter(signingOutboxDirectory);
-        CommittedAuditedSigningOperation reopened =
+        SigningJournalEvent.SigningCommitted reopened =
                 reopenedJournal.findCommittedAuditedOperation(operationId).orElseThrow();
         assertEquals(committedOperation, reopened);
         assertArrayEquals(
