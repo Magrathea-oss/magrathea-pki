@@ -23,10 +23,6 @@
             <artifactId>trust-engine-kms-domain</artifactId>
         </dependency>
         <dependency>
-            <groupId>com.magrathea</groupId>
-            <artifactId>trust-engine-kms-application</artifactId>
-        </dependency>
-        <dependency>
             <groupId>io.projectreactor</groupId>
             <artifactId>reactor-core</artifactId>
         </dependency>

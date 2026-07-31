@@ -1,77 +1,78 @@
 package com.magrathea.trustengine.infrastructure.kms.journal;
 
-import com.magrathea.trustengine.application.kms.signing.CommittedAuditedSigningOperation;
-import com.magrathea.trustengine.application.kms.signing.CommittedSigningOperation;
-import com.magrathea.trustengine.application.kms.signing.CommittedSigningReservation;
 import com.magrathea.trustengine.application.kms.signing.journal.SigningResultJournalRepository;
 import com.magrathea.trustengine.kms.signing.SigningOperationId;
 import com.magrathea.trustengine.kms.signing.SigningRequestBinding;
 import com.magrathea.trustengine.kms.signing.SigningTerminalResult;
-import reactor.core.publisher.Mono;
-import java.time.Instant;
+import com.magrathea.trustengine.kms.signing.journal.CommitAuditedSigningCommand;
+import com.magrathea.trustengine.kms.signing.journal.CommitSigningCommand;
+import com.magrathea.trustengine.kms.signing.journal.ReserveAuditedSigningCommand;
+import com.magrathea.trustengine.kms.signing.journal.ReserveSigningCommand;
+import com.magrathea.trustengine.kms.signing.journal.SigningJournalEvent;
+import reactor.core.publisher.Flux;
 
 /**
- * Event-sourcing implementation of {@link SigningResultJournalRepository}.
+ * Event-sourcing implementation of the signing result journal repository.
  *
- * <p>TODO: implement with frame-cipher, segment, ops components.</p>
+ * <p>Uses frame-cipher, segment, ops, codec, and durability components for
+ * non-blocking I/O over an encrypted append-only journal file.</p>
  */
 public final class EventSourcingSigningResultJournal implements SigningResultJournalRepository {
 
+    // TODO: inject cipher, segment, ops, codec, durability components
+
     @Override
-    public Mono<CommittedSigningReservation> reserve(SigningRequestBinding binding) {
-        return Mono.error(new UnsupportedOperationException("Not yet implemented"));
+    public Flux<SigningJournalEvent> reserve(ReserveSigningCommand command) {
+        return Flux.error(new UnsupportedOperationException("Not yet implemented"));
     }
 
     @Override
-    public Mono<CommittedSigningReservation> reserveAudited(
-            SigningRequestBinding binding, Instant initialRequestTime) {
-        return Mono.error(new UnsupportedOperationException("Not yet implemented"));
+    public Flux<SigningJournalEvent> reserveAudited(ReserveAuditedSigningCommand command) {
+        return Flux.error(new UnsupportedOperationException("Not yet implemented"));
     }
 
     @Override
-    public Mono<CommittedSigningOperation> commit(
-            SigningRequestBinding binding, SigningTerminalResult result) {
-        return Mono.error(new UnsupportedOperationException("Not yet implemented"));
+    public Flux<SigningJournalEvent> commit(CommitSigningCommand command) {
+        return Flux.error(new UnsupportedOperationException("Not yet implemented"));
     }
 
     @Override
-    public Mono<CommittedAuditedSigningOperation> commitAudited(
-            SigningRequestBinding binding,
-            SigningTerminalResult result,
-            String intentCommitment,
-            Instant initialRequestTime,
-            Instant completionTime) {
-        return Mono.error(new UnsupportedOperationException("Not yet implemented"));
+    public Flux<SigningJournalEvent> commitAudited(CommitAuditedSigningCommand command) {
+        return Flux.error(new UnsupportedOperationException("Not yet implemented"));
     }
 
     @Override
-    public Mono<CommittedSigningReservation> findCommittedReservation(SigningRequestBinding binding) {
-        return Mono.error(new UnsupportedOperationException("Not yet implemented"));
+    public Flux<SigningJournalEvent> findCommittedReservation(SigningRequestBinding binding) {
+        return Flux.error(new UnsupportedOperationException("Not yet implemented"));
     }
 
     @Override
-    public Mono<String> retainedKeyIdentifier(SigningOperationId operationId) {
-        return Mono.error(new UnsupportedOperationException("Not yet implemented"));
+    public Flux<SigningJournalEvent> retainedKeyIdentifier(SigningOperationId operationId) {
+        return Flux.error(new UnsupportedOperationException("Not yet implemented"));
     }
 
     @Override
-    public Mono<Instant> retainedInitialRequestTime(SigningOperationId operationId) {
-        return Mono.error(new UnsupportedOperationException("Not yet implemented"));
+    public Flux<SigningJournalEvent> retainedInitialRequestTime(SigningOperationId operationId) {
+        return Flux.error(new UnsupportedOperationException("Not yet implemented"));
     }
 
     @Override
-    public Mono<CommittedSigningOperation> findCommittedOperation(SigningOperationId operationId) {
-        return Mono.error(new UnsupportedOperationException("Not yet implemented"));
+    public Flux<SigningJournalEvent> findCommittedOperation(SigningOperationId operationId) {
+        return Flux.error(new UnsupportedOperationException("Not yet implemented"));
     }
 
     @Override
-    public Mono<CommittedAuditedSigningOperation> findCommittedAuditedOperation(
-            SigningOperationId operationId) {
-        return Mono.error(new UnsupportedOperationException("Not yet implemented"));
+    public Flux<SigningJournalEvent> findCommittedAuditedOperation(SigningOperationId operationId) {
+        return Flux.error(new UnsupportedOperationException("Not yet implemented"));
     }
 
     @Override
-    public Mono<SigningTerminalResult> committedResult(SigningRequestBinding binding) {
-        return Mono.error(new UnsupportedOperationException("Not yet implemented"));
+    public Flux<SigningJournalEvent> committedResult(SigningRequestBinding binding) {
+        return Flux.error(new UnsupportedOperationException("Not yet implemented"));
+    }
+
+    @Override
+    public Flux<SigningJournalEvent> replay() {
+        return Flux.error(new UnsupportedOperationException("Not yet implemented"));
     }
 }

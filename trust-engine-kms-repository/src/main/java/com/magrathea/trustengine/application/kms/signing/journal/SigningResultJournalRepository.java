@@ -1,48 +1,44 @@
 package com.magrathea.trustengine.application.kms.signing.journal;
 
-import com.magrathea.trustengine.application.kms.signing.CommittedAuditedSigningOperation;
-import com.magrathea.trustengine.application.kms.signing.CommittedSigningOperation;
-import com.magrathea.trustengine.application.kms.signing.CommittedSigningReservation;
 import com.magrathea.trustengine.kms.signing.SigningOperationId;
 import com.magrathea.trustengine.kms.signing.SigningRequestBinding;
 import com.magrathea.trustengine.kms.signing.SigningTerminalResult;
-import reactor.core.publisher.Mono;
+import com.magrathea.trustengine.kms.signing.journal.CommitAuditedSigningCommand;
+import com.magrathea.trustengine.kms.signing.journal.CommitSigningCommand;
+import com.magrathea.trustengine.kms.signing.journal.ReserveAuditedSigningCommand;
+import com.magrathea.trustengine.kms.signing.journal.ReserveSigningCommand;
+import com.magrathea.trustengine.kms.signing.journal.SigningJournalEvent;
+import reactor.core.publisher.Flux;
 import java.time.Instant;
 
 /**
  * Reactive repository port for the KMS signing result journal.
  *
- * <p>All operations return {@code Mono} to enable reactive composition over event-sourcing or
- * durable-stream backends. Implementations provide the actual durability and cryptographic
- * integrity mechanics.</p>
+ * <p>All operations return {@code Flux<SigningJournalEvent>} to enable reactive composition
+ * over event-sourcing or durable-stream backends. The only subscriber is Spring WebFlux.
+ * Implementations provide the actual durability and cryptographic integrity mechanics.</p>
  */
 public interface SigningResultJournalRepository {
 
-    Mono<CommittedSigningReservation> reserve(SigningRequestBinding binding);
+    Flux<SigningJournalEvent> reserve(ReserveSigningCommand command);
 
-    Mono<CommittedSigningReservation> reserveAudited(
-            SigningRequestBinding binding, Instant initialRequestTime);
+    Flux<SigningJournalEvent> reserveAudited(ReserveAuditedSigningCommand command);
 
-    Mono<CommittedSigningOperation> commit(
-            SigningRequestBinding binding, SigningTerminalResult result);
+    Flux<SigningJournalEvent> commit(CommitSigningCommand command);
 
-    Mono<CommittedAuditedSigningOperation> commitAudited(
-            SigningRequestBinding binding,
-            SigningTerminalResult result,
-            String intentCommitment,
-            Instant initialRequestTime,
-            Instant completionTime);
+    Flux<SigningJournalEvent> commitAudited(CommitAuditedSigningCommand command);
 
-    Mono<CommittedSigningReservation> findCommittedReservation(SigningRequestBinding binding);
+    Flux<SigningJournalEvent> findCommittedReservation(SigningRequestBinding binding);
 
-    Mono<String> retainedKeyIdentifier(SigningOperationId operationId);
+    Flux<SigningJournalEvent> retainedKeyIdentifier(SigningOperationId operationId);
 
-    Mono<Instant> retainedInitialRequestTime(SigningOperationId operationId);
+    Flux<SigningJournalEvent> retainedInitialRequestTime(SigningOperationId operationId);
 
-    Mono<CommittedSigningOperation> findCommittedOperation(SigningOperationId operationId);
+    Flux<SigningJournalEvent> findCommittedOperation(SigningOperationId operationId);
 
-    Mono<CommittedAuditedSigningOperation> findCommittedAuditedOperation(
-            SigningOperationId operationId);
+    Flux<SigningJournalEvent> findCommittedAuditedOperation(SigningOperationId operationId);
 
-    Mono<SigningTerminalResult> committedResult(SigningRequestBinding binding);
+    Flux<SigningJournalEvent> committedResult(SigningRequestBinding binding);
+
+    Flux<SigningJournalEvent> replay();
 }
