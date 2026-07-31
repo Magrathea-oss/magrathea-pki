@@ -160,3 +160,17 @@ HSM and TPM are not bounded contexts. `PKCS11Adapter` and `TPMAdapter` are inter
 ## Generated Artifact Language
 
 All generated project artifacts, source-code comments, documentation, ADRs, reports, C4 descriptions, and user-facing text are written in **English**.
+
+## Reactive Repository Design
+
+Repository interfaces belong in a separate application repository module (`trust-engine-kms-repository/`) that depends ONLY on the domain module. Domain is pure and never contains `Mono`, `Flux`, `byte[]`, or serialization concerns.
+
+Application-layer repository ports follow the command → event-sourcing pattern:
+- All methods return `Flux<DomainEvent>` — never `Mono<Void>`, never `Mono<SpecificEvent>`
+- Input is a Command record; output is a Flux of DomainEvent records
+- The repository creates and returns the persisted object — never pass an empty object to be filled (anti-pattern)
+- `Mono` is used only at the HTTP response boundary (`Mono<ResponseEntity>`)
+- No `.subscribe()`, `.block()`, `.collectList()` in application code — the only subscriber is Spring WebFlux
+- Repository implementations go in a separate Maven module (e.g., `trust-engine-kms-journal-es/`)
+- `Flux` supports backpressure; `Mono` does not — therefore `Flux<DomainEvent>` is the correct return type even for operations that produce a single event
+- Domain never sees `Mono`, `Flux`, `byte[]`, or serialization concerns
