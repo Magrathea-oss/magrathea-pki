@@ -78,6 +78,13 @@
                 <version>${jna.version}</version>
             </dependency>
 
+            <!-- Spring Framework -->
+            <dependency>
+                <groupId>org.springframework</groupId>
+                <artifactId>spring-core</artifactId>
+                <version>${spring-framework.version}</version>
+            </dependency>
+
             <!-- Reactor -->
             <dependency>
                 <groupId>io.projectreactor</groupId>
