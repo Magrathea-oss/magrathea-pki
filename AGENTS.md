@@ -4,7 +4,10 @@ This repository follows **BDD-first Java development** using the `bdd-java` work
 
 ## Requirement-First Development
 
-- The executable plan is **Gherkin** (`.feature` files).
+- Story BDD uses Cucumber/Gherkin when executable living documentation is valuable.
+- Spec BDD uses javaspec for focused pure-domain behavior.
+- Do not write direct hand-written JUnit behavior tests; JUnit Platform remains runner infrastructure only.
+- The executable plan is **Gherkin** (`.feature` files) plus approved focused javaspec specifications.
 - No `PLAN.md` is maintained as a planning artifact.
 - At least one meaningful RED test must exist before production code changes.
 - A requirement is complete only when production behavior exists and semantic validation passes.
@@ -25,7 +28,7 @@ This repository follows **BDD-first Java development** using the `bdd-java` work
 Adapters follow:
 
 ```text
-extract → delegate → response
+extract -> delegate -> response
 ```
 
 Adapters must not contain:
@@ -77,7 +80,7 @@ This rule applies regardless of layer. Domain services that produce DER bytes (e
 
 ## Anti-Fake Completion Rule
 
-Do not create fake functionality or overclaim support.
+Do not create fake functionality or overclaim support. Do not claim completion for placeholder, hardcoded, no-op, config-only, compile-only, or test-double-only behavior.
 
 Use explicit status tags:
 
@@ -105,29 +108,35 @@ Missing documentation is reported with statuses:
 - Java 21 is the default language level.
 - Spring Boot 4.1.x is the runtime/application baseline.
 - Immutable domain value objects should normally use Java records unless a specific domain or tooling constraint requires a class.
+- Aggregate roots normally use final classes with identity semantics, private construction, invariant-preserving behavior, and deterministic evolution. Records are normally IDs, values, commands, events, snapshots, and projections.
+- Production Java files contain at most 50 non-Javadoc source lines and packages contain at most 10 top-level types, but semantic boundaries take priority: do not manufacture helper types or namespaces merely to satisfy counts.
+
+## DDD and Persistence Admission
+
+Before implementation, classify every proposed type as aggregate root, entity, value object, domain event, domain service, application service, immutable protocol document, projection, port, or adapter. Record identity, invariants, lifecycle, consistency boundary, and bounded-context owner.
+
+Before persistence work, classify the durable boundary as one of:
+
+- current-state repository;
+- aggregate event store;
+- write-ahead log (WAL), idempotency, or exact-result store;
+- audit-evidence store;
+- transactional outbox;
+- immutable document/artifact store; or
+- projection/read model.
+
+An aggregate event store requires a real aggregate root, stable aggregate ID, pure decision/fold, per-aggregate ordered stream, monotonic version, expected-version/CAS append, deterministic replay, typed concurrency failure, and rebuildable projections. Append-only storage or an `Event` suffix is insufficient.
+
+Do not delete or weaken a behavior-backed implementation until its replacement passes the same semantic, crash, concurrency, corruption, capacity, and recovery matrix. Compile-only success is not replacement evidence.
 
 ## Bounded Contexts
 
-KMS is the foundational upstream bounded context. X.509, SSH, and CVC are separate downstream bounded contexts and map protocol-specific intent to provider-neutral KMS contracts through explicit anti-corruption layers. KMS never depends on certificate-protocol types.
+ADR 0015 defines exactly two bounded contexts:
 
-Current behavior-backed X.509 modules:
+1. **Key Management** is upstream and owns `ManagedKey`, provider-neutral lifecycle/capability semantics, custody integration, and cryptographic-operation boundaries.
+2. **PKI** is downstream and owns certification authorities, certificate profiles, certificate issuance/revocation, protocol documents, publication, and status projections. X.509, SSH, and CVC are protocol subdomains/modules inside PKI.
 
-```
-trust-engine-x509-domain
-trust-engine-x509-application
-trust-engine-x509-infrastructure
-trust-engine-x509-acceptance-tests
-```
-
-Planned context module families are introduced only with real behavior:
-
-```
-trust-engine-kms-*
-trust-engine-cvc-*
-trust-engine-ssh-*
-```
-
-HSM and TPM are not bounded contexts. `PKCS11Adapter` and `TPMAdapter` are internal KMS infrastructure components; generic HSM and TPM devices are modeled as ContainerDb elements and are accessible only through KMS.
+PKI maps only through a PKI-owned anti-corruption layer. PKI aggregate source must not import Key Management domain types directly; it keeps only an ACL-owned opaque key reference. Key Management never imports PKI types. HSM, PKCS #11, TPM, and software custody remain internal Key Management infrastructure concerns.
 
 ## Ownership by Layer
 
@@ -154,23 +163,25 @@ HSM and TPM are not bounded contexts. `PKCS11Adapter` and `TPMAdapter` are inter
 
 - A correct typed stop is useful output and must be handed to `dataset-writer` with reproducible evidence.
 - Common stop outcomes include `FRAMEWORK_INCOHERENCE`, `SPECIFICATION_AMBIGUITY`, `DOMAIN_MODEL_INCONSISTENCY`, `BASELINE_FAILURE`, `BUILD_ENVIRONMENT_FAILURE`, `SECURITY_RISK`, `REGRESSION_DETECTED`, `CONTEXT_LIMIT_REACHED`, and `HUMAN_DECISION_REQUIRED`.
-- `spec-driven` and `story-driven` hand success, typed stops, and checkpoints to `dataset-writer` using the active bdd-java handoff contract.
+- `spec-driven` and `story-driven` return success, typed stops, and checkpoints to `bdd-java-planner` using the active handoff contract.
+- Only sealed `spec-driven` javaspec trajectories may be delegated to `dataset-writer`; story-driven/Cucumber work is never dataset input.
 - `dataset-writer` may return a validated correction request or compact resume capsule, but never modifies production, specs, Gherkin, ADRs, POMs, or adapters to make an episode valid.
 
 ## Generated Artifact Language
 
 All generated project artifacts, source-code comments, documentation, ADRs, reports, C4 descriptions, and user-facing text are written in **English**.
 
-## Reactive Repository Design
+## Reactive Application and Repository Design
 
-Repository interfaces belong in a separate application repository module (`trust-engine-kms-repository/`) that depends ONLY on the domain module. Domain is pure and never contains `Mono`, `Flux`, `byte[]`, or serialization concerns.
+Application repository/gateway ports live in dedicated application boundary modules and depend internally only on domain contracts plus the reactive API required by the port. Domain is pure and never contains `Mono`, `Flux`, `byte[]`, buffers, paths, or serialization concerns.
 
-Application-layer repository ports follow the command → event-sourcing pattern:
-- All methods return `Flux<DomainEvent>` — never `Mono<Void>`, never `Mono<SpecificEvent>`
-- Input is a Command record; output is a Flux of DomainEvent records
-- The repository creates and returns the persisted object — never pass an empty object to be filled (anti-pattern)
-- `Mono` is used only at the HTTP response boundary (`Mono<ResponseEntity>`)
-- No `.subscribe()`, `.block()`, `.collectList()` in application code — the only subscriber is Spring WebFlux
-- Repository implementations go in a separate Maven module (e.g., `trust-engine-kms-journal-es/`)
-- `Flux` supports backpressure; `Mono` does not — therefore `Flux<DomainEvent>` is the correct return type even for operations that produce a single event
-- Domain never sees `Mono`, `Flux`, `byte[]`, or serialization concerns
+Reactive contracts preserve natural cardinality:
+
+- `Mono<T>` means zero or one result, including singular lookup, append acknowledgement, or command outcome.
+- `Flux<T>` means zero to many results, including an event stream or projection query.
+- Both `Mono` and `Flux` participate in Reactive Streams demand and cancellation.
+- Application command handlers load aggregate state/events, invoke domain behavior, and persist results; repositories do not receive commands and invent domain events.
+- No production application chain calls `.subscribe()`, `.block()`, `.blockLast()`, `Future.get()`, or unbounded `.collectList()`; the inbound runtime boundary subscribes.
+- Blocking-only providers are isolated lazily behind infrastructure adapters on an appropriate scheduler, without a blocking bridge back into the chain.
+- `DataBuffer` is used only when a transport/resource contract justifies it; it is not a blanket substitute for `ByteBuffer` in storage code.
+- Repository and persistence implementations live in separate infrastructure modules named for their actual pattern. A signing WAL must not be named or claimed as event sourcing.
