@@ -6,7 +6,7 @@ C4 reference: `../c4/workspace.dsl`, view `SystemContext`.
 
 == 3.1 Business Context
 
-Magrathea is a trust-product platform delivered as either standalone KMS or PKI+KMS. The PKI protocol roadmap starts with X.509, then CVC, then SSH; that roadmap does not postpone their separate C2 boundaries.
+Magrathea is a trust-product platform delivered as either standalone Key Management or PKI+Key Management. ADR 0015 defines exactly two bounded contexts: **Key Management** (upstream) and **PKI** (downstream). PKI contains X.509, SSH, and CVC as protocol-specific subdomains/modules, not additional bounded contexts. A PKI-owned anti-corruption layer (ACL) translates between PKI and Key Management.
 
 Executable use-case details are intentionally not duplicated in this chapter. The use-case overview diagram, stable use-case IDs, and use-case-to-Gherkin mapping are maintained in `appendix-requirements.adoc`.
 
@@ -39,13 +39,14 @@ Executable use-case details are intentionally not duplicated in this chapter. Th
 
 Inside the Magrathea product boundary:
 
-* standalone-capable upstream KMS bounded context;
-* separate downstream X.509 CA, CVC CA, and SSH CA bounded contexts in PKI+KMS;
+* **Key Management** — upstream bounded context owning provider-neutral key lifecycle, signing, encryption, policy, audit, and custody selection. HSM, PKCS #11, TPM, software custody, and provider-specific mechanisms remain internal Key Management concerns. Key Management has no certificate-type dependency and must not import PKI types.
+* **PKI** — downstream bounded context owning certification authorities, certificate profiles, certificate issuance/revocation, protocol documents, publication, and status projections. X.509, SSH, and CVC are protocol-specific subdomains/modules inside PKI, not separate bounded contexts.
+* **PKI-to-Key-Management Anti-Corruption Layer (ACL)** — PKI-owned translation boundary. The ACL translates PKI intent, identities, errors, and results to/from provider-neutral Key Management contracts. PKI aggregates store only an ACL-owned opaque key reference (`SigningKeyReference`), never a Key Management domain object, provider handle, or key material.
 * delivery variants `server-api`, `server-web`, `client-gui`, and `desktop-gui`;
 * the shared web UI and local desktop runtime where selected;
-* KMS-internal custody adapters.
+* Key Management-internal custody adapters.
 
-The restricted Plain File Key Store, planned Encrypted Software Key Store, generic HSM, generic TPM, and implemented restricted-local encrypted Signing Result Journal are modeled as product-associated data-store/device containers, not business bounded contexts. Only KMS accesses them, and consumers see no provider details. `SigningResultJournalKeyProvider` is an implemented outbound port exercised with test-only key supply; no production provider, HSM-backed implementation, rotation regime, or historical-key service is claimed.
+The restricted Plain File Key Store, planned Encrypted Software Key Store, generic HSM, generic TPM, and implemented restricted-local encrypted Signing Result Journal are modeled as product-associated data-store/device containers, not business bounded contexts. Only Key Management accesses them, and consumers see no provider details. `SigningResultJournalKeyProvider` is an implemented outbound port exercised with test-only key supply; no production provider, HSM-backed implementation, rotation regime, or historical-key service is claimed.
 
 Outside the current confirmed system boundary:
 
@@ -70,11 +71,11 @@ Physical placement and co-location are described in Chapter 7 rather than redefi
 
 | Internal bounded-context contracts
 | confirmed design / planned
-| X.509, CVC, and SSH map their protocol semantics through explicit ACLs to KMS-owned provider-neutral key/signing contracts. KMS has no certificate-type dependency.
+| PKI protocol subdomains (X.509, CVC, SSH) map their protocol semantics through the PKI-owned ACL to Key Management-owned provider-neutral key/signing contracts. Key Management has no certificate-type dependency. PKI aggregate source must not import Key Management domain types directly; it keeps only an ACL-owned opaque key reference (`SigningKeyReference`).
 
 | Offline certificate exchange
 | planned baseline
-| Disconnected PKI+KMS desktop operation accepts certificate requests and exports certificates. Format details and removable-media automation are deferred.
+| Disconnected PKI+Key Management desktop operation accepts certificate requests and exports certificates. Format details and removable-media automation are deferred.
 
 | Plain software key-store integration
 | confirmed design / implemented restricted bootstrap
@@ -122,6 +123,9 @@ Physical placement and co-location are described in Chapter 7 rather than redefi
 
 | needs-review
 | What exact certificate-request and certificate formats are permitted for offline exchange?
+
+| needs-review
+| ADR 0015 phase 2 (ubiquitous language and context map) requires reviewed glossary/context-map evidence, architecture tests showing Key Management imports no PKI type and PKI aggregate source imports no Key Management domain type, and linked Gherkin/ADR traceability for each proposed aggregate behavior.
 
 | deferred
 | Should removable-media detection and transfer orchestration be automated after the baseline manual exchange is validated?

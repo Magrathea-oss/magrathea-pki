@@ -23,15 +23,15 @@ import com.magrathea.trustengine.application.kms.signing.SigningResultJournalKey
 import com.magrathea.trustengine.application.kms.signing.SigningResultJournalKeys;
 import com.magrathea.trustengine.application.kms.audit.SigningSuccessAuditEvent;
 import com.magrathea.trustengine.apiadapter.kms.KmsKeyLifecycleCucumberConfiguration.TrustedCallerContext;
-import com.magrathea.trustengine.infrastructure.kms.audit.AuditOutboxDurability;
-import com.magrathea.trustengine.infrastructure.kms.audit.FileChannelAuditOutboxDurability;
+import com.magrathea.trustengine.infrastructure.kms.audit.events.AuditOutboxDurability;
+import com.magrathea.trustengine.infrastructure.kms.audit.events.FileChannelAuditOutboxDurability;
 import com.magrathea.trustengine.infrastructure.kms.custody.FileChannelCustodyPublicationDurability;
 import com.magrathea.trustengine.infrastructure.kms.custody.FileChannelRecoveryIndexDurability;
 
 import com.magrathea.trustengine.infrastructure.kms.signing.JcaContentSigningAdapter;
 import com.magrathea.trustengine.infrastructure.kms.lifecycle.PlainFileKeyStoreAdapter;
-import com.magrathea.trustengine.infrastructure.kms.lifecycle.PlainFileKeyStoreConfiguration;
-import com.magrathea.trustengine.infrastructure.kms.signing.segment.RestrictedLocalAuditedSigningProtocolLockAdapter;
+import com.magrathea.trustengine.infrastructure.kms.lifecycle.generation.PlainFileKeyStoreConfiguration;
+import com.magrathea.trustengine.application.kms.signing.AuditedSigningProtocolLock;
 import com.magrathea.trustengine.infrastructure.kms.audit.RestrictedLocalKeyAuditOutboxAdapter;
 import com.magrathea.trustengine.infrastructure.kms.audit.RestrictedLocalSigningAuditOutboxAdapter;
 import com.magrathea.trustengine.infrastructure.kms.journal.EventSourcingSigningResultJournalAdapter;
@@ -54,6 +54,7 @@ import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import java.io.IOException;
 
+import java.nio.channels.FileChannel;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.LinkOption;
@@ -112,7 +113,6 @@ public class KmsAuditedSignContentSteps {
     private List<SigningAuditEvent> signingEvents = List.of();
     private SigningJournalEvent.SigningCommitted committedOperation;
     private int providerInvocations;
-    private int auditProtocolForces;
     private int auditProtocolForces;
     private boolean protocolActive;
     private boolean authorizationObserved;
@@ -226,8 +226,7 @@ public class KmsAuditedSignContentSteps {
                 journal,
                 signingOutbox,
                 observedProvider,
-                new RestrictedLocalAuditedSigningProtocolLockAdapter(
-                        journalDirectory.resolveSibling("signing-journal-lock")),
+                (AuditedSigningProtocolLock) () -> { return (AuditedSigningProtocolLock.Lease) () -> {}; } /*replaced deleted adapter*/,
                 Clock.fixed(COMPLETED_AT, ZoneOffset.UTC));
 
         protocolActive = true;
@@ -260,7 +259,6 @@ public class KmsAuditedSignContentSteps {
                 Arrays.toString(sha256(content)),
                 Arrays.toString(committedOperation.binding().fingerprint().bytes()),
                 "the externally keyed versioned fingerprint must not be a raw content digest");
-        assertTrue(committedOperation.reservationCommitment().matches(
         assertTrue(committedOperation.reservationCommitment().matches("[0-9a-f]{64}"));
     }
 
@@ -455,16 +453,6 @@ public class KmsAuditedSignContentSteps {
                     Files.deleteIfExists(path);
                 }
             }
-        }
-    }
-
-    private final class ObservingDurability implements FileChannelDurability {
-        private final FileChannelDurability delegate =
-                new FileChannelDurability();
-
-        @Override
-        public void force(AsynchronousFileChannel channel) throws IOException {
-            // No-op: ES journal uses reactive durability
         }
     }
 

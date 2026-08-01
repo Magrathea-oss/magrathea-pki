@@ -123,7 +123,103 @@ Errors must preserve security and correctness. Requirement-informed examples inc
 
 The restricted adapter maps generation, encoding, permission, publication, recovery, lifecycle-transition, destruction, and unsupported-filesystem failures to typed custody failures; the outbox maps audit persistence failures separately and returns `AuditEventIdentityConflictException` with stable reason `AUDIT_EVENT_IDENTITY_CONFLICT` for mediated same-identity/different-content destruction append. ADR 0012's stable `KEY_POLICY_DENIED`, `KEY_POLICY_SNAPSHOT_UNAVAILABLE`, `KEY_POLICY_SNAPSHOT_INVALID`, `POLICY_EVALUATION_ID_CONFLICT`, and `POLICY_DENIAL_AUDIT_COMMIT_FAILURE` mappings are implemented and validated for audited `SIGN_CONTENT`. ADR 0011 implements and validates `SIGNING_OPERATION_ID_CONFLICT`, `SIGNING_OUTCOME_UNCERTAIN`, `SIGNING_PROVIDER_FAILURE`, `SIGNING_JOURNAL_CAPACITY_EXHAUSTED`, `SIGNING_JOURNAL_LOCK_UNAVAILABLE`, `SIGNING_JOURNAL_KEY_UNAVAILABLE`, `SIGNING_JOURNAL_INTEGRITY_FAILURE`, `SIGNING_AUDIT_COMMIT_FAILURE`, and `SIGNING_RESULT_REPLAY_UNAVAILABLE`. The persisted domain terminal token is `OUTCOME_UNCERTAIN`; none of these outcomes authorizes re-signing after committed intent. That conflict is decided before append positioning/write/force and does not replace the committed event. Unsafe paths are refused without following them. Admission failures remain `PENDING_AUDIT`; `PENDING_AUDIT`, `DISABLED`, `DESTROYING`, and `DESTROYED` do not permit cryptographic use. Original-content signing adds typed `KeyUsageDeniedException`/`KeyNotUsableException` before provider invocation and reserves `INVALID` for completed verification mismatch. Prehashed signing adds exact typed `InvalidDigestLengthException` before provider access; its lifecycle/usage denial branches are not separately acceptance-validated. Destruction replay raises typed operation-binding, caller-binding, replay-unavailable, and already-destroyed outcomes. The coordinator is in-process only. Broader malformed signing input/signature behavior, external unknown-versus-destroyed responses, concrete authentication/authorization adapters, cross-process drain, and actual managed-copy disposition remain undefined.
 
-== 8.5 Persistence and Transaction Boundaries
+== 8.5 Persistence Patterns and Selective Event Sourcing
+
+Status: accepted design per ADR 0015; implementation not yet started. The following four persistence patterns are distinguished by authority, purpose, and replay semantics.
+
+=== 8.5.1 Aggregate Event Store
+
+**Authority:** Source of truth for one aggregate's lifecycle state.
+
+**Purpose:** Persist immutable domain facts in a versioned per-aggregate stream and enforce optimistic concurrency.
+
+**Replay semantics:** Replays the ordered stream through a pure domain fold to reconstruct the aggregate; it can rebuild projections without invoking external operations.
+
+**Selected for:**
+
+* `CertificationAuthority` — strongest fit, because CA creation, parent relationships, activation, renewal, rollover, suspension, retirement, and governance history require ordered lifecycle evidence and projection rebuilding.
+* `CertificateProfileLifecycle` — strongest fit, because governed registration, approval, activation, deprecation, revocation, archival, alias movement, and publication history are low-throughput, versioned, and projection-oriented. Immutable profile content remains content-addressed and separate.
+
+**Conditional fit (requires explicit requirement justification):**
+
+* `Certificate` revocation lifecycle — when requirements include hold, release, reason changes, supersession, time-travel queries, or deterministic replay. A signed certificate artifact remains immutable regardless.
+* `ManagedKey` metadata lifecycle — when requirements need authoritative transition history and replay beyond a current-state model. External custody/provider side effects still require explicit orchestration and a WAL or outbox as appropriate.
+
+=== 8.5.2 Write-Ahead Log (WAL)
+
+**Authority:** Source of truth for the recorded progress and exact result of one operation protocol, not for aggregate state.
+
+**Purpose:** Establish crash recovery, idempotency, at-most-once provider admission, and exact terminal-result retention.
+
+**Replay semantics:** Reconciles incomplete protocol stages or returns the exact retained result; must not be folded into `ManagedKey`, `Certificate`, or `CertificationAuthority` state.
+
+**Selected for:**
+
+* ADR 0011 signing result journal — classified as an encrypted WAL, idempotency store, and exact-result replay store. It is not event sourcing. Its `SigningOperationId` identifies an operation protocol, not an aggregate.
+
+=== 8.5.3 Audit-Evidence Store
+
+**Authority:** Authoritative evidence for the assertions it records, but never the business-state authority.
+
+**Purpose:** Retain reviewable security, actor, intent, outcome, and integrity evidence under evidence-specific access and retention rules.
+
+**Replay semantics:** Supports verification, review, export, and evidence delivery; replay must not re-execute commands or rebuild aggregate state.
+
+**Selected for:**
+
+* Local audit outbox (KMS key events, signing events, policy denials) — retains reviewable evidence; not the source of aggregate state.
+* External immutable/WORM archive (planned, not yet implemented).
+
+=== 8.5.4 Transactional Outbox
+
+**Authority:** Authoritative backlog of messages awaiting acknowledged delivery; the originating aggregate/store remains the business authority.
+
+**Purpose:** Atomically record publication intent with a state change, then deliver at least once to another boundary.
+
+**Replay semantics:** Redelivers idempotently until acknowledged and may advance delivery checkpoints; does not reconstruct the originating aggregate.
+
+**Selected for:**
+
+* Planned cross-context event delivery and external-system publication.
+
+=== 8.5.5 Excluded from Event Sourcing
+
+The following are explicitly excluded from event sourcing per ADR 0015:
+
+* key material;
+* signing operations;
+* encryption or decryption operations;
+* nonce allocation;
+* audit evidence;
+* CRL or OCSP projections and wire artifacts;
+* CSR documents;
+* signed-certificate artifact bytes; and
+* deployment snapshots.
+
+Those exclusions do not prohibit durable records. They require the record to use the persistence pattern matching its authority and recovery purpose.
+
+=== 8.5.6 Event-Sourced Aggregate Contract
+
+Every selected event-sourced aggregate follows these rules (per ADR 0015):
+
+* Domain behavior is expressed as a pure decision function and a pure fold. Given the same identity, initial state, and ordered domain events, the fold returns the same immutable aggregate state or the same typed domain error.
+* A fold performs no I/O, clock access, random generation, provider access, publication, serialization, or subscription. Event IDs, time, and other nondeterministic inputs are admitted through commands or application services before events are created.
+* Domain events and persisted event envelopes are distinct contracts. Domain events express business facts; an infrastructure serializer owns envelope encoding, schema versioning, storage metadata, and upcasting.
+* Each aggregate has its own stream, identified by aggregate type and stable aggregate ID. Events from different aggregate instances are not interleaved into one aggregate stream merely to obtain global order.
+* Each loaded aggregate carries a stream version. Append requires the caller's expected version and uses compare-and-swap semantics. A concurrent append with a different current version fails with a typed concurrency result; it is never silently overwritten or merged.
+* Projections are deterministic, idempotent, disposable, and rebuildable from authoritative streams. Projection checkpoints and caches are not aggregate authority.
+* Cross-aggregate and external-provider workflows use application orchestration, process managers, WALs, and transactional outboxes as appropriate.
+
+=== 8.5.7 Reactive Cardinality and Domain Purity
+
+Repository and gateway ports expose natural cardinality (per ADR 0015):
+
+* `Mono<T>` represents zero or one result, including a single append acknowledgement, lookup, or command outcome.
+* `Flux<T>` represents zero to many results, including an aggregate event stream or projection query.
+* Application chains must compose publishers end to end without `block()`, `blockLast()`, `subscribe()`, or `Future.get()`. Infrastructure adapters expose completion through the returned publisher.
+* The domain contains no `byte[]`, `ByteBuffer`, `DataBuffer`, Reactor type, serializer, parser, cryptographic provider API, file API, or wire-format construction.
+
+== 8.6 Persistence and Transaction Boundaries (Current Implementation)
 
 Status: implementation-informed recovery and local-audit boundaries.
 
@@ -143,19 +239,19 @@ Accepted ADR 0013's separate restricted-local MAGNONCE v1 persistence boundary i
 
 ADR 0011 implements a third persistence boundary for exact signing results. Before intent, the encrypted journal durably reserves bounded terminal and uncertainty capacity. After one provider call, a complete authenticated AES-256-GCM frame and commit boundary are forced before terminal audit. V1 committed primary/recovery slots and `SigningOperationId` occupancy are never rewritten, compacted, truncated, deleted, or reclaimed. Startup validates bounded framing, sequencing, authentication, and cross-store commitments under one local OS process lock; physically torn evidence is preserved and is not a commit, while complete bytes with failed force acknowledgement may be re-forced unchanged. Corruption fails closed without scanning forward or repair that rewrites evidence. V1 is the first unreleased layout, so no migration is claimed. This restricted-local implementation does not protect against coordinated rollback or privileged replacement of journal, outbox, keys, and lock state.
 
-== 8.6 Observability and Operability
+== 8.7 Observability and Operability
 
 Status: planned.
 
 The architecture needs diagnostics and operational visibility, especially for custody backend health, policy denials, audit failures, and CA lifecycle operations. Metrics, tracing, log structure, and alerting targets are not yet specified.
 
-== 8.7 Configuration and Secrets
+== 8.8 Configuration and Secrets
 
 Status: needs-review.
 
 The restricted adapter validates the private-key-only plaintext acknowledgement and provider-neutral `PlaintextPrivateKeyCustodyConstraint` before filesystem initialization. Missing acknowledgement or `PROHIBITED` fails with `PlaintextCustodyConfigurationFailure` and creates no directory or key. The implemented constraint deliberately has only `PERMITTED`/`PROHIBITED`; named assurance-profile tokens were rejected as ambiguous. Lifecycle `002` implements a separate explicit private-and-secret-material acknowledgement for its restricted-local raw AES generation path; the private-key-only property is not consent and is not reinterpreted. Custody `017` implements and validates the complete restricted-local typed raw-AES/asymmetric publication/recovery matrix with fail-closed validation. ADR 0012's `ActivePolicySnapshotPort` now exists and acceptance wiring validates canonical immutable snapshots plus unavailable and invalid states. No production Trusted Policy Configuration Adapter exists, and the port establishes no policy management, persistence, administrator authentication/authorization, provenance, distribution, signing, rollout, or dynamic reload. Governed YAML selection, applicability and certification evidence, encrypted software-store keys, cryptographic provider configuration, HSM credentials, TPM provisioning data, and broader policy configuration still require explicit handling. ADR 0011 additionally requires distinct AES-256-GCM and request-binding HMAC keys supplied outside journal, outbox, and custody directories. The key-provider port is implemented and acceptance-tested with test-only key supply, including fail-closed missing-current-key and missing-historical-key behavior. Production external/HSM custody, separation of duties, rotation, backup/recovery, revocation, compromise response, and historical-key availability remain high-priority unresolved requirements. KMS owns these integration boundaries; consumers and certificate contexts must not receive provider details or credentials. No concrete secret-distribution mechanism is documented yet.
 
-== 8.8 Product UI and Offline Trust Boundaries
+== 8.9 Product UI and Offline Trust Boundaries
 
 Status: confirmed design / planned.
 
@@ -163,7 +259,7 @@ Status: confirmed design / planned.
 
 For disconnected root CA and CVC operation, the approved baseline is request import and certificate export. Transfer validation, operator ceremony, malware controls, media handling, and audit evidence remain unspecified. Removable-media automation is explicitly deferred.
 
-== 8.9 Configuration Integrity and Tamper-evident Profile Storage
+== 8.10 Configuration Integrity and Tamper-evident Profile Storage
 
 Status: confirmed decision / partially implementation-informed pure domain.
 
@@ -207,7 +303,7 @@ Implementation status: all requirements `REQ-X509-PROFILE-INTEGRITY-001` through
 
 Anti-fake boundary: Cucumber uses typed already-loaded manifest entries or raw already-parsed fields, fixture YAML bytes, and spy ports. The implementation does not include a production manifest YAML parser, filesystem/Git content loader, audit persistence/delivery, HTTP/CLI exposure, issuance-policy engine, or deployed e2e flow. Integrity success is only eligibility to proceed to that separate future policy gate.
 
-== 8.10 Governed Profile Lifecycle Event Store and CQRS Projections
+== 8.11 Governed Profile Lifecycle Event Store and CQRS Projections
 
 Status: confirmed design / validated envelope boundary.
 
@@ -229,7 +325,7 @@ CQRS read models must be idempotent and replayable. Simple Git-derived reads or 
 
 Anti-fake status: envelope-creation application orchestration exists, but no persistence port, Git event-store adapter, event streams, projectors, read models, CAS write path, signed-commit publication workflow, replay validation, or standard database/search/cache projections exist.
 
-== 8.11 Stable Algorithm Identity and Protocol Taxonomies
+== 8.12 Stable Algorithm Identity and Protocol Taxonomies
 
 Status: confirmed decision / implementation-informed.
 
@@ -239,7 +335,7 @@ Only stable intrinsic facts belong in these types. Deployment permission, standa
 
 Anti-fake status: all five requirements `REQ-X509-SUBJECT-PUBLIC-KEY-PROFILE-001` through `005` are `@implemented-and-validated` (9 Cucumber scenarios/47 steps), covering vocabulary, exact parsing, governed rejection of a KMS key/signing scheme at an X.509 subject-profile boundary, rename-compatible identity, and intrinsic-only enum data. Provider mechanisms remain infrastructure-only details. Deployment-policy integration now exists through the implemented domain model, application ports, and infrastructure adapters (see section 8.12).
 
-== 8.12 Governed Deployment Policy and Evidence
+== 8.13 Governed Deployment Policy and Evidence
 
 Status: implementation-informed for the domain model, application ports, and infrastructure adapters; production deployment (signed manifests, trusted distribution, atomic reload, rollback state) remains planned.
 
@@ -249,7 +345,7 @@ Evaluation is deterministic and fail-closed. Inputs include an explicit evaluati
 
 Publication and reload follow governed signed manifests, trusted distribution, compatibility checks, persistent monotonic rollback state, and `stage -> validate -> atomically swap`. Candidate failure retains the prior complete known-good set; mixed active sets are forbidden. Git remains the governed authoring/history/publication channel, not the runtime policy database, trust anchor, freshness proof, or online decision store.
 
-=== 8.12.1 Domain Model
+=== 8.13.1 Domain Model
 
 The domain package `com.magrathea.trustengine.x509.deployment.policy` implements:
 
@@ -268,7 +364,7 @@ The domain package `com.magrathea.trustengine.x509.deployment.policy` implements
 
 69 JavaSpec tests validate domain behavior at commit `65259de`.
 
-=== 8.12.2 Application Boundary
+=== 8.13.2 Application Boundary
 
 The application package `com.magrathea.trustengine.application.x509.deployment.policy` implements:
 
@@ -278,17 +374,17 @@ The application package `com.magrathea.trustengine.application.x509.deployment.p
 * `EvaluateDeploymentPolicyUseCase` — orchestrator admitting YAML, evaluating, storing
 * Supporting: `EvaluateDeploymentPolicyCommand`, `EvaluateDeploymentPolicyResult`, `DeploymentPolicyAdmissionResult`, `DeploymentPolicyAdmissionFailure`, `DeploymentPolicyAdmissionFailureCode`
 
-=== 8.12.3 Infrastructure Adapters
+=== 8.13.3 Infrastructure Adapters
 
 * `SnakeYamlDeploymentPolicyAdmissionAdapter` — strict SnakeYAML Engine 3.0.1 parser (64KB, depth 16, events 1024) following ADR 0005's bounded two-pass pattern
 * `InMemoryDeploymentPolicySnapshotRepository` — concurrent HashMap store for development/testing
 * `PolicyEvaluatorAdapter` — wraps domain PolicyEvaluator
 
-=== 8.12.4 Acceptance Tests
+=== 8.13.4 Acceptance Tests
 
 49 Cucumber acceptance scenarios validate the complete flow across all 12 `REQ-X509-DEPLOYMENT-POLICY-001` through `012` requirements.
 
-=== 8.12.5 Remaining Planned Features
+=== 8.13.5 Remaining Planned Features
 
 The following remain planned and not yet implemented:
 * Policy schema canonicalization, digest namespace, and golden fixtures (`REQ-X509-DEPLOYMENT-POLICY-013`)
@@ -298,7 +394,7 @@ The following remain planned and not yet implemented:
 
 Anti-fake status: the domain model, application ports, use case, and infrastructure adapters are implemented and validated. Production deployment (signed manifests, trusted distribution, atomic reload, rollback state, evidence schemas) remains planned. `REQ-X509-DEPLOYMENT-POLICY-001` through `012` are `@implemented-and-validated`; `013` through `016` remain `@placeholder` decision placeholders.
 
-== 8.13 Testing, Dataset, and Documentation Conventions
+== 8.14 Testing, Dataset, and Documentation Conventions
 
 Status: confirmed with implementation-informed tooling caveats.
 

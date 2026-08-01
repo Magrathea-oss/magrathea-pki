@@ -21,7 +21,7 @@ import com.magrathea.trustengine.application.kms.encryption.PolicyEnforcedAesOpe
 import com.magrathea.trustengine.application.kms.custody.RecoverableKeyCustodyPort;
 import com.magrathea.trustengine.application.kms.custody.RecoveredCustodiedKey;
 import com.magrathea.trustengine.infrastructure.kms.lifecycle.PlainFileKeyStoreAdapter;
-import com.magrathea.trustengine.infrastructure.kms.lifecycle.PlainFileKeyStoreConfiguration;
+import com.magrathea.trustengine.infrastructure.kms.lifecycle.generation.PlainFileKeyStoreConfiguration;
 import com.magrathea.trustengine.infrastructure.kms.encryption.ProvisionalPlaintextJcaAcceptanceProbe;
 import com.magrathea.trustengine.infrastructure.kms.encryption.RestrictedLocalJcaAesGcmDecryptionAdapter;
 import com.magrathea.trustengine.infrastructure.kms.encryption.RestrictedLocalJcaAesGcmEncryptionAdapter;

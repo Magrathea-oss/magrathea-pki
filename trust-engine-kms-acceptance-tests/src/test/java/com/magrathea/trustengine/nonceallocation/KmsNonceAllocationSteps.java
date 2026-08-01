@@ -55,7 +55,7 @@ import com.magrathea.trustengine.infrastructure.kms.nonce.MagnonceInfrastructure
 import com.magrathea.trustengine.infrastructure.kms.nonce.NonceStorageQualification;
 import com.magrathea.trustengine.infrastructure.kms.nonce.NonceTransitionDurability;
 import com.magrathea.trustengine.infrastructure.kms.lifecycle.PlainFileKeyStoreAdapter;
-import com.magrathea.trustengine.infrastructure.kms.lifecycle.PlainFileKeyStoreConfiguration;
+import com.magrathea.trustengine.infrastructure.kms.lifecycle.generation.PlainFileKeyStoreConfiguration;
 import com.magrathea.trustengine.infrastructure.kms.nonce.RestrictedLocalNonceAuthorityAdapter;
 import com.magrathea.trustengine.infrastructure.kms.nonce.RestrictedLocalNonceDeclaration;
 import com.magrathea.trustengine.kms.encryption.EncryptionNonceExhaustedException;

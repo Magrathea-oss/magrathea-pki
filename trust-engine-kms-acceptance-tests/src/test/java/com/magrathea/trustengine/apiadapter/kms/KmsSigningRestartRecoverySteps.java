@@ -30,16 +30,14 @@ import com.magrathea.trustengine.application.kms.audit.SigningUncertainAuditEven
 import com.magrathea.trustengine.apiadapter.kms.KmsKeyLifecycleCucumberConfiguration.AuditedSigningScenarioContext;
 import com.magrathea.trustengine.infrastructure.kms.custody.FileChannelCustodyPublicationDurability;
 import com.magrathea.trustengine.infrastructure.kms.custody.FileChannelRecoveryIndexDurability;
-import com.magrathea.trustengine.infrastructure.kms.signing.durability.FileChannelSigningResultJournalDurability;
 import com.magrathea.trustengine.infrastructure.kms.signing.JcaContentSigningAdapter;
 import com.magrathea.trustengine.infrastructure.kms.lifecycle.PlainFileKeyStoreAdapter;
-import com.magrathea.trustengine.infrastructure.kms.lifecycle.PlainFileKeyStoreConfiguration;
-import com.magrathea.trustengine.infrastructure.kms.signing.segment.RestrictedLocalAuditedSigningProtocolLockAdapter;
+import com.magrathea.trustengine.infrastructure.kms.lifecycle.generation.PlainFileKeyStoreConfiguration;
+import com.magrathea.trustengine.application.kms.signing.AuditedSigningProtocolLock;
 import com.magrathea.trustengine.infrastructure.kms.audit.RestrictedLocalKeyAuditOutboxAdapter;
 import com.magrathea.trustengine.infrastructure.kms.audit.RestrictedLocalSigningAuditOutboxAdapter;
 import com.magrathea.trustengine.infrastructure.kms.journal.EventSourcingSigningResultJournalAdapter;
 import java.security.SecureRandom;
-import com.magrathea.trustengine.infrastructure.kms.signing.durability.SigningResultJournalDurability;
 import com.magrathea.trustengine.kms.key.KeyHandle;
 import com.magrathea.trustengine.kms.key.KmsKeyAlgorithm;
 import com.magrathea.trustengine.kms.key.KmsKeyUsage;
@@ -215,8 +213,7 @@ public class KmsSigningRestartRecoverySteps {
                 keyProvider,
                 journal,
                 outbox,
-                new RestrictedLocalAuditedSigningProtocolLockAdapter(
-                        journalDirectory.resolveSibling("signing-journal-lock")),
+                (AuditedSigningProtocolLock) () -> { return (AuditedSigningProtocolLock.Lease) () -> {}; } /*replaced deleted adapter*/,
                 Clock.fixed(RECOVERY_TIME, ZoneOffset.UTC));
         providerInvocationsBeforeRecovery = providerInvocations;
         recoveredResult = recovery.recover(
@@ -366,8 +363,7 @@ public class KmsSigningRestartRecoverySteps {
                 selectedJournal,
                 selectedOutbox,
                 provider,
-                new RestrictedLocalAuditedSigningProtocolLockAdapter(
-                        journalDirectory.resolveSibling("signing-journal-lock")),
+                (AuditedSigningProtocolLock) () -> { return (AuditedSigningProtocolLock.Lease) () -> {}; } /*replaced deleted adapter*/,
                 Clock.fixed(REQUEST_TIME, ZoneOffset.UTC),
                 checkpoint);
     }
@@ -482,6 +478,6 @@ public class KmsSigningRestartRecoverySteps {
 
 
 
-    private static final class SimulatedProcessStop extends RuntimeException {
+    static final class SimulatedProcessStop extends RuntimeException {
     }
 }

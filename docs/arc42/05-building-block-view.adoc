@@ -4,27 +4,35 @@ Status: planned and implementation-informed. C4 source: `../c4/workspace.dsl`.
 
 == 5.1 Whitebox Overall System
 
-The C2 views distinguish bounded contexts, delivery variants, and data-store/device dependencies. Maven modules, JARs, and Docker images are not C2 containers. KMS, X.509, CVC, and SSH remain separate bounded contexts even when one runtime co-locates them.
+The C2 views distinguish bounded contexts, delivery variants, and data-store/device dependencies. Maven modules, JARs, and Docker images are not C2 containers. ADR 0015 defines exactly two bounded contexts: **Key Management** (upstream) and **PKI** (downstream). X.509, SSH, and CVC are protocol-specific subdomains/modules inside PKI, not separate bounded contexts. A PKI-owned anti-corruption layer (ACL) translates between PKI and Key Management.
 
 [cols="1,1,3",options="header"]
 |===
 | Building Block | Status | Responsibility
 
-| KMS
+| Key Management
 | confirmed design / implementation-informed / standalone-capable
-| Foundational upstream bounded context owning provider-neutral key lifecycle, signing, encryption, policy, audit, and custody selection. It must not depend on certificate types. `REQ-KMS-KEY-LIFECYCLE-001`, `002`, and `004` through `008`, restricted custody `001` through `017`, signing `001` through `007`, all audit requirements `001` through `017`, policy `001`, `002`, `005`, and `006`, and encryption `001` through `007` validate the current restricted behavior. ADRs 0011 through 0013 remain implementation-informed at their bounded local scopes. Lifecycle `008` completes ADR 0013's executable inventory without implementing production ingress bounds, constant-time behavior, or a PKCS #11 mapping. Policy administration/persistence/provenance/authentication, policy `003` HSM constraints, policy `004` approval/quorum, audited `signPrehashed`, broader malformed-signature coverage, PKCS #11/HSM signing or AES, backup/restore/escrow, physical erasure, production/distributed or multi-host provider wiring/readiness, cross-host ownership, exact replay/idempotency, envelope consumption/valid-envelope anti-replay, hostile-rollback resistance, external immutable/WORM archive delivery/retention/compliance, automatic pending-key disposition/repair, cross-process destruction draining, memory-forensic zeroization, actual sanitization/managed-copy execution, and other custody providers are not implemented.
+| Foundational upstream bounded context owning provider-neutral key lifecycle, signing, encryption, policy, audit, and custody selection. It must not depend on certificate types and must not import PKI types. `REQ-KMS-KEY-LIFECYCLE-001`, `002`, and `004` through `008`, restricted custody `001` through `017`, signing `001` through `007`, all audit requirements `001` through `017`, policy `001`, `002`, `005`, and `006`, and encryption `001` through `007` validate the current restricted behavior. ADRs 0011 through 0013 remain implementation-informed at their bounded local scopes. Lifecycle `008` completes ADR 0013's executable inventory without implementing production ingress bounds, constant-time behavior, or a PKCS #11 mapping. Policy administration/persistence/provenance/authentication, policy `003` HSM constraints, policy `004` approval/quorum, audited `signPrehashed`, broader malformed-signature coverage, PKCS #11/HSM signing or AES, backup/restore/escrow, physical erasure, production/distributed or multi-host provider wiring/readiness, cross-host ownership, exact replay/idempotency, envelope consumption/valid-envelope anti-replay, hostile-rollback resistance, external immutable/WORM archive delivery/retention/compliance, automatic pending-key disposition/repair, cross-process destruction draining, memory-forensic zeroization, actual sanitization/managed-copy execution, and other custody providers are not implemented.
 
-| X.509 CA
+| PKI
 | partially implementation-informed
-| Separate downstream context for X.509 profiles, issuance, hierarchy, revocation, and lifecycle. Its ACL maps X.509 semantics to KMS contracts.
+| Downstream bounded context owning certification authorities, certificate profiles, certificate issuance/revocation, protocol documents, publication, and status projections. X.509, SSH, and CVC are protocol-specific subdomains/modules inside PKI.
 
-| CVC CA
-| planned
-| Separate downstream context for Card Verifiable Certificate semantics, issuance, and lifecycle. Its ACL maps CVC semantics to KMS contracts.
+| PKI-to-Key-Management ACL
+| confirmed design / planned
+| PKI-owned anti-corruption layer that translates PKI intent, identities, errors, and results to/from provider-neutral Key Management contracts. PKI aggregates store only an ACL-owned opaque key reference (`SigningKeyReference`), never a Key Management domain object, provider handle, or key material. Key Management must not import PKI types.
 
-| SSH CA
+| X.509 (PKI subdomain)
+| partially implementation-informed
+| Protocol-specific subdomain for X.509 profiles, issuance, hierarchy, revocation, and lifecycle.
+
+| CVC (PKI subdomain)
 | planned
-| Separate downstream context for SSH certificate semantics and lifecycle. Its ACL maps SSH semantics to KMS contracts.
+| Protocol-specific subdomain for Card Verifiable Certificate semantics, issuance, and lifecycle.
+
+| SSH (PKI subdomain)
+| planned
+| Protocol-specific subdomain for SSH certificate semantics and lifecycle.
 
 | `server-api`, `server-web`, `client-gui`, `desktop-gui`
 | planned delivery variants
@@ -77,6 +85,42 @@ Status: confirmed design with implementation evidence for Certificate Profile In
 [cols="1,1,3",options="header"]
 |===
 | Building Block | Status | Responsibility
+
+| CertificationAuthority (PKI aggregate root)
+| confirmed design / planned
+| Final immutable class aggregate root owning a stable `CaId`, parent relationship where applicable, CA lifecycle and policy-relevant state, the active CA certificate-document reference, and only the ACL-owned opaque Key Management key reference (`SigningKeyReference`). Not yet implemented; ADR 0015 phase 3.
+
+| Certificate (PKI aggregate root)
+| confirmed design / planned
+| Final immutable class aggregate root whose stable identity is the issuer `CaId` plus certificate serial number. Owns immutable issuance facts and, when required, its revocation lifecycle; references but is not the signed-certificate artifact. Not yet implemented; ADR 0015 phase 3.
+
+| CertificateProfileLifecycle (PKI aggregate root)
+| confirmed design / planned
+| Final immutable class aggregate root for the governed profile-registry lifecycle around immutable profile revisions. The immutable certificate-profile document is not the lifecycle aggregate. Not yet implemented; ADR 0015 phase 3.
+
+| CaHierarchy (PKI projection)
+| confirmed design / planned
+| Rebuildable projection over `CertificationAuthority` state, not an aggregate root and not an aggregate state store. Planned; not yet implemented.
+
+| CRL (PKI projection)
+| confirmed design / planned
+| Rebuildable projection over certificate and CA revocation facts. Signed wire artifacts generated by specialized infrastructure adapters. Not event-sourced. Planned; not yet implemented.
+
+| OCSP (PKI projection)
+| confirmed design / planned
+| Rebuildable projection over certificate and CA status facts. Signed wire artifacts generated by specialized infrastructure adapters. Not event-sourced. Planned; not yet implemented.
+
+| CSR (PKI immutable protocol document)
+| confirmed design / planned
+| Final immutable protocol-document class, not a record. A specialized infrastructure adapter parses its wire format; application/domain behavior admits and validates the resulting structured intent. It is not an aggregate, event stream, or mutable request entity. Not yet implemented.
+
+| Signed certificate (PKI immutable protocol document)
+| confirmed design / planned
+| Final immutable protocol-document class, not a record. Distinct from the `Certificate` aggregate. Its DER/PEM representation is produced and consumed outside the domain. Not yet implemented.
+
+| ManagedKey (Key Management aggregate root)
+| confirmed design / planned
+| Final immutable class aggregate root owning a stable `ManagedKeyId` and provider-neutral metadata lifecycle. Never contains key material. Not yet implemented; ADR 0015 phase 4.
 
 | Protocol-specific algorithm taxonomies
 | confirmed design / implementation-informed
@@ -197,13 +241,13 @@ Two product families are defined in ADR 0006 and modeled in the C4 workspace. Th
 |===
 | Product Family | Status | Composition
 
-| Standalone KMS
+| Standalone Key Management
 | implementation-informed (C4 groups, assembly POMs)
-| Contains only the KMS bounded context. No X.509, SSH, or CVC contexts are included. Available as `server-api`, `server-web`, `client-gui`, and `desktop-gui` delivery variants.
+| Contains only the Key Management bounded context. No PKI context is included. Available as `server-api`, `server-web`, `client-gui`, and `desktop-gui` delivery variants.
 
-| PKI+KMS
+| PKI+Key Management
 | implementation-informed (C4 groups, assembly POMs)
-| Contains KMS together with X.509, SSH, and CVC bounded contexts. All four contexts remain separate C2 containers even when co-located in the same runtime. Available as `server-api`, `server-web`, `client-gui`, and `desktop-gui` delivery variants.
+| Contains Key Management together with PKI (including X.509, SSH, and CVC protocol subdomains). Both contexts remain separate C2 containers even when co-located in the same runtime. Available as `server-api`, `server-web`, `client-gui`, and `desktop-gui` delivery variants.
 |===
 
 Product family groups are modeled in `docs/c4/workspace.dsl` using Structurizr group elements. The Maven scaffold contains assembly module descriptors for all 8 combinations (2 families × 4 variants). No production assembly, deployed API, or GUI frontend exists.
@@ -226,4 +270,6 @@ The current Maven scaffold contains:
 * 4 Alpine Dockerfiles (standalone-kms-server-api, standalone-kms-server-web, pki-kms-server-api, pki-kms-server-web);
 * `client-gui` and `desktop-gui` assembly modules for each family.
 
-The X.509 layer sources and tests were moved byte-identically into context-specific modules; the generic bootstrap and empty old layer/adapter modules were removed. KMS now has domain, application, infrastructure, and acceptance-test modules for the completed restricted-local ADR 0013 executable scope, including AES lifecycle closure/drain, exact raw-custody unlink and directory fsync, terminal tombstone recovery, pre-provider destroyed-envelope refusal, and encryption-only nonce exhaustion with eligible decryption. The standalone policy `006` provider-entry boundary remains a void test seam; the separate encryption/decryption paths perform infrastructure-only JCA cryptography and have no production provider wiring. This mapping reflects context boundaries but must not be confused with C2 or product completion. No standalone KMS or PKI+KMS assembly, delivery variant, SSH/CVC module family, production API, GUI, external production key provider, or deployable end-to-end product exists.
+The X.509 layer sources and tests were moved byte-identically into context-specific modules; the generic bootstrap and empty old layer/adapter modules were removed. Key Management now has domain, application, infrastructure, and acceptance-test modules for the completed restricted-local ADR 0013 executable scope, including AES lifecycle closure/drain, exact raw-custody unlink and directory fsync, terminal tombstone recovery, pre-provider destroyed-envelope refusal, and encryption-only nonce exhaustion with eligible decryption. The standalone policy `006` provider-entry boundary remains a void test seam; the separate encryption/decryption paths perform infrastructure-only JCA cryptography and have no production provider wiring. This mapping reflects context boundaries but must not be confused with C2 or product completion. No standalone Key Management or PKI+Key Management assembly, delivery variant, SSH/CVC module family, production API, GUI, external production key provider, or deployable end-to-end product exists.
+
+**ADR 0015 recovery note:** The current Maven scaffold uses `trust-engine-kms-*` and `trust-engine-x509-*` module naming. ADR 0015 phase 2 requires architecture tests or dependency scans showing Key Management imports no PKI type and PKI aggregate source imports no Key Management domain type. The current `trust-engine-x509-domain/pom.xml:20-24` depends directly on KMS domain and 11 X.509-domain files import `KeyHandle` — this violates the ACL rule. Module renaming to `trust-engine-key-management-*` and `trust-engine-pki-*` is deferred pending ADR 0015 phase 2 completion.

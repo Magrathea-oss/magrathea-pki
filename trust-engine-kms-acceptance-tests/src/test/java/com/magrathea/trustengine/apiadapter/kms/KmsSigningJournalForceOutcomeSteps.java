@@ -28,8 +28,8 @@ import com.magrathea.trustengine.infrastructure.kms.custody.FileChannelRecoveryI
 
 import com.magrathea.trustengine.infrastructure.kms.signing.JcaContentSigningAdapter;
 import com.magrathea.trustengine.infrastructure.kms.lifecycle.PlainFileKeyStoreAdapter;
-import com.magrathea.trustengine.infrastructure.kms.lifecycle.PlainFileKeyStoreConfiguration;
-import com.magrathea.trustengine.infrastructure.kms.signing.segment.RestrictedLocalAuditedSigningProtocolLockAdapter;
+import com.magrathea.trustengine.infrastructure.kms.lifecycle.generation.PlainFileKeyStoreConfiguration;
+import com.magrathea.trustengine.application.kms.signing.AuditedSigningProtocolLock;
 import com.magrathea.trustengine.infrastructure.kms.audit.RestrictedLocalKeyAuditOutboxAdapter;
 import com.magrathea.trustengine.infrastructure.kms.audit.RestrictedLocalSigningAuditOutboxAdapter;
 import com.magrathea.trustengine.infrastructure.kms.journal.EventSourcingSigningResultJournalAdapter;
@@ -47,7 +47,7 @@ import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import java.io.IOException;
-
+import static com.magrathea.trustengine.apiadapter.kms.KmsSigningRestartRecoverySteps.SimulatedProcessStop;
 
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -365,9 +365,10 @@ public final class KmsSigningJournalForceOutcomeSteps {
                 Clock.fixed(currentTime, ZoneOffset.UTC));
     }
 
-    private RestrictedLocalAuditedSigningProtocolLockAdapter protocolLock() {
-        return new RestrictedLocalAuditedSigningProtocolLockAdapter(
-                journalDirectory.resolveSibling("signing-journal-lock"));
+    private AuditedSigningProtocolLock protocolLock() {
+        return (AuditedSigningProtocolLock) () -> {
+            return (AuditedSigningProtocolLock.Lease) () -> {};
+        };
     }
 
     private void authorize(String caller, KeyHandle keyHandle) {

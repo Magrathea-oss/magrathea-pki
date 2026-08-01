@@ -4,7 +4,7 @@ import com.magrathea.trustengine.application.kms.signing.CommitPolicyDenialUseCa
 import com.magrathea.trustengine.application.kms.audit.PolicyDenialAuditCommitFailureException;
 import com.magrathea.trustengine.application.kms.audit.PolicyEvaluationIdConflictException;
 import com.magrathea.trustengine.infrastructure.kms.audit.FileChannelPolicyDenialOutboxDurability;
-import com.magrathea.trustengine.infrastructure.kms.audit.PolicyDenialOutboxDurability;
+import com.magrathea.trustengine.infrastructure.kms.audit.events.PolicyDenialOutboxDurability;
 import com.magrathea.trustengine.infrastructure.kms.audit.RestrictedLocalPolicyDenialAuditOutboxAdapter;
 import com.magrathea.trustengine.kms.key.KeyHandle;
 import com.magrathea.trustengine.kms.policy.InvalidPolicyDenialEventException;

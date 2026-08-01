@@ -57,14 +57,14 @@ Feature: Stable X.509 subject public-key profile wire identities
   @functional-requirement @non-functional-requirement @implemented-and-validated @req-x509-subject-public-key-profile-004
   Scenario: Rename the Java taxonomy without changing CertificateProfile v1 identity
     Given the normative CertificateProfile v1 golden fixture has subject public-key profile tokens "EC_P256" and "RSA_3072"
-    And its approved profile ID is "x509-profile-v1-sha256-d40ed2a8c1f61164e3f540e7623608c9a8797a7ad1a657d4dffbb661cd1999ee"
+    And its approved profile ID is "x509-profile-v1-sha256-34f1f77f7fc824151763720fe93962cf0ced7adcd8536ce13faa345b56a2b3b1"
     When the Java type "PublicKeyAlgorithm" is renamed to "SubjectPublicKeyProfile"
     And the golden fixture identity is formed using the renamed type
     Then the YAML field remains "publicKeyAlgorithms"
     And both wire tokens remain unchanged
     And the canonical bytes are byte-for-byte equal to the approved CertificateProfile v1 golden bytes
-    And the SHA-256 digest remains "d40ed2a8c1f61164e3f540e7623608c9a8797a7ad1a657d4dffbb661cd1999ee"
-    And the profile ID remains "x509-profile-v1-sha256-d40ed2a8c1f61164e3f540e7623608c9a8797a7ad1a657d4dffbb661cd1999ee"
+    And the SHA-256 digest remains "34f1f77f7fc824151763720fe93962cf0ced7adcd8536ce13faa345b56a2b3b1"
+    And the profile ID remains "x509-profile-v1-sha256-34f1f77f7fc824151763720fe93962cf0ced7adcd8536ce13faa345b56a2b3b1"
 
   @functional-requirement @non-functional-requirement @implemented-and-validated @req-x509-subject-public-key-profile-005
   Scenario: Keep mutable deployment assertions out of the algorithm enum

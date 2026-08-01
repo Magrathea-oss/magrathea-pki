@@ -7,9 +7,13 @@ import com.magrathea.trustengine.infrastructure.x509.deployment.policy.inmemory.
 import com.magrathea.trustengine.infrastructure.x509.deployment.policy.PolicyEvaluatorAdapter;
 import com.magrathea.trustengine.infrastructure.x509.deployment.policy.SnakeYamlDeploymentPolicyAdmissionAdapter;
 import com.magrathea.trustengine.x509.deployment.policy.DeploymentPolicySnapshotRepository;
+import io.cucumber.spring.CucumberContextConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.test.context.ContextConfiguration;
 
+@CucumberContextConfiguration
+@ContextConfiguration(classes = DeploymentPolicySnapshotsCucumberConfiguration.TestConfiguration.class)
 public class DeploymentPolicySnapshotsCucumberConfiguration {
 
     @Configuration

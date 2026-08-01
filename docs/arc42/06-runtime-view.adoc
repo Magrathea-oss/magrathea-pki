@@ -577,12 +577,39 @@ All 11 ADR 0013 declarations / 97 cases are `@implemented-and-validated` at thei
 | planned
 | Browser via `server-web`, or embedded `client-gui`, loads the shared UI -> remote `server-api` -> selected product contexts.
 
+| PKI certificate issuance via Key Management
+| planned
+| PKI use case -> PKI-to-Key-Management ACL -> Key Management signing/encryption contracts. The ACL translates PKI intent, identities, errors, and results to provider-neutral Key Management operations. PKI aggregates never receive a raw `KeyHandle`; they hold only an ACL-owned opaque `SigningKeyReference`.
+
+| PKI CA lifecycle via event sourcing
+| planned
+| Application command -> `CertificationAuthority` aggregate (pure fold) -> aggregate event store append -> projection update. The fold performs no I/O or provider access; event IDs and time are admitted through the application service.
+
 | Local/offline administration
 | planned
-| PKI+KMS `desktop-gui` embeds shared UI -> local API -> local certificate context ACL -> local KMS. Certificate requests enter and certificates leave the offline environment; removable-media automation is deferred.
+| PKI+Key Management `desktop-gui` embeds shared UI -> local API -> local PKI context -> ACL -> local Key Management. Certificate requests enter and certificates leave the offline environment; removable-media automation is deferred.
 |===
 
-== 6.15 Runtime View Gaps
+== 6.15 PKI-to-Key-Management ACL Runtime (Planned)
+
+Status: confirmed design / planned per ADR 0015. Not yet implemented.
+
+The planned runtime interaction for a PKI use case requesting a cryptographic operation is:
+
+[source,text]
+----
+PKI application use case
+-> PKI-to-Key-Management ACL
+   -> resolve ACL-owned opaque SigningKeyReference
+   -> translate PKI intent/identity to Key Management contract
+   -> invoke Key Management port (signing, encryption, etc.)
+   -> translate Key Management result/error back to PKI semantics
+-> PKI aggregate receives only protocol-relevant result
+----
+
+PKI aggregates never receive a raw `KeyHandle`, provider handle, key material, or custody-specific data. The ACL is owned by PKI and lives in the PKI infrastructure layer.
+
+== 6.16 Runtime View Gaps
 
 [cols="1,3",options="header"]
 |===
@@ -598,7 +625,7 @@ All 11 ADR 0013 declarations / 97 cases are `@implemented-and-validated` at thei
 | A deployed integrity-to-issuance flow cannot be modeled as implemented until issuance policy and target product assemblies exist.
 
 | actionable / needs-review
-| KMS lifecycle `001`, `002`, and `004` through `008`, restricted custody `001` through `017`, signing `001` through `007`, all audit requirements `001` through `017`, and policy `001`, `002`, `005`, and `006` validate the current restricted behavior, including the complete ADR 0013 executable inventory. Audited `signPrehashed` remains absent. Production use requires a deployed API/e2e path; concrete authentication/authorization; production journal-key HSM custody, rotation and historical-key recovery; backup/restore/escrow policy if required; cross-host ownership; provider idempotency/result lookup; broader malformed-signature/input contracts; hostile rollback resistance; external anchoring and immutable/WORM archive delivery acknowledgement; retention/legal hold/export/compliance evidence; PKCS #11/HSM signing; and pending-key disposition.
+| Key Management lifecycle `001`, `002`, and `004` through `008`, restricted custody `001` through `017`, signing `001` through `007`, all audit requirements `001` through `017`, and policy `001`, `002`, `005`, and `006` validate the current restricted behavior, including the complete ADR 0013 executable inventory. Audited `signPrehashed` remains absent. Production use requires a deployed API/e2e path; concrete authentication/authorization; production journal-key HSM custody, rotation and historical-key recovery; backup/restore/escrow policy if required; cross-host ownership; provider idempotency/result lookup; broader malformed-signature/input contracts; hostile rollback resistance; external anchoring and immutable/WORM archive delivery acknowledgement; retention/legal hold/export/compliance evidence; PKCS #11/HSM signing; and pending-key disposition.
 
 | actionable / blocked remainder
 | Implement and validate product-delivery requirements `001`–`008` before claiming runtime support. Resolve placeholder requirements `009`–`010` before implementing offline exchange or removable-media automation.
@@ -608,4 +635,10 @@ All 11 ADR 0013 declarations / 97 cases are `@implemented-and-validated` at thei
 
 | actionable / blocked remainder
 | Preserve the implemented policy `001`/`002`/`005` and audit `004` restricted-local boundary, exact ADR 0011 replay bypass, and legacy policy-neutral compatibility. Backend-policy `003` and approval-policy `004` remain placeholders pending separate decisions. Operator authentication, policy administration/persistence/provenance/distribution/signing, audited `SIGN_PREHASHED`, hostile-rollback resistance, and external evidence governance remain unspecified, absent, or deferred.
+
+| actionable
+| ADR 0015 phase 3 and 4 (aggregate root introduction) require JavaSpec RED-to-GREEN evidence for `CertificationAuthority`, `Certificate`, `CertificateProfileLifecycle`, and `ManagedKey`. No aggregate root or event-sourced persistence is yet implemented.
+
+| actionable
+| ADR 0015 phase 2 requires architecture tests showing Key Management imports no PKI type and PKI aggregate source imports no Key Management domain type. Current `trust-engine-x509-domain/pom.xml` and 11 files importing `KeyHandle` violate this.
 |===

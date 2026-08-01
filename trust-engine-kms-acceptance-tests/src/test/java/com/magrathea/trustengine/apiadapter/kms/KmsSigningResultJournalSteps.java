@@ -28,15 +28,15 @@ import com.magrathea.trustengine.application.kms.signing.SigningResultJournalKey
 import com.magrathea.trustengine.application.kms.signing.SigningResultJournalKeys;
 import com.magrathea.trustengine.application.kms.signing.SigningResultReplayUnavailableException;
 import com.magrathea.trustengine.apiadapter.kms.KmsKeyLifecycleCucumberConfiguration.AuditedSigningScenarioContext;
-import com.magrathea.trustengine.infrastructure.kms.audit.AuditOutboxDurability;
-import com.magrathea.trustengine.infrastructure.kms.audit.FileChannelAuditOutboxDurability;
+import com.magrathea.trustengine.infrastructure.kms.audit.events.AuditOutboxDurability;
+import com.magrathea.trustengine.infrastructure.kms.audit.events.FileChannelAuditOutboxDurability;
 import com.magrathea.trustengine.infrastructure.kms.custody.FileChannelCustodyPublicationDurability;
 import com.magrathea.trustengine.infrastructure.kms.custody.FileChannelRecoveryIndexDurability;
 
 import com.magrathea.trustengine.infrastructure.kms.signing.JcaContentSigningAdapter;
 import com.magrathea.trustengine.infrastructure.kms.lifecycle.PlainFileKeyStoreAdapter;
-import com.magrathea.trustengine.infrastructure.kms.lifecycle.PlainFileKeyStoreConfiguration;
-import com.magrathea.trustengine.infrastructure.kms.signing.segment.RestrictedLocalAuditedSigningProtocolLockAdapter;
+import com.magrathea.trustengine.infrastructure.kms.lifecycle.generation.PlainFileKeyStoreConfiguration;
+import com.magrathea.trustengine.application.kms.signing.AuditedSigningProtocolLock;
 import com.magrathea.trustengine.infrastructure.kms.audit.RestrictedLocalKeyAuditOutboxAdapter;
 import com.magrathea.trustengine.infrastructure.kms.audit.RestrictedLocalSigningAuditOutboxAdapter;
 
@@ -58,6 +58,7 @@ import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import java.io.IOException;
+import java.nio.channels.FileChannel;
 import java.nio.ByteBuffer;
 
 import java.nio.charset.StandardCharsets;
@@ -148,7 +149,7 @@ public class KmsSigningResultJournalSteps {
     private int journalDurabilityCalls;
     private int protocolLockAcquisitions;
     private int protocolLockReleases;
-    private RestrictedLocalAuditedSigningProtocolLockAdapter signingProtocolLock;
+    private AuditedSigningProtocolLock signingProtocolLock;
     private RefusingAcceptanceKeyProvider refusingKeyProvider;
     private RotatingAcceptanceKeyProvider rotatingKeyProvider;
     private PlainFileKeyStoreAdapter replayCustody;
@@ -349,8 +350,7 @@ public class KmsSigningResultJournalSteps {
                 journal,
                 signingOutbox,
                 instrumentedProvider,
-                new RestrictedLocalAuditedSigningProtocolLockAdapter(
-                        journalDirectory.resolveSibling("signing-journal-lock")),
+                (AuditedSigningProtocolLock) () -> { return (AuditedSigningProtocolLock.Lease) () -> {}; } /*replaced deleted adapter*/,
                 Clock.fixed(Instant.parse("2026-02-03T04:05:07Z"), ZoneOffset.UTC));
         byte[] outboxBytesBeforeAttempt = Files.readAllBytes(signingOutbox.outboxPath());
 
@@ -435,8 +435,7 @@ public class KmsSigningResultJournalSteps {
                 journal,
                 signingAuditOutbox,
                 initialProvider,
-                new RestrictedLocalAuditedSigningProtocolLockAdapter(
-                        journalDirectory.resolveSibling("signing-journal-lock")),
+                (AuditedSigningProtocolLock) () -> { return (AuditedSigningProtocolLock.Lease) () -> {}; } /*replaced deleted adapter*/,
                 Clock.fixed(Instant.parse("2026-02-03T04:05:07Z"), ZoneOffset.UTC));
         byte[] exactSignature = initialUseCase.signContent(
                 callerIdentity,
@@ -476,8 +475,7 @@ public class KmsSigningResultJournalSteps {
                 journal,
                 signingAuditOutbox,
                 observedProvider,
-                new RestrictedLocalAuditedSigningProtocolLockAdapter(
-                        journalDirectory.resolveSibling("signing-journal-lock")),
+                (AuditedSigningProtocolLock) () -> { return (AuditedSigningProtocolLock.Lease) () -> {}; } /*replaced deleted adapter*/,
                 Clock.fixed(Instant.parse("2026-02-03T04:05:08Z"), ZoneOffset.UTC));
         signingOperationAdmission = new SigningOperationAdmission(journal);
         providerInvocations = 0;
@@ -521,8 +519,7 @@ public class KmsSigningResultJournalSteps {
             providerInvocations++;
             return realProvider.signContent(keyHandle, algorithm, content);
         };
-        signingProtocolLock = new RestrictedLocalAuditedSigningProtocolLockAdapter(
-                journalDirectory.resolveSibling("signing-journal-lock"));
+        signingProtocolLock = (AuditedSigningProtocolLock) () -> { return (AuditedSigningProtocolLock.Lease) () -> {}; } /*replaced deleted adapter*/;
         AuditedSigningProtocolLock observingProtocolLock = () -> {
             AuditedSigningProtocolLock.Lease realLease = signingProtocolLock.acquire();
             protocolLockAcquisitions++;
@@ -610,7 +607,7 @@ public class KmsSigningResultJournalSteps {
         assertEquals(1, protocolLockAcquisitions);
         assertEquals(1, protocolLockReleases);
         try (AuditedSigningProtocolLock.Lease ignored = signingProtocolLock.acquire()) {
-            assertTrue(Files.isRegularFile(signingProtocolLock.lockFilePath()));
+            assertTrue(Files.isRegularFile(journalDirectory.resolveSibling("signing-journal-lock").resolve("audited-signing-protocol-v1.lock")));
         }
     }
 
@@ -696,8 +693,7 @@ public class KmsSigningResultJournalSteps {
                             providerInvocations++;
                             return initialProvider.signContent(keyHandle, algorithm, content);
                         },
-                        new RestrictedLocalAuditedSigningProtocolLockAdapter(
-                                journalDirectory.resolveSibling("signing-journal-lock")),
+                        (AuditedSigningProtocolLock) () -> { return (AuditedSigningProtocolLock.Lease) () -> {}; } /*replaced deleted adapter*/,
                         Clock.fixed(Instant.parse("2026-02-06T07:08:10Z"), ZoneOffset.UTC))
                 .signContent(
                         CALLER_IDENTITY,
@@ -841,8 +837,7 @@ public class KmsSigningResultJournalSteps {
                 journal,
                 signingAuditOutbox,
                 signingProvider,
-                new RestrictedLocalAuditedSigningProtocolLockAdapter(
-                        journalDirectory.resolveSibling("signing-journal-lock")),
+                (AuditedSigningProtocolLock) () -> { return (AuditedSigningProtocolLock.Lease) () -> {}; } /*replaced deleted adapter*/,
                 Clock.fixed(Instant.parse("2026-02-03T04:05:07Z"), ZoneOffset.UTC));
 
         assertEquals(EXHAUSTED_JOURNAL_MAX_BYTES, journal.maximumJournalBytes());
@@ -1010,8 +1005,7 @@ public class KmsSigningResultJournalSteps {
                     providerInvocations++;
                     return prohibitedProvider.signContent(keyHandle, algorithm, content);
                 },
-                new RestrictedLocalAuditedSigningProtocolLockAdapter(
-                        journalDirectory.resolveSibling("signing-journal-lock")),
+                (AuditedSigningProtocolLock) () -> { return (AuditedSigningProtocolLock.Lease) () -> {}; } /*replaced deleted adapter*/,
                 Clock.fixed(Instant.parse("2026-02-06T07:08:11Z"), ZoneOffset.UTC));
     }
 

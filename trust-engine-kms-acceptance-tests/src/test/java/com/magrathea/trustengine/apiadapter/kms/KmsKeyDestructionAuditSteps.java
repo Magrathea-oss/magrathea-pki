@@ -19,13 +19,13 @@ import com.magrathea.trustengine.application.kms.destruction.KeyDestructionAudit
 import com.magrathea.trustengine.application.kms.custody.PlaintextPrivateKeyCustodyConstraint;
 import com.magrathea.trustengine.application.kms.custody.RecoveredCustodiedKey;
 import com.magrathea.trustengine.apiadapter.kms.KmsKeyLifecycleCucumberConfiguration.TrustedCallerContext;
-import com.magrathea.trustengine.infrastructure.kms.audit.AuditOutboxDurability;
-import com.magrathea.trustengine.infrastructure.kms.audit.CommittedKeyAuditRecord;
-import com.magrathea.trustengine.infrastructure.kms.audit.FileChannelAuditOutboxDurability;
+import com.magrathea.trustengine.infrastructure.kms.audit.events.AuditOutboxDurability;
+import com.magrathea.trustengine.infrastructure.kms.audit.events.CommittedKeyAuditRecord;
+import com.magrathea.trustengine.infrastructure.kms.audit.events.FileChannelAuditOutboxDurability;
 import com.magrathea.trustengine.infrastructure.kms.custody.FileChannelCustodyPublicationDurability;
 import com.magrathea.trustengine.infrastructure.kms.custody.FileChannelRecoveryIndexDurability;
 import com.magrathea.trustengine.infrastructure.kms.lifecycle.PlainFileKeyStoreAdapter;
-import com.magrathea.trustengine.infrastructure.kms.lifecycle.PlainFileKeyStoreConfiguration;
+import com.magrathea.trustengine.infrastructure.kms.lifecycle.generation.PlainFileKeyStoreConfiguration;
 import com.magrathea.trustengine.infrastructure.kms.custody.RecoveryIndexDurability;
 import com.magrathea.trustengine.infrastructure.kms.audit.RestrictedLocalKeyAuditOutboxAdapter;
 import com.magrathea.trustengine.kms.key.DestructionOperationId;

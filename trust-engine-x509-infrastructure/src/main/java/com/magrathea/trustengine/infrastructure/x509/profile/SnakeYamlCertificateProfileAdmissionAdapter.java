@@ -410,15 +410,17 @@ public final class SnakeYamlCertificateProfileAdmissionAdapter implements Certif
         }
         Map<String, Node> fields = fieldsOf(constraints);
         for (String fieldName : fields.keySet()) {
-            if (!fieldName.equals("ca")) {
+            if (!fieldName.equals("ca") && !fieldName.equals("pathLength")) {
                 throw new ParseException("Unknown field: basicConstraints." + fieldName);
             }
         }
-        if (!fields.containsKey("ca")) {
-            return new BasicConstraints(false);
-        }
-        String certificateAuthority = requiredScalar(fields, "ca", Tag.BOOL).getValue();
-        return new BasicConstraints(Boolean.parseBoolean(certificateAuthority));
+        boolean certificateAuthority = fields.containsKey("ca")
+                ? Boolean.parseBoolean(requiredScalar(fields, "ca", Tag.BOOL).getValue())
+                : false;
+        int pathLength = fields.containsKey("pathLength")
+                ? Integer.parseInt(requiredScalar(fields, "pathLength", Tag.INT).getValue())
+                : 0;
+        return new BasicConstraints(certificateAuthority, pathLength);
     }
 
     private void rejectExplicitNulls(Node root) {

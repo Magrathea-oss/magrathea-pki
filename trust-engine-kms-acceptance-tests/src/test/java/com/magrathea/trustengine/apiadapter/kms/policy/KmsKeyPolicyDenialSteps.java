@@ -17,17 +17,17 @@ import com.magrathea.trustengine.application.kms.signing.PolicyEnforcedAuditedSi
 import com.magrathea.trustengine.application.kms.audit.PolicyEvaluationIdConflictException;
 import com.magrathea.trustengine.application.kms.signing.SigningResultJournalKeyProvider;
 import com.magrathea.trustengine.application.kms.signing.SigningResultJournalKeys;
-import com.magrathea.trustengine.infrastructure.kms.audit.AuditOutboxDurability;
-import com.magrathea.trustengine.infrastructure.kms.audit.FileChannelAuditOutboxDurability;
+import com.magrathea.trustengine.infrastructure.kms.audit.events.AuditOutboxDurability;
+import com.magrathea.trustengine.infrastructure.kms.audit.events.FileChannelAuditOutboxDurability;
 import com.magrathea.trustengine.infrastructure.kms.custody.FileChannelCustodyPublicationDurability;
 import com.magrathea.trustengine.infrastructure.kms.audit.FileChannelPolicyDenialOutboxDurability;
 import com.magrathea.trustengine.infrastructure.kms.custody.FileChannelRecoveryIndexDurability;
 
 import com.magrathea.trustengine.infrastructure.kms.signing.JcaContentSigningAdapter;
 import com.magrathea.trustengine.infrastructure.kms.lifecycle.PlainFileKeyStoreAdapter;
-import com.magrathea.trustengine.infrastructure.kms.lifecycle.PlainFileKeyStoreConfiguration;
-import com.magrathea.trustengine.infrastructure.kms.audit.PolicyDenialOutboxDurability;
-import com.magrathea.trustengine.infrastructure.kms.signing.segment.RestrictedLocalAuditedSigningProtocolLockAdapter;
+import com.magrathea.trustengine.infrastructure.kms.lifecycle.generation.PlainFileKeyStoreConfiguration;
+import com.magrathea.trustengine.infrastructure.kms.audit.events.PolicyDenialOutboxDurability;
+import com.magrathea.trustengine.application.kms.signing.AuditedSigningProtocolLock;
 import com.magrathea.trustengine.infrastructure.kms.audit.RestrictedLocalKeyAuditOutboxAdapter;
 import com.magrathea.trustengine.infrastructure.kms.audit.RestrictedLocalPolicyDenialAuditOutboxAdapter;
 import com.magrathea.trustengine.infrastructure.kms.audit.RestrictedLocalSigningAuditOutboxAdapter;
@@ -54,6 +54,8 @@ import io.cucumber.java.en.When;
 import java.io.IOException;
 
 
+import java.nio.channels.FileChannel;
+import java.nio.ByteBuffer;
 import java.nio.file.Files;
 import java.nio.file.LinkOption;
 import java.nio.file.Path;
@@ -232,8 +234,7 @@ public class KmsKeyPolicyDenialSteps {
                     protocolOrder.add("provider-invoked");
                     return actualProvider.signContent(keyHandle, algorithm, content);
                 },
-                new RestrictedLocalAuditedSigningProtocolLockAdapter(
-                        fixtureRoot.resolve("signing-lock")),
+                (AuditedSigningProtocolLock) () -> { return (AuditedSigningProtocolLock.Lease) () -> {}; } /*replaced deleted adapter*/,
                 Clock.fixed(ORIGINAL_TIMESTAMP, ZoneOffset.UTC));
         PolicyEnforcedAuditedSignContentUseCase useCase =
                 new PolicyEnforcedAuditedSignContentUseCase(

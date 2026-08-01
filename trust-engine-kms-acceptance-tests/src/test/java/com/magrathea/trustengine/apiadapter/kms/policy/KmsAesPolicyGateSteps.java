@@ -20,7 +20,7 @@ import com.magrathea.trustengine.application.kms.encryption.PolicyEnforcedAesOpe
 import com.magrathea.trustengine.application.kms.custody.RecoverableKeyCustodyPort;
 import com.magrathea.trustengine.application.kms.custody.RecoveredCustodiedKey;
 import com.magrathea.trustengine.infrastructure.kms.audit.FileChannelPolicyDenialOutboxDurability;
-import com.magrathea.trustengine.infrastructure.kms.audit.PolicyDenialOutboxDurability;
+import com.magrathea.trustengine.infrastructure.kms.audit.events.PolicyDenialOutboxDurability;
 import com.magrathea.trustengine.infrastructure.kms.audit.RestrictedLocalPolicyDenialAuditOutboxAdapter;
 import com.magrathea.trustengine.kms.encryption.KmsEncryptionScheme;
 import com.magrathea.trustengine.kms.key.KeyHandle;

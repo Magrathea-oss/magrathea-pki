@@ -26,7 +26,7 @@ import com.magrathea.trustengine.infrastructure.kms.signing.JcaContentSigningAda
 import com.magrathea.trustengine.infrastructure.kms.signing.JcaContentVerificationAdapter;
 import com.magrathea.trustengine.infrastructure.kms.signing.JcaPrehashedSigningAdapter;
 import com.magrathea.trustengine.infrastructure.kms.lifecycle.PlainFileKeyStoreAdapter;
-import com.magrathea.trustengine.infrastructure.kms.lifecycle.PlainFileKeyStoreConfiguration;
+import com.magrathea.trustengine.infrastructure.kms.lifecycle.generation.PlainFileKeyStoreConfiguration;
 import com.magrathea.trustengine.kms.key.KeyHandle;
 import com.magrathea.trustengine.kms.key.KeyLifecycleState;
 import com.magrathea.trustengine.kms.key.KeyMetadata;

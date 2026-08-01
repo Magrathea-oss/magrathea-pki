@@ -1,4 +1,4 @@
-package com.magrathea.trustengine.apiadapter.x509;
+package com.magrathea.trustengine.apiadapter.x509.integrityctx;
 
 import com.magrathea.trustengine.application.x509.profile.AdmitCertificateProfileForIdentityFormationUseCase;
 import com.magrathea.trustengine.application.x509.profile.CertificateProfileContentLoaderPort;
@@ -9,19 +9,20 @@ import com.magrathea.trustengine.application.x509.profile.CertificateProfileYaml
 import com.magrathea.trustengine.application.x509.profile.ValidateApprovedCertificateProfileManifestEntryUseCase;
 import com.magrathea.trustengine.application.x509.profile.VerifyApprovedCertificateProfileIntegrityUseCase;
 import com.magrathea.trustengine.infrastructure.x509.profile.SnakeYamlCertificateProfileAdmissionAdapter;
-import io.cucumber.spring.CucumberContextConfiguration;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.List;
 import org.springframework.context.annotation.Bean;
+import io.cucumber.spring.CucumberContextConfiguration;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.test.context.ContextConfiguration;
 
 @CucumberContextConfiguration
-@ContextConfiguration(classes = {CucumberSpringContextConfiguration.TestConfiguration.class, com.magrathea.trustengine.apiadapter.x509.deployment.policy.DeploymentPolicySnapshotsCucumberConfiguration.TestConfiguration.class})
+@ContextConfiguration(classes = CucumberSpringContextConfiguration.TestConfiguration.class)
 public class CucumberSpringContextConfiguration {
+
     @Configuration
     static class TestConfiguration {
         @Bean
@@ -74,7 +75,7 @@ public class CucumberSpringContextConfiguration {
         }
     }
 
-    static final class SpyCertificateProfileIntegrityFailureAuditPort
+    public static final class SpyCertificateProfileIntegrityFailureAuditPort
             implements CertificateProfileIntegrityFailureAuditPort {
         private final List<CertificateProfileIntegrityFailureAuditEvent> events = new ArrayList<>();
 
@@ -83,16 +84,16 @@ public class CucumberSpringContextConfiguration {
             events.add(event);
         }
 
-        List<CertificateProfileIntegrityFailureAuditEvent> events() {
+        public List<CertificateProfileIntegrityFailureAuditEvent> events() {
             return List.copyOf(events);
         }
 
-        void reset() {
+        public void reset() {
             events.clear();
         }
     }
 
-    static final class SpyCertificateProfileContentLoader implements CertificateProfileContentLoaderPort {
+    public static final class SpyCertificateProfileContentLoader implements CertificateProfileContentLoaderPort {
         private int loadCount;
 
         @Override
@@ -101,7 +102,7 @@ public class CucumberSpringContextConfiguration {
             throw new UnsupportedOperationException("Profile loading is not exercised by REQ-014");
         }
 
-        int loadCount() {
+        public int loadCount() {
             return loadCount;
         }
     }

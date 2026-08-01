@@ -8,43 +8,138 @@ Status: confirmed/planned terms from Chapter 1, repository policy, C4 model, and
 
 | Magrathea trust products
 | confirmed
-| Product platform with standalone KMS and PKI+KMS families.
+| Product platform with standalone Key Management and PKI+Key Management families.
 | Chapter 1, ADR 0006
 
-| Standalone KMS
+| Standalone Key Management
 | confirmed design / planned
-| Product family containing KMS without X.509, SSH, or CVC contexts.
-| ADR 0006
+| Product family containing Key Management without PKI context.
+| ADR 0006, ADR 0015
 
-| PKI+KMS
+| PKI+Key Management
 | confirmed design / planned
-| Product family containing separate KMS, X.509, SSH, and CVC contexts; initial co-location does not collapse them.
-| ADR 0006
+| Product family containing Key Management together with PKI (including X.509, SSH, and CVC protocol subdomains). Both contexts remain separate C2 containers even when co-located.
+| ADR 0006, ADR 0015
 
-| X.509 CA
-| confirmed/planned
-| Bounded context for X.509 certificate authority capabilities, including issuance, hierarchy, revocation, and lifecycle operations.
-| Chapter 1, C4
-
-| CVC CA
-| confirmed/planned
-| Bounded context for Card Verifiable Certificate capabilities.
-| Chapter 1, C4
-
-| SSH CA
-| confirmed/planned
-| Bounded context for SSH certificate capabilities.
-| Chapter 1, C4
-
-| KMS
+| Key Management bounded context
 | confirmed design / partially implemented runtime
-| Foundational upstream, standalone-capable bounded context that owns provider-neutral key lifecycle, signing, encryption, policy, audit, and custody contracts; it has no certificate-type dependency. Current restricted generation/signing/destruction behavior, ADR 0011 audited-`SIGN_CONTENT`, and ADR 0012 deterministic configured-policy admission plus local format-2 denial evidence are implemented as documented. Encryption, PKCS #11/HSM signing, audited `signPrehashed`, policy administration, cross-host ownership, deployed API/e2e, production key custody, hostile-rollback defense, and broader production operations remain planned or absent.
-| ADRs 0006, 0007, 0010, 0011, and 0012; C4; implemented lifecycle/signing/policy requirements and audit `002`/`004`/`006`–`017`
+| Foundational upstream bounded context that owns provider-neutral key lifecycle, signing, encryption, policy, audit, and custody contracts; it has no certificate-type dependency and must not import PKI types. HSM, PKCS #11, TPM, software custody, and provider-specific mechanisms remain internal Key Management concerns.
+| ADRs 0006, 0007, 0010, 0011, 0012, 0015; C4
 
-| Anti-corruption layer (ACL)
+| PKI bounded context
 | confirmed design / planned
-| Certificate-context-owned translation from X.509, SSH, or CVC semantics to provider-neutral KMS contracts.
-| ADR 0006
+| Downstream bounded context that owns certification authorities, certificate profiles, certificate issuance/revocation, protocol documents, publication, and status projections. X.509, SSH, and CVC are protocol-specific subdomains/modules inside PKI, not separate bounded contexts.
+| ADR 0015
+
+| X.509 (PKI subdomain)
+| confirmed/planned
+| Protocol-specific subdomain/module inside the PKI bounded context for X.509 certificate authority capabilities, including issuance, hierarchy, revocation, and lifecycle.
+| ADR 0015, Chapter 1, C4
+
+| CVC (PKI subdomain)
+| confirmed/planned
+| Protocol-specific subdomain/module inside the PKI bounded context for Card Verifiable Certificate capabilities.
+| ADR 0015, Chapter 1, C4
+
+| SSH (PKI subdomain)
+| confirmed/planned
+| Protocol-specific subdomain/module inside the PKI bounded context for SSH certificate capabilities.
+| ADR 0015, Chapter 1, C4
+
+| Anti-corruption layer (ACL) — PKI-to-Key-Management
+| confirmed design / planned
+| PKI-owned translation boundary that translates PKI intent, identities, errors, and results to/from provider-neutral Key Management contracts. PKI aggregates store only an ACL-owned opaque key reference (`SigningKeyReference`), never a Key Management domain object, provider handle, or key material. Key Management must not import PKI types.
+| ADR 0015
+
+| CertificationAuthority (PKI aggregate root)
+| confirmed design / planned
+| Final immutable class aggregate root owning a stable `CaId`, parent relationship where applicable, CA lifecycle and policy-relevant state, the active CA certificate-document reference, and only the ACL-owned opaque Key Management key reference (`SigningKeyReference`). Not yet implemented; ADR 0015 phase 3.
+| ADR 0015
+
+| Certificate (PKI aggregate root)
+| confirmed design / planned
+| Final immutable class aggregate root whose stable identity is the issuer `CaId` plus certificate serial number. Owns immutable issuance facts and, when required, its revocation lifecycle; references but is not the signed-certificate artifact. Not yet implemented; ADR 0015 phase 3.
+| ADR 0015
+
+| CertificateProfileLifecycle (PKI aggregate root)
+| confirmed design / planned
+| Final immutable class aggregate root for the governed profile-registry lifecycle around immutable profile revisions. The immutable certificate-profile document is not the lifecycle aggregate. Not yet implemented; ADR 0015 phase 3.
+| ADR 0015
+
+| ManagedKey (Key Management aggregate root)
+| confirmed design / planned
+| Final immutable class aggregate root owning a stable `ManagedKeyId` and provider-neutral metadata lifecycle. Never contains key material. Not yet implemented; ADR 0015 phase 4.
+| ADR 0015
+
+| CaHierarchy (PKI projection)
+| confirmed design / planned
+| Rebuildable projection over `CertificationAuthority` state, not an aggregate root and not an aggregate state store.
+| ADR 0015
+
+| CRL (PKI projection)
+| confirmed design / planned
+| Rebuildable projection over certificate and CA revocation facts. Signed wire artifacts generated by specialized infrastructure adapters. Not event-sourced.
+| ADR 0015
+
+| OCSP (PKI projection)
+| confirmed design / planned
+| Rebuildable projection over certificate and CA status facts. Signed wire artifacts generated by specialized infrastructure adapters. Not event-sourced.
+| ADR 0015
+
+| CSR (PKI immutable protocol document)
+| confirmed design / planned
+| Final immutable protocol-document class, not a record. A specialized infrastructure adapter parses its wire format; application/domain behavior admits and validates the resulting structured intent. It is not an aggregate, event stream, or mutable request entity.
+| ADR 0015
+
+| Signed certificate (PKI immutable protocol document)
+| confirmed design / planned
+| Final immutable protocol-document class, not a record. Distinct from the `Certificate` aggregate. Its DER/PEM representation is produced and consumed outside the domain.
+| ADR 0015
+
+| Aggregate event store
+| accepted design / not implemented
+| Source of truth for one aggregate's lifecycle state. Persists immutable domain facts in a versioned per-aggregate stream with expected-version compare-and-swap append. Selected for `CertificationAuthority` and `CertificateProfileLifecycle`.
+| ADR 0015
+
+| Write-ahead log (WAL)
+| accepted design / partially implemented
+| Source of truth for the recorded progress and exact result of one operation protocol, not for aggregate state. Establishes crash recovery, idempotency, at-most-once provider admission, and exact terminal-result retention. ADR 0011 signing journal is classified as encrypted WAL/idempotency store.
+| ADR 0015, ADR 0011
+
+| Audit-evidence store
+| accepted design / partially implemented
+| Authoritative evidence for the assertions it records, but never the business-state authority. Retains reviewable security, actor, intent, outcome, and integrity evidence. Local audit outbox is a restricted-local audit-evidence store.
+| ADR 0015
+
+| Transactional outbox
+| accepted design / not implemented
+| Authoritative backlog of messages awaiting acknowledged delivery; the originating aggregate/store remains the business authority. Atomically records publication intent with a state change, then delivers at least once to another boundary.
+| ADR 0015
+
+| SigningKeyReference (PKI-owned opaque reference)
+| confirmed design / planned
+| ACL-owned opaque reference to a Key Management key. PKI aggregates store only this reference, never a Key Management domain object, provider handle, or key material. The ACL resolves it when a PKI use case requests a Key Management capability.
+| ADR 0015
+
+| CaId
+| confirmed design / planned
+| Stable identity for a `CertificationAuthority` aggregate root. Not yet implemented.
+| ADR 0015
+
+| CertificateId
+| confirmed design / planned
+| Identity for a `Certificate` aggregate root, formed from issuer `CaId` plus certificate serial number. Not yet implemented.
+| ADR 0015
+
+| SerialNumber
+| confirmed design / planned
+| Certificate serial number component of `CertificateId`. Not yet implemented.
+| ADR 0015
+
+| ManagedKeyId
+| confirmed design / planned
+| Stable identity for a `ManagedKey` aggregate root. Not yet implemented.
+| ADR 0015
 
 | Plain File Key Store
 | confirmed design / implemented restricted bootstrap

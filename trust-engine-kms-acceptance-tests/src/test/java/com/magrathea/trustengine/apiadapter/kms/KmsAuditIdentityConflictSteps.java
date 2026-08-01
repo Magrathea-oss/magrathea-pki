@@ -11,9 +11,9 @@ import com.magrathea.trustengine.application.kms.audit.InternalKeyAuditPublisher
 import com.magrathea.trustengine.application.kms.audit.KeyAuditEvent;
 import com.magrathea.trustengine.application.kms.audit.KeyAuditEventType;
 import com.magrathea.trustengine.application.kms.destruction.KeyDestructionAuditOutcome;
-import com.magrathea.trustengine.infrastructure.kms.audit.AuditOutboxDurability;
-import com.magrathea.trustengine.infrastructure.kms.audit.CommittedKeyAuditRecord;
-import com.magrathea.trustengine.infrastructure.kms.audit.FileChannelAuditOutboxDurability;
+import com.magrathea.trustengine.infrastructure.kms.audit.events.AuditOutboxDurability;
+import com.magrathea.trustengine.infrastructure.kms.audit.events.CommittedKeyAuditRecord;
+import com.magrathea.trustengine.infrastructure.kms.audit.events.FileChannelAuditOutboxDurability;
 import com.magrathea.trustengine.infrastructure.kms.audit.RestrictedLocalKeyAuditOutboxAdapter;
 import com.magrathea.trustengine.kms.key.DestructionOperationId;
 import com.magrathea.trustengine.kms.key.KeyHandle;

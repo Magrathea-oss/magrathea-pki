@@ -22,7 +22,7 @@ Feature: Content-addressed YAML certificate profile integrity
   Scenario: Reproduce the approved TLS server baseline profile identity
     Given the profile manifest "profiles/profiles.manifest.yaml" contains an approved profile entry:
       | profilePath                            | expectedProfileId                                                        | lifecycleState |
-      | profiles/x509/tls-server-baseline.yaml | x509-profile-v1-sha256-d40ed2a8c1f61164e3f540e7623608c9a8797a7ad1a657d4dffbb661cd1999ee | active         |
+      | profiles/x509/tls-server-baseline.yaml | x509-profile-v1-sha256-34f1f77f7fc824151763720fe93962cf0ced7adcd8536ce13faa345b56a2b3b1 | active         |
     And the YAML profile "profiles/x509/tls-server-baseline.yaml" does not contain its expected profile ID
     And the YAML profile defines exactly this semantic CertificateProfile v1 content:
       | subjectTemplate     | CN=${commonName},O=Example PKI            |
@@ -31,33 +31,34 @@ Feature: Content-addressed YAML certificate profile integrity
       | keyUsages           | digitalSignature,keyEncipherment          |
       | extendedKeyUsages   | serverAuth                                |
       | basicConstraints.ca | false                                     |
+      | basicConstraints.pathLength | 0                                       |
     When Magrathea verifies the profile identity against the manifest entry
     Then the canonical JSON is exactly this single UTF-8 line without a byte-order mark or trailing newline:
       """
-      {"basicConstraints":{"ca":false},"extendedKeyUsages":["serverAuth"],"keyUsages":["digitalSignature","keyEncipherment"],"publicKeyAlgorithms":["EC_P256","RSA_3072"],"subjectTemplate":"CN=${commonName},O=Example PKI","validityDays":397}
+      {"basicConstraints":{"ca":false,"pathLength":0},"extendedKeyUsages":["serverAuth"],"keyUsages":["digitalSignature","keyEncipherment"],"publicKeyAlgorithms":["EC_P256","RSA_3072"],"subjectTemplate":"CN=${commonName},O=Example PKI","validityDays":397}
       """
-    And the SHA-256 digest is "d40ed2a8c1f61164e3f540e7623608c9a8797a7ad1a657d4dffbb661cd1999ee"
-    And the computed profile ID is "x509-profile-v1-sha256-d40ed2a8c1f61164e3f540e7623608c9a8797a7ad1a657d4dffbb661cd1999ee"
+    And the SHA-256 digest is "34f1f77f7fc824151763720fe93962cf0ced7adcd8536ce13faa345b56a2b3b1"
+    And the computed profile ID is "x509-profile-v1-sha256-34f1f77f7fc824151763720fe93962cf0ced7adcd8536ce13faa345b56a2b3b1"
     And the profile passes the integrity gate for subsequent issuance-policy validation
     And no PROFILE_INTEGRITY_FAILED audit event is recorded for "profiles/x509/tls-server-baseline.yaml"
 
   @functional-requirement @implemented-and-validated @req-x509-profile-integrity-002
   Scenario: Reject a semantically changed TLS server baseline profile
-    Given the trusted expected profile ID for "profiles/x509/tls-server-baseline.yaml" is "x509-profile-v1-sha256-d40ed2a8c1f61164e3f540e7623608c9a8797a7ad1a657d4dffbb661cd1999ee"
+    Given the trusted expected profile ID for "profiles/x509/tls-server-baseline.yaml" is "x509-profile-v1-sha256-34f1f77f7fc824151763720fe93962cf0ced7adcd8536ce13faa345b56a2b3b1"
     And the admitted YAML profile has the approved six-field TLS server baseline content except that "validityDays" is 825 instead of 397
     When Magrathea verifies the profile identity against the manifest entry
-    Then the computed profile ID differs from "x509-profile-v1-sha256-d40ed2a8c1f61164e3f540e7623608c9a8797a7ad1a657d4dffbb661cd1999ee"
+    Then the computed profile ID differs from "x509-profile-v1-sha256-34f1f77f7fc824151763720fe93962cf0ced7adcd8536ce13faa345b56a2b3b1"
     And the profile is rejected for certificate issuance
     And a PROFILE_INTEGRITY_FAILED audit event records the profile path, expected profile ID, computed profile ID, actor or system identity, timestamp, and mismatch reason
 
   @functional-requirement @non-functional-requirement @implemented-and-validated @req-x509-profile-integrity-003
   Scenario: Preserve identity across non-semantic YAML representation changes
-    Given the trusted expected profile ID for "profiles/x509/tls-server-baseline.yaml" is "x509-profile-v1-sha256-d40ed2a8c1f61164e3f540e7623608c9a8797a7ad1a657d4dffbb661cd1999ee"
+    Given the trusted expected profile ID for "profiles/x509/tls-server-baseline.yaml" is "x509-profile-v1-sha256-34f1f77f7fc824151763720fe93962cf0ced7adcd8536ce13faa345b56a2b3b1"
     And the YAML profile differs from the approved TLS server baseline only by comments, indentation, blank lines, quoting style, and mapping-field order
     And its admitted six-field CertificateProfile model is semantically equal to the approved TLS server baseline
     When Magrathea verifies the profile identity against the manifest entry
     Then the canonical JSON equals the normative TLS server baseline canonical JSON
-    And the computed profile ID is "x509-profile-v1-sha256-d40ed2a8c1f61164e3f540e7623608c9a8797a7ad1a657d4dffbb661cd1999ee"
+    And the computed profile ID is "x509-profile-v1-sha256-34f1f77f7fc824151763720fe93962cf0ced7adcd8536ce13faa345b56a2b3b1"
     And the profile passes the integrity gate for subsequent issuance-policy validation
 
   @functional-requirement @implemented-and-validated @req-x509-profile-integrity-004
@@ -79,14 +80,14 @@ Feature: Content-addressed YAML certificate profile integrity
   @functional-requirement @non-functional-requirement @implemented-and-validated @req-x509-profile-integrity-006
   Scenario: Expand absent optional fields to the same identity as explicit defaults
     Given one admitted YAML profile omits "extendedKeyUsages" and "basicConstraints"
-    And another otherwise identical admitted YAML profile contains "extendedKeyUsages: []" and "basicConstraints: {ca: false}"
+    And another otherwise identical admitted YAML profile contains "extendedKeyUsages: []" and "basicConstraints: {ca: false, pathLength: 0}"
     When Magrathea forms the identity of each profile
-    Then both canonical models contain "extendedKeyUsages" as an empty set and "basicConstraints.ca" as false
+    Then both canonical models contain "extendedKeyUsages" as an empty set and "basicConstraints.ca" as false and "basicConstraints.pathLength" as 0
     And both profiles produce identical canonical JSON, SHA-256 digests, and profile IDs
 
   @functional-requirement @non-functional-requirement @implemented-and-validated @req-x509-profile-integrity-007
   Scenario: Preserve identity when unordered set members are reordered
-    Given the trusted expected profile ID for "profiles/x509/tls-server-baseline.yaml" is "x509-profile-v1-sha256-d40ed2a8c1f61164e3f540e7623608c9a8797a7ad1a657d4dffbb661cd1999ee"
+    Given the trusted expected profile ID for "profiles/x509/tls-server-baseline.yaml" is "x509-profile-v1-sha256-34f1f77f7fc824151763720fe93962cf0ced7adcd8536ce13faa345b56a2b3b1"
     And the admitted YAML profile has the approved TLS server baseline content with "publicKeyAlgorithms" ordered as "RSA_3072,EC_P256"
     And its "keyUsages" are ordered as "keyEncipherment,digitalSignature"
     When Magrathea verifies the profile identity against the manifest entry
@@ -95,7 +96,7 @@ Feature: Content-addressed YAML certificate profile integrity
       | publicKeyAlgorithms | EC_P256,RSA_3072                          |
       | keyUsages           | digitalSignature,keyEncipherment          |
       | extendedKeyUsages   | serverAuth                                |
-    And the computed profile ID is "x509-profile-v1-sha256-d40ed2a8c1f61164e3f540e7623608c9a8797a7ad1a657d4dffbb661cd1999ee"
+    And the computed profile ID is "x509-profile-v1-sha256-34f1f77f7fc824151763720fe93962cf0ced7adcd8536ce13faa345b56a2b3b1"
 
   @functional-requirement @implemented-and-validated @req-x509-profile-integrity-008
   Scenario Outline: Reject explicit null values before default expansion
@@ -155,7 +156,7 @@ Feature: Content-addressed YAML certificate profile integrity
 
   @functional-requirement @non-functional-requirement @implemented-and-validated @req-x509-profile-integrity-013
   Scenario Outline: Preserve significant subject-template case and whitespace in identity
-    Given the trusted TLS server baseline profile ID is "x509-profile-v1-sha256-d40ed2a8c1f61164e3f540e7623608c9a8797a7ad1a657d4dffbb661cd1999ee"
+    Given the trusted TLS server baseline profile ID is "x509-profile-v1-sha256-34f1f77f7fc824151763720fe93962cf0ced7adcd8536ce13faa345b56a2b3b1"
     And an otherwise identical admitted profile uses subject template "<subjectTemplate>"
     When Magrathea verifies the profile identity against the trusted TLS server baseline profile ID
     Then the canonical JSON preserves the subject template exactly after NFC normalization
