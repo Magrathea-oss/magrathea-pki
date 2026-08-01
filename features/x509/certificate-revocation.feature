@@ -19,7 +19,7 @@ Feature: X.509 certificate revocation — CRL generation and OCSP responses
   - CRL generation fails when the CA key is not found or not usable for signing
   - All error paths fail with a typed reason and no CRL or OCSP response is produced
 
-  @functional-requirement @implemented-and-validated @req-x509-cert-revocation-001
+  @functional-requirement @partial @req-x509-cert-revocation-001
   Scenario: Root CA generates a CRL containing revoked certificates
     Given a root CA key exists with algorithm EC_P256, usages SIGN, and lifecycle state ENABLED
     And the root CA certificate has basicConstraints CA:TRUE and pathLength 2
@@ -32,7 +32,7 @@ Feature: X.509 certificate revocation — CRL generation and OCSP responses
     And the CRL thisUpdate is the current timestamp
     And the CRL nextUpdate is within the expected window
 
-  @functional-requirement @implemented-and-validated @req-x509-cert-revocation-002
+  @functional-requirement @partial @req-x509-cert-revocation-002
   Scenario: Intermediate CA generates a CRL within its scope
     Given an intermediate CA key exists with algorithm EC_P256, usages SIGN, and lifecycle state ENABLED
     And the intermediate CA certificate has basicConstraints CA:TRUE and pathLength 1
@@ -44,7 +44,7 @@ Feature: X.509 certificate revocation — CRL generation and OCSP responses
     And all CRL entries are for certificates issued by the intermediate CA
     And no CRL entry references a certificate issued by the root CA
 
-  @functional-requirement @implemented-and-validated @req-x509-cert-revocation-003
+  @functional-requirement @partial @req-x509-cert-revocation-003
   Scenario: CRL contains serial numbers, revocation date, and reason code
     Given a revoked certificate exists with serial number SER-003 and revocation reason "superseded"
     When the RA operator requests CRL generation for the issuing CA
@@ -55,7 +55,7 @@ Feature: X.509 certificate revocation — CRL generation and OCSP responses
       | reasonCode     | superseded                  |
     And the CRL entry for SER-003 is a sequence of serial number, date, and reason
 
-  @functional-requirement @implemented-and-validated @req-x509-cert-revocation-004
+  @functional-requirement @partial @req-x509-cert-revocation-004
   Scenario: CRL is signed with the CA's KMS key
     Given a CA key exists with algorithm EC_P256, usages SIGN, and lifecycle state ENABLED
     And the CRL payload is ready for distribution
@@ -64,7 +64,7 @@ Feature: X.509 certificate revocation — CRL generation and OCSP responses
     And the CRL signature verifies against the CA's public key
     And the CRL issuer field matches the CA certificate's issuer DN
 
-  @functional-requirement @implemented-and-validated @req-x509-cert-revocation-005
+  @functional-requirement @partial @req-x509-cert-revocation-005
   Scenario: CRL is published to a CRL distribution point
     Given a CRL has been generated and signed by the root CA
     And the root CA certificate includes a CRLDistributionPoint extension with URI "http://crl.magrathea-pki.test/crl/root.crl"
@@ -73,7 +73,7 @@ Feature: X.509 certificate revocation — CRL generation and OCSP responses
     And the CRL is retrievable as a DER-encoded or PEM-encoded artifact
     And the stored CRL signature verifies against the root CA's public key
 
-  @functional-requirement @implemented-and-validated @req-x509-cert-revocation-006
+  @functional-requirement @partial @req-x509-cert-revocation-006
   Scenario: OCSP responder returns "good" for a valid certificate
     Given an end-entity certificate exists with serial number SER-004 and lifecycle state ACTIVE
     And that certificate has not been revoked
@@ -83,7 +83,7 @@ Feature: X.509 certificate revocation — CRL generation and OCSP responses
     And the OCSP response includes the certificate's serial number SER-004
     And the OCSP response is signed with the CA's KMS-managed key
 
-  @functional-requirement @implemented-and-validated @req-x509-cert-revocation-007
+  @functional-requirement @partial @req-x509-cert-revocation-007
   Scenario: OCSP responder returns "revoked" for a revoked certificate
     Given an end-entity certificate exists with serial number SER-005 and lifecycle state ACTIVE
     And that certificate has been revoked with reason "keyCompromise"
@@ -93,7 +93,7 @@ Feature: X.509 certificate revocation — CRL generation and OCSP responses
     And the OCSP response includes the revocation reason "keyCompromise"
     And the OCSP response is signed with the CA's KMS-managed key
 
-  @functional-requirement @implemented-and-validated @req-x509-cert-revocation-008
+  @functional-requirement @partial @req-x509-cert-revocation-008
   Scenario: OCSP response is signed with the CA's KMS key
     Given an OCSP request for a valid certificate with serial number SER-006
     And the CA key exists with algorithm EC_P256, usages SIGN, and lifecycle state ENABLED
@@ -102,14 +102,14 @@ Feature: X.509 certificate revocation — CRL generation and OCSP responses
     And the OCSP response signature verifies against the CA's public key
     And the OCSP responder identifier matches the CA certificate's AuthorityInfoAccess OCSP URI
 
-  @functional-requirement @implemented-and-validated @req-x509-cert-revocation-009
+  @functional-requirement @partial @req-x509-cert-revocation-009
   Scenario: Reject CRL generation when CA key not found
     Given no CA key exists for the specified CA identity
     When the RA operator requests CRL generation
     Then the operation fails with a typed reason "CA_KEY_NOT_FOUND"
     And no CRL is produced
 
-  @functional-requirement @implemented-and-validated @req-x509-cert-revocation-010
+  @functional-requirement @partial @req-x509-cert-revocation-010
   Scenario: Reject OCSP request for unknown certificate
     Given no certificate exists with serial number "UNKNOWN-SERIAL"
     When the OCSP responder receives a request for serial number "UNKNOWN-SERIAL"

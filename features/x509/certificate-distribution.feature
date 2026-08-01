@@ -16,7 +16,7 @@ Feature: X.509 certificate distribution — PEM/DER download and chain assembly
   - Chain download when a CA certificate is not found is rejected
   - All error paths fail with a typed reason and no certificate or chain is returned
 
-  @functional-requirement @implemented-and-validated @req-x509-cert-distribution-001
+  @functional-requirement @partial @req-x509-cert-distribution-001
   Scenario: Download issued certificate in DER format
     Given an issued end-entity certificate exists with serial number "SER-100"
     And the certificate has subject "CN=server.magrathea-pki.test,O=Magrathea PKI"
@@ -25,7 +25,7 @@ Feature: X.509 certificate distribution — PEM/DER download and chain assembly
     And the DER certificate subject is "CN=server.magrathea-pki.test,O=Magrathea PKI"
     And the DER certificate serial number is "SER-100"
 
-  @functional-requirement @implemented-and-validated @req-x509-cert-distribution-002
+  @functional-requirement @partial @req-x509-cert-distribution-002
   Scenario: Download issued certificate in PEM format
     Given an issued end-entity certificate exists with serial number "SER-101"
     And the certificate has subject "CN=client.magrathea-pki.test,O=Magrathea PKI"
@@ -35,7 +35,7 @@ Feature: X.509 certificate distribution — PEM/DER download and chain assembly
     And the PEM certificate has an END CERTIFICATE footer
     And the PEM certificate subject is "CN=client.magrathea-pki.test,O=Magrathea PKI"
 
-  @functional-requirement @implemented-and-validated @req-x509-cert-distribution-003
+  @functional-requirement @partial @req-x509-cert-distribution-003
   Scenario: Download certificate chain (leaf + intermediates + root) as PEM bundle
     Given an end-entity certificate exists with serial number "SER-102" and subject "CN=leaf.magrathea-pki.test,O=Magrathea PKI"
     And an intermediate CA certificate exists with subject "CN=Magrathea Intermediate CA 2026,O=Magrathea PKI"
@@ -47,7 +47,7 @@ Feature: X.509 certificate distribution — PEM/DER download and chain assembly
     And the second certificate in the bundle is the intermediate CA with subject "CN=Magrathea Intermediate CA 2026,O=Magrathea PKI"
     And the third certificate in the bundle is the root CA with subject "CN=Magrathea Root CA 2026,O=Magrathea PKI"
 
-  @functional-requirement @implemented-and-validated @req-x509-cert-distribution-004
+  @functional-requirement @partial @req-x509-cert-distribution-004
   Scenario: Download certificate chain as PKCS#7 CERTIFICATE-CHAIN PBM
     Given an end-entity certificate exists with serial number "SER-103"
     And the full CA chain is available (intermediate CA and root CA)
@@ -56,14 +56,14 @@ Feature: X.509 certificate distribution — PEM/DER download and chain assembly
     And the PKCS#7 PBM contains the leaf certificate, intermediate CA certificate, and root CA certificate
     And the PKCS#7 PBM content type is "CERTIFICATE-CHAIN"
 
-  @functional-requirement @implemented-and-validated @req-x509-cert-distribution-005
+  @functional-requirement @partial @req-x509-cert-distribution-005
   Scenario: Reject download for unknown certificate serial number
     Given no certificate exists with serial number "DOES-NOT-EXIST"
     When a relying party requests download of certificate with serial number "DOES-NOT-EXIST"
     Then the operation fails with a typed reason "CERTIFICATE_NOT_FOUND"
     And no certificate content is returned
 
-  @functional-requirement @implemented-and-validated @req-x509-cert-distribution-006
+  @functional-requirement @partial @req-x509-cert-distribution-006
   Scenario: Reject chain download when CA certificate not found
     Given an end-entity certificate exists with serial number "SER-104"
     And the intermediate CA certificate that issued SER-104 is missing from the store
