@@ -1,4 +1,4 @@
-package com.magrathea.trustengine.infrastructure.kms.lifecycle;
+package com.magrathea.trustengine.infrastructure.kms.lifecycle.generation;
 
 import com.magrathea.trustengine.application.kms.custody.PlaintextPrivateKeyCustodyConstraint;
 import com.magrathea.trustengine.infrastructure.kms.custody.PlaintextCustodyConfigurationFailure;
@@ -50,7 +50,7 @@ public record PlainFileKeyStoreConfiguration(
         }
     }
 
-    void validateForStartup() {
+    public void validateForStartup() {
         if (!unencryptedPrivateKeysAcknowledged) {
             throw PlaintextCustodyConfigurationFailure.missingAcknowledgement(
                     ACKNOWLEDGEMENT_CONFIGURATION_KEY);

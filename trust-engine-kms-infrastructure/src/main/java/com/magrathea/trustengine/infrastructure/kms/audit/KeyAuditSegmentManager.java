@@ -1,7 +1,8 @@
 package com.magrathea.trustengine.infrastructure.kms.audit;
 
 import com.magrathea.trustengine.kms.encryption.AesKeyUseAuditEvent;
-import com.magrathea.trustengine.infrastructure.kms.audit.CommittedKeyAuditRecord;
+import com.magrathea.trustengine.infrastructure.kms.audit.events.AuditOutboxDurability;
+import com.magrathea.trustengine.infrastructure.kms.audit.events.CommittedKeyAuditRecord;
 import com.magrathea.trustengine.infrastructure.kms.key.LinuxNoFollowFileDescriptor;
 import java.io.IOException;
 import java.nio.ByteBuffer;

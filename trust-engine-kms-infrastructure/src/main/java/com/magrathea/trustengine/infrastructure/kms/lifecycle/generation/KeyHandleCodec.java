@@ -1,4 +1,4 @@
-package com.magrathea.trustengine.infrastructure.kms.lifecycle;
+package com.magrathea.trustengine.infrastructure.kms.lifecycle.generation;
 
 import java.nio.CharBuffer;
 import java.nio.charset.CharacterCodingException;

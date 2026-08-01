@@ -3,7 +3,7 @@ package com.magrathea.trustengine.infrastructure.kms.audit;
 import com.magrathea.trustengine.kms.encryption.AesKeyUseAuditEvent;
 import com.magrathea.trustengine.application.kms.audit.KeyAuditEvent;
 import com.magrathea.trustengine.application.kms.audit.KeyAuditEventType;
-import com.magrathea.trustengine.infrastructure.kms.audit.CommittedKeyAuditRecord;
+import com.magrathea.trustengine.infrastructure.kms.audit.events.CommittedKeyAuditRecord;
 import com.magrathea.trustengine.application.kms.destruction.KeyDestructionAuditOutcome;
 import com.magrathea.trustengine.kms.encryption.AesKeyUseAuditEventType;
 import com.magrathea.trustengine.kms.encryption.AesKeyUseAuditOutcome;

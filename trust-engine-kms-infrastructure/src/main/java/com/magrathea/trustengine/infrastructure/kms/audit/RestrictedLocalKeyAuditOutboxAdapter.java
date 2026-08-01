@@ -12,6 +12,11 @@ import com.magrathea.trustengine.application.kms.encryption.EncryptionTerminalAu
 import com.magrathea.trustengine.kms.encryption.AesKeyUseAuditEvent;
 import com.magrathea.trustengine.kms.encryption.KmsEncryptionScheme;
 import com.magrathea.trustengine.kms.key.KeyHandle;
+import com.magrathea.trustengine.infrastructure.kms.audit.events.AuditOutboxDurability;
+import com.magrathea.trustengine.infrastructure.kms.audit.events.CommittedKeyAuditRecord;
+import com.magrathea.trustengine.infrastructure.kms.audit.events.FileChannelAuditOutboxDurability;
+import com.magrathea.trustengine.infrastructure.kms.audit.events.KeyAuditOutboxFailure;
+
 import com.magrathea.trustengine.kms.policy.PolicyOperation;
 import java.io.IOException;
 import java.nio.ByteBuffer;

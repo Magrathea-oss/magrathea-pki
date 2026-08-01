@@ -18,6 +18,9 @@ import com.magrathea.trustengine.infrastructure.kms.custody.FileStoreCustodyFile
 import com.magrathea.trustengine.infrastructure.kms.custody.KeyCustodyFailure;
 import com.magrathea.trustengine.infrastructure.kms.custody.PlaintextCustodyConfigurationFailure;
 import com.magrathea.trustengine.infrastructure.kms.custody.RecoveryIndexDurability;
+import com.magrathea.trustengine.infrastructure.kms.lifecycle.generation.OpaqueHandleTokenGenerator;
+import com.magrathea.trustengine.infrastructure.kms.lifecycle.generation.PendingFileTokenGenerator;
+import com.magrathea.trustengine.infrastructure.kms.lifecycle.generation.PlainFileKeyStoreConfiguration;
 import com.magrathea.trustengine.infrastructure.kms.custody.RestrictedPlaintextCustodyDeclaration;
 import com.magrathea.trustengine.kms.key.DestructionOperationId;
 import com.magrathea.trustengine.kms.key.KeyHandle;

@@ -1,5 +1,6 @@
 package com.magrathea.trustengine.infrastructure.kms.audit;
 
+import com.magrathea.trustengine.infrastructure.kms.audit.events.PolicyDenialOutboxDurability;
 import java.io.IOException;
 import java.nio.channels.FileChannel;
 import java.nio.file.Path;

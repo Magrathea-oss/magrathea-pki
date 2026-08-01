@@ -1,4 +1,4 @@
-package com.magrathea.trustengine.infrastructure.kms.lifecycle;
+package com.magrathea.trustengine.infrastructure.kms.lifecycle.generation;
 
 /**
  * Supplies opaque key-handle tokens at the custody publication boundary.

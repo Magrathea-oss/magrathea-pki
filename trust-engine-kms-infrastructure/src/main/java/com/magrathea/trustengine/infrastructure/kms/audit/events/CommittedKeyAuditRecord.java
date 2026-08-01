@@ -1,4 +1,4 @@
-package com.magrathea.trustengine.infrastructure.kms.audit;
+package com.magrathea.trustengine.infrastructure.kms.audit.events;
 
 import com.magrathea.trustengine.application.kms.audit.KeyAuditEventType;
 import com.magrathea.trustengine.application.kms.destruction.KeyDestructionAuditOutcome;

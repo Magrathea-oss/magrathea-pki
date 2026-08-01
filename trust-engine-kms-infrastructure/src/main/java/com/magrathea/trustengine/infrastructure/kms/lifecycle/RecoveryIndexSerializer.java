@@ -5,6 +5,7 @@ import com.magrathea.trustengine.application.kms.custody.RecoveredSecretCustodyC
 import com.magrathea.trustengine.application.kms.destruction.KeyMaterialDestructionReceipt;
 import com.magrathea.trustengine.application.kms.destruction.KeyDestructionTombstone;
 import com.magrathea.trustengine.infrastructure.kms.custody.PlaintextCustodyConfigurationFailure;
+import com.magrathea.trustengine.infrastructure.kms.lifecycle.generation.PlainFileKeyStoreConfiguration;
 import com.magrathea.trustengine.kms.key.DestructionOperationId;
 import com.magrathea.trustengine.kms.encryption.NonceFixedField;
 import com.magrathea.trustengine.kms.key.KeyHandle;

@@ -1,4 +1,4 @@
-package com.magrathea.trustengine.infrastructure.kms.audit;
+package com.magrathea.trustengine.infrastructure.kms.audit.events;
 
 import java.io.IOException;
 import java.nio.ByteBuffer;

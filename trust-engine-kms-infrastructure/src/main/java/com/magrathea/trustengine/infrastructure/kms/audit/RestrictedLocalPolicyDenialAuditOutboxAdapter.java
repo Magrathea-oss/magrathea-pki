@@ -3,6 +3,7 @@ package com.magrathea.trustengine.infrastructure.kms.audit;
 import com.magrathea.trustengine.application.kms.audit.PolicyDenialAuditCommitFailureException;
 import com.magrathea.trustengine.application.kms.audit.PolicyDenialAuditPort;
 import com.magrathea.trustengine.application.kms.audit.PolicyEvaluationIdConflictException;
+import com.magrathea.trustengine.infrastructure.kms.audit.events.PolicyDenialOutboxDurability;
 import com.magrathea.trustengine.kms.policy.PolicyDenialEvent;
 import com.magrathea.trustengine.kms.policy.PolicyEvaluationId;
 import java.io.EOFException;
