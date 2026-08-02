@@ -71,6 +71,10 @@ ADR 0015 reclassifies the encrypted signing result journal as an encrypted WAL, 
 | link:../adr/0016-refine-certification-authority-lifecycle-and-identity.md[ADR 0016 — Refine Certification Authority lifecycle and identity semantics]
 | Accepted 2026-08-01 / @planned
 | Refines ADR 0015 phase 3 by specifying `CaId` as the logical CA identity (persisting across renewals and rollovers) and `CaKeyGenerationId` as the identity for each cryptographic key-pair generation (entity inside `CertificationAuthority`). Defines five-state `CaStatus` (PROVISIONING, ACTIVE, SUSPENDED, RETIRING, RETIRED) plus orthogonal rollover dimension at the key-generation level. Refines event sourcing with `CaCreated` -> PROVISIONING, `CaActivated` -> ACTIVE after provisioning, `CaInitialCertificateAttached`, and key-generation events. Establishes POP as a prerequisite for activation. Mandates serialization delegation for TBS DER and CSR parsing. No implementation exists at the current snapshot.
+
+| link:../adr/0017-certificate-profile-lifecycle-aggregate.md[ADR 0017 — CertificateProfileLifecycle aggregate root decisions]
+| Accepted 2026-08-01 / @planned
+| Refines ADR 0015 phase 3 for `CertificateProfileLifecycle` by specifying reconciled state vocabulary (REGISTERED, APPROVED, ACTIVE, DEPRECATED, REVOKED, ARCHIVED), explicit state machine with legal and illegal transitions, two distinct identity types (`ProfileLifecycleId` for lineage vs `CertificateProfileId` for content-addressed revision), seven domain events with fold invariants, Git event-stream layout, emergency revocation path with two-approver quorum, serialization delegation for `CertificateProfile.canonicalJson()`, and security placeholders. Resolves the ADR 0001 lifecycle vocabulary conflict. No implementation exists at the current snapshot.
 |===
 
 == 9.2 Decisions That Need ADRs
@@ -104,6 +108,6 @@ ADR 0015 reclassifies the encrypted signing result journal as an encrypted WAL, 
 | ADRs 0003, 0004, and 0007 prohibit certification-by-token, algorithm, adapter name, or PKCS#11 connectivity and require profile-/edition-/deployment-/evidence-scoped decisions. Concrete target scopes, assurance levels, validated modules/configurations, operational controls, evidence issuers/retention, and certification goals remain unresolved.
 
 | X.509 profile canonicalization and trusted reference distribution
-| partially addressed / needs follow-up
-| ADR 0001 records content-addressed YAML and profile ID canonicalization. ADR 0002 records the Git-backed governed lifecycle/event-source direction. Follow-up decisions still need exact Git stream layout, event types, signing/trust model, projector/read-model design, and environment-specific trusted reference distribution.
+| partially addressed / ADR 0017 resolves lifecycle state vocabulary and events
+| ADR 0001 records content-addressed YAML and profile ID canonicalization. ADR 0002 records the Git-backed governed lifecycle/event-source direction. ADR 0017 now defines the exact lifecycle state vocabulary, state machine, domain events, and Git stream layout for `CertificateProfileLifecycle`. Follow-up decisions still need signing/trust model, projector/read-model design, and environment-specific trusted reference distribution.
 |===

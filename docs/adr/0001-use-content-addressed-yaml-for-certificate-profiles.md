@@ -125,11 +125,12 @@ Before issuance is eligible, the intended behavior is to load the profile, compu
 
 The lifecycle states remain:
 
-* `draft`;
-* `active`;
-* `deprecated`;
-* `revoked`;
-* `archived`.
+* `REGISTERED` (replaces `draft`: document admitted, identity formed);
+* `APPROVED` (governance decision recorded);
+* `ACTIVE` (replaces `active`: selected for issuance);
+* `DEPRECATED` (replaces `deprecated`: no longer recommended for new issuance);
+* `REVOKED` (replaces `revoked`: no issuance permitted);
+* `ARCHIVED` (replaces `archived`: retired and removed from active registry).
 
 ### Implementation evidence boundary (2026-07-12)
 
@@ -169,4 +170,8 @@ Decide the first-release trust and distribution model for `profiles/profiles.man
 
 Decide when to require stronger integrity protection such as `profiles/profiles.manifest.sig`, software signatures, HSM-backed production signatures, Git signed commits, append-only audit records, or transparency logs.
 
-Define exact lifecycle edge cases for transitions among `draft`, `active`, `deprecated`, `revoked`, and `archived`, including alias movement, rollback, and issuance behavior for deprecated or revoked profiles.
+Lifecycle transitions, alias movement, rollback, and issuance behavior are now defined by ADR 0017 (CertificateProfileLifecycle aggregate). This follow-up item is resolved.
+
+## Related ADRs
+
+* [ADR 0017](../0017-certificate-profile-lifecycle.md) — CertificateProfileLifecycle aggregate, defining the formal lifecycle state vocabulary and transition rules.

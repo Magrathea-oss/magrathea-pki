@@ -3,12 +3,13 @@ Feature: X.509 certificate issuance workflow
 
   Business Need:
   As a Certificate Authority operator
-  I want a governed issuance workflow that selects a certificate profile, enforces CA constraints, and signs certificates with a KMS-managed CA key
+  I want a governed issuance workflow that selects a certificate profile in ACTIVE lifecycle state, enforces CA constraints, and signs certificates with a KMS-managed CA key
   So that every issued X.509 certificate is conformant to its profile, bound to CA authority, and cryptographically verifiable
 
   Rules:
   - Certificate issuance belongs to `UC-X509-CERT-ISSUANCE`
   - Issuance requires an existing certificate profile that passes the integrity gate defined in `UC-X509-PROFILE-INTEGRITY`
+  - Issuance requires the certificate profile to be in ACTIVE lifecycle state per ADR 0017; REGISTERED, APPROVED, REVOKED, and ARCHIVED states block issuance; DEPRECATED state permits issuance with warning
   - Issuance requires an existing CA key managed by KMS with lifecycle state ENABLED and usage SIGN
   - The CA certificate's validity period, CA:TRUE basic constraint, and path length constraints are enforced before any profile is applied
   - Certificate profiles define subject template, validity days, key usages, extended key usages, and basic constraints
