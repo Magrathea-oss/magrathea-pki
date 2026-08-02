@@ -9,6 +9,8 @@ import java.util.List;
 /**
  * Pure domain service for parsing PKCS#10 Certificate Signing Requests.
  * Supports both DER and PEM encoding.
+ *
+ * // @TODO: replace with proper FORMAT parser/encoder
  */
 public class CsrParser {
 
