@@ -1,12 +1,2 @@
-target/
-*.class
-*.jar
-.DS_Store
-*.iml
-.idea/
-
-# Tauri build artifacts
-src-tauri/target/
-client-gui/src-tauri/target/
-desktop-gui/src-tauri/target/
-.ide/
+/META-INF/
+/src/
