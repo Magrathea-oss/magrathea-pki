@@ -1,7 +1,7 @@
 package com.magrathea.trustengine.application.x509.certificate.csr;
 
-import com.magrathea.trustengine.x509.certificate.csr.CsrParseRequest;
-import com.magrathea.trustengine.x509.certificate.csr.CsrParseResult;
+import com.magrathea.trustengine.x509.csr.CsrParseRequest;
+import com.magrathea.trustengine.x509.csr.CsrParseResult;
 
 import reactor.core.publisher.Mono;
 

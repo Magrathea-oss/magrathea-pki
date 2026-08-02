@@ -72,8 +72,14 @@ public final class BouncyCastleCertificateDerEncoder implements CertificateDerEn
         // Encode the outer SEQUENCE to DER bytes
         DERSequence certSeq = new DERSequence(certFields);
         ByteArrayOutputStream out = new ByteArrayOutputStream(1024);
-        try (ASN1OutputStream asn1Out = new ASN1OutputStream(out)) {
+        ASN1OutputStream asn1Out = null;
+        try {
+            asn1Out = ASN1OutputStream.create(out);
             asn1Out.writeObject(certSeq);
+        } finally {
+            if (asn1Out != null) {
+                asn1Out.close();
+            }
         }
         return out.toByteArray();
     }

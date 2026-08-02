@@ -12,7 +12,7 @@ import org.bouncycastle.asn1.ASN1Primitive;
 import org.bouncycastle.asn1.DERBitString;
 import org.bouncycastle.asn1.DEROctetString;
 import org.bouncycastle.asn1.DERSequence;
-import org.bouncycastle.asn1.DLTagged;
+import org.bouncycastle.asn1.DLTaggedObject;
 import org.bouncycastle.asn1.x500.X500Name;
 import org.bouncycastle.asn1.x509.Extension;
 import org.bouncycastle.asn1.x509.Extensions;
@@ -24,6 +24,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.math.BigInteger;
 import java.util.Date;
+import java.util.List;
 import java.util.Objects;
 
 /**
@@ -62,7 +63,7 @@ public final class BouncyCastleTbsDerEncoder implements TbsDerEncoderPort {
             // Version [0] EXPLICIT INTEGER v3 (2)
             ASN1EncodableVector versionWrapper = new ASN1EncodableVector();
             versionWrapper.add(new org.bouncycastle.asn1.ASN1Integer(2));
-            tbsFields.add(new DLTagged(0, true, new DERSequence(versionWrapper)));
+            tbsFields.add(new DLTaggedObject(true, 0, new DERSequence(versionWrapper)));
 
             // Serial number
             BigInteger serial = struct.serial().serial();
@@ -109,7 +110,7 @@ public final class BouncyCastleTbsDerEncoder implements TbsDerEncoderPort {
 
                 ASN1EncodableVector extWrapper = new ASN1EncodableVector();
                 extWrapper.add(bcExtensions);
-                tbsFields.add(new DLTagged(3, true, new DERSequence(extWrapper)));
+                tbsFields.add(new DLTaggedObject(true, 3, new DERSequence(extWrapper)));
             }
 
             // Wrap everything in SEQUENCE → TBSCertificate
@@ -117,8 +118,14 @@ public final class BouncyCastleTbsDerEncoder implements TbsDerEncoderPort {
 
             // Encode to DER bytes
             ByteArrayOutputStream out = new ByteArrayOutputStream(1024);
-            try (ASN1OutputStream asn1Out = new ASN1OutputStream(out)) {
+            ASN1OutputStream asn1Out = null;
+            try {
+                asn1Out = ASN1OutputStream.create(out);
                 asn1Out.writeObject(tbsSeq);
+            } finally {
+                if (asn1Out != null) {
+                    asn1Out.close();
+                }
             }
             return out.toByteArray();
 
