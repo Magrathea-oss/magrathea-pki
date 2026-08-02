@@ -70,8 +70,7 @@ public final class JacksonCertificateProfileEncoder implements CertificateProfil
 
         private void writeBasicConstraints(JsonGenerator generator, CertificateProfile value) {
             try {
-                generator.writeFieldName("basicConstraints");
-                generator.writeStartObject();
+                generator.writeObjectPropertyStart("basicConstraints");
                 generator.writeBooleanProperty("ca", value.basicConstraints().ca());
                 generator.writeNumberProperty("pathLength",
                         value.basicConstraints().pathLength());
@@ -83,8 +82,7 @@ public final class JacksonCertificateProfileEncoder implements CertificateProfil
 
         private void writeExtendedKeyUsages(JsonGenerator generator, CertificateProfile value) {
             try {
-                generator.writeFieldName("extendedKeyUsages");
-                generator.writeStartArray();
+                generator.writeArrayPropertyStart("extendedKeyUsages");
                 for (var eku : value.extendedKeyUsages()) {
                     generator.writeString(eku.wireToken());
                 }
@@ -96,8 +94,7 @@ public final class JacksonCertificateProfileEncoder implements CertificateProfil
 
         private void writeKeyUsages(JsonGenerator generator, CertificateProfile value) {
             try {
-                generator.writeFieldName("keyUsages");
-                generator.writeStartArray();
+                generator.writeArrayPropertyStart("keyUsages");
                 for (var ku : value.keyUsages()) {
                     generator.writeString(ku.wireToken());
                 }
@@ -109,8 +106,7 @@ public final class JacksonCertificateProfileEncoder implements CertificateProfil
 
         private void writePublicKeyAlgorithms(JsonGenerator generator, CertificateProfile value) {
             try {
-                generator.writeFieldName("publicKeyAlgorithms");
-                generator.writeStartArray();
+                generator.writeArrayPropertyStart("publicKeyAlgorithms");
                 for (var pka : value.publicKeyAlgorithms()) {
                     generator.writeString(pka.wireToken());
                 }

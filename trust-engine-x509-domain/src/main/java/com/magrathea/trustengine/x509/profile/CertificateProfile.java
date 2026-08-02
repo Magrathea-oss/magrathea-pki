@@ -45,6 +45,7 @@ public record CertificateProfile(
                 new BasicConstraints(false, 0));
     }
 
+    // @TODO: replace with proper FORMAT parser/encoder — hand-coded JSON building is a temporary stand-in until a dedicated JSON library (Jackson) is used via CertificateProfileEncoderPort.
     public byte[] canonicalJson() {
         StringBuilder json = new StringBuilder(256);
         json.append("{\"basicConstraints\":{\"ca\":")
